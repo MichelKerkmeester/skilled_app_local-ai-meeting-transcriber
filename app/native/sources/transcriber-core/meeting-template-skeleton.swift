@@ -410,8 +410,8 @@ package enum MeetingTemplateSkeleton {
     /// The length an invented meeting runs, shown beside its date in the example.
     package static func previewLength(for fixtureID: String) -> String {
         switch fixtureID {
-        case fixtureCustomerCall.id: return "28 min"
-        default: return "42 min"
+        case fixtureCustomerCall.id: return "28m"
+        default: return "42m"
         }
     }
 
@@ -421,6 +421,8 @@ package enum MeetingTemplateSkeleton {
         switch kind {
         case .summary:
             return ["A short overview of what the meeting covered and what it settled."]
+        case .actionItems:
+            return inventedTaskLines
         case .decisions:
             return ["- Eight people will join the first group.", "- Use the team list to create accounts."]
         case .questions:

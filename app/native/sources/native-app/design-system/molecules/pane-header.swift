@@ -86,6 +86,9 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
     var combinesAccessibility: Bool = true
     /// The trailing control or status chip of a full-width page header, at the far end of the row.
     var trailing: AnyView? = nil
+    /// True stands the trailing control on the title line alone, so the subtitle under it
+    /// takes the full width beside the title.
+    var trailingOnTitleLine = false
     /// The title's type when a pane needs a step above the shared `paneTitle`, or nil for it.
     /// A host that sets this also sets `titleSize`, the line box the larger title stands in.
     var titleFont: Font? = nil
@@ -112,6 +115,7 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
          showsBottomHairline: Bool = false,
          combinesAccessibility: Bool = true,
          trailing: AnyView? = nil,
+         trailingOnTitleLine: Bool = false,
          subtitleLines: Int = 1,
          titleFont: Font? = nil,
          titleSize: CGFloat = 15,
@@ -129,6 +133,7 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
         self.showsBottomHairline = showsBottomHairline
         self.combinesAccessibility = combinesAccessibility
         self.trailing = trailing
+        self.trailingOnTitleLine = trailingOnTitleLine
         self.subtitleLines = subtitleLines
         self.titleFont = titleFont
         self.titleSize = titleSize
@@ -248,32 +253,65 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
         }
     }
 
+    @ViewBuilder
     private var row: some View {
-        HStack(alignment: .center, spacing: rem(spacing)) {
-            leading
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: TranscriberTheme.spacing8) {
-                    Text(title)
-                        .font(titleFont ?? TranscriberTheme.paneTitle())
-                        .foregroundStyle(titleInk)
-                        .lineLimit(2)
-                        .paneLineBox(titleSize)
-                        .accessibilityAddTraits(.isHeader)
-                    accessory
+        Group {
+            if trailingOnTitleLine, let trailing {
+                // The trailing control stands on the first title line. The subtitle under it
+                // takes the full width, so a line of facts never wraps for a control's room.
+                HStack(alignment: .top, spacing: rem(spacing)) {
+                    leading
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                            Text(title)
+                                .font(titleFont ?? TranscriberTheme.paneTitle())
+                                .foregroundStyle(titleInk)
+                                .lineLimit(2)
+                                .paneLineBox(titleSize)
+                                .accessibilityAddTraits(.isHeader)
+                            accessory
+                            Spacer(minLength: 0)
+                            trailing
+                        }
+                        .padding(.bottom, rem(titleBottomPadding))
+                        if let subtitle {
+                            Text(subtitle)
+                                .font(TranscriberTheme.caption())
+                                .foregroundStyle(subtitleInk)
+                                .lineLimit(subtitleLines)
+                                .fixedSize(horizontal: false, vertical: subtitleLines > 1)
+                                .paneLineBox(12)
+                        }
+                    }
                 }
-                .padding(.bottom, rem(titleBottomPadding))
-                if let subtitle {
-                    Text(subtitle)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(subtitleInk)
-                        .lineLimit(subtitleLines)
-                        .fixedSize(horizontal: false, vertical: subtitleLines > 1)
-                        .paneLineBox(12)
+            } else {
+                HStack(alignment: .center, spacing: rem(spacing)) {
+                    leading
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(spacing: TranscriberTheme.spacing8) {
+                            Text(title)
+                                .font(titleFont ?? TranscriberTheme.paneTitle())
+                                .foregroundStyle(titleInk)
+                                .lineLimit(2)
+                                .paneLineBox(titleSize)
+                                .accessibilityAddTraits(.isHeader)
+                            accessory
+                        }
+                        .padding(.bottom, rem(titleBottomPadding))
+                        if let subtitle {
+                            Text(subtitle)
+                                .font(TranscriberTheme.caption())
+                                .foregroundStyle(subtitleInk)
+                                .lineLimit(subtitleLines)
+                                .fixedSize(horizontal: false, vertical: subtitleLines > 1)
+                                .paneLineBox(12)
+                        }
+                    }
+                    if let trailing {
+                        Spacer(minLength: TranscriberTheme.spacing8)
+                        trailing
+                    }
                 }
-            }
-            if let trailing {
-                Spacer(minLength: TranscriberTheme.spacing8)
-                trailing
             }
         }
     }

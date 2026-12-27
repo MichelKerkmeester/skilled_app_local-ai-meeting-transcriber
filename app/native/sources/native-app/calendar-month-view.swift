@@ -6,16 +6,25 @@ import SwiftUI
 
 // MARK: - 1. MONTH VIEW
 /// The month of the chosen day: whole week rows from the week the month starts in, the days of
-/// the months before and after dimmed, at most three meetings a day with a count of the rest,
-/// today circled and the chosen day marked. Weekend columns stand narrower than the rest, and
-/// below 600 unzoomed points every column stands at one width and each day shows its count. A
-/// press on a day shows its pane. Return or a double press opens the day.
+/// the months before and after dimmed, at most three meetings a day with a more line for the
+/// rest, and today marked by its number in a filled circle. Weekend columns stand narrower
+/// than the rest, and below 600 unzoomed points every column stands at one width and each day
+/// shows its count. A press on a day chooses it without a pane, a press on a meeting line
+/// chooses that meeting for its pane, and the more line, a double press or Return opens the day.
 struct CalendarMonthView: View {
     let snapshot: CalendarMonthSnapshot
     let chosenDay: Date
     var calendar: Calendar = .current
+    var hoveredBlockID: TodayCardID? = nil
+    /// The day whose more line a picture holds hovered.
+    var forcedHoverMoreDay: Date? = nil
     let onChooseDay: (Date) -> Void
     let onOpenDay: (Date) -> Void
+    /// A press on one meeting line, as a press on a week block chooses it.
+    var onChooseMeeting: (CalendarBlockData) -> Void = { _ in }
+
+    @State private var hoveredDay: Date? = nil
+    @State private var hoveredMoreDay: Date? = nil
 
     var body: some View {
         GeometryReader { proxy in
@@ -45,7 +54,7 @@ struct CalendarMonthView: View {
                             HStack(alignment: .top, spacing: 0) {
                                 ForEach(Array(week.enumerated()), id: \.element.id) { columnIndex, cell in
                                     // Weekday cells share what the fixed weekend cells leave,
-                                    // so the row ends at the pane at every width.
+                                    // so the row fills the width at every window size.
                                     Group {
                                         if !equal, cell.isWeekend {
                                             cellView(cell, estimatedWidth: columnIndex < widths.count ? widths[columnIndex] : 0,
@@ -122,40 +131,98 @@ struct CalendarMonthView: View {
         let chosen = calendar.isDate(cell.date, inSameDayAs: chosenDay)
         let today = cell.date == snapshot.today
         let countOnly = pageCounts || estimatedWidth / max(factor, 0.01) < CalendarMonthMetrics.leastEntryWidth
-        return Button { onChooseDay(cell.date) } label: {
-            VStack(alignment: cell.isWeekend ? .center : .leading, spacing: TranscriberTheme.spacing2) {
-                numberRow(cell, today: today)
-                if countOnly {
-                    if !cell.entries.isEmpty {
-                        Text("\(cell.entries.count)")
-                            .font(TranscriberTheme.captionSemibold())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                            .lineLimit(1)
-                    }
-                } else {
-                    ForEach(Array(cell.entries.prefix(3))) { entry in
-                        entryRow(entry)
-                    }
-                    if cell.moreCount > 0 {
+        let hovered = hoveredDay == cell.date
+        return VStack(alignment: cell.isWeekend ? .center : .leading, spacing: TranscriberTheme.spacing2) {
+            Button { onChooseDay(cell.date) } label: {
+                numberRow(cell, today: today, hovered: hovered)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(CalendarCopy.Month.cellLabel(day: dayLabel(cell.date), countWords: countWords(cell)))
+            .accessibilityValue(accessibilityState(cell, chosen: chosen, today: today))
+            .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
+            .help(cell.date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+            if countOnly {
+                if !cell.entries.isEmpty {
+                    // The count stands where its day number stands, centred in the same disc
+                    // width, so the two lines share one edge at every cell width.
+                    Text("\(cell.entries.count)")
+                        .font(TranscriberTheme.captionSemibold())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .lineLimit(1)
+                        .frame(width: rem(CalendarMonthMetrics.todayDiscSide), alignment: .center)
+                }
+            } else {
+                ForEach(Array(cell.entries.prefix(3))) { entry in
+                    let palette = CalendarBlockPalette.resolve(
+                        kind: entry.kind, started: CalendarBlockPalette.hasStarted(entry, at: snapshot.now),
+                        folderColour: entry.folderColour, chosen: false, hovered: false)
+                    let startLabel = CalendarPageModel.clockLabel(entry.start, calendar: calendar)
+                    TranscriberEventCard(
+                        title: entry.title,
+                        form: .row,
+                        lineColor: palette.line,
+                        startText: startLabel,
+                        availableWidth: estimatedWidth / max(factor, 0.01),
+                        titleFont: TranscriberTheme.caption(),
+                        titleTextWeight: .regular,
+                        titleInk: palette.titleInk,
+                        timeInk: palette.timeInk,
+                        helpText: entry.folderName.map { "\(entry.title), \($0)" } ?? entry.title,
+                        forceHover: hoveredBlockID == entry.id,
+                        accessibilityLabel: CalendarCopy.Shared.blockLabel(
+                            title: entry.title,
+                            start: startLabel,
+                            end: CalendarPageModel.clockLabel(entry.end, calendar: calendar),
+                            kind: entry.kind.accessibleLabel,
+                            trailing: entry.trailing,
+                            folder: entry.folderName),
+                        onSelect: { onChooseMeeting(entry) },
+                        onActivate: { onChooseMeeting(entry) })
+                }
+                if cell.moreCount > 0 {
+                    // The more line carries its own hover, apart from the hover of its day.
+                    let moreHovered = hoveredMoreDay == cell.date || forcedHoverMoreDay == cell.date
+                    Button { onOpenDay(cell.date) } label: {
                         Text(CalendarCopy.Month.more(cell.moreCount))
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textTertiary)
+                            .foregroundStyle(moreHovered ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
                             .lineLimit(1)
-                            .padding(.leading, TranscriberTheme.spacing6)
+                            .padding(.horizontal, TranscriberTheme.spacing4)
+                            .padding(.vertical, TranscriberTheme.spacing2)
+                            .background(moreHovered ? TranscriberTheme.surfaceSelected : Color.clear,
+                                        in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                     }
+                    .buttonStyle(.plain)
+                    .padding(.leading, TranscriberTheme.spacing6)
+                    .onHover { hovering in
+                        if hovering {
+                            hoveredMoreDay = cell.date
+                        } else if hoveredMoreDay == cell.date {
+                            hoveredMoreDay = nil
+                        }
+                    }
+                    .accessibilityLabel(CalendarCopy.Month.more(cell.moreCount))
+                    .help(dayLabel(cell.date))
                 }
-                Spacer(minLength: 0)
             }
-            .padding(.horizontal, TranscriberTheme.spacing2)
-            .padding(.vertical, TranscriberTheme.spacing4)
-            // The cell stands at the height of its row, so its number line and its first
-            // chip line stand at the same place in every cell of the week.
-            .frame(maxWidth: .infinity, minHeight: rowHeight, maxHeight: rowHeight, alignment: .topLeading)
-            .background(chosen ? TranscriberTheme.surfaceSelected : Color.clear)
-            .contentShape(Rectangle())
+            Spacer(minLength: 0)
         }
-        .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
+        .padding(.horizontal, TranscriberTheme.spacing2)
+        .padding(.vertical, TranscriberTheme.spacing4)
+        // The cell stands at the height of its row, so its number line and its first
+        // chip line stand at the same place in every cell of the week. The day itself
+        // carries no plate: today stands by its number, and a hover stands on the number.
+        .frame(maxWidth: .infinity, minHeight: rowHeight, maxHeight: rowHeight, alignment: .topLeading)
+        .contentShape(Rectangle())
+        .onTapGesture { onChooseDay(cell.date) }
         .onTapGesture(count: 2) { onOpenDay(cell.date) }
+        .onHover { hovering in
+            if hovering {
+                hoveredDay = cell.date
+            } else if hoveredDay == cell.date {
+                hoveredDay = nil
+            }
+        }
         .clipped()
         .overlay(alignment: .leading) {
             if columnIndex > 0 {
@@ -171,13 +238,9 @@ struct CalendarMonthView: View {
                 }
             }
         }
-        .accessibilityLabel(CalendarCopy.Month.cellLabel(day: dayLabel(cell.date), countWords: countWords(cell)))
-        .accessibilityValue(accessibilityState(cell, chosen: chosen, today: today))
-        .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
-        .help(cell.date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
     }
 
-    private func numberRow(_ cell: CalendarMonthCellData, today: Bool) -> some View {
+    private func numberRow(_ cell: CalendarMonthCellData, today: Bool, hovered: Bool) -> some View {
         HStack(spacing: TranscriberTheme.spacing4) {
             Text("\(cell.dayNumber)")
                 .font(TranscriberTheme.captionSemibold())
@@ -187,6 +250,13 @@ struct CalendarMonthView: View {
                 .background {
                     if today {
                         Circle().fill(TranscriberTheme.accent)
+                    } else if hovered {
+                        Circle().fill(TranscriberTheme.surfaceSelected)
+                    }
+                }
+                .overlay {
+                    if hovered, today {
+                        Circle().strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
                     }
                 }
                 .lineLimit(1)
@@ -207,49 +277,6 @@ struct CalendarMonthView: View {
         let month = calendar.component(.month, from: date)
         guard month >= 1, month <= symbols.count else { return "" }
         return symbols[month - 1]
-    }
-
-    /// One meeting of the cell: its start time and its name cut to the cell. The whole name
-    /// stands in the day pane.
-    private func entryRow(_ entry: CalendarBlockData) -> some View {
-        HStack(spacing: TranscriberTheme.spacing6) {
-            Text(CalendarPageModel.clockLabel(entry.start, calendar: calendar))
-                .font(TranscriberTheme.metadata())
-                .monospacedDigit()
-                .foregroundStyle(entry.kind == .upcoming ? TranscriberTheme.upcoming : TranscriberTheme.textTertiary)
-                .frame(minWidth: rem(CalendarPageMetrics.blockTimeWidth), alignment: .trailing)
-                .fixedSize(horizontal: true, vertical: false)
-                .lineLimit(1)
-            Text(entry.title)
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, TranscriberTheme.spacing4)
-        .padding(.vertical, TranscriberTheme.spacing2)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            ZStack {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                    .fill(TranscriberTheme.surfacePrimary)
-                if entry.kind == .upcoming {
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                        .fill(TranscriberTheme.upcoming.opacity(TranscriberTheme.upcomingWash))
-                }
-            }
-        }
-        .overlay(alignment: .leading) {
-            if entry.kind == .upcoming {
-                Rectangle()
-                    .fill(TranscriberTheme.upcoming)
-                    .frame(width: rem(CalendarPageMetrics.upcomingEdgeWidth))
-                    .accessibilityHidden(true)
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-        .accessibilityHidden(true)
     }
 
     private func dayLabel(_ day: Date) -> String {

@@ -32,9 +32,10 @@ private struct TranscriberDetailPaneTopHeightKey: PreferenceKey {
 
 // MARK: - 2. DETAIL PANE
 /// The pane at the trailing side of a page for the chosen item: its title with a line of facts,
-/// titled sections that scroll, and actions of one width that stay at the foot. A nil title means
-/// that nothing is chosen, and the pane shows the empty state of its host. The host decides when
-/// the pane folds away, and keeps Escape and the selection.
+/// titled sections that scroll, and actions of one width that stay at the foot. A host whose
+/// main action belongs at the top sets `actionsAtTop`, and the actions stand under the facts
+/// in the head instead. A nil title means that nothing is chosen, and the pane shows the empty
+/// state of its host. The host decides when the pane folds away, and keeps Escape and the selection.
 struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: View>: View {
     let title: String?
     var facts: String? = nil
@@ -47,6 +48,9 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
     /// The width on screen a host stored. Nil takes the fluid side panel width of the page.
     var storedWidth: CGFloat? = nil
     var actions: [TranscriberDetailPaneAction] = []
+    /// True stands the actions under the facts at the top, each at its own width, in place
+    /// of the shared foot, so a pane whose main action belongs at the top needs no foot.
+    var actionsAtTop = false
     var onClose: (() -> Void)? = nil
     /// A control at the trailing end of the title line, such as the Play button of a proof pane.
     /// It stands before the close button.
@@ -82,7 +86,7 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
                     .focusSection()
                     if let ownFoot {
                         ownFoot.padding(TranscriberTheme.spacing20)
-                    } else if !actions.isEmpty {
+                    } else if !actions.isEmpty, !actionsAtTop {
                         foot
                     }
                 }
@@ -103,25 +107,28 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
         .accessibilityLabel(title ?? "Details")
     }
 
+    /// The trailing controls of the head, standing on the title line.
+    private var headTrailing: AnyView? {
+        guard headAccessory != nil || onClose != nil else { return nil }
+        return AnyView(HStack(spacing: TranscriberTheme.spacing8) {
+            if let headAccessory {
+                headAccessory
+            }
+            if let onClose {
+                TranscriberCloseButton(action: onClose)
+            }
+        })
+    }
+
     private func head(_ title: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            // The trailing controls stand on the middle of the face and the two lines beside it.
-            HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
-                TranscriberPaneHeader(title: title, subtitle: facts, subtitleLines: 2,
-                                      titleFont: titleFont, titleSize: titleSize, leading: leading,
-                                      accessory: { if let badge { TranscriberBadge(text: badge) } })
-                    .help(title)
-                Spacer(minLength: 0)
-                if let headAccessory {
-                    headAccessory
-                }
-                if let onClose {
-                    Button(action: onClose) { TranscriberIcon(.x, size: TranscriberTheme.glyphSmall) }
-                        .buttonStyle(.transcriberIcon(size: .regular))
-                        .help("Close")
-                        .accessibilityLabel("Close")
-                }
-            }
+            // The close control stands on the title line, so the facts under it take the
+            // full width of the pane head.
+            TranscriberPaneHeader(title: title, subtitle: facts,
+                                  trailing: headTrailing, trailingOnTitleLine: true, subtitleLines: 2,
+                                  titleFont: titleFont, titleSize: titleSize, leading: leading,
+                                  accessory: { if let badge { TranscriberBadge(text: badge) } })
+                .help(title)
             Group {
                 if topHeight > 0 {
                     top().padding(.top, TranscriberTheme.spacing4)
@@ -133,6 +140,20 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
                 GeometryReader { proxy in
                     Color.clear.preference(key: TranscriberDetailPaneTopHeightKey.self, value: proxy.size.height)
                 }
+            }
+            if actionsAtTop, !actions.isEmpty {
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    ForEach(actions) { action in
+                        Button(action: action.run) {
+                            TranscriberButtonLabel(action.title, leading: action.symbol)
+                        }
+                        .buttonStyle(.transcriber(action.kind, size: .regular))
+                        .disabled(!action.isEnabled)
+                        .help(action.title)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.top, TranscriberTheme.spacing12)
             }
         }
         .padding(.horizontal, TranscriberTheme.spacing20)
@@ -160,11 +181,11 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
 
 extension TranscriberDetailPane where Leading == EmptyView, Top == EmptyView {
     init(title: String?, facts: String? = nil, badge: String? = nil, storedWidth: CGFloat? = nil,
-         actions: [TranscriberDetailPaneAction] = [], onClose: (() -> Void)? = nil, headAccessory: AnyView? = nil,
+         actions: [TranscriberDetailPaneAction] = [], actionsAtTop: Bool = false, onClose: (() -> Void)? = nil, headAccessory: AnyView? = nil,
          titleFont: Font? = nil, titleSize: CGFloat = TranscriberStep.text15,
          @ViewBuilder content: @escaping () -> Content, @ViewBuilder empty: @escaping () -> Empty) {
         self.init(title: title, facts: facts, badge: badge, titleFont: titleFont, titleSize: titleSize,
-                  storedWidth: storedWidth, actions: actions, onClose: onClose, headAccessory: headAccessory,
+                  storedWidth: storedWidth, actions: actions, actionsAtTop: actionsAtTop, onClose: onClose, headAccessory: headAccessory,
                   leading: { EmptyView() }, top: { EmptyView() }, content: content, empty: empty)
     }
 }

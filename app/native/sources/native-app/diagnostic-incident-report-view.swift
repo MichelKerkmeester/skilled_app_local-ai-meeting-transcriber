@@ -9,7 +9,7 @@ struct DiagnosticIncidentReportView: View {
     let incident: DiagnosticIncident
     let onOpenIssue: () -> Void
     let onDismiss: () -> Void
-    @Environment(\.zoomPresentingContentSize) private var presentingContentSize
+    @PresentingWindowSize private var presentingContentSize
 
     private var isManualReport: Bool {
         incident.kind == .manualReport

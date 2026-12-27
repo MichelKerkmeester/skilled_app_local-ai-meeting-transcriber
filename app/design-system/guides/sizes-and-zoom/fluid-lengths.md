@@ -27,7 +27,6 @@ How page lengths follow their container and how the whole app follows the main w
 | `sidePanel` | 284 to 344 | 30 percent |
 | `blockColumn` | 160 to 180 | 20 percent |
 | `exampleColumn` | 284 to 344 | 37.5 percent |
-| `dayHours` | 320 to 440 | 43 percent |
 
 - The older `cardGap` name is a deprecated alias of `fluidCardGap`.
 

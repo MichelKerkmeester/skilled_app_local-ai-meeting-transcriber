@@ -108,7 +108,8 @@ struct TranscriberSearchFieldKeys {
 }
 
 /// A search field drawn behind a magnifying glass, with a clear button at its trailing edge while
-/// it holds text. A bare field sits at the list's 14 point size and shows focus with its caret
+/// it holds text. A faced field holds the button inside its face, so the box keeps its width. A
+/// bare field sits at the list's 14 point size and shows focus with its caret
 /// alone. A boxed field fills a sheet or popover and strokes the shared focus ring. Escape empties
 /// the field, then gives the keyboard back. A picker field takes the `keys` form, whose Up, Down,
 /// Return and Escape drive its list while an input method keeps its own keys. A screen that must
@@ -215,6 +216,18 @@ struct TranscriberSearchField: View {
         self.size = size
     }
 
+    private var showsClear: Bool { TranscriberSearchFieldLogic.showsClearButton(text: text) }
+
+    /// A faced field holds its clear button inside the face. A bare field has no face to hold
+    /// it, so its button stands beside the field.
+    private var clearInsideFace: Bool { showsClear && chrome != .bare }
+
+    private var insideClearButton: AnyView? {
+        clearInsideFace
+            ? AnyView(TranscriberSearchClearButton(action: clear, showsPlain: showsPlainClearButton))
+            : nil
+    }
+
     @ViewBuilder
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing6) {
@@ -225,7 +238,8 @@ struct TranscriberSearchField: View {
                     .focused(isFocused)
                     .focusEffectDisabled()
                     .transcriberPickerField(placeholder, value: text, isFocused: isFocused.wrappedValue,
-                                       leadingSymbol: "magnifyingglass", font: font.font,
+                                       leadingSymbol: "magnifyingglass", trailingAccessory: insideClearButton,
+                                       font: font.font,
                                        accessibilityLabel: accessibilityLabel, chrome: chrome,
                                        leadingSymbolSize: leadingSymbolSize,
                                        shortPlaceholder: shortPlaceholder, size: size)
@@ -242,7 +256,8 @@ struct TranscriberSearchField: View {
                     .focused(isFocused)
                     .focusEffectDisabled()
                     .transcriberPickerField(placeholder, value: text, isFocused: isFocused.wrappedValue,
-                                       leadingSymbol: "magnifyingglass", font: font.font,
+                                       leadingSymbol: "magnifyingglass", trailingAccessory: insideClearButton,
+                                       font: font.font,
                                        accessibilityLabel: accessibilityLabel, chrome: chrome,
                                        leadingSymbolSize: leadingSymbolSize,
                                        shortPlaceholder: shortPlaceholder, size: size)
@@ -257,7 +272,7 @@ struct TranscriberSearchField: View {
                     .lineLimit(1)
                     .fixedSize()
             }
-            if TranscriberSearchFieldLogic.showsClearButton(text: text) {
+            if showsClear && chrome == .bare {
                 TranscriberSearchClearButton(action: clear, showsPlain: showsPlainClearButton)
             }
         }

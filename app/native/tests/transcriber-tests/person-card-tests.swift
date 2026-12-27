@@ -128,6 +128,8 @@ struct PersonPanelFactsTests {
         #expect(PersonPanelLogic.line(openTasks: 1, notes: taskNotes) == PeopleCopy.Panel.openTasksLine(1))
         #expect(PersonPanelLogic.line(openTasks: 0, notes: taskNotes) == "Kept the second layout")
         #expect(PersonPanelLogic.line(openTasks: 0, notes: "Plain words") == nil)
+        #expect(PersonPanelLogic.line(openTasks: 0,
+            notes: "## Summary\n***\nWords.\n\n## Decisions\n- Kept the second layout") == "Kept the second layout")
         #expect(PersonPanelLogic.openTasksLine(12) == PeopleCopy.Panel.openTasksLine(12))
     }
 

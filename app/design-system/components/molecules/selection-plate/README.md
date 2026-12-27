@@ -153,6 +153,7 @@ The filled plate behind a selected or hovered keyboard list row.
 ### Parts
 
 - [Action panel](../../organisms/action-panel/README.md)
+- [Disclosure](../disclosure/README.md)
 - [Editable table](../../organisms/editable-table/README.md)
 - [Folder tree row](../../organisms/folder-tree-row/README.md)
 

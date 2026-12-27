@@ -93,6 +93,42 @@ Every picture of the [Chat](../README.md) page, drawn from invented data.
 
 `52-quill-answer.png`
 
+## Chat 1 history
+
+![chat 1 history](chat-1-history.png)
+
+`chat-1-history.png`
+
+## Chat 1
+
+![chat 1](chat-1.png)
+
+`chat-1.png`
+
+## Chat 2
+
+![chat 2](chat-2.png)
+
+`chat-2.png`
+
+## Chat 3
+
+![chat 3](chat-3.png)
+
+`chat-3.png`
+
+## Chat no meetings
+
+![chat no meetings](chat-no-meetings.png)
+
+`chat-no-meetings.png`
+
+## Chat start narrow
+
+![chat start narrow](chat-start-narrow.png)
+
+`chat-start-narrow.png`
+
 ## Context menu chat
 
 ![context menu chat](context-menu-chat.png)

@@ -28,7 +28,7 @@ Every common task in one short command, with `/transcriber:doctor` to check the 
 | [`/transcriber:recap`](./transcriber/recap.md) | Daily or weekly recap |
 | [`/transcriber:actions`](./transcriber/actions.md) | Open action items per owner |
 | [`/transcriber:file`](./transcriber/file.md) | Files new meetings by your rules |
-| [`/transcriber:folders`](./transcriber/folders.md) | Reviews the folder structure |
+| [`/transcriber:folders`](./transcriber/folders.md) | Reviews the folder structure and proposes changes |
 | [`/transcriber:improve`](./transcriber/improve.md) | Checks and fixes one meeting |
 | [`/transcriber:resummarize`](./transcriber/resummarize.md) | Regenerates many summaries |
 | [`/transcriber:vocabulary`](./transcriber/vocabulary.md) | Finds misheard words |

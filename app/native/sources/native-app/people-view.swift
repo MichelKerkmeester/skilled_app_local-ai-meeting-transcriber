@@ -55,7 +55,6 @@ struct PeopleView: View {
     @Environment(DashboardSidebarPresentation.self) private var dashboardSidebar: DashboardSidebarPresentation?
     /// Shared with the dashboard, which draws the bottom edge of the list.
     let chrome: MeetingsListChrome
-    @Environment(\.zoomPresentingContentSize) private var presentingContentSize
     @Environment(\.meetingsListOpenPanel) private var openPanelOnAppear
     @Environment(\.peopleInitialSelection) private var initialSelection
     @Environment(\.peopleInitialEdit) private var initialEdit
@@ -1618,8 +1617,7 @@ struct PeopleView: View {
             }
         }
         .padding(TranscriberTheme.spacing24)
-        .frame(minWidth: reviewSheetMinimum.width, idealWidth: reviewSheetIdeal.width,
-               minHeight: reviewSheetMinimum.height, idealHeight: reviewSheetIdeal.height)
+        .modifier(PeopleSettingsSheetFrame())
         .background(TranscriberTheme.backgroundBase)
         .environment(\.transcriberSettingDefinitions, presentationCatalog.definitions(for: controller))
     }
@@ -1781,30 +1779,9 @@ struct PeopleView: View {
         }
     }
 
-    /// The review sheet's minimum and ideal sizes, capped to the window that presents it and to the
-    /// screen. The bases are in unzoomed points.
-    private var reviewSheetMinimum: CGSize {
-        TranscriberZoomWindowSizing.sheetContentSize(base: CGSize(width: 480, height: 420),
-                                                factor: TranscriberTheme.zoom.factor,
-                                                screen: NSScreen.main?.visibleFrame.size,
-                                                presenting: presentingContentSize)
-    }
-
-    private var reviewSheetIdeal: CGSize {
-        TranscriberZoomWindowSizing.sheetContentSize(base: CGSize(width: 560, height: 520),
-                                                factor: TranscriberTheme.zoom.factor,
-                                                screen: NSScreen.main?.visibleFrame.size,
-                                                presenting: presentingContentSize)
-    }
-
     private var reviewSheet: some View {
         // Every phase of the review ends in its own footer, so the sheet adds no button.
-        // It is as high as its content, so one meeting leaves no empty room and a long list stops
-        // at the ideal height with its header and footer in view.
-        let largest = PeopleReviewSheetLayout.largest(ideal: reviewSheetIdeal, presenting: presentingContentSize)
-        return PeopleReviewSheetLayout(width: largest.width,
-                                       minimumHeight: rem(PeopleReviewSheetLayout.minimumHeight),
-                                       maximumHeight: largest.height) {
+        PeopleReviewSheetFrame {
             SpeakerBackfillReviewView(controller: controller, onCancel: { sheets.close() })
         }
         .background(TranscriberTheme.backgroundBase)
@@ -1915,6 +1892,47 @@ struct PeopleSheetFlow: Equatable {
         guard presented == nil, let next = pending else { return }
         pending = nil
         presented = next
+    }
+}
+
+/// The minimum and ideal sizes of the People sheets, capped to the window that presents them and to
+/// the screen. The bases are in unzoomed points.
+@MainActor
+private enum PeopleSheetSize {
+    static func minimum(window: CGSize?) -> CGSize { capped(CGSize(width: 480, height: 420), window: window) }
+    static func ideal(window: CGSize?) -> CGSize { capped(CGSize(width: 560, height: 520), window: window) }
+
+    private static func capped(_ base: CGSize, window: CGSize?) -> CGSize {
+        TranscriberZoomWindowSizing.sheetContentSize(base: base, factor: TranscriberTheme.zoom.factor,
+                                                screen: NSScreen.main?.visibleFrame.size, presenting: window)
+    }
+}
+
+/// Reads the window in a body of its own. The closure that makes a sheet is no body, so a size read
+/// there would stay as it was when the sheet opened.
+private struct PeopleSettingsSheetFrame: ViewModifier {
+    @PresentingWindowSize private var window
+
+    func body(content: Content) -> some View {
+        let minimum = PeopleSheetSize.minimum(window: window), ideal = PeopleSheetSize.ideal(window: window)
+        content.frame(minWidth: minimum.width, idealWidth: ideal.width,
+                      minHeight: minimum.height, idealHeight: ideal.height)
+    }
+}
+
+/// The review sheet is as high as its content, so one meeting leaves no empty room and a long list
+/// stops at the ideal height with its header and footer in view.
+private struct PeopleReviewSheetFrame<Content: View>: View {
+    @ViewBuilder let content: Content
+    @PresentingWindowSize private var window
+
+    var body: some View {
+        let largest = PeopleReviewSheetLayout.largest(ideal: PeopleSheetSize.ideal(window: window), presenting: window)
+        PeopleReviewSheetLayout(width: largest.width,
+                                minimumHeight: rem(PeopleReviewSheetLayout.minimumHeight),
+                                maximumHeight: largest.height) {
+            content
+        }
     }
 }
 

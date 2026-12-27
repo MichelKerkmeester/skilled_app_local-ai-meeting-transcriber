@@ -1,6 +1,6 @@
 ---
 title: "MUE-261 -- Agent terminal"
-description: "This scenario checks the Terminal page for MUE-261: the recorded meeting list beside the shell, a drag that inserts a number without running it, the permanent notice on every face, a shell that starts only on an explicit click, and private mode ending a running shell and hiding the Terminal row."
+description: "This scenario checks the Terminal page for MUE-261: the recorded meeting list beside the shell, a drag that inserts a number without running it, the permanent notice on the shell faces, a shell that starts only on an explicit click, and private mode ending a running shell while the Terminal row stands in the sidebar."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the Terminal page of the main window. The page must show the recorded meetings beside the shell, a permanent notice that names the provider, transcriber-cli, the agent folder and what the agent probably and cannot do, on its start face, its running face and its disabled face. No shell may start before the operator clicks Start. Dragging a meeting into a running shell must insert only its number, with no newline, so nothing runs until the operator presses Return. While private mode is on, a running shell must end, the page must show its disabled message and the Terminal row must disappear from the sidebar. Switching private mode off must bring the row and the start face back.
+This scenario checks the Terminal page of the main window. The page must show the recorded meetings beside the shell, a permanent notice that names the provider, transcriber-cli, the agent folder and what the agent probably and cannot do, on its start face and its running face. No shell may start before the operator clicks Start. Dragging a meeting into a running shell must insert only its number, with no newline, so nothing runs until the operator presses Return. While private mode is on, a running shell must end and the page must show why no shell runs with Turn Privacy off and Open Mistral settings. The Terminal row must stay in the sidebar. Switching private mode off must bring the start face back.
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 - Feature ID: MUE-261
 - Feature Name: Agent terminal
 - Scenario Title: Agent terminal
-- Scenario Objective: Confirm that the meeting list stands beside the shell, a drag inserts only a number and runs nothing, the notice stays visible on every face, no shell starts before Start, and private mode ends a running shell, shows the disabled message and hides the Terminal row until private mode is switched off.
+- Scenario Objective: Confirm that the meeting list stands beside the shell, a drag inserts only a number and runs nothing, the notice stays visible on the shell faces, no shell starts before Start, and private mode ends a running shell and shows why no shell runs while the Terminal row stands until private mode is switched off.
 - Exact Prompt: `I want a terminal page that tells me plainly what the agent can read, starts only when I ask, lets me drag a meeting number into the shell without running it, and stops when I turn private mode on.`
 
 ### Exact Command Sequence
@@ -60,9 +60,9 @@ Preconditions:
 - Step 9: the Agent tab still shows its start face with **Start shell** and **Opens a shell in the agent folder. You choose which agent to run.** Preparing the folder alone never starts a shell.
 - Step 10: the Shell tab shows the same plain shell with its earlier output, because switching tabs keeps each process.
 - Step 11: the Privacy switch is lit.
-- Step 12: every tab's shell has ended, the whole page shows **Privacy mode is on** with **Terminal is unavailable. Turn Privacy mode off with the switch on Meetings.** and the **Show Privacy switch** button instead of the list and the shells, no setup or Start control remains in the tab order, the notice is still visible, and the **Terminal** row has disappeared from the sidebar.
+- Step 12: every tab's shell has ended. The whole page shows **Terminal is off while Privacy is on** with **A shell can read files and send them outside the app.** and the buttons **Turn Privacy off** and **Open Mistral settings** instead of the list and the shells. No setup or Start control remains in the tab order and no New tab button stands in the page bar. The **Terminal** row still stands selected in the sidebar.
 - Step 13: the Privacy switch is no longer lit.
-- Step 14: the **Terminal** row is back in the sidebar and the page shows the list and the start faces again with the notice.
+- Step 14: the page shows the list and the start faces again with the notice and the **Terminal** row still stands in the sidebar.
 
 ### Evidence
 
@@ -70,8 +70,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the list stands beside the shell, a drag inserts only the number or the quoted title and runs nothing, the notice is visible on the start face, the running face and the disabled face, no shell starts before Start is clicked, each tab keeps its process, private mode ends every running shell and hides the Terminal row, and switching private mode off brings the row and the start faces back.
-- FAIL when a drag inserts a hash, a newline or more than the number or title, when the notice is missing on any face, a shell starts before Start is clicked, private mode leaves a shell running or the Terminal row visible, or the row and the start faces do not return after private mode is switched off.
+- PASS when the list stands beside the shell, a drag inserts only the number or the quoted title and runs nothing, the notice is visible on the start face and the running face, no shell starts before Start is clicked, each tab keeps its process, private mode ends every running shell while the Terminal row stands, and switching private mode off brings the start faces back.
+- FAIL when a drag inserts a hash, a newline or more than the number or title, when the notice is missing on the start face or the running face, a shell starts before Start is clicked, private mode leaves a shell running or the Terminal row missing, or the start faces do not return after private mode is switched off.
 
 ### Failure Triage
 

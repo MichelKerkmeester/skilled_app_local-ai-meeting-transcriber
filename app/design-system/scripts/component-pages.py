@@ -79,6 +79,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import posixpath
 import re
 import sys
@@ -696,7 +697,6 @@ HAND_TOKEN_MEANINGS: dict[str, str] = {
     "RecordingIndicatorStyleMetrics.capsuleHeight": "The height of the at-rest preview capsule.",
     "RecordingIndicatorStyleMetrics.capsuleWidth": "The width of the at-rest preview capsule.",
     "RecordingIndicatorStyleMetrics.housingSize": "The size of the camera housing in the preview field.",
-    "RecordingIndicatorStyleMetrics.labelColumnWidth": "The width of the style label column in the picker.",
     "RecordingIndicatorStyleMetrics.listeningFontSize": "The font size of the listening words in the preview.",
     "RecordingIndicatorStyleMetrics.notchRadius": "The corner radius of the notch bar in the preview.",
     "RecordingIndicatorStyleMetrics.previewFieldSize": "The size of a style preview field.",
@@ -706,12 +706,12 @@ HAND_TOKEN_MEANINGS: dict[str, str] = {
     "RecordingIndicatorStyleMetrics.recordingCapsuleHeight": "The height of the recording preview capsule.",
     "RecordingIndicatorStyleMetrics.recordingCapsuleWidth": "The width of the recording preview capsule.",
     "RecordingIndicatorStyleMetrics.rowDetailFontSize": "The font size of a style row detail line.",
-    "RecordingIndicatorStyleMetrics.rowHeight": "The height of a style picker row.",
-    "RecordingIndicatorStyleMetrics.rowRadius": "The corner radius of a style picker row.",
     "RecordingIndicatorStyleMetrics.rowTitleFontSize": "The font size of a style row title.",
-    "RecordingIndicatorStyleMetrics.selectedBorderWidth": "The border width of the selected style row.",
     "SettingsFormMetrics.cardHeadingBottomSpacing": "The spacing below a settings card heading.",
-    "SettingsFormMetrics.cardHeadingInset": "The inset of a settings card heading.",
+    "SettingsFormMetrics.cardHeadingInset": "How far a settings form heading stands inside its hairline.",
+    "SettingsFormMetrics.formLineInset": "How far a settings form hairline stands in from the column edge.",
+    "SettingsFormMetrics.formRowInset": "How far settings form row text stands in from its hairline.",
+    "SettingsFormMetrics.formTextInset": "How far settings form text and controls stand in from the column edge.",
     "SettingsFormMetrics.cardRowInset": "The inset of a settings card row.",
     "SettingsFormMetrics.headingTopSpacing": "The spacing above a settings form heading.",
     "SettingsFormMetrics.skeletonBarHeight": "The height of a settings skeleton bar.",
@@ -2657,6 +2657,59 @@ def token_style_problems(sources_root: Path) -> list[str]:
 # ───────────────────────────────────────────────────────────────
 
 
+COMPONENT_SHOTS = "app/assets/screenshots/components"
+
+
+def overview_gaps(root: Path, components: list[Component], apply: bool) -> list[str]:
+    """Component pictures missing from the index or the contact sheet.
+
+    The catalog tests ask for both, and a new component is easily filed without them.
+    With `apply` the missing row and tile are written, so a check finds nothing after it.
+    """
+    index_path = root / COMPONENT_SHOTS / "index.md"
+    sheet_path = root / COMPONENT_SHOTS / "contact-sheet.html"
+    if not (index_path.is_file() and sheet_path.is_file()):
+        return []
+    index, sheet = index_path.read_text(), sheet_path.read_text()
+    problems: list[str] = []
+    for component in components:
+        gallery = component.gallery
+        picture = root / COMPONENT_SHOTS / "dark" / f"{gallery}.png"
+        if not gallery or not picture.exists():
+            continue
+        if f"| {gallery} |" not in index:
+            numbers = [int(n) for n in re.findall(r"^\| (\d+) \|", index, re.M)]
+            folder = os.path.relpath(picture.resolve(), root.resolve() / COMPONENT_SHOTS)
+            row = (
+                f"| {max(numbers, default=0) + 1} | {gallery} | {component.name} "
+                f"| `{SWIFT_SOURCES}/{component.file_dir}/{component.slug}.md` | `{SWIFT_SOURCES}/{component.file}` | [dark]({folder}) |"
+            )
+            lines = index.split("\n")
+            head = f"## Tier {component.tier}"
+            start = lines.index(head) if head in lines else 0
+            end = next((n for n in range(start + 1, len(lines)) if lines[n].startswith("## ")), len(lines))
+            last = max(n for n in range(start, end) if re.match(r"\| \d+ \|", lines[n]))
+            lines.insert(last + 1, row)
+            if apply:
+                index = "\n".join(lines)
+            problems.append(f"{gallery}: no row in {COMPONENT_SHOTS}/index.md")
+        if f'src="dark/{gallery}.png"' not in sheet:
+            tile = (
+                f'<div class="tile"><div class="name">{component.name} · {gallery}</div>'
+                f'<img src="dark/{gallery}.png" alt="{gallery}"></div>\n'
+            )
+            if apply:
+                at = sheet.rindex("</div>\n</body>")
+                sheet = sheet[:at] + tile + sheet[at:]
+            problems.append(f"{gallery}: no tile in {COMPONENT_SHOTS}/contact-sheet.html")
+    if apply and problems:
+        index_path.write_text(index)
+        sheet_path.write_text(sheet)
+        print(f"filed {len(problems)} overview entries")
+        return []
+    return problems
+
+
 def resolve(value: str | None, default: Path) -> Path:
     """Resolve an option path against the current directory."""
     return Path(value).resolve() if value else default
@@ -2761,6 +2814,7 @@ def main(argv: list[str] | None = None) -> int:
     pages = run_apply(targets) if args.apply else run_check(targets)
     links = folders.main(["--root", str(root), mode]) if standard else 0
     style = token_style_problems(sources_root) if standard else []
+    style += overview_gaps(root, components, args.apply) if standard else []
     for problem in style:
         print(problem)
     return max(links, pages, 1 if style else 0)

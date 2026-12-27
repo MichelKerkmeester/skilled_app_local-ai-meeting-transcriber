@@ -103,7 +103,7 @@ struct TranscriptCleanupPromptsManagerView: View {
     let controller: TranscriberController
     let onClose: () -> Void
     private let forcesNameFocus: Bool
-    @Environment(\.zoomPresentingContentSize) private var presentingContentSize
+    @PresentingWindowSize private var presentingContentSize
 
     @State private var isCreatingPrompt: Bool
     @State private var editingPromptID: String?

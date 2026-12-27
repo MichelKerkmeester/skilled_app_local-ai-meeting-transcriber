@@ -109,13 +109,13 @@ The Meetings column also leaves whenever the Name column is narrower than an unn
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/people-view.swift` | Handler | line 50: PeopleView draws the page bar with its scope, the table, the panel beside or over it and the dialogs, and publishes the action bar |
-| `native/sources/native-app/people-view.swift` | Handler | line 632: tableColumn draws the header, the pinned and the named groups, the rows and the footnote under them |
-| `native/sources/native-app/people-view.swift` | Handler | line 941: submitEdit saves an edited name through the store or says why it cannot |
-| `native/sources/native-app/people-view.swift` | Handler | line 1190: play plays or stops the selected row's voice on Space or its play button |
-| `native/sources/native-app/people-view.swift` | Handler | line 231: content lays the table and the panel side by side, or the panel over the page |
-| `native/sources/native-app/people-view.swift` | Handler | line 1326: itemActions lists the panel actions of a person or an unnamed voice, which a right click offers too |
-| `native/sources/native-app/people-view.swift` | Handler | line 1602: settingsSheet holds the row that opens the switches in Settings, the review, the calibration and the voice data |
-| `native/sources/native-app/people-view.swift` | Handler | line 1713: lastReviewRow draws "Undo last review" once a review finished and shows the caption of an undo that failed |
+| `native/sources/native-app/people-view.swift` | Handler | line 631: tableColumn draws the header, the pinned and the named groups, the rows and the footnote under them |
+| `native/sources/native-app/people-view.swift` | Handler | line 940: submitEdit saves an edited name through the store or says why it cannot |
+| `native/sources/native-app/people-view.swift` | Handler | line 1189: play plays or stops the selected row's voice on Space or its play button |
+| `native/sources/native-app/people-view.swift` | Handler | line 230: content lays the table and the panel side by side, or the panel over the page |
+| `native/sources/native-app/people-view.swift` | Handler | line 1325: itemActions lists the panel actions of a person or an unnamed voice, which a right click offers too |
+| `native/sources/native-app/people-view.swift` | Handler | line 1601: settingsSheet holds the row that opens the switches in Settings, the review, the calibration and the voice data |
+| `native/sources/native-app/people-view.swift` | Handler | line 1711: lastReviewRow draws "Undo last review" once a review finished and shows the caption of an undo that failed |
 | `native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 16: DesignReviewExperimentalTests covers the empty People starting points, unnamed meeting route, hidden chips and keyboard focus contract |
 | `native/sources/native-app/people-table-layout.swift` | Shared | line 60: PeopleTable holds the columns and the order they give way in, the sort, the cell words and the keys |
 | `native/sources/native-app/people-table-layout.swift` | Shared | line 637: PeopleTableWidthMemory keeps the measured cells of the table between the steps of a window resize, keyed by the rows, the open edit, the day, the zoom and the font, so a step that changes none of them only shares the new width out |
@@ -144,10 +144,10 @@ The Meetings column also leaves whenever the Name column is narrower than an unn
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1375: recentContact counts the meetings of the last 30 days and how many of them included each person |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1406: personTime reads the recorded length and the speaking seconds of one person in 30 days |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1483: setManualEmail stores, replaces or clears the hand-set email of a person |
-| `native/sources/native-app/people-view.swift` | Handler | line 952: store saves a typed email or keeps the field open with the format error |
+| `native/sources/native-app/people-view.swift` | Handler | line 951: store saves a typed email or keeps the field open with the format error |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1521: renamePerson stores a new name and refuses an empty, taken or Contacts name |
 | `native/sources/native-app/sidebar-order.swift` | Shared | line 29: SidebarOrder keeps the saved order that decides where "People" sits |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1464: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1469: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | Routes the "People" destination to `PeopleView` and draws its action bar |
 
 ### Validation And Tests

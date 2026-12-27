@@ -5423,7 +5423,7 @@ private struct DocumentColumn: ViewModifier {
 /// faces before the title is cut. A head so narrow that its date line wraps stands the people at the
 /// end of the date and the length, which is the middle of its lines, and the title takes the whole
 /// width. One set of views in every form, so the title keeps the keyboard while the page changes.
-private struct MeetingHeaderBlock: Layout {
+struct MeetingHeaderBlock: Layout {
     let gap: CGFloat
     /// Only a narrow page folds the people for the sake of the title.
     let collapsesPeople: Bool
@@ -5442,16 +5442,14 @@ private struct MeetingHeaderBlock: Layout {
         var peopleProposal = ProposedViewSize.unspecified
     }
 
-    struct Cache {
-        var width: CGFloat?
-        var plan: Plan?
-    }
+    /// No plan is kept between passes. A size pass and its placement each measure the parts as
+    /// they stand, so the height the parent gets and the places the parts get cannot come from
+    /// different widths or forms.
+    struct Cache {}
 
     func makeCache(subviews: Subviews) -> Cache { Cache() }
 
-    func updateCache(_ cache: inout Cache, subviews: Subviews) {
-        cache = Cache()
-    }
+    func updateCache(_ cache: inout Cache, subviews: Subviews) {}
 
     private func measure(width: CGFloat, _ subviews: Subviews) -> Plan? {
         guard subviews.count == 5 else { return nil }
@@ -5510,20 +5508,11 @@ private struct MeetingHeaderBlock: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
         let width = proposal.replacingUnspecifiedDimensions().width
         guard width.isFinite, let plan = measure(width: width, subviews) else { return .zero }
-        cache.width = width
-        cache.plan = plan
         return CGSize(width: width, height: max(plan.title.height + plan.meta.height, plan.people.height))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
-        let plan: Plan
-        if let cached = cache.plan, let cachedWidth = cache.width, abs(cachedWidth - bounds.width) <= 0.5 {
-            plan = cached
-        } else if let measured = measure(width: bounds.width, subviews) {
-            plan = measured
-        } else {
-            return
-        }
+        guard let plan = measure(width: bounds.width, subviews) else { return }
         subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.minY), anchor: .topLeading,
                           proposal: ProposedViewSize(width: plan.titleWidth, height: nil))
         subviews[1].place(at: CGPoint(x: bounds.minX, y: bounds.minY + plan.title.height), anchor: .topLeading,

@@ -172,9 +172,7 @@ struct TerminalPageView: View {
         VStack(spacing: 0) {
             pageBar
             if appState.privateMode {
-                AgentTerminalContentNoticeView()
-                AgentTerminalDisabledView(stillRunning: anySessionStillRunning,
-                                          onShowPrivacySwitch: showPrivacySwitch)
+                privateFace
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 GeometryReader { proxy in
@@ -210,7 +208,7 @@ struct TerminalPageView: View {
             TranscriberActionBar(
                 title: TerminalCopy.Page.title,
                 titleSymbol: DashboardTab.terminal.barSymbol,
-                secondaryLabel: TerminalCopy.Page.newTab,
+                secondaryLabel: appState.privateMode ? nil : TerminalCopy.Page.newTab,
                 secondaryShortcut: Self.newTabShortcut,
                 secondaryEnabled: !appState.privateMode,
                 onSecondary: addTab,
@@ -417,11 +415,55 @@ struct TerminalPageView: View {
         return TerminalDropDelegate(session: session) { id in byID[id] }
     }
 
-    /// The Privacy switch stands on the Meetings page, so the button opens the main window there.
-    /// It changes nothing: only the person turns private mode off.
-    private func showPrivacySwitch() {
-        controller.showMeetingsHome()
-        controller.openHistoryWindow(tab: .meetings)
+    /// The face of the page while Privacy is on. It names why no shell runs and offers the two
+    /// ways onward. The words and the buttons stay separate elements, so VoiceOver and Tab
+    /// reach each button on its own. A shell that had to be ended is named under the line.
+    private var privateFace: some View {
+        TranscriberEmptyState(symbol: "eye.slash", title: TerminalCopy.Page.privateTitle,
+                              detail: privateDetail) {
+            VStack(spacing: TranscriberTheme.spacing4) {
+                Button(action: turnPrivacyOff) {
+                    TranscriberButtonLabel(TerminalCopy.Page.turnPrivacyOff)
+                }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+                .fixedSize()
+                Button(action: openMistralSettings) {
+                    Text(TerminalCopy.Page.openMistralSettings)
+                        .font(TranscriberTheme.callout())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                }
+                .buttonStyle(.transcriber(.quiet, size: .regular))
+                .fixedSize()
+            }
+        }
+        .padding(.horizontal, TranscriberTheme.pageInset)
+        .transcriberEmptyPlacement()
+        .background(TranscriberTheme.backgroundBase)
+        .accessibilityIdentifier("terminal.page.private")
+    }
+
+    private var privateDetail: String {
+        anySessionStillRunning
+            ? TerminalCopy.Page.privateDetail + "\n" + AgentTerminalScreenPolicy.stillRunningMessage
+            : TerminalCopy.Page.privateDetail
+    }
+
+    /// Turning Privacy off takes the same path as the Privacy switch, so the mode, the saved
+    /// preference and the paused services change together. The switch carries no confirmation,
+    /// so this button carries none either.
+    private func turnPrivacyOff() {
+        controller.setPrivateMode(false)
+        AccessibilityNotification.Announcement(
+            TranscriberPrivacyLogic.announcement(isOn: false)).post()
+    }
+
+    /// The Privacy mode row stands in the Mistral group of the Dictation settings pane, so the
+    /// button opens that pane at the row. The Privacy pane holds the permissions of macOS and
+    /// no Privacy mode row.
+    private func openMistralSettings() {
+        controller.openSettings(.pane(.dictation),
+                                anchor: SettingsSearchIndex.anchor(SettingsCopy.Mistral.privacyTitle),
+                                source: "Terminal")
     }
 }
 

@@ -38,7 +38,7 @@ The semantic colour, type and layout roles every screen and part reads.
 | `textTertiary` | Metadata, placeholder words and quiet text. |
 | `textPlaceholder` | The prompt inside an empty field. It is `textTertiary`, so there is no fourth gray. |
 | `textReading` | Long text a person reads, such as notes and answers. |
-| `textRow` | The words of a dense row under its title. |
+| `textRow` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `textSelection` | The plate behind selected text. A fill, never an ink. |
 
 ### Accent and state colours

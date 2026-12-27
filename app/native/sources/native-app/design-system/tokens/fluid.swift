@@ -44,6 +44,10 @@ struct TranscriberFluidLength: Equatable {
 
     /// The side margin of a page of cards or a form: 16 up to a page of 400, 24 from 600.
     static let pageGutter = TranscriberFluidLength(minimum: 16, share: 0.04, maximum: 24)
+    /// The page width in points on screen from which the page gutter stands at its largest.
+    static func gutterStandsFrom(factor: CGFloat = TranscriberTheme.zoom.factor) -> CGFloat {
+        (pageGutter.maximum / pageGutter.share * factor).rounded(.up) + 1
+    }
     /// The gap between two cards: 12 up to a page of 444, 16 from 593.
     static let fluidCardGap = TranscriberFluidLength(minimum: 12, share: 0.027, maximum: 16)
     /// The gap between two columns of a page: 16 up to a page of 533, 24 from 800.
@@ -60,9 +64,6 @@ struct TranscriberFluidLength: Equatable {
     static let exampleColumn = TranscriberFluidLength(minimum: TranscriberBrowserMetrics.compactPreview,
                                                       share: 0.375,
                                                       maximum: TranscriberBrowserMetrics.preview)
-    /// The hour column of a day page beside its cards: 320 points up to a page of about 744, then a
-    /// share of the page to 440.
-    static let dayHours = TranscriberFluidLength(minimum: 320, share: 0.43, maximum: 440)
 }
 
 private struct TranscriberPageWidthKey: EnvironmentKey {
@@ -70,7 +71,9 @@ private struct TranscriberPageWidthKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-    /// The width of the enclosing page container in points on screen, or zero outside one.
+    /// The width of the enclosing page container in points on screen, or zero outside one. A container
+    /// says no more than `TranscriberFluidLength.gutterStandsFrom`, the width from which the page
+    /// gutter that is read from it stands still.
     var transcriberPageWidth: CGFloat {
         get { self[TranscriberPageWidthKey.self] }
         set { self[TranscriberPageWidthKey.self] = newValue }
@@ -78,14 +81,15 @@ extension EnvironmentValues {
 }
 
 /// Publishes the container's width to its content. The container takes the whole width it is
-/// offered before it is measured, so the lengths inside it cannot feed the measure back, and the
-/// value changes only when the width crosses a whole point.
+/// offered before it is measured, so the lengths inside it cannot feed the measure back. The value
+/// changes only when the width crosses a whole point, and on a wide page not at all, because a new
+/// inherited value wakes every part of the page.
 private struct TranscriberPageWidthReader: ViewModifier {
     @State private var width: CGFloat = 0
 
     func body(content: Content) -> some View {
         content
-            .environment(\.transcriberPageWidth, width)
+            .environment(\.transcriberPageWidth, min(width, TranscriberFluidLength.gutterStandsFrom()))
             .frame(maxWidth: .infinity)
             .onGeometryChange(for: CGFloat.self) { $0.size.width.rounded(.down) } action: { width = $0 }
     }

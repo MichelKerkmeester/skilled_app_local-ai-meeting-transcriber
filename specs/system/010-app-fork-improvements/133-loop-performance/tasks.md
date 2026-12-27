@@ -40,7 +40,7 @@ contextType: "general"
 ## Phase 2: Implementation
 
 - [x] T002 Round 1: research by workers, a second look at each finding, at most three repairs, each with a test that fails without it, a review, the suites, then the measure (`B/rounds/001/result.json`). Verify: the record names kept and dropped with before and after. Evidence: three kept, none dropped, landed on 24 December.
-- [ ] T003 Further rounds until the end (rounds 2 to 7 are done, fourteen kept), each on the same method as round 1 (`B/run/rounds.tsv`). Verify: two rounds in a row gain less than the bar, or the loop stands capped or no_progress.
+- [ ] T003 Further rounds until the end (rounds 2 to 9 are done, twenty three kept; rounds 8 and 9 were held from 25 December and landed written again inside the layout of 27 December, proved by counters in tests, with no new drag measure), each on the same method as round 1 (`B/run/rounds.tsv`). Verify: two rounds in a row gain less than the bar, or the loop stands capped or no_progress.
 <!-- /ANCHOR:phase-2 -->
 
 ---

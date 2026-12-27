@@ -1,6 +1,6 @@
 # Event card
 
-One meeting or event on a timeline, with its length bar and one trailing action.
+One meeting or event on a timeline, and as a coloured line in a calendar grid or row.
 
 ![Event card gallery](event-card.png)
 
@@ -17,7 +17,8 @@ One meeting or event on a timeline, with its length bar and one trailing action.
 ### Use it for
 
 - One event of a day on an hour axis.
-- A timeline view or a calendar day, with the host laying out its start and lanes.
+- A timeline view or a calendar day, week or month, with the host laying out its start and lanes.
+- The week timeline on top of Meetings, in the row form.
 
 ## Anatomy
 
@@ -27,15 +28,51 @@ One meeting or event on a timeline, with its length bar and one trailing action.
 | Meta line | Host-composed parts at `metadata`, 11 points, in part tone with tabular digits | No |
 | Length bar | A foot bar at `barHeight`, 3 points | Yes |
 | Action | A primary button at regular size with an optional symbol | Yes |
+| Line | A coloured line at the leading edge over the full height of a grid or row form | Grid and row forms |
+| Time | The range, then the start, then nothing, at `metadata` with tabular digits | Grid and row forms |
+| People and folder | Labelled lines under the title, whole or not at all | Grid form, tall |
+| Second column | The summary or last time words with the open task count | Split arrangement |
 
 - Title, meta line and meta parts sit at `spacing2`.
 - Each meta part takes its own tone.
-- Padding is 8 leading, 4 trailing, 4 vertical.
+- Padding is 8 leading, 4 trailing, 4 vertical on the card form.
 - The foot bar clips at the corners and hides on nil or zero `barWidth`.
 - The action's whole label stays as the title truncates.
 - The host sets width, height and bar width.
 
+### Line forms
+
+- A line form takes plain values and no page model. The host passes the width it measured in unzoomed points, the line colour, the inks, and the level its height holds.
+- A time stands whole as its range, then as its start, then not at all. A title breaks between words only.
+- On a short line the range stands only beside the whole title. Without room for both, the start stands and the title takes the room.
+- Without room for the start beside the first word, the title stands alone.
+- A row time stands from its coloured line by the same room as grid text.
+- A split block shares one time column width and one trailing action slot across its rows. Its second column starts at the fixed share in `splitLeftShare`.
+
 ## Variants
+
+### Form
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `card` | A plate with a meta line and a length bar | A timeline strip |
+| `grid` | A coloured leading line, no plate at rest, stacked or split | A calendar day or week block |
+| `row` | One line with its start time and title | A calendar month line or a timeline row |
+
+### Arrangement
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `stacked` | The time over the title in a narrow column | A week block |
+| `split` | A fixed time column, the title, then a second column | A wide day block |
+
+### Text level
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `short` | The time and the title on one line | A block under two lines tall |
+| `medium` | The time range over the title with its people | A block holding two lines |
+| `tall` | The title with its people and its folder | A block holding three lines |
 
 ### Tone
 
@@ -54,6 +91,7 @@ One meeting or event on a timeline, with its length bar and one trailing action.
 | Selected | `surfaceSelected` face, `borderStrong` edge |
 
 - A live card keeps its edge when selected.
+- A line form stands clear at rest with its coloured line alone. Hover takes the quiet plate and choice takes the stronger plate with its edge.
 
 ## Behaviour
 
@@ -77,6 +115,9 @@ One meeting or event on a timeline, with its length bar and one trailing action.
 ## Properties
 
 <!-- component-pages:properties:start -->
+<details>
+<summary><b>All 34 properties</b></summary>
+
 | Property | Type | Default | Meaning |
 |---|---|---|---|
 | `title` | `String` | - | The title shown. |
@@ -86,17 +127,42 @@ One meeting or event on a timeline, with its length bar and one trailing action.
 | `tone` | `TranscriberEventCardTone` | `.recorded` | The tone the part takes. |
 | `isSelected` | `Bool` | `false` | Whether the part stands selected. |
 | `action` | `TranscriberEventCardAction?` | `nil` | The trailing action, such as Join or Stop. Nil leaves the card to selection alone. |
+| `form` | `TranscriberEventCardForm` | `.card` | The form the card takes. The card form is the default, so a host that names no form keeps the timeline card it has. |
+| `arrangement` | `TranscriberEventCardArrangement` | `.stacked` | How a grid block arranges its text, stacked in a narrow column or split wide. |
+| `lineColor` | `Color?` | `nil` | The colour of the line at the leading edge of a line form, such as a folder colour. |
+| `timeRangeText` | `String?` | `nil` | The whole time range, such as "14:00 to 14:45". It stands whole or gives way to the start. |
+| `startText` | `String?` | `nil` | The start time alone, such as "14:00", or "Now" for a meeting that stands at this moment. |
+| `availableWidth` | `CGFloat` | `0` | The width the host measures for the block, in unzoomed points. Zero draws without a measure, so the range and the whole title stand. |
+| `textLevel` | `TranscriberEventCardTextLevel` | `.tall` | How much text a grid block shows at its height. |
+| `titleLines` | `Int` | `1` | How many lines the title may take in a grid block. |
+| `titleFont` | `Font?` | `nil` | The title type when a host needs a step from the form default. |
+| `titleTextSize` | `CGFloat` | `TranscriberStep.text12` | The title size and weight the fitting rules measure with. |
+| `titleTextWeight` | `NSFont.Weight` | `.semibold` | - |
+| `peopleNames` | `[String]` | `[]` | The first names of the people, in order. They stand whole or not at all. |
+| `folderText` | `String?` | `nil` | The folder name of the meeting, when it holds one. |
+| `secondaryLabel` | `String?` | `nil` | A word before the summary sentence, such as Last time. It stands only with its sentence. |
+| `secondaryText` | `String?` | `nil` | The summary sentence of a recorded meeting, or the last time words of a coming one. |
+| `taskText` | `String?` | `nil` | The open task count in words, such as "3 open tasks". |
+| `timeColumnWidth` | `CGFloat` | `0` | The width of the time column of a split block, in unzoomed points. Every block of a day shares one width, so every title starts on one edge. |
+| `actionReserveWidth` | `CGFloat` | `0` | The width of the trailing action slot of a split block, in unzoomed points. The slot stands in every row a host reserves it in, action or none, so the second column never moves when the action comes and goes. |
+| `titleInk` | `Color?` | `nil` | The inks of a line form. Nil takes the primary ink of the title and the row ink of the time. |
+| `timeInk` | `Color?` | `nil` | - |
+| `helpText` | `String?` | `nil` | The tooltip of a line form, such as the title with its folder. |
+| `forceHover` | `Bool` | `false` | Draws the hover plate without a pointer, for a gallery or a picture. |
 | `accessibilityLabel` | `String?` | `nil` | What VoiceOver reads for the card as one element. |
 | `accessibilityActions` | `[TranscriberEventCardAccessibilityAction]` | `[]` | The card's actions beside its default, such as its primary action read in words and a capture mode switch the card face has no room for. |
 | `onSelect` | `() -> Void` | `{}` | Called when the reader chooses. |
 | `onActivate` | `() -> Void` | `{}` | Called when the part is activated. |
+| `onAccessibilityActivate` | `(() -> Void)?` | `nil` | The spoken default, when a host separates it from the activated action a double click runs. |
+
+</details>
 <!-- component-pages:properties:end -->
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 23 tokens</b></summary>
+<summary><b>All 33 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -113,16 +179,26 @@ One meeting or event on a timeline, with its length bar and one trailing action.
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
+| `captionSemibold` | `fontSize 12 px, fontWeight 600` | The captionSemibold type role at 12 points with semibold weight. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row. |
+| `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 | `TranscriberEventCardMetrics.barHeight` | `3` | The height of the length bar along the foot. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
-| `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `liveBorderAlpha` | `0.45` | The strength of the edge of a meeting, day or week block that is live now. |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
 | `upcomingWash` | `0.08` | The wash a meeting still to come takes over its fill. |
 | `liveWash` | `0.08` | The wash a meeting in progress takes over its fill. |
+| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
+| `TranscriberEventCardMetrics.lineWidth` | `3` | The width of the line at the leading edge of a line form. |
+| `glyphSmall` | `14 px` | A glyph in menus and rows. |
+| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
+| `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
+| `TranscriberEventCardMetrics.splitLeftShare` | `0.42` | The share of a wide block the title column takes before the second column starts. |
+| `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
+| `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
 
 </details>
 <!-- component-pages:tokens:end -->
@@ -132,6 +208,9 @@ One meeting or event on a timeline, with its length bar and one trailing action.
 <!-- component-pages:where-used:start -->
 ### Screens
 
+- Calendar month screen: `calendar-month-view.swift`
+- Calendar screen: `calendar-page-view.swift`
+- Calendar week screen: `calendar-week-view.swift`
 - Components screen: `design-system/components-screen.swift`
 - Meetings timeline screen: `meetings-timeline-view.swift`
 

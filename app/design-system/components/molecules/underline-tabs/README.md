@@ -29,7 +29,7 @@ The underlined tab row of a page header or pane.
 | Slot | Holds | Optional |
 |---|---|---|
 | Tab label | A 14 point medium title | No |
-| Badge | A `metadata` plate after the title | Yes |
+| Badge | A `metadata` plate after the title, or a plain dimmer count with `badgeStyle` plain | Yes |
 | Key cap | A `TranscriberShortcutHint` for the shortcut | Yes |
 | Indicator | A 2 point `accent` line at the selected tab's bottom | No |
 
@@ -38,6 +38,7 @@ The underlined tab row of a page header or pane.
 - The selected tab draws a 2 point `accent` underline over `listHairline`.
 - The key cap is full strength on the selected tab and dimmer on the others. A narrow row leaves caps out.
 - A badge is `metadata` on `surfacePrimary` at `cornerTiny`, with a `surfaceBorder` hairline and `spacing4` by `spacing2` padding.
+- With `badgeStyle` plain, the count is a caption number in `textTertiary` with no plate. A chooser uses it so the count never competes with the row titles.
 - A badge or key cap never changes the label weight.
 
 ## States
@@ -97,6 +98,7 @@ The underlined tab row of a page header or pane.
 | `accessibilityLabel` | `String` | - | The spoken name for the part. |
 | `title` | `(Option) -> String` | - | The title for a tab, by option. |
 | `badge` | `(Option) -> String?` | `{ _ in nil }` | A small plate after the title, such as the count of the Sources tab. Nil draws none. |
+| `badgeStyle` | `TranscriberUnderlineTabBadgeStyle` | `.plate` | The plain style counts a chooser's things without a plate competing with the row titles. |
 | `accessibilityTitle` | `((Option) -> String)?` | `nil` | What VoiceOver reads for a tab when it differs from the drawn title, such as whether a terminal tab's shell is running. Nil reads the title. |
 | `shortcut` | `(Option) -> TranscriberShortcut?` | `{ _ in nil }` | The keyboard shortcut for the part. |
 | `showsKeyCaps` | `Bool` | `true` | A narrow row leaves the key caps out. The tooltip still names each key. |
@@ -153,4 +155,8 @@ The underlined tab row of a page header or pane.
 ### Parts
 
 - [Page bar](../page-bar/README.md)
+
+### Other files
+
+- Meeting chat scope picker file: `meeting-chat-scope-picker.swift`
 <!-- component-pages:where-used:end -->

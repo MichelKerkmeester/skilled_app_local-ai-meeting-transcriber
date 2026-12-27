@@ -191,7 +191,8 @@ package enum CustomMeetingTemplateCodec {
                         icon: icon,
                         skeleton: skeleton,
                         summary: importedTemplate.summary ?? template.summary,
-                        origin: template.origin
+                        origin: importedTemplate.origin ?? template.origin,
+                        commandLineCreatedAt: importedTemplate.commandLineCreatedAt ?? template.commandLineCreatedAt
                     )
                     updatedNames.append(template.name)
                     updatedCount += 1
@@ -206,7 +207,8 @@ package enum CustomMeetingTemplateCodec {
                         icon: importedTemplate.icon,
                         skeleton: skeleton,
                         summary: importedTemplate.summary,
-                        origin: importedTemplate.origin
+                        origin: importedTemplate.origin,
+                        commandLineCreatedAt: importedTemplate.commandLineCreatedAt
                     )
                 )
                 addedCount += 1
@@ -250,6 +252,8 @@ package enum CustomMeetingTemplateCodec {
         let icon: String?
         let skeleton: String?
         let description: String?
+        let origin: CustomMeetingTemplate.Origin?
+        let commandLineCreatedAt: String?
 
         enum CodingKeys: String, CodingKey {
             case name
@@ -257,6 +261,8 @@ package enum CustomMeetingTemplateCodec {
             case icon
             case skeleton
             case description
+            case origin
+            case commandLineCreatedAt
         }
 
         init(from decoder: Decoder) throws {
@@ -264,6 +270,9 @@ package enum CustomMeetingTemplateCodec {
             name = try container.decode(String.self, forKey: .name)
             icon = try container.decodeIfPresent(String.self, forKey: .icon)
             skeleton = try container.decodeIfPresent(String.self, forKey: .skeleton)
+            // An origin this build does not know reads as none, so a newer file still loads.
+            origin = (try? container.decodeIfPresent(String.self, forKey: .origin)).flatMap { $0.flatMap(CustomMeetingTemplate.Origin.init(rawValue:)) }
+            commandLineCreatedAt = try? container.decodeIfPresent(String.self, forKey: .commandLineCreatedAt)
             // Older files have none, and a description that is no text never fails the file.
             description = try? container.decodeIfPresent(String.self, forKey: .description)
             if let prompt = try container.decodeIfPresent(String.self, forKey: .prompt) {
@@ -288,6 +297,8 @@ package enum CustomMeetingTemplateCodec {
         let icon: String
         let skeleton: String?
         let description: String?
+        let origin: CustomMeetingTemplate.Origin?
+        let commandLineCreatedAt: String?
 
         init(_ template: CustomMeetingTemplate) {
             self.name = template.name
@@ -295,6 +306,8 @@ package enum CustomMeetingTemplateCodec {
             self.icon = template.icon
             self.skeleton = MeetingTemplateSkeletonValidator.normalized(template.skeleton)
             self.description = CustomMeetingTemplate.normalizedSummary(template.summary)
+            self.origin = template.origin
+            self.commandLineCreatedAt = template.commandLineCreatedAt
         }
     }
 
@@ -304,7 +317,9 @@ package enum CustomMeetingTemplateCodec {
             prompt: entry.prompt,
             icon: entry.icon ?? MeetingTemplates.customIconFallback,
             skeleton: entry.skeleton,
-            summary: entry.description
+            summary: entry.description,
+            origin: entry.origin,
+            commandLineCreatedAt: entry.commandLineCreatedAt
         )
     }
 

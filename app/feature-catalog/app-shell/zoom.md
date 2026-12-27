@@ -58,7 +58,7 @@ The menu bar menu, the notch pill, the floating indicators, the floating transcr
 
 The main window's minimum content size is 520 by 600 points at 100 percent. At a larger level `TranscriberZoomWindowSizing.contentSize` multiplies it by the factor and caps each side at 90 percent of the visible screen, and the minimum never drops below the base. When the window is smaller than the new minimum it grows to it, keeps its top edge and stays on the visible screen. The window applies the rule again when it moves to another screen. The onboarding window and the recent history window follow the same level and the same rule.
 
-A sheet or popover the main window opens is capped by `sheetContentSize` at 90 percent of the screen and at the window's own content size, which the dashboard publishes as `zoomPresentingContentSize`, so a zoomed sheet never hangs over the edge of its window. It never drops below its size at 100 percent.
+A sheet or popover the main window opens is capped by `sheetContentSize` at 90 percent of the screen and at the window's own content size, which the dashboard hands down as `presentingContentSize`, so a zoomed sheet never hangs over the edge of its window. It never drops below its size at 100 percent.
 
 ---
 
@@ -77,8 +77,8 @@ A sheet or popover the main window opens is capped by `sheetContentSize` at 90 p
 | `native/sources/native-app/app-delegate.swift` | Handler | line 38: followsWindowWidth is enabled before the main window opens |
 | `native/sources/native-app/zoom.swift` | Shared | line 224: TranscriberZoomWindowSizing scales a window minimum and caps it at 90 percent of the screen |
 | `native/sources/native-app/zoom.swift` | Shared | line 241: sheetContentSize caps a zoomed sheet at the screen share and at the presenting window |
-| `native/sources/native-app/dashboard-root-view.swift` | Shared | line 129: zoomPresentingContentSize carries the main window's content size to its sheets |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 726: pinnedFooterMinimumHeight is the column height below which the sidebar scrolls as one |
+| `native/sources/native-app/dashboard-root-view.swift` | Shared | line 144: presentingContentSize carries the main window's content size to its sheets |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 731: pinnedFooterMinimumHeight is the column height below which the sidebar scrolls as one |
 | `native/sources/native-app/design-system/tokens/chat-theme.swift` | Shared | line 34: metric maps a design size of the message bubble to the host's zoomed size |
 | `native/sources/native-app/design-system/tokens/theme.swift` | Shared | TranscriberMetrics scales the type, spacing, corner, control-height and icon tokens by the zoom factor |
 | `native/sources/native-app/design-system/tokens/theme.swift` | Shared | controlSize steps a native control through the control sizes |
@@ -87,7 +87,7 @@ A sheet or popover the main window opens is capped by `sheetContentSize` at 90 p
 | `native/sources/native-app/recent-history-window-controller.swift` | Handler | line 283: reportContentWidth passes the main window's content width to the zoom model |
 | `native/sources/native-app/agent-terminal-view.swift` | Handler | line 127: applyZoom resizes the terminal font and keeps the view and its shell |
 | `native/sources/native-app/insights-share-view.swift` | Handler | line 161: InsightsShareCard draws the exported card at fixed sizes |
-| `native/sources/native-app/notes-block-editor.swift` | Handler | line 631: scale restyles the notes editor at the live zoom factor while keeping its text, selection and undo stack |
+| `native/sources/native-app/notes-block-editor.swift` | Handler | line 649: scale restyles the notes editor at the live zoom factor while keeping its text, selection and undo stack |
 | `native/sources/native-app/floating-meeting-transcript-panel.swift` | Handler | line 461: transcriberZoomExempt keeps the floating transcript panel at 100 percent |
 
 ### Validation And Tests

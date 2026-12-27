@@ -274,27 +274,32 @@ struct SidebarView: View {
         }
     }
 
+    /// A quiet row like Search under it. The plate comes with the pointer, so nothing in the sidebar
+    /// stands out while no meeting runs.
     private var startMeetingButton: some View {
         let busy = appState.isMeetingRecording || appState.isMeetingStarting
         return Button {
             onDestinationChosen()
             controller.startMeetingFromCurrentPage()
         } label: {
-            HStack(spacing: TranscriberTheme.spacing6) {
+            HStack(spacing: TranscriberTheme.spacing8) {
                 TranscriberIcon(.microphone, size: TranscriberTheme.glyphMedium)
+                    .frame(width: isCollapsed ? nil : sidebarIconColumnWidth)
                 if !isCollapsed {
-                    Text(TranscriberCreationActions.newMeetingTitle).font(TranscriberTheme.captionMedium()).lineLimit(1)
+                    Text(TranscriberCreationActions.newMeetingTitle).font(TranscriberTheme.callout()).lineLimit(1)
                     Spacer(minLength: 0)
                     TranscriberShortcutHint(shortcut: MeetingsBottomEdge.newMeetingShortcut)
                 }
             }
+            .foregroundStyle(busy ? TranscriberTheme.textTertiary : TranscriberTheme.textRow)
             .padding(.horizontal, isCollapsed ? 0 : sidebarRowHorizontalPadding)
             // The rail's target is that of its other items.
             .frame(width: isCollapsed ? SidebarViewMetrics.railItem.width : nil)
             .frame(maxWidth: isCollapsed ? nil : .infinity,
                    minHeight: isCollapsed ? TranscriberTheme.largeControlHeight : TranscriberTheme.controlHeight)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriber(.primary))
+        .buttonStyle(SidebarRowButtonStyle())
         .disabled(busy)
         .help("\(TranscriberCreationActions.newMeetingTitle) (\(MeetingsBottomEdge.newMeetingShortcut.label))")
         .accessibilityLabel(TranscriberCreationActions.newMeetingTitle)
@@ -428,7 +433,7 @@ struct SidebarView: View {
                 appState.globalSearchPresented = true
             } label: {
                 TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphMedium)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .frame(width: SidebarViewMetrics.railItem.width, height: SidebarViewMetrics.railItem.height)
             }.buttonStyle(SidebarRowButtonStyle()).help(SidebarShortcuts.searchHelp(on: appState.selectedTab))
                 .accessibilityLabel(SidebarShortcuts.searchLabel)
@@ -529,7 +534,7 @@ struct SidebarView: View {
             Group {
                 TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphLarge)
             }
-                .foregroundStyle(appState.selectedTab == tab ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
+                .foregroundStyle(appState.selectedTab == tab ? TranscriberTheme.accentText : TranscriberTheme.textRow)
                 .frame(width: SidebarViewMetrics.railItem.width, height: SidebarViewMetrics.railItem.height)
                 .background(Color.clear)
                 .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
@@ -840,7 +845,7 @@ struct SidebarView: View {
                     TranscriberShortcutHint(shortcut: shortcut)
                 }
             }
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .padding(.horizontal, sidebarRowHorizontalPadding)
             .frame(height: sidebarRowHeight)
             .frame(maxWidth: .infinity)
@@ -910,11 +915,11 @@ struct SidebarView: View {
                 } label: {
                     HStack(spacing: 0) {
                         TranscriberIcon(.userSound, size: TranscriberTheme.glyphMedium)
-                            .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
+                            .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textRow)
                             .frame(width: sidebarIconColumnWidth)
                         Text("Meetings")
                             .font(TranscriberTheme.callout())
-                            .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                            .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
                             .lineLimit(1)
                             .fixedSize()
                             .padding(.leading, TranscriberTheme.spacing6)
@@ -1096,7 +1101,7 @@ struct SidebarView: View {
             Color.clear
                 .frame(width: SidebarTreeLayout.iconLeading(depth: depth), height: TranscriberTheme.hairline)
             TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphMedium)
-                .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
+                .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textRow)
                 .frame(width: sidebarIconColumnWidth)
             // 13 point like the other sidebar rows; the count takes only its own width at the
             // trailing edge, so a folder name keeps its room in the 196 point column.
@@ -1132,7 +1137,7 @@ struct SidebarView: View {
         HStack(spacing: 0) {
             Text(label)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background { nameProbe(for: .folder(id), name: label, font: TranscriberTheme.nativeCallout) }
@@ -1480,11 +1485,11 @@ struct SidebarView: View {
                 Group {
                     TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphMedium)
                 }
-                    .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
+                    .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textRow)
                     .frame(width: sidebarIconColumnWidth, height: sidebarIconColumnWidth, alignment: .center)
                 Text(label)
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                    .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
                 Spacer(minLength: 0)
                 rowAccessory(tab)
             }
@@ -1534,11 +1539,11 @@ struct SidebarView: View {
             } label: {
                 HStack(spacing: 0) {
                     TranscriberStoredIcon(symbol: DashboardTab.settings.sidebarIcon, size: TranscriberTheme.glyphMedium)
-                        .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
+                        .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textRow)
                         .frame(width: rem(SidebarUpdateRowLogic.iconColumnWidth), height: rem(SidebarUpdateRowLogic.iconColumnWidth), alignment: .center)
                     Text(DashboardTab.settings.sidebarLabel)
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                        .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
                         .padding(.leading, rem(SidebarUpdateRowLogic.rowGap))
@@ -1584,7 +1589,7 @@ struct SidebarView: View {
             openSettingsFromSidebar()
         } label: {
             TranscriberStoredIcon(symbol: DashboardTab.settings.sidebarIcon, size: TranscriberTheme.glyphLarge)
-                .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
+                .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textRow)
                 .frame(width: SidebarViewMetrics.railItem.width, height: SidebarViewMetrics.railItem.height)
                 .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         }
@@ -1610,7 +1615,7 @@ struct SidebarView: View {
 
     /// Chat opens the separate chat window rather than a page, so the library stays where it was.
     /// Terminal opens its own page in the main window, with the meeting list beside the shell.
-    /// Private mode hides the Terminal row, because the terminal is off while it is on.
+    /// The row stands in every mode. The page says why no shell runs while private mode is on.
     @ViewBuilder
     private var chatWindowItems: some View {
         sidebarItem(tab: .meetingChat, icon: DashboardTab.meetingChat.sidebarIcon, label: DashboardTab.meetingChat.sidebarLabel)
@@ -1892,6 +1897,8 @@ struct FilingNoticeBar: View {
 extension PerformanceCounters.Name {
     /// The sidebar's body ran, rebuilding its rows.
     static let sidebarBodyRuns = PerformanceCounters.Name(rawValue: "sidebarBodyRuns")
+    /// The sidebar name tip preference combined one value, walking the subtree it reads.
+    static let sidebarNameTipReduces = PerformanceCounters.Name(rawValue: "sidebarNameTipReduces")
 }
 
 // MARK: - SIDEBAR NAME TIP
@@ -1924,6 +1931,7 @@ struct SidebarNameTipKey: PreferenceKey {
     static let defaultValue: SidebarNameTip? = nil
 
     static func reduce(value: inout SidebarNameTip?, nextValue: () -> SidebarNameTip?) {
+        PerformanceCounters.count(.sidebarNameTipReduces)
         value = value ?? nextValue()
     }
 }

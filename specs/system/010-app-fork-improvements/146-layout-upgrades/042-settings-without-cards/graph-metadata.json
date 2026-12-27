@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/042-settings-without-cards",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/042-settings-without-cards",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [
+      {
+        "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/023-settings-grouped-cards",
+        "reason": "Imported from legacy graph-metadata.json",
+        "source": "legacy"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/026-shortcuts-in-row",
+        "reason": "Imported from legacy graph-metadata.json",
+        "source": "legacy"
+      }
+    ],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "settings without cards",
+      "phase 42 settings without cards",
+      "settings without cards plan",
+      "settings without cards tasks",
+      "settings without cards acceptance criteria",
+      "settings without cards goal",
+      "settings without cards implementation summary"
+    ],
+    "key_topics": [
+      "settings",
+      "without",
+      "cards",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "panes"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/tests/transcriber-tests/settings-section-list-tests.swift",
+      "app/native/sources/native-app/design-system/organisms/setting-row.swift",
+      "app/native/sources/native-app/settings-view.swift",
+      "app/native/sources/native-app/about-view.swift",
+      "app/native/sources/native-app/settings-section-list.swift",
+      "app/native/sources/native-app/settings-page.swift",
+      "app/native/sources/native-app/shortcuts-view.swift",
+      "app/native/sources/native-app/design-system/molecules/disclosure.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+      "scripts/checks/convention_check.py"
+    ],
+    "entities": [],
+    "causal_summary": "The settings panes draw each group in a raised card in the card form style",
+    "created_at": "2026-12-26T06:52:13Z",
+    "last_save_at": "2026-12-27T18:02:12.615Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:73f7c434d59a8fac9f5294dac29017a20ccfe2573b42ddf6c52d984837230e34",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "fe26b06c7b2bd719bc31cdd299f35abb33f36b8978ce79066aa6634d8b2aa503",
+      "plan.md": "163a317d50acbfcf60e23216b82e246ed11f8752eb97ca06a93a2dda2048634d",
+      "tasks.md": "dfc6584a37a8697c66290282878c0d353e63fbe9daa24a17bd2e5a71349b3e5d",
+      "implementation-summary.md": "f286ae71796f1cfe641111d5607a43cdfa72467e75b1acd25223444f1872090e"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

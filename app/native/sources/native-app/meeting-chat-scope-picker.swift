@@ -6,10 +6,6 @@ import SwiftUI
 import TranscriberCore
 
 struct MeetingChatScopePicker: View {
-    /// The sheet and the height of its meeting list.
-    private static let sheetWidth: CGFloat = 580
-    private static let meetingListHeight: CGFloat = 240
-
     let scope: MeetingChatScope
     let folders: [MeetingFolder]
     let meetings: [MeetingChatSourceChoice]
@@ -26,6 +22,9 @@ struct MeetingChatScopePicker: View {
     @State private var typedStart: TranscriberTypedDate?
     @State private var typedEnd: TranscriberTypedDate?
     @State private var refusedTyping = false
+    @PresentingWindowSize private var presentingContentSize
+    private var windowWidth: CGFloat? { presentingContentSize?.width }
+    private var windowHeight: CGFloat? { presentingContentSize?.height }
     private var dateBounds: ClosedRange<Date> { MeetingChatScopePolicy.dateBounds(meetings: meetings) }
     /// The range as leaving the field would commit it: the day still being typed wins and moves the
     /// other one when they cross. Nil when the typed text cannot be read.
@@ -79,7 +78,7 @@ struct MeetingChatScopePicker: View {
                     Toggle(isOn: Binding(get: { selected.contains(meeting.id) }, set: { if $0 { selected.insert(meeting.id) } else { selected.remove(meeting.id) } })) {
                         VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) { Text(meeting.title).font(TranscriberTheme.calloutMedium()).foregroundStyle(TranscriberTheme.textPrimary).lineLimit(1); Text(TranscriberDateFormatting.listDateTime(meeting.startDate)).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary) }
                     }.toggleStyle(ZoomedCheckboxStyle(showsLabel: true))
-                }.frame(height: rem(Self.meetingListHeight))
+                }.frame(height: rem(ChatPageScopeLogic.sheetListHeight(windowHeight: windowHeight, scale: TranscriberTheme.zoom.factor)))
             }
             Toggle(ChatCopy.ScopePicker.dateRange, isOn: $datesEnabled).toggleStyle(ZoomedCheckboxStyle(showsLabel: true)).disabled(meetings.isEmpty)
             if datesEnabled {
@@ -123,7 +122,8 @@ struct MeetingChatScopePicker: View {
             }
         }
         .font(TranscriberTheme.callout())
-        .padding(TranscriberTheme.spacing24).frame(width: rem(Self.sheetWidth))
+        .padding(TranscriberTheme.spacing24)
+            .frame(width: rem(ChatPageScopeLogic.sheetWidth(windowWidth: windowWidth, scale: TranscriberTheme.zoom.factor)))
         .background(TranscriberTheme.backgroundBase)
         .onAppear {
             switch scope.selection { case .all: mode = 0; case .folder(let id): mode = 1; folderID = id; case .meetings(let ids): mode = 2; selected = Set(ids) }
@@ -132,5 +132,270 @@ struct MeetingChatScopePicker: View {
             end = bounded(scope.endDateExclusive.map { $0.addingTimeInterval(-1) } ?? Date())
             if start > end { start = end }
         }
+    }
+}
+
+/// The chooser's three kinds of thing a scope can hold.
+enum ChatScopeChooserTab: String, CaseIterable, Identifiable {
+    case meetings, folders, people
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .meetings: ChatCopy.ScopePicker.meetingsTab
+        case .folders: ChatCopy.ScopePicker.foldersTab
+        case .people: ChatCopy.ScopePicker.peopleTab
+        }
+    }
+    var searchPlaceholder: String {
+        switch self {
+        case .meetings: ChatCopy.ScopePicker.searchMeetings
+        case .folders: ChatCopy.ScopePicker.searchFolders
+        case .people: ChatCopy.ScopePicker.searchPeople
+        }
+    }
+}
+
+/// One person a chooser can check, with the meetings that name them.
+struct ChatScopeChooserPerson: Identifiable {
+    var name: String
+    var meetingIDs: [Int64]
+    var id: String { name }
+}
+
+/// The in-window chooser for the start page scope row. It stands inside the window
+/// under the row that opened it, its list scrolls inside the height the caller
+/// gives it, and every toggle writes the stored scope at once through the same
+/// setter the sheet picker uses. A folder or a person stands for the meetings it
+/// holds, as the stored scope allows no other shape.
+struct MeetingChatScopeChooser: View {
+    let scope: MeetingChatScope
+    let folders: [MeetingFolder]
+    let meetings: [MeetingChatSourceChoice]
+    let people: [ChatScopeChooserPerson]
+    let onChange: (MeetingChatScope) -> Void
+    let onClose: () -> Void
+
+    @State private var tab: ChatScopeChooserTab = .meetings
+    @State private var query = ""
+    /// The row under the pointer, so its plate answers and the chosen rows keep theirs.
+    @State private var hoveredRow: String? = nil
+    @FocusState private var queryFocused: Bool
+    @Environment(\.transcriberForcedInteractionState) private var forced
+
+    private var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private func matches(_ text: String) -> Bool {
+        trimmedQuery.isEmpty || text.localizedCaseInsensitiveContains(trimmedQuery)
+    }
+
+    private var shownMeetings: [MeetingChatSourceChoice] { meetings.filter { matches($0.title) } }
+    private var shownFolders: [MeetingFolder] { folders.filter { matches($0.name) } }
+    private var shownPeople: [ChatScopeChooserPerson] { people.filter { matches($0.name) } }
+
+    private var footerCount: String {
+        scope.selection == .all
+            ? ChatCopy.ScopePicker.allMeetings
+            : ChatCopy.ScopePicker.selectedCount(ChatPageScopeLogic.chooserSelectionCount(scope: scope, choices: meetings))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                TranscriberSearchField(tab.searchPlaceholder, text: $query, isFocused: $queryFocused,
+                                       accessibilityLabel: ChatCopy.ScopePicker.search,
+                                       onEmptyEscape: onClose)
+                Button(action: onClose) {
+                    TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
+                }
+                .buttonStyle(.transcriberIcon(size: .regular))
+                .help("Close")
+                .accessibilityLabel("Close")
+            }
+            .padding(.horizontal, TranscriberTheme.spacing16)
+            .padding(.top, TranscriberTheme.spacing12)
+            TranscriberUnderlineTabs(options: ChatScopeChooserTab.allCases, selection: $tab,
+                                     accessibilityLabel: ChatCopy.ScopePicker.scopeChooser,
+                                     title: { $0.title }, badge: tabCount, badgeStyle: .plain)
+                .padding(.horizontal, TranscriberTheme.spacing16)
+                .padding(.top, TranscriberTheme.spacing4)
+            chooserList
+            HStack(spacing: TranscriberTheme.spacing8) {
+                Text(footerCount)
+                    .font(TranscriberTheme.font(.caption))
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .monospacedDigit()
+                Spacer(minLength: TranscriberTheme.spacing8)
+                Button { clearSelection() } label: { TranscriberButtonLabel(ChatCopy.ScopePicker.clear) }
+                    .buttonStyle(.transcriber(.quiet, size: .compact))
+                    .disabled(scope.selection == .all)
+            }
+            .padding(.horizontal, TranscriberTheme.spacing16)
+            .padding(.vertical, TranscriberTheme.spacing8)
+            .overlay(alignment: .top) {
+                TranscriberDivider(orientation: .horizontal)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+        .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+        .overlay(
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+                .stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
+                .allowsHitTesting(false))
+        .onChange(of: tab) { _, _ in query = "" }
+        .onAppear { queryFocused = true }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(ChatCopy.ScopePicker.scopeChooser)
+    }
+
+    private func tabCount(_ tab: ChatScopeChooserTab) -> String? {
+        switch tab {
+        case .meetings: "\(meetings.count)"
+        case .folders: "\(folders.count)"
+        case .people: "\(people.count)"
+        }
+    }
+
+    private func clearSelection() {
+        var next = scope
+        next.selection = .all
+        onChange(next)
+    }
+
+    @ViewBuilder
+    private var chooserList: some View {
+        List {
+            switch tab {
+            case .meetings:
+                if shownMeetings.isEmpty { emptyRow }
+                ForEach(shownMeetings) { meeting in meetingRow(meeting) }
+            case .folders:
+                if shownFolders.isEmpty { emptyRow }
+                ForEach(shownFolders) { folder in folderRow(folder) }
+            case .people:
+                if shownPeople.isEmpty { emptyRow }
+                ForEach(shownPeople) { person in personRow(person) }
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(TranscriberTheme.backgroundRaised)
+    }
+
+    private var emptyRow: some View {
+        Text(ChatCopy.ScopePicker.noResults)
+            .font(TranscriberTheme.font(.caption))
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .frame(minHeight: TranscriberTheme.controlHeight, alignment: .leading)
+            .listRowSeparator(.hidden)
+            .listRowInsets(rowInsets)
+    }
+
+    /// One edge pair for every row, meeting the search field and the foot at the
+    /// same inset, with the row height the control height plus its top and bottom.
+    private var rowInsets: EdgeInsets {
+        EdgeInsets(top: TranscriberTheme.spacing5, leading: TranscriberTheme.spacing16,
+                   bottom: TranscriberTheme.spacing5, trailing: TranscriberTheme.spacing16)
+    }
+
+    private func rowPlate(id: String, checked: Bool) -> Color {
+        if checked { return TranscriberTheme.surfaceSelected }
+        return hoveredRow == id || forced == .hover ? TranscriberTheme.backgroundHover : Color.clear
+    }
+
+    private func meetingChecked(_ id: Int64) -> Bool {
+        if case .meetings(let ids) = scope.selection { return ids.contains(id) }
+        return false
+    }
+
+    private func meetingRow(_ meeting: MeetingChatSourceChoice) -> some View {
+        let checked = meetingChecked(meeting.id)
+        let rowID = "meeting-\(meeting.id)"
+        return Toggle(isOn: Binding(
+            get: { checked },
+            set: { _ in onChange(ChatPageScopeLogic.togglingMeeting(meeting.id, scope: scope, choices: meetings)) })) {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                Text(meeting.title)
+                    .font(TranscriberTheme.callout())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                Spacer(minLength: TranscriberTheme.spacing8)
+                Text(TranscriberDateFormatting.listDateTime(meeting.startDate))
+                    .font(TranscriberTheme.font(.caption))
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .monospacedDigit()
+                    .lineLimit(1)
+            }
+            .frame(minHeight: TranscriberTheme.controlHeight)
+        }
+        .toggleStyle(ZoomedCheckboxStyle(showsLabel: true))
+        .listRowBackground(rowPlate(id: rowID, checked: checked))
+        .listRowSeparator(.hidden)
+        .listRowInsets(rowInsets)
+        .onHover { hovering in hoveredRow = hovering ? rowID : nil }
+    }
+
+    private func folderRow(_ folder: MeetingFolder) -> some View {
+        let checked = ChatPageScopeLogic.isFolderChecked(folder.id, scope: scope, choices: meetings)
+        let count = meetings.filter { $0.folderID == folder.id }.count
+        let rowID = "folder-\(folder.id)"
+        return Toggle(isOn: Binding(
+            get: { checked },
+            set: { _ in onChange(ChatPageScopeLogic.togglingFolder(folder.id, scope: scope, choices: meetings)) })) {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                TranscriberIcon(.folderSimple, size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .accessibilityHidden(true)
+                Text(folder.name)
+                    .font(TranscriberTheme.callout())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                Spacer(minLength: TranscriberTheme.spacing8)
+                Text(ChatPageScopeLogic.countLabel(count))
+                    .font(TranscriberTheme.font(.caption))
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .monospacedDigit()
+                    .lineLimit(1)
+            }
+            .frame(minHeight: TranscriberTheme.controlHeight)
+        }
+        .toggleStyle(ZoomedCheckboxStyle(showsLabel: true))
+        .listRowBackground(rowPlate(id: rowID, checked: checked))
+        .listRowSeparator(.hidden)
+        .listRowInsets(rowInsets)
+        .onHover { hovering in hoveredRow = hovering ? rowID : nil }
+    }
+
+    private func personRow(_ person: ChatScopeChooserPerson) -> some View {
+        let checked = ChatPageScopeLogic.isPersonChecked(meetingIDs: person.meetingIDs, scope: scope, choices: meetings)
+        let rowID = "person-\(person.name)"
+        return Toggle(isOn: Binding(
+            get: { checked },
+            set: { _ in onChange(ChatPageScopeLogic.togglingPerson(meetingIDs: person.meetingIDs, scope: scope, choices: meetings)) })) {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                TranscriberIcon(.user, size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .accessibilityHidden(true)
+                Text(person.name)
+                    .font(TranscriberTheme.callout())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                Spacer(minLength: TranscriberTheme.spacing8)
+                Text(ChatPageScopeLogic.countLabel(person.meetingIDs.count))
+                    .font(TranscriberTheme.font(.caption))
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .monospacedDigit()
+                    .lineLimit(1)
+            }
+            .frame(minHeight: TranscriberTheme.controlHeight)
+        }
+        .toggleStyle(ZoomedCheckboxStyle(showsLabel: true))
+        .listRowBackground(rowPlate(id: rowID, checked: checked))
+        .listRowSeparator(.hidden)
+        .listRowInsets(rowInsets)
+        .onHover { hovering in hoveredRow = hovering ? rowID : nil }
     }
 }

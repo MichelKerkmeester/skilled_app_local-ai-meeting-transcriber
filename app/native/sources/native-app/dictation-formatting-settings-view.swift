@@ -27,8 +27,8 @@ struct DictationFormattingSettingsView: View {
             excluding: visibleRules, dismissed: suggestionPreferences.dismissed).prefix(5))
     }
 
-    /// The rows of the App formatting card. The card around them is the Settings group's own, and
-    /// the explanation that belongs under the card is `DictationFormattingFootnote`.
+    /// The rows of the App formatting group. The group around them is the Settings group's own, and
+    /// the explanation that belongs under the group is `DictationFormattingFootnote`.
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             SettingsCardBlock(inset: SettingsFormMetrics.cardBlockCompactInset) {
@@ -117,7 +117,8 @@ struct DictationFormattingSettingsView: View {
                 } label: {
                     disclosureLabel(DictationsCopy.Formatting.customizeStyle)
                 }
-                .disclosureGroupStyle(TranscriberDisclosureStyle(metric: { rem($0) }))
+                .disclosureGroupStyle(TranscriberDisclosureStyle(metric: { rem($0) }, showsHoverPlate: true,
+                                                                rowInset: SettingsFormMetrics.formRowInset))
 
                 formButton(DictationsCopy.Formatting.removeApp, kind: .destructive) {
                     controller.removeDictationFormattingApp(bundleID: rule.bundleID)
@@ -130,7 +131,7 @@ struct DictationFormattingSettingsView: View {
                 TargetApplicationIconView(appName: rule.appName, bundleIdentifier: rule.bundleID, size: TranscriberTheme.glyphDisplay)
                     .accessibilityHidden(true)
                 Text(rule.appName)
-                    .font(TranscriberTheme.body())
+                    .font(TranscriberTheme.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 Spacer()
                 Text(DictationFormattingTemplate.selected(for: rule,
@@ -140,7 +141,8 @@ struct DictationFormattingSettingsView: View {
             }
             .frame(minHeight: rem(SettingsFormMetrics.rowHeight) - TranscriberTheme.hairline)
         }
-        .disclosureGroupStyle(TranscriberDisclosureStyle(metric: { rem($0) }))
+        .disclosureGroupStyle(TranscriberDisclosureStyle(metric: { rem($0) }, showsHoverPlate: true,
+                                                        rowInset: SettingsFormMetrics.formRowInset))
     }
 
     private func suggestionRow(_ suggestion: DictationFormattingSuggestion) -> some View {
@@ -149,7 +151,7 @@ struct DictationFormattingSettingsView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: rem(SettingsFormMetrics.descriptionSpacing)) {
                 Text(suggestion.appName)
-                    .font(TranscriberTheme.body())
+                    .font(TranscriberTheme.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 SettingsNote(DictationsCopy.Formatting.dictations(suggestion.sessions) + (suggestion.suggestsLowercaseChat
                     ? DictationsCopy.Formatting.lowercaseChatSuggestion : ""))
@@ -169,6 +171,7 @@ struct DictationFormattingSettingsView: View {
             .help(DictationsCopy.Formatting.dismissSuggestion)
             .accessibilityLabel(DictationsCopy.Formatting.dismissSuggestionFor(suggestion.appName))
         }
+        .padding(.horizontal, rem(SettingsFormMetrics.formRowInset))
         .padding(.vertical, TranscriberTheme.spacing12)
     }
 
@@ -192,14 +195,15 @@ struct DictationFormattingSettingsView: View {
         } label: {
             disclosureLabel(DictationsCopy.Formatting.myTemplates(appState.config.dictationFormattingTemplates.count))
         }
-        .disclosureGroupStyle(TranscriberDisclosureStyle(metric: { rem($0) }))
+        .disclosureGroupStyle(TranscriberDisclosureStyle(metric: { rem($0) }, showsHoverPlate: true,
+                                                        rowInset: SettingsFormMetrics.formRowInset))
     }
 
-    /// A folded row of the card: as high as a setting row, with its caret on the card's right edge.
+    /// A folded row of the card: as high as a setting row, with its caret on the right text edge.
     private func disclosureLabel(_ title: String) -> some View {
         HStack {
             Text(title)
-                .font(TranscriberTheme.body())
+                .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
             Spacer()
         }
@@ -252,7 +256,7 @@ struct DictationFormattingSettingsView: View {
 }
 
 // MARK: - 3. FOOTNOTE
-/// What formatting does and does not change, set under the App formatting card.
+/// What formatting does and does not change, set under the App formatting group.
 struct DictationFormattingFootnote: View {
     let rules: [DictationAppFormattingRule]
 

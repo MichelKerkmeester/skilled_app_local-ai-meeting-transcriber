@@ -141,12 +141,12 @@ struct InsightsBklitChartTests {
         #expect(copy.contains("Updating figures"))
         #expect(copy.contains("Refreshing local insights"))
         #expect(!view.contains("titleSymbol: .chartBar"))
-        // Save image is the filled button of the page bar now, not of the header bar.
+        // Save image stands in the page bar, as quiet as the buttons beside it.
         #expect(view.contains("TranscriberPageBar(title: InsightsCopy.Page.overview, facts: dateRangeText, inset: grid.margin + grid.gutter)"))
         #expect(copy.contains("Overview"))
         #expect(view.contains("TranscriberButtonLabel(InsightsCopy.Page.saveImage)"))
         #expect(copy.contains("Save image"))
-        #expect(view.contains("buttonStyle(.transcriber(.primary))"))
+        #expect(view.contains("TranscriberButtonLabel(InsightsCopy.Page.saveImage)\n            }\n            .buttonStyle(.transcriber(.secondary))"))
         // No page header stands under the bar, so the bar draws the rule itself.
         #expect(view.contains("onActions: { togglePanel() },\n            placement: .headerWithRule"))
         // Escape is the way back now that the header's Back button is gone.

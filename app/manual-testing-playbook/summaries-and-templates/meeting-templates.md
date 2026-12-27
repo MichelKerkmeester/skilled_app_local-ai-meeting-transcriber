@@ -39,9 +39,9 @@ Preconditions:
 6. Press Command-K and read the notes actions, then press Command-R.
 7. Wait until the notes stop changing and read the headings of the notes.
 8. Press Command-K, choose **Regenerate with** and then the entry that starts with **Use Settings**, then read the headings again.
-9. Click **Templates** in the sidebar, open **Stand-up** from the caret beside the name, and read the cards beside the example.
-10. Drag **Questions** from the block list into the editor, then switch to **Text** and back to **Blocks**, and read the same words in both.
-11. Pull the edge between **Blocks** and the editor wider, read the two widths beside the pointer, release, open another template and read the widths again.
+9. Click **Templates** in the sidebar, read the list at the left, open **Stand-up** under **Built in**, and read its blocks beside the example.
+10. Open one of your own templates, press the plus between two blocks, choose **Questions**, then switch to **Text** and back to **Blocks**, and read the same words in both.
+11. Pull the edge of the list at the left wider, read the widths beside the pointer, release, open another template and read the width again.
 12. Pull the edge between the editor and **Example** narrower until it stops, then double click the edge.
 13. Tab to the example edge, press the left and right arrows, and use its Reset width VoiceOver action.
 
@@ -53,9 +53,9 @@ Preconditions:
 - Step 6: the summary entry reads **Apply template** with `⌘R`, and Command-R starts the run.
 - Step 7: the notes carry the headings **Yesterday**, **Today** and **Blockers**.
 - Step 8: the notes still carry those headings.
-- Step 9: the starter stands read only as cards under its instructions, with no grips, and the example shows a section for each card.
-- Step 10: the Questions card stands where it was dropped, the example gains its section marked new while it is dragged, and Text shows the same stored words.
-- Step 11: the plate beside the pointer reads the block list and editor widths in unzoomed points, the example does not move, and the widths stand on the other template and after a restart.
+- Step 9: the starter stands read only as blocks under its instructions, with its lock and Read-only beside the name, no grips, and the example shows a section for each block.
+- Step 10: the Questions block stands where it was inserted, its words stand plain in Blocks, and Text shows the same stored words.
+- Step 11: the plate beside the pointer reads the list and editor widths in unzoomed points, and the width stands on the other template and after a restart.
 - Step 12: the pull stops with the editor at 360 points and the example at 240 points at the narrowest, and the double click returns the example to its standard width.
 - Step 13: each arrow steps the width by 8 points in its direction and Reset width forgets the chosen width.
 - When the keyboard reaches the drawn layout by keyboard navigation, a ring stands around the layout box, and a click into the box draws none.
@@ -66,7 +66,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the default row holds the chosen template, the template page lists the built-in templates, applying one changes the notes to its headings, the next run keeps them, a block dragged into a starter copy stands in Text with the same words, both panel edges pull with their widths named and kept, and a double click returns a panel to its standard width
+- PASS when the default row holds the chosen template, the template page lists the built-in templates at the left, applying one changes the notes to its headings, the next run keeps them, a block inserted into a starter copy stands in Text with the same words, both panel edges pull with their widths named and kept, and a double click returns a panel to its standard width
 - FAIL when the built-in list is missing, a chosen template does not change the menu entry or the notes, or the notes fall back to the earlier headings
 
 ### Failure Triage

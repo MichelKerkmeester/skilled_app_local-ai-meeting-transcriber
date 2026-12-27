@@ -178,6 +178,8 @@ struct TranscriberSparkline: View {
     var restingIndex: Int? = nil
     /// The drawn width, the regular token unless a tight cell asks for the narrow one.
     var width: CGFloat = TranscriberChartMetrics.sparklineWidth
+    /// The drawn height, the regular token unless a tight cell asks for a shorter plot.
+    var height: CGFloat = TranscriberChartMetrics.sparklineHeight
     /// Below, for a figure whose label stands right over the line.
     var tooltipSide: TranscriberSparklineTooltipSide = .above
     /// Straight segments through the samples as they are, with no smoothing.
@@ -253,7 +255,7 @@ struct TranscriberSparkline: View {
                 }
             }
         }
-        .frame(width: width, height: TranscriberChartMetrics.sparklineHeight)
+        .frame(width: width, height: height)
         .zIndex(hoveredIndex == nil && restingIndex == nil ? 0 : 1)
         .onAppear {
             guard !drawn else { return }

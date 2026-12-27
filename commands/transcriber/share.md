@@ -12,7 +12,7 @@ Send a summary to the one place you allowed.
 
 **STATUS: BLOCKED** until `<meeting>` is bound.
 
-1. Take `<meeting>` from the text typed after the command: `$ARGUMENTS`
+1. Take `<meeting>` from the text typed after the command: `$ARGUMENTS`, ignoring any mode suffix.
 2. Treat an absent or whitespace-only value as missing. Do not infer it from conversation history, open files, screenshots or the most recent meeting.
 3. When it is missing, ask "Which meeting should I share?" and accept an id, part of a title or a date. Stop and wait. Use only the typed text or that reply.
 
@@ -72,7 +72,16 @@ Adds or updates a summary by the sharing rules in your local skill.
 
 ---
 
-## 4. EXAMPLES
+## 4. FAILURE RECOVERY
+
+| Failure | Recovery |
+|---|---|
+| No sharing rules exist | Stop before any write and name `/transcriber:local-skill` as the way to set a destination. |
+| The page was edited by someone else | Leave that page as it stands and name it. Never overwrite the edit. |
+
+---
+
+## 5. EXAMPLES
 
 | Invocation | Result |
 |---|---|
@@ -82,7 +91,7 @@ Adds or updates a summary by the sharing rules in your local skill.
 
 ---
 
-## 5. RELATED COMMANDS
+## 6. RELATED COMMANDS
 
-- `/transcriber:local-skill`: records where summaries may go
-- `/transcriber:improve`: makes the summary right first
+- [`/transcriber:local-skill`](./local-skill.md): records where summaries may go
+- [`/transcriber:improve`](./improve.md): makes the summary right first

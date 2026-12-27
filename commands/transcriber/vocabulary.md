@@ -1,7 +1,7 @@
 ---
 description: "Find words the app keeps mishearing and propose custom word entries."
 argument-hint: "[word ...]"
-allowed-tools: Read, Edit, Bash
+allowed-tools: Read, Bash
 ---
 
 # /transcriber:vocabulary
@@ -48,8 +48,9 @@ Counts misheard forms and proposes entries for the dictionary.
 
 ### Step 4: Add And Check
 
-- Add the approved entries by section 4 of that reference.
-- Read the dictionary back.
+- Try each candidate with `transcriber-cli dictionary list --query WORD` or `transcriber-cli dictionary apply --text TEXT`. Both only read.
+- Add the approved entries by section 4 of that reference: `transcriber-cli dictionary add WORD --dry-run` first, then the same add without `--dry-run` only on the operator's yes for that change.
+- Read the dictionary back with `transcriber-cli dictionary list`.
 
 ### Step 5: Return Status
 
@@ -59,7 +60,16 @@ Counts misheard forms and proposes entries for the dictionary.
 
 ---
 
-## 4. EXAMPLES
+## 4. FAILURE RECOVERY
+
+| Failure | Recovery |
+|---|---|
+| An add prints no `verified: true` | Stop and name what it printed. Follow section 6 of `sk-cli--skilled-transcriber/references/cli-capabilities.md` before any retry. |
+| `config_changed` or `config_overwritten` (exits 7 and 8) | Rerun the dry run and show the new change. Nothing counts as added until the read-back holds it. |
+
+---
+
+## 5. EXAMPLES
 
 | Invocation | Result |
 |---|---|
@@ -68,6 +78,6 @@ Counts misheard forms and proposes entries for the dictionary.
 
 ---
 
-## 5. RELATED COMMANDS
+## 6. RELATED COMMANDS
 
-- `/transcriber:improve`: corrects a meeting the word already reached
+- [`/transcriber:improve`](./improve.md): corrects a meeting the word already reached

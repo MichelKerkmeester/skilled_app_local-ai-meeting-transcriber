@@ -101,5 +101,5 @@ Native Markdown for answers with headings, lists, quotes, rules, code and aligne
 ### Other files
 
 - Activity list components file: `activity-list-components.swift`
-- Notes block editor file: `notes-block-editor.swift`
+- Notes drawn blocks file: `notes-drawn-blocks.swift`
 <!-- component-pages:where-used:end -->

@@ -15,9 +15,9 @@ Calendar shows recorded meetings and events by day, week and month.
 - Move to the previous or next day, week or month.
 - Pick a day from the month picker or return to Today.
 - Switch between Day, Week and Month.
-- Select a block, card or day to read its details.
-- Join or add the next meeting.
-- Tick open tasks on cards and in the pane.
+- Click a meeting block to read its details in the pane at the right.
+- Join or add a coming meeting from its block or from the pane.
+- Tick open tasks in the pane.
 - Play or stop a recorded meeting from the pane.
 - Open the chosen meeting or open a chosen day.
 
@@ -28,19 +28,18 @@ Calendar shows recorded meetings and events by day, week and month.
 | Action bar | Title, Back to today, primary action, Ask and Actions | [Action bar](../../components/organisms/action-bar/README.md) |
 | Page bar | Date title, facts, arrows, Today and view switch | [Page bar](../../components/molecules/page-bar/README.md) |
 | Notices row | Calendar access notice or a read failure line | [Notice](../../components/molecules/notice/README.md) |
-| Day view | Hour column and Prepare or Left open cards | [Card](../../components/organisms/card/README.md) |
-| Week view | Seven day columns on an hour grid | [Card](../../components/organisms/card/README.md) |
-| Month view | Week rows of day cells with entries or counts | [Calendar](../../components/organisms/calendar/README.md) |
-| Detail pane | Chosen meeting or day with tasks, people and actions | [Detail pane](../../components/organisms/detail-pane/README.md) |
+| Day view | A full width timeline of meeting blocks across the shown hours | [Event card](../../components/molecules/event-card/README.md) |
+| Week view | Seven equal day columns with the count and total time under each day name | [Event card](../../components/molecules/event-card/README.md) |
+| Month view | Week rows of day cells with entries or counts | [Event card](../../components/molecules/event-card/README.md) |
+| Detail pane | The chosen meeting with its action at the top, its tasks, people and folder | [Detail pane](../../components/organisms/detail-pane/README.md) |
 | Month picker | Month arrows, week numbers and recorded or upcoming dots | [Date field](../../components/organisms/date-field/README.md) |
 
 ## Window width
 
 | Width | What changes |
 |---|---|
-| Under 760 points | Day stacks cards above hours, and the Week or Month pane covers the grid. |
-| Under 600 points | Weekend columns match weekday width and Month cells show counts only. |
-| Under 64 points per Week column | A Week block shows its time only. |
+| Under 760 points | The meeting pane covers the whole page until closed. |
+| Under 600 points | Month cells show counts only. |
 | Under 56 points per Month cell | A Month cell shows a count instead of entries. |
 | Under 240 points for the title | The page bar wraps its controls onto a second line. |
 
@@ -53,28 +52,48 @@ Calendar shows recorded meetings and events by day, week and month.
 | Read failure | The failure text and Recorded meetings still show. | - |
 | Calendar access off | A notice with Allow access or Open System Settings. | - |
 | Picker open | The month grid with recorded and upcoming dots. | - |
-| Narrow pane | The chosen meeting or day covers the grid until closed. | - |
-| Finished group | Finished today, N meetings rests under the cards. | - |
+| Narrow pane | The chosen meeting covers the grid until closed. | - |
 
 ## Rules
 
 ### Range
 
 - The page reads only the day, week or month it shows.
-- Day starts at hours 9 to 18 and widens to fit blocks and now.
-- Past days show recorded meetings only.
-- Today and future days hide events already stored as meetings.
-- Overlapping blocks take side-by-side columns.
+- The day and week fill the window height. The hour height grows with the window from a least of 56 points, and below that height the timeline scrolls.
+- Empty hours at the start and end of a day stand outside the window. Meetings outside the normal hours widen it.
+- An empty day and an empty week show the normal hours from 9 to 18.
+- Past days show recorded meetings only. Today and future days hide events already stored as meetings.
+- Overlapping blocks take side-by-side columns. A block stops before the next block in its lane, so meetings never cover each other.
 - Week and Month count each block on the day it starts.
+- The red present time label never covers an hour label. The hour label under it gives way.
 
-### Cards and pane
+### Blocks
 
-- Left open cards list tasks a past meeting left open.
-- Prepare cards list tasks and a summary from the last meeting of the same series.
-- The next upcoming card carries Join or Add to meetings.
-- Week pane shows the chosen meeting and Month pane shows the chosen day.
-- Week pane offers Play only when the kept recording file is on disk.
-- A finished row opens its meeting and the group shows five cards.
+- Tall shows the times, the title, the people and the folder. Medium shows the time range and the title.
+- Short shows the time and the title on one line.
+- A time stands whole as its range, then as its start, then not at all.
+- A title breaks between words only. People stand whole or not at all.
+
+### Day blocks
+
+- A day block also shows its summary or last time sentence and its task count at every level.
+- Its folder stands in the second column under the tall level. Day blocks share one time column and one action slot.
+- A coming day block carries its Join button. A line with no data stands absent.
+- A block carries no plate and no border at rest. Coral stands for the present moment only.
+- A line at its left carries the colour of its folder. It stands full for a coming meeting and at 55 percent for a past one.
+
+### Pane
+
+- The pane stands closed until a meeting is clicked. Its action stands at the top under the facts.
+- The cross and Escape close it, and its width is remembered.
+- The pane offers Play only when the kept recording file is on disk.
+
+### Month
+
+- Today is marked only by its number in a filled circle. A day gets no plate on hover.
+- A hovered day shows its state on its number only. The more line carries its own hover.
+- A press on a day chooses it without a pane. A press on a meeting line chooses that meeting for the pane beside the month grid.
+- The more line, a double press and Return open the day.
 
 ### Actions
 
@@ -95,7 +114,7 @@ Calendar shows recorded meetings and events by day, week and month.
 - `D`, `W` and `M`: switch Day, Week and Month.
 - `Return`: opens the chosen block or day.
 - `Command-T`: joins the next meeting.
-- `Escape`: closes a covering pane in Week or Month.
+- `Escape`: closes the picker or the meeting pane.
 
 ### VoiceOver
 
@@ -103,7 +122,7 @@ Calendar shows recorded meetings and events by day, week and month.
 - Week day heads read the full date and Today.
 - Month cells read the date, recorded count and to come count.
 - The picker is named Choose a day and reads recorded and upcoming days.
-- A block reads its title, start to end, state and trailing fact.
+- A block reads its title, start to end, state, folder and trailing fact.
 
 ## Change this page
 

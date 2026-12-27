@@ -14,6 +14,8 @@ struct CalendarPageRenderInput {
     var events: [UnifiedCalendarEvent] = []
     var knownAs: [String: Set<String>] = [:]
     var attendeesByMeeting: [Int64: [String]] = [:]
+    var folderNames: [Int64: String] = [:]
+    var folderTree: [(id: Int64, parentID: Int64?)] = []
     var playableRecordingPaths: [Int64: String] = [:]
     var joinDefault: MeetingJoinDefaultAction = .joinOnly
     var failures: [String] = []
@@ -28,10 +30,15 @@ struct CalendarPageRenderInput {
     var chosenBlockID: TodayCardID? = nil
     /// Opens the pane over the grid for the picture, as a choice does in a narrow window.
     var opensPane = false
+    /// The block a picture holds hovered, when it holds one.
+    var hoveredBlockID: TodayCardID? = nil
+    /// The day whose more line a picture holds hovered, when it holds one.
+    var hoveredMoreDay: Date? = nil
 
     func inputs() -> CalendarPageInputs {
         CalendarPageInputs(recorded: recorded, seriesMeetings: seriesMeetings, events: events,
                            knownAs: knownAs, attendeesByMeeting: attendeesByMeeting,
+                           folderNamesByID: folderNames, folderTree: folderTree,
                            playableRecordingPaths: playableRecordingPaths,
                            joinDefault: joinDefault, failures: failures)
     }
@@ -81,9 +88,9 @@ struct CalendarPageView: View {
     @State private var pickerFocus: Date = Calendar.current.startOfDay(for: Date())
     @State private var segment: CalendarPageSegment = .day
     @State private var paneOpen = false
-    @State private var measuredWidth: CGFloat = 0
+    @State private var panelWidthPreview: CGFloat? = nil
+    @State private var panelResizeFocused = false
     @State private var player = SpeakerSamplePlayer()
-    @State private var finishedOpen = false
     @State private var barHeight: CGFloat = 0
     @State private var actionBarHeight: CGFloat = 0
     @State private var panel = TranscriberActionPanelState()
@@ -122,9 +129,11 @@ struct CalendarPageView: View {
         "\(segment.rawValue)-\(Int(loadRange().start.timeIntervalSince1970))"
     }
 
-    /// Whether the pane stands over the grid at the measured page width.
-    private var paneCovers: Bool {
-        CalendarPageLayout.paneCovers(pageWidth: measuredWidth, factor: TranscriberTheme.zoom.factor)
+    /// The chosen meeting pane width in unzoomed points: the width a pull stands at
+    /// while held, else the stored one.
+    private var chosenCalendarPanelWidth: CGFloat? {
+        panelWidthPreview
+            ?? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.calendarDetail)
     }
 
     private func inputs(now: Date) -> CalendarPageInputs {
@@ -187,12 +196,11 @@ struct CalendarPageView: View {
         return content(now: now, snapshot: daySnapshot, week: week, month: month, root: root)
         .transcriberPageContainer()
         .background(TranscriberTheme.backgroundBase)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { measuredWidth = $0 }
         .onAppear {
             if let renderInput {
                 if segment == .day { segment = renderInput.segment }
                 if chosenID == nil { chosenID = renderInput.chosenBlockID }
-                if renderInput.opensPane { paneOpen = true }
+                if renderInput.opensPane, renderInput.chosenBlockID != nil { paneOpen = true }
                 if renderInput.showsPicker == true, !pickerOpen { openPicker() }
             }
         }
@@ -201,12 +209,12 @@ struct CalendarPageView: View {
         .onDisappear { player.stop() }
         .onChange(of: day) { _, _ in
             chosenID = nil
-            finishedOpen = false
+            paneOpen = false
             panel.close()
             pickerMonth = TranscriberCalendarLogic.startOfMonth(day, calendar: calendar)
             pickerFocus = day
         }
-        .transcriberKeyMonitor(isActive: true, takesSideArrows: true, onTypeSelect: { text in
+        .transcriberKeyMonitor(isActive: true, takesSideArrows: !panelResizeFocused, onTypeSelect: { text in
             guard !panel.isOpen else { return false }
             guard let action = CalendarPageKeyLogic.action(typedText: text, segment: segment, pickerOpen: pickerOpen) else { return false }
             perform(action)
@@ -214,7 +222,7 @@ struct CalendarPageView: View {
         }) { command, _ in
             if panel.isOpen { return handlePanelKey(command, root: root) }
             guard let action = CalendarPageKeyLogic.action(command: command, segment: segment, pickerOpen: pickerOpen,
-                                                           paneOpen: paneCovers && paneOpen) else { return false }
+                                                           paneOpen: paneOpen) else { return false }
             perform(action)
             return true
         }
@@ -228,7 +236,6 @@ struct CalendarPageView: View {
         // stacks or stands side by side at the true width.
         GeometryReader { proxy in
         let width = proxy.size.width
-        let stacked = CalendarPageLayout.isStacked(pageWidth: width, factor: TranscriberTheme.zoom.factor)
         return ZStack(alignment: .topLeading) {
             VStack(spacing: 0) {
                 actionBar(now: now, snapshot: snapshot, week: week, month: month)
@@ -238,26 +245,9 @@ struct CalendarPageView: View {
                     if segment == .week, let week {
                         weekContent(now: now, week: week, width: width)
                     } else if segment == .month, let month {
-                        monthContent(now: now, snapshot: snapshot, month: month, width: width)
-                    } else if stacked {
-                        ScrollView {
-                            VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
-                                cardsColumn(now: now, snapshot: snapshot, scrolls: false)
-                                hoursColumn(now: now, snapshot: snapshot, width: max(width - 2 * TranscriberTheme.spacing20, 0), scrolls: false)
-                            }
-                            .padding(.vertical, TranscriberTheme.spacing16)
-                        }
-                        .scrollBounceBehavior(.basedOnSize)
+                        monthContent(now: now, month: month, width: width)
                     } else {
-                        HStack(alignment: .top, spacing: 0) {
-                            hoursColumn(now: now, snapshot: snapshot,
-                                        width: CalendarPageLayout.hourColumnWidth(pageWidth: width, factor: TranscriberTheme.zoom.factor),
-                                        scrolls: true)
-                                .frame(maxHeight: .infinity)
-                            TranscriberDivider(orientation: .vertical)
-                            cardsColumn(now: now, snapshot: snapshot, scrolls: true)
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        }
+                        dayContent(now: now, snapshot: snapshot, width: width)
                     }
                 }
                 .overlay(alignment: .topTrailing) {
@@ -290,78 +280,144 @@ struct CalendarPageView: View {
 
     /// The week beside its pane, or under it in a narrow window. The pane opens over the grid
     /// from a chosen block and closes on its button, on the grid beside it or on Escape.
+    /// The day timeline beside its meeting pane, or under it in a narrow window. The pane
+    /// stands closed until a meeting is clicked, the cross or Escape closes it, and its
+    /// leading edge resizes it at a remembered width.
+    private func dayContent(now: Date, snapshot: CalendarDaySnapshot, width: CGFloat) -> some View {
+        let covers = CalendarPageLayout.paneCovers(pageWidth: width, factor: TranscriberTheme.zoom.factor)
+        let pane = dayMeetingPane(snapshot, now: now)
+        let visible = paneOpen && pane != nil
+        return HStack(alignment: .top, spacing: 0) {
+            dayTimeline(now: now, snapshot: snapshot)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if visible, !covers, let pane {
+                TranscriberDivider(orientation: .vertical)
+                panelWithDivider(meeting: pane, pageWidth: width)
+            }
+        }
+        .frame(maxHeight: .infinity)
+        .overlay(alignment: .trailing) {
+            if visible, covers, let pane {
+                ZStack(alignment: .trailing) {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture { closePanel() }
+                        .accessibilityHidden(true)
+                    panelWithDivider(meeting: pane, pageWidth: width, covers: true)
+                }
+            }
+        }
+    }
+
+    /// The week beside its meeting pane, on the same terms as the day.
     private func weekContent(now: Date, week: CalendarWeekSnapshot, width: CGFloat) -> some View {
         let covers = CalendarPageLayout.paneCovers(pageWidth: width, factor: TranscriberTheme.zoom.factor)
+        let pane = weekMeetingPane(week, now: now)
+        let visible = paneOpen && pane != nil
         return HStack(alignment: .top, spacing: 0) {
             CalendarWeekView(
-                snapshot: week, chosenID: chosenID, calendar: calendar,
+                snapshot: week, chosenID: chosenID, hoveredBlockID: renderInput?.hoveredBlockID, calendar: calendar,
                 onChoose: { block in
                     chosenID = block.id
-                    paneOpen = covers
+                    paneOpen = true
                 },
                 onChooseDay: { chosenDay in chooseWeekDay(chosenDay, week: week) },
                 onOpenBlock: { block in openWeekBlock(block, now: now) })
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            if !covers {
+            if visible, !covers, let pane {
                 TranscriberDivider(orientation: .vertical)
-                detailPane(meeting: weekMeetingPane(week, now: now), day: nil, onClose: nil)
+                panelWithDivider(meeting: pane, pageWidth: width)
             }
         }
         .frame(maxHeight: .infinity)
         .overlay(alignment: .trailing) {
-            if covers, paneOpen {
+            if visible, covers, let pane {
                 ZStack(alignment: .trailing) {
                     Color.clear
                         .contentShape(Rectangle())
-                        .onTapGesture { paneOpen = false }
+                        .onTapGesture { closePanel() }
                         .accessibilityHidden(true)
-                    detailPane(meeting: weekMeetingPane(week, now: now), day: nil, onClose: { paneOpen = false })
+                    panelWithDivider(meeting: pane, pageWidth: width, covers: true)
                 }
             }
         }
     }
 
-    /// The month beside its day pane, or under it in a narrow window, as the week stands.
-    private func monthContent(now: Date, snapshot: CalendarDaySnapshot, month: CalendarMonthSnapshot, width: CGFloat) -> some View {
+    /// The month grid beside its meeting pane, on the same terms as the day and the week.
+    /// A press on a day chooses the day for the bar and the keys, a press on a meeting line
+    /// chooses that meeting for the pane, and the more line, a double press or Return opens
+    /// the day.
+    private func monthContent(now: Date, month: CalendarMonthSnapshot, width: CGFloat) -> some View {
         let covers = CalendarPageLayout.paneCovers(pageWidth: width, factor: TranscriberTheme.zoom.factor)
-        let pane = CalendarPageModel.dayPane(day: day, now: now, inputs: inputs(now: now), daySnapshot: snapshot, calendar: calendar)
+        let pane = monthMeetingPane(month, now: now)
+        let visible = paneOpen && pane != nil
         return HStack(alignment: .top, spacing: 0) {
             CalendarMonthView(
                 snapshot: month, chosenDay: day, calendar: calendar,
+                hoveredBlockID: renderInput?.hoveredBlockID,
+                forcedHoverMoreDay: renderInput?.hoveredMoreDay,
                 onChooseDay: { chosenDay in
                     setDay(chosenDay)
-                    paneOpen = covers
                 },
                 onOpenDay: { chosenDay in
                     setDay(chosenDay)
                     segment = .day
+                },
+                onChooseMeeting: { block in
+                    chosenID = block.id
+                    paneOpen = true
                 })
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            if !covers {
+            if visible, !covers, let pane {
                 TranscriberDivider(orientation: .vertical)
-                detailPane(meeting: nil, day: pane, onClose: nil)
+                panelWithDivider(meeting: pane, pageWidth: width)
             }
         }
         .frame(maxHeight: .infinity)
         .overlay(alignment: .trailing) {
-            if covers, paneOpen {
+            if visible, covers, let pane {
                 ZStack(alignment: .trailing) {
                     Color.clear
                         .contentShape(Rectangle())
-                        .onTapGesture { paneOpen = false }
+                        .onTapGesture { closePanel() }
                         .accessibilityHidden(true)
-                    detailPane(meeting: nil, day: pane, onClose: { paneOpen = false })
+                    panelWithDivider(meeting: pane, pageWidth: width, covers: true)
                 }
             }
         }
     }
 
-    private func detailPane(meeting: CalendarMeetingPaneData?, day: CalendarDayPaneData?,
-                            onClose: (() -> Void)?) -> some View {
-        CalendarDetailPaneView(
-            meeting: meeting, day: day, calendar: calendar,
+    /// Closes the meeting pane and clears the choice it showed, so no block stands
+    /// selected behind a closed pane.
+    private func closePanel() {
+        paneOpen = false
+        chosenID = nil
+    }
+
+    /// The drawn width of the meeting pane at a page width: the stored width inside its
+    /// limits, else the fluid side panel width of the page.
+    private func panelDrawnWidth(pageWidth: CGFloat) -> CGFloat {
+        let factor = TranscriberTheme.zoom.factor
+        let fluid = TranscriberFluidLength.sidePanel.points(width: pageWidth, factor: factor)
+        guard let chosen = chosenCalendarPanelWidth, factor > 0 else { return fluid }
+        return TranscriberPanelWidthLogic.resolved(
+            stored: chosen, standard: fluid / factor,
+            minimum: CalendarPageMetrics.panelMinimumPoints,
+            maximum: CalendarPageMetrics.panelMaximumPoints) * factor
+    }
+
+    /// The meeting pane at its drawn width, with its resize edge on its leading side. A
+    /// pull previews the pane and the grid beside it, and the release stores the width in
+    /// unzoomed points. A covering pane takes the whole page width, so no sliver of grid
+    /// stands beside it and closing it brings the same place back.
+    private func panelWithDivider(meeting: CalendarMeetingPaneData, pageWidth: CGFloat, covers: Bool = false) -> some View {
+        let drawnWidth = covers ? pageWidth : panelDrawnWidth(pageWidth: pageWidth)
+        let factor = TranscriberTheme.zoom.factor
+        let store = TranscriberPanelWidthStore.live
+        return CalendarDetailPaneView(
+            meeting: meeting, storedWidth: drawnWidth, calendar: calendar,
             playingMeetingID: player.playingSampleID,
-            onClose: onClose,
+            onClose: { closePanel() },
             onOpenMeeting: { controller.showMeetingDocument(id: $0) },
             onJoin: { event, action in controller.joinCalendarEvent(event, action: action) },
             onAdd: { event in
@@ -370,18 +426,64 @@ struct CalendarPageView: View {
             },
             onPlay: { pane in playPane(pane) },
             onToggleTask: { toggleTask($0) })
+        .overlay(alignment: .leading) {
+            TranscriberPanelWidthDivider(
+                value: drawnWidth,
+                minimum: rem(CalendarPageMetrics.panelMinimumPoints),
+                maximum: rem(CalendarPageMetrics.panelMaximumPoints),
+                standard: TranscriberFluidLength.sidePanel.points(width: pageWidth, factor: factor),
+                side: .trailing,
+                label: CalendarCopy.Page.detailPaneWidth,
+                onPreview: { drawn in
+                    panelWidthPreview = drawn.map { factor > 0 ? $0 / factor : $0 }
+                },
+                onCommit: { drawn in
+                    if factor > 0 { store.setWidth(drawn / factor, panel: TranscriberPanelWidthID.calendarDetail) }
+                    panelWidthPreview = nil
+                },
+                onReset: {
+                    store.clear(panel: TranscriberPanelWidthID.calendarDetail)
+                    panelWidthPreview = nil
+                },
+                onFocusChange: { panelResizeFocused = $0 })
+            .offset(x: -rem(TranscriberPaneDividerMetrics.verticalEdgeWidth) / 2)
+        }
     }
 
-    /// The chosen block of the week, or its default: the next meeting to come, else the last
-    /// recorded one of the week.
-    private func effectiveWeekBlock(_ week: CalendarWeekSnapshot) -> CalendarBlockData? {
-        if let chosenID, let block = week.allBlocks.first(where: { $0.id == chosenID }) { return block }
-        guard let defaultID = week.defaultChosenID else { return nil }
-        return week.allBlocks.first(where: { $0.id == defaultID })
+    /// The block a person chose in the week, and only that block. Without a choice the
+    /// pane holds nothing and no block stands selected.
+    private func chosenWeekBlock(_ week: CalendarWeekSnapshot) -> CalendarBlockData? {
+        guard let chosenID else { return nil }
+        return week.allBlocks.first(where: { $0.id == chosenID })
+    }
+
+    /// The block a person chose on the day, on the same terms as the week choice.
+    private func chosenDayBlock(_ snapshot: CalendarDaySnapshot) -> CalendarBlockData? {
+        guard let chosenID else { return nil }
+        return snapshot.blocks.first(where: { $0.id == chosenID })
     }
 
     private func weekMeetingPane(_ week: CalendarWeekSnapshot, now: Date) -> CalendarMeetingPaneData? {
-        guard let block = effectiveWeekBlock(week) else { return nil }
+        guard let block = chosenWeekBlock(week) else { return nil }
+        return meetingPane(for: block, now: now)
+    }
+
+    private func dayMeetingPane(_ snapshot: CalendarDaySnapshot, now: Date) -> CalendarMeetingPaneData? {
+        guard let block = chosenDayBlock(snapshot) else { return nil }
+        return meetingPane(for: block, now: now)
+    }
+
+    /// The block a person chose in the month, and only that block.
+    private func monthMeetingPane(_ month: CalendarMonthSnapshot, now: Date) -> CalendarMeetingPaneData? {
+        guard let chosenID else { return nil }
+        let block = month.allCells.flatMap(\.entries).first { $0.id == chosenID }
+        guard let block else { return nil }
+        return meetingPane(for: block, now: now)
+    }
+
+    /// The pane data of one chosen block, kept until its inputs or its minute change, so
+    /// a redraw reads no notes again.
+    private func meetingPane(for block: CalendarBlockData, now: Date) -> CalendarMeetingPaneData? {
         if renderInput != nil {
             return CalendarPageModel.meetingPane(for: block, inputs: inputs(now: now), now: now, calendar: calendar)
         }
@@ -391,11 +493,13 @@ struct CalendarPageView: View {
         }
     }
 
+    /// A press on a week day head chooses the first meeting of that day for the bar and
+    /// the keys. The pane stays closed until a meeting itself is clicked.
     private func chooseWeekDay(_ chosenDay: Date, week: CalendarWeekSnapshot) {
         if let block = week.columns.first(where: { calendar.isDate($0.day, inSameDayAs: chosenDay) })?.blocks.first {
             chosenID = block.id
         }
-        paneOpen = paneCovers
+        paneOpen = false
     }
 
     private func openWeekBlock(_ block: CalendarBlockData, now: Date) {
@@ -447,7 +551,11 @@ struct CalendarPageView: View {
             onHint = segment == .week ? { movePeriod(by: 1) } : { moveDay(by: 1) }
             if segment == .week, let week {
                 awayFromToday = !week.columns.contains(where: { $0.day == week.today })
-                if let block = effectiveWeekBlock(week) {
+                // The bar joins the next meeting to come until a meeting is chosen, and
+                // then acts on the choice, so Join only stands in the bar with no pane open.
+                let barBlock = chosenWeekBlock(week)
+                    ?? week.nextJoinID.flatMap { id in week.allBlocks.first(where: { $0.id == id }) }
+                if let block = barBlock {
                     if block.kind == .upcoming {
                         primaryLabel = block.event.flatMap {
                             CalendarPageModel.primary(of: $0, inputs: inputs(now: now)).label
@@ -478,13 +586,16 @@ struct CalendarPageView: View {
             }
         case .day:
             let past = snapshot.relation == .past
-            let nextCard = snapshot.nextJoinID.flatMap { id in snapshot.cards.first { $0.id == id } }
+            let nextBlock = snapshot.nextJoinID.flatMap { id in snapshot.blocks.first(where: { $0.id == id }) }
+            let nextLabel = nextBlock?.event.flatMap {
+                CalendarPageModel.primary(of: $0, inputs: inputs(now: now)).label
+            }
             hintLabel = CalendarCopy.Page.moveByDay
             onHint = { moveDay(by: 1) }
             awayFromToday = snapshot.relation != .today
             primaryLabel = past
                 ? (chosenOpenable(snapshot) ? CalendarCopy.Page.openMeeting : nil)
-                : nextCard?.primary.label
+                : nextLabel
             primaryShortcut = past ? .returnKey : MeetingsBottomEdge.todayShortcut
             onPrimary = { if past { openChosen() } else { joinNext() } }
         }
@@ -548,8 +659,10 @@ struct CalendarPageView: View {
 
     private func actionSections(now: Date, snapshot: CalendarDaySnapshot, week: CalendarWeekSnapshot?,
                                 month: CalendarMonthSnapshot?) -> [TranscriberActionSection] {
-        let nextCard = snapshot.nextJoinID.flatMap { id in snapshot.cards.first { $0.id == id } }
-        let joinTitle = nextCard?.primary.label ?? CalendarCopy.Page.joinNextMeeting
+        let nextBlock = snapshot.nextJoinID.flatMap { id in snapshot.blocks.first(where: { $0.id == id }) }
+        let joinTitle = nextBlock?.event.flatMap {
+            CalendarPageModel.primary(of: $0, inputs: inputs(now: now)).label
+        } ?? CalendarCopy.Page.joinNextMeeting
         var calendarActions: [TranscriberAction] = [
             MeetingsActivityActions.ask(scope: .meetings) { controller.showMeetingChatWindow() },
         ]
@@ -595,7 +708,7 @@ struct CalendarPageView: View {
                                   isEnabled: weekJoin) { joinNext() },
                 TranscriberAction(id: "open-chosen", title: CalendarCopy.Page.openChosenMeeting, symbol: "arrow.up.right.square",
                                   shortcut: .returnKey,
-                                  isEnabled: week.flatMap { effectiveWeekBlock($0) } != nil) { openChosen() },
+                                  isEnabled: week.flatMap { chosenWeekBlock($0) } != nil) { openChosen() },
             ]
         case .month:
             let monthAway = month.map { $0.monthStart != TranscriberCalendarLogic.startOfMonth(now, calendar: calendar) } ?? false
@@ -620,16 +733,11 @@ struct CalendarPageView: View {
         return sections
     }
 
+    /// Whether a chosen day block can open, by its meeting or its event. Without a
+    /// choice nothing stands openable.
     private func chosenOpenable(_ snapshot: CalendarDaySnapshot) -> Bool {
-        let chosen = chosenID ?? snapshot.defaultChosenID
-        if let card = snapshot.cards.first(where: { $0.id == chosen })
-            ?? snapshot.finishedCards.first(where: { $0.id == chosen }) {
-            return card.meetingID != nil || card.event != nil
-        }
-        if let block = snapshot.blocks.first(where: { $0.id == chosen }) {
-            return block.meetingID != nil || block.event != nil
-        }
-        return false
+        guard let block = chosenDayBlock(snapshot) else { return false }
+        return block.meetingID != nil || block.event != nil
     }
 
     private func pageBar(now: Date, snapshot: CalendarDaySnapshot, week: CalendarWeekSnapshot?,
@@ -750,15 +858,6 @@ struct CalendarPageView: View {
 
     // MARK: Hours
 
-    private let hourHeight: CGFloat = CalendarPageMetrics.hourHeight
-
-    /// The whole column height: the hours at their scale plus the space above the first line and
-    /// below the last, so both end labels stand inside the scroll area with their margin.
-    private func hoursHeight(_ snapshot: CalendarDaySnapshot) -> CGFloat {
-        rem(CGFloat(max(1, snapshot.lastHour - snapshot.firstHour)) * hourHeight
-            + CalendarPageMetrics.hourEdgeInset * 2)
-    }
-
     private func windowStart(_ snapshot: CalendarDaySnapshot) -> Date {
         calendar.date(bySettingHour: snapshot.firstHour, minute: 0, second: 0, of: snapshot.day) ?? snapshot.day
     }
@@ -766,15 +865,15 @@ struct CalendarPageView: View {
     /// The y of one moment in the column. The first hour line stands the edge inset below the
     /// top, so its label and line, a block at that hour and the present line of that moment
     /// all share this one y.
-    private func yPosition(of date: Date, snapshot: CalendarDaySnapshot) -> CGFloat {
+    private func yPosition(of date: Date, snapshot: CalendarDaySnapshot, hourHeightPoints: Double) -> CGFloat {
         let offset = date.timeIntervalSince(windowStart(snapshot))
         return rem(CalendarPageMetrics.hourEdgeInset
-            + CGFloat(max(0, offset / CalendarPageMetrics.secondsPerHour) * hourHeight))
+            + CGFloat(max(0, offset / CalendarPageMetrics.secondsPerHour) * hourHeightPoints))
     }
 
-    /// Brings the present time into view when the hours stand beside the cards. The key changes
-    /// with the day and its hour window, so a later widening of the window brings it back into
-    /// view, while a scroll a person made stands until the day changes.
+    /// Brings the present time into view when the column stands taller than its window. The
+    /// key changes with the day and its hour window, so a later widening of the window brings
+    /// it back into view, while a scroll a person made stands until the day changes.
     private func revealNow(_ reader: ScrollViewProxy, snapshot: CalendarDaySnapshot) {
         guard snapshot.isToday else { return }
         let key = "\(snapshot.day.timeIntervalSince1970)-\(snapshot.firstHour)-\(snapshot.lastHour)"
@@ -783,90 +882,198 @@ struct CalendarPageView: View {
         reader.scrollTo(CalendarPageMetrics.nowAnchorID, anchor: .center)
     }
 
-    private func hoursColumn(now: Date, snapshot: CalendarDaySnapshot, width: CGFloat, scrolls: Bool) -> some View {
-        let gutter = rem(CalendarPageMetrics.gutter)
-        let trailing = TranscriberTheme.spacing20
-        let blockArea = max(width - gutter - trailing, 0)
-        let totalHeight = hoursHeight(snapshot)
-        let spanPoints = CGFloat(max(1, snapshot.lastHour - snapshot.firstHour)) * hourHeight
-        let revealKey = "\(snapshot.day.timeIntervalSince1970)-\(snapshot.firstHour)-\(snapshot.lastHour)"
-        let content = ZStack(alignment: .topLeading) {
-            ForEach(Array((snapshot.firstHour...snapshot.lastHour).enumerated()), id: \.offset) { index, hour in
-                let y = rem(CalendarPageMetrics.hourEdgeInset + CGFloat(index) * hourHeight)
-                Group {
-                    Text(CalendarCopy.Shared.hourLabel(hour))
-                        .font(TranscriberTheme.metadata())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .frame(width: gutter - TranscriberTheme.spacing8,
-                               height: rem(CalendarPageMetrics.hourLabelHeight), alignment: .trailing)
-                    Rectangle()
-                        .fill(TranscriberTheme.listHairline)
-                        .frame(height: TranscriberTheme.hairline)
-                        .padding(.leading, gutter - TranscriberTheme.spacing4)
-                        .padding(.trailing, trailing)
-                        .offset(y: rem(CalendarPageMetrics.hourLabelHeight / 2))
-                        .accessibilityHidden(true)
-                }
-                .offset(y: y - rem(CalendarPageMetrics.hourLabelHeight / 2))
-            }
-            ForEach(snapshot.blocks) { block in
-                let elapsedPoints = CGFloat(max(0, block.start.timeIntervalSince(windowStart(snapshot))
-                    / CalendarPageMetrics.secondsPerHour) * hourHeight)
-                let y = yPosition(of: block.start, snapshot: snapshot)
-                let height = rem(CGFloat(CalendarPageLayout.blockHeight(
-                    durationSeconds: max(block.duration, 0), remainingPoints: Double(spanPoints - elapsedPoints))))
-                let columns = CGFloat(max(block.columns, 1))
-                let columnWidth = blockArea / columns
-                blockView(block, snapshot: snapshot)
-                    .frame(width: block.columns > 1 ? columnWidth - TranscriberTheme.spacing4 : blockArea,
-                           height: height)
-                    .offset(x: gutter + columnWidth * CGFloat(block.column)
-                                + (block.columns > 1 ? TranscriberTheme.spacing2 : 0),
-                            y: y + rem(1))
-            }
-            if snapshot.isToday, now >= windowStart(snapshot),
-               now < (calendar.date(byAdding: .hour, value: snapshot.lastHour - snapshot.firstHour, to: windowStart(snapshot)) ?? snapshot.day) {
-                let y = yPosition(of: now, snapshot: snapshot)
-                HStack(spacing: 0) {
-                    Text(CalendarPageModel.clockLabel(now, calendar: calendar))
-                        .font(TranscriberTheme.sectionHeading())
-                        .foregroundStyle(TranscriberTheme.onRecordingFill)
-                        .frame(width: rem(CalendarPageMetrics.nowChipWidth), height: rem(CalendarPageMetrics.nowChipHeight))
-                        .background(TranscriberTheme.recording, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-                    Rectangle()
-                        .fill(TranscriberTheme.recording)
-                        .frame(height: rem(CalendarPageMetrics.nowLineHeight))
-                }
-                .frame(width: max(width - trailing - (gutter - rem(CalendarPageMetrics.nowChipWidth)), 0))
-                .offset(x: gutter - rem(CalendarPageMetrics.nowChipWidth),
-                        y: y - rem(CalendarPageMetrics.nowChipRaise))
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-                ScrollPlaceAnchor(id: CalendarPageMetrics.nowAnchorID, axis: .vertical, place: y)
-            }
-            if snapshot.blocks.isEmpty {
-                Text(dayStatusLine(snapshot: snapshot))
-                    .font(TranscriberTheme.body())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, rem(CalendarPageMetrics.emptyLineTop))
-                    .offset(x: gutter / 2)
-                    .accessibilityAddTraits(.isHeader)
-            }
+    /// The short label of a day block join button, beside the full label its action answers to.
+    /// A join reads Join on the block in every default, and the full words stand in the bar.
+    private func dayBlockJoinLabel(_ primary: CalendarCardPrimary) -> String? {
+        switch primary {
+        case .join:
+            return "Join"
+        case .addToMeetings, .openMeeting:
+            return primary.label
+        case .none:
+            return nil
         }
-            .frame(width: width, height: totalHeight, alignment: .topLeading)
-        // Beside the cards the hours fill the height and scroll on their own. Stacked they stand
-        // in the outer scroll without a scroll view of their own, so one scroll carries the page.
-        return Group {
-            if scrolls {
-                ScrollViewReader { reader in
-                    ScrollView(.vertical) { content }
-                        .scrollBounceBehavior(.basedOnSize)
-                        .onAppear { revealNow(reader, snapshot: snapshot) }
-                        .onChange(of: revealKey) { _, _ in revealNow(reader, snapshot: snapshot) }
+    }
+
+    /// The time range words of one day block, with the present moment marked while it stands.
+    private func dayBlockTimeRange(_ block: CalendarBlockData, now: Date) -> String {
+        let start = CalendarPageModel.clockLabel(block.start, calendar: calendar)
+        let end = CalendarPageModel.clockLabel(block.end, calendar: calendar)
+        let live = block.kind == .live || CalendarBlockPalette.hasStarted(block, at: now)
+        return live ? "Now · \(start) to \(end)" : "\(start) to \(end)"
+    }
+
+    /// The start words of one day block, Now while the meeting stands at this moment.
+    private func dayBlockStart(_ block: CalendarBlockData, now: Date) -> String {
+        let live = block.kind == .live || CalendarBlockPalette.hasStarted(block, at: now)
+        return live ? "Now" : CalendarPageModel.clockLabel(block.start, calendar: calendar)
+    }
+
+    /// The day timeline: the hours fill the height the window leaves, below the least hour
+    /// height the column scrolls, and every meeting stands as a full-width block at its
+    /// time. Overlapping meetings share the width in side-by-side columns, and a block
+    /// stops before the next block in its lane, so close meetings never cover each other.
+    private func dayTimeline(now: Date, snapshot: CalendarDaySnapshot) -> some View {
+        GeometryReader { proxy in
+            let factor = TranscriberTheme.zoom.factor
+            let span = max(1, snapshot.lastHour - snapshot.firstHour)
+            let hourHeightPoints = Double(CalendarPageLayout.hourHeight(
+                availableHeight: proxy.size.height, spanHours: span, factor: factor))
+            let totalHeight = rem(CGFloat(span) * CGFloat(hourHeightPoints)
+                                  + CalendarPageMetrics.hourEdgeInset * 2)
+            let gutter = rem(CalendarPageMetrics.gutter)
+            let trailing = TranscriberTheme.spacing20
+            let blockArea = max(proxy.size.width - gutter - trailing, 0)
+            let spanPoints = CGFloat(span) * CGFloat(hourHeightPoints)
+            let revealKey = "\(snapshot.day.timeIntervalSince1970)-\(snapshot.firstHour)-\(snapshot.lastHour)"
+            let nowStart = windowStart(snapshot)
+            let nowEnd = calendar.date(byAdding: .hour, value: span, to: nowStart) ?? nowStart
+            let nowInWindow = snapshot.isToday && now >= nowStart && now < nowEnd
+            let nowCentrePoints = Double(CalendarPageMetrics.hourEdgeInset)
+                + max(0, now.timeIntervalSince(nowStart) / CalendarPageMetrics.secondsPerHour) * hourHeightPoints
+            let content = ZStack(alignment: .topLeading) {
+                ForEach(Array((snapshot.firstHour...snapshot.lastHour).enumerated()), id: \.offset) { index, hour in
+                    let y = rem(CalendarPageMetrics.hourEdgeInset + CGFloat(index) * CGFloat(hourHeightPoints))
+                    Group {
+                        // The present time chip stands in the gutter, so the hour label
+                        // under it gives way instead of standing covered.
+                        if !(nowInWindow && CalendarPageLayout.hourLabelCoveredByNow(
+                            hourCentrePoints: Double(CalendarPageMetrics.hourEdgeInset) + Double(index) * hourHeightPoints,
+                            nowCentrePoints: nowCentrePoints, factor: factor)) {
+                            Text(CalendarCopy.Shared.hourLabel(hour))
+                                .font(TranscriberTheme.metadata())
+                                .foregroundStyle(TranscriberTheme.textTertiary)
+                                .frame(width: gutter - TranscriberTheme.spacing8,
+                                       height: rem(CalendarPageMetrics.hourLabelHeight), alignment: .trailing)
+                        }
+                        Rectangle()
+                            .fill(TranscriberTheme.listHairline)
+                            .frame(height: TranscriberTheme.hairline)
+                            .padding(.leading, gutter - TranscriberTheme.spacing4)
+                            .padding(.trailing, trailing)
+                            .offset(y: rem(CalendarPageMetrics.hourLabelHeight / 2))
+                            .accessibilityHidden(true)
+                    }
+                    .offset(y: y - rem(CalendarPageMetrics.hourLabelHeight / 2))
                 }
-            } else {
-                content
+                // Every block of the day shares one time column width and one trailing action
+                // slot, so titles and second columns start on one edge in every row.
+                let dayTimeColumnWidth = snapshot.blocks.map {
+                    TranscriberEventCardLineLayout.textWidth(
+                        dayBlockTimeRange($0, now: now), size: TranscriberStep.text11, weight: .medium)
+                }.max() ?? 0
+                let dayActionReserveWidth = snapshot.blocks.compactMap { block -> CGFloat? in
+                    guard block.kind == .upcoming, let event = block.event else { return nil }
+                    let primary = CalendarPageModel.primary(of: event, inputs: inputs(now: now))
+                    guard let label = dayBlockJoinLabel(primary) else { return nil }
+                    return TranscriberEventCardLineLayout.actionWidth(label: label, showsGlyph: true)
+                        + TranscriberStep.space12
+                }.max() ?? 0
+                ForEach(snapshot.blocks) { block in
+                    let elapsedPoints = CGFloat(max(0, block.start.timeIntervalSince(nowStart)
+                        / CalendarPageMetrics.secondsPerHour) * hourHeightPoints)
+                    let nextStartPoints = snapshot.blocks
+                        .filter { $0.column == block.column && $0.start > block.start }
+                        .map { $0.start.timeIntervalSince(block.start) / CalendarPageMetrics.secondsPerHour * hourHeightPoints }
+                        .min()
+                    let heightPoints = CalendarPageLayout.blockHeight(
+                        durationSeconds: max(block.duration, 0), hourHeightPoints: hourHeightPoints,
+                        nextStartPoints: nextStartPoints,
+                        remainingPoints: Double(max(spanPoints - elapsedPoints, 0)))
+                    let columns = CGFloat(max(block.columns, 1))
+                    let columnWidth = blockArea / columns
+                    let blockFrameWidth = block.columns > 1 ? columnWidth - TranscriberTheme.spacing4 : blockArea
+                    let primary = block.event.flatMap { CalendarPageModel.primary(of: $0, inputs: inputs(now: now)) }
+                    let showsJoin = block.kind == .upcoming && block.event != nil && primary?.label != nil
+                    let displayLabel = primary.flatMap { dayBlockJoinLabel($0) }
+                    let joinAction = showsJoin ? displayLabel.map { label in
+                        TranscriberEventCardAction(label: label, symbol: .microphone, help: primary?.label) {
+                            joinDayBlock(block, now: now)
+                        }
+                    } : nil
+                    let palette = CalendarBlockPalette.resolve(
+                        kind: block.kind, started: CalendarBlockPalette.hasStarted(block, at: now),
+                        folderColour: block.folderColour, chosen: false, hovered: false)
+                    let level = CalendarPageLayout.dayTextLevel(heightPoints: heightPoints, factor: factor)
+                    TranscriberEventCard(
+                        title: block.title,
+                        isSelected: chosenID == block.id,
+                        action: joinAction,
+                        form: .grid,
+                        arrangement: .split,
+                        lineColor: palette.line,
+                        timeRangeText: dayBlockTimeRange(block, now: now),
+                        startText: dayBlockStart(block, now: now),
+                        availableWidth: blockFrameWidth / max(factor, 0.01),
+                        textLevel: level == .short ? .short : level == .medium ? .medium : .tall,
+                        titleLines: 1,
+                        peopleNames: CalendarPageModel.firstNames(block.attendees),
+                        folderText: block.folderName,
+                        secondaryLabel: block.kind == .upcoming ? CalendarCopy.DetailPane.lastTime : nil,
+                        secondaryText: block.summaryLine,
+                        taskText: block.openTaskCount > 0 ? CalendarCopy.Page.openTasks(block.openTaskCount) : nil,
+                        timeColumnWidth: dayTimeColumnWidth,
+                        actionReserveWidth: dayActionReserveWidth,
+                        titleInk: palette.titleInk,
+                        timeInk: palette.timeInk,
+                        helpText: block.folderName.map { "\(block.title), \($0)" } ?? block.title,
+                        forceHover: renderInput?.hoveredBlockID == block.id,
+                        accessibilityLabel: CalendarCopy.Shared.blockLabel(
+                            title: block.title,
+                            start: CalendarPageModel.clockLabel(block.start, calendar: calendar),
+                            end: CalendarPageModel.clockLabel(block.end, calendar: calendar),
+                            kind: block.kind.accessibleLabel,
+                            trailing: block.trailing,
+                            folder: block.folderName),
+                        onSelect: {
+                            chosenID = block.id
+                            paneOpen = true
+                        },
+                        onActivate: { openDayBlock(block, now: now) },
+                        onAccessibilityActivate: {
+                            chosenID = block.id
+                            paneOpen = true
+                        })
+                        .frame(width: blockFrameWidth, height: rem(CGFloat(heightPoints)))
+                        .offset(x: gutter + columnWidth * CGFloat(block.column)
+                                    + (block.columns > 1 ? TranscriberTheme.spacing2 : 0),
+                                y: yPosition(of: block.start, snapshot: snapshot, hourHeightPoints: hourHeightPoints) + rem(1))
+                }
+                if nowInWindow {
+                    let y = yPosition(of: now, snapshot: snapshot, hourHeightPoints: hourHeightPoints)
+                    HStack(spacing: 0) {
+                        Text(CalendarPageModel.clockLabel(now, calendar: calendar))
+                            .font(TranscriberTheme.sectionHeading())
+                            .foregroundStyle(TranscriberTheme.onRecordingFill)
+                            .frame(width: rem(CalendarPageMetrics.nowChipWidth), height: rem(CalendarPageMetrics.nowChipHeight))
+                            .background(TranscriberTheme.recording, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                        Rectangle()
+                            .fill(TranscriberTheme.recording)
+                            .frame(height: rem(CalendarPageMetrics.nowLineHeight))
+                    }
+                    .frame(width: max(proxy.size.width - trailing - (gutter - rem(CalendarPageMetrics.nowChipWidth)), 0))
+                    .offset(x: gutter - rem(CalendarPageMetrics.nowChipWidth),
+                            y: y - rem(CalendarPageMetrics.nowChipRaise))
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                    ScrollPlaceAnchor(id: CalendarPageMetrics.nowAnchorID, axis: .vertical, place: y)
+                }
+                if snapshot.blocks.isEmpty {
+                    Text(dayStatusLine(snapshot: snapshot))
+                        .font(TranscriberTheme.body())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, rem(CalendarPageMetrics.emptyLineTop))
+                        .offset(x: gutter / 2)
+                        .accessibilityAddTraits(.isHeader)
+                }
+            }
+                .frame(width: proxy.size.width, height: totalHeight, alignment: .topLeading)
+            ScrollViewReader { reader in
+                ScrollView(.vertical) { content }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .onAppear { revealNow(reader, snapshot: snapshot) }
+                    .onChange(of: revealKey) { _, _ in revealNow(reader, snapshot: snapshot) }
             }
         }
     }
@@ -885,305 +1092,29 @@ struct CalendarPageView: View {
         return readable ? CalendarCopy.Shared.nothingOnThisDay : CalendarCopy.Page.nothingRecordedOnThisDay
     }
 
-    private func blockView(_ block: CalendarBlockData, snapshot: CalendarDaySnapshot) -> some View {
-        let chosen = (chosenID ?? snapshot.defaultChosenID) == block.id
-        return Button { chosenID = block.id } label: {
-            // The words stand on the first line of every block, so a long meeting reads from its
-            // start time down and never from its middle.
-            HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
-                Text(CalendarPageModel.clockLabel(block.start, calendar: calendar))
-                    .font(TranscriberTheme.metadata())
-                    .monospacedDigit()
-                    .foregroundStyle(block.kind == .upcoming ? TranscriberTheme.upcoming : TranscriberTheme.textTertiary)
-                    .frame(width: rem(CalendarPageMetrics.blockTimeWidth), alignment: .trailing)
-                Text(block.title)
-                    .font(TranscriberTheme.captionSemibold())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                Spacer(minLength: TranscriberTheme.spacing8)
-                if let trailing = block.trailing {
-                    Text(trailing)
-                        .font(TranscriberTheme.metadata())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
-                }
-            }
-            .padding(.horizontal, TranscriberTheme.spacing8)
-            .padding(.top, TranscriberTheme.spacing6)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            // The day strip colours: a recorded block takes the quiet surface, a coming one
-            // the same surface with a wash and an edge in the colour of a coming meeting, a live
-            // one the recording wash, and the chosen block the raised selected plate over all of them.
-            .background {
-                ZStack {
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                        .fill(chosen ? TranscriberTheme.surfaceSelected : TranscriberTheme.surfacePrimary)
-                    if !chosen {
-                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                            .fill(block.kind == .upcoming ? TranscriberTheme.upcoming.opacity(TranscriberTheme.upcomingWash)
-                                  : block.kind == .live ? TranscriberTheme.recording.opacity(TranscriberTheme.liveWash)
-                                  : Color.clear)
-                    }
-                }
-            }
-            .overlay(alignment: .leading) {
-                if block.kind == .upcoming {
-                    Rectangle()
-                        .fill(TranscriberTheme.upcoming)
-                        .frame(width: rem(CalendarPageMetrics.upcomingEdgeWidth))
-                        .accessibilityHidden(true)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-            .overlay {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .strokeBorder(chosen ? TranscriberTheme.borderStrong
-                                 : block.kind == .live ? TranscriberTheme.recording.opacity(TranscriberTheme.liveBorderAlpha)
-                                 : TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
-                    .allowsHitTesting(false)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
-        .help(block.title)
-        .accessibilityLabel(CalendarCopy.Shared.blockLabel(
-            title: block.title,
-            start: CalendarPageModel.clockLabel(block.start, calendar: calendar),
-            end: CalendarPageModel.clockLabel(block.end, calendar: calendar),
-            kind: block.kind.accessibleLabel,
-            trailing: block.trailing))
-        .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
-    }
-
-    // MARK: Cards
-
-    private func cardsColumn(now: Date, snapshot: CalendarDaySnapshot, scrolls: Bool) -> some View {
-        Group {
-            if scrolls {
-                ScrollView(.vertical) { cardsBody(now: now, snapshot: snapshot) }
-                    .scrollBounceBehavior(.basedOnSize)
-            } else {
-                cardsBody(now: now, snapshot: snapshot)
-            }
-        }
-        .focusSection()
-    }
-
-    private func cardsBody(now: Date, snapshot: CalendarDaySnapshot) -> some View {
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                TranscriberListSectionHeader(
-                    title: snapshot.relation == .past ? CalendarCopy.Page.leftOpen : CalendarCopy.Page.prepare,
-                    style: .prominent,
-                    showsDivider: false,
-                    horizontalInset: 0,
-                    facts: headerFacts(snapshot))
-                ForEach(snapshot.cards) { card in
-                    cardView(card, snapshot: snapshot)
-                }
-                if snapshot.relation == .past, snapshot.cards.isEmpty, !snapshot.blocks.isEmpty {
-                    Text(CalendarCopy.Shared.nothingLeftOpen)
-                        .font(TranscriberTheme.body())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                        .padding(.top, TranscriberTheme.spacing8)
-                }
-                if !snapshot.finishedCards.isEmpty {
-                    finishedDisclosure(snapshot: snapshot)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, TranscriberTheme.spacing20)
-            .padding(.bottom, TranscriberTheme.spacing16)
-    }
-
-    private func headerFacts(_ snapshot: CalendarDaySnapshot) -> String? {
-        var parts: [String] = []
-        if !snapshot.cards.isEmpty {
-            parts.append(CalendarCopy.Page.meetings(snapshot.cards.count))
-        }
-        if snapshot.openTaskCount > 0 {
-            parts.append(CalendarCopy.Page.openTasks(snapshot.openTaskCount))
-        }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-
-    private func cardView(_ card: CalendarCardData, snapshot: CalendarDaySnapshot) -> some View {
-        let chosen = (chosenID ?? snapshot.defaultChosenID) == card.id
-        let showPrimary = card.primary != .none && (card.primary != .openMeeting || chosen)
-        let face = chosen ? TranscriberTheme.surfaceSelected : TranscriberTheme.backgroundRaised
-        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
-                Button { chosenID = card.id } label: {
-                    HStack(spacing: TranscriberTheme.spacing12) {
-                        Text(CalendarPageModel.clockLabel(card.start, calendar: calendar))
-                            .font(TranscriberTheme.headline())
-                            .monospacedDigit()
-                            .foregroundStyle(card.event != nil ? TranscriberTheme.upcoming : TranscriberTheme.textPrimary)
-                            .frame(width: rem(CalendarPageMetrics.cardTimeWidth), alignment: .trailing)
-                        Text(card.title)
-                            .font(TranscriberTheme.headline())
-                            .foregroundStyle(TranscriberTheme.textPrimary)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
-                .accessibilityLabel(CalendarCopy.Page.cardTitle(card.title, time: CalendarPageModel.clockLabel(card.start, calendar: calendar)))
-                Spacer(minLength: TranscriberTheme.spacing8)
-                faces(card.attendees, face: face)
-                if showPrimary, let label = card.primary.label {
-                    Button { runPrimary(card) } label: {
-                        TranscriberButtonLabel(label, leading: card.primary.symbol)
-                    }
-                    .buttonStyle(.transcriber(.primary, size: .regular))
-                    .help(label)
-                    .accessibilityLabel(label)
-                }
-            }
-            // A card without a button keeps the title row of a card with one, so the tasks stand
-            // at one distance under the title in every card.
-            .frame(minHeight: TranscriberTheme.controlHeight)
-            // The tasks and the lines under them stand under the title, one left edge for
-            // every card: the fixed time column and its gap set where the title starts.
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                ForEach(card.tasks) { task in
-                    taskRow(task, onPastCard: snapshot.relation == .past)
-                }
-                if let footer = card.footerLine, !footer.isEmpty {
-                    Text(footer)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(2)
-                        .truncationMode(.tail)
-                        .help(footer)
-                }
-                if let summary = card.summaryLine {
-                    Text(summary)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(4)
-                        .truncationMode(.tail)
-                        .help(summary)
-                }
-            }
-            .padding(.leading, rem(CalendarPageMetrics.cardBodyIndent))
-        }
-        .padding(TranscriberTheme.spacing12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(face, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-        .overlay {
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .strokeBorder(chosen ? TranscriberTheme.borderStrong : TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
-                .allowsHitTesting(false)
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(CalendarCopy.Page.cardWithAttendees(
-            card.title, time: CalendarPageModel.clockLabel(card.start, calendar: calendar), attendees: card.attendees))
-    }
-
-    @ViewBuilder
-    private func faces(_ names: [String], face: Color) -> some View {
-        if !names.isEmpty {
-            HStack(spacing: -rem(TranscriberBrowserMetrics.overlap)) {
-                ForEach(Array(names.prefix(3).enumerated()), id: \.offset) { _, name in
-                    TranscriberAvatar(name: name, size: TranscriberAvatarSize.row.side)
-                        .overlay {
-                            Circle().strokeBorder(face, lineWidth: TranscriberTheme.hairline)
-                        }
-                }
-            }
-            .accessibilityHidden(true)
+    /// Runs the join or the add of one coming day block.
+    private func joinDayBlock(_ block: CalendarBlockData, now: Date) {
+        guard let event = block.event else { return }
+        switch CalendarPageModel.primary(of: event, inputs: inputs(now: now)) {
+        case .join(let action): runEventPrimary(event, primary: .join(action))
+        case .addToMeetings: runEventPrimary(event, primary: .addToMeetings)
+        case .openMeeting, .none: break
         }
     }
 
-    private func taskRow(_ task: CalendarTaskLine, onPastCard: Bool) -> some View {
-        HStack(alignment: .center, spacing: TranscriberTheme.spacing10) {
-            Button { toggleTask(task) } label: {
-                NotesTickFace(isOn: task.isDone)
-                    .frame(width: rem(CalendarPageMetrics.taskTickSide), height: rem(CalendarPageMetrics.taskTickSide))
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
-            .help(task.isDone ? CalendarCopy.Shared.markNotDone : CalendarCopy.Shared.markDone)
-            .accessibilityLabel(CalendarCopy.Shared.taskToggleLabel(isDone: task.isDone, title: task.title))
-            Text(task.title)
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(task.isDone ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
-                .lineLimit(2)
-                .truncationMode(.tail)
-                .help(task.title)
-            if onPastCard {
-                Spacer(minLength: TranscriberTheme.spacing8)
-                if let due = task.dueLabel {
-                    Text(due)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .monospacedDigit()
-                        .fixedSize()
-                }
-                if let owner = task.owner {
-                    TranscriberAvatar(name: owner, size: TranscriberAvatarSize.chip.side)
-                        .help(owner)
-                        .accessibilityLabel(owner)
-                }
-            }
+    /// Opens one day block: its meeting when it holds one, else the join or the add of
+    /// its event.
+    private func openDayBlock(_ block: CalendarBlockData, now: Date) {
+        if let meetingID = block.meetingID {
+            controller.showMeetingDocument(id: meetingID)
+            return
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func finishedDisclosure(snapshot: CalendarDaySnapshot) -> some View {
-        // The chevron stands on the line of the card times, which the card padding sets, so the
-        // disclosure reads as part of the same column as the cards over it.
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
-            Button { finishedOpen.toggle() } label: {
-                HStack(spacing: TranscriberTheme.spacing6) {
-                    TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .rotationEffect(.degrees(finishedOpen ? 90 : 0))
-                    Text(CalendarCopy.Page.finishedLabel(snapshot.finishedCards.count))
-                        .font(TranscriberTheme.captionMedium())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
-            .accessibilityLabel(CalendarCopy.Page.finishedLabel(snapshot.finishedCards.count))
-            .accessibilityValue(finishedOpen ? CalendarCopy.Page.expanded : CalendarCopy.Page.collapsed)
-            if finishedOpen {
-                ForEach(snapshot.finishedCards) { card in
-                    Button { if let meetingID = card.meetingID { controller.showMeetingDocument(id: meetingID) } } label: {
-                        HStack(spacing: TranscriberTheme.spacing8) {
-                            Text(CalendarPageModel.clockLabel(card.start, calendar: calendar))
-                                .font(TranscriberTheme.caption())
-                                .foregroundStyle(TranscriberTheme.textTertiary)
-                                .monospacedDigit()
-                                .fixedSize()
-                            Text(card.title)
-                                .font(TranscriberTheme.callout())
-                                .foregroundStyle(TranscriberTheme.textPrimary)
-                                .lineLimit(1)
-                                .truncationMode(.tail)
-                            Spacer(minLength: TranscriberTheme.spacing8)
-                            Text(CalendarPageModel.durationLabel(seconds: card.duration))
-                                .font(TranscriberTheme.caption())
-                                .foregroundStyle(TranscriberTheme.textTertiary)
-                                .fixedSize()
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
-                    .accessibilityLabel(CalendarCopy.Page.finishedCardLabel(
-                        card.title,
-                        time: CalendarPageModel.clockLabel(card.start, calendar: calendar),
-                        duration: CalendarPageModel.durationLabel(seconds: card.duration)))
-                }
-            }
+        guard let event = block.event else { return }
+        switch CalendarPageModel.primary(of: event, inputs: inputs(now: now)) {
+        case .join(let action): runEventPrimary(event, primary: .join(action))
+        case .addToMeetings: runEventPrimary(event, primary: .addToMeetings)
+        case .openMeeting, .none: break
         }
-        .padding(.top, TranscriberTheme.spacing4)
-        .padding(.leading, TranscriberTheme.spacing12)
     }
 
     // MARK: Picker
@@ -1267,8 +1198,8 @@ struct CalendarPageView: View {
         case .moveBlock(let forward): moveWeekChoice(forward: forward)
         case .setSegment(let newSegment):
             segment = newSegment
-            paneOpen = false
-        case .closePane: paneOpen = false
+            closePanel()
+        case .closePane: closePanel()
         case .openDay: segment = .day
         }
     }
@@ -1297,15 +1228,21 @@ struct CalendarPageView: View {
     }
 
     /// Walks the chosen block of the week to the meeting before or after it, clamped at the
-    /// ends of the week. In a narrow window the walk opens the pane on the new choice.
+    /// ends of the week. The walk opens the pane on the new choice, and without a choice
+    /// it starts at the first meeting going forward and the last going backward.
     private func moveWeekChoice(forward: Bool) {
         let week = weekSnapshot(now: Date())
         let blocks = week.allBlocks
         guard !blocks.isEmpty else { return }
-        let current = effectiveWeekBlock(week).flatMap { block in blocks.firstIndex(where: { $0.id == block.id }) } ?? 0
-        let target = min(max(current + (forward ? 1 : -1), 0), blocks.count - 1)
+        let walked: Int
+        if let chosen = chosenWeekBlock(week), let index = blocks.firstIndex(where: { $0.id == chosen.id }) {
+            walked = index + (forward ? 1 : -1)
+        } else {
+            walked = forward ? 0 : blocks.count - 1
+        }
+        let target = min(max(walked, 0), blocks.count - 1)
         chosenID = blocks[target].id
-        if paneCovers { paneOpen = true }
+        paneOpen = true
     }
 
     private func goToday(now: Date) {
@@ -1340,68 +1277,34 @@ struct CalendarPageView: View {
         }
         let snapshot = currentSnapshot()
         guard let nextID = snapshot.nextJoinID,
-              let card = snapshot.cards.first(where: { $0.id == nextID }), let event = card.event else { return }
-        runPrimary(card, snapshot: snapshot)
+              let block = snapshot.blocks.first(where: { $0.id == nextID }) else { return }
+        joinDayBlock(block, now: Date())
     }
 
+    /// Opens the chosen block, or the next meeting to come when nothing is chosen. In the
+    /// month Return opens the chosen day.
     private func openChosen() {
         if segment == .week {
             let now = renderNow ?? renderInput?.now ?? Date()
             let week = weekSnapshot(now: now)
-            if let block = effectiveWeekBlock(week) { openWeekBlock(block, now: now) }
+            let block = chosenWeekBlock(week)
+                ?? week.nextJoinID.flatMap { id in week.allBlocks.first(where: { $0.id == id }) }
+            if let block { openWeekBlock(block, now: now) }
             return
         }
         if segment == .month {
             segment = .day
             return
         }
+        let now = renderNow ?? renderInput?.now ?? Date()
         let snapshot = currentSnapshot()
-        let chosen = chosenID ?? snapshot.defaultChosenID
-        if let card = snapshot.cards.first(where: { $0.id == chosen }) {
-            if card.event != nil {
-                runPrimary(card, snapshot: snapshot)
-            } else if let meetingID = card.meetingID {
-                controller.showMeetingDocument(id: meetingID)
-            }
+        if let block = chosenDayBlock(snapshot) {
+            openDayBlock(block, now: now)
             return
         }
-        if let card = snapshot.finishedCards.first(where: { $0.id == chosen }), let meetingID = card.meetingID {
-            controller.showMeetingDocument(id: meetingID)
-            return
-        }
-        if let block = snapshot.blocks.first(where: { $0.id == chosen }) {
-            if let meetingID = block.meetingID {
-                controller.showMeetingDocument(id: meetingID)
-            } else if let event = block.event {
-                let primary = TodayEventPrimary.resolve(hasMeetingURL: event.meetingURL != nil,
-                                                        joinDefault: appState.config.meetingJoinDefaultAction,
-                                                        isRecordingBusy: appState.isMeetingRecording || appState.isMeetingStarting)
-                runEventPrimary(event, primary: primary)
-            }
-        }
-    }
-
-    private func runPrimary(_ card: CalendarCardData) {
-        runPrimary(card, snapshot: currentSnapshot())
-    }
-
-    private func runPrimary(_ card: CalendarCardData, snapshot: CalendarDaySnapshot) {
-        switch card.primary {
-        case .join(let action):
-            if let event = card.event { runEventPrimary(event, primary: .join(action)) }
-        case .addToMeetings:
-            if let event = card.event { runEventPrimary(event, primary: .addToMeetings) }
-        case .openMeeting:
-            if let meetingID = card.meetingID { controller.showMeetingDocument(id: meetingID) }
-        case .none:
-            if card.event != nil {
-                let primary = TodayEventPrimary.resolve(hasMeetingURL: card.event?.meetingURL != nil,
-                                                        joinDefault: appState.config.meetingJoinDefaultAction,
-                                                        isRecordingBusy: appState.isMeetingRecording || appState.isMeetingStarting)
-                if let event = card.event { runEventPrimary(event, primary: primary) }
-            } else if let meetingID = card.meetingID {
-                controller.showMeetingDocument(id: meetingID)
-            }
+        if let nextID = snapshot.nextJoinID,
+           let block = snapshot.blocks.first(where: { $0.id == nextID }) {
+            openDayBlock(block, now: now)
         }
     }
 
@@ -1454,11 +1357,14 @@ struct CalendarPageView: View {
         let disabledIDs = Set(appState.config.disabledCalendarIDs)
         async let eventsAnswer = controller.calendarPageEvents(in: range, disabledIDs: disabledIDs)
         let recordedLoaded = await Task.detached(priority: .utility) {
-            () -> (recorded: [MeetingRecord], names: [Int64: [String]], playable: [Int64: String]) in
+            () -> (recorded: [MeetingRecord], names: [Int64: [String]], playable: [Int64: String],
+                   summaries: [Int64: String], taskCounts: [Int64: Int]) in
             let store = DictationStore(databaseURL: databaseURL)
             let recorded = (try? store.meetings(startingFrom: range.start, to: range.end)) ?? []
             var names: [Int64: [String]] = [:]
             var playable: [Int64: String] = [:]
+            var summaries: [Int64: String] = [:]
+            var taskCounts: [Int64: Int] = [:]
             for meeting in recorded {
                 let people = (try? store.listMeetingParticipants(meetingID: meeting.id)) ?? []
                 names[meeting.id] = people.map(\.displayName)
@@ -1466,8 +1372,15 @@ struct CalendarPageView: View {
                    FileManager.default.fileExists(atPath: path) {
                     playable[meeting.id] = path
                 }
+                // The summary sentence and the open task count of every block are counted
+                // here, off the main thread, so a day change draws its blocks from values
+                // standing in the inputs.
+                if let sentence = CalendarPageModel.summary(of: meeting.formattedNotes) {
+                    summaries[meeting.id] = sentence
+                }
+                taskCounts[meeting.id] = CalendarPageModel.openTasks(of: meeting).count
             }
-            return (recorded, names, playable)
+            return (recorded, names, playable, summaries, taskCounts)
         }.value
         guard !Task.isCancelled else { return }
         loadState.markRecorded(key)
@@ -1478,6 +1391,10 @@ struct CalendarPageView: View {
             events: previous?.events ?? [],
             knownAs: appState.calendarMeetingNames,
             attendeesByMeeting: recordedLoaded.names,
+            folderNamesByID: Dictionary(appState.folders.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first }),
+            folderTree: appState.folders.map { (id: $0.id, parentID: $0.parentID) },
+            summariesByMeeting: recordedLoaded.summaries,
+            openTaskCountsByMeeting: recordedLoaded.taskCounts,
             playableRecordingPaths: recordedLoaded.playable,
             joinDefault: appState.config.meetingJoinDefaultAction,
             isRecordingBusy: appState.isMeetingRecording || appState.isMeetingStarting,
@@ -1487,11 +1404,14 @@ struct CalendarPageView: View {
         let eventIDs = Set(answer.events.map { $0.id })
         let seriesIDs = Set(answer.events.compactMap { $0.resolvedCalendarOccurrence.seriesID })
         let seriesLoaded = await Task.detached(priority: .utility) {
-            () -> (series: [MeetingRecord], names: [Int64: [String]], playable: [Int64: String]) in
+            () -> (series: [MeetingRecord], names: [Int64: [String]], playable: [Int64: String],
+                   summaries: [Int64: String], taskCounts: [Int64: Int]) in
             let store = DictationStore(databaseURL: databaseURL)
             let series = (try? store.meetingsByCalendarEventIDs(eventIDs, seriesIDs: seriesIDs)) ?? []
             var names: [Int64: [String]] = [:]
             var playable: [Int64: String] = [:]
+            var summaries: [Int64: String] = [:]
+            var taskCounts: [Int64: Int] = [:]
             for meeting in series {
                 let people = (try? store.listMeetingParticipants(meetingID: meeting.id)) ?? []
                 names[meeting.id] = people.map(\.displayName)
@@ -1499,17 +1419,29 @@ struct CalendarPageView: View {
                    FileManager.default.fileExists(atPath: path) {
                     playable[meeting.id] = path
                 }
+                if let sentence = CalendarPageModel.summary(of: meeting.formattedNotes) {
+                    summaries[meeting.id] = sentence
+                }
+                taskCounts[meeting.id] = CalendarPageModel.openTasks(of: meeting).count
             }
-            return (series, names, playable)
+            return (series, names, playable, summaries, taskCounts)
         }.value
         guard !Task.isCancelled else { return }
         var names = recordedLoaded.names
         for (id, people) in seriesLoaded.names where names[id] == nil { names[id] = people }
         var playable = recordedLoaded.playable
         for (id, path) in seriesLoaded.playable where playable[id] == nil { playable[id] = path }
+        var summaries = recordedLoaded.summaries
+        for (id, sentence) in seriesLoaded.summaries where summaries[id] == nil { summaries[id] = sentence }
+        var taskCounts = recordedLoaded.taskCounts
+        for (id, count) in seriesLoaded.taskCounts where taskCounts[id] == nil { taskCounts[id] = count }
         var inputs = CalendarPageInputs(
             recorded: recordedLoaded.recorded, seriesMeetings: seriesLoaded.series, events: answer.events,
-            attendeesByMeeting: names, playableRecordingPaths: playable,
+            attendeesByMeeting: names,
+            folderNamesByID: Dictionary(appState.folders.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first }),
+            folderTree: appState.folders.map { (id: $0.id, parentID: $0.parentID) },
+            summariesByMeeting: summaries, openTaskCountsByMeeting: taskCounts,
+            playableRecordingPaths: playable,
             joinDefault: appState.config.meetingJoinDefaultAction,
             isRecordingBusy: appState.isMeetingRecording || appState.isMeetingStarting,
             failures: answer.failures)
@@ -1537,17 +1469,6 @@ struct CalendarPageView: View {
 }
 
 // MARK: - 3. METRICS
-extension CalendarCardPrimary {
-    var symbol: TranscriberPhosphorName? {
-        switch self {
-        case .join: return .microphone
-        case .addToMeetings: return .plus
-        case .openMeeting: return .arrowSquareOut
-        case .none: return nil
-        }
-    }
-}
-
 extension CalendarBlockData.Kind {
     var accessibleLabel: String {
         switch self {
@@ -1561,20 +1482,22 @@ extension CalendarBlockData.Kind {
 /// The lengths of the day view that no shared role carries, in unzoomed points. The theme
 /// applies the window zoom when a length is read, and the hour column takes the fluid day length.
 enum CalendarPageMetrics {
-    static let hourHeight: CGFloat = 56
     static let gutter: CGFloat = 64
     static let hourEdgeInset: CGFloat = 26
-    static let blockTimeWidth: CGFloat = 32
     static let hourLabelHeight: CGFloat = 16
     static let nowAnchorID = "calendar-now-anchor"
     static let nowChipWidth: CGFloat = 44
     static let nowChipHeight: CGFloat = 16
     static let nowChipRaise: CGFloat = 8
     static let nowLineHeight: CGFloat = 1
-    static let upcomingEdgeWidth: CGFloat = 2
-    static let cardTimeWidth: CGFloat = 40
-    static let cardBodyIndent: CGFloat = 52
+    static let lineWidth: CGFloat = 3
     static let taskTickSide: CGFloat = 20
     static let emptyLineTop: CGFloat = 40
     static let secondsPerHour: CGFloat = 3_600
+    /// The narrowest meeting pane in unzoomed points, the width that shows its title and
+    /// its line of facts whole at the pane title size inside the pane padding.
+    static let panelMinimumPoints: CGFloat = 240
+    /// The widest meeting pane in unzoomed points, beyond which the grid beside it loses
+    /// the room its blocks need to read.
+    static let panelMaximumPoints: CGFloat = 480
 }

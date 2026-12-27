@@ -521,6 +521,8 @@ case "${shard}" in
       MeetingTemplatesPageTests
       TemplateBlockDocumentTests
       TemplateBlockEditorTests
+      TemplatesCommandTests
+      TemplatesRelayTests
       TemplatePanelWidthTests
       MeetingTemporaryAudioCleanupTests
       MeetingTranscriptRepairTests
@@ -718,6 +720,7 @@ case "${shard}" in
       WindowResizeMeetingsListsTests
       LiveTranscriptGrowthTests
       NotesEditorResizeTests
+      DragPartsResizeTests
       MeetingsRowBodyRunsTests
       WindowResizeTests
     )

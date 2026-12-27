@@ -601,6 +601,19 @@ struct ActionBarHeaderTests {
         #expect(probe.nodes.contains { $0.label == "Find" })
     }
 
+    @Test("Save keeps the bordered face with unsaved work and never the filled face")
+    func saveStaysBordered() throws {
+        let bar = try ActionBarHeaderSources.source("design-system/organisms/action-bar.swift")
+        // Save beside a quiet Cancel takes the secondary (bordered) style even when the
+        // draft may save. The filled face stays for a page's one main primary action.
+        #expect(bar.contains("isPrimary: false, action: onSave"))
+        #expect(bar.contains(".buttonStyle(.transcriber(isPrimary ? .primary : .secondary, size: .regular))"))
+        // The Unsaved word and its dot still say the draft differs, in the same ink.
+        let unsaved = TranscriberEditSession.draft(isDirty: true)
+        #expect(unsaved.showsStatusDot && unsaved.statusLabel == "Unsaved")
+        #expect(unsaved.statusInk == TranscriberTheme.warningText)
+    }
+
     @Test("Unsaved reads the same with and without a context, and Saving carries no dot")
     func unsavedLooksTheSameEverywhere() {
         let row = TranscriberEditSession.draft(context: "Otis Reed · Email", isDirty: true)

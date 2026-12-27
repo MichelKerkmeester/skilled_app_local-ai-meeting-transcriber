@@ -2,10 +2,11 @@
 // MODULE: Recording Indicator Style Picker
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// Three full-width radio rows under one shared header row. The approved board aligns every
-// style's At rest and Recording previews in columns so Classic and Minimal can be compared
-// directly, including where they match while recording. The row models, component metrics,
-// selectable row and dark preview fields live here with the picker they implement. The picker is
+// Three flat radio rows under one shared header row, with a hairline between them. Every
+// style's At rest and Recording previews stand in columns at the trailing edge, so Classic
+// and Minimal can be compared directly, including where they match while recording. The row
+// models, component metrics, selectable row and dark preview fields live here with the
+// picker they implement. The picker is
 // content of the Settings page, so it follows the window zoom like the rows around it: metrics
 // are plain points and go through `rem`. Where the columns do not fit, each row stacks its
 // previews under its name.
@@ -61,12 +62,8 @@ enum RecordingIndicatorStyle: String, CaseIterable {
 
 /// Component metrics of the recording indicator preview fields and their drawn controls.
 enum RecordingIndicatorStyleMetrics {
-    static let rowHeight: CGFloat = 166
-    static let rowRadius: CGFloat = TranscriberStep.corner12
     static let previewFieldSize = CGSize(width: 150, height: 124)
     static let previewSpacing: CGFloat = TranscriberStep.space12
-    static let labelColumnWidth: CGFloat = 160
-    static let selectedBorderWidth: CGFloat = 2
     static let rowTitleFontSize: CGFloat = TranscriberStep.text14
     static let rowDetailFontSize: CGFloat = TranscriberStep.text12
     static let capsuleWidth: CGFloat = 52
@@ -111,8 +108,9 @@ struct RecordingIndicatorStylePicker: View {
                     .accessibilityAddTraits(.isHeader)
             }
             headerRow(stacked: stacked)
-            VStack(spacing: TranscriberTheme.spacing12) {
-                ForEach(RecordingIndicatorStyleLogic.rows, id: \.style) { row in
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(RecordingIndicatorStyleLogic.rows.enumerated()), id: \.element.style) { index, row in
+                    if index > 0 { SettingsDivider() }
                     RecordingIndicatorStyleRow(row: row, selection: selection, accent: accent,
                                                stacked: stacked, onSelect: onSelect)
                 }
@@ -121,34 +119,29 @@ struct RecordingIndicatorStylePicker: View {
     }
 
     /// The one shared header row: Style, At rest and Recording. The state labels appear here
-    /// and never inside every preview. It keeps the rows' own inset, so each label stands over
-    /// its preview.
+    /// and never inside every preview. The host block stands the picker on the row text
+    /// line, so each label stands over its preview with no inset of its own.
     private func headerRow(stacked: Bool) -> some View {
-        HStack(spacing: TranscriberTheme.spacing16) {
+        HStack(spacing: rem(RecordingIndicatorStyleMetrics.previewSpacing)) {
             if !stacked {
                 Text(RecordingIndicatorStyleLogic.headers[0])
-                    .frame(width: rem(RecordingIndicatorStyleMetrics.labelColumnWidth), alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            HStack(spacing: rem(RecordingIndicatorStyleMetrics.previewSpacing)) {
-                Text(RecordingIndicatorStyleLogic.headers[1])
-                    .frame(maxWidth: rem(RecordingIndicatorStyleMetrics.previewFieldSize.width))
-                Text(RecordingIndicatorStyleLogic.headers[2])
-                    .frame(maxWidth: rem(RecordingIndicatorStyleMetrics.previewFieldSize.width))
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(RecordingIndicatorStyleLogic.headers[1])
+                .frame(width: rem(RecordingIndicatorStyleMetrics.previewFieldSize.width), alignment: .center)
+            Text(RecordingIndicatorStyleLogic.headers[2])
+                .frame(width: rem(RecordingIndicatorStyleMetrics.previewFieldSize.width), alignment: .center)
         }
         .font(TranscriberTheme.caption())
         .foregroundStyle(TranscriberTheme.textSecondary)
-        .padding(.horizontal, TranscriberTheme.spacing16)
         .accessibilityHidden(true)
     }
 }
 
 // MARK: - SELECTABLE ROW
-/// One full-width selectable radio row: the radio, style name and description on the left and
-/// two inert dark preview fields on the right. The selected row carries the 2 point
-/// `defaultAccent` inset border; keyboard focus draws a separate 2 point `accentText` ring
-/// outside the row so selection and focus never look the same.
+/// One flat selectable radio row: the radio, style name and description on the flexible left
+/// and two inert dark preview fields at the trailing edge. The radio alone marks the choice,
+/// and the row keeps only its hover plate and its keyboard focus ring.
 struct RecordingIndicatorStyleRow: View {
     let row: RecordingIndicatorStyleLogic.Row
     let selection: RecordingIndicatorStyle
@@ -158,34 +151,30 @@ struct RecordingIndicatorStyleRow: View {
     let onSelect: (RecordingIndicatorStyle) -> Void
     @FocusState private var isFocused: Bool
     @State private var isHovered = false
+    @Environment(\.transcriberForcedInteractionState) private var forced
+    @Environment(\.transcriberLooksEnabled) private var looksEnabled
 
     private var isSelected: Bool { selection == row.style }
 
     private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: rem(RecordingIndicatorStyleMetrics.rowRadius))
+        RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
     }
+
+    private var hovering: Bool { looksEnabled && (isHovered || forced == .hover) }
 
     var body: some View {
         Button {
             onSelect(row.style)
         } label: {
             columns
-                .padding(.horizontal, TranscriberTheme.spacing16)
-                .padding(.vertical, stacked ? TranscriberTheme.spacing16 : 0)
-                .frame(maxWidth: .infinity, minHeight: rem(RecordingIndicatorStyleMetrics.rowHeight), alignment: .leading)
-                .background(TranscriberTheme.surfacePrimary, in: shape)
+                .padding(.vertical, stacked ? TranscriberTheme.spacing16 : TranscriberTheme.spacing8)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .overlay {
-                    shape.fill(TranscriberTheme.textPrimary.opacity(isHovered ? TranscriberTheme.stateOverlayHover : 0))
-                        .allowsHitTesting(false)
-                }
-                .overlay {
-                    shape
-                        .strokeBorder(isSelected ? TranscriberTheme.defaultAccent : TranscriberTheme.surfaceBorder,
-                                      lineWidth: isSelected ? rem(RecordingIndicatorStyleMetrics.selectedBorderWidth) : 1)
+                    shape.fill(TranscriberTheme.textPrimary.opacity(hovering ? TranscriberTheme.stateOverlayHover : 0))
                         .allowsHitTesting(false)
                 }
                 .transcriberFocusRing(shape, isFocused: isFocused)
-                .contentShape(shape)
+                .contentShape(Rectangle())
         }
         .featureTourTarget(row.style == .notch ? .recordingIndicatorStyle : nil)
         .buttonStyle(.plain)
@@ -208,7 +197,7 @@ private extension RecordingIndicatorStyleRow {
             }
         } else {
             HStack(alignment: .center, spacing: TranscriberTheme.spacing16) {
-                name.frame(width: rem(RecordingIndicatorStyleMetrics.labelColumnWidth), alignment: .leading)
+                name.frame(maxWidth: .infinity, alignment: .leading)
                 previews
             }
         }
@@ -229,7 +218,6 @@ private extension RecordingIndicatorStyleRow {
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 0)
         }
     }
 
@@ -237,9 +225,8 @@ private extension RecordingIndicatorStyleRow {
         HStack(spacing: rem(RecordingIndicatorStyleMetrics.previewSpacing)) {
             ForEach([row.atRest, row.recording], id: \.self) { preview in
                 RecordingIndicatorPreview(style: row.style, preview: preview, accent: accent)
-                    // At most the board's width. A narrow window shares what there is.
-                    .frame(maxWidth: rem(RecordingIndicatorStyleMetrics.previewFieldSize.width))
-                    .frame(height: rem(RecordingIndicatorStyleMetrics.previewFieldSize.height))
+                    .frame(width: rem(RecordingIndicatorStyleMetrics.previewFieldSize.width),
+                           height: rem(RecordingIndicatorStyleMetrics.previewFieldSize.height))
             }
         }
         .allowsHitTesting(false)

@@ -22,6 +22,10 @@ enum TerminalCopy {
         static let tabsLabel = "Terminal tabs"
         static let insertNumber = "Insert number"
         static let insertTitle = "Insert title"
+        static let privateTitle = "Terminal is off while Privacy is on"
+        static let privateDetail = "A shell can read files and send them outside the app."
+        static let turnPrivacyOff = "Turn Privacy off"
+        static let openMistralSettings = "Open Mistral settings"
 
         static func newTabHelp(_ shortcut: String) -> String { "New tab (\(shortcut))" }
 

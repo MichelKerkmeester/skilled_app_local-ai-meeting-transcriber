@@ -81,6 +81,8 @@ Insights tells the story of your meeting and dictation activity for a period.
 - The share card is fixed at 1200 by 630 and never follows zoom.
 - The share card leaves out people, folders, templates and meeting titles.
 - Cards move by drag or keyboard and the layout is remembered.
+- The Cards button opens a panel from the right with a search, groups and a switch per card.
+  The panel stands over the page, so a switch shows its card at once.
 - Command-Z and Shift-Command-Z undo and redo layout moves.
 - Only the grip holds the keyboard place of a card.
 

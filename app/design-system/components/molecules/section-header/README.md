@@ -124,13 +124,11 @@ Section heading for a keyboard list in a quiet or prominent form.
 ### Screens
 
 - Activity feed screen: `activity-feed-view.swift`
-- Calendar screen: `calendar-page-view.swift`
 - Dictations screen: `dictations-view.swift`
 - Meetings cards screen: `meetings-cards-view.swift`
 - Meetings desk screen: `meetings-desk-view.swift`
 - Meetings timeline screen: `meetings-timeline-view.swift`
 - Models screen: `models-view.swift`
-- Shortcuts screen: `shortcuts-view.swift`
 
 ### Other files
 

@@ -51,6 +51,7 @@ Frozen choices. Changing one is an amendment.
 | D8 | A phase has two stages. `build` is joined, tested and judged. `close` adds the operator's answer |
 | D9 | A phase may start on the branch of the phase it waits for, and is joined after it |
 | D10 | At most eight page builds at once, two while the operator works. Speed tests run alone |
+| D11 | Every change keeps its documents current in the same round: root README with its screenshots, design system, code skill, CLI skill, commands, feature catalog and changelog. Commands follow `sk-create-command` |
 <!-- /ANCHOR:directive -->
 
 ---
@@ -110,6 +111,7 @@ Frozen choices. Changing one is an amendment.
 - [ ] Every phase prints `RESULT: PASSED` from `scripts/verify.sh <number>`, and `loop.cjs status` prints `"stop":"done"`
 - [ ] Every phase with a drawing has a last round without an open difference, judged by someone who did not build it, and an answer of the operator
 - [ ] The design system lists every shared part, its tests print 0 issues and no page keeps a copy of a shared part
+- [ ] The root README shows the features of the final head in short paragraphs and bullets with current screenshots, and every command follows `sk-create-command`
 - [ ] The code skill `sk-code--skilled-transcriber` names every new part, rule and test, with a changelog entry for each version
 - [ ] One full test of the final head prints 0 issues, and `validate.sh --recursive --strict` prints no failure
 <!-- /ANCHOR:completion -->
@@ -167,5 +169,6 @@ and findings belong here.
 | Packet 144 | 2026-12-26. Asked whether the draggable panels may be built, the operator chose "Build all, after joins (Recommended)". The divider goes on every panel in its scope once the other pages are joined, then 016 follows, all before the full test |
 | Phases 032 and 033 | Added on 2026-12-26. 032 token system by "Yes, plan it (Recommended)", with the countdown meanings "Give proper meaning or picknfitting color" and the odd sizes "Yes, show me first (Recommended)". 033 component pages by "Add phase where we add md files to all design system subfolders and add a md per component descriving the component its properties, tokens / variables and its uses and where its used", the one text "Next to the Swift code (Recommended)". Their documents stand in `032-token-system/` and `033-component-pages/`; 033 waits for build-032 because the token names settle there |
 | Phases 034 and 035 | Added on 2026-12-26. 034 designer quick steps by "Yes, after the joins (Recommended)", with approval "Designer alone, in range (Recommended)" and language "English only (Recommended)". 035 design panel by "Everything at once", V1 to V7 in order with no stop after V3 and the V7 stop rule kept. Their documents stand in `034-designer-quick-steps/` and `035-design-panel/`; 034 waits for build-033, 035 waits for build-034 because its try file and word tabs build on them |
+| New D11 | 2026-12-27, the operator: "Add to loop, goal, state that we keepnroot readme, screenshots, design system, skill and related updated. Also commands need to slign with sk create command". The root README is rewritten after the example of the Skilled README |
 | Phase 036 | Added on 2026-12-27 by the words of the operator, quoted in its spec. It brings `app/design-system/components/` back as links, so REQ-005 of 033 now asks that no copy stands there |
 <!-- /ANCHOR:log -->

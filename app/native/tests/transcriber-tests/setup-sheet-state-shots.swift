@@ -443,7 +443,7 @@ enum SetupSheetStateShots {
                 sheet
             }
             .frame(width: size.width, height: size.height)
-            .environment(\.zoomPresentingContentSize, size)
+            .environment(\.presentingContentSize, PresentingContentSize(size))
         )
     }
 

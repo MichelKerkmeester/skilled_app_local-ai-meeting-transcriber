@@ -17,6 +17,13 @@ enum TemplatePanelLayout {
         let example: CGFloat
     }
 
+    /// The least width of the template list, so a long template name ends in an ellipsis
+    /// instead of pushing the Default badge off the row.
+    static let libraryLeast: CGFloat = 180
+    /// The standard width of the template list in unzoomed points.
+    static let libraryStandard: CGFloat = 224
+    /// The most width of the template list, past which the editor loses more than the list gains.
+    static let libraryMost: CGFloat = 304
     /// The least width of the block list, so the longest block name stands whole.
     static let blocksLeast: CGFloat = 160
     /// The most width of the block list, past which the editor loses more than the list gains.
@@ -101,6 +108,12 @@ enum TemplatePanelLayout {
     /// fluid length stands.
     static func drawnWidth(_ unzoomed: CGFloat, factor: CGFloat) -> CGFloat {
         (unzoomed * factor).rounded()
+    }
+
+    /// The template list width the library edge names while pulled, in unzoomed points,
+    /// with the room the editor and example stand in.
+    static func libraryReadout(library: CGFloat, rest: CGFloat) -> String {
+        "Templates list \(Int(library.rounded())) · Editor \(Int(rest.rounded()))"
     }
 
     /// The two widths the block edge names while pulled, in unzoomed points.

@@ -43,6 +43,29 @@ struct ResponsiveSidebarTests {
         #expect(presentation.style == .inline)
     }
 
+    @Test("the drawn style equals the style after the mode catch-up for every state")
+    func drawnStyleMatchesModeCatchUp() {
+        for mode in [DashboardSidebarMode.regular, .compact] {
+            for isWideCollapsed in [false, true] {
+                for isOverlayOpen in [false, true] {
+                    for isCompact in [false, true] {
+                        let presentation = DashboardSidebarPresentation(
+                            mode: mode,
+                            isWideCollapsed: isWideCollapsed,
+                            isOverlayOpen: isOverlayOpen
+                        )
+                        let drawn = presentation.drawnStyle(isCompact: isCompact)
+                        presentation.update(isCompact: isCompact)
+                        #expect(drawn == presentation.style,
+                                "mode \(mode), wide collapsed \(isWideCollapsed), overlay \(isOverlayOpen), compact \(isCompact)")
+                    }
+                }
+            }
+        }
+        let presentation = DashboardSidebarPresentation()
+        #expect(presentation.drawnStyle(isCompact: nil) == presentation.style)
+    }
+
     @Test("the compact sidebar starts as the rail whatever the wide choice is")
     func compactStartsWithRail() {
         let expanded = DashboardSidebarPresentation()

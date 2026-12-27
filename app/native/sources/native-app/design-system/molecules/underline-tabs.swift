@@ -209,6 +209,11 @@ struct TranscriberTabScroller<ID: Hashable, Row: View>: View {
     }
 }
 
+/// How a tab count after the title draws: a plate, or a plain dimmer number beside it.
+enum TranscriberUnderlineTabBadgeStyle {
+    case plate, plain
+}
+
 /// Tabs over a document, in Raycast's ghost link treatment: 14 point labels in Ash that turn
 /// white under the pointer, the selected tab white with a 2 point Mist rule under it,
 /// all over one list hairline. Each tab may carry its key cap, and its tooltip names the key too.
@@ -219,6 +224,8 @@ struct TranscriberUnderlineTabs<Option: Hashable>: View {
     let title: (Option) -> String
     /// A small plate after the title, such as the count of the Sources tab. Nil draws none.
     var badge: (Option) -> String? = { _ in nil }
+    /// The plain style counts a chooser's things without a plate competing with the row titles.
+    var badgeStyle: TranscriberUnderlineTabBadgeStyle = .plate
     /// What VoiceOver reads for a tab when it differs from the drawn title, such as whether a
     /// terminal tab's shell is running. Nil reads the title.
     var accessibilityTitle: ((Option) -> String)? = nil
@@ -274,6 +281,7 @@ struct TranscriberUnderlineTabs<Option: Hashable>: View {
                 TranscriberUnderlineTab(
                     name: title(option),
                     badge: badge(option),
+                    badgeStyle: badgeStyle,
                     accessibilityName: accessibilityTitle?(option),
                     shortcut: shortcut(option),
                     showsKeyCap: showsKeyCaps,
@@ -317,6 +325,7 @@ struct TranscriberUnderlineTab: View {
     let name: String
     /// A small bordered plate after the name, such as a source count. Nil draws none.
     var badge: String? = nil
+    var badgeStyle: TranscriberUnderlineTabBadgeStyle = .plate
     /// What VoiceOver reads when it differs from the drawn name. Nil reads the name.
     var accessibilityName: String? = nil
     let shortcut: TranscriberShortcut?
@@ -348,17 +357,26 @@ struct TranscriberUnderlineTab: View {
                     .font(TranscriberTheme.font(size: TranscriberUnderlineTabMetrics.labelSize, weight: .medium))
                     .foregroundStyle(ink)
                 if let badge, !badge.isEmpty {
-                    Text(badge)
-                        .font(TranscriberTheme.metadata())
-                        .monospacedDigit()
-                        .foregroundStyle(ink)
-                        .lineLimit(1)
-                        .padding(.horizontal, TranscriberTheme.spacing4)
-                        .padding(.vertical, TranscriberTheme.spacing2)
-                        .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny))
-                        .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny)
-                            .stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline).allowsHitTesting(false))
-                        .accessibilityHidden(true)
+                    if badgeStyle == .plain {
+                        Text(badge)
+                            .font(TranscriberTheme.font(.caption))
+                            .monospacedDigit()
+                            .foregroundStyle(TranscriberTheme.textTertiary)
+                            .lineLimit(1)
+                            .accessibilityHidden(true)
+                    } else {
+                        Text(badge)
+                            .font(TranscriberTheme.metadata())
+                            .monospacedDigit()
+                            .foregroundStyle(ink)
+                            .lineLimit(1)
+                            .padding(.horizontal, TranscriberTheme.spacing4)
+                            .padding(.vertical, TranscriberTheme.spacing2)
+                            .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny))
+                            .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny)
+                                .stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline).allowsHitTesting(false))
+                            .accessibilityHidden(true)
+                    }
                 }
                 if showsKeyCap, let shortcut {
                     TranscriberShortcutHint(shortcut: shortcut)

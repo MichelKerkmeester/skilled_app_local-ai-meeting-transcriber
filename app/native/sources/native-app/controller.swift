@@ -4504,6 +4504,7 @@ public final class TranscriberController: NSObject {
     @discardableResult
     func createCustomMeetingTemplate(name: String, prompt: String, icon: String, skeleton: String? = nil,
                                      summary: String? = nil, origin: CustomMeetingTemplate.Origin? = nil,
+                                     commandLineCreatedAt: String? = nil,
                                      makeDefault: Bool? = nil) -> String? {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -4517,7 +4518,8 @@ public final class TranscriberController: NSObject {
             icon: icon,
             skeleton: normalizedSkeleton,
             summary: summary,
-            origin: origin
+            origin: origin,
+            commandLineCreatedAt: commandLineCreatedAt
         )
         let saved = updateConfig {
             $0.customMeetingTemplates.append(template)
@@ -4550,6 +4552,8 @@ public final class TranscriberController: NSObject {
 
     @discardableResult
     func updateCustomMeetingTemplate(id: String, name: String, prompt: String, icon: String, skeleton: String?,
+                                     origin: CustomMeetingTemplate.Origin? = nil,
+                                     commandLineCreatedAt: String? = nil,
                                      makeDefault: Bool? = nil) -> Bool {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -4563,6 +4567,10 @@ public final class TranscriberController: NSObject {
             $0.customMeetingTemplates[index].prompt = trimmedPrompt
             $0.customMeetingTemplates[index].icon = MeetingTemplates.normalizedCustomIcon(named: icon)
             $0.customMeetingTemplates[index].skeleton = normalizedSkeleton
+            if let origin { $0.customMeetingTemplates[index].origin = origin }
+            if let commandLineCreatedAt {
+                $0.customMeetingTemplates[index].commandLineCreatedAt = commandLineCreatedAt
+            }
             if makeDefault == true { $0.defaultMeetingTemplateID = id }
             if makeDefault == false, $0.defaultMeetingTemplateID == id {
                 $0.defaultMeetingTemplateID = MeetingTemplates.autoID

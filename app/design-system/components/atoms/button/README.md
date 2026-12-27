@@ -185,7 +185,6 @@ The one filled, tinted, bordered or quiet action control of the app.
 - Activity feed screen: `activity-feed-view.swift`, through .transcriber(...)
 - Agent terminal screen: `agent-terminal-screen.swift`, through .transcriber(...)
 - Appearance screen: `appearance-view.swift`, through .transcriber(...)
-- Calendar month screen: `calendar-month-view.swift`, through .transcriber(...)
 - Calendar screen: `calendar-page-view.swift`, through .transcriber(...)
 - Calendar week screen: `calendar-week-view.swift`, through .transcriber(...)
 - Chat skills manager screen: `chat-skills-manager-view.swift`
@@ -216,7 +215,6 @@ The one filled, tinted, bordered or quiet action control of the app.
 - Meeting recorder screen: `meeting-recorder-view.swift`
 - Meeting speaker assignment screen: `meeting-speaker-assignment-view.swift`, through .transcriber(...)
 - Meeting split confirmation screen: `meeting-split-confirmation-view.swift`, through .transcriber(...)
-- Meeting templates blocks screen: `meeting-templates-blocks-view.swift`, through .transcriber(...)
 - Meeting templates manager screen: `meeting-templates-manager-view.swift`
 - Meeting templates screen: `meeting-templates-view.swift`, through .transcriber(...)
 - Meeting transcript player screen: `meeting-transcript-player-view.swift`, through .transcriber(...)

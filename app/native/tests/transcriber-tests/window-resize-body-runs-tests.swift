@@ -255,6 +255,37 @@ struct WindowResizeBodyRunsTests {
         fixture.state.activeFeatureTour = nil
     }
 
+    @Test("a page switch combines the sidebar tip over the sidebar alone")
+    @MainActor
+    func pageSwitchCombinesTipOverSidebarAlone() async throws {
+        let fixture = try ResizeBodyFixture()
+        defer { fixture.close() }
+        try fixture.prepare()
+        try fixture.insertInventedMeetings(200)
+        fixture.controller.showMeetingsHome()
+        fixture.hostDashboard(width: 2_160, chrome: MeetingsListChrome(), opensChat: false)
+        fixture.draw()
+        try await fixture.settle(1_000)
+        fixture.draw()
+        try await fixture.settle(200)
+
+        let before = PerformanceCounters.value(.sidebarNameTipReduces)
+        try #require(before > 0, "the sidebar tip combines are not counted")
+        fixture.state.selectedTab = .terminal
+        fixture.draw()
+        try await fixture.settle(300)
+        fixture.draw()
+        let toTerminal = PerformanceCounters.value(.sidebarNameTipReduces) - before
+        fixture.controller.showMeetingsHome()
+        fixture.draw()
+        try await fixture.settle(300)
+        fixture.draw()
+        let back = PerformanceCounters.value(.sidebarNameTipReduces) - before - toTerminal
+        print("TIPREDUCES toTerminal=\(toTerminal) back=\(back)")
+        #expect(toTerminal < 50, "going to Terminal combined the tip \(toTerminal) times")
+        #expect(back < 50, "returning to Meetings combined the tip \(back) times")
+    }
+
     @Test("folder navigation adds no root run for its bar")
     @MainActor
     func folderNavigationAddsNoRootRunForBar() async throws {
@@ -482,6 +513,244 @@ struct WindowResizeBodyRunsTests {
                     "the side arrows changed a stored width after \(name) on \(tab.rawValue): \(before) to \(storedWidths())")
         }
     }
+
+    @Test("breakpoint crossings describe the detail and the sidebar once")
+    @MainActor
+    func breakpointCrossingsDescribeOnce() async throws {
+        let factor = TranscriberTheme.zoom.factor
+        let breakpoint = DashboardWindowLayout.sidebarOverlayBreakpoint * factor
+        let wide = breakpoint + 200
+        let narrow = breakpoint - 60
+        let fixture = SidebarResizeFixture(width: wide)
+        defer { fixture.close() }
+        try await fixture.drawUntilQuiet()
+
+        let initial = fixture.counterValues()
+        try #require(initial.detail > 0, "the detail description is not counted")
+        try #require(initial.sidebar > 0, "the sidebar description is not counted")
+        try #require(initial.page > 0, "the detail body is not counted")
+
+        func expectCross(_ width: CGFloat, style: DashboardSidebarPresentationStyle,
+                         descriptions: Int = 1, pageRunsAtMost: Int? = nil) async throws {
+            let before = fixture.counterValues()
+            fixture.setWidth(width)
+            try await fixture.drawUntilQuiet { fixture.presentation.style == style }
+            let after = fixture.counterValues()
+            #expect(after.detail - before.detail == descriptions,
+                    "a crossing described the detail \(after.detail - before.detail) times")
+            #expect(after.sidebar - before.sidebar == descriptions,
+                    "a crossing described the sidebar \(after.sidebar - before.sidebar) times")
+            #expect(fixture.presentation.style == style)
+            if let pageRunsAtMost {
+                #expect(after.page - before.page <= pageRunsAtMost,
+                        "an equal-form catch-up ran the page \(after.page - before.page) times")
+            }
+        }
+
+        try await expectCross(narrow, style: .rail)
+        try await expectCross(wide, style: .inline)
+
+        // The remembered rail stays the same in both modes. The width pass still describes it once,
+        // but the model catch-up must not describe the layout or the page again.
+        DashboardSidebarCommand.perform(fixture.presentation)
+        try await fixture.settle(300)
+        try await fixture.drawUntilQuiet { fixture.presentation.style == .rail }
+        try await expectCross(narrow, style: .rail, pageRunsAtMost: 1)
+        // An open overlay closes on the way back. The rail is drawn in the width pass, then the
+        // catch-up writes the closed overlay the layout follows, so this crossing describes twice.
+        fixture.presentation.openOverlay()
+        try await fixture.settle(300)
+        try await fixture.drawUntilQuiet { fixture.presentation.style == .overlay }
+        try await expectCross(wide, style: .rail, descriptions: 2)
+    }
+
+    @Test("the first toggle after a crossing changes the form")
+    @MainActor
+    func firstToggleAfterCrossingIsDrawn() async throws {
+        let breakpoint = DashboardWindowLayout.sidebarOverlayBreakpoint * TranscriberTheme.zoom.factor
+        let fixture = SidebarResizeFixture(width: breakpoint + 200)
+        defer { fixture.close() }
+        fixture.draw()
+        try await fixture.settle()
+
+        // The crossing pass is the last one that described the layout when the toggle comes.
+        for (width, form) in [(breakpoint - 60, DashboardSidebarPresentationStyle.overlay), (breakpoint + 200, .rail)] {
+            fixture.setWidth(width)
+            try await fixture.drawUntilQuiet { fixture.presentation.mode == (form == .overlay ? .compact : .regular) }
+            let before = fixture.counterValues()
+            fixture.presentation.toggle()
+            try await fixture.drawUntilQuiet { fixture.counterValues().sidebar > before.sidebar }
+            #expect(fixture.presentation.style == form)
+            #expect(fixture.counterValues().sidebar > before.sidebar, "the toggle to the \(form.rawValue) form was not drawn")
+        }
+    }
+
+    @Test("both breakpoint crossings match a freshly made window")
+    @MainActor
+    func breakpointCrossingsMatchFreshWindows() async throws {
+        let fixture = try ResizeBodyFixture()
+        defer { fixture.close() }
+        try fixture.prepare()
+        fixture.state.selectedTab = .dictations
+        fixture.state.meetingsNavigationState = .browser
+        fixture.hostDashboard(width: 1_000)
+        fixture.draw()
+        try await fixture.settle(500)
+
+        fixture.setWidth(700)
+        fixture.draw()
+        try await fixture.settle(300)
+        #expect(fixture.presentation.mode == .compact)
+        #expect(fixture.presentation.style == .rail)
+        try await fixture.expectWindowMatchesFreshHost()
+
+        fixture.setWidth(1_000)
+        fixture.draw()
+        try await fixture.settle(300)
+        #expect(fixture.presentation.mode == .regular)
+        #expect(fixture.presentation.style == .inline)
+        try await fixture.expectWindowMatchesFreshHost()
+    }
+
+    @Test("growing past the breakpoint closes the overlay and leaves the inline form")
+    @MainActor
+    func growingPastBreakpointClosesOverlay() async throws {
+        let fixture = try ResizeBodyFixture()
+        defer { fixture.close() }
+        try fixture.prepare()
+        fixture.state.selectedTab = .dictations
+        fixture.state.meetingsNavigationState = .browser
+        fixture.hostDashboard(width: 700)
+        fixture.draw()
+        try await fixture.settle(500)
+        fixture.presentation.openOverlay()
+        fixture.draw()
+        try await fixture.settle(300)
+        try #require(fixture.presentation.style == .overlay)
+
+        fixture.setWidth(1_000)
+        fixture.draw()
+        try await fixture.settle(500)
+        #expect(fixture.presentation.mode == .regular)
+        #expect(fixture.presentation.style == .inline)
+        #expect(!fixture.presentation.isOverlayOpen)
+        try await fixture.expectWindowMatchesFreshHost()
+        #expect(fixture.node(identifier: SidebarToggleButton.accessibilityIdentifier) != nil)
+    }
+}
+
+private extension PerformanceCounters.Name {
+    static let sidebarResizeDetailDescriptions = PerformanceCounters.Name(rawValue: "sidebarResizeDetailDescriptions")
+    static let sidebarResizeColumnDescriptions = PerformanceCounters.Name(rawValue: "sidebarResizeColumnDescriptions")
+    static let sidebarResizePageBodies = PerformanceCounters.Name(rawValue: "sidebarResizePageBodies")
+}
+
+/// A page that reads the sidebar menu words, as the production pages do for their Command-K panel.
+private struct SidebarResizeDetailProbe: View {
+    let presentation: DashboardSidebarPresentation
+    let counterScope: String
+
+    var body: some View {
+        let _ = PerformanceCounters.count(.sidebarResizePageBodies, scope: counterScope)
+        let menuTitle = DashboardSidebarCommand.menuTitle(isShown: presentation.isShown)
+        Text("Invented detail. \(menuTitle)")
+            .accessibilityIdentifier("sidebar.resize.detail")
+    }
+}
+
+/// The same width reader and model catch-up as the dashboard, with invented content and its own
+/// counter scope. The closures count descriptions, while the page probe counts its own body.
+private struct SidebarResizeHarness: View {
+    let presentation: DashboardSidebarPresentation
+    let counterScope: String
+
+    var body: some View {
+        GeometryReader { proxy in
+            let usesCompactSidebar = DashboardWindowLayout.usesCompactSidebar(width: proxy.size.width)
+            DashboardContentLayout(
+                presentation: presentation,
+                usesCompactQuickNotes: false,
+                usesCompactSidebar: usesCompactSidebar
+            ) { style, _ in
+                let _ = PerformanceCounters.count(.sidebarResizeColumnDescriptions, scope: counterScope)
+                Text("Invented sidebar. \(style.rawValue)")
+                    .accessibilityIdentifier("sidebar.resize.column")
+                    .accessibilityLabel(style.rawValue)
+            } detail: {
+                let _ = PerformanceCounters.count(.sidebarResizeDetailDescriptions, scope: counterScope)
+                SidebarResizeDetailProbe(presentation: presentation, counterScope: counterScope)
+            }
+            .onChange(of: usesCompactSidebar, initial: true) { _, isCompact in
+                presentation.update(isCompact: isCompact)
+            }
+        }
+    }
+}
+
+/// Hosts the resize harness outside every screen and never orders its window in.
+@MainActor
+private final class SidebarResizeFixture {
+    let presentation = DashboardSidebarPresentation()
+    let counterScope = "sidebar-resize-\(UUID().uuidString)"
+    private(set) var host: NSHostingView<AnyView>!
+    private(set) var window: NSWindow!
+    private let height: CGFloat = 700
+
+    init(width: CGFloat) {
+        let root = SidebarResizeHarness(presentation: presentation, counterScope: counterScope)
+        host = NSHostingView(rootView: AnyView(root))
+        // The window sizes the host. Without this the hosting view takes a second sizing pass
+        // at every crossing and describes the layout twice for one width step.
+        host.sizingOptions = []
+        window = PinnedScaleWindow(
+            contentRect: NSRect(x: -20_000, y: -20_000, width: width, height: height),
+            styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        host.frame = NSRect(origin: .zero, size: NSSize(width: width, height: height))
+    }
+
+    func setWidth(_ width: CGFloat) {
+        // The window sizes its content view itself. Setting the host frame again would describe
+        // the layout a second time for one crossing.
+        window.setContentSize(NSSize(width: width, height: height))
+    }
+
+    func draw() {
+        host.layoutSubtreeIfNeeded()
+        window.displayIfNeeded()
+        CATransaction.flush()
+    }
+
+    func settle(_ milliseconds: Int = 150) async throws {
+        try await Task.sleep(for: .milliseconds(milliseconds))
+    }
+
+    /// Draws until the wanted state stands and three draws in a row describe nothing new, or for
+    /// three seconds, so a slow machine charges no late work to the next step.
+    func drawUntilQuiet(_ isReached: () -> Bool = { true }) async throws {
+        let deadline = ContinuousClock.now + .seconds(3)
+        var quiet = 0
+        while quiet < 3, ContinuousClock.now < deadline {
+            let before = counterValues()
+            draw()
+            try await settle(50)
+            quiet = isReached() && counterValues() == before ? quiet + 1 : 0
+        }
+    }
+
+    func counterValues() -> (detail: Int, sidebar: Int, page: Int) {
+        (
+            PerformanceCounters.value(.sidebarResizeDetailDescriptions, scope: counterScope),
+            PerformanceCounters.value(.sidebarResizeColumnDescriptions, scope: counterScope),
+            PerformanceCounters.value(.sidebarResizePageBodies, scope: counterScope)
+        )
+    }
+
+    func close() {
+        window.contentView = nil
+        window.close()
+    }
 }
 
 // MARK: - The fixture
@@ -546,6 +815,7 @@ private struct WindowSnapshot {
 private final class ResizeBodyFixture {
     let home: URL
     private(set) var controller: TranscriberController!
+    private var store: DictationStore!
     private(set) var window: NSWindow!
     private(set) var host: NSHostingView<AnyView>!
     private(set) var meetingID: Int64 = 0
@@ -584,6 +854,7 @@ private final class ResizeBodyFixture {
         try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
         let store = DictationStore(databaseURL: support.appendingPathComponent("transcriber.db"))
         try store.migrateIfNeeded()
+        self.store = store
         let folderID = try store.createFolder(name: "Invented resize folder")
         let when = Date(timeIntervalSince1970: 1_750_000_000)
         meetingID = try store.insertMeeting(
@@ -602,6 +873,21 @@ private final class ResizeBodyFixture {
         controller.calendarReader = CalendarReader(availableCalendars: { [] }, upcomingEvents: { _, _, _, _ in [] })
         controller.calendarAccountStore = CalendarAccountStore(defaults: nil, initialAccounts: [])
         controller.calendarWriteConsentStore = CalendarWriteConsentStore(defaults: nil)
+        controller.syncAppState()
+    }
+
+    /// Adds invented meetings to the fixture library and reloads the app state from it.
+    func insertInventedMeetings(_ count: Int) throws {
+        let start = Date(timeIntervalSince1970: 1_750_000_000)
+        for index in 0..<count {
+            let when = start.addingTimeInterval(-Double(index) * 5_400)
+            _ = try store.insertMeeting(
+                title: "Invented tip meeting \(index)", calendarEventID: nil,
+                startTime: when, endTime: when.addingTimeInterval(1_800),
+                rawTranscript: "You: an invented sentence about the agenda.\nOthers: a second invented sentence.\n",
+                formattedNotes: "## Summary\n\nInvented notes \(index).\n\n- [ ] An invented task\n",
+                micAudioPath: nil, systemAudioPath: nil, savedRecordingPath: nil, folderID: nil)
+        }
         controller.syncAppState()
     }
 

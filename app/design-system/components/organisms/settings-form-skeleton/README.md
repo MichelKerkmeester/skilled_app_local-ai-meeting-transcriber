@@ -27,17 +27,17 @@ The loading placeholder of a Settings pane: the shape of its first two groups wh
 | Slot | Holds | Optional |
 |---|---|---|
 | Heading bar | A 10 point bar on `surfaceSelected` at `cornerSmall` | No |
-| Card | A raised `TranscriberCard` of 44 point rows | No |
+| Hairline | A list hairline between rows and under each group | No |
 | Row bar | A 10 point bar for the label, on the same fill, in differing lengths | No |
 | Trailing bar | A switch's 36 by 20 or a menu's 275 by 28 bar | No |
 
-- Each group draws once in drawing order: the heading bar then its card.
+- Each group draws once in drawing order: the heading bar then its rows.
 - In a narrow form a menu row stacks its 10 point label bar in a 28 point first-line frame. The menu bar below is as wide as the column.
 - A switch row stays side by side in a narrow form.
 
 ## Sizes
 
-- It draws two groups, one of two rows and one of six. They use the insets and row height of the form in cards.
+- It draws two groups, one of two rows and one of six. They use the insets and row height of the flat form.
 - A row is 44 points high at least.
 - A stacked menu row is as high as its two lines and their padding.
 
@@ -73,7 +73,7 @@ The loading placeholder of a Settings pane: the shape of its first two groups wh
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 40 tokens</b></summary>
+<summary><b>All 36 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -81,21 +81,15 @@ The loading placeholder of a Settings pane: the shape of its first two groups wh
 | `spacing20` | `20 px` | A gap or inset of 20 points on the shared spacing scale. |
 | `gutter` | `24 px` | The side margin of cards and forms, at every window width. |
 | `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
-| `SettingsFormMetrics.cardRowInset` | `TranscriberStep.space16` | The inset of a settings card row. |
-| `SettingsFormMetrics.cardRowsVerticalInset` | `TranscriberStep.space8` | The one padding a card keeps above its first row and under its last one, the 8 point spacing step, so a control there never stands against the card's edge. The rows keep their own height. |
-| `SettingsFormMetrics.headinglessTopSpacing` | `TranscriberStep.space16` | The gap above a card whose group shows no heading. |
-| `SettingsFormMetrics.cardHeadingInset` | `0` | The inset of a settings card heading. |
-| `SettingsFormMetrics.cardHeadingTopSpacing` | `TranscriberStep.space24` | The form in cards: the heading's gap above and below, its place on the card edge and the rows' inset inside the card. |
-| `SettingsFormMetrics.cardHeadingBottomSpacing` | `TranscriberStep.space8` | The spacing below a settings card heading. |
-| `SettingsFormMetrics.headingTopSpacing` | `18` | The spacing above a settings form heading. |
-| `SettingsFormMetrics.headingBottomSpacing` | `TranscriberStep.space4` | The gap between a heading and its first row. |
+| `SettingsFormMetrics.cardHeadingInset` | `TranscriberStep.space10` | How far a settings form heading stands inside its hairline. |
+| `SettingsFormMetrics.headingTopSpacing` | `TranscriberStep.space32` | The spacing above a settings form heading. |
+| `SettingsFormMetrics.headingBottomSpacing` | `TranscriberStep.space8` | The gap between a heading and its first row. |
+| `SettingsFormMetrics.formLineInset` | `TranscriberStep.space10` | How far a form hairline stands in from the column edge, so it passes the text by this inset. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
-| `captionSemibold` | `fontSize 12 px, fontWeight 600` | The captionSemibold type role at 12 points with semibold weight. |
+| `headline` | `fontSize 14 px, fontWeight 600` | The headline type role at 14 points with semibold weight. |
 | `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
-| `paneTitle` | `fontSize 15 px, fontWeight 600` | The paneTitle type role at 15 points with semibold weight. |
-| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `SettingsFormMetrics.headingIconSide` | `12` | The icon beside a card group's heading. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 | `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
@@ -103,6 +97,7 @@ The loading placeholder of a Settings pane: the shape of its first two groups wh
 | `warningText` | `#FFC531` | Warning labels and the call countdown strip. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
 | `SettingsFormMetrics.labelLineHeight` | `17` | A label's line. The control of a tall row is centred on it. |
+| `SettingsFormMetrics.formRowInset` | `TranscriberStep.space10` | How far a form row's text stands in from its hairline, on the line the heading stands on. |
 | `spacing24` | `24 px` | A gap or inset of 24 points on the shared spacing scale. |
 | `SettingsFormMetrics.describedRowHeight` | `60` | A row whose label has one line of description, hairline included. |
 | `compactControlHeight` | `22 px` | The height of a compact control. |
@@ -111,10 +106,11 @@ The loading placeholder of a Settings pane: the shape of its first two groups wh
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `SettingsFormMetrics.rowVerticalPadding` | `(rem(rowHeight) - 1 - SettingsLayout.firstLineHeight) / 2` | Vertical padding that centres a first line of `SettingsLayout.firstLineHeight` in a row whose hairline is the last of its 40 points, as a CSS border-box row draws it. |
 | `SettingsFormMetrics.descriptionSpacing` | `TranscriberStep.space3` | The gap between a label and its description. |
-| `body` | `fontSize 14 px, fontWeight 400` | The body type role at 14 points with regular weight. |
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `SettingsFormMetrics.cardBlockInset` | `TranscriberStep.space16` | The space above and below content in a card that is not a row, and the tighter one for a notice or a disclosure that carries its own box or indent. |
 | `SettingsFormMetrics.skeletonHeadingHeight` | `10` | The loading placeholder's bars: a heading bar and row bars, in unzoomed points. |
 | `SettingsFormMetrics.skeletonHeadingLineHeight` | `18` | The line height of a settings skeleton heading. |
+| `SettingsFormMetrics.cardRowInset` | `TranscriberStep.space16` | The inset of a settings card row. |
 | `SettingsFormMetrics.skeletonBarHeight` | `10` | The height of a settings skeleton bar. |
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 

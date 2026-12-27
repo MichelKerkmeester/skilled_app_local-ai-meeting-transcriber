@@ -192,6 +192,23 @@ enum ChatCopy {
         }
 
         static func folderOnly(_ name: String) -> String { "\(name) · \(thisFolderOnly)" }
+
+        static let startTitle = "What would you like to know?"
+        static let inScope = "In scope"
+        static let allMeetings = "All meetings"
+        static let searchMeetings = "Search meetings…"
+        static let searchFolders = "Search folders…"
+        static let searchPeople = "Search people…"
+        static let meetingsTab = "Meetings"
+        static let foldersTab = "Folders"
+        static let peopleTab = "People"
+        static let clear = "Clear"
+        static let noResults = "No results"
+        static let suggestions = "Suggestions"
+        static let recentChats = "Recent chats"
+        static let scopeChooser = "Choose what this chat can search"
+
+        static func selectedCount(_ count: Int) -> String { "\(count) selected" }
     }
 
     /// The names and reasons the model picker shows for a chat model.

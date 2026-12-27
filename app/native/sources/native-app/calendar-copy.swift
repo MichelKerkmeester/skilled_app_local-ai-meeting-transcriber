@@ -18,9 +18,9 @@ enum CalendarCopy {
         static let recorded = "Recorded"
         static let toCome = "To come"
 
-        static func openTasks(_ count: Int) -> String { "\(count) open" }
-
-        static func stillOpenTasks(_ count: Int) -> String { "\(count) still open" }
+        static func openTasks(_ count: Int) -> String {
+            count == 1 ? "1 open task" : "\(count) open tasks"
+        }
 
         static func startsIn(_ startsIn: String) -> String { "· \(startsIn)" }
 
@@ -208,6 +208,7 @@ enum CalendarCopy {
         static let nextWeek = "Next week"
         static let previousMonth = "Previous month"
         static let nextMonth = "Next month"
+        static let detailPaneWidth = "Details pane width"
         static let chooseADay = "Choose a day"
         static let openChosenMeeting = "Open chosen meeting"
         static let openDay = "Open day"
@@ -279,9 +280,10 @@ enum CalendarCopy {
         static func hourLabel(_ hour: Int) -> String { "\(hour):00" }
 
         static func blockLabel(
-            title: String, start: String, end: String, kind: String, trailing: String?
+            title: String, start: String, end: String, kind: String, trailing: String?,
+            folder: String? = nil
         ) -> String {
-            "\(title), \(start) to \(end), \(kind)\(trailing.map { ", \($0)" } ?? "")"
+            "\(title), \(start) to \(end), \(kind)\(folder.map { ", in \($0)" } ?? "")\(trailing.map { ", \($0)" } ?? "")"
         }
     }
 }

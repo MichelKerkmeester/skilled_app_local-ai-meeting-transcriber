@@ -26,7 +26,7 @@ The Terminal page runs shells and agents beside a searchable list of recorded me
 - Switch between Shell and Agent tabs and add a tab.
 - Close a tab after confirming a running process.
 - Choose agent and skill folders or link the library.
-- Show the Privacy switch in private mode.
+- Turn Privacy off or open Mistral settings in private mode.
 
 ## Layout
 
@@ -38,7 +38,7 @@ The Terminal page runs shells and agents beside a searchable list of recorded me
 
 - Below 704 points the list folds into a `Meetings` button over the shell.
 - The shell keeps at least 420 points. The drop hint sits at the foot of the list.
-- The permanent notice stands at the top of every face.
+- The permanent notice stands at the top of every shell face.
 
 ## States
 
@@ -48,7 +48,7 @@ The Terminal page runs shells and agents beside a searchable list of recorded me
 | Agent setup | Folders, library link and Start shell |
 | Running | The shell or agent view and its drop target |
 | Exited | Restart bar over the last output |
-| Private mode | `Privacy mode is on` and `Show Privacy switch` |
+| Private mode | `Terminal is off while Privacy is on`, `Turn Privacy off` and `Open Mistral settings` |
 | Empty list | `No recorded meetings yet` |
 
 ## Rules

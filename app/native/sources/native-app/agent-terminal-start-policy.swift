@@ -134,9 +134,10 @@ enum AgentTerminalScreenPolicy {
         }
     }
 
-    /// The sidebar hides the Terminal row while private mode is on, in the full sidebar and
-    /// in the collapsed rail alike.
+    /// The Terminal row always stands in the sidebar, in the full sidebar and in the collapsed
+    /// rail alike. The page itself says why no shell runs while private mode is on, so the
+    /// person never has to look for a missing row.
     static func sidebarItemVisible(privateMode: Bool) -> Bool {
-        !privateMode
+        true
     }
 }

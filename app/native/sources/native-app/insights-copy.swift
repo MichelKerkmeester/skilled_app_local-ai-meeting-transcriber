@@ -300,14 +300,45 @@ enum InsightsCopy {
         static let footerNote = "Just for fun: the median English stretch in Bodhan Flex Mixed dictations during this period. Estimated on this Mac from the original transcript; Romanized switches may be missed."
     }
 
-    /// The words of the cards menu, the card controls and their VoiceOver lines.
+    /// The words of the cards menu, the cards panel, the card controls and their VoiceOver lines.
     enum CardEditing {
         static let cards = "Cards"
         static let noFiguresInThisPeriod = "No figures in this period"
         static let undo = "Undo"
         static let redo = "Redo"
         static let history = "History"
+        static let reset = "Reset"
         static let resetLayout = "Reset layout"
+        static let close = "Close"
+        static let noCardsFound = "No cards found"
+        static let switchOn = "On"
+        static let switchOff = "Off"
+        static let groupActivity = "Activity"
+        static let groupBreakdowns = "Breakdowns"
+        static let groupPeople = "People"
+        static let groupMore = "More"
+
+        static func countLabel(shown: Int, total: Int) -> String { "\(shown) of \(total)" }
+
+        /// The one line under a card name in the panel. It names what the card draws, so the
+        /// switch needs no second reading of the page.
+        static func panelSubtitle(_ card: InsightsCard) -> String {
+            switch card {
+            case .periodTotals: return "Words, meetings and pace for this period"
+            case .dailyActivity: return "Dictated and meeting activity, day by day"
+            case .ranking: return "Meetings with each person"
+            case .wordScale: return "Words dictated per day in colour bands"
+            case .streak: return "Current streak and all-time best"
+            case .apps: return "Sessions and words in each app"
+            case .meetingTypes: return "Meetings by type with counts"
+            case .models: return "Sessions and words by model"
+            case .typingSuggestions: return "Accepted typing suggestions and their rate"
+            case .achievements: return "Badges for meetings, hours, words and more"
+            case .words: return "Words you dictate most often"
+            case .allTimeTotals: return "Words, meetings and pace since you started"
+            case .curiosities: return "A small finding from this period"
+            }
+        }
         static let moveEarlier = "Move earlier"
         static let moveLater = "Move later"
         static let hide = "Hide"

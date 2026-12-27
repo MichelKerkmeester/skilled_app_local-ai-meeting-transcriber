@@ -117,7 +117,7 @@ One folder at the repository root that git ignores, with no placeholder left. Th
 
 - [Setup workflow](./references/setup-workflow.md) - the interview and the build.
 - [Local skill contract](./references/local-skill-contract.md) - what goes in, how it loads and how it stays private.
-- [Commands](../commands/README.md) - `/transcriber:local-skill` starts this skill, and `/transcriber:doctor` runs its check.
+- [Commands](../commands/README.md) - `/transcriber:local-skill` builds or checks your private local skill, and `/transcriber:doctor` checks the whole setup and names each repair.
 
 ### Templates and Assets
 

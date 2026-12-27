@@ -73,6 +73,276 @@ enum InsightsCardEditing {
     }
 }
 
+// MARK: - 1b. CARDS PANEL
+/// One group of the Cards panel. The groups follow what the cards draw, so a card stands
+/// beside the figures it belongs with.
+struct InsightsCardPanelGroup: Equatable {
+    let title: String
+    let cards: [InsightsCard]
+}
+
+/// The panel state a reference picture fixes before the panel opens.
+struct InsightsCardsPanelRestingState: Equatable {
+    /// A header button a picture holds under the pointer.
+    enum HeaderButton: Equatable {
+        case undo, redo, reset
+    }
+
+    var open = false
+    var query = ""
+    var hovered: InsightsCard? = nil
+    var headerHover: HeaderButton? = nil
+}
+
+extension InsightsCardEditing {
+    /// Every card of the app in its group. The order of the cards on the page carries no
+    /// group, so the panel groups them by what they draw.
+    static let panelGroups: [InsightsCardPanelGroup] = [
+        InsightsCardPanelGroup(title: InsightsCopy.CardEditing.groupActivity,
+                               cards: [.periodTotals, .dailyActivity, .streak, .wordScale, .allTimeTotals]),
+        InsightsCardPanelGroup(title: InsightsCopy.CardEditing.groupPeople, cards: [.ranking]),
+        InsightsCardPanelGroup(title: InsightsCopy.CardEditing.groupBreakdowns,
+                               cards: [.apps, .meetingTypes, .models, .words]),
+        InsightsCardPanelGroup(title: InsightsCopy.CardEditing.groupMore,
+                               cards: [.typingSuggestions, .achievements, .curiosities]),
+    ]
+
+    /// The groups whose cards match the search text in their name or their line. A blank
+    /// search keeps every group whole.
+    static func filteredPanelGroups(query: String) -> [InsightsCardPanelGroup] {
+        let text = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !text.isEmpty else { return panelGroups }
+        return panelGroups.compactMap { group in
+            let cards = group.cards.filter { card in
+                card.title.lowercased().contains(text)
+                    || InsightsCopy.CardEditing.panelSubtitle(card).lowercased().contains(text)
+            }
+            return cards.isEmpty ? nil : InsightsCardPanelGroup(title: group.title, cards: cards)
+        }
+    }
+
+    /// The width the panel takes in a detail column. A column that would leave only a sliver
+    /// beside the panel gives the panel the whole column, so no cut words stand beside it.
+    static func panelWidth(detailWidth: CGFloat) -> CGFloat {
+        let wanted = InsightsPageMetrics.panelWidth
+        guard detailWidth > wanted + rem(120) else { return max(0, detailWidth) }
+        return wanted
+    }
+}
+
+/// The Cards panel at the trailing edge of the Insights page. It stands over the page, so a
+/// switch shows its card behind it at once. The search keeps its own Escape order: the first
+/// Escape clears the text and the next one closes the panel.
+struct InsightsCardsPanel: View {
+    let layout: InsightsCardLayout
+    let available: Set<InsightsCard>
+    let width: CGFloat
+    let canUndo: Bool
+    let canRedo: Bool
+    let toggle: (InsightsCard) -> Void
+    let undo: () -> Void
+    let redo: () -> Void
+    let reset: () -> Void
+    let onClose: () -> Void
+    let restingHovered: InsightsCard?
+    let restingHeaderHover: InsightsCardsPanelRestingState.HeaderButton?
+
+    @State private var query: String
+    @State private var hoveredCard: InsightsCard?
+    @FocusState private var searchFocused: Bool
+
+    init(layout: InsightsCardLayout, available: Set<InsightsCard>, width: CGFloat,
+         canUndo: Bool, canRedo: Bool,
+         toggle: @escaping (InsightsCard) -> Void,
+         undo: @escaping () -> Void, redo: @escaping () -> Void, reset: @escaping () -> Void,
+         onClose: @escaping () -> Void,
+         initialQuery: String = "", restingHovered: InsightsCard? = nil,
+         restingHeaderHover: InsightsCardsPanelRestingState.HeaderButton? = nil) {
+        self.layout = layout
+        self.available = available
+        self.width = width
+        self.canUndo = canUndo
+        self.canRedo = canRedo
+        self.toggle = toggle
+        self.undo = undo
+        self.redo = redo
+        self.reset = reset
+        self.onClose = onClose
+        self.restingHovered = restingHovered
+        self.restingHeaderHover = restingHeaderHover
+        _query = State(initialValue: initialQuery)
+    }
+
+    private var groups: [InsightsCardPanelGroup] {
+        InsightsCardEditing.filteredPanelGroups(query: query)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            TranscriberSearchField(InsightsCopy.Page.searchCardsLabel, text: $query,
+                                   isFocused: $searchFocused,
+                                   accessibilityLabel: InsightsCopy.Page.searchCardsLabel,
+                                   accessibilityIdentifier: "insights.cards.search",
+                                   onEmptyEscape: onClose,
+                                   chrome: .boxed, showsPlainClearButton: true)
+                .padding(.horizontal, TranscriberTheme.spacing20)
+                .padding(.bottom, TranscriberTheme.spacing4)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if groups.isEmpty {
+                        TranscriberEmptyState(symbol: "magnifyingglass",
+                                              title: InsightsCopy.CardEditing.noCardsFound,
+                                              layout: .inline)
+                            .padding(.leading, TranscriberTheme.spacing8)
+                            .padding(.top, TranscriberTheme.spacing12)
+                    } else {
+                        ForEach(groups, id: \.title) { group in
+                            SettingsSectionHeading(title: group.title,
+                                                     titleFont: TranscriberTheme.calloutSemibold())
+                                .padding(.leading, TranscriberTheme.spacing6)
+                                .padding(.top, TranscriberTheme.spacing12)
+                                .padding(.bottom, TranscriberTheme.spacing4)
+                            ForEach(group.cards, id: \.self) { card in
+                                row(card)
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, TranscriberTheme.spacing12)
+                .padding(.bottom, TranscriberTheme.spacing12)
+            }
+            .focusSection()
+        }
+        .frame(width: width)
+        .frame(maxHeight: .infinity)
+        .background(TranscriberTheme.backgroundRaised)
+        .overlay(alignment: .leading) {
+            Rectangle()
+                .fill(TranscriberTheme.surfaceBorder)
+                .frame(width: TranscriberTheme.hairline)
+                .accessibilityHidden(true)
+        }
+        .transcriberElevation(.floating)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(InsightsCopy.CardEditing.cards)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityIdentifier("insights.cards.panel")
+        .onAppear { searchFocused = true }
+    }
+
+    private var header: some View {
+        HStack(spacing: TranscriberTheme.spacing2) {
+            Text(InsightsCopy.CardEditing.cards)
+                .font(TranscriberTheme.headline())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            Text(InsightsCopy.CardEditing.countLabel(shown: layout.shown.count,
+                                                     total: InsightsCard.allCases.count))
+                .font(TranscriberTheme.callout())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .lineLimit(1)
+            Spacer(minLength: TranscriberTheme.spacing4)
+            historyButton(InsightsCopy.CardEditing.undo, mirrored: false, isEnabled: canUndo,
+                          shortcut: TranscriberActionBarHistory.undoShortcut, action: undo)
+            historyButton(InsightsCopy.CardEditing.redo, mirrored: true, isEnabled: canRedo,
+                          shortcut: TranscriberActionBarHistory.redoShortcut, action: redo)
+            Button(action: reset) {
+                Text(InsightsCopy.CardEditing.reset)
+                    .lineLimit(1)
+            }
+            .buttonStyle(.transcriber(.quiet, size: .regular, compresses: false, disabledPlate: false))
+            .transcriberPictureState(restingHeaderHover == .reset ? .hover : nil)
+            .disabled(layout.isStandard)
+            .accessibilityLabel(InsightsCopy.CardEditing.reset)
+            .accessibilityIdentifier("insights.cards.reset")
+            Rectangle()
+                .fill(TranscriberTheme.surfaceBorder)
+                .frame(width: TranscriberTheme.hairline, height: TranscriberTheme.controlHeight)
+                .accessibilityHidden(true)
+                .padding(.horizontal, TranscriberTheme.spacing2)
+            Button(action: onClose) {
+                TranscriberMenuIconLabel(size: TranscriberTheme.spacing32, icon: .x)
+            }
+            .buttonStyle(.plain)
+            .help(InsightsCopy.CardEditing.close + " (esc)")
+            .accessibilityLabel(InsightsCopy.CardEditing.close)
+            .accessibilityIdentifier("insights.cards.close")
+        }
+        .padding(.leading, TranscriberTheme.spacing20)
+        .padding(.trailing, TranscriberTheme.spacing12)
+        .frame(height: InsightsPageMetrics.panelHeaderHeight)
+    }
+
+    private func historyButton(_ title: String, mirrored: Bool, isEnabled: Bool,
+                               shortcut: TranscriberShortcut, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: TranscriberTheme.spacing6) {
+                TranscriberIcon(.arrowUUpLeft, size: TranscriberTheme.glyphSmall)
+                    .scaleEffect(x: mirrored ? -1 : 1)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .lineLimit(1)
+            }
+            .font(TranscriberControlSize.regular.font())
+            .padding(.horizontal, TranscriberTheme.spacing6)
+        }
+        .buttonStyle(.transcriber(.quiet, size: .regular, compresses: false, disabledPlate: false))
+        .transcriberPictureState(restingHeaderHover == (mirrored ? InsightsCardsPanelRestingState.HeaderButton.redo
+                                                                  : InsightsCardsPanelRestingState.HeaderButton.undo)
+            ? .hover : nil)
+        .disabled(!isEnabled)
+        .help("\(title) (\(shortcut.label))")
+        .accessibilityLabel(title)
+        .accessibilityIdentifier("insights.cards.\(title.lowercased())")
+    }
+
+    /// One row for one card. The whole row is the button, and the switch inside it only
+    /// draws the state, so a press anywhere on the row toggles the same card.
+    private func row(_ card: InsightsCard) -> some View {
+        let isShown = !layout.hidden.contains(card)
+        let subtitle = available.contains(card)
+            ? InsightsCopy.CardEditing.panelSubtitle(card) : InsightsCopy.CardEditing.noFiguresInThisPeriod
+        let isHovered = hoveredCard == card || restingHovered == card
+        return Button(action: { toggle(card) }) {
+            HStack(spacing: TranscriberTheme.spacing12) {
+                InsightsCardThumbnail(card: card)
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                    Text(card.title)
+                        .font(TranscriberTheme.calloutSemibold())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .lineLimit(1)
+                    Text(subtitle)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Toggle("", isOn: .constant(isShown))
+                    .labelsHidden()
+                    .toggleStyle(.transcriberSwitch)
+                    .focusable(false)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, TranscriberTheme.spacing8)
+            .frame(height: InsightsPageMetrics.panelRowHeight)
+            .background(isHovered ? TranscriberTheme.backgroundHover : Color.clear,
+                        in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering in
+            hoveredCard = hovering ? card : (hoveredCard == card ? nil : hoveredCard)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(card.title)
+        .accessibilityValue(isShown ? InsightsCopy.CardEditing.switchOn : InsightsCopy.CardEditing.switchOff)
+        .accessibilityHint(subtitle)
+        .accessibilityIdentifier("insights-card-panel-\(card.rawValue)")
+    }
+}
+
 // MARK: - 2. DRAG STATE
 enum InsightsCardDragSource: Equatable, Sendable {
     case grip
@@ -219,6 +489,16 @@ struct InsightsCardFlowLayout: Layout {
 
     struct Cache {
         var rows: [[Int]]
+        var plan: Plan?
+    }
+
+    /// The measures of all cards at one width. A card that changes its size makes the cache new, so
+    /// a plan stands for every question about the same width, whatever height comes with it.
+    struct Plan {
+        let width: CGFloat
+        let size: CGSize
+        let rowWidths: [[CGFloat]]
+        let rowHeights: [CGFloat]
     }
 
     func makeCache(subviews: Subviews) -> Cache {
@@ -234,23 +514,26 @@ struct InsightsCardFlowLayout: Layout {
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
-        let ideal = cache.rows.map { row in
-            row.reduce(0) { $0 + subviews[$1].sizeThatFits(.unspecified).width }
-                + gap * CGFloat(max(0, row.count - 1))
-        }.max() ?? 0
-        let width = max(0, proposal.width?.isFinite == true ? proposal.width! : ideal)
-        let height = cache.rows.enumerated().reduce(0) { total, entry in
-            total + rowHeight(row: entry.element, width: width, subviews: subviews)
-                + (entry.offset + 1 < cache.rows.count ? gap : 0)
-        }
-        return CGSize(width: width, height: height)
+        if let plan = cache.plan, plan.width == proposal.width { return plan.size }
+        let plan = measure(proposal: proposal, subviews: subviews, rows: cache.rows)
+        cache.plan = plan
+        return plan.size
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
+        let plan: Plan
+        if let cached = cache.plan, cached.width == bounds.width {
+            plan = cached
+        } else {
+            plan = measure(proposal: ProposedViewSize(width: bounds.width, height: proposal.height),
+                           subviews: subviews, rows: cache.rows)
+            cache.plan = plan
+        }
         var y = bounds.minY
-        for row in cache.rows {
-            let widths = rowWidths(row: row, width: bounds.width, subviews: subviews)
-            let height = rowHeight(row: row, width: bounds.width, subviews: subviews)
+        for rowIndex in cache.rows.indices {
+            let row = cache.rows[rowIndex]
+            let widths = plan.rowWidths[rowIndex]
+            let height = plan.rowHeights[rowIndex]
             var x = bounds.minX
             for column in row.indices {
                 let index = row[column]
@@ -262,21 +545,36 @@ struct InsightsCardFlowLayout: Layout {
         }
     }
 
+    private func measure(proposal: ProposedViewSize, subviews: Subviews, rows: [[Int]]) -> Plan {
+        let hasFiniteWidth = proposal.width?.isFinite == true
+        let ideal = hasFiniteWidth ? 0 : (rows.map { row in
+            row.reduce(0) { $0 + subviews[$1].sizeThatFits(.unspecified).width }
+                + gap * CGFloat(max(0, row.count - 1))
+        }.max() ?? 0)
+        let width = max(0, hasFiniteWidth ? proposal.width! : ideal)
+        let widthsByRow = rows.map { rowWidths(row: $0, width: width) }
+        let rowHeights = rows.indices.map { rowIndex in
+            let row = rows[rowIndex]
+            let widths = widthsByRow[rowIndex]
+            return row.indices.map { column in
+                subviews[row[column]].sizeThatFits(ProposedViewSize(width: widths[column], height: nil)).height
+            }.max() ?? 0
+        }
+        let height = rowHeights.enumerated().reduce(0) { total, entry in
+            total + entry.element + (entry.offset + 1 < rowHeights.count ? gap : 0)
+        }
+        return Plan(width: width, size: CGSize(width: width, height: height),
+                    rowWidths: widthsByRow, rowHeights: rowHeights)
+    }
+
     /// A full row divides its width by span. A row that cannot be filled shares its width
     /// among the cards it holds, so a lone card takes the whole row.
-    private func rowWidths(row: [Int], width: CGFloat, subviews: Subviews) -> [CGFloat] {
+    private func rowWidths(row: [Int], width: CGFloat) -> [CGFloat] {
         let spans = row.map { cards[$0].span(columns: columns) }
         let total = CGFloat(spans.reduce(0, +))
         guard total > 0 else { return row.map { _ in max(0, width) } }
         let available = max(0, width - gap * CGFloat(max(0, row.count - 1)))
         return spans.map { available * CGFloat($0) / total }
-    }
-
-    private func rowHeight(row: [Int], width: CGFloat, subviews: Subviews) -> CGFloat {
-        let widths = rowWidths(row: row, width: width, subviews: subviews)
-        return row.indices.map { column in
-            subviews[row[column]].sizeThatFits(ProposedViewSize(width: widths[column], height: nil)).height
-        }.max() ?? 0
     }
 }
 

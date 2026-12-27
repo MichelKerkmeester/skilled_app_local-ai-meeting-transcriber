@@ -60,7 +60,8 @@ extension EnvironmentValues {
         set { self[SettingsStacksControlsKey.self] = newValue }
     }
 
-    /// How the settings pieces below draw a group. Cards stay the default for every other page.
+    /// How the settings pieces below draw a group. The flat form is the settings look. Cards stay
+    /// the default for every other page.
     var settingsGroupStyle: SettingsGroupStyle {
         get { self[SettingsGroupStyleKey.self] }
         set { self[SettingsGroupStyleKey.self] = newValue }
@@ -79,16 +80,13 @@ private struct SettingsCardMenuWidthKey: EnvironmentKey {
 }
 
 // MARK: - 4. SETTINGS GROUP STYLE
-/// Three looks for a group of settings. Cards suit pages that hold a few settings. The Raycast
-/// form on the Models and Shortcuts pages draws a small gray heading over one-line rows with a
-/// hairline between them. The form in cards on the Settings page puts each group's rows in one
-/// raised card.
+/// Two looks for a group of settings. Cards suit pages that hold a few settings. The flat form
+/// draws a gray heading over rows with a hairline between them and a hairline under the last one.
 enum SettingsGroupStyle {
     case card
     case form
-    case formCard
 
-    /// The form styles share the heading, row height, note size and switch size.
+    /// The form shares the heading, row height, note size and switch size.
     var isForm: Bool { self != .card }
 }
 
@@ -97,10 +95,10 @@ private struct SettingsGroupStyleKey: EnvironmentKey {
 }
 
 // MARK: - 5. SETTINGS FORM METRICS
-/// The numbers of the settings form: a form inset at the page grid's gutter, 46 point rows (60
-/// with a description, hairline included) in the form, and the two line ladder step as the least
-/// height in cards. Labels are 14 points, form headings 12 semibold, card headings the pane
-/// title and descriptions 12.
+/// The numbers of the settings form: the centred form column, hairlines standing 10 points in
+/// from its edges and its text and controls 20 points in, 46 point rows (60 with a description,
+/// hairline included) in the form, and the two line ladder step as the least height elsewhere.
+/// Labels and form headings are both the 14 point semibold style, and descriptions are 12 points.
 enum SettingsFormMetrics {
     static let formHorizontalInset: CGFloat = TranscriberPageGrid.gutter
     static let formTopInset: CGFloat = TranscriberStep.space6
@@ -116,19 +114,27 @@ enum SettingsFormMetrics {
     static let headingIconSide: CGFloat = 12
     /// A label's line. The control of a tall row is centred on it.
     static let labelLineHeight: CGFloat = 17
-    static let headingTopSpacing: CGFloat = 18
+    static let headingTopSpacing: CGFloat = TranscriberStep.space32
     /// The gap between a heading and its first row.
-    static let headingBottomSpacing: CGFloat = TranscriberStep.space4
+    static let headingBottomSpacing: CGFloat = TranscriberStep.space8
+    /// How far a form hairline stands in from the column edge, so it passes the text by this inset.
+    static let formLineInset: CGFloat = TranscriberStep.space10
+    /// How far a form row's text stands in from its hairline, on the line the heading stands on.
+    static let formRowInset: CGFloat = TranscriberStep.space10
+    /// How far a form's text and controls stand in from the column edge: the line inset and the
+    /// row inset together, the inset a page bar title and its trailing controls keep.
+    static let formTextInset: CGFloat = TranscriberStep.space20
     /// A search result row pads its text this far in from its own edge, so the results list sits
     /// this much further out than the form and a found row's text lines up with the form's.
     static let resultRowInset: CGFloat = TranscriberStep.space10
     static let resultRowVerticalInset: CGFloat = TranscriberStep.space8
     static let resultColumnSpacing: CGFloat = TranscriberStep.space12
     /// The form in cards: the heading's gap above and below, its place on the card edge and the
-    /// rows' inset inside the card.
+    /// rows' inset inside the card. In the flat form the heading stands this far inside the
+    /// hairline, on the row text line.
     static let cardHeadingTopSpacing: CGFloat = TranscriberStep.space24
     static let cardHeadingBottomSpacing: CGFloat = TranscriberStep.space8
-    static let cardHeadingInset: CGFloat = 0
+    static let cardHeadingInset: CGFloat = TranscriberStep.space10
     static let cardRowInset: CGFloat = TranscriberStep.space16
     /// The one padding a card keeps above its first row and under its last one, the 8 point
     /// spacing step, so a control there never stands against the card's edge. The rows keep
@@ -179,10 +185,9 @@ struct SettingsGroup<Content: View>: View {
     var icon: NSImage? = nil
     var newFeature: NewFeature? = nil
     var anchor: String? = nil
-    /// False in cards whose content names itself. The group keeps its anchor and its name for
-    /// VoiceOver.
+    /// False where the content names itself. The group keeps its anchor.
     var showsHeading = true
-    /// The one width every menu of this card takes, in unzoomed points. Nil lets each menu fit
+    /// The one width every menu of this group takes, in unzoomed points. Nil lets each menu fit
     /// its own longest name.
     var menuWidth: CGFloat? = nil
     @ViewBuilder let content: Content
@@ -194,39 +199,21 @@ struct SettingsGroup<Content: View>: View {
 
     @ViewBuilder
     private var grouped: some View {
-        if style == .formCard, !showsHeading {
-            anchored(
-                TranscriberCard(style: .raised, inset: 0) {
-                    VStack(alignment: .leading, spacing: 0) { content }
-                        .padding(.horizontal, rem(SettingsFormMetrics.cardRowInset))
-                        .padding(.vertical, rem(SettingsFormMetrics.cardRowsVerticalInset))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .padding(.top, rem(SettingsFormMetrics.headinglessTopSpacing))
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(title))
-        } else if style == .formCard {
+        if style == .form {
             VStack(alignment: .leading, spacing: 0) {
-                heading
-                    .padding(.leading, rem(SettingsFormMetrics.cardHeadingInset))
-                    .padding(.top, rem(SettingsFormMetrics.cardHeadingTopSpacing))
-                    .padding(.bottom, rem(SettingsFormMetrics.cardHeadingBottomSpacing))
-                TranscriberCard(style: .raised, inset: 0) {
-                    VStack(alignment: .leading, spacing: 0) { content }
-                        .padding(.horizontal, rem(SettingsFormMetrics.cardRowInset))
-                        .padding(.vertical, rem(SettingsFormMetrics.cardRowsVerticalInset))
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                if showsHeading {
+                    heading
+                        .padding(.leading, rem(SettingsFormMetrics.cardHeadingInset))
+                        .padding(.top, rem(SettingsFormMetrics.headingTopSpacing))
+                        .padding(.bottom, rem(SettingsFormMetrics.headingBottomSpacing))
                 }
-            }
-        } else if style == .form {
-            VStack(alignment: .leading, spacing: 0) {
-                heading
-                    .padding(.top, rem(SettingsFormMetrics.headingTopSpacing))
-                    .padding(.bottom, rem(SettingsFormMetrics.headingBottomSpacing))
-                VStack(alignment: .leading, spacing: 0) { content }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                anchored(
+                    VStack(alignment: .leading, spacing: 0) { content }
+                        .frame(maxWidth: .infinity, alignment: .leading))
                 SettingsDivider()
             }
+            // The hairlines stand the line inset in from the column, so they pass the row text.
+            .padding(.horizontal, rem(SettingsFormMetrics.formLineInset))
         } else {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 heading
@@ -258,39 +245,33 @@ struct SettingsGroup<Content: View>: View {
 }
 
 // MARK: - 8. SETTINGS SECTION HEADING
-/// Section heading above a Settings card or Models group.
+/// Section heading above a group of settings. The words stay in sentence case in copy, search
+/// and VoiceOver. The view draws them in capitals, gray, in the style of a row name, so a heading
+/// and the item under it share one size, weight and line height.
 struct SettingsSectionHeading: View {
     let title: String
     var icon: NSImage? = nil
     var newFeature: NewFeature? = nil
+    /// The style of the row names under the heading. Nil takes the settings row name style.
+    var titleFont: Font? = nil
     @Environment(\.settingsGroupStyle) private var style
 
     var body: some View {
-        if style == .formCard {
-            cardTitleHeading
-        } else if style.isForm {
-            // The form heading: sentence case and gray, at the 12 point semibold of every
-            // Settings group heading in the form.
-            HStack(spacing: TranscriberTheme.spacing6) {
-                Text(title)
-                    .font(TranscriberTheme.captionSemibold())
-                if let newFeature { NewFeatureBadge(feature: newFeature) }
-            }
-            .foregroundStyle(TranscriberTheme.textSecondary)
-            .accessibilityAddTraits(.isHeader)
+        if style.isForm {
+            formHeading
         } else {
             cardHeading
         }
     }
 
-    /// The form in cards heading: the pane title in primary ink, standing on the card edge.
-    private var cardTitleHeading: some View {
+    private var formHeading: some View {
         HStack(spacing: TranscriberTheme.spacing6) {
-            Text(title)
-                .font(TranscriberTheme.paneTitle())
+            Text(title.uppercased())
+                .font(titleFont ?? TranscriberTheme.headline())
+                .accessibilityLabel(title)
             if let newFeature { NewFeatureBadge(feature: newFeature) }
         }
-        .foregroundStyle(TranscriberTheme.textPrimary)
+        .foregroundStyle(TranscriberTheme.textSecondary)
         .accessibilityAddTraits(.isHeader)
     }
 
@@ -304,10 +285,9 @@ struct SettingsSectionHeading: View {
                     .frame(width: rem(SettingsFormMetrics.headingIconSide),
                            height: rem(SettingsFormMetrics.headingIconSide))
             }
-            // The card heading: 12 semibold in textSecondary, sentence case, as the form
-            // style draws it.
-            Text(title)
-                .font(TranscriberTheme.captionSemibold())
+            Text(title.uppercased())
+                .font(titleFont ?? TranscriberTheme.headline())
+                .accessibilityLabel(title)
             if let newFeature { NewFeatureBadge(feature: newFeature) }
         }
         .foregroundStyle(TranscriberTheme.textSecondary)
@@ -368,9 +348,8 @@ struct SettingsMenuWidthPreferenceKey: PreferenceKey {
 }
 
 /// Label on the leading edge, control on the trailing edge, centred on label and description
-/// together. In the form, from three text lines on, the first control stands on the first line
-/// and anything under it follows down. In a card the control stands in the middle of its row
-/// at every line count, with the same spacing above and below its content.
+/// together. From three text lines on, the first control stands on the first line and anything
+/// under it follows down.
 /// Pass `controlWidth: nil` for switches and other compact controls; they keep their intrinsic
 /// width and never stack. Bounded controls move beneath the label in narrow windows.
 struct SettingsRow<Control: View>: View {
@@ -401,9 +380,7 @@ struct SettingsRow<Control: View>: View {
         let layout = stacked
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: TranscriberTheme.spacing8))
             : AnyLayout(SettingsRowColumns(spacing: SettingsLayout.columnSpacing,
-                                           // A card row centres its control on its words at one, two
-                                           // or three lines, so no line count lifts it onto a hairline.
-                                           tallHeight: style == .formCard ? .greatestFiniteMagnitude : tallHeight,
+                                           tallHeight: tallHeight,
                                            firstLineCentre: rem(SettingsFormMetrics.labelLineHeight) / 2,
                                            firstControlHeight: SettingsLayout.firstLineHeight,
                                            rowPadding: verticalPadding))
@@ -423,6 +400,8 @@ struct SettingsRow<Control: View>: View {
                 .frame(minHeight: SettingsLayout.firstLineHeight)
         }
         .padding(.vertical, verticalPadding)
+        // In the form the text stands the row inset inside the hairline, on the heading's line.
+        .padding(.horizontal, style.isForm ? rem(SettingsFormMetrics.formRowInset) : 0)
         .padding(.leading, isIndented ? TranscriberTheme.spacing24 : 0)
         .frame(minHeight: describedMinHeight)
         .onPreferenceChange(SettingsMenuWidthPreferenceKey.self) { reportedMenuWidth = $0 }
@@ -438,11 +417,9 @@ struct SettingsRow<Control: View>: View {
         return rem(reportedMenuWidth)
     }
 
-    /// The least height of a described row in a form. Cards take the two line ladder step, the
-    /// lowest step for a row with a second line, hairline included as in the form.
+    /// The least height of a described row in a form, hairline included.
     private var describedMinHeight: CGFloat? {
         guard style.isForm, isDescribed else { return nil }
-        if style == .formCard { return rem(TranscriberRowHeight.twoLine.height) - 1 }
         return rem(SettingsFormMetrics.describedRowHeight) - 1
     }
 
@@ -457,11 +434,6 @@ struct SettingsRow<Control: View>: View {
     private var isDescribed: Bool { !(description ?? "").isEmpty || availability != nil }
 
     private var verticalPadding: CGFloat {
-        // In cards every row keeps the same spacing above and below its content. A plain row
-        // lands on the 44 point two line step, and a row whose words take more room grows.
-        if style == .formCard {
-            return TranscriberTheme.spacing8
-        }
         guard style.isForm else { return TranscriberTheme.spacing4 }
         return isDescribed ? TranscriberTheme.spacing12 : SettingsFormMetrics.rowVerticalPadding
     }
@@ -471,7 +443,7 @@ struct SettingsRow<Control: View>: View {
             if !label.isEmpty {
                 HStack(spacing: TranscriberTheme.spacing6) {
                     Text(label)
-                        .font(TranscriberTheme.body())
+                        .font(TranscriberTheme.headline())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityLabel(dependsOn.map { "\(label), depends on \($0)" } ?? label)
@@ -559,10 +531,9 @@ private struct SettingsRowColumns: Layout {
     }
 }
 
-// MARK: - 11. SETTINGS CARD BLOCK
-/// Content in a settings card that is not a row: a notice, a picker, a grid or a list. A row
-/// pads itself, so without this such content would sit on the card's edge. The card already
-/// insets it at the sides. Pages without cards add nothing.
+// MARK: - 11. SETTINGS BLOCK
+/// Content among settings rows that is not a row: a notice, a picker, a grid or a list. A row
+/// pads itself, so without this such content would sit against its neighbours.
 struct SettingsCardBlock<Content: View>: View {
     /// The space above and below in unzoomed points.
     var inset: CGFloat = SettingsFormMetrics.cardBlockInset
@@ -574,18 +545,20 @@ struct SettingsCardBlock<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
+            // In the form the block's text stands on the row text line, inside the hairline.
+            .padding(.horizontal, style.isForm ? rem(SettingsFormMetrics.formRowInset) : 0)
             .padding(.leading, isIndented ? TranscriberTheme.spacing24 : 0)
-            .padding(.vertical, style == .formCard ? rem(inset) : 0)
+            .padding(.vertical, rem(inset))
     }
 }
 
 // MARK: - 12. SETTINGS FORM SKELETON
-/// The form's loading placeholder: a heading bar over a card of rows for each of the first two
-/// groups, on the same insets and row height as the form in cards, so the rows land without a
-/// jump when loading ends. Each row ends in a short bar where its control will stand, at a
-/// switch's or a menu's width. In a narrow form a menu row stacks its two bars as the loaded row
-/// stacks its menu under its words. VoiceOver hears one Loading settings label, never the bars,
-/// and with Reduce Motion the bars hold still.
+/// The form's loading placeholder: a heading bar over rows for each of the first two groups, on
+/// the same insets and row height as the form, so the rows land without a jump when loading ends.
+/// Each row ends in a short bar where its control will stand, at a switch's or a menu's width.
+/// In a narrow form a menu row stacks its two bars as the loaded row stacks its menu under its
+/// words. VoiceOver hears one Loading settings label, never the bars, and with Reduce Motion the
+/// bars hold still.
 struct SettingsFormSkeleton: View {
     /// The control a row's trailing bar stands for, in unzoomed points.
     enum Trailing {
@@ -609,22 +582,22 @@ struct SettingsFormSkeleton: View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(Self.groups.enumerated()), id: \.offset) { _, group in
                 bar(width: group.heading, height: SettingsFormMetrics.skeletonHeadingHeight)
-                    // The bar stands in the height of the heading's line, so the card does not move.
+                    // The bar stands in the height of the heading's line, so the form does not move.
                     .frame(height: rem(SettingsFormMetrics.skeletonHeadingLineHeight))
                     .padding(.leading, rem(SettingsFormMetrics.cardHeadingInset))
-                    .padding(.top, rem(SettingsFormMetrics.cardHeadingTopSpacing))
-                    .padding(.bottom, rem(SettingsFormMetrics.cardHeadingBottomSpacing))
-                TranscriberCard(style: .raised, inset: 0) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        ForEach(Array(group.rows.enumerated()), id: \.offset) { _, row in
-                            skeletonRow(label: row.label, control: row.control)
-                        }
+                    .padding(.top, rem(SettingsFormMetrics.headingTopSpacing))
+                    .padding(.bottom, rem(SettingsFormMetrics.headingBottomSpacing))
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(group.rows.enumerated()), id: \.offset) { index, row in
+                        if index > 0 { SettingsDivider() }
+                        skeletonRow(label: row.label, control: row.control)
                     }
-                    .padding(.horizontal, rem(SettingsFormMetrics.cardRowInset))
-                    .padding(.vertical, rem(SettingsFormMetrics.cardRowsVerticalInset))
                 }
+                SettingsDivider()
             }
         }
+        // The bars land where the form's text and hairlines stand, so loading ends without a jump.
+        .padding(.horizontal, rem(SettingsFormMetrics.formLineInset))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Loading settings")
     }
@@ -645,6 +618,7 @@ struct SettingsFormSkeleton: View {
                 .frame(width: stacked ? nil : rem(control.width), height: rem(control.height))
         }
         .padding(.vertical, stacked ? SettingsFormMetrics.rowVerticalPadding : 0)
+        .padding(.horizontal, rem(SettingsFormMetrics.formRowInset))
         .frame(maxWidth: .infinity, minHeight: rem(TranscriberRowHeight.twoLine.height), alignment: .leading)
     }
 

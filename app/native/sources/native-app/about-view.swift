@@ -39,21 +39,27 @@ struct AboutView: View {
     static let menuBarUpdateGuidance = AboutCopy.Page.menuBarUpdateGuidance
 
     var body: some View {
-        // The same column, insets and grouped cards as the other Settings sections, so switching
+        // The same column, insets and flat groups as the other Settings sections, so switching
         // from General to About shifts nothing.
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 // The heading is the one every section wears, at their height, with the tagline
                 // under it.
                 SettingsPaneTitle(title: "About \(appName)")
+                    .padding(.leading, rem(SettingsFormMetrics.formTextInset))
                     .padding(.top, TranscriberTheme.spacing16)
                 Text(Self.tagline)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, rem(SettingsFormMetrics.formTextInset))
 
-                versionCard
-                    .padding(.top, TranscriberTheme.spacing16)
+                VStack(alignment: .leading, spacing: 0) {
+                    versionCard
+                    SettingsDivider()
+                }
+                .padding(.horizontal, rem(SettingsFormMetrics.formLineInset))
+                .padding(.top, TranscriberTheme.spacing16)
 
                 // MARK: - 1. SUPPORT
                 SettingsGroup(title: AboutCopy.Page.supportTitle) {
@@ -147,6 +153,7 @@ struct AboutView: View {
                                 acknowledgementGroup(item.element, isFirst: item.offset == 0)
                             }
                         }
+                        .padding(.horizontal, rem(SettingsFormMetrics.formRowInset))
                         .padding(.vertical, TranscriberTheme.spacing12)
                     }
                 }
@@ -162,13 +169,11 @@ struct AboutView: View {
                     }
                 }
             }
-            .environment(\.settingsGroupStyle, .formCard)
+            .environment(\.settingsGroupStyle, .form)
             .frame(maxWidth: SettingsPageMetrics.formWidth)
-            // The page bar inset, as on the other Settings panes.
-            .padding(.horizontal, TranscriberTheme.spacing20)
             .padding(.top, rem(SettingsFormMetrics.formTopInset))
             .padding(.bottom, TranscriberTheme.spacing32)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
         .background(TranscriberTheme.backgroundBase)
         .sheet(item: $noticesFocus) { focus in
@@ -178,14 +183,13 @@ struct AboutView: View {
 
     // MARK: - VERSION BLOCK
 
-    /// One version card: an icon, a title and one line, with the one button that invokes the
-    /// app's existing updater directly. The line is the installed version, or the
+    /// One flat version block: an icon, a title and one line, with the one button that invokes
+    /// the app's existing updater directly. The line is the installed version, or the
     /// updater's reason when it has one, and the version then joins the title.
     @ViewBuilder
     private var versionCard: some View {
         let block = versionBlock
-        TranscriberCard(style: .raised, inset: rem(SettingsFormMetrics.cardRowInset)) {
-            HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
+        HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
                 TranscriberStoredIcon(symbol: block.systemImage, size: TranscriberTheme.glyphLarge)
                     .foregroundStyle(block.updateAvailable ? TranscriberTheme.info
                         : (block.showsWarningTone ? TranscriberStatusTone.warning.ink : TranscriberTheme.successText))
@@ -223,9 +227,10 @@ struct AboutView: View {
                     .fixedSize()
                     .help(AboutCopy.Page.openUpdaterHelp)
                 }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, rem(SettingsFormMetrics.formRowInset))
+        .padding(.vertical, TranscriberTheme.spacing12)
     }
 
     private func versionTitle(_ block: AboutVersionBlock) -> some View {
@@ -277,7 +282,7 @@ struct AboutView: View {
         .accessibilityLabel("\(label), \(detail)")
     }
 
-    /// One acknowledgement group inside the card: its heading, then its rows split by dividers.
+    /// One acknowledgement group inside the group: its heading, then its rows split by dividers.
     @ViewBuilder
     private func acknowledgementGroup(_ section: AboutAcknowledgementSection, isFirst: Bool) -> some View {
         Text(section.group.rawValue)
@@ -303,7 +308,7 @@ struct AboutView: View {
     private func compactAcknowledgement(_ entry: AboutAcknowledgement) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing12) {
             Text(entry.name)
-                .font(TranscriberTheme.body())
+                .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .layoutPriority(1)
             Spacer(minLength: TranscriberTheme.spacing12)

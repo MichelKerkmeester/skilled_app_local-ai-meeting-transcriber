@@ -42,8 +42,8 @@ Confirming calls `clearMeetingHistory`. It refuses with "Couldn't Clear Meeting 
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/settings-section-list.swift` | Handler | line 968: SettingsClearHistoryButton asks the question and starts the clear |
-| `native/sources/native-app/settings-view.swift` | Handler | line 848: SettingsClearHistoryButton stands in the rows of the "Your history" group |
+| `native/sources/native-app/settings-section-list.swift` | Handler | line 960: SettingsClearHistoryButton asks the question and starts the clear |
+| `native/sources/native-app/settings-view.swift` | Handler | line 850: SettingsClearHistoryButton stands in the rows of the "Your history" group |
 | `native/sources/native-app/controller.swift` | Handler | `clearDictationHistory` and `clearMeetingHistory` delete the history and refuse while work runs |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | `clearDictations` and `clearMeetings` blank the saved rows and mark them deleted |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1600: clearSpeakerRows deletes every speaker table, so the voice samples and the assigned names go with the history |

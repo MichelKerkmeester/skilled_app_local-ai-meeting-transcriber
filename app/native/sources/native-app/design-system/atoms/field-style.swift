@@ -195,6 +195,7 @@ extension View {
         isInvalid: Bool = false,
         leadingSymbol: String? = nil,
         trailingAligned: Bool = false,
+        trailingAccessory: AnyView? = nil,
         font: Font? = nil,
         accessibilityLabel: String? = nil,
         chrome: TranscriberFieldStyle.Chrome = .boxed,
@@ -205,6 +206,7 @@ extension View {
     ) -> some View {
         transcriberFieldChrome(self, placeholder: placeholder, value: value, isFocused: isFocused,
                           isInvalid: isInvalid, leadingSymbol: leadingSymbol, trailingAligned: trailingAligned,
+                          trailingAccessory: trailingAccessory,
                           font: font, accessibilityLabel: accessibilityLabel, chrome: chrome, restingText: restingText,
                           leadingSymbolSize: leadingSymbolSize,
                           shortPlaceholder: shortPlaceholder, size: size)
@@ -218,6 +220,7 @@ extension View {
         isInvalid: Bool,
         leadingSymbol: String?,
         trailingAligned: Bool,
+        trailingAccessory: AnyView? = nil,
         font: Font?,
         accessibilityLabel: String?,
         chrome: TranscriberFieldStyle.Chrome,
@@ -282,6 +285,9 @@ extension View {
                         .foregroundStyle(edits ? TranscriberFieldStyle.valueColor : Color.clear)
                         .accessibilityLabel(accessibilityLabel ?? placeholder ?? "")
                 }
+                // A faced field holds its trailing accessory inside the face, so the box keeps
+                // its width and the text gives the accessory its room.
+                if let trailingAccessory { trailingAccessory }
             }
             .font(font ?? m.body())
             if chrome == .bare {

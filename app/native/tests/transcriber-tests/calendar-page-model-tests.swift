@@ -25,12 +25,12 @@ struct CalendarPageModelTests {
 
     private func meeting(
         _ id: Int64, _ title: String, day: Int, hour: Int, minute: Int = 0, minutes: Double = 25,
-        notes: String = "", eventID: String? = nil, occurrence: CalendarOccurrenceReference? = nil,
+        notes: String = "", folderID: Int64? = nil, eventID: String? = nil, occurrence: CalendarOccurrenceReference? = nil,
         status: MeetingStatus = .completed
     ) -> MeetingRecord {
         MeetingRecord(
             id: id, title: title, startTime: iso(date(day, hour, minute)), durationSeconds: minutes * 60,
-            rawTranscript: "", formattedNotes: notes, wordCount: 0, folderID: nil,
+            rawTranscript: "", formattedNotes: notes, wordCount: 0, folderID: folderID,
             calendarEventID: eventID, calendarOccurrence: occurrence, micAudioPath: nil,
             systemAudioPath: nil, status: status)
     }
@@ -242,13 +242,11 @@ struct CalendarPageModelTests {
         #expect(CalendarPageKeyLogic.action(typedText: "x", pickerOpen: false) == nil)
     }
 
-    @Test("The layout stacks below 760 unzoomed points and the hour column stays in its length at every zoom")
+    @Test("The pane covers the grid below 760 unzoomed points at every zoom")
     func layoutSweep() {
         for factor in [CGFloat(1), CGFloat(1.5), CGFloat(2)] {
             for width in stride(from: CGFloat(520), through: CGFloat(1_920), by: 40) {
-                #expect(CalendarPageLayout.isStacked(pageWidth: width, factor: factor) == (width < 760 * factor))
-                let column = CalendarPageLayout.hourColumnWidth(pageWidth: width, factor: factor)
-                #expect(column >= 319 * factor && column <= 441 * factor)
+                #expect(CalendarPageLayout.paneCovers(pageWidth: width, factor: factor) == (width < 760 * factor))
             }
         }
         #expect(CalendarPageLayout.pageBarWraps(pageWidth: 520, controls: 600, factor: 1))
@@ -324,24 +322,76 @@ struct CalendarPageModelTests {
         #expect(rows.map(\.title) == ["Inside"])
     }
 
-    @Test("A block grows with its length at the hour scale less a two point gap, stands thirty at the least and stops at the last hour")
+    @Test("A block grows with its length at the hour scale less a two point gap, stands at the one line height at the least and stops at the last hour")
     func blockHeights() {
-        #expect(CalendarPageLayout.blockHeight(durationSeconds: 45 * 60, remainingPoints: 504) == 40)
-        #expect(CalendarPageLayout.blockHeight(durationSeconds: 30 * 60, remainingPoints: 504) == 30)
-        #expect(CalendarPageLayout.blockHeight(durationSeconds: 25 * 60, remainingPoints: 504) == 30)
-        #expect(CalendarPageLayout.blockHeight(durationSeconds: 60 * 60, remainingPoints: 504) == 54)
-        #expect(CalendarPageLayout.blockHeight(durationSeconds: 120 * 60, remainingPoints: 50) == 50)
+        #expect(CalendarPageLayout.blockHeight(durationSeconds: 45 * 60, hourHeightPoints: 56, nextStartPoints: nil, remainingPoints: 504) == 40)
+        #expect(CalendarPageLayout.blockHeight(durationSeconds: 30 * 60, hourHeightPoints: 56, nextStartPoints: nil, remainingPoints: 504) == 26)
+        #expect(CalendarPageLayout.blockHeight(durationSeconds: 10 * 60, hourHeightPoints: 56, nextStartPoints: nil, remainingPoints: 504) == 24)
+        #expect(CalendarPageLayout.blockHeight(durationSeconds: 60 * 60, hourHeightPoints: 100, nextStartPoints: nil, remainingPoints: 504) == 98)
+        #expect(CalendarPageLayout.blockHeight(durationSeconds: 120 * 60, hourHeightPoints: 56, nextStartPoints: nil, remainingPoints: 50) == 50)
     }
 
-    @Test("A week block stands two name lines tall when free, grows with an hour, and stops before the next block in its lane")
-    func weekBlockHeights() {
-        #expect(CalendarPageLayout.weekBlockHeight(durationSeconds: 30 * 60, remainingPoints: 504, nextStartPoints: nil) == 54)
-        #expect(CalendarPageLayout.weekBlockHeight(durationSeconds: 25 * 60, remainingPoints: 504, nextStartPoints: 168) == 54)
-        #expect(CalendarPageLayout.weekBlockHeight(durationSeconds: 60 * 60, remainingPoints: 504, nextStartPoints: nil) == 54)
-        #expect(CalendarPageLayout.weekBlockHeight(durationSeconds: 45 * 60, remainingPoints: 504, nextStartPoints: 56) == 54)
-        #expect(CalendarPageLayout.weekBlockHeight(durationSeconds: 30 * 60, remainingPoints: 504, nextStartPoints: 42) == 40)
-        #expect(CalendarPageLayout.weekBlockHeight(durationSeconds: 30 * 60, remainingPoints: 504, nextStartPoints: 28) == 26)
-        #expect(CalendarPageLayout.weekBlockHeight(durationSeconds: 30 * 60, remainingPoints: 40, nextStartPoints: nil) == 40)
+    @Test("A block stops before the next block in its lane, so close meetings never cover each other")
+    func blockHeightsStopBeforeNext() {
+        // A following meeting starts 20 points later: the block stops two points before it.
+        #expect(CalendarPageLayout.blockHeight(durationSeconds: 45 * 60, hourHeightPoints: 56, nextStartPoints: 20, remainingPoints: 504) == 18)
+        // Back to back meetings: a 70 minute block at the least hour height ends where the next begins.
+        let startGap = 70.0 * 56 / 60
+        let height = CalendarPageLayout.blockHeight(
+            durationSeconds: 70 * 60, hourHeightPoints: 56, nextStartPoints: startGap, remainingPoints: 504)
+        #expect(height <= startGap - 2)
+        #expect(height == 70.0 * 56 / 60 - 2)
+    }
+
+    @Test("The hour height grows with the window, stops at the least height, and holds at every zoom")
+    func hourHeightForWindow() {
+        #expect(abs(CalendarPageLayout.hourHeight(availableHeight: 950, spanHours: 9, factor: 1) - (950 - 52) / 9) <= 0.01)
+        #expect(abs(CalendarPageLayout.hourHeight(availableHeight: 560, spanHours: 9, factor: 1) - (560 - 52) / 9) <= 0.01)
+        #expect(CalendarPageLayout.hourHeight(availableHeight: 300, spanHours: 9, factor: 1) == 56)
+        #expect(CalendarPageLayout.hourHeight(availableHeight: 0, spanHours: 9, factor: 1) == 56)
+        // The same unzoomed room drawn at 150 and 200 percent gives the same hour height.
+        for factor in [CGFloat(1.5), CGFloat(2)] {
+            let drawn = (950 - 52) / 9 * factor
+            #expect(abs(CalendarPageLayout.hourHeight(availableHeight: drawn, spanHours: 9, factor: factor) - (950 - 52) / 9) <= 0.01)
+        }
+        #expect(CalendarPageLayout.weekColumnWidth(availableWidth: 764, gutterWidth: 64) == 100)
+        #expect(CalendarPageLayout.weekColumnWidth(availableWidth: 50, gutterWidth: 64) == 0)
+    }
+
+    @Test("Text levels follow the block height at 100, 150 and 200 percent")
+    func textLevelsByHeight() {
+        for factor in [CGFloat(1), CGFloat(1.5), CGFloat(2)] {
+            #expect(CalendarPageLayout.weekTextLevel(heightPoints: 30, factor: factor) == .short)
+            #expect(CalendarPageLayout.weekTextLevel(heightPoints: 50, factor: factor) == .medium)
+            #expect(CalendarPageLayout.weekTextLevel(heightPoints: 100, factor: factor) == .tall)
+            #expect(CalendarPageLayout.dayTextLevel(heightPoints: 30, factor: factor) == .short)
+            #expect(CalendarPageLayout.dayTextLevel(heightPoints: 50, factor: factor) == .medium)
+            #expect(CalendarPageLayout.dayTextLevel(heightPoints: 70, factor: factor) == .tall)
+        }
+        #expect(CalendarPageLayout.weekTitleLines(heightPoints: 50, factor: 1, level: .medium) == 1)
+        #expect(CalendarPageLayout.weekTitleLines(heightPoints: 60, factor: 1, level: .medium) == 2)
+        #expect(CalendarPageLayout.weekTitleLines(heightPoints: 80, factor: 1, level: .tall) == 1)
+        #expect(CalendarPageLayout.weekTitleLines(heightPoints: 100, factor: 1, level: .tall) == 2)
+        #expect(CalendarPageLayout.weekTitleLines(heightPoints: 150, factor: 1.5, level: .tall) == 2)
+    }
+
+    @Test("The present time chip covers only the hour label it stands over")
+    func hourLabelCoveredByNow() {
+        #expect(CalendarPageLayout.hourLabelCoveredByNow(hourCentrePoints: 280, nowCentrePoints: 283, factor: 1))
+        #expect(!CalendarPageLayout.hourLabelCoveredByNow(hourCentrePoints: 280, nowCentrePoints: 313, factor: 1))
+        #expect(CalendarPageLayout.hourLabelCoveredByNow(hourCentrePoints: 280, nowCentrePoints: 283, factor: 2))
+        #expect(!CalendarPageLayout.hourLabelCoveredByNow(hourCentrePoints: 280, nowCentrePoints: 300, factor: 2))
+    }
+
+    @Test("The hour window trims empty hours at both ends, and an empty day shows the normal hours")
+    func hourWindowTrimmed() {
+        let inputs = CalendarPageInputs(events: [event("one", "One call", day: 11, hour: 14, minutes: 60)])
+        let shown = CalendarPageModel.snapshot(day: date(11, 0), now: date(10, 13, 35), inputs: inputs, calendar: calendar)
+        #expect(shown.firstHour == 14 && shown.lastHour == 15)
+        let emptyFuture = CalendarPageModel.snapshot(day: date(16, 0), now: date(10, 13, 35), inputs: CalendarPageInputs(), calendar: calendar)
+        #expect(emptyFuture.firstHour == 9 && emptyFuture.lastHour == 18)
+        let emptyToday = CalendarPageModel.snapshot(day: date(10, 0), now: date(10, 13, 35), inputs: CalendarPageInputs(), calendar: calendar)
+        #expect(emptyToday.firstHour == 9 && emptyToday.lastHour == 18)
     }
 
     @Test("The facts line reads week 53 for the last week of 2026")
@@ -351,7 +401,7 @@ struct CalendarPageModelTests {
         #expect(snapshot.factsLine == "Week 53")
     }
 
-    @Test("On the drawn day the hour label centre stands on its block, the tasks stand under the titles, the same length blocks stand the same height and the bar is there")
+    @Test("On the drawn day the hour label centre stands on its block, no pane stands open, the same length blocks stand the same height and the bar is there")
     func drawnDayAlignment() async throws {
         func localDate(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
             Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
@@ -432,19 +482,13 @@ struct CalendarPageModelTests {
         let telodo = try #require(probe.node(containing: "Telodo roadmap sync, 17:00 to"))
         #expect(abs(silparth.frame.height - telodo.frame.height) <= rem(2))
         #expect(abs(silparth.frame.height - rem(40)) <= rem(3))
-        // Tasks and the last time line stand under the card title, one fixed column in.
-        let quilletCard = try #require(probe.node(containing: "Quillet weekly sync, 14:00, with"))
-        let task = try #require(probe.nodes.first {
-            $0.label == "Send the second layout to Jordan" || $0.value == "Send the second layout to Jordan" })
-        let lastTime = try #require(probe.nodes.first {
-            $0.label == "Last time: We chose the second layout." || $0.value == "Last time: We chose the second layout." })
-        // The task words stand past the tick face, the last time line at the body edge.
-        #expect(abs((task.frame.minX - quilletCard.frame.minX) - rem(94)) <= rem(6))
-        #expect(abs((lastTime.frame.minX - quilletCard.frame.minX) - rem(64)) <= rem(6))
-        let silparthCard = try #require(probe.node(containing: "Silparth hiring loop, 16:00, with"))
-        let silparthTask = try #require(probe.nodes.first {
-            $0.label == "Agree on the questions for round two" || $0.value == "Agree on the questions for round two" })
-        #expect(abs((silparthTask.frame.minX - silparthCard.frame.minX) - rem(94)) <= rem(6))
+        // The coming block carries its join beside its words under the short label, and no
+        // block stands selected behind a closed pane.
+        let pageViewSource = try readSource("native/sources/native-app/calendar-page-view.swift")
+        #expect(pageViewSource.contains("case .join:\n            return \"Join\""))
+        #expect(!probe.nodes.contains { node in
+            (node.label ?? "").contains(" to ") && node.isSelected
+        })
         // The block titles stand inside their blocks, so the blocks share one left edge.
         let zorvaneBlock = try #require(probe.node(containing: "Zorvane quarterly planning, 9:53 to"))
         let halvikBlock = try #require(probe.node(containing: "Halvik launch standup, 11:03 to"))
@@ -453,33 +497,29 @@ struct CalendarPageModelTests {
         #expect(abs(halvikBlock.frame.minX - zorvaneBlock.frame.minX) <= rem(1))
         #expect(abs(silparthBlock.frame.minX - zorvaneBlock.frame.minX) <= rem(1))
         #expect(abs(telodoBlock.frame.minX - zorvaneBlock.frame.minX) <= rem(1))
-        // The task words take the smaller step, so the line keeps the width of that step.
-        #expect(task.frame.width <= rem(200))
-        // The finished disclosure chevron stands on the line of the card times.
-        let finished = try #require(probe.node(label: CalendarCopy.Page.finishedLabel(2)))
-        #expect(abs((finished.frame.minX - quilletCard.frame.minX) - rem(12)) <= rem(2))
-        // The heading shares the card edges, and the smaller type roles stand in the three places.
+        // A finished meeting stands as its block, with no disclosure under the timeline.
+        #expect(probe.node(label: CalendarCopy.Page.finishedLabel(2)) == nil)
+        // The smaller type roles stand in the gutter, the present chip and the block times.
         let viewSource = try readSource("native/sources/native-app/calendar-page-view.swift")
-        #expect(viewSource.contains("horizontalInset: 0"))
         func segment(from start: String, to end: String) throws -> String {
             let lower = try #require(viewSource.range(of: start)?.lowerBound)
             let upper = try #require(viewSource.range(of: end, range: lower..<viewSource.endIndex)?.lowerBound)
             return String(viewSource[lower..<upper])
         }
-        let hoursText = try segment(from: "private func hoursColumn", to: "private func blockView")
+        let hoursText = try segment(from: "private func dayTimeline", to: "private func dayStatusLine")
         #expect(hoursText.contains(".font(TranscriberTheme.metadata())"))
         #expect(hoursText.contains(".font(TranscriberTheme.sectionHeading())"))
-        let blockText = try segment(from: "private func blockView", to: "// MARK: Cards")
-        #expect(blockText.components(separatedBy: ".font(TranscriberTheme.metadata())").count == 3)
-        // The first line stands at the top edge of a long block, six points down.
-        #expect(blockText.contains("HStack(alignment: .top"))
-        #expect(blockText.contains(".padding(.top, TranscriberTheme.spacing6)"))
-        let taskText = try segment(from: "private func taskRow", to: "private func finishedDisclosure")
-        #expect(taskText.contains(".font(TranscriberTheme.caption())"))
-        #expect(!taskText.contains(".font(TranscriberTheme.callout())"))
+        // The day blocks stand in the shared line part, split wide with their second column.
+        #expect(viewSource.contains("arrangement: .split"))
+        #expect(!viewSource.contains("CalendarDayBlockView"))
+        let cardSource = try readSource("native/sources/native-app/design-system/molecules/event-card.swift")
+        #expect(cardSource.contains("TranscriberEventCardLineLayout.fittedLines"))
+        // The first line stands at the top edge of a block, six points down.
+        #expect(cardSource.contains(".padding(.top, TranscriberTheme.spacing6)"))
+        #expect(!viewSource.contains("cardsColumn"))
     }
 
-    @Test("A long day in a low window scrolls to its last hour, stacked it stands in the outer scroll, and the picker columns fill the panel")
+    @Test("A long day in a low window scrolls to its last hour, in the smallest window it stands in the outer scroll, and the picker columns fill the panel")
     func longDayScrollingAndPicker() async throws {
         func localDate(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
             Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
@@ -531,7 +571,8 @@ struct CalendarPageModelTests {
                 if document.frame.height == before { break }
             }
         }
-        // A day from 9:00 to 22:00 in a low window beside the cards.
+        // A day whose meetings stand from 14:00 to 22:00 in a low window. The present
+        // hour opens the window, so its first label reads 13:00.
         let longInput = CalendarPageRenderInput(
             now: localDate(10, 13, 35),
             events: [
@@ -557,7 +598,7 @@ struct CalendarPageModelTests {
         // At the top of the scroll the first label keeps its margin above its line.
         scroll(hoursScroll, to: 0, in: longProbe)
         await longProbe.settle()
-        let firstLabel = try #require(gutterLabel("9:00")).frame
+        let firstLabel = try #require(gutterLabel("13:00")).frame
         let firstLocal = try #require(hoursScroll.superview).convert(longProbe.window.convertFromScreen(firstLabel), from: nil)
         #expect(abs((hoursScroll.frame.maxY - firstLocal.midY) - rem(26)) <= rem(3))
         // At the end of the scroll the last hour stands whole in the window.
@@ -566,19 +607,20 @@ struct CalendarPageModelTests {
         let lastLabel = try #require(gutterLabel("22:00")).frame
         #expect(lastLabel.minY >= window.minY && lastLabel.maxY <= window.maxY)
         longProbe.close()
-        // Late in the day the present time stands below the first screen, so the page opens scrolled to it.
+        // Late in the day the window trims to the present hour, the hour height grows to
+        // fill it, and the evening hour stands whole in view without a scroll.
         let lateProbe = RenderedViewProbe(makeView(CalendarPageRenderInput(
             now: localDate(10, 20, 35),
             events: [localEvent("late-21", "Late wrap", 10, 21, 45, "late", ["Jordan Vale"])]), now: localDate(10, 20, 35)),
                                           width: rem(924), height: rem(500))
         await lateProbe.settle()
-        let lateScroll = try #require(lateProbe.scrollViews.min { $0.frame.minX < $1.frame.minX })
-        #expect(lateScroll.contentView.bounds.origin.y > 0)
         let evening = try #require(lateProbe.nodes.filter { ($0.label ?? $0.value) == "21:00" }
                                     .min { $0.frame.minX < $1.frame.minX }).frame
         #expect(evening.minY >= lateProbe.window.frame.minY && evening.maxY <= lateProbe.window.frame.maxY)
+        let lateBlock = try #require(lateProbe.node(containing: "Late wrap, 21:00 to")).frame
+        #expect(lateBlock.minY >= lateProbe.window.frame.minY && lateBlock.maxY <= lateProbe.window.frame.maxY)
         lateProbe.close()
-        // Stacked, the hours stand in the one outer scroll and the last hour is reached there.
+        // In the smallest window the timeline stands in the one outer scroll and the last hour is reached there.
         let stackedProbe = RenderedViewProbe(makeView(longInput), width: rem(520), height: rem(600))
         defer { stackedProbe.close() }
         await stackedProbe.settle()
@@ -761,7 +803,7 @@ struct CalendarPageModelTests {
         #expect(Set(friday?.blocks.map(\.column) ?? []) == [0, 1])
     }
 
-    @Test("A half hour week block stands two name lines tall, an hour block stands taller, and following blocks do not overlap")
+    @Test("A week block grows with its length at the filled hour height, and following blocks do not overlap")
     func weekBlockFrames() async throws {
         let inputs = CalendarPageInputs(
             recorded: [
@@ -781,18 +823,18 @@ struct CalendarPageModelTests {
         defer { probe.close() }
         await probe.settle()
         let halfHour = try #require(probe.node(containing: "Quillet design review, 9:53 to"))
-        #expect(abs(halfHour.frame.height - rem(54)) <= rem(2))
+        #expect(abs(halfHour.frame.height - rem(28)) <= rem(2))
         let hour = try #require(probe.node(containing: "Brennix Labs training, 10:00 to"))
-        #expect(abs(hour.frame.height - rem(54)) <= rem(2))
+        #expect(abs(hour.frame.height - rem(58)) <= rem(2))
         let first = try #require(probe.node(containing: "Silparth hiring loop, 16:00 to"))
         let second = try #require(probe.node(containing: "Telodo roadmap sync, 17:00 to"))
-        #expect(abs(first.frame.height - rem(54)) <= rem(2))
+        #expect(abs(first.frame.height - rem(43)) <= rem(2))
         // Screen coordinates grow upwards, so the earlier block stands above the later one.
         #expect(first.frame.minY >= second.frame.maxY - rem(1))
-        // The name takes two lines where the block stands two name lines tall.
+        // The text level and its title lines come from the real height and the zoom.
         let weekSource = try readSource("native/sources/native-app/calendar-week-view.swift")
-        #expect(weekSource.contains("weekTwoLineBlockHeight ? 2 : 1"))
-        #expect(weekSource.contains(".lineLimit(nameLines)"))
+        #expect(weekSource.contains("CalendarPageLayout.weekTextLevel"))
+        #expect(weekSource.contains("CalendarPageLayout.weekTitleLines"))
     }
 
     @Test("A week opens scrolled to a present time that stands below its first screen")
@@ -830,9 +872,12 @@ struct CalendarPageModelTests {
         #expect(abs(today.frame.minY - tomorrow.frame.minY) <= rem(1))
         #expect(abs(today.frame.maxY - tomorrow.frame.maxY) <= rem(1))
         #expect(abs(today.frame.height - tomorrow.frame.height) <= rem(1))
-        // Every cell draws its number through the one number row at its top edge.
+        // Every cell draws its number through the one number row at its top edge, and the
+        // more line follows its own hover apart from the hover of its day.
         let monthSource = try readSource("native/sources/native-app/calendar-month-view.swift")
-        #expect(monthSource.contains("numberRow(cell, today: today)"))
+        #expect(monthSource.contains("numberRow(cell, today: today, hovered: hovered)"))
+        #expect(monthSource.contains("hoveredMoreDay == cell.date"))
+        #expect(monthSource.contains("form: .row"))
     }
 
     @Test("The drawn month holds its counts and facts, five week rows, and the busy day with two more")
@@ -921,7 +966,8 @@ struct CalendarPageModelTests {
         let block = try #require(week.allBlocks.first { $0.id == .meeting(6) })
         let pane = CalendarPageModel.meetingPane(for: block, inputs: inputs, now: date(10, 13, 35), calendar: mondayCalendar)
         #expect(pane.title == "Quillet design review")
-        #expect(pane.dateLine == "Wednesday 09.12.2026 · 9:53 · 30 min")
+        #expect(pane.dateLine == "Wednesday 09.12.2026 · 9:53 to 10:23")
+        #expect(pane.folderName == nil)
         #expect(pane.stateLine == "Recorded")
         #expect(pane.attendees == ["Sam Ortega", "Jordan Vale"])
         #expect(pane.summary == "We chose the second layout. Shorten the header by one line.")
@@ -943,7 +989,7 @@ struct CalendarPageModelTests {
             anchor: date(10, 0), now: date(10, 13, 35), inputs: inputs, calendar: mondayCalendar)
         let block = try #require(week.allBlocks.first { $0.id == .event("quillet-10") })
         let pane = CalendarPageModel.meetingPane(for: block, inputs: inputs, now: date(10, 13, 35), calendar: mondayCalendar)
-        #expect(pane.dateLine == "Today, Thursday 10.12.2026 · 14:00 · 30 min")
+        #expect(pane.dateLine == "Thursday 10.12.2026 · 14:00 to 14:30")
         #expect(pane.stateLine == "Starts in 25 minutes")
         #expect(pane.attendees == ["Sam Ortega", "Jordan Vale", "Avery Quinn"])
         #expect(pane.summary == "We chose the second layout.")
@@ -963,6 +1009,15 @@ struct CalendarPageModelTests {
         let farPane = CalendarPageModel.meetingPane(for: farBlock, inputs: inputs, now: date(10, 13, 35), calendar: mondayCalendar)
         #expect(farPane.stateLine == "To come")
         #expect(farPane.primary == .addToMeetings)
+    }
+
+    @Test("The calendar summary leaves out every line that only divides")
+    func calendarSummaryLeavesOutDividerLines() {
+        for divider in ["***", "---", "___", "* * *", "- - -", "_ _ _"] {
+            #expect(CalendarPageModel.summary(of: "## Summary\n\(divider)\nThe team met to align.")
+                == "The team met to align.", "divider \(divider)")
+        }
+        #expect(CalendarPageModel.summary(of: "## Summary\n**The team** met to align.") == "The team met to align.")
     }
 
     @Test("The segment keys move by week in the week, by day and week in the month grid, and switch on D, W and M")
@@ -1016,8 +1071,14 @@ struct CalendarPageModelTests {
         }
         let week = try readSource("native/sources/native-app/calendar-week-view.swift")
         let month = try readSource("native/sources/native-app/calendar-month-view.swift")
-        #expect(week.contains("TranscriberTheme.upcoming"))
-        #expect(month.contains("TranscriberTheme.upcoming"))
+        // Every block reads its colours from the one palette in the model: a folder
+        // line in the category hues, and coral held for the present moment.
+        let model = try readSource("native/sources/native-app/calendar-page-model.swift")
+        #expect(week.contains("CalendarBlockPalette.resolve"))
+        #expect(month.contains("CalendarBlockPalette.resolve"))
+        #expect(model.contains("TranscriberTheme.chartCategory1"))
+        #expect(model.contains("TranscriberTheme.chartCategory4"))
+        #expect(model.contains("TranscriberTheme.chartCategoryRest"))
     }
 
     @Test("A day claims empty only after its recorded meetings and its events were read")
@@ -1095,6 +1156,275 @@ struct CalendarPageModelTests {
         let following = String(controller[loop.lowerBound...].prefix(4000))
         #expect(!following.contains("for account in calendarAccountStore.load()"),
                 "the page read must not ask its accounts one after another")
+    }
+
+    @Test("Blocks carry their people, folder, summary sentence and open task count")
+    func blockEnrichment() throws {
+        let inputs = CalendarPageInputs(
+            recorded: [
+                meeting(501, "Quillet weekly sync", day: 10, hour: 9, minutes: 30, notes: quilletNotes, folderID: 7),
+            ],
+            seriesMeetings: [
+                meeting(502, "Brennix training", day: 3, hour: 10, minutes: 60,
+                        notes: "## Summary\nThe training covers the new workflow.\n\n## Action items\n- [ ] Send the training notes to the team\n",
+                        folderID: 8, occurrence: occurrence("brennix-training")),
+            ],
+            events: [
+                event("brennix-11", "Brennix training", day: 11, hour: 10, minutes: 90,
+                      occurrence: occurrence("brennix-training", "brennix-11"), attendees: ["Avery Quinn", "Jordan Vale"]),
+            ],
+            attendeesByMeeting: [501: ["Sam Ortega", "Jordan Vale"]],
+            folderNamesByID: [7: "Quillet", 8: "Brennix"],
+            folderTree: [(id: 7, parentID: nil), (id: 8, parentID: nil)])
+        let tenth = CalendarPageModel.snapshot(day: date(10, 0), now: date(10, 8), inputs: inputs, calendar: calendar)
+        let recordedBlock = try #require(tenth.blocks.first { $0.id == .meeting(501) })
+        #expect(recordedBlock.attendees == ["Sam Ortega", "Jordan Vale"])
+        #expect(recordedBlock.folderName == "Quillet")
+        #expect(recordedBlock.summaryLine == "We chose the second layout.")
+        #expect(recordedBlock.openTaskCount == 3)
+        #expect(recordedBlock.folderColour == .one)
+        let eleventh = CalendarPageModel.snapshot(day: date(11, 0), now: date(10, 8), inputs: inputs, calendar: calendar)
+        let comingBlock = try #require(eleventh.blocks.first { $0.id == .event("brennix-11") })
+        #expect(comingBlock.attendees == ["Avery Quinn", "Jordan Vale"])
+        #expect(comingBlock.folderName == "Brennix")
+        #expect(comingBlock.summaryLine == "The training covers the new workflow.")
+        #expect(comingBlock.openTaskCount == 1)
+        #expect(comingBlock.folderColour == .two)
+        #expect(CalendarPageModel.firstNamesLine(["Sam Ortega", "Jordan Vale", "Sam Ortega"]) == "Sam, Jordan")
+        #expect(CalendarPageModel.firstNamesLine([]) == nil)
+        // Preloaded counts stand in place of a fresh read of the notes.
+        var preloaded = inputs
+        preloaded.summariesByMeeting = [501: "Preloaded sentence."]
+        preloaded.openTaskCountsByMeeting = [501: 7]
+        let reloaded = CalendarPageModel.snapshot(day: date(10, 0), now: date(10, 8), inputs: preloaded, calendar: calendar)
+        #expect(reloaded.blocks.first { $0.id == .meeting(501) }?.summaryLine == "Preloaded sentence.")
+        #expect(reloaded.blocks.first { $0.id == .meeting(501) }?.openTaskCount == 7)
+    }
+
+    @Test("Seven week columns stand equal at a wide width and the day heads carry their totals")
+    func weekEqualColumnsAndHeadTotals() async throws {
+        let snapshot = CalendarPageModel.weekSnapshot(
+            anchor: date(10, 0), now: date(10, 13, 35), inputs: decemberInputs(), calendar: mondayCalendar)
+        #expect(snapshot.columns[0].headerSummary == "1 meeting · 40 min")
+        #expect(snapshot.columns[3].headerSummary == "5 meetings · 2h 49m")
+        #expect(snapshot.columns[5].headerSummary == nil)
+        let view = AnyView(CalendarWeekView(
+            snapshot: snapshot, calendar: mondayCalendar,
+            onChoose: { _ in }, onChooseDay: { _ in }, onOpenBlock: { _ in }))
+        let probe = RenderedViewProbe(view, width: rem(980), height: rem(640))
+        defer { probe.close() }
+        await probe.settle()
+        var widths: [CGFloat] = []
+        for day in 7...13 {
+            let node = try #require(probe.node(containing: "December \(day), 2026"))
+            widths.append(node.frame.width)
+        }
+        for width in widths.dropFirst() {
+            #expect(abs(width - widths[0]) <= rem(1))
+        }
+        #expect(probe.strings.contains { $0.contains("5 meetings · 2h 49m") })
+    }
+
+    @Test("No week block stands selected and no pane data stands ready before a choice")
+    func weekPanelClosedAtFirst() async throws {
+        let snapshot = CalendarPageModel.weekSnapshot(
+            anchor: date(10, 0), now: date(10, 13, 35), inputs: decemberInputs(), calendar: mondayCalendar)
+        let view = AnyView(CalendarWeekView(
+            snapshot: snapshot, calendar: mondayCalendar,
+            onChoose: { _ in }, onChooseDay: { _ in }, onOpenBlock: { _ in }))
+        let probe = RenderedViewProbe(view, width: rem(980), height: rem(640))
+        defer { probe.close() }
+        await probe.settle()
+        #expect(!probe.nodes.contains { node in
+            (node.label ?? "").contains(" to ") && node.isSelected
+        })
+        // The page asks the pane for the chosen block only, so a closed pane holds nothing.
+        let source = try readSource("native/sources/native-app/calendar-page-view.swift")
+        #expect(source.contains("guard let chosenID else { return nil }"))
+        #expect(!source.contains("snapshot.defaultChosenID"))
+    }
+
+    @Test("The present time chip hides the hour label it stands over in the week gutter")
+    func weekNowChipHidesHourLabel() async throws {
+        let snapshot = CalendarPageModel.weekSnapshot(
+            anchor: date(10, 0), now: date(10, 13, 58), inputs: decemberInputs(), calendar: mondayCalendar)
+        let view = AnyView(CalendarWeekView(
+            snapshot: snapshot, calendar: mondayCalendar,
+            onChoose: { _ in }, onChooseDay: { _ in }, onOpenBlock: { _ in }))
+        let probe = RenderedViewProbe(view, width: rem(700), height: rem(600))
+        defer { probe.close() }
+        await probe.settle()
+        let fourteen = probe.nodes.filter { $0.label == "14:00" || $0.value == "14:00" }
+        #expect(fourteen.allSatisfy { $0.frame.minX > rem(60) })
+        let thirteen = probe.nodes.filter { $0.label == "13:00" || $0.value == "13:00" }
+        #expect(thirteen.contains { $0.frame.minX <= rem(60) })
+    }
+
+    @Test("A folder colour follows its top folder place, children share it, the row cycles, and a rename changes nothing")
+    func folderColours() {
+        let folders: [(id: Int64, parentID: Int64?)] = [
+            (id: 10, parentID: nil), (id: 11, parentID: nil), (id: 12, parentID: 10),
+            (id: 13, parentID: 11), (id: 14, parentID: nil), (id: 15, parentID: nil),
+            (id: 16, parentID: nil), (id: 17, parentID: nil), (id: 18, parentID: nil),
+        ]
+        #expect(CalendarFolderColour.colour(folders: folders, folderID: 10) == .one)
+        #expect(CalendarFolderColour.colour(folders: folders, folderID: 11) == .two)
+        #expect(CalendarFolderColour.colour(folders: folders, folderID: 12) == .one)
+        #expect(CalendarFolderColour.colour(folders: folders, folderID: 13) == .two)
+        #expect(CalendarFolderColour.colour(folders: folders, folderID: 14) == .three)
+        #expect(CalendarFolderColour.colour(folders: folders, folderID: 15) == .five)
+        #expect(CalendarFolderColour.colour(folders: folders, folderID: 16) == .six)
+        #expect(CalendarFolderColour.colour(folders: folders, folderID: 17) == .seven)
+        #expect(CalendarFolderColour.colour(folders: folders, folderID: 18) == .one)
+        #expect(CalendarFolderColour.colour(folders: folders, folderID: nil) == .rest)
+        #expect(CalendarFolderColour.colour(folders: folders, folderID: 99) == .rest)
+        #expect(CalendarFolderColour.colour(folders: [], folderID: 10) == .rest)
+        // The palette: past at 55 percent, coming full, the present moment in coral.
+        let past = CalendarBlockPalette.resolve(kind: .recorded, started: false, folderColour: .two, chosen: false, hovered: false)
+        #expect(past.line == TranscriberTheme.chartCategory2.opacity(0.55))
+        #expect(past.plate == .clear)
+        #expect(past.titleInk == TranscriberTheme.textSecondary)
+        let coming = CalendarBlockPalette.resolve(kind: .upcoming, started: false, folderColour: .two, chosen: false, hovered: false)
+        #expect(coming.line == TranscriberTheme.chartCategory2)
+        #expect(coming.titleInk == TranscriberTheme.textPrimary)
+        #expect(coming.timeInk == TranscriberTheme.textRow)
+        let present = CalendarBlockPalette.resolve(kind: .upcoming, started: true, folderColour: .two, chosen: false, hovered: false)
+        #expect(present.line == TranscriberTheme.chartCategory4)
+        #expect(present.timeInk == TranscriberTheme.chartCategory4)
+        let chosen = CalendarBlockPalette.resolve(kind: .recorded, started: false, folderColour: .rest, chosen: true, hovered: false)
+        #expect(chosen.plate == TranscriberTheme.surfaceSelected)
+        #expect(chosen.border == TranscriberTheme.borderStrong)
+        #expect(chosen.line == TranscriberTheme.chartCategoryRest.opacity(0.55))
+    }
+
+    /// Records the day presses a month probe makes, one list per press kind.
+    private final class MonthPressBox {
+        var chosen: [Date] = []
+        var opened: [Date] = []
+        var meetings: [CalendarBlockData] = []
+    }
+
+    @Test("A month more line opens its day, a meeting line chooses its meeting for the pane, and the day itself carries no chosen plate")
+    func monthPressesOpenTheDay() async throws {
+        let snapshot = CalendarPageModel.monthSnapshot(
+            anchor: date(10, 0), now: date(10, 13, 35), inputs: decemberInputs(), calendar: mondayCalendar)
+        let box = MonthPressBox()
+        let view = AnyView(CalendarMonthView(
+            snapshot: snapshot, chosenDay: date(10, 0), calendar: mondayCalendar,
+            onChooseDay: { box.chosen.append($0) }, onOpenDay: { box.opened.append($0) },
+            onChooseMeeting: { box.meetings.append($0) }))
+        let probe = RenderedViewProbe(view, width: rem(980), height: rem(700))
+        defer { probe.close() }
+        await probe.settle()
+        let more = try #require(probe.node(label: "2 more"))
+        #expect(more.press())
+        #expect(box.opened.contains { calendar.isDate($0, inSameDayAs: date(10, 0)) })
+        #expect(box.meetings.isEmpty)
+        let entry = try #require(probe.node(containing: "Quillet weekly sync, 14:00 to"))
+        #expect(entry.press())
+        #expect(box.meetings.map(\.title) == ["Quillet weekly sync"])
+        #expect(box.opened.filter { calendar.isDate($0, inSameDayAs: date(10, 0)) }.count == 1)
+    }
+
+    @Test("A narrow line shows the start time alone, then no time, and never a cut time")
+    func lineTimeFallback() {
+        typealias Layout = TranscriberEventCardLineLayout
+        let range = "10:30 to 12:00"
+        let start = "10:30"
+        let rangeWidth = Layout.textWidth(range, size: TranscriberStep.text11, weight: .medium)
+        let startWidth = Layout.textWidth(start, size: TranscriberStep.text11, weight: .medium)
+        #expect(Layout.timeForm(range: range, start: start, availableWidth: rangeWidth + 40) == .range)
+        #expect(Layout.timeForm(range: range, start: start, availableWidth: startWidth + 2) == .start)
+        #expect(Layout.timeForm(range: range, start: start, availableWidth: startWidth - 2) == .none)
+        #expect(Layout.timeForm(range: range, start: start, availableWidth: 0) == .range)
+    }
+
+    @Test("A short line shows the range only beside the whole title, then the start, then no time")
+    func shortLineTimeFallback() {
+        typealias Layout = TranscriberEventCardLineLayout
+        let gap = TranscriberStep.space6
+        let range = "14:30 to 14:45"
+        let start = "14:30"
+        let title = "Copy check"
+        let rangeWidth = Layout.textWidth(range, size: TranscriberStep.text11, weight: .medium)
+        let startWidth = Layout.textWidth(start, size: TranscriberStep.text11, weight: .medium)
+        let titleWidth = Layout.textWidth(title, size: TranscriberStep.text12, weight: .semibold)
+        let firstWordWidth = Layout.textWidth("Copy", size: TranscriberStep.text12, weight: .semibold)
+        func form(_ width: CGFloat) -> Layout.TimeForm {
+            Layout.shortLineTimeForm(range: range, start: start, title: title, availableWidth: width,
+                                     titleSize: TranscriberStep.text12, titleWeight: .semibold)
+        }
+        #expect(form(rangeWidth + gap + titleWidth) == .range)
+        #expect(form(rangeWidth + gap + titleWidth - 2) == .start)
+        #expect(form(startWidth + gap + titleWidth) == .start)
+        #expect(form(startWidth + gap + firstWordWidth) == .start)
+        #expect(form(startWidth + gap + firstWordWidth - 2) == .none)
+        #expect(form(0) == .range)
+        let halvikTitleWidth = Layout.textWidth("Halvik launch standup", size: TranscriberStep.text12, weight: .semibold)
+        let halvikStartWidth = Layout.textWidth("11:03", size: TranscriberStep.text11, weight: .medium)
+        #expect(Layout.shortLineTimeForm(range: "11:03 to 11:27", start: "11:03",
+                                         title: "Halvik launch standup",
+                                         availableWidth: halvikStartWidth + gap + halvikTitleWidth,
+                                         titleSize: TranscriberStep.text12, titleWeight: .semibold) == .start)
+    }
+
+    @Test("The line forms leave one room between the coloured line and their text")
+    func lineTextGapStandsInEveryLineForm() {
+        #expect(TranscriberEventCardLineLayout.lineTextGap == TranscriberStep.space8)
+    }
+
+    @Test("A title breaks between words only, with the ellipsis after the last whole word")
+    func lineTitleBreaksBetweenWords() {
+        typealias Layout = TranscriberEventCardLineLayout
+        let betaWidth = Layout.textWidth("Alpha beta", size: TranscriberStep.text12, weight: .semibold)
+        #expect(Layout.fittedLines("Alpha beta gamma", availableWidth: betaWidth, maxLines: 1,
+                                   size: TranscriberStep.text12, weight: .semibold) == ["Alpha…"])
+        let fullWidth = Layout.textWidth("Alpha beta gamma", size: TranscriberStep.text12, weight: .semibold)
+        #expect(Layout.fittedLines("Alpha beta gamma", availableWidth: fullWidth, maxLines: 2,
+                                   size: TranscriberStep.text12, weight: .semibold) == ["Alpha beta gamma"])
+        let narrowWidth = Layout.textWidth("Alpha", size: TranscriberStep.text12, weight: .semibold)
+        #expect(Layout.fittedLines("Alpha beta", availableWidth: narrowWidth, maxLines: 2,
+                                   size: TranscriberStep.text12, weight: .semibold) == ["Alpha", "beta"])
+    }
+
+    @Test("People stand whole or not at all in a narrow line")
+    func linePeopleStandWhole() {
+        typealias Layout = TranscriberEventCardLineLayout
+        let both = Layout.textWidth("Jordan, Sam", size: TranscriberStep.text12, weight: .regular)
+        let first = Layout.textWidth("Jordan", size: TranscriberStep.text12, weight: .regular)
+        #expect(Layout.fittedNames(["Jordan", "Sam"], availableWidth: both) == "Jordan, Sam")
+        #expect(Layout.fittedNames(["Jordan", "Sam"], availableWidth: both - 2) == "Jordan")
+        #expect(Layout.fittedNames(["Jordan", "Sam"], availableWidth: first - 2) == nil)
+    }
+
+    @Test("The week head line falls back from the total to the count to the number")
+    func weekHeaderFallback() {
+        typealias Layout = TranscriberEventCardLineLayout
+        let full = "2 meetings · 1h 30m"
+        let count = "2 meetings"
+        let fullWidth = Layout.textWidth(full, size: TranscriberStep.text11, weight: .medium)
+        let countWidth = Layout.textWidth(count, size: TranscriberStep.text11, weight: .medium)
+        #expect(CalendarPageLayout.weekHeaderSummary(count: 2, totalText: "1h 30m", availableWidth: fullWidth + 40) == full)
+        #expect(CalendarPageLayout.weekHeaderSummary(count: 2, totalText: "1h 30m", availableWidth: countWidth + 2) == count)
+        #expect(CalendarPageLayout.weekHeaderSummary(count: 2, totalText: "1h 30m", availableWidth: countWidth - 2) == "2")
+        #expect(CalendarPageLayout.weekHeaderSummary(count: 0, totalText: "0 min", availableWidth: 400) == nil)
+    }
+
+    @Test("Day, week and month stand in the one shared line part, and the pane head stands its cross on the title line")
+    func sharedLineSources() throws {
+        let week = try readSource("native/sources/native-app/calendar-week-view.swift")
+        #expect(week.contains("form: .grid"))
+        #expect(!week.contains("CalendarWeekBlockView"))
+        let month = try readSource("native/sources/native-app/calendar-month-view.swift")
+        #expect(month.contains("form: .row"))
+        #expect(!month.contains("CalendarMonthEntryView"))
+        let paneHeader = try readSource("native/sources/native-app/design-system/molecules/pane-header.swift")
+        #expect(paneHeader.contains("trailingOnTitleLine"))
+        let detailPane = try readSource("native/sources/native-app/design-system/organisms/detail-pane.swift")
+        #expect(detailPane.contains("trailingOnTitleLine: true"))
+        let page = try readSource("native/sources/native-app/calendar-page-view.swift")
+        #expect(page.contains("covers: true"))
+        #expect(page.contains("onChooseMeeting"))
     }
 
     private func readSource(_ relativePath: String) throws -> String {

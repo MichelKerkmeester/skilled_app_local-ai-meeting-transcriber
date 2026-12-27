@@ -566,20 +566,13 @@ struct SidebarDropModifier: ViewModifier {
     var markerInset: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var insertionAfter: Bool?
-    // Placeholder until the GeometryReader reports the measured row height, which already
-    // carries the zoom; scaling this seed would change nothing a user can see.
+    // The first geometry value replaces this seed with the measured height, which carries the zoom.
     @State private var rowHeight: CGFloat = 36
 
     func body(content: Content) -> some View {
         if enabled {
             content
-            .background {
-                GeometryReader { geometry in
-                    Color.clear
-                        .onAppear { rowHeight = geometry.size.height }
-                        .onChange(of: geometry.size.height) { _, height in rowHeight = height }
-                }
-            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowHeight = $0 }
             .onDrop(of: [sidebarTabType], delegate: SidebarTabDropDelegate(
                 target: tab, rowHeight: rowHeight, insertionAfter: $insertionAfter,
                 commit: { source, after in
@@ -655,13 +648,7 @@ struct SidebarSectionDropModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .background {
-                GeometryReader { geometry in
-                    Color.clear
-                        .onAppear { sectionHeight = geometry.size.height }
-                        .onChange(of: geometry.size.height) { _, height in sectionHeight = height }
-                }
-            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { sectionHeight = $0 }
             .onDrop(of: [sidebarSectionType], delegate: SidebarSectionDropDelegate(
                 target: section, sectionHeight: sectionHeight, insertionAfter: $insertionAfter,
                 commit: { source, after in

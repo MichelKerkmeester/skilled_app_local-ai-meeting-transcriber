@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/146-layout-upgrades/043-templates-list-and-command-line",
+  "description": "Phase 43: templates list and command line",
+  "keywords": [
+    "phase",
+    "templates-list-and-command-line"
+  ],
+  "lastUpdated": "2026-12-26T06:52:05.178Z",
+  "specId": "043",
+  "folderSlug": "templates-list-and-command-line",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "146-layout-upgrades"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

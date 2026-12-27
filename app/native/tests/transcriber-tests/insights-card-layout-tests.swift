@@ -188,6 +188,48 @@ struct InsightsCardLayoutTests {
         #expect(!changed.hidden.contains(.words))
     }
 
+    @Test("panel search matches name and line without case and keeps every real card otherwise")
+    func panelSearchFiltersGroups() {
+        let all = InsightsCardEditing.filteredPanelGroups(query: "")
+        #expect(all.flatMap(\.cards).count == InsightsCard.allCases.count)
+        #expect(Set(all.flatMap(\.cards)) == Set(InsightsCard.allCases))
+
+        let words = InsightsCardEditing.filteredPanelGroups(query: "WORDS").flatMap(\.cards)
+        #expect(words.contains(.words))
+        #expect(words.contains(.wordScale))
+        #expect(!words.contains(.ranking))
+
+        let line = InsightsCardEditing.filteredPanelGroups(query: "each app").flatMap(\.cards)
+        #expect(line == [.apps])
+        #expect(InsightsCardEditing.filteredPanelGroups(query: "no such card anywhere").isEmpty)
+        #expect(InsightsCardEditing.filteredPanelGroups(query: "   ")
+            .flatMap(\.cards).count == InsightsCard.allCases.count)
+    }
+
+    @Test("the panel takes the whole column when only a sliver would stand beside it")
+    func panelWidthTakesTheColumn() {
+        let wanted = InsightsPageMetrics.panelWidth
+        #expect(InsightsCardEditing.panelWidth(detailWidth: wanted + rem(121)) == wanted)
+        #expect(InsightsCardEditing.panelWidth(detailWidth: wanted + rem(120)) == wanted + rem(120))
+        #expect(InsightsCardEditing.panelWidth(detailWidth: rem(520)) == rem(520))
+        #expect(InsightsCardEditing.panelWidth(detailWidth: 0) == 0)
+    }
+
+    @Test("undo after a panel switch restores the layout and redo takes it again")
+    func undoAfterPanelSwitch() throws {
+        let isolated = try isolatedStore()
+        defer { isolated.defaults.removePersistentDomain(forName: isolated.suite) }
+        let session = InsightsLayoutSession(store: isolated.store)
+        session.commit(session.layout.toggling(.words))
+        #expect(session.layout.hidden.contains(.words))
+        #expect(session.canUndo)
+        session.undo()
+        #expect(!session.layout.hidden.contains(.words))
+        #expect(session.canRedo)
+        session.redo()
+        #expect(session.layout.hidden.contains(.words))
+    }
+
     @Test("a damaged value falls back without being written")
     func damagedValueFallsBackWithoutWriting() throws {
         let isolated = try isolatedStore()
@@ -437,15 +479,14 @@ struct InsightsCardLayoutTests {
         #expect(isolated.store.load().hidden.contains(.dailyActivity))
     }
 
-    // Cards stands in the page bar beside the range and the exports, with the menu of toggles
-    // and history. The same entries stay in Actions.
-    @Test("Cards stands in the page bar and opens its toggles, undo, redo and reset")
+    // Cards stands in the page bar beside the range and the exports. It opens the panel with
+    // the toggles and history. The same entries stay in Actions.
+    @Test("Cards stands in the page bar and opens its panel with toggles, undo, redo and reset")
     func cardsButtonStandsInThePageBar() async throws {
         let isolated = try isolatedStore()
         defer { isolated.defaults.removePersistentDomain(forName: isolated.suite) }
         let pasteboard = NSPasteboard.withUniqueName()
         defer { pasteboard.releaseGlobally() }
-        defer { TranscriberMenuPanelHost.shared.close(notify: false) }
         let probe = RenderedViewProbe(page(store: isolated.store, pasteboard: pasteboard),
                                       width: 1120 * TranscriberTheme.zoom.factor,
                                       height: 1200 * TranscriberTheme.zoom.factor)
@@ -455,12 +496,23 @@ struct InsightsCardLayoutTests {
         #expect(cards.role == NSAccessibility.Role.button.rawValue)
         #expect(cards.press())
         await probe.settle()
-        let menu = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
-        let texts = RenderedAccessibilityNode.all(menu).flatMap(\.text)
-        #expect(texts.contains(InsightsCopy.CardEditing.resetLayout), "\(texts)")
+        let texts = probe.strings
+        #expect(texts.contains(InsightsCopy.CardEditing.reset), "\(texts)")
         #expect(texts.contains(InsightsCopy.CardEditing.undo), "\(texts)")
         #expect(texts.contains(InsightsCopy.CardEditing.redo), "\(texts)")
         #expect(texts.contains { $0.contains("Daily activity") }, "\(texts)")
+        #expect(texts.contains { $0.contains("of \(InsightsCard.allCases.count)") }, "\(texts)")
+
+        // A switch in the panel hides its card on the page at once, and Undo brings it back.
+        let row = try #require(probe.node(label: InsightsCard.words.title), "no panel row for Most-used words in \(texts)")
+        #expect(row.press())
+        await probe.settle()
+        #expect(isolated.store.load().hidden.contains(.words))
+        let undo = try #require(probe.nodes.first { ($0.label ?? "") == InsightsCopy.CardEditing.undo },
+                                "no Undo in \(probe.strings)")
+        #expect(undo.press())
+        await probe.settle()
+        #expect(!isolated.store.load().hidden.contains(.words))
     }
 
     @Test("arrow keys move a focused card without taking chart keys")

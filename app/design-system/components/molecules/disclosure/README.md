@@ -43,6 +43,8 @@ Progressive disclosure for tool activity, provider summaries or sources, without
 |---|---|---|
 | `metric: nil` | A chat row at least 24 points high | A chat disclosure |
 | `metric` supplied | The 28 point page row with a caller scale such as `{ rem($0) }` | A page row |
+| `showsHoverPlate` | The shared hover plate over the full width of the trigger row | A settings row that opens something |
+| `rowInset` | The trigger stands in from both container edges, so the label and caret end on the text line the rows around them keep | A disclosure row in a settings form |
 
 ## States
 
@@ -50,7 +52,7 @@ Progressive disclosure for tool activity, provider summaries or sources, without
 |---|---|
 | Collapsed | The caret points down and the content draws nothing |
 | Expanded | The caret turns 180 degrees and the content appears below |
-| Hover | The title and caret brighten to `textPrimary` |
+| Hover | The title and caret brighten to `textPrimary`, with the hover plate over the whole row |
 | Focused | The trigger draws the shared focus ring inside its corner |
 
 ## Behaviour

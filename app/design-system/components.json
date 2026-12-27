@@ -403,6 +403,19 @@
    "gallery": "choice-chip"
   },
   {
+   "name": "Close button",
+   "tier": 1,
+   "swiftType": "TranscriberCloseButton",
+   "file": "design-system/molecules/close-button.swift",
+   "axes": [],
+   "slots": [],
+   "parts": [],
+   "model": [],
+   "html": "design-system.html#close-button",
+   "page": "design-system/molecules/close-button.md",
+   "gallery": "close-button"
+  },
+  {
    "name": "Scope chip",
    "tier": 1,
    "swiftType": "TranscriberScopeChipLabel",
@@ -923,7 +936,7 @@
    "axes": [],
    "slots": [
     "heading bar",
-    "card",
+    "hairline",
     "row bar",
     "trailing bar"
    ],

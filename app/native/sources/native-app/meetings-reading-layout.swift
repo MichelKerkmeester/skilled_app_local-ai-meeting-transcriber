@@ -265,7 +265,8 @@ struct MeetingsReadingNotes: Equatable, Sendable {
     static func plainSummary(_ summary: String) -> String {
         let words = summary.components(separatedBy: "\n").compactMap { line -> String? in
             let trimmed = line.trimmingCharacters(in: .whitespaces)
-            guard !trimmed.isEmpty, MeetingsPreviewCopy.heading(trimmed) == nil else { return nil }
+            guard !trimmed.isEmpty, !NotesDividerLine.isDividerLine(trimmed),
+                  MeetingsPreviewCopy.heading(trimmed) == nil else { return nil }
             let body = MeetingNotesStructure.listBody(in: line) ?? trimmed
             let styled = try? AttributedString(markdown: body, options: .init(
                 interpretedSyntax: .inlineOnlyPreservingWhitespace))

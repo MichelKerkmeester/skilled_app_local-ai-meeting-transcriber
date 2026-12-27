@@ -361,6 +361,9 @@ struct ChatComposerCard<Top: View, Field: View, Bottom: View>: View {
     var showsTop = true
     /// Whether the host's tool row stands under its hairline.
     var showsBottom = false
+    /// Whether the hairline stands over the tool row. The start page tool row belongs
+    /// to the one card surface, so no rule parts the field from its tools there.
+    var showsBottomRule = true
     @ViewBuilder let top: () -> Top
     @ViewBuilder let field: () -> Field
     @ViewBuilder let bottom: () -> Bottom
@@ -376,11 +379,13 @@ struct ChatComposerCard<Top: View, Field: View, Bottom: View>: View {
             }
             field()
             if showsBottom {
-                Rectangle()
-                    .fill(TranscriberTheme.listHairline)
-                    .frame(height: TranscriberTheme.hairline)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
+                if showsBottomRule {
+                    Rectangle()
+                        .fill(TranscriberTheme.listHairline)
+                        .frame(height: TranscriberTheme.hairline)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
                 bottom()
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, TranscriberTheme.spacing12)
@@ -415,6 +420,10 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
     let drawsField: Bool
     /// False on the Chat page, whose scope plus stands in its own row above the field.
     var showsLeading = true
+    /// False where the host draws Send in its own tool row, as the start page does.
+    var showsSend = true
+    /// The least height of the editor row. Nil keeps the standing composer row.
+    var editorMinimumHeight: CGFloat? = nil
     let onSend: () -> Void
     let onStop: () -> Void
     let leading: Leading
@@ -428,6 +437,8 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
         placeholder: String = ChatCopy.ChatPopoverCopy.placeholder,
         drawsField: Bool = true,
         showsLeading: Bool = true,
+        showsSend: Bool = true,
+        editorMinimumHeight: CGFloat? = nil,
         onSend: @escaping () -> Void,
         onStop: @escaping () -> Void,
         @ViewBuilder leading: () -> Leading,
@@ -440,6 +451,8 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
         self.placeholder = placeholder
         self.drawsField = drawsField
         self.showsLeading = showsLeading
+        self.showsSend = showsSend
+        self.editorMinimumHeight = editorMinimumHeight
         self.onSend = onSend
         self.onStop = onStop
         self.leading = leading()
@@ -478,10 +491,12 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
                     editor
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                sendOrStop(metrics)
-                    .padding(.bottom, metrics.composerButtonBottomInset)
+                if showsSend {
+                    ChatComposerSendControl(isBusy: isBusy, canSend: canSend, onSend: onSend, onStop: onStop)
+                        .padding(.bottom, metrics.composerButtonBottomInset)
+                }
             }
-            .frame(minHeight: metrics.composerEditorRowHeight)
+            .frame(minHeight: editorMinimumHeight ?? metrics.composerEditorRowHeight)
         }
         .padding(.horizontal, metrics.composerFieldHorizontalInset)
         .padding(.vertical, metrics.composerFieldVerticalInset)
@@ -498,11 +513,19 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
         .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium), isFocused: false)
     }
 
-    @ViewBuilder
-    private func sendOrStop(_ metrics: ChatPopoverMetrics) -> some View {
-        // SF Symbols, which every button style draws, rather than stroked paths. A Send with
-        // nothing to send keeps its arrow on the soft chip fill instead of fading the whole tile.
-        // An open suggestion list that owns Return dims it the same way, so it never leaves the row.
+}
+
+/// Send and Stop of a composer, wherever the host stands them: in the field row, or
+/// in the start page tool row. A Send with nothing to send keeps its arrow on the
+/// soft chip fill instead of fading the whole tile.
+struct ChatComposerSendControl: View {
+    let isBusy: Bool
+    let canSend: Bool
+    let onSend: () -> Void
+    let onStop: () -> Void
+
+    var body: some View {
+        let metrics = ChatPopoverMetrics.live
         if isBusy {
             Button(action: onStop) {
                 HStack(spacing: TranscriberTheme.spacing6) {

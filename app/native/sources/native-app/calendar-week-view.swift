@@ -5,14 +5,15 @@
 import SwiftUI
 
 // MARK: - 1. WEEK VIEW
-/// The week of the chosen day: seven day columns under their weekday and date, the hours at the
-/// left, every meeting as a block at its time, and the present line in the column of today.
-/// Weekend columns stand narrower than the rest, and below 600 unzoomed points every column
-/// stands at one width. A press on a block chooses it for the pane. A press on its day head
-/// chooses the day.
+/// The week of the chosen day: seven equal day columns under their weekday and date with
+/// the meeting count and total time of each day, the hours at the left, every meeting as a
+/// block at its time, and the present line in the column of today. The hours fill the
+/// height the window leaves, and below the least hour height the page scrolls. A press on
+/// a block chooses it for the pane. A press on its day head chooses the day.
 struct CalendarWeekView: View {
     let snapshot: CalendarWeekSnapshot
     var chosenID: TodayCardID? = nil
+    var hoveredBlockID: TodayCardID? = nil
     var calendar: Calendar = .current
     let onChoose: (CalendarBlockData) -> Void
     let onChooseDay: (Date) -> Void
@@ -20,30 +21,28 @@ struct CalendarWeekView: View {
 
     @State private var revealedWeekStart: Date?
 
+    /// The chosen block, and only a block a person chose. Without a choice no block
+    /// stands selected and no pane stands open for one.
     private var effectiveChosenID: TodayCardID? {
         if let chosenID, snapshot.allBlocks.contains(where: { $0.id == chosenID }) { return chosenID }
-        return snapshot.defaultChosenID
+        return nil
     }
 
     var body: some View {
         GeometryReader { proxy in
-            let width = proxy.size.width
             let factor = TranscriberTheme.zoom.factor
-            let equal = CalendarPageLayout.equalWeekendColumns(pageWidth: width, factor: factor)
             let gutter = rem(CalendarPageMetrics.gutter)
-            let weekendCount = snapshot.columns.filter(\.isWeekend).count
-            let weekendWidth = equal ? 0 : rem(CalendarWeekMetrics.weekendWidth)
-            let weekdayWidth = max(((width - gutter - CGFloat(weekendCount) * weekendWidth)
-                                    / CGFloat(max(7 - weekendCount, 1))).rounded(.down), 0)
-            let widths = snapshot.columns.map { column -> CGFloat in
-                if equal { return max((width - gutter) / 7, 0) }
-                return column.isWeekend ? weekendWidth : weekdayWidth
-            }
+            let columnWidth = CalendarPageLayout.weekColumnWidth(availableWidth: proxy.size.width,
+                                                                  gutterWidth: gutter)
+            let span = max(1, snapshot.lastHour - snapshot.firstHour)
+            let headerDrawn = rem(CalendarWeekMetrics.headerHeight)
+            let hourHeightPoints = Double(CalendarPageLayout.hourHeight(
+                availableHeight: max(proxy.size.height - headerDrawn, 0), spanHours: span, factor: factor))
             VStack(spacing: 0) {
-                header(widths: widths, gutter: gutter)
+                header(columnWidth: columnWidth, gutter: gutter)
                 ScrollViewReader { reader in
                     ScrollView(.vertical) {
-                        columnsBody(widths: widths, gutter: gutter, factor: factor)
+                        columnsBody(columnWidth: columnWidth, gutter: gutter, hourHeightPoints: hourHeightPoints)
                     }
                     .scrollBounceBehavior(.basedOnSize)
                     .onAppear { revealNow(reader) }
@@ -54,40 +53,55 @@ struct CalendarWeekView: View {
     }
 
     // MARK: - 2. HEAD
-    private func header(widths: [CGFloat], gutter: CGFloat) -> some View {
+    private func header(columnWidth: CGFloat, gutter: CGFloat) -> some View {
         let symbols = TranscriberCalendarLogic.weekdaySymbols(calendar: calendar)
+        let factor = TranscriberTheme.zoom.factor
         return HStack(spacing: 0) {
             Color.clear.frame(width: gutter)
             ForEach(Array(snapshot.columns.enumerated()), id: \.element.id) { index, column in
                 Button { onChooseDay(column.day) } label: {
-                    HStack(spacing: TranscriberTheme.spacing4) {
-                        Text(index < symbols.count ? symbols[index] : "")
-                            .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textTertiary)
-                            .lineLimit(1)
-                        Text("\(calendar.component(.day, from: column.day))")
-                            .font(TranscriberTheme.captionSemibold())
-                            .foregroundStyle(column.day == snapshot.today ? TranscriberTheme.onAccent : TranscriberTheme.textPrimary)
-                            .frame(width: column.day == snapshot.today ? rem(CalendarWeekMetrics.todayDiscSide) : nil,
-                                   height: column.day == snapshot.today ? rem(CalendarWeekMetrics.todayDiscSide) : nil)
-                            .background {
-                                if column.day == snapshot.today {
-                                    Circle().fill(TranscriberTheme.accent)
+                    VStack(spacing: TranscriberTheme.spacing2) {
+                        HStack(spacing: TranscriberTheme.spacing4) {
+                            Text(index < symbols.count ? symbols[index] : "")
+                                .font(TranscriberTheme.caption())
+                                .foregroundStyle(TranscriberTheme.textTertiary)
+                                .lineLimit(1)
+                            // Every number takes the height of the today disc, filled or not, so
+                            // today never pushes its weekday and its line lower than the others.
+                            Text("\(calendar.component(.day, from: column.day))")
+                                .font(TranscriberTheme.captionSemibold())
+                                .foregroundStyle(column.day == snapshot.today ? TranscriberTheme.onAccent : TranscriberTheme.textPrimary)
+                                .frame(width: rem(CalendarWeekMetrics.todayDiscSide),
+                                       height: rem(CalendarWeekMetrics.todayDiscSide))
+                                .background {
+                                    if column.day == snapshot.today {
+                                        Circle().fill(TranscriberTheme.accent)
+                                    }
                                 }
-                            }
-                            .lineLimit(1)
+                                .lineLimit(1)
+                        }
+                        if let summary = CalendarPageLayout.weekHeaderSummary(
+                            count: column.meetingCount,
+                            totalText: CalendarPageModel.durationLabel(seconds: column.totalDuration),
+                            availableWidth: columnWidth / max(factor, 0.01)) {
+                            Text(summary)
+                                .font(TranscriberTheme.metadata())
+                                .foregroundStyle(TranscriberTheme.textTertiary)
+                                .lineLimit(1)
+                        }
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.top, TranscriberTheme.spacing12)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
-                .frame(width: index < widths.count ? widths[index] : 0)
+                .frame(width: columnWidth)
                 .accessibilityLabel(dayLabel(column.day))
                 .accessibilityValue(column.day == snapshot.today ? CalendarCopy.Shared.today : "")
-                .accessibilityAddTraits(column.day == snapshot.today ? [.isButton] : .isButton)
+                .accessibilityAddTraits(.isButton)
             }
         }
-        .frame(height: rem(TranscriberRowHeight.list.height))
+        .frame(height: rem(CalendarWeekMetrics.headerHeight))
         .overlay(alignment: .bottom) {
             Rectangle()
                 .fill(TranscriberTheme.listHairline)
@@ -120,41 +134,55 @@ struct CalendarWeekView: View {
         calendar.date(bySettingHour: snapshot.firstHour, minute: 0, second: 0, of: day) ?? day
     }
 
-    private func yPosition(of date: Date, day: Date) -> CGFloat {
+    private func yPosition(of date: Date, day: Date, hourHeightPoints: Double) -> CGFloat {
         let offset = date.timeIntervalSince(windowStart(of: day))
         return rem(CalendarPageMetrics.hourEdgeInset
-            + CGFloat(max(0, offset / CalendarPageMetrics.secondsPerHour) * CalendarPageMetrics.hourHeight))
+            + CGFloat(max(0, offset / CalendarPageMetrics.secondsPerHour) * hourHeightPoints))
     }
 
-    private func columnsBody(widths: [CGFloat], gutter: CGFloat, factor: CGFloat) -> some View {
+    private func columnsBody(columnWidth: CGFloat, gutter: CGFloat, hourHeightPoints: Double) -> some View {
         let span = CGFloat(max(1, snapshot.lastHour - snapshot.firstHour))
-        let height = rem(span * CalendarPageMetrics.hourHeight + CalendarPageMetrics.hourEdgeInset * 2)
+        let height = rem(span * CGFloat(hourHeightPoints) + CalendarPageMetrics.hourEdgeInset * 2)
         return HStack(spacing: 0) {
-            gutterColumn(width: gutter)
+            gutterColumn(width: gutter, hourHeightPoints: hourHeightPoints)
                 .frame(width: gutter, height: height, alignment: .topLeading)
-            ForEach(Array(snapshot.columns.enumerated()), id: \.element.id) { index, column in
-                let columnWidth = index < widths.count ? widths[index] : 0
-                dayColumn(column, width: columnWidth, factor: factor)
+            ForEach(Array(snapshot.columns.enumerated()), id: \.element.id) { _, column in
+                dayColumn(column, width: columnWidth, hourHeightPoints: hourHeightPoints)
                     .frame(width: columnWidth, height: height, alignment: .topLeading)
             }
         }
         .frame(height: height, alignment: .topLeading)
     }
 
-    private func gutterColumn(width: CGFloat) -> some View {
-        ZStack(alignment: .topLeading) {
+    /// The unzoomed centre of the present moment in the hour scale.
+    private func nowCentrePoints(hourHeightPoints: Double) -> Double {
+        let offset = snapshot.now.timeIntervalSince(windowStart(of: snapshot.today))
+        return Double(CalendarPageMetrics.hourEdgeInset)
+            + max(0, offset / CalendarPageMetrics.secondsPerHour) * hourHeightPoints
+    }
+
+    private func gutterColumn(width: CGFloat, hourHeightPoints: Double) -> some View {
+        let factor = TranscriberTheme.zoom.factor
+        let nowCentre = nowCentrePoints(hourHeightPoints: hourHeightPoints)
+        return ZStack(alignment: .topLeading) {
             ForEach(Array((snapshot.firstHour...snapshot.lastHour).enumerated()), id: \.offset) { index, hour in
-                let y = rem(CalendarPageMetrics.hourEdgeInset + CGFloat(index) * CalendarPageMetrics.hourHeight)
-                Text(CalendarCopy.Shared.hourLabel(hour))
-                    .font(TranscriberTheme.metadata())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .frame(width: width - TranscriberTheme.spacing8,
-                           height: rem(CalendarPageMetrics.hourLabelHeight), alignment: .trailing)
-                    .offset(y: y - rem(CalendarPageMetrics.hourLabelHeight / 2))
+                let centrePoints = Double(CalendarPageMetrics.hourEdgeInset) + Double(index) * hourHeightPoints
+                // The present time chip stands in the gutter, so the hour label under it
+                // gives way instead of standing covered.
+                if !(nowInWindow && CalendarPageLayout.hourLabelCoveredByNow(
+                    hourCentrePoints: centrePoints, nowCentrePoints: nowCentre, factor: factor)) {
+                    let y = rem(CalendarPageMetrics.hourEdgeInset + CGFloat(index) * CGFloat(hourHeightPoints))
+                    Text(CalendarCopy.Shared.hourLabel(hour))
+                        .font(TranscriberTheme.metadata())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .frame(width: width - TranscriberTheme.spacing8,
+                               height: rem(CalendarPageMetrics.hourLabelHeight), alignment: .trailing)
+                        .offset(y: y - rem(CalendarPageMetrics.hourLabelHeight / 2))
+                }
             }
             if snapshot.columns.contains(where: { $0.day == snapshot.today }),
                nowInWindow {
-                let y = yPosition(of: snapshot.now, day: snapshot.today)
+                let y = yPosition(of: snapshot.now, day: snapshot.today, hourHeightPoints: hourHeightPoints)
                 Text(CalendarPageModel.clockLabel(snapshot.now, calendar: calendar))
                     .font(TranscriberTheme.sectionHeading())
                     .foregroundStyle(TranscriberTheme.onRecordingFill)
@@ -175,14 +203,14 @@ struct CalendarWeekView: View {
         return snapshot.now >= start && snapshot.now < end
     }
 
-    private func dayColumn(_ column: CalendarWeekColumn, width: CGFloat, factor: CGFloat) -> some View {
-        let timeOnly = width / max(factor, 0.01) < CalendarWeekMetrics.leastTitleWidth
+    private func dayColumn(_ column: CalendarWeekColumn, width: CGFloat, hourHeightPoints: Double) -> some View {
+        let factor = TranscriberTheme.zoom.factor
         return ZStack(alignment: .topLeading) {
             Color.clear
                 .contentShape(Rectangle())
                 .onTapGesture { onChooseDay(column.day) }
             ForEach(Array((snapshot.firstHour...snapshot.lastHour).enumerated()), id: \.offset) { index, _ in
-                let y = rem(CalendarPageMetrics.hourEdgeInset + CGFloat(index) * CalendarPageMetrics.hourHeight)
+                let y = rem(CalendarPageMetrics.hourEdgeInset + CGFloat(index) * CGFloat(hourHeightPoints))
                 Rectangle()
                     .fill(TranscriberTheme.listHairline)
                     .frame(height: TranscriberTheme.hairline)
@@ -192,11 +220,56 @@ struct CalendarWeekView: View {
             ForEach(column.blocks) { block in
                 let columns = CGFloat(max(block.columns, 1))
                 let subWidth = width / columns
-                blockView(block, timeOnly: timeOnly, heightPoints: weekHeight(block, in: column, timeOnly: timeOnly))
-                    .frame(width: max(subWidth - rem(CalendarWeekMetrics.blockLeadingInset)
-                                      - rem(CalendarWeekMetrics.blockTrailingInset), 0))
+                let elapsedPoints = CGFloat(max(0, block.start.timeIntervalSince(windowStart(of: column.day))
+                    / CalendarPageMetrics.secondsPerHour) * hourHeightPoints)
+                let spanPoints = CGFloat(max(1, snapshot.lastHour - snapshot.firstHour)) * CGFloat(hourHeightPoints)
+                let nextStartPoints = column.blocks
+                    .filter { $0.column == block.column && $0.start > block.start }
+                    .map { $0.start.timeIntervalSince(block.start) / CalendarPageMetrics.secondsPerHour * hourHeightPoints }
+                    .min()
+                let heightPoints = CalendarPageLayout.blockHeight(
+                    durationSeconds: max(block.duration, 0), hourHeightPoints: hourHeightPoints,
+                    nextStartPoints: nextStartPoints,
+                    remainingPoints: Double(max(spanPoints - elapsedPoints, 0)))
+                let blockWidth = max(subWidth - rem(CalendarWeekMetrics.blockLeadingInset)
+                                     - rem(CalendarWeekMetrics.blockTrailingInset), 0)
+                let palette = CalendarBlockPalette.resolve(
+                    kind: block.kind, started: CalendarBlockPalette.hasStarted(block, at: snapshot.now),
+                    folderColour: block.folderColour, chosen: false, hovered: false)
+                let level = CalendarPageLayout.weekTextLevel(heightPoints: heightPoints, factor: factor)
+                let isLiveLook = block.kind == .live || CalendarBlockPalette.hasStarted(block, at: snapshot.now)
+                let startLabel = CalendarPageModel.clockLabel(block.start, calendar: calendar)
+                let endLabel = CalendarPageModel.clockLabel(block.end, calendar: calendar)
+                TranscriberEventCard(
+                    title: block.title,
+                    isSelected: effectiveChosenID == block.id,
+                    form: .grid,
+                    arrangement: .stacked,
+                    lineColor: palette.line,
+                    timeRangeText: isLiveLook ? "Now · \(startLabel) to \(endLabel)" : "\(startLabel) to \(endLabel)",
+                    startText: isLiveLook ? "Now" : startLabel,
+                    availableWidth: blockWidth / max(factor, 0.01),
+                    textLevel: level == .short ? .short : level == .medium ? .medium : .tall,
+                    titleLines: CalendarPageLayout.weekTitleLines(heightPoints: heightPoints, factor: factor, level: level),
+                    peopleNames: level == .tall ? CalendarPageModel.firstNames(block.attendees) : [],
+                    folderText: level == .tall ? block.folderName : nil,
+                    titleInk: palette.titleInk,
+                    timeInk: palette.timeInk,
+                    helpText: block.folderName.map { "\(block.title), \($0)" } ?? block.title,
+                    forceHover: hoveredBlockID == block.id,
+                    accessibilityLabel: CalendarCopy.Shared.blockLabel(
+                        title: block.title,
+                        start: startLabel,
+                        end: endLabel,
+                        kind: block.kind.accessibleLabel,
+                        trailing: block.trailing,
+                        folder: block.folderName),
+                    onSelect: { onChoose(block) },
+                    onActivate: { onOpenBlock(block) },
+                    onAccessibilityActivate: { onChoose(block) })
+                    .frame(width: blockWidth, height: rem(CGFloat(heightPoints)))
                     .offset(x: subWidth * CGFloat(block.column) + rem(CalendarWeekMetrics.blockLeadingInset),
-                            y: yPosition(of: block.start, day: column.day) + rem(1))
+                            y: yPosition(of: block.start, day: column.day, hourHeightPoints: hourHeightPoints) + rem(1))
             }
             if column.day == snapshot.today, nowInWindow {
                 HStack(spacing: 0) {
@@ -209,7 +282,8 @@ struct CalendarWeekView: View {
                         .frame(height: rem(CalendarPageMetrics.nowLineHeight))
                 }
                 .frame(width: width)
-                .offset(y: yPosition(of: snapshot.now, day: column.day) - rem(CalendarPageMetrics.nowLineHeight / 2))
+                .offset(y: yPosition(of: snapshot.now, day: column.day, hourHeightPoints: hourHeightPoints)
+                        - rem(CalendarPageMetrics.nowLineHeight / 2))
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             }
@@ -221,119 +295,16 @@ struct CalendarWeekView: View {
                 .accessibilityHidden(true)
         }
     }
-
-    // MARK: - 4. BLOCKS
-    /// The height of one block in unzoomed points. A block with a name takes the week height
-    /// for its length and its next block in the lane, so a short meeting stands tall enough
-    /// for two name lines and a following meeting keeps its place. A block that shows only
-    /// its start time takes the plain block height for its length.
-    private func weekHeight(_ block: CalendarBlockData, in column: CalendarWeekColumn, timeOnly: Bool) -> Double {
-        let elapsed = CGFloat(max(0, block.start.timeIntervalSince(windowStart(of: column.day)) / CalendarPageMetrics.secondsPerHour)
-                              * CalendarPageMetrics.hourHeight)
-        let spanPoints = CGFloat(max(1, snapshot.lastHour - snapshot.firstHour)) * CalendarPageMetrics.hourHeight
-        let remaining = Double(max(spanPoints - elapsed, 0))
-        if timeOnly {
-            return CalendarPageLayout.blockHeight(durationSeconds: max(block.duration, 0), remainingPoints: remaining)
-        }
-        let nextStartPoints = column.blocks
-            .filter { $0.column == block.column && $0.start > block.start }
-            .map { $0.start.timeIntervalSince(block.start) / CalendarPageMetrics.secondsPerHour * CalendarPageMetrics.hourHeight }
-            .min()
-        return CalendarPageLayout.weekBlockHeight(
-            durationSeconds: max(block.duration, 0), remainingPoints: remaining, nextStartPoints: nextStartPoints)
-    }
-
-    private func blockView(_ block: CalendarBlockData, timeOnly: Bool, heightPoints: Double) -> some View {
-        let chosen = effectiveChosenID == block.id
-        let nameLines = heightPoints >= CalendarPageLayout.weekTwoLineBlockHeight ? 2 : 1
-        return Button { onChoose(block) } label: {
-            Group {
-                if timeOnly {
-                    Text(CalendarPageModel.clockLabel(block.start, calendar: calendar))
-                        .font(TranscriberTheme.metadata())
-                        .monospacedDigit()
-                        .foregroundStyle(block.kind == .upcoming ? TranscriberTheme.upcoming : TranscriberTheme.textTertiary)
-                        .lineLimit(1)
-                } else {
-                    // The name stands under its start time and wraps by words to two lines
-                    // where the block has the height for them. The whole name stands in the
-                    // pane and in the help text of the block.
-                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-                        Text(CalendarPageModel.clockLabel(block.start, calendar: calendar))
-                            .font(TranscriberTheme.metadata())
-                            .monospacedDigit()
-                            .foregroundStyle(block.kind == .upcoming ? TranscriberTheme.upcoming : TranscriberTheme.textTertiary)
-                            .lineLimit(1)
-                        Text(block.title)
-                            .font(TranscriberTheme.captionSemibold())
-                            .foregroundStyle(TranscriberTheme.textPrimary)
-                            .lineLimit(nameLines)
-                            .truncationMode(.tail)
-                    }
-                }
-            }
-            .padding(.horizontal, TranscriberTheme.spacing8)
-            .padding(.top, TranscriberTheme.spacing4)
-            .padding(.bottom, TranscriberTheme.spacing2)
-            .frame(maxWidth: .infinity, minHeight: rem(CGFloat(heightPoints)), maxHeight: rem(CGFloat(heightPoints)), alignment: .topLeading)
-            .clipped()
-            // A coming block takes the upcoming role with its wash and edge, a recorded one the
-            // quiet surface, and the chosen block the selected plate over both.
-            .background {
-                ZStack {
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                        .fill(chosen ? TranscriberTheme.surfaceSelected : TranscriberTheme.surfacePrimary)
-                    if !chosen {
-                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                            .fill(block.kind == .upcoming ? TranscriberTheme.upcoming.opacity(TranscriberTheme.upcomingWash)
-                                  : block.kind == .live ? TranscriberTheme.recording.opacity(TranscriberTheme.liveWash)
-                                  : Color.clear)
-                    }
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-            .overlay {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .strokeBorder(chosen ? TranscriberTheme.borderStrong
-                                 : block.kind == .live ? TranscriberTheme.recording.opacity(TranscriberTheme.liveBorderAlpha)
-                                 : TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
-                    .allowsHitTesting(false)
-            }
-            // The leading edge stands over the stroke, so a coming block shows the whole
-            // edge width in the colour of a meeting still to come.
-            .overlay(alignment: .leading) {
-                if block.kind == .upcoming {
-                    Rectangle()
-                        .fill(TranscriberTheme.upcoming)
-                        .frame(width: rem(CalendarPageMetrics.upcomingEdgeWidth))
-                        .accessibilityHidden(true)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
-        .onTapGesture(count: 2) { onOpenBlock(block) }
-        .help(block.title)
-        .accessibilityLabel(CalendarCopy.Shared.blockLabel(
-            title: block.title,
-            start: CalendarPageModel.clockLabel(block.start, calendar: calendar),
-            end: CalendarPageModel.clockLabel(block.end, calendar: calendar),
-            kind: block.kind.accessibleLabel,
-            trailing: block.trailing))
-        .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
-    }
 }
 
-// MARK: - 5. METRICS
+// MARK: - 4. METRICS
 /// The lengths of the week view that no shared role carries, in unzoomed points. The theme
 /// applies the window zoom when a length is read, and the hour scale stands with the day view.
 private enum CalendarWeekMetrics {
-    static let weekendWidth: CGFloat = 48
     static let blockLeadingInset: CGFloat = TranscriberStep.space3
     static let blockTrailingInset: CGFloat = TranscriberStep.space2
-    /// The least column width, in unzoomed points, at which a block still shows its name.
-    static let leastTitleWidth: CGFloat = 64
+    /// The head height in unzoomed points: its top room, the day name line and its count line.
+    static let headerHeight: CGFloat = 56
     static let todayDiscSide: CGFloat = 20
     static let nowDotSide: CGFloat = 7
     static let nowAnchorID = "calendar-week-now-anchor"

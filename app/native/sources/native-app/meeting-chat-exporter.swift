@@ -24,7 +24,8 @@ enum MeetingChatExporter {
         return answer
     }
     static func clipboardText(turn: MeetingChatTurn, useEditedDraft: Bool = false) -> String {
-        answerText(turn: turn, useEditedDraft: useEditedDraft).replacingOccurrences(of: "**", with: "")
+        withoutDividerLines(answerText(turn: turn, useEditedDraft: useEditedDraft))
+            .replacingOccurrences(of: "**", with: "")
     }
     /// Sources excerpts show names only while their passage is still in the meeting's transcript.
     static func markdown(turn: MeetingChatTurn, session: MeetingChatSession, useEditedDraft: Bool, databaseURL: URL? = nil, shownExcerpts: [String: String]? = nil) -> String {
@@ -46,7 +47,13 @@ enum MeetingChatExporter {
         return parts.joined(separator: "\n")
     }
     static func plainText(turn: MeetingChatTurn, session: MeetingChatSession, useEditedDraft: Bool, databaseURL: URL? = nil) -> String {
-        markdown(turn: turn, session: session, useEditedDraft: useEditedDraft, databaseURL: databaseURL).replacingOccurrences(of: "**", with: "")
+        withoutDividerLines(markdown(turn: turn, session: session, useEditedDraft: useEditedDraft, databaseURL: databaseURL))
+            .replacingOccurrences(of: "**", with: "")
+    }
+    /// The text without the lines that only divide it.
+    private static func withoutDividerLines(_ text: String) -> String {
+        text.components(separatedBy: "\n").filter { !NotesDividerLine.isDividerLine($0) }
+            .joined(separator: "\n")
     }
     @MainActor static func save(markdown: String, destination: URL?, pdf: Bool) throws {
         guard let destination else { return }

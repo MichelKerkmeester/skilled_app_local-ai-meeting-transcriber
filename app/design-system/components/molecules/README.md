@@ -15,6 +15,7 @@ Parts made of atoms that stand inside a page.
 - [`list-row.md`](list-row/README.md): List row (`TranscriberListRow`) in `list-row.swift`.
 - [`section-header.md`](section-header/README.md): List section header (`TranscriberListSectionHeader`) in `section-header.swift`.
 - [`choice-chip.md`](choice-chip/README.md): Choice chip (`TranscriberChoiceChip`) in `choice-chip.swift`.
+- [`close-button.md`](close-button/README.md): Close button (`TranscriberCloseButton`) in `close-button.swift`.
 - [`scope-chip.md`](scope-chip/README.md): Scope chip (`TranscriberScopeChipLabel`) in `scope-chip.swift`.
 - [`form-section-header.md`](form-section-header/README.md): Form section header (`TranscriberFormSectionHeader`) in `form-parts.swift`.
 - [`callout.md`](callout/README.md): Callout (`TranscriberCallout`) in `form-parts.swift`.

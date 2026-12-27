@@ -170,6 +170,13 @@ struct MeetingChatSourceGroupingTests {
         #expect(MeetingChatSourceGroup.label(for: citations + [citation("S9", meeting: 8, excerpt: "Other")]) == ChatCopy.Citation.meetingsAndPassages(meetings: 2, passages: 9))
     }
 
+    @Test func previewLeavesOutLinesThatOnlyDivide() {
+        let original = citation("S1", meeting: 7, excerpt: "***\nThe team met\n___\nto align")
+        let passage = MeetingChatSourceGroup.grouped([original])[0].passages[0]
+        #expect(passage.preview == "The team met to align")
+        #expect(passage.citation.excerpt == "***\nThe team met\n___\nto align")
+    }
+
     @Test func previewCollapsesWhitespaceWithoutChangingCitationExcerpt() {
         let original = citation("S1", meeting: 7, excerpt: "First line\n\n  Second\tline")
         let passage = MeetingChatSourceGroup.grouped([original])[0].passages[0]

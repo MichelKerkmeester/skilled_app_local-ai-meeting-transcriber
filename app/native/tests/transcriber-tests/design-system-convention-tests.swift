@@ -275,6 +275,7 @@ struct DesignSystemConventionTests {
     /// Chromeless `.buttonStyle(.plain)` sites stay only where the control draws its own pointer and
     /// focus behaviour. Every entry names a durable reason.
     static let allowlist: [AllowlistEntry] = [
+        AllowlistEntry(rule: "plain", file: "calendar-month-view.swift", reason: "chromeless hit areas on the day number and the more line that draw their own disc and hover plate"),
         AllowlistEntry(rule: "plain", file: "chat-settings-inspector.swift", reason: "chromeless hit area on the meeting scope field that draws its own menu field label"),
         AllowlistEntry(rule: "plain", file: "claude-logo-shape.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "design-system/molecules/choice-chip.swift", reason: "chromeless hit area on a custom capsule chip that draws its own hover fill, chosen fill and focus ring"),

@@ -33,7 +33,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Skilled Transcriber and click **Insights** in the Capture group of the sidebar. Select **30 days**, choose **Cards > Reset layout** and wait for the snapshot for that range before making any assertions.
+1. Open Skilled Transcriber and click **Insights** in the Capture group of the sidebar. Select **30 days**, open **Cards** and choose **Reset** in its header and wait for the snapshot for that range before making any assertions.
 2. Click **Meetings** in the sidebar, choose **All activity** in the scope menu, then click the **words** figure in the gray line under the search field.
 3. Read the header bar and the five period choices. Read the story sentence and its line, press **Fold** and then **Unfold**.
 4. Read the four totals under **Overview** and the date range under Overview.
@@ -43,8 +43,8 @@ Preconditions:
 8. If Other apps is present, click it and then Show fewer. Otherwise verify that no fold row appears. Read **Dictations by model** and, with an accepted typing suggestion in the period, **Typing suggestions**. Scroll to **Most-used words** and **Curiosities**.
 9. Point at **Daily activity** and drag its grip below **Dictations by app**. Watch the other cards close the gap and the drop mark, then press Escape to cancel a second drag.
 10. Move the keyboard to the grip of **Most-used words** and press Down. Use its VoiceOver action **Move earlier**, then right-click it and choose **Move later**.
-11. Choose **Hide** on **Curiosities** and **Most-used words**. Open **Actions** and read both cards unmarked in its Cards rows. Press **Most-used words** to restore it, then press **Curiosities** to restore that too.
-12. Press Command Z and Shift Command Z to step back and forward through the changes. Choose **Reset layout** at the end of the Cards menu, then Command Z to undo the reset.
+11. Choose **Hide** on **Curiosities** and **Most-used words**. Open **Actions** and read both cards unmarked in its Cards rows. Press **Most-used words** to restore it, then press **Curiosities** to restore that too. Open **Cards** and read the same cards in the panel.
+12. Press Command Z and Shift Command Z to step back and forward through the changes. Choose **Reset** in the Cards panel header, then Command Z to undo the reset. Search the panel for a card name and read only the matching cards.
 13. Click **Actions**, verify the panel rows and choose **Copy summary**, then press Escape once.
 14. Open Insights again, reset the layout from Cards, and pull the window to each width in turn: the smallest width, 1000 points and 1920 points. At each width drag Daily activity to another place and press Escape with the drag still held.
 15. At 1920 points set the zoom to 150 percent and then to 200 percent in the View menu, read the column count at each step, and set the zoom back to 100 percent.
@@ -89,7 +89,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name the unmet range, layout or history state, for example a missing completed fixture inside the 30-day range, an unreset layout or insufficient eligible lifetime history.
-- Undo: Choose **Reset layout** at the end of the Cards menu to restore the standard order and unhide every card. Delete the fixture recording and dictation when the run ends.
+- Undo: Choose **Reset** in the Cards panel header to restore the standard order and unhide every card except Words per day. Delete the fixture recording and dictation when the run ends.
 
 ---
 

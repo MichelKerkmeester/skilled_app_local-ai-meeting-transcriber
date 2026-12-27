@@ -212,10 +212,49 @@ struct TemplateBlockDocumentTests {
         #expect(inserted.hasPrefix("## Summary\n{{summary}}\n\n## Decisions\n"))
     }
 
-    @Test("the seven kinds carry their names and hints in list order")
+    @Test("the instructions in Blocks are the lead words of every built-in prompt and layout")
+    func builtInLeads() {
+        for (name, text) in Self.storedStrings {
+            let document = TemplateBlockDocument(source: text)
+            let lead = TemplateBlocksLogic.instructionsLead(in: text)
+            #expect(lead == document.leadText, "\(name): the lead differs")
+            #expect(document.parts.joined() == text, "\(name): the stored text changed")
+            #expect(!lead.contains("##"), "\(name): a heading stands in the instructions")
+            #expect(TemplateBlocksLogic.replacingInstructionsLead(in: text, with: lead) == text,
+                    "\(name): writing the lead back changed a byte")
+            let rewritten = TemplateBlocksLogic.replacingInstructionsLead(in: text, with: "Lead words here.")
+            #expect(TemplateBlockDocument(source: rewritten).blocks.map(\.title) == document.blocks.map(\.title),
+                    "\(name): the blocks moved")
+            #expect(rewritten.hasSuffix(String(text.dropFirst(document.leadText.count))),
+                    "\(name): the rest of the stored text changed")
+        }
+        #expect(TemplateBlocksLogic.instructionsLead(in: "## Summary\nOverview.\n").isEmpty)
+        #expect(TemplateBlocksLogic.replacingInstructionsLead(
+            in: "## Summary\nOverview.\n", with: "New lead.") == "New lead.\n## Summary\nOverview.\n")
+    }
+
+    @Test("a length reads and rewrites only its closing sentence")
+    func lengthClosingSentences() {
+        #expect(TemplateBlockLength.recognized(in: "List each task. Keep each point to one line.") == .oneLine)
+        #expect(TemplateBlockLength.recognized(in: "List each task. Keep each point to a few lines.") == .aFewLines)
+        #expect(TemplateBlockLength.recognized(in: "Sum it up. Keep it short.") == .short)
+        #expect(TemplateBlockLength.recognized(in: "Tell it fully. Write the detail the meeting holds.") == .long)
+        #expect(TemplateBlockLength.recognized(in: "List each task with its owner.") == nil)
+        #expect(TemplateBlockLength.oneLine.applying(to: "List each task. Keep it short.")
+            == "List each task. Keep each point to one line.")
+        #expect(TemplateBlockLength.asNeeded.applying(to: "List each task. Keep it short.")
+            == "List each task.")
+        #expect(TemplateBlockLength.long.applying(to: "List each task with its owner and due date.")
+            == "List each task with its owner and due date.")
+        #expect(TemplateBlocksLogic.length(ofDisplayedBody: "Tell it fully. Write the detail the meeting holds.") == .long)
+        #expect(TemplateBlocksLogic.bodyWithLength(displayed: "Tell it fully.", length: .long) == "Tell it fully.")
+    }
+
+    @Test("the eight kinds carry their names and hints in list order")
     func kindCatalogue() {
         #expect(TemplateBlockKind.allCases.map(\.title)
-            == ["Summary", "Decisions", "Questions", "Quotes", "Numbers", "Per person", "Timeline"])
+            == ["Summary", "Action items", "Decisions", "Questions", "Quotes", "Numbers", "Per person", "Timeline"])
+        #expect(TemplateBlockKind.actionItems.hint == "Lists each task and who will do it.")
         #expect(TemplateBlockKind.quotes.hint == "Keeps exact wording and names the speaker.")
         #expect(TemplateBlockKind.summary.hint == "A short overview of the meeting.")
         #expect(TemplateBlockKind.decisions.hint == "Lists what was agreed.")

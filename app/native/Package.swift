@@ -124,6 +124,7 @@ let package = Package(
             "design-system/molecules/callout.md",
             "design-system/molecules/capture-mode-switch.md",
             "design-system/molecules/choice-chip.md",
+            "design-system/molecules/close-button.md",
             "design-system/molecules/creation-actions.md",
             "design-system/molecules/decision-row.md",
             "design-system/molecules/disclosure.md",

@@ -112,11 +112,22 @@ enum MeetingTemplatesPageLogic {
         TranscriberPageGrid.isBelow(switchStackBreakpoint, width: width, factor: factor)
     }
 
-    /// Whether the bar offers Cancel and Save. The list alone has no editor to leave, so a row
-    /// that is only picked there keeps the page's own actions, and the pair stays while there is
-    /// something to save.
-    static func showsEditSession(hasDraft: Bool, isDirty: Bool, isListPage: Bool) -> Bool {
-        hasDraft && (!isListPage || isDirty)
+    /// Whether the bar offers Cancel and Save. A page that nothing was changed on shows
+    /// neither: the session stands only once the draft differs, once a new draft stands,
+    /// or once a block is being edited. The list alone keeps the page's own actions, so
+    /// a dirty draft still turns them into the pair there.
+    static func showsEditSession(hasDraft: Bool, isDirty: Bool, isNewDraft: Bool,
+                                 isEditingBlock: Bool, isListPage: Bool) -> Bool {
+        hasDraft && (isDirty || ((isNewDraft || isEditingBlock) && !isListPage))
+    }
+
+    /// Whether the template list stands beside the editor at a page width. Below the
+    /// width the least list and the least editor need together, the list folds away
+    /// behind the template name and the editor takes the whole page, as the other list
+    /// pages fold their pane at a narrow width.
+    static func showsLibraryColumn(pageWidth: CGFloat,
+                                   factor: CGFloat = TranscriberTheme.zoom.factor) -> Bool {
+        pageWidth / factor >= TemplatePanelLayout.libraryLeast + TemplatePanelLayout.editorLeast
     }
 
     /// The template name the bar shows after the page title, none while a new draft has no name.
@@ -744,8 +755,8 @@ enum MeetingTemplatesPageLogic {
         return formatter.string(from: due)
     }
 
-    /// Converts an ISO fixture date to the reading order the sample notes card shows, such as
-    /// "14 October 2026", returning the raw value when it is not an ISO date.
+    /// Converts an ISO fixture date to the order the meetings list reads dates in, such as
+    /// "14.10.2026", returning the raw value when it is not an ISO date.
     static func previewDateLabel(_ raw: String?) -> String? {
         guard let raw = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else { return nil }
         let parser = DateFormatter()
@@ -754,7 +765,7 @@ enum MeetingTemplatesPageLogic {
         guard let date = parser.date(from: raw) else { return raw }
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_GB")
-        formatter.dateFormat = "d MMMM yyyy"
+        formatter.dateFormat = "dd.MM.yyyy"
         return formatter.string(from: date)
     }
 
@@ -822,6 +833,14 @@ enum MeetingTemplatesPageLogic {
     /// so Up and Down walk the rows in the order the screen shows them.
     static func listOrder(customIDs: [String], starterIDs: [String]) -> [String] {
         customIDs + starterIDs
+    }
+
+    /// The template the page opens on: the default when it stands in the library, else the
+    /// first starter, which is Auto. A kept draft never stands here, since it is offered.
+    static func initialSelection(defaultID: String, customIDs: [String], starterIDs: [String]) -> String {
+        let trimmed = defaultID.trimmingCharacters(in: .whitespacesAndNewlines)
+        if customIDs.contains(trimmed) || starterIDs.contains(trimmed) { return trimmed }
+        return starterIDs.first ?? trimmed
     }
 
     /// The Starters heading, which says once that the rows under it cannot be edited.
@@ -1010,6 +1029,19 @@ struct TemplatesPage: View {
             ? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.templatesExample)
             : nil
     }
+    /// The chosen width of the template list in unzoomed points, read from the one
+    /// observable store. A picture reads none, so it draws the standard width.
+    private var storedLibraryPanelWidth: CGFloat? {
+        renderState == nil
+            ? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.templatesLibrary)
+            : nil
+    }
+    /// The width a held library edge stands at in unzoomed points, or nil while it stands free.
+    @State private var libraryPanelPreview: CGFloat?
+    /// The unsaved draft the list offers, kept beside the library. It opens only on Continue.
+    @State private var keptDraftOffer: TemplatesDraftKeeper.KeptDraft?
+    /// True while the draft row asks before it discards the offered draft.
+    @State private var confirmingDiscardDraft = false
     /// The width a held edge stands at in unzoomed points, or nil while it stands free.
     @State private var blocksPanelPreview: CGFloat?
     @State private var examplePanelPreview: CGFloat?
@@ -1071,6 +1103,8 @@ struct TemplatesPage: View {
     @FocusState private var skeletonFocused: Bool
     @FocusState private var promptFocused: Bool
     @FocusState private var listRowFocus: String?
+    /// The list row the pointer stands on, whose plate shows.
+    @State private var hoveredLibraryRowID: String?
 
     private var customTemplates: [CustomMeetingTemplate] {
         appState.config.customMeetingTemplates
@@ -1088,8 +1122,13 @@ struct TemplatesPage: View {
         appState.config.defaultMeetingTemplateID
     }
 
+    /// The person's own templates in the order the list shows them: Meeting and Daily first.
+    private var libraryTemplates: [CustomMeetingTemplate] {
+        TemplateApplyRelay.libraryOrder(customTemplates: customTemplates)
+    }
+
     private var orderedIDs: [String] {
-        MeetingTemplatesPageLogic.listOrder(customIDs: customTemplates.map(\.id), starterIDs: starters.map(\.id))
+        MeetingTemplatesPageLogic.listOrder(customIDs: libraryTemplates.map(\.id), starterIDs: starters.map(\.id))
     }
 
     private var selectedDefinition: MeetingTemplateDefinition? {
@@ -1156,11 +1195,15 @@ struct TemplatesPage: View {
                 title: TemplatesCopy.templates,
                 context: draft == nil ? starters.first(where: { $0.id == selection })?.title : nil,
                 titleSymbol: DashboardTab.templates.barSymbol,
-                secondaryLabel: invitesFirstTemplate ? nil : TemplatesCopy.newTemplate,
-                secondaryShortcut: invitesFirstTemplate ? nil : TemplatesShortcuts.newTemplate,
+                secondaryLabel: nil,
+                secondaryShortcut: nil,
                 onSecondary: { beginNewTemplate() },
+                // A clean draft is already edited in place, so the bar keeps no Edit
+                // template button for it: only Actions stand there until a block is
+                // chosen or a word differs and the session above takes their place.
                 primaryLabel: invitesFirstTemplate ? TemplatesCopy.newTemplate
-                    : (isListPage && draft != nil ? nil : primaryAction?.title),
+                    : (isListPage && draft != nil ? nil
+                       : (primaryAction == .edit ? nil : primaryAction?.title)),
                 onPrimary: { if invitesFirstTemplate { beginNewTemplate() } else { runPrimary() } },
                 primaryShortcut: invitesFirstTemplate ? nil : .returnKey,
                 primaryProminence: invitesFirstTemplate ? .filled : .quiet,
@@ -1200,9 +1243,18 @@ struct TemplatesPage: View {
         .onChange(of: currentKeptDraft) { previous, current in
             guard renderState == nil, keeperReady, previous != nil, let current else { return }
             let databaseURL = controller.dictationStore.resolvedDatabaseURL
+            let offer = keptDraftOffer
+            let offerMatchesCurrent = offer.map {
+                $0.id == current.id && $0.name == current.name
+                    && $0.prompt == current.prompt && $0.skeleton == current.skeleton
+            } ?? false
             if isDirty {
+                // A dirty draft of its own stands in place of an older offered one.
+                if let offer, !offerMatchesCurrent { keptDraftOffer = nil }
                 draftKeeper.keep(current, beside: databaseURL)
-            } else {
+            } else if offer == nil || offerMatchesCurrent {
+                // A clean page beside an offered draft leaves the kept file standing, so
+                // the offer in the list keeps the words it promises.
                 draftKeeper.clearWithoutWaiting(beside: databaseURL)
             }
         }
@@ -1212,7 +1264,8 @@ struct TemplatesPage: View {
         .onAppear {
             keeperReady = false
             applyRenderStateIfNeeded()
-            restoreKeptDraftIfNeeded()
+            offerKeptDraftIfNeeded()
+            openInitialTemplateIfNeeded()
             loadSavedExampleMeetings()
             DispatchQueue.main.async {
                 keeperReady = true
@@ -1254,8 +1307,10 @@ struct TemplatesPage: View {
 
     /// The header state of the open draft, or nil when a starter or nothing is selected.
     private var editSession: TranscriberEditSession? {
-        guard let draft, MeetingTemplatesPageLogic.showsEditSession(hasDraft: true, isDirty: isDirty,
-                                                                     isListPage: isListPage) else { return nil }
+        guard let draft, MeetingTemplatesPageLogic.showsEditSession(
+            hasDraft: true, isDirty: isDirty, isNewDraft: isNewDraft,
+            isEditingBlock: blocksState.chosenBlockIndex != nil,
+            isListPage: isListPage) else { return nil }
         let check = MeetingTemplatesPageLogic.validateSave(name: draft.name, prompt: draft.prompt,
                                                            skeleton: draft.skeleton)
         let context = MeetingTemplatesPageLogic.barContext(name: draft.name, paneWidth: paneWidth,
@@ -1356,7 +1411,21 @@ struct TemplatesPage: View {
     private var pageContent: some View {
         GeometryReader { proxy in
             let width = proxy.size.width
-            let gutter = TranscriberFluidLength.pageGutter.points(width: width)
+            let factor = TranscriberTheme.zoom.factor
+            // At the smallest widths the list folds away behind the template name, so
+            // the editor takes the whole page and no control is cut at its edge.
+            let showsLibrary = MeetingTemplatesPageLogic.showsLibraryColumn(pageWidth: width, factor: factor)
+            let showsDetail = showsLibrary || narrowShowsDetail || !hasOpenTemplate
+            let libraryDrawn = showsLibrary ? libraryDrawnWidth(pageWidth: width, factor: factor)
+                : (showsDetail ? 0 : width)
+            let innerWidth = max(width - libraryDrawn
+                                 - (showsLibrary && showsDetail ? TranscriberTheme.hairline : 0), 0)
+            let gutter = TranscriberFluidLength.pageGutter.points(width: innerWidth)
+            HStack(alignment: .top, spacing: 0) {
+                if showsLibrary || !showsDetail {
+                    libraryColumn(pageWidth: width, libraryWidth: libraryDrawn, showsDivider: showsDetail)
+                }
+            if showsDetail {
             VStack(alignment: .leading, spacing: 0) {
                 if let banner {
                     bannerView(banner)
@@ -1380,7 +1449,7 @@ struct TemplatesPage: View {
                         .padding(.horizontal, gutter)
                 }
                 if hasOpenTemplate {
-                    blocksPageBar(width: width)
+                    blocksPageBar(width: innerWidth)
                     if showNameError || saveError != nil {
                         VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                             if showNameError {
@@ -1392,13 +1461,6 @@ struct TemplatesPage: View {
                         }
                         .padding(.horizontal, TranscriberTheme.spacing20)
                         .padding(.top, TranscriberTheme.spacing8)
-                    }
-                    if draft == nil, let starter = selectedDefinition {
-                        let notice = MeetingTemplatesPageLogic.openStarterNotice(
-                            isAuto: starter.kind == .auto)
-                        TemplatesStarterNotice(title: notice.title, message: notice.message)
-                            .padding(.horizontal, TranscriberTheme.spacing20)
-                            .padding(.top, TranscriberTheme.spacing12)
                     }
                     if let backup = removedBlockBackup {
                         TranscriberNotice(style: .info, presentation: .panel, message: TemplatesCopy.Page.rowBlockRemoved,
@@ -1415,9 +1477,9 @@ struct TemplatesPage: View {
                     // Both faces stay mounted while the other shows, as the two layout editors
                     // do, so a switch back keeps each face its place in the draft.
                     ZStack(alignment: .topLeading) {
-                        blocksWorkspaceView(width: width)
+                        blocksWorkspaceView(width: innerWidth)
                             .modifier(TemplatesKeptEditor(isShown: effectiveBlocksMode == .blocks))
-                        textColumn(width: width)
+                        textColumn(width: innerWidth)
                             .modifier(TemplatesKeptEditor(isShown: effectiveBlocksMode == .text))
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -1431,8 +1493,10 @@ struct TemplatesPage: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
+            }
+            }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .onChange(of: MeetingTemplatesPageLogic.showsSingleColumn(width: width), initial: true) {
+            .onChange(of: MeetingTemplatesPageLogic.showsSingleColumn(width: innerWidth), initial: true) {
                 _, single in isSingleColumn = single
             }
             .onChange(of: nameFocused) { _, focused in if focused { skeletonFocusRequest = 0 } }
@@ -1537,18 +1601,36 @@ struct TemplatesPage: View {
     // MARK: Page bar
 
     private func blocksPageBar(width: CGFloat) -> some View {
+        // With the list folded away, the caret beside the name is how a person
+        // reaches it again. The bar wraps its controls to a second line then.
+        let foldedLibrary = paneWidth > 0
+            && !MeetingTemplatesPageLogic.showsLibraryColumn(pageWidth: paneWidth)
         // Under 520 points the smaller inset is what keeps every control inside the pane.
-        TranscriberPageBar(measureTitle: displayName,
+        return TranscriberPageBar(measureTitle: displayName,
                            inset: TranscriberPageGrid.isBelow(520, width: width) ? TranscriberTheme.spacing12 : nil,
                            leading: {
             HStack(spacing: TranscriberTheme.spacing8) {
                 nameControl
-                nameMenuTrigger(title: displayName)
-                Text(TemplateBlocksLogic.blockCountText(currentBlocksSource.map {
-                    TemplateBlockDocument(source: $0.text).blocks.count } ?? 0))
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                if foldedLibrary {
+                    // The caret beside the name opens the folded list. A Back button
+                    // beside it would crowd the name out at the smallest width.
+                    nameMenuTrigger(title: TemplatesCopy.Page.chooseTemplate)
+                }
+                if draft == nil {
+                    TranscriberIcon(.lockSimple, size: TranscriberTheme.glyphSmall)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .accessibilityHidden(true)
+                    Text(TemplatesCopy.Page.readOnly)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .lineLimit(1)
+                }
+                if let madeWithAI = madeWithAILabel {
+                    Text(madeWithAI)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .lineLimit(1)
+                }
             }
             .transcriberMenuAnchor(iconAnchor)
         }, controls: {
@@ -1596,8 +1678,15 @@ struct TemplatesPage: View {
             if !TranscriberPageGrid.isBelow(520, width: width) {
                 duplicateBarButton
             }
-            newTemplateBarButton
         })
+    }
+
+    /// The mark a template the command line made carries beside its name, with its date.
+    private var madeWithAILabel: String? {
+        let stored = storedTemplate
+            ?? draft?.id.flatMap { id in customTemplates.first { $0.id == id } }
+        guard let stored, stored.origin == .commandLine, let date = stored.commandLineDateLabel else { return nil }
+        return TemplatesCopy.Page.madeWithAI(date: date)
     }
 
     private var displayName: String {
@@ -1683,7 +1772,7 @@ struct TemplatesPage: View {
         var sections: [TranscriberActionSection] = []
         if !customTemplates.isEmpty {
             sections.append(TranscriberActionSection(id: "custom", title: TemplatesCopy.Page.yourTemplates, actions:
-                customTemplates.map { template in
+                libraryTemplates.map { template in
                     TranscriberAction(
                         id: "open-\(template.id)", title: template.name,
                         symbol: MeetingTemplates.normalizedCustomIcon(named: template.icon),
@@ -1879,6 +1968,7 @@ struct TemplatesPage: View {
                 savedMeetings: savedExampleMeetings,
                 exampleOverride: exampleOverride,
                 chosenMeeting: chosenExampleMeeting,
+                pictureTopHovered: renderState?.hoveredTopChips ?? false,
                 state: blocksState,
                 storedBlocksWidth: storedBlocksPanelWidth,
                 storedExampleWidth: storedExamplePanelWidth,
@@ -1907,6 +1997,7 @@ struct TemplatesPage: View {
                 savedMeetings: savedExampleMeetings,
                 exampleOverride: exampleOverride,
                 chosenMeeting: chosenExampleMeeting,
+                pictureTopHovered: renderState?.hoveredTopChips ?? false,
                 state: blocksState,
                 storedBlocksWidth: storedBlocksPanelWidth,
                 storedExampleWidth: storedExamplePanelWidth,
@@ -1932,7 +2023,6 @@ struct TemplatesPage: View {
             savedMeetings: savedExampleMeetings,
             overrideMeeting: exampleOverride,
             chosenMeeting: chosenExampleMeeting,
-            inserted: blocksState.insertedSection,
             chosenBlockIndex: blocksState.chosenBlockIndex,
             onChoice: { exampleChoiceBinding.wrappedValue = $0 }
         )
@@ -2115,6 +2205,9 @@ struct TemplatesPage: View {
             }
             actions.append(TranscriberAction(id: "duplicate", title: TemplatesCopy.duplicate, symbol: "plus.square.on.square",
                                         shortcut: TemplatesShortcuts.duplicate) { requestDuplicate(id) })
+            actions.append(TranscriberAction(id: "change-icon", title: TemplatesCopy.Page.changeIcon, symbol: "person.crop.circle") {
+                showIconPicker = true
+            })
             actions.append(TranscriberAction(id: "move-up", title: TemplatesCopy.Page.moveUp, symbol: "arrow.up",
                                         isEnabled: !isDirty && index != 0) {
                 moveTemplate(id: id, direction: .up)
@@ -2135,6 +2228,11 @@ struct TemplatesPage: View {
             sections.append(TranscriberActionSection(id: "draft", title: TemplatesCopy.newTemplate, actions: [
                 TranscriberAction(id: "save", title: TemplatesCopy.save, symbol: "checkmark", shortcut: TemplatesShortcuts.save, isEnabled: canCommit) { persistDraft() },
                 TranscriberAction(id: "cancel", title: TemplatesCopy.cancel, symbol: "xmark") { _ = cancelOrLeave() },
+                TranscriberAction(id: "change-icon", title: TemplatesCopy.Page.changeIcon, symbol: "person.crop.circle") {
+                    showIconPicker = true
+                },
+                TranscriberAction(id: "start-from", title: TemplatesCopy.Page.startFromStarter, symbol: "plus",
+                                  children: startFromSections()),
             ]))
         }
         sections.append(TranscriberActionSection(id: "page", title: TemplatesCopy.templates, actions: [
@@ -2193,6 +2291,228 @@ struct TemplatesPage: View {
     }
 
     // MARK: - 6. LIST COLUMN
+
+    /// The width the template list stands at in drawn points for a page width: its held or
+    /// stored width inside its limits, else the standard. The list always stands, so it
+    /// keeps its least width even when the page that holds it is at its smallest.
+    private func libraryDrawnWidth(pageWidth: CGFloat, factor: CGFloat) -> CGFloat {
+        let unzoomed = TranscriberPanelWidthLogic.resolved(
+            stored: libraryPanelPreview ?? storedLibraryPanelWidth,
+            standard: TemplatePanelLayout.libraryStandard,
+            minimum: TemplatePanelLayout.libraryLeast,
+            maximum: TemplatePanelLayout.libraryMost)
+        return TemplatePanelLayout.drawnWidth(unzoomed, factor: factor)
+    }
+
+    /// Writes a chosen library width in unzoomed points on its release or arrow step.
+    private func commitLibraryPanelWidth(_ width: CGFloat) {
+        libraryPanelPreview = nil
+        guard renderState == nil else { return }
+        TranscriberPanelWidthStore.live.setWidth(width, panel: TranscriberPanelWidthID.templatesLibrary)
+    }
+
+    /// Forgets the chosen library width, so it follows the standard again.
+    private func resetLibraryPanelWidth() {
+        libraryPanelPreview = nil
+        guard renderState == nil else { return }
+        TranscriberPanelWidthStore.live.clear(panel: TranscriberPanelWidthID.templatesLibrary)
+    }
+
+    /// The template list at the left of the page. It always stands and its right edge pulls
+    /// through the shared divider. New template leads, then the offered unsaved draft, then
+    /// Yours with Meeting and Daily first, then Built in.
+    private func libraryColumn(pageWidth: CGFloat, libraryWidth: CGFloat, showsDivider: Bool = true) -> some View {
+        let factor = TranscriberTheme.zoom.factor
+        let page = pageWidth / factor
+        let maximum = max(TemplatePanelLayout.libraryLeast,
+                          min(TemplatePanelLayout.libraryMost, page - TemplatePanelLayout.editorLeast))
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Button { beginNewTemplate() } label: {
+                    HStack(spacing: TranscriberTheme.spacing6) {
+                        TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
+                        Text(TemplatesCopy.newTemplate)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+                .accessibilityLabel(TemplatesCopy.newTemplate)
+                .padding(.horizontal, TranscriberTheme.spacing8)
+                .frame(height: rem(56))
+
+                if let kept = keptDraftOffer {
+                    libraryDraftOffer(kept)
+                    Rectangle()
+                        .fill(TranscriberTheme.listHairline)
+                        .frame(height: TranscriberTheme.hairline)
+                        // The room under the rule belongs to the heading below it, so
+                        // the heading keeps more room over it than under it.
+                        .padding(.top, TranscriberTheme.spacing16)
+                }
+
+                libraryGroupLabel(TemplatesCopy.Page.yours)
+                ForEach(Array(libraryTemplates.enumerated()), id: \.element.id) { _, template in
+                    libraryRow(
+                        id: template.id, name: template.name,
+                        blocks: TemplateBlocksLogic.blockCountText(
+                            TemplateBlockDocument(source: template.skeleton ?? template.prompt).blocks.count),
+                        isDefault: template.id == defaultID)
+                }
+
+                libraryGroupLabel(TemplatesCopy.Page.builtIn)
+                    .padding(.top, TranscriberTheme.spacing8)
+                ForEach(Array(starters.enumerated()), id: \.element.id) { _, starter in
+                    libraryRow(
+                        id: starter.id, name: starter.title,
+                        blocks: TemplateBlocksLogic.blockCountText(
+                            TemplateBlockDocument(source: starter.skeleton ?? starter.promptBody).blocks.count),
+                        isDefault: starter.id == defaultID)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, TranscriberTheme.spacing8)
+            .padding(.bottom, TranscriberTheme.spacing12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(width: libraryWidth)
+        .frame(maxHeight: .infinity)
+        .overlay(alignment: .trailing) {
+            if showsDivider {
+                Rectangle()
+                    .fill(TranscriberTheme.listHairline)
+                    .frame(width: TranscriberTheme.hairline)
+                    .frame(maxHeight: .infinity)
+                    .allowsHitTesting(false)
+            }
+        }
+        .overlay(alignment: .trailing) {
+            if showsDivider {
+            TranscriberPanelWidthDivider(
+                value: libraryWidth,
+                minimum: TemplatePanelLayout.drawnWidth(TemplatePanelLayout.libraryLeast, factor: factor),
+                maximum: TemplatePanelLayout.drawnWidth(maximum, factor: factor),
+                standard: TemplatePanelLayout.drawnWidth(TemplatePanelLayout.libraryStandard, factor: factor),
+                side: .leading,
+                label: TemplatesCopy.Page.libraryPanelWidth,
+                previewValue: libraryPanelPreview == nil ? nil : libraryWidth,
+                heldLabel: { shown in
+                    TemplatePanelLayout.libraryReadout(library: shown / factor, rest: page - shown / factor)
+                },
+                previewHeldY: nil,
+                onPreview: { libraryPanelPreview = $0.map { $0 / factor } },
+                onCommit: { commitLibraryPanelWidth($0 / factor) },
+                onReset: resetLibraryPanelWidth)
+                .frame(maxHeight: .infinity)
+                .offset(x: rem(TranscriberPaneDividerMetrics.verticalEdgeWidth) / 2)
+            }
+        }
+    }
+
+    private func libraryGroupLabel(_ title: String) -> some View {
+        Text(title)
+            .font(TranscriberTheme.calloutSemibold())
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .padding(.horizontal, TranscriberTheme.spacing10)
+            .padding(.top, TranscriberTheme.spacing8)
+            .padding(.bottom, TranscriberTheme.spacing6)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// One row of the template list: the name, its block count and the Default badge. The
+    /// chosen row stands on the selected plate.
+    private func libraryRow(id: String, name: String, blocks: String, isDefault: Bool) -> some View {
+        let chosen = currentTemplateID == id
+        return Button { requestSelection(id) } label: {
+            HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                    Text(name)
+                        .font(chosen ? TranscriberTheme.calloutSemibold() : TranscriberTheme.callout())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .help(name)
+                    Text(blocks)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if isDefault {
+                    Text(TemplatesCopy.Page.defaultBadge)
+                        .font(TranscriberTheme.captionSemibold())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .padding(.horizontal, TranscriberTheme.spacing6)
+                        .padding(.vertical, TranscriberTheme.spacing2)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
+                        }
+                }
+            }
+            .padding(.horizontal, TranscriberTheme.spacing10)
+            .frame(height: rem(52))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(chosen ? TranscriberTheme.surfaceSelected
+                        : (hoveredLibraryRowID == id ? TranscriberTheme.backgroundHover : Color.clear),
+                        in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+            .contentShape(Rectangle())
+        }
+        .onHover { hovering in
+            hoveredLibraryRowID = hovering ? id : (hoveredLibraryRowID == id ? nil : hoveredLibraryRowID)
+        }
+        .buttonStyle(.transcriber(.quiet, size: .regular, usesDefaultHeight: false))
+        .focused($listRowFocus, equals: id)
+        .accessibilityLabel(name)
+        .accessibilityValue(isDefault ? TemplatesCopy.Page.defaultForNewMeetings : "")
+        .accessibilityAddTraits(chosen ? [.isSelected] : [])
+    }
+
+    /// The offered unsaved draft. Continue opens it. Discard asks first, on the row itself.
+    private func libraryDraftOffer(_ kept: TemplatesDraftKeeper.KeptDraft) -> some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
+            Text(TemplatesCopy.Page.unsavedDraft)
+                .font(TranscriberTheme.calloutSemibold())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .accessibilityAddTraits(.isHeader)
+            if confirmingDiscardDraft {
+                Text(TemplatesCopy.Page.discardDraftQuestion)
+                    .font(TranscriberTheme.calloutSemibold())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(TemplatesCopy.Page.discardDraftDetail)
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    Button(role: .destructive) { discardKeptDraftOffer() } label: {
+                        TranscriberButtonLabel(TemplatesCopy.Page.discardDraft)
+                    }
+                    .buttonStyle(.transcriber(.destructive, size: .compact))
+                    Button { confirmingDiscardDraft = false } label: {
+                        TranscriberButtonLabel(TemplatesCopy.cancel)
+                    }
+                    .buttonStyle(.transcriber(.quiet, size: .compact))
+                }
+            } else {
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    Button { continueKeptDraft() } label: {
+                        TranscriberButtonLabel(TemplatesCopy.Page.continueDraft)
+                    }
+                    .buttonStyle(.transcriber(.quiet, size: .regular))
+                    Button { confirmingDiscardDraft = true } label: {
+                        TranscriberButtonLabel(TemplatesCopy.Page.discardDraft)
+                    }
+                    .buttonStyle(.transcriber(.quiet, size: .regular))
+                }
+            }
+        }
+        .padding(.horizontal, TranscriberTheme.spacing10)
+        .padding(.top, TranscriberTheme.spacing8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(TemplatesCopy.Page.unsavedDraft)
+    }
 
     // MARK: - 7. DETAIL PANE
 
@@ -2766,13 +3086,22 @@ struct TemplatesPage: View {
         if let exampleChoice = renderState.exampleChoice { self.exampleChoice = exampleChoice }
         exampleOverride = renderState.exampleOverride
         blocksState.chosenBlockIndex = renderState.chosenBlockIndex
-        blocksState.hintKind = renderState.hintKind
+        blocksState.hoveredBlockIndex = renderState.hoveredBlockIndex
+        blocksState.openInsertIndex = renderState.openInsertIndex
+        blocksState.insertMenuSelectedID = renderState.insertMenuSelectedID
         blocksState.showsFoldedExample = renderState.showsFoldedExample
         blocksPanelPreview = renderState.previewBlocksWidth
         examplePanelPreview = renderState.previewExampleWidth
+        libraryPanelPreview = renderState.previewLibraryWidth
+        keptDraftOffer = renderState.keptDraft
+        confirmingDiscardDraft = renderState.confirmsKeptDraftDiscard
+        hoveredLibraryRowID = renderState.hoveredLibraryRowID
+        if renderState.showsBlockRemovedUndo, let current = draft {
+            removedBlockBackup = (previous: current.skeleton, fromSkeleton: true)
+        }
         panelHeldY = renderState.previewHeldY
-        if let dragKind = renderState.dragKind {
-            blocksState.dragKind = dragKind
+        if let dragCardIndex = renderState.dragCardIndex {
+            blocksState.dragCardIndex = dragCardIndex
             blocksState.dragOrigin = renderState.dragOrigin ?? .zero
             blocksState.dragTranslation = renderState.dragTranslation
             blocksState.dragInsertionIndex = renderState.dragInsertionIndex
@@ -2835,12 +3164,41 @@ struct TemplatesPage: View {
         draftKeeper.clearWithoutWaiting(beside: controller.dictationStore.resolvedDatabaseURL)
     }
 
+    /// Offers the kept draft in the list without opening it. The page opens on the default
+    /// template, and the unsaved draft stands beside it until the person chooses.
+    private func offerKeptDraftIfNeeded() {
+        guard renderState == nil else { return }
+        keptDraftOffer = draftKeeper.restore(beside: controller.dictationStore.resolvedDatabaseURL)
+    }
+
+    /// Opens the default template when the page first stands with nothing open, so the
+    /// library always has a chosen row. A chosen template from elsewhere wins in onAppear.
+    private func openInitialTemplateIfNeeded() {
+        guard renderState == nil, selection == nil, draft == nil else { return }
+        let target = MeetingTemplatesPageLogic.initialSelection(
+            defaultID: defaultID, customIDs: customTemplates.map(\.id), starterIDs: starters.map(\.id))
+        applySelection(target)
+    }
+
+    /// Continues the offered draft. A stored template that changed or went away stays
+    /// untouched, and the kept text opens as a new unsaved template with a free name.
+    private func continueKeptDraft() {
+        guard let kept = keptDraftOffer else { return }
+        keptDraftOffer = nil
+        confirmingDiscardDraft = false
+        restoreKeptDraft(kept)
+    }
+
+    /// Discards the offered draft after the row asked first. Stored templates stay as they are.
+    private func discardKeptDraftOffer() {
+        confirmingDiscardDraft = false
+        keptDraftOffer = nil
+        clearKeptDraft()
+    }
+
     /// Shows the kept draft without consuming its file. A stored template that changed or went
     /// away stays untouched, and the kept text opens as a new unsaved template with a free name.
-    private func restoreKeptDraftIfNeeded() {
-        guard renderState == nil else { return }
-        guard let kept = draftKeeper.restore(beside: controller.dictationStore.resolvedDatabaseURL)
-        else { return }
+    private func restoreKeptDraft(_ kept: TemplatesDraftKeeper.KeptDraft) {
         let restoration = TemplatesDraftRestoreLogic.result(for: kept, templates: customTemplates)
         selection = restoration.selection
         storedTemplate = restoration.stored
@@ -3262,11 +3620,7 @@ struct TemplatesPage: View {
     ) -> Bool {
         if TranscriberContextMenuCoordinator.isAnyOpen { return false }
         if panel.isOpen { return handlePanelKey(command, root: root) }
-        // Escape first closes the hint and cancels the drag, changing nothing.
-        if case .escape = command, blocksState.hintKind != nil {
-            blocksState.hintKind = nil
-            return true
-        }
+        // Escape first cancels the drag, changing nothing.
         if case .escape = command, blocksState.isDraggingBlock {
             blocksState.cancelDrag()
             return true
@@ -4152,10 +4506,22 @@ struct TemplatesPageRenderState: Equatable {
     var exampleOverride: TemplateBlockExampleMeeting? = nil
     /// The card the caret chose, by its place among the blocks.
     var chosenBlockIndex: Int? = nil
-    /// The palette block the hint stands beside.
-    var hintKind: TemplateBlockKind? = nil
-    /// A kind being dragged in, drawn as if the pointer held it.
-    var dragKind: TemplateBlockKind? = nil
+    /// The block the pointer stands on in a picture, whose plate and actions show.
+    var hoveredBlockIndex: Int? = nil
+    /// Where the insert menu between blocks stands open in a picture.
+    var openInsertIndex: Int? = nil
+    /// The insert menu row a picture holds selected, by its action id, or nil for the first.
+    var insertMenuSelectedID: String? = nil
+    /// A card being dragged, drawn as if the grip held it.
+    var dragCardIndex: Int? = nil
+    /// True in a picture where the offered draft asks before it is discarded.
+    var confirmsKeptDraftDiscard = false
+    /// The list row the pointer stands on in a picture, by template id.
+    var hoveredLibraryRowID: String? = nil
+    /// True in a picture where the head of the note stands hovered.
+    var hoveredTopChips = false
+    /// True in a picture where a removed block offers its Undo.
+    var showsBlockRemovedUndo = false
     var dragInsertionIndex: Int? = nil
     /// Where the dragged ghost starts, in workspace points, and how far the pointer carried it.
     var dragOrigin: CGPoint? = nil
@@ -4166,6 +4532,10 @@ struct TemplatesPageRenderState: Equatable {
     var previewBlocksWidth: CGFloat? = nil
     /// The width in unzoomed points a held example edge stands at, or nil while it stands free.
     var previewExampleWidth: CGFloat? = nil
+    /// The width in unzoomed points a held library edge stands at, or nil while it stands free.
+    var previewLibraryWidth: CGFloat? = nil
+    /// The unsaved draft the list offers in a picture.
+    var keptDraft: TemplatesDraftKeeper.KeptDraft? = nil
     /// The height from the top of a held edge where the pointer stands in a picture, in
     /// unzoomed points, or nil while no edge stands held in the picture.
     var previewHeldY: CGFloat? = nil

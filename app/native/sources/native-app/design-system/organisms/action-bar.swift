@@ -143,6 +143,8 @@ struct TranscriberActionBarItem: Identifiable {
     let id: String
     let label: String
     var kind: Kind = .leading
+    /// A glyph before the label, such as the clock of a history button. Nil draws words alone.
+    var symbol: TranscriberPhosphorName? = nil
     var shortcut: TranscriberShortcut? = nil
     /// The full sentence for VoiceOver, since the drawn words leave the count to the bar.
     var spoken: String? = nil
@@ -225,7 +227,7 @@ struct TranscriberActionBar: View {
     /// Undo and Redo after the saved status, on a page whose text records its steps.
     var history: TranscriberActionBarHistory? = nil
     /// The ink of the standing key hint, primary when the hint is the bar's main copying action.
-    var hintInk: Color = TranscriberTheme.textSecondary
+    var hintInk: Color = TranscriberTheme.textRow
     /// The page's own creation action, drawn filled before Ask, such as New meeting. It
     /// is the one filled control in the bar, so a page passes it only for its main way in.
     var pageActionLabel: String? = nil
@@ -708,15 +710,15 @@ struct TranscriberActionBar: View {
         } else if !itemActions.isEmpty {
             ForEach(itemActions) { itemButton($0, showsKey: keys, active: active) }
         } else {
-            // The main action comes first on every page, so the first words of the row are the
-            // white ones. The second action follows, and the key hint, which leaves first, is last.
+            // The main action comes first on every page, in the same ink as the others.
+            // The second action follows, and the key hint, which leaves first, is last.
             if let primaryLabel {
                 primaryButton(primaryLabel, showsKeys: keys, active: active)
             }
             if drawsSecondary, let secondaryLabel {
                 focusedSlot(.secondary, active: active) {
                     barButton(secondaryLabel, shortcut: secondaryShortcut, showsKey: keys,
-                              ink: secondaryEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary,
+                              ink: secondaryEnabled ? TranscriberTheme.textRow : TranscriberTheme.textTertiary,
                               action: onSecondary)
                         .disabled(!secondaryEnabled)
                 }
@@ -737,7 +739,7 @@ struct TranscriberActionBar: View {
         if hasAsk, let onAsk {
             focusedSlot(.ask, active: active) {
                 barButton(askLabel, shortcut: TranscriberShortcut("j", .command), showsKey: keys,
-                          ink: askEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary,
+                          ink: askEnabled ? TranscriberTheme.textRow : TranscriberTheme.textTertiary,
                           action: onAsk)
                     .disabled(!askEnabled)
             }
@@ -747,13 +749,13 @@ struct TranscriberActionBar: View {
             focusedSlot(.actions, active: active,
                         ignoresForcedFocus: footerChrome && pictureFocusedSlot != .actions) {
                 barButton("Actions", shortcut: actionsShortcut, showsKey: keys,
-                          ink: TranscriberTheme.textSecondary, showsOpenFace: actionsOpen, action: onActions)
+                          ink: TranscriberTheme.textRow, showsOpenFace: actionsOpen, action: onActions)
             }
         }
         if separatesSharedActions, hasAsk || showsActions, onClose != nil { barDivider }
         if let onClose {
             focusedSlot(.close, active: active, ignoresForcedFocus: footerChrome) {
-                barButton(closeLabel, shortcut: .escape, showsKey: keys, ink: TranscriberTheme.textSecondary, action: onClose)
+                barButton(closeLabel, shortcut: .escape, showsKey: keys, ink: TranscriberTheme.textRow, action: onClose)
             }
         }
     }
@@ -788,7 +790,7 @@ struct TranscriberActionBar: View {
                 if primaryProminence == .filled {
                     filledButton(label, shortcut: primaryShortcut, showsKey: showsKeys, isPrimary: true, action: onPrimary)
                 } else {
-                    barButton(label, shortcut: primaryShortcut, showsKey: showsKeys, ink: TranscriberTheme.textPrimary,
+                    barButton(label, shortcut: primaryShortcut, showsKey: showsKeys, ink: TranscriberTheme.textRow,
                               action: onPrimary)
                 }
             }
@@ -819,7 +821,7 @@ struct TranscriberActionBar: View {
     /// One action on marked items. Its choices open in the Menu panel under it.
     private func itemButton(_ item: TranscriberActionBarItem, showsKey: Bool,
                             active: TranscriberActionBarFocusedSlot) -> some View {
-        let ink = item.kind == .leading ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary
+        let ink = TranscriberTheme.textRow
         let spoken = item.spoken ?? item.shortcut.map { "\(item.label), \($0.label)" } ?? item.label
         return focusedSlot(.item(item.id), active: active) {
             Group {
@@ -828,7 +830,7 @@ struct TranscriberActionBar: View {
                                            keepsSectionTitles: true, help: item.help, variant: .list, face: .bare) {
                         HStack(spacing: TranscriberTheme.spacing4) {
                             let cap = showsKey ? item.shortcut : nil
-                            TranscriberActionBarWords(label: item.label, shortcut: cap, ink: ink)
+                            TranscriberActionBarWords(label: item.label, symbol: item.symbol, shortcut: cap, ink: ink)
                             // The caret says the button opens where no key cap says how.
                             if cap == nil {
                                 TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
@@ -843,7 +845,7 @@ struct TranscriberActionBar: View {
                         .buttonStyle(.transcriber(.destructive, size: .regular))
                         .help(item.help ?? "")
                 } else {
-                    barButton(item.label, shortcut: item.shortcut, showsKey: showsKey, ink: ink, action: item.action)
+                    barButton(item.label, shortcut: item.shortcut, showsKey: showsKey, ink: ink, symbol: item.symbol, action: item.action)
                         .help(item.help ?? "")
                 }
             }
@@ -894,9 +896,10 @@ struct TranscriberActionBar: View {
         }
     }
 
-    /// Cancel with Escape as a quiet action and Save as the one filled button, bordered and
-    /// inert until the draft differs and passes its checks. A session that leads with Save
-    /// draws the filled button first, with the key it names.
+    /// Cancel with Escape as a quiet action and Save as a bordered button beside it,
+    /// inert until the draft differs and passes its checks. Save never takes the filled
+    /// face, so a row of buttons keeps one look while work stands unsaved. A session that
+    /// leads with Save draws it first, with the key it names.
     private func editButtons(_ session: TranscriberEditSession, showsKeys: Bool,
                              active: TranscriberActionBarFocusedSlot) -> some View {
         HStack(spacing: TranscriberTheme.spacing8) {
@@ -904,7 +907,7 @@ struct TranscriberActionBar: View {
                 saveButton(session, showsKeys: showsKeys, active: active)
             }
             focusedSlot(.cancel, active: active) {
-                barButton("Cancel", shortcut: .escape, showsKey: showsKeys, ink: TranscriberTheme.textSecondary,
+                barButton("Cancel", shortcut: .escape, showsKey: showsKeys, ink: TranscriberTheme.textRow,
                           action: onCancel)
                     .disabled(!session.canCancel)
             }
@@ -917,8 +920,11 @@ struct TranscriberActionBar: View {
     private func saveButton(_ session: TranscriberEditSession, showsKeys: Bool,
                             active: TranscriberActionBarFocusedSlot) -> some View {
         focusedSlot(.save, active: active) {
+            // Save keeps the bordered face with unsaved work, on every page that edits.
+            // The filled face belongs to a page's one main action, never to Save beside
+            // a quiet Cancel, and the Unsaved word with its dot says the draft differs.
             filledButton("Save", shortcut: session.saveKeyShortcut, showsKey: showsKeys,
-                         isPrimary: session.canSave, action: onSave)
+                         isPrimary: false, action: onSave)
                 .disabled(!session.canSave)
                 .accessibilityIdentifier("action-bar-save")
         }
@@ -953,9 +959,10 @@ struct TranscriberActionBar: View {
     /// `showsKey` false drops the key cap for room. VoiceOver still hears the key, which still works.
     /// `showsOpenFace` draws the pressed wash and strong edge of an open panel behind the words.
     private func barButton(_ label: String, shortcut: TranscriberShortcut?, showsKey: Bool = true, ink: Color,
-                           showsOpenFace: Bool = false, action: @escaping () -> Void) -> some View {
+                           showsOpenFace: Bool = false, symbol: TranscriberPhosphorName? = nil,
+                           action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            TranscriberActionBarWords(label: label, shortcut: showsKey ? shortcut : nil, ink: ink)
+            TranscriberActionBarWords(label: label, symbol: symbol, shortcut: showsKey ? shortcut : nil, ink: ink)
                 .padding(.horizontal, TranscriberTheme.spacing4)
                 .frame(minHeight: rem(TranscriberControlSize.regular.height))
                 .background {
@@ -1009,12 +1016,18 @@ private struct TranscriberActionBarLeadingFocus: ViewModifier {
 /// ink set on the words wins over the button style's disabled one.
 private struct TranscriberActionBarWords: View {
     let label: String
+    var symbol: TranscriberPhosphorName? = nil
     let shortcut: TranscriberShortcut?
     let ink: Color
     @Environment(\.transcriberLooksEnabled) private var isEnabled
 
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing6) {
+            if let symbol {
+                TranscriberIcon(symbol, size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(isEnabled ? ink : TranscriberTheme.textTertiary)
+                    .accessibilityHidden(true)
+            }
             Text(label)
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(isEnabled ? ink : TranscriberTheme.textTertiary)

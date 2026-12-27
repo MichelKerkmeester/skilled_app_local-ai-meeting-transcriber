@@ -125,6 +125,7 @@ The one hairline rule between sections, rows and columns.
 - Chat docked column file: `chat-docked-column.swift`
 - Chat source pane file: `chat-source-pane.swift`
 - Iphone bridge card file: `iphone-bridge-card.swift`
+- Meeting chat scope picker file: `meeting-chat-scope-picker.swift`
 - Meeting notes outline file: `meeting-notes-outline.swift`
 - Meeting screen source picker file: `meeting-screen-source-picker.swift`
 - People table file: `people-table.swift`

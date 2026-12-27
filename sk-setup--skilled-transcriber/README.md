@@ -22,7 +22,7 @@ The skill interviews you, writes `sk-local--skilled-transcriber/` at the reposit
 
 ## 2. QUICK START
 
-Open your agent in this repository and say "set up my local skill", or run `/transcriber:local-skill` in Claude Code. To build it by hand:
+Open your agent in this repository and say "set up my local skill", or run `/transcriber:local-skill`, which builds or checks your private local skill, in Claude Code. To build it by hand:
 
 ```bash
 python3 -I sk-setup--skilled-transcriber/scripts/init_local_skill.py

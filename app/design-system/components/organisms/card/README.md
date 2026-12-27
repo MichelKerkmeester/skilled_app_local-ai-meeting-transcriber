@@ -101,7 +101,6 @@ The card chrome of the main window: a rounded surface with a hairline edge.
 <!-- component-pages:where-used:start -->
 ### Screens
 
-- About screen: `about-view.swift`
 - Agent terminal screen: `agent-terminal-screen.swift`
 - Chat skills manager screen: `chat-skills-manager-view.swift`
 - Components screen: `design-system/components-screen.swift`
@@ -114,7 +113,6 @@ The card chrome of the main window: a rounded surface with a hairline edge.
 - Meeting dropped speaker names screen: `meeting-dropped-speaker-names-view.swift`
 - Meeting media screen: `meeting-media-view.swift`
 - Meeting split confirmation screen: `meeting-split-confirmation-view.swift`
-- Meeting templates blocks screen: `meeting-templates-blocks-view.swift`
 - Meetings cards screen: `meetings-cards-view.swift`
 - Models compare screen: `models-compare-view.swift`
 - Models screen: `models-view.swift`
@@ -132,13 +130,10 @@ The card chrome of the main window: a rounded surface with a hairline edge.
 ### Other files
 
 - About acknowledgements file: `about-acknowledgements.swift`
-- Calendar detail pane file: `calendar-detail-pane.swift`
 - Calendar event editing file: `calendar-event-editing.swift`
-- Calendar integration views file: `calendar-integration-views.swift`
 - Compositions file: `overlay-artwork/compositions.swift`
 - Iphone bridge card file: `iphone-bridge-card.swift`
 - Meeting audio cleanup dialog file: `meeting-audio-cleanup-dialog.swift`
-- Settings section list file: `settings-section-list.swift`
 - Voice test card file: `voice-test-card.swift`
 <!-- component-pages:where-used:end -->
 

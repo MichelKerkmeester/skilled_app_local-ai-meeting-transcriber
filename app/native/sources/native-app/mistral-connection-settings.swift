@@ -143,6 +143,7 @@ struct MistralConnectionSection: View {
             .onChange(of: shownKey) { _, _ in draft = nil }
             if case .failed(let message) = state {
                 SettingsNote(SettingsCopy.Mistral.failureNote(message), tone: .error)
+                    .padding(.horizontal, rem(SettingsFormMetrics.formRowInset))
                     .padding(.bottom, TranscriberTheme.spacing4)
             }
             SettingsDivider()
@@ -154,6 +155,7 @@ struct MistralConnectionSection: View {
                     button(SettingsCopy.Mistral.privacyOff, .secondary, onPrivacyOff)
                         .accessibilityLabel(SettingsCopy.Mistral.privacyOffLabel)
                 }
+                .id(SettingsSearchIndex.anchor(SettingsCopy.Mistral.privacyTitle))
             }
             if hasKey {
                 ForEach(uses) { useRows($0) }
@@ -166,6 +168,7 @@ struct MistralConnectionSection: View {
                 .id(SettingsSearchIndex.anchor(SettingsCopy.Mistral.languagesTitle))
                 if let problem = SettingsCopy.Mistral.invalidLanguages(languages) {
                     SettingsNote(problem, tone: .warning)
+                        .padding(.horizontal, rem(SettingsFormMetrics.formRowInset))
                         .padding(.bottom, TranscriberTheme.spacing4)
                 }
             }
@@ -209,7 +212,7 @@ struct MistralConnectionSection: View {
             SettingsRow(label: SettingsCopy.Mistral.connectionTitle, controlWidth: nil) { statusLine }
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 Text(SettingsCopy.Mistral.connectionTitle)
-                    .font(TranscriberTheme.body())
+                    .font(TranscriberTheme.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .frame(minHeight: SettingsLayout.firstLineHeight, alignment: .leading)
                     .padding(.top, SettingsFormMetrics.rowVerticalPadding)

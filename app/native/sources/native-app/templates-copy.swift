@@ -119,6 +119,24 @@ enum TemplatesCopy {
         static let destinationTemplateList = "the template list"
         static let yourTemplates = "Your templates"
         static let starters = "Starters"
+        static let yours = "Yours"
+        static let builtIn = "Built in"
+        static let unsavedDraft = "Unsaved draft"
+        static let continueDraft = "Continue"
+        static let discardDraft = "Discard"
+        static let discardDraftQuestion = "Discard the unsaved draft?"
+        static let discardDraftDetail = "The unsaved draft is removed. Stored templates stay as they are."
+        static let madeWithAI = "Made with AI"
+        static let readOnly = "Read-only"
+        static let libraryPanelWidth = "Templates list panel width"
+
+        static func madeWithAI(date: String) -> String {
+            "\(madeWithAI) · \(date)"
+        }
+
+        static func blockCount(_ count: Int) -> String {
+            count == 1 ? "1 block" : "\(count) blocks"
+        }
         static let defaultBadge = "Default"
         static let changeIcon = "Change icon"
         static let moveUp = "Move up"

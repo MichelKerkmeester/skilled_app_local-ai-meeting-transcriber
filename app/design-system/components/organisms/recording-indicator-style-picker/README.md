@@ -29,12 +29,13 @@ The Settings picker that chooses the floating recording indicator style in three
 |---|---|---|
 | Title | The "Recording indicator" heading, left out by `showsTitle` where the page carries it | Yes |
 | Header row | Style, At rest and Recording over their columns | No |
-| Row | A full-width selectable row, 166 points high at a 12 point corner | No |
+| Row | A flat full-width selectable row with a hairline between rows | No |
 | Radio | A 16 point radio in `accentText` when selected, or a plain circle in `textSecondary` | No |
 | Name and description | Style name in 14 point semibold and description in 12 point regular | No |
 | Previews | Two inert 150 by 124 point dark fields, At rest and Recording | No |
 
-- The selected row carries a 2 point `defaultAccent` inset border. `accent` is accepted but unused for drawing.
+- The radio alone marks the selected row. `accent` is accepted but unused for drawing.
+- The name takes the flexible left and the previews stand at the trailing edge, so nothing wraps beside them.
 - The Notch previews draw the menu bar strip with the camera housing against the top edge.
 - Recording hangs the 136 by 30 listening bar directly below the housing.
 
@@ -63,9 +64,9 @@ The Settings picker that chooses the floating recording indicator style in three
 
 | State | What changes |
 |---|---|
-| Rest | `surfacePrimary` fill and a 1 point `surfaceBorder` border |
+| Rest | No fill and no border. The radio is a plain circle |
 | Hover | A `textPrimary` overlay at `stateOverlayHover` fills the row |
-| Selected | The selected trait, radio mark and 2 point `defaultAccent` inset border show |
+| Selected | The selected trait and the filled radio mark show |
 | Focused | A separate 2 point `accentText` ring shows outside the row. A mouse click leaves none |
 
 - The preview fields use dark token roles with white and recording role controls and are inert.
@@ -78,7 +79,7 @@ The Settings picker that chooses the floating recording indicator style in three
 
 ### VoiceOver
 
-- The radio mark and inset border carry selection beside the trait.
+- The filled radio mark carries selection beside the trait.
 - VoiceOver reads the style name, Selected or Not selected and the description as the hint.
 - The previews are hidden from VoiceOver. The state labels appear once in the shared header row.
 
@@ -97,7 +98,7 @@ The Settings picker that chooses the floating recording indicator style in three
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 49 tokens</b></summary>
+<summary><b>All 42 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -105,25 +106,19 @@ The Settings picker that chooses the floating recording indicator style in three
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `title3` | `fontSize 18 px, fontWeight 500` | The title3 type role at 18 points with medium weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
-| `RecordingIndicatorStyleMetrics.labelColumnWidth` | `160` | The width of the style label column in the picker. |
 | `RecordingIndicatorStyleMetrics.previewSpacing` | `TranscriberStep.space12` | The spacing in a style preview field. |
 | `RecordingIndicatorStyleMetrics.previewFieldSize` | `CGSize(width: 150, height: 124)` | The size of a style preview field. |
 | `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
 | `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
-| `RecordingIndicatorStyleMetrics.rowRadius` | `TranscriberStep.corner12` | The corner radius of a style picker row. |
-| `RecordingIndicatorStyleMetrics.rowHeight` | `166` | The height of a style picker row. |
-| `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
+| `cornerMedium` | `8 px` | The corner of a field or a row. |
+| `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
+| `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `stateOverlayHover` | `0.06` | Shared neutral hover and pressed feedback steps for button fills, so every kind moves by the same two amounts. |
-| `defaultAccent` | `#E6E6E6` | The neutral Mist fill of primary actions and selection. |
-| `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
-| `RecordingIndicatorStyleMetrics.selectedBorderWidth` | `2` | The border width of the selected style row. |
 | `glyphMedium` | `16 px` | A glyph in the sidebar and fields. |
 | `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `RecordingIndicatorStyleMetrics.rowTitleFontSize` | `TranscriberStep.text14` | The font size of a style row title. |
 | `RecordingIndicatorStyleMetrics.rowDetailFontSize` | `TranscriberStep.text12` | The font size of a style row detail line. |
-| `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `surfaceMark` | `#454647` | Initials, an icon square and a label on a Mist fill. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
@@ -133,7 +128,6 @@ The Settings picker that chooses the floating recording indicator style in three
 | `RecordingIndicatorStyleMetrics.quietBarHeight` | `5` | The height of the quiet bar in the recording preview. |
 | `opacityStrong` | `0.6` | A strong plain opacity step. |
 | `RecordingIndicatorStyleMetrics.quietBarWidth` | `64` | The width of the quiet bar in the recording preview. |
-| `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `recording` | `#FF6363` | Live state, recording dots, waveforms and badges. |
 | `RecordingIndicatorStyleMetrics.recordingCapsuleWidth` | `112` | The width of the recording preview capsule. |

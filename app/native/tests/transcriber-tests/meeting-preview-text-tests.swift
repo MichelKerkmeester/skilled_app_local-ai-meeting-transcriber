@@ -22,6 +22,30 @@ struct MeetingPreviewTextTests {
         #expect(preview == "Customer Sync Decisions Ship pause controls Follow up with Rishab Polish meeting previews")
     }
 
+    @Test("removes divider lines with spaces between the marks")
+    func removesSpacedDividerLines() {
+        let preview = MeetingPreviewText.snippet(from: """
+        * * *
+        The team met to align.
+        - - -
+        Second part here.
+        _ _ _
+        Third part here.
+        """, limit: 120)
+
+        #expect(preview == "The team met to align. Second part here. Third part here.")
+    }
+
+    @Test("keeps a bold line and a list line as words")
+    func keepsBoldAndListLines() {
+        let preview = MeetingPreviewText.snippet(from: """
+        **The team** met to align.
+        - Second part here.
+        """, limit: 120)
+
+        #expect(preview == "The team met to align. Second part here.")
+    }
+
     @Test("preserves non-markdown underscores and tildes")
     func preservesIdentifierCharacters() {
         let preview = MeetingPreviewText.snippet(from: """

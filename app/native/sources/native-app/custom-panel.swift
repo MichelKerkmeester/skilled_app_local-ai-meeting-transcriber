@@ -109,7 +109,12 @@ final class TranscriberCustomPanelHost {
         // Content that reads its room stays inside the window. A picker of a fixed height that the
         // window cannot hold beside its trigger crosses the edge instead of covering the trigger.
         var bounds = visible
-        if case .list = anchor, let windowBounds,
+        let isListAnchor: Bool
+        switch anchor {
+        case .list, .listCentered: isListAnchor = true
+        case .popUp, .pointer, .statusButton: isListAnchor = false
+        }
+        if isListAnchor, let windowBounds,
            metrics.rem(TranscriberMenuPanelLayout.room(for: anchor, visibleFrame: windowBounds, parentFrame: nil,
                                                        zoom: metrics.factor)) >= height {
             bounds = windowBounds
@@ -150,7 +155,7 @@ final class TranscriberCustomPanelHost {
                                onScroll: @escaping @MainActor () -> Void) -> [NSObjectProtocol] {
         let point: CGPoint
         switch anchor {
-        case .list(let trigger, _), .popUp(let trigger, _, _): point = CGPoint(x: trigger.midX, y: trigger.midY)
+        case .list(let trigger, _), .listCentered(let trigger), .popUp(let trigger, _, _): point = CGPoint(x: trigger.midX, y: trigger.midY)
         case .pointer(let pointer): point = pointer
         case .statusButton(let button): point = CGPoint(x: button.midX, y: button.midY)
         }

@@ -160,39 +160,45 @@ struct SettingsWindowRoutingTests {
             == SettingsFormMetrics.cardRowInset)
     }
 
-    // Fails when a control in the first or last row stands against the edge of its card again.
-    @Test("A settings card keeps room above its first row and under its last one")
-    func cardRowsInset() {
+    // Fails when a flat group loses its hairline or its heading spacing again.
+    @Test("A flat settings group ends in a hairline and keeps room over its heading")
+    func groupRowsInset() {
         func height(showsHeading: Bool) -> CGFloat {
             let group = SettingsGroup(title: "Startup", showsHeading: showsHeading) {
                 Color.clear.frame(width: 30, height: 40)
             }
-            .environment(\.settingsGroupStyle, .formCard)
+            .environment(\.settingsGroupStyle, .form)
             .frame(width: 520)
             let host = NSHostingView(rootView: group)
             host.layoutSubtreeIfNeeded()
             return host.fittingSize.height
         }
-        let card = 40 + 2 * rem(SettingsFormMetrics.cardRowsVerticalInset)
-        #expect(abs(height(showsHeading: false) - (card + rem(SettingsFormMetrics.headinglessTopSpacing))) < 0.5)
-        #expect(height(showsHeading: true) > height(showsHeading: false))
+        // No heading: the content and the closing hairline only.
+        #expect(abs(height(showsHeading: false) - 41) < 0.5)
+        #expect(height(showsHeading: true) > height(showsHeading: false) + rem(SettingsFormMetrics.headingTopSpacing))
         // The rows themselves are no taller than before.
         #expect(SettingsFormMetrics.rowHeight == 46)
         #expect(SettingsFormMetrics.describedRowHeight == 60)
     }
 
-    // Fails when the form, a found card or the credential notice starts beside the page title
-    // on the fluid gutter, so the title and the cards stand on two edges.
-    @Test("The form, the results and the credential notice keep the page bar inset")
+    // Fails when the form, the results or the credential notice stands off the centred form
+    // column, so the title, the rows and a found row end on different edges.
+    @Test("The form, the results and the credential notice keep the centred form column")
     func resultsKeepThePageBarInset() throws {
         let view = try SettingsWindowTestSources.source("settings-view.swift")
-        #expect(view.contains(".padding(.horizontal, TranscriberTheme.spacing20)"))
+        #expect(view.contains(".frame(maxWidth: SettingsPageMetrics.formWidth)\n        .frame(maxWidth: .infinity)"))
+        #expect(view.contains(".frame(maxWidth: SettingsPageMetrics.formWidth)"))
+        #expect(!view.contains(".frame(maxWidth: .infinity, alignment: .leading)\n                // The scroll view runs"))
         #expect(!view.contains("TranscriberFluidLength.pageGutter.points(width: pageWidth)"))
         let page = try SettingsWindowTestSources.source("settings-page.swift")
         #expect(!page.contains("rem(SettingsFormMetrics.formHorizontalInset)"))
-        // The credential notice and the results column pad by the same inset as the form.
-        let inset = page.components(separatedBy: ".padding(.horizontal, TranscriberTheme.spacing20)").count - 1
-        #expect(inset >= 2, "inset used \(inset) times")
+        // The credential notice and the results column take the same centred column as the form.
+        let column = page.components(separatedBy: ".frame(maxWidth: SettingsPageMetrics.formWidth)").count - 1
+        #expect(column >= 2, "centred form column used \(column) times")
+        let row = try SettingsWindowTestSources.source("design-system/organisms/setting-row.swift")
+        #expect(row.contains(".padding(.horizontal, style.isForm ? rem(SettingsFormMetrics.formRowInset) : 0)"))
+        #expect(SettingsFormMetrics.formLineInset + SettingsFormMetrics.formRowInset
+            == SettingsFormMetrics.formTextInset)
     }
 
     // Fails when a very wide window leaves the side list far from the page it switches, or when
@@ -377,18 +383,18 @@ struct SettingsWindowRoutingTests {
             SettingsPageMetrics.searchColumnWidth(tab: tab, showsResults: results, factor: 1.5)
         }
         for tab in SettingsTab.allCases where tab != .models {
-            #expect(width(tab) == 784 * 1.5, "\(tab)")
+            // The form column less the 20 on each side where the form sets its text.
+            #expect(width(tab) == 744 * 1.5, "\(tab)")
         }
         // The wide column less the 16 on each side where Models sets its text.
         #expect(width(.models) == 1208 * 1.5)
         // Results stand in the form column on every section.
-        #expect(width(.shortcuts, results: true) == 784 * 1.5)
+        #expect(width(.shortcuts, results: true) == 744 * 1.5)
     }
 
     @Test("The section navigation metrics scale with the zoom from unzoomed points")
     func sectionNavigationMetrics() {
         #expect(SettingsPageMetrics.navigationHeight == rem(64))
-        #expect(SettingsPageMetrics.navigationInset == TranscriberTheme.spacing20)
         #expect(SettingsPageMetrics.listWidth == rem(180))
         #expect(SettingsPageMetrics.formWidth == rem(784))
     }
@@ -784,9 +790,9 @@ struct SettingsPageRenderedTests {
         if height == 460 { #expect(cut) }
     }
 
-    // Fails when a group heading drops back to the small gray caption or moves off the card edge,
-    // or when a section row grows back to the two line height with its glyph.
-    @Test("Group headings stand on the card edge in the pane title, and section rows are text only")
+    // Fails when a group heading drops back to the small gray caption or moves off the row
+    // text line, or when a section row grows back to the two line height with its glyph.
+    @Test("Group headings stand on the row text line in the pane title, and section rows are text only")
     func groupHeadingFrames() async throws {
         let library = makeLibrary(.meetings)
         defer { try? FileManager.default.removeItem(at: library.support) }
@@ -794,11 +800,14 @@ struct SettingsPageRenderedTests {
         defer { probe.close() }
         await probe.settle(20, milliseconds: 25)
         let heading = try #require(probe.node(label: "Recording"), "no Recording heading")
-        let stop = try #require(probe.node(containing: "Stop recording automatically"), "no stop row")
+        let stopMatches = probe.nodes.filter {
+            ($0.label ?? $0.value ?? "").hasPrefix("Stop recording automatically")
+        }
+        let stop = try #require(stopMatches.min { $0.frame.height < $1.frame.height }, "no stop row")
         let detail = try #require(probe.node(containing: "Stop when the call ends"), "no stop description")
-        // The heading starts on the card edge, one card inset before the row text under it.
-        let cardEdge = stop.frame.minX - rem(SettingsFormMetrics.cardRowInset)
-        #expect(abs(cardEdge - heading.frame.minX) <= 1, "heading \(heading.frame.minX) card \(cardEdge)")
+        // The heading starts on the same line as the row text under it.
+        let rowEdge = stop.frame.minX
+        #expect(abs(rowEdge - heading.frame.minX) <= 1, "heading \(heading.frame.minX) row \(rowEdge)")
         #expect(heading.frame.height > detail.frame.height + 1,
                 "heading \(heading.frame.height) description \(detail.frame.height)")
         let section = try #require(probe.node(label: "Dictation"), "no Dictation section")
@@ -918,16 +927,16 @@ struct SettingsPageRenderedTests {
         let captureMatches = probe.nodes.filter { ($0.label ?? $0.value ?? "").contains("Events with a meeting link") }
         let captureDetail = try #require(captureMatches.min { $0.frame.height < $1.frame.height },
                                          "no capture description")
-        let top = heading.frame.minY - rem(SettingsFormMetrics.cardHeadingBottomSpacing) - stopLabel.frame.maxY
-        let bottom = captureDetail.frame.minY - before.frame.maxY - rem(SettingsFormMetrics.cardHeadingTopSpacing)
+        let top = heading.frame.minY - rem(SettingsFormMetrics.headingBottomSpacing) - stopLabel.frame.maxY
+        let bottom = captureDetail.frame.minY - before.frame.maxY - rem(SettingsFormMetrics.headingTopSpacing)
         let wanted = rem(SettingsFormMetrics.cardRowsVerticalInset) + TranscriberTheme.spacing8
         #expect(abs(top - wanted) <= 1, "top \(top) wanted \(wanted)")
         #expect(abs(bottom - wanted) <= 1, "bottom \(bottom) wanted \(wanted)")
         #expect(abs(top - bottom) <= 1, "top \(top) bottom \(bottom)")
     }
 
-    // Fails when the page title leaves the card edge by the fluid gutter again.
-    @Test("The page title, the group heading and the card share one edge at every zoom",
+    // Fails when the page title leaves the row text edge by the fluid gutter again.
+    @Test("The page title, the group heading and the first row share one edge at every zoom",
           arguments: [TranscriberZoomStep.percent100, .percent150, .percent200])
     func titleSharesCardEdge(step: TranscriberZoomStep) async throws {
         for width: CGFloat in [1225, 1920] { try await checkTitleEdge(step: step, width: width) }
@@ -946,11 +955,11 @@ struct SettingsPageRenderedTests {
             ($0.label ?? $0.value ?? "").hasPrefix("Stop recording automatically")
         }
         let stopLabel = try #require(stopMatches.min { $0.frame.height < $1.frame.height }, "no stop label")
-        let cardEdge = stopLabel.frame.minX - rem(SettingsFormMetrics.cardRowInset)
+        let rowEdge = stopLabel.frame.minX
         let titles = probe.nodes.filter { $0.label == "Meetings" }
         let title = try #require(titles.max { $0.frame.minX < $1.frame.minX }, "no page title")
-        #expect(abs(cardEdge - heading.frame.minX) <= 1,
-                "card \(cardEdge) heading \(heading.frame.minX) at \(step), \(width)")
+        #expect(abs(rowEdge - heading.frame.minX) <= 1,
+                "row \(rowEdge) heading \(heading.frame.minX) at \(step), \(width)")
         #expect(abs(title.frame.minX - heading.frame.minX) <= 1,
                 "title \(title.frame.minX) heading \(heading.frame.minX) at \(step), \(width)")
     }

@@ -40,7 +40,7 @@ The guide bars reading the current library folder and the folder an earlier vers
 
 ### Private mode
 
-`AgentTerminalScreenPolicy` decides what the screen and the sidebar draw. While private mode is on, the face is `disabledPrivateMode` whatever the session holds. The face leads with **Privacy mode is on** and a second line that says Terminal is unavailable and where to review the setting, without turning private mode off. The sidebar hides the Terminal row in the full sidebar and in the collapsed rail, the start policy refuses a start and setup controls leave the keyboard order. `ContentPrivacy` posts `didChangeNotification` on every real change of the mode, and `AgentTerminalSession` observes it, so a running shell ends in the same turn private mode turns on, wherever its window is. The end hangs up the shell, then force-ends both the shell group and the terminal foreground job group after the grace wait, so an interactive shell's foreground job cannot survive. The still-running note appears only after a kill succeeds and clears when private mode turns off or the shell ends normally. The end does not depend on the terminal screen being visible, and the change is announced to VoiceOver.
+`AgentTerminalScreenPolicy` decides what the screen and the sidebar draw. While private mode is on, the face is `disabledPrivateMode` whatever the session holds. The face leads with **Privacy mode is on** and a second line that says Terminal is unavailable and where to review the setting, without turning private mode off. The Terminal row always stands in the full sidebar and in the collapsed rail. On the Terminal page the whole page then shows **Terminal is off while Privacy is on** with the line that a shell can read files and send them outside the app and the buttons Turn Privacy off and Open Mistral settings. Turn Privacy off takes the same path as the Privacy switch. Open Mistral settings opens the Dictation settings pane at the Privacy mode row in the Mistral group. The start policy refuses a start and setup controls leave the keyboard order. `ContentPrivacy` posts `didChangeNotification` on every real change of the mode, and `AgentTerminalSession` observes it, so a running shell ends in the same turn private mode turns on, wherever its window is. The end hangs up the shell, then force-ends both the shell group and the terminal foreground job group after the grace wait, so an interactive shell's foreground job cannot survive. The still-running note appears only after a kill succeeds and clears when private mode turns off or the shell ends normally. The end does not depend on the terminal screen being visible, and the change is announced to VoiceOver.
 
 ### The session
 
@@ -71,7 +71,7 @@ One terminal view can stand in one place at a time. `AgentTerminalView` names it
 | `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 43: decide allows a start only for the operator's action and only while private mode is off |
 | `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 72: text holds the one permanent notice about where content goes |
 | `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 76: face turns the screen off in private mode whatever the session holds |
-| `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 139: sidebarItemVisible hides the Terminal row while private mode is on |
+| `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 140: sidebarItemVisible keeps the Terminal row while private mode is on |
 | `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 10: face chooses what the screen draws from private mode and the session state |
 | `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 142: decide routes the Start button through the policy before any shell starts |
 | `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 592: AgentTerminalContentNoticeView draws the permanent notice at the top of every face |
@@ -82,11 +82,11 @@ One terminal view can stand in one place at a time. `AgentTerminalView` names it
 | `native/sources/native-app/terminal-meeting-list.swift` | Handler | line 109: TerminalMeetingListLogic groups the recorded meetings by month and searches their loaded titles |
 | `native/sources/native-app/terminal-meeting-list.swift` | Handler | line 20: TerminalDragSession carries the choice and number of the drag a row starts |
 | `native/sources/native-app/terminal-page-view.swift` | Handler | line 47: TerminalTabStore holds one session per tab and starts no process |
-| `native/sources/native-app/terminal-page-view.swift` | Handler | line 432: TerminalDropDelegate refuses foreign drags and inserts only while a process runs |
+| `native/sources/native-app/terminal-page-view.swift` | Handler | line 474: TerminalDropDelegate refuses foreign drags and inserts only while a process runs |
 | `native/sources/native-app/agent-terminal-launch-plan.swift` | Shared | line 89: makePlainShell builds the plain login shell plan in the home folder |
 | `native/sources/native-app/agent-terminal-view.swift` | Handler | line 110: insertMeetingText sends the drop text to the running process inside bracketed paste when the program asked for it |
 | `native/sources/transcriber-core/content-privacy.swift` | Shared | line 12: didChangeNotification posts every real change of the private mode |
-| `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 139: sidebarItemVisible hides the Terminal row in the full sidebar while private mode is on |
+| `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 140: sidebarItemVisible keeps the Terminal row in the full sidebar while private mode is on |
 
 ### Validation And Tests
 
@@ -110,5 +110,5 @@ One terminal view can stand in one place at a time. `AgentTerminalView` names it
 
 Related references:
 - [privacy-mode.md](privacy-mode.md) - The private mode the terminal is off in
-- [sidebar.md](sidebar.md) - The sidebar that hides the Terminal row in private mode
+- [sidebar.md](sidebar.md) - The sidebar that keeps the Terminal row in private mode
 - [zoom.md](zoom.md) - The zoom that scales the terminal font and keeps its shell

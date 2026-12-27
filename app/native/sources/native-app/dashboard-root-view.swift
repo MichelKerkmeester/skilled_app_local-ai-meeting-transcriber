@@ -86,7 +86,7 @@ private struct CompactQuickNotesEnvironmentKey: EnvironmentKey {
 }
 
 private struct PresentingContentSizeEnvironmentKey: EnvironmentKey {
-    static let defaultValue: CGSize? = nil
+    static let defaultValue: PresentingContentSize? = nil
 }
 
 /// Carries the window content size from the layout reader up to the sheets presented outside it, so
@@ -100,20 +100,35 @@ private struct WindowContentSizePreferenceKey: PreferenceKey {
 }
 
 /// The window's content size as its sheets read it. It lives in an object of its own, so a resize
-/// step reaches only what reads it. Stored in the root view, each step described the window twice.
+/// step reaches only what reads it. The views inherit the object, which stays the same one. The size
+/// itself as an inherited value would make every view, text and hosted control of the window look
+/// at its inherited values again on each step.
 @MainActor
 @Observable
 final class PresentingContentSize {
-    var size: CGSize?
+    var size: CGSize? {
+        didSet { if height != size?.height { height = size?.height } }
+    }
+    /// Kept apart, so a reader of the height does not follow the width.
+    private(set) var height: CGFloat?
+
+    nonisolated init() {}
+
+    init(_ size: CGSize?) {
+        self.size = size
+        height = size?.height
+    }
 }
 
-/// Hands the size to the views inside, and is the one part of the root that follows it.
-private struct PresentingContentSizeModifier: ViewModifier {
-    let model: PresentingContentSize
+/// The content size of the window a view stands in or its sheet hangs from. Only a body that asks
+/// for the value follows it.
+@MainActor
+@propertyWrapper
+struct PresentingWindowSize: DynamicProperty {
+    @Environment(\.presentingContentSize) private var model
 
-    func body(content: Content) -> some View {
-        content.environment(\.zoomPresentingContentSize, model.size)
-    }
+    var wrappedValue: CGSize? { model?.size }
+    var height: CGFloat? { model?.height }
 }
 
 // MARK: - 4. ENVIRONMENT VALUES
@@ -126,7 +141,7 @@ extension EnvironmentValues {
     /// The content size of the window a sheet hangs from. A sheet is bounded by that window, which
     /// is often smaller than the screen, so a zoomed sheet sizes itself against this as well.
     /// Absent outside the dashboard, where the screen stays the only bound.
-    var zoomPresentingContentSize: CGSize? {
+    var presentingContentSize: PresentingContentSize? {
         get { self[PresentingContentSizeEnvironmentKey.self] }
         set { self[PresentingContentSizeEnvironmentKey.self] = newValue }
     }
@@ -143,6 +158,8 @@ extension EnvironmentValues {
 struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
     var presentation: DashboardSidebarPresentation = DashboardSidebarPresentation()
     let usesCompactQuickNotes: Bool
+    /// The compact form computed from this window width. Nil lets other hosts use the model alone.
+    var usesCompactSidebar: Bool? = nil
     /// Whether the rail's toggle can take the keyboard. Nil reads macOS Keyboard navigation, the only
     /// time a button takes it. Without it SwiftUI hands the request to the first text field of the
     /// page, such as the meeting title, and selects all its text.
@@ -161,7 +178,7 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
 
     var body: some View {
         GeometryReader { proxy in
-            columns(titlebarHeight: proxy.safeAreaInsets.top)
+            columns(titlebarHeight: proxy.safeAreaInsets.top, windowSize: proxy.size)
         }
         .onAppear { presentation.overlayWillOpen = { [pageKeyboard] in MainActor.assumeIsolated { pageKeyboard.suspend() } } }
         .background(CoveredPageWindowReader(keyboard: pageKeyboard))
@@ -223,8 +240,8 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
     // bar does; it gets that only beside a sidebar wide enough to keep the lights off the bar.
     // Every other screen keeps the titlebar's height clear above its first line, and the sidebar
     // always does. The cleared strips move the window like a titlebar.
-    private func columns(titlebarHeight: CGFloat) -> some View {
-        let style = presentation.style
+    private func columns(titlebarHeight: CGFloat, windowSize: CGSize) -> some View {
+        let style = presentation.drawnStyle(isCompact: usesCompactSidebar)
         let showsSidebar = !usesCompactQuickNotes
         let inlineStyle: DashboardSidebarPresentationStyle = style == .overlay ? .rail : style
         let chosenSidebarWidth = sidebarWidthPreview
@@ -249,6 +266,13 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
                         .overlay(alignment: .trailing) {
                             if inlineStyle == .inline {
                                 sidebarWidthDivider(width: inlineWidth)
+                            }
+                        }
+                        // The tip reads the sidebar alone, so combining it never walks the detail page.
+                        .overlayPreferenceValue(SidebarNameTipKey.self, alignment: .topLeading) { tip in
+                            if !showsOverlay {
+                                SidebarNameTipOverlay(tip: tip)
+                                    .frame(width: windowSize.width, height: windowSize.height, alignment: .topLeading)
                             }
                         }
                         // The edge stands half over the detail column, so the sidebar draws over
@@ -316,6 +340,10 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
                 }
                 .zIndex(TranscriberLayer.cover.zIndex)
                 .allowsHitTesting(showsOverlay)
+                .overlayPreferenceValue(SidebarNameTipKey.self, alignment: .topLeading) { tip in
+                    SidebarNameTipOverlay(tip: tip)
+                        .frame(width: windowSize.width, height: windowSize.height, alignment: .topLeading)
+                }
             }
         }
         .overlay(alignment: .top) {
@@ -517,6 +545,7 @@ struct DashboardRootView: View {
             DashboardContentLayout(
                 presentation: sidebarPresentation,
                 usesCompactQuickNotes: usesCompactQuickNotes,
+                usesCompactSidebar: usesCompactSidebar,
                 onSidebarResizeFocus: { focused in meetingsChrome.panelResizeFocused = focused }
             ) { style, focus in
                 EquatableSidebarView(content: sidebarContent(style, focus: focus),
@@ -530,7 +559,7 @@ struct DashboardRootView: View {
                         meetingsChrome: meetingsChrome
                     )
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .environment(\.settingsWindowWidth, proxy.size.width)
+                    .modifier(SettingsWindowWidth(appState: appState, width: proxy.size.width))
                 }
                     .safeAreaInset(edge: .top, spacing: 0) {
                         DashboardHeaderView(
@@ -547,7 +576,8 @@ struct DashboardRootView: View {
                             controller: controller,
                             meetingsChrome: meetingsChrome,
                             sidebarPresentation: sidebarPresentation,
-                            windowWidth: proxy.size.width
+                            windowWidth: proxy.size.width,
+                            usesCompactSidebar: usesCompactSidebar
                         )
                     }
             }
@@ -593,7 +623,6 @@ struct DashboardRootView: View {
             presentingContentSize.size = size
         }
         .folderDragWindow(appState: appState, controller: controller)
-        .overlayPreferenceValue(SidebarNameTipKey.self) { SidebarNameTipOverlay(tip: $0) }
         .overlay {
             DashboardFeatureTourOverlayView(
                 appState: appState,
@@ -630,7 +659,7 @@ struct DashboardRootView: View {
         .controlSize(TranscriberTheme.controlSize(.regular))
         // Applied last so every sheet in the window sees it, including those presented outside the
         // layout reader that measures the window.
-        .modifier(PresentingContentSizeModifier(model: presentingContentSize))
+        .environment(\.presentingContentSize, presentingContentSize)
     }
 
     private var hasOpenMeeting: Bool {
@@ -717,6 +746,7 @@ private struct DashboardBottomEdgeView: View {
     let meetingsChrome: MeetingsListChrome
     let sidebarPresentation: DashboardSidebarPresentation
     let windowWidth: CGFloat
+    let usesCompactSidebar: Bool
     /// The floating panel width a pull stands at, in unzoomed points, until the release stores it.
     @State private var chatPanelWidthPreview: CGFloat? = nil
 
@@ -741,8 +771,9 @@ private struct DashboardBottomEdgeView: View {
     /// The compact overlay sits above the detail, so its width is the same as the closed rail.
     private func visibleDetailWidth(windowWidth width: CGFloat) -> CGFloat {
         if DashboardWindowLayout.usesCompactQuickNotes(width: width, hasOpenMeeting: hasOpenMeeting) { return width }
+        let style = sidebarPresentation.drawnStyle(isCompact: usesCompactSidebar)
         return DashboardWindowLayout.detailWidth(
-            windowWidth: width, style: sidebarPresentation.style,
+            windowWidth: width, style: style,
             storedSidebarWidth: TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.sidebar),
             hairline: TranscriberTheme.hairline)
     }
@@ -950,6 +981,25 @@ private struct DashboardHeaderView: View {
 }
 
 // MARK: - 10. DETAIL CONTENT
+/// Gives the Settings pages the width of the window. The other pages have no use for it, and a new
+/// inherited value on each step would make all their parts look at what they inherit again.
+private struct SettingsWindowWidth: ViewModifier {
+    let appState: AppState
+    let width: CGFloat
+
+    func body(content: Content) -> some View {
+        content.environment(\.settingsWindowWidth, isSettingsPage ? width : nil)
+    }
+
+    private var isSettingsPage: Bool {
+        switch appState.selectedTab {
+        case .models, .shortcuts, .settings, .about: true
+        case .dictations, .insights, .meetings, .calendar, .templates, .meetingChat,
+             .terminal, .people, .dictionary: false
+        }
+    }
+}
+
 private struct DashboardDetailContentView: View {
     let appState: AppState
     let controller: TranscriberController
@@ -1045,6 +1095,7 @@ private struct DashboardDetailContentView: View {
                     onOpenMeeting: { controller.showMeetingDocument(id: $0) },
                     restingRanking: controller.insightsRender?.route,
                     restingStoryFolded: controller.insightsRender?.storyFolded,
+                    restingCardsPanel: controller.insightsRender?.cardsPanel,
                     layoutStore: controller.insightsRender?.layoutStore ?? InsightsLayoutStore()
                 )
             case .meetings:

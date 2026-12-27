@@ -15,6 +15,12 @@ Every picture of the [Settings](../README.md) page, drawn from invented data.
 
 `23g-settings-page.png`
 
+## Settings page wide loading
+
+![settings page wide loading](23o-settings-page-wide-loading.png)
+
+`23o-settings-page-wide-loading.png`
+
 ## Settings general full
 
 ![settings general full](26-settings-general-full.png)

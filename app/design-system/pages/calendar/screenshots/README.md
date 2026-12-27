@@ -3,17 +3,47 @@
 Every picture of the [Calendar](../README.md) page, drawn from invented data.
 
 <!-- component-pages:folder-files:start -->
+## Calendar day hover
+
+![calendar day hover](calendar-day-hover.png)
+
+`calendar-day-hover.png`
+
+## Calendar day panel 150
+
+![calendar day panel 150](calendar-day-panel-150.png)
+
+`calendar-day-panel-150.png`
+
+## Calendar day panel
+
+![calendar day panel](calendar-day-panel.png)
+
+`calendar-day-panel.png`
+
 ## Calendar empty day
 
 ![calendar empty day](calendar-empty-day.png)
 
 `calendar-empty-day.png`
 
+## Calendar month 150
+
+![calendar month 150](calendar-month-150.png)
+
+`calendar-month-150.png`
+
 ## Calendar month counts
 
 ![calendar month counts](calendar-month-counts.png)
 
 `calendar-month-counts.png`
+
+## Calendar month hover more
+
+![calendar month hover more](calendar-month-hover-more.png)
+
+`calendar-month-hover-more.png`
 
 ## Calendar narrow
 

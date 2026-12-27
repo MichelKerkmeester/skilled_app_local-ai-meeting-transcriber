@@ -31,7 +31,9 @@ The "Date range" switch adds the "From" and "Through" date pickers, limited by `
 
 Applying calls `MeetingChatCoordinator.setScope`. With no conversation open the coordinator creates one with that scope, otherwise it updates the current conversation. The inspector reports the scope through `scopeLabel`, as "All saved meetings", as the folder name followed by "This folder only", as the title of a single selected meeting or as a count of selected meetings. The `@` menu adds a single meeting through `addMeetingToScope` and drops the date limits. An unused draft follows the meeting or folder on screen through `MeetingChatScopePolicy.suggestedScope`.
 
-On the Chat page the scope stands as chips over the field, one per limit through `ChatPageScopeLogic`: the folder name, or one chip per chosen meeting, or "All saved meetings", then "Last 30 days" or the fixed dates. The plus opens the same Meeting context sheet, and the count beside the chips is the number of meetings the scope matches. A chip's cross removes only its limit: removing the folder widens to all saved meetings, removing the dates clears them, and removing the last chosen meeting leaves the empty scope. Every scope the person chose in the composer is remembered in the settings as `chatLastScope`, and a new chat starts with it. Before any scope was used it is all meetings of the last 30 days, and a remembered last 30 days range moves with the day. A draft made from a meeting or a folder keeps that scope.
+On a new chat's start page the scope stands under the field in its own row: a trigger that reads "In scope" with "All meetings" and its count, or the selected count, and the chosen things as chips. The chips wrap on at most two lines and fold the rest into a +N chip, and both the trigger and the +N chip open an in-window chooser. The chooser has a search field, the Meetings, Folders and People tabs with plain counts, one shared checkbox per thing, the selected count and Clear. Its rows stand at the control height on the search field inset, with no separators and a hover plate under the pointer. Its height is what the window leaves under the scope row, and only its list scrolls. A checked folder or person stands for the meetings it holds, because the stored scope selects all meetings, one folder or chosen meetings. Toggles write at once through `setDraftScope` on a draft or `setScope` on a saved chat, and dates stand as they are.
+
+Once a chat has turns, the Chat page scope stands as chips over the field, one per limit through `ChatPageScopeLogic`: the folder name, or one chip per chosen meeting, or "All saved meetings", then "Last 30 days" or the fixed dates. The plus opens the same Meeting context sheet, whose list height and width now follow the window, and the count beside the chips is the number of meetings the scope matches. A chip's cross removes only its limit: removing the folder widens to all saved meetings, removing the dates clears them, and removing the last chosen meeting leaves the empty scope. Every scope the person chose in the composer is remembered in the settings as `chatLastScope`, and a new chat starts with it. Before any scope was used it is all meetings of the last 30 days, and a remembered last 30 days range moves with the day. A draft made from a meeting or a folder keeps that scope.
 
 ---
 
@@ -41,11 +43,11 @@ On the Chat page the scope stands as chips over the field, one per limit through
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-chat-scope-picker.swift` | Handler | line 8: MeetingChatScopePicker collects the selection and the date range |
-| `native/sources/native-app/meeting-chat-view.swift` | Handler | Opens the sheet from the chat settings inspector and the plus menu and reports the active scope through `scopeLabel` |
+| `native/sources/native-app/meeting-chat-scope-picker.swift` | Handler | line 8: MeetingChatScopePicker collects the selection and the date range, line 170: MeetingChatScopeChooser is the start page in-window chooser |
+| `native/sources/native-app/meeting-chat-view.swift` | Handler | line 16: MeetingChatView hosts the start column and its scope row and chooser |
 | `native/sources/native-app/meeting-chat-coordinator.swift` | Shared | `setScope` and `addMeetingToScope` store the scope on the conversation |
 | `native/sources/native-app/meeting-chat-scope-policy.swift` | Shared | `suggestedScope`, `validDates` and `dateBounds` bound the choice |
-| `native/sources/transcriber-core/meeting-chat-models.swift` | Shared | `MeetingChatScope` and `MeetingChatSelection` carry the value |
+| `native/sources/transcriber-core/meeting-chat-models.swift` | Shared | line 7: MeetingChatSelection and line 13: MeetingChatScope carry the value |
 
 ### Validation And Tests
 

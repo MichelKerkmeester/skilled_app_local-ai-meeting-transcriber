@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/041-chat-start-page",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/041-chat-start-page",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chat start page",
+      "phase 41 chat start page",
+      "chat start page plan",
+      "chat start page tasks",
+      "chat start page acceptance criteria",
+      "chat start page goal",
+      "chat start page implementation summary"
+    ],
+    "key_topics": [
+      "chat",
+      "start",
+      "page",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "measured"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/design-system/pages/chat/README.md",
+      "app/design-system/pages/chat/composer.md",
+      "app/feature-catalog/meeting-chat/chat-scope.md",
+      "app/feature-catalog/meeting-chat/chat-quick-actions.md",
+      "app/native/sources/native-app/chat-page-view.swift",
+      "app/native/sources/native-app/meeting-chat-view.swift",
+      "app/native/sources/native-app/meeting-chat-scope-picker.swift",
+      "app/native/sources/native-app/chat-popover-metrics.swift",
+      "app/native/tests/transcriber-tests/chat-page-layout-tests.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift"
+    ],
+    "entities": [],
+    "causal_summary": "To be measured by the fault pictures of this phase",
+    "created_at": "2026-12-27T13:00:00Z",
+    "last_save_at": "2026-12-27T18:02:51.221Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ff7f15f342d4133c9fbc396b3e6c5857b741c5e438fb33dc8755e115dfbc94d9",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a3a592aaa3f2e847565c852fda6fd1a9e1ce63f716166c9c3c2744caba24b377",
+      "plan.md": "6efb5101302803b1fddff49d5b1116642a7fe8860295c162fbb7e56f2337b2c8",
+      "tasks.md": "a0cf3944255d2ea655f8b800496b75cc993a8174aa70eed5e90593334b357504",
+      "implementation-summary.md": "d88db9bff73a05d41722b9299d8e821ec8f91240ff89fb51872df823f2b54942"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

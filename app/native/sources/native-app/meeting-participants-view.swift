@@ -30,7 +30,7 @@ struct MeetingPeopleSheet: View {
     static let addTitle = MeetingPeopleCopy.Participants.addTitle
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.zoomPresentingContentSize) private var windowSize
+    @PresentingWindowSize private var windowSize
     @State private var participants: [MeetingParticipant] = []
     @State private var hasLoaded = false
     @State private var isContactPickerPresented = false

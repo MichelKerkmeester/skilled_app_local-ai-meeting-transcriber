@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Seven rounds are done and seventeen repairs are kept. From round 6 on the loop measures frame times of a real drag, and resizing the window comes first."
+description: "Nine rounds are done and twenty three repairs are kept. From round 6 on the loop measures frame times of a real drag, and resizing the window comes first. Rounds 8 and 9 were written again inside the layout of 27 December 2026 and are proved by counters in tests, not by a new drag measure."
 trigger_phrases:
   - "loop performance implementation summary"
 importance_tier: "normal"
@@ -40,7 +40,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 133-loop-performance |
-| **Completed** | Not completed. Five rounds are done and twelve repairs are kept. The loop ends after round 10 at the latest |
+| **Completed** | Not completed. Nine rounds are done and twenty three repairs are kept. The loop ends after round 10 at the latest |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -49,7 +49,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Seven rounds are done. Every number is a median, of five runs up to round 4 and of three from round 5 on, in million processor instructions. A frame is one step of a real drag on the optimised build.
+Nine rounds are done. Every number up to round 7 is a median, of five runs up to round 4 and of three from round 5 on, in million processor instructions. A frame is one step of a real drag on the optimised build. The rows of rounds 8 and 9 state what the counters in their tests measure, because the drag driver was not started.
 
 | Round | Repair | Before | After |
 |-------|--------|--------|-------|
@@ -70,6 +70,13 @@ Seven rounds are done. Every number is a median, of five runs up to round 4 and 
 | 6 | The wave, the notch and the transcript panel draw nothing while they are covered (`recording-bar.swift`, `notch-indicator-controller.swift`, `floating-meeting-transcript-panel.swift`) | 60 drawings in two seconds | none |
 | 7 | The open meeting page is not made again for each width, and its parts get the width in the same pass (`meeting-page-shells.swift`, `meetings-view.swift`) | 192 for a frame of a short meeting, 23 ms | 161, 16 ms |
 | 7 | One layout places every tick, chip and rule of a note (`notes-block-decorations.swift`) | 757 for a frame of a note of 16 sections | 620, 46 ms |
+| 8 | The window size is handed down as one fixed object, and the Settings width goes to the Settings pages alone (`dashboard-root-view.swift` and its readers) | A width step ran every inherited-value reader | Only the size reader runs. The height reader and a reader of all inherited values stay still |
+| 8 | No page width is handed down past the widest gutter (`fluid.swift`) | A wide page woke its parts on each step | A step above the gutter width runs no inherited-values reader |
+| 8 | The Insights cards keep one measured plan for their width (`insights-card-editing.swift`) | Each card was measured again to place it | A width step asks each card once for its height and once for its place |
+| 9 | The ticks and chips of a note are drawn near the visible part (`notes-block-editor.swift`, `notes-block-decorations.swift`) | Every row of a long note was placed on each step | A hosted long note draws fewer than half the parts of the whole overlay, with the same picture |
+| 9 | A drawn block is read again only when its source changed (`notes-drawn-blocks.swift`) | Each width step read every nested list and table again | Width steps inside one chip placement run no drawn block body and no parse |
+| 9 | The sidebar draws the form of the new width in the same pass (`dashboard-sidebar-presentation.swift`, `dashboard-root-view.swift`) | A crossing described the window twice, with the old form first | A crossing describes the detail and the sidebar once. The crossing that closes an open overlay describes twice, because the catch-up writes the closed overlay |
+| 9 | The meeting header measures its parts fresh in every pass (`meeting-detail-view.swift`) | The header kept a plan of an older width or form between passes | Each pass measures as the parts stand. Twelve runs of the meeting page resize suite on the base of 27 December passed before this repair, after the one-line field height fix of the same day |
 
 ### Phase 133: loop-performance
 
@@ -130,6 +137,11 @@ A worker wrote this packet at the start of round 1. The lead agent owns the loop
 | Measure repaired in round 6 | The loop now drags the window by hand like steps over notes of a real length, also at 3,800 by 2,050 points, and writes the frame times and the longest frames |
 | Known, not caused by the loop | The header of a meeting page now and then stands 3 points lower or higher than on a fresh page. It came up before these rounds too |
 | Main measure of round 3 | Going to Meetings 1,073 to 1,045, back to the list 1,110 to 1,080. All other steps within 2 percent |
+| Rounds 8 and 9 on the layout of 27 December 2026 | Eleven of the twelve held commits were written again inside the current layout, words, tokens and functions. The meetings row width commit was left out: the column browser and its row views no longer exist, and the Desk row already compares equal without a width input. The drag loop and its driver were not started |
+| Title fault of rounds 8 and 9 | WindowResizeMeetingPageTests ran twelve times on the base of 27 December, at most three side by side: twelve passes, six tests each. The native title field takes its height from the font at the zoom since that morning. The header plan cache was removed on the evidence of the code. A hosted probe compares equal with a fresh header with and without the cache, so no count proves this repair |
+| Suites of rounds 8 and 9 as landed | 45 suites passed in one run from a clean commit, the WindowResize suites alone after them. Each repair was taken out once and its own test failed: card measures, window size readers, the wide page container, nearby decoration rows, drawn blocks standing still, and the breakpoint crossings |
+| Performance budget as landed | Over budget on the Terminal page only: 545.6 million instructions against 340 million stored on 24 December. The untouched base measured 545.3 million on the same day, so the overage stands before these repairs |
+| Pictures of rounds 8 and 9 as landed | Ten shots of the changed pages drawn and compared with base drawings at the same names: eight identical, chat within one part in 255, and three anti-aliasing pixels in a strikethrough line in the long title shot |
 <!-- /ANCHOR:verification -->
 
 ---

@@ -16,12 +16,12 @@ enum FormsStateShots {
 
     static func components() -> [Shot] {
         [
-            gallery("form-settings-rows", "Settings rows in a card: one line, two lines with the switch in the middle, three lines with it on the first, permissions in both states on one column, and the loading stand-in under them", width: 760) {
+            gallery("form-settings-rows", "Settings rows in a flat form: one line, two lines with the switch centred, three lines with it on the first, permissions in both states on one column, and the loading stand-in under them", width: 760) {
                 AnyView(settingsRows)
             },
             gallery("form-skeleton-narrow", "The loading stand-in in a narrow form: each menu bar under its label bar, each switch bar beside it", width: 420) {
                 AnyView(SettingsFormSkeleton()
-                    .environment(\.settingsGroupStyle, .formCard)
+                    .environment(\.settingsGroupStyle, .form)
                     .environment(\.settingsStacksControls, true))
             },
             gallery("form-progress-and-rows", "The progress bar at none, a third and all, and skeleton rows of 36 and 44 points", width: 620) {
@@ -73,7 +73,7 @@ enum FormsStateShots {
             }
             SettingsFormSkeleton()
         }
-        .environment(\.settingsGroupStyle, .formCard)
+        .environment(\.settingsGroupStyle, .form)
     }
 
     // The mark before each status shows whether both states hold one column.

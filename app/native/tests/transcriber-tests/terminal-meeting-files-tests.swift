@@ -491,7 +491,8 @@ struct TerminalMeetingFilesTests {
         #expect(page.contains("listOverlayOpen.toggle()"))
         #expect(page.contains("confirmationDialog(TerminalCopy.Page.closeRunningTitle"))
         #expect(copy.contains("static let closeRunningTitle = \"Close this running shell?\""))
-        #expect(page.contains("AgentTerminalDisabledView(stillRunning: anySessionStillRunning"))
+        #expect(page.contains("privateFace"))
+        #expect(page.contains("TerminalCopy.Page.privateTitle"))
         #expect(!page.contains("startProcess"))
 
         let list = try Self.appSource("terminal-meeting-list.swift")

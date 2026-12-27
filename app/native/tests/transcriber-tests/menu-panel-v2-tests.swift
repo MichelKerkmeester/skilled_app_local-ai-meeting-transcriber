@@ -214,6 +214,16 @@ struct MenuPanelV2Tests {
                                                    panelSize: size, visibleFrame: screen)
         #expect(trailing.origin.x + size.width == end.maxX)
         #expect(!trailing.flippedLeft)
+
+        // A centred trigger centres its panel on it, clamped inside the screen.
+        let centered = TranscriberMenuPanelLayout.place(anchor: .listCentered(trigger: end),
+                                                        panelSize: size, visibleFrame: screen)
+        #expect(centered.origin.x + size.width / 2 == end.midX)
+        #expect(!centered.flippedLeft)
+        let centeredEdge = TranscriberMenuPanelLayout.place(anchor: .listCentered(trigger: edge),
+                                                            panelSize: size, visibleFrame: screen)
+        #expect(centeredEdge.origin.x == edgeRight)
+        #expect(centeredEdge.flippedLeft)
     }
 
     @Test("A pop-up lines its chosen row over the trigger and its title up with the trigger title")

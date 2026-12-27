@@ -6,12 +6,14 @@ import SwiftUI
 import TranscriberCore
 
 // MARK: - 1. PANE
-/// The pane beside the week and the month. It reads in one order in both views: the title with
-/// its facts, the people, what was said, what is open, and its actions at the foot. The week
-/// pane shows the chosen meeting. The month pane shows the chosen day.
+/// The pane beside the day and the week for one chosen meeting. It reads in one order in
+/// both views: the title with its line of facts, the main action under the facts, the
+/// people and the folder written out, what was said and what is open. A line with no data
+/// stands absent. The host opens the pane for a chosen meeting and closes it with the
+/// cross or Escape.
 struct CalendarDetailPaneView: View {
     var meeting: CalendarMeetingPaneData? = nil
-    var day: CalendarDayPaneData? = nil
+    var storedWidth: CGFloat? = nil
     var calendar: Calendar = .current
     var playingMeetingID: Int64? = nil
     var onClose: (() -> Void)? = nil
@@ -25,20 +27,6 @@ struct CalendarDetailPaneView: View {
         Group {
             if let meeting {
                 meetingPane(meeting)
-            } else if let day {
-                dayPane(day)
-            } else {
-                // An empty week has no chosen meeting, so the pane says so in place of a title.
-                TranscriberDetailPane(
-                    title: nil,
-                    onClose: onClose,
-                    content: { EmptyView() },
-                    empty: {
-                        Text(CalendarCopy.DetailPane.nothingThisWeek)
-                            .font(TranscriberTheme.body())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                            .accessibilityAddTraits(.isHeader)
-                    })
             }
         }
     }
@@ -47,14 +35,18 @@ struct CalendarDetailPaneView: View {
     private func meetingPane(_ meeting: CalendarMeetingPaneData) -> some View {
         TranscriberDetailPane(
             title: meeting.title,
-            facts: "\(meeting.dateLine)\n\(meeting.stateLine)",
+            facts: meeting.dateLine,
+            storedWidth: storedWidth,
             actions: meetingActions(meeting),
+            actionsAtTop: true,
             onClose: onClose,
             titleFont: TranscriberTheme.title2Semibold(),
             titleSize: 20,
             content: {
-                if !meeting.attendees.isEmpty {
-                    TranscriberDecorativeAvatarStack(names: meeting.attendees)
+                // The people and the folder stand as one group at the tight row spacing,
+                // apart from the sections that follow.
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                    peopleLines(meeting)
                 }
                 if meeting.isUpcoming {
                     upcomingSections(meeting)
@@ -63,6 +55,33 @@ struct CalendarDetailPaneView: View {
                 }
             },
             empty: { EmptyView() })
+    }
+
+    /// The people and the folder of the meeting, written out one line each under the
+    /// actions. A line with nobody or no folder in it stands absent.
+    @ViewBuilder
+    private func peopleLines(_ meeting: CalendarMeetingPaneData) -> some View {
+        if let names = CalendarPageModel.firstNamesLine(meeting.attendees) {
+            labelledLine(.users, names)
+        }
+        if let folderName = meeting.folderName {
+            labelledLine(.folderSimple, folderName)
+        }
+    }
+
+    private func labelledLine(_ symbol: TranscriberPhosphorName, _ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
+            TranscriberIcon(symbol, size: TranscriberTheme.glyphSmall)
+                .foregroundStyle(TranscriberTheme.textTertiary)
+                .accessibilityHidden(true)
+            Text(text)
+                .font(TranscriberTheme.callout())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .help(text)
+            Spacer(minLength: 0)
+        }
     }
 
     @ViewBuilder
@@ -81,11 +100,6 @@ struct CalendarDetailPaneView: View {
                 taskRows(meeting.tasks)
             }
         }
-        if meeting.summary == nil, meeting.tasks.isEmpty {
-            Text(CalendarCopy.Shared.nothingLeftOpen)
-                .font(TranscriberTheme.body())
-                .foregroundStyle(TranscriberTheme.textSecondary)
-        }
     }
 
     @ViewBuilder
@@ -100,14 +114,9 @@ struct CalendarDetailPaneView: View {
             }
         }
         if !meeting.tasks.isEmpty {
-            TranscriberDetailSection(title: CalendarCopy.DetailPane.stillOpenTasks(meeting.tasks.count)) {
+            TranscriberDetailSection(title: CalendarCopy.DetailPane.openTasks(meeting.tasks.count)) {
                 taskRows(meeting.tasks)
             }
-        }
-        if meeting.summary == nil, meeting.tasks.isEmpty {
-            Text(CalendarCopy.DetailPane.nothingFromBefore)
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
         }
     }
 
@@ -140,11 +149,11 @@ struct CalendarDetailPaneView: View {
             guard let event = meeting.event else { return [] }
             switch meeting.primary {
             case .join(let action):
-                return [TranscriberDetailPaneAction(title: action.buttonLabel, symbol: .microphone, kind: .primary) {
+                return [TranscriberDetailPaneAction(title: action.buttonLabel, symbol: .microphone, kind: .secondary) {
                     onJoin(event, action)
                 }]
             case .addToMeetings:
-                return [TranscriberDetailPaneAction(title: CalendarCopy.DetailPane.addToMeetings, symbol: .plus, kind: .primary) {
+                return [TranscriberDetailPaneAction(title: CalendarCopy.DetailPane.addToMeetings, symbol: .plus, kind: .secondary) {
                     onAdd(event)
                 }]
             case .openMeeting, .none:
@@ -152,12 +161,12 @@ struct CalendarDetailPaneView: View {
             }
         }
         guard let meetingID = meeting.meetingID else { return [] }
-        // The short title stands beside Play at the side panel width, where the full words do
-        // not fit whole. The day cards read Open as well.
-        var actions = [TranscriberDetailPaneAction(title: CalendarCopy.DetailPane.open, symbol: .arrowSquareOut, kind: .primary) {
+        // The full words stand beside Play at the pane width, where the short word alone
+        // would name a different action than the meeting page offers.
+        var actions = [TranscriberDetailPaneAction(title: CalendarCopy.Page.openMeeting, symbol: .arrowSquareOut, kind: .secondary) {
             onOpenMeeting(meetingID)
         }]
-        // A recording that is gone earns no Play button, so the foot never promises sound
+        // A recording that is gone earns no Play button, so the head never promises sound
         // the file cannot give.
         if meeting.recordingPath != nil {
             let playing = playingMeetingID == meetingID
@@ -167,126 +176,5 @@ struct CalendarDetailPaneView: View {
                 kind: .secondary) { onPlay(meeting) })
         }
         return actions
-    }
-
-    // MARK: - 3. DAY FORM
-    private func dayPane(_ pane: CalendarDayPaneData) -> some View {
-        TranscriberDetailPane(
-            title: pane.day.formatted(.dateTime.weekday(.wide).day().month(.wide)),
-            facts: pane.factsLine.isEmpty ? nil : pane.factsLine,
-            actions: dayActions(pane),
-            onClose: onClose,
-            titleFont: TranscriberTheme.title2Semibold(),
-            titleSize: 20,
-            content: {
-                if pane.isEmpty {
-                    Text(CalendarCopy.Shared.nothingOnThisDay)
-                        .font(TranscriberTheme.body())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                } else {
-                    if !pane.recorded.isEmpty {
-                        TranscriberDetailSection(title: CalendarCopy.DetailPane.recorded) {
-                            dayRows(pane.recorded)
-                        }
-                    }
-                    if !pane.upcoming.isEmpty {
-                        TranscriberDetailSection(title: CalendarCopy.DetailPane.toCome) {
-                            dayRows(pane.upcoming)
-                        }
-                    }
-                }
-            },
-            empty: { EmptyView() })
-    }
-
-    private func dayRows(_ rows: [CalendarPaneRow]) -> some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            ForEach(rows) { row in
-                dayRow(row)
-            }
-        }
-    }
-
-    private func dayRow(_ row: CalendarPaneRow) -> some View {
-        // One meeting of the day as a card, with the fill and edge the day cards draw. A
-        // meeting still to come takes the upcoming wash and leading edge over the fill.
-        TranscriberCard(
-            style: .inset, inset: TranscriberTheme.spacing8,
-            fill: TranscriberTheme.surfacePrimary, border: TranscriberTheme.listBorder,
-            accentSheen: row.isUpcoming
-                ? LinearGradient(colors: [TranscriberTheme.upcoming.opacity(TranscriberTheme.upcomingWash),
-                                          TranscriberTheme.upcoming.opacity(TranscriberTheme.upcomingWash)],
-                                 startPoint: .top, endPoint: .bottom)
-                : nil) {
-            HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
-                Text(CalendarPageModel.clockLabel(row.start, calendar: calendar))
-                    .font(TranscriberTheme.metadata())
-                    .monospacedDigit()
-                    .foregroundStyle(row.isUpcoming ? TranscriberTheme.upcoming : TranscriberTheme.textPrimary)
-                    .frame(minWidth: rem(CalendarPageMetrics.blockTimeWidth), alignment: .trailing)
-                    .fixedSize(horizontal: true, vertical: false)
-                    .lineLimit(1)
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-                    Text(row.title)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .help(row.title)
-                    HStack(spacing: TranscriberTheme.spacing4) {
-                        Text(CalendarPageModel.durationLabel(seconds: row.duration))
-                            .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textTertiary)
-                            .lineLimit(1)
-                        if let startsIn = row.startsIn {
-                            // The soon words shrink to fit beside the faces instead of cutting.
-                            Text(CalendarCopy.DetailPane.startsIn(startsIn))
-                                .font(TranscriberTheme.caption())
-                                .foregroundStyle(TranscriberTheme.upcoming)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.75)
-                        }
-                        Spacer(minLength: 0)
-                        if !row.attendees.isEmpty {
-                            TranscriberDecorativeAvatarStack(names: row.attendees)
-                                .fixedSize()
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .overlay(alignment: .leading) {
-            if row.isUpcoming {
-                Rectangle()
-                    .fill(TranscriberTheme.upcoming)
-                    .frame(width: rem(CalendarPageMetrics.upcomingEdgeWidth))
-                    .accessibilityHidden(true)
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: TranscriberCardStyle.inset.radius))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(CalendarCopy.DetailPane.rowLabel(
-            title: row.title,
-            time: CalendarPageModel.clockLabel(row.start, calendar: calendar),
-            duration: CalendarPageModel.durationLabel(seconds: row.duration),
-            startsIn: row.startsIn))
-    }
-
-    private func dayActions(_ pane: CalendarDayPaneData) -> [TranscriberDetailPaneAction] {
-        guard let event = pane.nextEvent else { return [] }
-        switch pane.nextPrimary {
-        case .join(let action):
-            return [TranscriberDetailPaneAction(title: action.buttonLabel, symbol: .microphone, kind: .primary) {
-                onJoin(event, action)
-            }]
-        case .addToMeetings:
-            return [TranscriberDetailPaneAction(title: CalendarCopy.DetailPane.addToMeetings, symbol: .plus, kind: .primary) {
-                onAdd(event)
-            }]
-        case .openMeeting, .none:
-            return []
-        }
     }
 }

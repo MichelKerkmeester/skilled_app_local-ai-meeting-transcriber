@@ -99,7 +99,52 @@ Template export writes a versioned JSON object:
 
 The `skeleton` and `description` keys are omitted when nil. Import accepts this v2 object, the legacy bare array of `{name, prompt, icon}` entries, and the app config shape `{ "custom_meeting_templates": [...] }`. A file with a version above 2 is refused with a newer-version message. Import merges by trimmed lowercased name, preserves existing ids and names, and updates an entry when its prompt, skeleton, icon or description differs. An entry without an `icon` or a `description` keeps the one the template already has; an entry whose skeleton fails placeholder validation is skipped and counted.
 
-To change or restore them, with Skilled Transcriber closed:
+### Making a template through the command line
+
+Make a template through the command line when the operator asks for a new note shape, or for a change to one of your own templates, and the shape can be said as instructions plus sections. Do not use it for Meeting or Daily: those two are the operator's own templates, and they are never renamed, rewritten or deleted through it. A change that needs a layout with codes, a picture the page must show first, or a template somebody is editing in the open app belongs in the Templates page instead.
+
+The input is one JSON object with a `name`, the `instructions` for the whole note and a `sections` list. Each section holds `kind`, `heading`, `instruction`, `form` and `length`. The kinds are `summary`, `action-items`, `decisions`, `questions`, `quotes`, `numbers`, `per-person`, `timeline` and `blank` for a heading of your own. The forms are `text`, `bullets` and `checklist`, with the kind giving the default when the form is left out. The lengths are `one-line`, `a-few-lines`, `short`, `long` and `as-needed`. The command line writes the instruction into the section in its form and writes a length other than as-needed into the instruction as one plain sentence, so say in the instruction itself what holds for every meeting.
+
+Always check first. Check names every fault with its place in the input and stores nothing.
+
+```text
+transcriber-cli templates check --file weekly.json
+```
+
+A worked example, from the invented request: "Make me a weekly client update. Start with progress, then what was decided, then the open questions, and end with next steps as tasks with owners."
+
+```json
+{
+  "name": "Weekly client update",
+  "instructions": "Write a short update for the client. Use plain language.",
+  "sections": [
+    { "kind": "summary", "heading": "Progress", "instruction": "Summarize what changed for the client this week.", "form": "text", "length": "a-few-lines" },
+    { "kind": "decisions", "heading": "Decisions", "instruction": "List what the team agreed on.", "form": "bullets", "length": "as-needed" },
+    { "kind": "questions", "heading": "Open questions", "instruction": "List questions that still need an answer.", "form": "bullets", "length": "as-needed" },
+    { "kind": "action-items", "heading": "Next steps", "instruction": "List each task with its owner and due date.", "form": "checklist", "length": "one-line" }
+  ]
+}
+```
+
+```text
+transcriber-cli templates check --file weekly.json
+transcriber-cli templates create --file weekly.json --yes
+transcriber-cli templates get "Weekly client update" --json
+```
+
+Create refuses a name that already stands, built-in names included. Without `--yes` create and update print what would happen and write nothing, so the confirmation command is the write to run on the operator's yes for that change. With `--yes` the running app applies the template through the relay the settings command uses, and the Templates page shows it at once as blocks. A template being edited in the app is refused with that said in the message, so save or cancel the edit there first, then run the command again. With the app closed the command writes `config.json` with a dated backup and reads it back.
+
+Update changes one of your own templates by name or id and keeps a copy of the old version beside the config in `templates-backups/`. The answer names that copy, so report where it stands.
+
+```text
+transcriber-cli templates update "Weekly client update" --file weekly.json --yes
+```
+
+There is no delete on the command line. Deleting a template stays in the Templates page, where it asks first. Making a template the default for new meetings stays a choice of the person and needs `--set-default` on create or update. Without it the default does not move.
+
+A template the command line made carries `origin` `commandLine` and the date it was made in the config. The Templates page says Made with AI with that date beside the name. An older build reads the template without the mark. `list` stands in the page order, your own templates first with Meeting and Daily first, then the built-in ones. `get` shows the stored words and the sections as heading, instruction and form. All five commands take `--json`.
+
+To change or restore them by hand, with Skilled Transcriber closed:
 1. Copy `config.json` to `config-backup-<date>.json`.
 2. Replace the matching entries of `custom_meeting_templates` (keyed by `id`) and, when needed, `default_meeting_template_id`. Leave every other key untouched.
 3. Write to a temporary file, parse it back, then move it over `config.json` and keep mode `600`.

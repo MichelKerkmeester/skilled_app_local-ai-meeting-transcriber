@@ -59,6 +59,29 @@ enum InsightsStateShots {
             insights("21ad-insights-cards-menu-150", "The Actions panel with every card marked at 150 percent zoom",
                      snapshot: figures(), zoom: .percent150, size: NSSize(width: 1225, height: 1000),
                      opensCardsMenu: true),
+            insights("insights-cards-panel", "The Cards panel over the page, every real card in its group with a picture and a switch",
+                     snapshot: figures(), size: NSSize(width: 1120, height: 660), achievements: largeAchievements(),
+                     cardsPanel: InsightsCardsPanelRestingState(open: true, hovered: .dailyActivity)),
+            insights("insights-cards-panel-150", "The Cards panel at 150 percent zoom",
+                     snapshot: figures(), zoom: .percent150, size: NSSize(width: 1120, height: 660),
+                     achievements: largeAchievements(),
+                     cardsPanel: InsightsCardsPanelRestingState(open: true, hovered: .dailyActivity)),
+            insights("insights-cards-search", "The Cards panel searched for words, with the matching cards in their groups",
+                     snapshot: figures(), size: NSSize(width: 1120, height: 660), achievements: largeAchievements(),
+                     cardsPanel: InsightsCardsPanelRestingState(open: true, query: "words")),
+            insights("insights-cards-panel-no-match", "The Cards panel searched without a match, with its empty message",
+                     snapshot: figures(), size: NSSize(width: 1120, height: 660), achievements: largeAchievements(),
+                     cardsPanel: InsightsCardsPanelRestingState(open: true, query: "zzzz")),
+            insights("insights-cards-panel-header-hover", "The Cards panel with the pointer on Reset in its header",
+                     snapshot: figures(), size: NSSize(width: 1120, height: 660), achievements: largeAchievements(),
+                     hiddenCards: [.words],
+                     cardsPanel: InsightsCardsPanelRestingState(open: true, headerHover: .reset)),
+            insights("insights-cards-panel-wide", "The Cards panel in a window 1920 points wide",
+                     snapshot: figures(), size: NSSize(width: 1920, height: 1080), achievements: largeAchievements(),
+                     cardsPanel: InsightsCardsPanelRestingState(open: true, hovered: .dailyActivity)),
+            insights("insights-cards-panel-small", "The Cards panel in the smallest window, taking the whole column",
+                     snapshot: figures(), size: NSSize(width: 520, height: 760), achievements: largeAchievements(),
+                     cardsPanel: InsightsCardsPanelRestingState(open: true)),
             insights("21ae-insights-card-drag", "Daily activity mid-drag with its offset and the drop mark on Dictation streaks",
                      snapshot: figures(), size: stacked,
                      restingDrag: InsightsDragRestingState(
@@ -99,6 +122,11 @@ enum InsightsStateShots {
         let people = InsightsRankingRoute(segment: .people, selected: "jordan")
         return [
             drawn("insights-1", "The story, the four figures and Daily activity beside the ranking"),
+            drawnZoomed("insights-1-150", "The overview at 150 percent zoom", zoom: .percent150),
+            drawn("insights-1-small", "The overview in the smallest window", size: NSSize(width: 520, height: 760)),
+            drawn("insights-cards-panel-window", "The Cards panel in the whole window, over the page beside the side nav",
+                  cardsPanel: InsightsCardsPanelRestingState(open: true, hovered: .dailyActivity),
+                  size: NSSize(width: 1440, height: 900)),
             drawn("insights-2", "The ranking page with one person chosen", route: people),
             // Without Daily activity the ranking and the streaks share the first row, as the drawing has them.
             drawn("insights-3", "Further down: the ranking beside the streaks, then apps, types and words",
@@ -133,6 +161,7 @@ enum InsightsStateShots {
     private static func drawn(_ name: String, _ state: String, route: InsightsRankingRoute? = nil,
                               hidden: [InsightsCard] = [], shown: [InsightsCard] = [], section: InsightsSection = .words,
                               folded: Bool = false, source: InsightsRankingSource? = nil,
+                              cardsPanel: InsightsCardsPanelRestingState? = nil,
                               size: NSSize = NSSize(width: 1120, height: 660)) -> Shot {
         let notes = ["## Action items\n" + (0..<9).map { "- [\($0 < 7 ? "x" : " ")] Follow up \($0) {owner=Jordan Vale}" }.joined(separator: "\n")]
         return Shot(name: name, state: state, size: size, prepare: { fixture in
@@ -146,8 +175,17 @@ enum InsightsStateShots {
             for card in shown { layout = layout.showing(card) }
             store.save(layout)
             fixture.controller.insightsRender = InsightsRenderState(source: source ?? rankingSource(), notes: notes,
-                                                                    route: route, layoutStore: store, storyFolded: folded)
+                                                                    route: route, layoutStore: store, storyFolded: folded,
+                                                                    cardsPanel: cardsPanel)
         }, view: { fixture in fixture.dashboard })
+    }
+
+    private static func drawnZoomed(_ name: String, _ state: String, zoom: TranscriberZoomStep,
+                                    size: NSSize = NSSize(width: 1120, height: 660)) -> Shot {
+        var shot = drawn(name, state, size: size)
+        shot.zoom = zoom
+        shot.scalesHeightWithZoom = true
+        return shot
     }
 
     private static func loading(_ name: String, _ state: String) -> Shot {
@@ -366,14 +404,15 @@ enum InsightsStateShots {
                                  restingCardHover: InsightsCard? = nil,
                                  restingDrag: InsightsDragRestingState? = nil,
                                  hiddenCards: [InsightsCard] = [],
-                                 opensCardsMenu: Bool = false) -> Shot {
+                                 opensCardsMenu: Bool = false,
+                                 cardsPanel: InsightsCardsPanelRestingState? = nil) -> Shot {
         let store = preferenceStore(named: name, hidden: hiddenCards)
         var shot = Shot(name: name, state: state, size: size, view: { _ in
             AnyView(InsightsView(initialSection: .words, achievements: achievements,
                                  loadSnapshot: { _ in snapshot }, loadCuriosity: { _, _ in nil },
                                  onBack: {}, restingOpenBreakdowns: open, restingRange: restingRange,
                                  restingInteraction: resting, restingCardHover: restingCardHover,
-                                 restingDrag: restingDrag,
+                                 restingCardsPanel: cardsPanel, restingDrag: restingDrag,
                                  clock: { InsightsBoardFixture.now }, layoutStore: store)
                 .background(TranscriberTheme.backgroundBase))
         })

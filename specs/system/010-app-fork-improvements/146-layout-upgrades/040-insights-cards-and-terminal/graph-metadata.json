@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/040-insights-cards-and-terminal",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/040-insights-cards-and-terminal",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "insights cards panel",
+      "insights cards panel plan",
+      "insights cards panel tasks",
+      "insights cards panel acceptance criteria",
+      "insights cards panel goal",
+      "insights cards panel implementation summary"
+    ],
+    "key_topics": [
+      "insights",
+      "cards",
+      "panel",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "opens",
+      "menu"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/insights-card-editing.swift",
+      "app/native/sources/native-app/insights-view.swift",
+      "app/native/sources/native-app/insights-copy.swift",
+      "app/native/sources/native-app/agent-terminal-start-policy.swift",
+      "app/native/sources/native-app/design-system/organisms/sidebar-view.swift",
+      "app/native/sources/native-app/terminal-page-view.swift",
+      "app/native/sources/native-app/terminal-copy.swift",
+      "app/native/tests/transcriber-tests/insights-card-layout-tests.swift",
+      "app/native/tests/transcriber-tests/agent-terminal-guardrail-tests.swift",
+      "app/native/tests/transcriber-tests/insights-state-shots.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+      "app/feature-catalog/search-and-insights/insights.md"
+    ],
+    "entities": [],
+    "causal_summary": "Cards opens a menu with plain rows",
+    "created_at": "2026-12-27T00:00:00Z",
+    "last_save_at": "2026-12-27T16:52:38.734Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:3c1a0453947d1a824757a639b62b4d311727e660b7494e5f4e0c9cd8287be13e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "af04f7250aa61efb806769ba7a5b94a58016a9f73f99aa0eb1c75d0ee77d1ea9",
+      "plan.md": "088abd78d0b3db1992e28207dc783a7f20a316b56a240cf830c6adfad9d80087",
+      "tasks.md": "20895f6fee44de481fd792df975346b783509d9212268a5d1a812b7e43fbe1ef",
+      "implementation-summary.md": "7d8a5ab38ae318d81e5c6d59fe3d82a8d51614122a04dbd4a1db06379b06b1d7"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

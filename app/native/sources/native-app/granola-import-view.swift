@@ -69,7 +69,7 @@ struct GranolaImportPreviewState {
 struct GranolaImportView: View {
     let controller: TranscriberController
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.zoomPresentingContentSize) private var presentingContentSize
+    @PresentingWindowSize private var presentingContentSize
     @State private var choosingFiles = false
     @State private var records: [GranolaImportRecord]
     @State private var busy: Bool

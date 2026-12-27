@@ -41,8 +41,9 @@ enum DashboardSidebarFocus: Hashable {
 @Observable
 final class DashboardSidebarPresentation {
     /// The window mode last reported by the layout. A window starts regular until its first
-    /// layout reports the width.
-    private(set) var mode: DashboardSidebarMode = .regular
+    /// layout reports the width. The width pass draws the next mode before this catch-up write.
+    /// Style readers use the revision below, so an equal form does not wake them.
+    @ObservationIgnored private(set) var mode: DashboardSidebarMode = .regular
     /// The user's own collapse choice in regular mode. Compact transitions never write it.
     private(set) var isWideCollapsed = false
     /// True while the compact overlay is open. Always false in regular mode.
@@ -56,6 +57,9 @@ final class DashboardSidebarPresentation {
     /// Counts the openings. An overlay reopened while it still slides out would otherwise keep the
     /// leaving view, which never appears again and so never takes the keyboard.
     private(set) var overlayOpenings = 0
+    /// Tells style readers that an action changed the form. A mode catch-up that keeps the same
+    /// form leaves this unchanged, so those readers do no new work.
+    private var styleRevision = 0
     /// Folders the person folded in the sidebar's tree, and whether the tree itself is open. They
     /// live here because the column is drawn anew each time the window changes its form.
     var foldedFolderIDs: Set<Int64> = []
@@ -63,14 +67,56 @@ final class DashboardSidebarPresentation {
     /// Runs right before the overlay opens, while the page still holds the keyboard.
     @ObservationIgnored var overlayWillOpen: () -> Void = {}
 
+    /// Starts from a given state. Tests use this to check every input to the drawing rule.
+    init(
+        mode: DashboardSidebarMode = .regular,
+        isWideCollapsed: Bool = false,
+        isOverlayOpen: Bool = false
+    ) {
+        self.mode = mode
+        self.isWideCollapsed = isWideCollapsed
+        self.isOverlayOpen = isOverlayOpen
+    }
+
     /// How the layout draws the sidebar now.
     var style: DashboardSidebarPresentationStyle {
+        _ = styleRevision
         switch mode {
         case .regular:
             return isWideCollapsed ? .rail : .inline
         case .compact:
             return isOverlayOpen ? .overlay : .rail
         }
+    }
+
+    /// The form to draw for the width reported in this pass. Nil keeps the model-driven behavior
+    /// for hosts that do not report a width. The form is computed from the mode the catch-up will
+    /// reach and the choices that decide it, never from the observed style, so a layout that draws
+    /// from this answer is not woken again when the catch-up writes the mode.
+    func drawnStyle(isCompact: Bool?) -> DashboardSidebarPresentationStyle {
+        let effective: DashboardSidebarMode = isCompact.map { $0 ? .compact : .regular } ?? mode
+        switch effective {
+        case .regular:
+            return isWideCollapsed ? .rail : .inline
+        case .compact:
+            // A catch-up into compact closes the overlay, so its form is the rail. Only a page
+            // already compact keeps an open overlay. The overlay value is read in the catch-up
+            // branch too, so the first toggle in the new mode, which writes it, wakes the layout
+            // that drew the rail.
+            guard effective == mode else {
+                _ = isOverlayOpen
+                return .rail
+            }
+            return isOverlayOpen ? .overlay : .rail
+        }
+    }
+
+    /// Publishes one change when an action alters the form. Equal forms stay quiet during catch-up.
+    private func changingStyle(_ change: () -> Void) {
+        let previous = style
+        change()
+        guard style != previous else { return }
+        styleRevision += 1
     }
 
     var overlayState: DashboardSidebarOverlayState {
@@ -93,19 +139,23 @@ final class DashboardSidebarPresentation {
     func update(isCompact: Bool) {
         let next: DashboardSidebarMode = isCompact ? .compact : .regular
         guard next != mode else { return }
-        mode = next
-        isOverlayOpen = false
-        returnsFocusToToggle = false
+        changingStyle {
+            mode = next
+            if isOverlayOpen { isOverlayOpen = false }
+            if returnsFocusToToggle { returnsFocusToToggle = false }
+        }
     }
 
     /// Records whether the layout hides the whole sidebar. Hiding it closes the overlay, so an
     /// overlay can never be open behind a layout that does not draw it.
     func update(isHidden: Bool) {
         guard isHidden != isHiddenByLayout else { return }
-        isHiddenByLayout = isHidden
-        if isHidden {
-            isOverlayOpen = false
-            returnsFocusToToggle = false
+        changingStyle {
+            isHiddenByLayout = isHidden
+            if isHidden {
+                if isOverlayOpen { isOverlayOpen = false }
+                if returnsFocusToToggle { returnsFocusToToggle = false }
+            }
         }
     }
 
@@ -121,7 +171,7 @@ final class DashboardSidebarPresentation {
         guard canToggle else { return }
         switch mode {
         case .regular:
-            isWideCollapsed.toggle()
+            changingStyle { isWideCollapsed.toggle() }
         case .compact:
             if isOverlayOpen {
                 closeOverlay()
@@ -134,9 +184,11 @@ final class DashboardSidebarPresentation {
     func openOverlay() {
         guard mode == .compact, canToggle else { return }
         if !isOverlayOpen { overlayWillOpen() }
-        isOverlayOpen = true
-        overlayOpenings += 1
-        returnsFocusToToggle = true
+        changingStyle {
+            if !isOverlayOpen { isOverlayOpen = true }
+            overlayOpenings += 1
+            if !returnsFocusToToggle { returnsFocusToToggle = true }
+        }
     }
 
     /// Whether the rail that just appeared takes the keyboard, which it does once for a close.
@@ -147,27 +199,31 @@ final class DashboardSidebarPresentation {
     }
 
     func closeOverlay() {
-        isOverlayOpen = false
+        changingStyle {
+            if isOverlayOpen { isOverlayOpen = false }
+        }
     }
 
     /// An interaction outside the overlay closes it. Regular mode and the remembered choice are
     /// untouched.
     func outsideInteraction() {
         guard mode == .compact else { return }
-        isOverlayOpen = false
+        closeOverlay()
     }
 
     /// Escape closes the compact overlay.
     func escapePressed() {
         guard mode == .compact else { return }
-        isOverlayOpen = false
+        closeOverlay()
     }
 
     /// Choosing a destination in the compact overlay closes it before the destination opens.
     func destinationChosen() {
         guard mode == .compact else { return }
-        returnsFocusToToggle = false
-        isOverlayOpen = false
+        changingStyle {
+            if returnsFocusToToggle { returnsFocusToToggle = false }
+            if isOverlayOpen { isOverlayOpen = false }
+        }
     }
 }
 

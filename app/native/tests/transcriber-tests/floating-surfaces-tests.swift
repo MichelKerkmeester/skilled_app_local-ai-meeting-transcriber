@@ -512,12 +512,8 @@ struct FloatingSurfacesTests {
         #expect(RecordingIndicatorStyle.classic.description == "A compact floating capsule.")
         #expect(RecordingIndicatorStyle.minimal.title == "Minimal")
         #expect(RecordingIndicatorStyle.notch.description == "Activity around your camera notch.")
-        #expect(RecordingIndicatorStyleMetrics.rowHeight == 166)
-        #expect(RecordingIndicatorStyleMetrics.rowRadius == 12)
         #expect(RecordingIndicatorStyleMetrics.previewFieldSize == CGSize(width: 150, height: 124))
         #expect(RecordingIndicatorStyleMetrics.previewSpacing == 12)
-        #expect(RecordingIndicatorStyleMetrics.labelColumnWidth == 160)
-        #expect(RecordingIndicatorStyleMetrics.selectedBorderWidth == 2)
         // The housing stands inside the menu bar strip and the listening bar is wider than both.
         #expect(RecordingIndicatorStyleMetrics.housingSize.height < RecordingIndicatorStyleMetrics.menuBarHeight)
         #expect(RecordingIndicatorStyleMetrics.notchBarSize.width > RecordingIndicatorStyleMetrics.housingSize.width)

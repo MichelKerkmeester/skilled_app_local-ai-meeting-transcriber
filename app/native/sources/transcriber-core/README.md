@@ -39,6 +39,7 @@ transcriber-core/
 +-- meeting-chat-retrieval.swift      # Passage search for chat answers
 +-- global-search-index.swift         # Index over saved records
 +-- global-search-match-text.swift    # Match counts and excerpt sentences
++-- notes-divider-line.swift          # Lines that only divide a note
 +-- model-download-coordinator.swift  # Resumable model downloads
 +-- managed-asr-model-downloads.swift # ASR model plans and downloads
 +-- credential-vault.swift            # Keychain credential storage
@@ -75,6 +76,7 @@ The tree shows the main entries. The folder holds more files than it lists.
 | `global-search-index.swift` | `GlobalSearchIndex` keeps `global_search_documents` and its full-text index `global_search_fts` over saved records. |
 | `global-search-service.swift` | `GlobalSearchService` searches the index over saved records and collects `unavailableKinds`. A search page returns before its counts, and `summarized` adds each result's match count and excerpt sentence from one index read in a second pass. |
 | `global-search-match-text.swift` | `GlobalSearchMatchText` reads the match marks of FTS5 `highlight` into a `GlobalSearchMatchSummary`: how often a search matches in one item, without its attendee lines, and the notes or transcript sentence that holds the match. `GlobalSearchIndex.matchSummaries` runs that read for one page of results. |
+| `notes-divider-line.swift` | `NotesDividerLine` says whether a line only divides the text around it. Short plain text drops such a line. A line that holds words beside its marks is no divider. |
 | `model-download-coordinator.swift` | `ModelDownloadCoordinator` installs the files of a `ModelDownloadManifest` and reports `ModelDownloadProgress`. |
 | `managed-asr-model-downloads.swift` | `ManagedASRModelPlan` checks local artifacts and `ManagedASRModelDownloader` fetches a plan. |
 | `hugging-face-model-manifest-resolver.swift` | `HuggingFaceModelManifestResolver` turns a repository tree into a `ModelDownloadManifest`. |

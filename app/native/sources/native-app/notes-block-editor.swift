@@ -366,6 +366,46 @@ struct NotesBlockFirstLine: Equatable {
     let middle: CGFloat
 }
 
+/// Finds the block of a text range. One index serves every fragment of a measure pass, because a
+/// walk over all blocks for each fragment costs the square of the note.
+struct NotesBlockRangeIndex {
+    private let entries: [(id: UUID, range: NSRange)]
+    /// Only ranges that follow each other can be searched by halves.
+    private let isSearchable: Bool
+
+    init(blocks: [NotesBlock], ranges: [UUID: NSRange]) {
+        let places = Dictionary(blocks.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { first, _ in first })
+        entries = ranges.map { (id: $0.key, range: $0.value) }.sorted {
+            ($0.range.location, places[$0.id] ?? .max) < ($1.range.location, places[$1.id] ?? .max)
+        }
+        isSearchable = zip(entries, entries.dropFirst()).allSatisfy { NSMaxRange($0.range) <= $1.range.location }
+    }
+
+    /// The first block with words in the range. Only when there is none, an empty block that stands
+    /// inside it or at one of its edges answers.
+    func blockID(forCharacterRange range: NSRange) -> UUID? {
+        let end = NSMaxRange(range)
+        var start = 0
+        if isSearchable {
+            var high = entries.count
+            while start < high {
+                let middle = start + (high - start) / 2
+                if NSMaxRange(entries[middle].range) < range.location { start = middle + 1 } else { high = middle }
+            }
+        }
+        var empty: UUID?
+        for entry in entries[start...] {
+            if entry.range.location > end { break }
+            if entry.range.length == 0 {
+                if empty == nil, entry.range.location >= range.location { empty = entry.id }
+            } else if NSIntersectionRange(entry.range, range).length > 0 {
+                return entry.id
+            }
+        }
+        return empty
+    }
+}
+
 @MainActor
 final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     let contentStorage: NSTextContentStorage
@@ -1862,12 +1902,13 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         var lineMiddles: [UUID: [CGFloat]] = [:]
         var laidOut: CGFloat = 0
         let documentStart = manager.documentRange.location
+        let blockIndex = NotesBlockRangeIndex(blocks: page.visibleBlocks, ranges: page.blockRanges)
         manager.enumerateTextLayoutFragments(from: documentStart, options: [.ensuresLayout]) { fragment in
             laidOut = max(laidOut, fragment.layoutFragmentFrame.maxY)
             let start = manager.offset(from: documentStart, to: fragment.rangeInElement.location)
             let length = manager.offset(from: fragment.rangeInElement.location, to: fragment.rangeInElement.endLocation)
             let fragmentRange = NSRange(location: start, length: length)
-            if let id = blockID(forCharacterRange: fragmentRange) {
+            if let id = blockIndex.blockID(forCharacterRange: fragmentRange) {
                 var frame = fragment.layoutFragmentFrame
                 frame.origin.x += origin.x
                 frame.origin.y += origin.y - textView.scrolledPast
@@ -2044,16 +2085,6 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         return CGRect(x: 0, y: box.minY - above, width: textContainer.size.width, height: bottom + below - box.minY + above)
     }
 
-    private func blockID(forCharacterRange range: NSRange) -> UUID? {
-        for (id, displayRange) in page.blockRanges where displayRange.length > 0 {
-            if NSIntersectionRange(displayRange, range).length > 0 { return id }
-        }
-        for (id, displayRange) in page.blockRanges where displayRange.length == 0 {
-            if range.location <= displayRange.location, displayRange.location <= NSMaxRange(range) { return id }
-        }
-        return nil
-    }
-
     func measureLayoutMilliseconds() -> Double {
         let start = CFAbsoluteTimeGetCurrent()
         if let manager = textView.textLayoutManager {
@@ -2201,7 +2232,9 @@ enum NotesEditorTableScrollLogic {
 
 @MainActor
 final class NotesBlockEditorSession: ObservableObject {
-    @Published var document: NotesBlockDocument
+    @Published var document: NotesBlockDocument {
+        didSet { drawnBlocks.keep(blocksOf: document) }
+    }
     @Published var selectedRange = NSRange(location: 0, length: 0)
     @Published var selectedBlockID: UUID?
     /// Frames and width arrive together. Readers of the overlay use this value rather than a
@@ -2264,9 +2297,10 @@ final class NotesBlockEditorSession: ObservableObject {
     private var tableNaturalWidths: [UUID: CGFloat] = [:]
 
     let controller: NotesBlockEditorController
+    let drawnBlocks = NotesDrawnBlockCache()
     let suggestionModel: NotesSuggestionModel
     var config: AppConfig
-    var people: [String] = []
+    @Published var people: [String] = []
     var referenceDate = Date()
     /// The time now. It is asked at the press, because the page is not drawn again each second.
     var playheadSeconds: () -> Int = { 0 }
@@ -3129,6 +3163,9 @@ struct NotesBlockEditor: View {
     var layout: NotesLayoutDocument? = nil
     /// True while the page around the editor scrolls as a whole, and the editor shows all of its text.
     var scrollsWithPage = false
+    /// Whether the overlay draws every row or only those near the visible part. Nil leaves the choice
+    /// to the way the person works: every row for assistive access, which reaches past the edge.
+    var drawsAllDecorationRows: Bool?
     var config: AppConfig = AppConfig()
     var onMarkdownChange: (String) -> Void = { _ in }
     var onSeek: (Int) -> Void = { _ in }
@@ -3139,7 +3176,13 @@ struct NotesBlockEditor: View {
     var onMessage: (String) -> Void = { _ in }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityVoiceOverEnabled) private var accessibilityVoiceOverEnabled
+    @Environment(\.accessibilitySwitchControlEnabled) private var accessibilitySwitchControlEnabled
     @StateObject private var session: NotesBlockEditorSession
+    @State private var decorationRowCache = NotesDecorationRowCache()
+    /// The setting changes in another app, so the return to this one draws the overlay again.
+    @State private var hasFullKeyboardAccess = NSApp?.isFullKeyboardAccessEnabled == true
     @State private var didApplyRender = false
     /// The heading block last told to the page, so a layout pass that moves nothing tells nothing.
     @State private var reportedOutlineBlock: Int? = nil
@@ -3162,6 +3205,7 @@ struct NotesBlockEditor: View {
          renderState: NotesEditorRenderState? = nil,
          layout: NotesLayoutDocument? = nil,
          scrollsWithPage: Bool = false,
+         drawsAllDecorationRows: Bool? = nil,
          config: AppConfig = AppConfig(),
          onMarkdownChange: @escaping (String) -> Void = { _ in },
          onSeek: @escaping (Int) -> Void = { _ in },
@@ -3189,6 +3233,7 @@ struct NotesBlockEditor: View {
         self.renderState = renderState
         self.layout = layout
         self.scrollsWithPage = scrollsWithPage
+        self.drawsAllDecorationRows = drawsAllDecorationRows
         self.config = config
         self.onMarkdownChange = onMarkdownChange
         self.onSeek = onSeek
@@ -3259,6 +3304,10 @@ struct NotesBlockEditor: View {
         }
         .onChange(of: scrollsWithPage, initial: true) { _, scrolls in
             session.controller.scrollsWithPage = scrolls
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            let isOn = NSApp?.isFullKeyboardAccessEnabled == true
+            if hasFullKeyboardAccess != isOn { hasFullKeyboardAccess = isOn }
         }
         .onDisappear {
             // Text an input method is still composing belongs to the layout that is leaving.
@@ -3624,7 +3673,33 @@ struct NotesBlockEditor: View {
         let frames = geometry.frames
         let numbers = NotesEditorLayout.numbers(in: blocks)
         let ruleTargets = NotesEditorLayout.ruleTargets(in: blocks)
-        let rows = decorationRows(blocks: blocks, numbers: numbers, geometry: geometry)
+        let allRows = decorationRows(blocks: blocks, numbers: numbers, geometry: geometry)
+        // Read the system values during every overlay pass, so a change affects an open editor.
+        let hasAssistiveAccess = accessibilityVoiceOverEnabled || accessibilitySwitchControlEnabled
+            || hasFullKeyboardAccess || NSApp?.isFullKeyboardAccessEnabled == true
+        let drawsAllRows = isReadOnly || layout != nil || scrollsWithPage
+            || (drawsAllDecorationRows ?? hasAssistiveAccess)
+        var requiredBlockIDs: Set<UUID> = []
+        let activeIDs: [UUID?] = [
+            session.panel?.blockID, session.slashBlockID, session.dragPreviewBlockID,
+            session.dragTargetBlockID, session.hoveredBlockID, session.focusedBlockID,
+            session.selectedBlockID, caretBlockID, session.suggestionModel.anchorBlockID,
+        ]
+        requiredBlockIDs.formUnion(activeIDs.compactMap { $0 })
+        if let renderState {
+            for index in renderState.forcedControlIndices where blocks.indices.contains(index) {
+                requiredBlockIDs.insert(blocks[index].id)
+            }
+        }
+        // A block of an earlier note, or one without a place, has no row that could be kept.
+        requiredBlockIDs.formIntersection(allRows.map(\.input.blockID))
+        let selection = NotesDecorationRowSelectionLogic.choose(
+            rows: allRows, frames: frames, ruleTargets: ruleTargets, blockBottoms: geometry.blockBottoms,
+            clipHeight: height, last: decorationRowCache.selection, requiredBlockIDs: requiredBlockIDs,
+            drawsAllRows: drawsAllRows)
+        decorationRowCache.selection = selection
+        let selectedIDs = Set(selection.rowIDs)
+        let rows = allRows.filter { selectedIDs.contains($0.input.blockID) }
         return ZStack(alignment: .topLeading) {
             ZStack(alignment: .topLeading) {
                 NotesDecorationLayout(geometry: geometry, width: width, clipHeight: height,
@@ -3956,110 +4031,41 @@ struct NotesBlockEditor: View {
         .fixedSize()
     }
 
-    /// Markdown the editor does not edit in place, drawn as the rest of the app draws it. In a
-    /// layout document its fixed words take the secondary ink, as the lines around them do.
-    private func drawnMarkdown(_ markdown: String) -> some View {
-        TranscriberMarkdownResponse(markdown, inlineContent: drawnPlaceholders)
-            .font(TranscriberTheme.reading())
-            .foregroundStyle(layout != nil ? TranscriberTheme.textSecondary : TranscriberTheme.textReading)
-            .chatTheme(TranscriberTheme.metrics.chatElements)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// The table a drawn table block holds, parsed from its source as the shared renderer parses it.
-    private func drawnTable(_ block: NotesBlock) -> TranscriberMarkdownTable? {
-        for located in TranscriberMarkdownLayout.cachedBlocks(block.sourceLines) {
-            if case .table(let table) = located.block { return table }
-        }
-        return nil
-    }
-
-    /// In a template layout a drawn block shows its placeholders as chips. Notes draw as they are.
-    private var drawnPlaceholders: ((String) -> AttributedString)? {
-        guard layout != nil else { return nil }
-        return { TemplateLayoutText.chipped(MeetingNotesView.inline($0)) }
-    }
-
-    /// A drawn block at its own depth. A list indented under an item draws with the rows of the
-    /// note, so a nested task has the square tick and the chips of every other task. It is only read
-    /// here, and the caret shows its source.
-    @ViewBuilder
+    /// A drawn block compares its content, not its place. Only a nested chip placement class is
+    /// derived from width here. A table reads its exact width and offset in a small follower below
+    /// the equatable shell.
     private func drawnBlock(_ block: NotesBlock, width: CGFloat) -> some View {
-        if block.kind == .opaque(.table), let table = drawnTable(block) {
-            NotesDrawnTableBlock(table: table, width: width,
-                                 offset: session.tableScrollOffsets[block.id] ?? 0,
-                                 inlineContent: drawnPlaceholders,
-                                 onNaturalWidth: { session.setTableNaturalWidth($0, for: block.id) })
-                .font(TranscriberTheme.reading())
-                .foregroundStyle(TranscriberTheme.textReading)
-                .chatTheme(TranscriberTheme.metrics.chatElements)
-        } else if block.kind == .opaque(.nestedList), let items = NotesNestedList.items(in: block.sourceLines) {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                    nestedRow(item, width: width)
-                }
-            }
-        } else {
-            let isIndented = block.source.first == " " || block.source.first == "\t"
-            drawnMarkdown(block.sourceLines)
-                .padding(.leading, isIndented ? rem(NotesEditorMetrics.taskTextInset) : 0)
-        }
-    }
-
-    @ViewBuilder
-    private func nestedRow(_ item: NotesNestedList.Item, width: CGFloat) -> some View {
-        let column = NotesListSign.column
-        let indent = CGFloat(item.depth) * column
-        let words = Text(drawnPlaceholders?(item.text) ?? MeetingNotesView.inline(item.text))
-            .lineSpacing(rem(NotesEditorMetrics.bodyLineSpacing))
-        switch item.mark {
-        case .bullet:
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                NotesListSign(mark: .bullet)
-                words
-                    .foregroundStyle(TranscriberTheme.textReading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .font(TranscriberTheme.reading())
-            .padding(.leading, indent)
-            .padding(.vertical, rem(NotesEditorMetrics.listGap) / 2)
-        case .number, .task:
+        let zoom = TranscriberTheme.zoom
+        let chippedPlaceholders = layout != nil
+        let metrics = TranscriberMetrics(factor: zoom.factor)
+        let content = session.drawnBlocks.content(of: block, counterScope: session.controller.counterScope)
+        let rows = content.items?.map { item -> NotesDrawnNestedRow in
             let task: NotesTaskMetadata? = if case .task(let metadata) = item.mark { metadata } else { nil }
-            let isDone = task?.isChecked == true
-            let chips = task.map { metadata in
-                TranscriberTaskChips(owner: metadata.ownerSlug.map { session.displayName(for: $0) },
-                                     due: TranscriberActionItemRowLogic.dueLabel(isoDate: metadata.dueDate, reference: session.referenceDate),
-                                     timestamp: metadata.timestamp?.display, isDone: metadata.isChecked,
-                                     reservesTime: session.controller.tasksHaveTime,
-                                     playsTimes: playsTimes)
-            }
+            let indent = CGFloat(item.depth) * NotesListSign.column
             let chipsBelow = task.map {
-                NotesEditorLayout.chipPlacement(columnWidth: width - indent, times: [$0.timestamp?.display]) == .below
+                NotesEditorLayout.chipPlacement(columnWidth: width - indent,
+                                                times: [$0.timestamp?.display], metrics: metrics) == .below
             } ?? false
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                HStack(spacing: 0) {
-                    if case .number(let value) = item.mark {
-                        NotesListSign(mark: .number(value))
-                    } else {
-                        NotesTickFace(isOn: isDone)
-                            .frame(width: column, alignment: .leading)
-                    }
-                    words
-                        .font(TranscriberTheme.font(size: NotesEditorMetrics.taskTextSize))
-                        .strikethrough(isDone, color: TranscriberTheme.textSecondary)
-                        .foregroundStyle(isDone ? TranscriberTheme.textSecondary : TranscriberTheme.textRow)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    if let chips, !chipsBelow { chips.padding(.leading, TranscriberTheme.spacing12).layoutPriority(1) }
-                }
-                if let chips, chipsBelow { chips.padding(.leading, column) }
-            }
-            .padding(.leading, indent)
-            .padding(.vertical, TranscriberTheme.spacing6)
-            .frame(minHeight: rem(NotesEditorMetrics.taskRowHeight))
-            .overlay(alignment: .bottom) { listRule }
+            return NotesDrawnNestedRow(
+                item: item,
+                ownerDisplayName: task?.ownerSlug.map { session.displayName(for: $0) },
+                dueLabel: TranscriberActionItemRowLogic.dueLabel(isoDate: task?.dueDate,
+                                                                 reference: referenceDate),
+                chipsBelow: chipsBelow)
         }
+        let input = NotesDrawnBlockInput(
+            blockID: block.id, kind: block.kind, sourceLines: content.lines,
+            nestedRows: rows, zoomFactor: zoom.factor, textStepFactor: zoom.step.factor,
+            colorScheme: colorScheme, increasesContrast: TranscriberTheme.increasesContrast,
+            tasksHaveTime: session.controller.tasksHaveTime, playsTimes: playsTimes,
+            chippedPlaceholders: chippedPlaceholders)
+        return NotesDrawnBlockView(
+            input: input, counterScope: session.controller.counterScope,
+            onNaturalWidth: { session.setTableNaturalWidth($0, for: block.id) })
+            .equatable()
+            // Only a table reads them. A new inherited value on each step would wake every other block.
+            .environment(\.notesDrawnTableWidth, block.kind == .opaque(.table) ? width : 0)
+            .environment(\.notesDrawnTableOffset, session.tableScrollOffsets[block.id] ?? 0)
     }
 
     private func blockAccessibilityName(_ block: NotesBlock) -> String {
@@ -5025,83 +5031,6 @@ struct NotesTickFace: View {
         } else {
             ZoomedCheckboxStyle.Face(isOn: false)
         }
-    }
-}
-
-/// A drawn table block. A table that fits draws as it always did. A wider one keeps its readable
-/// columns and scrolls sideways under the wheel instead of squeezing them: the natural-width
-/// table slides under a clip at the column width, with the tab fade over a cut edge where more
-/// follows. The offset comes from the session, so scrolling draws the table elsewhere and never
-/// touches the text under it, and the block stays out of hit testing, so the caret, the selection
-/// and the handle keep working over it.
-private struct NotesDrawnTableBlock: View {
-    let table: TranscriberMarkdownTable
-    /// The column width the wide table is clipped to.
-    let width: CGFloat
-    let offset: CGFloat
-    let inlineContent: ((String) -> AttributedString)?
-    let onNaturalWidth: (CGFloat) -> Void
-    @State private var naturalWidth: CGFloat = 0
-    @Environment(\.chatTheme) private var theme
-
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            box
-                .fixedSize(horizontal: true, vertical: false)
-            box
-                .fixedSize(horizontal: true, vertical: false)
-                .offset(x: -offset)
-                .frame(width: width, alignment: .leading)
-                .clipped()
-                .overlay(alignment: .leading) {
-                    if TranscriberTabStripLogic.showsLeading(contentMinX: -offset) {
-                        NotesTableEdgeFade(isLeading: true)
-                    }
-                }
-                .overlay(alignment: .trailing) {
-                    if TranscriberTabStripLogic.showsTrailing(contentMaxX: naturalWidth - offset,
-                                                             viewportWidth: width) {
-                        NotesTableEdgeFade(isLeading: false)
-                    }
-                }
-        }
-        .padding(.vertical, TranscriberTheme.spacing4)
-    }
-
-    /// The table on its raised surface with its hairline edge, as the shared renderer draws it.
-    /// Asked with no width offered, the layout reports the natural column widths, so the first
-    /// copy fits only when the whole table fits and the second copy can scroll the rest.
-    private var box: some View {
-        TranscriberMarkdownTableContent(table, inlineContent: inlineContent, prefersNaturalWidth: true)
-            .lineSpacing(4)
-            .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { measured in
-                guard abs(measured - naturalWidth) > 0.5 else { return }
-                naturalWidth = measured
-                onNaturalWidth(measured)
-            }
-            .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.metric(NotesEditorMetrics.drawnTableCorner)))
-            .clipShape(RoundedRectangle(cornerRadius: theme.metric(NotesEditorMetrics.drawnTableCorner)))
-            .overlay {
-                RoundedRectangle(cornerRadius: theme.metric(NotesEditorMetrics.drawnTableCorner))
-                    .strokeBorder(theme.border, lineWidth: TranscriberTheme.strokeHairlineHalf)
-                    .allowsHitTesting(false)
-            }
-    }
-}
-
-/// The fade over a cut edge of a wide drawn table where more columns follow: the same fade the
-/// tab strip draws, so a cut side reads as more to come and never as a hard stop.
-private struct NotesTableEdgeFade: View {
-    let isLeading: Bool
-
-    var body: some View {
-        LinearGradient(colors: [TranscriberTheme.backgroundBase,
-                                TranscriberTheme.backgroundBase.opacity(0)],
-                       startPoint: isLeading ? .leading : .trailing,
-                       endPoint: isLeading ? .trailing : .leading)
-            .frame(width: rem(TranscriberTabStripLogic.fadeLength))
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
     }
 }
 

@@ -454,16 +454,21 @@ struct SettingsView: View {
         .coordinateSpace(.named(Metrics.jumpSurface))
     }
 
-    /// The one bar over the scrolling cards: the section name over its hairline, with the
+    /// The one bar over the scrolling form: the section name over its hairline, with the
     /// Meetings jump trigger at its right. It stands outside the scroll, so the title stays
-    /// over the cards while they move under it.
+    /// over the rows while they move under it.
     private var paneBar: some View {
         // The bar stands over the scroll, so an open jump panel draws over the cards below it.
+        // It takes the form's centred column, so its title and Jump end where the rows begin
+        // and end, and its hairline spans only that column.
         TranscriberPageBar(title: SettingsTab(selectedPane).title) {
             if selectedPane == .meetings {
                 meetingsJumpControl
             }
         }
+        .frame(maxWidth: SettingsPageMetrics.formWidth)
+        .frame(maxWidth: .infinity)
+        .padding(.trailing, trailingRoom)
         .zIndex(TranscriberLayer.raised.zIndex)
     }
 
@@ -495,16 +500,14 @@ struct SettingsView: View {
                     }
                 }
                 .environment(\.settingsStacksControls, stacksSettingsControls)
-                // The Settings page draws each group's rows in one card, in a centred column
+                // The Settings page draws each group as a flat form, in a centred column
                 // that stops growing on wide windows so rows stay a readable length.
-                .environment(\.settingsGroupStyle, .formCard)
-                .disclosureGroupStyle(TranscriberDisclosureStyle(metric: { rem($0) }))
+                .environment(\.settingsGroupStyle, .form)
+                .disclosureGroupStyle(TranscriberDisclosureStyle(metric: { rem($0) }, showsHoverPlate: true))
                 .frame(maxWidth: SettingsPageMetrics.formWidth)
-                // The page bar inset, so the pane title and the cards start on one edge.
-                .padding(.horizontal, TranscriberTheme.spacing20)
                 .padding(.top, rem(SettingsFormMetrics.formTopInset))
                 .padding(.bottom, TranscriberTheme.spacing32)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity)
                 // The scroll view runs to the window's edge while the form stays by the side list.
                 .padding(.trailing, trailingRoom)
             }
@@ -812,7 +815,6 @@ struct SettingsView: View {
                 }
                 if appState.launchAtLoginRegistrationState == .requiresApproval {
                     launchAtLoginApprovalPrompt
-                        .padding(.leading, TranscriberTheme.spacing8)
                 }
                 SettingsDivider()
                 settingsCompactRow(SettingsCopy.General.openDashboardOnLaunch) {
@@ -862,15 +864,16 @@ struct SettingsView: View {
             }
             .help(SettingsCopy.General.openLoginItemsHelp)
         }
+        .padding(.horizontal, rem(SettingsFormMetrics.formRowInset))
         .padding(.bottom, TranscriberTheme.spacing12)
     }
 
     private var syncSettingsPane: some View {
         VStack(alignment: .leading, spacing: 0) {
             settingsSection(SettingsCopy.General.syncAndStorage) {
-                // The shared form row, so the card follows its content and the stacked form keeps
-                // the card's padding. The control takes a width only when stacked, because a row
-                // without one never stacks and the button keeps its own width beside the label.
+                // The shared form row, so the group follows its content. The control takes a
+                // width only when stacked, because a row without one never stacks and the button
+                // keeps its own width beside the label.
                 SettingsRow(label: SettingsCopy.General.syncRowLabel,
                             description: syncHasFailed ? nil : syncRowLines(status: syncStatusText),
                             controlWidth: stacksSettingsControls ? controlWidth : nil) {
@@ -881,6 +884,7 @@ struct SettingsView: View {
                 }
                 if let linkedDevice = syncLinkedDevice {
                     ICloudLinkedDeviceRow(device: linkedDevice)
+                        .padding(.horizontal, rem(SettingsFormMetrics.formRowInset))
                         .padding(.bottom, TranscriberTheme.spacing12)
                 }
                 SettingsDivider()
@@ -916,6 +920,7 @@ struct SettingsView: View {
                 SettingsNote(details)
             }
         }
+        .padding(.horizontal, rem(SettingsFormMetrics.formRowInset))
         .padding(.bottom, TranscriberTheme.spacing12)
     }
 
@@ -1248,7 +1253,7 @@ struct SettingsView: View {
         }
     }
 
-    /// The final transcript rows. They stand in the After a meeting card, with the language
+    /// The final transcript rows. They stand in the After a meeting group, with the language
     /// row indented under the model it belongs to.
     @ViewBuilder
     private var finalTranscriptRows: some View {
@@ -2690,7 +2695,7 @@ struct SettingsView: View {
                     settingsControl("call_end_silence_threshold_seconds")
                 }
                 SettingsDivider()
-                settingsDetails(SettingsCopy.Meetings.advancedCallEndTiming, isIndented: true) {
+                settingsDetails(SettingsCopy.Meetings.advancedCallEndTiming, isIndented: true, showsAsRow: true) {
                     VStack(alignment: .leading, spacing: 0) {
                         settingsRow(SettingsCopy.Meetings.waitBeforeStopping, description: SettingsCopy.Row.callEndGrace) {
                             settingsControl("call_end_grace_seconds")
@@ -2749,6 +2754,7 @@ struct SettingsView: View {
             }
             if let lastRunText = meetingAudioCleanupLastRunText {
                 SettingsNote(lastRunText)
+                    .padding(.horizontal, rem(SettingsFormMetrics.formRowInset))
             }
             Group {
                 SettingsDivider()
@@ -2947,6 +2953,7 @@ struct SettingsView: View {
                     }
                 }
                 .frame(minHeight: CalendarCardMetrics.setupRowHeight)
+                .padding(.horizontal, rem(SettingsFormMetrics.formRowInset))
                 SettingsDivider()
                 settingsCompactRow(SettingsCopy.Calendar.calendarReminderOnMeetings, description: SettingsCopy.Calendar.calendarReminderOnMeetingsDetail) {
                     settingsControl("calendar_access_row")
@@ -2965,14 +2972,14 @@ struct SettingsView: View {
                 }
             }
 
-            // The accounts and calendar cards stand under the heading, not inside a card, so
-            // each has one outline.
+            // The accounts and calendars stand under the heading, outside the group above, as
+            // flat blocks on the same text line.
             VStack(alignment: .leading, spacing: 0) {
                 SettingsSectionHeading(title: SettingsCopy.Calendar.yourCalendars)
                     .id(SettingsSearchIndex.anchor("Your calendars"))
-                    .padding(.leading, rem(SettingsFormMetrics.cardHeadingInset))
-                    .padding(.top, rem(SettingsFormMetrics.cardHeadingTopSpacing))
-                    .padding(.bottom, rem(SettingsFormMetrics.cardHeadingBottomSpacing))
+                    .padding(.leading, rem(SettingsFormMetrics.formTextInset))
+                    .padding(.top, rem(SettingsFormMetrics.headingTopSpacing))
+                    .padding(.bottom, rem(SettingsFormMetrics.headingBottomSpacing))
                 Group {
                     if calendarForms.isOpen {
                         CalendarEventFormCard(forms: calendarForms)
@@ -3132,7 +3139,8 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 settingsSection(SettingsCopy.Appearance.menuBarAndSounds) {
-                    settingsRow(SettingsCopy.Appearance.menuBarIcon) {
+                    // No bounded width: the picker takes its twelve columns where they fit.
+                    SettingsRow(label: SettingsCopy.Appearance.menuBarIcon, controlWidth: nil) {
                         menuBarIconPicker
                     }
                     SettingsDivider()
@@ -3213,10 +3221,21 @@ struct SettingsView: View {
         }
     }
 
-    /// The menu bar icon options in even rows, so no option stands alone on a ragged line. Every option keeps its own focus ring, help and accessible name.
+    /// The menu bar icon options in one line of twelve where the row has room, else two even
+    /// rows of six, so no option stands alone on a ragged line. Every option keeps its own
+    /// focus ring, help and accessible name.
     private var menuBarIconPicker: some View {
+        ViewThatFits(in: .horizontal) {
+            menuBarIconGrid(columns: SettingsCopy.Appearance.iconGridWideColumns)
+            menuBarIconGrid(columns: SettingsCopy.Appearance.iconGridColumns)
+        }
+        .fixedSize(horizontal: true, vertical: false)
+        .accessibilityIdentifier("settings.appearance.iconGrid")
+    }
+
+    private func menuBarIconGrid(columns: Int) -> some View {
         LazyVGrid(columns: Array(repeating: GridItem(.fixed(TranscriberTheme.controlHeight), spacing: TranscriberTheme.spacing4),
-                                 count: SettingsCopy.Appearance.iconGridColumns),
+                                 count: columns),
                   alignment: .leading, spacing: TranscriberTheme.spacing4) {
             ForEach(MenuBarIconRenderer.options, id: \.id) { option in
                 let isSelected = appState.config.menuBarIcon == option.id
@@ -3250,8 +3269,6 @@ struct SettingsView: View {
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-        .fixedSize(horizontal: true, vertical: false)
-        .accessibilityIdentifier("settings.appearance.iconGrid")
     }
 
     private func claudeCodeAccountControl() -> some View {
@@ -3548,7 +3565,7 @@ struct SettingsView: View {
             formButton(SettingsCopy.Common.restartApp) { controller.confirmPermissionRestart() }
                 .fixedSize()
         }
-        .padding(.horizontal, rem(SettingsFormMetrics.cardHeadingInset))
+        .padding(.horizontal, rem(SettingsFormMetrics.formTextInset))
         .padding(.top, TranscriberTheme.spacing8)
     }
 
@@ -3776,8 +3793,8 @@ struct SettingsView: View {
 
     // MARK: - 4. LAYOUT PRIMITIVES
 
-    /// The one width the menus of a card take, from the longest choice name of its settings.
-    private func cardMenuWidth(ids: [String]) -> CGFloat {
+    /// The one width the menus of a group take, from the longest choice name of its settings.
+    private func groupMenuWidth(ids: [String]) -> CGFloat {
         SettingsLayout.menuWidth(definitions: presentationCatalog.definitions(for: controller), ids: ids)
     }
 
@@ -3791,7 +3808,7 @@ struct SettingsView: View {
     ) -> some View {
         SettingsGroup(title: title, icon: icon, newFeature: newFeature,
                       anchor: SettingsSearchIndex.anchor(title), showsHeading: showsHeading,
-                      menuWidth: menuIDs.map { cardMenuWidth(ids: $0) }, content: content)
+                      menuWidth: menuIDs.map { groupMenuWidth(ids: $0) }, content: content)
     }
 
     /// Menus, fields and compound controls: a bounded trailing column that stacks in narrow windows.
@@ -3842,16 +3859,23 @@ struct SettingsView: View {
         return parts.joined(separator: " ")
     }
 
-    /// Optional setup reference, kept out of the way but available without hovering.
-    private func settingsDetails(_ title: String, isIndented: Bool = false,
+    /// Optional setup reference, kept out of the way but available without hovering. As a row
+    /// it wears the row name style at the plain row's height, as the rows beside it do.
+    private func settingsDetails(_ title: String, isIndented: Bool = false, showsAsRow: Bool = false,
                                  @ViewBuilder content: @escaping () -> some View) -> some View {
         DisclosureGroup {
             content()
                 .padding(.top, TranscriberTheme.spacing4)
+                // The panes of this page draw the flat form, so the folded text stands on
+                // the row text line, inside the hairline.
+                .padding(.horizontal, rem(SettingsFormMetrics.formRowInset))
         } label: {
-            disclosureTitle(title, font: TranscriberTheme.captionMedium())
+            disclosureTitle(title, font: showsAsRow ? TranscriberTheme.headline() : TranscriberTheme.captionMedium())
         }
-        .disclosureGroupStyle(settingsDisclosureStyle(ink: TranscriberTheme.textSecondary))
+        .disclosureGroupStyle(settingsDisclosureStyle(
+            ink: showsAsRow ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary,
+            rowInset: SettingsFormMetrics.formRowInset))
+        .frame(minHeight: showsAsRow ? rem(SettingsFormMetrics.rowHeight) : nil)
         .padding(.leading, isIndented ? TranscriberTheme.spacing24 : 0)
         .padding(.bottom, TranscriberTheme.spacing8)
     }
@@ -3866,8 +3890,8 @@ struct SettingsView: View {
         }
     }
 
-    private func settingsDisclosureStyle(ink: Color) -> TranscriberDisclosureStyle {
-        TranscriberDisclosureStyle(metric: { rem($0) }, labelInk: ink)
+    private func settingsDisclosureStyle(ink: Color, rowInset: CGFloat = 0) -> TranscriberDisclosureStyle {
+        TranscriberDisclosureStyle(metric: { rem($0) }, labelInk: ink, showsHoverPlate: true, rowInset: rowInset)
     }
 
     // MARK: - 5. CONTROLS
@@ -3913,15 +3937,9 @@ struct SettingsView: View {
             }
             .padding(.top, TranscriberTheme.spacing8)
         } label: {
-            disclosureTitle(SettingsCopy.Meetings.mutedAppsTitle(count: muted.count), font: TranscriberTheme.body())
+            disclosureTitle(SettingsCopy.Meetings.mutedAppsTitle(count: muted.count), font: TranscriberTheme.headline())
         }
         .disclosureGroupStyle(settingsDisclosureStyle(ink: TranscriberTheme.textPrimary))
-        .padding(.leading, TranscriberTheme.spacing16)
-        .overlay(alignment: .leading) {
-            Rectangle()
-                .fill(TranscriberTheme.surfaceBorder)
-                .frame(width: SettingsViewMetrics.disclosureRule)
-        }
         .accessibilityIdentifier("settings.meetings.mutedApps")
     }
 
@@ -4018,7 +4036,7 @@ struct SettingsView: View {
                     SettingsNote(calendarSourcesRefresh.isLoading ? SettingsCopy.Calendar.loadingCalendars : SettingsCopy.Calendar.noCalendars)
                 } else {
                     ForEach(sourceGroups) { group in
-                        CalendarCardRule()
+                        CalendarCardRule(outset: CalendarCardMetrics.innerPadding)
                         calendarSourceGroupView(group)
                     }
                 }
@@ -4056,7 +4074,7 @@ struct SettingsView: View {
     private func calendarSourceTitle(_ group: CalendarSourceGroup) -> some View {
         VStack(alignment: .leading, spacing: SettingsViewMetrics.calendarSourceTitleSpacing) {
             Text(group.title)
-                .font(TranscriberTheme.body())
+                .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .lineLimit(1)
             Text(group.subtitle)
@@ -4785,7 +4803,6 @@ private enum SettingsViewMetrics {
     static var statusDot: CGFloat { rem(6) }
     static var keycapSide: CGFloat { rem(20) }
     static var quietAppColumn: CGFloat { rem(168) }
-    static var disclosureRule: CGFloat { rem(2) }
     static var mutedCheckColumn: CGFloat { rem(16) }
     static var mutedIconColumn: CGFloat { rem(TranscriberStep.glyph14) }
     static var calendarColumn: CGFloat { rem(160) }

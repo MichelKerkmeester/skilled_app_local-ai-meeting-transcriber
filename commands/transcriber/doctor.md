@@ -76,7 +76,16 @@ A missing local skill passes, because it is optional.
 
 ---
 
-## 5. EXAMPLES
+## 5. FAILURE RECOVERY
+
+| Failure | Recovery |
+|---|---|
+| A check cannot run | Report that target as `SKIP` with its reason. It never counts as a pass, and no other target is hidden behind it. |
+| A target fails | Name its one repair step and run nothing. The repair waits for a separate yes. |
+
+---
+
+## 6. EXAMPLES
 
 | Invocation | Result |
 |---|---|
@@ -86,7 +95,7 @@ A missing local skill passes, because it is optional.
 
 ---
 
-## 6. RELATED COMMANDS
+## 7. RELATED COMMANDS
 
-- `/transcriber:local-skill`: repairs a failing `local` target
-- `/transcriber:folders`: reviews the folder tree itself
+- [`/transcriber:local-skill`](./local-skill.md): repairs a failing `local` target
+- [`/transcriber:folders`](./folders.md): reviews the folder tree itself

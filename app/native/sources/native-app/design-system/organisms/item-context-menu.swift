@@ -992,6 +992,8 @@ struct TranscriberMenuTrigger<Label: View>: View {
     var face: TranscriberTriggerFace? = nil
     /// True lines the panel up with the trigger's right edge, for a trigger at the end of its row.
     var alignsTrailing = false
+    /// True centres the panel on the trigger, for a trigger in the middle of its row.
+    var centersPanel = false
     @ViewBuilder let label: () -> Label
     @State private var anchorModel = TranscriberMenuAnchorModel()
     @State private var isOpen = false
@@ -1036,7 +1038,10 @@ struct TranscriberMenuTrigger<Label: View>: View {
                                                  onClose?()
                                              })
         if let width { request.width = width }
-        TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: triggerFrame, alignsTrailing: alignsTrailing),
+        let panelAnchor: TranscriberMenuPanelAnchor = centersPanel
+            ? .listCentered(trigger: triggerFrame)
+            : .list(trigger: triggerFrame, alignsTrailing: alignsTrailing)
+        TranscriberMenuPanelHost.shared.present(request, anchor: panelAnchor,
                                            parent: anchorModel.window)
         onPresent?(request.id)
         isOpen = true

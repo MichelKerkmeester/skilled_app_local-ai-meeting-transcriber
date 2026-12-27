@@ -53,6 +53,8 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 
 - A page places `TranscriberPageBar` once, under the window title, in its title, search or tabs form. It may take a lower step through `height` when its controls fit that step. It draws no rule of its own.
 - A page that shows the chosen item beside a list places `TranscriberDetailPane`. The host owns the selection, Escape and the moment the pane folds away. It passes a stored width in points on screen, or none for the fluid width.
+- A pane whose main action belongs at the top passes `actionsAtTop: true`. Its actions stand under the facts in the head at their own widths, and no foot stands at the pane end. The close button of every pane is `TranscriberCloseButton` on the title line: the glyph alone at rest, a quiet plate under the pointer or on the keyboard. The facts under the title take the full width.
+- A pane that opens for a chosen item stands closed until the item is chosen, with no fallback choice. Escape closes it at every width, and the host clears the choice with it.
 - Tabs inside a page bar take `barHeight` and draw no rule. The bar lets them scroll once they are wider than it, so a page adds no scroller and no shorter names of its own. The facts of a group heading go through `facts` on `TranscriberListSectionHeader`.
 - Which row and which tab a detail pane shows is one small value type of the page. It keys on ids, never on names.
 - A list page lets its pane cover the page when less than 400 points of list are left beside it. One pure function decides this from the page width.
@@ -84,6 +86,7 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 ### Today strip
 
 - `TranscriberEventCard` is the one card of an event on a timeline. The host lays out its start and lanes and composes its words. A meeting still to come takes the tone `.upcoming`, never `info`. Its action shows as a word alone, and only Stop carries a glyph.
+- `TranscriberEventCard` also takes a grid form at the height of its time in a calendar grid and a row form on one line, with plain values and a coloured leading line. Its cap of two title lines and its length bar belong to the card form alone.
 - `TranscriberPaneDivider` is the one resize edge with named stops. It previews the stop while held and writes it on release. The host names a coordinate space over the pane, so the pull tracks the pointer while the pane changes height.
 - `TranscriberPanelWidthDivider` is the one vertical edge that pulls freely between named limits. It reads its pointer in global space, previews through `onPreview` and commits on release. A shared width behind several growing columns names their count in `growingCount`.
 - `TranscriberPanelWidthStore` keeps the chosen widths in unzoomed points. It reads each number once and moves every reader at a write, so a drag step writes nothing.
@@ -109,6 +112,9 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 - Every key of the page goes through `CalendarPageKeyLogic.action(command:segment:pickerOpen:paneOpen:)`. Add a key there and never in a view.
 - `loadRangeData` reads off the main thread and caches its answer under a key that holds the segment. A new segment needs its own key.
 - `CalendarPageLayout` holds every width and height rule of the week and the month, such as `paneCovers`, `equalWeekendColumns` and `weekBlockHeight`. `CalendarPageMetrics` holds the sizes that the day and the week share.
+- `TranscriberEventCard` is the one meeting line part of day, week and month. A host passes plain values and the width it measured in unzoomed points, and `TranscriberEventCardLineLayout` fits the time, the title between words and the people whole.
+- A pane that covers passes `covers: true` to its host pane builder, so the pane takes the whole page width and closing it brings the same place back.
+- In the month a press on a meeting line chooses that meeting for the pane beside the grid. Only the more line, a double press on a day and Return open the day.
 - `CalendarMeetingPaneData` and `CalendarDayPaneData` hold what the pane shows. The pane decides nothing itself.
 
 ### Templates page

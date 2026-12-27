@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/038-calendar-full-height",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/038-calendar-full-height",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "calendar full height",
+      "calendar day week month fill window",
+      "calendar full height plan",
+      "calendar full height tasks",
+      "calendar full height acceptance criteria",
+      "calendar full height goal",
+      "calendar full height implementation summary"
+    ],
+    "key_topics": [
+      "calendar",
+      "full",
+      "height",
+      "day",
+      "week",
+      "month",
+      "fill",
+      "window",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/calendar-page-model.swift",
+      "app/native/sources/native-app/calendar-page-view.swift",
+      "app/native/sources/native-app/calendar-week-view.swift",
+      "app/native/sources/native-app/calendar-month-view.swift",
+      "app/native/sources/native-app/calendar-detail-pane.swift",
+      "app/native/sources/native-app/calendar-copy.swift",
+      "app/native/sources/native-app/design-system/organisms/detail-pane.swift",
+      "app/native/sources/native-app/design-system/molecules/close-button.swift",
+      "app/native/sources/native-app/design-system/molecules/pane-divider.swift",
+      "app/native/tests/transcriber-tests/calendar-page-model-tests.swift",
+      "app/native/tests/transcriber-tests/calendar-page-state-shots.swift"
+    ],
+    "entities": [],
+    "causal_summary": "The day and week draw fixed 56 point hours under a default 9 to 18 window, so a tall window leaves empty room and empty hours take the room meetings need",
+    "created_at": "2026-12-26T06:51:57Z",
+    "last_save_at": "2026-12-27T16:23:30.351Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:13eb0c056db28e616acb2d9010525d941fb4f5714c750f8e5781c8452726c472",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "80f3a413b67e8f2354fa2e69680aa4c78c3d00fbc08bb2d08f33eb39bfc5fb3d",
+      "plan.md": "a75a54a57a51562fc50c42e0a5d97a75184ead416e2148ddfdb1f08f840a9a33",
+      "tasks.md": "f723ac1ba386e614309c2f8e7cc29301051367b44a7b144819914a2b6397ff36",
+      "implementation-summary.md": "e7c89b6ba3c0d412eb3d54a0660309a0d641ef9a5b4a3e27f46d08ae502d97c5"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

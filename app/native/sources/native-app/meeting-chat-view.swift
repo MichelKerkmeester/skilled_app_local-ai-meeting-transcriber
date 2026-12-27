@@ -26,8 +26,9 @@ struct MeetingChatView: View {
     /// The strip of attached files: with a page or image preview, and with names only.
     private static let previewStripHeight: CGFloat = 180
     private static let fileStripHeight: CGFloat = 76
-    /// The least height of a scope meeting card, so its two lines keep their padding.
-    private static let scopeCardMinimumHeight: CGFloat = 44
+    /// The named space the start page scope row measures itself in, so the chooser
+    /// can take the height the window leaves under the row.
+    private static let startSurfaceSpace = "chatStartSurface"
 
     let appState: AppState
     let controller: TranscriberController
@@ -72,12 +73,13 @@ struct MeetingChatView: View {
     @Environment(\.chatPagePreviewTurns) private var previewTurns
     @Environment(\.chatPagePreviewActivities) private var previewActivities
     @Environment(\.chatPagePreviewChoices) private var previewChoices
+    @Environment(\.chatStartChooserOpen) private var previewChooserOpen
     @Environment(\.meetingsTodayNow) private var fixedNow
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The window the floating panel stands in, which bounds its height.
     /// The height alone. The whole size would run this body on every width step of a resize, also
     /// while the composer is folded away.
-    @Environment(\.zoomPresentingContentSize?.height) private var windowContentHeight
+    @PresentingWindowSize private var windowContentSize
     @State private var expanded = false
     @State private var showHistory = false
     @State private var skillIndex = 0
@@ -110,6 +112,12 @@ struct MeetingChatView: View {
         return query
     }
     @State private var showScope = false
+    /// True while the start page scope chooser stands under its scope row.
+    @State private var showScopeChooser = false
+    /// The foot of the start page scope row inside the surface, so the chooser
+    /// takes only the height the window leaves under it.
+    @State private var scopeRowBottom: CGFloat = 0
+    @State private var scopeTriggerHovered = false
     /// True while the model picker, the plus menu or an inspector menu is open, so the folded
     /// panel stays drawn under its anchored Menu panel.
     @State private var menuOpen = false
@@ -243,6 +251,14 @@ struct MeetingChatView: View {
     /// messages with their times, the framed answer and the page composer card.
     /// The column beside a meeting reads the same parts at its own width.
     private var usesPageChrome: Bool { surface == .page || surface == .docked }
+
+    /// Whether this surface draws the new chat start column: the Chat page with no
+    /// turns yet. The panel beside a meeting never takes this branch.
+    private var isStartPage: Bool {
+        surface == .page
+            && (previewTurns ?? coordinator.turns).isEmpty
+            && !coordinator.isLoadingConversation
+    }
 
     /// A key that names this surface, so the panel, the window and the page anchor their own menus.
     private var surfaceID: String {
@@ -554,7 +570,7 @@ struct MeetingChatView: View {
             Button("Prepare question") { let name = participantName; Task { await prepare(.myNextSteps, name: name) } }.disabled(participantName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             Button("Cancel", role: .cancel) { }
         }
-        .onChange(of: coordinator.selectedSessionID) { _, _ in citation = nil; preparedIsDraft = false }
+        .onChange(of: coordinator.selectedSessionID) { _, _ in citation = nil; preparedIsDraft = false; showScopeChooser = false }
         .onChange(of: coordinator.composerDraft) { _, _ in dismissedMention = nil }
         .fileImporter(isPresented: $showFilePicker, allowedContentTypes: ChatFileReader.supportedContentTypes, allowsMultipleSelection: true) { result in
             if case let .success(urls) = result {
@@ -586,6 +602,7 @@ struct MeetingChatView: View {
         .onChange(of: closeFindRequest) { _, _ in if isFinding { closeFind() } }
         .onChange(of: isFinding) { _, open in onFindOpenChange?(open) }
         .onAppear { if renderExpanded && surface == .panel { expanded = true } }
+        .onAppear { if previewChooserOpen { showScopeChooser = true } }
         .onChange(of: findFocused) { _, focused in if !focused && isFinding { focusComposer() } }
         .onChange(of: suggestedScope, initial: true) { _, scope in
             guard scope == suggestedScope else { return }
@@ -594,7 +611,7 @@ struct MeetingChatView: View {
     }
 
     /// The Chat page's conversation column: the same thread and composer as the window, with
-    /// a new chat's heading, suggestions and scope meetings in place of the empty state.
+    /// a new chat's centred start column in place of the empty state.
     @ViewBuilder
     private func pageContent(turns: [MeetingChatTurn], scope: MeetingChatScope) -> some View {
         let metrics = ChatPopoverMetrics.live
@@ -604,35 +621,340 @@ struct MeetingChatView: View {
         VStack(spacing: 0) {
             if isFinding { findBar }
             if turns.isEmpty && !coordinator.isLoadingConversation {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text("What do you want to know?")
-                            .font(TranscriberTheme.title1())
-                            .foregroundStyle(TranscriberTheme.textPrimary)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .multilineTextAlignment(.center)
-                            .accessibilityAddTraits(.isHeader)
-                            .padding(.bottom, TranscriberTheme.spacing24)
-                        composer(padded: false, topPadding: 0, bottomPadding: 0)
-                        pageSuggestions(scope: scope)
-                            .padding(.top, TranscriberTheme.spacing12)
-                        scopeMeetings(scope: scope)
-                            .padding(.top, TranscriberTheme.spacing24)
-                    }
-                    // The new chat column takes the thread column's own edges: the same
-                    // maximum width and side padding the messages stand in below it.
-                    .padding(.horizontal, metrics.messagePadding)
-                    .padding(.top, TranscriberTheme.spacing24)
-                    .padding(.bottom, TranscriberTheme.spacing24)
-                    .frame(maxWidth: metrics.messageColumnMaximumWidth, alignment: .leading)
-                    .frame(maxWidth: .infinity)
-                }
-                .scrollBounceBehavior(.basedOnSize)
+                startPageColumn(scope: scope, metrics: metrics)
             } else {
                 conversation(turns: turns, scope: scope)
                 composer(topPadding: metrics.pageComposerTopPadding).layoutPriority(1)
             }
         }
+        .overlay(alignment: .top) {
+            if showScopeChooser, isStartPage {
+                startScopeChooser(scope: scope, metrics: metrics)
+            }
+        }
+        .coordinateSpace(name: Self.startSurfaceSpace)
+        }
+    }
+
+    /// The new chat start column: one centred column at most 720 points wide with
+    /// the title, the field, the scope row under it, four suggestions from the last
+    /// meetings and the last chats. It scrolls as one area when the window is
+    /// shorter than the column, instead of losing its foot.
+    @ViewBuilder
+    private func startPageColumn(scope: MeetingChatScope, metrics: ChatPopoverMetrics) -> some View {
+        GeometryReader { proxy in
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                // Flexible room over and under the column centres it in a tall
+                // page and scrolls from the top in a short one.
+                Spacer(minLength: TranscriberTheme.spacing24)
+                Text(ChatCopy.ScopePicker.startTitle)
+                    .font(TranscriberTheme.title1())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.bottom, TranscriberTheme.spacing24)
+                composer(padded: false, topPadding: 0, bottomPadding: 0,
+                         maximumWidth: metrics.startColumnMaximumWidth)
+                startScopeRow(scope: scope)
+                    .padding(.top, TranscriberTheme.spacing8)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.startSurfaceSpace)) } action: { frame in
+                        let bottom = frame.maxY.rounded()
+                        if scopeRowBottom != bottom { scopeRowBottom = bottom }
+                    }
+                startSuggestions(scope: scope)
+                    .padding(.top, TranscriberTheme.spacing32)
+                recentChats
+                    .padding(.top, TranscriberTheme.spacing32)
+                Spacer(minLength: TranscriberTheme.spacing24)
+            }
+            .padding(.horizontal, metrics.messagePadding)
+            .frame(maxWidth: metrics.startColumnMaximumWidth + 2 * metrics.messagePadding, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    /// The chooser standing inside the window under the scope row. Its height is
+    /// what the window leaves under the row, less a margin, so at every size and
+    /// zoom the search, tabs, list and foot stand inside the window and only the
+    /// list gives way.
+    @ViewBuilder
+    private func startScopeChooser(scope: MeetingChatScope, metrics: ChatPopoverMetrics) -> some View {
+        let choices = previewChoices ?? coordinator.sourceChoices
+        let known = Set(choices.map(\.id))
+        let people = ChatPageScopeLogic.peopleByMeeting(appState.meetingPeopleByMeeting)
+            .map { ChatScopeChooserPerson(name: $0.name, meetingIDs: $0.meetingIDs.filter { known.contains($0) }) }
+            .filter { !$0.meetingIDs.isEmpty }
+        let height = ChatPageScopeLogic.chooserHeight(
+            surfaceHeight: surfaceHeight, scopeRowBottom: scopeRowBottom,
+            margin: TranscriberTheme.spacing12, maximum: rem(520))
+        MeetingChatScopeChooser(scope: scope, folders: appState.folders, meetings: choices, people: people,
+                                onChange: { next in applyStartScope(next) },
+                                onClose: { showScopeChooser = false })
+            .frame(width: min(metrics.startColumnMaximumWidth, max(0, surfaceWidth - 2 * metrics.messagePadding)))
+            .frame(height: height)
+            .padding(.top, scopeRowBottom + TranscriberTheme.spacing6)
+            .frame(maxWidth: .infinity, alignment: .top)
+    }
+
+    private func applyStartScope(_ next: MeetingChatScope) {
+        if coordinator.selectedSessionID == nil {
+            coordinator.setDraftScope(next)
+        } else {
+            Task { await coordinator.setScope(next) }
+        }
+    }
+
+    /// The start page scope row under the field: the trigger that opens the
+    /// chooser, and the chosen things as chips on at most two lines ending in +N.
+    @ViewBuilder
+    private func startScopeRow(scope: MeetingChatScope) -> some View {
+        let choices = previewChoices ?? coordinator.sourceChoices
+        let matched = ChatPageScopeLogic.matchingChoices(scope: scope, choices: choices).count
+        let trigger = ChatPageScopeLogic.triggerLabel(scope: scope, matched: matched)
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
+            Button { showScopeChooser.toggle() } label: {
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    TranscriberIcon(.folderSimple, size: TranscriberTheme.glyphSmall)
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .accessibilityHidden(true)
+                    Text(ChatCopy.ScopePicker.inScope)
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                    Text(trigger.label)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .lineLimit(1)
+                    if let count = trigger.count {
+                        Text(count)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
+                            .monospacedDigit()
+                            .lineLimit(1)
+                    }
+                    TranscriberIcon(showScopeChooser ? .caretUp : .caretDown, size: TranscriberTheme.glyphSmall)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .accessibilityHidden(true)
+                }
+                .font(TranscriberTheme.font(.callout))
+                .padding(.horizontal, TranscriberTheme.spacing8)
+                .frame(maxWidth: .infinity, minHeight: TranscriberTheme.controlHeight, alignment: .leading)
+                .background(showScopeChooser || scopeTriggerHovered ? TranscriberTheme.surfaceSelected : Color.clear,
+                            in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .onHover { scopeTriggerHovered = $0 }
+            .accessibilityLabel("\(ChatCopy.ScopePicker.inScope), \(trigger.label)")
+            .accessibilityValue(trigger.count ?? "")
+            .accessibilityHint(ChatCopy.ScopePicker.scopeChooser)
+            startScopeChips(scope: scope, choices: choices)
+        }
+    }
+
+    /// The chosen things as wrapped chips. Widths are measured from the titles at
+    /// the caption size the chips draw, so the plan that folds the rest into +N
+    /// stands on the sizes the row will take.
+    @ViewBuilder
+    private func startScopeChips(scope: MeetingChatScope, choices: [MeetingChatSourceChoice]) -> some View {
+        let chips = ChatPageScopeLogic.startChips(
+            scope: scope,
+            folderName: { id in appState.folders.first { $0.id == id }?.name },
+            meetingTitle: { id in choices.first { $0.id == id }?.title },
+            now: fixedNow ?? Date())
+        if !chips.isEmpty {
+            let scale = TranscriberTheme.zoom.factor
+            let spacing = TranscriberTheme.spacing6
+            let available = min(ChatPopoverMetrics.live.startColumnMaximumWidth,
+                                max(0, surfaceWidth - 2 * ChatPopoverMetrics.live.messagePadding))
+            let widths = chips.map { ChatPageScopeLogic.startChipWidth(title: $0.title, showsIcon: true, scale: scale) }
+            let plan = ChatPageScopeLogic.startChipPlan(
+                widths: widths, availableWidth: available, spacing: spacing,
+                overflowWidth: ChatPageScopeLogic.startOverflowWidth(hidden: max(1, chips.count), scale: scale))
+            let rows = chipRows(chips: chips, widths: widths, plan: plan, availableWidth: available, spacing: spacing)
+            VStack(alignment: .leading, spacing: spacing) {
+                ForEach(rows.indices, id: \.self) { rowIndex in
+                    HStack(spacing: spacing) {
+                        ForEach(rows[rowIndex]) { item in
+                            if let chip = item.chip {
+                                startChipView(chip)
+                            } else {
+                                startOverflowChip(hidden: plan.hidden)
+                            }
+                        }
+                    }
+                }
+            }
+            .frame(height: CGFloat(max(1, plan.lines)) * rem(28) + CGFloat(max(0, plan.lines - 1)) * spacing, alignment: .topLeading)
+        }
+    }
+
+    private struct StartChipRowItem: Identifiable {
+        var chip: ChatPageScopeLogic.Chip?
+        var id: String { chip?.id ?? "overflow" }
+    }
+
+    private func chipRows(chips: [ChatPageScopeLogic.Chip], widths: [CGFloat],
+                          plan: ChatPageScopeLogic.StartChipPlan, availableWidth: CGFloat, spacing: CGFloat) -> [[StartChipRowItem]] {
+        var rows: [[StartChipRowItem]] = []
+        var row: [StartChipRowItem] = []
+        var used: CGFloat = 0
+        for index in 0..<plan.shown {
+            let width = widths[index]
+            if !row.isEmpty, used + spacing + width > availableWidth {
+                rows.append(row)
+                row = []
+                used = 0
+            }
+            used += (row.isEmpty ? 0 : spacing) + width
+            row.append(.init(chip: chips[index]))
+        }
+        if plan.hidden > 0 { row.append(.init(chip: nil)) }
+        if !row.isEmpty { rows.append(row) }
+        return rows
+    }
+
+    private func startChipView(_ chip: ChatPageScopeLogic.Chip) -> some View {
+        TranscriberAttachment(title: chip.title, icon: chipIcon(chip), showsIcon: true, maximumTitleWidth: 160,
+                              onRemove: { removeScopeChip(chip) })
+            .help(chip.title)
+            .disabled(footerControlsDisabled)
+            .accessibilityLabel(chip.spokenRemove)
+            .accessibilityHint(ChatCopy.ChatPopoverCopy.widenScopeHint)
+    }
+
+    private func chipIcon(_ chip: ChatPageScopeLogic.Chip) -> TranscriberPhosphorName {
+        switch chip.kind {
+        case .folder: .folderSimple
+        case .dateRange: .calendarBlank
+        case .meeting, .all: .waveform
+        }
+    }
+
+    private func startOverflowChip(hidden: Int) -> some View {
+        Button { showScopeChooser = true } label: {
+            Text("+\(hidden)")
+                .font(TranscriberTheme.font(.caption))
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .monospacedDigit()
+                .lineLimit(1)
+                .padding(.horizontal, TranscriberTheme.spacing8)
+                .frame(height: TranscriberTheme.controlHeight)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.transcriber(.secondary, size: .regular))
+        .help(ChatCopy.ScopePicker.scopeChooser)
+        .accessibilityLabel("+\(hidden) more")
+        .accessibilityHint(ChatCopy.ScopePicker.scopeChooser)
+    }
+
+    /// The four start suggestions under their heading. A meeting suggestion fills
+    /// the field with its question; a plain starter prepares its question. Neither
+    /// sends.
+    @ViewBuilder
+    private func startSuggestions(scope: MeetingChatScope) -> some View {
+        let choices = previewChoices ?? coordinator.sourceChoices
+        let suggestions = ChatStartSuggestions.suggestions(scope: scope, choices: choices)
+        if !suggestions.isEmpty {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+                Text(ChatCopy.ScopePicker.suggestions)
+                    .font(TranscriberTheme.headline())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .accessibilityAddTraits(.isHeader)
+                ChatTwoColumnLayout(spacing: TranscriberTheme.spacing12) {
+                    ForEach(suggestions) { suggestion in
+                        Button {
+                            if let action = suggestion.action {
+                                Task { await prepare(action, name: appState.config.userName) }
+                            } else {
+                                coordinator.composerDraft = suggestion.fieldText
+                                focusComposer()
+                            }
+                        } label: {
+                            HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
+                                TranscriberIcon(suggestion.icon, size: TranscriberTheme.glyphSmall)
+                                    .foregroundStyle(TranscriberTheme.textSecondary)
+                                    .accessibilityHidden(true)
+                                    .padding(.top, TranscriberTheme.spacing2)
+                                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                                    Text(suggestion.title)
+                                        .font(TranscriberTheme.callout())
+                                        .foregroundStyle(TranscriberTheme.textPrimary)
+                                        .multilineTextAlignment(.leading)
+                                        .lineLimit(2)
+                                    if let subtitle = suggestion.subtitle {
+                                        Text(subtitle)
+                                            .font(TranscriberTheme.font(.caption))
+                                            .foregroundStyle(TranscriberTheme.textSecondary)
+                                            .lineLimit(1)
+                                            .truncationMode(.tail)
+                                    }
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            .padding(TranscriberTheme.spacing16)
+                            .frame(maxWidth: .infinity, minHeight: TranscriberTheme.largeControlHeight,
+                                   maxHeight: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(TranscriberSelectableCardStyle(isSelected: false))
+                        .disabled(footerControlsDisabled)
+                        .help(suggestion.title)
+                        .accessibilityLabel(suggestion.title)
+                    }
+                }
+            }
+        }
+    }
+
+    /// The three last chats under the suggestions. A press opens that chat, as the
+    /// history rows do. With no saved chats the section stands away.
+    @ViewBuilder
+    private var recentChats: some View {
+        let recent = Array(coordinator.sessions.prefix(3))
+        if !recent.isEmpty {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+                Text(ChatCopy.ScopePicker.recentChats)
+                    .font(TranscriberTheme.headline())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .accessibilityAddTraits(.isHeader)
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(recent.enumerated()), id: \.element.id) { index, session in
+                        if index > 0 {
+                            Rectangle()
+                                .fill(TranscriberTheme.listHairline)
+                                .frame(height: TranscriberTheme.hairline)
+                                .allowsHitTesting(false)
+                        }
+                        Button { coordinator.selectChat(id: session.id) } label: {
+                            HStack(spacing: TranscriberTheme.spacing12) {
+                                TranscriberIcon(.chatTeardrop, size: TranscriberTheme.glyphSmall)
+                                    .foregroundStyle(TranscriberTheme.textSecondary)
+                                    .accessibilityHidden(true)
+                                Text(session.title)
+                                    .font(TranscriberTheme.callout())
+                                    .foregroundStyle(TranscriberTheme.textPrimary)
+                                    .lineLimit(1)
+                                    .truncationMode(.tail)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                Text(TranscriberDateFormatting.listDateTime(session.updatedAt))
+                                    .font(TranscriberTheme.font(.caption))
+                                    .foregroundStyle(TranscriberTheme.textTertiary)
+                                    .monospacedDigit()
+                                    .lineLimit(1)
+                            }
+                            .padding(.horizontal, TranscriberTheme.spacing8)
+                            .frame(maxWidth: .infinity, minHeight: rem(42), alignment: .leading)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.transcriber(.quiet, size: .regular))
+                        .help(session.title)
+                        .accessibilityLabel(session.title)
+                        .disabled(footerControlsDisabled)
+                    }
+                }
+            }
         }
     }
 
@@ -657,101 +979,6 @@ struct MeetingChatView: View {
                 composer(topPadding: 0, bottomPadding: TranscriberTheme.spacing12).layoutPriority(1)
             }
         }
-    }
-
-    /// The four prepared questions of a new chat in two columns. A press puts the question
-    /// in the field for review and sends nothing.
-    @ViewBuilder
-    private func pageSuggestions(scope: MeetingChatScope) -> some View {
-        let now = fixedNow ?? Date()
-        ChatTwoColumnLayout(spacing: TranscriberTheme.spacing12) {
-            ForEach(MeetingChatQuickAction.allCases) { action in
-                let title = ChatPageSuggestions.title(for: action, scope: scope, now: now, userName: appState.config.userName)
-                Button { Task { await prepare(action, name: appState.config.userName) } } label: {
-                    HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
-                        Text(title)
-                            .font(TranscriberTheme.callout())
-                            .foregroundStyle(TranscriberTheme.textPrimary)
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
-                            .foregroundStyle(TranscriberTheme.textTertiary)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(TranscriberTheme.spacing12)
-                    .frame(maxWidth: .infinity, minHeight: TranscriberTheme.largeControlHeight, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(TranscriberSelectableCardStyle(isSelected: false))
-                .disabled(footerControlsDisabled)
-                .help(title)
-            }
-        }
-    }
-
-    /// The meetings in a new chat's scope: up to four cards, then a rest line whose Show all
-    /// lists every one. No meetings at all leaves the words the composer already carries.
-    @ViewBuilder
-    private func scopeMeetings(scope: MeetingChatScope) -> some View {
-        let choices = previewChoices ?? coordinator.sourceChoices
-        let matched = ChatPageScopeLogic.matchingChoices(scope: scope, choices: choices)
-        if !matched.isEmpty {
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-                Text("In this scope")
-                    .font(TranscriberTheme.headline())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                let shown = showsAllScopeMeetings ? matched : Array(matched.prefix(4))
-                ChatTwoColumnLayout(spacing: TranscriberTheme.spacing12) {
-                    ForEach(shown) { choice in
-                        scopeMeetingCard(choice)
-                    }
-                }
-                if !showsAllScopeMeetings, matched.count > 4 {
-                    HStack(spacing: TranscriberTheme.spacing8) {
-                        Text(ChatPageScopeLogic.restLabel(remaining: Array(matched.dropFirst(4))))
-                            .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textTertiary)
-                        Spacer(minLength: TranscriberTheme.spacing8)
-                        Button { showsAllScopeMeetings = true } label: {
-                            TranscriberButtonLabel("Show all", leading: .caretDown)
-                        }
-                        .buttonStyle(.transcriber(.secondary, size: .regular))
-                        .help("Show all \(matched.count) meetings in this scope")
-                        .accessibilityLabel("Show all \(matched.count) meetings in this scope")
-                    }
-                }
-            }
-        }
-    }
-
-    @State private var showsAllScopeMeetings = false
-
-    private func scopeMeetingCard(_ choice: MeetingChatSourceChoice) -> some View {
-        let subline = ChatPageScopeLogic.cardSubline(choice, now: fixedNow ?? Date())
-        return HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
-            ChatRecordingFileGlyph()
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-                Text(choice.title)
-                    .font(TranscriberTheme.calloutMedium())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .help(choice.title)
-                Text(subline)
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
-                    .monospacedDigit()
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(TranscriberTheme.spacing12)
-        .frame(maxWidth: .infinity, minHeight: rem(Self.scopeCardMinimumHeight), alignment: .leading)
-        .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-        .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium).stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline).allowsHitTesting(false))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(choice.title), \(subline)")
     }
 
     @ViewBuilder
@@ -830,7 +1057,7 @@ struct MeetingChatView: View {
     /// The most the chat may take inside the floating panel, nil before the window is measured.
     /// A meeting page keeps its action bar under the panel.
     private var panelMaximumHeight: CGFloat? {
-        guard surface == .panel, let window = windowContentHeight else { return nil }
+        guard surface == .panel, let window = _windowContentSize.height else { return nil }
         let below = TranscriberTheme.spacing16 + (appState.showsMeetingDocument ? rem(TranscriberActionBar.height) : 0)
         return ChatPopoverMetrics.live.floatingPanelMaximumHeight(windowHeight: window, belowPanel: below)
     }
@@ -1240,6 +1467,30 @@ struct MeetingChatView: View {
         }
     }
 
+    /// The start page tool row: the attach plus and the model in use at the left,
+    /// Shortcuts and Send at the right of the one card surface.
+    private var startComposerTools: some View {
+        HStack(spacing: TranscriberTheme.spacing6) {
+            Button(action: { showFilePicker = true }) {
+                TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
+                    .frame(width: ChatPopoverMetrics.live.plusButtonSize, height: ChatPopoverMetrics.live.plusButtonSize)
+            }
+            .buttonStyle(.transcriberIcon(size: .regular))
+            .disabled(footerControlsDisabled)
+            .help("Attach files…")
+            .accessibilityLabel("Attach files…")
+            .accessibilityHint(ChatPopoverMetrics.dimmedControlHint(isStreaming: coordinator.isBusy) ?? "")
+            .accessibilityIdentifier(ChatPopoverIdentifiers.attachFiles)
+            modelChip
+                .disabled(footerControlsDisabled)
+            Spacer(minLength: TranscriberTheme.spacing4)
+            pageShortcutsButton(showsWord: true)
+                .fixedSize(horizontal: true, vertical: false)
+            ChatComposerSendControl(isBusy: pageIsBusy, canSend: !sendDisabled && !suggestionsOwnSend,
+                                    onSend: { send() }, onStop: { coordinator.stop() })
+        }
+    }
+
     private func attachButton(showsWord: Bool) -> some View {
         Button(action: { showFilePicker = true }) {
             if showsWord {
@@ -1293,7 +1544,7 @@ struct MeetingChatView: View {
     /// cards beside it end instead of one padding step inside them. The top and bottom
     /// padding are the host column's to name: the page thread steps its card closer to the
     /// last message, and the new chat column spaces its own sections around the card.
-    private func composer(padded: Bool = true, topPadding: CGFloat? = nil, bottomPadding: CGFloat? = nil) -> some View {
+    private func composer(padded: Bool = true, topPadding: CGFloat? = nil, bottomPadding: CGFloat? = nil, maximumWidth: CGFloat? = nil) -> some View {
         let metrics = ChatPopoverMetrics.live
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
             if let skillQuery { skillSuggestions(skillQuery) }
@@ -1312,7 +1563,7 @@ struct MeetingChatView: View {
         // The lists, the chips and the field share one left and one right line, also in a wide window.
         // On the Chat page that line is the thread's own edge, so the card and the messages
         // end together at the side padding of the column.
-        .frame(maxWidth: surface == .page ? metrics.pageComposerMaximumWidth : metrics.composerMaximumWidth)
+        .frame(maxWidth: maximumWidth ?? (surface == .page ? metrics.pageComposerMaximumWidth : metrics.composerMaximumWidth))
         .padding(.horizontal, padded ? (surface == .page ? metrics.messagePadding : metrics.composerHorizontalPadding) : 0)
         .frame(maxWidth: .infinity)
         .padding(.top, topPadding ?? metrics.composerTopPadding)
@@ -1371,20 +1622,25 @@ struct MeetingChatView: View {
     /// in the header and the plus menu, and inside the floating panel the panel card is the
     /// frame, so this card draws no edge of its own there.
     private func composerCard(_ metrics: ChatPopoverMetrics) -> some View {
-        let showsTop = usesPageChrome
-            || (attachedMeetingIDs?.isEmpty == false)
-            || !coordinator.composerFiles.isEmpty
-            || coordinator.composerQuote != nil
-            || coordinator.isPreparingFiles
+        // On the start page the scope row stands under the card, so the card's top
+        // row holds only files, a quote and the preparing note there.
+        let showsTop = isStartPage
+            ? (!coordinator.composerFiles.isEmpty || coordinator.composerQuote != nil || coordinator.isPreparingFiles)
+            : (usesPageChrome
+                || (attachedMeetingIDs?.isEmpty == false)
+                || !coordinator.composerFiles.isEmpty
+                || coordinator.composerQuote != nil
+                || coordinator.isPreparingFiles)
         return ChatComposerCard(
             drawsCard: usesPageChrome || !floats,
             showsTop: showsTop,
-            showsBottom: usesPageChrome)
+            showsBottom: usesPageChrome,
+            showsBottomRule: !isStartPage)
         {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
-                if usesPageChrome {
+                if usesPageChrome, !isStartPage {
                     pageScopeChips
-                } else if let ids = attachedMeetingIDs, !ids.isEmpty { attachmentChips(ids) }
+                } else if let ids = attachedMeetingIDs, !ids.isEmpty, !isStartPage { attachmentChips(ids) }
                 if !coordinator.composerFiles.isEmpty { fileChips }
                 if let quote = coordinator.composerQuote { quoteChip(quote) }
                 if coordinator.isPreparingFiles {
@@ -1405,6 +1661,8 @@ struct MeetingChatView: View {
                     placeholder: pagePlaceholder,
                     drawsField: false,
                     showsLeading: false,
+                    showsSend: !isStartPage,
+                    editorMinimumHeight: isStartPage ? metrics.startComposerEditorRowHeight : nil,
                     onSend: { send() },
                     onStop: { coordinator.stop() },
                     leading: { EmptyView() },
@@ -1424,7 +1682,11 @@ struct MeetingChatView: View {
                 )
             }
         } bottom: {
-            pageComposerTools
+            if isStartPage {
+                startComposerTools
+            } else {
+                pageComposerTools
+            }
         }
     }
 

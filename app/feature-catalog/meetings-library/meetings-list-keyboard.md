@@ -48,7 +48,7 @@ Command-K opens the action panel under the action bar: 330 points wide with a 12
 | `native/sources/native-app/list-keyboard.swift` | Shared | line 45: TranscriberKeyRouting decides which key presses a list takes |
 | `native/sources/native-app/list-keyboard.swift` | Shared | line 132: TranscriberKeyMonitor watches key presses in its own window |
 | `native/sources/native-app/list-components.swift` | Shared | line 14: TranscriberShortcut models a shortcut and checks the menu bar for it |
-| `native/sources/native-app/design-system/organisms/action-bar.swift` | Shared | line 163: TranscriberActionBar draws the page header row |
+| `native/sources/native-app/design-system/organisms/action-bar.swift` | Shared | line 165: TranscriberActionBar draws the page header row |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 170: TranscriberActionPanelLogic filters the actions and matches their shortcuts |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 830: TranscriberActionPanel draws the action list and its filter field |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 608: TranscriberActionPanelState keeps the open panel's pages, filter and selection for each screen |

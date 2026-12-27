@@ -375,6 +375,7 @@ enum SettingsCopy {
     }
 
     enum Appearance {
+        static let iconGridWideColumns = 12
         static let iconGridColumns = 6
         static let keepVisibleOffReason = "Turn on Keep visible when idle first."
 

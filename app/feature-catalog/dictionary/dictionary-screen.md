@@ -66,9 +66,9 @@ The page follows the window width. Row height is two lines. Column widths come f
 | `native/sources/transcriber-core/custom-word-matcher.swift` | Shared | line 17: CustomWord carries its optional category |
 | `native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | line 16: CustomWordDictionaryCodec keeps the category in import and export |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 146: migrateIfNeeded runs the migration of the correction table in its chain |
-| `native/sources/native-app/controller.swift` | Handler | line 8854: DictionaryCorrectionWriter records the corrections of saved meetings and dictations |
-| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1063: DictionaryView takes the `dictionary` destination |
-| `native/sources/native-app/sidebar-order.swift` | Shared | line 783: Dictionary names the destination and gives it a sidebar icon |
+| `native/sources/native-app/controller.swift` | Handler | line 8862: DictionaryCorrectionWriter records the corrections of saved meetings and dictations |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1114: DictionaryView takes the `dictionary` destination |
+| `native/sources/native-app/sidebar-order.swift` | Shared | line 770: Dictionary names the destination and gives it a sidebar icon |
 
 ### Validation And Tests
 

@@ -100,6 +100,7 @@ A small trend curve beside a figure, with a tooltip for its samples.
 | `accessibilityLabel` | `String` | `"Trend"` | The spoken name for the part. |
 | `restingIndex` | `Int?` | `nil` | A sample shown as hovered without a pointer, for a reference render of the tooltip. |
 | `width` | `CGFloat` | `TranscriberChartMetrics.sparklineWidth` | The drawn width, the regular token unless a tight cell asks for the narrow one. |
+| `height` | `CGFloat` | `TranscriberChartMetrics.sparklineHeight` | The drawn height, the regular token unless a tight cell asks for a shorter plot. |
 | `tooltipSide` | `TranscriberSparklineTooltipSide` | `.above` | Below, for a figure whose label stands right over the line. |
 | `straight` | `Bool` | `false` | Straight segments through the samples as they are, with no smoothing. |
 | `showsArea` | `Bool` | `true` | False leaves the area under the line clear. |
@@ -118,6 +119,7 @@ A small trend curve beside a figure, with a tooltip for its samples.
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `TranscriberChartMetrics.sparklineWidth` | `Double(TranscriberChartMetrics.sparklineWidth)` | The sparkline width of a chart. |
+| `TranscriberChartMetrics.sparklineHeight` | `Double(TranscriberChartMetrics.sparklineHeight)` | The sparkline height of a chart. |
 | `TranscriberChartMetrics.sparklineFloor` | `0.4` | The share of the height kept free under the lowest point of a sparkline. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 | `TranscriberChartMetrics.sparklineFillOpacity` | `0.28` | The sparkline fill opacity of a chart. |
@@ -127,7 +129,6 @@ A small trend curve beside a figure, with a tooltip for its samples.
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `TranscriberChartMetrics.sparklineDotSize` | `Double(TranscriberChartMetrics.sparklineDotSize)` | The sparkline dot size of a chart. |
-| `TranscriberChartMetrics.sparklineHeight` | `Double(TranscriberChartMetrics.sparklineHeight)` | The sparkline height of a chart. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `sectionHeading` | `fontSize 11 px, fontWeight 600` | The sectionHeading type role at 11 points with semibold weight. |
@@ -142,6 +143,10 @@ A small trend curve beside a figure, with a tooltip for its samples.
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
+### Screens
+
+- Insights screen: `insights-view.swift`
+
 ### Parts
 
 - [Stat strip](../stat-strip/README.md)

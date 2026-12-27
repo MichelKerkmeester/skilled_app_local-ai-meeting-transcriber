@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/146-layout-upgrades/041-chat-start-page",
+  "description": "Phase 41: chat-start-page",
+  "keywords": [
+    "phase",
+    "chat-start-page"
+  ],
+  "lastUpdated": "2026-12-27T13:00:00.000Z",
+  "specId": "041",
+  "folderSlug": "chat-start-page",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "146-layout-upgrades"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

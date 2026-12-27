@@ -54,11 +54,19 @@ struct TranscriberDisclosureStyle: DisclosureGroupStyle {
     /// The resting ink of the label, for a component whose label draws no ink of its own. Nil
     /// leaves the label's own and inherited ink alone.
     var labelInk: Color? = nil
+    /// True lays the shared hover plate over the whole trigger row, as on a settings row that
+    /// opens something.
+    var showsHoverPlate = false
+    /// How far the trigger row stands in from the container edge on each side, in unzoomed
+    /// points. A form passes its row inset, so the label and caret stand on the text line
+    /// the rows around them keep. Zero keeps the whole width.
+    var rowInset: CGFloat = 0
 
     func makeBody(configuration: Configuration) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             TranscriberDisclosureRow(label: configuration.label, isExpanded: configuration.isExpanded,
-                                     metric: metric, labelInk: labelInk,
+                                     metric: metric, labelInk: labelInk, showsHoverPlate: showsHoverPlate,
+                                     rowInset: rowInset,
                                      toggle: { configuration.isExpanded.toggle() })
             if configuration.isExpanded { configuration.content }
         }
@@ -80,12 +88,18 @@ private struct TranscriberDisclosureRow<Label: View>: View {
     let isExpanded: Bool
     let metric: ((CGFloat) -> CGFloat)?
     let labelInk: Color?
+    var showsHoverPlate = false
+    var rowInset: CGFloat = 0
     let toggle: () -> Void
     @State private var isHovered = false
     @FocusState private var focused: Bool
     @Environment(\.chatTheme) private var theme
+    @Environment(\.transcriberForcedInteractionState) private var forced
+    @Environment(\.transcriberLooksEnabled) private var looksEnabled
 
     private func length(_ points: CGFloat) -> CGFloat { (metric ?? theme.metric)(points) }
+
+    private var hovering: Bool { looksEnabled && (isHovered || forced == .hover) }
 
     var body: some View {
         Button(action: toggle) {
@@ -93,12 +107,18 @@ private struct TranscriberDisclosureRow<Label: View>: View {
                 labelContent
                 TranscriberPhosphorIcon(.caretDown, size: length(Self.caretGlyph))
                     .rotationEffect(.degrees(isExpanded ? 180 : 0))
-                    .foregroundStyle(isHovered ? TranscriberTheme.textPrimary : theme.muted)
+                    .foregroundStyle(hovering ? TranscriberTheme.textPrimary : theme.muted)
             }
             .frame(minHeight: length(metric == nil ? Self.chatRowHeight : TranscriberControlSize.regular.height))
+            .frame(maxWidth: showsHoverPlate ? .infinity : nil, alignment: .leading)
+            .background(TranscriberSelectionPlate(isSelected: false,
+                                                  isHovering: showsHoverPlate && hovering,
+                                                  radius: TranscriberTheme.cornerSmall))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        // The inset stands outside the button, so the plate spans only the width inside it.
+        .padding(.horizontal, length(rowInset))
         .focused($focused)
         .focusEffectDisabled()
         .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall),
@@ -112,7 +132,7 @@ private struct TranscriberDisclosureRow<Label: View>: View {
     /// the innermost ink wins.
     @ViewBuilder
     private var labelContent: some View {
-        if isHovered {
+        if hovering {
             label.foregroundStyle(TranscriberTheme.textPrimary)
         } else if let labelInk {
             label.foregroundStyle(labelInk)

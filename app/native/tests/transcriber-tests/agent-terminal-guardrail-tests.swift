@@ -155,10 +155,25 @@ struct AgentTerminalGuardrailTests {
         #expect(AgentTerminalScreenPolicy.face(privateMode: false, sessionRunning: false, sessionExited: true) == .exited)
     }
 
-    @Test("The sidebar hides the Terminal row only while private mode is on")
-    func sidebarHidesTheTerminalRow() {
-        #expect(AgentTerminalScreenPolicy.sidebarItemVisible(privateMode: true) == false)
+    @Test("The Terminal row stands in the sidebar while private mode is on")
+    func sidebarKeepsTheTerminalRow() {
+        #expect(AgentTerminalScreenPolicy.sidebarItemVisible(privateMode: true) == true)
         #expect(AgentTerminalScreenPolicy.sidebarItemVisible(privateMode: false) == true)
+    }
+
+    @Test("The Terminal page names why it is off while private mode is on and turns the mode off through the setting")
+    func terminalPagePrivateFace() throws {
+        #expect(TerminalCopy.Page.privateTitle == "Terminal is off while Privacy is on")
+        #expect(TerminalCopy.Page.privateDetail == "A shell can read files and send them outside the app.")
+        #expect(TerminalCopy.Page.turnPrivacyOff == "Turn Privacy off")
+        #expect(TerminalCopy.Page.openMistralSettings == "Open Mistral settings")
+        let page = try Self.appSource("terminal-page-view.swift")
+        #expect(page.contains("TranscriberEmptyState(symbol: \"eye.slash\", title: TerminalCopy.Page.privateTitle"))
+        #expect(page.contains("controller.setPrivateMode(false)"))
+        #expect(page.contains("controller.openSettings(.pane(.dictation)"))
+        #expect(page.contains("SettingsSearchIndex.anchor(SettingsCopy.Mistral.privacyTitle)"))
+        #expect(!page.contains("session.start(plan:"))
+        #expect(!page.contains("AgentTerminalDisabledView"))
     }
 
     @Test("The Terminal notice names the separate library link row and its consequence at the action")
@@ -271,8 +286,9 @@ struct AgentTerminalGuardrailTests {
         #expect(screen.contains("AgentTerminalLaunchPlan.make(config: appState.config)"))
         #expect(screen.contains("AgentTerminalStartPolicy.decide(trigger: .operatorAction, privateMode: appState.privateMode)"))
         let page = try Self.appSource("terminal-page-view.swift")
-        #expect(page.contains("AgentTerminalContentNoticeView()"))
-        #expect(page.contains("AgentTerminalDisabledView(stillRunning: anySessionStillRunning"))
+        #expect(page.contains("privateFace"))
+        #expect(page.contains("TerminalCopy.Page.privateTitle"))
+        #expect(page.contains("controller.setPrivateMode(false)"))
         #expect(!page.contains("startProcess"))
         // Ending idle sessions in private mode starts nothing, so the multi-tab end is the
         // per-session end the running-shell tests below prove, applied to every tab.

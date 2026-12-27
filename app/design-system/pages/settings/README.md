@@ -2,7 +2,7 @@
 
 Settings is a page of the main window that holds every preference and links to Models, Shortcuts and About.
 
-![Settings](./screenshots/23g-settings-page.png)
+![Settings](./screenshots/26-settings-general.png)
 
 | Fact | Value |
 |---|---|
@@ -26,14 +26,17 @@ Settings is a page of the main window that holds every preference and links to M
 
 | Area | Holds |
 |---|---|
-| Header | Title, count, Find, Ask and Actions |
+| Header | Settings and the section name, count, Find, Ask and Actions |
 | Section navigation | Side list from 1024 points or menu |
 | Search field | In the list or over the page |
-| Section pane | Grouped cards in the form column |
+| Section pane | Flat groups in the centred form column |
 
-- The side list is 180 points wide, pulled from 180 to 320. The form stops at 784.
+- The side list is 180 points wide, pulled from 180 to 320. The form stands centred at 784 points, as Shortcuts does.
 - Rows are 46 points high, or 60 with a description. Below 540 points controls stack.
-- A card's menus share one width between 160 and 240 points.
+- A group's menus share one width between 160 and 240 points.
+- Hairlines stand 10 points in. Text and controls stand 20 points in, where Find, Jump and the filters end.
+- A heading reads in gray capitals in the row name style, 32 points of space over it and 8 under it.
+- VoiceOver reads the heading words as they stand in copy. Find is a quiet action like Ask and Actions.
 - A dependent row stands 24 points in and rides its switch.
 
 ## States
@@ -41,7 +44,7 @@ Settings is a page of the main window that holds every preference and links to M
 | State | What shows |
 |---|---|
 | Loading | Heading and row bars, read as `Loading settings` |
-| Search results | Matching settings in cards, then shortcuts |
+| Search results | Matching settings flat, then shortcuts |
 | No matches | `No settings found`, a hint and Clear search |
 | Update waiting | An accent dot on About or Models |
 | Shortcut recording | Ask dims, Find keeps keys, Actions drops its key |

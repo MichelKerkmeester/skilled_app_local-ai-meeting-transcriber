@@ -1,7 +1,7 @@
 ---
 description: "File unfiled meetings by your folder rules, with a plan first and a backup."
 argument-hint: "[meeting-id ...]"
-allowed-tools: Read, Edit, Bash
+allowed-tools: Read, Bash
 ---
 
 # /transcriber:file
@@ -66,7 +66,16 @@ Applies your filing rules and asks only about the meetings no rule decides.
 
 ---
 
-## 4. EXAMPLES
+## 4. FAILURE RECOVERY
+
+| Failure | Recovery |
+|---|---|
+| The dry run refuses an id | Fix the plan and ask again. Nothing moved, because the dry run writes nothing. |
+| The read-back disagrees | Name the meeting and its folder as read. Undo by moving it back, per Step 5. |
+
+---
+
+## 5. EXAMPLES
 
 | Invocation | Result |
 |---|---|
@@ -75,7 +84,7 @@ Applies your filing rules and asks only about the meetings no rule decides.
 
 ---
 
-## 5. RELATED COMMANDS
+## 6. RELATED COMMANDS
 
-- `/transcriber:folders`: reviews the folders themselves
-- `/transcriber:doctor library`: shows how many are unfiled
+- [`/transcriber:folders`](./folders.md): reviews the folders themselves
+- [`/transcriber:doctor`](./doctor.md) with the `library` target: shows how many are unfiled

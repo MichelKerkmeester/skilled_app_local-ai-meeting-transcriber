@@ -125,11 +125,24 @@ struct GlobalSearchMatchTextTests {
         #expect(GlobalSearchMatchText.marked("nothing here", terms: ["cafe"]) == "nothing here")
     }
 
+    @Test("A divider line is three or more of one mark, with spaces allowed between the marks")
+    func dividerLineForms() {
+        for line in ["***", "---", "___", "===", "* * *", "- - -", "_ _ _", "  ***  ", "****"] {
+            #expect(NotesDividerLine.isDividerLine(line), "line \(line)")
+        }
+        for line in ["**bold**", "- item", "**", "--", "", "Words here", "*** Words", "-*-"] {
+            #expect(!NotesDividerLine.isDividerLine(line), "line \(line)")
+        }
+    }
+
     @Test("A fast snippet leaves out the lines that list people")
     func snippetWithoutListLines() {
         #expect(GlobalSearchMatchText.withoutListLines("Alex owns the budget.\nAttendees: Alex Stone, Sam") == "Alex owns the budget.")
         #expect(GlobalSearchMatchText.withoutListLines("alex@example.test, sam@example.test") == "")
         #expect(GlobalSearchMatchText.withoutListLines("Ask Alex about it") == "Ask Alex about it")
+        #expect(GlobalSearchMatchText.withoutListLines("***\nAlex owns the budget.") == "Alex owns the budget.")
+        #expect(GlobalSearchMatchText.withoutListLines("___") == "")
+        #expect(GlobalSearchMatchText.withoutListLines("**bold** plan") == "**bold** plan")
     }
 
     // MARK: - Index

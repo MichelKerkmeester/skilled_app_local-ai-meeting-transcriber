@@ -181,12 +181,13 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - [Calendar heatmap](../../organisms/calendar-heatmap/README.md)
 - [Call notice](../../organisms/call-notice/README.md)
 - [Choice chip](../../molecules/choice-chip/README.md)
+- [Close button](../../molecules/close-button/README.md)
 - [Context rail](../../organisms/context-rail/README.md)
 - [Creation actions](../../molecules/creation-actions/README.md)
 - [Date field](../../organisms/date-field/README.md), [Calendar](../../organisms/calendar/README.md)
-- [Detail pane](../../organisms/detail-pane/README.md)
 - [Drag plate](../../molecules/drag-plate/README.md), [Drop outline](../../molecules/drop-outline/README.md)
 - [Editable table](../../organisms/editable-table/README.md)
+- [Event card](../../molecules/event-card/README.md)
 - [Folder tile](../../organisms/folder-tile/README.md)
 - [Folder tree row](../../organisms/folder-tree-row/README.md)
 - [Form section header](../../molecules/form-section-header/README.md), [Callout](../../molecules/callout/README.md), [Tag group](../../molecules/tag-group/README.md), [Popover title](../../molecules/popover-title/README.md), [Text area](../../molecules/text-area/README.md)
@@ -226,6 +227,7 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - Accessibility permission guide controller file: `accessibility-permission-guide-controller.swift`
 - Activity list components file: `activity-list-components.swift`
 - Activity list layout file: `activity-list-layout.swift`
+- Calendar detail pane file: `calendar-detail-pane.swift`
 - Calendar event editing file: `calendar-event-editing.swift`
 - Calendar integration views file: `calendar-integration-views.swift`
 - Chat answer parts file: `chat-answer-parts.swift`
@@ -239,6 +241,7 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - Dictionary suggestion prompt controller file: `dictionary-suggestion-prompt-controller.swift`
 - Floating meeting transcript panel file: `floating-meeting-transcript-panel.swift`
 - Global search panel file: `global-search-panel.swift`
+- Insights card editing file: `insights-card-editing.swift`
 - Iphone bridge card file: `iphone-bridge-card.swift`
 - List components file: `list-components.swift`
 - Live recording transcript pane file: `live-recording-transcript-pane.swift`

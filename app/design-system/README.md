@@ -138,6 +138,7 @@ Open [design-system.html](design-system.html) in a browser. For a local preview,
 - [List row](components/molecules/list-row/README.md) (`TranscriberListRow`)
 - [List section header](components/molecules/section-header/README.md) (`TranscriberListSectionHeader`)
 - [Choice chip](components/molecules/choice-chip/README.md) (`TranscriberChoiceChip`)
+- [Close button](components/molecules/close-button/README.md) (`TranscriberCloseButton`)
 - [Scope chip](components/molecules/scope-chip/README.md) (`TranscriberScopeChipLabel`)
 - [Form section header](components/molecules/form-section-header/README.md) (`TranscriberFormSectionHeader`)
 - [Callout](components/molecules/callout/README.md) (`TranscriberCallout`)

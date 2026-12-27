@@ -52,7 +52,7 @@ The bare search field behind a magnifying glass, with a clear button and Escape 
 |---|---|
 | Rest | Placeholder ink shows while the field holds no text |
 | Focused | The caret shows. Only a boxed field adds its ring |
-| Filled | Clear button appears at the trailing edge |
+| Filled | Clear button appears at the trailing edge. A faced field holds it inside the face. A bare field stands it beside the field |
 | Clear hover | The clear button brightens from `textLabel` to `textSecondary` |
 
 ## Behaviour
@@ -144,6 +144,7 @@ The bare search field behind a magnifying glass, with a clear button and Escape 
 
 - Chat popover chrome file: `chat-popover-chrome.swift`
 - Global search panel file: `global-search-panel.swift`
+- Insights card editing file: `insights-card-editing.swift`
 - Meeting chat scope picker file: `meeting-chat-scope-picker.swift`
 - Meetings page controls file: `meetings-page-controls.swift`
 - Terminal meeting list file: `terminal-meeting-list.swift`

@@ -95,6 +95,10 @@ No token roles were found in the component file.
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
+### Screens
+
+- Insights screen: `insights-view.swift`
+
 ### Parts
 
 - [Sidebar overlay](../../organisms/sidebar-overlay/README.md)

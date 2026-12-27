@@ -98,7 +98,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 
 ### Capture control
 
-- The capture control is pinned under the header on every page. At rest it is a full-width primary Start meeting button with the Command-N key cap.
+- The capture control is pinned under the header on every page. At rest it is a quiet full-width Start meeting row with the Command-N key cap, and its plate comes with the pointer.
 - While a meeting records, a two line live pill takes its place. It shows the meeting title over a dot, Recording or Paused and the clock.
 - A Stop button on the secondary plate stands beside the live pill.
 - A meeting that only processes leaves the button in place and adds a pill under it. The pill shows an amber dot, Processing and a spinner, without Stop.
@@ -252,7 +252,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 60 tokens</b></summary>
+<summary><b>All 61 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -262,7 +262,9 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
 | `SidebarMetrics.rowHeight` | `28` | The height of a sidebar row. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
+| `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
+| `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `SidebarViewMetrics.railItem` | `CGSize(width: rem(40), height: TranscriberTheme.largeControlHeight)` | The target of every rail item. |
 | `largeControlHeight` | `36 px` | The height of a large control. |
 | `controlHeight` | `28 px` | The height of a regular control. |
@@ -273,9 +275,9 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
 | `transcribing` | `#FFC531` | Transcriber extension amber: transcribing and processing. |
 | `recording` | `#FF6363` | Live state, recording dots, waveforms and badges. |
-| `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `metadataMonospaced` | `fontSize 11 px, fontWeight 500, fontDesign monospaced` | The metadataMonospaced type role at 11 points with medium weight in a monospaced design. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
+| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `warningText` | `#FFC531` | Warning labels and the call countdown strip. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
@@ -290,7 +292,6 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `SidebarViewMetrics.sectionHeaderTopInset` | `TranscriberTheme.spacing10` | The top inset of a sidebar section header. |
 | `SidebarViewMetrics.sectionHeaderBottomInset` | `TranscriberTheme.spacing3` | The bottom inset of a sidebar section header. |
 | `paneTitle` | `fontSize 15 px, fontWeight 600` | The paneTitle type role at 15 points with semibold weight. |
-| `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `SidebarViewMetrics.folderDisclosureWidth` | `rem(20)` | The width of the folder disclosure slot. |
 | `SidebarViewMetrics.meetingsHeaderActionWidth` | `rem(24)` | The width of the meetings header action in the sidebar. |

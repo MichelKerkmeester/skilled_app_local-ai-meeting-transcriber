@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+import SwiftUI
 import TranscriberCore
 
 // MARK: - 1. DAY ITEMS
@@ -76,6 +77,17 @@ struct CalendarBlockData: Equatable, Identifiable {
     /// The words at the trailing edge: the length of a recording, how soon the next meeting
     /// starts, or who a coming meeting is with.
     var trailing: String? = nil
+    /// The people of the meeting, as the block and the pane write them out.
+    var attendees: [String] = []
+    /// The folder of the meeting, or of its last meeting, when the library holds one.
+    var folderName: String? = nil
+    /// The colour of that folder, by its place at the top of the folder tree.
+    var folderColour: CalendarFolderColour = .rest
+    /// The one sentence beside the title: the summary of a recorded meeting, or the last
+    /// time words of a coming one.
+    var summaryLine: String? = nil
+    /// How many tasks the meeting, or its last meeting, left open.
+    var openTaskCount: Int = 0
     var column: Int = 0
     var columns: Int = 1
     var meetingID: Int64? = nil
@@ -92,6 +104,18 @@ struct CalendarWeekColumn: Equatable, Identifiable {
     var blocks: [CalendarBlockData] = []
 
     var id: Date { day }
+
+    /// How many meetings the day holds, the count its week head shows under its name.
+    var meetingCount: Int { blocks.count }
+
+    /// The summed length of the meetings of the day.
+    var totalDuration: TimeInterval { blocks.reduce(0) { $0 + max($1.duration, 0) } }
+
+    /// The words under the day name: the count and the total time. An empty day shows none.
+    var headerSummary: String? {
+        guard !blocks.isEmpty else { return nil }
+        return "\(CalendarCopy.Page.meetings(meetingCount)) · \(CalendarPageModel.durationLabel(seconds: totalDuration))"
+    }
 }
 
 /// Everything one shown week draws. The columns hold the blocks of their days, and the counts
@@ -104,6 +128,7 @@ struct CalendarWeekSnapshot: Equatable {
     let factsLine: String
     let recordedCount: Int
     let recordedSeconds: Double
+    let liveCount: Int
     let upcomingCount: Int
     let firstHour: Int
     let lastHour: Int
@@ -141,6 +166,7 @@ struct CalendarMonthSnapshot: Equatable {
     let today: Date
     let factsLine: String
     let recordedCount: Int
+    let liveCount: Int
     let upcomingCount: Int
     var weeks: [[CalendarMonthCellData]] = []
     var failures: [String] = []
@@ -187,6 +213,8 @@ struct CalendarMeetingPaneData: Equatable {
     let stateLine: String
     let kind: CalendarBlockData.Kind
     var attendees: [String] = []
+    /// The folder of the meeting, or of its last meeting, when one stands.
+    var folderName: String? = nil
     /// The words under Summary for a recorded meeting and under Last time for a coming one.
     var summary: String? = nil
     var tasks: [CalendarTaskLine] = []
@@ -207,6 +235,7 @@ struct CalendarDaySnapshot: Equatable {
     let factsLine: String
     let recordedCount: Int
     let recordedSeconds: Double
+    let liveCount: Int
     let upcomingCount: Int
     let openTaskCount: Int
     /// The first and last hour label of the column, the last one included.
@@ -240,6 +269,15 @@ struct CalendarPageInputs {
     var events: [UnifiedCalendarEvent] = []
     var knownAs: [String: Set<String>] = [:]
     var attendeesByMeeting: [Int64: [String]] = [:]
+    /// The folder name of each folder, by folder id.
+    var folderNamesByID: [Int64: String] = [:]
+    /// Every folder by id and parent, in the order the side navigation stands them. The
+    /// colour of a folder comes from the place of its top folder in this order.
+    var folderTree: [(id: Int64, parentID: Int64?)] = []
+    /// The one sentence summary of each meeting, counted from its notes when the range loads.
+    var summariesByMeeting: [Int64: String] = [:]
+    /// How many tasks each meeting left open, counted when the range loads.
+    var openTaskCountsByMeeting: [Int64: Int] = [:]
     /// The recordings a pane may play, by meeting. An entry stands only while its file is on disk.
     var playableRecordingPaths: [Int64: String] = [:]
     var joinDefault: MeetingJoinDefaultAction = .joinAndRecord
@@ -324,17 +362,9 @@ final class CalendarSnapshotCache {
 }
 
 // MARK: - 2. LAYOUT RULES
-/// How the page shares its width: the hour column takes the day length, and below the narrow
-/// breakpoint the cards stand first and the hours under them in one scroll.
+/// How the page shares its width and height: the timeline takes the room the window
+/// leaves, and below the narrow breakpoint the meeting pane stands over the grid.
 enum CalendarPageLayout {
-    static func isStacked(pageWidth: CGFloat, factor: CGFloat) -> Bool {
-        TranscriberPageGrid.isBelow(TranscriberPageGrid.narrowBreakpoint, width: pageWidth, factor: factor)
-    }
-
-    static func hourColumnWidth(pageWidth: CGFloat, factor: CGFloat) -> CGFloat {
-        TranscriberFluidLength.dayHours.points(width: pageWidth, factor: factor)
-    }
-
     static func pageBarWraps(pageWidth: CGFloat, controls: CGFloat, titleLeast: CGFloat = 240, factor: CGFloat) -> Bool {
         TranscriberPageBarPlan.plan(available: pageWidth / factor, least: titleLeast, controls: controls, gap: 12).wraps
     }
@@ -345,8 +375,8 @@ enum CalendarPageLayout {
         TranscriberPageGrid.isBelow(TranscriberPageGrid.narrowBreakpoint, width: pageWidth, factor: factor)
     }
 
-    /// Whether weekend columns take the width of the other columns. Below 600 unzoomed points
-    /// every column of the week and the month stands at one width.
+    /// Whether month weekend columns take the width of the other columns. Below 600
+    /// unzoomed points every column of the month stands at one width.
     static func equalWeekendColumns(pageWidth: CGFloat, factor: CGFloat) -> Bool {
         TranscriberPageGrid.isBelow(600, width: pageWidth, factor: factor)
     }
@@ -357,30 +387,219 @@ enum CalendarPageLayout {
         TranscriberPageGrid.isBelow(600, width: pageWidth, factor: factor)
     }
 
-    /// The height of one hour block in unzoomed points. A block grows with its length at the
-    /// hour scale, less a two point gap, and never stands shorter than the height its one line
-    /// of words needs, so a short meeting still reads whole and two meetings of forty five
-    /// minutes stand the same height. A block that would run past the last hour stops there.
-    static func blockHeight(durationSeconds: Double, remainingPoints: Double) -> Double {
-        let scaled = durationSeconds / 3_600 * 56 - 2
-        return min(max(scaled, 30), max(remainingPoints, 30))
+    /// The least height of one hour in unzoomed points. Under it the timeline scrolls.
+    static let leastHourHeight: Double = 56
+
+    /// The height of one hour in unzoomed points for a timeline: the room a window leaves
+    /// between its edge insets split over the shown hours, and never under the least height,
+    /// so the hours fill the window and a short window scrolls instead.
+    static func hourHeight(availableHeight: CGFloat, spanHours: Int, factor: CGFloat) -> CGFloat {
+        guard availableHeight > 0, spanHours > 0, factor > 0 else { return CGFloat(leastHourHeight) }
+        let fitting = (availableHeight / factor - CalendarPageMetrics.hourEdgeInset * 2) / CGFloat(spanHours)
+        return max(CGFloat(leastHourHeight), fitting)
     }
 
-    /// The height of a week block whose name stands on two lines, in unzoomed points: its
-    /// start time line with two name lines under it at the block type sizes. A full hour keeps
-    /// both lines when the next meeting follows at once.
-    static let weekTwoLineBlockHeight: Double = 54
+    /// The width of one week column in drawn points: seven equal columns after the gutter.
+    static func weekColumnWidth(availableWidth: CGFloat, gutterWidth: CGFloat) -> CGFloat {
+        max((availableWidth - gutterWidth) / 7, 0)
+    }
 
-    /// The height of one week block in unzoomed points. A short meeting stands as tall as its
-    /// time line with two name lines when the time after it is free, so its name wraps by
-    /// words instead of cutting on one line. The block stops two points before the next block
-    /// in its lane and at the last hour, so a following meeting keeps its own place.
-    static func weekBlockHeight(durationSeconds: Double, remainingPoints: Double,
-                                nextStartPoints: Double?) -> Double {
-        let durationHeight = blockHeight(durationSeconds: durationSeconds, remainingPoints: remainingPoints)
-        let wanted = max(durationHeight, weekTwoLineBlockHeight)
+    /// The words under a week day name at a column width in unzoomed points. The count and the
+    /// total stand together while they fit whole, then the count alone, then the count number.
+    /// No form is cut in its middle.
+    static func weekHeaderSummary(count: Int, totalText: String, availableWidth: CGFloat) -> String? {
+        guard count > 0 else { return nil }
+        func fits(_ text: String) -> Bool {
+            TranscriberEventCardLineLayout.textWidth(text, size: TranscriberStep.text11, weight: .medium)
+                <= availableWidth
+        }
+        let countText = CalendarCopy.Page.meetings(count)
+        let full = "\(countText) · \(totalText)"
+        if fits(full) { return full }
+        if fits(countText) { return countText }
+        return "\(count)"
+    }
+
+    /// The least height a block stands at in unzoomed points, so its one line reads whole
+    /// when the lane after it is free.
+    static let leastBlockHeight: Double = 24
+
+    /// The height of one block in unzoomed points: its length at the hour scale less a two
+    /// point gap, at least the one line height, and never past the next block in its lane
+    /// or the last hour, so meetings close together never cover each other.
+    static func blockHeight(durationSeconds: Double, hourHeightPoints: Double,
+                            nextStartPoints: Double?, remainingPoints: Double) -> Double {
+        let scaled = durationSeconds / 3_600 * hourHeightPoints - 2
+        let wanted = max(scaled, leastBlockHeight)
         let nextLimit = nextStartPoints.map { $0 - 2 } ?? .infinity
         return min(wanted, max(min(remainingPoints, nextLimit), 0))
+    }
+
+    /// What a block shows beside its time: one line, a title block, or the tall stack with
+    /// the people and the folder.
+    enum BlockTextLevel: Equatable {
+        case short, medium, tall
+    }
+
+    /// The drawn line height of the metadata role at a zoom, in drawn points. A line box
+    /// here is 1.25 times the font size, the leading the block text stands at.
+    private static func drawnMetadataLine(factor: CGFloat) -> Double { 11 * 1.25 * Double(max(factor, 0.01)) }
+
+    /// The drawn line height of the caption role at a zoom, in drawn points.
+    private static func drawnCaptionLine(factor: CGFloat) -> Double { 12 * 1.25 * Double(max(factor, 0.01)) }
+
+    /// The drawn height the week tall stack needs: its padding, the time line, two title
+    /// lines, the people line, the folder line and the gaps between them. The people line
+    /// stands apart from the title by its own small gap.
+    static func weekTallHeight(factor: CGFloat) -> Double {
+        let f = Double(max(factor, 0.01))
+        return 6 * f + drawnMetadataLine(factor: factor) + 4 * drawnCaptionLine(factor: factor) + 10 * f
+    }
+
+    /// The drawn height the week medium stack needs: its padding, the time line, one title
+    /// line and the gap between them.
+    static func weekMediumHeight(factor: CGFloat) -> Double {
+        let f = Double(max(factor, 0.01))
+        return 6 * f + drawnMetadataLine(factor: factor) + drawnCaptionLine(factor: factor) + 2 * f
+    }
+
+    /// The week text level at a drawn height. The height a view measured and the zoom the
+    /// window stands at decide it, so the same meeting shows the same level at 150 and
+    /// 200 percent on the same unzoomed height.
+    static func weekTextLevel(heightPoints: Double, factor: CGFloat) -> BlockTextLevel {
+        let drawn = heightPoints * Double(max(factor, 0.01))
+        if drawn >= weekTallHeight(factor: factor) { return .tall }
+        if drawn >= weekMediumHeight(factor: factor) { return .medium }
+        return .short
+    }
+
+    /// How many title lines a week block at this height and level can show whole. Two is
+    /// the most a block ever shows, and a tall block reserves its people and folder lines
+    /// before it counts title lines.
+    static func weekTitleLines(heightPoints: Double, factor: CGFloat, level: BlockTextLevel) -> Int {
+        let f = Double(max(factor, 0.01))
+        let drawn = heightPoints * f
+        var room = drawn - 6 * f - drawnMetadataLine(factor: factor)
+        if level == .tall { room -= 2 * drawnCaptionLine(factor: factor) + 8 * f }
+        guard room > 0 else { return 1 }
+        return min(2, max(1, Int(room / drawnCaptionLine(factor: factor))))
+    }
+
+    /// The drawn height the day tall stack needs: its padding, the title, the people and
+    /// the folder lines and the gaps between them.
+    static func dayTallHeight(factor: CGFloat) -> Double {
+        let f = Double(max(factor, 0.01))
+        return 10 * f + 3 * drawnCaptionLine(factor: factor) + 4 * f
+    }
+
+    /// The drawn height the day medium stack needs: its padding, the title and people
+    /// lines and the gap between them.
+    static func dayMediumHeight(factor: CGFloat) -> Double {
+        let f = Double(max(factor, 0.01))
+        return 10 * f + 2 * drawnCaptionLine(factor: factor) + 2 * f
+    }
+
+    /// The day text level at a drawn height, decided as the week level is.
+    static func dayTextLevel(heightPoints: Double, factor: CGFloat) -> BlockTextLevel {
+        let drawn = heightPoints * Double(max(factor, 0.01))
+        if drawn >= dayTallHeight(factor: factor) { return .tall }
+        if drawn >= dayMediumHeight(factor: factor) { return .medium }
+        return .short
+    }
+
+    /// Whether the present time chip stands over the label of one hour. The centres stand
+    /// in unzoomed points, and the reach covers half the chip and half the label at the zoom.
+    static func hourLabelCoveredByNow(hourCentrePoints: Double, nowCentrePoints: Double, factor: CGFloat) -> Bool {
+        let f = Double(max(factor, 0.01))
+        let reach = (Double(CalendarPageMetrics.nowChipHeight) + Double(CalendarPageMetrics.hourLabelHeight)) / 2 * f
+        return abs(hourCentrePoints * f - nowCentrePoints * f) < reach
+    }
+}
+
+/// The colour of a folder, by the place its top folder stands in the side navigation.
+/// The six hues are the chart category hues apart from coral, which stands for the
+/// present moment only. A meeting with no folder takes the rest gray.
+enum CalendarFolderColour: Int, Equatable {
+    case one = 1, two = 2, three = 3, five = 5, six = 6, seven = 7, rest = 0
+
+    /// The colours in the order top folders take them. The seventh top folder starts
+    /// the row again.
+    static let cycle: [CalendarFolderColour] = [.one, .two, .three, .five, .six, .seven]
+
+    var color: Color {
+        switch self {
+        case .one: TranscriberTheme.chartCategory1
+        case .two: TranscriberTheme.chartCategory2
+        case .three: TranscriberTheme.chartCategory3
+        case .five: TranscriberTheme.chartCategory5
+        case .six: TranscriberTheme.chartCategory6
+        case .seven: TranscriberTheme.chartCategory7
+        case .rest: TranscriberTheme.chartCategoryRest
+        }
+    }
+
+    /// The colour of one folder. Child folders share the colour of their top folder,
+    /// and a renamed folder keeps its colour because only ids and places are read.
+    /// A folder outside the tree, or none, takes the rest gray.
+    static func colour(folders: [(id: Int64, parentID: Int64?)], folderID: Int64?) -> CalendarFolderColour {
+        guard let folderID else { return .rest }
+        var parentByID: [Int64: Int64?] = [:]
+        for folder in folders where parentByID[folder.id] == nil {
+            parentByID[folder.id] = folder.parentID
+        }
+        guard parentByID[folderID] != nil else { return .rest }
+        func parent(of id: Int64) -> Int64? {
+            guard let entry = parentByID[id], let above = entry, parentByID[above] != nil else { return nil }
+            return above
+        }
+        var root = folderID
+        var seen: Set<Int64> = [folderID]
+        while let above = parent(of: root), !seen.contains(above) {
+            seen.insert(above)
+            root = above
+        }
+        let tops = folders.filter { parent(of: $0.id) == nil }
+        guard let index = tops.firstIndex(where: { $0.id == root }) else { return .rest }
+        return cycle[index % cycle.count]
+    }
+}
+
+/// The colours of one calendar block. A block carries no plate and no border at rest: a
+/// line at its left in the colour of its folder carries the colour, full strength for a
+/// meeting still to come, at 55 percent for a past one, and coral for the present
+/// moment. A hovered block takes a quiet gray plate, and a chosen block a stronger
+/// plate with a border.
+struct CalendarBlockPalette: Equatable {
+    var line: Color
+    var plate: Color
+    var border: Color?
+    var titleInk: Color
+    var timeInk: Color
+
+    /// The strength of the line of a past meeting, against the full strength of a
+    /// coming one.
+    static let pastLineStrength: Double = 0.55
+
+    /// The palette of one block. A started coming meeting and a live recording take
+    /// the present moment look in coral.
+    static func resolve(kind: CalendarBlockData.Kind, started: Bool, folderColour: CalendarFolderColour,
+                        chosen: Bool, hovered: Bool) -> CalendarBlockPalette {
+        let isNow = kind == .live || started
+        let isComing = kind == .upcoming && !started
+        let lineBase = isNow ? TranscriberTheme.chartCategory4 : folderColour.color
+        return CalendarBlockPalette(
+            line: isNow || isComing ? lineBase : lineBase.opacity(pastLineStrength),
+            plate: chosen ? TranscriberTheme.surfaceSelected
+                : hovered ? TranscriberTheme.surfacePrimary : .clear,
+            border: chosen ? TranscriberTheme.borderStrong : nil,
+            titleInk: isNow || isComing ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary,
+            timeInk: isNow ? TranscriberTheme.chartCategory4
+                : isComing ? TranscriberTheme.textRow : TranscriberTheme.textSecondary)
+    }
+
+    /// Whether a coming meeting has started without a recording yet, at a moment.
+    static func hasStarted(_ block: CalendarBlockData, at moment: Date) -> Bool {
+        block.kind == .upcoming && block.start <= moment && block.end > moment
     }
 }
 
@@ -388,7 +607,7 @@ enum CalendarPageLayout {
 /// The pure rules of the day page: which meetings stand on the day, how the blocks overlap, what
 /// each card prepares or left open, and the counts the bar and the columns read.
 enum CalendarPageModel {
-    /// The working hours every day draws before a meeting or the present time widens them.
+    /// The first and last hour an empty day draws, the normal hours of a working day.
     static let defaultFirstHour = 9
     static let defaultLastHour = 18
 
@@ -428,7 +647,7 @@ enum CalendarPageModel {
             upcoming.sort { $0.startDate < $1.startDate }
         }
 
-        let nextEvent = upcoming.first
+        let nextEvent = upcoming.first(where: { $0.startDate > now })
         let nextJoinID = nextEvent.map { TodayCardID.event(CalendarAnswers.key($0)) }
         var blocks: [CalendarBlockData] = []
         var recordedSeconds = 0.0
@@ -436,12 +655,17 @@ enum CalendarPageModel {
             guard let start = MeetingBrowserLogic.parseDate(meeting.startTime) else { continue }
             let isLive = meeting.status == .recording && start <= now
             let seconds = isLive ? max(meeting.durationSeconds, now.timeIntervalSince(start)) : max(0, meeting.durationSeconds)
-            recordedSeconds += seconds
+            if !isLive { recordedSeconds += seconds }
             let end = isLive ? max(now, start.addingTimeInterval(seconds)) : start.addingTimeInterval(seconds)
             blocks.append(CalendarBlockData(
                 id: .meeting(meeting.id), title: meeting.title, start: start, end: end,
                 kind: isLive ? .live : .recorded,
                 trailing: isLive ? "Recording" : durationLabel(seconds: seconds),
+                attendees: inputs.attendeesByMeeting[meeting.id] ?? [],
+                folderName: meeting.folderID.flatMap { inputs.folderNamesByID[$0] },
+                folderColour: CalendarFolderColour.colour(folders: inputs.folderTree, folderID: meeting.folderID),
+                summaryLine: summaryLine(of: meeting, inputs: inputs),
+                openTaskCount: openTaskCount(of: meeting, inputs: inputs),
                 meetingID: meeting.id))
         }
         for event in upcoming {
@@ -449,9 +673,18 @@ enum CalendarPageModel {
             let trailing = id == nextJoinID && event.startDate > now
                 ? relativeLabel(start: event.startDate, now: now)
                 : attendeeSummary(event.attendees.map(\.displayName))
+            let lastMeeting = lastSeriesMeeting(of: event, in: inputs.seriesMeetings + recorded,
+                                                knownAs: inputs.knownAs)
             blocks.append(CalendarBlockData(
                 id: id, title: event.title, start: event.startDate, end: event.endDate,
-                kind: .upcoming, trailing: trailing, event: event))
+                kind: .upcoming, trailing: trailing,
+                attendees: event.attendees.map(\.displayName),
+                folderName: lastMeeting.flatMap { $0.folderID }.flatMap { inputs.folderNamesByID[$0] },
+                folderColour: CalendarFolderColour.colour(
+                    folders: inputs.folderTree, folderID: lastMeeting?.folderID),
+                summaryLine: lastMeeting.flatMap { summaryLine(of: $0, inputs: inputs) },
+                openTaskCount: lastMeeting.map { openTaskCount(of: $0, inputs: inputs) } ?? 0,
+                event: event))
         }
         blocks.sort {
             if $0.start != $1.start { return $0.start < $1.start }
@@ -464,14 +697,18 @@ enum CalendarPageModel {
             relation: relation, recorded: recorded, upcoming: upcoming, now: now, inputs: inputs,
             nextJoinID: nextJoinID)
 
+        let blockCounts = blockCounts(blocks, at: now)
         let facts = factsLine(week: TranscriberCalendarLogic.weekNumber(of: day, calendar: calendar),
-                              relation: relation, day: day, now: now, recordedCount: recorded.count,
-                              recordedSeconds: recordedSeconds, upcoming: upcoming, calendar: calendar)
+                              relation: relation, day: day, now: now,
+                              recordedCount: blockCounts.recorded, recordedSeconds: recordedSeconds,
+                              liveCount: blockCounts.live, upcomingCount: blockCounts.upcoming,
+                              nextStart: nextEvent?.startDate, calendar: calendar)
         let defaultChosen = nextJoinID ?? blocks.first?.id
         return CalendarDaySnapshot(
             day: day, now: now, relation: relation, factsLine: facts,
-            recordedCount: recorded.count, recordedSeconds: recordedSeconds,
-            upcomingCount: upcoming.count, openTaskCount: openTaskCount,
+            recordedCount: blockCounts.recorded, recordedSeconds: recordedSeconds,
+            liveCount: blockCounts.live, upcomingCount: blockCounts.upcoming,
+            openTaskCount: openTaskCount,
             firstHour: firstHour, lastHour: lastHour,
             blocks: blocks, cards: cards, finishedCards: finishedCards,
             nextJoinID: nextJoinID, defaultChosenID: defaultChosen, failures: inputs.failures)
@@ -604,7 +841,8 @@ enum CalendarPageModel {
                 inSummary = heading == "summary"
                 continue
             }
-            guard inSummary, !line.isEmpty, !line.hasPrefix("-"), !line.hasPrefix(">") else { continue }
+            guard inSummary, !line.isEmpty, !NotesDividerLine.isDividerLine(line),
+                  !line.hasPrefix("-"), !line.hasPrefix(">") else { continue }
             collected.append(line)
             if line.hasSuffix(".") || line.hasSuffix("!") || line.hasSuffix("?") { break }
         }
@@ -659,9 +897,47 @@ enum CalendarPageModel {
         return result.sorted { ($0.start, $0.end, $0.column) < ($1.start, $1.end, $1.column) }
     }
 
+    /// The summary sentence of a block: the one counted when the range loaded, or the
+    /// sentence read from the notes the caller already holds.
+    private static func summaryLine(of meeting: MeetingRecord, inputs: CalendarPageInputs) -> String? {
+        if let stored = inputs.summariesByMeeting[meeting.id] { return stored }
+        return summary(of: meeting.formattedNotes)
+    }
+
+    /// How many tasks a block shows: the count taken when the range loaded, or the count
+    /// read from the notes the caller already holds.
+    private static func openTaskCount(of meeting: MeetingRecord, inputs: CalendarPageInputs) -> Int {
+        if let stored = inputs.openTaskCountsByMeeting[meeting.id] { return stored }
+        return openTasks(of: meeting).count
+    }
+
+    /// The recorded, live and coming counts of one set of blocks. A coming meeting that
+    /// has started counts as live, and a live recording counts apart from the recorded.
+    static func blockCounts(_ blocks: [CalendarBlockData], at moment: Date) -> (recorded: Int, live: Int, upcoming: Int) {
+        var recorded = 0
+        var live = 0
+        var upcoming = 0
+        for block in blocks {
+            if block.kind == .recorded {
+                recorded += 1
+            } else if block.kind == .live || CalendarBlockPalette.hasStarted(block, at: moment) {
+                live += 1
+            } else {
+                upcoming += 1
+            }
+        }
+        return (recorded, live, upcoming)
+    }
+
+    /// The first and last hour label of a day. Empty hours at either end stand outside the
+    /// window: the first meeting and the last meeting end set it, the present hour joins it
+    /// on today so its line stands inside, and an empty day shows the normal hours.
     private static func hourWindow(blocks: [CalendarBlockData], now: Date, isToday: Bool, calendar: Calendar) -> (Int, Int) {
-        var first = defaultFirstHour
-        var last = defaultLastHour
+        guard !blocks.isEmpty else {
+            return (defaultFirstHour, defaultLastHour)
+        }
+        var first = Int.max
+        var last = 0
         for block in blocks {
             first = min(first, calendar.component(.hour, from: block.start))
             let endHour = calendar.component(.hour, from: block.end)
@@ -674,21 +950,23 @@ enum CalendarPageModel {
 
     private static func factsLine(
         week: Int, relation: CalendarDayRelation, day: Date, now: Date,
-        recordedCount: Int, recordedSeconds: Double, upcoming: [UnifiedCalendarEvent], calendar: Calendar
+        recordedCount: Int, recordedSeconds: Double, liveCount: Int, upcomingCount: Int,
+        nextStart: Date?, calendar: Calendar
     ) -> String {
         var parts = ["Week \(week)"]
         if recordedCount > 0 {
             parts.append("\(recordedCount) recorded")
             if recordedSeconds > 0 { parts.append(durationLabel(seconds: recordedSeconds)) }
         }
+        if liveCount > 0 { parts.append("\(liveCount) live") }
         switch relation {
         case .past:
             let yesterday = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now))
             if let yesterday, calendar.isDate(day, inSameDayAs: yesterday) { parts.append("Yesterday") }
         case .today, .future:
-            if !upcoming.isEmpty {
-                parts.append("\(upcoming.count) to come")
-                if let next = upcoming.first { parts.append("Next at \(clockLabel(next.startDate, calendar: calendar))") }
+            if upcomingCount > 0 {
+                parts.append("\(upcomingCount) to come")
+                if let nextStart { parts.append("Next at \(clockLabel(nextStart, calendar: calendar))") }
             }
         }
         return parts.joined(separator: " · ")
@@ -738,20 +1016,24 @@ enum CalendarPageModel {
         let start = weekStart(of: anchor, calendar: calendar)
         let today = calendar.startOfDay(for: now)
         var columns: [CalendarWeekColumn] = []
-        var firstHour = defaultFirstHour
-        var lastHour = defaultLastHour
+        var daySnapshots: [CalendarDaySnapshot] = []
         for offset in 0..<7 {
             guard let day = calendar.date(byAdding: .day, value: offset, to: start) else { continue }
             let daySnapshot = snapshot(day: day, now: now, inputs: inputs, calendar: calendar)
-            firstHour = min(firstHour, daySnapshot.firstHour)
-            lastHour = max(lastHour, daySnapshot.lastHour)
+            daySnapshots.append(daySnapshot)
             columns.append(CalendarWeekColumn(
                 day: day, isWeekend: isWeekend(day, calendar: calendar),
                 blocks: startDayBlocks(of: daySnapshot, day: day, calendar: calendar)))
         }
+        // The week window reads only the days that hold a meeting, so empty days at either
+        // end of the week widen nothing.
+        let hourCandidates = daySnapshots.filter { !$0.blocks.isEmpty }
+        let firstHour = hourCandidates.map(\.firstHour).min() ?? defaultFirstHour
+        let lastHour = hourCandidates.map(\.lastHour).max() ?? defaultLastHour
         let blocks = columns.flatMap(\.blocks).sorted { ($0.start, $0.end) < ($1.start, $1.end) }
-        let recorded = blocks.filter { $0.kind != .upcoming }
+        let recorded = blocks.filter { $0.kind == .recorded }
         let upcoming = blocks.filter { $0.kind == .upcoming }
+        let counts = blockCounts(blocks, at: now)
         let recordedSeconds = recorded.reduce(0.0) { $0 + max($1.duration, 0) }
         let weekEnd = columns.last?.day ?? start
         var parts = ["Week \(TranscriberCalendarLogic.weekNumber(of: start, calendar: calendar))",
@@ -760,14 +1042,16 @@ enum CalendarPageModel {
             parts.append("\(recorded.count) recorded")
             if recordedSeconds > 0 { parts.append(durationLabel(seconds: recordedSeconds)) }
         }
-        if !upcoming.isEmpty { parts.append("\(upcoming.count) to come") }
-        let nextJoin = upcoming.first { $0.end > now }
+        if counts.live > 0 { parts.append("\(counts.live) live") }
+        if counts.upcoming > 0 { parts.append("\(counts.upcoming) to come") }
+        let nextJoin = upcoming.first { $0.start > now }
         let defaultChosen = nextJoin?.id ?? recorded.last?.id
         return CalendarWeekSnapshot(
             anchor: anchor, weekStart: start, now: now, today: today,
             factsLine: parts.joined(separator: " · "),
-            recordedCount: recorded.count, recordedSeconds: recordedSeconds,
-            upcomingCount: upcoming.count, firstHour: firstHour, lastHour: lastHour,
+            recordedCount: counts.recorded, recordedSeconds: recordedSeconds,
+            liveCount: counts.live, upcomingCount: counts.upcoming,
+            firstHour: firstHour, lastHour: lastHour,
             columns: columns, nextJoinID: nextJoin?.id, defaultChosenID: defaultChosen,
             failures: inputs.failures)
     }
@@ -801,9 +1085,12 @@ enum CalendarPageModel {
             }
             let dayStart = calendar.startOfDay(for: date)
             let dayEntries = byDay[dayStart] ?? []
-            // Today draws its meetings still to come first, since those are the ones a person can still join.
+            // Today draws its meetings still to come first, since those are the ones a person can still join,
+            // then the meeting of the present moment, then the recorded ones.
             let entries = dayStart == today
-                ? dayEntries.filter { $0.kind == .upcoming } + dayEntries.filter { $0.kind != .upcoming }
+                ? dayEntries.filter { $0.kind == .upcoming && $0.start > now }
+                    + dayEntries.filter { CalendarBlockPalette.hasStarted($0, at: now) }
+                    + dayEntries.filter { $0.kind != .upcoming }
                 : dayEntries
             return CalendarMonthCellData(
                 date: dayStart, dayNumber: calendar.component(.day, from: dayStart),
@@ -815,15 +1102,15 @@ enum CalendarPageModel {
             weeks.append(Array(mapped[index..<min(index + 7, mapped.count)]))
         }
         let inMonth = mapped.filter { $0.date >= monthStart && $0.date <= monthEnd }
-        let recordedCount = inMonth.reduce(0) { $0 + $1.entries.filter { $0.kind != .upcoming }.count }
-        let upcomingCount = inMonth.reduce(0) { $0 + $1.entries.filter { $0.kind == .upcoming }.count }
+        let counts = blockCounts(inMonth.flatMap(\.entries), at: now)
         var parts = ["\(dateLabel(monthStart, calendar: calendar)) to \(dateLabel(monthEnd, calendar: calendar))"]
-        if recordedCount > 0 { parts.append("\(recordedCount) recorded") }
-        if upcomingCount > 0 { parts.append("\(upcomingCount) to come") }
+        if counts.recorded > 0 { parts.append("\(counts.recorded) recorded") }
+        if counts.live > 0 { parts.append("\(counts.live) live") }
+        if counts.upcoming > 0 { parts.append("\(counts.upcoming) to come") }
         return CalendarMonthSnapshot(
             anchor: anchor, monthStart: monthStart, now: now, today: today,
             factsLine: parts.joined(separator: " · "),
-            recordedCount: recordedCount, upcomingCount: upcomingCount,
+            recordedCount: counts.recorded, liveCount: counts.live, upcomingCount: counts.upcoming,
             weeks: weeks, failures: inputs.failures)
     }
 
@@ -912,9 +1199,10 @@ enum CalendarPageModel {
     ) -> CalendarMeetingPaneData {
         var pane = CalendarMeetingPaneData(
             id: block.id, title: block.title,
-            dateLine: paneDateLine(of: block, now: now, calendar: calendar),
+            dateLine: paneDateLine(of: block, calendar: calendar),
             stateLine: paneStateLine(of: block, now: now),
-            kind: block.kind, meetingID: block.meetingID, event: block.event)
+            kind: block.kind, folderName: block.folderName,
+            meetingID: block.meetingID, event: block.event)
         switch block.kind {
         case .recorded, .live:
             if let meetingID = block.meetingID,
@@ -940,17 +1228,14 @@ enum CalendarPageModel {
         return pane
     }
 
-    /// The weekday, the date, the start time and the length in the words the pane facts read.
-    /// A meeting of the present day stands with Today first, as the pane names the day a person
-    /// is on before it names the meeting.
-    private static func paneDateLine(of block: CalendarBlockData, now: Date, calendar: Calendar) -> String {
+    /// The weekday, the date and the start to end times in the words the pane facts read.
+    private static func paneDateLine(of block: CalendarBlockData, calendar: Calendar) -> String {
         let formatter = DateFormatter()
         formatter.calendar = calendar
         formatter.locale = calendar.locale
         formatter.dateFormat = "EEEE dd.MM.yyyy"
         let weekday = formatter.string(from: block.start)
-        let prefix = calendar.isDate(block.start, inSameDayAs: now) ? "Today, " : ""
-        return "\(prefix)\(weekday) · \(clockLabel(block.start, calendar: calendar)) · \(durationLabel(seconds: max(block.duration, 0)))"
+        return "\(weekday) · \(clockLabel(block.start, calendar: calendar)) to \(clockLabel(block.end, calendar: calendar))"
     }
 
     private static func paneStateLine(of block: CalendarBlockData, now: Date) -> String {
@@ -1002,6 +1287,25 @@ enum CalendarPageModel {
 
     private static func firstWord(_ name: String) -> String {
         String(name.split(whereSeparator: \.isWhitespace).first ?? Substring(name))
+    }
+
+    /// The first names of a set of people, each once in the order given, as a block and
+    /// the pane write the people out. A name without a space stands whole.
+    static func firstNames(_ names: [String]) -> [String] {
+        var seen = Set<String>()
+        var result: [String] = []
+        for name in names {
+            let first = firstWord(name.trimmingCharacters(in: .whitespaces))
+            guard !first.isEmpty, seen.insert(first).inserted else { continue }
+            result.append(first)
+        }
+        return result
+    }
+
+    /// The first names joined in one line, or nil when nobody stands in the set.
+    static func firstNamesLine(_ names: [String]) -> String? {
+        let first = firstNames(names)
+        return first.isEmpty ? nil : first.joined(separator: ", ")
     }
 
     /// The meetings still to come today, for the count of the sidebar row. It reads only the

@@ -399,34 +399,6 @@ struct PersonGivenFocusTests {
                 "the down arrow after assistive focus on the grip moved no card: \(moved.value), focused \(focusedLabels(probe))")
     }
 
-    @Test("a palette row takes no hint when nobody gave it the keyboard, and a press still inserts a given row")
-    func paletteStealNoInsert() async throws {
-        TranscriberFocusModality.shared.setInput(.pointer)
-        let model = PersonGivenFocusHolderModel()
-        let inserted = PersonGivenFocusBox<[TemplateBlockKind]>([])
-        let state = TemplateBlocksWorkspaceState()
-        let probe = RenderedViewProbe(
-            PersonGivenFocusHolderProbe(model: model) {
-                TemplateBlocksPalette(
-                    hasLayout: true, isReadOnly: false, state: state, rowFrames: .constant([:]),
-                    onInsertAfterChosen: { inserted.value.append($0) },
-                    onInsertBlankAfterChosen: {}, onTag: { _ in },
-                    onDragChanged: { _, _ in }, onDragEnded: { _, _ in })
-                    .frame(width: 320, height: 420, alignment: .topLeading)
-            }, width: 520, height: 620)
-        defer { probe.close() }
-        await probe.settle(16, milliseconds: 25)
-        await leaveHolder(probe, model: model, keys: [(36, "\r")])
-        #expect(inserted.value.isEmpty && state.hintKind == nil,
-                "a palette row took the keyboard nobody gave: inserted \(inserted.value), hint \(String(describing: state.hintKind)), focused \(focusedLabels(probe))")
-        TranscriberHeadlessPresentationOrderInTransparent(probe.window)
-        await probe.settle(6, milliseconds: 25)
-        pressNode(probe, label: "Summary. A short overview of the meeting.")
-        await probe.settle(8, milliseconds: 25)
-        #expect(inserted.value.count == 1 && state.hintKind == .summary,
-                "a press on a palette row inserted no block and took no hint: \(inserted.value), hint \(String(describing: state.hintKind)), focused \(focusedLabels(probe))")
-    }
-
     @Test("a chosen chat skills row still selects by Return")
     func chatRowReturnSelectsChosenRow() async throws {
         TranscriberFocusModality.shared.setInput(.pointer)

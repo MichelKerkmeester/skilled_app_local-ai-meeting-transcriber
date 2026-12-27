@@ -29,6 +29,8 @@ The Shortcuts page lists every app shortcut and lets you change the global ones.
 | Options | Recording mode, Hands-free mode, activation delays and Reset |
 
 - Rows stand in the form column. Below 560 points the keys and buttons move under the row text.
+- Area and Options headings read in gray capitals in the row name style, as every settings heading does.
+- They keep the settings heading space, 32 points over and 8 under. VoiceOver reads the words as they stand in copy.
 - The table scrolls under a More above cue. Area headings, rows and the Options heading and rows leave whole under it, so none stands cut at the top.
 - Rows group by area in one fixed order from Recording to App and window.
 - Global rows show editable key caps, Edit and Clear or Add shortcut. Every other row reads Fixed.

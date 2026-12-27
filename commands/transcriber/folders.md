@@ -1,6 +1,5 @@
 ---
 description: "Review whether your folder tree and filing rules still fit the library, and propose changes."
-argument-hint: "(no arguments)"
 allowed-tools: Read, Bash
 ---
 
@@ -28,7 +27,16 @@ Finds empty, overfull and overlapping folders, and rules that name a folder that
 
 ---
 
-## 3. INSTRUCTIONS
+## 3. ARGUMENT ROUTING
+
+| Typed text | Result |
+|---|---|
+| Empty | Review the tree |
+| Anything else | Refused. List no targets and stop. Return `STATUS=FAIL ERROR="unknown argument: <word>"` |
+
+---
+
+## 4. INSTRUCTIONS
 
 ### Step 1: Open The Library Folder
 
@@ -52,15 +60,25 @@ Finds empty, overfull and overlapping folders, and rules that name a folder that
 
 ---
 
-## 4. EXAMPLES
+## 5. FAILURE RECOVERY
+
+| Failure | Recovery |
+|---|---|
+| Typed text is not empty | Refuse it per section 3. Nothing was reviewed or changed. |
+| The local skill check fails | Name its first finding with the proposal. The review itself changed nothing. |
+
+---
+
+## 6. EXAMPLES
 
 | Invocation | Result |
 |---|---|
 | `/transcriber:folders` | Reviews the tree and proposes changes |
+| `/transcriber:folders clients` | Refused, because the command takes no argument |
 
 ---
 
-## 5. RELATED COMMANDS
+## 7. RELATED COMMANDS
 
-- `/transcriber:file`: moves meetings into the folders that exist
-- `/transcriber:local-skill`: records the new structure
+- [`/transcriber:file`](./file.md): moves meetings into the folders that exist
+- [`/transcriber:local-skill`](./local-skill.md): records the new structure

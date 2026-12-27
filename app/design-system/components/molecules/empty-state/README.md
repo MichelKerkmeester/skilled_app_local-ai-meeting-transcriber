@@ -140,11 +140,13 @@ The one empty state of the main window, with a glyph, title, detail and optional
 - Search results screen: `search-results-view.swift`
 - Settings screen: `settings-page.swift`
 - Shortcuts screen: `shortcuts-view.swift`
+- Terminal screen: `terminal-page-view.swift`
 
 ### Other files
 
 - Chat popover chrome file: `chat-popover-chrome.swift`
 - Global search panel file: `global-search-panel.swift`
+- Insights card editing file: `insights-card-editing.swift`
 - Meeting screen source picker file: `meeting-screen-source-picker.swift`
 - Meetings list layout file: `meetings-list-layout.swift`
 - Settings section list file: `settings-section-list.swift`

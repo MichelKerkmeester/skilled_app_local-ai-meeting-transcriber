@@ -577,23 +577,13 @@ struct SettingsPageLayout<Content: View>: View {
 /// heading and page, with the typed words tinted the way search excerpts are. A row found through
 /// its setting definition's label shows that label as its gray line. A row whose setting
 /// has a definition carries its live control; a click elsewhere on a row opens it on its page.
-/// The rows of one search source group: plain on a compact list, or held in one raised card on
-/// the Settings page so a found row reads in the same chrome as the form it came from. The card's
-/// small inset leaves room for the selected row's plate inside its edge.
+/// The rows of one search source group, plain, as the form draws the rows they came from.
 struct SettingsResultGroup<Content: View>: View {
-    var inCard: Bool
     @ViewBuilder let content: Content
 
     var body: some View {
-        if inCard {
-            TranscriberCard(style: .raised, inset: rem(SettingsFormMetrics.resultCardInset)) {
-                VStack(alignment: .leading, spacing: 0) { content }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.bottom, rem(SettingsFormMetrics.resultCardBottomSpacing))
-        } else {
-            VStack(alignment: .leading, spacing: 0) { content }
-        }
+        VStack(alignment: .leading, spacing: 0) { content }
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -619,8 +609,8 @@ struct SettingsSearchResults: View {
     /// Opens a destination from a model value's action such as View local models.
     var onOpenModel: ((SettingsDestination) -> Void)? = nil
     var selectedID: String?
-    /// True on the Settings page, where each source group's rows sit in one card like the form.
-    var inCards = false
+    /// True on the Settings page, where the results stand in the form column like the form.
+    var inSettingsColumn = false
     /// Whether each permission is granted, keyed by its row title, for the Permissions hits.
     var grants: [String: Bool] = [:]
     /// Asks for the permission a row title names.
@@ -629,7 +619,8 @@ struct SettingsSearchResults: View {
     @Environment(\.settingsStacksControls) private var stacksControls
 
     var body: some View {
-        // In cards the rows are the form's own, so their switches, notes and dividers match it.
+        // On the Settings page the rows are the form's own, so their switches, notes and
+        // dividers match it.
         Group {
             if scrolls {
                 ScrollView { rows }
@@ -639,7 +630,7 @@ struct SettingsSearchResults: View {
                 rows
             }
         }
-        .environment(\.settingsGroupStyle, inCards ? .formCard : hostStyle)
+        .environment(\.settingsGroupStyle, inSettingsColumn ? .form : hostStyle)
     }
 
     private var rows: some View {
@@ -656,20 +647,19 @@ struct SettingsSearchResults: View {
                 .padding(.top, SettingsSectionListMetrics.emptyStateTopInset)
             }
             ForEach(sections) { section in
-                // The form's own group heading, inset from the card edge as SettingsGroup draws it.
+                // The form's own group heading, on the column edge as SettingsGroup draws it.
                 SettingsSectionHeading(title: section.groupTitle)
                     .padding(.leading, rem(SettingsFormMetrics.cardHeadingInset))
-                    .padding(.top, rem(SettingsFormMetrics.cardHeadingTopSpacing))
-                    .padding(.bottom, rem(SettingsFormMetrics.cardHeadingBottomSpacing))
+                    .padding(.top, rem(SettingsFormMetrics.headingTopSpacing))
+                    .padding(.bottom, rem(SettingsFormMetrics.headingBottomSpacing))
                     .accessibilityIdentifier("settings.result.\(section.entry.heading)")
-                SettingsResultGroup(inCard: inCards) {
+                SettingsResultGroup {
                     if section.rows.isEmpty {
                         resultRow(SettingsSearchRow("Open \(section.entry.heading)"), in: section)
                     }
                     ForEach(Array(section.rows.enumerated()), id: \.element) { index, row in
-                        if inCards, index > 0 {
+                        if inSettingsColumn, index > 0 {
                             SettingsDivider()
-                                .padding(.horizontal, rem(SettingsFormMetrics.resultRowInset))
                         }
                         resultRow(row, in: section)
                         // A first Mistral choice made here asks here, as its form row does.
@@ -679,10 +669,13 @@ struct SettingsSearchResults: View {
                         }
                     }
                 }
+                if inSettingsColumn {
+                    SettingsDivider()
+                }
             }
         }
-        // On the Settings page the card edges stand where the form's do, so the page insets them.
-        .padding(.horizontal, inCards ? 0 : rem(SettingsFormMetrics.resultListInset))
+        // On the Settings page the result edges stand where the form's do, so the page insets them.
+        .padding(.horizontal, inSettingsColumn ? 0 : rem(SettingsFormMetrics.resultListInset))
         .padding(.vertical, SettingsSectionListMetrics.resultsVerticalInset)
     }
 
@@ -715,9 +708,9 @@ struct SettingsSearchResults: View {
         // A name with lines under it is set and padded as the form's described row. A name alone
         // keeps the control-high line, so it stands level with its control.
         let isDescribed = consentWaits || detail != nil || model != nil || reason != nil
-        // In cards the row keeps the card row padding, so a found row reads as its pane row does.
-        let verticalPadding = inCards ? TranscriberTheme.spacing8
-            : isDescribed ? TranscriberTheme.spacing12 : rem(SettingsFormMetrics.resultRowVerticalInset)
+        // The row keeps the form row padding, so a found row reads as its pane row does.
+        let verticalPadding = isDescribed ? TranscriberTheme.spacing12
+            : rem(SettingsFormMetrics.resultRowVerticalInset)
         let firstLineCentre = isDescribed
             ? rem(SettingsFormMetrics.labelLineHeight) / 2 : SettingsLayout.firstLineHeight / 2
         // A narrow page puts the control under the text, as the form does.
@@ -726,10 +719,10 @@ struct SettingsSearchResults: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: TranscriberTheme.spacing8))
             : AnyLayout(SettingsResultColumns(spacing: rem(SettingsFormMetrics.resultColumnSpacing),
                                               firstLineCentre: firstLineCentre, rowPadding: verticalPadding,
-                                              centresAccessory: inCards))
+                                              centresAccessory: false))
         let textColumn = VStack(alignment: .leading, spacing: rem(SettingsFormMetrics.descriptionSpacing)) {
             TranscriberSearchHighlight(row.title, terms: terms)
-                .font(TranscriberTheme.body())
+                .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .frame(minHeight: isDescribed ? nil : SettingsLayout.firstLineHeight, alignment: .leading)
             if consentWaits {
@@ -839,7 +832,7 @@ struct SettingsSearchResults: View {
                     let control = TranscriberSettingControl(controller: controller, id: id, showsUnavailableReason: false,
                                                             permissions: permissions)
                     // A switch keeps its own size. A menu takes the form's control column, so found
-                    // menus start on one x and end on the card's inner edge.
+                    // menus start on one x and end on the column edge.
                     if Set(setting?.choices.map(\.id) ?? []) == ["on", "off"] {
                         control.fixedSize()
                     } else {
@@ -859,8 +852,7 @@ struct SettingsSearchResults: View {
 // MARK: - RESULT COLUMNS
 /// The text and the accessory of a found row, side by side. The accessory takes its own width
 /// first and the text the rest, and stands where the form's control would: centred on a text of
-/// one or two lines, on the first line from three on. In a card it stands in the middle at
-/// every line count, as the card row's control does.
+/// one or two lines, on the first line from three on.
 struct SettingsResultColumns: Layout {
     let spacing: CGFloat
     /// The middle of the text's first line. The default is that of a name standing alone in a
@@ -868,7 +860,7 @@ struct SettingsResultColumns: Layout {
     var firstLineCentre: CGFloat = SettingsLayout.firstLineHeight / 2
     /// The padding the row puts above and below this layout.
     var rowPadding: CGFloat = 0
-    /// True in a card, where the accessory centres on the text at any line count.
+    /// True centres the accessory on the text at any line count.
     var centresAccessory = false
 
     /// The accessory's top, measured from the text's top. A name standing alone is a control

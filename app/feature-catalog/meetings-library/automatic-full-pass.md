@@ -51,13 +51,13 @@ A dictation key also takes the models from an automatic pass on this Mac. `makeR
 | `native/sources/native-app/meeting-full-pass-policy.swift` | Shared | line 22: MeetingFullPassPolicy decides when a finished meeting gets a full pass |
 | `native/sources/native-app/meeting-full-pass-policy.swift` | Shared | line 23: shouldStart requires the setting, a completed meeting, no pending decision and a saved recording |
 | `native/sources/native-app/meeting-model-controller.swift` | Handler | line 405: startFinalPass starts the pass after a stop |
-| `native/sources/native-app/controller.swift` | Handler | line 8422: releaseAutomaticFullPasses cancels the running automatic passes |
-| `native/sources/native-app/controller.swift` | Handler | line 8509: retranscribe takes the edit guard and runs the full pass |
+| `native/sources/native-app/controller.swift` | Handler | line 8430: releaseAutomaticFullPasses cancels the running automatic passes |
+| `native/sources/native-app/controller.swift` | Handler | line 8517: retranscribe takes the edit guard and runs the full pass |
 | `native/sources/native-app/controller.swift` | Handler | line 314: editedDuringPass carries the message the strip shows |
-| `native/sources/native-app/controller.swift` | Handler | line 14318: enqueueOrShowMeetingCompletionNotification is skipped for a pass with a guard |
+| `native/sources/native-app/controller.swift` | Handler | line 14326: enqueueOrShowMeetingCompletionNotification is skipped for a pass with a guard |
 | `native/sources/native-app/models.swift` | Shared | line 2328: autoRetranscribeAfterMeeting stores the setting and defaults to on |
 | `native/sources/native-app/settings-definitions.swift` | Handler | line 36: toggle exposes the auto_full_pass setting |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3814: settingsCompactRow draws "Re-transcribe after each meeting" under the recording format |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3831: settingsCompactRow draws "Re-transcribe after each meeting" under the recording format |
 
 ### Validation And Tests
 

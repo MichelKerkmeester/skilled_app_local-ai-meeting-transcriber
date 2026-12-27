@@ -392,9 +392,12 @@ struct ShortcutsView: View {
     private func tableRows(_ state: TableState, compact: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(state.sections.enumerated()), id: \.element.id) { index, section in
-                TranscriberListSectionHeader(
-                    title: section.area.rawValue, style: .prominent, showsDivider: index > 0
-                )
+                if index > 0 { SettingsDivider() }
+                SettingsSectionHeading(title: section.area.rawValue,
+                                       titleFont: TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .semibold))
+                    .padding(.leading, ShortcutsViewMetrics.rowHorizontalInset)
+                    .padding(.top, rem(SettingsFormMetrics.headingTopSpacing))
+                    .padding(.bottom, rem(SettingsFormMetrics.headingBottomSpacing))
                 // A heading leaves whole with the row under it, as the Options heading does.
                 .modifier(SidebarWholeRow(room: rem(ShortcutsTableMetrics.rowHeight)))
                 if ShortcutsTableLogic.showsPageNumberNote(section) {
@@ -687,7 +690,12 @@ struct ShortcutsView: View {
             ? rem(ShortcutsTableMetrics.optionRowHeight)
             : rem(ShortcutsTableMetrics.rowHeight)
         return VStack(alignment: .leading, spacing: 0) {
-            TranscriberListSectionHeader(title: ShortcutsCopy.Options.sectionTitle, style: .prominent, showsDivider: showsDivider)
+            if showsDivider { SettingsDivider() }
+            SettingsSectionHeading(title: ShortcutsCopy.Options.sectionTitle,
+                                   titleFont: TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .semibold))
+                .padding(.leading, ShortcutsViewMetrics.rowHorizontalInset)
+                .padding(.top, rem(SettingsFormMetrics.headingTopSpacing))
+                .padding(.bottom, rem(SettingsFormMetrics.headingBottomSpacing))
                 .modifier(SidebarWholeRow(room: firstRowRoom))
             if showsMode {
                 optionRow(ShortcutsCopy.Options.recordingMode, detail: ShortcutsCopy.Options.dictationModeDetail) {
@@ -763,7 +771,7 @@ struct ShortcutsView: View {
             // The explanation reads under its label, as in a settings row, and wraps whole.
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                 Text(title)
-                    .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
+                    .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .semibold))
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 if let detail {
                     Text(detail)
@@ -1391,7 +1399,7 @@ struct ShortcutsTableRow<Trailing: View>: View {
     private var textBlock: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
             TranscriberSearchHighlight(title, terms: searchTerms)
-                .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
+                .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .semibold))
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .lineLimit(2)
                 .truncationMode(.tail)

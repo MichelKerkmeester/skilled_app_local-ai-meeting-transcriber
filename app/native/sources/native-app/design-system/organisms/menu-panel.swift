@@ -75,6 +75,9 @@ enum TranscriberMenuPanelAnchor: Equatable {
     /// A pull-down: below the trigger, left edges aligned, flipping above when there is no room.
     /// `alignsTrailing` lines up the right edges instead, for a trigger at the end of its row.
     case list(trigger: CGRect, alignsTrailing: Bool = false)
+    /// A pull-down centred on its trigger, for a trigger that stands in the middle of its
+    /// row, such as a plus between two blocks.
+    case listCentered(trigger: CGRect)
     /// A pop-up: the chosen row sits over the trigger and its title lines up with the trigger's.
     case popUp(trigger: CGRect, chosenRowOffsetFromTop: CGFloat, titleInset: CGFloat)
     /// A context menu: top-left corner at the pointer, in screen coordinates.
@@ -197,7 +200,7 @@ enum TranscriberMenuPanelLayout {
         if let parentFrame, parentFrame.intersects(visibleFrame) { bounds = parentFrame.intersection(visibleFrame) }
         let height: CGFloat
         switch anchor {
-        case .list(let trigger, _):
+        case .list(let trigger, _), .listCentered(let trigger):
             height = max(trigger.minY - bounds.minY, bounds.maxY - trigger.maxY) - (gap + margin) * scale
         case .popUp, .pointer:
             height = bounds.height - 2 * edge(for: anchor) * scale
@@ -234,7 +237,7 @@ enum TranscriberMenuPanelLayout {
     /// The rectangle an anchor attaches to in screen coordinates, used to choose its screen.
     static func anchorRect(_ anchor: TranscriberMenuPanelAnchor) -> CGRect {
         switch anchor {
-        case .list(let trigger, _), .popUp(let trigger, _, _): return trigger
+        case .list(let trigger, _), .listCentered(let trigger), .popUp(let trigger, _, _): return trigger
         case .pointer(let point): return CGRect(origin: point, size: .zero)
         case .statusButton(let button): return button
         }
@@ -293,6 +296,20 @@ enum TranscriberMenuPanelLayout {
             origin.x = alignsTrailing ? trigger.maxX - width : trigger.minX
             if origin.x > maxX { origin.x = maxX; flippedLeft = true }
             if origin.x < minX { origin.x = minX }
+        case .listCentered(let trigger):
+            let above = trigger.maxY + gap
+            let roomBelow = trigger.minY - gap - minY
+            let roomAbove = visibleFrame.maxY - margin - above
+            if height <= roomBelow || (height > roomAbove && roomBelow >= roomAbove) {
+                origin.y = trigger.minY - gap - height
+            } else {
+                origin.y = above
+                flippedAbove = true
+            }
+            origin.y = min(max(origin.y, minY), maxY)
+            origin.x = trigger.midX - width / 2
+            if origin.x > maxX { origin.x = maxX; flippedLeft = true }
+            if origin.x < minX { origin.x = minX; flippedLeft = true }
         case .popUp(let trigger, let offset, let titleInset):
             let scaledOffset = offset * scale
             let scaledTitleInset = titleInset * scale
@@ -331,6 +348,7 @@ enum TranscriberMenuPanelLayout {
         let margin = edge(for: anchor) * max(zoom, 0.01)
         var hangsAbove = false
         if case .list = anchor { hangsAbove = frame.flippedAbove }
+        if case .listCentered = anchor { hangsAbove = frame.flippedAbove }
         let minY = visibleFrame.minY + margin
         let maxY = max(minY, visibleFrame.maxY - margin - height)
         let wanted = hangsAbove ? frame.origin.y : frame.origin.y + frame.size.height - height
@@ -985,6 +1003,7 @@ final class TranscriberMenuPanelHost {
         // native ones do.
         var bounds = visible
         if case .list = target, let windowBounds { bounds = windowBounds }
+        if case .listCentered = target, let windowBounds { bounds = windowBounds }
         let frame = TranscriberMenuPanelLayout.place(anchor: target, panelSize: panelSize,
                                                 visibleFrame: bounds, zoom: metrics.factor)
         placement = (frame, target, bounds)

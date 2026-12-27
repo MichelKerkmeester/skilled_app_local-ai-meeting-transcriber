@@ -30,6 +30,13 @@ struct MeetingChatExporterTests {
         #expect(MeetingChatExporter.clipboardText(turn: value, useEditedDraft: true) == "Monday [1]")
         #expect(MeetingChatExporter.markdown(turn: value, session: session(), useEditedDraft: false).contains("**Friday** [1]"))
     }
+    @Test func plainCopyLeavesOutLinesThatOnlyDivide() {
+        var value = turn()
+        value.originalAnswer = "***\nLaunch Friday [[S1]]\n---\nDone"
+        #expect(MeetingChatExporter.clipboardText(turn: value) == "Launch Friday [1]\nDone")
+        #expect(!MeetingChatExporter.plainText(turn: value, session: session(), useEditedDraft: false).contains("***"))
+        #expect(!MeetingChatExporter.plainText(turn: value, session: session(), useEditedDraft: false).contains("---"))
+    }
     @Test func markdownRetainsReferencesAndLabelsEditedDrafts() {
         let original = MeetingChatExporter.markdown(turn: turn(), session: session(), useEditedDraft: false)
         #expect(original.contains("Launch Friday [1]"))

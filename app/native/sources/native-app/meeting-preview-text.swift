@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+import TranscriberCore
 
 enum MeetingPreviewText {
     static func snippet(from source: String, limit: Int = 88) -> String {
@@ -34,10 +35,7 @@ enum MeetingPreviewText {
             }
             guard !isInsideFence else { continue }
 
-            if line.range(of: #"^\s{0,3}[-*_]{3,}\s*$"#, options: .regularExpression) != nil ||
-                line.range(of: #"^\s{0,3}[=-]{3,}\s*$"#, options: .regularExpression) != nil {
-                continue
-            }
+            guard !NotesDividerLine.isDividerLine(line) else { continue }
 
             line = line.replacingOccurrences(
                 of: #"^\s{0,3}#{1,6}\s*"#,

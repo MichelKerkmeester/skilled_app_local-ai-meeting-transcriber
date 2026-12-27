@@ -653,7 +653,7 @@ struct DesignSystemAtomTests {
         try await expectFocusedParameterFollowsModality("recording indicator row ring") { isFocused in
             Color.clear
                 .frame(width: 240, height: 80)
-                .transcriberFocusRing(RoundedRectangle(cornerRadius: RecordingIndicatorStyleMetrics.rowRadius), isFocused: isFocused)
+                .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium), isFocused: isFocused)
         }
     }
 

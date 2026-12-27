@@ -27,13 +27,21 @@ The Chat page answers questions about saved meetings and shares one conversation
 
 | Area | Holds |
 |---|---|
-| Page bar | Chat glyph, New chat, Chats, Sources and Actions |
+| Page bar | Glyph and name, the actions of the state and Actions |
 | List column | Search chats, New chat button and day groups of saved chats |
 | Conversation | Question pills, answers, steps, actions and follow-ups |
 | Right pane | Sources tab with cited meetings and Settings tab |
 | Composer card | Scope chips, field, Send and a tool row with model, Attach and Shortcuts |
+| Start page | One column centred in the page, at most 720 points: title, field, scope row, four suggestions and three last chats |
 
-- The conversation column caps at 752 points. The list and right pane take the shared fluid side lengths.
+- On the start page the bar holds Chat history, Skills and Settings. The chat list stands folded there until Chat history opens it, and the choice is remembered across launches.
+- Sources stands in the bar only in a conversation, because the start page has no answer to source. A conversation keeps the width rules for the list.
+- New chat stands once. It stands in the page bar while the list is folded and in the list while the list stands open.
+- Skills opens the Manage skills sheet. Settings opens the Settings tab of the right pane.
+### Widths and surfaces
+
+- The conversation column caps at 752 points. The start column caps at 720 points over its padding.
+- The list and right pane take the shared fluid side lengths.
 - The chat window keeps its own history sidebar, header and composer.
 - The floating panel is at most 560 points wide and sits above the action bar.
 - A meeting's column takes 284 to 344 points at the trailing edge.
@@ -51,7 +59,8 @@ The Chat page answers questions about saved meetings and shares one conversation
 
 | State | What shows |
 |---|---|
-| Empty chat | `What do you want to know?`, four prepared questions and scope cards |
+| Empty chat | `What would you like to know?`, the field, the scope row, four suggestions from the last meetings and the three last chats. With no meetings, plain starters stand |
+| Scope chooser open | Search, Meetings, Folders and People tabs with counts, checked rows, the selected count and Clear, inside the window under the scope row |
 | Empty window | Empty chat title and guide, with one plain line in the history |
 | Streaming | The answer fades at its newest line, with Stop in place of Send and live steps |
 | Pending | A phase label such as `Finding meeting context` or `Writing answer` |

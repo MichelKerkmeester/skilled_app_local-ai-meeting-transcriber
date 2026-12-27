@@ -307,7 +307,7 @@ struct DesignTokenRoleTests {
         "about", "accessibilityLabel", "accessibilityReduceMotion", "available", "avatarRowHeight",
         "bare", "boxed", "chatTheme", "chip", "chrome", "compact", "compactDetailWidthThreshold",
         "compactHeightThreshold", "countTrigger", "coversDesktop", "destination", "destructive",
-        "documentFloorHeight", "doubleScale", "field", "footer", "formCard", "header",
+        "documentFloorHeight", "doubleScale", "field", "footer", "header",
         "headerWithRule", "indicator", "inline", "inside", "keys", "label", "large", "list",
         "listDate", "listDateTime", "maximumHeight", "models", "neutral", "outside",
         "primaryProminence", "prompt", "quietName", "ready", "regular", "rem", "secondRowHeightThreshold",

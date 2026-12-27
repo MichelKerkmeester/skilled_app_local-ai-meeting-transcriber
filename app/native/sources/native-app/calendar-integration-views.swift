@@ -222,7 +222,7 @@ struct CalendarAccountsControl: View {
                 .padding(.vertical, CalendarCardMetrics.rowPadding)
             } else {
                 ForEach(Array(accounts.enumerated()), id: \.element.id) { index, account in
-                    if index > 0 { CalendarCardRule() }
+                    if index > 0 { CalendarCardRule(outset: CalendarCardMetrics.innerPadding) }
                     CalendarAccountRowView(
                         account: account,
                         isConsented: consent[account.id] ?? false,
@@ -234,7 +234,7 @@ struct CalendarAccountsControl: View {
                     if pendingConsent?.id == account.id { consentCard(account) }
                 }
             }
-            CalendarCardRule()
+            CalendarCardRule(outset: CalendarCardMetrics.innerPadding)
             setupRow
         }
         .onChange(of: accounts.map(\.id)) { _, ids in
@@ -265,11 +265,7 @@ struct CalendarAccountsControl: View {
                     .buttonStyle(.transcriber(.primary, size: .regular))
             }
         }
-        .padding(CalendarCardMetrics.innerPadding)
-        .background(TranscriberTheme.backgroundBase, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-        .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-            .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline))
-        .padding(.bottom, CalendarCardMetrics.rowPadding)
+        .padding(.vertical, CalendarCardMetrics.rowPadding)
     }
 
     /// The Graph client ID is only needed for Microsoft, so it stays folded under one row that
@@ -318,7 +314,8 @@ struct CalendarAccountsControl: View {
         }
         .disclosureGroupStyle(TranscriberDisclosureStyle(
             metric: { rem($0) },
-            labelInk: setupExpanded ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary))
+            labelInk: setupExpanded ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary,
+            showsHoverPlate: true))
     }
 
     private var clientID: Binding<String> {
@@ -458,16 +455,19 @@ struct CalendarAccountEvents: View {
     private static let most = 5
 
     var body: some View {
-        // The events stand in a card of their own, on the same inner edges as the rows of every
-        // other card. Without events there is no empty outline.
+        // The events stand as flat rows on the same inner edges as the rows around them.
+        // Without events nothing stands.
         if !events.isEmpty {
-            TranscriberCard(style: .raised, inset: 0) {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(events.prefix(Self.most)) { event in row(event) }
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(events.prefix(Self.most).enumerated()), id: \.element.id) { index, event in
+                    if index > 0 { SettingsDivider() }
+                    row(event)
                 }
-                .padding(.horizontal, CalendarCardMetrics.innerPadding)
-                .padding(.vertical, CalendarCardMetrics.eventPadding)
+                SettingsDivider()
             }
+            // The dividers stand the line inset in, passing the rows by the row inset.
+            .padding(.horizontal, rem(SettingsFormMetrics.formLineInset))
+            .padding(.vertical, CalendarCardMetrics.eventPadding)
         }
     }
 
@@ -487,7 +487,7 @@ struct CalendarAccountEvents: View {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                         Text(event.title)
-                            .font(TranscriberTheme.body())
+                            .font(TranscriberTheme.headline())
                             .foregroundStyle(TranscriberTheme.textPrimary)
                             .lineLimit(1)
                         Text(detail(event))
@@ -507,6 +507,7 @@ struct CalendarAccountEvents: View {
                 .disabled(!event.canModify)
                 .accessibilityLabel(CalendarCopy.Integration.editEvent(event.title))
         }
+        .padding(.horizontal, CalendarCardMetrics.innerPadding)
         .padding(.vertical, CalendarCardMetrics.eventPadding)
     }
 }
@@ -532,7 +533,7 @@ private struct CalendarAccountRowView: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                     Text(account.email)
-                        .font(TranscriberTheme.body())
+                        .font(TranscriberTheme.headline())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -592,9 +593,9 @@ private struct CalendarFittedLine<Leading: View, Trailing: View>: View {
 }
 
 // MARK: - CALENDAR CARDS
-/// The geometry of the calendar settings cards at actual size.
+/// The geometry of the calendar settings blocks at actual size.
 enum CalendarCardMetrics {
-    static var innerPadding: CGFloat { rem(TranscriberStep.space16) }
+    static var innerPadding: CGFloat { rem(SettingsFormMetrics.formRowInset) }
     static var headerHeight: CGFloat { rem(56) }
     static var rowPadding: CGFloat { rem(TranscriberStep.space14) }
     static var eventPadding: CGFloat { rem(TranscriberStep.space8) }
@@ -625,16 +626,15 @@ enum CalendarCardMetrics {
     }
 }
 
-/// A titled card of the Calendars section: the title with its actions, a rule, then rows.
+/// A titled flat block of the Calendars section: the title with its actions, a rule, then
+/// rows, and a closing rule, as a form group stands.
 struct CalendarCard<Actions: View, Content: View>: View {
     let title: String
     @ViewBuilder let actions: () -> Actions
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        TranscriberCard(style: .raised, inset: 0) {
-            cardBody
-        }
+        cardBody
     }
 
     private var cardBody: some View {
@@ -642,30 +642,39 @@ struct CalendarCard<Actions: View, Content: View>: View {
             // The buttons go under the title in a card too narrow for both, and under each other
             // where even the two of them do not fit side by side, so the card never pushes its
             // column past the window. Wrapped, they keep the right line the rows end on.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: TranscriberTheme.spacing8) {
-                    heading
-                    Spacer(minLength: TranscriberTheme.spacing8)
-                    actions().fixedSize()
-                }
-                .frame(height: CalendarCardMetrics.headerHeight)
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                    heading
-                    HStack(spacing: TranscriberTheme.spacing8) { actions().fixedSize() }
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                }
-                .padding(.vertical, CalendarCardMetrics.rowPadding)
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                    heading
-                    VStack(alignment: .trailing, spacing: TranscriberTheme.spacing8) { actions().fixedSize() }
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                }
-                .padding(.vertical, CalendarCardMetrics.rowPadding)
-            }
+            headingRow
+                .padding(.horizontal, CalendarCardMetrics.innerPadding)
             CalendarCardRule()
             content()
+                .padding(.horizontal, CalendarCardMetrics.innerPadding)
+            CalendarCardRule()
         }
-        .padding(.horizontal, CalendarCardMetrics.innerPadding)
+        // The rules stand the line inset in, passing the text by the row inset, as a form
+        // hairline does. The heading and the rows stand the further row inset in.
+        .padding(.horizontal, rem(SettingsFormMetrics.formLineInset))
+    }
+
+    private var headingRow: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                heading
+                Spacer(minLength: TranscriberTheme.spacing8)
+                actions().fixedSize()
+            }
+            .frame(height: CalendarCardMetrics.headerHeight)
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                heading
+                HStack(spacing: TranscriberTheme.spacing8) { actions().fixedSize() }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .padding(.vertical, CalendarCardMetrics.rowPadding)
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                heading
+                VStack(alignment: .trailing, spacing: TranscriberTheme.spacing8) { actions().fixedSize() }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .padding(.vertical, CalendarCardMetrics.rowPadding)
+        }
     }
 
     private var heading: some View {
@@ -678,10 +687,16 @@ struct CalendarCard<Actions: View, Content: View>: View {
 }
 
 struct CalendarCardRule: View {
+    /// How far the rule reaches past the text on each side, in points already scaled by
+    /// the zoom. A rule inside the padded card content passes its rows by that much, so
+    /// it stands as wide as the card's own rules. Zero keeps the width it is given.
+    var outset: CGFloat = 0
+
     var body: some View {
         Rectangle()
             .fill(TranscriberTheme.listHairline)
             .frame(height: TranscriberTheme.hairline)
+            .padding(.horizontal, -outset)
             .accessibilityHidden(true)
     }
 }

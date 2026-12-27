@@ -127,6 +127,13 @@ enum InsightsPageMetrics {
     static var saveButtonHeight: CGFloat { TranscriberTheme.controlHeight }
     static var saveButtonPadding: CGFloat { TranscriberTheme.spacing12 }
     static var saveButtonGap: CGFloat { TranscriberTheme.spacing6 }
+    /// The Cards panel at the trailing edge of the page and the rows and pictures inside it.
+    static var panelWidth: CGFloat { rem(440) }
+    static var panelHeaderHeight: CGFloat { rem(52) }
+    static var panelRowHeight: CGFloat { rem(48) }
+    static var thumbnailWidth: CGFloat { rem(52) }
+    static var thumbnailHeight: CGFloat { rem(34) }
+    static var thumbnailInnerWidth: CGFloat { rem(42) }
 }
 
 // MARK: - 4. Insights BREAKDOWN ROW
@@ -786,6 +793,7 @@ struct InsightsRenderState {
     var route: InsightsRankingRoute? = nil
     var layoutStore: InsightsLayoutStore? = nil
     var storyFolded: Bool? = nil
+    var cardsPanel: InsightsCardsPanelRestingState? = nil
 }
 
 /// The ranking page as it is open: what it ranks, the chosen row and, in a narrow window, whether
@@ -862,7 +870,7 @@ struct InsightsView: View {
     @State private var openBreakdowns: Set<InsightsBreakdownCard> = []
     @State private var initialScrollGate = InsightsInitialScrollGate()
     @State private var panel = TranscriberActionPanelState()
-    @State private var cardsMenuOpen = false
+    @State private var cardsPanelOpen = false
     @State private var itemMenuOpen = false
     @StateObject private var layoutSession: InsightsLayoutSession
     @StateObject private var dragSession: InsightsDragSession
@@ -886,6 +894,8 @@ struct InsightsView: View {
     private let restingInteraction: InsightsRestingInteraction?
     /// Card controls a reference picture shows under its pointer. This is not page state.
     private let restingCardHover: InsightsCard?
+    /// The Cards panel state a reference picture fixes. This is not page state.
+    private let restingCardsPanel: InsightsCardsPanelRestingState?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(
@@ -914,6 +924,7 @@ struct InsightsView: View {
         restingRange: InsightsRange? = nil,
         restingInteraction: InsightsRestingInteraction? = nil,
         restingCardHover: InsightsCard? = nil,
+        restingCardsPanel: InsightsCardsPanelRestingState? = nil,
         restingDrag: InsightsDragRestingState? = nil,
         clock: @escaping () -> Date = Date.init,
         counterScope: String = "",
@@ -926,6 +937,8 @@ struct InsightsView: View {
         _layoutSession = StateObject(wrappedValue: InsightsLayoutSession(store: layoutStore))
         _dragSession = StateObject(wrappedValue: InsightsDragSession(resting: restingDrag))
         self.restingCardHover = restingCardHover
+        self.restingCardsPanel = restingCardsPanel
+        _cardsPanelOpen = State(initialValue: restingCardsPanel?.open ?? false)
         _range = AppStorage(wrappedValue: restingRange ?? .thirtyDays, InsightsPageLogic.rangePreferenceKey)
         self.initialSection = initialSection
         self.achievements = achievements
@@ -1049,7 +1062,7 @@ struct InsightsView: View {
             .background(TranscriberTheme.backgroundBase.ignoresSafeArea())
             .background(
                 InsightsLayoutUndoKeyMonitor(
-                    isActive: !panel.isOpen && !cardsMenuOpen && !itemMenuOpen && !keysSuspended,
+                    isActive: !panel.isOpen && !itemMenuOpen && !keysSuspended,
                     canUndo: layoutSession.canUndo,
                     canRedo: layoutSession.canRedo,
                     undo: { layoutSession.undo() },
@@ -1064,6 +1077,11 @@ struct InsightsView: View {
             .overlay(alignment: .topTrailing) {
                 // Under the header bar, so the panel drops from the Actions button.
                 if panel.isOpen { panelOverlay.padding(.top, rem(TranscriberActionBar.height)) }
+            }
+            .overlay(alignment: .trailing) {
+                if cardsPanelOpen {
+                    cardsPanelOverlay(detailWidth: proxy.size.width)
+                }
             }
             .overlay {
                 keyboardShortcuts
@@ -1185,7 +1203,7 @@ struct InsightsView: View {
             Button { saveImage() } label: {
                 TranscriberButtonLabel(InsightsCopy.Page.saveImage)
             }
-            .buttonStyle(.transcriber(.primary))
+            .buttonStyle(.transcriber(.secondary))
             .fixedSize()
             .disabled(!canExport)
             .help(InsightsCopy.Page.saveImageHelp)
@@ -1218,35 +1236,69 @@ struct InsightsView: View {
         )
     }
 
-    /// The same Cards trigger fits beside the wide actions and as a glyph in the tightest row.
+    /// The same Cards button fits beside the wide actions and as a glyph in the tightest row.
+    /// It opens the panel. The menu rows of the same cards stay in the Actions panel.
     private func cardsButton(glyphOnly: Bool) -> some View {
-        let available = snapshot.map {
-            availableCards($0, range: range, achievements: achievements, canExport: canExport)
-        } ?? []
-        return TranscriberMenuTrigger(
-            itemID: "insights.cards",
-            title: InsightsCopy.CardEditing.cards,
-            sections: cardMenuSections(layout: layoutSession.layout, available: available),
-            keepsSectionTitles: true,
-            placeholder: InsightsCopy.Page.searchCardsPlaceholder,
-            queryLabel: InsightsCopy.Page.searchCardsLabel,
-            help: InsightsCopy.Page.cardsHelp,
-            onOpen: { cardsMenuOpen = true },
-            onClose: { cardsMenuOpen = false },
-            kind: .secondary,
-            alignsTrailing: true
-        ) {
+        Button { setCardsPanel(open: true) } label: {
             Group {
                 if glyphOnly {
                     TranscriberIcon(.cards, size: TranscriberTheme.glyphSmall)
                         .frame(width: InsightsPageMetrics.saveButtonHeight)
                 } else {
-                    TranscriberButtonLabel(InsightsCopy.CardEditing.cards, leading: .cards, trailing: .caretDown)
+                    TranscriberButtonLabel(InsightsCopy.CardEditing.cards, leading: .cards)
                 }
             }
         }
+        .buttonStyle(.transcriber(.secondary))
         .fixedSize()
+        .help(InsightsCopy.Page.cardsHelp)
+        .accessibilityLabel(InsightsCopy.CardEditing.cards)
         .accessibilityIdentifier("insights.cards")
+    }
+
+    private func setCardsPanel(open: Bool) {
+        withAnimation(TranscriberMotion.animation(TranscriberMotion.navigation, reduceMotion: reduceMotion)) {
+            cardsPanelOpen = open
+        }
+    }
+
+    /// The panel over the page with its shade behind it. The page keeps its width, because
+    /// the panel stands in an overlay. A click beside the panel and Escape close it, and the
+    /// search field keeps the first Escape for its own text.
+    private func cardsPanelOverlay(detailWidth: CGFloat) -> some View {
+        let width = InsightsCardEditing.panelWidth(detailWidth: detailWidth)
+        let available = snapshot.map {
+            availableCards($0, range: range, achievements: achievements, canExport: canExport)
+        } ?? []
+        return ZStack(alignment: .trailing) {
+            TranscriberTheme.scrim
+                .accessibilityHidden(true)
+                .allowsHitTesting(false)
+            InsightsCardsPanel(
+                layout: layoutSession.layout,
+                available: available,
+                width: width,
+                canUndo: layoutSession.canUndo,
+                canRedo: layoutSession.canRedo,
+                toggle: { toggleCard($0) },
+                undo: { layoutSession.undo() },
+                redo: { layoutSession.redo() },
+                reset: { layoutSession.reset() },
+                onClose: { setCardsPanel(open: false) },
+                initialQuery: restingCardsPanel?.query ?? "",
+                restingHovered: restingCardsPanel?.hovered,
+                restingHeaderHover: restingCardsPanel?.headerHover)
+        }
+        .background(
+            TranscriberOverlayDismissLayer(
+                isActive: true,
+                protectedFrame: { size in
+                    CGRect(x: max(0, size.width - width), y: 0, width: width, height: size.height)
+                },
+                onDismiss: { _ in setCardsPanel(open: false) }
+            )
+        )
+        .transition(.move(edge: .trailing).combined(with: .opacity))
     }
 
     // MARK: - 6b. Content
@@ -2800,8 +2852,13 @@ private struct InsightsLayoutReport: ViewModifier {
     let id: String
     let report: ((String, CGRect) -> Void)?
 
+    @ViewBuilder
     func body(content: Content) -> some View {
-        content.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { report?(id, $0) }
+        if let report {
+            content.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { report(id, $0) }
+        } else {
+            content
+        }
     }
 }
 
@@ -2923,6 +2980,126 @@ extension PerformanceCounters.Name {
     static let insightsCardRuns = PerformanceCounters.Name(rawValue: "insightsCardRuns")
     /// An Insights page has all its figures, saved and new ones.
     static let insightsLoads = PerformanceCounters.Name(rawValue: "insightsLoads")
+}
+
+// MARK: - 12b. CARD THUMBNAILS
+/// The small picture of a card in the Cards panel. Each picture takes the chart kind of its
+/// card and the chart colours the page draws with, so the row reads as the card it toggles.
+struct InsightsCardThumbnail: View {
+    let card: InsightsCard
+
+    private enum Kind {
+        case line, bars, list, donut, calendar, badges
+    }
+
+    private var kind: Kind {
+        switch card {
+        case .periodTotals, .typingSuggestions, .curiosities: return .line
+        case .dailyActivity, .allTimeTotals: return .bars
+        case .ranking, .apps, .models, .words: return .list
+        case .meetingTypes: return .donut
+        case .streak, .wordScale: return .calendar
+        case .achievements: return .badges
+        }
+    }
+
+    private var color: Color {
+        switch card {
+        case .periodTotals, .ranking, .meetingTypes: return TranscriberTheme.chartCategory1
+        case .dailyActivity, .streak, .wordScale, .apps: return TranscriberTheme.chartCategory2
+        case .achievements: return TranscriberTheme.chartCategory3
+        case .curiosities: return TranscriberTheme.chartCategory4
+        case .models, .words, .allTimeTotals: return TranscriberTheme.chartCategory5
+        case .typingSuggestions: return TranscriberTheme.chartCategory6
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            switch kind {
+            case .line: line
+            case .bars: bars
+            case .list: list
+            case .donut: donut
+            case .calendar: calendar
+            case .badges: badges
+            }
+        }
+        .frame(width: InsightsPageMetrics.thumbnailWidth, height: InsightsPageMetrics.thumbnailHeight)
+        .background(TranscriberTheme.backgroundBase,
+                    in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+        .overlay {
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
+                .allowsHitTesting(false)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var line: some View {
+        TranscriberSparkline(points: [2, 9, 6, 12, 10, 15].map {
+            TranscriberSparklinePoint(value: Double($0), label: "")
+        }, color: color, accessibilityLabel: "", width: InsightsPageMetrics.thumbnailInnerWidth,
+            height: InsightsPageMetrics.thumbnailHeight - rem(12),
+            straight: true, showsArea: false)
+    }
+
+    private var bars: some View {
+        HStack(alignment: .bottom, spacing: rem(3)) {
+            ForEach([0.45, 0.8, 0.6, 1.0, 0.75, 0.55, 0.7], id: \.self) { fraction in
+                RoundedRectangle(cornerRadius: TranscriberChartMetrics.barCornerRadius)
+                    .fill(color)
+                    .frame(width: rem(4),
+                           height: InsightsPageMetrics.thumbnailHeight * 0.62 * CGFloat(fraction))
+            }
+        }
+    }
+
+    private var list: some View {
+        VStack(alignment: .leading, spacing: rem(4)) {
+            ForEach([0.95, 0.65, 0.4].indices, id: \.self) { index in
+                Capsule()
+                    .fill(index == 0 ? color : TranscriberTheme.chartCategory(index + 2))
+                    .frame(width: InsightsPageMetrics.thumbnailInnerWidth * [0.95, 0.65, 0.4][index],
+                           height: rem(4))
+            }
+        }
+    }
+
+    private var donut: some View {
+        ZStack {
+            ForEach([(0.0, 0.38, color), (0.42, 0.7, TranscriberTheme.chartCategory2),
+                     (0.74, 1.0, TranscriberTheme.chartCategory4)], id: \.0) { start, end, fill in
+                Circle()
+                    .trim(from: start, to: end)
+                    .stroke(fill, lineWidth: rem(4))
+            }
+        }
+        .frame(width: rem(24), height: rem(24))
+        .rotationEffect(.degrees(-90))
+    }
+
+    private var calendar: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.fixed(rem(4)), spacing: rem(2)), count: 7),
+                  spacing: rem(2)) {
+            ForEach(0..<28, id: \.self) { index in
+                RoundedRectangle(cornerRadius: rem(1))
+                    .fill(color.opacity([0.3, 0.6, 1.0, 0.6, 0.3][index % 5]))
+                    .frame(width: rem(4), height: rem(4))
+            }
+        }
+        .frame(width: InsightsPageMetrics.thumbnailInnerWidth)
+    }
+
+    private var badges: some View {
+        HStack(spacing: rem(5)) {
+            ForEach(0..<3, id: \.self) { _ in
+                Circle()
+                    .strokeBorder(color, lineWidth: rem(1.5))
+                    .frame(width: rem(11), height: rem(11))
+            }
+        }
+    }
 }
 
 // MARK: - 13. FORCED FOCUS

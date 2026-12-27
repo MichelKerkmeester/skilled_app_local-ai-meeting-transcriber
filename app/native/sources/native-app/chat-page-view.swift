@@ -20,6 +20,8 @@ enum ChatPageLayoutPlan {
     static let paneFoldWidth: CGFloat = 904
     /// Below this content width the chat list folds into a history button.
     static let listFoldWidth: CGFloat = 620
+    /// The defaults key that remembers whether the chat list stands open on the start page.
+    static let startHistoryOpenKey = "chat.page.startHistoryOpen.v1"
 
     struct Plan: Equatable {
         var showsList: Bool
@@ -28,7 +30,17 @@ enum ChatPageLayoutPlan {
         var paneOverlays: Bool
     }
 
-    static func plan(unzoomedWidth: CGFloat, paneRequested: Bool, listRequested: Bool) -> Plan {
+    /// The start page takes the remembered list choice alone, so the column keeps the
+    /// whole page while the list stands folded. A conversation keeps the width rule.
+    static func plan(unzoomedWidth: CGFloat, paneRequested: Bool, listRequested: Bool,
+                     isStartPage: Bool = false, startListOpen: Bool = false) -> Plan {
+        if isStartPage {
+            let showsPane = unzoomedWidth <= 0 || unzoomedWidth >= paneFoldWidth || paneRequested
+            return Plan(
+                showsList: startListOpen,
+                showsPane: showsPane,
+                paneOverlays: showsPane && unzoomedWidth > 0 && unzoomedWidth < paneFoldWidth)
+        }
         guard unzoomedWidth > 0 else {
             return Plan(showsList: true, showsPane: true, paneOverlays: false)
         }
@@ -198,6 +210,208 @@ enum ChatPageScopeLogic {
         return "\(count) from \(first.startDate.formatted(style))"
     }
 
+    /// The chips the start page scope row shows: one per chosen thing. The default
+    /// all-meetings chip stands away here, because the row's trigger already says so.
+    static func startChips(
+        scope: MeetingChatScope,
+        folderName: (Int64) -> String?,
+        meetingTitle: (Int64) -> String?,
+        now: Date,
+        calendar: Calendar = .current
+    ) -> [Chip] {
+        chips(scope: scope, folderName: folderName, meetingTitle: meetingTitle, now: now, calendar: calendar)
+            .filter { $0.kind != .all }
+    }
+
+    /// What the start page scope trigger reads: the state of the choice and, for the
+    /// open choices, how many meetings it matches.
+    static func triggerLabel(scope: MeetingChatScope, matched: Int) -> (label: String, count: String?) {
+        switch scope.selection {
+        case .all:
+            return ("All meetings", "\(matched)")
+        case .folder:
+            return ("\(matched) selected", nil)
+        case .meetings(let ids):
+            return ids.isEmpty ? ("No meetings selected", nil) : ("\(ids.count) selected", nil)
+        }
+    }
+
+    /// How many chips the scope row shows before the rest fold into the +N chip: the
+    /// widest run that keeps the shown chips and the +N chip on at most two lines.
+    struct StartChipPlan: Equatable {
+        var shown: Int
+        var hidden: Int
+        var lines: Int
+    }
+
+    static func startChipPlan(widths: [CGFloat], availableWidth: CGFloat, spacing: CGFloat,
+                              overflowWidth: CGFloat, maximumLines: Int = 2) -> StartChipPlan {
+        guard !widths.isEmpty else { return .init(shown: 0, hidden: 0, lines: 0) }
+        func lines(shown: Int, includesOverflow: Bool) -> Int {
+            var line = 1
+            var used: CGFloat = 0
+            for index in 0..<shown {
+                let width = widths[index]
+                if used + (used > 0 ? spacing : 0) + width <= availableWidth {
+                    used += (used > 0 ? spacing : 0) + width
+                } else {
+                    line += 1
+                    used = width
+                }
+            }
+            if includesOverflow {
+                if used + (used > 0 ? spacing : 0) + overflowWidth <= availableWidth {
+                    used += (used > 0 ? spacing : 0) + overflowWidth
+                } else {
+                    line += 1
+                }
+            }
+            return line
+        }
+        var shown = widths.count
+        while shown > 0 {
+            let hidden = widths.count - shown
+            let count = lines(shown: shown, includesOverflow: hidden > 0)
+            if count <= maximumLines { return .init(shown: shown, hidden: hidden, lines: count) }
+            shown -= 1
+        }
+        return .init(shown: 0, hidden: widths.count, lines: 1)
+    }
+
+    /// The drawn width of one start chip: its padding, glyph, words at the caption
+    /// size capped as the chip caps them, and its remove cross, with a step of slack
+    /// so the plan never promises more room than the chip takes.
+    static func startChipWidth(title: String, showsIcon: Bool, scale: CGFloat) -> CGFloat {
+        guard scale > 0 else { return 0 }
+        let font = NSFont.systemFont(ofSize: 11 * scale, weight: .medium)
+        let words = min((title as NSString).size(withAttributes: [.font: font]).width, 160 * scale)
+        let icon = showsIcon ? TranscriberTheme.glyphSmall + TranscriberTheme.spacing6 : 0
+        return TranscriberTheme.spacing8 + icon + words
+            + TranscriberTheme.spacing6 + 24 * scale + TranscriberTheme.spacing2 + 4 * scale
+    }
+
+    /// The drawn width of the +N chip for a hidden count.
+    static func startOverflowWidth(hidden: Int, scale: CGFloat) -> CGFloat {
+        guard scale > 0 else { return 0 }
+        let font = NSFont.systemFont(ofSize: 11 * scale, weight: .medium)
+        let words = (("+\(hidden)") as NSString).size(withAttributes: [.font: font]).width
+        return 2 * TranscriberTheme.spacing8 + words + 4 * scale
+    }
+
+    /// The height the in-window chooser may take: what the window leaves under the
+    /// scope row, less the margin, and never more than its standing maximum. A
+    /// surface that has not been measured yet takes the maximum.
+    static func chooserHeight(surfaceHeight: CGFloat, scopeRowBottom: CGFloat, margin: CGFloat, maximum: CGFloat) -> CGFloat {
+        guard surfaceHeight > 0 else { return maximum }
+        return min(maximum, max(0, surfaceHeight - scopeRowBottom - margin))
+    }
+
+    /// The sheet list height for a window height in drawn points: the standing
+    /// height while the window has room, and less as the window closes in, so the
+    /// sheet buttons stay in the window. The chrome beside the list takes 340
+    /// unzoomed points.
+    static func sheetListHeight(windowHeight: CGFloat?, scale: CGFloat) -> CGFloat {
+        guard let windowHeight, windowHeight > 0, scale > 0 else { return 240 }
+        return min(240, max(88, windowHeight / scale - 340))
+    }
+
+    /// The sheet width for a window width in drawn points, capped so the sheet
+    /// stands inside the window at every zoom.
+    static func sheetWidth(windowWidth: CGFloat?, scale: CGFloat) -> CGFloat {
+        guard let windowWidth, windowWidth > 0, scale > 0 else { return 580 }
+        return min(580, max(300, windowWidth / scale - 32))
+    }
+
+    /// The meetings a scope resolves to, as the chooser toggles them: every meeting
+    /// the scope matches today, for a folder, and none stood for yet for all meetings.
+    static func resolvedIDs(scope: MeetingChatScope, choices: [MeetingChatSourceChoice]) -> [Int64] {
+        matchingChoices(scope: scope, choices: choices).map(\.id)
+    }
+
+    /// The scope with one meeting toggled. From all meetings or a folder the choice
+    /// becomes that meeting alone, because neither stands for an explicit list yet.
+    /// Toggling the last chosen meeting back off returns to all meetings.
+    static func togglingMeeting(_ id: Int64, scope: MeetingChatScope, choices: [MeetingChatSourceChoice]) -> MeetingChatScope {
+        var next = scope
+        switch scope.selection {
+        case .meetings(var ids):
+            if ids.contains(id) { ids.removeAll { $0 == id } } else { ids.append(id) }
+            next.selection = ids.isEmpty ? .all : .meetings(ids.sorted())
+        case .all, .folder:
+            next.selection = .meetings([id])
+        }
+        return next
+    }
+
+    /// Whether a folder stands checked in the chooser: as the folder scope itself,
+    /// or as chosen meetings that are exactly the folder's meetings.
+    static func isFolderChecked(_ id: Int64, scope: MeetingChatScope, choices: [MeetingChatSourceChoice]) -> Bool {
+        if scope.selection == .folder(id) { return true }
+        guard case .meetings(let ids) = scope.selection, !ids.isEmpty else { return false }
+        let folderIDs = choices.filter { $0.folderID == id }.map(\.id)
+        return !folderIDs.isEmpty && Set(ids) == Set(folderIDs)
+    }
+
+    /// The scope with one folder toggled: checking it chooses that folder alone, and
+    /// checking it again widens back to all meetings. Dates stand as they are.
+    static func togglingFolder(_ id: Int64, scope: MeetingChatScope, choices: [MeetingChatSourceChoice]) -> MeetingChatScope {
+        var next = scope
+        next.selection = isFolderChecked(id, scope: scope, choices: choices) ? .all : .folder(id)
+        return next
+    }
+
+    /// Whether every meeting of a person stands in the resolved choice. All meetings
+    /// stands for no explicit choice, so nobody is checked there.
+    static func isPersonChecked(meetingIDs: [Int64], scope: MeetingChatScope, choices: [MeetingChatSourceChoice]) -> Bool {
+        guard !meetingIDs.isEmpty, scope.selection != .all else { return false }
+        let resolved = Set(resolvedIDs(scope: scope, choices: choices))
+        return meetingIDs.allSatisfy { resolved.contains($0) }
+    }
+
+    /// The scope with one person's meetings toggled in or out of the explicit choice.
+    /// From a folder the choice starts from that folder's meetings.
+    static func togglingPerson(meetingIDs: [Int64], scope: MeetingChatScope, choices: [MeetingChatSourceChoice]) -> MeetingChatScope {
+        var next = scope
+        let known = Set(choices.map(\.id))
+        let wanted = meetingIDs.filter { known.contains($0) }
+        guard !wanted.isEmpty else { return next }
+        var base: Set<Int64>
+        switch scope.selection {
+        case .meetings(let ids): base = Set(ids)
+        case .folder: base = Set(resolvedIDs(scope: scope, choices: choices))
+        case .all: base = []
+        }
+        if isPersonChecked(meetingIDs: wanted, scope: scope, choices: choices) {
+            base.subtract(wanted)
+        } else {
+            base.formUnion(wanted)
+        }
+        next.selection = base.isEmpty ? .all : .meetings(base.sorted())
+        return next
+    }
+
+    /// How many meetings the chooser footer counts as selected. All meetings counts
+    /// none, because no thing stands chosen yet.
+    static func chooserSelectionCount(scope: MeetingChatScope, choices: [MeetingChatSourceChoice]) -> Int {
+        switch scope.selection {
+        case .all: 0
+        case .folder: resolvedIDs(scope: scope, choices: choices).count
+        case .meetings(let ids): ids.count
+        }
+    }
+
+    /// People by name with the meetings that name them, for the chooser People tab.
+    /// A name repeated on one meeting counts once there.
+    static func peopleByMeeting(_ byMeeting: [Int64: [String]]) -> [(name: String, meetingIDs: [Int64])] {
+        var grouped: [String: Set<Int64>] = [:]
+        for (meetingID, names) in byMeeting {
+            for name in names where !name.isEmpty {
+                grouped[name, default: []].insert(meetingID)
+            }
+        }
+        return grouped.keys.sorted().map { ($0, grouped[$0]?.sorted() ?? []) }
+    }
+
     /// The words under a scope meeting card: its day and clock time, then its length. A
     /// meeting of the day itself reads Today with its clock time, through the same day rule
     /// the People pages' last-met words use. Every other day reads its numbered date.
@@ -232,6 +446,57 @@ enum ChatPageSuggestions {
             }
         }
         return text.trimmingCharacters(in: .whitespaces)
+    }
+}
+
+/// The start page's four suggestions. With meetings in reach each one asks about a
+/// recent meeting by its title and stands under that title. With none, the four
+/// prepared questions stand plain. A press only ever fills the field, so no
+/// suggestion waits for a model.
+enum ChatStartSuggestions {
+    struct Suggestion: Equatable, Identifiable {
+        var id: String
+        var title: String
+        var subtitle: String?
+        var icon: TranscriberPhosphorName
+        /// The full question a press puts in the field. The card title stays short,
+        /// so the meeting stands in the field text instead of crowding the card.
+        var fieldText: String
+        /// The prepared question a plain starter runs when pressed. Nil for a
+        /// meeting suggestion, whose field text is the question itself.
+        var action: MeetingChatQuickAction?
+    }
+
+    static func suggestions(scope: MeetingChatScope, choices: [MeetingChatSourceChoice]) -> [Suggestion] {
+        let matched = ChatPageScopeLogic.matchingChoices(scope: scope, choices: choices)
+        let pool = matched.isEmpty ? choices : matched
+        guard !pool.isEmpty else {
+            let icons: [TranscriberPhosphorName] = [.listChecks, .calendarBlank, .cards, .pencilLine]
+            return MeetingChatQuickAction.allCases.enumerated().map { index, action in
+                .init(id: "starter-" + action.id, title: action.label, subtitle: nil,
+                      icon: icons[index % icons.count], fieldText: action.label, action: action)
+            }
+        }
+        let questions = [
+            "What was decided?",
+            "What is still open?",
+            "Who owns the next steps?",
+            "Summarize this meeting",
+        ]
+        let fieldTemplates = [
+            "What was decided in %s?",
+            "What is still open from %s?",
+            "Who owns the next steps from %s?",
+            "Summarize %s",
+        ]
+        let icons: [TranscriberPhosphorName] = [.listChecks, .calendarBlank, .cards, .pencilLine]
+        return pool.prefix(4).enumerated().map { index, choice in
+            let title = questions[index % questions.count]
+            let fieldText = fieldTemplates[index % fieldTemplates.count]
+                .replacingOccurrences(of: "%s", with: choice.title)
+            return .init(id: "meeting-\(choice.id)", title: title, subtitle: choice.title,
+                         icon: icons[index % icons.count], fieldText: fieldText, action: nil)
+        }
     }
 }
 
@@ -271,11 +536,16 @@ struct ChatPageView: View {
     @Environment(\.meetingsTodayNow) private var fixedNow
     @Environment(\.chatPagePreviewTurns) private var previewTurns
     @Environment(\.chatPagePreviewChoices) private var previewChoices
+    @Environment(\.chatPageStartHistoryOpen) private var previewStartHistoryOpen
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var paneTab: ChatPagePaneTab = .sources
     @State private var paneRequested = false
     @State private var listRequested = false
+    /// Whether the chat list stands open on the start page. The choice is remembered
+    /// across launches, so the page opens the way the person left it.
+    @State private var startListOpen = UserDefaults.standard.bool(forKey: ChatPageLayoutPlan.startHistoryOpenKey)
+    @State private var showSkillsManager = false
     /// The history and pane widths pulls stand at, in unzoomed points, until release.
     @State private var historyWidthPreview: CGFloat? = nil
     @State private var paneWidthPreview: CGFloat? = nil
@@ -301,6 +571,14 @@ struct ChatPageView: View {
     }
 
     private var now: Date { fixedNow ?? Date() }
+
+    /// The new chat start state of the page: no turns stand in the conversation yet.
+    private var isStartPage: Bool {
+        (previewTurns ?? coordinator.turns).isEmpty && !coordinator.isLoadingConversation
+    }
+
+    /// The start page list choice a picture pins, or the remembered choice itself.
+    private var effectiveStartListOpen: Bool { previewStartHistoryOpen ?? startListOpen }
 
     /// The choices the scope cards and the source pane read lengths from.
     private var choices: [MeetingChatSourceChoice] {
@@ -333,7 +611,8 @@ struct ChatPageView: View {
         GeometryReader { proxy in
             let zoom = TranscriberTheme.zoom.factor
             let unzoomed = zoom > 0 ? proxy.size.width / zoom : proxy.size.width
-            let plan = ChatPageLayoutPlan.plan(unzoomedWidth: unzoomed, paneRequested: paneRequested, listRequested: listRequested)
+            let plan = ChatPageLayoutPlan.plan(unzoomedWidth: unzoomed, paneRequested: paneRequested, listRequested: listRequested,
+                                                 isStartPage: isStartPage, startListOpen: effectiveStartListOpen)
             VStack(spacing: 0) {
                 pageBar(plan: plan)
                 HStack(spacing: 0) {
@@ -403,6 +682,14 @@ struct ChatPageView: View {
             coordinator.preparePageDraft(scope: ChatPageScopeLogic.startingScope(lastUsed: appState.config.chatLastScope, now: now))
         }
         .onChange(of: appState.chatFindRequest) { _, _ in findRequest &+= 1 }
+        .onChange(of: isStartPage) { _, start in
+            // A conversation takes the list choice the start page held, so opening or
+            // folding the history there keeps that state in the conversation.
+            if !start { listRequested = effectiveStartListOpen }
+        }
+        .sheet(isPresented: $showSkillsManager) {
+            ChatSkillsManagerView(appState: appState, controller: controller, onClose: { showSkillsManager = false })
+        }
         .sheet(isPresented: $showScopePicker) {
             MeetingChatScopePicker(scope: coordinator.scope, folders: appState.folders, meetings: choices) { scope in
                 Task { await coordinator.setScope(scope) }
@@ -571,26 +858,55 @@ struct ChatPageView: View {
             }
     }
 
+    /// The bar stands once on every state: the list carries New chat while it stands
+    /// open, and the bar carries it while the list stands folded. Sources stands in
+    /// the bar only with a conversation, because the start page has no answer to source.
     private func barItems(plan: ChatPageLayoutPlan.Plan) -> [TranscriberActionBarItem] {
         var items: [TranscriberActionBarItem] = []
-        if !plan.showsList {
+        if isStartPage {
+            let listOpen = effectiveStartListOpen
+            items.append(TranscriberActionBarItem(id: "chat.page.history", label: "Chat history", kind: .quiet,
+                                                  symbol: .clock,
+                                                  spoken: listOpen ? "Hide chat history" : "Show chat history",
+                                                  help: listOpen ? "Hide chat history" : "Show chat history") {
+                toggleStartList()
+            })
+            items.append(TranscriberActionBarItem(id: "chat.page.skills", label: "Skills", kind: .quiet,
+                                                  symbol: .book, help: "Skills") {
+                showSkillsManager = true
+            })
+            items.append(TranscriberActionBarItem(id: "chat.page.settings", label: "Settings", kind: .quiet,
+                                                  symbol: .slidersHorizontal, shortcut: ChatPageKeys.settings,
+                                                  spoken: "Chat settings", help: "Chat settings") {
+                openSettingsTab()
+            })
+        } else if !plan.showsList {
             items.append(TranscriberActionBarItem(id: "chat.page.history", label: "Chats", kind: .quiet,
                                                   spoken: "Show chat history", help: "Show chat history") {
                 listRequested.toggle()
             })
         }
-        if !plan.showsPane {
+        if !plan.showsPane && !isStartPage {
             items.append(TranscriberActionBarItem(id: "chat.page.sources", label: "Sources", kind: .quiet,
                                                   spoken: paneSourceCount > 0 ? "Sources, \(paneSourceCount)" : "Sources",
                                                   help: "Show sources") {
                 paneRequested = true
             })
         }
-        items.append(TranscriberActionBarItem(id: "chat.page.new", label: ChatPopoverCopy.newChat,
-                                              shortcut: ChatPageKeys.newChat,
-                                              help: "New chat (\(ChatPageKeys.newChat.label))",
-                                              isEnabled: !coordinator.isBusy, action: startNewChat))
+        if !plan.showsList {
+            items.append(TranscriberActionBarItem(id: "chat.page.new", label: ChatPopoverCopy.newChat,
+                                                  shortcut: ChatPageKeys.newChat,
+                                                  help: "New chat (\(ChatPageKeys.newChat.label))",
+                                                  isEnabled: !coordinator.isBusy, action: startNewChat))
+        }
         return items
+    }
+
+    /// Opens or folds the chat list on the start page and remembers the choice.
+    private func toggleStartList() {
+        startListOpen.toggle()
+        UserDefaults.standard.set(startListOpen, forKey: ChatPageLayoutPlan.startHistoryOpenKey)
+        listRequested = startListOpen
     }
 
     private func openActionsMenu() -> Bool {

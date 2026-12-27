@@ -34,12 +34,12 @@ The pane at the trailing side of a page for the chosen item and its actions.
 | Close | A close button after the head accessory | Yes |
 | Top | A row under the title, such as the tabs of the pane | Yes |
 | Content | A scrolling stack of sections | No |
-| Actions | Buttons of one width at the foot | Yes |
+| Actions | Buttons of one width at the foot, or at their own widths under the facts with `actionsAtTop` | Yes |
 | Own foot | A host foot in place of actions, with words beside its button | Yes |
 | Empty | The host's empty state with nothing chosen | Yes |
 
 - One form at full height.
-- Trailing controls stand on the middle line of the face and title block.
+- Trailing controls stand on the title line, so the facts under them take the full width of the head.
 - The top row stands 4 points under the head. No top row leaves no gap.
 - A section holds a `calloutMedium` title, an optional count and an optional fact at its end.
 - The pane stands on `backgroundRaised` with a `surfaceBorder` hairline along its leading edge.
@@ -49,7 +49,7 @@ The pane at the trailing side of a page for the chosen item and its actions.
 
 - The pane takes the `sidePanel` fluid length, 284 to 344 points at 30 percent of the page. A host may pass a stored width.
 - Insets are 20 points, sections 20 apart and a section's parts 8.
-- Actions share one width at the regular size.
+- Actions share one width at the regular size. With `actionsAtTop` each action stands at its own width under the facts and no foot stands.
 
 ## States
 
@@ -58,6 +58,7 @@ The pane at the trailing side of a page for the chosen item and its actions.
 | Item chosen | Title, facts, content and actions show. |
 | Nothing chosen | The host's empty state shows. |
 | Long content | Content scrolls between the title and actions. |
+| Actions at the top | The main action stands under the facts and the content scrolls under it. |
 | Narrow page | The host folds the pane away. |
 
 ## Keyboard and VoiceOver
@@ -76,7 +77,7 @@ The pane at the trailing side of a page for the chosen item and its actions.
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 14 properties</b></summary>
+<summary><b>All 15 properties</b></summary>
 
 | Property | Type | Default | Meaning | Set by |
 |---|---|---|---|---|
@@ -85,6 +86,7 @@ The pane at the trailing side of a page for the chosen item and its actions.
 | `badge` | `String?` | `nil` | A short word beside the title that says what kind of item it is. | extension init |
 | `storedWidth` | `CGFloat?` | `nil` | The width on screen a host stored. Nil takes the fluid side panel width of the page. | extension init |
 | `actions` | `[TranscriberDetailPaneAction]` | `[]` | The actions the part offers. | extension init |
+| `actionsAtTop` | `Bool` | `false` | True stands the actions under the facts at the top, each at its own width, in place of the shared foot, so a pane whose main action belongs at the top needs no foot. | extension init |
 | `onClose` | `(() -> Void)?` | `nil` | Called when the reader closes the part. | extension init |
 | `headAccessory` | `AnyView?` | `nil` | A control at the trailing end of the title line, such as the Play button of a proof pane. It stands before the close button. | extension init |
 | `titleFont` | `Font?` | `nil` | The title's type and size when this pane needs a step above the shared pane title. Nil and 15 keep the shared title every other pane reads. | extension init |
@@ -107,8 +109,8 @@ The pane at the trailing side of a page for the chosen item and its actions.
 | `spacing20` | `20 px` | A gap or inset of 20 points on the shared spacing scale. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
-| `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
+| `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `TranscriberDetailPaneMetrics.topHeightTolerance` | `0.5` | A height change under half a point redraws the head for no visible gain. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `calloutMedium` | `fontSize 13 px, fontWeight 500` | The calloutMedium type role at 13 points with medium weight. |

@@ -18,7 +18,7 @@ Turns the meetings of a period into a short recap you can act on.
 
 ## 2. CONTRACT
 
-**Inputs:** A period. Empty or `daily` means the last working day, `weekly` the last seven days. Typed after the command: `$ARGUMENTS`
+**Inputs:** A period. Empty or `daily` means the last working day, and `weekly` means the last seven days. Typed after the command: `$ARGUMENTS`
 
 **Outputs:** One recap in the chat, with decisions, owners and sources. The reply ends with one `STATUS=` line.
 
@@ -29,7 +29,18 @@ Turns the meetings of a period into a short recap you can act on.
 
 ---
 
-## 3. INSTRUCTIONS
+## 3. ARGUMENT ROUTING
+
+| Typed text | Period |
+|---|---|
+| Empty or `daily` | The last working day |
+| `weekly` | The last seven days |
+| One date | That day |
+| One range | That range |
+
+---
+
+## 4. INSTRUCTIONS
 
 ### Step 1: Open The Library Folder
 
@@ -42,7 +53,7 @@ Turns the meetings of a period into a short recap you can act on.
 
 ### Step 3: Collect The Meetings
 
-- Run `python3 -I sk-cli--skilled-transcriber/scripts/collect_meetings.py --from DATE --to DATE`.
+- Run `python3 -I sk-cli--skilled-transcriber/scripts/collect_meetings.py --from DATE --to DATE`, with the period from section 3.
 - When nothing matches, say so and do not recap another period.
 
 ### Step 4: Write The Recap
@@ -56,7 +67,16 @@ Turns the meetings of a period into a short recap you can act on.
 
 ---
 
-## 4. EXAMPLES
+## 5. FAILURE RECOVERY
+
+| Failure | Recovery |
+|---|---|
+| The collector fails | Name its error line. Nothing was written, because the command only reads. |
+| No meeting matches the period | Say so and stop. Do not recap another period instead. |
+
+---
+
+## 6. EXAMPLES
 
 | Invocation | Result |
 |---|---|
@@ -66,7 +86,7 @@ Turns the meetings of a period into a short recap you can act on.
 
 ---
 
-## 5. RELATED COMMANDS
+## 7. RELATED COMMANDS
 
-- `/transcriber:actions`: lists only what is still open
-- `/transcriber:improve`: fixes a meeting the recap shows to be thin
+- [`/transcriber:actions`](./actions.md): lists only what is still open
+- [`/transcriber:improve`](./improve.md): fixes a meeting the recap shows to be thin

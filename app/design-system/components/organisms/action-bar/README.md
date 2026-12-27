@@ -125,7 +125,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 
 - The right side holds primary, secondary, hint, page action, Ask, Actions and optional Close. Dividers stand between the groups.
 - Ask takes Command-J, Actions takes Command-K and Close takes Escape.
-- Each action is a quiet button in `captionMedium` with a `TranscriberShortcutHint`. Primary takes `textPrimary`, the rest `textSecondary` and disabled control text takes `textTertiary`.
+- Each action is a quiet button in `captionMedium` with a `TranscriberShortcutHint`. Every action takes `textRow`, also the main one, and disabled control text takes `textTertiary`.
 - Actions stand 8 points apart. One divider parts the page's own actions from the shared actions.
 - While a page panel stands open under Actions, the trigger takes the pressed wash and the strong edge of an open panel. A page passes its panel state in `actionsOpen`.
 - `primaryShortcut` chooses the primary key cap, or none.
@@ -139,8 +139,11 @@ The header row of a page, the foot of a panel or the onboarding footer.
 - VoiceOver still reads the context after the title when the text drops.
 - When one line cannot hold Ask, the name takes a line of its own above the actions. Ask leaves only where that second line cannot hold it either.
 - A key cap that left does not come back on the second line. The second action does come back without its cap and leaves only where the line cannot hold it.
+### Marked items
+
 - `itemActions` replaces the page actions while items are marked, such as Clear, Delete…, Add tag and Set match. None leaves for room, and the bar takes the second line instead.
 - An item action that opens choices draws a caret. It draws its key cap instead where the page answers that key, as Return does for Set match on Dictionary.
+- An item action may carry a glyph before its words with `symbol`. The Chat page bar uses it for Chat history, Skills and Settings.
 - A bar with no `onAsk` draws without Ask. `askEnabled: false` keeps Ask in place, dims it and takes no press. A hint with no `hintShortcut` keeps its word and draws no cap.
 
 ### Footer
@@ -153,7 +156,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 
 - While an `editSession` is open the left slot reads title, context and draft status. The status is a `warningText` dot and Unsaved, or plain Editing or Saving… in `textTertiary`.
 - An error count stands in `destructiveText` and jumps to the first problem when pressed.
-- The right side swaps its hint, secondary and primary actions for Cancel with Escape and Save with Command-S. Save is filled only while savable.
+- The right side swaps its hint, secondary and primary actions for Cancel with Escape and Save with Command-S. Save stays bordered while unsaved, with Unsaved and its dot beside it.
 - A session may name another save key and lead with Save through `saveFirst`, as the People details form does with Command-Return.
 - When the content does not fit, the key caps leave first. Then the label takes a 38 point line above the actions, and each line picks its own form.
 - The label line drops the item name whole and keeps the field. Only a line still too narrow cuts the page name at its end.
@@ -218,7 +221,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 | `savedStatus` | `String?` | `nil` | A local saved status after the title, such as "Saved on this Mac" with its check glyph. |
 | `savedStatusShowsCheck` | `Bool` | `true` | False while the saved status still says saving, so the check glyph follows the readback. |
 | `history` | `TranscriberActionBarHistory?` | `nil` | Undo and Redo after the saved status, on a page whose text records its steps. |
-| `hintInk` | `Color` | `TranscriberTheme.textSecondary` | The ink of the standing key hint, primary when the hint is the bar's main copying action. |
+| `hintInk` | `Color` | `TranscriberTheme.textRow` | The ink of the standing key hint, primary when the hint is the bar's main copying action. |
 | `pageActionLabel` | `String?` | `nil` | The page's own creation action, drawn filled before Ask, such as New meeting. It is the one filled control in the bar, so a page passes it only for its main way in. |
 | `pageActionSymbol` | `TranscriberPhosphorName` | `.plus` | The glyph of the page action. |
 | `pageActionKind` | `TranscriberButtonStyle.Kind` | `.primary` | Bordered for a page whose empty state already holds the filled button. |
@@ -272,7 +275,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 35 tokens</b></summary>
+<summary><b>All 36 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -280,10 +283,11 @@ The header row of a page, the foot of a panel or the onboarding footer.
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `warningText` | `#FFC531` | Warning labels and the call countdown strip. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `SetupMetrics.spacing` | `spacing2 2 px, spacing3 3 px, spacing4 4 px, spacing5 5 px, spacing6 6 px, spacing8 8 px, spacing9 9 px, spacing10 10 px, spacing12 12 px, spacing14 14 px, spacing16 16 px, spacing20 20 px, spacing24 24 px, spacing32 32 px` | The spacing of setup footer actions. |
 | `SetupMetrics.arrowSpacing` | `TranscriberStep.space8` | The spacing between setup footer arrows. |
 | `SetupMetrics.backArrowSize` | `15` | The size of the setup back arrow. |
+| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `SetupMetrics.buttonTextSize` | `TranscriberStep.text13` | The font size of setup footer button text. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `SetupMetrics.controlHeight` | `32` | The height of a control in the setup window. |

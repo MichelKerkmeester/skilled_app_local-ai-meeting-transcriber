@@ -66,7 +66,7 @@ The anchored Menu panel trigger around any custom label, such as a scope chip or
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 23 properties</b></summary>
+<summary><b>All 24 properties</b></summary>
 
 | Property | Type | Default | Meaning |
 |---|---|---|---|
@@ -92,6 +92,7 @@ The anchored Menu panel trigger around any custom label, such as a scope chip or
 | `kind` | `TranscriberButtonStyle.Kind?` | `nil` | A Transcriber button style around the trigger when the label draws no chrome of its own. |
 | `face` | `TranscriberTriggerFace?` | `nil` | The face drawn behind a label that has none. It wins over `kind`. |
 | `alignsTrailing` | `Bool` | `false` | True lines the panel up with the trigger's right edge, for a trigger at the end of its row. |
+| `centersPanel` | `Bool` | `false` | True centres the panel on the trigger, for a trigger in the middle of its row. |
 | `label` | `() -> Label` | - | The label the caller supplies. |
 
 </details>

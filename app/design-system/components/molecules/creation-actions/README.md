@@ -27,7 +27,7 @@ The two starting points an empty library offers to produce a transcript.
 | Import audio | A `trayArrowDown` glyph at `glyphSmall` and the title Import audio | No |
 
 - The pair sits in a horizontal row at `spacing8`, with its glyph, title and key cap at `spacing6`.
-- Both buttons use the secondary kind, because the sidebar keeps the one primary Start meeting button in view on every page.
+- Both buttons use the secondary kind, because the sidebar keeps Start meeting in view on every page.
 - Both labels use `captionMedium` at the `controlHeight` minimum with `spacing10` horizontal padding.
 - The titles and shortcut are static members of the component.
 - The sidebar, the action panels and the Shortcuts page read the same title, so the action keeps one name.

@@ -677,6 +677,14 @@ struct FloatingMeetingTranscriptTests {
 
 @Suite("Floating indicator pointer interaction", .serialized)
 struct FloatingIndicatorPointerInteractionTests {
+    /// These panels really stand on the screen, and one that opens under the resting pointer of this
+    /// Mac gets an enter event that holds it open. The place stands in the other half of the screen.
+    private static func placeAwayFromPointer() -> CGPointCodable {
+        let screen = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+        let pointerIsLeft = NSEvent.mouseLocation.x < screen.midX
+        return CGPointCodable(x: pointerIsLeft ? screen.maxX - 460 : screen.minX + 40, y: 400)
+    }
+
     @MainActor
     @Test("connecting pill cancels pending startup instead of acting like an active recording")
     func connectingPillCancels() throws {
@@ -1117,7 +1125,7 @@ struct FloatingIndicatorPointerInteractionTests {
         let store = makeTestConfigStore(supportDirectory: directory)
         var config = AppConfig()
         config.indicatorAnchor = .custom
-        config.indicatorOrigin = CGPointCodable(x: 600, y: 400)
+        config.indicatorOrigin = Self.placeAwayFromPointer()
         store.save(config)
         let indicator = FloatingIndicatorController(configStore: store)
         defer { indicator.close(); try? FileManager.default.removeItem(at: directory) }
@@ -1136,7 +1144,7 @@ struct FloatingIndicatorPointerInteractionTests {
         let store = makeTestConfigStore(supportDirectory: directory)
         var config = AppConfig()
         config.indicatorAnchor = .custom
-        config.indicatorOrigin = CGPointCodable(x: 600, y: 400)
+        config.indicatorOrigin = Self.placeAwayFromPointer()
         config.showFloatingIndicator = showIdleIndicator
         config.showMeetingTranscriptOnIndicatorHover = true
         store.save(config)
@@ -1197,10 +1205,11 @@ struct FloatingIndicatorPointerInteractionTests {
         let store = makeTestConfigStore(supportDirectory: directory)
         var config = AppConfig()
         config.indicatorAnchor = .custom
-        config.indicatorOrigin = CGPointCodable(x: 600, y: 400)
+        let place = Self.placeAwayFromPointer()
+        config.indicatorOrigin = place
         config.showMeetingTranscriptOnIndicatorHover = true
         store.save(config)
-        let indicator = FloatingIndicatorController(configStore: store, pointerLocation: { NSPoint(x: 600, y: 400) })
+        let indicator = FloatingIndicatorController(configStore: store, pointerLocation: { NSPoint(x: place.x, y: place.y) })
         defer { indicator.close(); try? FileManager.default.removeItem(at: directory) }
         var pauseCount = 0
         indicator.onToggleMeetingPause = { pauseCount += 1 }
@@ -1245,7 +1254,7 @@ struct FloatingIndicatorPointerInteractionTests {
         let store = makeTestConfigStore(supportDirectory: directory)
         var config = AppConfig()
         config.indicatorAnchor = .custom
-        config.indicatorOrigin = CGPointCodable(x: 600, y: 400)
+        config.indicatorOrigin = Self.placeAwayFromPointer()
         config.showMeetingTranscriptOnIndicatorHover = true
         store.save(config)
         var pointer = NSPoint(x: -100_000, y: -100_000)
@@ -1279,7 +1288,7 @@ struct FloatingIndicatorPointerInteractionTests {
         let store = makeTestConfigStore(supportDirectory: directory)
         var config = AppConfig()
         config.indicatorAnchor = .custom
-        config.indicatorOrigin = CGPointCodable(x: 600, y: 400)
+        config.indicatorOrigin = Self.placeAwayFromPointer()
         config.showMeetingTranscriptOnIndicatorHover = true
         store.save(config)
         var pointer = NSPoint(x: -100_000, y: -100_000)

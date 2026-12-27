@@ -419,14 +419,14 @@ struct SettingsReviewTests {
 
     // Fails when a calendar source reads smaller than the account row above it and every
     // other description on the page.
-    @Test("A calendar source title and subtitle use the page body and caption")
+    @Test("A calendar source title and subtitle use the row name and caption styles")
     func calendarSourceTitleUsesPageFaces() throws {
         let view = try Self.source("settings-view.swift")
         let title = try #require(view.range(of: "calendarSourceTitle(_ group:"))
         let rest = view[title.lowerBound...]
         let subtitle = try #require(rest.range(of: "Text(group.subtitle)"))
         let head = rest[..<subtitle.lowerBound]
-        #expect(head.contains(".font(TranscriberTheme.body())"))
+        #expect(head.contains(".font(TranscriberTheme.headline())"))
         #expect(rest[subtitle.lowerBound...].prefix(300).contains(".font(TranscriberTheme.caption())"))
     }
 
@@ -457,14 +457,17 @@ struct SettingsReviewTests {
 
     // MARK: - Appearance and Experimental
 
-    @Test("The Appearance icon grid stands in even rows of six with focus and accessible names")
+    @Test("The Appearance icon grid stands in one line of twelve, else even rows of six, with focus and accessible names")
     func appearanceIconGridStandsInEvenRowsAndNamesIcons() throws {
         let view = try Self.source("settings-view.swift")
-        // Two rows of six, so no option stands alone on a ragged line. An adaptive grid left nine and three.
+        // Twelve in one line where the row has room, else two rows of six, so no option stands
+        // alone on a ragged line. An adaptive grid left nine and three.
         #expect(view.contains("GridItem(.fixed(TranscriberTheme.controlHeight)"))
-        #expect(view.contains("count: SettingsCopy.Appearance.iconGridColumns"))
+        #expect(view.contains("menuBarIconGrid(columns: SettingsCopy.Appearance.iconGridWideColumns)"))
+        #expect(view.contains("menuBarIconGrid(columns: SettingsCopy.Appearance.iconGridColumns)"))
         #expect(view.contains("settings.appearance.iconGrid"))
         #expect(view.contains(".accessibilityLabel(option.label)"))
+        #expect(SettingsCopy.Appearance.iconGridWideColumns == 12)
         #expect(SettingsCopy.Appearance.iconGridColumns == 6)
         let options = try Self.source("settings-options.swift")
         let preview = try Self.source("design-system/organisms/recording-indicator-picker.swift")
@@ -1127,5 +1130,125 @@ struct SettingsReviewTests {
         #expect((source["settings-view.swift"] ?? "").contains("SettingsCopy.Meetings.mutedAppsTitle(count:"))
         #expect(aboutCopy.contains("Open updater"))
         #expect(source["design-system/organisms/sidebar-view.swift"]?.contains("TranscriberUpdateBadge") == true)
+    }
+
+    // MARK: - Form text edge
+
+    // Fails when a disclosure, a calendar block or the indicator picker stands off the text
+    // line the form rows keep, because an inset is missing or doubled.
+    @Test("form rows and blocks share one left and right text edge")
+    func formRowsShareOneTextEdge() async throws {
+        let recorder = SettingsEdgeRecorder()
+        let host = NSHostingView(rootView: SettingsEdgeHarness(recorder: recorder))
+        host.frame = NSRect(x: 0, y: 0, width: 700, height: 1400)
+        let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentView = host
+        defer { window.contentView = nil }
+        host.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(150))
+        host.layoutSubtreeIfNeeded()
+
+        let leftEdge = recorder.referenceText.minX
+        let rightEdge = recorder.regularControl.maxX
+        #expect(abs(leftEdge - recorder.frame.minX - rem(SettingsFormMetrics.formTextInset)) <= 1)
+        #expect(abs(recorder.indentedControl.maxX - rightEdge) <= 1, "an indented row ends off the control line")
+        #expect(abs(recorder.disclosureLabel.minX - leftEdge - TranscriberTheme.spacing24) <= 1,
+                "a disclosure label stands off the indented row line")
+        let caretEdge = recorder.disclosureLabel.maxX + rem(TranscriberStep.space8) + rem(TranscriberStep.glyph14)
+        #expect(abs(caretEdge - rightEdge) <= 1, "a disclosure caret ends off the control line")
+        #expect(abs(recorder.calendarContent.minX - leftEdge) <= 1, "a calendar row starts off the text line")
+        #expect(abs(recorder.calendarActions.maxX - rightEdge) <= 1, "a calendar button ends off the control line")
+        #expect(abs(recorder.picker.minX - leftEdge) <= 1, "Style starts off the text line")
+        #expect(abs(recorder.picker.maxX - rightEdge) <= 1, "the second preview ends off the control line")
+
+        let view = try Self.source("settings-view.swift")
+        #expect(view.contains("rowInset: SettingsFormMetrics.formRowInset"))
+        let muted = try #require(view.range(of: "mutedMeetingDetectionAppsControl"))
+        let mutedRest = view[muted.lowerBound...]
+        let mutedEnd = try #require(mutedRest.range(of: "mutedDetectionAppButton"))
+        #expect(!mutedRest[..<mutedEnd.lowerBound].contains(".padding(.leading, TranscriberTheme.spacing16)"))
+        let picker = try Self.source("design-system/organisms/recording-indicator-picker.swift")
+        #expect(!picker.contains("formRowInset"))
+        let page = try Self.source("settings-page.swift")
+        let navigation = try #require(page.range(of: "sectionNavigation(_ search:"))
+        let navigationRest = page[navigation.lowerBound...]
+        let navigationEnd = try #require(navigationRest.range(of: "private func sectionList"))
+        let navigationSegment = navigationRest[..<navigationEnd.lowerBound]
+        #expect(navigationSegment.contains("searchColumnWidth"))
+        #expect(navigationSegment.contains("searchInset"))
+        let columnBlock = SettingsPageMetrics.searchColumnWidth(tab: .general, showsResults: false)
+            + 2 * SettingsPageMetrics.searchInset(tab: .general, showsResults: false, pageWidth: 0)
+        #expect(columnBlock == SettingsPageMetrics.formWidth)
+    }
+}
+
+/// Where the parts of one form column stand, measured in the window the test hosts them in.
+@MainActor
+private final class SettingsEdgeRecorder {
+    var frame: CGRect = .zero
+    var referenceText: CGRect = .zero
+    var regularControl: CGRect = .zero
+    var indentedControl: CGRect = .zero
+    var disclosureLabel: CGRect = .zero
+    var calendarActions: CGRect = .zero
+    var calendarContent: CGRect = .zero
+    var picker: CGRect = .zero
+}
+
+/// One 700 point form column holding a regular row, an indented row, a disclosure row, a
+/// calendar block and the indicator picker, each reporting where it stands.
+private struct SettingsEdgeHarness: View {
+    let recorder: SettingsEdgeRecorder
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SettingsGroup(title: "Edges") {
+                SettingsCardBlock {
+                    Text("Reference row")
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { recorder.referenceText = $0 }
+                }
+                SettingsDivider()
+                SettingsRow(label: "Regular row", controlWidth: nil) {
+                    Color.clear
+                        .frame(width: 80, height: 20)
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { recorder.regularControl = $0 }
+                }
+                SettingsDivider()
+                SettingsRow(label: "Indented row", controlWidth: nil, isIndented: true) {
+                    Color.clear
+                        .frame(width: 80, height: 20)
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { recorder.indentedControl = $0 }
+                }
+                SettingsDivider()
+                DisclosureGroup {
+                    Text("Folded content")
+                } label: {
+                    HStack {
+                        Text("Advanced row")
+                        Spacer(minLength: 0)
+                    }
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { recorder.disclosureLabel = $0 }
+                }
+                .disclosureGroupStyle(TranscriberDisclosureStyle(metric: { rem($0) }, showsHoverPlate: true,
+                                                                rowInset: SettingsFormMetrics.formRowInset))
+                .padding(.leading, TranscriberTheme.spacing24)
+            }
+            CalendarCard(title: "Calendar accounts") {
+                Text("Connect")
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { recorder.calendarActions = $0 }
+            } content: {
+                Text("Account row")
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { recorder.calendarContent = $0 }
+            }
+            SettingsGroup(title: "Recording indicator") {
+                SettingsCardBlock {
+                    RecordingIndicatorStylePicker(selection: .classic, showsTitle: false) { _ in }
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { recorder.picker = $0 }
+                }
+            }
+        }
+        .environment(\.settingsGroupStyle, .form)
+        .frame(width: 700)
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { recorder.frame = $0 }
     }
 }

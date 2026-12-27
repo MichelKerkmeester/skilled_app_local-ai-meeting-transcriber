@@ -238,6 +238,16 @@ struct ScreenshotReferenceRenderTests {
         // The first shows the sample result under the layout, the second the top of the same page.
         // Only the end run agrees, where both rest on the same foot.
         "57i-templates-preview|57j-templates-1440",
+        // Both draw the clean structured template at 1440 by 900 with nothing between them.
+        // The importing name dims an Import row the bar does not draw, so the pages agree.
+        "57i-templates-preview|57zd2-templates-importing",
+        "57j-templates-1440|57y-templates-row-states",
+        // Two names draw the one approved drawing state of Client call, chosen card and all.
+        "templates-1|templates-blocks-editing",
+        // At this width the example folds behind its button, so the pulled example edge
+        // stands folded and the page rests on the same foot as the drawing state.
+        "templates-1|templates-panels-pulling",
+        "templates-blocks-editing|templates-panels-pulling",
         // One is the approved drawing's state and the other is the ranking page state the
         // requirements name, and both draw the same page with the same person chosen from the
         // same invented library, so they agree in every run.
@@ -797,6 +807,10 @@ final class Fixture {
     var chatPreviewTurns: [MeetingChatTurn]?
     var chatPreviewActivities: [MeetingChatActivity]?
     var chatPreviewChoices: [MeetingChatSourceChoice]?
+    /// Whether the start page scope chooser draws open, for its picture.
+    var chatStartChooserOpen = false
+    /// Whether the chat list stands open on the start page, for its picture.
+    var chatStartHistoryOpen = false
     /// Whether the chat column beside the open meeting draws open, for its pictures.
     var chatBesideRenderOpen = false
     /// The December 2026 meetings the Chat page shots seed, deleted again by reset.
@@ -1143,6 +1157,8 @@ final class Fixture {
         chatPreviewTurns = nil
         chatPreviewActivities = nil
         chatPreviewChoices = nil
+        chatStartChooserOpen = false
+        chatStartHistoryOpen = false
         chatBesideRenderOpen = false
         if !chatDrawingMeetingIDs.isEmpty {
             for id in chatDrawingMeetingIDs { try? store.deleteMeeting(id: id) }
@@ -1732,6 +1748,32 @@ final class Fixture {
         return ids
     }
 
+    /// The three last chats the start page pictures list, with their drawn titles
+    /// and times, newest first.
+    func seedStartChats() {
+        todayNow = decemberDate(day: 10, hour: 13, minute: 35)
+        let specs: [(title: String, date: Date)] = [
+            ("Halvik store page copy", decemberDate(day: 10, hour: 11, minute: 42)),
+            ("Feedback on the Quillet header", decemberDate(day: 9, hour: 12, minute: 20)),
+            ("Training dates for Brennix", decemberDate(day: 8, hour: 11, minute: 15)),
+        ]
+        do {
+            let chats = MeetingChatStore(databaseURL: store.resolvedDatabaseURL)
+            for spec in specs {
+                let session = try chats.createSession(scope: .init(selection: .all), title: spec.title)
+                let turn = try chats.beginTurn(sessionID: session.id, question: "A drawn question?",
+                                               scope: .init(selection: .all), provider: "openai", model: "gpt-5.5")
+                _ = try chats.finishTurn(turnID: turn.id, answer: "An invented answer for the picture.", citations: [], dependencies: [], attemptID: turn.attemptID)
+                try chats.updateSession(id: session.id, title: spec.title, scope: nil)
+                try backdate(session.id, to: spec.date)
+                savedChats.append(session.id)
+            }
+            controller.meetingChatCoordinator.reload()
+        } catch {
+            Issue.record(error)
+        }
+    }
+
     /// The invented turns the Chat page pictures draw: one answering or finished exchange
     /// about the export path, citing three of the six December meetings with drawn titles,
     /// dates and lengths. The question stands at 13:34 and the answer at 13:35 on the
@@ -1802,6 +1844,24 @@ final class Fixture {
                                     title: spec.title,
                                     startDate: decemberDate(day: spec.day, month: spec.month, hour: spec.hour, minute: spec.minute),
                                     folderID: folderID, meetingLengthSeconds: spec.minutes * 60)
+        }
+    }
+
+    /// Three hundred invented choices over forty folders, newest first, for the start page
+    /// fault and chooser pictures. The names cycle the drawn library words with a number.
+    func chatStartChoices(count: Int) -> [MeetingChatSourceChoice] {
+        let names = ["Halvik launch standup", "Zorvane quarterly planning", "Quillet design review",
+                     "Orvel budget review", "Brennix Labs onboarding", "Telodo roadmap sync",
+                     "Fen-Karu launch retro", "Silparth hiring loop"]
+        let base = decemberDate(day: 10, hour: 13, minute: 35).timeIntervalSince1970
+        return (0..<count).map { index in
+            let round = index / names.count
+            return MeetingChatSourceChoice(
+                id: Int64(index + 1),
+                title: round == 0 ? names[index] : "\(names[index % names.count]) \(round + 1)",
+                startDate: Date(timeIntervalSince1970: base - Double(index) * 86_400),
+                folderID: Int64(index % 40 + 1),
+                meetingLengthSeconds: 1500)
         }
     }
 
@@ -1965,6 +2025,8 @@ final class Fixture {
                 .environment(\.chatPagePreviewTurns, chatPreviewTurns)
                 .environment(\.chatPagePreviewActivities, chatPreviewActivities)
                 .environment(\.chatPagePreviewChoices, chatPreviewChoices)
+                .environment(\.chatStartChooserOpen, chatStartChooserOpen)
+                .environment(\.chatPageStartHistoryOpen, chatStartHistoryOpen ? true : nil)
                 .environment(\.chatBesideMeetingRender, chatBesideRenderOpen ? ChatBesideMeetingRender(isOpen: true) : nil)
                 .environment(\.modelsListInitialSelection, modelsSelection)
                 .environment(\.shortcutsRenderPreview, shortcutsPreview)
@@ -3848,7 +3910,7 @@ enum ScreenCatalog {
         // Aim above the element by the card heading that holds it plus one section gap, so the
         // picture proves the spacing above the card instead of cutting the card at its top
         // flush under the fixed head.
-        let aim = rem(SettingsFormMetrics.cardHeadingTopSpacing + SettingsFormMetrics.cardHeadingBottomSpacing
+        let aim = rem(SettingsFormMetrics.headingTopSpacing + SettingsFormMetrics.headingBottomSpacing
                       + TranscriberPageGrid.cardGap)
         for scroll in pageScrolls(in: window) {
             guard let document = scroll.documentView else { continue }
@@ -4910,14 +4972,44 @@ enum ScreenCatalog {
                 AnyView(MeetingChatAnswerView(answer: SampleLibrary.fullMarkdownNotes, citations: []).padding(20)
                     .chatTheme(TranscriberTheme.metrics.chatElements))
             },
-            page("chat-1", "The Chat page as a new chat in the whole window: the app sidebar, the list with search and New chat, the question, the framed composer with its scope chips, four suggestions in two columns and the meetings in scope", size: NSSize(width: 1120, height: 660)) { fixture in
-                fixture.seedDrawingMeetings()
-                fixture.saveDrawingChats(includeExportPath: false)
-                fixture.controller.meetingChatCoordinator.startDraft(scope: fixture.chatPageScope)
-                fixture.chatPreviewChoices = fixture.chatPagePreviewChoices()
+            page("chat-1", "The Chat start page as a new chat in the whole window: the app sidebar, the centred column with the question, the framed composer with model and attach, the scope row on all meetings, four suggestions from the last meetings and the three last chats", size: NSSize(width: 1120, height: 660)) { fixture in
+                fixture.todayNow = fixture.decemberDate(day: 10, hour: 13, minute: 35)
+                fixture.seedStartChats()
+                fixture.chatPreviewChoices = fixture.chatStartChoices(count: 37)
+                fixture.controller.meetingChatCoordinator.startDraft(scope: .init(selection: .all))
                 fixture.show(.meetingChat)
             },
-            page("chat-2", "The Chat page while it answers in the whole window: the day divider, the named messages, the framed step list with counted titles, ringed checks and the running writing step, the framed text as it comes and Stop in the composer, with the meetings read so far checked in the sources pane", size: NSSize(width: 1120, height: 660)) { fixture in
+            page("chat-1-history", "The Chat start page with the chat list open at its left: the page bar folds it with Chat history, New chat stands in the list alone, and the centred column keeps the page width beside it", size: NSSize(width: 1120, height: 660)) { fixture in
+                fixture.todayNow = fixture.decemberDate(day: 10, hour: 13, minute: 35)
+                fixture.seedStartChats()
+                fixture.chatPreviewChoices = fixture.chatStartChoices(count: 37)
+                fixture.chatStartHistoryOpen = true
+                fixture.controller.meetingChatCoordinator.startDraft(scope: .init(selection: .all))
+                fixture.show(.meetingChat)
+            },
+            page("chat-2", "The Chat start page with the scope chooser open inside the window over sixty invented meetings with three chosen: search, the Meetings, Folders and People tabs with counts, checked rows with their dates and the selected count with Clear", size: NSSize(width: 1120, height: 660)) { fixture in
+                fixture.todayNow = fixture.decemberDate(day: 10, hour: 13, minute: 35)
+                fixture.seedStartChats()
+                fixture.chatPreviewChoices = fixture.chatStartChoices(count: 60)
+                fixture.chatStartChooserOpen = true
+                fixture.controller.meetingChatCoordinator.startDraft(scope: .init(selection: .meetings([1, 2, 3])))
+                fixture.show(.meetingChat)
+            },
+            page("chat-3", "The Chat start page with seven meetings chosen in scope: the trigger counts them and their chips wrap on two lines ending in a plus chip", size: NSSize(width: 1120, height: 660)) { fixture in
+                fixture.todayNow = fixture.decemberDate(day: 10, hour: 13, minute: 35)
+                fixture.seedStartChats()
+                fixture.chatPreviewChoices = fixture.chatStartChoices(count: 37)
+                fixture.controller.meetingChatCoordinator.startDraft(scope: .init(selection: .meetings((1...7).map(Int64.init))))
+                fixture.show(.meetingChat)
+            },
+            page("chat-start-narrow", "The Chat start page in a narrow window: the centred column fills the narrow width with the question, the framed composer, the scope row, four suggestions in two columns and the three last chats whole", size: NSSize(width: 760, height: 660)) { fixture in
+                fixture.todayNow = fixture.decemberDate(day: 10, hour: 13, minute: 35)
+                fixture.seedStartChats()
+                fixture.chatPreviewChoices = fixture.chatStartChoices(count: 37)
+                fixture.controller.meetingChatCoordinator.startDraft(scope: .init(selection: .all))
+                fixture.show(.meetingChat)
+            },
+            page("chat-answering", "The Chat page while it answers in the whole window: the day divider, the named messages, the framed step list with counted titles, ringed checks and the running writing step, the framed text as it comes and Stop in the composer, with the meetings read so far checked in the sources pane", size: NSSize(width: 1120, height: 660)) { fixture in
                 fixture.seedDrawingMeetings()
                 let ids = fixture.saveDrawingChats()
                 if let first = ids.first {
@@ -4932,7 +5024,7 @@ enum ScreenCatalog {
                 fixture.chatPreviewChoices = fixture.chatPagePreviewChoices()
                 fixture.show(.meetingChat)
             },
-            page("chat-3", "The Chat page finished in the whole window: numbered source marks in the framed answer, Copy and Try again, two follow-ups and the first source open in the pane with Play and Open", size: NSSize(width: 1120, height: 660)) { fixture in
+            page("chat-finished", "The Chat page finished in the whole window: numbered source marks in the framed answer, Copy and Try again, two follow-ups and the first source open in the pane with Play and Open", size: NSSize(width: 1120, height: 660)) { fixture in
                 fixture.seedDrawingMeetings()
                 let ids = fixture.saveDrawingChats()
                 if let first = ids.first {
@@ -4979,6 +5071,12 @@ enum ScreenCatalog {
                     .init(title: "Search history", detail: "Client projects, last 30 days", state: .completed),
                 ]
                 fixture.chatPreviewChoices = fixture.chatPagePreviewChoices()
+                fixture.show(.meetingChat)
+            },
+            page("chat-no-meetings", "The Chat start page with no meetings at all: the plain starters in place of meeting suggestions and no last chats", size: NSSize(width: 1120, height: 660)) { fixture in
+                fixture.todayNow = fixture.decemberDate(day: 10, hour: 13, minute: 35)
+                fixture.chatPreviewChoices = []
+                fixture.controller.meetingChatCoordinator.startDraft(scope: .init(selection: .all))
                 fixture.show(.meetingChat)
             },
             page("21-insights", "Insights page: the story with its weekly line chart, the page bar, four totals with their weekly trends, Daily activity beside Who you meet with, the app and meeting type breakdowns and the start of Achievements") { $0.showInsights(InsightsBoardFixture.wide) },
@@ -5119,16 +5217,16 @@ enum ScreenCatalog {
                 fixture.appState.sparkleUpdateStatus = .available(version: "9.9.9")
                 fixture.show(.about)
             },
-            page("23g-settings-page", "Settings as a regular main window page in a window past the 1024 point threshold: the sidebar Settings row selected, the Settings header with Find, Ask and Actions, the side list of sections with its search field on General and the General form in cards in the centred column") { fixture in
+            page("23g-settings-page", "Settings as a regular main window page in a window past the 1024 point threshold: the sidebar Settings row selected, the Settings header with Find, Ask and Actions, the side list of sections with its search field on General and the General flat form in the centred column") { fixture in
                 fixture.appState.selectedSettingsPane = .general
                 fixture.show(.settings)
             },
-            page("23h-settings-page-wide", "Settings at the Settings-General Main board 1440 by 900: the side list of the sections with its search field on General and the General form in cards in the 784 point column",
+            page("23h-settings-page-wide", "Settings at the Settings-General Main board 1440 by 900: the side list of the sections with its search field on General and the General flat form in the 784 point column",
                  size: NSSize(width: 1440, height: 900)) { fixture in
                 fixture.appState.selectedSettingsPane = .general
                 fixture.show(.settings)
             },
-            page("23i-settings-page-wide-search", "Settings at the Settings-General Search board 1440 by 900: \"micro\" in the full-width search header, the side list counting the hits, the quoted query with its count, Go to setting and Clear hints, and the found row selected in its card",
+            page("23i-settings-page-wide-search", "Settings at the Settings-General Search board 1440 by 900: \"micro\" in the full-width search header, the side list counting the hits, the quoted query with its count, Go to setting and Clear hints, and the found row selected among its rows",
                  size: NSSize(width: 1440, height: 900)) { fixture in
                 fixture.appState.selectedSettingsPane = .general
                 fixture.listSearch = "micro"
@@ -5140,12 +5238,12 @@ enum ScreenCatalog {
                 fixture.listSearch = "printer"
                 fixture.show(.settings)
             },
-            page("23k-settings-page-narrow", "Settings at the Settings-Narrow Header board 740 by 900: the 68 point rail, the section pop-up on General under the Settings header, the full-width search below it and the General form in cards",
+            page("23k-settings-page-narrow", "Settings at the Settings-Narrow Header board 740 by 900: the 68 point rail, the section pop-up on General under the Settings header, the full-width search below it and the General flat form",
                  size: NSSize(width: 740, height: 900)) { fixture in
                 fixture.appState.selectedSettingsPane = .general
                 fixture.show(.settings)
             },
-            page("23l-settings-page-narrow-search", "Settings at the Settings-Narrow Search board 740 by 900: \"micro\" in the full-width search under the header tabs, the hit counts on the tabs, the quoted query with its count and the found row selected in its card",
+            page("23l-settings-page-narrow-search", "Settings at the Settings-Narrow Search board 740 by 900: \"micro\" in the full-width search under the header tabs, the hit counts on the tabs, the quoted query with its count and the found row selected among its rows",
                  size: NSSize(width: 740, height: 900)) { fixture in
                 fixture.appState.selectedSettingsPane = .general
                 fixture.listSearch = "micro"
@@ -5163,7 +5261,7 @@ enum ScreenCatalog {
                 fixture.settingsActionsOpen = true
                 fixture.show(.settings)
             },
-            page("23o-settings-page-wide-loading", "Settings at the Settings-General Loading board 1440 by 900: the same side list and search header as the main board, the General title and the loading placeholder of a heading bar over a card of row bars for the first two groups",
+            page("23o-settings-page-wide-loading", "Settings at the Settings-General Loading board 1440 by 900: the same side list and search header as the main board, the General title and the loading placeholder of a heading bar over row bars for the first two groups",
                  size: NSSize(width: 1440, height: 900)) { fixture in
                 fixture.appState.selectedSettingsPane = .general
                 fixture.settingsFormLoading = true
@@ -5211,6 +5309,12 @@ enum ScreenCatalog {
                     : "Settings page, \(entry.1) section"
             shots.append(settings("\(number)-settings-\(entry.0.rawValue)", state) { fixture in
                 fixture.appState.selectedSettingsPane = entry.0
+                fixture.show(.settings)
+            })
+        }
+        for pane in [SettingsPane.notifications, .calendar, .privacy] {
+            shots.append(settings("settings-\(pane.rawValue)-pane", "Settings page, \(pane.rawValue.capitalized) section as a flat form") { fixture in
+                fixture.appState.selectedSettingsPane = pane
                 fixture.show(.settings)
             })
         }
@@ -5932,7 +6036,7 @@ enum ScreenCatalog {
                          preview: TerminalRenderPreview(lines: Fixture.terminalDrawingLines, selectedMeetingID: 411, showsListOverlay: true)) { fixture in
                 fixture.showTerminalDrawingMeetings()
             },
-            terminalPage("58e-terminal-private", "Terminal page in private mode: the disabled face in place of the whole page under the permanent notice, with the button to the Privacy switch") { fixture in
+            terminalPage("58e-terminal-private", "Terminal page in private mode: the Terminal row in the sidebar, why no shell runs, Turn Privacy off and Open Mistral settings in place of the whole page") { fixture in
                 fixture.showTerminalDrawingMeetings()
                 fixture.appState.privateMode = true
             },
@@ -6328,12 +6432,19 @@ private struct GalleryKeyedSegments: View {
 @MainActor
 private struct GalleryUnderlineTabs: View {
     @State private var selection = "Notes"
+    @State private var countedSelection = "Meetings"
     var body: some View {
         // The real tab words of the meeting page and the real Notes key, so the gallery teaches
         // the same tabs and the same cap the page draws.
-        TranscriberUnderlineTabs(options: ["Notes", "Transcript", "People", "Action items"], selection: $selection,
-                            accessibilityLabel: "Meeting tabs", title: { $0 },
-                            shortcut: { $0 == "Notes" ? MeetingDetailShortcuts.notes : nil })
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
+            TranscriberUnderlineTabs(options: ["Notes", "Transcript", "People", "Action items"], selection: $selection,
+                                accessibilityLabel: "Meeting tabs", title: { $0 },
+                                shortcut: { $0 == "Notes" ? MeetingDetailShortcuts.notes : nil })
+            TranscriberUnderlineTabs(options: ["Meetings", "Folders", "People"], selection: $countedSelection,
+                                accessibilityLabel: "Scope tabs", title: { $0 },
+                                badge: { ["Meetings": "60", "Folders": "8", "People": "3"][$0] },
+                                badgeStyle: .plain)
+        }
     }
 }
 
@@ -7500,7 +7611,7 @@ enum ComponentCatalog {
                     }
                 })
             },
-            gallery("settings-rows", "Settings heading, rows with a switch and a menu, the real control a definition draws in a form card row, and notes in three tones", width: 760) { fixture in
+            gallery("settings-rows", "Settings heading, rows with a switch and a menu, the real control a definition draws in a flat form row, and notes in three tones", width: 760) { fixture in
                 AnyView(VStack(alignment: .leading, spacing: rem(12)) {
                     SettingsSectionHeading(title: "Recording")
                     SettingsRow(label: "Save recordings", description: "Keep the audio of each meeting next to its notes.") {
@@ -7514,12 +7625,12 @@ enum ComponentCatalog {
                     SettingsRow(label: "Live dictation", description: "Type as you speak.", newFeature: .liveDictation) {
                         Toggle("", isOn: .constant(false)).labelsHidden().toggleStyle(.transcriberSwitch)
                     }
-                    // The real control a setting definition draws, in the form card row the
+                    // The real control a setting definition draws, in the flat form row the
                     // Settings page uses, with the page's own label for the setting.
                     SettingsRow(label: "Sound effects", controlWidth: nil) {
                         TranscriberSettingControl(controller: fixture.controller, id: "sound")
                     }
-                    .environment(\.settingsGroupStyle, .formCard)
+                    .environment(\.settingsGroupStyle, .form)
                     SettingsNote("Recordings stay on this Mac.")
                     SettingsNote("The microphone is in use by another app.", tone: .warning)
                     SettingsNote("The model could not be loaded.", tone: .error)
@@ -8163,8 +8274,17 @@ enum ComponentCatalog {
             gallery("page-bar", "Page bar with a step back and title, a title and facts, a title at a page inset, a search field and tabs, then narrow: a long title, facts that left, controls on a second line under a field and under tabs, and tabs that scroll") { _ in
                 AnyView(GalleryPageBars())
             },
-            gallery("detail-pane", "Detail pane with sections and actions, with more than it can show, and with nothing chosen", width: 1120) { _ in
+            gallery("detail-pane", "Detail pane with foot actions, with its actions at the top, with more than it can show, and with nothing chosen", width: 1120) { _ in
                 AnyView(GalleryDetailPanes())
+            },
+            gallery("close-button", "Close button at the head of a pane title row", width: 420) { _ in
+                AnyView(HStack(spacing: rem(12)) {
+                    Text("Quillet planning").font(TranscriberTheme.headline()).foregroundStyle(TranscriberTheme.textPrimary)
+                    Spacer(minLength: 0)
+                    TranscriberCloseButton {}
+                }
+                .padding(rem(12))
+                .background(TranscriberTheme.backgroundRaised))
             },
             gallery("event-card", "Event card recorded, upcoming with Join, live with Stop and chosen, each with its length bar", width: 760) { _ in
                 AnyView(GalleryEventCards())
@@ -8201,7 +8321,7 @@ enum ComponentCatalog {
                         TranscriberSettingControl(controller: fixture.controller, id: "recording_policy")
                     }
                 }
-                .environment(\.settingsGroupStyle, .formCard)
+                .environment(\.settingsGroupStyle, .form)
                 .environment(\.transcriberSettingDefinitions, fixture.controller.settingsDefinitions()))
             },
             gallery("player-controls", "Player controls: playing and paused, enabled and disabled", width: 900) { _ in
@@ -8223,7 +8343,7 @@ enum ComponentCatalog {
             gallery("keyed-segments", "Keyed segments with number key caps") { _ in AnyView(GalleryKeyedSegments()) },
             gallery("underline-tabs", "Underline tabs with a selected tab and shortcut cap") { _ in AnyView(GalleryUnderlineTabs()) },
             gallery("toolbar-tabs", "Toolbar tabs with a count badge, a dot badge and selection: at their own width, sharing the row's width, and sharing it with the selection hidden during a search") { _ in AnyView(GalleryToolbarTabs()) },
-            gallery("settings-form-skeleton", "Settings form skeleton: a heading bar over a card of row bars for each of the first two groups") { _ in
+            gallery("settings-form-skeleton", "Settings form skeleton: a heading bar over row bars for each of the first two groups, with a hairline after each group") { _ in
                 AnyView(SettingsFormSkeleton())
             },
             gallery("stepped-slider", "Stepped slider at its middle step and in its unset Provider default state") { _ in AnyView(GallerySteppedSlider()) },
@@ -9104,7 +9224,7 @@ private struct ActionsBoardPreview: View {
     private var transcriptCard: some View {
         VStack(spacing: 0) {
             TranscriberActionBar(title: "Transcript", hintLabel: "Copy transcript", hintShortcut: MeetingDetailShortcuts.copy,
-                            onHint: {}, hintInk: TranscriberTheme.textPrimary, onAsk: {}, onActions: {},
+                            onHint: {}, onAsk: {}, onActions: {},
                             placement: .header, barHeight: NotesEditorMetrics.actionFooterHeight)
             HStack {
                 Text("Transcript").font(TranscriberTheme.font(size: 15, weight: .semibold)).foregroundStyle(TranscriberTheme.textPrimary)
@@ -9456,7 +9576,7 @@ private struct GalleryDetailPanes: View {
                 TranscriberDetailSection(title: "Decisions", count: 2) { lines(2) }
                 TranscriberDetailSection(title: "Tasks", facts: "1 open") { lines(1) }
             } empty: { EmptyView() }
-            TranscriberDetailPane(title: "A review with a very long name that needs two lines", facts: "9 December · 1 h 5 min", actions: actions) {
+            TranscriberDetailPane(title: "A review with a very long name that needs two lines", facts: "9 December · 1 h 5 min", actions: actions, actionsAtTop: true, onClose: {}) {
                 TranscriberDetailSection(title: "Decisions", count: 24) { lines(24) }
             } empty: { EmptyView() }
             TranscriberDetailPane(title: nil) { EmptyView() } empty: {
@@ -9488,6 +9608,31 @@ private struct GalleryEventCards: View {
             TranscriberEventCard(title: "Zorvane quarterly planning", meta: meta("25m"),
                                  barWidth: rem(36), barTone: .neutral, tone: .recorded, isSelected: true)
                 .frame(width: rem(220), height: rem(44))
+            TranscriberEventCard(
+                title: "Brennix onboarding", form: .grid, arrangement: .stacked,
+                lineColor: TranscriberTheme.chartCategory2,
+                timeRangeText: "10:30 to 12:00", startText: "10:30", availableWidth: 160,
+                textLevel: .tall, titleLines: 2, peopleNames: ["Avery", "Sam"],
+                folderText: "Brennix", titleInk: TranscriberTheme.textPrimary,
+                timeInk: TranscriberTheme.textRow)
+                .frame(width: rem(160), height: rem(100))
+            TranscriberEventCard(
+                title: "Quillet weekly sync", isSelected: true,
+                action: TranscriberEventCardAction(label: "Join", symbol: .microphone) {},
+                form: .grid, arrangement: .split, lineColor: TranscriberTheme.chartCategory5,
+                timeRangeText: "14:00 to 14:45", startText: "14:00", availableWidth: 700,
+                textLevel: .tall, titleLines: 1, peopleNames: ["Sam", "Jordan"],
+                folderText: "Quillet", secondaryLabel: "Last time",
+                secondaryText: "We chose the second layout.", taskText: "3 open tasks",
+                timeColumnWidth: 84, actionReserveWidth: 84,
+                titleInk: TranscriberTheme.textPrimary, timeInk: TranscriberTheme.textRow)
+                .frame(width: rem(700), height: rem(72))
+            TranscriberEventCard(
+                title: "Orvel budget review", form: .row, lineColor: TranscriberTheme.chartCategory3,
+                startText: "14:00", availableWidth: 220, titleFont: TranscriberTheme.caption(),
+                titleTextWeight: .regular, titleInk: TranscriberTheme.textPrimary,
+                timeInk: TranscriberTheme.textRow)
+                .frame(width: rem(220))
         }
     }
 }

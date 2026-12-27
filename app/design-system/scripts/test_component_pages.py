@@ -724,5 +724,31 @@ class TreeRunTests(unittest.TestCase):
         self.assertIn("widget.md properties", drifted.stdout)
 
 
+class OverviewGapsTests(unittest.TestCase):
+    """A component picture stands in the index and on the contact sheet."""
+
+    def test_missing_entries_are_named_and_then_filed_once(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            shots = root / component_pages.COMPONENT_SHOTS
+            (shots / "dark").mkdir(parents=True)
+            (shots / "dark" / "demo-widget.png").write_bytes(b"png")
+            index, sheet = shots / "index.md", shots / "contact-sheet.html"
+            index.write_text("## Tier 1\n\n| 1 | a | A |\n\n## Tier 2\n\n| 2 | b | B |\n")
+            sheet.write_text('<div class="sheet">\n</div>\n</body>\n')
+            component = component_pages.Component(
+                name="Demo widget", tier=1, swift_type="DemoWidget",
+                file="design-system/atoms/demo-widget.swift", slug="demo-widget", gallery="demo-widget",
+            )
+            self.assertEqual(len(component_pages.overview_gaps(root, [component], False)), 2)
+            self.assertNotIn("demo-widget", index.read_text())
+            self.assertEqual(component_pages.overview_gaps(root, [component], True), [])
+            first, second = index.read_text().split("## Tier 2")
+            self.assertIn("| 3 | demo-widget | Demo widget |", first)
+            self.assertNotIn("demo-widget", second)
+            self.assertIn('src="dark/demo-widget.png"', sheet.read_text())
+            self.assertEqual(component_pages.overview_gaps(root, [component], False), [])
+
+
 if __name__ == "__main__":
     unittest.main()

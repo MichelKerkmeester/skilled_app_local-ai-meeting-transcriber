@@ -29,7 +29,18 @@ Gathers unticked items so none stays behind in one meeting.
 
 ---
 
-## 3. INSTRUCTIONS
+## 3. ARGUMENT ROUTING
+
+| Typed text | Owner filter | Range |
+|---|---|---|
+| Empty | Everyone | The last 14 days |
+| One person | That owner | The last 14 days |
+| One range | Everyone | That range |
+| One person and one range | That owner | That range |
+
+---
+
+## 4. INSTRUCTIONS
 
 ### Step 1: Open The Library Folder
 
@@ -42,7 +53,7 @@ Gathers unticked items so none stays behind in one meeting.
 
 ### Step 3: Collect The Items
 
-- Run `python3 -I sk-cli--skilled-transcriber/scripts/collect_meetings.py --open-actions --from DATE --to DATE`.
+- Run `python3 -I sk-cli--skilled-transcriber/scripts/collect_meetings.py --open-actions --from DATE --to DATE`, with the range from section 3.
 - Filter by the owner of the item, not by who attended.
 
 ### Step 4: Group By Owner
@@ -56,7 +67,16 @@ Gathers unticked items so none stays behind in one meeting.
 
 ---
 
-## 4. EXAMPLES
+## 5. FAILURE RECOVERY
+
+| Failure | Recovery |
+|---|---|
+| The collector fails | Name its error line. Nothing was written, because the command only reads. |
+| No open item matches | Say so for that owner or range. Do not widen the range on your own. |
+
+---
+
+## 6. EXAMPLES
 
 | Invocation | Result |
 |---|---|
@@ -66,6 +86,6 @@ Gathers unticked items so none stays behind in one meeting.
 
 ---
 
-## 5. RELATED COMMANDS
+## 7. RELATED COMMANDS
 
-- `/transcriber:recap`: adds the decisions around the items
+- [`/transcriber:recap`](./recap.md): adds the decisions around the items

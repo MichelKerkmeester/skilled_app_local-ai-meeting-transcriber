@@ -60,6 +60,8 @@ GATE_TEST_FILTERS=(
   MeetingTemplatesGuidedStackTests
   TemplateBlockDocumentTests
   TemplateBlockEditorTests
+  TemplatesCommandTests
+  TemplatesRelayTests
   TemplatePanelWidthTests
   MeetingTemplateSnapshotStoreTests
   MeetingCandidateResolverTests
@@ -331,6 +333,7 @@ GATE_TEST_FILTERS=(
   WindowResizeMeetingsListsTests
   LiveTranscriptGrowthTests
   NotesEditorResizeTests
+  DragPartsResizeTests
   LibraryReadCacheTests
   ModelIdleKeeperTests
   TranscriptionCoordinatorIdleTests

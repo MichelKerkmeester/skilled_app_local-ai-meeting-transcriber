@@ -97,13 +97,13 @@ The card that celebrates a newly reached tier or shows one achievement in detail
 
 | Role | Value | Meaning |
 |---|---|---|
-| `chartCategory2` | `#59D499` | Categorical series 2 of a chart breakdown. |
-| `chartCategory1` | `#56C2FF` | The first categorical series of a chart breakdown, in blue. |
-| `chartCategory5` | `#A48BFF` | Categorical series 5 of a chart breakdown. |
-| `chartCategory3` | `#FFC531` | Categorical series 3 of a chart breakdown. |
-| `chartCategory4` | `#FF6363` | Categorical series 4 of a chart breakdown. |
-| `chartCategory6` | `#34B7A7` | Categorical series 6 of a chart breakdown. |
-| `chartCategory7` | `#FF79C6` | Categorical series 7 of a chart breakdown. |
+| `chartCategory2` | `#59D499` | Categorical series 2 of a chart breakdown, in green. In Calendar it is the line of a meeting in the second top folder in side navigation order. |
+| `chartCategory1` | `#56C2FF` | The first categorical series of a chart breakdown, in blue. In Calendar it is the line of a meeting in the first top folder in side navigation order. |
+| `chartCategory5` | `#A48BFF` | Categorical series 5 of a chart breakdown, in violet. In Calendar it is the line of a meeting in the fourth top folder in side navigation order. |
+| `chartCategory3` | `#FFC531` | Categorical series 3 of a chart breakdown, in amber. In Calendar it is the line of a meeting in the third top folder in side navigation order. |
+| `chartCategory4` | `#FF6363` | Categorical series 4 of a chart breakdown, in coral. In Calendar coral stands for the present moment only and never for a folder. |
+| `chartCategory6` | `#34B7A7` | Categorical series 6 of a chart breakdown, in teal. In Calendar it is the line of a meeting in the fifth top folder in side navigation order. |
+| `chartCategory7` | `#FF79C6` | Categorical series 7 of a chart breakdown, in rose. In Calendar it is the line of a meeting in the sixth top folder in side navigation order. The next top folder takes the first colour again. |
 | `TranscriberChartMetrics.badgeSizeLarge` | `Double(TranscriberChartMetrics.badgeSizeLarge)` | The badge size large of a chart. |
 | `TranscriberChartMetrics.badgeSize` | `Double(TranscriberChartMetrics.badgeSize)` | The badge size of a chart. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |

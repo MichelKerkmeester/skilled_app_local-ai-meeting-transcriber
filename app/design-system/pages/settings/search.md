@@ -19,12 +19,12 @@ The question this guide answers: how the Settings search field finds settings an
 
 ### Results and selection
 
-- Each source group stands in one raised card with its tab path and count.
+- Each source group stands flat under its heading with tab path and count, and a hairline under the group.
 - Matching settings keep their live controls. Matching shortcuts keep their key caps.
 - Matching words carry the shared search highlight.
 - While a query runs, each section row shows its hit count. A section with no hit dims.
 - The first hit is selected in display order. Up and Down move the selection.
-- The selected result stands on `surfaceSelected` inside its card. Return opens it.
+- The selected result stands on `surfaceSelected` among its rows. Return opens it.
 
 ## Filtering sections
 

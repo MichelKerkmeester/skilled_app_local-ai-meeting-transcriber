@@ -105,7 +105,7 @@ The header row of a detail pane, a main-window page, a full-width library page o
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 22 properties</b></summary>
+<summary><b>All 23 properties</b></summary>
 
 | Property | Type | Default | Meaning | Set by |
 |---|---|---|---|---|
@@ -121,6 +121,7 @@ The header row of a detail pane, a main-window page, a full-width library page o
 | `showsBottomHairline` | `Bool` | `false` | Whether a full-width page header draws the list hairline along its bottom edge. | init |
 | `combinesAccessibility` | `Bool` | `true` | Whether a full-width page header reads as one element or keeps its trailing control separately focusable. | init |
 | `trailing` | `AnyView?` | `nil` | The trailing control or status chip of a full-width page header, at the far end of the row. | init |
+| `trailingOnTitleLine` | `Bool` | `false` | True stands the trailing control on the title line alone, so the subtitle under it takes the full width beside the title. | init |
 | `subtitleLines` | `Int` | `1` | The lines a pane's subtitle may take, more than one for facts that must stay whole. | init |
 | `titleFont` | `Font?` | `nil` | The title's type when a pane needs a step above the shared `paneTitle`, or nil for it. A host that sets this also sets `titleSize`, the line box the larger title stands in. | init |
 | `titleSize` | `CGFloat` | `15` | The title size in points, when the caller names one. | init |

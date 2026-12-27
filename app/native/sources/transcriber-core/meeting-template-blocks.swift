@@ -10,6 +10,7 @@ import Foundation
 /// in one sentence what the section writes, so the list needs no other explanation of itself.
 package enum TemplateBlockKind: String, CaseIterable, Hashable, Sendable {
     case summary
+    case actionItems
     case decisions
     case questions
     case quotes
@@ -20,6 +21,7 @@ package enum TemplateBlockKind: String, CaseIterable, Hashable, Sendable {
     package var title: String {
         switch self {
         case .summary: return "Summary"
+        case .actionItems: return "Action items"
         case .decisions: return "Decisions"
         case .questions: return "Questions"
         case .quotes: return "Quotes"
@@ -32,6 +34,7 @@ package enum TemplateBlockKind: String, CaseIterable, Hashable, Sendable {
     package var hint: String {
         switch self {
         case .summary: return "A short overview of the meeting."
+        case .actionItems: return "Lists each task and who will do it."
         case .decisions: return "Lists what was agreed."
         case .questions: return "Lists questions left open."
         case .quotes: return "Keeps exact wording and names the speaker."
@@ -46,6 +49,7 @@ package enum TemplateBlockKind: String, CaseIterable, Hashable, Sendable {
     package var guidanceLine: String {
         switch self {
         case .summary: return "Write a short overview of the meeting."
+        case .actionItems: return "- [ ] Each task, with who will do it."
         case .decisions: return "- What was agreed, and who agreed it."
         case .questions: return "- Questions left open, and who they are for."
         case .quotes: return "- Exact wording, with the speaker named."
@@ -71,6 +75,7 @@ package enum TemplateBlockKind: String, CaseIterable, Hashable, Sendable {
     /// The kind a heading names, compared without case, or nil when the heading is its own.
     package static func kind(forHeading heading: String) -> TemplateBlockKind? {
         let folded = heading.trimmingCharacters(in: .whitespaces).lowercased()
+        if folded == "next steps" || folded == "actions" { return .actionItems }
         return allCases.first { $0.title.lowercased() == folded }
     }
 }
@@ -385,5 +390,61 @@ extension TemplateBlockDocument {
         let needsBreak = !body.isEmpty && !endsWithBreak(body)
         let newBody = body + (needsBreak ? lineBreak : "") + token
         return replacingBody(at: index, with: newBody)
+    }
+}
+
+// MARK: - 6. LENGTH
+/// How long the lines of one section run. No stored field holds it: the command line writes it
+/// as a closing sentence of the last line, and the editor reads and writes that same sentence,
+/// so a template whose closing words differ keeps them untouched and shows no length.
+package enum TemplateBlockLength: String, CaseIterable, Equatable, Sendable {
+    case oneLine = "one-line"
+    case aFewLines = "a-few-lines"
+    case short
+    case long
+    case asNeeded = "as-needed"
+
+    /// The closing sentence this length adds to the last line, with its leading space, or nil
+    /// when the length adds none.
+    package var closingSentence: String? {
+        switch self {
+        case .oneLine: return " Keep each point to one line."
+        case .aFewLines: return " Keep each point to a few lines."
+        case .short: return " Keep it short."
+        case .long: return " Write the detail the meeting holds."
+        case .asNeeded: return nil
+        }
+    }
+
+    /// The words a length menu shows for this length.
+    package var menuTitle: String {
+        switch self {
+        case .oneLine: return "One line each"
+        case .aFewLines: return "A few lines each"
+        case .short: return "Short"
+        case .long: return "Long"
+        case .asNeeded: return "As needed"
+        }
+    }
+
+    /// The length a text ends with, from its closing sentence, or nil when its closing words
+    /// are none of the four sentences a length writes.
+    package static func recognized(in text: String) -> TemplateBlockLength? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return allCases.first { length in
+            guard let sentence = length.closingSentence else { return false }
+            return trimmed.hasSuffix(sentence)
+        }
+    }
+
+    /// The text with its closing sentence replaced by this length's sentence, or with that
+    /// sentence taken away for a length that adds none. A text whose closing words differ
+    /// comes back untouched, since only a recognized sentence is this length's to write.
+    package func applying(to text: String) -> String {
+        guard let current = TemplateBlockLength.recognized(in: text),
+              let sentence = current.closingSentence else { return text }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let core = String(trimmed.dropLast(sentence.count))
+        return core + (closingSentence ?? "")
     }
 }

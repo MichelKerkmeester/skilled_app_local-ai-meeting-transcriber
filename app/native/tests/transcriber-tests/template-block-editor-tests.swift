@@ -30,23 +30,19 @@ struct TemplateBlockEditorTests {
         #expect(TranscriberFluidLength.exampleColumn.points(width: 760, factor: 1) == 285)
     }
 
-    @Test("three panels stand from the two column breakpoint and the palette folds under 520")
+    @Test("the example stands inline from the two column breakpoint and no palette panel stands")
     func panelFolds() {
         let wide = TemplateBlocksLogic.panels(width: 1225, mode: .blocks, factor: 1)
-        #expect(wide.showsPalette)
+        #expect(!wide.showsPalette)
         #expect(wide.showsExampleInline)
         let below900 = TemplateBlocksLogic.panels(width: 899, mode: .blocks, factor: 1)
-        #expect(below900.showsPalette)
+        #expect(!below900.showsPalette)
         #expect(!below900.showsExampleInline)
         #expect(TemplateBlocksLogic.panels(width: 900, mode: .blocks, factor: 1).showsExampleInline)
-        #expect(!TemplateBlocksLogic.panels(width: 519, mode: .blocks, factor: 1).showsPalette)
-        #expect(TemplateBlocksLogic.panels(width: 520, mode: .blocks, factor: 1).showsPalette)
         #expect(!TemplateBlocksLogic.panels(
             width: 1349, mode: .blocks, factor: 1.5).showsExampleInline)
         #expect(TemplateBlocksLogic.panels(
             width: 1350, mode: .blocks, factor: 1.5).showsExampleInline)
-        #expect(!TemplateBlocksLogic.panels(
-            width: 779, mode: .blocks, factor: 1.5).showsPalette)
         let textMode = TemplateBlocksLogic.panels(width: 1225, mode: .text, factor: 1)
         #expect(!textMode.showsPalette)
         #expect(textMode.showsExampleInline)
@@ -59,7 +55,7 @@ struct TemplateBlockEditorTests {
                 let zoomed = width * factor
                 let panels = TemplateBlocksLogic.panels(width: zoomed, mode: .blocks, factor: factor)
                 #expect(panels.showsExampleInline == (width >= 900), "width \(width) at \(factor)x")
-                #expect(panels.showsPalette == (width >= 520), "width \(width) at \(factor)x")
+                #expect(!panels.showsPalette, "width \(width) at \(factor)x")
             }
         }
     }
@@ -127,13 +123,12 @@ struct TemplateBlockEditorTests {
         let source = "## Summary\n{{summary}}\n\n## Decisions\n{{decisions}}\n\n"
             + "## Next steps\n{{action_items}}\n\n## Own heading\nWrite it well.\n"
         let sections = TemplateBlocksLogic.exampleSections(
-            source: source, choice: planningChoice, savedNotes: nil, inserted: nil)
+            source: source, choice: planningChoice, savedNotes: nil )
         #expect(sections.map(\.heading) == ["Summary", "Decisions", "Next steps", "Own heading"])
         #expect(sections[0].lines == [.text("A short overview of what the meeting covered and what it settled.")])
         #expect(sections[1].lines == [.bullet("Eight people will join the first group."), .bullet("Use the team list to create accounts.")])
         #expect(sections[2].lines.first == .task(title: "Book the first training", due: nil, owner: nil, isChecked: false))
         #expect(sections[3].lines == [.text("Write it well.")])
-        #expect(sections.allSatisfy { !$0.isNew })
     }
 
     @Test("an invented meeting fills a placeholder body and notes the model line elsewhere")
@@ -141,7 +136,7 @@ struct TemplateBlockEditorTests {
         let fixture = MeetingTemplatesPageLogic.fixture(id: "fixture-planning-session")
         let source = "## Overview\n{{summary}}\n\n## Notes\n"
         let sections = TemplateBlocksLogic.exampleSections(
-            source: source, choice: planningChoice, savedNotes: nil, inserted: nil)
+            source: source, choice: planningChoice, savedNotes: nil )
         #expect(sections[0].lines == [.text(fixture.summary)])
         #expect(sections[1].lines == [.note(MeetingTemplateSkeleton.modelWritesLine)])
     }
@@ -151,32 +146,19 @@ struct TemplateBlockEditorTests {
         let source = "## Summary\nx\n\n## Decisions\nx\n\n## Questions\nx\n"
         let notes = "## SUMMARY\nSaved overview.\n\n## decisions\n- Saved decision.\n"
         let sections = TemplateBlocksLogic.exampleSections(
-            source: source, choice: .saved(meetingID: 7), savedNotes: notes, inserted: nil)
+            source: source, choice: .saved(meetingID: 7), savedNotes: notes )
         #expect(sections.map(\.heading) == ["Summary", "Decisions", "Questions"])
         #expect(sections[0].lines == [.text("Saved overview.")])
         #expect(sections[1].lines == [.bullet("Saved decision.")])
         #expect(sections[2].lines == [.note("Not in this meeting.")])
     }
 
-    @Test("a kind dragged in stands in the example as new at its place")
-    func insertedExampleSection() {
-        let source = "## Summary\nx\n\n## Answers\ny\n"
-        let sections = TemplateBlocksLogic.exampleSections(
-            source: source, choice: planningChoice, savedNotes: nil,
-            inserted: (index: 1, kind: .decisions))
-        #expect(sections.map(\.heading) == ["Summary", "Decisions", "Answers"])
-        #expect(sections[1].isNew)
-        #expect(sections[1].blockIndex == nil)
-        #expect(sections[1].lines == [.bullet("Eight people will join the first group."), .bullet("Use the team list to create accounts.")])
-        #expect(!sections[0].isNew && !sections[2].isNew)
-    }
-
     @Test("the example follows an edit to the draft with no other source")
     func exampleFollowsEdits() {
         let before = TemplateBlocksLogic.exampleSections(
-            source: "## Needs\nUse the words.\n", choice: planningChoice, savedNotes: nil, inserted: nil)
+            source: "## Needs\nUse the words.\n", choice: planningChoice, savedNotes: nil )
         let after = TemplateBlocksLogic.exampleSections(
-            source: "## Requests\nUse the words.\n", choice: planningChoice, savedNotes: nil, inserted: nil)
+            source: "## Requests\nUse the words.\n", choice: planningChoice, savedNotes: nil )
         #expect(before.map(\.heading) == ["Needs"])
         #expect(after.map(\.heading) == ["Requests"])
     }
@@ -241,7 +223,7 @@ struct TemplateBlockEditorTests {
         #expect(document.blocks.count == 40)
         #expect(TemplateBlocksLogic.blockCountText(document.blocks.count) == "40 blocks")
         let sections = TemplateBlocksLogic.exampleSections(
-            source: skeleton, choice: planningChoice, savedNotes: nil, inserted: nil)
+            source: skeleton, choice: planningChoice, savedNotes: nil )
         #expect(sections.count == 40)
         #expect(sections.first?.blockIndex == 0)
         #expect(sections.last?.blockIndex == 39)
@@ -265,7 +247,7 @@ struct TemplateBlockEditorTests {
     @Test("the workspace state ends a cancelled drag without a change")
     func cancelledDragState() {
         let state = TemplateBlocksWorkspaceState()
-        state.dragKind = .decisions
+        state.dragCardIndex = 2
         state.dragInsertionIndex = 1
         state.cancelDrag()
         #expect(state.dragInsertionIndex == nil)
@@ -273,7 +255,6 @@ struct TemplateBlockEditorTests {
         state.endDrag()
         #expect(!state.isDraggingBlock)
         #expect(!state.dragCancelled)
-        #expect(state.insertedSection == nil)
     }
 
     @Test("card text and its heading share one edge at rest and while typing")
@@ -319,12 +300,13 @@ struct TemplateBlockEditorTests {
         if let glyphX = firstGlyphScreenX(in: cardEditor) {
             #expect(abs(glyphX - heading.frame.minX) <= 2.5)
         } else { Issue.record("The card editor laid out its first line") }
-        // One card line stands 70 points high, and two lines stand 90.
+        // One card line stands about 97 points high with its faint sample line, and a
+        // card whose sample holds two tasks stands about 98 with the wider sample pitch.
         if let card = probe.node(label: "Needs, Bullets, block 1 of 2") {
-            #expect(abs(card.frame.height - 70) <= 2)
+            #expect(abs(card.frame.height - 97) <= 4)
         } else { Issue.record("The Needs card stands in the column") }
         if let card = probe.node(label: "Next steps, Tasks, block 2 of 2") {
-            #expect(abs(card.frame.height - 90) <= 2)
+            #expect(abs(card.frame.height - 98) <= 4)
         } else { Issue.record("The Next steps card stands in the column") }
         // Typing in the card keeps the same edge. The typed words stand in the draft.
         type(" More words here.", atEndOf: cardEditor, in: probe.window)
@@ -831,7 +813,7 @@ struct TemplateBlockEditorTests {
         let probe = RenderedViewProbe(
             TemplateBlockExamplePanel(source: source, choice: .saved(meetingID: -1),
                                       savedMeetings: [], overrideMeeting: meeting,
-                                      inserted: nil, chosenBlockIndex: 2, onChoice: { _ in })
+                                      chosenBlockIndex: 2, onChoice: { _ in })
                 .frame(width: 360, height: 560),
             width: 360, height: 560)
         defer { probe.close() }
@@ -848,7 +830,7 @@ struct TemplateBlockEditorTests {
         #expect(sectionPitch >= 68 && sectionPitch <= 84)
     }
 
-    @Test("the plated example section stands outside the text column and its tasks keep one line at the least example width")
+    @Test("the example section headings share one edge and its tasks keep one line at the least example width")
     @MainActor
     func platedSectionOutsets() async throws {
         let meeting = TemplateBlockExampleMeeting(
@@ -865,20 +847,19 @@ struct TemplateBlockEditorTests {
         let probe = RenderedViewProbe(
             TemplateBlockExamplePanel(source: source, choice: .saved(meetingID: -1),
                                       savedMeetings: [], overrideMeeting: meeting,
-                                      inserted: nil, chosenBlockIndex: 2, onChoice: { _ in })
+                                      chosenBlockIndex: 2, onChoice: { _ in })
                 .frame(width: 296, height: 560),
             width: 296, height: 560)
         defer { probe.close() }
         await probe.settle()
-        // The plated heading stands in line with the plain headings above it, not one
-        // plate padding inside them. A heading or task may stand in the accessibility
-        // value instead of the label, as the wider example reads them.
+        // Every section heading stands on the one text edge. A heading or task may stand
+        // in the accessibility value instead of the label, as the wider example reads them.
         let needs = try #require(probe.nodes.first { $0.label == "Needs" || $0.value == "Needs" },
                                  "no Needs heading among \(probe.strings)")
         let nextSteps = try #require(probe.nodes.first { $0.label == "Next steps" || $0.value == "Next steps" },
                                      "no Next steps heading among \(probe.strings)")
         #expect(abs(nextSteps.frame.minX - needs.frame.minX) <= 2,
-                "the plated heading stands with the words above at \(nextSteps.frame.minX) and \(needs.frame.minX)")
+                "the chosen section heading stands with the words above at \(nextSteps.frame.minX) and \(needs.frame.minX)")
         // Both tasks keep one line, one control height apart, at this width.
         let book = try #require(probe.nodes.first { $0.label == "Book the first training" || $0.value == "Book the first training" },
                                 "no first task among \(probe.strings)")
@@ -902,7 +883,7 @@ struct TemplateBlockEditorTests {
             let probe = RenderedViewProbe(
                 TemplateBlockExamplePanel(source: source, choice: .saved(meetingID: -1),
                                           savedMeetings: [listed], overrideMeeting: nil, chosenMeeting: chosen,
-                                          inserted: nil, onChoice: { _ in })
+                                          onChoice: { _ in })
                     .frame(width: 360, height: 400),
                 width: 360, height: 400)
             defer { probe.close() }
@@ -918,7 +899,7 @@ struct TemplateBlockEditorTests {
             let probe = RenderedViewProbe(
                 TemplateBlockExamplePanel(source: source, choice: .saved(meetingID: -2),
                                           savedMeetings: [listed], overrideMeeting: nil,
-                                          inserted: nil, onChoice: { _ in })
+                                          onChoice: { _ in })
                     .frame(width: 360, height: 400),
                 width: 360, height: 400)
             defer { probe.close() }

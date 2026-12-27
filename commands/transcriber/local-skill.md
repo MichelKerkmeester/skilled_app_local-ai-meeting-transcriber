@@ -1,6 +1,6 @@
 ---
 description: "Build, extend or check a private local skill with your own people, folders and meeting names."
-argument-hint: "[check]"
+argument-hint: "[check|fact to add]"
 allowed-tools: Read, Write, Edit, Bash, Grep, Glob
 ---
 
@@ -18,7 +18,7 @@ Keeps the facts of one library in one git-ignored folder that every session read
 
 ## 2. CONTRACT
 
-**Inputs:** `check`, or nothing to build or extend. Typed after the command: `$ARGUMENTS`
+**Inputs:** `check`, a fact to add, or nothing to build or extend. Typed after the command: `$ARGUMENTS`
 
 **Outputs:** The built, extended or checked local skill, with each open finding. The reply ends with one `STATUS=` line.
 
@@ -67,19 +67,30 @@ typed text
 
 - No `FAIL` line: `STATUS=OK`
 - A `FAIL` line is left: `STATUS=FAIL ERROR="<first finding>"`
+- Declined at a confirmation: `STATUS=CANCELLED ACTION=cancelled`
 
 ---
 
-## 5. EXAMPLES
+## 5. FAILURE RECOVERY
+
+| Failure | Recovery |
+|---|---|
+| The check leaves a `FAIL` line | Name the first finding and change nothing further until it is answered. |
+| A scaffolder target already exists | Stop and name the path. Never scaffold over an existing local skill. |
+
+---
+
+## 6. EXAMPLES
 
 | Invocation | Result |
 |---|---|
 | `/transcriber:local-skill` | Interviews you, or extends the skill you have |
 | `/transcriber:local-skill check` | Compares the local skill with the library and changes nothing |
+| `/transcriber:local-skill Project X belongs in Client projects` | Confirms the fact, then adds it |
 
 ---
 
-## 6. RELATED COMMANDS
+## 7. RELATED COMMANDS
 
-- `/transcriber:doctor`: runs the same check with the other four
-- `/transcriber:share`: uses the sharing rules of the local skill
+- [`/transcriber:doctor`](./doctor.md): runs the same check with the other four
+- [`/transcriber:share`](./share.md): uses the sharing rules of the local skill

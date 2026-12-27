@@ -115,9 +115,11 @@ A square icon-only control with a shared hit target and the shared button chrome
 - Dictionary review screen: `dictionary-review-view.swift`, through .transcriberIcon(...)
 - Dictionary word detail screen: `dictionary-word-detail-view.swift`, through .transcriberIcon(...)
 - Feature tour screen: `feature-tour-view.swift`, through .transcriberIcon(...)
+- Meeting chat screen: `meeting-chat-view.swift`, through .transcriberIcon(...)
 - Meeting detail screen: `meeting-detail-view.swift`, through .transcriberIcon(...)
 - Meeting dropped speaker names screen: `meeting-dropped-speaker-names-view.swift`, through .transcriberIcon(...)
 - Meeting participants screen: `meeting-participants-view.swift`, through .transcriberIcon(...)
+- Meeting templates blocks screen: `meeting-templates-blocks-view.swift`, through .transcriberIcon(...)
 - Meeting templates screen: `meeting-templates-view.swift`, through .transcriberIcon(...)
 - Models compare screen: `models-compare-view.swift`, through .transcriberIcon(...)
 - Person card screen: `person-card-view.swift`, through .transcriberIcon(...)
@@ -127,8 +129,8 @@ A square icon-only control with a shared hit target and the shared button chrome
 
 ### Parts
 
+- [Close button](../../molecules/close-button/README.md), through .transcriberIcon(...)
 - [Date field](../../organisms/date-field/README.md), [Calendar](../../organisms/calendar/README.md), through .transcriberIcon(...)
-- [Detail pane](../../organisms/detail-pane/README.md), through .transcriberIcon(...)
 - [Transcript turn](../../molecules/transcript-turn/README.md), through .transcriberIcon(...)
 
 ### Other files
@@ -137,6 +139,7 @@ A square icon-only control with a shared hit target and the shared button chrome
 - Chat docked column file: `chat-docked-column.swift`, through .transcriberIcon(...)
 - Chat popover chrome file: `chat-popover-chrome.swift`, through .transcriberIcon(...)
 - Iphone bridge card file: `iphone-bridge-card.swift`, through .transcriberIcon(...)
+- Meeting chat scope picker file: `meeting-chat-scope-picker.swift`, through .transcriberIcon(...)
 - Models list layout file: `models-list-layout.swift`, through .transcriberIcon(...)
 - People table file: `people-table.swift`, through .transcriberIcon(...)
 <!-- component-pages:where-used:end -->

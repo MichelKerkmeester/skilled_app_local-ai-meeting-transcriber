@@ -39,7 +39,7 @@ struct MeetingScreenSourcePicker: View {
     /// Only renders set this, by source id. A source named here is never captured.
     var previewRenders: [String: MeetingScreenPreviewRender] = [:]
     let complete: (MeetingScreenSource?, Bool) -> Void
-    @Environment(\.zoomPresentingContentSize) private var presentingContentSize
+    @PresentingWindowSize private var presentingContentSize
     @State private var selectedID: String?
     @State private var displays = false
     @State private var announce = false

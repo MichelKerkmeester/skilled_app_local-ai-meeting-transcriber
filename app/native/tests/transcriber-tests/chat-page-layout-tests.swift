@@ -855,6 +855,141 @@ struct ChatPageLayoutTests {
         let response = try source("meeting-chat-response-view.swift")
         #expect(response.contains("selectedSourceKey"))
     }
+
+    // MARK: Start page scope row and chooser
+
+    @Test("the chooser height never leaves the window it stands in")
+    func chooserHeightInsideWindow() {
+        for surface in [420.0, 660.0, 900.0] {
+            for bottom in [60.0, 200.0, 380.0] {
+                let height = ChatPageScopeLogic.chooserHeight(
+                    surfaceHeight: surface, scopeRowBottom: bottom, margin: 12, maximum: 520)
+                #expect(height >= 0)
+                #expect(bottom + height + 12 <= surface + 0.5)
+                #expect(height <= 520)
+            }
+        }
+        // At 150 percent the smallest window holds 630 drawn points: the room under
+        // a low scope row is short, and the chooser takes only that room.
+        let small = ChatPageScopeLogic.chooserHeight(surfaceHeight: 630, scopeRowBottom: 520, margin: 18, maximum: 780)
+        #expect(small == 92)
+        let unmeasured = ChatPageScopeLogic.chooserHeight(surfaceHeight: 0, scopeRowBottom: 0, margin: 12, maximum: 520)
+        #expect(unmeasured == 520)
+    }
+
+    @Test("the sheet list and width give way as the window closes in")
+    func sheetFitsWindow() {
+        #expect(ChatPageScopeLogic.sheetListHeight(windowHeight: nil, scale: 1) == 240)
+        #expect(ChatPageScopeLogic.sheetListHeight(windowHeight: 900, scale: 1) == 240)
+        let smallList = ChatPageScopeLogic.sheetListHeight(windowHeight: 630, scale: 1.5)
+        #expect(smallList == 88)
+        #expect(ChatPageScopeLogic.sheetWidth(windowWidth: nil, scale: 1) == 580)
+        #expect(ChatPageScopeLogic.sheetWidth(windowWidth: 1680, scale: 1) == 580)
+        #expect(ChatPageScopeLogic.sheetWidth(windowWidth: 780, scale: 1.5) == 488)
+    }
+
+    @Test("forty chosen chips stand on two lines and fold the rest into the overflow count")
+    func startChipsFoldIntoOverflow() {
+        let widths = Array(repeating: CGFloat(170), count: 40)
+        let plan = ChatPageScopeLogic.startChipPlan(widths: widths, availableWidth: 720, spacing: 6, overflowWidth: 40)
+        #expect(plan.lines <= 2)
+        #expect(plan.shown + plan.hidden == 40)
+        #expect(plan.hidden > 0)
+        #expect(plan.shown == 7)
+        #expect(plan.hidden == 33)
+        let few = ChatPageScopeLogic.startChipPlan(widths: [120, 140, 160], availableWidth: 720, spacing: 6, overflowWidth: 40)
+        #expect(few == .init(shown: 3, hidden: 0, lines: 1))
+        let none = ChatPageScopeLogic.startChipPlan(widths: [], availableWidth: 720, spacing: 6, overflowWidth: 40)
+        #expect(none == .init(shown: 0, hidden: 0, lines: 0))
+    }
+
+    @Test("the start scope row hides the default chip and the trigger counts the choice")
+    func startTriggerAndChips() {
+        let all = ChatPageScopeLogic.startChips(scope: .init(selection: .all), folderName: { _ in nil }, meetingTitle: { _ in nil }, now: day)
+        #expect(all.isEmpty)
+        let chosen = ChatPageScopeLogic.startChips(scope: .init(selection: .meetings([1, 2])), folderName: { _ in nil }, meetingTitle: { "Meeting \($0)" }, now: day)
+        #expect(chosen.map(\.title) == ["Meeting 1", "Meeting 2"])
+        #expect(ChatPageScopeLogic.triggerLabel(scope: .init(selection: .all), matched: 37).label == "All meetings")
+        #expect(ChatPageScopeLogic.triggerLabel(scope: .init(selection: .all), matched: 37).count == "37")
+        #expect(ChatPageScopeLogic.triggerLabel(scope: .init(selection: .meetings([1, 2, 3])), matched: 3).label == "3 selected")
+        #expect(ChatPageScopeLogic.triggerLabel(scope: .init(selection: .meetings([])), matched: 0).label == "No meetings selected")
+    }
+
+    @Test("the start page without meetings shows plain starters and an empty choice")
+    func startPageWithoutMeetings() {
+        let suggestions = ChatStartSuggestions.suggestions(scope: .init(selection: .all), choices: [])
+        #expect(suggestions.count == 4)
+        #expect(suggestions.allSatisfy { $0.action != nil && $0.subtitle == nil && !$0.title.isEmpty })
+        let toggled = ChatPageScopeLogic.togglingMeeting(1, scope: .init(selection: .all), choices: [])
+        #expect(toggled.selection == .meetings([1]))
+        #expect(ChatPageScopeLogic.chooserSelectionCount(scope: .init(selection: .all), choices: []) == 0)
+        #expect(ChatPageScopeLogic.peopleByMeeting([:]).isEmpty)
+    }
+
+    @Test("the start page list follows the remembered choice and a conversation keeps the width rule")
+    func startListPlan() {
+        let folded = ChatPageLayoutPlan.plan(unzoomedWidth: 1920, paneRequested: false, listRequested: false,
+                                             isStartPage: true, startListOpen: false)
+        #expect(!folded.showsList)
+        #expect(folded.showsPane)
+        let open = ChatPageLayoutPlan.plan(unzoomedWidth: 1920, paneRequested: false, listRequested: false,
+                                           isStartPage: true, startListOpen: true)
+        #expect(open.showsList)
+        let narrowOpen = ChatPageLayoutPlan.plan(unzoomedWidth: 500, paneRequested: false, listRequested: false,
+                                                 isStartPage: true, startListOpen: true)
+        #expect(narrowOpen.showsList)
+        #expect(!narrowOpen.showsPane)
+        #expect(narrowOpen.paneOverlays == false)
+        let conversation = ChatPageLayoutPlan.plan(unzoomedWidth: 1920, paneRequested: false, listRequested: false,
+                                                   isStartPage: false, startListOpen: false)
+        #expect(conversation.showsList)
+        let conversationNarrow = ChatPageLayoutPlan.plan(unzoomedWidth: 500, paneRequested: false, listRequested: false,
+                                                         isStartPage: false, startListOpen: true)
+        #expect(!conversationNarrow.showsList)
+    }
+
+    @Test("suggestions come from the last meetings by title and never from a model")
+    func suggestionsFromLastMeetings() {
+        let choices = [
+            choice(1, "Halvik launch standup", daysAgo: 0, folderID: 5),
+            choice(2, "Zorvane quarterly planning", daysAgo: 0, folderID: 5),
+            choice(3, "Quillet design review", daysAgo: 1, folderID: 5),
+            choice(4, "Orvel budget review", daysAgo: 1, folderID: 5),
+            choice(5, "Old meeting", daysAgo: 40, folderID: 5),
+            choice(6, "Outside the folder", daysAgo: 0),
+        ]
+        let window = ChatPageScopeLogic.last30Days(now: day)
+        let folderScope = MeetingChatScope(selection: .folder(5), startDate: window.start, endDateExclusive: window.end, isLast30Days: true)
+        let suggestions = ChatStartSuggestions.suggestions(scope: folderScope, choices: choices)
+        #expect(suggestions.count == 4)
+        #expect(suggestions.map(\.subtitle) == ["Halvik launch standup", "Zorvane quarterly planning", "Quillet design review", "Orvel budget review"])
+        #expect(suggestions.map(\.title) == ["What was decided?", "What is still open?", "Who owns the next steps?", "Summarize this meeting"])
+        #expect(suggestions.allSatisfy { $0.action == nil && $0.fieldText.contains($0.subtitle ?? "") })
+    }
+
+    @Test("the chooser resolves meetings, folders and people to the stored scope")
+    func chooserMapping() {
+        let choices = [
+            choice(1, "One", daysAgo: 0, folderID: 5),
+            choice(2, "Two", daysAgo: 1, folderID: 5),
+            choice(3, "Three", daysAgo: 2, folderID: 9),
+        ]
+        let allScope = MeetingChatScope(selection: .all)
+        #expect(ChatPageScopeLogic.togglingMeeting(3, scope: allScope, choices: choices).selection == .meetings([3]))
+        let folderScope = ChatPageScopeLogic.togglingFolder(5, scope: allScope, choices: choices)
+        #expect(folderScope.selection == .folder(5))
+        #expect(ChatPageScopeLogic.isFolderChecked(5, scope: folderScope, choices: choices))
+        #expect(ChatPageScopeLogic.togglingFolder(5, scope: folderScope, choices: choices).selection == .all)
+        #expect(ChatPageScopeLogic.togglingMeeting(3, scope: folderScope, choices: choices).selection == .meetings([3]))
+        let withPerson = ChatPageScopeLogic.togglingPerson(meetingIDs: [1, 3], scope: allScope, choices: choices)
+        #expect(withPerson.selection == .meetings([1, 3]))
+        #expect(ChatPageScopeLogic.isPersonChecked(meetingIDs: [1, 3], scope: withPerson, choices: choices))
+        #expect(ChatPageScopeLogic.togglingPerson(meetingIDs: [1, 3], scope: withPerson, choices: choices).selection == .all)
+        let people = ChatPageScopeLogic.peopleByMeeting([1: ["Sam", "Avery"], 2: ["Sam"], 3: ["Avery"]])
+        #expect(people.map(\.name) == ["Avery", "Sam"])
+        #expect(people.first { $0.name == "Sam" }?.meetingIDs == [1, 2])
+        #expect(ChatPageScopeLogic.chooserSelectionCount(scope: withPerson, choices: choices) == 2)
+    }
 }
 
 // MARK: - Hosted views

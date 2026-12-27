@@ -83,8 +83,8 @@ A meeting or folder is dragged with the app's own drag, so the closed hand stays
 | `native/sources/native-app/meetings-view.swift` | Handler | line 1588: folderBrowserPage draws the header, search row, views and preview pane |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 2214: handleFolderKey routes the browser keys to navigation, views, opening and the person card |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 2581: personLinks builds each person's card, People route, filter and rename |
-| `native/sources/native-app/controller.swift` | Handler | line 7628: openFolderBrowser moves the browser and keeps the selected folder in step |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 867: meetingsSection draws the Meetings row with the nested, collapsible folder tree under it |
+| `native/sources/native-app/controller.swift` | Handler | line 7636: openFolderBrowser moves the browser and keeps the selected folder in step |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 872: meetingsSection draws the Meetings row with the nested, collapsible folder tree under it |
 
 ### Validation And Tests
 

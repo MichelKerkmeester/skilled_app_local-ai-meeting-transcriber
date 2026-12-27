@@ -81,7 +81,10 @@ struct MeetingChatSourceGroup: Identifiable {
         var preview: String { preview(showing: nil) }
         /// One line of the shown excerpt, or of the stored one.
         func preview(showing shown: String?) -> String {
-            (shown ?? citation.excerpt).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            (shown ?? citation.excerpt).components(separatedBy: "\n")
+                .filter { !NotesDividerLine.isDividerLine($0) }
+                .joined(separator: " ")
+                .split(whereSeparator: \.isWhitespace).joined(separator: " ")
         }
     }
     let id: Int64

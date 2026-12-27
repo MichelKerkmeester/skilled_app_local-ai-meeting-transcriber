@@ -18,7 +18,7 @@ For one colour, space, corner or time for the whole app.
 
 1. Find the need in the Pick a token table in `app/design-system/DESIGN.md`. The table names the one token to pick.
 2. Read the Colour ledger below that table in `app/design-system/DESIGN.md`. A hue needs a state. It never marks a plain control.
-3. Search `TranscriberTokenCatalog` in `app/native/sources/native-app/design-system/tokens/token-catalog.swift`. The catalog entry gives the plain label and the meaning.
+3. Search `TranscriberTokenCatalog` in `app/native/sources/native-app/design-system/tokens/token-catalog.swift`. The catalog entry gives the plain label and the meaning. The large sections have subsections in the style of `palette.swift`: a header in capitals, one short line on what the group is for, and each meaning on a line of its own. Put a new token in the subsection it belongs to, or add a subsection in the same style.
 4. Open the value line. A colour stands in `app/native/sources/native-app/design-system/tokens/palette.swift`. A space or corner step stands in `app/native/sources/native-app/design-system/tokens/step.swift`.
 5. Stand the role map beside it. Search `TranscriberModeStyleTests` in `app/design-system/styles/mapping.md`.
 6. Search the token name in `app/native/sources/native-app`. Note how many places use it. `spacing16` stands in many files.

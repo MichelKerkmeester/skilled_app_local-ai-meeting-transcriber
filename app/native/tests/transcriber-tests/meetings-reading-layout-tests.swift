@@ -356,6 +356,23 @@ struct MeetingsReadingLayoutTests {
         #expect(notes.summarySentences.count == 2)
     }
 
+    @Test("A card leaves out every line that only divides, and the reading summary keeps it")
+    func cardLeavesOutDividerLines() {
+        for divider in ["***", "---", "___", "* * *", "- - -", "_ _ _"] {
+            let notes = MeetingsReadingNotes.read("## Summary\n\(divider)\nThe team met to align on the plan.")
+            #expect(notes.summarySentences == ["The team met to align on the plan."], "divider \(divider)")
+            #expect(notes.summary.contains(divider), "divider \(divider)")
+        }
+    }
+
+    @Test("A bold line and a list line are no dividers for a card")
+    func cardKeepsBoldAndListLines() {
+        let bold = MeetingsReadingNotes.read("## Summary\n**The team** met to align.")
+        #expect(bold.summarySentences == ["The team met to align."])
+        let list = MeetingsReadingNotes.read("## Summary\n- The team met to align.")
+        #expect(list.summarySentences == ["The team met to align."])
+    }
+
     @Test("A first sentence too long for two lines stands whole for the card to cut")
     func firstSentenceStandsWhole() {
         let long = "The team ships the beta on Friday and collects feedback for two weeks from every partner team in every region we serve today. A second sentence follows it here."

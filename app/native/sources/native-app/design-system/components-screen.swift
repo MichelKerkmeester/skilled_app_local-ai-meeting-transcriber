@@ -186,6 +186,38 @@ struct ComponentsScreen: View {
                                      action: TranscriberEventCardAction(label: "Join & transcribe", symbol: .microphone) {})
                     .frame(width: rem(240), height: rem(44))
             }
+            sampleRow("Meeting line, grid") {
+                VStack(spacing: TranscriberTheme.spacing8) {
+                    TranscriberEventCard(
+                        title: "Fixture standup", isSelected: true, form: .grid, arrangement: .stacked,
+                        lineColor: TranscriberTheme.chartCategory1,
+                        timeRangeText: "9:53 to 10:23", startText: "9:53", availableWidth: 160,
+                        textLevel: .tall, titleLines: 2, peopleNames: ["Sam", "Jordan"],
+                        folderText: "Fixture folder", titleInk: TranscriberTheme.textPrimary,
+                        timeInk: TranscriberTheme.textRow)
+                        .frame(width: rem(160), height: rem(96))
+                    TranscriberEventCard(
+                        title: "Fixture review", form: .row, lineColor: TranscriberTheme.chartCategory3,
+                        startText: "14:00", availableWidth: 220, titleFont: TranscriberTheme.caption(),
+                        titleTextWeight: .regular, titleInk: TranscriberTheme.textPrimary,
+                        timeInk: TranscriberTheme.textRow)
+                        .frame(width: rem(220))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            sampleRow("Meeting line, day") {
+                TranscriberEventCard(
+                    title: "Fixture standup", isSelected: true,
+                    action: TranscriberEventCardAction(label: "Join", symbol: .microphone) {},
+                    form: .grid, arrangement: .split, lineColor: TranscriberTheme.chartCategory5,
+                    timeRangeText: "14:00 to 14:45", startText: "14:00", availableWidth: 700,
+                    textLevel: .tall, titleLines: 1, peopleNames: ["Sam", "Jordan"],
+                    folderText: "Fixture folder", secondaryLabel: "Last time",
+                    secondaryText: "We chose the second layout.", taskText: "3 open tasks",
+                    timeColumnWidth: 84, actionReserveWidth: 84,
+                    titleInk: TranscriberTheme.textPrimary, timeInk: TranscriberTheme.textRow)
+                    .frame(width: rem(700), height: rem(72))
+            }
             sampleRow("Pane divider") {
                 TranscriberPaneDivider(stops: [.init(id: "two", label: "2 rows", offset: 0),
                                                .init(id: "one", label: "1 row", offset: -48),
@@ -279,12 +311,16 @@ struct ComponentsScreen: View {
             }
             sampleRow("Detail pane") {
                 TranscriberDetailPane(title: "Fixture standup", facts: "Today 9:53 · 25 min",
-                                      actions: [.init(title: "Open meeting") {}, .init(title: "Ask") {}], onClose: {}) {
+                                      actions: [.init(title: "Join only", symbol: .microphone, kind: .secondary) {}, .init(title: "Open meeting", kind: .secondary) {}],
+                                      actionsAtTop: true, onClose: {}) {
                     TranscriberDetailSection(title: "Decisions", count: 1) {
                         Text("Ship the beta on Friday").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textPrimary)
                     }
                 } empty: { EmptyView() }
                 .frame(height: rem(280))
+            }
+            sampleRow("Close button") {
+                TranscriberCloseButton {}
             }
             sampleRow("Line chart") {
                 TranscriberLineChart(points: [

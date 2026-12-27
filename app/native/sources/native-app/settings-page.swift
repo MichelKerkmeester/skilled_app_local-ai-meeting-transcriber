@@ -150,9 +150,6 @@ extension EnvironmentValues {
 /// header tabs from a 1024 point window, compared in logical points so a zoom step can cross it.
 enum SettingsPageMetrics {
     static var navigationHeight: CGFloat { rem(64) }
-    /// The side inset of the narrow head: the page bar inset, so the section menu, the search
-    /// field and the page title start on one edge at every zoom.
-    static var navigationInset: CGFloat { TranscriberTheme.spacing20 }
 
     /// The side margin of the search head: the page bar inset, so the field starts with the
     /// title under it. Models sets its text 16 in, so the head over it does too.
@@ -163,16 +160,17 @@ enum SettingsPageMetrics {
         return metrics.spacing20
     }
 
-    /// The widest the search head's row stands: the column under it, so field and page share both
-    /// edges. Forms and results keep the form column. Models sets its rows in the wide column
-    /// with the text 16 in, and the field stands on those lines.
+    /// The widest the search head's field stands: the text column under it, so the field ends
+    /// where the form's controls end. Forms and results keep the form column inside its text
+    /// inset. Models sets its rows in the wide column with the text 16 in, and the field stands
+    /// on those lines.
     static func searchColumnWidth(tab: SettingsTab, showsResults: Bool,
                                   factor: CGFloat = TranscriberTheme.zoom.factor) -> CGFloat {
         let metrics = TranscriberMetrics(factor: factor)
         if !showsResults, tab == .models {
             return metrics.rem(TranscriberPageGrid.wideColumn) - 2 * metrics.spacing16
         }
-        return metrics.rem(TranscriberPageGrid.formColumn)
+        return metrics.rem(TranscriberPageGrid.formColumn) - 2 * metrics.spacing20
     }
 
     static func searchPlaceholder(for tab: SettingsTab) -> String {
@@ -218,7 +216,7 @@ enum SettingsPageMetrics {
 
     /// The margin on each side of the side list and the page once a window is so wide that they
     /// would drift apart: list, gutter and form then stand centred as one unit, the form at the
-    /// width its cards are drawn. It grows with the window from `groupingWindowWidth`, so nothing
+    /// width its form is drawn. It grows with the window from `groupingWindowWidth`, so nothing
     /// jumps there. `scrollerRoom` is what an always-visible scroll bar takes beside the form.
     static func groupMargin(pageWidth: CGFloat, window: CGFloat, factor: CGFloat,
                             scrollerRoom: CGFloat = 0, chosenWidth: CGFloat? = nil) -> CGFloat {
@@ -749,7 +747,7 @@ struct SettingsPageView: View {
                 : nil
             VStack(spacing: 0) {
                 actionBar(showsResults: showsResults)
-                if !wide { sectionNavigation(search) }
+                if !wide { sectionNavigation(search, showsResults: showsResults) }
                 HStack(spacing: 0) {
                     if wide {
                         sectionList(search, showsResults: showsResults)
@@ -877,7 +875,8 @@ struct SettingsPageView: View {
         let records = section?.isRecordingKeys ?? false
         let findKey = TranscriberShortcut("f", .command)
         return TranscriberActionBar(
-            title: section.map { "Settings / \($0.title)" } ?? SettingsCopy.Page.settingsTitle,
+            title: section.map { "Settings / \($0.title)" }
+                ?? "Settings / \(appState.selectedSettingsTab.title)",
             context: section?.count,
             titleSymbol: .gearSix,
             toast: section?.toast,
@@ -897,8 +896,8 @@ struct SettingsPageView: View {
             },
             primaryEnabled: section?.primary?.isEnabled ?? true,
             primaryShortcut: section == nil ? findKey : section?.primary?.shortcut,
-            // On a section with an action of its own Find stays quiet beside it.
-            primaryProminence: section == nil ? .filled : .quiet,
+            // Find is a quiet action beside Ask and Actions, also where it stands alone.
+            primaryProminence: .quiet,
             onAsk: { controller.showMeetingChatWindowIndex() },
             // A shortcut that is being recorded takes every key and keeps its setup.
             askEnabled: !(sectionCapturesKeys || records),
@@ -968,8 +967,10 @@ struct SettingsPageView: View {
         }
     }
 
-    /// Below the list width the sections are one menu over the page, in their list order.
-    private func sectionNavigation(_ search: SettingsWindowSearch) -> some View {
+    /// Below the list width the sections are one menu over the page, in their list order. The
+    /// menu stands in the same centred column block as the search field under it, so both
+    /// start on one edge at every narrow width.
+    private func sectionNavigation(_ search: SettingsWindowSearch, showsResults: Bool) -> some View {
         let hits = search.hits
         let searching = !trimmedQuery.isEmpty
         let choices = SettingsTab.allCases.map { tab -> TranscriberAction in
@@ -987,9 +988,15 @@ struct SettingsPageView: View {
                                           tabSelection.wrappedValue = SettingsTab.allCases[index]
                                       })
         .frame(maxWidth: SettingsLayout.menuMaximumWidth, alignment: .leading)
-        .padding(.horizontal, SettingsPageMetrics.navigationInset)
+        .padding(.horizontal, SettingsPageMetrics.searchInset(tab: appState.selectedSettingsTab,
+                                                               showsResults: showsResults, pageWidth: 0))
+        .frame(maxWidth: SettingsPageMetrics.searchColumnWidth(tab: appState.selectedSettingsTab,
+                                                                showsResults: showsResults)
+            + 2 * SettingsPageMetrics.searchInset(tab: appState.selectedSettingsTab,
+                                                  showsResults: showsResults, pageWidth: 0),
+               alignment: .leading)
+        .frame(maxWidth: .infinity)
         .padding(.vertical, TranscriberTheme.spacing8)
-        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityIdentifier("settings.sections.menu")
     }
 
@@ -1074,7 +1081,7 @@ struct SettingsPageView: View {
                                                                showsResults: showsResults))
         .padding(.horizontal, SettingsPageMetrics.searchInset(tab: appState.selectedSettingsTab,
                                                               showsResults: showsResults, pageWidth: pageWidth))
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
         // An always-visible scroll bar narrows the column under the field. Models scrolls inside
         // its own column, which the bar leaves where it is.
         .padding(.trailing, showsResults || appState.selectedSettingsTab != .models
@@ -1086,9 +1093,9 @@ struct SettingsPageView: View {
     /// The keychain warning on the form's column, under the search field.
     private func credentialNotice(_ issue: String, pageWidth: CGFloat, besideList: Bool) -> some View {
         TranscriberNotice(style: .warning, message: issue)
-            .frame(maxWidth: SettingsPageMetrics.formWidth, alignment: .leading)
             .padding(.horizontal, TranscriberTheme.spacing20)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: SettingsPageMetrics.formWidth)
+            .frame(maxWidth: .infinity)
             .padding(.leading, besideList
                      ? SettingsPageMetrics.chosenListWidth(chosenSettingsListWidth) + TranscriberTheme.hairline : 0)
             // The form under it leaves the room of an always-visible scroll bar.
@@ -1109,7 +1116,7 @@ struct SettingsPageView: View {
                               settingValues: Self.settingValues(definitions, config: appState.config),
                               controller: controller, onOpen: open, onOpenShortcut: openShortcut,
                               onClear: { query = "" }, target: target,
-                              onReveal: { openTarget(search) }, inCards: true,
+                              onReveal: { openTarget(search) }, inSettingsColumn: true,
                               reading: permissionReading, onGrant: grantPermission,
                               embeddedWidth: embeddedWidth)
     }
@@ -1397,8 +1404,8 @@ struct SettingsWindowResults: View {
 
     var target: SettingsResultTarget?
     var onReveal: () -> Void = {}
-    /// True on the Settings page, where each source group sits in a card like the form.
-    var inCards = false
+    /// True on the Settings page, where the results stand in the form column.
+    var inSettingsColumn = false
     /// The page's one reading of the grants.
     var reading: SettingsPermissionReading? = nil
     var onGrant: ((String) -> Void)? = nil
@@ -1426,7 +1433,7 @@ struct SettingsWindowResults: View {
             // The header stands outside the scroll view, so it leaves the room the form's
             // always-visible scroll bar takes and ends on the same edge.
             settingsColumn(header)
-                .padding(.trailing, inCards ? Self.scrollerRoom() : 0)
+                .padding(.trailing, inSettingsColumn ? Self.scrollerRoom() : 0)
             if search.isEmpty {
             TranscriberEmptyState(symbol: "magnifyingglass", title: SettingsCopy.Page.noSettingsFoundTitle,
                              detail: SettingsCopy.Page.noSettingsFoundDetail) {
@@ -1444,10 +1451,10 @@ struct SettingsWindowResults: View {
             ScrollView {
                 settingsColumn(groups.padding(.bottom, SettingsWindowSearchMetrics.resultsBottomInset))
                 // A list too short to scroll would take back the room an always-visible scroll bar
-                // leaves in the header, and its cards would end past it.
-                .frame(minHeight: inCards && Self.scrollerRoom() > 0 ? viewport.size.height + 1 : nil,
+                // leaves in the header, and its rows would end past it.
+                .frame(minHeight: inSettingsColumn && Self.scrollerRoom() > 0 ? viewport.size.height + 1 : nil,
                        alignment: .top)
-                .environment(\.settingsStacksControls, inCards && SettingsLayout.stacksControls(
+                .environment(\.settingsStacksControls, inSettingsColumn && SettingsLayout.stacksControls(
                     contentWidth: min(viewport.size.width - 2 * TranscriberTheme.spacing20,
                                       SettingsPageMetrics.formWidth)))
             }
@@ -1471,17 +1478,17 @@ struct SettingsWindowResults: View {
                                       permissions: permissions, definitions: definitions,
                                       config: controller.appState.config, settingValues: settingValues,
                                       onOpenModel: { onOpen($0, nil) }, selectedID: target?.id,
-                                      inCards: inCards, grants: reading?.grants ?? [:],
+                                      inSettingsColumn: inSettingsColumn, grants: reading?.grants ?? [:],
                                       onGrant: onGrant)
             }
             ForEach(search.shortcutGroups) { group in
                 SettingsSectionHeading(title: group.title)
                     .padding(.leading, rem(SettingsFormMetrics.cardHeadingInset))
-                    .padding(.top, rem(SettingsFormMetrics.cardHeadingTopSpacing))
-                    .padding(.bottom, rem(SettingsFormMetrics.cardHeadingBottomSpacing))
-                    .padding(.horizontal, inCards ? 0 : rem(SettingsFormMetrics.resultListInset))
+                    .padding(.top, rem(SettingsFormMetrics.headingTopSpacing))
+                    .padding(.bottom, rem(SettingsFormMetrics.headingBottomSpacing))
+                    .padding(.horizontal, inSettingsColumn ? 0 : rem(SettingsFormMetrics.resultListInset))
                     .accessibilityIdentifier("settings.result.shortcuts.\(group.area)")
-                SettingsResultGroup(inCard: inCards) {
+                SettingsResultGroup {
                     ForEach(group.entries) { entry in
                         shortcutRow(entry, isSelected: target?.shortcut?.id == entry.id)
                             .id("shortcut/\(entry.id)")
@@ -1536,20 +1543,21 @@ struct SettingsWindowResults: View {
                 .accessibilityLabel(SettingsCopy.Page.clearSearch)
             }
         }
-        .padding(.horizontal, inCards ? 0 : rem(SettingsFormMetrics.resultListInset))
+        .padding(.horizontal, inSettingsColumn ? rem(SettingsFormMetrics.formRowInset)
+                                               : rem(SettingsFormMetrics.resultListInset))
         .padding(.top, TranscriberTheme.spacing24)
         .padding(.bottom, TranscriberTheme.spacing8)
     }
 
-    /// The form's own column: its width from the page bar inset on, so a found card's edges
-    /// stand where the form's cards do.
+    /// The form's own column: centred at the form's width, its hairlines the line inset in, so
+    /// a found row's edges stand where the form's do.
     @ViewBuilder
     private func settingsColumn(_ content: some View) -> some View {
-        if inCards {
+        if inSettingsColumn {
             content
+                .padding(.horizontal, rem(SettingsFormMetrics.formLineInset))
                 .frame(maxWidth: SettingsPageMetrics.formWidth)
-                .padding(.horizontal, TranscriberTheme.spacing20)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity)
         } else {
             content
         }
@@ -1572,7 +1580,7 @@ struct SettingsWindowResults: View {
         return Button { onOpenShortcut(entry) } label: {
             HStack(spacing: rem(SettingsFormMetrics.resultColumnSpacing)) {
                 TranscriberSearchHighlight(entry.title, terms: terms)
-                    .font(TranscriberTheme.body())
+                    .font(TranscriberTheme.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(result.scope)
@@ -1596,8 +1604,8 @@ struct SettingsWindowResults: View {
         // The plate stands outside the button, so the shared hover and press fills draw over it.
         .background(isSelected ? TranscriberTheme.surfaceSelected : .clear,
                     in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-        // In cards the group carries the list inset, so the row's plate stays inside the card.
-        .padding(.horizontal, inCards ? 0 : rem(SettingsFormMetrics.resultListInset))
+        // In the settings column the group carries the list inset, so the row's plate stays inside it.
+        .padding(.horizontal, inSettingsColumn ? 0 : rem(SettingsFormMetrics.resultListInset))
         .accessibilityLabel(result.detail.isEmpty ? result.title : "\(result.title), \(result.detail)")
         .accessibilityHint(SettingsCopy.Page.opensShortcuts)
     }

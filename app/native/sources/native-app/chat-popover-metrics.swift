@@ -97,6 +97,9 @@ struct ChatPopoverMetrics: Equatable {
     /// the card stands 12 points under the last message.
     var pageComposerTopPadding: CGFloat { rem(TranscriberStep.space4) }
     var messageColumnMaximumWidth: CGFloat { rem(752) }
+    /// The start page column a new chat stands in, measured over its own padding:
+    /// the title, field, scope row, suggestions and last chats end on one edge pair.
+    var startColumnMaximumWidth: CGFloat { rem(720) }
     var messagePadding: CGFloat { rem(TranscriberStep.space24) }
     var userPillHorizontalPadding: CGFloat { rem(TranscriberStep.space12) }
     var userPillVerticalPadding: CGFloat { rem(TranscriberStep.space10) }
@@ -108,6 +111,9 @@ struct ChatPopoverMetrics: Equatable {
     var composerRowHeight: CGFloat { rem(44) }
     var composerEditorHeight: CGFloat { rem(34) }
     var composerEditorRowHeight: CGFloat { rem(36) }
+    /// The start page field row: room for several lines of a first question above
+    /// the tool row, where Send stands beside the model.
+    var startComposerEditorRowHeight: CGFloat { rem(70) }
     var composerVerticalPadding: CGFloat { rem(TranscriberStep.space5) }
     var composerHorizontalPadding: CGFloat { rem(TranscriberStep.space12) }
     var composerSpacing: CGFloat { rem(TranscriberStep.space8) }
@@ -634,6 +640,17 @@ private struct ChatPagePreviewChoicesKey: EnvironmentKey {
     static let defaultValue: [MeetingChatSourceChoice]? = nil
 }
 
+/// Whether the screenshot reference draws the start page scope chooser open. The app never sets it.
+private struct ChatStartChooserOpenKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+/// Whether the chat list stands open on the start page in a picture. Nil keeps the
+/// remembered choice the app itself holds.
+private struct ChatPageStartHistoryOpenKey: EnvironmentKey {
+    static let defaultValue: Bool? = nil
+}
+
 extension EnvironmentValues {
     var chatPagePreviewTurns: [MeetingChatTurn]? {
         get { self[ChatPagePreviewTurnsKey.self] }
@@ -648,5 +665,15 @@ extension EnvironmentValues {
     var chatPagePreviewChoices: [MeetingChatSourceChoice]? {
         get { self[ChatPagePreviewChoicesKey.self] }
         set { self[ChatPagePreviewChoicesKey.self] = newValue }
+    }
+
+    var chatStartChooserOpen: Bool {
+        get { self[ChatStartChooserOpenKey.self] }
+        set { self[ChatStartChooserOpenKey.self] = newValue }
+    }
+
+    var chatPageStartHistoryOpen: Bool? {
+        get { self[ChatPageStartHistoryOpenKey.self] }
+        set { self[ChatPageStartHistoryOpenKey.self] = newValue }
     }
 }

@@ -38,18 +38,44 @@ The question this guide answers: how the chat composer works and how a conversat
 
 ## The page composer card
 
-- The page draws one framed card: scope chips over the field over a tool row, all inside one frame.
+- Once a chat has turns, the page draws one framed card.
+- Inside it stand the scope chips over the field over a tool row.
 - The scope row holds one removable chip per limit, the scope plus, a rule and the matching count.
 - Chips are words alone without a glyph. Removing the folder widens to all saved meetings.
 - Removing the last chosen meeting leaves the empty scope.
 - The tool row holds the model in use, Attach and Shortcuts. Each trims its word first, then keeps its glyph, before the model name ends in an ellipsis.
 - The window and panel host the same card, with only their chips over the field. Their model and scope stay in the header and the plus menu.
 
+### The start page
+
+- A new chat stands in one column of at most 720 points, centred in the page with room over and under it. A column taller than the page scrolls from the top.
+- The column holds the title, the field, the scope row, four suggestions and the three last chats.
+- The field card is one surface with no rule over its tool row. The field row is taller than the conversation field.
+- Its tool row holds the attach plus and the model in use at the left, and Shortcuts and Send at the right.
+### Scope and suggestions
+
+- The scope row trigger reads `In scope` with the choice state.
+- Chosen things stand as chips on at most two lines, then a +N chip. Both open the chooser.
+- Suggestion cards show a short question over the meeting title. A press fills the field with the full question naming that meeting.
+- Cards in one row share one height.
+- With no meetings, the four plain starters stand instead. No suggestion sends or waits for a model.
+
 ## Meeting scope
 
-### Picker and limits
+### The start chooser
 
-- The scope picker is titled `Meeting context`. It offers All saved meetings, Folder and Specific meetings.
+- The start page chooser stands inside the window under the scope row.
+- It has search, the Meetings, Folders and People tabs with plain counts, one checkbox per thing, the selected count and Clear.
+- Rows stand at the control height with room over and under. The list, the tabs, the search field and the foot share one inset.
+- No separator stands between rows. A checked row takes the selected plate and a row under the pointer takes the hover plate.
+- Its list scrolls inside the height the window leaves.
+- A checked meeting stands for itself. A checked folder or person stands for the meetings it holds.
+- An empty choice is all meetings. Toggles write at once, with no Apply step.
+
+### The sheet picker
+
+- The scope sheet picker is titled `Meeting context`. It offers All saved meetings, Folder and Specific meetings.
+- Settings and the other surfaces keep the sheet, and its list height follows the window.
 - Folder mode lists folders and says the folder alone is searched without subfolders.
 - Specific mode lists meetings with a Find field and one checkbox per meeting, plus Clear selection.
 - The Date range switch adds From and Through date pickers limited to saved history through today.

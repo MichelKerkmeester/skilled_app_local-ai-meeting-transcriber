@@ -468,24 +468,23 @@ struct SettingsFormStyleTests {
         #expect(SettingsRowPlacement.rise(controlTop: -13, labelHeight: 36, tallHeight: 46, rowPadding: 12) == 13)
     }
 
-    // Fails when a card row squeezes its padding to land on 44 points, so its words or its
-    // control stand on the hairline, or when a plain card row leaves the two line step.
-    @Test("A card row keeps 44 points as its least height and grows for its second line")
-    func cardRowHeights() {
+    // Fails when a flat form row squeezes its padding, so its words or its control stand on the
+    // hairline, or when a described row leaves the 60 point form height.
+    @Test("A flat form row keeps the form heights with and without a description")
+    func formRowHeights() {
         func height(_ description: String?) -> CGFloat {
             let row = SettingsRow(label: "Launch at login", description: description, controlWidth: nil) {
                 Color.clear.frame(width: 36, height: 20)
             }
-            .environment(\.settingsGroupStyle, .formCard)
+            .environment(\.settingsGroupStyle, .form)
             .frame(width: 520)
             let host = NSHostingView(rootView: row)
             host.layoutSubtreeIfNeeded()
             return host.fittingSize.height
         }
-        let plain = height(nil)
-        let described = height("Starts with this Mac.")
-        #expect(abs(plain - rem(44)) < 1.5, "plain card row \(plain)")
-        #expect(described > plain + rem(4), "described \(described) plain \(plain)")
+        #expect(abs(height(nil) + 1 - SettingsFormMetrics.rowHeight) < 1.5, "plain form row")
+        #expect(abs(height("Starts with this Mac.") + 1 - SettingsFormMetrics.describedRowHeight) < 1.5,
+                "described form row")
     }
 
     @Test("A bounded control still stacks under its label in a narrow form")
@@ -496,8 +495,8 @@ struct SettingsFormStyleTests {
         #expect(abs(height(.form, stacked: true, controlWidth: nil) + 1 - SettingsFormMetrics.rowHeight) < 0.5)
     }
 
-    // Fails when a notice, a picker or a grid sits on the edge of its card again.
-    @Test("Content that is not a row keeps a row's space above and below inside a card")
+    // Fails when a notice, a picker or a grid sits against the rows around it again.
+    @Test("Content that is not a row keeps a row's space above and below among the rows")
     func cardBlockPadding() {
         func height(_ style: SettingsGroupStyle) -> CGFloat {
             let block = SettingsCardBlock { Color.clear.frame(width: 30, height: 40) }
@@ -507,8 +506,79 @@ struct SettingsFormStyleTests {
             host.layoutSubtreeIfNeeded()
             return host.fittingSize.height
         }
-        #expect(abs(height(.formCard) - (40 + 2 * rem(SettingsFormMetrics.cardBlockInset))) < 0.5)
-        #expect(abs(height(.card) - 40) < 0.5)
+        #expect(abs(height(.form) - (40 + 2 * rem(SettingsFormMetrics.cardBlockInset))) < 0.5)
+        #expect(abs(height(.card) - (40 + 2 * rem(SettingsFormMetrics.cardBlockInset))) < 0.5)
+    }
+
+    private func source(_ name: String) throws -> String {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/" + name)
+        return try String(contentsOf: url, encoding: .utf8)
+    }
+
+    // Fails when the heading stops wearing the row name style, when its capitals are typed in
+    // copy, or when VoiceOver and search stop meeting the words as they stand in copy.
+    @Test("The section heading wears the row name style and draws its capitals")
+    func headingStyleEqualsItemStyle() throws {
+        let row = try source("design-system/organisms/setting-row.swift")
+        let heading = try #require(row.range(of: "struct SettingsSectionHeading"))
+        let headingText = row[heading.lowerBound...]
+        #expect(headingText.contains(".font(titleFont ?? TranscriberTheme.headline())"))
+        // The row name itself stands in the same style call.
+        #expect(row.contains("Text(label)\n                        .font(TranscriberTheme.headline())"))
+        #expect(headingText.contains("Text(title.uppercased())"))
+        #expect(headingText.contains(".accessibilityLabel(title)"))
+        #expect(headingText.contains(".foregroundStyle(TranscriberTheme.textSecondary)"))
+        // Copy keeps the normal words, so search still finds a heading as typed.
+        for entry in SettingsSearchIndex.entries where entry.heading.contains(" ") {
+            #expect(entry.heading != entry.heading.uppercased(), "\(entry.heading)")
+        }
+        #expect(SettingsSearchIndex.sections("stop recording when a meeting ends")
+            .contains { $0.entry.heading == "Recording" })
+    }
+
+    // Fails when a settings surface draws its groups in cards again.
+    @Test("No settings surface keeps the card form style")
+    func noCardStyleLeft() throws {
+        for name in ["design-system/organisms/setting-row.swift", "settings-view.swift",
+                     "about-view.swift", "settings-section-list.swift", "settings-page.swift",
+                     "shortcuts-view.swift"] {
+            let text = try source(name)
+            #expect(!text.contains("formCard"), "\(name)")
+        }
+        #expect(try source("settings-view.swift").contains(".environment(\\.settingsGroupStyle, .form)"))
+        #expect(try source("about-view.swift").contains(".environment(\\.settingsGroupStyle, .form)"))
+        #expect(try source("settings-section-list.swift").contains("inSettingsColumn ? .form : hostStyle"))
+        // Shortcuts heads its areas with the same heading, in its row name size.
+        let shortcuts = try source("shortcuts-view.swift")
+        #expect(shortcuts.contains("SettingsSectionHeading(title: section.area.rawValue"))
+        #expect(shortcuts.contains("titleFont: TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .semibold)"))
+        #expect(shortcuts.contains("TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .semibold)"))
+    }
+
+    // Fails when the panes and Shortcuts drift to different heading space, when Find fills
+    // again, when the bar stops naming its page, or when a settings block draws as a card.
+    @Test("The panes and Shortcuts share one heading space, a quiet Find and no raised blocks")
+    func sharedFormRhythm() throws {
+        #expect(SettingsFormMetrics.headingTopSpacing == TranscriberTheme.spacing32)
+        #expect(SettingsFormMetrics.headingBottomSpacing == TranscriberTheme.spacing8)
+        let shortcuts = try source("shortcuts-view.swift")
+        #expect(shortcuts.contains("rem(SettingsFormMetrics.headingTopSpacing)"))
+        #expect(!shortcuts.contains("prominentTopInset"))
+        let page = try source("settings-page.swift")
+        #expect(page.contains("primaryProminence: .quiet"))
+        #expect(!page.contains("primaryProminence: section == nil ? .filled"))
+        #expect(page.contains("Settings / \\(appState.selectedSettingsTab.title)"))
+        for name in ["calendar-integration-views.swift", "about-view.swift",
+                     "design-system/organisms/recording-indicator-picker.swift"] {
+            let text = try source(name)
+            #expect(!text.contains("TranscriberCard(style: .raised"), "\(name)")
+            #expect(!text.contains("surfacePrimary, in: shape"), "\(name)")
+        }
+        let picker = try source("design-system/organisms/recording-indicator-picker.swift")
+        #expect(picker.contains("SettingsDivider()"))
+        #expect(!picker.contains("selectedBorderWidth"))
     }
 
     // Fails when a loading row has nothing where its control will appear, or a bar taller than

@@ -128,7 +128,7 @@ struct MeetingTemplatesManagerView: View {
     let onClose: () -> Void
     var initialDraft: SkillEditorDraft?
     var onSaved: ((String) -> Void)?
-    @Environment(\.zoomPresentingContentSize) private var presentingContentSize
+    @PresentingWindowSize private var presentingContentSize
 
     @State private var isCreatingTemplate = false
     @State private var editingTemplateID: String?

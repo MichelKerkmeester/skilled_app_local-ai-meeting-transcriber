@@ -99,6 +99,85 @@ struct NotesDecorationRow: Equatable {
     let parts: [NotesBlockDecorationPart]
 }
 
+/// The rows near the clip, and the document order that produced them. The order signature keeps
+/// a cached choice from surviving an added, removed, moved or restyled block.
+struct NotesDecorationRowSelection: Equatable {
+    let rowIDs: [UUID]
+    let blockIDs: [UUID]
+    let blockKinds: [NotesBlockKind]
+}
+
+/// A reference lets the editor keep this choice while its body runs without publishing new state.
+final class NotesDecorationRowCache {
+    var selection: NotesDecorationRowSelection?
+}
+
+enum NotesDecorationRowSelectionLogic {
+    /// Chooses rows in document order. A kept choice covers the half pane around the clip and
+    /// reaches no more than two panes away. A new choice covers one pane on either side.
+    /// A row without a frame counts as near, because nothing says where it stands.
+    nonisolated static func choose(
+        rows: [NotesDecorationRow], frames: [UUID: CGRect], ruleTargets: [UUID: UUID],
+        blockBottoms: [UUID: CGFloat], clipHeight: CGFloat, last: NotesDecorationRowSelection?,
+        requiredBlockIDs: Set<UUID>, drawsAllRows: Bool
+    ) -> NotesDecorationRowSelection {
+        let blockIDs = rows.map { $0.input.blockID }
+        let blockKinds = rows.map { $0.input.kind }
+        if drawsAllRows {
+            return NotesDecorationRowSelection(rowIDs: blockIDs, blockIDs: blockIDs, blockKinds: blockKinds)
+        }
+
+        if let last, last.blockIDs == blockIDs, last.blockKinds == blockKinds {
+            let kept = Set(last.rowIDs)
+            let rowsByID = Dictionary(uniqueKeysWithValues: rows.map { ($0.input.blockID, $0) })
+            let keepsRequiredRows = requiredBlockIDs.isSubset(of: kept)
+            let coversHalfPane = rows.allSatisfy { row in
+                !meetsBand(row, frames: frames, ruleTargets: ruleTargets, blockBottoms: blockBottoms,
+                           clipHeight: clipHeight, panes: 0.5) || kept.contains(row.input.blockID)
+            }
+            let staysWithinTwoPanes = last.rowIDs.allSatisfy { id in
+                requiredBlockIDs.contains(id) || rowsByID[id].map { row in
+                    meetsBand(row, frames: frames, ruleTargets: ruleTargets, blockBottoms: blockBottoms,
+                              clipHeight: clipHeight, panes: 2)
+                } ?? false
+            }
+            if keepsRequiredRows && coversHalfPane && staysWithinTwoPanes { return last }
+        }
+
+        let rowIDs = rows.compactMap { row in
+            let id = row.input.blockID
+            let near = meetsBand(row, frames: frames, ruleTargets: ruleTargets,
+                                 blockBottoms: blockBottoms, clipHeight: clipHeight, panes: 1)
+            return requiredBlockIDs.contains(id) || near ? id : nil
+        }
+        return NotesDecorationRowSelection(rowIDs: rowIDs, blockIDs: blockIDs, blockKinds: blockKinds)
+    }
+
+    /// A rule belongs to the block under it as well as to the row that owns the rule. Its bottom
+    /// can lie below that block's text frame, so the measured bottom takes part in the choice.
+    private nonisolated static func meetsBand(
+        _ row: NotesDecorationRow, frames: [UUID: CGRect], ruleTargets: [UUID: UUID],
+        blockBottoms: [UUID: CGFloat], clipHeight: CGFloat, panes: CGFloat
+    ) -> Bool {
+        let id = row.input.blockID
+        guard let own = frames[id] else { return true }
+        let height = max(0, clipHeight)
+        let lower = -panes * height
+        let upper = height + panes * height
+        func meets(_ frame: CGRect) -> Bool {
+            frame.maxY >= lower && frame.minY <= upper
+        }
+        if meets(own) { return true }
+        guard row.parts.contains(.rule) else { return false }
+        let target = ruleTargets[id] ?? id
+        guard var under = frames[target] else { return true }
+        if let bottom = blockBottoms[target], bottom > under.maxY {
+            under.size.height = bottom - under.minY
+        }
+        return meets(under)
+    }
+}
+
 /// The stable identity of one decoration, independent of where the current geometry puts it.
 struct NotesDecorationKey: Hashable {
     let blockID: UUID

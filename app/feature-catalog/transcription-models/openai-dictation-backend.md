@@ -39,8 +39,8 @@ The "Model" row appears once a key is set and offers the presets from `modelPres
 | `native/sources/native-app/openai-transcription-client.swift` | Shared | line 378: OpenAITranscriptionClient holds the model presets, the default model and the connection test |
 | `native/sources/native-app/hosted-dictation-session.swift` | Shared | line 22: OpenAIHostedDictationSession forwards live audio and reports the backend as `openai-realtime` |
 | `native/sources/native-app/dictation-provider.swift` | Shared | line 12: DictationProvider declares the provider choice labeled "OpenAI" |
-| `native/sources/native-app/controller.swift` | Handler | line 16987: makeSelectedHostedDictationSession builds the OpenAI session for a dictation run |
-| `native/sources/native-app/settings-view.swift` | Handler | line 1159: openAIDictationSettingsRows lays out the "API key", "Model" and "Connection" rows |
+| `native/sources/native-app/controller.swift` | Handler | line 16995: makeSelectedHostedDictationSession builds the OpenAI session for a dictation run |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1164: openAIDictationSettingsRows lays out the "API key", "Model" and "Connection" rows |
 
 ### Validation And Tests
 

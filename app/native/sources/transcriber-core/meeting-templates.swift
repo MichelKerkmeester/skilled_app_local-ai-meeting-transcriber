@@ -15,12 +15,16 @@ package struct CustomMeetingTemplate: Codable, Equatable, Identifiable, Sendable
     /// One line that says what the template is for, shown under its name in Chat's skills menu.
     /// Nil on templates saved before the line existed, which fall back to a generic line.
     package var summary: String?
-    /// Whether the person wrote the template or imported it from a SKILL.md file.
+    /// Whether the person wrote the template, imported it from a SKILL.md file or had the
+    /// command line write it. An older build reads an origin it does not know as none.
     package var origin: Origin?
+    /// When the command line wrote the template, as an ISO 8601 date. Nil for every other origin.
+    package var commandLineCreatedAt: String?
 
     package enum Origin: String, Codable, Sendable {
         case made
         case imported
+        case commandLine
     }
 
     package init(
@@ -30,7 +34,8 @@ package struct CustomMeetingTemplate: Codable, Equatable, Identifiable, Sendable
         icon: String = MeetingTemplates.customIconFallback,
         skeleton: String? = nil,
         summary: String? = nil,
-        origin: Origin? = nil
+        origin: Origin? = nil,
+        commandLineCreatedAt: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -39,6 +44,7 @@ package struct CustomMeetingTemplate: Codable, Equatable, Identifiable, Sendable
         self.skeleton = MeetingTemplateSkeletonValidator.normalized(skeleton)
         self.summary = Self.normalizedSummary(summary)
         self.origin = origin
+        self.commandLineCreatedAt = commandLineCreatedAt
     }
 
     /// A summary is one trimmed line, and an empty one is no summary at all.
@@ -56,6 +62,7 @@ package struct CustomMeetingTemplate: Codable, Equatable, Identifiable, Sendable
         case skeleton
         case summary = "description"
         case origin
+        case commandLineCreatedAt
     }
 
     package init(from decoder: Decoder) throws {
@@ -73,6 +80,7 @@ package struct CustomMeetingTemplate: Codable, Equatable, Identifiable, Sendable
         // origin this build does not know reads as unknown rather than failing the whole list.
         summary = Self.normalizedSummary(try? c.decodeIfPresent(String.self, forKey: .summary))
         origin = (try? c.decodeIfPresent(String.self, forKey: .origin)).flatMap { $0.flatMap(Origin.init(rawValue:)) }
+        commandLineCreatedAt = try? c.decodeIfPresent(String.self, forKey: .commandLineCreatedAt)
     }
 
     package func encode(to encoder: Encoder) throws {
@@ -90,6 +98,22 @@ package struct CustomMeetingTemplate: Codable, Equatable, Identifiable, Sendable
         if let origin {
             try c.encode(origin, forKey: .origin)
         }
+        if let commandLineCreatedAt {
+            try c.encode(commandLineCreatedAt, forKey: .commandLineCreatedAt)
+        }
+    }
+
+    /// The date a command line template was made, in the day and month order the app reads,
+    /// or nil when the stored date cannot be read.
+    package var commandLineDateLabel: String? {
+        guard origin == .commandLine, let commandLineCreatedAt else { return nil }
+        let parser = ISO8601DateFormatter()
+        parser.formatOptions = [.withInternetDateTime]
+        guard let date = parser.date(from: commandLineCreatedAt) else { return nil }
+        let printer = DateFormatter()
+        printer.locale = Locale(identifier: "en_GB")
+        printer.dateFormat = "dd.MM.yyyy"
+        return printer.string(from: date)
     }
 }
 
@@ -569,5 +593,105 @@ package enum MeetingTemplates {
             customTemplates: customTemplates,
             defaultTemplateID: defaultTemplateID
         )
+    }
+}
+
+// MARK: - 6. TEMPLATE APPLY RELAY
+/// The shared contract of one template the command line hands to the running app. It travels
+/// as the settings relay does: the request in a distributed notice, the reply in a file in a
+/// private folder, so the reply never stands in the notice itself.
+package enum TemplateApplyRelay {
+    package static let requestNotification = Notification.Name("com.skilled.transcriber.templateApply.request")
+    package static let payloadKey = "payload"
+
+    /// The folder beside the config where a copy of an old template version stands.
+    package static let backupFolderName = "templates-backups"
+
+    /// The short file name part a template name takes in a backup file.
+    package static func backupSlug(_ name: String) -> String {
+        let folded = name.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }.joined(separator: "-")
+        return folded.isEmpty ? "template" : String(folded.prefix(40))
+    }
+
+    /// The stamp a backup file name takes, so copies of one template never overwrite each other.
+    package static func backupStamp(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyyMMdd-HHmmss"
+        return formatter.string(from: date)
+    }
+
+    /// Writes one copy of a template beside the config and returns where it stands.
+    package static func writeBackup(_ old: CustomMeetingTemplate, beside supportDirectory: URL, now: Date) throws -> String {
+        let folder = supportDirectory.appendingPathComponent(backupFolderName, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent("\(backupSlug(old.name))-\(backupStamp(now)).json")
+        let data = try CustomMeetingTemplateCodec.encode([old])
+        try data.write(to: url, options: .withoutOverwriting)
+        return url.path
+    }
+
+    /// Whether the built-in templates and the person's own templates stand in the page order:
+    /// Meeting and Daily first among the person's own, then the rest in their stored order.
+    package static func libraryOrder(customTemplates: [CustomMeetingTemplate]) -> [CustomMeetingTemplate] {
+        let pinned = ["Meeting", "Daily"]
+        var ordered: [CustomMeetingTemplate] = []
+        for name in pinned {
+            ordered += customTemplates.filter { $0.name == name }
+        }
+        ordered += customTemplates.filter { !pinned.contains($0.name) }
+        return ordered
+    }
+}
+
+/// One template the command line creates or updates in the running app.
+package struct TemplateApplyRequest: Codable, Equatable, Sendable {
+    package var id: String
+    package var action: String
+    package var template: CustomMeetingTemplate
+    package var setDefault: Bool
+    package var replyPath: String
+    /// The support folder the command was asked to change. The app refuses a folder that is not its own.
+    package var supportPath: String
+
+    package init(id: String = UUID().uuidString, action: String, template: CustomMeetingTemplate,
+                setDefault: Bool, replyPath: String, supportPath: String) {
+        self.id = id
+        self.action = action
+        self.template = template
+        self.setDefault = setDefault
+        self.replyPath = replyPath
+        self.supportPath = supportPath
+    }
+
+    package func userInfo() throws -> [String: String] {
+        let data = try JSONEncoder().encode(self)
+        return [TemplateApplyRelay.payloadKey: String(decoding: data, as: UTF8.self)]
+    }
+
+    package static func decode(userInfo: [AnyHashable: Any]?) -> TemplateApplyRequest? {
+        guard let text = userInfo?[TemplateApplyRelay.payloadKey] as? String else { return nil }
+        return try? JSONDecoder().decode(TemplateApplyRequest.self, from: Data(text.utf8))
+    }
+}
+
+/// The answer of the running app to one relayed template.
+package struct TemplateApplyReply: Codable, Equatable, Sendable {
+    package var id: String
+    package var ok: Bool
+    package var templateID: String?
+    package var backupPath: String?
+    package var message: String?
+    package var fix: String?
+
+    package init(id: String, ok: Bool, templateID: String? = nil, backupPath: String? = nil,
+                message: String? = nil, fix: String? = nil) {
+        self.id = id
+        self.ok = ok
+        self.templateID = templateID
+        self.backupPath = backupPath
+        self.message = message
+        self.fix = fix
     }
 }

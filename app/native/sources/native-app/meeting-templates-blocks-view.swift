@@ -45,6 +45,14 @@ enum TemplateBlocksMetrics {
     /// grip and the name share one middle line.
     static let gripHeight: CGFloat = 20
     static let tagChipHeight: CGFloat = TranscriberControlSize.compact.height
+    /// How far the plate of a block stands left of the instructions edge, into the column
+    /// inset, so its grip hangs in the margin and its icon stands one step in.
+    static let plateHang: CGFloat = TranscriberStep.space16
+    /// Where the block icons stand from the instructions edge, in unzoomed points.
+    static let iconEdge: CGFloat = TranscriberStep.space20
+    /// Where headings, instruction words, samples and the head of the note stand from
+    /// the instructions edge, in unzoomed points, so every column of text shares one edge.
+    static let textEdge: CGFloat = TranscriberStep.space32 + TranscriberStep.space8
     /// The room between the example head and the meeting title under it.
     static let exampleTitleGap: CGFloat = TranscriberStep.space8
     /// The room between the meeting title block and the first example section.
@@ -100,39 +108,37 @@ enum TemplateBlockExampleChoice: Equatable, Hashable, Sendable {
 
 // MARK: - 4. WORKSPACE STATE
 /// The transient state of the block workspace that the page bar and its keys also reach: the
-/// hint on a block, the drag in flight and the card the caret chose. Frame maps stay in view
+/// drag in flight and the card the caret chose. Frame maps stay in view
 /// state, because they change with layout rather than with the person.
 @Observable
 final class TemplateBlocksWorkspaceState {
-    var hintKind: TemplateBlockKind?
-    var dragKind: TemplateBlockKind?
     var dragCardIndex: Int?
     var dragTranslation: CGSize = .zero
     var dragOrigin: CGPoint = .zero
     var dragInsertionIndex: Int?
     var dragCancelled = false
     var chosenBlockIndex: Int?
+    /// The block the pointer stands on, whose plate and actions show.
+    var hoveredBlockIndex: Int?
+    /// Where the insert menu between blocks stands open, by the block it precedes.
+    var openInsertIndex: Int?
+    /// The insert menu row a picture holds selected, by its action id, or nil for the first.
+    var insertMenuSelectedID: String?
     /// True while the example stands in the editor place on a folded page.
     var showsFoldedExample = false
 
-    var isDraggingPaletteBlock: Bool { dragKind != nil }
-    var isDraggingBlock: Bool { dragKind != nil || dragCardIndex != nil }
-
-    /// The section the example marks as new while a kind is dragged in, if it stands somewhere.
-    var insertedSection: (index: Int, kind: TemplateBlockKind)? {
-        guard let dragKind, let dragInsertionIndex else { return nil }
-        return (dragInsertionIndex, dragKind)
-    }
+    var isDraggingBlock: Bool { dragCardIndex != nil }
 
     func reset() {
-        hintKind = nil
-        dragKind = nil
         dragCardIndex = nil
         dragTranslation = .zero
         dragOrigin = .zero
         dragInsertionIndex = nil
         dragCancelled = false
         chosenBlockIndex = nil
+        hoveredBlockIndex = nil
+        openInsertIndex = nil
+        insertMenuSelectedID = nil
         showsFoldedExample = false
     }
 
@@ -143,7 +149,6 @@ final class TemplateBlocksWorkspaceState {
     }
 
     func endDrag() {
-        dragKind = nil
         dragCardIndex = nil
         dragTranslation = .zero
         dragOrigin = .zero
@@ -164,19 +169,108 @@ enum TemplateBlocksLogic {
         var showsExampleInline: Bool
     }
 
-    /// Three panels from the two column breakpoint. Under it the example folds behind its
-    /// button, and under the small breakpoint the block list folds into Add a block as well.
+    /// The editor and the example stand from the two column breakpoint. Under it the
+    /// example folds behind its button. Blocks are added from the menus between them, so
+    /// no palette panel stands beside the editor.
     static func panels(width: CGFloat, mode: TemplateBlocksMode,
                        factor: CGFloat = TranscriberTheme.zoom.factor) -> Panels {
         let threePanels = !TranscriberPageGrid.isBelow(TranscriberPageGrid.twoColumnBreakpoint,
                                                        width: width, factor: factor)
-        let paletteRoom = !TranscriberPageGrid.isBelow(520, width: width, factor: factor)
-        return Panels(showsPalette: mode == .blocks && paletteRoom,
+        return Panels(showsPalette: false,
                       showsExampleInline: threePanels)
+    }
+
+    /// The plain words a block body shows in Blocks. A line that holds only a code becomes
+    /// the guidance words of the kind that code fills, since codes stand in Text only. An
+    /// unknown code stays as written, so nothing is hidden that Text would not explain.
+    static func displayText(body: String, heading: String) -> String {
+        TemplateBlockDocument.bodyLines(TemplateBlockDocument.displayBody(body)).map { line in
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            guard trimmed.hasPrefix("{{"), trimmed.hasSuffix("}}"), !trimmed.contains(" ") else { return line }
+            let token = String(trimmed.dropFirst(2).dropLast(2))
+            let kind: TemplateBlockKind
+            switch token {
+            case "summary": kind = .summary
+            case "action_items": kind = .actionItems
+            case "decisions": kind = .decisions
+            default:
+                if let byHeading = TemplateBlockKind.kind(forHeading: heading) {
+                    return TemplateBlockDocument.displayBody(byHeading.guidanceLine)
+                }
+                return line
+            }
+            return TemplateBlockDocument.displayBody(kind.guidanceLine)
+        }.joined(separator: "\n")
+    }
+
+    /// The invented sample lines a block shows in its real form under its words, or nil for
+    /// a heading of its own, which has no sample to borrow.
+    static func sampleLines(forHeading heading: String) -> [String]? {
+        guard let kind = TemplateBlockKind.kind(forHeading: heading) else { return nil }
+        return MeetingTemplateSkeleton.inventedLines(for: kind)
+    }
+
+    /// The body lines of `displayed` written in one form, with the marker of that form on
+    /// every written line and the breaks of the stored body between them.
+    static func bodyWithForm(displayed: String, format: TemplateBlockFormat, lineBreak: String) -> String {
+        TemplateBlockDocument.bodyLines(displayed).map { line in
+            var text = line
+            for marker in ["- [ ] ", "- [x] ", "- [X] ", "- "] where text.hasPrefix(marker) {
+                text = String(text.dropFirst(marker.count))
+                break
+            }
+            guard !text.trimmingCharacters(in: .whitespaces).isEmpty, let marker = format.marker else { return text }
+            return marker + text
+        }.joined(separator: lineBreak)
+    }
+
+    /// The app-filled chips the lead part of a layout carries, in the order its lines stand.
+    static func topChips(in lead: String) -> [MeetingTemplatePlaceholder] {
+        var chips: [MeetingTemplatePlaceholder] = []
+        for rawLine in TemplateBlockDocument.bodyLines(lead) {
+            let line = rawLine.trimmingCharacters(in: .whitespaces)
+            for placeholder in MeetingTemplatePlaceholder.appFilled where line.contains(placeholder.token) {
+                let rest = line.replacingOccurrences(of: placeholder.token, with: "")
+                    .trimmingCharacters(in: CharacterSet(charactersIn: "#: "))
+                if rest.isEmpty || rest.lowercased() == placeholder.rawValue || rest == "Attendees" {
+                    if !chips.contains(placeholder) { chips.append(placeholder) }
+                }
+            }
+        }
+        return chips
+    }
+
+    /// The lead lines that are not chip lines, with each code read as its place in the note.
+    static func topLiteralLines(in lead: String) -> [String] {
+        TemplateBlockDocument.bodyLines(lead).compactMap { rawLine in
+            let line = rawLine.trimmingCharacters(in: .whitespaces)
+            if line.isEmpty { return nil }
+            for placeholder in MeetingTemplatePlaceholder.appFilled where line.contains(placeholder.token) {
+                let rest = line.replacingOccurrences(of: placeholder.token, with: "")
+                    .trimmingCharacters(in: CharacterSet(charactersIn: "#: "))
+                if rest.isEmpty || rest.lowercased() == placeholder.rawValue || rest == "Attendees" {
+                    return nil
+                }
+            }
+            var text = line
+            for placeholder in MeetingTemplatePlaceholder.appFilled {
+                text = text.replacingOccurrences(of: placeholder.token, with: placeholder.rawValue)
+            }
+            return text
+        }
     }
 
     static func blockCountText(_ count: Int) -> String {
         count == 1 ? "1 block" : "\(count) blocks"
+    }
+
+    /// The name a form shows: the three forms a block body can take.
+    static func formTitle(_ format: TemplateBlockFormat) -> String {
+        switch format {
+        case .tasks: return "Checklist"
+        case .bullets: return "Bullets"
+        case .plain: return "Text"
+        }
     }
 
     /// Whether the draft's blocks come from its layout, which needs a layout worth the name.
@@ -215,9 +309,12 @@ enum TemplateBlocksLogic {
         AccessibilityNotification.Announcement(message).post()
     }
 
+    /// The one icon table a block and its insert menu row share, so a kind never wears one
+    /// glyph on its block and another in the menu.
     static func icon(for kind: TemplateBlockKind) -> TranscriberPhosphorName {
         switch kind {
-        case .summary: return .fileText
+        case .summary: return .textAlignLeft
+        case .actionItems: return .listChecks
         case .decisions: return .checkSquare
         case .questions: return .chatCircleDots
         case .quotes: return .quotes
@@ -226,6 +323,56 @@ enum TemplateBlocksLogic {
         case .timeline: return .clock
         }
     }
+
+    /// The stored symbol name that draws the same glyph in a menu row as the block wears.
+    static func symbol(for kind: TemplateBlockKind) -> String {
+        switch kind {
+        case .summary: return "text.alignleft"
+        case .actionItems: return "checklist"
+        case .decisions: return "checkmark.square"
+        case .questions: return "bubble.left"
+        case .quotes: return "quote.bubble"
+        case .numbers: return "chart.bar"
+        case .perPerson: return "person.2"
+        case .timeline: return "clock"
+        }
+    }
+
+    /// The words that stand outside the sections of a stored text, before its first heading.
+    /// Blocks shows only these as the instructions for the whole note, and the blocks show
+    /// the rest, so no section stands twice and the stored text keeps every byte in Text.
+    static func instructionsLead(in text: String) -> String {
+        TemplateBlockDocument(source: text).leadText
+    }
+
+    /// The stored text with its lead part replaced by the shown words, keeping the breaks
+    /// the lead stands with and every byte after it.
+    static func replacingInstructionsLead(in text: String, with shown: String) -> String {
+        let document = TemplateBlockDocument(source: text)
+        let core = withoutTrailingBreaks(shown)
+        var written = core + trailingBreakRun(of: document.leadText)
+        // A lead typed where none stood ends with a break, so the first heading
+        // after it still stands on its own line.
+        if !core.isEmpty, written == core, document.leadRange.upperBound < text.endIndex {
+            written += document.lineBreak
+        }
+        return document.source.replacingCharacters(in: document.leadRange, with: written)
+    }
+
+    /// The length the closing sentence of a shown body reads, or nil when its closing
+    /// words are none of the sentences a length writes.
+    static func length(ofDisplayedBody body: String) -> TemplateBlockLength? {
+        TemplateBlockLength.recognized(in: body)
+    }
+
+    /// The shown body with its closing sentence rewritten for a length. A body whose
+    /// closing words differ comes back untouched, so the menu never rewrites them.
+    static func bodyWithLength(displayed: String, length: TemplateBlockLength) -> String {
+        length.applying(to: displayed)
+    }
+
+    /// The faint line a heading of its own shows, since no sample of its kind stands for it.
+    static let genericSampleLine = "A point from the meeting, in its own words."
 
     // MARK: Example sections
 
@@ -240,10 +387,7 @@ enum TemplateBlocksLogic {
         let id: String
         let heading: String
         let lines: [ExampleLine]
-        let isNew: Bool
-        /// The block this section reads, or nil for the section a drag previews. The panel
-        /// plates the section of the card the caret chose, so a person sees which block
-        /// writes which part.
+        /// The block this section reads.
         let blockIndex: Int?
     }
 
@@ -300,26 +444,18 @@ enum TemplateBlocksLogic {
     /// The sections of the example for the blocks of `source`, level with their cards. A saved
     /// meeting contributes the lines under a heading of the same name. An invented meeting
     /// contributes its sample lines for the kinds, the filled layout lines for its own headings,
-    /// and the model line where neither stands. A kind dragged in stands at its place as new.
+    /// and the model line where neither stands.
     static func exampleSections(
         source: String,
         choice: TemplateBlockExampleChoice,
-        savedNotes: String?,
-        inserted: (index: Int, kind: TemplateBlockKind)?
+        savedNotes: String?
     ) -> [ExampleSection] {
         let document = TemplateBlockDocument(source: source)
         var sections: [ExampleSection] = []
-        func addSection(heading: String, lines: [ExampleLine], isNew: Bool = false,
-                        blockIndex: Int? = nil) {
+        func addSection(heading: String, lines: [ExampleLine], blockIndex: Int? = nil) {
             sections.append(ExampleSection(id: "\(sections.count)-\(heading)",
-                                           heading: heading, lines: lines, isNew: isNew,
+                                           heading: heading, lines: lines,
                                            blockIndex: blockIndex))
-        }
-        func addInsertedIfDue(before index: Int) {
-            guard let inserted, inserted.index == index else { return }
-            addSection(heading: inserted.kind.title,
-                       lines: exampleLines(MeetingTemplateSkeleton.inventedLines(for: inserted.kind)),
-                       isNew: true)
         }
         let savedSections: [String: [ExampleLine]]
         if case .saved = choice, let savedNotes {
@@ -341,7 +477,6 @@ enum TemplateBlocksLogic {
             fixture = MeetingTemplateSkeleton.defaultFixture
         }
         for (index, block) in document.blocks.enumerated() {
-            addInsertedIfDue(before: index)
             let body = block.body(in: source)
             let lines: [ExampleLine]
             switch choice {
@@ -356,9 +491,12 @@ enum TemplateBlocksLogic {
                 if let invented = inventedLines(forHeading: block.title) {
                     lines = exampleLines(invented)
                 } else {
+                    // A filled placeholder can hold several tasks, so its lines stand
+                    // apart again before each one reads as a row of its own.
                     let filled = TemplateBlockDocument.bodyLines(body)
                         .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
                         .map { MeetingTemplateSkeleton.preview(skeleton: $0, fixture: fixture) }
+                        .flatMap { TemplateBlockDocument.bodyLines($0) }
                     let filledLines = exampleLines(filled)
                     lines = filledLines.isEmpty
                         ? [.note(MeetingTemplateSkeleton.modelWritesLine)]
@@ -366,9 +504,6 @@ enum TemplateBlocksLogic {
                 }
             }
             addSection(heading: block.title, lines: lines, blockIndex: index)
-        }
-        if let inserted, inserted.index >= document.blocks.count {
-            addInsertedIfDue(before: document.blocks.count)
         }
         return sections
     }
@@ -564,6 +699,8 @@ struct TemplateBlocksWorkspace: View {
     /// The notes of the chosen saved meeting, read for this choice alone. The saved
     /// list carries only the words its menu shows.
     var chosenMeeting: TemplateBlockExampleMeeting? = nil
+    /// True in a picture that holds the pointer over the head of the note.
+    var pictureTopHovered = false
     var state: TemplateBlocksWorkspaceState
     /// The chosen widths of the block list and the example in unzoomed points, held by the
     /// page. Nil follows the fluid standard, so a missing or broken stored width never
@@ -590,7 +727,6 @@ struct TemplateBlocksWorkspace: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var cardFrames: [Int: CGRect] = [:]
-    @State private var rowFrames: [TemplateBlockKind: CGRect] = [:]
     @State private var editorFrame: CGRect = .zero
     @State private var workspaceOrigin: CGPoint = .zero
     /// The height of the scrolling area, so the example surface fills the window height
@@ -623,29 +759,6 @@ struct TemplateBlocksWorkspace: View {
         TemplatePanelLayout.drawnWidth(unzoomed, factor: factor)
     }
 
-    /// The edge between the block list and the editor. A pull moves the block list and the
-    /// editor and stops where the editor keeps its least width.
-    private func blocksDivider(_ fit: TemplatePanelLayout.Widths) -> some View {
-        let page = pageWidth / factor
-        return TranscriberPanelWidthDivider(
-            value: drawn(fit.blocks),
-            minimum: drawn(TemplatePanelLayout.blocksLeast),
-            maximum: drawn(TemplatePanelLayout.blocksMaximum(pageWidth: pageWidth, example: fit.example, factor: factor)),
-            standard: drawn(TemplatePanelLayout.standardBlocks(pageUnzoomed: page)),
-            side: .leading,
-            label: "Blocks panel width",
-            previewValue: previewBlocksWidth == nil ? nil : drawn(fit.blocks),
-            heldLabel: { shown in
-                TemplatePanelLayout.blocksReadout(blocks: shown / factor,
-                                                  editor: page - shown / factor - fit.example)
-            },
-            previewHeldY: previewHeldY.map { rem($0) },
-            onPreview: { onPreviewBlocksWidth($0.map { $0 / factor }) },
-            onCommit: { onCommitBlocksWidth($0 / factor) },
-            onReset: onResetBlocksWidth)
-            .frame(maxHeight: .infinity)
-    }
-
     /// The edge between the editor and the example. A pull moves the example and the editor
     /// and stops where the editor keeps its least width.
     private func exampleDivider(_ fit: TemplatePanelLayout.Widths) -> some View {
@@ -671,37 +784,6 @@ struct TemplateBlocksWorkspace: View {
 
     var body: some View {
         let content = HStack(alignment: .top, spacing: 0) {
-            if panels.showsPalette {
-                TemplateBlocksPalette(
-                    hasLayout: hasLayout,
-                    isReadOnly: isReadOnly,
-                    state: state,
-                    rowFrames: $rowFrames,
-                    onInsertAfterChosen: insertKindAfterChosen,
-                    onInsertBlankAfterChosen: { insertTextAfterChosen(TemplateBlockKind.blankBlockText(lineBreak: document.lineBreak)) },
-                    onTag: insertTag,
-                    onDragChanged: updatePaletteDrag,
-                    onDragEnded: endPaletteDrag
-                )
-                .equatable()
-                .frame(width: drawn(fit.blocks))
-                .background(TranscriberTheme.backgroundDeep)
-                // The boundary rule stands inside the width the fit names, at the trailing edge
-                // of the list panel, so the three widths still add up to the page.
-                .overlay(alignment: .trailing) {
-                    Rectangle()
-                        .fill(TranscriberTheme.listHairline)
-                        .frame(width: TranscriberTheme.hairline)
-                        .frame(maxHeight: .infinity)
-                        .allowsHitTesting(false)
-                }
-                // The edge stands on the boundary of the panels, so its grip zone takes
-                // no width from the fit the readouts name.
-                .overlay(alignment: .trailing) {
-                    blocksDivider(fit)
-                        .offset(x: rem(TranscriberPaneDividerMetrics.verticalEdgeWidth) / 2)
-                }
-            }
             ScrollView {
                 HStack(alignment: .top, spacing: 0) {
                     if showsFoldedExample {
@@ -718,8 +800,10 @@ struct TemplateBlocksWorkspace: View {
                             editorFrame: $editorFrame,
                             onRemoveBlock: onRemoveBlock,
                             onInsertAfterChosen: insertTextAfterChosen,
+                            onInsertAt: insertText(at:text:),
                             onDragChanged: updateCardDrag,
-                            onDragEnded: endCardDrag
+                            onDragEnded: endCardDrag,
+                            pictureTopHovered: pictureTopHovered
                         )
                         .frame(maxWidth: panels.showsExampleInline
                                ? rem(TranscriberPageGrid.readingColumn) : .infinity,
@@ -772,14 +856,6 @@ struct TemplateBlocksWorkspace: View {
 
         ZStack(alignment: .topLeading) {
             content
-            if let kind = state.hintKind, let frame = rowFrames[kind], panels.showsPalette {
-                hintCard(kind)
-                    .position(x: frame.maxX - workspaceOrigin.x + rem(TemplateBlocksMetrics.hintWidth) / 2
-                              + TranscriberTheme.spacing20 + TranscriberTheme.spacing4,
-                              y: frame.minY - workspaceOrigin.y + rem(TranscriberControlSize.regular.height) / 2
-                              + rem(TemplateBlocksMetrics.hintCenterOffset))
-                    .zIndex(3)
-            }
             if state.isDraggingBlock {
                 dragGhost
                     .position(x: state.dragOrigin.x + state.dragTranslation.width - workspaceOrigin.x,
@@ -801,55 +877,19 @@ struct TemplateBlocksWorkspace: View {
             savedMeetings: savedMeetings,
             overrideMeeting: exampleOverride,
             chosenMeeting: chosenMeeting,
-            inserted: state.insertedSection,
             chosenBlockIndex: state.chosenBlockIndex,
             onChoice: { exampleChoice = $0 }
         )
     }
 
-    private func hintCard(_ kind: TemplateBlockKind) -> some View {
-        ZStack(alignment: .leading) {
-            // The arrow on the left edge, half behind the card, pointing at the block row.
-            Rectangle()
-                .fill(TranscriberTheme.backgroundRaised)
-                .overlay {
-                    Rectangle()
-                        .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-                }
-                .frame(width: TranscriberTheme.spacing10, height: TranscriberTheme.spacing10)
-                .rotationEffect(.degrees(45))
-                .offset(x: -TranscriberTheme.spacing5)
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                Text(kind.title)
-                    .font(TranscriberTheme.calloutSemibold())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                Text(kind.hint)
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(TranscriberTheme.spacing12)
-            .frame(width: rem(TemplateBlocksMetrics.hintWidth), alignment: .leading)
-            .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-            .overlay {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(kind.title). \(kind.hint)")
-    }
-
     @ViewBuilder
     private var dragGhost: some View {
-        let kindTitle = state.dragKind?.title
-            ?? state.dragCardIndex.flatMap { document.blocks.indices.contains($0) ? document.blocks[$0].title : nil }
-            ?? ""
-        let kind = state.dragKind
-            ?? state.dragCardIndex.flatMap {
-                document.blocks.indices.contains($0)
-                    ? TemplateBlockKind.kind(forHeading: document.blocks[$0].title) : nil
-            }
+        let kindTitle = state.dragCardIndex
+            .flatMap { document.blocks.indices.contains($0) ? document.blocks[$0].title : nil } ?? ""
+        let kind = state.dragCardIndex.flatMap {
+            document.blocks.indices.contains($0)
+                ? TemplateBlockKind.kind(forHeading: document.blocks[$0].title) : nil
+        }
         HStack(spacing: TranscriberTheme.spacing8) {
             TranscriberGripDots()
                 .foregroundStyle(TranscriberTheme.textSecondary)
@@ -877,31 +917,17 @@ struct TemplateBlocksWorkspace: View {
     // MARK: Insertions
 
     private func insertTextAfterChosen(_ text: String) {
+        let index = TemplateBlocksLogic.returnInsertIndex(chosen: state.chosenBlockIndex, count: document.blocks.count)
+        insertText(at: index, text: text)
+    }
+
+    /// Inserts one block text before the block at `index`, or at the end, and chooses it.
+    private func insertText(at index: Int, text: String) {
         guard !isReadOnly else { return }
-        let count = document.blocks.count
-        let index = TemplateBlocksLogic.returnInsertIndex(chosen: state.chosenBlockIndex, count: count)
         withAnimation(TranscriberMotion.animation(.easeOut(duration: TemplateBlocksMetrics.moveDuration), reduceMotion: reduceMotion)) {
             source = document.insertingBlock(text, at: index)
         }
         state.chosenBlockIndex = index
-    }
-
-    private func insertKindAfterChosen(_ kind: TemplateBlockKind) {
-        insertTextAfterChosen(kind.blockText(lineBreak: document.lineBreak))
-    }
-
-    /// A filled tag goes into the card the caret chose in a layout, at the end of its body on a
-    /// line of its own. Without a chosen card it ends the lead part.
-    private func insertTag(_ token: String) {
-        guard !isReadOnly, hasLayout else { return }
-        if let chosen = state.chosenBlockIndex, document.blocks.indices.contains(chosen) {
-            source = document.insertingToken(token, atBlock: chosen)
-        } else {
-            var text = document.leadText
-            if !text.isEmpty, !text.hasSuffix("\n") { text += document.lineBreak }
-            text += token
-            source = source.replacingCharacters(in: document.leadRange, with: text)
-        }
     }
 
     // MARK: Drag
@@ -909,7 +935,6 @@ struct TemplateBlocksWorkspace: View {
     private func updateDrag(translation: CGSize, origin: CGPoint) {
         guard !state.dragCancelled else { return }
         state.dragTranslation = translation
-        state.hintKind = nil
         let pointer = CGPoint(x: origin.x + translation.width, y: origin.y + translation.height)
         guard editorFrame.contains(pointer) else {
             state.dragInsertionIndex = nil
@@ -919,34 +944,11 @@ struct TemplateBlocksWorkspace: View {
             pointerY: pointer.y, cardFrames: cardFrames, count: document.blocks.count)
     }
 
-    private func updatePaletteDrag(kind: TemplateBlockKind, translation: CGSize) {
-        guard let frame = rowFrames[kind] else { return }
-        if state.dragKind != kind {
-            state.dragKind = kind
-            state.dragCardIndex = nil
-            state.dragOrigin = CGPoint(x: frame.midX, y: frame.midY)
-            state.dragCancelled = false
-        }
-        updateDrag(translation: translation, origin: state.dragOrigin)
-    }
-
-    private func endPaletteDrag(kind: TemplateBlockKind, translation: CGSize) {
-        updatePaletteDrag(kind: kind, translation: translation)
-        defer { state.endDrag() }
-        guard !state.dragCancelled, state.dragKind == kind,
-              let index = state.dragInsertionIndex else { return }
-        withAnimation(TranscriberMotion.animation(.easeOut(duration: TemplateBlocksMetrics.moveDuration), reduceMotion: reduceMotion)) {
-            source = document.insertingBlock(kind.blockText(lineBreak: document.lineBreak), at: index)
-        }
-        state.chosenBlockIndex = index
-    }
-
     private func updateCardDrag(index: Int, translation: CGSize) {
         guard let frame = cardFrames[index] else { return }
         if state.dragCardIndex != index {
             state.dragCardIndex = index
-            state.dragKind = nil
-            state.dragOrigin = CGPoint(x: frame.minX + rem(TemplateBlocksMetrics.gripWidth) / 2, y: frame.midY)
+            state.dragOrigin = CGPoint(x: frame.minX + TranscriberTheme.spacing12 + rem(TemplateBlocksMetrics.gripWidth) / 2, y: frame.midY)
             state.dragCancelled = false
         }
         updateDrag(translation: translation, origin: state.dragOrigin)
@@ -970,168 +972,7 @@ struct TemplateBlocksWorkspace: View {
     }
 }
 
-// MARK: - 8. PALETTE
-/// The block list at the left of the workspace. A row adds its kind after the chosen card on a
-/// click or Return, and drags it anywhere in the editor. While its kind is being dragged the
-/// row stands dashed and dim where it began.
-struct TemplateBlocksPalette: View, Equatable {
-    var hasLayout: Bool
-    var isReadOnly: Bool
-    var state: TemplateBlocksWorkspaceState
-    @Binding var rowFrames: [TemplateBlockKind: CGRect]
-    var onInsertAfterChosen: (TemplateBlockKind) -> Void
-    var onInsertBlankAfterChosen: () -> Void
-    var onTag: (String) -> Void
-    var onDragChanged: (TemplateBlockKind, CGSize) -> Void
-    var onDragEnded: (TemplateBlockKind, CGSize) -> Void
-
-    /// Two lists are the same while the page draws them the same, so a pull of the other
-    /// edge leaves this list standing without a new layout. The bindings and the callbacks
-    /// reach the same workspace either way and take no part in the comparison.
-    static func == (lhs: TemplateBlocksPalette, rhs: TemplateBlocksPalette) -> Bool {
-        lhs.hasLayout == rhs.hasLayout
-            && lhs.isReadOnly == rhs.isReadOnly
-            && lhs.state === rhs.state
-            && lhs.state.dragKind == rhs.state.dragKind
-            && lhs.state.hintKind == rhs.state.hintKind
-    }
-    @FocusState private var focusedKind: TemplateBlockKind?
-    @State private var codeGaveFocus = false
-    @AccessibilityFocusState private var axFocused: Bool
-    @State private var hoveredKind: TemplateBlockKind?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-            Text("Blocks")
-                .font(TranscriberTheme.calloutSemibold())
-                .foregroundStyle(TranscriberTheme.textPrimary)
-            VStack(alignment: .leading, spacing: rem(TemplateBlocksMetrics.paletteRowGap)) {
-                ForEach(TemplateBlockKind.allCases, id: \.self) { kind in
-                    kindRow(kind)
-                }
-            }
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                Text("Filled by the app")
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                HStack(spacing: TranscriberTheme.spacing6) {
-                    tagChip(label: "title", token: "{{title}}")
-                    tagChip(label: "date", token: "{{date}}")
-                    tagChip(label: "people", token: "{{attendees}}")
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, TranscriberTheme.spacing20)
-        .padding(.top, TranscriberTheme.spacing16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .opacity(isReadOnly ? TemplateBlocksMetrics.dimmedOpacity : 1)
-        .onChange(of: focusedKind) { _, kind in
-            if let kind { state.hintKind = kind }
-        }
-    }
-
-    private func isSource(_ kind: TemplateBlockKind) -> Bool {
-        state.dragKind == kind
-    }
-
-    private func kindRow(_ kind: TemplateBlockKind) -> some View {
-        let source = isSource(kind)
-        let hovered = !source && (hoveredKind == kind || state.hintKind == kind || focusedKind == kind)
-        return Button {
-            codeGaveFocus = true
-            onInsertAfterChosen(kind)
-        } label: {
-            HStack(spacing: TranscriberTheme.spacing8) {
-                TranscriberGripDots()
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .dragHandCursor(isDragging: .constant(source), isVisible: true)
-                TranscriberIcon(TemplateBlocksLogic.icon(for: kind), size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(source ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary)
-                Text(kind.title)
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(source ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, TranscriberTheme.spacing8)
-            .frame(height: rem(TemplateBlocksMetrics.paletteRowHeight))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                source ? Color.clear : hovered ? TranscriberTheme.backgroundHover : TranscriberTheme.backgroundRaised,
-                in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-            .overlay {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .strokeBorder(
-                        source ? TranscriberTheme.textTertiary
-                        : hovered ? TranscriberTheme.borderStrong : TranscriberTheme.surfaceBorder,
-                        style: StrokeStyle(lineWidth: TranscriberTheme.hairline,
-                                           dash: source ? [4] : []))
-            }
-            .opacity(source ? TemplateBlocksMetrics.dimmedOpacity : 1)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.transcriber(.quiet, size: .regular))
-        .disabled(isReadOnly)
-        .accessibilityFocused($axFocused)
-        .transcriberPersonGivenFocus(isFocused: focusedKind == kind,
-                                     clearFocus: { focusedKind = nil }, axFocused: { axFocused },
-                                     codeGaveFocus: $codeGaveFocus)
-        .focused($focusedKind, equals: kind)
-        .help(kind.hint)
-        .accessibilityLabel("\(kind.title). \(kind.hint)")
-        .accessibilityHint("Drag into the template, or press Return to add it after the chosen block")
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 5, coordinateSpace: .global)
-                .onChanged { value in
-                    guard !isReadOnly else { return }
-                    onDragChanged(kind, value.translation)
-                }
-                .onEnded { value in
-                    guard !isReadOnly else { return }
-                    onDragEnded(kind, value.translation)
-                })
-        .onHover { hovering in
-            hoveredKind = hovering ? kind : nil
-            if hovering {
-                state.hintKind = kind
-            } else if state.hintKind == kind {
-                state.hintKind = nil
-            }
-        }
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
-            rowFrames[kind] = frame
-        }
-        .accessibilityHidden(false)
-    }
-
-    private func tagChip(label: String, token: String) -> some View {
-        Button {
-            onTag(token)
-        } label: {
-            Text(label)
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(hasLayout ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
-                .padding(.horizontal, TranscriberTheme.spacing6)
-                .frame(height: rem(TemplateBlocksMetrics.tagChipHeight))
-                .background(TranscriberTheme.backgroundRaised,
-                            in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-                .overlay {
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                        .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-                }
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.transcriber(.quiet, size: .compact, shape: .rounded(TranscriberTheme.cornerSmall), usesDefaultHeight: false))
-        .disabled(!hasLayout || isReadOnly)
-        .opacity(hasLayout ? 1 : TemplateBlocksMetrics.dimmedOpacity)
-        .help(hasLayout ? "Insert \(token)" : "The app fills this only in a layout.")
-        .accessibilityLabel("Insert \(label)")
-        .accessibilityHint(hasLayout ? "Inserts \(token) in the chosen block" : "Available in a template with a layout")
-    }
-}
-
-// MARK: - 9. CARDS COLUMN
+// MARK: - 8. CARDS COLUMN
 /// A plain multiline editor whose text starts at its frame edge. The text view takes no
 /// container inset and no line fragment padding, so its first line starts where a heading
 /// beside it starts, at rest and while a person types. The caller sets the height, at one
@@ -1383,12 +1224,19 @@ struct TemplateBlockCardsColumn: View {
     @Binding var editorFrame: CGRect
     var onRemoveBlock: (String, Bool) -> Void
     var onInsertAfterChosen: (String) -> Void
+    var onInsertAt: (Int, String) -> Void = { _, _ in }
     var onDragChanged: (Int, CGSize) -> Void
     var onDragEnded: (Int, CGSize) -> Void
+    /// True in a picture that holds the pointer over the head of the note.
+    var pictureTopHovered = false
     @FocusState private var focusedCard: Int?
     @FocusState private var gripFocus: Int?
     @FocusState private var wholeNoteFocused: Bool
     @State private var wholeNoteHovered = false
+    @State private var hoveredInsertIndex: Int?
+    @State private var topEditing = false
+    @State private var topFocused = false
+    @State private var topHovered = false
     @State private var wholeNoteTrailingBreaks = 0
     @State private var topCardTrailingBreaks = 0
     @State private var cardTrailingBreaks: [Int: Int] = [:]
@@ -1405,12 +1253,33 @@ struct TemplateBlockCardsColumn: View {
         hasLayout && !document.leadText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    /// The width a card body wraps in: the column less its side padding, the card inset
-    /// and the room under the heading name where a grip stands.
+    /// Where the detail words of a block stand inside its plate: past the grip slot, the
+    /// icon and the room between them, so they share the text edge of the headings.
+    private var detailLeading: CGFloat {
+        rem(TemplateBlocksMetrics.gripWidth) + TranscriberTheme.spacing8
+            + TranscriberTheme.glyphMedium + TranscriberTheme.spacing4
+    }
+
+    /// The words that stand outside the sections, in the text Blocks shows as instructions.
+    /// A layout decides the blocks, so the instructions are the lead of the prompt. Without
+    /// one they are the lead of the stored text itself.
+    private var instructionsLeadText: String {
+        TemplateBlocksLogic.instructionsLead(in: hasLayout ? prompt : source)
+    }
+
+    private var instructionsLeadIsEmpty: Bool {
+        instructionsLeadText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// The width a block body wraps in: the column less the room before its text edge,
+    /// the room after it to the plate edge, and the padding inside the field while the
+    /// block is chosen.
     private var cardBodyWidth: CGFloat {
-        let gripRoom = isReadOnly ? 0 : rem(TemplateBlocksMetrics.gripWidth) + TranscriberTheme.spacing8
-        return measuredWidth - TranscriberTheme.spacing20 * 2 - TranscriberTheme.spacing10 * 2
-            - gripRoom
+        let leftToText = TranscriberTheme.spacing20 - rem(TemplateBlocksMetrics.plateHang)
+            + TranscriberTheme.spacing12 + detailLeading
+        let rightFromText = rem(TemplateBlocksMetrics.plateHang) + TranscriberTheme.spacing20
+            + TranscriberTheme.spacing12
+        return measuredWidth - leftToText - rightFromText - TranscriberTheme.spacing8 * 2
     }
 
     /// The width the whole note text wraps in. The text stands under its heading with no
@@ -1419,48 +1288,67 @@ struct TemplateBlockCardsColumn: View {
         measuredWidth - TranscriberTheme.spacing20 * 2
     }
 
-    /// The width the top card body wraps in, inside its wider card inset.
+    /// The width the top of the note wraps in, at the text edge inside the column padding.
     private var topCardBodyWidth: CGFloat {
-        measuredWidth - TranscriberTheme.spacing20 * 2 - TranscriberTheme.spacing12 * 2
+        measuredWidth - TranscriberTheme.spacing20 * 2 - rem(TemplateBlocksMetrics.textEdge)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-                HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
-                    Text("Instructions")
-                        .font(TranscriberTheme.calloutSemibold())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                    Spacer(minLength: TranscriberTheme.spacing8)
-                    Text("For the whole note")
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel("Instructions, for the whole note")
+            // In Blocks the instructions are only the words outside the sections. The
+            // sections stand as blocks below, and the whole stored text stands in Text.
+            // A read only template with no such words shows no instructions part at all.
+            if !(isReadOnly && instructionsLeadIsEmpty) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+                    HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
+                        Text("Instructions")
+                            .font(TranscriberTheme.calloutSemibold())
+                            .foregroundStyle(TranscriberTheme.textPrimary)
+                        Spacer(minLength: TranscriberTheme.spacing8)
+                        if !TranscriberPageGrid.isBelow(360, width: measuredWidth) {
+                            Text("For the whole note")
+                                .font(TranscriberTheme.caption())
+                                .foregroundStyle(TranscriberTheme.textTertiary)
+                                .lineLimit(1)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("Instructions, for the whole note")
 
-                if hasLayout {
-                    wholeNoteEditor(text: $prompt, label: "Instructions", stored: prompt)
-                } else {
-                    wholeNoteEditor(text: leadBinding, label: "Instructions", stored: document.leadText)
+                    if instructionsLeadIsEmpty && !isReadOnly {
+                        Text(TemplatesCopy.Page.noInstructions)
+                            .font(TranscriberTheme.caption())
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                    }
+                    if hasLayout {
+                        wholeNoteEditor(text: promptLeadBinding, label: "Instructions", stored: instructionsLeadText)
+                    } else {
+                        wholeNoteEditor(text: leadBinding, label: "Instructions", stored: document.leadText)
+                    }
                 }
             }
 
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 if showsTopCard {
-                    topCard
+                    topSection
                 }
 
                 ForEach(Array(document.blocks.enumerated()), id: \.offset) { index, block in
-                    dropSlot(before: index)
-                    blockCard(index: index, block: block)
+                    if state.isDraggingBlock {
+                        dropSlot(before: index)
+                    } else if index > 0 {
+                        insertRow(before: index)
+                    }
+                    blockView(index: index, block: block)
                 }
-                dropSlot(before: document.blocks.count)
+                if state.isDraggingBlock {
+                    dropSlot(before: document.blocks.count)
+                }
 
                 if document.blocks.isEmpty,
                    source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                    prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Text("Drag a block here")
+                    Text("Add a block to start.")
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                 }
@@ -1469,6 +1357,7 @@ struct TemplateBlockCardsColumn: View {
 
             if !isReadOnly {
                 addBlockMenu
+                    .padding(.leading, rem(TemplateBlocksMetrics.iconEdge))
                     .padding(.top, TranscriberTheme.spacing12)
             }
         }
@@ -1488,16 +1377,22 @@ struct TemplateBlockCardsColumn: View {
     // MARK: Whole note and top card
 
     private var leadBinding: Binding<String> {
-        let current = document
-        return Binding(
-            get: { TemplateBlocksLogic.withoutTrailingBreaks(current.leadText) },
+        leadBinding(text: $source)
+    }
+
+    /// The lead of the prompt, which a layout stands beside as the instructions.
+    private var promptLeadBinding: Binding<String> {
+        leadBinding(text: $prompt)
+    }
+
+    /// A binding to the lead part of a stored text alone. The shown text leaves the lead
+    /// breaks off, and the write puts them back, so the stored lead keeps every break it
+    /// stands with and every byte after it keeps its place.
+    private func leadBinding(text: Binding<String>) -> Binding<String> {
+        Binding(
+            get: { TemplateBlocksLogic.withoutTrailingBreaks(TemplateBlocksLogic.instructionsLead(in: text.wrappedValue)) },
             set: { shown in
-                // The shown text leaves the lead breaks off, and the write puts them back,
-                // so the stored lead keeps every break it stands with. Breaks typed at
-                // the end leave with the shown text, so they never add to the stored run.
-                let core = TemplateBlocksLogic.withoutTrailingBreaks(shown)
-                let written = core + TemplateBlocksLogic.trailingBreakRun(of: current.leadText)
-                source = current.source.replacingCharacters(in: current.leadRange, with: written)
+                text.wrappedValue = TemplateBlocksLogic.replacingInstructionsLead(in: text.wrappedValue, with: shown)
             }
         )
     }
@@ -1546,35 +1441,96 @@ struct TemplateBlockCardsColumn: View {
         }
     }
 
-    private var topCard: some View {
+    /// The head of the note: the filled title, date and people as chips, with any other
+    /// lead words under them. At rest no code shows. A tap opens the lead as plain text,
+    /// and the keyboard leaving it closes it again.
+    private var topSection: some View {
         let lead = document.leadText
-        return TranscriberCard(style: .inset, inset: TranscriberTheme.spacing12) {
-            VStack(alignment: .leading, spacing: rem(TemplateBlocksMetrics.cardHeadingBodySpacing)) {
-            Text("Top of the note")
-                .font(TranscriberTheme.calloutSemibold())
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-            Group {
-                if isReadOnly {
-                    Text(TemplateBlocksLogic.withoutTrailingBlankLines(lead))
-                        .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                        .textSelection(.enabled)
-                } else {
-                    TemplateBlockTextEditor(text: leadBinding, fontSize: 13, isFocused: false,
-                                            onFocusChange: { _ in },
-                                            onTrailingBreaksChange: { topCardTrailingBreaks = $0 },
-                                            accessibilityLabel: "Top of the note")
-                        .frame(height: TemplateBlocksLogic.editorBodyHeight(text: TemplateBlocksLogic.withoutTrailingBreaks(lead), width: topCardBodyWidth, trailingBreaks: topCardTrailingBreaks))
+        let chips = TemplateBlocksLogic.topChips(in: lead)
+        let literals = TemplateBlocksLogic.topLiteralLines(in: lead)
+        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+            if topEditing, !isReadOnly {
+                TemplateBlockTextEditor(text: leadBinding, fontSize: 13, isFocused: topFocused,
+                                        onFocusChange: { focused in
+                                            topFocused = focused
+                                            if !focused { topEditing = false }
+                                        },
+                                        onTrailingBreaksChange: { topCardTrailingBreaks = $0 },
+                                        accessibilityLabel: "Top of the note")
+                    .frame(height: TemplateBlocksLogic.editorBodyHeight(text: TemplateBlocksLogic.withoutTrailingBreaks(lead), width: topCardBodyWidth, trailingBreaks: topCardTrailingBreaks))
+            } else {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
+                    if let title = chips.first(where: { $0 == .title }) {
+                        topChip(title)
+                    }
+                    let rest = chips.filter { $0 != .title }
+                    if !rest.isEmpty {
+                        HStack(spacing: TranscriberTheme.spacing6) {
+                            ForEach(Array(rest.enumerated()), id: \.offset) { position, chip in
+                                if position > 0 {
+                                    Text("·")
+                                        .font(TranscriberTheme.caption())
+                                        .foregroundStyle(TranscriberTheme.textTertiary)
+                                }
+                                topChip(chip)
+                            }
+                        }
+                    }
+                    ForEach(Array(literals.enumerated()), id: \.offset) { _, line in
+                        Text(line)
+                            .font(TranscriberTheme.callout())
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    guard !isReadOnly else { return }
+                    topEditing = true
+                    topFocused = true
+                }
+                .onHover { topHovered = $0 }
+                .textSelection(.enabled)
             }
-            }
+        }
+        .padding(.leading, rem(TemplateBlocksMetrics.textEdge))
+        .padding(.top, TranscriberTheme.spacing16)
+        .padding(.bottom, TranscriberTheme.spacing4)
+        .background(alignment: .top) {
+            Rectangle()
+                .fill(TranscriberTheme.listHairline)
+                .frame(height: TranscriberTheme.hairline)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Top of the note")
+        .accessibilityAddTraits(isReadOnly ? [] : [.isButton])
+        .accessibilityHint(isReadOnly ? "" : "Opens the top of the note as text")
+    }
+
+    private func topChip(_ placeholder: MeetingTemplatePlaceholder) -> some View {
+        let label: String
+        let symbol: TranscriberPhosphorName
+        switch placeholder {
+        case .title: label = "Title"; symbol = .fileText
+        case .date: label = "Date"; symbol = .calendarBlank
+        case .attendees: label = "People"; symbol = .users
+        default: label = placeholder.rawValue; symbol = .fileText
+        }
+        let primary = placeholder == .title
+        return HStack(spacing: TranscriberTheme.spacing4) {
+            TranscriberIcon(symbol, size: TranscriberTheme.glyphSmall)
+            Text(label)
+        }
+        .font(primary ? TranscriberTheme.captionSemibold() : TranscriberTheme.caption())
+        .foregroundStyle(primary ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+        .padding(.horizontal, TranscriberTheme.spacing6)
+        .padding(.vertical, TranscriberTheme.spacing2)
+        .background(pictureTopHovered || topHovered ? TranscriberTheme.backgroundHover : TranscriberTheme.backgroundRaised,
+                    in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+        .accessibilityLabel(label)
     }
 
     // MARK: Block cards
@@ -1583,73 +1539,323 @@ struct TemplateBlockCardsColumn: View {
         state.chosenBlockIndex == index
     }
 
-    private func blockCard(index: Int, block: TemplateBlockDocument.Block) -> some View {
+    private func blockView(index: Int, block: TemplateBlockDocument.Block) -> some View {
         let body = block.body(in: source)
-        let displayed = TemplateBlocksLogic.withoutTrailingBreaks(TemplateBlockDocument.displayBody(body))
+        let shown = TemplateBlocksLogic.withoutTrailingBreaks(
+            TemplateBlocksLogic.displayText(body: body, heading: block.title))
         let format = TemplateBlockDocument.format(ofBody: body)
         let isDragSource = state.dragCardIndex == index
-        return TranscriberCard(
-            style: .inset,
-            inset: TranscriberTheme.spacing10,
-            fill: isChosen(index) ? TranscriberTheme.surfaceSelected : nil
-        ) {
-            VStack(alignment: .leading, spacing: rem(TemplateBlocksMetrics.cardHeadingBodySpacing)) {
+        let chosen = isChosen(index)
+        let hovered = state.hoveredBlockIndex == index
+        let focused = focusedCard == index || gripFocus == index
+        let showsChrome = !isReadOnly && (chosen || hovered || focused)
+        let showsPlate = chosen || hovered || focused
+        let narrowActions = showsChrome && measuredWidth / TranscriberTheme.zoom.factor < 520
+        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
-                if !isReadOnly {
-                    gripMenu(index: index, title: block.title)
-                }
                 if isReadOnly {
-                    Text(block.title)
-                        .font(TranscriberTheme.calloutSemibold())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-                        .help(block.title)
+                    Color.clear
+                        .frame(width: rem(TemplateBlocksMetrics.gripWidth),
+                               height: rem(TemplateBlocksMetrics.gripHeight))
+                        .accessibilityHidden(true)
                 } else {
-                    TextField(block.title, text: headingBinding(index: index, block: block))
-                        .textFieldStyle(.plain)
-                        .font(TranscriberTheme.calloutSemibold())
-                        // The field takes its font's one line height, so its height follows
-                        // the zoom with the font at every step.
-                        .frame(height: TranscriberFieldStyle.singleLineHeight(
-                            for: TranscriberTheme.nativeFont(size: TranscriberStep.text13, weight: .semibold)))
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                        .accessibilityLabel("Heading")
+                    gripMenu(index: index, title: block.title)
+                        .opacity(showsChrome ? 1 : 0)
                 }
+                HStack(alignment: .center, spacing: TranscriberTheme.spacing4) {
+                    TranscriberIcon(blockIcon(heading: block.title), size: TranscriberTheme.glyphMedium)
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .accessibilityHidden(true)
+                    if isReadOnly {
+                        Text(block.title)
+                            .font(TranscriberTheme.paneTitle())
+                            .foregroundStyle(TranscriberTheme.textPrimary)
+                            .lineLimit(1)
+                            .help(block.title)
+                    } else {
+                        TextField(block.title, text: headingBinding(index: index, block: block))
+                            .textFieldStyle(.plain)
+                            .font(TranscriberTheme.paneTitle())
+                            // The field takes its font's one line height, so its height follows
+                            // the zoom with the font at every step.
+                            .frame(height: TranscriberFieldStyle.singleLineHeight(
+                                for: TranscriberTheme.nativeFont(size: TranscriberStep.text15, weight: .semibold)))
+                            .foregroundStyle(TranscriberTheme.textPrimary)
+                            .accessibilityLabel("Heading")
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 Spacer(minLength: TranscriberTheme.spacing8)
-                if let label = format.label {
-                    Text(label)
+                if showsChrome, measuredWidth / TranscriberTheme.zoom.factor >= 520 {
+                    blockActions(index: index, format: format)
+                }
+            }
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
+                if chosen, !isReadOnly {
+                    Text("Instruction")
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
+                    let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+                    TemplateBlockTextEditor(text: bodyBinding(index: index, storedBody: body),
+                                            fontSize: 13, isFocused: focusedCard == index,
+                                            onFocusChange: { focused in
+                                                if focused { focusedCard = index }
+                                            },
+                                            onTrailingBreaksChange: { cardTrailingBreaks[index] = $0 },
+                                            accessibilityLabel: "\(block.title) text")
+                        .frame(height: TemplateBlocksLogic.editorBodyHeight(text: shown, width: cardBodyWidth, trailingBreaks: cardTrailingBreaks[index] ?? 0))
+                        .padding(.horizontal, TranscriberTheme.spacing8)
+                        .padding(.vertical, TranscriberTheme.spacing6)
+                        .background(focusedCard == index ? TranscriberTheme.backgroundDeep : Color.clear, in: shape)
+                        .overlay {
+                            shape.strokeBorder(focusedCard == index ? TranscriberTheme.borderStrong : TranscriberTheme.surfaceBorder,
+                                                 lineWidth: TranscriberTheme.hairline)
+                        }
+                    HStack(spacing: TranscriberTheme.spacing8) {
+                        Text("Form")
+                            .font(TranscriberTheme.caption())
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                        formMenu(index: index, format: format)
+                        if let length = TemplateBlocksLogic.length(ofDisplayedBody: shown) {
+                            Text("Length")
+                                .font(TranscriberTheme.caption())
+                                .foregroundStyle(TranscriberTheme.textSecondary)
+                            lengthMenu(index: index, length: length, format: format)
+                        }
+                        if narrowActions {
+                            copyBlockButton(index)
+                            removeBlockButton(index)
+                        }
+                    }
+                } else if isReadOnly {
+                    Text(TemplateBlocksLogic.withoutTrailingBlankLines(shown))
+                        .font(TranscriberTheme.callout())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                        .textSelection(.enabled)
+                } else {
+                    Text(TemplateBlocksLogic.withoutTrailingBlankLines(shown))
+                        .font(TranscriberTheme.callout())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
                 }
+                sampleView(heading: block.title)
             }
-            if isReadOnly {
-                Text(TemplateBlocksLogic.withoutTrailingBlankLines(displayed))
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
-                    .textSelection(.enabled)
-            } else {
-                // The body text stands under the heading name, past the grip, and the
-                // editor is as high as its wrapped lines.
-                TemplateBlockTextEditor(text: bodyBinding(index: index, storedBody: body),
-                                        fontSize: 13, isFocused: focusedCard == index,
-                                        onFocusChange: { focused in
-                                            if focused { focusedCard = index }
-                                        },
-                                        onTrailingBreaksChange: { cardTrailingBreaks[index] = $0 },
-                                        accessibilityLabel: "\(block.title) text")
-                    .frame(height: TemplateBlocksLogic.editorBodyHeight(text: displayed, width: cardBodyWidth, trailingBreaks: cardTrailingBreaks[index] ?? 0))
-                    .padding(.leading, rem(TemplateBlocksMetrics.gripWidth) + TranscriberTheme.spacing8)
+            .padding(.leading, detailLeading)
+            if narrowActions, !chosen {
+                HStack(spacing: TranscriberTheme.spacing2) {
+                    formMenu(index: index, format: format)
+                    copyBlockButton(index)
+                    removeBlockButton(index)
+                }
+                .padding(.leading, detailLeading)
             }
         }
-            }
+        .padding(.horizontal, TranscriberTheme.spacing12)
+        .padding(.vertical, TranscriberTheme.spacing12)
+        .background(showsPlate ? (chosen ? TranscriberTheme.surfaceSelected : TranscriberTheme.backgroundHover) : Color.clear,
+                    in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+        // The plate and its grip hang left into the column inset, so the icon stands one
+        // step in from the instructions edge and every word column shares the text edge.
+        .padding(.leading, -rem(TemplateBlocksMetrics.plateHang))
         .frame(maxWidth: .infinity, alignment: .leading)
         .opacity(isDragSource ? TemplateBlocksMetrics.dragSourceOpacity : 1)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilityText(index: index, block: block, format: format))
+        .onHover { hovering in
+            state.hoveredBlockIndex = hovering ? index : nil
+            if hovering { state.openInsertIndex = nil }
+        }
+        .simultaneousGesture(TapGesture().onEnded {
+            if !isReadOnly { state.chosenBlockIndex = index }
+        })
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
             cardFrames[index] = frame
+        }
+    }
+
+    private func blockIcon(heading: String) -> TranscriberPhosphorName {
+        TemplateBlockKind.kind(forHeading: heading).map { TemplateBlocksLogic.icon(for: $0) } ?? .textAlignLeft
+    }
+
+    /// The actions a block shows on hover, keyboard focus or while chosen: its form, a copy
+    /// of the block and its removal. The grip at the left carries the same moves.
+    private func blockActions(index: Int, format: TemplateBlockFormat) -> some View {
+        HStack(spacing: TranscriberTheme.spacing2) {
+            if !isChosen(index), measuredWidth / TranscriberTheme.zoom.factor >= 600 {
+                formMenu(index: index, format: format)
+            }
+            copyBlockButton(index)
+            removeBlockButton(index)
+        }
+    }
+
+    private func copyBlockButton(_ index: Int) -> some View {
+        Button { copyBlock(index) } label: {
+            TranscriberIcon(.copy, size: TranscriberTheme.glyphSmall)
+                .frame(width: rem(TranscriberControlSize.compact.height),
+                       height: rem(TranscriberControlSize.compact.height))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.transcriberIcon(size: .compact))
+        .help("Copy block")
+        .accessibilityLabel("Copy block")
+    }
+
+    private func removeBlockButton(_ index: Int) -> some View {
+        Button { removeBlock(index) } label: {
+            TranscriberIcon(.trash, size: TranscriberTheme.glyphSmall)
+                .frame(width: rem(TranscriberControlSize.compact.height),
+                       height: rem(TranscriberControlSize.compact.height))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.transcriberIcon(size: .compact))
+        .help("Remove block")
+        .accessibilityLabel("Remove block")
+    }
+
+    private func formMenu(index: Int, format: TemplateBlockFormat) -> some View {
+        TranscriberMenuTrigger(
+            itemID: "template-block-form-\(index)",
+            title: "Form",
+            sections: [TranscriberActionSection(id: "form", title: "Form", actions: [
+                TranscriberAction(id: "form-text", title: "Text", symbol: "doc.text",
+                                  isChosen: format == .plain) { setBlockForm(index, .plain) },
+                TranscriberAction(id: "form-bullets", title: "Bullets", symbol: "list.bullet",
+                                  isChosen: format == .bullets) { setBlockForm(index, .bullets) },
+                TranscriberAction(id: "form-checklist", title: "Checklist", symbol: "checklist",
+                                  isChosen: format == .tasks) { setBlockForm(index, .tasks) },
+            ])],
+            kind: .quiet
+        ) {
+            HStack(spacing: TranscriberTheme.spacing4) {
+                Text(TemplateBlocksLogic.formTitle(format))
+                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+            }
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .padding(.horizontal, TranscriberTheme.spacing6)
+            .frame(height: rem(TranscriberControlSize.compact.height))
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Form, \(TemplateBlocksLogic.formTitle(format))")
+    }
+
+    private func setBlockForm(_ index: Int, _ format: TemplateBlockFormat) {
+        let current = document
+        guard current.blocks.indices.contains(index) else { return }
+        let body = current.blocks[index].body(in: current.source)
+        let displayed = TemplateBlocksLogic.displayText(body: body, heading: current.blocks[index].title)
+        var written = TemplateBlocksLogic.bodyWithForm(
+            displayed: TemplateBlocksLogic.withoutTrailingBreaks(displayed), format: format,
+            lineBreak: TemplateBlockDocument.lineBreak(in: body))
+        let trailing = TemplateBlocksLogic.trailingBreakCount(
+            in: TemplateBlockDocument.displayBody(body))
+        if trailing > 0 {
+            written += String(repeating: TemplateBlockDocument.lineBreak(in: body), count: trailing)
+        }
+        source = current.replacingBody(at: index, with: written)
+    }
+
+    /// The length a block shows, read from the closing sentence of its shown words. A
+    /// block whose closing words differ shows no length menu at all.
+    private func lengthMenu(index: Int, length: TemplateBlockLength, format: TemplateBlockFormat) -> some View {
+        // A checklist reads its one line length per task, as the drawing names it.
+        let shownTitle = format == .tasks && length == .oneLine ? "One line per task" : length.menuTitle
+        return TranscriberMenuTrigger(
+            itemID: "template-block-length-\(index)",
+            title: "Length",
+            sections: [TranscriberActionSection(id: "length", title: "Length", actions:
+                TemplateBlockLength.allCases.map { option in
+                    TranscriberAction(id: "length-\(option.rawValue)", title: option.menuTitle, symbol: "",
+                                      isChosen: option == length) { setBlockLength(index, option) }
+                })],
+            kind: .quiet
+        ) {
+            HStack(spacing: TranscriberTheme.spacing4) {
+                Text(shownTitle)
+                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+            }
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .padding(.horizontal, TranscriberTheme.spacing6)
+            .frame(height: rem(TranscriberControlSize.compact.height))
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Length, \(shownTitle)")
+    }
+
+    /// Rewrites only the closing sentence of the block, in the form its lines already take.
+    private func setBlockLength(_ index: Int, _ length: TemplateBlockLength) {
+        let current = document
+        guard current.blocks.indices.contains(index) else { return }
+        let body = current.blocks[index].body(in: current.source)
+        let displayed = TemplateBlocksLogic.displayText(body: body, heading: current.blocks[index].title)
+        let lengthed = TemplateBlocksLogic.bodyWithLength(
+            displayed: TemplateBlocksLogic.withoutTrailingBreaks(displayed), length: length)
+        var written = TemplateBlocksLogic.bodyWithForm(
+            displayed: lengthed, format: TemplateBlockDocument.format(ofBody: body),
+            lineBreak: TemplateBlockDocument.lineBreak(in: body))
+        let trailing = TemplateBlocksLogic.trailingBreakCount(
+            in: TemplateBlockDocument.displayBody(body))
+        if trailing > 0 {
+            written += String(repeating: TemplateBlockDocument.lineBreak(in: body), count: trailing)
+        }
+        source = current.replacingBody(at: index, with: written)
+    }
+
+    private func copyBlock(_ index: Int) {
+        let current = document
+        guard current.blocks.indices.contains(index) else { return }
+        source = current.insertingBlock(current.blocks[index].text(in: current.source), at: index + 1)
+        state.chosenBlockIndex = index + 1
+    }
+
+    /// The faint sample a block writes, in its real form: a paragraph, bullets or tasks.
+    /// A heading of its own has no sample of a kind, so it shows one generic faint line.
+    @ViewBuilder
+    private func sampleView(heading: String) -> some View {
+        let lines = TemplateBlocksLogic.sampleLines(forHeading: heading)
+            ?? [TemplateBlocksLogic.genericSampleLine]
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                sampleLine(line)
+            }
+        }
+        .padding(.top, TranscriberTheme.spacing6)
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func sampleLine(_ raw: String) -> some View {
+        let line = raw.trimmingCharacters(in: .whitespaces)
+        if line.hasPrefix("- [ ] ") || line.hasPrefix("- [x] ") || line.hasPrefix("- [X] ") {
+            HStack(alignment: .center, spacing: TranscriberTheme.spacing6) {
+                NotesTickFace(isOn: line != "- [ ] " && !line.hasPrefix("- [ ] "))
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                Text(String(line.dropFirst(6)))
+                    .font(TranscriberTheme.callout())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } else if line.hasPrefix("- ") || line.hasPrefix("* ") {
+            HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing6) {
+                Text("•")
+                    .font(TranscriberTheme.callout())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                Text(String(line.dropFirst(2)))
+                    .font(TranscriberTheme.callout())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } else {
+            Text(line)
+                .font(TranscriberTheme.callout())
+                .foregroundStyle(TranscriberTheme.textTertiary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -1673,7 +1879,8 @@ struct TemplateBlockCardsColumn: View {
         let current = document
         return Binding(
             get: { TemplateBlocksLogic.withoutTrailingBreaks(
-                TemplateBlockDocument.displayBody(current.blocks[index].body(in: current.source))) },
+                TemplateBlocksLogic.displayText(body: current.blocks[index].body(in: current.source),
+                                                heading: current.blocks[index].title)) },
             set: { displayed in
                 // The shown text leaves the trailing breaks off, and the write puts them
                 // back in the stored break kind, so the stored body keeps every break.
@@ -1767,11 +1974,9 @@ struct TemplateBlockCardsColumn: View {
     @ViewBuilder
     private func dropSlot(before index: Int) -> some View {
         if state.isDraggingBlock, state.dragInsertionIndex == index {
-            let title = state.dragKind?.title
-                ?? state.dragCardIndex.flatMap {
-                    document.blocks.indices.contains($0) ? document.blocks[$0].title : nil
-                }
-                ?? "block"
+            let title = state.dragCardIndex.flatMap {
+                document.blocks.indices.contains($0) ? document.blocks[$0].title : nil
+            } ?? "block"
             // The drop target ink is accentText, the token of the shared drop line and of
             // the Insights card drop mark, over its resting tint fill.
             HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
@@ -1793,19 +1998,74 @@ struct TemplateBlockCardsColumn: View {
         }
     }
 
+    /// The plus between two blocks. It stands on a hairline and opens the same menu of
+    /// kinds as Add a block, with an icon, the name and one line on what the kind writes.
+    private func insertRow(before index: Int) -> some View {
+        let shown = hoveredInsertIndex == index || state.openInsertIndex == index
+        return ZStack {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                Rectangle()
+                    .fill(TranscriberTheme.borderStrong)
+                    .frame(height: TranscriberTheme.hairline)
+                Rectangle()
+                    .fill(TranscriberTheme.borderStrong)
+                    .frame(height: TranscriberTheme.hairline)
+            }
+            .opacity(shown ? 1 : 0)
+            TranscriberMenuTrigger(
+                itemID: "template-block-insert-\(index)",
+                title: "Add a block",
+                sections: [kindsSection(insertAt: index)],
+                selectedID: state.insertMenuSelectedID,
+                centersPanel: true
+            ) {
+                TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .padding(.horizontal, TranscriberTheme.spacing6)
+                    .background(TranscriberTheme.backgroundBase)
+                    .contentShape(Rectangle())
+            }
+            .opacity(shown ? 1 : 0)
+            .allowsHitTesting(shown)
+            .accessibilityHidden(!shown)
+            .accessibilityLabel("Add a block here")
+        }
+        .frame(height: rem(16))
+        .frame(maxWidth: .infinity)
+        .onHover { hovering in
+            hoveredInsertIndex = hovering ? index : nil
+        }
+    }
+
+    /// The menu of kinds with icon, name and one line. With an index it inserts before
+    /// that block, and without one after the chosen block.
+    private func kindsSection(insertAt index: Int?) -> TranscriberActionSection {
+        TranscriberActionSection(id: "kinds", actions:
+            TemplateBlockKind.allCases.map { kind in
+                TranscriberAction(id: "add-\(kind.rawValue)", title: kind.title,
+                                  symbol: TemplateBlocksLogic.symbol(for: kind),
+                                  subtitle: TemplateBlockDocument.displayBody(kind.guidanceLine)) {
+                    insert(kind.blockText(lineBreak: document.lineBreak), at: index)
+                }
+            } + [TranscriberAction(id: "add-blank", title: "Blank block", symbol: "doc.text",
+                                   subtitle: TemplateBlockKind.blankGuidanceLine) {
+                insert(TemplateBlockKind.blankBlockText(lineBreak: document.lineBreak), at: index)
+            }])
+    }
+
+    private func insert(_ text: String, at index: Int?) {
+        if let index {
+            onInsertAt(index, text)
+        } else {
+            onInsertAfterChosen(text)
+        }
+    }
+
     private var addBlockMenu: some View {
         TranscriberMenuTrigger(
             itemID: "template-block-add",
             title: "Add a block",
-            sections: [TranscriberActionSection(id: "kinds", title: "Add a block", actions:
-                TemplateBlockKind.allCases.map { kind in
-                    TranscriberAction(id: "add-\(kind.rawValue)", title: kind.title,
-                                      symbol: symbolName(for: kind)) {
-                        onInsertAfterChosen(kind.blockText(lineBreak: document.lineBreak))
-                    }
-                } + [TranscriberAction(id: "add-blank", title: "Blank block", symbol: "doc.text") {
-                    onInsertAfterChosen(TemplateBlockKind.blankBlockText(lineBreak: document.lineBreak))
-                }])],
+            sections: [kindsSection(insertAt: nil)],
             kind: .quiet
         ) {
             HStack(spacing: TranscriberTheme.spacing6) {
@@ -1820,21 +2080,9 @@ struct TemplateBlockCardsColumn: View {
         }
         .accessibilityLabel("Add a block")
     }
-
-    private func symbolName(for kind: TemplateBlockKind) -> String {
-        switch kind {
-        case .summary: return "doc.text"
-        case .decisions: return "checkmark.circle"
-        case .questions: return "bubble.left"
-        case .quotes: return "quote.bubble"
-        case .numbers: return "chart.bar"
-        case .perPerson: return "person.2"
-        case .timeline: return "clock"
-        }
-    }
 }
 
-// MARK: - 10. EXAMPLE PANEL
+// MARK: - 9. EXAMPLE PANEL
 /// The live example beside the editor. It follows every change to the draft, and it is made
 /// only from the template text, the invented samples and the notes of the chosen meeting.
 struct TemplateBlockExamplePanel: View, Equatable {
@@ -1844,8 +2092,7 @@ struct TemplateBlockExamplePanel: View, Equatable {
     var overrideMeeting: TemplateBlockExampleMeeting?
     /// The notes of the chosen saved meeting, read for this choice alone.
     var chosenMeeting: TemplateBlockExampleMeeting? = nil
-    var inserted: (index: Int, kind: TemplateBlockKind)?
-    /// The card the caret chose, whose section stands on a plate in the example.
+    /// The card the caret chose, whose section stands in the example.
     var chosenBlockIndex: Int? = nil
     var onChoice: (TemplateBlockExampleChoice) -> Void
 
@@ -1857,8 +2104,6 @@ struct TemplateBlockExamplePanel: View, Equatable {
             && lhs.choice == rhs.choice
             && lhs.savedMeetings == rhs.savedMeetings
             && lhs.overrideMeeting == rhs.overrideMeeting
-            && lhs.inserted?.index == rhs.inserted?.index
-            && lhs.inserted?.kind == rhs.inserted?.kind
             && lhs.chosenBlockIndex == rhs.chosenBlockIndex
     }
 
@@ -1905,8 +2150,7 @@ struct TemplateBlockExamplePanel: View, Equatable {
         TemplateBlocksLogic.exampleSections(
             source: source,
             choice: effectiveChoice,
-            savedNotes: savedMeeting?.notes,
-            inserted: inserted)
+            savedNotes: savedMeeting?.notes)
     }
 
     var body: some View {
@@ -1999,40 +2243,20 @@ struct TemplateBlockExamplePanel: View, Equatable {
         return sections
     }
 
-    /// Whether a section stands on a plate: a section a drag previews, or the section of
-    /// the card the caret chose.
-    private func isPlated(_ section: TemplateBlocksLogic.ExampleSection) -> Bool {
-        section.isNew || (section.blockIndex != nil && section.blockIndex == chosenBlockIndex)
-    }
-
-    /// The room above a section. A plate already pads its heading inside the plate, so the
-    /// room gives back some of that padding on either side of a plate and the section
-    /// headings keep the pitch of the cards beside them.
+    /// The room above a section, so a heading keeps more room over it than under it and
+    /// the section headings keep the pitch of the cards beside them.
     private func sectionGap(before index: Int, in sections: [TemplateBlocksLogic.ExampleSection]) -> CGFloat {
         guard index > 0 else { return 0 }
-        var gap = rem(TemplateBlocksMetrics.exampleSectionGap)
-        if isPlated(sections[index - 1]) { gap -= TranscriberTheme.spacing10 }
-        if isPlated(sections[index]) { gap -= TranscriberTheme.spacing10 }
-        return gap
+        return rem(TemplateBlocksMetrics.exampleSectionGap)
     }
 
     private func sectionView(_ section: TemplateBlocksLogic.ExampleSection) -> some View {
-        let isChosenSection = section.blockIndex != nil && section.blockIndex == chosenBlockIndex
-        let showsPlate = isPlated(section)
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
-                Text(section.heading)
-                    .font(TranscriberTheme.calloutSemibold())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .help(section.heading)
-                Spacer(minLength: 0)
-                if section.isNew {
-                    Text("New")
-                        .font(TranscriberTheme.captionSemibold())
-                        .foregroundStyle(TranscriberTheme.accentText)
-                }
-            }
+        VStack(alignment: .leading, spacing: 0) {
+            Text(section.heading)
+                .font(TranscriberTheme.paneTitle())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .lineLimit(1)
+                .help(section.heading)
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                 ForEach(Array(section.lines.enumerated()), id: \.offset) { _, line in
                     lineView(line)
@@ -2040,27 +2264,7 @@ struct TemplateBlockExamplePanel: View, Equatable {
             }
             .padding(.top, TranscriberTheme.spacing6)
         }
-        // The chosen card section and a section a drag previews stand on a plate, so the
-        // link between a card and its part of the note is seen. A new section takes the
-        // neutral accent of the drop slot, the chosen section the selected fill.
-        .padding(showsPlate ? TranscriberTheme.spacing12 : 0)
-        .background {
-            if section.isNew {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .fill(TranscriberTheme.accentSubtle)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                            .strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
-                    }
-            } else if isChosenSection {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .fill(TranscriberTheme.surfaceSelected)
-            }
-        }
         .frame(maxWidth: .infinity, alignment: .leading)
-        // The plate stands one plate padding outside the text column on each side, so its
-        // words stand in line with the words above and its tasks keep the whole measure.
-        .padding(.horizontal, showsPlate ? -TranscriberTheme.spacing12 : 0)
     }
 
     @ViewBuilder

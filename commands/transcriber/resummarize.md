@@ -30,7 +30,17 @@ Brings older summaries up to the current templates without losing the old ones.
 
 ---
 
-## 3. INSTRUCTIONS
+## 3. ARGUMENT ROUTING
+
+| Typed text | Scope |
+|---|---|
+| Empty | Propose a scope from the current templates and wait for a yes |
+| One or more meeting ids | Only those meetings |
+| One range | The meetings in that range |
+
+---
+
+## 4. INSTRUCTIONS
 
 ### Step 1: Open The Library Folder
 
@@ -40,6 +50,7 @@ Brings older summaries up to the current templates without losing the old ones.
 ### Step 2: List The Targets
 
 - Read `sk-cli--skilled-transcriber/references/batch-resummarize.md`.
+- Confirm the templates in scope by name with `transcriber-cli templates list`. It only reads.
 - List the targets with `python3 -I sk-cli--skilled-transcriber/scripts/resummarize_meetings.py --list` and count them.
 
 ### Step 3: Ask Before Generating
@@ -54,17 +65,26 @@ Brings older summaries up to the current templates without losing the old ones.
 ### Step 5: Run And Apply
 
 - Generate the rest, validate each one and apply only what passes, by that reference.
-- To undo, write a backup back with `transcriber-cli meetings update-notes`.
+- To undo one meeting, write its backup back with `transcriber-cli meetings update-notes ID --file <backup path from the run>`.
 
 ### Step 6: Return Status
 
 - Success: `STATUS=OK APPLIED=<count> SKIPPED=<count>`
-- Declined at the question: `STATUS=CANCELLED ACTION=cancelled`
+- Declined at a question: `STATUS=CANCELLED ACTION=cancelled`
 - Failure: `STATUS=FAIL ERROR="<message>"`
 
 ---
 
-## 4. EXAMPLES
+## 5. FAILURE RECOVERY
+
+| Failure | Recovery |
+|---|---|
+| A generated summary fails validation | Skip that meeting and count it. Apply only what passes. |
+| The scope is declined | Generate nothing more. Summaries already applied keep the backup the run named. |
+
+---
+
+## 6. EXAMPLES
 
 | Invocation | Result |
 |---|---|
@@ -74,6 +94,6 @@ Brings older summaries up to the current templates without losing the old ones.
 
 ---
 
-## 5. RELATED COMMANDS
+## 7. RELATED COMMANDS
 
-- `/transcriber:improve`: handles one meeting in depth
+- [`/transcriber:improve`](./improve.md): handles one meeting in depth

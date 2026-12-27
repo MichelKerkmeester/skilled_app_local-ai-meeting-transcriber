@@ -410,7 +410,7 @@ struct TranscriberCLI: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "transcriber-cli",
         abstract: "Agent-friendly CLI for local Skilled Transcriber meetings and dictations.",
-        subcommands: [SpecCommand.self, InfoCommand.self, ModelTermsCommand.self, TranscribeCommand.self, MistralCheckCommand.self, MeetingsCommand.self, SpeakersCommand.self, DictionaryCommand.self, FoldersCommand.self, SettingsCommand.self, DictationsCommand.self, HistoryCommand.self, SkillsCommand.self, UICommand.self, ConnectorCommand.self]
+        subcommands: [SpecCommand.self, InfoCommand.self, ModelTermsCommand.self, TranscribeCommand.self, MistralCheckCommand.self, MeetingsCommand.self, SpeakersCommand.self, DictionaryCommand.self, FoldersCommand.self, SettingsCommand.self, TemplatesCommand.self, DictationsCommand.self, HistoryCommand.self, SkillsCommand.self, UICommand.self, ConnectorCommand.self]
     )
 
     static func main() async {
@@ -421,7 +421,7 @@ struct TranscriberCLI: AsyncParsableCommand {
         // Route speakers, dictionary and folders explicitly so parser and runtime errors share our envelope.
         let group = CommandLine.arguments.dropFirst().first
         if let refusal = libraryCopyRefusal(arguments: Array(CommandLine.arguments.dropFirst())) { exit(withError: refusal) }
-        if group == "speakers" || group == "dictionary" || group == "folders" || group == "settings" {
+        if group == "speakers" || group == "dictionary" || group == "folders" || group == "settings" || group == "templates" {
             do {
                 var command = try parseAsRoot()
                 if var asyncCommand = command as? AsyncParsableCommand { try await asyncCommand.run() }
@@ -429,7 +429,7 @@ struct TranscriberCLI: AsyncParsableCommand {
             } catch {
                 if Self.exitCode(for: error).rawValue == 0 {
                     if group == "speakers" { SpeakersCommand.exit(withError: error) }
-                    if group == "dictionary" { DictionaryCommand.exit(withError: error) } else if group == "folders" { FoldersCommand.exit(withError: error) } else if group == "settings" { SettingsCommand.exit(withError: error) }
+                    if group == "dictionary" { DictionaryCommand.exit(withError: error) } else if group == "folders" { FoldersCommand.exit(withError: error) } else if group == "settings" { SettingsCommand.exit(withError: error) } else if group == "templates" { TemplatesCommand.exit(withError: error) }
                 }
                 exit(withError: error)
             }
@@ -542,7 +542,7 @@ struct TranscriberCLI: AsyncParsableCommand {
             .init(name: "dictionary import", usage: "transcriber-cli dictionary import <file> [--dry-run] [--support-dir <dir>]", summary: "Merge a portable dictionary file or a Skilled Transcriber config.json as the Dictionary screen's import does, with added, updated, skipped and adjusted counts.", examples: ["transcriber-cli dictionary import words.json --dry-run"]),
             .init(name: "dictionary export", usage: "transcriber-cli dictionary export [--output <new-file>] [--dry-run] [--support-dir <dir>]", summary: "Write the Dictionary screen's portable JSON file to a new path, or return its words in data.words. Never changes config.json.", examples: ["transcriber-cli dictionary export", "transcriber-cli dictionary export --output words.json"]),
             .init(name: "dictionary apply", usage: "transcriber-cli dictionary apply (--text <text> | --stdin | --meeting <id>) [--only-changed] [--db-path <path>] [--support-dir <dir>]", summary: "List what the dictionary would replace in a text or a meeting transcript, line by line. Saves nothing.", examples: ["transcriber-cli dictionary apply --text \"we deployed kubernetes\"", "transcriber-cli dictionary apply --meeting 42 --only-changed"]),
-        ] + FoldersCommand.specEntries + SettingsCommand.specEntries + UICommand.specEntries + MeetingsEndCommandSpec.entries + ConnectorCommand.specEntries)
+        ] + FoldersCommand.specEntries + SettingsCommand.specEntries + TemplatesCommand.specEntries + UICommand.specEntries + MeetingsEndCommandSpec.entries + ConnectorCommand.specEntries)
     }
 }
 

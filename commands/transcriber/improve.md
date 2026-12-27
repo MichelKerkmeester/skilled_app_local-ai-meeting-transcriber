@@ -12,7 +12,7 @@ Make one meeting more reliable.
 
 **STATUS: BLOCKED** until `<meeting>` is bound.
 
-1. Take `<meeting>` from the text typed after the command: `$ARGUMENTS`
+1. Take `<meeting>` from the text typed after the command: `$ARGUMENTS`, ignoring any mode suffix.
 2. Treat an absent or whitespace-only value as missing. Do not infer it from conversation history, open files, screenshots or the most recent meeting.
 3. When it is missing, ask "Which meeting should I check?" and accept an id, part of a title or a date. Stop and wait. Use only the typed text or that reply.
 
@@ -61,6 +61,7 @@ Finds what is wrong in one meeting and applies the fixes you choose.
 ### Step 5: Apply And Read Back
 
 - Apply the approved fixes by that reference, which backs up first.
+- When the same summary weakness stands in several meetings, propose the template change by `sk-cli--skilled-transcriber/references/templates-and-vocabulary.md` section 3 instead of fixing summaries one by one. Check a new or changed template of your own with `transcriber-cli templates check --file PATH` first, and write it with `templates create` or `templates update` only on the operator's yes for that change. Meeting and Daily stay out of that command line path.
 - Read the meeting back and compare.
 
 ### Step 6: Return Status
@@ -72,7 +73,16 @@ Finds what is wrong in one meeting and applies the fixes you choose.
 
 ---
 
-## 4. EXAMPLES
+## 4. FAILURE RECOVERY
+
+| Failure | Recovery |
+|---|---|
+| The title fits more than one meeting | Show the matches and ask. Nothing was checked or written. |
+| The read-back disagrees | Name the difference and the backup path. Restore from that backup before any new fix. |
+
+---
+
+## 5. EXAMPLES
 
 | Invocation | Result |
 |---|---|
@@ -82,7 +92,7 @@ Finds what is wrong in one meeting and applies the fixes you choose.
 
 ---
 
-## 5. RELATED COMMANDS
+## 6. RELATED COMMANDS
 
-- `/transcriber:resummarize`: does the summary step for many meetings
-- `/transcriber:vocabulary`: stops the same word going wrong again
+- [`/transcriber:resummarize`](./resummarize.md): does the summary step for many meetings
+- [`/transcriber:vocabulary`](./vocabulary.md): stops the same word going wrong again

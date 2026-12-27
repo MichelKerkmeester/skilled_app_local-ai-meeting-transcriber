@@ -99,7 +99,7 @@ The shared line chart for a measure over time, one dot per point.
 |---|---|---|
 | `TranscriberChartMetrics.plotLeadingMargin` | `Double(TranscriberChartMetrics.plotLeadingMargin)` | The plot leading margin of a chart. |
 | `TranscriberChartMetrics.plotHeightNarrow` | `Double(TranscriberChartMetrics.plotHeightNarrow)` | The plot height narrow of a chart. |
-| `chartCategory1` | `#56C2FF` | The first categorical series of a chart breakdown, in blue. |
+| `chartCategory1` | `#56C2FF` | The first categorical series of a chart breakdown, in blue. In Calendar it is the line of a meeting in the first top folder in side navigation order. |
 | `spacing20` | `20 px` | A gap or inset of 20 points on the shared spacing scale. |
 | `TranscriberBarChartMetrics.xLabelArea` | `rem(24)` | The height of the bar chart x-axis label area. |
 | `TranscriberLineChartMetrics.axisWidth` | `TranscriberChartMetrics.plotLeadingMargin` | The room for the tick labels at the left of the plot. |

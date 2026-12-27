@@ -11,10 +11,10 @@ version: 1.2.0.0
 
 # Component reference
 
-Head: 4dc3eca0267dbb47a7c8fb90340dbb44e5526ec8
+Head: 2303efdf3735dcf13d7d21c8e47903469508c4a8
 tree: the working tree at e757bf2e for the earlier sets, at aa698627 for the twelve folded chat galleries, and at ad90355a for the markdown response, tool and activity row galleries re-taken after the convention token fix, at d08a30c3 for the page header gallery, and at 1359a8c8 for the sidebar and donut chart galleries, at c4b5f4d1 for the chart, stat strip, list row, notice, action bar and achievement galleries, and at f04ba73a and 251253b6 for the notice, bar chart, calendar heatmap, stat strip and sparkline galleries, and at e5ad959c for the achievement, bar chart, sparkline, stat strip, creation actions, action panel and pop-up button galleries, and at a756756b for the three Today card galleries, then at 0cc609ef for the same three, all drawn in the test host with the fixture harness. On 2026-12-22 all galleries were drawn once more at e46c5208 and compared with the drawing before them: only two moving galleries differ, so none was replaced, and up to ff2447b5 the app sources changed only in the text of a system alert, which no picture shows. Up to 5ac22c32 they changed in the cleanup model list, a licence row and the first launch, which no gallery shows. The settings rows gallery was drawn there again and matches. Up to fce1bf70 they changed in how a downloaded cleanup model is chosen, and the settings rows gallery drawn there differs only in faint shading, and at 9228a3c8 for the page actions gallery, and at e65f87ef for the page bar gallery
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn at 100 percent zoom, 1x pixels
-pictures: 148 component galleries, grouped by tier and stored under `dark/`
+pictures: 149 component galleries, grouped by tier and stored under `dark/`
 font: Inter, bundled with the app; Phosphor icons for glyphs
 
 Each picture is one dedicated gallery of a shared component: every variant, size and state the component takes, including the forced hover, pressed, focused, disabled and selected looks read through `TranscriberForcedInteractionState`. Shared sheets that remain from earlier sets stay listed under Extra galleries.
@@ -117,6 +117,7 @@ The component manifest in `app/design-system/components.json` names each compone
 | 90 | event-card | Event card | `app/native/sources/native-app/design-system/molecules/event-card.md` | `app/native/sources/native-app/design-system/molecules/event-card.swift` | [dark](../../../design-system/components/molecules/event-card/event-card.png) |
 | 91 | pane-divider | Pane divider | `app/native/sources/native-app/design-system/molecules/pane-divider.md` | `app/native/sources/native-app/design-system/molecules/pane-divider.swift` | [dark](../../../design-system/components/molecules/pane-divider/pane-divider.png) |
 | 92 | choice-chip | Choice chip | `app/native/sources/native-app/design-system/molecules/choice-chip.md` | `app/native/sources/native-app/design-system/molecules/choice-chip.swift` | [dark](../../../design-system/components/molecules/choice-chip/choice-chip.png) |
+| 94 | close-button | Close button | `app/native/sources/native-app/design-system/molecules/close-button.md` | `app/native/sources/native-app/design-system/molecules/close-button.swift` | [dark](../../../design-system/components/molecules/close-button/close-button.png) |
 
 ## Tier 2
 

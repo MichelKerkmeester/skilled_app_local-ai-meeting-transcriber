@@ -318,17 +318,20 @@ struct MeetingTemplatesPageTests {
         }
     }
 
-    @Test("A clean saved template beside the list dims Cancel, and in one column Cancel goes back")
+    @Test("A clean saved template shows no Cancel or Save, beside the list or alone")
     @MainActor
     func cleanTemplateDimsCancel() async throws {
         let library = templateLibrary()
         defer { try? FileManager.default.removeItem(at: library.support) }
         let stored = MeetingTemplatesPageLogic.Draft(template: SampleLibrary.structuredTemplate)
-        for (width, enabled) in [(CGFloat(1225), false), (740, true)] {
+        for width in [CGFloat(1225), 740] {
             let (probe, _) = await draftProbe(library, draft: stored, width: width)
             defer { probe.close() }
-            let cancel = try #require(probe.nodes.first { $0.label?.hasPrefix(TemplatesCopy.cancel) == true })
-            #expect(isEnabled(cancel) == enabled)
+            // Nothing was changed and no block is being edited, so the bar keeps only
+            // Actions. Command-S and Escape still answer on the page itself.
+            #expect(probe.nodes.first { $0.label?.hasPrefix(TemplatesCopy.cancel) == true } == nil, "\(width)")
+            #expect(probe.nodes.first { $0.label?.hasPrefix(TemplatesCopy.save) == true } == nil, "\(width)")
+            #expect(probe.nodes.first { $0.label?.hasPrefix("Actions") == true } != nil, "\(width)")
         }
     }
 
@@ -816,7 +819,7 @@ extension MeetingTemplatesPageTests {
         #expect(view.contains("if session.holdsKeyboard {"))
     }
 
-    @Test("the name menu carries the templates and a starter wears the neutral notice")
+    @Test("the standing list carries the templates and a starter wears its lock")
     func listAndStarterNoticeFollowTheSharedParts() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
@@ -825,9 +828,9 @@ extension MeetingTemplatesPageTests {
                               encoding: .utf8)
         #expect(view.contains("TranscriberPageBar(search:"))
         #expect(view.contains("nameMenuSections()"))
-        #expect(view.contains("TemplatesStarterNotice(title: notice.title, message: notice.message)"))
-        #expect(!view.contains("TranscriberNotice(style: .info, presentation: .panel, title: notice.title"))
-        #expect(!view.contains("private func listColumn("))
+        #expect(view.contains("private func libraryColumn("))
+        #expect(view.contains("TemplatesCopy.Page.readOnly"))
+        #expect(!view.contains("TemplatesStarterNotice(title: notice.title, message: notice.message)"))
     }
 
     // Guards the empty page: with nothing open the invitation still stands on its board.
@@ -843,7 +846,7 @@ extension MeetingTemplatesPageTests {
         #expect(view.contains("MeetingTemplatesPageLogic.emptyCentre"))
     }
 
-    @Test("the page bar names the open template beside its menu caret")
+    @Test("the page bar names the open template with its marks")
     func oneColumnHeaderNamesTheKind() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
@@ -851,7 +854,7 @@ extension MeetingTemplatesPageTests {
         let view = try String(contentsOf: root.appendingPathComponent("native/sources/native-app/meeting-templates-view.swift"),
                               encoding: .utf8)
         #expect(view.contains("private var nameControl"))
-        #expect(view.contains("nameMenuTrigger(title: displayName)"))
+        #expect(view.contains("private var madeWithAILabel"))
         #expect(view.contains("TemplateBlocksLogic.blockCountText"))
     }
 
@@ -997,7 +1000,7 @@ extension MeetingTemplatesPageTests {
     func sampleResultRendersReadingNotes() {
         let content = MeetingTemplatesPageLogic.sampleNotesContent(fixture: MeetingTemplateSkeleton.fixturePlanningSession)
         #expect(content.title == "Planning session")
-        #expect(content.date == "14 October 2026")
+        #expect(content.date == "14.10.2026")
         #expect(content.attendees == ["Nila Venn", "Tomi Dax"])
         #expect(content.attendeeLine == "Nila Venn and Tomi Dax")
         #expect(!content.summary.isEmpty)
@@ -1402,15 +1405,34 @@ extension MeetingTemplatesPageTests {
         #expect(!MeetingTemplatesPageLogic.stacksDefaultSwitch(columnWidth: small.editorWidth, factor: 1))
     }
 
-    // Guards a list page that swapped New template for Cancel and Save when a row was only picked.
-    @Test("The list alone offers Cancel and Save only while a draft waits to be saved")
+    // Guards a list page that swapped New template for Cancel and Save when a row was only picked,
+    // and a clean page that showed a resting pair before anything was changed or edited.
+    @Test("Cancel and Save stand only once the draft differs, is new, or a block is being edited")
     func listPageKeepsItsMainAction() {
-        #expect(!MeetingTemplatesPageLogic.showsEditSession(hasDraft: true, isDirty: false, isListPage: true))
-        #expect(MeetingTemplatesPageLogic.showsEditSession(hasDraft: true, isDirty: true, isListPage: true))
-        #expect(MeetingTemplatesPageLogic.showsEditSession(hasDraft: true, isDirty: false, isListPage: false))
-        #expect(!MeetingTemplatesPageLogic.showsEditSession(hasDraft: false, isDirty: false, isListPage: false))
+        func shows(dirty: Bool = false, new: Bool = false, editing: Bool = false, list: Bool) -> Bool {
+            MeetingTemplatesPageLogic.showsEditSession(hasDraft: true, isDirty: dirty, isNewDraft: new,
+                                                       isEditingBlock: editing, isListPage: list)
+        }
+        #expect(!shows(list: true))
+        #expect(shows(dirty: true, list: true))
+        #expect(!shows(list: false))
+        #expect(shows(editing: true, list: false))
+        #expect(!shows(editing: true, list: true))
+        #expect(shows(new: true, list: false))
+        #expect(!MeetingTemplatesPageLogic.showsEditSession(
+            hasDraft: false, isDirty: false, isNewDraft: false, isEditingBlock: false, isListPage: false))
         #expect(MeetingTemplatesPageLogic.barContext(name: "Weekly\nreview") == "Weekly review")
         #expect(MeetingTemplatesPageLogic.barContext(name: "  ") == nil)
+    }
+
+    @Test("The list folds away below the width its least list and editor need together")
+    func libraryFoldsAtTheSmallestWidths() {
+        #expect(MeetingTemplatesPageLogic.showsLibraryColumn(pageWidth: 1225, factor: 1))
+        #expect(MeetingTemplatesPageLogic.showsLibraryColumn(pageWidth: 540, factor: 1))
+        #expect(!MeetingTemplatesPageLogic.showsLibraryColumn(pageWidth: 539, factor: 1))
+        #expect(!MeetingTemplatesPageLogic.showsLibraryColumn(pageWidth: 464, factor: 1))
+        #expect(MeetingTemplatesPageLogic.showsLibraryColumn(pageWidth: 810, factor: 1.5))
+        #expect(!MeetingTemplatesPageLogic.showsLibraryColumn(pageWidth: 696, factor: 1.5))
     }
 
     // Guards a header on two lines that left the space of a banner above the name.
@@ -1992,7 +2014,9 @@ extension MeetingTemplatesPageTests {
         let (probe, _) = await draftProbe(library, draft: draft, width: 278)
         defer { probe.close() }
         let pane = probe.window.frame
-        var parts = [TemplatesCopy.Page.chooseTemplate, TemplatesCopy.newTemplate, "Text", TemplatesCopy.Page.insertPlaceholder,
+        // The list is folded behind its name at this width, so New template stands in
+        // that menu instead of as a button in the pane.
+        var parts = [TemplatesCopy.Page.chooseTemplate, "Text", TemplatesCopy.Page.insertPlaceholder,
                      MeetingTemplatesPageLogic.defaultSwitchTitle].map { label in (label, probe.node(label: label)) }
         parts.append((TemplatesCopy.templateName, probe.node(containing: TemplatesCopy.templateName)))
         parts += [TemplatesCopy.cancel, TemplatesCopy.save, "Actions"].map { word in

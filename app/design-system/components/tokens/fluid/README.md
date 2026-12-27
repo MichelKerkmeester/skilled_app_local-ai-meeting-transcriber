@@ -26,7 +26,6 @@ The page lengths that take a share of the width between two limits.
 | `sidePanel` | A preview, rail or inspector beside the page. |
 | `blockColumn` | The block list of the Templates page beside its editor. |
 | `exampleColumn` | The live example beside the Templates editor. |
-| `dayHours` | The hour column of a day page beside its cards. |
 
 ### The clamp
 

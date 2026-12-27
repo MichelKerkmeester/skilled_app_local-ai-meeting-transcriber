@@ -89,7 +89,6 @@ A person's initials in a neutral Iron circle at one of four size steps.
 <!-- component-pages:where-used:start -->
 ### Screens
 
-- Calendar screen: `calendar-page-view.swift`
 - Components screen: `design-system/components-screen.swift`
 - Insights ranking screen: `insights-ranking-view.swift`
 - Meeting dropped speaker names screen: `meeting-dropped-speaker-names-view.swift`

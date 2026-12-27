@@ -87,4 +87,88 @@ Every picture of the [Templates](../README.md) page, drawn from invented data.
 
 `57zi-templates-rest-short.png`
 
+## Templates b 1
+
+![templates b 1](templates-b-1.png)
+
+`templates-b-1.png`
+
+## Templates b 1920
+
+![templates b 1920](templates-b-1920.png)
+
+`templates-b-1920.png`
+
+## Templates b 2
+
+![templates b 2](templates-b-2.png)
+
+`templates-b-2.png`
+
+## Templates b 5
+
+![templates b 5](templates-b-5.png)
+
+`templates-b-5.png`
+
+## Templates b continued
+
+![templates b continued](templates-b-continued.png)
+
+`templates-b-continued.png`
+
+## Templates b discard
+
+![templates b discard](templates-b-discard.png)
+
+`templates-b-discard.png`
+
+## Templates b drag
+
+![templates b drag](templates-b-drag.png)
+
+`templates-b-drag.png`
+
+## Templates b hover
+
+![templates b hover](templates-b-hover.png)
+
+`templates-b-hover.png`
+
+## Templates b menu row
+
+![templates b menu row](templates-b-menu-row.png)
+
+`templates-b-menu-row.png`
+
+## Templates b smallest
+
+![templates b smallest](templates-b-smallest.png)
+
+`templates-b-smallest.png`
+
+## Templates b starter
+
+![templates b starter](templates-b-starter.png)
+
+`templates-b-starter.png`
+
+## Templates b text
+
+![templates b text](templates-b-text.png)
+
+`templates-b-text.png`
+
+## Templates b undo
+
+![templates b undo](templates-b-undo.png)
+
+`templates-b-undo.png`
+
+## Templates made with ai
+
+![templates made with ai](templates-made-with-ai.png)
+
+`templates-made-with-ai.png`
+
 <!-- component-pages:folder-files:end -->
