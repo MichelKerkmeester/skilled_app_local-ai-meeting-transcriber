@@ -31,7 +31,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Chat** in the sidebar.
-2. Click **New chat** in the page bar, then open the composer plus menu and check that it lists **Choose meetings…**, without changing it.
+2. Click **New chat** in the page bar, read the model chip and the **Attach** and **Shortcuts** buttons in the composer tool row, then click the plus in the scope row and cancel the **Meeting context** sheet without changing it.
 3. Type `What did we agree about the lanterns?` into the composer and press Command Return.
 4. Wait until the answer is complete.
 5. Click the line that starts with **Research** above the answer text.
@@ -40,7 +40,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the plus menu lists **Choose meetings…**, the composer shows only the model, and no meeting chip sits above the composer.
+- Step 2: the composer tool row shows the model chip, **Attach** and **Shortcuts**, the scope row holds its chips and plus, and the **Meeting context** sheet opens and closes unchanged.
 - Step 3: the question shows as a gray pill and a working line shows the assistant is busy.
 - Step 4: an answer appears. It names the lanterns and repeats a fact from the recording such as the Kestrelite frames or the move to the south path.
 - Step 5: the line opens into a list of tool steps, each with a state.

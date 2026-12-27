@@ -35,9 +35,9 @@ The list row gets a column kind for date and time with samples of its own. The o
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Problem statement clear and scope documented
-- [ ] Success criteria measurable
-- [ ] The operator said that work goes on
+- [x] Problem statement clear and scope documented
+- [x] Success criteria measurable
+- [x] The operator said that work goes on
 
 ### Definition of Done
 - [ ] All acceptance criteria met
@@ -56,8 +56,11 @@ One value from one function, drawn in a measured column
 
 ### Key Components
 - **`TranscriberListColumn`**: gets the kind for date and time and its samples
-- **`MeetingsListLogic.accessories`**: fills it for every meeting row
+- **`MeetingsListLogic.accessories`**: fills it for every meeting row it builds
 - **`TranscriberDateFormatting.listDateTime`**: the written form, already there
+- **Desk rows**: carry the value under the title from `MeetingsReadingSource`
+- **Folders page**: one Date and time column in place of Date and Time
+- **Global search and the person panel**: meeting stamps from the same function
 
 ### Data Flow
 The start time of the record becomes one text. The row draws it in the shared column, and a list too narrow for it puts it under the title.
@@ -70,9 +73,11 @@ The start time of the record becomes one text. The row draws it in the shared co
 
 | Surface | Current Role | Action | Verification |
 |---|---|---|---|
-| Meetings lists | Clock time | Day and time | List layout tests, pictures |
-| Folder rows | Day alone | Day and time | Folder browser tests, pictures |
-| Activity list | Clock time | Day and time | Activity tests |
+| Meetings lists | Clock time in a column or a day word under the title | Day and time in one value | List layout tests, pictures |
+| Folder rows | Day alone in the old browser and separate Date and Time columns on the Folders page | Day and time in one value and one column | Folder tests, pictures |
+| Activity list | Clock time for meeting rows | Day and time for meeting rows | Activity tests |
+| Search results and a person's meetings | Day alone in global search and a Today stamp in the person panel | Day and time | Their tests, pictures |
+| Cards and Timeline blocks and the Today band | Start time on a block and in the band | unchanged | Their tests, pictures |
 | Dictation rows | Clock time | unchanged | Their tests |
 
 Required inventories:
@@ -107,9 +112,9 @@ Setup lists every place that draws a meeting row. Implementation adds the column
 
 | Dependency | Type | Status | Impact if Blocked |
 |---|---|---|---|
-| Go-ahead of the operator | Internal | Open, all work is paused | Nothing starts |
-| Packet `145-layout-proposals` | Internal | Proposals open | A new layout of the Meetings list could move the column, so it is asked first |
-| Shared heavy build slot | External | Paused | Compile waits |
+| Go-ahead of the operator | Internal | Given on 27 December 2026 with the words "You can start" | Nothing starts |
+| Layout wave of packet 146 | Internal | Built. Desk and Cards and Timeline and the Folders page stand in the code of today | A new layout could move the column, so every place was listed again in setup |
+| Shared heavy build slot | External | Lane builds run in the shared line | Compile waits |
 <!-- /ANCHOR:dependencies -->
 
 ---

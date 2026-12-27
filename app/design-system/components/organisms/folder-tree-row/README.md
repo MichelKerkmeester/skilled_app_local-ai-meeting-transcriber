@@ -33,8 +33,7 @@ One tree row of folders and meetings with table columns.
 | Marks | Meeting state marks | Yes |
 | Tasks | Open task count badge | Yes |
 | People | People stack | Yes |
-| Date | Meeting date | Yes |
-| Time | Meeting time | Yes |
+| Date and time | Meeting day and clock time in one value | Yes |
 | Length | Meeting length | Yes |
 | Editor | Rename field | Yes |
 | Guide lines | 1 point line per level | Yes |
@@ -62,7 +61,7 @@ One tree row of folders and meetings with table columns.
 - The chosen row takes the selection plate and reads figures in `textSecondary`.
 - Hover draws the hover plate.
 - A held row is faint.
-- A drop row wears the `TranscriberDropOutline` and writes `Drop here to move` over its Date, Time and Length cells.
+- A drop row wears the `TranscriberDropOutline` and writes `Drop here to move` over its Date and time and Length cells.
 - A refusing row writes why there, such as `Already in this folder`.
 - A narrow window writes the words after the count.
 

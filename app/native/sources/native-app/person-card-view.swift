@@ -173,13 +173,10 @@ enum PersonPanelLogic {
         return TranscriberDateFormatting.listDate(date, timeZone: timeZone)
     }
 
-    /// "Today 11:03", or "09.12.2026 9:53".
-    static func stamp(_ date: Date?, now: Date, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+    /// "09.12.2026 9:53": the day and the clock time in one value.
+    static func stamp(_ date: Date?, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
         guard let date else { return "" }
-        var clock = Date.FormatStyle(date: .omitted, time: .shortened)
-        clock.locale = locale
-        clock.timeZone = timeZone
-        return "\(PeopleTable.lastMetLabel(date, now: now, timeZone: timeZone)) \(date.formatted(clock))"
+        return TranscriberDateFormatting.listDateTime(date, locale: locale, timeZone: timeZone)
     }
 
     // MARK: Writes
@@ -530,7 +527,7 @@ struct PersonPanelView: View {
                     .lineLimit(1)
                     .help(meeting.title)
                 Spacer(minLength: TranscriberTheme.spacing4)
-                Text(PersonPanelLogic.stamp(meeting.date, now: now))
+                Text(PersonPanelLogic.stamp(meeting.date))
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .monospacedDigit()
@@ -570,7 +567,7 @@ struct PersonPanelView: View {
     private func timelineRow(_ meeting: PersonTimelineRow, isLast: Bool) -> some View {
         Button { onOpenMeeting(meeting.id) } label: {
             VStack(alignment: .leading, spacing: 0) {
-                Text(PersonPanelLogic.stamp(meeting.date, now: now))
+                Text(PersonPanelLogic.stamp(meeting.date))
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .monospacedDigit()

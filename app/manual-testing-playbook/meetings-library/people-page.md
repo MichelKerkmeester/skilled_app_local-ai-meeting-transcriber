@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 This scenario checks the **People** screen of the sidebar. It reads the table of voices with its contact bars, sorts it by a heading, opens one person in the panel and reads the card, the timeline and the voice tab, plays a sample, renames by double click and puts the name back, follows the voice settings sheet to the speaker name switches in **Settings**, opens the review from that sheet, and cancels the dialog that would forget every voice. It matters because this screen is where a person sees which voices the Mac keeps, how often each person was met lately and where the switches that decide that are.
 
-Design wave check: an empty People page shows the shared borderless empty state No people yet with Name a speaker in a meeting to keep a voice sample on this Mac., Start meeting with Command-N and Import audio, no search bar and the action bar heading the page with People and the Start meeting primary action, Ask and Actions.
+Design wave check: an empty People page shows the shared borderless empty state No people yet with Name a speaker in a meeting to keep a voice sample on this Mac., Import audio and Review unnamed speakers in the empty state, no search bar, and the action bar heading the page with People and the Start meeting primary action with Command-N, Ask and Actions.
 
 ---
 
@@ -70,7 +70,7 @@ Preconditions:
 - Zoom review: with the panel open, shrink the window until the panel covers the page. The table is behind it. Close the panel and the same row is selected. With an address half typed, zoom in until the **Email** column leaves and back again. The field moves under the name and back, the caret and the typed text stay, and nothing is saved by the change.
 - Step 14: the **Details** tab shows the groups **Work**, **Personal** and **Contact** with **Add** on empty fields and the phone number after the save, **Stored like your meetings, so a program that runs as you, such as an agent in the Terminal page, can read it.** under the groups, the foot line **Only on this Mac. You fill this in, the app never guesses it.** beside **Edit** in sight without a scroll, and the bar above the page shows **Save**, **Cancel** and **Actions** while the form is open. After Escape the job title reads as it stood before the edit. The saved note stands on **Card** under **Recent meetings**. The row in the table shows the typed job title and company under the name. The People search finds the person by the company, and the global search finds nobody by it.
 - Layout: the action bar is the first row of the page with a small title, the page bar under it holds the search field and the scope chip, the counts and dates right-align in one column each, the contact bars line up down the table, the footnote stands under the table while the contact column shows, and the panel stands beside the table with Card, Details, Timeline and Voice under the name of the open person.
-- Library page review: unnamed voices show the speaker label and the meeting title on two lines at 200 percent and 520 pt, the panel keeps the chosen tab while the selection moves, the search highlight uses the shared component, and the empty state links to Meetings through its two creation actions.
+- Library page review: unnamed voices show the speaker label and the meeting title on two lines at 200 percent and 520 pt, the panel keeps the chosen tab while the selection moves, the search highlight uses the shared component, and the empty state holds Import audio and, while an unnamed voice stands, Review unnamed speakers.
 
 ### Evidence
 

@@ -55,8 +55,8 @@ The band is the first section of the keyboard selection: every card on the strip
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meetings-today-overview.swift` | Handler | line 416: TodayOverviewLogic groups the day into recorded, live and upcoming cards and builds the count line |
-| `native/sources/native-app/meetings-today-overview.swift` | Handler | line 656: TodayOverviewBand draws the header, the axis, the strip cards, the finished disclosure and rows, and the resize edge |
+| `native/sources/native-app/meetings-today-overview.swift` | Handler | line 418: TodayOverviewLogic groups the day into recorded, live and upcoming cards and builds the count line |
+| `native/sources/native-app/meetings-today-overview.swift` | Handler | line 658: TodayOverviewBand draws the header, the axis, the strip cards, the finished disclosure and rows, and the resize edge |
 | `native/sources/native-app/meetings-today-timeline-layout.swift` | Handler | line 50: TimelineStripLogic lays out hours, lanes, bars and overflow for any day strip, and line 279: TodayTimelineLayout turns an overview into frames and names the three stops |
 | `native/sources/native-app/design-system/molecules/event-card.swift` | Shared | line 88: TranscriberEventCard draws one event with its second line, its length bar and its trailing action |
 | `native/sources/native-app/design-system/molecules/pane-divider.swift` | Shared | line 95: TranscriberPaneDivider pulls a pane edge between named stops with a preview, arrows, VoiceOver steps and a double click return |

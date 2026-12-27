@@ -31,43 +31,29 @@ struct GranolaImportFooter: Equatable {
     let trailing: [Item]
 
     static func resolve(recordCount: Int, hasReport: Bool, isBusy: Bool) -> GranolaImportFooter {
-        let cancel = Item(action: .cancel, title: "Cancel", key: .escape)
+        let cancel = Item(action: .cancel, title: MeetingsCopy.Shared.cancel, key: .escape)
         if hasReport {
-            return GranolaImportFooter(showsPrivacyNote: !isBusy, showsProgress: isBusy, leading: nil,
-                                       trailing: [Item(action: .done, title: "Done", isPrimary: true, key: .escape)])
+            return GranolaImportFooter(
+                showsPrivacyNote: !isBusy, showsProgress: isBusy, leading: nil,
+                trailing: [Item(action: .done, title: MeetingsCopy.GranolaImportCopy.done,
+                                isPrimary: true, key: .escape)])
         }
         if recordCount > 0 {
-            let noun = recordCount == 1 ? "meeting" : "meetings"
             return GranolaImportFooter(
                 showsPrivacyNote: false, showsProgress: isBusy,
                 // The progress line takes this place while the import runs, so the footer fits.
-                leading: isBusy ? nil : Item(action: .chooseDifferent, title: "Choose different files…"),
-                trailing: [cancel, Item(action: .importRecords, title: "Import \(recordCount) \(noun)",
+                leading: isBusy ? nil : Item(action: .chooseDifferent,
+                                             title: MeetingsCopy.GranolaImportCopy.chooseDifferentFiles),
+                trailing: [cancel, Item(action: .importRecords,
+                                        title: MeetingsCopy.GranolaImportCopy.importRecords(recordCount),
                                         isPrimary: true, key: .returnKey)]
             )
         }
         return GranolaImportFooter(
             showsPrivacyNote: !isBusy, showsProgress: isBusy, leading: nil,
-            trailing: [cancel, Item(action: .chooseExport, title: "Choose ZIP or CSV…",
+            trailing: [cancel, Item(action: .chooseExport, title: MeetingsCopy.GranolaImportCopy.chooseExport,
                                     isPrimary: true, key: .returnKey)]
         )
-    }
-}
-
-/// What the header and the result say in each state.
-enum GranolaImportCopy {
-    static func subtitle(recordCount: Int, hasReport: Bool) -> String {
-        if hasReport { return "Import finished" }
-        if recordCount > 0 {
-            let noun = recordCount == 1 ? "meeting" : "meetings"
-            return "\(recordCount) \(noun) found. Check the list, then import."
-        }
-        return "Already have an export? Choose your files below to preview the meetings."
-    }
-
-    static func result(imported: Int) -> String {
-        if imported == 0 { return "These meetings are already in \(AppIdentity.displayName)." }
-        return "\(imported) \(imported == 1 ? "meeting" : "meetings") imported."
     }
 }
 
@@ -101,9 +87,9 @@ struct GranolaImportView: View {
     /// The export path in scalable text, so a reader who cannot read the old bitmap guide gets
     /// the same steps at their own text size.
     static let exportSteps: [(title: String, detail: String)] = [
-        ("Open your workspace in Granola", "From the workspace menu, go to Settings → Profile."),
-        ("Request an export", "Under Export historical data, choose Generate CSV."),
-        ("Select your workspaces", "Choose Generate CSV again to confirm, then wait for the export."),
+        (MeetingsCopy.GranolaImportCopy.exportOpenTitle, MeetingsCopy.GranolaImportCopy.exportOpenDetail),
+        (MeetingsCopy.GranolaImportCopy.exportRequestTitle, MeetingsCopy.GranolaImportCopy.exportRequestDetail),
+        (MeetingsCopy.GranolaImportCopy.exportSelectTitle, MeetingsCopy.GranolaImportCopy.exportSelectDetail),
     ]
 
     var body: some View {
@@ -151,10 +137,10 @@ struct GranolaImportView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-            Text("Import from Granola")
+            Text(MeetingsCopy.GranolaImportCopy.title)
                 .font(TranscriberTheme.title2())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-            Text(GranolaImportCopy.subtitle(recordCount: records.count, hasReport: report != nil))
+            Text(MeetingsCopy.GranolaImportCopy.subtitle(recordCount: records.count, hasReport: report != nil))
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textSecondary)
         }
@@ -197,7 +183,7 @@ struct GranolaImportView: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("How to export from Granola in three steps")
+        .accessibilityLabel(MeetingsCopy.GranolaImportCopy.exportAccessibility)
     }
 
     private var previewList: some View {
@@ -207,7 +193,7 @@ struct GranolaImportView: View {
                             keepsSystemScroller: true,
                             bottomInset: TranscriberTheme.spacing16) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                Text("Preview")
+                Text(MeetingsCopy.GranolaImportCopy.previewHeading)
                     .font(TranscriberTheme.sectionHeading())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityAddTraits(.isHeader)
@@ -228,7 +214,7 @@ struct GranolaImportView: View {
                     }
                 }
                 if records.count > 50 {
-                    Text("Previewing the first 50 meetings")
+                    Text(MeetingsCopy.GranolaImportCopy.previewLimit)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .modifier(SidebarWholeRow())
@@ -242,10 +228,11 @@ struct GranolaImportView: View {
 
     private func previewRow(_ record: GranolaImportRecord) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-            Text(record.title.isEmpty ? "Untitled document" : record.title)
+            Text(record.title.isEmpty ? MeetingsCopy.GranolaImportCopy.untitledDocument : record.title)
                 .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-            Text("Created \(TranscriberDateFormatting.listDateTime(record.createdAt)) · \(record.workspace)")
+            Text(MeetingsCopy.GranolaImportCopy.createdLine(
+                    TranscriberDateFormatting.listDateTime(record.createdAt), record.workspace))
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
         }
@@ -257,7 +244,7 @@ struct GranolaImportView: View {
     private func reportContent(_ report: GranolaImportReport) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             Label {
-                Text(GranolaImportCopy.result(imported: report.imported))
+                Text(MeetingsCopy.GranolaImportCopy.result(imported: report.imported))
                     .foregroundStyle(TranscriberTheme.textPrimary)
             } icon: {
                 TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphMedium)
@@ -279,7 +266,7 @@ struct GranolaImportView: View {
             }
             if layout.showsProgress {
                 ProgressView().transcriberSpinner()
-                Text("Processing export…")
+                Text(MeetingsCopy.GranolaImportCopy.processingExport)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
@@ -287,7 +274,7 @@ struct GranolaImportView: View {
                 TranscriberIcon(.lockSimple, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .accessibilityHidden(true)
-                Text("Imported meetings stay on this Mac")
+                Text(MeetingsCopy.GranolaImportCopy.privacyNote)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
@@ -345,7 +332,7 @@ struct GranolaImportView: View {
         Task { @MainActor in
             defer { busy = false }
             do { report = try await controller.importGranolaMeetings(records) }
-            catch { errorMessage = "Nothing was imported. \(error.localizedDescription)" }
+            catch { errorMessage = MeetingsCopy.GranolaImportCopy.nothingImported(error.localizedDescription) }
         }
     }
 }

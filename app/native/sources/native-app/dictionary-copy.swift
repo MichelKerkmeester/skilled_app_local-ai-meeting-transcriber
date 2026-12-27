@@ -11,6 +11,8 @@ enum DictionaryPageCopy {
     static let edit = "Edit"
     static let save = "Save"
     static let cancel = "Cancel"
+    static let ok = "OK"
+    static let delete = "Delete"
     static let addForm = "Add a heard form"
     static let reviewEmptyTitle = "Nothing to review"
     static let reviewEmptyDetail = "Suggested corrections stand here until you decide."
@@ -117,6 +119,7 @@ enum DictionaryPageCopy {
         static func bulkDeleteLabel(_ count: Int) -> String {
             "Delete \(count) \(count == 1 ? "word" : "words")"
         }
+        static func bulkDeleteAction(_ count: Int) -> String { bulkDeleteLabel(count) + "…" }
         static func filterCount(_ count: Int) -> String { "\(count) filters" }
         static func duplicateMessage(_ word: String) -> String {
             "\(word) already exists. Enter a different spelling or open the existing word."
@@ -180,6 +183,100 @@ enum DictionaryPageCopy {
         static func heardAsValue(_ text: String) -> String { "Heard as: \(text)" }
         static func remove(_ spelling: String) -> String { "Remove \(spelling)" }
     }
+
+    /// The words around the page: its bar, its search and sort, and its file panels.
+    enum Page {
+        static let title = "Dictionary"
+        static let viewLabel = "Dictionary view"
+        static let searchLabel = "Search words and replacements"
+        static let searchShortPlaceholder = "Search"
+        static let importing = "Importing…"
+        static let exporting = "Exporting…"
+        static let importPanelMessage = "Choose a JSON dictionary file"
+        static let importPrompt = "Import"
+        static let exportPrompt = "Export"
+
+        static func sortBy(_ title: String) -> String { "Sort by \(title)" }
+        static func sortedAnnouncement(_ title: String) -> String { "Sorted by \(title)" }
+        static func selectedCount(_ count: Int) -> String { "\(count) selected" }
+        static func importPanelTitle(app: String) -> String { "Import \(app) Dictionary" }
+        static func exportPanelTitle(app: String) -> String { "Export \(app) Dictionary" }
+    }
+
+    /// The words of the Actions panel and the toasts the page shows.
+    enum Actions {
+        static let customMatch = "Custom match…"
+        static let editWord = "Edit word"
+        static let duplicate = "Duplicate"
+        static let select = "Select"
+        static let deselect = "Deselect"
+        static let deleteWord = "Delete word…"
+        static let clearSelection = "Clear selection"
+        static let newTag = "New tag…"
+        static let allTags = "All tags"
+        static let show = "Show"
+        static let threshold = "Threshold"
+        static let sort = "Sort"
+        static let selectAllShownWords = "Select all shown words"
+        static let exportDictionary = "Export dictionary…"
+        static let review = "Review"
+        static let clear = "Clear"
+        static let deleteAction = "Delete…"
+        static let typeAWordFirst = "Type a word first"
+
+        static func selectWord(_ word: String) -> String { "Select \(word)" }
+        static func deselectWord(_ word: String) -> String { "Deselect \(word)" }
+        static func saved(_ word: String) -> String { "Saved \(word)" }
+        static func added(_ word: String) -> String { "Added \(word)" }
+        static func thresholdSet(_ name: String, _ percent: String) -> String { "Threshold set to \(name), \(percent)" }
+        static func tagged(_ count: Int, _ tag: String) -> String {
+            "Tagged \(DictionaryPageCopy.words(count)) \(tag)"
+        }
+        static func deletedWords(_ count: Int) -> String {
+            count == 1 ? "Word deleted" : "\(count) words deleted"
+        }
+    }
+
+    /// The words of a word row and the new word row.
+    enum Row {
+        static let noTags = "No tags"
+        static let marked = "Marked"
+        static let focused = "Focused"
+        static let moreActions = "More actions"
+        static let newWordHeardAs = "New word, heard as"
+        static let writeAs = "Write as"
+        static let newWordWriteAs = "New word, write as"
+    }
+
+    /// The words of the Match cell, its panel and the new word row's match button.
+    enum Match {
+        static let percentPlaceholder = "85"
+        static let percentLabel = "Threshold percent"
+        static let percentSign = "%"
+        static let sliderLabel = "Matching threshold"
+
+        static var thresholdTitle: String { "\(DictionaryPageCopy.List.matchTerm) threshold" }
+        static var panelHelp: String {
+            DictionaryPageCopy.List.matchTermExplanation + " The arrow keys step by one on the Match cell."
+        }
+
+        static func help(percent: String, band: String) -> String {
+            "\(percent), \(band). \(DictionaryPageCopy.List.matchTermExplanation)"
+        }
+        static func accessibilityLabel(_ percent: String, _ band: String) -> String {
+            "Match \(percent), \(band)"
+        }
+    }
+
+    /// The words of the page's alerts.
+    enum Dialogs {
+        static let enableAccessibilityTitle = "Enable Accessibility?"
+        static let enable = "Enable"
+
+        static func enableAccessibilityMessage(app: String) -> String {
+            "Dictionary suggestions briefly read focused app text via Accessibility after dictation. Grant access, then relaunch \(app) to turn suggestions on."
+        }
+    }
 }
 
 /// The words and choices of the review queue, kept apart from the view so tests read them.
@@ -198,7 +295,10 @@ enum DictionaryReviewCopy {
     static let emptyDetail = "Suggestions you put off come back tomorrow."
     static let switchesOffDetail = "Turn on a kind of suggestion and words to check will stand here."
     static let turnSuggestionsOn = "Turn suggestions on"
+    static let turnSuggestionsOff = "Turn suggestions off"
     static let suggestNearMatches = "Suggest near matches"
+    static let turnNearMatchesOn = "Turn near matches on"
+    static let turnNearMatchesOff = "Turn near matches off"
     static let undoFix = "Undo fix"
     static let undoTheLastFix = "Undo the last fix"
     static let dismiss = "Dismiss"
@@ -283,4 +383,24 @@ enum DictionaryReviewCopy {
     static func sentenceLabel(_ place: DictionarySuggestionEvidence.Place) -> String {
         "Heard \(place.heard) in \(place.title): \(place.text)"
     }
+}
+
+/// The Suggestions row explains near its label what turning suggestions on does, and hands
+/// VoiceOver the label, the switch value and the hint together as one control.
+enum DictionarySuggestionCopy {
+    static let label = "Dictionary suggestions"
+    static let description = "Suggest corrections for words that dictation gets wrong."
+    static let hint = "Briefly reads focused app text after dictation to detect corrections."
+
+    static func accessibilityValue(isOn: Bool) -> String {
+        isOn ? "On" : "Off"
+    }
+}
+
+/// The empty Dictionary page copy its controls draw.
+enum DictionaryEmptyCopy {
+    static let title = "No custom words yet"
+    static let detail = "Add a name or phrase to improve local transcription."
+    static let addTitle = "Add word"
+    static let importTitle = "Import dictionary…"
 }

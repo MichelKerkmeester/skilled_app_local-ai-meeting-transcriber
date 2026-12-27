@@ -86,7 +86,7 @@ The chart footer names its peak by what a bar holds: Busiest day, Busiest week w
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/insights-view.swift` | Handler | line 789: InsightsView declares the screen, its page logic, header, page bar, story, totals, charts, streaks, breakdowns, words and first-dictation state |
+| `native/sources/native-app/insights-view.swift` | Handler | line 809: InsightsView declares the screen, its page logic, header, page bar, story, totals, charts, streaks, breakdowns, words and first-dictation state |
 | `native/sources/native-app/insights-layout.swift` | Handler | line 81: InsightsCardLayout owns the order, hidden names and pure packing, line 228: InsightsLayoutStore persists names only, and line 261: InsightsLayoutSession records Undo and Redo |
 | `native/sources/native-app/insights-ranking.swift` | Handler | line 97: InsightsStory builds the headline, line and week buckets, and line 228: InsightsRanking builds the ranking rows, talk time, tasks and details |
 | `native/sources/native-app/insights-ranking-view.swift` | Handler | line 176: InsightsRankingView draws the ranking card page with its list and details |

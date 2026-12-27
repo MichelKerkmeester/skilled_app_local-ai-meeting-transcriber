@@ -678,7 +678,7 @@ struct MeetingsListGapTests {
         #expect(TodayEventPrimary.resolve(hasMeetingURL: true, joinDefault: .joinOnly, isRecordingBusy: true) == .join(.joinOnly))
         #expect(TodayEventPrimary.resolve(hasMeetingURL: true, joinDefault: .recordOnly, isRecordingBusy: true) == .addToMeetings)
         #expect(TodayEventPrimary.resolve(hasMeetingURL: false, joinDefault: .joinAndRecord, isRecordingBusy: false) == .addToMeetings)
-        #expect(TodayEventPrimary.addToMeetings.label == "Add to meetings")
+        #expect(TodayEventPrimary.addToMeetings.label == MeetingsCopy.TodayOverview.addToMeetings)
         #expect(TodayEventPrimary.join(.joinOnly).label == "Join only")
     }
 

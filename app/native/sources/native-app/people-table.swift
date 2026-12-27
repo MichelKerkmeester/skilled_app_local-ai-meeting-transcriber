@@ -63,7 +63,7 @@ private struct PeopleValueCell: View {
 /// The dash of a column a voice without a name has nothing for yet.
 private struct PeopleBlankCell: View {
     var body: some View {
-        PeopleValueCell(text: "–", ink: TranscriberTheme.textTertiary)
+        PeopleValueCell(text: PeopleCopy.Panel.notMeasuredDash, ink: TranscriberTheme.textTertiary)
             .accessibilityHidden(true)
     }
 }
@@ -168,8 +168,8 @@ struct PeopleTableRow: View {
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilityHint(PeopleListLogic.primaryLabel(for: .person(person)) ?? "")
             .accessibilityAction(.default, onClick)
-            .accessibilityAction(named: "Rename", onRename)
-            .accessibilityAction(named: isPlaying ? "Stop sample" : "Play sample", onPlay)
+            .accessibilityAction(named: PeopleCopy.List.rename, onRename)
+            .accessibilityAction(named: isPlaying ? PeopleCopy.List.stopSample : PeopleCopy.List.playSample, onPlay)
     }
 
     @ViewBuilder
@@ -181,7 +181,7 @@ struct PeopleTableRow: View {
                                   fontSize: TranscriberAvatarSize.face.initialsSize)
                 if editsName {
                     TranscriberInlineTextCell(
-                        placeholder: "Name",
+                        placeholder: PeopleCopy.Table.name,
                         text: name,
                         focus: focus,
                         focusValue: cell,
@@ -190,7 +190,7 @@ struct PeopleTableRow: View {
                         isInvalid: PeopleTable.marksField(nameError),
                         font: TranscriberTheme.captionMedium(),
                         restingText: highlightedText(person.displayName),
-                        accessibilityLabel: "Name",
+                        accessibilityLabel: PeopleCopy.Table.name,
                         onSubmit: onSubmit,
                         onTab: { onTab(cell, $0) }
                     )
@@ -205,17 +205,17 @@ struct PeopleTableRow: View {
         case .source:
             let source = PeopleTable.sourceLabel(for: person)
             PeopleValueCell(text: source)
-                .accessibilityLabel("Source \(source)")
+                .accessibilityLabel(PeopleCopy.Table.source(source))
         case .contact:
             PeopleContactCell(count: person.recentMeetingCount, total: recentTotal, showsWords: false)
         case .meetings:
             PeopleValueCell(text: "\(person.meetingCount)", ink: TranscriberTheme.textPrimary, weight: .medium,
                             alignment: .trailing)
-                .accessibilityLabel(PeopleListLogic.count(person.meetingCount, "meeting"))
+                .accessibilityLabel(PeopleListLogic.count(person.meetingCount, PeopleCopy.Panel.meetingWord))
         case .lastMet:
             let date = PeopleTable.lastMetLabel(person.lastMetAt, now: now)
             PeopleValueCell(text: date, ink: TranscriberTheme.textPrimary, weight: .medium, alignment: .trailing)
-                .accessibilityLabel("Last met \(date)")
+                .accessibilityLabel(PeopleCopy.Table.lastMet(date))
         case .voice:
             PeopleVoiceCell(samples: person.sampleCount, isPlaying: isPlaying, label: person.displayName,
                             forcesFocus: isKeyboardFocused, onPlay: onPlay)
@@ -254,15 +254,16 @@ struct PeopleTableRow: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .help(subtitle)
-                    .accessibilityLabel("Job title and company \(subtitle)")
+                    .accessibilityLabel(PeopleCopy.Table.jobTitleAndCompany(subtitle))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .simultaneousGesture(TapGesture(count: 2).onEnded(onRename))
-        .help(person.namedByContacts ? "\(person.displayName). This name comes from Contacts."
-              : "\(person.displayName). \(PeopleTable.renameNote)")
-        .accessibilityLabel(person.namedByContacts ? "\(person.displayName), name from Contacts" : person.displayName)
+        .help(person.namedByContacts ? PeopleCopy.Table.contactsNameHelp(person.displayName)
+              : PeopleCopy.Table.renameHelp(person.displayName, note: PeopleTable.renameNote))
+        .accessibilityLabel(person.namedByContacts ? PeopleCopy.Table.contactsNameLabel(person.displayName)
+                           : person.displayName)
     }
 
     /// The shared search highlight with the range the list filter actually matched, or the plain
@@ -286,7 +287,7 @@ struct PeopleTableRow: View {
                 isInvalid: PeopleTable.marksField(emailError),
                 font: TranscriberTheme.caption(),
                 restingText: restingEmail,
-                accessibilityLabel: "Email",
+                accessibilityLabel: PeopleCopy.Table.email,
                 onSubmit: onSubmit,
                 onTab: { onTab(emailCell, $0) }
             )
@@ -301,7 +302,7 @@ struct PeopleTableRow: View {
                 .contentShape(Rectangle())
                 .simultaneousGesture(TapGesture(count: 2).onEnded(onEditEmail))
                 .help(person.email ?? PeopleTable.editEmailSubtitle)
-                .accessibilityLabel(person.email.map { "Email \($0)" } ?? PeopleTable.noEmailLabel)
+                .accessibilityLabel(person.email.map { PeopleCopy.Table.emailLabel($0) } ?? PeopleTable.noEmailLabel)
         }
     }
 
@@ -330,13 +331,13 @@ struct PeopleTableRow: View {
                         : TranscriberTableRowPlace(minHeight: rem(TranscriberRowHeight.twoLine.height)))
             }
             if let nameError {
-                errorLine(nameError, field: "Name")
+                errorLine(nameError, field: PeopleCopy.Table.name)
                     .font(TranscriberTheme.caption())
                     .transcriberTableRowPlace(TranscriberTableRowPlace(line: 1, leading: nameLeading, fills: true,
                                                                        below: TranscriberTheme.spacing6))
             }
             if let emailError {
-                errorLine(emailError, field: "Email")
+                errorLine(emailError, field: PeopleCopy.Table.email)
                     .font(TranscriberTheme.caption())
                     .accessibilitySortPriority(-2)
                     .transcriberTableRowPlace(TranscriberTableRowPlace(
@@ -370,7 +371,7 @@ struct PeopleTableRow: View {
         .foregroundStyle(TranscriberTheme.destructiveText)
         .padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(field) error: \(message)")
+        .accessibilityLabel(PeopleCopy.Table.fieldError(field: field, message: message))
     }
 
     /// Where the name's cell starts, past the face.
@@ -413,8 +414,8 @@ struct PeopleVoiceCell: View {
                 }
                 .buttonStyle(.transcriberIcon(size: .compact))
                 .transcriberPictureState(forcesFocus ? .focused : nil)
-                .help(isPlaying ? "Stop the voice sample" : "Play the voice sample")
-                .accessibilityLabel(isPlaying ? "Stop sample of \(label)" : "Play sample of \(label)")
+                .help(isPlaying ? PeopleCopy.Panel.stopVoiceSample : PeopleCopy.Panel.playVoiceSample)
+                .accessibilityLabel(isPlaying ? PeopleCopy.Table.stopSampleOf(label) : PeopleCopy.Table.playSampleOf(label))
             }
             Text(PeopleTable.voiceLabel(samples))
                 .font(TranscriberTheme.caption())
@@ -456,8 +457,8 @@ struct PeopleVoiceTableRow: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(PeopleTable.unnamedAccessibilityLabel(voice, now: now))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityAction(named: "Open meeting to name", onOpenMeeting)
-        .accessibilityAction(named: isPlaying ? "Stop sample" : "Play sample", onPlay)
+        .accessibilityAction(named: PeopleCopy.Table.openMeetingToName, onOpenMeeting)
+        .accessibilityAction(named: isPlaying ? PeopleCopy.List.stopSample : PeopleCopy.List.playSample, onPlay)
     }
 
     @ViewBuilder
@@ -478,14 +479,14 @@ struct PeopleVoiceTableRow: View {
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .help(voice.meetingTitle)
-                        .accessibilityLabel("Meeting \(voice.meetingTitle)")
+                        .accessibilityLabel(PeopleCopy.Table.meeting(voice.meetingTitle))
                 }
             }
         case .email, .source, .contact:
             PeopleBlankCell()
         case .meetings:
             PeopleValueCell(text: "1", ink: TranscriberTheme.textPrimary, weight: .medium, alignment: .trailing)
-                .accessibilityLabel("1 meeting")
+                .accessibilityLabel(PeopleCopy.Table.oneMeeting)
         case .lastMet:
             PeopleValueCell(text: PeopleTable.lastMetLabel(voice.createdAt, now: now), ink: TranscriberTheme.textPrimary,
                             weight: .medium, alignment: .trailing)

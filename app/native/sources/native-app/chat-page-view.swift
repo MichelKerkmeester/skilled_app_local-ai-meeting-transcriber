@@ -352,7 +352,7 @@ struct ChatPageView: View {
                             }
                             // The edge stands half over the conversation, so the history draws
                             // over it and the whole edge stays grabbable.
-                            .zIndex(1)
+                            .zIndex(TranscriberLayer.raised.zIndex)
                         Rectangle()
                             .fill(TranscriberTheme.listHairline)
                             .frame(width: TranscriberTheme.hairline)

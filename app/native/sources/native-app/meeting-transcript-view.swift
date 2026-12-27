@@ -198,8 +198,7 @@ enum TranscriptFind {
     }
 
     static func counterLabel(index: Int?, count: Int) -> String {
-        guard count > 0 else { return "No matches" }
-        return "\((index ?? 0) + 1) of \(count)"
+        MeetingCopy.Transcript.counterLabel(index: index, count: count)
     }
 }
 
@@ -468,7 +467,7 @@ struct MeetingTranscriptView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         if messages.isEmpty {
-                            Text("No transcript available")
+                            Text(MeetingCopy.Transcript.noTranscriptAvailable)
                                 .font(TranscriberTheme.body())
                                 .foregroundStyle(TranscriberTheme.textTertiary)
                                 .frame(maxWidth: TranscriberTheme.readingWidth, alignment: .leading)
@@ -488,7 +487,7 @@ struct MeetingTranscriptView: View {
                             if shownMessages.isEmpty {
                                 // A chosen speaker with no line for the search says so in
                                 // words, because an empty page reads as a fault.
-                                Text("No matches")
+                                Text(MeetingCopy.Transcript.noMatches)
                                     .font(TranscriberTheme.body())
                                     .foregroundStyle(TranscriberTheme.textTertiary)
                                     .padding(TranscriberTheme.spacing24)
@@ -709,7 +708,7 @@ struct MeetingTranscriptView: View {
             title: title,
             lazySections: {
                 var actions = [
-                    TranscriberAction(id: "copy", title: "Copy", symbol: "doc.on.doc") {
+                    TranscriberAction(id: "copy", title: MeetingCopy.Transcript.copy, symbol: "doc.on.doc") {
                         let trimmed = message.text.trimmingCharacters(in: .whitespacesAndNewlines)
                         guard !trimmed.isEmpty else { return }
                         NSPasteboard.general.clearContents()
@@ -814,10 +813,10 @@ struct MeetingTranscriptView: View {
 
     private func findField(proxy: ScrollViewProxy) -> some View {
         TranscriberSearchField(
-            "Find in transcript",
+            MeetingCopy.Transcript.findInTranscript,
             text: $findQuery,
             isFocused: $findFocused,
-            accessibilityLabel: "Find in transcript",
+            accessibilityLabel: MeetingCopy.Transcript.findInTranscript,
             accessibilityIdentifier: "meeting.transcript.find",
             onSubmit: { step(forward: true, proxy: proxy) },
             trailingText: findPosition
@@ -853,8 +852,8 @@ struct MeetingTranscriptView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet, disabledPlate: false))
-            .help("Previous match")
-            .accessibilityLabel("Previous match")
+            .help(MeetingCopy.Transcript.previousMatch)
+            .accessibilityLabel(MeetingCopy.Transcript.previousMatch)
             .disabled(matchIDs.isEmpty)
 
             Button {
@@ -866,8 +865,8 @@ struct MeetingTranscriptView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet, disabledPlate: false))
-            .help("Next match")
-            .accessibilityLabel("Next match")
+            .help(MeetingCopy.Transcript.nextMatch)
+            .accessibilityLabel(MeetingCopy.Transcript.nextMatch)
             .disabled(matchIDs.isEmpty)
         }
     }
@@ -878,9 +877,9 @@ struct MeetingTranscriptView: View {
         HStack(spacing: TranscriberTheme.spacing4) {
             TranscriberMenuTrigger(
                 itemID: "transcript.find.speaker",
-                title: "Speaker",
+                title: MeetingCopy.Transcript.speaker,
                 sections: [TranscriberActionSection(id: "find-speaker", actions:
-                    [TranscriberAction(id: "speaker-all", title: "All speakers", symbol: "person.2",
+                    [TranscriberAction(id: "speaker-all", title: MeetingCopy.Transcript.allSpeakers, symbol: "person.2",
                                   mark: findSpeaker == nil ? .on : .off) { findSpeaker = nil }]
                     + TranscriptFind.speakers(in: messages).map { speaker in
                         TranscriberAction(id: "speaker-\(speaker)",
@@ -893,7 +892,7 @@ struct MeetingTranscriptView: View {
                 variant: .list
             ) {
                 HStack(spacing: TranscriberTheme.spacing4) {
-                    Text(findSpeaker.map { speakerNames?.displayName(for: $0) ?? $0 } ?? "All speakers")
+                    Text(findSpeaker.map { speakerNames?.displayName(for: $0) ?? $0 } ?? MeetingCopy.Transcript.allSpeakers)
                         .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptFindCounterSize, weight: .medium))
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .lineLimit(1)
@@ -914,8 +913,8 @@ struct MeetingTranscriptView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.transcriber(.quiet, disabledPlate: false))
-                .help("Show all speakers")
-                .accessibilityLabel("Show all speakers")
+                .help(MeetingCopy.Transcript.showAllSpeakers)
+                .accessibilityLabel(MeetingCopy.Transcript.showAllSpeakers)
             }
         }
         .padding(.leading, TranscriberTheme.spacing8)
@@ -944,7 +943,7 @@ struct MeetingTranscriptView: View {
             }
             .buttonStyle(.transcriber(.quiet, size: .regular))
             .fixedSize()
-            .help("Resume following the transcript")
+            .help(MeetingCopy.Transcript.resumeFollowing)
             .accessibilityLabel(TranscriptFollowingState.resumeLabel)
         }
     }

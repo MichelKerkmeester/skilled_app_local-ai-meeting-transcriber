@@ -398,7 +398,7 @@ struct MeetingsReadingLayoutTests {
                 "first title line \(title.frame.width) of \(firstLineWidth)")
         let facts = try #require(probe.node(containing: "10.12.2026"))
         #expect(title.frame.minY > facts.frame.minY)
-        let heading = try #require(probe.node(label: "Summary"))
+        let heading = try #require(probe.node(label: MeetingsCopy.Reading.summary))
         let summary = try #require(probe.node(containing: "The team ships on Friday"))
         #expect(heading.frame.minY > summary.frame.minY)
         let task = try #require(probe.node(containing: "Draft the release note"))
@@ -413,7 +413,7 @@ struct MeetingsReadingLayoutTests {
         defer { probe.close() }
         let title = try #require(probe.node(containing: "Zorvane quarterly planning"))
         #expect(title.frame.height <= rem(40))
-        #expect(probe.node(label: "Summary") == nil)
+        #expect(probe.node(label: MeetingsCopy.Reading.summary) == nil)
         let facts = try #require(probe.node(containing: "10.12.2026"))
         #expect(title.frame.minY > facts.frame.minY)
     }
@@ -423,7 +423,7 @@ struct MeetingsReadingLayoutTests {
     func readingAreaNamesMissingNotes() throws {
         let probe = Self.readingProbe(width: rem(284), notes: "", showsSummaryHeading: true)
         defer { probe.close() }
-        #expect(probe.strings.contains("No notes yet."))
+        #expect(probe.strings.contains(MeetingsCopy.Reading.noNotesYet))
         let title = try #require(probe.node(containing: "Zorvane quarterly planning"))
         #expect(title.frame.height <= rem(56))
     }
@@ -486,7 +486,7 @@ struct MeetingsReadingLayoutTests {
         let probe = RenderedViewProbe(MeetingsDeskList(source: Self.probeSource(
             groups: groups, now: now, records: records)), width: rem(300), height: rem(500))
         defer { probe.close() }
-        let container = try #require(probe.node(label: "Meetings"))
+        let container = try #require(probe.node(label: MeetingsCopy.Shared.meetings))
         let heading = try #require(probe.node(containing: "Today, 2 meetings"))
         let zorvane = try #require(probe.node(containing: "Zorvane quarterly planning"))
         #expect(!(zorvane.label ?? "").contains("1h 05m"))
@@ -521,7 +521,7 @@ struct MeetingsReadingLayoutTests {
         let probe = RenderedViewProbe(MeetingsCardsGrid(source: Self.probeSource(
             groups: groups, now: now, records: records), width: rem(925)), width: rem(925), height: rem(660))
         defer { probe.close() }
-        let container = try #require(probe.node(label: "Meetings"))
+        let container = try #require(probe.node(label: MeetingsCopy.Shared.meetings))
         let heading = try #require(probe.node(containing: "This week, 3 meetings"))
         let first = try #require(probe.node(containing: "Halvik launch standup"))
         let second = try #require(probe.node(containing: "Zorvane quarterly planning"))

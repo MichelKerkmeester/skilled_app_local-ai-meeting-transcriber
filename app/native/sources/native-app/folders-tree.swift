@@ -218,13 +218,13 @@ enum FoldersTree {
         return parts.joined(separator: ", ")
     }
 
-    /// A meeting's title, marks, open tasks, people, date, time, length and depth.
+    /// A meeting's title, marks, open tasks, people, day and time, length and depth.
     static func spoken(meeting title: String, marks: [String], open: Int, people: [String],
-                       date: String, time: String, length: String?, depth: Int) -> String {
+                       dateTime: String, length: String?, depth: Int) -> String {
         var parts = [title] + marks
         if open > 0 { parts.append("\(open) open") }
         parts += people
-        parts += [date, time].filter { !$0.isEmpty }
+        if !dateTime.isEmpty { parts.append(dateTime) }
         if let length { parts.append(length) }
         parts.append("level \(depth + 1)")
         return parts.joined(separator: ", ")
@@ -234,32 +234,31 @@ enum FoldersTree {
 // MARK: - 3. COLUMNS
 /// The columns of the Folders page, the same at every depth.
 enum FoldersColumn: String, CaseIterable, Hashable {
-    case name, tasks, people, date, time, length
+    case name, tasks, people, dateTime, length
 
     var title: String {
         switch self {
         case .name: return "Name"
         case .tasks: return "Tasks"
         case .people: return "People"
-        case .date: return "Date"
-        case .time: return "Time"
+        case .dateTime: return MeetingsCopy.Shared.dateAndTime
         case .length: return "Length"
         }
     }
 
-    /// The sort a click on the head picks. Tasks and Time do not sort.
+    /// The sort a click on the head picks. Tasks does not sort.
     var sortKey: FolderSortKey? {
         switch self {
         case .name: return .name
         case .people: return .people
-        case .date: return .lastMeeting
+        case .dateTime: return .lastMeeting
         case .length: return .recordedTime
-        case .tasks, .time: return nil
+        case .tasks: return nil
         }
     }
 
     /// The columns in the order they give way to a narrow window.
-    static let foldOrder: [FoldersColumn] = [.tasks, .people, .length, .time, .date]
+    static let foldOrder: [FoldersColumn] = [.tasks, .people, .length, .dateTime]
 }
 
 /// What fits one page width: the preview and the columns beside the name.

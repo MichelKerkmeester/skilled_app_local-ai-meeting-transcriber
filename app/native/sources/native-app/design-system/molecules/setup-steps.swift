@@ -143,11 +143,6 @@ struct TranscriberSetupSteps: View {
         static let privacyLineHeight: CGFloat = 18
         static let lockGlyphSize: CGFloat = TranscriberStep.glyph16
         static let lockSpacing: CGFloat = TranscriberStep.space8
-        static let brandMarkSideRatio: CGFloat = 0.72
-        static let brandMarkCornerRatio: CGFloat = 0.18
-        static let brandBarSpacingRatio: CGFloat = 0.06
-        static let brandBarWidthRatio: CGFloat = 0.065
-        static let brandBarReferenceHeight: CGFloat = 28
     }
 
     var body: some View {
@@ -197,9 +192,7 @@ struct TranscriberSetupSteps: View {
 
     private var brandRow: some View {
         HStack(alignment: .center, spacing: rem(Metrics.brandSpacing)) {
-            TranscriberSetupBrandMark()
-                .frame(width: rem(Metrics.brandMarkSize), height: rem(Metrics.brandMarkSize))
-                .accessibilityHidden(true)
+            TranscriberBrandMark(height: rem(Metrics.brandMarkSize))
             Text("Transcriber")
                 .font(TranscriberTheme.font(size: Metrics.brandTitleSize, weight: .semibold))
                 .foregroundStyle(TranscriberTheme.textPrimary)
@@ -316,35 +309,7 @@ struct TranscriberSetupSteps: View {
     }
 }
 
-// MARK: - 3. BRAND MARK
-/// The coral diamond waveform mark of the app name, drawn at the size its host gives it.
-struct TranscriberSetupBrandMark: View {
-    private static let barHeights: [CGFloat] = [2.4, 8.2, 15.2, 5.8, 3.5]
-
-    var body: some View {
-        let metrics = TranscriberSetupSteps.Metrics.self
-        GeometryReader { proxy in
-            let side = min(proxy.size.width, proxy.size.height) * metrics.brandMarkSideRatio
-            ZStack {
-                RoundedRectangle(cornerRadius: side * metrics.brandMarkCornerRatio)
-                    .fill(TranscriberTheme.recordingFill)
-                    .frame(width: side, height: side)
-                    .rotationEffect(.degrees(45))
-                HStack(alignment: .center, spacing: proxy.size.width * metrics.brandBarSpacingRatio) {
-                    ForEach(Array(Self.barHeights.enumerated()), id: \.offset) { _, height in
-                        Capsule()
-                            .fill(TranscriberTheme.backgroundBase)
-                            .frame(width: proxy.size.width * metrics.brandBarWidthRatio,
-                                   height: height / metrics.brandBarReferenceHeight * proxy.size.height)
-                    }
-                }
-            }
-            .frame(width: proxy.size.width, height: proxy.size.height)
-        }
-    }
-}
-
-// MARK: - 4. CHECKLIST STEP
+// MARK: - 3. CHECKLIST STEP
 /// One step of the first-start checklist, in the order the page lists them for a full setup.
 enum TranscriberSetupChecklistStep: Int, CaseIterable, Hashable, Sendable {
     case speechModel

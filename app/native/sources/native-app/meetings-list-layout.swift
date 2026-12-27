@@ -163,24 +163,22 @@ enum MeetingsListLogic {
 
     /// The accessories of one row, left to right: a live or working state, the device a synced
     /// meeting came from, the folder when it is not the one being browsed, how often a search
-    /// matches in it, the start and the length. With `fixedColumns` the start and the length take
-    /// the row's fixed trailing columns, and a missing one keeps its place, so they line up down
-    /// the list. Under Date grouping the day header carries the
-    /// day, so the start is a clock time; under Folder grouping no header names the day, so the
-    /// start names it too. `recordingIsLive` says whether the running recording is this meeting's,
-    /// `isStarting` whether that recording is still on its way and `isPaused` whether it is paused.
+    /// matches in it, the start and the length. The start names its day and its clock time in
+    /// one value, so a row taken alone says when the meeting was. With `fixedColumns` the start
+    /// and the length take the row's fixed trailing columns, and a missing one keeps its place,
+    /// so they line up down the list. `recordingIsLive` says whether the running recording is
+    /// this meeting's, `isStarting` whether that recording is still on its way and `isPaused`
+    /// whether it is paused.
     static func accessories(
         for meeting: MeetingRecord,
         folderName: String?,
         matchCount: Int? = nil,
-        includesDay: Bool = false,
         showsFolder: Bool = true,
         showsMatchCount: Bool = true,
         recordingIsLive: Bool = true,
         isStarting: Bool = false,
         isPaused: Bool = false,
         fixedColumns: Bool = false,
-        now: Date = Date(),
         locale: Locale = .current,
         timeZone: TimeZone = .current
     ) -> [TranscriberListAccessory] {
@@ -197,36 +195,15 @@ enum MeetingsListLogic {
             accessories.append(.symbol("speaker.wave.2", label: "Saved recording"))
         }
         if showsMatchCount, let count = TranscriberMatchCount.accessory(matchCount) { accessories.append(count) }
-        let start = MeetingBrowserLogic.parseDate(meeting.startTime).map { start -> String in
-            guard !includesDay else { return datedStart(start, now: now, locale: locale, timeZone: timeZone) }
-            var style = Date.FormatStyle(date: .omitted, time: .shortened)
-            style.locale = locale
-            style.timeZone = timeZone
-            return start.formatted(style)
-        }
+        let start = MeetingBrowserLogic.parseDate(meeting.startTime)
+            .map { TranscriberDateFormatting.listDateTime($0, locale: locale, timeZone: timeZone) }
         let length = meeting.source == .granolaImport ? nil : MeetingsListFormatting.recordingLength(meeting.durationSeconds)
         if fixedColumns {
-            accessories += [.column(start ?? "", .time), .column(length ?? "", .length)]
+            accessories += [.column(start ?? "", .dateTime), .column(length ?? "", .length)]
         } else {
             accessories += [start, length].compactMap { $0.map { .text($0) } }
         }
         return accessories
-    }
-
-    /// A start with its day: "Today 9:53" and "Yesterday 14:00" as the day headers say them,
-    /// "06.10.2026 9:53" for any other day.
-    static func datedStart(_ start: Date, now: Date, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.locale = locale
-        calendar.timeZone = timeZone
-        var time = Date.FormatStyle(date: .omitted, time: .shortened)
-        time.locale = locale
-        time.timeZone = timeZone
-        let clock = start.formatted(time)
-        if let relative = MeetingBrowserLogic.relativeDay(for: start, now: now, calendar: calendar) {
-            return "\(relative) \(clock)"
-        }
-        return "\(TranscriberDateFormatting.listDate(start, timeZone: timeZone)) \(clock)"
     }
 
     /// The match counts of meeting results by meeting id.

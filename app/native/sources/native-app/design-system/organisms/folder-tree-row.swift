@@ -38,8 +38,7 @@ struct TranscriberFolderTreeRowContent: Equatable {
     let name: String
     /// The meetings of a folder, beside its name.
     var count: Int?
-    var date = ""
-    var time = ""
+    var dateTime = ""
     var length = ""
     var openTasks = 0
     var spoken: String
@@ -70,7 +69,7 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
                 // and its column keeps its place.
                 Color.clear
                     .frame(width: layout.width(column.key))
-                    // The words of a drop take the cells of the date, the time and the length.
+                    // The words of a drop take the cells of the day and time and the length.
                     .overlay(alignment: column.alignment) { cell(column.key).opacity(isCovered(column.key, by: light) ? 0 : 1) }
             }
             Spacer(minLength: 0)
@@ -104,13 +103,13 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// A window too narrow for the date cells stands the words after the name.
+    /// A window too narrow for the date and time cell stands the words after the name.
     private var hasTrailingCells: Bool {
-        layout.columns.contains { $0.key == .date || $0.key == .time || $0.key == .length }
+        layout.columns.contains { $0.key == .dateTime || $0.key == .length }
     }
 
     private func isCovered(_ column: FoldersColumn, by light: TranscriberDropLight?) -> Bool {
-        light != nil && (column == .date || column == .time || column == .length)
+        light != nil && (column == .dateTime || column == .length)
     }
 
     private func words(of light: TranscriberDropLight) -> some View {
@@ -148,8 +147,7 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
             .accessibilityHidden(true)
         case .people:
             people().fixedSize()
-        case .date: figure(content.date)
-        case .time: figure(content.time)
+        case .dateTime: figure(content.dateTime)
         case .length: figure(content.length)
         }
     }

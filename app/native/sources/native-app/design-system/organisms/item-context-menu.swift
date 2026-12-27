@@ -49,8 +49,8 @@ struct TranscriberContextMenuPlacement: Equatable {
 /// The anchored panel placement: below the item with a small gap, flipped above when only there
 /// is room, else cut to the larger side, and always inside the window.
 enum TranscriberContextMenuLayout {
-    static let gap: CGFloat = 2
-    static let margin: CGFloat = 12
+    static let gap: CGFloat = TranscriberStep.space2
+    static let margin: CGFloat = TranscriberStep.space12
 
     static func place(
         anchor: CGRect,
@@ -797,7 +797,7 @@ private struct TranscriberItemContextMenuModifier: ViewModifier {
                 if isMenuOpen {
                     // A 1 point Mist outline shows which item the open menu acts on, as Finder does.
                     RoundedRectangle(cornerRadius: cornerRadius ?? TranscriberTheme.cornerSmall)
-                        .strokeBorder(TranscriberTheme.defaultAccent, lineWidth: 1)
+                        .strokeBorder(TranscriberTheme.defaultAccent, lineWidth: TranscriberTheme.hairline)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }

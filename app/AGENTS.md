@@ -10,6 +10,7 @@ Read the local mode before changing anything under `app/` or `scripts/`. Its ref
 | --- | --- |
 | Swift, Objective-C, C, shell and Python conventions | [`sk-code--skilled-transcriber/references/swift/skilled-transcriber-swift.md`](../sk-code--skilled-transcriber/references/swift/skilled-transcriber-swift.md) |
 | Design system and tokens | [`sk-code--skilled-transcriber/references/swiftui/design-system.md`](../sk-code--skilled-transcriber/references/swiftui/design-system.md) |
+| Keeping `design-system/` current | [`sk-code--skilled-transcriber/references/swiftui/design-system-folder.md`](../sk-code--skilled-transcriber/references/swiftui/design-system-folder.md) |
 | Components and native UI | [`sk-code--skilled-transcriber/references/swiftui/components.md`](../sk-code--skilled-transcriber/references/swiftui/components.md) |
 | Settings and Finite Settings | [`sk-code--skilled-transcriber/references/swiftui/settings-and-finite.md`](../sk-code--skilled-transcriber/references/swiftui/settings-and-finite.md) |
 | Testing, gate and screenshots | [`sk-code--skilled-transcriber/references/testing/gate.md`](../sk-code--skilled-transcriber/references/testing/gate.md) |
@@ -18,6 +19,15 @@ Read the local mode before changing anything under `app/` or `scripts/`. Its ref
 | Docs alignment | [`sk-code--skilled-transcriber/references/docs-alignment.md`](../sk-code--skilled-transcriber/references/docs-alignment.md) |
 | App internals | [`sk-code--skilled-transcriber/references/app-internals.md`](../sk-code--skilled-transcriber/references/app-internals.md) |
 | Debugging and verification | [`sk-code--skilled-transcriber/references/debugging.md`](../sk-code--skilled-transcriber/references/debugging.md) and [`verification.md`](../sk-code--skilled-transcriber/references/verification.md) |
+
+## Design System Folder
+
+[`design-system/`](design-system/README.md) shows every part and page with its README, code and picture. It must show the app as it is now.
+
+- A change to a part, page, colour, word, icon or logo updates that folder in the same commit: the README, the picture and the lists `components.json` or `pages/pages.json`.
+- Every folder in it has a `README.md`.
+- Run `python3 design-system/scripts/component-pages.py --apply`, then the same with `--check`, then `python3 design-system/scripts/check-readme-shape.py`. Both checks print `issues 0`.
+- What each kind of change owes stands in the reference above.
 
 ## App Identity and Pointers
 

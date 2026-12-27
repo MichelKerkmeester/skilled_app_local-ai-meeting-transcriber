@@ -21,6 +21,7 @@ real file in each of its links, so code, picture and page open on GitHub too.
 Usage:
     python3 component-links.py [--root DIR] [--check]
     python3 component-links.py [--root DIR] --apply
+    python3 component-links.py [--root DIR] --older
 
 The default mode is --check, which writes nothing and exits with 1 when a
 file stands on the wrong side, a link is missing or stale, or a README reaches a
@@ -28,6 +29,10 @@ file through a link. --apply repairs all of these. A picture that a picture run
 wrote into the library as a real file is newer, so it takes the place of the one
 here. Two different READMEs of one part are never merged: both are named.
 component-pages.py runs the same two modes, so one command covers both.
+
+The check also names what nobody added yet: a folder without a README, a page
+without a picture, and a screen picture or words file that no page shows.
+--older lists the parts whose code changed after their picture was drawn.
 """
 from __future__ import annotations
 
@@ -35,7 +40,9 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 SWIFT_ROOT = Path("app/native/sources/native-app")
@@ -109,6 +116,36 @@ def load_pages(root: Path) -> list[dict]:
     """Read the page manifest. A tree without one has no page folders."""
     path = root / PAGE_MANIFEST
     return json.loads(path.read_text(encoding="utf-8"))["pages"] if path.is_file() else []
+
+
+def folder_readmes(root: Path) -> dict[Path, str]:
+    """Write the README of each code and screenshots folder of a page. Nobody edits these by hand."""
+    _originals, links = layout(root)
+    texts: dict[Path, str] = {}
+    for page in load_pages(root):
+        folder = PAGES / page["folder"]
+        name = page.get("name", page["folder"].capitalize())
+        code = sorted(target for link, target in links.items() if link.parent == folder / "code")
+        lines = [f"# {name}: code", "", f"The Swift files of the [{name}](../README.md) page. Each file here is a link to the code of the app.", "",
+                 "<!-- component-pages:folder-files:start -->"]
+        lines += [f"- [`{path.name}`]({os.path.relpath(path, folder / 'code')})" for path in code]
+        texts[folder / "code/README.md"] = "\n".join([*lines, "<!-- component-pages:folder-files:end -->", ""])
+        shown = sorted({path.name for pattern in page.get("screenshots", []) for path in (root / SCREENS).glob(pattern)})
+        lines = [f"# {name}: pictures", "", f"Every picture of the [{name}](../README.md) page, drawn from invented data.", "",
+                 "<!-- component-pages:folder-files:start -->"]
+        for file in shown:
+            words = re.sub(r"^\d+[a-z]*\d*-", "", Path(file).stem).replace("-", " ")
+            lines += [f"## {words[:1].upper()}{words[1:]}", "", f"![{words}]({file})", "", f"`{file}`", ""]
+        text = "\n".join([*lines, "<!-- component-pages:folder-files:end -->", ""])
+        texts[folder / "screenshots/README.md"] = repointed(root, text, folder / "screenshots", folder / "screenshots")
+    return {path: text for path, text in texts.items() if (root / path.parent).is_dir()}
+
+
+def bare_folders(root: Path) -> list[Path]:
+    """List every folder of the design system that has no README."""
+    top = root / MANIFEST.parent
+    return [Path(folder).relative_to(root) for folder, folders, _files in os.walk(top)
+            if not folder.endswith("__pycache__") and not (Path(folder) / "README.md").is_file()]
 
 
 def standing_files(root: Path) -> set[Path]:
@@ -203,9 +240,11 @@ def link_problems(root: Path) -> list[str]:
     for path in sorted(standing_files(root) - known):
         if not (path.suffix == ".md" and is_real(root / path)):
             problems.append(f"unexpected {path}")
-    for folder in sorted({link.parent for link in links if link.is_relative_to(LINKS)}):
-        if not is_real(root / folder / "README.md") and folder / "README.md" not in originals.values():
-            problems.append(f"missing README {folder / 'README.md'}")
+    problems += [f"missing README {folder / 'README.md'}" for folder in sorted(bare_folders(root))
+                 if folder / "README.md" not in originals.values()]
+    for path, text in sorted(folder_readmes(root).items()):
+        if is_real(root / path) and (root / path).read_text(encoding="utf-8") != text:
+            problems.append(f"stale {path}, run --apply")
     for path in documents(root):
         folder = path.parent.relative_to(root)
         text = path.read_text(encoding="utf-8")
@@ -231,7 +270,61 @@ def page_problems(root: Path) -> list[str]:
             for pattern in page.get(kind, []):
                 if not any((root / source).glob(pattern)):
                     problems.append(f"no file for {kind} pattern {pattern} of {folder}")
+        if not page.get("screenshots"):
+            problems.append(f"no picture for {folder}, name one in {PAGE_MANIFEST}")
+    return problems + homeless(root)
+
+
+def homeless(root: Path) -> list[str]:
+    """Name each screen picture and each words file that no page shows."""
+    pages = load_pages(root)
+    if not pages:
+        return []
+    problems = []
+    for kind, source, files in (("screenshots", SCREENS, "*.png"), ("code", SWIFT_ROOT, "*-copy.swift")):
+        shown = {path.name for page in pages for pattern in page.get(kind, []) for path in (root / source).glob(pattern)}
+        for path in sorted((root / source).glob(files)):
+            if path.name not in shown:
+                problems.append(f"no page shows {source / path.name}, add it to {PAGE_MANIFEST}")
     return problems
+
+
+def older_pictures(root: Path) -> list[str]:
+    """Name each part whose picture was drawn before the last change of its code.
+
+    A picture counts from the commit that first held its present bytes, so moving
+    it does not make it new. A change of code need not change the look, so this
+    is a list to look at and no fault.
+    """
+    def git(*words: str) -> str:
+        return subprocess.run(["git", "-C", str(root), *words], capture_output=True, text=True, check=True).stdout
+
+    drawn: dict[str, int] = {}
+    changed: dict[str, int] = {}
+    when = 0
+    for line in git("log", "--raw", "--no-abbrev", "--no-renames", "--format=@%ct", "--",
+                    "app/assets/screenshots", LINKS.as_posix(), (SWIFT_ROOT / "design-system").as_posix()).splitlines():
+        if line.startswith("@"):
+            when = int(line[1:])
+        elif line.startswith(":"):
+            facts, path = line.split("\t", 1)
+            drawn[facts.split()[3]] = when
+            changed.setdefault(path, when)
+    bytes_now = {}
+    for line in git("ls-files", "--stage", "--", LINKS.as_posix()).splitlines():
+        facts, path = line.split("\t", 1)
+        bytes_now[path] = facts.split()[1]
+    found = []
+    for part in json.loads((root / MANIFEST).read_text(encoding="utf-8"))["components"]:
+        if part.get("page") and part.get("gallery"):
+            page = Path(part["page"])
+            picture = (LINKS / page.parent.name / page.stem / f"{part['gallery']}.png").as_posix()
+            code = (SWIFT_ROOT / part["file"]).as_posix()
+            then, now = drawn.get(bytes_now.get(picture, ""), 0), changed.get(code, 0)
+            if then and then < now:
+                days = [datetime.fromtimestamp(moment).strftime("%Y-%m-%d") for moment in (then, now)]
+                found.append(f"{picture} drawn {days[0]}, code changed {days[1]}")
+    return sorted(found)
 
 
 # ───────────────────────────────────────────────────────────────
@@ -299,6 +392,10 @@ def apply_links(root: Path) -> int:
         if new != text:
             path.write_text(new, encoding="utf-8")
             changed += 1
+    for path, text in folder_readmes(root).items():
+        if not is_real(root / path) or (root / path).read_text(encoding="utf-8") != text:
+            (root / path).write_text(text, encoding="utf-8")
+            changed += 1
     for top in (LINKS, PAGES):
         for folder, _folders, _files in os.walk(root / top, topdown=False):
             if not os.listdir(folder):
@@ -313,8 +410,13 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="Report problems only")
     mode.add_argument("--apply", action="store_true", help="File originals and repair links")
+    mode.add_argument("--older", action="store_true", help="List pictures drawn before the last change of their code")
     args = parser.parse_args(argv)
     root = Path(args.root).resolve() if args.root else Path(__file__).resolve().parents[3]
+    if args.older:
+        found = older_pictures(root)
+        print(*found, f"older pictures {len(found)}", sep="\n")
+        return 0
     if args.apply:
         print(f"changed {apply_links(root)} links")
     problems = link_problems(root)

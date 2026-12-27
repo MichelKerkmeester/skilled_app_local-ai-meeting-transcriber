@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 This scenario checks the Meetings page of a library that already holds the fixture recording and the way one row opens the meeting page. Every other meeting view is reached from this list, so a row that does not open leaves the rest of the library out of reach. The page header shows the visible page actions and the action bar pattern.
 
-Design wave check: a pristine Meetings library shows one merged pane beside the 252 point folder column with No meetings yet, Record a meeting or use an audio file., Start meeting Command-N and Import audio, the action bar 0 meetings once and no Nothing selected pane. A compact window shows one title-first list beside the 243 point preview with the total, Open meeting and Actions in the header bar, where Ask gives way first and stays on Command-J.
+Design wave check: a pristine Meetings library shows one merged pane beside the 252 point folder column with No meetings yet, Record a meeting or use an audio file., Start meeting Command-N and Import audio, the action bar 0 meetings once and no Nothing selected pane. A compact window shows one title-first list beside the 243 point preview with the total, Open meeting, Move and Actions in the header bar, and Command-J opens Ask.
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 
 - Feature ID: MUE-078
 - Feature Name: Meetings screen
-- Scenario Objective: The fixture row opens its meeting page from the keyboard and Escape brings the list back, while the scope menu and the switch change what the page shows and the pane copies the meeting's summary.
+- Scenario Objective: The fixture row opens its meeting page from the keyboard and Escape brings the list back, while the Filter menu and the switch change what the page shows and the pane copies the meeting's summary.
 - Exact Prompt: `I want to open a meeting from my list and then come back to the list.`
 
 ### Exact Command Sequence
@@ -47,7 +47,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 1: the page has no title. The action bar stands at the top. Under the Today band when it shows, one bar holds **All folders**, the search field, **Filter** and the Desk, Cards and Timeline switch, and the Desk list holds a row for `Lantern Orchard check-in` with its title over its start and length and its state marks. An empty library spans the unused panes with one empty state, **Start meeting** first with the Command-N key cap and **Import audio** beside it.
-- Step 2: the reading area shows the title, its date, time, length and folder line and its people, then the summary, decisions and action items, and the whole area scrolls to its last line with nothing cut, headings, bullets, checkboxes, quotes, tables and code drawn as on the meeting page. A table narrows its columns to fit the pane as far as its words allow. A table still too wide scrolls sideways inside its box with a fade at the right edge. A long code line in the preview pane wraps inside its box so the whole line reads. The people stand as initials avatars in the head, collapsing to a count where the line is tight. The action bar at the top reads the place name on the left, and **Open meeting** with a Return key cap, **Ask** with Command-J and **Actions** with Command-K on the right.
+- Step 2: the reading area shows the title, its date, time, length and folder line and its people, then the summary, decisions and action items, and the whole area scrolls to its last line with nothing cut, headings, bullets, checkboxes, quotes, tables and code drawn as on the meeting page. A table narrows its columns to fit the pane as far as its words allow. A table still too wide scrolls sideways inside its box with a fade at the right edge. A long code line in the preview pane wraps inside its box so the whole line reads. The people stand as initials avatars in the head, collapsing to a count where the line is tight. The action bar at the top reads the place name on the left, and **Open meeting** with a Return key cap, **Move** and **Actions** with Command-K on the right. Ask about meetings stands in the Actions panel and Command-J opens Ask.
 - Step 3: the highlight moves one row per press and Return replaces the list with the meeting page, with a **Meetings ›** crumb and the title at the top.
 - Step 4: the meeting list is back on screen with the same row highlighted.
 - Step 5: the rows give way to a search field that reads **Search people…**.
@@ -65,7 +65,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when Return opens the meeting page, Escape returns to the list, the scope menu and the switch change what the page shows, and the copy button and Shift-Command-C put the summary on the pasteboard with a toast.
+- PASS when Return opens the meeting page, Escape returns to the list, the Filter menu and the switch change what the page shows, and the copy button and Shift-Command-C put the summary on the pasteboard with a toast.
 - FAIL when Return leaves the list unchanged, Escape does not bring the list back, the People view cannot be reached and left, or the copy button or Shift-Command-C copies nothing or the wrong text.
 
 ### Failure Triage

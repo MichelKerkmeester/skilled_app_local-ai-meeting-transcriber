@@ -2,7 +2,7 @@
 
 Calendar shows recorded meetings and events by day, week and month.
 
-![Calendar](../../components/organisms/calendar/calendar.png)
+![Calendar](./screenshots/today-2.png)
 
 | Fact | Value |
 |---|---|

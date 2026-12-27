@@ -9,13 +9,20 @@ import Testing
 @testable import TranscriberApp
 
 /// The catalog contract: every shared component has one slug page beside its Swift file in its
-/// design-system tier folder, with the five headings, the three generated blocks, an embedded
-/// gallery path and a linked source path. Every page has one manifest record, every picture is
-/// indexed and on the contact sheet, and no link dangles.
+/// design-system tier folder, with the required sections of the README template, the three
+/// generated blocks, an embedded gallery path and a linked source path. Every page has one
+/// manifest record, every picture is indexed and on the contact sheet, and no link dangles.
 @Suite("Design system catalog")
 struct DesignSystemCatalogTests {
     struct Manifest: Decodable {
         let components: [Component]
+    }
+
+    struct PagesManifest: Decodable {
+        struct Page: Decodable {
+            let folder: String
+        }
+        let pages: [Page]
     }
 
     struct Component: Decodable {
@@ -51,8 +58,20 @@ struct DesignSystemCatalogTests {
         let contactSheet: String
     }
 
-    static let headings = ["**Anatomy.**", "**Variants and sizes.**", "**States.**", "**Keyboard and accessibility.**", "**Usage.**"]
+    /// The template's required sections for a part page. Variants, Sizes, Behaviour and Notes
+    /// for engineers are optional and appear only when the part has something to say there.
+    static let requiredSections = ["When to use it", "Anatomy", "States", "Keyboard and VoiceOver",
+                                   "Properties", "Tokens", "Where it is used"]
+    static let optionalSections = ["Variants", "Sizes", "Behaviour", "Notes for engineers"]
     static let blockKinds = ["properties", "tokens", "where-used"]
+
+    static func sectionHeadings(in text: String) -> Set<String> {
+        var result = Set<String>()
+        for line in text.components(separatedBy: "\n") where line.hasPrefix("## ") {
+            result.insert(String(line.dropFirst(3)).trimmingCharacters(in: .whitespaces))
+        }
+        return result
+    }
 
     static var repo: URL {
         URL(fileURLWithPath: #filePath)
@@ -145,8 +164,12 @@ struct DesignSystemCatalogTests {
                 findings.append("missing page file \(slug).md")
                 continue
             }
-            for heading in headings where !record.text.contains(heading) {
-                findings.append("\(slug): page lacks \(heading)")
+            if !record.text.contains("| Fact | Value |") {
+                findings.append("\(slug): page lacks the Fact table")
+            }
+            let sections = sectionHeadings(in: record.text)
+            for section in requiredSections where !sections.contains(section) {
+                findings.append("\(slug): page lacks section \(section)")
             }
             for kind in blockKinds {
                 let start = "<!-- component-pages:\(kind):start -->"
@@ -162,16 +185,17 @@ struct DesignSystemCatalogTests {
             }
             guard let gallery = component.gallery else { findings.append("missing gallery for \(component.name)"); continue }
             let sourceName = (component.file as NSString).lastPathComponent
-            let pngRel = "../../../../../assets/screenshots/components/dark/\(gallery).png"
+            // The page and its picture stand together in the design system folder, the code beside the app.
+            let pngRel = "\(gallery).png"
             if !record.text.contains("](\(pngRel))") {
                 findings.append("\(slug): page does not embed \(pngRel)")
             }
-            if !record.text.contains("](\(sourceName))") {
+            if !record.text.contains("/\(sourceName))") {
                 findings.append("\(slug): page does not link \(sourceName)")
             }
             if snapshot.imagesDecodable[gallery] != true { findings.append("\(slug): gallery \(gallery) does not decode") }
             if !snapshot.shots.contains(gallery) { findings.append("\(slug): missing gallery picture \(gallery).png") }
-            if !snapshot.indexText.contains("](./dark/\(gallery).png)") {
+            if !snapshot.indexText.contains("/\(gallery).png)") {
                 findings.append("\(slug): gallery \(gallery) is not linked in the index")
             }
             if !snapshot.contactSheet.contains("src=\"dark/\(gallery).png\"") {
@@ -182,7 +206,7 @@ struct DesignSystemCatalogTests {
             findings.append("orphan page \(slug).md")
         }
         for shot in snapshot.shots.sorted() {
-            if !snapshot.indexText.contains("](./dark/\(shot).png)") { findings.append("orphan picture \(shot).png is not in the index") }
+            if !snapshot.indexText.contains("/\(shot).png)") { findings.append("orphan picture \(shot).png is not in the index") }
             if !snapshot.contactSheet.contains("src=\"dark/\(shot).png\"") { findings.append("orphan picture \(shot).png is not on the contact sheet") }
         }
         return findings
@@ -218,7 +242,7 @@ struct DesignSystemCatalogTests {
                         imagesDecodable: imagesDecodable, indexText: indexText, contactSheet: sheet)
     }
 
-    @Test("every component has a page beside its Swift file with five headings, generated blocks, a resolving gallery embed and source link")
+    @Test("every component has a page beside its Swift file with the required sections, generated blocks, a resolving gallery embed and source link")
     func catalogIsComplete() throws {
         let findings = Self.audit(try Self.liveSnapshot())
         #expect(findings.isEmpty, "\(findings.joined(separator: "; "))")
@@ -287,13 +311,14 @@ struct DesignSystemCatalogTests {
                       file: file, page: page, gallery: "fixture",
                       readme: "README.md#fixture", html: "design-system.html#fixture")
         }
-        let pngRel = "../../../../../assets/screenshots/components/dark/fixture.png"
+        let pngRel = "fixture.png"
         func pageText() -> String {
             let blocks = Self.blockKinds.map {
                 "<!-- component-pages:\($0):start -->\nSample \($0).\n<!-- component-pages:\($0):end -->"
             }.joined(separator: "\n")
-            return "# Fixture\n" + Self.headings.joined(separator: "\n") + "\n" + blocks
-                + "\n![Fixture gallery](\(pngRel))\n[Swift](fixture.swift)\n"
+            let sections = Self.requiredSections.map { "## \($0)\n\nSample \($0)." }.joined(separator: "\n\n")
+            return "# Fixture\n\nA fixture part.\n\n| Fact | Value |\n|---|---|\n| Swift type | `TranscriberFixture` |\n\n"
+                + "![Fixture gallery](\(pngRel))\n[Swift](../../../../native/sources/native-app/design-system/atoms/fixture.swift)\n\n" + sections + "\n\n" + blocks + "\n"
         }
         func record(_ text: String? = nil) -> PageRecord {
             PageRecord(text: text ?? pageText(), exists: true)
@@ -308,6 +333,10 @@ struct DesignSystemCatalogTests {
                      indexText: index ?? "](./dark/fixture.png)",
                      contactSheet: sheet ?? "src=\"dark/fixture.png\"")
         }
+        // A page without the optional sections passes, since the template asks for them only when they say something.
+        for optional in Self.optionalSections {
+            #expect(!pageText().contains("## \(optional)"), "the base fixture should omit optional section \(optional)")
+        }
         #expect(Self.audit(snapshot()).isEmpty)
         // A missing page file.
         #expect(Self.audit(snapshot(pages: [:])).contains { $0.contains("missing page file fixture.md") })
@@ -319,10 +348,13 @@ struct DesignSystemCatalogTests {
         // An orphan page.
         #expect(Self.audit(snapshot(pages: ["fixture": record(), "orphan": record()]))
             .contains { $0.contains("orphan page orphan.md") })
-        // A missing heading, a missing block and an empty block.
-        let missingHeading = record(pageText().replacingOccurrences(of: "**States.**", with: ""))
-        #expect(Self.audit(snapshot(pages: ["fixture": missingHeading]))
-            .contains { $0.contains("page lacks **States.**") })
+        // A missing required section, a missing Fact table, a missing block and an empty block.
+        let missingSection = record(pageText().replacingOccurrences(of: "## States", with: "## Looks"))
+        #expect(Self.audit(snapshot(pages: ["fixture": missingSection]))
+            .contains { $0.contains("page lacks section States") })
+        let missingFacts = record(pageText().replacingOccurrences(of: "| Fact | Value |", with: "| Note | Value |"))
+        #expect(Self.audit(snapshot(pages: ["fixture": missingFacts]))
+            .contains { $0.contains("page lacks the Fact table") })
         let missingBlock = record(pageText().replacingOccurrences(
             of: "<!-- component-pages:tokens:start -->\nSample tokens.\n<!-- component-pages:tokens:end -->",
             with: ""))
@@ -335,7 +367,7 @@ struct DesignSystemCatalogTests {
         let missingEmbed = record(pageText().replacingOccurrences(of: "](\(pngRel))", with: ""))
         #expect(Self.audit(snapshot(pages: ["fixture": missingEmbed]))
             .contains { $0.contains("does not embed") })
-        let missingLink = record(pageText().replacingOccurrences(of: "](fixture.swift)", with: ""))
+        let missingLink = record(pageText().replacingOccurrences(of: "](../../../../native/sources/native-app/design-system/atoms/fixture.swift)", with: ""))
         #expect(Self.audit(snapshot(pages: ["fixture": missingLink]))
             .contains { $0.contains("does not link fixture.swift") })
         // Duplicate placeholder gallery.
@@ -369,6 +401,36 @@ struct DesignSystemCatalogTests {
         #expect(readers.contains("design-system/tokens/forced-state.swift"))
         #expect(readers.contains("display") == false)
         #expect(readers.contains("design-system/atoms/button-style.swift"))
+    }
+
+    @Test("the app pages and guides stand in their folders under a short front page")
+    func libraryFoldersAndGuides() throws {
+        let design = Self.repo.appendingPathComponent("design-system")
+        let pagesData = try Data(contentsOf: design.appendingPathComponent("pages/pages.json"))
+        let pageFolders = try JSONDecoder().decode(PagesManifest.self, from: pagesData).pages.map(\.folder)
+        let expected = ["meetings", "meeting", "calendar", "people", "folders", "dictionary",
+                        "templates", "dictations", "insights", "chat", "search", "terminal",
+                        "models", "settings", "shortcuts", "about", "onboarding", "recording", "sidebar"]
+        #expect(Set(pageFolders) == Set(expected), "pages.json names \(pageFolders.sorted()), expected \(expected.sorted())")
+        #expect(pageFolders.count == expected.count, "pages.json names \(pageFolders.count) page folders, expected \(expected.count)")
+        for folder in expected {
+            let readme = design.appendingPathComponent("pages/\(folder)/README.md")
+            #expect(FileManager.default.fileExists(atPath: readme.path), "pages/\(folder)/README.md is missing")
+        }
+        for guide in ["visual-language.md", "tokens.md", "sizes-and-zoom.md", "icons.md",
+                      "controls.md", "brand.md", "constraints.md"] {
+            let path = design.appendingPathComponent("guides/\(guide)")
+            #expect(FileManager.default.fileExists(atPath: path.path), "guides/\(guide) is missing")
+        }
+        var front = try String(contentsOf: design.appendingPathComponent("README.md"), encoding: .utf8)
+        let start = "<!-- component-pages:manifest-list:start -->"
+        let end = "<!-- component-pages:manifest-list:end -->"
+        if let startRange = front.range(of: start),
+           let endRange = front.range(of: end, range: startRange.upperBound..<front.endIndex) {
+            front.removeSubrange(startRange.lowerBound..<endRange.upperBound)
+        }
+        let words = front.split(whereSeparator: { $0.isWhitespace }).count
+        #expect(words < 900, "the design system front page has \(words) words without its generated list, the most is 899")
     }
 
     @Test("the component index and contact sheet cover every component picture")

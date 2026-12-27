@@ -14,7 +14,7 @@ Usage:
     python3 check-readme-shape.py [--root DIR] [PATH ...]
 
 Without a path it reads every part page, layer README, token and helper
-README, app page and guide, and only the links of the front page. It prints one line per fault and exits with 1
+README, app page, guide and folder README, and only the links of the front page. It prints one line per fault and exits with 1
 when it finds any.
 """
 from __future__ import annotations
@@ -54,12 +54,15 @@ def documents(root: Path) -> dict[Path, str]:
         found.setdefault(path.resolve(), "text")
     for path in (root / DOCS / "components").rglob("*.md"):
         if not path.is_symlink() and path not in found:
-            found[path] = "token" if path.name == "README.md" and path.parent.parent.name != "components" else "text"
+            found[path] = "token" if path.name == "README.md" and len(path.relative_to(root / DOCS / "components").parts) == 3 else "text"
     for path in (root / DOCS / "pages").rglob("*.md"):
         is_page = path.name == "README.md" and path.parent.parent == root / DOCS / "pages"
         found[path] = "page" if is_page else "text"
     for path in (root / DOCS / "guides").rglob("*.md"):
         found[path] = "text"
+    for folder in ("assets", "scripts", "styles", "tokens"):
+        for path in (root / DOCS / folder).rglob("README.md"):
+            found[path] = "text"
     return found
 
 

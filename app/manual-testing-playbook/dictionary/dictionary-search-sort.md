@@ -1,6 +1,6 @@
 ---
 title: "MUE-128 -- Dictionary search, sort and filters"
-description: "This scenario checks Dictionary search, sort and filters for MUE-128: search text, a column header, the sort chip and a replacement filter narrow and reorder the word table without changing the words, and the shared search bar tints matches and clears with one click."
+description: "This scenario checks Dictionary search, sort and filters for MUE-128: search text, a column header, the Sort page and a replacement filter narrow and reorder the grouped word list without changing the words, and the shared search bar tints matches and clears with one click."
 version: 1.0.0.0
 ---
 
@@ -21,11 +21,11 @@ Needs: none
 Preconditions:
 - Skilled Transcriber is installed and open.
 - No dictionary word is spelled `Velmoor` or `Kestrelite` and no other word or replacement contains `lantern`.
-- The Dictionary screen shows no active filter and the filter chip reads **All words**.
+- The Dictionary screen shows no active filter and the **All** category chip is chosen.
 
 - Feature ID: MUE-128
 - Feature Name: Dictionary search, sort and filters
-- Scenario Objective: A search for `lantern` leaves the two fixture rows, a column header and the sort chip order them both ways and the replacement filter hides both until the filters are cleared, and the clear button empties the search field.
+- Scenario Objective: A search for `lantern` leaves the two fixture rows, a column header and the Sort page order them both ways and the replacement filter hides both until the filters are cleared, and the clear button empties the search field.
 - Exact Prompt: `I want to narrow my dictionary to a few words and change the order they appear in.`
 
 ### Exact Command Sequence
@@ -36,21 +36,21 @@ Preconditions:
 4. Type `lantern` into the search field at the top of the page.
 5. Click the **Heard as** column header.
 6. Click the **Heard as** column header again and confirm that VoiceOver announces the column and order.
-7. Open the filter chip on the right of the search field and choose **Plain words** under **Show**.
-8. Click **Clear filters**.
-9. Without the mouse, press Command-K, choose **Sort** with the arrow keys and Return, then choose **Write as** and press Return.
+7. Press Command-K, open **Show** with the arrow keys and Return, then choose **Plain words** and press Return.
+8. Press Command-K and choose **Clear filters**.
+9. Without the mouse, press Command-K, choose **Sort** with the arrow keys and Return, then choose **Word, Z to A** and press Return.
 10. Type `lantern` into the search field, click the clear button at the right end of the field, then type `x`.
 
 ### Expected Signals
 
-- Step 2: a `Velmoor` row appears with `lantern` after its arrow.
-- Step 3: a `Kestrelite` row appears with `lantern frame` after its arrow.
-- Step 4: only the two fixture rows remain and the count label in the action bar shows two visible words out of the total. `lantern` carries a light fill in each **Write as** cell, the field shows only its caret with no focus ring, and a clear button sits at its right end.
-- Step 5: `Kestrelite` sits above `Velmoor`, **Heard as** shows an up arrow and the sort chip reads `Heard as ↑`, with the full sentence "Sort: Heard as, A to Z" in its tooltip and VoiceOver.
-- Step 6: `Velmoor` sits above `Kestrelite`, the arrow points down and the sort chip reads `Heard as ↓`.
+- Step 2: a row for `lantern` appears with `Velmoor` under **Heard as**.
+- Step 3: a row for `lantern frame` appears with `Kestrelite` under **Heard as**.
+- Step 4: only the two fixture rows remain and the foot counts two words. The word cells show the light highlight tint on `lantern` and `lantern frame`, the field shows only its caret with no focus ring, and a clear button sits at its right end.
+- Step 5: `lantern frame` sits above `lantern`, **Heard as** shows an up arrow, and VoiceOver announces the sort by Heard as.
+- Step 6: `lantern` sits above `lantern frame` and the arrow points down.
 - Step 7: neither fixture row is shown, and the empty state reads **No words match “lantern”** with a **Show all words** button.
-- Step 8: every row returns, the search field is empty and the sort chip still reads `Heard as ↓`.
-- Step 9: the sort chip reads `Write as ↑`, **Write as** shows the header arrow, and the **Sort** page of Command-K shows the check on **Write as**.
+- Step 8: both fixture rows return, the search field still holds `lantern` and the order stays reversed.
+- Step 9: the **Sort** page of Command-K shows the check on **Word, Z to A** and the Word header shows a down arrow.
 - Step 10: the clear button empties the field and goes away, every row comes back, and the typed `x` lands in the field because the caret stayed there.
 
 ### Evidence
@@ -66,7 +66,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Press Escape in the search field or click its clear button, then check that both fixture rows are still in the list before trying again.
 2. Check that no other word or replacement holds `lantern`, which would keep that word in the search result.
-3. Check that the filter chip reads **All words**.
+3. Check that the **All** category chip is chosen and no filter chip stands in the page bar.
 
 ---
 

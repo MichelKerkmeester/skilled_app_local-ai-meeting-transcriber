@@ -5779,6 +5779,13 @@ struct MarqueeTitleTextField: View {
 
     private var titleFont: Font { TranscriberTheme.font(size: titleSize, weight: titleWeight) }
 
+    /// The one line height at the title font and the current zoom, measured fresh so the
+    /// field height follows the font alone at every step.
+    private var fieldHeight: CGFloat {
+        TranscriberFieldStyle.singleLineHeight(
+            for: TranscriberTheme.nativeFont(size: titleSize, weight: titleWeight))
+    }
+
     var body: some View {
         // AppKit clips the custom font in the unfocused field cell, while its
         // focused editor renders correctly. Use SwiftUI text for presentation
@@ -5789,7 +5796,8 @@ struct MarqueeTitleTextField: View {
             .foregroundStyle(isTitleFocused ? TranscriberTheme.textPrimary : Color.clear)
             .textFieldStyle(.plain)
             .lineLimit(1)
-            .fixedSize(horizontal: false, vertical: true)
+            .fixedSize(horizontal: false, vertical: false)
+            .frame(height: fieldHeight)
             .focused($isTitleFocused)
             .onSubmit(onSubmit)
             .onChange(of: text) { _, _ in

@@ -24,6 +24,7 @@ The smallest parts: glyphs, buttons, fields, switches and badges, one control at
 - [`icon-button.md`](icon-button/README.md): Icon button (`TranscriberIconButtonStyle`) in `icon-button.swift`.
 - [`icon-label.md`](icon-label/README.md): Icon label (`TranscriberIconLabelStyle`) in `icon-button.swift`.
 - [`field.md`](field/README.md): Field (`TranscriberFieldStyle`) in `field-style.swift`.
+- [`brand-mark.md`](brand-mark/README.md): Brand mark (`TranscriberBrandMark`) in `brand-mark.swift`.
 - [`divider.md`](divider/README.md): Divider (`TranscriberDivider`) in `divider.swift`.
 - [`trigger-chrome.md`](trigger-chrome/README.md): Trigger chrome (`TranscriberTriggerChrome`) in `trigger-chrome.swift`.
 - [`time-link.md`](time-link/README.md): Time link (`TranscriberTimeLink`) in `time-link.swift`.

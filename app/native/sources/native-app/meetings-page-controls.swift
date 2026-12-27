@@ -17,13 +17,13 @@ struct MeetingsViewSwitch: View {
         TranscriberSegmentedControl(
             options: FolderBrowserViewMode.allCases,
             selection: Binding(get: { view }, set: onPick),
-            accessibilityLabel: "View",
+            accessibilityLabel: MeetingsCopy.Controls.view,
             selectedKind: .tinted,
             size: .control(size),
             title: { $0.label },
             symbol: { $0.symbol }
         )
-        .help("View: desk, cards or timeline (⌃⌘4, ⌃⌘5, ⌃⌘6)")
+        .help(MeetingsCopy.Controls.viewSwitchHelp)
         .fixedSize()
     }
 }
@@ -46,8 +46,8 @@ struct MeetingsFilterChip: View {
             .fixedSize()
         }
         .transcriberTriggerPress()
-        .help("Remove filter \(title)")
-        .accessibilityLabel("Remove filter \(title)")
+        .help(MeetingsCopy.Controls.removeFilter(title))
+        .accessibilityLabel(MeetingsCopy.Controls.removeFilter(title))
     }
 }
 
@@ -84,10 +84,10 @@ struct MeetingsReadingBar<Chips: View>: View {
                     .fixedSize()
                     .padding(.trailing, TranscriberTheme.spacing4)
             }
-            TranscriberMenuTrigger(itemID: "meetings.filter", title: "Filter meetings", sections: filterSections,
+            TranscriberMenuTrigger(itemID: "meetings.filter", title: MeetingsCopy.Controls.filterMeetings, sections: filterSections,
                                    keepsSectionTitles: true,
-                                   help: "Sort and choose which meetings to show", variant: .list) {
-                TranscriberScopeChipLabel(title: "Filter").transcriberScopeChip()
+                                   help: MeetingsCopy.Controls.filterMeetingsHelp, variant: .list) {
+                TranscriberScopeChipLabel(title: MeetingsCopy.Controls.filter).transcriberScopeChip()
             }
             // Three text segments need the compact size where the count leaves the bar.
             MeetingsViewSwitch(view: view,

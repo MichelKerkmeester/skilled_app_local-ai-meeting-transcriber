@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Meeting chat picks short passages from the meetings in scope and sends them to the model as evidence.
 
-A user meets this behavior when asking a question in the chat window or the floating Ask panel. The chosen scope decides which meetings and which date range supply passages.
+A user meets this behavior when asking a question on any chat surface, including the Chat page, the column beside a meeting, the chat window and the floating Ask panel. The chosen scope decides which meetings and which date range supply passages.
 
 In this fork, `MeetingChatRetrieval` detects the language of each question segment and adds that language's stop words, including the Dutch list, to the English core set.
 

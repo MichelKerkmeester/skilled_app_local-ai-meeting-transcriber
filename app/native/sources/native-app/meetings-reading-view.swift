@@ -31,14 +31,14 @@ struct MeetingsReadingArea: View {
                 head
                 if showsSummaryHeading && !notes.summary.isEmpty {
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing10) {
-                        heading("Summary")
+                        heading(MeetingsCopy.Reading.summary)
                         markdown(notes.summary)
                     }
                 } else if !notes.summary.isEmpty {
                     markdown(notes.summary)
                 }
                 if !notes.hasParts && notes.rest.isEmpty {
-                    Text("No notes yet.")
+                    Text(MeetingsCopy.Reading.noNotesYet)
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -57,13 +57,12 @@ struct MeetingsReadingArea: View {
         .id(meeting.id)
         .background(TranscriberTheme.backgroundBase)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Details")
+        .accessibilityLabel(MeetingsCopy.Reading.details)
     }
 
     private var facts: String {
-        let start = MeetingBrowserLogic.parseDate(meeting.startTime).map {
-            "\(TranscriberDateFormatting.listDate($0)) \($0.formatted(date: .omitted, time: .shortened))"
-        }
+        let start = MeetingBrowserLogic.parseDate(meeting.startTime)
+            .map { TranscriberDateFormatting.listDateTime($0) }
         return MeetingsReadingLayout.factsLine(
             [start, MeetingsReadingLayout.lengthLabel(meeting.durationSeconds), folderName])
     }
@@ -136,7 +135,7 @@ struct MeetingsReadingArea: View {
 
     private var decisions: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing10) {
-            heading("Decisions")
+            heading(MeetingsCopy.Reading.decisions)
             ForEach(Array(notes.decisions.enumerated()), id: \.offset) { _, text in
                 TranscriberDecisionRow(index: NotesListSign.label(.bullet), text: text,
                                        highlightTerms: searchTerms, showsRule: false)
@@ -147,9 +146,9 @@ struct MeetingsReadingArea: View {
     private var actions: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing10) {
             HStack(spacing: TranscriberTheme.spacing8) {
-                heading("Action items")
+                heading(MeetingsCopy.Reading.actionItems)
                 if notes.openCount > 0 {
-                    TranscriberBadge(text: "\(notes.openCount) open", tabularDigits: true).fixedSize()
+                    TranscriberBadge(text: MeetingsCopy.Shared.openCount(notes.openCount), tabularDigits: true).fixedSize()
                 }
             }
             ForEach(notes.actions) { item in
@@ -202,7 +201,7 @@ struct MeetingsCopySummaryButton: View {
         }
         .buttonStyle(.transcriber(.quiet, disabledPlate: false))
         .disabled(!MeetingsPreviewCopy.hasText(meeting))
-        .help("\(title) (\(MeetingsBottomEdge.copySummaryShortcut.label))")
-        .accessibilityLabel(copied ? "Copied" : title)
+        .help(MeetingsCopy.Reading.copySummaryHelp(title, shortcut: MeetingsBottomEdge.copySummaryShortcut.label))
+        .accessibilityLabel(copied ? MeetingsCopy.Reading.copied : title)
     }
 }

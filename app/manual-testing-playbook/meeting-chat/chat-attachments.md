@@ -32,10 +32,10 @@ Preconditions:
 
 1. Press Shift-Command-4, then press Space, then click the Skilled Transcriber window. A screenshot file is saved to the Desktop.
 2. Click **Chat** in the sidebar.
-3. Click **New chat** in the header.
-4. Open the composer plus menu, whose tooltip reads **More chat options**, and choose **Attach files…**.
+3. Click **New chat** in the page bar.
+4. Click **Attach** in the composer tool row.
 5. Choose the screenshot you just took in the file panel and confirm the panel.
-6. Open the plus menu and choose **Attach files…** again, then choose the same screenshot once more.
+6. Click **Attach** again, then choose the same screenshot once more.
 7. Click the small x on the chip.
 
 ### Expected Signals

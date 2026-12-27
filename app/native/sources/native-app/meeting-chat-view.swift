@@ -22,7 +22,7 @@ struct MeetingChatView: View {
     private static let findCountWidth: CGFloat = 64
     private static let historyRowRadius: CGFloat = 7
     /// The room between the lines of a sent question.
-    private static let questionLineSpacing: CGFloat = 4
+    private static let questionLineSpacing: CGFloat = TranscriberStep.space4
     /// The strip of attached files: with a page or image preview, and with names only.
     private static let previewStripHeight: CGFloat = 180
     private static let fileStripHeight: CGFloat = 76
@@ -490,7 +490,7 @@ struct MeetingChatView: View {
                 VStack(spacing: 0) {
                     if showsHeader {
                         header
-                            .zIndex(1)
+                            .zIndex(TranscriberLayer.raised.zIndex)
                         Rectangle()
                             .fill(TranscriberTheme.surfaceBorder)
                             .frame(height: TranscriberTheme.hairline)
@@ -749,7 +749,7 @@ struct MeetingChatView: View {
         .padding(TranscriberTheme.spacing12)
         .frame(maxWidth: .infinity, minHeight: rem(Self.scopeCardMinimumHeight), alignment: .leading)
         .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-        .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium).stroke(TranscriberTheme.surfaceBorder, lineWidth: 1).allowsHitTesting(false))
+        .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium).stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline).allowsHitTesting(false))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(choice.title), \(subline)")
     }
@@ -1003,7 +1003,7 @@ struct MeetingChatView: View {
             if !findQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text(TranscriberMatchCount.label(matches.count))
                     .font(TranscriberTheme.metadata())
-                    .foregroundStyle(TranscriberTheme.listAsh)
+                    .foregroundStyle(TranscriberTheme.textLabel)
                     .monospacedDigit()
                     .frame(minWidth: rem(Self.findCountWidth), alignment: .trailing)
                     .fixedSize()
@@ -2281,7 +2281,7 @@ private struct MeetingChatComposerEditor: NSViewRepresentable {
         editor.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         editor.isAutomaticQuoteSubstitutionEnabled = false
         editor.isAutomaticDashSubstitutionEnabled = false
-        editor.font = AppFonts.font(size: TranscriberTheme.textSize(14, factor: zoom))
+        editor.font = AppFonts.font(size: TranscriberTheme.textSize(TranscriberStep.text14, factor: zoom))
         editor.textColor = .labelColor
         editor.drawsBackground = false
         editor.textContainerInset = NSSize(width: 0, height: ChatPopoverMetrics(scale: zoom).composerTextInset)
@@ -2392,7 +2392,7 @@ private struct MeetingChatComposerEditor: NSViewRepresentable {
             self.zoom = zoom
             minSize = NSSize(width: 0, height: 34 * zoom)
             textContainerInset = NSSize(width: 0, height: ChatPopoverMetrics(scale: zoom).composerTextInset)
-            let font = AppFonts.font(size: TranscriberTheme.textSize(14, factor: zoom))
+            let font = AppFonts.font(size: TranscriberTheme.textSize(TranscriberStep.text14, factor: zoom))
             if let storage = textStorage, storage.length > 0 {
                 storage.beginEditing()
                 storage.addAttribute(.font, value: font, range: NSRange(location: 0, length: storage.length))
@@ -2412,14 +2412,14 @@ private struct MeetingChatComposerEditor: NSViewRepresentable {
             let tag = SkillTagPresentation(draft: draft, catalog: catalog)
             guard tag != nil || hadSkillTag else { return }
             hadSkillTag = tag != nil
-            let body: [NSAttributedString.Key: Any] = [.font: AppFonts.regular(TranscriberTheme.textSize(14, factor: zoom)), .foregroundColor: TranscriberTheme.systemLabelNSColor]
+            let body: [NSAttributedString.Key: Any] = [.font: AppFonts.regular(TranscriberTheme.textSize(TranscriberStep.text14, factor: zoom)), .foregroundColor: TranscriberTheme.systemLabelNSColor]
             storage.beginEditing()
             storage.addAttributes(body, range: NSRange(location: 0, length: storage.length))
             let fullRange = NSRange(location: 0, length: storage.length)
             storage.removeAttribute(SkillTagPresentation.attribute, range: fullRange)
             storage.removeAttribute(.underlineStyle, range: fullRange)
             if let tag {
-                storage.addAttributes([.font: AppFonts.bold(TranscriberTheme.textSize(14, factor: zoom)), .foregroundColor: accent,
+                storage.addAttributes([.font: AppFonts.bold(TranscriberTheme.textSize(TranscriberStep.text14, factor: zoom)), .foregroundColor: accent,
                     .underlineStyle: NSUnderlineStyle.single.rawValue, SkillTagPresentation.attribute: tag.skill.id],
                     range: tag.visibleRange)
             }
@@ -2778,9 +2778,9 @@ enum MeetingChatWaitingStatus {
 /// Measure the native font at the available width and cap long drafts for scrolling.
 enum MeetingChatComposerLayout {
     static func height(for text: String, width: CGFloat, catalog: [TranscriberHistoryTask] = TranscriberHistoryTask.allCases, zoom: CGFloat = 1) -> CGFloat {
-        let content = NSMutableAttributedString(string: SkillTagPresentation.displayText(text, catalog: catalog) + "\u{200B}", attributes: [.font: AppFonts.regular(TranscriberTheme.textSize(14, factor: zoom))])
+        let content = NSMutableAttributedString(string: SkillTagPresentation.displayText(text, catalog: catalog) + "\u{200B}", attributes: [.font: AppFonts.regular(TranscriberTheme.textSize(TranscriberStep.text14, factor: zoom))])
         if let range = SkillTagPresentation(draft: text, catalog: catalog)?.visibleRange {
-            content.addAttribute(.font, value: AppFonts.bold(TranscriberTheme.textSize(14, factor: zoom)), range: range)
+            content.addAttribute(.font, value: AppFonts.bold(TranscriberTheme.textSize(TranscriberStep.text14, factor: zoom)), range: range)
         }
         // The 10 is twice NSTextContainer's default line fragment padding, which does not zoom.
         let measured = content.boundingRect(with: NSSize(width: max(80 * zoom, width - 10), height: CGFloat.greatestFiniteMagnitude),
@@ -2801,7 +2801,7 @@ enum MeetingChatComposerTextSync {
         // Direct text-storage replacements do not inherit NSTextView's typing attributes
         // when the composer is empty. Supply them explicitly for presets and restored drafts.
         var attributes = editor.typingAttributes
-        attributes[.font] = AppFonts.font(size: TranscriberTheme.textSize(14, factor: zoom))
+        attributes[.font] = AppFonts.font(size: TranscriberTheme.textSize(TranscriberStep.text14, factor: zoom))
         attributes[.foregroundColor] = TranscriberTheme.systemLabelNSColor
         editor.typingAttributes = attributes
         if resetUndo {

@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -37,6 +38,11 @@ class ComponentLinksTests(unittest.TestCase):
         }.items():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
+        for folder in ("", "components", "components/atoms/badge"):
+            path = self.root / component_links.MANIFEST.parent / folder / "README.md"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if folder != "components/atoms/badge":
+                path.write_text("words")
         manifest = self.root / component_links.MANIFEST
         manifest.parent.mkdir(parents=True, exist_ok=True)
         part = {"page": "design-system/atoms/badge.md", "file": "design-system/atoms/badge.swift", "gallery": "badges"}
@@ -70,6 +76,7 @@ class ComponentLinksTests(unittest.TestCase):
     def test_a_document_that_shows_a_linked_picture_is_named_and_repaired(self) -> None:
         guide = self.root / "app/design-system/guides/colour.md"
         guide.parent.mkdir()
+        (guide.parent / "README.md").write_text("words")
         guide.write_text('![b](../../assets/screenshots/components/dark/badges.png) <img src="../components/atoms/badge/badges.png">')
         self.assertIn("reaches a file through a link", " ".join(component_links.link_problems(self.root)))
         component_links.apply_links(self.root)
@@ -125,6 +132,52 @@ class ComponentLinksTests(unittest.TestCase):
         component_links.apply_links(self.root)
         library = self.root / component_links.SCREENS / "01-list.png"
         self.assertEqual((library.is_symlink(), library.read_text(), first.exists()), (False, "01-list.png", False))
+
+    def test_what_nobody_added_yet_is_named(self) -> None:
+        self.add_page("people", ["01-list.png"], [])
+        for name, place in (("02-new.png", component_links.SCREENS), ("people-copy.swift", component_links.SWIFT_ROOT),
+                            ("folders-copy.swift", component_links.SWIFT_ROOT)):
+            (self.root / place / name).write_text("new")
+        (self.root / component_links.PAGES / "README.md").write_text("words")
+        (self.root / component_links.PAGES / "people/README.md").write_text("words")
+        (self.links / "atoms/empty").mkdir()
+        component_links.apply_links(self.root)
+        (self.links / "atoms/bare").mkdir()
+        problems = " ".join(component_links.link_problems(self.root))
+        self.assertIn("no page shows app/assets/screenshots/screens/dark/02-new.png", problems)
+        self.assertIn("folders-copy.swift", problems)
+        self.assertNotIn("people-copy.swift", problems)
+        self.assertNotIn("01-list.png", problems)
+        self.assertIn("missing README app/design-system/components/atoms/bare/README.md", problems)
+        (self.root / component_links.PAGE_MANIFEST).write_text(
+            json.dumps({"pages": [{"folder": "people", "code": ["people-*.swift"], "screenshots": []}]}))
+        self.assertIn("no picture for app/design-system/pages/people", " ".join(component_links.link_problems(self.root)))
+
+    def test_the_folders_of_a_page_get_a_written_readme(self) -> None:
+        (self.root / component_links.SWIFT_ROOT / "people-view.swift").write_text("code")
+        self.add_page("people", ["01-first-list.png"], [])
+        component_links.apply_links(self.root)
+        folder = self.root / component_links.PAGES / "people"
+        self.assertIn("![first list](01-first-list.png)", (folder / "screenshots/README.md").read_text())
+        self.assertIn("people-view.swift", (folder / "code/README.md").read_text())
+        (folder / "code/README.md").write_text("by hand")
+        self.assertIn("stale app/design-system/pages/people/code/README.md", " ".join(component_links.link_problems(self.root)))
+        component_links.apply_links(self.root)
+        self.assertNotIn("by hand", (folder / "code/README.md").read_text())
+
+    def test_a_picture_older_than_its_code_is_listed(self) -> None:
+        def git(*words: str, day: str = "2026-01-01") -> None:
+            stamp = f"{day}T12:00:00"
+            subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@example.com", *words],
+                           check=True, capture_output=True, env={**os.environ, "GIT_AUTHOR_DATE": stamp, "GIT_COMMITTER_DATE": stamp})
+        git("init", "-q")
+        git("add", "-A")
+        git("commit", "-q", "--no-verify", "-m", "a")
+        self.assertEqual(component_links.older_pictures(self.root), [])
+        (self.source / "atoms/badge.swift").write_text("new code")
+        git("commit", "-q", "--no-verify", "-am", "b", day="2026-01-05")
+        self.assertEqual(component_links.older_pictures(self.root),
+                         ["app/design-system/components/atoms/badge/badges.png drawn 2026-01-01, code changed 2026-01-05"])
 
     def test_a_pattern_without_a_file_is_named(self) -> None:
         self.add_page("people", [], [])

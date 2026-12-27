@@ -46,8 +46,8 @@ struct TodayCard: Identifiable, Equatable {
 
     var statusLabel: String {
         switch kind {
-        case .live: return "Recording"
-        case .upcoming: return "Coming up"
+        case .live: return MeetingsCopy.TodayOverview.recording
+        case .upcoming: return MeetingsCopy.TodayOverview.comingUp
         case .recorded(let status): return TodayOverviewLogic.statusLabel(for: status)
         }
     }
@@ -63,13 +63,11 @@ struct TodaySpan: Equatable {
 
 /// The next meeting after today, in two parts, so a tight header can cut the name and keep the time.
 struct TodayNextLine: Equatable {
-    static let prefix = "Next: "
-
     let title: String
     /// The day and time with the comma that joins them to the name, such as ", tomorrow 9:30".
     let time: String
 
-    var words: String { Self.prefix + title }
+    var words: String { MeetingsCopy.TodayOverview.nextPrefix + title }
     var line: String { words + time }
 }
 
@@ -94,7 +92,7 @@ struct TodayOverview: Equatable {
         TodayOverviewLogic.countLine(recorded: recordedCount, live: liveCount, upcoming: upcomingCount)
     }
 
-    var emptyLine: String { "Nothing today yet" }
+    var emptyLine: String { MeetingsCopy.TodayOverview.nothingTodayYet }
 
     /// What the header says beside the date, in parts, so a tight header can let them leave whole
     /// one by one from the trailing end. Without a readable calendar an empty day only means that
@@ -104,7 +102,7 @@ struct TodayOverview: Equatable {
             return TodayOverviewLogic.countParts(recorded: recordedCount, live: liveCount - interrupted,
                                                  upcoming: upcomingCount, interrupted: interrupted)
         }
-        return [access?.readable == false ? "Nothing recorded today" : emptyLine]
+        return [access?.readable == false ? MeetingsCopy.TodayOverview.nothingRecordedToday : emptyLine]
     }
 
     /// What the header says beside the date, as one line.
@@ -117,7 +115,7 @@ struct TodayOverview: Equatable {
     func closingLine(calendar access: CalendarAccessSnapshot?) -> String? {
         guard upcomingCount == 0 else { return nil }
         if let nextLine { return nextLine }
-        return access?.readable == true && !isEmpty ? "No more meetings today" : nil
+        return access?.readable == true && !isEmpty ? MeetingsCopy.TodayOverview.noMoreMeetingsToday : nil
     }
 }
 
@@ -136,11 +134,14 @@ struct CalendarAccessSnapshot: Equatable, Sendable {
         guard !readable else { return nil }
         switch status {
         case .notDetermined:
-            return CalendarAccessNotice(message: "Calendar access has not been given", action: "Allow access")
+            return CalendarAccessNotice(message: MeetingsCopy.TodayOverview.calendarAccessNotGiven,
+                                         action: MeetingsCopy.TodayOverview.allowAccess)
         case .writeOnly:
-            return CalendarAccessNotice(message: "Calendar access only allows adding events", action: "Open System Settings")
+            return CalendarAccessNotice(message: MeetingsCopy.TodayOverview.calendarAccessAddOnly,
+                                         action: MeetingsCopy.TodayOverview.openSystemSettings)
         default:
-            return CalendarAccessNotice(message: "Calendar access is off", action: "Open System Settings")
+            return CalendarAccessNotice(message: MeetingsCopy.TodayOverview.calendarAccessOff,
+                                         action: MeetingsCopy.TodayOverview.openSystemSettings)
         }
     }
 }
@@ -358,13 +359,14 @@ enum TodayHeaderLogic {
     static func rowWidth(date: String?, parts: [String], finished: String?, showsArrows: Bool,
                          shortcut: String?, hintWords: String?, showsFold: Bool,
                          next: TodayNextLine? = nil, shortensTitle: Bool = false, calendar: CalendarButton = .none) -> CGFloat {
-        var words = [textWidth("Today", size: 14, weight: .semibold)]
+        var words = [textWidth(MeetingsCopy.Shared.today, size: 14, weight: .semibold)]
         if let date { words.append(textWidth(date, size: 12)) }
         if let next {
             var name = textWidth(nextLead(parts) + next.words, size: 12)
             // A cut name still keeps enough of itself to say which meeting it is.
             if shortensTitle {
-                name = min(name, textWidth(TodayNextLine.prefix, size: 12) + TranscriberListMetrics.leastTitleWidth)
+                name = min(name, textWidth(MeetingsCopy.TodayOverview.nextPrefix, size: 12)
+                    + TranscriberListMetrics.leastTitleWidth)
             }
             words.append(name + textWidth(next.time, size: 12))
         } else if !parts.isEmpty {
@@ -385,7 +387,7 @@ enum TodayHeaderLogic {
         }
         if showsFold { controls.append(control) }
         if calendar != .none {
-            let label = calendar == .words ? 6 + textWidth("Calendar", size: 12, weight: .medium) : 0
+            let label = calendar == .words ? 6 + textWidth(MeetingsCopy.Shared.calendar, size: 12, weight: .medium) : 0
             controls.append(2 * 4 + disclosureIconBox + label)
         }
 
@@ -492,11 +494,11 @@ enum TodayOverviewLogic {
     /// The parts of the count line, leaving out the parts that are zero.
     static func countParts(recorded: Int, live: Int, upcoming: Int, interrupted: Int = 0) -> [String] {
         var parts: [String] = []
-        if recorded > 0 { parts.append("\(recorded) recorded") }
-        if live > 0 { parts.append("\(live) live") }
-        if interrupted > 0 { parts.append("\(interrupted) interrupted") }
-        if upcoming > 0 { parts.append("\(upcoming) to come") }
-        return parts.isEmpty ? ["No meetings"] : parts
+        if recorded > 0 { parts.append(MeetingsCopy.TodayOverview.recordedCount(recorded)) }
+        if live > 0 { parts.append(MeetingsCopy.TodayOverview.liveCount(live)) }
+        if interrupted > 0 { parts.append(MeetingsCopy.TodayOverview.interruptedCount(interrupted)) }
+        if upcoming > 0 { parts.append(MeetingsCopy.TodayOverview.upcomingCount(upcoming)) }
+        return parts.isEmpty ? [MeetingsCopy.TodayOverview.noMeetings] : parts
     }
 
     /// "3 recorded · 1 live · 1 to come", leaving out the parts that are zero.
@@ -512,11 +514,11 @@ enum TodayOverviewLogic {
 
     static func statusLabel(for status: MeetingStatus) -> String {
         switch status {
-        case .completed: return "Notes ready"
-        case .processing: return "Processing"
-        case .recording: return "Recording"
-        case .noteOnly: return "Note"
-        case .failed: return "Failed"
+        case .completed: return MeetingsCopy.TodayOverview.notesReady
+        case .processing: return MeetingsCopy.TodayOverview.processing
+        case .recording: return MeetingsCopy.TodayOverview.recording
+        case .noteOnly: return MeetingsCopy.TodayOverview.noteStatus
+        case .failed: return MeetingsCopy.TodayOverview.failed
         }
     }
 
@@ -543,10 +545,10 @@ enum TodayOverviewLogic {
             .min(by: { $0.startDate < $1.startDate }) else { return nil }
         let time = next.startDate.formatted(date: .omitted, time: .shortened)
         if calendar.isDate(next.startDate, inSameDayAs: tomorrow) {
-            return TodayNextLine(title: next.title, time: ", tomorrow \(time)")
+            return TodayNextLine(title: next.title, time: MeetingsCopy.TodayOverview.tomorrowTime(time))
         }
         let date = next.startDate.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
-        return TodayNextLine(title: next.title, time: ", \(date) \(time)")
+        return TodayNextLine(title: next.title, time: MeetingsCopy.TodayOverview.laterTime(date, time))
     }
 
     private static func order(_ id: TodayCardID) -> String {
@@ -568,7 +570,7 @@ enum TodayEventPrimary: Equatable {
     var label: String {
         switch self {
         case .join(let action): return action.buttonLabel
-        case .addToMeetings: return "Add to meetings"
+        case .addToMeetings: return MeetingsCopy.TodayOverview.addToMeetings
         }
     }
 
@@ -776,7 +778,7 @@ struct TodayOverviewBand: View {
             if let accessNotice {
                 TranscriberNotice(presentation: .bar, message: accessNotice.message, symbol: "calendar",
                                   actionTitle: accessNotice.action, action: onGrantAccess,
-                                  dismissHelp: "Hide. Settings, Meetings turns it back on",
+                                  dismissHelp: MeetingsCopy.TodayOverview.hideAccessNotice,
                                   onDismiss: onDismissAccess)
             }
             if showsStrip {
@@ -800,7 +802,7 @@ struct TodayOverviewBand: View {
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { bandSize = $0 }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Today")
+        .accessibilityLabel(MeetingsCopy.Shared.today)
     }
 
     /// The lower edge of the strip, at the foot of the band. A pull previews the stop it will
@@ -820,7 +822,7 @@ struct TodayOverviewBand: View {
                 // The held line runs across the whole page the strip stands on, from the
                 // leading edge of the band to the right edge of the drawn day.
                 heldLineWidth: TranscriberTheme.spacing16 + day.strip.contentWidth,
-                accessibilityLabel: "Today strip height",
+                accessibilityLabel: MeetingsCopy.TodayOverview.todayStripHeight,
                 onCommit: { index in
                     let stop = TodayTimelineStop.stop(forDividerIndex: index)
                     previewStop = nil
@@ -973,7 +975,7 @@ struct TodayOverviewBand: View {
             showsFold: showsControls && onToggleFold != nil,
             next: next, shortensTitle: shortensTitle,
             calendar: onOpenCalendar == nil ? .none : showsNextGroup ? .glyph : .words)
-            + (sentence ? TodayHeaderLogic.textWidth(MeetingsTodayOverviewMetrics.selectSentence, size: 12)
+            + (sentence ? TodayHeaderLogic.textWidth(MeetingsCopy.TodayOverview.selectSentence, size: 12)
                 + TodayHeaderLogic.spacing : 0)
             + (showsNextGroup ? nextGroupWidth : 0)
         return HStack(spacing: 0) {
@@ -984,7 +986,7 @@ struct TodayOverviewBand: View {
                 calendarButton
                 if showsControls {
                     if sentence {
-                        Text(MeetingsTodayOverviewMetrics.selectSentence)
+                        Text(MeetingsCopy.TodayOverview.selectSentence)
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textTertiary)
                             .lineLimit(1)
@@ -1004,7 +1006,7 @@ struct TodayOverviewBand: View {
     private func headerText(_ parts: [String], date: TodayHeaderLogic.DateForm, next: TodayNextLine? = nil,
                             shortensTitle: Bool = false) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: MeetingsTodayOverviewMetrics.headerSpacing) {
-            Text("Today")
+            Text(MeetingsCopy.Shared.today)
                 .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
@@ -1094,7 +1096,7 @@ struct TodayOverviewBand: View {
                     TranscriberIcon(.calendarBlank, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textTertiary)
                     if !showsNextGroup {
-                        Text("Calendar")
+                        Text(MeetingsCopy.Shared.calendar)
                             .font(TranscriberTheme.captionMedium())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                             .lineLimit(1)
@@ -1106,8 +1108,8 @@ struct TodayOverviewBand: View {
             }
             .fixedSize()
             .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall)))
-            .help("Calendar (\(SidebarShortcuts.calendar.label))")
-            .accessibilityLabel("Calendar")
+            .help(MeetingsCopy.TodayOverview.calendarHelp(SidebarShortcuts.calendar.label))
+            .accessibilityLabel(MeetingsCopy.Shared.calendar)
             .accessibilityIdentifier("meetings.today.calendar")
         }
     }
@@ -1143,7 +1145,7 @@ struct TodayOverviewBand: View {
             // Every part stands at its measured width with one gap before each part after the
             // first, the button insets over its word and one gap after it to the fold caret,
             // so the measure asks for the room the row takes.
-            var width = TodayHeaderLogic.textWidth("Next", size: 12)
+            var width = TodayHeaderLogic.textWidth(MeetingsCopy.TodayOverview.next, size: 12)
                 + TodayHeaderLogic.spacing
                 + title
                 + TodayHeaderLogic.spacing
@@ -1160,14 +1162,14 @@ struct TodayOverviewBand: View {
                 + TodayHeaderLogic.spacing
         }
         if let liveCard {
-            return TodayHeaderLogic.textWidth("Stop", size: 12, weight: .medium)
+            return TodayHeaderLogic.textWidth(MeetingsCopy.TodayOverview.stop, size: 12, weight: .medium)
                 + MeetingsTodayOverviewMetrics.nextGroupSlack
         }
         guard let nextCard, let row = rowAction(nextCard), row.action != .none else { return 0 }
         let title = min(TodayHeaderLogic.textWidth(nextCard.title, size: 12, weight: .medium),
                         MeetingsTodayOverviewMetrics.nextGroupTitleMaximum)
         let until = MeetingBrowserLogic.timeUntilLabel(start: nextCard.start, end: nextCard.end, now: now) ?? ""
-        return TodayHeaderLogic.textWidth("Next", size: 12)
+        return TodayHeaderLogic.textWidth(MeetingsCopy.TodayOverview.next, size: 12)
             + TodayHeaderLogic.spacing
             + title
             + TodayHeaderLogic.textWidth(until, size: 12)
@@ -1197,16 +1199,16 @@ struct TodayOverviewBand: View {
             Button {
                 if let row { onRunRowAction(liveCard, row) }
             } label: {
-                TranscriberButtonLabel("Stop", leading: .stop)
+                TranscriberButtonLabel(MeetingsCopy.TodayOverview.stop, leading: .stop)
             }
             .buttonStyle(.transcriber(.primary, size: .regular))
-            .help(row?.helpText ?? "Stop recording")
-            .accessibilityLabel("Stop recording")
+            .help(row?.helpText ?? MeetingsCopy.TodayOverview.stopRecording)
+            .accessibilityLabel(MeetingsCopy.TodayOverview.stopRecording)
             .disabled(row?.action != .stop)
             .fixedSize(horizontal: true, vertical: false)
         } else if let nextCard, let row = rowAction(nextCard), row.action != .none {
             HStack(spacing: MeetingsTodayOverviewMetrics.headerSpacing) {
-                Text("Next")
+                Text(MeetingsCopy.TodayOverview.next)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .lineLimit(1)
@@ -1229,10 +1231,12 @@ struct TodayOverviewBand: View {
     /// mode and model glyph menus, then Join. The title tooltip holds the full range and
     /// the reason joining opens the call without transcription while a meeting records.
     private func foldedNextGroup(_ card: TodayCard, _ row: TodayCardRowAction) -> some View {
-        let range = "\(card.start.formatted(date: .omitted, time: .shortened)) to \(card.end.formatted(date: .omitted, time: .shortened))"
+        let range = MeetingsCopy.TodayOverview.timeRange(
+            card.start.formatted(date: .omitted, time: .shortened),
+            card.end.formatted(date: .omitted, time: .shortened))
         let titleHelp = foldedExplanation.map { "\(range). \($0)" } ?? range
         return HStack(spacing: MeetingsTodayOverviewMetrics.headerSpacing) {
-            Text("Next")
+            Text(MeetingsCopy.TodayOverview.next)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .lineLimit(1)
@@ -1284,7 +1288,7 @@ struct TodayOverviewBand: View {
             TranscriberButtonLabel(row.stripLabel, leading: .microphone)
         }
         .buttonStyle(.transcriber(.primary, size: .regular))
-        .help("\(row.label) (Command-T)")
+        .help(MeetingsCopy.TodayOverview.joinCommandHelp(row.label))
         .accessibilityLabel(row.label)
         .fixedSize(horizontal: true, vertical: false)
     }
@@ -1314,7 +1318,7 @@ struct TodayOverviewBand: View {
                     sections: FolderBrowserTodayLine.captureSections(current: foldedCaptureMode,
                                                                      select: onSelectFoldedCaptureMode),
                     keepsSectionTitles: true,
-                    help: "\(title). Choose how the next meeting is captured"
+                    help: MeetingsCopy.TodayLine.captureHelp(title)
                 ) { glyph.transcriberTriggerChrome(.chip) }
             } else {
                 glyph
@@ -1334,9 +1338,11 @@ struct TodayOverviewBand: View {
                 itemID: "today-folded-models",
                 title: MeetingModelControl.accessibilityLabel(final: foldedModels.final, live: foldedModels.live),
                 sections: foldedModels.sections,
-                keepsSectionTitles: true, placeholder: "Search models…",
+                keepsSectionTitles: true,
+                placeholder: MeetingsCopy.TodayOverview.searchModelsPlaceholder,
                 width: MeetingModelControlMetrics.panelWidth,
-                queryLabel: "Search models", emptyMessage: "No matching models",
+                queryLabel: MeetingsCopy.TodayOverview.searchModels,
+                emptyMessage: MeetingsCopy.TodayOverview.noMatchingModels,
                 help: MeetingModelControl.help(final: foldedModels.final, live: foldedModels.live),
                 variant: .listWithField
             ) {
@@ -1507,7 +1513,7 @@ struct TodayOverviewBand: View {
     private func hourLabel(_ hour: Date, at x: CGFloat, contentWidth: CGFloat) -> some View {
         let labelWidth = rem(MeetingsTodayOverviewMetrics.hourLabelWidth)
         let calendar = Calendar.current
-        return Text("\(calendar.component(.hour, from: hour)):00")
+        return Text(MeetingsCopy.TodayOverview.hourLabel(calendar.component(.hour, from: hour)))
             .font(TranscriberTheme.metadata())
             .monospacedDigit()
             .foregroundStyle(TranscriberTheme.textTertiary)
@@ -1651,11 +1657,11 @@ struct TodayOverviewBand: View {
                                                    menuSections: menuSections, onSelect: onSelect)
         return TranscriberMenuTrigger(
             itemID: Self.overflowAnchor(overflow.x),
-            title: "\(overflow.ids.count) more at this time",
+            title: MeetingsCopy.TodayOverview.moreAtTime(overflow.ids.count),
             sections: sections,
-            help: "\(overflow.ids.count) more at this time"
+            help: MeetingsCopy.TodayOverview.moreAtTime(overflow.ids.count)
         ) {
-            Text("+\(overflow.ids.count)")
+            Text(MeetingsCopy.Shared.plusCount(overflow.ids.count))
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .frame(width: rem(MeetingsTodayOverviewMetrics.overflowWidth),
@@ -1667,7 +1673,7 @@ struct TodayOverviewBand: View {
                         .strokeBorder(TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
                 }
         }
-        .accessibilityLabel("\(overflow.ids.count) more at this time")
+        .accessibilityLabel(MeetingsCopy.TodayOverview.moreAtTime(overflow.ids.count))
     }
 
     /// The second line of a card: its start and length, or its state in the colour of that state.
@@ -1684,12 +1690,12 @@ struct TodayOverviewBand: View {
         case .live:
             if isInterrupted(card) {
                 if let duration = MeetingsListFormatting.shortDuration(card.storedLength) { add(duration, .secondary) }
-                add("Interrupted", .warning)
+                add(MeetingsCopy.TodayOverview.interrupted, .warning)
             } else if isPaused, liveCard?.id == card.id {
                 add(TranscriberRecordingBarLogic.pausedLabel, .warning)
                 if let clock = liveClock(card) { add(clock, .secondary) }
             } else if let clock = liveClock(card) {
-                add("live \(clock)", .live)
+                add(MeetingsCopy.TodayOverview.liveTime(clock), .live)
             }
         case .upcoming:
             if card.id == nextCardID,
@@ -1700,8 +1706,8 @@ struct TodayOverviewBand: View {
             }
         case .recorded(let status):
             switch status {
-            case .processing: add("Processing", .warning)
-            case .failed: add("Failed", .live)
+            case .processing: add(MeetingsCopy.TodayOverview.processing, .warning)
+            case .failed: add(MeetingsCopy.TodayOverview.failed, .live)
             case .completed, .noteOnly, .recording:
                 if let duration = MeetingsListFormatting.shortDuration(card.end.timeIntervalSince(card.start)) {
                     add(duration, .secondary)
@@ -1741,7 +1747,7 @@ struct TodayOverviewBand: View {
 
     private func spokenCard(_ card: TodayCard) -> String {
         var parts = [card.title, spokenTime(card),
-                     isInterrupted(card) ? "Interrupted"
+                     isInterrupted(card) ? MeetingsCopy.TodayOverview.interrupted
                          : (isPaused && liveCard?.id == card.id)
                          ? TranscriberRecordingBarLogic.pausedLabel : card.statusLabel]
         if let capture = shownCaptureMode(card) { parts.append(capture.mode.label) }
@@ -1785,12 +1791,14 @@ struct TodayOverviewBand: View {
         let start = card.start.formatted(date: .omitted, time: .shortened)
         switch card.kind {
         case .upcoming:
-            return "\(start) to \(card.end.formatted(date: .omitted, time: .shortened))"
+            return MeetingsCopy.TodayOverview.timeRange(
+                start, card.end.formatted(date: .omitted, time: .shortened))
         case .live:
             if isInterrupted(card) { return Self.timeText(start, length: card.storedLength) }
             guard let clock = liveClock(card) else { return start }
             let paused = isPaused && liveCard?.id == card.id
-            return paused ? "\(start) · \(clock)" : "\(start) · live \(clock)"
+            return paused ? MeetingsCopy.TodayOverview.pausedTime(start, clock)
+                : MeetingsCopy.TodayOverview.liveClockTime(start, clock)
         case .recorded:
             return Self.timeText(start, length: card.end.timeIntervalSince(card.start))
         }
@@ -1799,7 +1807,7 @@ struct TodayOverviewBand: View {
     /// The start and the length, or the start alone for a meeting with no recorded second.
     private static func timeText(_ start: String, length: TimeInterval) -> String {
         guard let duration = MeetingsListFormatting.shortDuration(length) else { return start }
-        return "\(start) · \(duration)"
+        return MeetingsCopy.TodayOverview.recordedTime(start, duration)
     }
 
     // MARK: STRIP ARROWS
@@ -1814,8 +1822,10 @@ struct TodayOverviewBand: View {
         if timelineScrolls(day) {
             let hidden = timelineHides(day)
             HStack(spacing: 0) {
-                stripArrow(.caretLeft, title: "Earlier hours", isEnabled: hidden.before, forward: false, day: day)
-                stripArrow(.caretRight, title: "Later hours", isEnabled: hidden.after, forward: true, day: day)
+                stripArrow(.caretLeft, title: MeetingsCopy.TodayOverview.earlierHours,
+                           isEnabled: hidden.before, forward: false, day: day)
+                stripArrow(.caretRight, title: MeetingsCopy.TodayOverview.laterHours,
+                           isEnabled: hidden.after, forward: true, day: day)
             }
         }
     }
@@ -1912,7 +1922,7 @@ struct TodayOverviewBand: View {
                     title: card.title,
                     accessories: TodayFinishedGroupLogic.rowAccessories(for: card),
                     isSelected: selection == card.id,
-                    accessibilityHint: "Open meeting",
+                    accessibilityHint: MeetingsCopy.TodayOverview.openMeeting,
                     onSelect: { onSelect(card.id) },
                     onActivate: { onActivate(card.id) }
                 )
@@ -2023,8 +2033,6 @@ enum MeetingsListFormatting {
 /// Local lengths for the Today band, its cards and the finished section. The theme applies the
 /// window zoom when it reads a length.
 private enum MeetingsTodayOverviewMetrics {
-    /// The sentence at the right of the two row header, which leaves first in a narrow header.
-    static var selectSentence: String { "Select a meeting to see it below" }
     static var headerSpacing: CGFloat { rem(TodayHeaderLogic.spacing) }
     static var finishedSectionSpacing: CGFloat { rem(TranscriberStep.space2) }
     static var finishedColumnWidth: CGFloat {

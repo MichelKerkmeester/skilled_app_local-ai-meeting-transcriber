@@ -14,8 +14,8 @@ enum InsightsMetric: String, CaseIterable, Hashable {
 
     var label: String {
         switch self {
-        case .words: return "Dictated"
-        case .meetings: return "Meetings"
+        case .words: return InsightsCopy.Chart.dictated
+        case .meetings: return InsightsCopy.Chart.meetings
         }
     }
 
@@ -23,20 +23,20 @@ enum InsightsMetric: String, CaseIterable, Hashable {
     func subtitle(per aggregation: TranscriberBarChartAggregation) -> String {
         let period: String
         switch aggregation {
-        case .daily: period = "day"
-        case .weekly: period = "week"
-        case .monthly: period = "month"
+        case .daily: period = InsightsCopy.Chart.day
+        case .weekly: period = InsightsCopy.Chart.week
+        case .monthly: period = InsightsCopy.Chart.month
         }
         switch self {
-        case .words: return "Words dictated per \(period)"
-        case .meetings: return "Meetings recorded per \(period)"
+        case .words: return InsightsCopy.Chart.wordsPer(period)
+        case .meetings: return InsightsCopy.Chart.meetingsPer(period)
         }
     }
 
     var unitName: String {
         switch self {
-        case .words: return "words"
-        case .meetings: return "meetings"
+        case .words: return InsightsCopy.Chart.words
+        case .meetings: return InsightsCopy.Chart.meetingPlural
         }
     }
 }
@@ -259,11 +259,13 @@ enum InsightsPageLogic {
         return start == end ? end : "\(start) / \(end)"
     }
     static let rangeLabels: [(range: InsightsRange, label: String)] = [
-        (.sevenDays, "7 days"), (.thirtyDays, "30 days"), (.ninetyDays, "90 days"), (.twelveMonths, "12 months"), (.allTime, "All time"),
+        (.sevenDays, InsightsCopy.Period.sevenDays), (.thirtyDays, InsightsCopy.Period.thirtyDays),
+        (.ninetyDays, InsightsCopy.Period.ninetyDays), (.twelveMonths, InsightsCopy.Period.twelveMonths),
+        (.allTime, InsightsCopy.Period.allTime),
     ]
 
     static func rangeLabel(_ range: InsightsRange) -> String {
-        rangeLabels.first { $0.range == range }?.label ?? "30 days"
+        rangeLabels.first { $0.range == range }?.label ?? InsightsCopy.Period.thirtyDays
     }
 
     static func dateRangeLabel(range: InsightsRange, now: Date, activity: [InsightsDailyActivity], calendar: Calendar) -> String {
@@ -285,7 +287,7 @@ enum InsightsPageLogic {
     }
 
     static func sessionCaption(_ count: Int) -> String {
-        count == 1 ? "1 session" : "\(count.formatted()) sessions"
+        InsightsCopy.Share.dictationSessionCaption(count)
     }
 
     static func durationCaption(_ seconds: Double) -> String {
@@ -294,25 +296,29 @@ enum InsightsPageLogic {
 
     static func periodItems(_ snapshot: InsightsSnapshot, calendar: Calendar = .current) -> [TranscriberStatStripItem] {
         let selected = snapshot.selected
-        let transcribedCaption = selected.meetings == 0 ? "No meetings yet" : "Transcribed"
+        let transcribedCaption = selected.meetings == 0
+            ? InsightsCopy.Share.noMeetingsYet : InsightsCopy.Totals.transcribed
         // The first dictation has one day to plot, which would leave one cell with a line beside
         // three without, so no cell draws one and the cells stay alike.
         let days = snapshot.firstDictation == nil ? snapshot.dailyActivity.sorted { $0.date < $1.date } : []
         return [
-            TranscriberStatStripItem(id: "words", symbol: .microphone, label: "Words dictated",
+            TranscriberStatStripItem(id: "words", symbol: .microphone, label: InsightsCopy.Share.wordsDictated,
                                 value: selected.dictationWords.formatted(), caption: dictationCaption(selected.dictationSessions),
-                                trend: trend(days, unit: ("word", "words"), calendar: calendar, value: \.dictationWords),
+                                trend: trend(days, unit: (InsightsCopy.Chart.word, InsightsCopy.Chart.words), calendar: calendar,
+                                            value: \.dictationWords),
                                 trendColor: TranscriberTheme.chartCategory2),
-            TranscriberStatStripItem(id: "transcribed", symbol: .fileText, label: "Meeting words",
+            TranscriberStatStripItem(id: "transcribed", symbol: .fileText, label: InsightsCopy.Totals.meetingWords,
                                 value: selected.meetingWords.formatted(), caption: transcribedCaption,
-                                trend: trend(days, unit: ("word", "words"), calendar: calendar, value: \.meetingWords),
+                                trend: trend(days, unit: (InsightsCopy.Chart.word, InsightsCopy.Chart.words), calendar: calendar,
+                                            value: \.meetingWords),
                                 trendColor: TranscriberTheme.chartCategory1),
-            TranscriberStatStripItem(id: "meetings", symbol: .userSound, label: "Meetings",
+            TranscriberStatStripItem(id: "meetings", symbol: .userSound, label: InsightsCopy.Share.meetings,
                                 value: selected.meetings.formatted(), caption: durationCaption(selected.meetingDurationSeconds),
-                                trend: trend(days, unit: ("meeting", "meetings"), calendar: calendar, value: \.meetings),
+                                trend: trend(days, unit: (InsightsCopy.Chart.meeting, InsightsCopy.Chart.meetingPlural),
+                                            calendar: calendar, value: \.meetings),
                                 trendColor: TranscriberTheme.chartCategory1),
-            TranscriberStatStripItem(id: "pace", symbol: .gauge, label: "Dictation pace",
-                                value: "\(Int(selected.averageWPM.rounded()))", caption: "Words per minute",
+            TranscriberStatStripItem(id: "pace", symbol: .gauge, label: InsightsCopy.Share.dictationPace,
+                                value: "\(Int(selected.averageWPM.rounded()))", caption: InsightsCopy.Share.wordsPerMinute,
                                 trend: paceTrend(days, calendar: calendar),
                                 trendColor: TranscriberTheme.chartCategory2),
         ]
@@ -339,9 +345,10 @@ enum InsightsPageLogic {
             let inWeek = spoken.filter { InsightsBuckets.anchor(of: $0.date, unit: .week, calendar: calendar) == week.anchor }
             guard !inWeek.isEmpty else { return nil }
             let pace = week.value / Double(inWeek.count)
+            let weekLabel = InsightsBuckets.label(week, unit: .week, namesYear: false, calendar: calendar)
             return TranscriberSparklinePoint(
                 value: pace,
-                label: "\(InsightsBuckets.label(week, unit: .week, namesYear: false, calendar: calendar)) · \(Int(pace.rounded()).formatted()) WPM")
+                label: InsightsCopy.Chart.paceLabel(weekLabel, pace: Int(pace.rounded())))
         }
         return paced.count > 1 ? paced : []
     }
@@ -368,14 +375,15 @@ enum InsightsPageLogic {
     static func lifetimeItems(_ snapshot: InsightsSnapshot) -> [TranscriberStatStripItem] {
         let life = snapshot.lifetime
         return [
-            TranscriberStatStripItem(id: "lifetime-words", symbol: .microphone, label: "words dictated",
-                                value: life.dictationWords.formatted(), caption: "words dictated"),
-            TranscriberStatStripItem(id: "lifetime-transcribed", symbol: .fileText, label: "words transcribed",
-                                value: life.meetingWords.formatted(), caption: "words transcribed"),
-            TranscriberStatStripItem(id: "lifetime-meetings", symbol: .userSound, label: "meetings",
-                                value: life.meetings.formatted(), caption: "meetings"),
-            TranscriberStatStripItem(id: "lifetime-pace", symbol: .gauge, label: "dictation pace",
-                                value: "\(Int(life.averageWPM.rounded())) WPM", caption: "dictation pace"),
+            TranscriberStatStripItem(id: "lifetime-words", symbol: .microphone, label: InsightsCopy.Totals.wordsDictatedLower,
+                                value: life.dictationWords.formatted(), caption: InsightsCopy.Totals.wordsDictatedLower),
+            TranscriberStatStripItem(id: "lifetime-transcribed", symbol: .fileText, label: InsightsCopy.Totals.wordsTranscribedLower,
+                                value: life.meetingWords.formatted(), caption: InsightsCopy.Totals.wordsTranscribedLower),
+            TranscriberStatStripItem(id: "lifetime-meetings", symbol: .userSound, label: InsightsCopy.Chart.meetingPlural,
+                                value: life.meetings.formatted(), caption: InsightsCopy.Chart.meetingPlural),
+            TranscriberStatStripItem(id: "lifetime-pace", symbol: .gauge, label: InsightsCopy.Totals.dictationPaceLower,
+                                value: InsightsCopy.Chart.paceValue(Int(life.averageWPM.rounded())),
+                                caption: InsightsCopy.Totals.dictationPaceLower),
         ]
     }
 
@@ -403,11 +411,11 @@ enum InsightsPageLogic {
     }
 
     static func appRows(_ snapshot: InsightsSnapshot, isOpen: Bool = false) -> [InsightsBreakdownRow] {
-        openable(usage: snapshot.appUsage, total: snapshot.selected.dictationSessions, foldLabel: "Other apps", isOpen: isOpen)
+        openable(usage: snapshot.appUsage, total: snapshot.selected.dictationSessions, foldLabel: InsightsCopy.Breakdown.otherApps, isOpen: isOpen)
     }
 
     static func meetingTypeRows(_ snapshot: InsightsSnapshot, isOpen: Bool = false) -> [InsightsBreakdownRow] {
-        openable(usage: snapshot.meetingTypeUsage, total: snapshot.selected.meetings, foldLabel: "Other types", isOpen: isOpen)
+        openable(usage: snapshot.meetingTypeUsage, total: snapshot.selected.meetings, foldLabel: InsightsCopy.Breakdown.otherTypes, isOpen: isOpen)
     }
 
     /// The button under the meeting type donut. The legend already gives the folded remainder
@@ -416,7 +424,7 @@ enum InsightsPageLogic {
         guard let fold = rows.last, fold.isFolded else { return nil }
         // An open card already ends on the row that folds it again.
         guard fold.sessions > 0 else { return fold }
-        return InsightsBreakdownRow(id: fold.id, name: "Show all types", sessions: 0, words: 0,
+        return InsightsBreakdownRow(id: fold.id, name: InsightsCopy.Breakdown.showAllTypes, sessions: 0, words: 0,
                                     fraction: 0, percentage: "", isFolded: true)
     }
 
@@ -424,7 +432,7 @@ enum InsightsPageLogic {
     static func openable(usage: [InsightsUsage], total: Int?, foldLabel: String, isOpen: Bool) -> [InsightsBreakdownRow] {
         let folded = breakdown(usage: usage, total: total, foldLabel: foldLabel)
         guard isOpen, folded.last?.isFolded == true else { return folded }
-        let close = InsightsBreakdownRow(id: "folded", name: "Show fewer", sessions: 0, words: 0,
+        let close = InsightsBreakdownRow(id: "folded", name: InsightsCopy.Breakdown.showFewer, sessions: 0, words: 0,
                                          fraction: 0, percentage: "", isFolded: true)
         return breakdown(usage: usage, total: total, foldLabel: foldLabel, limit: .max) + [close]
     }
@@ -434,7 +442,7 @@ enum InsightsPageLogic {
     static func modelRows(_ snapshot: InsightsSnapshot, isOpen: Bool = false) -> [InsightsBreakdownRow] {
         let known = snapshot.modelUsage.filter { $0.id != "unknown" }
         let routes = Dictionary(known.map { ($0.id, modelRoute($0)) }, uniquingKeysWith: { first, _ in first })
-        return openable(usage: known, total: nil, foldLabel: "Other models", isOpen: isOpen).map { row in
+        return openable(usage: known, total: nil, foldLabel: InsightsCopy.Breakdown.otherModels, isOpen: isOpen).map { row in
             var row = row
             row.route = row.isFolded ? nil : routes[row.id] ?? nil
             return row
@@ -448,11 +456,11 @@ enum InsightsPageLogic {
         let host = usage.endpoint.flatMap { URL(string: $0)?.host }
         let route: String
         if backend == "openai-realtime" {
-            route = host ?? "Endpoint not recorded"
+            route = host ?? InsightsCopy.Breakdown.endpointNotRecorded
         } else if let endpoint = usage.endpoint {
             route = host ?? endpoint
         } else {
-            route = "On-device · \(backend)"
+            route = InsightsCopy.Breakdown.onDeviceRoute(backend)
         }
         return ModelMaker.line(modelMaker(usage, backend: backend), route)
     }
@@ -504,8 +512,7 @@ enum InsightsPageLogic {
     static func unrecordedModelNote(_ snapshot: InsightsSnapshot) -> String? {
         let sessions = snapshot.modelUsage.first { $0.id == "unknown" }?.sessions ?? 0
         guard sessions > 0 else { return nil }
-        let noun = sessions == 1 ? "session" : "sessions"
-        return "Model not recorded for \(sessions.formatted()) earlier or synced \(noun). New dictations on this Mac will appear here by model."
+        return InsightsCopy.Breakdown.unrecordedModelNote(sessions)
     }
 
     /// The figures of the accepted typing suggestions. Untaken suggestions are kept for a limited
@@ -515,8 +522,8 @@ enum InsightsPageLogic {
             TranscriberStatStripItem(id: id, symbol: .cursorText, label: label, value: value, caption: label)
         }
         var items = [
-            item("typing-words", totals.wordsAccepted.formatted(), "Words written for you"),
-            item("typing-accepted", totals.suggestionsAccepted.formatted(), "Suggestions accepted"),
+            item("typing-words", totals.wordsAccepted.formatted(), InsightsCopy.Breakdown.wordsWrittenForYou),
+            item("typing-accepted", totals.suggestionsAccepted.formatted(), InsightsCopy.Breakdown.suggestionsAccepted),
         ]
         if let rate = totals.acceptanceRate {
             let days: Int
@@ -527,14 +534,16 @@ enum InsightsPageLogic {
             case .twelveMonths: days = 365
             case .allTime: days = .max
             }
-            items.append(item("typing-rate", rate.formatted(.percent.precision(.fractionLength(0))),
-                              days > totals.rateDays ? "Taken, last \(totals.rateDays) days" : "Of suggestions shown"))
+            let caption = days > totals.rateDays
+                ? InsightsCopy.Breakdown.takenLastDays(totals.rateDays)
+                : InsightsCopy.Breakdown.ofSuggestionsShown
+            items.append(item("typing-rate", rate.formatted(.percent.precision(.fractionLength(0))), caption))
         }
         return items
     }
 
     static func wordCount(_ words: Int) -> String {
-        words == 1 ? "1 word" : "\(words.formatted()) words"
+        InsightsCopy.Chart.wordCount(words)
     }
 
     /// A ranked row's count. Large counts take the compact form so the fixed count column never
@@ -583,7 +592,7 @@ enum InsightsPageLogic {
     }
 
     static func activeDaysCaption(active: Int, total: Int) -> String {
-        "\(active) of \(max(total, active)) days active"
+        InsightsCopy.Chart.activeDaysCaption(active: active, total: total)
     }
 
     /// The days the shown metric drew a bar for, so the count and the bars always agree.
@@ -594,7 +603,7 @@ enum InsightsPageLogic {
     /// Why an achievement cannot share its image yet, or nil when the period has figures to draw.
     static func shareUnavailableReason(canExport: Bool, isLoaded: Bool) -> String? {
         if canExport { return nil }
-        return isLoaded ? "No activity in this period to share. Choose a longer period." : "Loading your activity"
+        return isLoaded ? InsightsCopy.Page.shareUnavailable : InsightsCopy.Page.loadingYourActivity
     }
 
     static func busiestFooter(points: [TranscriberBarChartPoint], firstDictation: InsightsFirstDictation?,
@@ -603,15 +612,16 @@ enum InsightsPageLogic {
                               aggregation: TranscriberBarChartAggregation = .daily) -> (label: String, value: String) {
         if let first = firstDictation {
             let isToday = calendar.isDate(first.day, inSameDayAs: now)
-            let label = isToday ? "First dictation today" : "First dictation on \(TranscriberDateFormatting.date(first.day, seenFrom: now, calendar: calendar))"
-            let value = first.words == 1 ? "1 word" : "\(first.words.formatted()) words"
-            return (label, value)
+            let label = isToday
+                ? InsightsCopy.Chart.firstDictationToday
+                : InsightsCopy.Chart.firstDictationOn(TranscriberDateFormatting.date(first.day, seenFrom: now, calendar: calendar))
+            return (label, InsightsCopy.Chart.wordCount(first.words))
         }
         if let peak = points.max(by: { $0.value < $1.value }), peak.value > 0 {
             let peakName = busiestPeriod(peak.date, aggregation: aggregation, now: now, calendar: calendar)
             return (peakName.label, "\(peakName.span) · \(TranscriberBarChartLogic.valueText(Int(peak.value).formatted(), unitName: unitName))")
         }
-        return ("No activity yet", "")
+        return (InsightsCopy.Chart.noActivityYet, "")
     }
 
     /// The word and the dates for one bar of the chart, so a bar that holds a week or a month is
@@ -623,15 +633,15 @@ enum InsightsPageLogic {
         }
         switch aggregation {
         case .daily:
-            return ("Busiest day", day(start))
+            return (InsightsCopy.Chart.busiestDay, day(start))
         case .weekly:
             let end = calendar.date(byAdding: .day, value: 6, to: start) ?? start
-            return ("Busiest week", "\(day(start)) – \(day(end))")
+            return (InsightsCopy.Chart.busiestWeek, "\(day(start)) – \(day(end))")
         case .monthly:
             let parts = calendar.dateComponents([.month, .year], from: start)
             let month = TranscriberDateFormatting.shortMonthNames[min(max((parts.month ?? 1) - 1, 0), 11)]
             let sameYear = calendar.component(.year, from: start) == calendar.component(.year, from: now)
-            return ("Busiest month", sameYear ? month : "\(month) \(parts.year ?? 0)")
+            return (InsightsCopy.Chart.busiestMonth, sameYear ? month : "\(month) \(parts.year ?? 0)")
         }
     }
 
@@ -645,9 +655,11 @@ enum InsightsPageLogic {
 
     static func firstDictationNotice(_ first: InsightsFirstDictation, now: Date, calendar: Calendar = .current) -> (title: String, message: String) {
         let isToday = calendar.isDate(first.day, inSameDayAs: now)
-        let dayText = isToday ? "today" : "on \(fullDateText(first.day, calendar: calendar))"
-        let title = "Your first dictation is in \(first.destinationName)"
-        let message = "You dictated \(first.words.formatted()) words \(dayText). Dictate again tomorrow to reach a two\u{2011}day streak."
+        let dayText = isToday
+            ? InsightsCopy.Chart.today
+            : InsightsCopy.Chart.dayWord(fullDateText(first.day, calendar: calendar))
+        let title = InsightsCopy.Chart.firstDictationTitle(destination: first.destinationName)
+        let message = InsightsCopy.Chart.firstDictationMessage(words: first.words, dayText: dayText)
         return (title, message)
     }
 
@@ -661,8 +673,8 @@ enum InsightsPageLogic {
         let selected = snapshot.selected, life = snapshot.lifetime
         guard range != .allTime, selected.dictationSessions == 0, selected.meetings == 0,
               life.dictationSessions > 0 || life.meetings > 0 else { return nil }
-        return ("No activity in these \(rangeLabel(range).lowercased())",
-                "You have \(life.meetings.formatted()) \(life.meetings == 1 ? "meeting" : "meetings") and \(life.dictationWords.formatted()) dictated words in All time.")
+        return (InsightsCopy.Totals.quietPeriodTitle(rangeLabel(range).lowercased()),
+                InsightsCopy.Totals.quietPeriodMessage(meetings: life.meetings, dictatedWords: life.dictationWords))
     }
 
     static func isFirstDictation(_ snapshot: InsightsSnapshot) -> Bool {
@@ -673,23 +685,31 @@ enum InsightsPageLogic {
         let selected = snapshot.selected
         let life = snapshot.lifetime
         var lines: [String] = []
-        lines.append("Insights for \(rangeLabel)")
-        lines.append("Words dictated: \(selected.dictationWords.formatted()) (\(sessionCaption(selected.dictationSessions)))")
-        lines.append("Words transcribed: \(selected.meetingWords.formatted()) (\(selected.meetings == 0 ? "No meetings yet" : "In meetings"))")
-        lines.append("Meetings: \(selected.meetings.formatted()) (\(durationCaption(selected.meetingDurationSeconds)))")
-        lines.append("Dictation pace: \(Int(selected.averageWPM.rounded())) words per minute")
-        lines.append("Current streak: \(dayCount(snapshot.currentStreakDays))")
-        lines.append("All-time best: \(dayCount(snapshot.longestStreakDays))")
+        lines.append(InsightsCopy.Page.summaryRange(rangeLabel))
+        lines.append(InsightsCopy.Page.summaryWordsDictated(selected.dictationWords.formatted(),
+                                                            sessionCaption(selected.dictationSessions)))
+        let meetingCaption = selected.meetings == 0 ? InsightsCopy.Share.noMeetingsYet : InsightsCopy.Share.inMeetings
+        lines.append(InsightsCopy.Page.summaryWordsTranscribed(selected.meetingWords.formatted(), meetingCaption))
+        lines.append(InsightsCopy.Page.summaryMeetings(selected.meetings.formatted(),
+                                                       durationCaption(selected.meetingDurationSeconds)))
+        lines.append(InsightsCopy.Page.summaryDictationPace(Int(selected.averageWPM.rounded())))
+        lines.append(InsightsCopy.Page.summaryCurrentStreak(dayCount(snapshot.currentStreakDays)))
+        lines.append(InsightsCopy.Page.summaryAllTimeBest(dayCount(snapshot.longestStreakDays)))
         let apps = appRows(snapshot)
         if !apps.isEmpty {
-            lines.append("Dictations by app: " + apps.map { "\($0.name) \($0.sessions)" }.joined(separator: ", "))
+            let list = apps.map { "\($0.name) \($0.sessions)" }.joined(separator: ", ")
+            lines.append(InsightsCopy.Page.summaryDictationsByApp + list)
         }
         let types = meetingTypeRows(snapshot)
         if !types.isEmpty {
-            lines.append("Meetings by type: " + zip(exportedTypeNames(types), types).map { "\($0) \($1.sessions)" }.joined(separator: ", "))
+            let list = zip(exportedTypeNames(types), types).map { "\($0) \($1.sessions)" }.joined(separator: ", ")
+            lines.append(InsightsCopy.Page.summaryMeetingsByType + list)
         }
         if snapshot.firstDictation == nil {
-            lines.append("All time: \(life.dictationWords.formatted()) words dictated, \(life.meetingWords.formatted()) words transcribed, \(life.meetings.formatted()) meetings, \(Int(life.averageWPM.rounded())) WPM dictation pace")
+            lines.append(InsightsCopy.Page.summaryAllTime(words: life.dictationWords.formatted(),
+                                                          transcribed: life.meetingWords.formatted(),
+                                                          meetings: life.meetings.formatted(),
+                                                          pace: Int(life.averageWPM.rounded())))
         }
         return lines.joined(separator: "\n")
     }
@@ -702,12 +722,12 @@ enum InsightsPageLogic {
         return rows.map { row in
             if row.isFolded || own.contains(row.name.lowercased()) { return row.name }
             custom += 1
-            return "Custom type \(custom)"
+            return InsightsCopy.Page.customType(custom)
         }
     }
 
     static func dictationCaption(_ count: Int) -> String {
-        count == 1 ? "1 dictation" : "\(count.formatted()) dictations"
+        InsightsCopy.Totals.dictationCaption(count)
     }
 
     static func dayCount(_ days: Int) -> String {
@@ -722,27 +742,27 @@ enum InsightsPageLogic {
                                setMetric: @escaping (InsightsMetric) -> Void) -> [TranscriberActionSection] {
         var sections: [TranscriberActionSection] = []
         var actions: [TranscriberAction] = [
-            TranscriberAction(id: "refresh", title: "Refresh insights", symbol: "arrow.clockwise",
+            TranscriberAction(id: "refresh", title: InsightsCopy.Page.refreshInsights, symbol: "arrow.clockwise",
                          isEnabled: snapshot.map { hasActivity($0.lifetime) } != false, perform: refresh),
-            TranscriberAction(id: "save-image", title: "Save image", symbol: "arrow.down.to.line",
+            TranscriberAction(id: "save-image", title: InsightsCopy.Page.saveImage, symbol: "arrow.down.to.line",
                          isEnabled: snapshot.map { hasActivity($0.selected) } == true, perform: save),
-            TranscriberAction(id: "copy-image", title: "Copy image", symbol: "photo",
+            TranscriberAction(id: "copy-image", title: InsightsCopy.Page.copyImage, symbol: "photo",
                          shortcut: InsightsShortcuts.copyImage, isEnabled: snapshot.map { hasActivity($0.selected) } == true,
                          perform: copyImage),
-            TranscriberAction(id: "copy-summary", title: "Copy summary", symbol: "doc.on.doc",
+            TranscriberAction(id: "copy-summary", title: InsightsCopy.Page.copySummary, symbol: "doc.on.doc",
                          shortcut: InsightsShortcuts.copySummary, isEnabled: snapshot.map { hasActivity($0.selected) } == true, perform: copy),
-            TranscriberAction(id: "ask", title: "Ask about activity", symbol: "bubble.left.and.text.bubble.right",
+            TranscriberAction(id: "ask", title: InsightsCopy.Page.askAboutActivity, symbol: "bubble.left.and.text.bubble.right",
                          shortcut: InsightsShortcuts.ask, perform: ask),
         ]
         if firstDictation != nil {
-            actions.append(TranscriberAction(id: "open-dictations", title: "Open Dictations", symbol: "waveform", perform: openDictations))
+            actions.append(TranscriberAction(id: "open-dictations", title: InsightsCopy.Page.openDictations, symbol: "waveform", perform: openDictations))
         }
-        sections.append(TranscriberActionSection(id: "insights", title: "Insights", actions: actions))
-        sections.append(TranscriberActionSection(id: "period", title: "Period", actions: rangeLabels.map { item in
+        sections.append(TranscriberActionSection(id: "insights", title: InsightsCopy.Ranking.insights, actions: actions))
+        sections.append(TranscriberActionSection(id: "period", title: InsightsCopy.Page.period, actions: rangeLabels.map { item in
             TranscriberAction(id: "range-\(item.range.rawValue)", title: item.label, symbol: "calendar",
                          isChosen: item.range == range, perform: { setRange(item.range) })
         }))
-        sections.append(TranscriberActionSection(id: "metric", title: "Daily activity", actions: InsightsMetric.allCases.map { item in
+        sections.append(TranscriberActionSection(id: "metric", title: InsightsCopy.Chart.dailyActivity, actions: InsightsMetric.allCases.map { item in
             TranscriberAction(id: "metric-\(item.rawValue)", title: item.label, symbol: item == .words ? "waveform" : "person.wave.2",
                          isChosen: item == metric, perform: { setMetric(item) })
         }))
@@ -1125,21 +1145,21 @@ struct InsightsView: View {
         let ranges = InsightsRange.allCases
         return TranscriberMenuTrigger(
             itemID: "insights.range",
-            title: "Time range",
+            title: InsightsCopy.Page.timeRange,
             sections: [TranscriberActionSection(id: "range", actions: ranges.map { item in
                 TranscriberAction(id: "range-\(item.rawValue)", title: InsightsPageLogic.rangeLabel(item), symbol: "",
                                   mark: item == range ? .on : .off) { selectRange(item) }
             }, kind: .radio)],
             keepsSectionTitles: true,
             selectedID: "range-\(range.rawValue)",
-            help: "Time range",
+            help: InsightsCopy.Page.timeRange,
             kind: .secondary,
             alignsTrailing: true
         ) {
             TranscriberButtonLabel(InsightsPageLogic.rangeLabel(range), leading: .caretDown)
         }
         .fixedSize()
-        .accessibilityLabel("Time range")
+        .accessibilityLabel(InsightsCopy.Page.timeRange)
         .accessibilityValue(InsightsPageLogic.rangeLabel(range))
     }
 
@@ -1152,24 +1172,24 @@ struct InsightsView: View {
     /// error and empty states, so the page never jumps when the first figures arrive.
     private func pageBar(cardsGlyphOnly: Bool, detailWidth: CGFloat) -> some View {
         let grid = InsightsPageLogic.column(detailWidth: detailWidth)
-        return TranscriberPageBar(title: "Overview", facts: dateRangeText, inset: grid.margin + grid.gutter) {
+        return TranscriberPageBar(title: InsightsCopy.Page.overview, facts: dateRangeText, inset: grid.margin + grid.gutter) {
             rangePicker
             Button { copySummary() } label: {
-                TranscriberButtonLabel("Copy summary", leading: .copy)
+                TranscriberButtonLabel(InsightsCopy.Page.copySummary, leading: .copy)
             }
             .buttonStyle(.transcriber(.secondary))
             .fixedSize()
             .disabled(!canExport)
-            .help("Copy your aggregate figures as text (\(InsightsShortcuts.copySummary.label))")
+            .help(InsightsCopy.Page.copySummaryHelp(InsightsShortcuts.copySummary.label))
             .transcriberForcedFocus()
             cardsButton(glyphOnly: cardsGlyphOnly)
             Button { saveImage() } label: {
-                TranscriberButtonLabel("Save image")
+                TranscriberButtonLabel(InsightsCopy.Page.saveImage)
             }
             .buttonStyle(.transcriber(.primary))
             .fixedSize()
             .disabled(!canExport)
-            .help("Save an image of your aggregate figures")
+            .help(InsightsCopy.Page.saveImageHelp)
             .transcriberForcedFocus()
         }
         .modifier(InsightsLayoutReport(id: "page-bar", report: onLayout))
@@ -1206,12 +1226,12 @@ struct InsightsView: View {
         } ?? []
         return TranscriberMenuTrigger(
             itemID: "insights.cards",
-            title: "Cards",
+            title: InsightsCopy.CardEditing.cards,
             sections: cardMenuSections(layout: layoutSession.layout, available: available),
             keepsSectionTitles: true,
-            placeholder: "Search cards…",
-            queryLabel: "Search cards",
-            help: "Show, hide and arrange cards",
+            placeholder: InsightsCopy.Page.searchCardsPlaceholder,
+            queryLabel: InsightsCopy.Page.searchCardsLabel,
+            help: InsightsCopy.Page.cardsHelp,
             onOpen: { cardsMenuOpen = true },
             onClose: { cardsMenuOpen = false },
             kind: .secondary,
@@ -1222,7 +1242,7 @@ struct InsightsView: View {
                     TranscriberIcon(.cards, size: TranscriberTheme.glyphSmall)
                         .frame(width: InsightsPageMetrics.saveButtonHeight)
                 } else {
-                    TranscriberButtonLabel("Cards", leading: .cards, trailing: .caretDown)
+                    TranscriberButtonLabel(InsightsCopy.CardEditing.cards, leading: .cards, trailing: .caretDown)
                 }
             }
         }
@@ -1237,20 +1257,20 @@ struct InsightsView: View {
         if let errorMessage = inputs.errorMessage {
             // A calm card: the read can be tried again and nothing on this Mac is lost.
             TranscriberNotice(style: .info, presentation: .outcome,
-                              title: "Couldn't refresh",
-                              message: "Showing the previous results.",
+                              title: InsightsCopy.Page.couldNotRefresh,
+                              message: InsightsCopy.Page.showingPreviousResults,
                               glyph: .warning,
-                              actionTitle: "Try again",
+                              actionTitle: InsightsCopy.Ranking.tryAgain,
                               action: { loadGeneration += 1 },
                               help: errorMessage)
         }
         if !InsightsPageLogic.hasActivity(data.lifetime) {
             // One button, as every empty page has. Start meeting stands in the sidebar beside it
             // with the same key.
-            TranscriberEmptyState(symbol: "chart.bar", title: "No activity yet",
-                                  detail: "Dictate or record a meeting to see activity here.") {
+            TranscriberEmptyState(symbol: "chart.bar", title: InsightsCopy.Chart.noActivityYet,
+                                  detail: InsightsCopy.Page.noActivityDetail) {
                 Button(action: onOpenDictations) {
-                    Text("Open Dictations")
+                    Text(InsightsCopy.Page.openDictations)
                         .font(TranscriberTheme.captionSemibold())
                         .padding(.horizontal, TranscriberTheme.spacing12)
                         .frame(minHeight: TranscriberTheme.controlHeight)
@@ -1262,7 +1282,7 @@ struct InsightsView: View {
             if let quiet = InsightsPageLogic.quietPeriodNotice(data, range: inputs.range) {
                 // A quiet range is a choice of period and reports no fault, so it takes the raised card.
                 TranscriberNotice(style: .neutral, presentation: .panel, title: quiet.title, message: quiet.message,
-                                  actionTitle: "Show all time", action: { selectRange(.allTime) })
+                                  actionTitle: InsightsCopy.Page.showAllTime, action: { selectRange(.allTime) })
             } else if let first = data.firstDictation {
                 firstDictationNotice(first, now: data.generatedAt)
             } else if InsightsPageLogic.hasActivity(data.selected) {
@@ -1400,11 +1420,11 @@ struct InsightsView: View {
     }
 
     private func emptyCardState(_ inputs: InsightsCardsInputs) -> some View {
-        let title = inputs.layout.shown.isEmpty ? "All cards are hidden" : "No cards to show in this period"
+        let title = inputs.layout.shown.isEmpty ? InsightsCopy.Page.allCardsHidden : InsightsCopy.Page.noCardsToShow
         return TranscriberEmptyState(
             symbol: "cards",
             title: title,
-            detail: "Use Cards to choose which cards appear."
+            detail: InsightsCopy.Page.useCardsDetail
         ) {
             cardsButton(glyphOnly: false)
         }
@@ -1456,7 +1476,7 @@ struct InsightsView: View {
         layoutSession.commit(next)
         if hidden {
             if focusedCard == card { focusedCard = nil }
-            showToast("Hidden \(card.title)", actionLabel: "Undo") {
+            showToast(InsightsCopy.CardEditing.hiddenCard(card.title), actionLabel: InsightsCopy.CardEditing.undo) {
                 layoutSession.undo()
             }
         }
@@ -1500,11 +1520,11 @@ struct InsightsView: View {
                     Spacer(minLength: TranscriberTheme.spacing8)
                     if !story.points.isEmpty {
                         Button { toggleStory() } label: {
-                            TranscriberButtonLabel(folded ? "Unfold" : "Fold", leading: folded ? .caretRight : .caretDown)
+                            TranscriberButtonLabel(folded ? InsightsCopy.Page.unfold : InsightsCopy.Page.fold, leading: folded ? .caretRight : .caretDown)
                         }
                         .buttonStyle(.transcriber(.secondary))
                         .fixedSize()
-                        .help(folded ? "Show the chart" : "Hide the chart")
+                        .help(folded ? InsightsCopy.Page.showTheChart : InsightsCopy.Page.hideTheChart)
                         .transcriberForcedFocus()
                     }
                 }
@@ -1606,7 +1626,7 @@ struct InsightsView: View {
             items: InsightsPageLogic.periodItems(data),
             size: narrow ? .compact : .dense,
             layout: .cells,
-            accessibilityLabel: "Period totals",
+            accessibilityLabel: InsightsCopy.Chart.periodTotals,
             showsIcons: false
         )
         .modifier(InsightsLayoutReport(id: "strip", report: reports ? onLayout : nil))
@@ -1637,7 +1657,7 @@ struct InsightsView: View {
         let picker = TranscriberSegmentedControl(
             options: InsightsMetric.allCases,
             selection: $metric,
-            accessibilityLabel: "Activity metric",
+            accessibilityLabel: InsightsCopy.Chart.activityMetric,
             selectedKind: .tinted,
             size: .control(.compact),
             title: { $0.label }
@@ -1645,7 +1665,7 @@ struct InsightsView: View {
         return TranscriberCard(style: .raised, inset: padding) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
-                    panelTitle("Daily activity")
+                    panelTitle(InsightsCopy.Chart.dailyActivity)
                     Spacer(minLength: TranscriberTheme.spacing8)
                     picker
                 }
@@ -1656,8 +1676,8 @@ struct InsightsView: View {
                 TranscriberBarChart(
                     points: points,
                     plotHeight: TranscriberChartMetrics.plotHeightNarrow,
-                    accessibilityLabel: "\(subtitle) chart",
-                    emptyMessage: metric == .words ? "No dictation words in this period yet." : "No meetings in this period yet.",
+                    accessibilityLabel: InsightsCopy.Chart.chartLabel(subtitle),
+                    emptyMessage: metric == .words ? InsightsCopy.Chart.noDictationWords : InsightsCopy.Chart.noMeetingsInPeriod,
                     unitName: metric.unitName,
                     ramp: .solid(metric == .words ? TranscriberTheme.chartCategory2 : TranscriberTheme.chartCategory1),
                     showsAxis: false,
@@ -1726,7 +1746,7 @@ struct InsightsView: View {
             panelCaption(InsightsPageLogic.activeDaysCaption(active: InsightsPageLogic.activeDays(data.dailyActivity, metric: metric), total: data.dailyActivity.count))
         } else {
             Button { pinnedDay = nil } label: {
-                Text("Clear selection")
+                Text(InsightsCopy.Chart.clearSelection)
                     .font(TranscriberTheme.captionMedium())
                     .padding(.horizontal, TranscriberTheme.spacing8)
                     .frame(height: InsightsPageMetrics.footerHeight)
@@ -1779,8 +1799,8 @@ struct InsightsView: View {
 
     private func streakValues(_ data: InsightsSnapshot) -> some View {
         HStack(spacing: InsightsPageMetrics.streakGap) {
-            inlineStreakValue(InsightsPageLogic.dayCount(data.currentStreakDays), label: "Current streak")
-            inlineStreakValue(InsightsPageLogic.dayCount(data.longestStreakDays), label: "All-time best")
+            inlineStreakValue(InsightsPageLogic.dayCount(data.currentStreakDays), label: InsightsCopy.Share.currentStreak)
+            inlineStreakValue(InsightsPageLogic.dayCount(data.longestStreakDays), label: InsightsCopy.Share.allTimeBest)
         }
     }
 
@@ -1822,7 +1842,7 @@ struct InsightsView: View {
             presentation: .panel,
             title: notice.title,
             message: notice.message,
-            actionTitle: "Open Dictations",
+            actionTitle: InsightsCopy.Page.openDictations,
             action: onOpenDictations
         )
     }
@@ -1833,7 +1853,7 @@ struct InsightsView: View {
         return TranscriberCard(style: .raised, inset: padding) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Dictations by app")
+                    Text(InsightsCopy.Share.dictationsByApp)
                         .font(TranscriberTheme.paneTitle())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     Spacer()
@@ -1846,11 +1866,11 @@ struct InsightsView: View {
                 .padding(.bottom, InsightsPageMetrics.breakdownHeaderBottom)
                 if InsightsPageLogic.isFirstDictation(data), let first = data.firstDictation {
                     TranscriberListRow(icon: .symbol("note.text"), title: first.destinationName,
-                                  accessories: [.text("1 session · \(first.words.formatted()) words")],
+                                  accessories: [.text(InsightsCopy.Breakdown.firstDictationRow(first.words))],
                                   isSelected: false, isInteractive: false, horizontalInset: 0, onSelect: {}, onActivate: {})
                         .frame(minHeight: InsightsPageMetrics.breakdownRowMinHeight)
                 } else if rows.isEmpty {
-                    emptyBreakdown(title: "No dictations yet", message: "Dictate once to see your apps here.")
+                    emptyBreakdown(title: InsightsCopy.Breakdown.noDictationsYet, message: InsightsCopy.Breakdown.dictateOnceForApps)
                 } else {
                     InsightsAppNameColumn { nameWidth in
                         VStack(spacing: 0) {
@@ -1885,7 +1905,7 @@ struct InsightsView: View {
         let rows = InsightsPageLogic.modelRows(data, isOpen: openBreakdowns.contains(.models))
         return TranscriberCard(style: .raised, inset: InsightsPageMetrics.cardPadding) {
             VStack(alignment: .leading, spacing: 0) {
-                panelTitle("Dictations by model")
+                panelTitle(InsightsCopy.Breakdown.dictationsByModel)
                     .padding(.bottom, InsightsPageMetrics.breakdownHeaderBottom)
                 VStack(spacing: 0) {
                     ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
@@ -1924,12 +1944,12 @@ struct InsightsView: View {
         return TranscriberCard(style: .raised, inset: padding) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Meetings by type")
+                    Text(InsightsCopy.Share.meetingsByType)
                         .font(TranscriberTheme.paneTitle())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     Spacer()
                     if data.selected.meetings > 0 {
-                        Text(data.selected.meetings == 1 ? "1 meeting" : "\(data.selected.meetings.formatted()) meetings")
+                        Text(InsightsCopy.Breakdown.meetingsCountPhrase(data.selected.meetings))
                             .font(TranscriberTheme.captionMedium())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                     }
@@ -1940,17 +1960,17 @@ struct InsightsView: View {
                         TranscriberIcon(.userSound, size: TranscriberTheme.glyphLarge)
                             .foregroundStyle(TranscriberTheme.textSecondary)
                         VStack(alignment: .leading, spacing: InsightsPageMetrics.statGap) {
-                            Text("No completed meetings")
+                            Text(InsightsCopy.Share.noCompletedMeetings)
                                 .font(TranscriberTheme.headline())
                                 .foregroundStyle(TranscriberTheme.textPrimary)
-                            Text("Finish a transcript to see meeting types and common words here.")
+                            Text(InsightsCopy.Breakdown.noCompletedMeetingsDetail)
                                 .font(TranscriberTheme.captionMedium())
                                 .foregroundStyle(TranscriberTheme.textSecondary)
                         }
                         Spacer(minLength: 0)
                     }
                 } else {
-                    TranscriberDonutChart(slices: slices, caption: "Meetings", stacked: tight, footer: foldRow)
+                    TranscriberDonutChart(slices: slices, caption: InsightsCopy.Share.meetings, stacked: tight, footer: foldRow)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: stretches ? .infinity : nil, alignment: .topLeading)
@@ -1983,7 +2003,7 @@ struct InsightsView: View {
                 toggleBreakdown(card)
                 return .handled
             }
-            .help(isOpen ? "Show fewer rows" : "Show every row")
+            .help(isOpen ? InsightsCopy.Breakdown.showFewerRows : InsightsCopy.Breakdown.showEveryRow)
             .accessibilityLabel(row.name)
             .accessibilityValue(row.sessions == 0 ? "" : "\(InsightsPageLogic.sessionCaption(row.sessions)), \(row.percentage)")
         } else {
@@ -2001,7 +2021,7 @@ struct InsightsView: View {
         let isClose = row.sessions == 0
         // A tight card has no room for the meter, so the count and share stand for it.
         let meter: [TranscriberListAccessory] = tight || isClose ? []
-            : [.tintedMeter(row.fraction, color: color, label: "\(row.name) meter, \(row.percentage)")]
+            : [.tintedMeter(row.fraction, color: color, label: InsightsCopy.Breakdown.rankedMeterLabel(row.name, row.percentage))]
         let accessories = isClose ? [] : meter + [.stat(InsightsPageLogic.countText(row.sessions)), .percent(row.percentage)]
         return TranscriberListRow(
             icon: .symbol(iconName),
@@ -2011,7 +2031,7 @@ struct InsightsView: View {
             titleColumnWidth: tight ? nil : titleWidth ?? InsightsPageMetrics.rowLabelWidth,
             accessories: accessories,
             isSelected: false,
-            accessibilityHint: "\(row.sessions) \(row.sessions == 1 ? "session" : "sessions"), \(row.percentage)",
+            accessibilityHint: InsightsCopy.Breakdown.rankedRowHint(sessions: row.sessions, percentage: row.percentage),
             isInteractive: false,
             horizontalInset: 0,
             onSelect: {},
@@ -2052,12 +2072,12 @@ struct InsightsView: View {
             : AnyLayout(VStackLayout(alignment: .leading, spacing: InsightsPageMetrics.wordsRowGap))
         return TranscriberCard(style: .raised, inset: InsightsPageMetrics.cardPadding) {
             VStack(alignment: .leading, spacing: InsightsPageMetrics.wordsRowGap) {
-                Text("Most-used words")
+                Text(InsightsCopy.Breakdown.mostUsedWords)
                     .font(TranscriberTheme.paneTitle())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 layout {
-                    wordChipRow(symbol: .microphone, label: "Dictations", words: data.dictationWords, stacked: columns)
-                    wordChipRow(symbol: .userSound, label: "Meetings", words: data.meetingWords, stacked: columns)
+                    wordChipRow(symbol: .microphone, label: InsightsCopy.Breakdown.dictations, words: data.dictationWords, stacked: columns)
+                    wordChipRow(symbol: .userSound, label: InsightsCopy.Share.meetings, words: data.meetingWords, stacked: columns)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -2081,7 +2101,7 @@ struct InsightsView: View {
             .padding(.vertical, InsightsPageMetrics.chipPaddingV)
             .frame(width: stacked ? nil : InsightsPageMetrics.rowLabelWidth, alignment: .leading)
             if words.isEmpty {
-                Text("No words to show for this period yet.")
+                Text(InsightsCopy.Breakdown.noWordsInPeriod)
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             } else {
@@ -2100,7 +2120,7 @@ struct InsightsView: View {
                         .padding(.vertical, InsightsPageMetrics.chipPaddingV)
                         .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: InsightsPageMetrics.chipCorner))
                         .accessibilityElement(children: .combine)
-                        .accessibilityLabel("\(item.word), used \(item.count.formatted()) times")
+                        .accessibilityLabel(InsightsCopy.Breakdown.wordCountLabel(word: item.word, count: item.count))
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -2114,9 +2134,9 @@ struct InsightsView: View {
             items: InsightsPageLogic.lifetimeItems(data),
             size: narrow ? .compact : .regular,
             layout: .inline,
-            title: "All time",
+            title: InsightsCopy.Period.allTime,
             titleSymbol: .clock,
-            accessibilityLabel: "All time totals"
+            accessibilityLabel: InsightsCopy.Totals.allTimeTotals
         )
     }
 
@@ -2128,7 +2148,7 @@ struct InsightsView: View {
         if let totals = data.cotypist {
             TranscriberCard(style: .raised, inset: InsightsPageMetrics.cardPadding) {
                 VStack(alignment: .leading, spacing: InsightsPageMetrics.breakdownHeaderBottom) {
-                    panelTitle("Typing suggestions")
+                    panelTitle(InsightsCopy.Breakdown.typingSuggestions)
                     typingFigures(InsightsPageLogic.typingItems(totals, range: data.range), narrow: narrow)
                 }
                 .frame(maxWidth: .infinity, maxHeight: stretches ? .infinity : nil, alignment: .topLeading)
@@ -2191,8 +2211,8 @@ struct InsightsView: View {
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Loading your activity")
-            .onAppear { AccessibilityNotification.Announcement("Loading your activity").post() }
+            .accessibilityLabel(InsightsCopy.Page.loadingYourActivity)
+            .onAppear { AccessibilityNotification.Announcement(InsightsCopy.Page.loadingYourActivity).post() }
         }
     }
 
@@ -2313,10 +2333,10 @@ struct InsightsView: View {
     /// so the range stays reachable and no zero values stand in for the missing figures.
     private func errorState(_ error: String) -> some View {
         TranscriberNotice(style: .info, presentation: .outcome,
-                          title: "Couldn't load your activity",
-                          message: "Your meetings and dictations are still on this Mac.",
+                          title: InsightsCopy.Page.couldNotLoadActivity,
+                          message: InsightsCopy.Page.activityStillOnThisMac,
                           glyph: .warning,
-                          actionTitle: "Try again",
+                          actionTitle: InsightsCopy.Ranking.tryAgain,
                           action: { loadGeneration += 1 },
                           help: error)
     }
@@ -2325,10 +2345,11 @@ struct InsightsView: View {
 
     private var actionBar: some View {
         TranscriberActionBar(
-            title: "All stats stay on this Mac.",
+            title: InsightsCopy.Page.allStatsStayHere,
             // A read over figures already on screen says so after the title, so the page name and
             // its glyph stay in the bar while the figures update.
-            detail: isUpdating ? "Updating figures" : isRefreshing && snapshot != nil ? "Refreshing local insights" : nil,
+            detail: isUpdating ? InsightsCopy.Page.updatingFigures
+                : isRefreshing && snapshot != nil ? InsightsCopy.Page.refreshingInsights : nil,
             toast: toast,
             toastActionLabel: toastActionLabel,
             onToastAction: {
@@ -2364,8 +2385,8 @@ struct InsightsView: View {
                 sections: panel.visibleSections(root: root),
                 selectedID: panel.selectedID(root: root),
                 query: $panel.query,
-                placeholder: "Search insights actions…",
-                queryLabel: "Search insights actions",
+                placeholder: InsightsCopy.Page.searchActionsPlaceholder,
+                queryLabel: InsightsCopy.Page.searchActionsLabel,
                 onBack: { panel.back() },
                 listedSections: panel.currentSections(root: root),
                 onRun: runPanelAction
@@ -2501,18 +2522,18 @@ struct InsightsView: View {
         let text = InsightsPageLogic.summaryText(snapshot: snapshot, rangeLabel: label, now: snapshot.generatedAt)
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
-        showToast("Copied summary")
+        showToast(InsightsCopy.Page.copiedSummary)
     }
 
     private func copyImage() {
         guard canExport, let snapshot else { return }
         let label = InsightsPageLogic.rangeLabel(range)
         guard let image = InsightsShareRenderer.render(snapshot: snapshot, rangeLabel: label) else {
-            showToast("The image couldn't be copied")
+            showToast(InsightsCopy.Page.imageNotCopied)
             return
         }
         pasteboard.clearContents()
-        showToast(pasteboard.writeObjects([image]) ? "Copied image" : "The image couldn't be copied")
+        showToast(pasteboard.writeObjects([image]) ? InsightsCopy.Page.copiedImage : InsightsCopy.Page.imageNotCopied)
     }
 
     private func saveImage() {
@@ -2520,13 +2541,13 @@ struct InsightsView: View {
         let label = InsightsPageLogic.rangeLabel(range)
         guard let image = InsightsShareRenderer.render(snapshot: snapshot, rangeLabel: label),
               let png = InsightsShareRenderer.pngData(for: image) else {
-            showToast("The image couldn't be saved")
+            showToast(InsightsCopy.Page.imageNotSaved)
             return
         }
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.png]
         panel.canCreateDirectories = true
-        panel.nameFieldStringValue = "\(AppIdentity.displayName) activity – \(label).png"
+        panel.nameFieldStringValue = InsightsCopy.Page.activityFileName(app: AppIdentity.displayName, label: label)
         panel.begin { response in
             guard response == .OK, let url = panel.url else { return }
             Task { @MainActor in
@@ -2535,9 +2556,9 @@ struct InsightsView: View {
                 }.value
                 switch result {
                 case .saved:
-                    showToast("Saved image")
+                    showToast(InsightsCopy.Page.savedImage)
                 case .failed:
-                    showToast("The image couldn't be saved")
+                    showToast(InsightsCopy.Page.imageNotSaved)
                 }
             }
         }
@@ -2665,7 +2686,7 @@ final class InsightsCuriosityModel: ObservableObject {
             // Closing or replacing the snapshot cancels the query without caching a result.
         } catch {
             guard !Task.isCancelled else { return }
-            errorMessage = "Couldn't load this curiosity. Try again."
+            errorMessage = InsightsCopy.Curiosities.loadFailed
         }
     }
 }
@@ -2695,7 +2716,7 @@ private struct InsightsCuriositiesView: View {
                         TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
                             .foregroundStyle(TranscriberTheme.textSecondary)
                             .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                        Text("Curiosities")
+                        Text(InsightsCopy.Curiosities.title)
                             .font(TranscriberTheme.calloutSemibold())
                             .foregroundStyle(TranscriberTheme.textPrimary)
                     }
@@ -2708,8 +2729,8 @@ private struct InsightsCuriositiesView: View {
                 // The hover fill gets room around the label while the caret stays on the card's edge.
                 .padding(.horizontal, -TranscriberTheme.spacing8)
                 .padding(.vertical, -TranscriberTheme.spacing4)
-                .accessibilityLabel("Curiosities")
-                .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+                .accessibilityLabel(InsightsCopy.Curiosities.title)
+                .accessibilityValue(isExpanded ? InsightsCopy.Curiosities.expanded : InsightsCopy.Curiosities.collapsed)
                 if isExpanded {
                     VStack(alignment: .leading, spacing: InsightsPageMetrics.footerGap) {
                         HStack(alignment: .firstTextBaseline, spacing: InsightsPageMetrics.overviewGap) {
@@ -2718,7 +2739,7 @@ private struct InsightsCuriositiesView: View {
                                     .font(TranscriberTheme.title2())
                                     .foregroundStyle(TranscriberTheme.accentText)
                             }
-                            Text("English words before a language switch")
+                            Text(InsightsCopy.Curiosities.metricTitle)
                                 .font(TranscriberTheme.headline())
                                 .foregroundStyle(TranscriberTheme.textPrimary)
                         }
@@ -2726,17 +2747,17 @@ private struct InsightsCuriositiesView: View {
                             Text(error)
                                 .font(TranscriberTheme.callout())
                                 .foregroundStyle(TranscriberTheme.textSecondary)
-                            Button { retryGeneration += 1 } label: { TranscriberButtonLabel("Try again") }
+                            Button { retryGeneration += 1 } label: { TranscriberButtonLabel(InsightsCopy.Ranking.tryAgain) }
                                 .buttonStyle(.transcriber(.secondary, size: .regular))
                         } else if !model.isLoaded {
-                            ProgressView("Loading curiosity…")
+                            ProgressView(InsightsCopy.Curiosities.loading)
                                 .controlSize(TranscriberTheme.controlSize(.small))
                         } else if model.value == nil {
-                            Text("No eligible language switches recorded yet.")
+                            Text(InsightsCopy.Curiosities.noEligibleSwitches)
                                 .font(TranscriberTheme.callout())
                                 .foregroundStyle(TranscriberTheme.textSecondary)
                         }
-                        Text("Just for fun: the median English stretch in Bodhan Flex Mixed dictations during this period. Estimated on this Mac from the original transcript; Romanized switches may be missed.")
+                        Text(InsightsCopy.Curiosities.footerNote)
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                     }

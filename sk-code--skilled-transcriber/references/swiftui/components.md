@@ -89,6 +89,7 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 - `TranscriberPanelWidthStore` keeps the chosen widths in unzoomed points. It reads each number once and moves every reader at a write, so a drag step writes nothing.
 - A page with a key monitor leaves the side arrows to a focused edge through `onFocusChange`. The resize pointer comes from `DragHandCursorOwner`, never from a view beside a hand handle.
 - A focusable part that answers arrow keys, Delete or Return uses `transcriberPersonGivenFocus`, so it takes the keyboard only by Tab, by press or by assistive focus. Code that moves the focus on purpose sets `codeGaveFocus` first.
+- Never take the height of a one-line text field from its intrinsic size. The field chrome frames it at the control height. A field without chrome takes `TranscriberFieldStyle.singleLineHeight(for:)`. SwiftUI can measure the intrinsic height at another zoom and keep it.
 - The edge of the meeting rail stands over the page and the rail does not, so menus of the note still draw over the rail. `MeetingPageLayout.railRoom` caps a pulled rail, so the note keeps its least width beside it and beside an open chat.
 - `TimelineStripLogic` holds the pure hour axis, lanes, bars and overflow and knows nothing of the Today band. `TodayTimelineLayout` adapts the day to it.
 - A hidden meeting carries no second list of actions. `TodayOverflowLogic` builds the "+N" panel from the card menus of the host.

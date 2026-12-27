@@ -1,0 +1,1 @@
+../../../../../design-system/components/atoms/brand-mark/README.md

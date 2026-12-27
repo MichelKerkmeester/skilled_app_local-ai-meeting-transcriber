@@ -38,9 +38,18 @@ struct MeetingsReadingSource {
     func startAndLength(_ row: FolderMeetingRow) -> (start: String, length: String?) {
         let start = MeetingBrowserLogic.parseDate(row.startTime).map { start -> String in
             let day = Calendar.current.isDate(start, inSameDayAs: now)
-                ? "Today" : TranscriberDateFormatting.listDate(start)
+                ? MeetingsCopy.Shared.today : TranscriberDateFormatting.listDate(start)
             return "\(day) \(start.formatted(date: .omitted, time: .shortened))"
-        } ?? "No date"
+        } ?? MeetingsCopy.Shared.noDate
+        return (start, MeetingsReadingLayout.lengthLabel(row.durationSeconds))
+    }
+
+    /// The start of a Desk row with its day and the length, such as "13.11.2026 16:45 · 25m".
+    /// The day and the clock stand in one value under the title, so the row says when the
+    /// meeting was without opening it.
+    func rowStartAndLength(_ row: FolderMeetingRow) -> (start: String, length: String?) {
+        let start = MeetingBrowserLogic.parseDate(row.startTime)
+            .map { TranscriberDateFormatting.listDateTime($0) } ?? MeetingsCopy.Shared.noDate
         return (start, MeetingsReadingLayout.lengthLabel(row.durationSeconds))
     }
 
@@ -223,7 +232,7 @@ struct MeetingsDeskList: View {
         let entry = source.entry(row.id)
         let marks = source.record(row.id).map { source.marks($0) } ?? []
         let open = entry?.notes.openCount ?? 0
-        let parts = source.startAndLength(row)
+        let parts = source.rowStartAndLength(row)
         let line = MeetingsListLogic.rowSubtitle(
             folder: [parts.start, parts.length].compactMap { $0 }.joined(separator: " · "),
             matchCount: source.matchCounts[row.id])

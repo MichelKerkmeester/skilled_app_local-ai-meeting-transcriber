@@ -25,20 +25,21 @@ struct GranolaImportTests {
     }
 
     @Test func returnImportsAndEscapeClosesOnceMeetingsAreListed() {
+        let copy = MeetingsCopy.GranolaImportCopy.self
         let listed = GranolaImportFooter.resolve(recordCount: 1, hasReport: false, isBusy: false)
-        #expect(listed.trailing.map(\.title) == ["Cancel", "Import 1 meeting"])
+        #expect(listed.trailing.map(\.title) == [MeetingsCopy.Shared.cancel, copy.importRecords(1)])
         #expect(listed.trailing.first { $0.key == .returnKey }?.action == .importRecords)
         #expect(listed.trailing.first { $0.key == .escape }?.action == .cancel)
         #expect(listed.leading?.action == .chooseDifferent && listed.leading?.key == nil)
         #expect(!listed.showsPrivacyNote)
         #expect(GranolaImportFooter.resolve(recordCount: 3, hasReport: false, isBusy: false)
-            .trailing.last?.title == "Import 3 meetings")
+            .trailing.last?.title == copy.importRecords(3))
 
         #expect(GranolaImportFooter.resolve(recordCount: 128, hasReport: false, isBusy: true).leading == nil)
-        #expect(GranolaImportCopy.subtitle(recordCount: 12, hasReport: false)
-            == "12 meetings found. Check the list, then import.")
-        #expect(GranolaImportCopy.subtitle(recordCount: 12, hasReport: true) == "Import finished")
-        #expect(GranolaImportCopy.result(imported: 1) == "1 meeting imported.")
+        #expect(copy.subtitle(recordCount: 12, hasReport: false)
+            == "12 \(copy.meetingsWord) \(copy.foundPrompt)")
+        #expect(copy.subtitle(recordCount: 12, hasReport: true) == copy.importFinished)
+        #expect(copy.result(imported: 1) == "1 \(copy.meetingWord) \(copy.importedWord)")
 
         let reading = GranolaImportFooter.resolve(recordCount: 0, hasReport: false, isBusy: true)
         #expect(reading.showsProgress && !reading.showsPrivacyNote)
@@ -48,12 +49,13 @@ struct GranolaImportTests {
     }
 
     @Test @MainActor func exportStepsAreScalableTextWithTheConfirmedSecondClick() {
+        let copy = MeetingsCopy.GranolaImportCopy.self
         let steps = GranolaImportView.exportSteps
         #expect(steps.count == 3)
-        #expect(steps.map(\.title) == ["Open your workspace in Granola", "Request an export", "Select your workspaces"])
-        #expect(steps[0].detail.contains("Settings → Profile"))
-        #expect(steps[1].detail.contains("Export historical data"))
-        #expect(steps[2].detail == "Choose Generate CSV again to confirm, then wait for the export.")
+        #expect(steps.map(\.title) == [copy.exportOpenTitle, copy.exportRequestTitle, copy.exportSelectTitle])
+        #expect(steps[0].detail == copy.exportOpenDetail)
+        #expect(steps[1].detail == copy.exportRequestDetail)
+        #expect(steps[2].detail == copy.exportSelectDetail)
     }
 
     @Test func multilineBOMAndUnicode() throws {

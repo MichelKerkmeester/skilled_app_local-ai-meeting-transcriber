@@ -133,10 +133,10 @@ enum MeetingsStateShots {
     static func components() -> [Shot] {
         [
             Shot(name: "folder-tree-row", state: "An open folder, a chosen meeting under it and the row for older meetings", fitWidth: 640, view: { _ in
-                let keys: [FoldersColumn] = [.name, .tasks, .date, .length]
+                let keys: [FoldersColumn] = [.name, .tasks, .dateTime, .length]
                 let layout = TranscriberTableColumnLayout(
                     columns: keys.map { TranscriberTableColumn(key: $0, title: $0.title, alignsTrailing: $0 != .name) },
-                    widths: [.name: rem(320), .tasks: rem(72), .date: rem(80), .length: rem(56)])
+                    widths: [.name: rem(320), .tasks: rem(72), .dateTime: rem(140), .length: rem(56)])
                 func row(_ content: TranscriberFolderTreeRowContent, chosen: Bool = false) -> some View {
                     TranscriberFolderTreeRow(content: content, layout: layout, isSelected: chosen,
                                              onSelect: {}, onOpen: {}, onToggle: {}, marks: { EmptyView() },
@@ -144,10 +144,10 @@ enum MeetingsStateShots {
                 }
                 return AnyView(VStack(spacing: 0) {
                     row(TranscriberFolderTreeRowContent(kind: .folder(isOpen: true, symbol: .folderSimple), depth: 0,
-                                                        name: "Client projects", count: 6, date: "Today",
+                                                        name: "Client projects", count: 6, dateTime: "09.12.2026 9:53",
                                                         length: "7h 26m", spoken: "Client projects"))
                     row(TranscriberFolderTreeRowContent(kind: .meeting(glyph: .symbol("waveform")), depth: 1,
-                                                        name: "Zorvane quarterly planning", date: "Today",
+                                                        name: "Zorvane quarterly planning", dateTime: "09.12.2026 9:53",
                                                         length: "25m", openTasks: 2, spoken: "Zorvane"), chosen: true)
                     row(TranscriberFolderTreeRowContent(kind: .more, depth: 1, name: "Show 4 older meetings",
                                                         spoken: "Show 4 older meetings"))
@@ -166,10 +166,10 @@ enum MeetingsStateShots {
                 .background(TranscriberTheme.backgroundBase))
             }),
             Shot(name: "drop-outline", state: "A folder row that takes a drop with its outline and words, and one that refuses with words alone", fitWidth: 640, view: { _ in
-                let keys: [FoldersColumn] = [.name, .date, .time, .length]
+                let keys: [FoldersColumn] = [.name, .dateTime, .length]
                 let layout = TranscriberTableColumnLayout(
                     columns: keys.map { TranscriberTableColumn(key: $0, title: $0.title, alignsTrailing: $0 != .name) },
-                    widths: [.name: rem(360), .date: rem(80), .time: rem(48), .length: rem(56)])
+                    widths: [.name: rem(360), .dateTime: rem(140), .length: rem(56)])
                 func row(_ name: String, _ light: TranscriberDropLight) -> some View {
                     // Pictures are drawn on the main thread.
                     let mark = MainActor.assumeIsolated {
@@ -179,7 +179,7 @@ enum MeetingsStateShots {
                     }
                     return TranscriberFolderTreeRow(
                         content: TranscriberFolderTreeRowContent(kind: .folder(isOpen: false, symbol: .folderSimple),
-                                                                 depth: 0, name: name, count: 5, date: "Today",
+                                                                 depth: 0, name: name, count: 5, dateTime: "09.12.2026 9:53",
                                                                  spoken: name),
                         layout: layout, isSelected: false, onSelect: {}, onOpen: {}, onToggle: {},
                         marks: { EmptyView() }, people: { EmptyView() }, editor: EmptyView?.none, drop: mark)

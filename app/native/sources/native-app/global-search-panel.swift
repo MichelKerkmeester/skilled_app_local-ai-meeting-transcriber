@@ -930,15 +930,15 @@ struct GlobalSearchPanel: View {
 
     private func recentMeetingRow(_ meeting: RecentMeetingRow) -> some View {
         let title = meeting.title.isEmpty ? GlobalSearchKind.meeting.searchLabel : meeting.title
-        let day = MeetingBrowserLogic.parseDate(meeting.startTime)
-            .map { GlobalSearchRowLogic.dayText($0, now: fixedNow ?? Date()) } ?? ""
+        let stamp = MeetingBrowserLogic.parseDate(meeting.startTime)
+            .map { TranscriberDateFormatting.listDateTime($0) } ?? ""
         return recentRow(.meeting(meeting.id), title: title, TranscriberListRow(
             icon: .symbol(GlobalSearchKind.meeting.rowSymbol),
             title: title,
             subtitle: GlobalSearchRowLogic.recentMeetingLine(folderName: meeting.folderName,
                                                              durationSeconds: meeting.durationSeconds),
             subtitleBelowTitle: true,
-            accessories: [.column(day, .date)],
+            accessories: [.column(stamp, .dateTime)],
             rowHeight: GlobalSearchPanelLayout.rowHeight,
             titleWeight: .semibold,
             belowLineSize: TranscriberListMetrics.titleSize,

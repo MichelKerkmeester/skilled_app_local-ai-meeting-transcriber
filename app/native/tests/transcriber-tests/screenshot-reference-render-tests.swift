@@ -8019,6 +8019,19 @@ enum ComponentCatalog {
                 })
             },
             noticeGallery,
+            gallery("brand-mark", "Brand mark at the three sizes the app uses, then beside the app name", width: 420) { _ in
+                AnyView(VStack(alignment: .leading, spacing: rem(12)) {
+                    HStack(spacing: rem(24)) {
+                        TranscriberBrandMark(height: TranscriberTheme.glyphMedium)
+                        TranscriberBrandMark(height: TranscriberTheme.glyphLarge)
+                        TranscriberBrandMark(height: rem(TranscriberSetupSteps.Metrics.brandMarkSize))
+                    }
+                    HStack(spacing: TranscriberTheme.spacing8) {
+                        TranscriberBrandMark(height: TranscriberTheme.glyphMedium)
+                        Text("Transcriber").font(TranscriberTheme.paneTitle()).foregroundStyle(TranscriberTheme.textPrimary)
+                    }
+                })
+            },
             gallery("menu-label", "Menu labels: chip and inline at both sizes, with and without a chevron") { _ in
                 AnyView(VStack(alignment: .leading, spacing: rem(10)) {
                     row("chip") { Text("All meetings").transcriberMenuLabel(variant: .chip) }
@@ -8185,7 +8198,7 @@ enum ComponentCatalog {
                     TranscriberModelPickerHeader(label: "Current model", name: "A longer model name that stays on one line").frame(width: rem(420))
                 })
             },
-            gallery("setup-steps", "The Setup rail with the coral diamond mark and count 4–5 of 8, and below it the checklist rows of the first-start page: done with its result, open, upcoming with its hint and skipped", width: 520) { _ in
+            gallery("setup-steps", "The Setup rail with the brand mark and count 4–5 of 8, and below it the checklist rows of the first-start page: done with its result, open, upcoming with its hint and skipped", width: 520) { _ in
                 AnyView(VStack(alignment: .leading, spacing: rem(16)) {
                     TranscriberSetupSteps(model: TranscriberSetupStepsModel(activeSteps: TranscriberSetupStep.allCases, currentStep: .permissions)).frame(height: rem(560))
                     TranscriberSetupChecklistRow(number: 1, title: "Speech model",

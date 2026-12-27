@@ -2,7 +2,7 @@
 
 Folders shows folders and meetings in one tree and files them by drag.
 
-![Folders](../../components/organisms/folder-tree-row/folder-tree-row.png)
+![Folders](./screenshots/31a-folders.png)
 
 | Fact | Value |
 |---|---|

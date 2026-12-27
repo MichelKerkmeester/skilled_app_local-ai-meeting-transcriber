@@ -21,7 +21,7 @@ The button appears on the "Dictations" screen when the onboarding choice include
 
 ## 2. HOW IT WORKS
 
-The button sits at the right end of the gray line under the search field of the Dictations screen, and the action panel offers "Record voice note" too. It reads "Record voice note" and changes to "Stop voice note" while `isVoiceNoteRecording` is true. It is disabled while a transcription runs. A click calls `toggleVoiceNoteRecording`.
+The button sits at the right end of the search bar of the Dictations screen, and the action panel offers "Record voice note" too. It reads "Record voice note" and changes to "Stop voice note" while `isVoiceNoteRecording` is true. It is disabled while a transcription runs. A click calls `toggleVoiceNoteRecording`.
 
 `toggleVoiceNoteRecording` stops an active recording or starts `handleToggleStart` with the voice note output when dictation is idle. The app captures the microphone like ordinary dictation but does not type or paste into the frontmost app. On stop the app trims the transcript and `finishStandardDictationBookkeeping` inserts it into the history.
 

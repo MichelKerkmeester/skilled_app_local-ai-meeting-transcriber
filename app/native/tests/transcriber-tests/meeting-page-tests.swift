@@ -1454,11 +1454,11 @@ extension MeetingPageTests {
         let page = try await MeetingPageProbe.make()
         defer { page.close() }
         // The notes page does not build the transcript behind them.
-        #expect(page.control("Find in transcript") == nil)
+        #expect(page.control(MeetingCopy.Transcript.findInTranscript) == nil)
         try await page.press("Transcript")
-        #expect(page.control("Find in transcript") != nil)
+        #expect(page.control(MeetingCopy.Transcript.findInTranscript) != nil)
         // The step arrows stand with a search, so an untouched find bar shows none.
-        #expect(page.control("Previous match") == nil)
+        #expect(page.control(MeetingCopy.Transcript.previousMatch) == nil)
     }
 
     @Test("A screen recording can be opened under the player, and stands alone without sound", arguments: [true, false])

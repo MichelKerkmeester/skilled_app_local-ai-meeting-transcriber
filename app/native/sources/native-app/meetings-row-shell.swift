@@ -57,7 +57,7 @@ struct EquatableDeskRowView: View, Equatable {
             .frame(maxWidth: .infinity, alignment: .leading)
             MeetingsReadingMarks(marks: marks)
             if open > 0 {
-                TranscriberBadge(text: "\(open) open", tabularDigits: true).fixedSize()
+                TranscriberBadge(text: MeetingsCopy.Shared.openCount(open), tabularDigits: true).fixedSize()
             }
         }
         .padding(.horizontal, TranscriberTheme.spacing8)

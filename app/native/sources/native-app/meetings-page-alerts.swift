@@ -22,48 +22,48 @@ extension MeetingsView {
             }
             return true
         }
-        .alert("Delete folder?", isPresented: Binding(get: { folderToDelete != nil }, set: { if !$0 { folderToDelete = nil } }),
+        .alert(MeetingsCopy.Alerts.deleteFolderQuestion, isPresented: Binding(get: { folderToDelete != nil }, set: { if !$0 { folderToDelete = nil } }),
                presenting: folderToDelete) { folder in
-            Button("Delete", role: .destructive) { controller.deleteFolder(id: folder.id) }
-            Button("Cancel", role: .cancel) {}
+            Button(MeetingsCopy.Shared.delete, role: .destructive) { controller.deleteFolder(id: folder.id) }
+            Button(MeetingsCopy.Shared.cancel, role: .cancel) {}
         } message: { folder in
-            Text("Delete \(folder.name)? Its meetings move to Unfiled. Subfolders are kept.")
+            Text(MeetingsCopy.Alerts.deleteFolderMessage(folder.name))
         }
-        .alert("Rename meeting", isPresented: Binding(get: { renameTarget != nil }, set: { if !$0 { renameTarget = nil } })) {
-            TextField("Meeting title", text: $renameText)
-            Button("Rename") {
+        .alert(MeetingsCopy.Alerts.renameMeetingQuestion, isPresented: Binding(get: { renameTarget != nil }, set: { if !$0 { renameTarget = nil } })) {
+            TextField(MeetingsCopy.Alerts.meetingTitlePlaceholder, text: $renameText)
+            Button(MeetingsCopy.Alerts.rename) {
                 let title = renameText.trimmingCharacters(in: .whitespacesAndNewlines)
                 if let meeting = renameTarget, !title.isEmpty, title != meeting.title {
                     controller.updateMeetingTitle(id: meeting.id, title: title)
-                    showToast("Renamed to \(title)")
+                    showToast(MeetingsCopy.Alerts.renamedToast(title))
                 }
                 renameTarget = nil
             }
-            Button("Cancel", role: .cancel) { renameTarget = nil }
+            Button(MeetingsCopy.Shared.cancel, role: .cancel) { renameTarget = nil }
         }
         .alert(MeetingCopy.Delete.title, isPresented: Binding(get: { deleteTarget != nil }, set: { if !$0 { deleteTarget = nil } }),
                presenting: deleteTarget) { meeting in
             Button(MeetingCopy.Delete.button, role: .destructive) {
                 controller.deleteMeeting(id: meeting.id)
-                showToast("Deleted \(meeting.title)")
+                showToast(MeetingsCopy.Alerts.deletedToast(meeting.title))
                 deleteTarget = nil
             }
-            Button("Cancel", role: .cancel) { deleteTarget = nil }
+            Button(MeetingsCopy.Shared.cancel, role: .cancel) { deleteTarget = nil }
         } message: { meeting in
             Text(MeetingCopy.Delete.message(meetingTitle: meeting.title))
         }
-        .alert("New folder", isPresented: Binding(get: { newFolderTarget != nil }, set: { if !$0 { newFolderTarget = nil } })) {
-            TextField("Folder name", text: $newFolderName)
-            Button("Create") {
+        .alert(MeetingsCopy.Alerts.newFolderQuestion, isPresented: Binding(get: { newFolderTarget != nil }, set: { if !$0 { newFolderTarget = nil } })) {
+            TextField(MeetingsCopy.Alerts.folderNamePlaceholder, text: $newFolderName)
+            Button(MeetingsCopy.Alerts.create) {
                 let name = newFolderName.trimmingCharacters(in: .whitespacesAndNewlines)
                 if let meeting = newFolderTarget, !name.isEmpty {
                     controller.createFolderAndMoveMeeting(name: name, meetingID: meeting.id)
                 }
                 newFolderTarget = nil
             }
-            Button("Cancel", role: .cancel) { newFolderTarget = nil }
+            Button(MeetingsCopy.Shared.cancel, role: .cancel) { newFolderTarget = nil }
         } message: {
-            Text("Create a new folder and move this meeting into it.")
+            Text(MeetingsCopy.Alerts.newFolderMessage)
         }
     }
 }

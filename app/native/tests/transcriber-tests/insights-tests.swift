@@ -874,15 +874,15 @@ struct InsightsTests {
         let probe = RenderedViewProbe(view, width: 1000, height: 700)
         defer { probe.close() }
         await probe.settle()
-        #expect(probe.node(containing: "Couldn't load your activity") != nil)
-        #expect(probe.node(containing: "Try again") != nil)
-        #expect(probe.node(containing: "Overview") != nil)
+        #expect(probe.node(containing: InsightsCopy.Page.couldNotLoadActivity) != nil)
+        #expect(probe.node(containing: InsightsCopy.Ranking.tryAgain) != nil)
+        #expect(probe.node(containing: InsightsCopy.Page.overview) != nil)
         let actions = try #require(probe.nodes.first {
             ($0.label ?? "").hasPrefix("Actions") && $0.role == NSAccessibility.Role.button.rawValue
         })
         #expect(actions.press())
         await probe.settle()
-        #expect(probe.node(containing: "Refresh insights") != nil)
+        #expect(probe.node(containing: InsightsCopy.Page.refreshInsights) != nil)
     }
 
     @Test("a date from another year names its year")
@@ -911,9 +911,9 @@ struct InsightsTests {
         let probe = RenderedViewProbe(view, width: 1000, height: 900)
         defer { probe.close() }
         await probe.settle()
-        #expect(probe.node(containing: "Couldn't refresh") != nil)
-        #expect(probe.node(containing: "Try again") != nil)
-        #expect(probe.node(containing: "Dictations by app") != nil)
+        #expect(probe.node(containing: InsightsCopy.Page.couldNotRefresh) != nil)
+        #expect(probe.node(containing: InsightsCopy.Ranking.tryAgain) != nil)
+        #expect(probe.node(containing: InsightsCopy.Share.dictationsByApp) != nil)
     }
 
     /// Invented figures for a drawn page: eight apps, eight meeting types and three models.
@@ -950,9 +950,10 @@ struct InsightsTests {
     @Test("an open breakdown lists every row and ends on the one that folds it again")
     func openBreakdownListsEveryRow() {
         let snapshot = Self.pageSnapshot()
-        #expect(InsightsPageLogic.appRows(snapshot).map(\.name) == ["App 1", "App 2", "App 3", "App 4", "Other apps"])
+        #expect(InsightsPageLogic.appRows(snapshot).map(\.name)
+            == ["App 1", "App 2", "App 3", "App 4", InsightsCopy.Breakdown.otherApps])
         let open = InsightsPageLogic.appRows(snapshot, isOpen: true)
-        #expect(open.map(\.name) == (1...8).map { "App \($0)" } + ["Show fewer"])
+        #expect(open.map(\.name) == (1...8).map { "App \($0)" } + [InsightsCopy.Breakdown.showFewer])
         #expect(open.dropLast().map(\.words) == (1...8).map { 100 * (9 - $0) })
         #expect(InsightsPageLogic.meetingTypeRows(snapshot, isOpen: true).count == 9)
     }
@@ -963,11 +964,11 @@ struct InsightsTests {
         let probe = await Self.drawnPage(Self.pageSnapshot())
         defer { probe.close() }
         #expect(probe.node(containing: "App 8") == nil)
-        let fold = try #require(probe.node(label: "Other apps"))
+        let fold = try #require(probe.node(label: InsightsCopy.Breakdown.otherApps))
         #expect(fold.press())
         await probe.settle()
         for index in 1...8 { #expect(probe.node(containing: "App \(index)") != nil, "App \(index)") }
-        #expect(probe.node(label: "Show fewer") != nil)
+        #expect(probe.node(label: InsightsCopy.Breakdown.showFewer) != nil)
     }
 
     // Fails when the fold row stops answering Return, which needs a handler of its own. Space is
@@ -979,11 +980,11 @@ struct InsightsTests {
         defer { page.close() }
         await page.settle()
         #expect(!page.hasRow("App 8"))
-        try await page.press("\r", keyCode: 36, on: "Other apps")
+        try await page.press("\r", keyCode: 36, on: InsightsCopy.Breakdown.otherApps)
         #expect(page.hasRow("App 8"))
-        try await page.press("\r", keyCode: 36, on: "Show fewer")
+        try await page.press("\r", keyCode: 36, on: InsightsCopy.Breakdown.showFewer)
         #expect(!page.hasRow("App 8"))
-        #expect(page.node("Other apps") != nil)
+        #expect(page.node(InsightsCopy.Breakdown.otherApps) != nil)
     }
 
     @MainActor
@@ -991,20 +992,20 @@ struct InsightsTests {
     func otherTypesOpen() async throws {
         let snapshot = Self.pageSnapshot()
         let toggle = try #require(InsightsPageLogic.meetingTypeToggle(InsightsPageLogic.meetingTypeRows(snapshot)))
-        #expect(toggle.name == "Show all types")
+        #expect(toggle.name == InsightsCopy.Breakdown.showAllTypes)
         #expect(toggle.sessions == 0)
         let open = InsightsPageLogic.meetingTypeRows(snapshot, isOpen: true)
-        #expect(InsightsPageLogic.meetingTypeToggle(open)?.name == "Show fewer")
+        #expect(InsightsPageLogic.meetingTypeToggle(open)?.name == InsightsCopy.Breakdown.showFewer)
 
         let probe = await Self.drawnPage(snapshot)
         defer { probe.close() }
-        #expect(probe.node(label: "Other types") == nil)
+        #expect(probe.node(label: InsightsCopy.Breakdown.otherTypes) == nil)
         #expect(probe.node(containing: "Type 8") == nil)
-        let button = try #require(probe.node(label: "Show all types"))
+        let button = try #require(probe.node(label: InsightsCopy.Breakdown.showAllTypes))
         #expect(button.press())
         await probe.settle()
         #expect(probe.node(containing: "Type 8") != nil)
-        #expect(probe.node(label: "Show fewer") != nil)
+        #expect(probe.node(label: InsightsCopy.Breakdown.showFewer) != nil)
     }
 
     @Test("models rank by sessions, leave out the unrecorded ones and keep their route")
@@ -1013,9 +1014,9 @@ struct InsightsTests {
         let rows = InsightsPageLogic.modelRows(snapshot)
         #expect(rows.map(\.name) == ["Small model", "Large model"])
         #expect(rows.map(\.percentage) == ["67%", "33%"])
-        #expect(rows.first?.route == "OpenAI · On-device · whisper")
+        #expect(rows.first?.route == "OpenAI · " + InsightsCopy.Breakdown.onDeviceRoute("whisper"))
         #expect(InsightsPageLogic.unrecordedModelNote(snapshot)
-            == "Model not recorded for 6 earlier or synced sessions. New dictations on this Mac will appear here by model.")
+            == InsightsCopy.Breakdown.unrecordedModelNote(6))
         let endpoint = "wss://api.example.com/v1/realtime"
         let hosted = InsightsUsage(id: "openai-realtime:gpt-live-transcribe:" + endpoint, name: "Hosted", sessions: 1,
                                    words: 1, backend: "openai-realtime", endpoint: endpoint)
@@ -1029,11 +1030,12 @@ struct InsightsTests {
             return InsightsPageLogic.modelRoute(InsightsUsage(id: id, name: model, sessions: 1, words: 1,
                                                               backend: backend, endpoint: endpoint))
         }
-        #expect(route("whisper", "small.en") == "OpenAI · On-device · whisper")
-        #expect(route("fluidaudio", ModelSourceTable.parakeetV3) == "NVIDIA · On-device · fluidaudio")
+        #expect(route("whisper", "small.en") == "OpenAI · " + InsightsCopy.Breakdown.onDeviceRoute("whisper"))
+        #expect(route("fluidaudio", ModelSourceTable.parakeetV3)
+            == "NVIDIA · " + InsightsCopy.Breakdown.onDeviceRoute("fluidaudio"))
         #expect(route("openai-realtime", "house-model", endpoint: "wss://api.example.com/v1/realtime")
             == "api.example.com")
-        #expect(route("custom", "house-model") == "On-device · custom")
+        #expect(route("custom", "house-model") == InsightsCopy.Breakdown.onDeviceRoute("custom"))
     }
 
     @Test("the model column holds its longest line whole, and leaves a narrow card its meter")
@@ -1068,10 +1070,10 @@ struct InsightsTests {
         func words(_ range: InsightsRange, _ metric: InsightsMetric) -> String {
             metric.subtitle(per: InsightsPageLogic.chartAggregation(for: range))
         }
-        #expect(words(.thirtyDays, .words) == "Words dictated per day")
-        #expect(words(.twelveMonths, .words) == "Words dictated per week")
-        #expect(words(.allTime, .words) == "Words dictated per month")
-        #expect(words(.twelveMonths, .meetings) == "Meetings recorded per week")
+        #expect(words(.thirtyDays, .words) == InsightsCopy.Chart.wordsPer(InsightsCopy.Chart.day))
+        #expect(words(.twelveMonths, .words) == InsightsCopy.Chart.wordsPer(InsightsCopy.Chart.week))
+        #expect(words(.allTime, .words) == InsightsCopy.Chart.wordsPer(InsightsCopy.Chart.month))
+        #expect(words(.twelveMonths, .meetings) == InsightsCopy.Chart.meetingsPer(InsightsCopy.Chart.week))
     }
 
     @Test("the app name column follows its longest name, stops at its most and never drops under the label width")
@@ -1096,7 +1098,7 @@ struct InsightsTests {
     func modelsAreDrawn() async {
         let probe = await Self.drawnPage(Self.pageSnapshot())
         defer { probe.close() }
-        #expect(probe.node(containing: "Dictations by model") != nil)
+        #expect(probe.node(containing: InsightsCopy.Breakdown.dictationsByModel) != nil)
         #expect(probe.node(containing: "Small model") != nil)
         #expect(!probe.strings.contains { $0.hasPrefix("Not recorded") })
     }
@@ -1106,17 +1108,19 @@ struct InsightsTests {
     func typingSuggestionFigures() async {
         let totals = InsightsCotypistTotals(wordsAccepted: 4200, suggestionsAccepted: 610, acceptanceRate: 0.4, rateDays: 14)
         #expect(InsightsPageLogic.typingItems(totals, range: .thirtyDays).map(\.caption)
-            == ["Words written for you", "Suggestions accepted", "Taken, last 14 days"])
-        #expect(InsightsPageLogic.typingItems(totals, range: .sevenDays).last?.caption == "Of suggestions shown")
+            == [InsightsCopy.Breakdown.wordsWrittenForYou, InsightsCopy.Breakdown.suggestionsAccepted,
+                InsightsCopy.Breakdown.takenLastDays(14)])
+        #expect(InsightsPageLogic.typingItems(totals, range: .sevenDays).last?.caption
+            == InsightsCopy.Breakdown.ofSuggestionsShown)
         let unrated = InsightsCotypistTotals(wordsAccepted: 1, suggestionsAccepted: 1, acceptanceRate: nil, rateDays: 14)
         #expect(InsightsPageLogic.typingItems(unrated, range: .thirtyDays).count == 2)
 
         let drawn = await Self.drawnPage(Self.pageSnapshot(cotypist: totals))
-        #expect(drawn.node(containing: "Words written for you") != nil)
+        #expect(drawn.node(containing: InsightsCopy.Breakdown.wordsWrittenForYou) != nil)
         drawn.close()
         let without = await Self.drawnPage(Self.pageSnapshot())
         defer { without.close() }
-        #expect(without.node(containing: "Words written for you") == nil)
+        #expect(without.node(containing: InsightsCopy.Breakdown.wordsWrittenForYou) == nil)
     }
 
     @Test("a chart peak is called a day, a week or a month after what its bar holds")
@@ -1133,17 +1137,18 @@ struct InsightsTests {
         }
 
         let daily = footer(try day(2026, 12, 9), .daily)
-        #expect(daily.label == "Busiest day")
-        #expect(daily.value == "09.12.2026 · 7 words")
+        #expect(daily.label == InsightsCopy.Chart.busiestDay)
+        #expect(daily.value == "09.12.2026 · 7 \(InsightsCopy.Chart.words)")
         let weekly = footer(try day(2026, 2, 9), .weekly)
-        #expect(weekly.label == "Busiest week")
-        #expect(weekly.value == "09.02.2026 – 15.02.2026 · 7 words")
+        #expect(weekly.label == InsightsCopy.Chart.busiestWeek)
+        #expect(weekly.value == "09.02.2026 – 15.02.2026 · 7 \(InsightsCopy.Chart.words)")
         // A week across the new year names the year that is not this one.
-        #expect(footer(try day(2025, 12, 29), .weekly).value == "29.12.2025 – 04.01.2026 · 7 words")
+        #expect(footer(try day(2025, 12, 29), .weekly).value
+            == "29.12.2025 – 04.01.2026 · 7 \(InsightsCopy.Chart.words)")
         let monthly = footer(try day(2026, 2, 1), .monthly)
-        #expect(monthly.label == "Busiest month")
-        #expect(monthly.value == "Feb · 7 words")
-        #expect(footer(try day(2025, 2, 1), .monthly).value == "Feb 2025 · 7 words")
+        #expect(monthly.label == InsightsCopy.Chart.busiestMonth)
+        #expect(monthly.value == "Feb · 7 \(InsightsCopy.Chart.words)")
+        #expect(footer(try day(2025, 2, 1), .monthly).value == "Feb 2025 · 7 \(InsightsCopy.Chart.words)")
     }
 
     @MainActor
@@ -1159,9 +1164,9 @@ struct InsightsTests {
         defer { probe.close() }
         await probe.settle(16)
 
-        let words = try #require(probe.node(containing: "Words written for you")).frame
-        let accepted = try #require(probe.node(containing: "Suggestions accepted")).frame
-        let rate = try #require(probe.node(containing: "Taken, last 14 days")).frame
+        let words = try #require(probe.node(containing: InsightsCopy.Breakdown.wordsWrittenForYou)).frame
+        let accepted = try #require(probe.node(containing: InsightsCopy.Breakdown.suggestionsAccepted)).frame
+        let rate = try #require(probe.node(containing: InsightsCopy.Breakdown.takenLastDays(14))).frame
         #expect(accepted.minX > words.maxX, "\(accepted) is not beside \(words)")
         #expect(abs(accepted.midY - words.midY) <= 1, "\(accepted) is not level with \(words)")
         #expect(abs(rate.minX - words.minX) <= 1, "\(rate) leaves the first column of \(words)")
@@ -1208,7 +1213,7 @@ struct InsightsTests {
         })
         #expect(actions.press())
         await probe.settle()
-        let button = try #require(probe.node(containing: "Copy image"))
+        let button = try #require(probe.node(containing: InsightsCopy.Page.copyImage))
         #expect(button.press())
         await probe.settle()
         #expect(pasteboard.canReadObject(forClasses: [NSImage.self], options: nil))
@@ -1225,19 +1230,19 @@ struct InsightsTests {
         defer { probe.close() }
         answers.yield(InsightsFigures(snapshot: snapshot, isUpdating: true))
         await probe.settle()
-        #expect(probe.node(containing: "Dictations by app") != nil)
+        #expect(probe.node(containing: InsightsCopy.Share.dictationsByApp) != nil)
         // The header bar's own title stays while the newer figures are on their way.
-        #expect(probe.strings.contains { $0.contains("All stats stay on this Mac") })
-        #expect(probe.strings.contains { $0.contains("Updating figures") })
+        #expect(probe.strings.contains { $0.contains(InsightsCopy.Page.allStatsStayHere) })
+        #expect(probe.strings.contains { $0.contains(InsightsCopy.Page.updatingFigures) })
         answers.yield(InsightsFigures(snapshot: snapshot, isUpdating: false))
         await probe.settle()
         // With the figures current and the read still open, the header bar says it is refreshing.
-        #expect(probe.node(containing: "Refreshing local insights") != nil)
-        #expect(probe.strings.contains { $0.contains("Refreshing local insights") })
+        #expect(probe.node(containing: InsightsCopy.Page.refreshingInsights) != nil)
+        #expect(probe.strings.contains { $0.contains(InsightsCopy.Page.refreshingInsights) })
         answers.finish()
         await probe.settle()
-        #expect(!probe.strings.contains { $0.contains("Updating figures") })
-        #expect(!probe.strings.contains { $0.contains("Refreshing local insights") })
+        #expect(!probe.strings.contains { $0.contains(InsightsCopy.Page.updatingFigures) })
+        #expect(!probe.strings.contains { $0.contains(InsightsCopy.Page.refreshingInsights) })
     }
 
     @Test("Insights keeps the shared gutter and its column at every width and zoom")

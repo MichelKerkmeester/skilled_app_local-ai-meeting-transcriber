@@ -279,6 +279,9 @@ def build_tree(root: Path, with_tokens: bool = True) -> None:
     (sources / "molecules/chrome.md").write_text(page_with_wrong_blocks("Chrome"))
     (sources / "atoms/README.md").write_text(list_with_wrong_block("folder-list"))
     (sources / "molecules/README.md").write_text(list_with_wrong_block("folder-list"))
+    for folder in ("components", "components/tokens", "tokens"):
+        if (docs / folder).is_dir():
+            (docs / folder / "README.md").write_text("words")
 
 
 def run_cli(root: Path, *extra: str) -> subprocess.CompletedProcess:

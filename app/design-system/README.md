@@ -39,6 +39,12 @@ One folder per part, page and guide opens the design system beside its code and 
 - The picture library in `app/assets/screenshots/` links to the pictures here.
 - You may add your own Markdown file to any folder. The scripts keep it and only repair its links.
 
+## Keep it current
+
+- A change to the app is done when this folder shows it too, in the same commit.
+- Every folder has a README. A page has at least one picture.
+- [The folder rule](../../sk-code--skilled-transcriber/references/swiftui/design-system-folder.md) says what each kind of change owes.
+
 ## How to change a text
 
 - Start at [START.md](START.md) and open the row for your change.
@@ -118,6 +124,7 @@ Open [design-system.html](design-system.html) in a browser. For a local preview,
 - [Icon button](components/atoms/icon-button/README.md) (`TranscriberIconButtonStyle`)
 - [Icon label](components/atoms/icon-label/README.md) (`TranscriberIconLabelStyle`)
 - [Field](components/atoms/field/README.md) (`TranscriberFieldStyle`)
+- [Brand mark](components/atoms/brand-mark/README.md) (`TranscriberBrandMark`)
 - [Divider](components/atoms/divider/README.md) (`TranscriberDivider`)
 - [Trigger chrome](components/atoms/trigger-chrome/README.md) (`TranscriberTriggerChrome`)
 - [Time link](components/atoms/time-link/README.md) (`TranscriberTimeLink`)

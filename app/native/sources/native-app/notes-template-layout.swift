@@ -239,6 +239,7 @@ enum TemplateLayoutText {
             let edges = text.attributedSubstring(from: first).size().width
                 + text.attributedSubstring(from: last).size().width
             text.addAttribute(.foregroundColor, value: NSColor(Color.clear), range: place)
+            // token-exempt(fontCall): the hidden token text stands at a near zero size so the chip takes its room
             text.addAttribute(.font, value: NSFont.systemFont(ofSize: 0.1),
                               range: NSRange(location: place.location + 1, length: place.length - 2))
             text.addAttribute(.kern, value: max(chipWidth(placeholder) - edges, 0), range: last)

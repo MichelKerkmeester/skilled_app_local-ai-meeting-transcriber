@@ -1991,6 +1991,19 @@
    "gallery": "field"
   },
   {
+   "name": "Brand mark",
+   "tier": 1,
+   "swiftType": "TranscriberBrandMark",
+   "file": "design-system/atoms/brand-mark.swift",
+   "axes": [],
+   "slots": [],
+   "parts": [],
+   "model": [],
+   "html": "design-system.html#brand-mark",
+   "page": "design-system/atoms/brand-mark.md",
+   "gallery": "brand-mark"
+  },
+  {
    "name": "Divider",
    "tier": 1,
    "swiftType": "TranscriberDivider",

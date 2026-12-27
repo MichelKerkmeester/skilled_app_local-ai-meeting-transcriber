@@ -17,12 +17,13 @@ enum FoldersPageMetrics {
     static let faces = 3
     /// The longest words each column holds, which give the column its width.
     static let tasksSample = "99 open"
-    static let dateSamples = [FoldersCopy.today, "00.00.0000"]
     static let lengthSamples = ["99h 59m"]
 
-    static var timeSamples: [String] {
+    /// The widest day and time values the region can show, at the hours that can carry the
+    /// widest hour or day period.
+    static var dateTimeSamples: [String] {
         [12, 23].compactMap { Calendar.current.date(bySettingHour: $0, minute: 59, second: 0, of: Date()) }
-            .map(FoldersPageText.clock)
+            .map(FoldersPageText.dateTime)
     }
 
     /// The room of the faces and the count beside them, in points on screen.
@@ -33,12 +34,10 @@ enum FoldersPageMetrics {
 
 /// The words of the rows of the Folders page.
 enum FoldersPageText {
-    static func day(_ date: Date, now: Date) -> String {
-        Calendar.current.isDate(date, inSameDayAs: now) ? FoldersCopy.today : TranscriberDateFormatting.listDate(date)
-    }
-
-    static func clock(_ date: Date) -> String {
-        date.formatted(date: .omitted, time: .shortened)
+    /// A day and its clock time in one value, such as "13.11.2026 16:45". The clock follows
+    /// the region of the Mac.
+    static func dateTime(_ date: Date) -> String {
+        TranscriberDateFormatting.listDateTime(date)
     }
 }
 
@@ -233,8 +232,7 @@ extension MeetingsView {
         return [
             .tasks: width(.tasks, words([FoldersPageMetrics.tasksSample]) + 2 * TranscriberTheme.spacing6),
             .people: width(.people, FoldersPageMetrics.facesWidth),
-            .date: width(.date, words(FoldersPageMetrics.dateSamples)),
-            .time: width(.time, words(FoldersPageMetrics.timeSamples)),
+            .dateTime: width(.dateTime, words(FoldersPageMetrics.dateTimeSamples)),
             .length: width(.length, words(FoldersPageMetrics.lengthSamples)),
         ]
     }
@@ -420,12 +418,12 @@ extension MeetingsView {
         let name = id.flatMap { key in appState.folders.first { $0.id == key }?.name } ?? FoldersCopy.List.unfiled
         let summary = row.folder
         let newest = summary?.newestDate
-        let day = newest.map { FoldersPageText.day($0, now: context.now) }
+        let stamp = newest.map(FoldersPageText.dateTime)
         let content = TranscriberFolderTreeRowContent(
             kind: .folder(isOpen: row.isOpen, symbol: id == nil ? .tray : .folderSimple), depth: row.depth, name: name,
-            count: summary?.count ?? 0, date: day ?? "", time: newest.map(FoldersPageText.clock) ?? "",
+            count: summary?.count ?? 0, dateTime: stamp ?? "",
             length: summary.flatMap { FolderBrowserLogic.recordedLabel($0.totalDuration) } ?? "",
-            spoken: FoldersTree.spoken(folder: name, count: summary?.count ?? 0, newest: day, isOpen: row.isOpen,
+            spoken: FoldersTree.spoken(folder: name, count: summary?.count ?? 0, newest: stamp, isOpen: row.isOpen,
                                        depth: row.depth))
         let editor = id.flatMap { key in
             folderEdit?.cell == key ? folderNameField(key, height: TranscriberInlineTableMetrics.cellHeight) : nil
@@ -456,8 +454,7 @@ extension MeetingsView {
         let marks = entry.map { readingMarks($0.record, now: context.now) } ?? []
         let links = personLinks(meeting.id)
         let start = MeetingBrowserLogic.parseDate(meeting.startTime)
-        let day = start.map { FoldersPageText.day($0, now: context.now) } ?? ""
-        let time = start.map(FoldersPageText.clock) ?? ""
+        let stamp = start.map(FoldersPageText.dateTime) ?? ""
         let length = MeetingsListFormatting.recordingLength(meeting.durationSeconds)
         let open = entry?.notes.openCount ?? 0
         let matches = matchCounts[meeting.id] ?? 0
@@ -470,9 +467,9 @@ extension MeetingsView {
         } ?? .symbol("waveform")
         let content = TranscriberFolderTreeRowContent(
             kind: .meeting(glyph: glyph), depth: row.depth, name: meeting.title,
-            date: day, time: time, length: length ?? "", openTasks: open,
+            dateTime: stamp, length: length ?? "", openTasks: open,
             spoken: FoldersTree.spoken(meeting: meeting.title, marks: MeetingsReadingMarks.spoken(marks), open: open,
-                                       people: links.map(\.person.displayName), date: day, time: time, length: length,
+                                       people: links.map(\.person.displayName), dateTime: stamp, length: length,
                                        depth: row.depth))
         TranscriberFolderTreeRow(
             content: content, layout: context.layout, isSelected: context.chosen?.item == row.item,
@@ -602,9 +599,8 @@ extension MeetingsView {
         } else {
             // The batch is still reading, so the head stands from the light row alone until
             // the entry lands.
-            let start = MeetingBrowserLogic.parseDate(meeting.startTime).map {
-                "\(TranscriberDateFormatting.listDate($0)) \($0.formatted(date: .omitted, time: .shortened))"
-            }
+            let start = MeetingBrowserLogic.parseDate(meeting.startTime)
+                .map { TranscriberDateFormatting.listDateTime($0) }
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                 Text(TranscriberSearchHighlightLogic.attributed(
                     meeting.title, terms: TranscriberSearchHighlightLogic.terms(in: foldersQuery),

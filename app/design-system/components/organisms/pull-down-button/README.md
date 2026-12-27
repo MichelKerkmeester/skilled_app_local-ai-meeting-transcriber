@@ -83,7 +83,7 @@ A button with a trailing chevron that opens the Menu panel's List variant below 
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 23 tokens</b></summary>
+<summary><b>All 24 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -97,6 +97,7 @@ A button with a trailing chevron that opens the Menu panel's List variant below 
 | `TranscriberListMetrics.actionPanelPadding` | `TranscriberStep.space6` | The padding inside an action panel. |
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 | `defaultAccent` | `#E6E6E6` | The neutral Mist fill of primary actions and selection. |
+| `hairline` | `1 px` | A one point rule at every zoom. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |

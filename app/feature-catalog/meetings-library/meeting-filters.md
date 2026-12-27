@@ -1,6 +1,6 @@
 ---
 title: "Meeting list filters"
-description: "The meeting list filters meetings by date range, sort order and the device that made the recording."
+description: "The meeting list filters meetings by sort key and order, date range, scope, source and Privacy."
 trigger_phrases:
   - "meeting list filters"
   - "filter meetings by date"
@@ -13,21 +13,21 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The meeting list filters meetings by date range, sort order and the device that made the recording.
+The meeting list filters meetings by sort key and order, date range, scope, source and Privacy.
 
-The search field and the scope menu sit on top of the "Meetings" list; the date range and the sort order are in its action panel.
+The search field and the Filter menu sit in the page bar of the "Meetings" list. The Filter menu holds Sort by, Order, the date range, the scope, the sources and Privacy.
 
 ---
 
 ## 2. HOW IT WORKS
 
-`MeetingBrowserFilter` offers "All time", "Last 2 days", "Last week", "Last 2 weeks", "Last month" and "Last 3 months". `availableFilters` always starts with `.all` and adds an option based on how far back the oldest meeting starts. "Date range" in the action panel (Command-K) lists them, with a checkmark next to the active option.
+`FolderSortKey` offers "Name", "Last meeting", "Recorded time", "Meetings" and "People". Each key sorts in both directions through `FolderSort`, with folders first and empty folders last. `MeetingsFolderBrowserMemory` stores the sort and a picked view per place under `meetings.folderBrowser.v1`. A pick or "Use as defaults" in the action panel wins. In Timeline the sort rests and says the view always shows meetings in time order.
 
-`MeetingBrowserSort` offers "Newest first" and "Oldest first" under "Order" in the action panel, with the sort field under "Sort by". `MeetingBrowserLogic` parses each start time, keeps the rows at or after the threshold, sorts them and marks the meetings that have follow-ups. An invalid date survives the "All time" filter and sorts to the oldest end.
+`MeetingBrowserFilter` offers "All time", "Last 2 days", "Last week", "Last 2 weeks", "Last month" and "Last 3 months". `availableFilters` always starts with `.all` and adds an option based on how far back the oldest meeting starts. "Date range" in the Filter menu and in the action panel lists them, with a checkmark next to the active option. The Filter menu also holds Privacy, which toggles `private_mode`.
 
-The scope menu lists the sources when `showsDeviceOriginFilter` is true: "All sources", "This Mac" and "From iPhone". The selection calls `filterMeetings`, which stores the choice in `meetingOriginFilter` and reloads the rows through `recentMeetings`.
+The scope section lists "All meetings", "Unfiled" and each folder, then the activity scopes. When `showsDeviceOriginFilter` is true the sources section lists "All sources", "This Mac" and "From iPhone". The source calls `filterMeetings`, which stores the choice in `meetingOriginFilter` and reloads the rows through `recentMeetings`.
 
-The search field, "Search meetings…", narrows the rows through `titleQuery`, matching titles without regard to case or accents, and it works beside the date range and the source. The action bar names an active date range, sort order or source after the meeting count. When these hide every meeting, `MeetingsEmptyCause.actions` returns `.clearFilters`, and the empty state's "Clear filters" button resets the date range to "All time", the source to "All" and the person filter, while keeping the typed words. The Command-K "Clear filters" action also empties the title field.
+The search field, "Search meetings…", narrows the rows through `titleQuery`, matching titles without regard to case or accents, and it works beside the date range and the source. A date range, a person and a source stand as chips in the page bar, each with a cross that removes it. When filters hide every meeting, `MeetingsEmptyCause.actions` returns `.clearFilters`, and the empty state's "Clear filters" button resets the date range to "All time", the source to "All" and the person filter, while keeping the typed words. The Command-K "Clear filters" action also empties the title field.
 
 ---
 
@@ -40,6 +40,8 @@ The search field, "Search meetings…", narrows the rows through `titleQuery`, m
 | `native/sources/native-app/meetings-view.swift` | Handler | line 9: MeetingBrowserFilter declares the date choices and their labels |
 | `native/sources/native-app/sync-origin-display.swift` | Handler | `RecordOriginFilter.label` names each source in the scope menu |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 1978: folderActionSections holds the date range in its View section and the sort field and direction under "Sort by" and "Order" |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1622: FolderSortKey and FolderSort define the five sort keys and both directions |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2726: readingFilterSections builds the Filter menu sections for Sort by, Order, Date, scope, Sources and Privacy |
 | `native/sources/native-app/controller.swift` | Handler | `filterMeetings` stores the origin and refreshes the meeting rows |
 | `native/sources/native-app/app-state.swift` | Shared | `meetingOriginFilter` holds the selected source |
 

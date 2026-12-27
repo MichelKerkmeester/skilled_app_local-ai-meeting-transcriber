@@ -112,13 +112,6 @@ struct TranscriptFindTests {
         #expect(TranscriptFind.step(from: 2, count: 3, forward: false) == 1)
     }
 
-    @Test("the counter names the position in the match list")
-    func counterLabel() {
-        #expect(TranscriptFind.counterLabel(index: nil, count: 0) == "No matches")
-        #expect(TranscriptFind.counterLabel(index: nil, count: 12) == "1 of 12")
-        #expect(TranscriptFind.counterLabel(index: 2, count: 12) == "3 of 12")
-    }
-
     @Test("command F finds inside an open meeting or the open Settings page unless shift asks for global search")
     func commandFTarget() {
         #expect(TranscriptFind.commandFTarget(meetingOpen: true, shift: false) == .transcriptFind)

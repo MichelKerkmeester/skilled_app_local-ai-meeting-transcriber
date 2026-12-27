@@ -136,10 +136,9 @@ struct DesignSystemMoleculeTests {
     func rowPageAccountsForCustomRows() throws {
         let page = try Self.source("native/sources/native-app/design-system/molecules/list-row.md")
         for name in [
-            "ActivityRowView", "ModelsListRow", "SettingsSectionRow", "SearchMeetingRow", "SearchDictationRow",
-            "DictionaryWordRow", "DictionaryEditRow", "DictionarySuggestionRow",
-            "ICloudLinkedDeviceRow", "PermissionGuideAppRow", "AccessibilityPermissionDragRowView",
-            "SidebarRowFeedback",
+            "ActivityRowView", "ModelsListRow", "SearchMeetingRow", "SearchDictationRow",
+            "DictionarySuggestionRow", "ICloudLinkedDeviceRow", "PermissionGuideAppRow",
+            "AccessibilityPermissionDragRowView", "SidebarRowFeedback",
         ] {
             #expect(page.contains(name), "\(name) is not accounted for in the row page")
         }
@@ -190,6 +189,22 @@ struct DesignSystemMoleculeTests {
         let date = TranscriberListColumn.date.width(locale: locale)
         for value in ["28.01.2026", "30.09.2025", "01.12.2026", "Today", "Yesterday"] {
             #expect(TranscriberListColumn.tabularWidth(value) <= date, "\(value) is wider than the date column")
+        }
+        // The day and time column holds the full date before every clock the region shows,
+        // the midnight hour included, in a 12 hour and a 24 hour region alike.
+        #expect(TranscriberListColumn.dateTime.usesFixedWidth)
+        for region in [Locale(identifier: "en_US"), Locale(identifier: "en_GB")] {
+            let dateTime = TranscriberListColumn.dateTime.width(locale: region)
+            var regionalClock = Date.FormatStyle(date: .omitted, time: .shortened)
+            regionalClock.locale = region
+            regionalClock.timeZone = TimeZone(identifier: "UTC") ?? .current
+            for hour in 0..<24 {
+                let clockValue = Date(timeIntervalSince1970: Double(hour) * 3_600).formatted(regionalClock)
+                for value in ["28.12.2026 \(clockValue)", "Yesterday \(clockValue)"] {
+                    #expect(TranscriberListColumn.tabularWidth(value) <= dateTime,
+                            "\(value) is wider than the date and time column")
+                }
+            }
         }
         #expect(TranscriberListMetrics.rowInset == 10)
         // A status glyph is part of the icon's identity, so a row redraws when the state changes.
@@ -242,11 +257,11 @@ struct DesignSystemMoleculeTests {
         #expect(lines(excerpt: "").excerpt == nil)
     }
 
-    @Test("every molecule page keeps the five headings")
+    @Test("every molecule page keeps the required sections of the template")
     func moleculePages() throws {
         for slug in ["pane-header", "notice", "list-row", "section-header", "search-bar", "scope-chip", "menu-label", "empty-state", "setup-steps", "sheet-footer", "model-picker-header"] {
             let page = try Self.source("native/sources/native-app/design-system/molecules/\(slug).md")
-            for heading in ["**Anatomy.**", "**Variants and sizes.**", "**States.**", "**Keyboard and accessibility.**", "**Usage.**"] {
+            for heading in ["## When to use it", "## Anatomy", "## States", "## Keyboard and VoiceOver", "## Properties", "## Tokens", "## Where it is used"] {
                 #expect(page.contains(heading), "\(slug) lacks \(heading)")
             }
         }

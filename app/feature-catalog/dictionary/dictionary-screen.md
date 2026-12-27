@@ -26,9 +26,9 @@ The page bar holds the view switch "All words" and "To review" with their counts
 
 The table has four columns. They are "Word", "Category", "Heard as" and "Corrections". The headings sort the list. A second click on a heading reverses the order. Words without a category stand last in a category sort. Words without a heard form stand last in a heard form sort. A new list starts with the newest word first. The newest of its forms decides its place. The foot of the page reads the count of words and of corrections. It also reads the day counting began. An example is "7 words · 98 corrections since 26.12.2026".
 
-Entries that share a written word stand in one row. The match ignores case. Heard as lists the heard forms with commas. A plain word has no heard form and the cell stays empty. Each heard form keeps its own entry. It keeps its match strength, its tags and its date. The pane shows them form by form. The columns Match, Tags and Added left the table.
+Entries that share a written word stand in one row. The match ignores case. Heard as lists the heard forms with commas. A plain word has no heard form and the cell stays empty. Each heard form keeps its own entry. It keeps its match strength, its tags and its date. The pane shows them form by form.
 
-A word has an optional category. The choices are Company, Person, Product and Term. No model guesses it. The category stands in the config file. It stands in export and import too. A command line edit keeps it. A config without a category opens as before.
+A word has an optional category. The choices are Company, Person, Product and Term. No model guesses it. The category stands in the config file. It stands in export and import too. A command line edit keeps it. A config without a category opens with no category.
 
 The pane follows the chosen row. It shows the word and its category. Under them it reads the count of corrections and the last use. It reads the day counting began too. A word without corrections reads "No corrections counted yet" with that day. The section "Heard as" shows each form as a chip. An add chip stands after them. A click on a chip shows the match strength, the tags and the date of that form. The section "In your meetings" shows up to five sentences. Each sentence shows the meeting title and its date. The sentence holds the written word marked. Under it stands the heard form struck through. A click on the title opens the meeting at that line. A meeting without line times shows its title alone. The foot of the pane holds "Edit".
 
@@ -40,7 +40,7 @@ Counts start on the day the table first stands in the database. Older meetings h
 
 Add word keeps its insertion row. Return adds the word and keeps the row ready for the next one. The floating suggestion card with Add and Ignore stays as before. The "To review" view holds the queue of waiting suggestions and the one open suggestion with its sentence, its sound, the field "Should be", the categories and the answers "Add word", "Not a mistake" and "Later". The bar counts the answers given today. The Accessibility permission prompt stays. The empty state and the nothing found state stay too.
 
-Command-K opens the Actions panel. It holds the word actions and the page actions. The filters Show, Tag and Threshold stand there. The Sort page stands there too. Clear filters stands there while a filter is on. Select, the bulk actions, Duplicate, Delete, Import, Export, the suggestion switch and the near match switch stay in the panel and in the menu of a row. On the review page the panel also holds Add word, Not a mistake, Play and Later. The command line keeps its commands and its fields.
+Command-K opens the Actions panel. It holds the word actions and the page actions. The filters Show, Tag and Threshold stand there. The Sort page stands there too. Clear filters stands there while a filter or a category chip is on. Select, the bulk actions, Duplicate, Delete, Import, Export, the suggestion switch and the near match switch stay in the panel and in the menu of a row. On the review page the panel also holds Add word, Not a mistake, Play and Later. The command line keeps its commands and its fields.
 
 Arrows move the chosen row. Return opens the edit in the pane. Shift-Command-N adds a word. Command-K opens Actions. Escape leaves an edit before it clears the search. Tab reaches the chips, the pane and its forms. VoiceOver reads a row as its word, its category, its heard forms and its corrections. With Reduce Motion the pane appears without motion.
 
@@ -54,7 +54,7 @@ The page follows the window width. Row height is two lines. Column widths come f
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/dictionary-view.swift` | Handler | line 48: DictionaryView renders the page, its bar, the grouped table, the actions and the keys |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 27: DictionaryView renders the page, its bar, the grouped table, the actions and the keys |
 | `native/sources/native-app/dictionary-word-detail-view.swift` | Handler | line 12: DictionaryWordDetailView draws the pane with the heard forms, the sentences and the edit of one word |
 | `native/sources/native-app/dictionary-page-model.swift` | Handler | line 43: DictionaryPageModel builds the grouped index, the counts and the sentences once per change |
 | `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 830: DictionaryColumns plans the columns of the grouped table, and DictionaryPageCopy holds its words |

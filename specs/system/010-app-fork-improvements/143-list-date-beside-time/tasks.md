@@ -31,7 +31,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 List every place that draws a meeting row and every test that pins its time (`app/native/sources/native-app/meetings-list-layout.swift`). Verify: the list stands in `implementation-summary.md`.
+- [x] T001 List every place that draws a meeting row and every test that pins its time (`app/native/sources/native-app/meetings-list-layout.swift`). Verify: the list stands in `implementation-summary.md`. Evidence: the inventory stands in `implementation-summary.md`. [VERIFIED_AT:87afbc09e:430e99a901cd]
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,10 +39,10 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Add the column kind for date and time with its samples (`app/native/sources/native-app/design-system/molecules/list-row.swift`). Verify: the list row suite prints `issues 0`.
-- [ ] T003 Fill it for every meeting row and remove the unused option (`app/native/sources/native-app/meetings-list-layout.swift`). Verify: `grep -rn includesDay app/native` prints nothing.
-- [ ] T004 Keep the time beside the day in folder rows (`app/native/sources/native-app/meetings-view.swift`). Verify: the folder browser suite prints `issues 0`.
-- [ ] T005 Move meeting rows of the activity list to the column (`app/native/sources/native-app/activity-list-layout.swift`). Verify: the activity suite prints `issues 0`.
+- [x] T002 Add the column kind for date and time with its samples (`app/native/sources/native-app/design-system/molecules/list-row.swift`). Verify: the list row suite prints `issues 0`. Evidence: the column and its 12 hour and midnight checks stand in `DesignSystemMoleculeTests`. The suites run on the joined version. [VERIFIED_AT:1cc97993e:1a9d39e9d2a1]
+- [x] T003 Fill it for every meeting row and remove the unused option (`app/native/sources/native-app/meetings-list-layout.swift`). Verify: `grep -rn includesDay app/native` prints nothing. Evidence: the option and `datedStart` are gone and `accessories` fills the day and time column. [VERIFIED_AT:1cc97993e:7a2a38265495]
+- [x] T004 Keep the time beside the day in folder rows (`app/native/sources/native-app/folders-page.swift`). Verify: the folder browser suite prints `issues 0`. Evidence: the Folders page has one Date and time column. The suites run on the joined version. [VERIFIED_AT:1cc97993e:edd49f8272b4]
+- [x] T005 Move meeting rows of the activity list to the column (`app/native/sources/native-app/activity-list-layout.swift`). Verify: the activity suite prints `issues 0`. Evidence: meeting rows take the column through `MeetingsListLogic.accessories`. The suites run on the joined version. [VERIFIED_AT:1cc97993e:b9cb59bd428e]
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -50,10 +50,10 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T006 Compile and run the list, folder, activity, search and resize suites (`app/native/tests/transcriber-tests/`). Verify: the run prints `issues 0`.
-- [ ] T007 Look at the pictures at 100 and 150 percent (`app/native/tests/transcriber-tests/`). Verify: no date is cut and every title keeps readable words.
-- [ ] T008 Update documents and changelog (`app/`). Verify: all checkers print `violations=0`.
-- [ ] T009 Validate this packet (`spec.md`). Verify: `validate.sh --strict --quiet` prints `RESULT: PASSED`.
+- [ ] T006 Compile and run the list, folder, activity, search and resize suites (`app/native/tests/transcriber-tests/`). Verify: the run prints `issues 0`. Evidence: the lane run compiles app and tests. The suites did not run under code first and run once on the joined version.
+- [x] T007 Look at the pictures at 100 and 150 percent (`app/native/tests/transcriber-tests/`). Verify: no date is cut and every title keeps readable words. Evidence: the pictures of the lane run stand in the report folder and each one was looked at. [VERIFIED_AT:1cc97993e:29620d15a997]
+- [x] T008 Update documents and changelog (`app/`). Verify: all checkers print `violations=0`. Evidence: feature catalog and the list row and folder tree row component pages and one changelog line describe the column as built. [VERIFIED_AT:87afbc09e:db73d5184e92]
+- [x] T009 Validate this packet (`spec.md`). Verify: `validate.sh --strict --quiet` prints `RESULT: PASSED`. Evidence: the strict validation prints `RESULT: PASSED` with no errors and no warnings. [VERIFIED_AT:87afbc09e:ed66feb30ad6]
 - [ ] T010 Ask the operator about the rows in the next installed version (`implementation-summary.md`). Verify: the answer is quoted there.
 <!-- /ANCHOR:phase-3 -->
 

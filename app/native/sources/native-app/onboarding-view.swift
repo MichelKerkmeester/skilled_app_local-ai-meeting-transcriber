@@ -639,9 +639,7 @@ struct OnboardingView: View {
 
     private var headerBar: some View {
         HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
-            TranscriberSetupBrandMark()
-                .frame(width: TranscriberTheme.glyphLarge, height: TranscriberTheme.glyphLarge)
-                .accessibilityHidden(true)
+            TranscriberBrandMark(height: TranscriberTheme.glyphLarge)
             Text(OnboardingCopy.Welcome.transcriberBrand)
                 .font(TranscriberTheme.paneTitle())
                 .foregroundStyle(TranscriberTheme.textPrimary)

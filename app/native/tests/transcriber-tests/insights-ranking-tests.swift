@@ -311,7 +311,8 @@ struct InsightsRankingTests {
             #expect(!image.contains(name))
             #expect(!encoded.contains(name))
         }
-        #expect(summary.contains("Meetings by type: Custom type 1 1"))
+        let line = InsightsCopy.Page.summaryMeetingsByType + "\(InsightsCopy.Page.customType(1)) 1"
+        #expect(summary.contains(line))
         // Save image and Copy image draw the same content, so the rendered picture is held to
         // the same rule as its text lines.
         let rendered = try #require(InsightsShareRenderer.render(snapshot: snapshot, rangeLabel: "30 days"))
@@ -324,6 +325,7 @@ struct InsightsRankingTests {
         let rows = [MeetingTemplates.auto.title, "Stand-up", "Weekly with Jordan", "Unclassified"].map {
             InsightsBreakdownRow(id: $0, name: $0, sessions: 1, words: 1, fraction: 1, percentage: "25%", isFolded: false)
         }
-        #expect(InsightsPageLogic.exportedTypeNames(rows) == ["Auto", "Stand-up", "Custom type 1", "Unclassified"])
+        #expect(InsightsPageLogic.exportedTypeNames(rows)
+            == ["Auto", "Stand-up", InsightsCopy.Page.customType(1), "Unclassified"])
     }
 }

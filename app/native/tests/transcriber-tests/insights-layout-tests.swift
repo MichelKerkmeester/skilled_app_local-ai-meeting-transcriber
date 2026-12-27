@@ -143,7 +143,7 @@ struct InsightsLayoutTests {
         await probe.settle()
         // A ranked row speaks its name and its figures in one, a legend row its share as its name.
         let ranked = probe.nodes.filter { node in
-            node.text.contains { text in apps.contains { text.hasPrefix("\($0), ") && text.contains("100 words") } }
+            node.text.contains { text in apps.contains { text.hasPrefix("\($0), ") && text.contains(InsightsCopy.Chart.wordCount(100)) } }
         }.map(\.frame).sorted { $0.minY < $1.minY }
         let legend = probe.nodes.filter { $0.label?.hasSuffix(" percent") == true }.map(\.frame).sorted { $0.minY < $1.minY }
         try #require(ranked.count == 5 && legend.count == 5, "\(ranked.count) rows beside \(legend.count)")
@@ -167,7 +167,7 @@ struct InsightsLayoutTests {
         let probe = RenderedViewProbe(view, width: width * TranscriberTheme.zoom.factor, height: 2600 * TranscriberTheme.zoom.factor)
         defer { probe.close() }
         await probe.settle()
-        let button = try #require(probe.node(label: "Show all types")).frame
+        let button = try #require(probe.node(label: InsightsCopy.Breakdown.showAllTypes)).frame
         // Screen frames count upwards, so the last row is the one with the smallest y.
         let last = try #require(probe.nodes.filter { $0.label?.hasSuffix(" percent") == true }.map(\.frame)
             .min { $0.minY < $1.minY })
@@ -194,8 +194,8 @@ struct InsightsLayoutTests {
         let probe = RenderedViewProbe(view, width: 1000 * TranscriberTheme.zoom.factor, height: 2000 * TranscriberTheme.zoom.factor)
         defer { probe.close() }
         await probe.settle()
-        let note = try #require(probe.node(containing: "Model not recorded")).frame
-        let caption = try #require(probe.node(containing: "Taken, last 14 days")).frame
+        let note = try #require(probe.node(containing: InsightsCopy.Breakdown.unrecordedModelNote(36))).frame
+        let caption = try #require(probe.node(containing: InsightsCopy.Breakdown.takenLastDays(14))).frame
         // Screen frames count upwards, so the lower edge is the smallest y.
         #expect(abs(note.minY - caption.minY) <= 1, "\(note) beside \(caption)")
     }
@@ -225,15 +225,15 @@ struct InsightsLayoutTests {
         let probe = RenderedViewProbe(view, width: 1000 * TranscriberTheme.zoom.factor, height: 2000 * TranscriberTheme.zoom.factor)
         defer { probe.close() }
         await probe.settle()
-        let closed = try #require(probe.node(label: "Curiosities"))
-        #expect(closed.value == "Collapsed")
+        let closed = try #require(probe.node(label: InsightsCopy.Curiosities.title))
+        #expect(closed.value == InsightsCopy.Curiosities.collapsed)
         #expect(closed.press())
         await probe.settle()
-        #expect(probe.node(label: "Curiosities")?.value == "Expanded")
-        #expect(probe.strings.contains { $0.contains("No eligible language switches") })
+        #expect(probe.node(label: InsightsCopy.Curiosities.title)?.value == InsightsCopy.Curiosities.expanded)
+        #expect(probe.strings.contains { $0.contains(InsightsCopy.Curiosities.noEligibleSwitches) })
         // One card holds both. Two cards would put their padding and the gap between them here.
-        let row = try #require(probe.node(label: "Curiosities")).frame
-        let heading = try #require(probe.node(containing: "English words before a language switch")).frame
+        let row = try #require(probe.node(label: InsightsCopy.Curiosities.title)).frame
+        let heading = try #require(probe.node(containing: InsightsCopy.Curiosities.metricTitle)).frame
         let gap = row.minY - heading.maxY
         #expect(row.height > 0 && heading.height > 0)
         #expect(gap >= 0 && gap < TranscriberTheme.spacing20, "gap \(gap) from \(row) to \(heading)")
@@ -393,7 +393,7 @@ struct InsightsLayoutTests {
         let chart = try #require(frames["chart"], "no chart frame in \(frames.keys)")
         // Screen frames count upwards, so a card inside the window ends at or above its foot.
         #expect(chart.minY >= window.minY - 2, "daily activity ends at \(chart.minY), window at \(window.minY)")
-        let busiest = try #require(probe.node(containing: "Busiest day"), "no foot line in \(probe.strings)").frame
+        let busiest = try #require(probe.node(containing: InsightsCopy.Chart.busiestDay), "no foot line in \(probe.strings)").frame
         #expect(busiest.minY >= window.minY - 2 && busiest.maxY <= window.maxY + 2,
                 "foot line \(busiest) outside window \(window)")
         let fifth = try #require(probe.node(label: "5, Lena Mori, 40m"), "no fifth row in \(probe.strings)").frame
@@ -421,7 +421,7 @@ struct InsightsLayoutTests {
         let probe = RenderedViewProbe(view, width: 1120 * factor, height: 2000 * factor)
         defer { probe.close() }
         await probe.settle()
-        let card = try #require(probe.node(label: "Who you meet with card")).frame
+        let card = try #require(probe.node(label: InsightsCopy.CardEditing.cardLabel(InsightsCard.ranking.title))).frame
         let names = ["Avery Quinn", "Jordan Vale", "Sam Ortega", "Rune Brandt", "Lena Mori"]
         let rows = try names.map { name in
             try #require(probe.nodes.first { ($0.label ?? "").contains(name) && ($0.label ?? "").contains(",") },
@@ -476,7 +476,7 @@ struct InsightsLayoutTests {
     @MainActor
     private func cardFrames(_ probe: RenderedViewProbe<some View>, _ names: [String]) throws -> [String: CGRect] {
         try Dictionary(uniqueKeysWithValues: names.map { name in
-            (name, try #require(probe.node(label: "\(name) card"), "no \(name) card").frame)
+            (name, try #require(probe.node(label: InsightsCopy.CardEditing.cardLabel(name)), "no \(name) card").frame)
         })
     }
 

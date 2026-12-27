@@ -2855,7 +2855,7 @@ extension MeetingsView {
                                       recordingIsLive: MeetingsRecordingOwnership.isLive(meeting, liveMeetingID: sessionMeetingID),
                                       isStarting: appState.isMeetingStarting,
                                       isPaused: appState.isMeetingRecordingPaused,
-                                      fixedColumns: true, now: now)
+                                      fixedColumns: true)
     }
 
     /// The chosen meeting. Notes without a summary, decisions or action items, an agenda, a

@@ -29,7 +29,7 @@ The left Setup rail of the onboarding window and the first-start checklist row.
 
 | Slot | Holds | Optional |
 |---|---|---|
-| Brand mark | A 28 point coral diamond with dark waveform bars | No |
+| Brand mark | The [Brand mark](../../atoms/brand-mark/README.md), 28 points high | No |
 | Brand title | The 15 point semibold Transcriber wordmark | No |
 | Section label | Setup in 12 point semibold `textSecondary` | No |
 | Count label | The active position such as `1 of 8` or `4–5 of 8`, in 12 point medium `textLabel` | No |
@@ -126,7 +126,7 @@ The left Setup rail of the onboarding window and the first-start checklist row.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 22 tokens</b></summary>
+<summary><b>All 21 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -144,7 +144,6 @@ The left Setup rail of the onboarding window and the first-start checklist row.
 | `accent` | `#E6E6E6` | Fills for primary actions and selection. |
 | `onAccent` | `#454647` | Text and glyphs drawn on an `accent` fill: Iron, or white when white contrasts more. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
-| `recordingFill` | `#FF6363` | Labelled stop/record buttons: coral, the one live color, with dark ink so the label reads. |
 | `headline` | `fontSize 14 px, fontWeight 600` | The headline type role at 14 points with semibold weight. |
 | `bodyMedium` | `fontSize 14 px, fontWeight 500` | The bodyMedium type role at 14 points with medium weight. |
 | `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |

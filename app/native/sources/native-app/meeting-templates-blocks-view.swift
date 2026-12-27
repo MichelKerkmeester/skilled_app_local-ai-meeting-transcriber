@@ -18,20 +18,20 @@ import TranscriberCore
 enum TemplateBlocksMetrics {
     /// How tall a palette row stands, one regular control.
     static let paletteRowHeight: CGFloat = TranscriberControlSize.regular.height
-    static let paletteRowGap: CGFloat = 8
+    static let paletteRowGap: CGFloat = TranscriberStep.space8
     static let hintWidth: CGFloat = 190
     /// How far below its row centre the hint card stands, so its top clears the card text
     /// beside the palette and its arrow still points at the row.
-    static let hintCenterOffset: CGFloat = 24
+    static let hintCenterOffset: CGFloat = TranscriberStep.space24
     /// The height allowance one body line takes in a card editor. It stands a little over
     /// the font line height, so the caret and the last line stand whole at every zoom.
     static let cardBodyLineHeight: CGFloat = 20
     /// The room above and below the whole note text, so it stands apart from its heading
     /// above and the first card below.
-    static let wholeNoteVerticalInset: CGFloat = 10
-    static let cardInset: CGFloat = 10
+    static let wholeNoteVerticalInset: CGFloat = TranscriberStep.space10
+    static let cardInset: CGFloat = TranscriberStep.space10
     /// The room between a card heading and the first line of its body.
-    static let cardHeadingBodySpacing: CGFloat = 10
+    static let cardHeadingBodySpacing: CGFloat = TranscriberStep.space10
     /// The height of a card holding one body line. The drop slot takes the same height, so
     /// the column does not jump while a block is dragged over it.
     static var oneLineCardHeight: CGFloat {
@@ -46,11 +46,11 @@ enum TemplateBlocksMetrics {
     static let gripHeight: CGFloat = 20
     static let tagChipHeight: CGFloat = TranscriberControlSize.compact.height
     /// The room between the example head and the meeting title under it.
-    static let exampleTitleGap: CGFloat = 8
+    static let exampleTitleGap: CGFloat = TranscriberStep.space8
     /// The room between the meeting title block and the first example section.
     static let exampleFirstSectionGap: CGFloat = 28
     /// The room between one example section and the next.
-    static let exampleSectionGap: CGFloat = 20
+    static let exampleSectionGap: CGFloat = TranscriberStep.space20
     static let moveDuration = 0.18
     static let dimmedOpacity = 0.55
     static let dragSourceOpacity = 0.5
@@ -1534,7 +1534,7 @@ struct TemplateBlockCardsColumn: View {
                     .background(wholeNoteFocused ? TranscriberTheme.backgroundRaised : Color.clear, in: shape)
                     .overlay {
                         if !wholeNoteFocused, wholeNoteHovered {
-                            shape.strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
+                            shape.strokeBorder(TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
                                 .allowsHitTesting(false)
                         }
                     }
@@ -1608,6 +1608,10 @@ struct TemplateBlockCardsColumn: View {
                     TextField(block.title, text: headingBinding(index: index, block: block))
                         .textFieldStyle(.plain)
                         .font(TranscriberTheme.calloutSemibold())
+                        // The field takes its font's one line height, so its height follows
+                        // the zoom with the font at every step.
+                        .frame(height: TranscriberFieldStyle.singleLineHeight(
+                            for: TranscriberTheme.nativeFont(size: TranscriberStep.text13, weight: .semibold)))
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .accessibilityLabel("Heading")
                 }

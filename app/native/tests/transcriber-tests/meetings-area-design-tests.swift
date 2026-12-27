@@ -579,7 +579,7 @@ struct MeetingsAreaDesignTests {
     }
 
     /// Under 400 points the title keeps the first line: the badge starts the second one, and the
-    /// time and the length keep their columns.
+    /// day and time and the length keep their columns.
     @Test func aTightRowMovesItsBadgeUnderTheTitle() {
         #expect(MeetingsListLogic.isTightRow(listWidth: 256, factor: 1))
         #expect(MeetingsListLogic.isTightRow(listWidth: 399, factor: 1))
@@ -588,19 +588,19 @@ struct MeetingsAreaDesignTests {
         #expect(!MeetingsListLogic.isTightRow(listWidth: 600, factor: 1.5))
 
         let row = MeetingsListLogic.tightRow([.tag("Interrupted", .warning), .symbol("speaker.wave.2", label: "Saved recording"),
-                                              .column("9:53", .time), .column("52m", .length)],
+                                              .column("28.10.2026 9:53", .dateTime), .column("52m", .length)],
                                              subtitle: "Workshops · 2 matches")
-        #expect(row.accessories == [.symbol("speaker.wave.2", label: "Saved recording"), .column("9:53", .time),
+        #expect(row.accessories == [.symbol("speaker.wave.2", label: "Saved recording"), .column("28.10.2026 9:53", .dateTime),
                                     .column("52m", .length)])
         #expect(row.badge == TranscriberRowBadge(text: "Interrupted", tone: .warning))
         #expect(row.subtitle == "Workshops · 2 matches")
         // A missing length keeps its place, so the columns of the rows around it stay on one line.
-        #expect(MeetingsListLogic.tightRow([.column("28.10.2026", .date), .column("", .length)], subtitle: "Unfiled").accessories
-            == [.column("28.10.2026", .date), .column("", .length)])
+        #expect(MeetingsListLogic.tightRow([.column("28.10.2026 9:53", .dateTime), .column("", .length)], subtitle: "Unfiled").accessories
+            == [.column("28.10.2026 9:53", .dateTime), .column("", .length)])
     }
 
     @Test func aBadgeThatWouldSqueezeTheTitleMovesUnderIt() {
-        let columns: [TranscriberListAccessory] = [.column("9:53", .time), .column("52m", .length)]
+        let columns: [TranscriberListAccessory] = [.column("28.10.2026 9:53", .dateTime), .column("52m", .length)]
         let tagged = [TranscriberListAccessory.tag("Interrupted", .warning)] + columns
         func room(_ accessories: [TranscriberListAccessory]) -> CGFloat {
             MeetingsListLogic.meetingRowRoom(rowWidth: 500, accessories: accessories, people: 0,
@@ -623,11 +623,11 @@ struct MeetingsAreaDesignTests {
         let panes = MeetingsPaneWidths.resolve(pane: 1_120 - DashboardWindowLayout.sidebarWidth - 1)
         #expect(panes.list == 419 && panes.preview > 0)
         let row = panes.list - 2 * TranscriberPageGrid.listPlateInset
-        let columns: [TranscriberListAccessory] = [.column("9:53", .time), .column("25m", .length)]
+        let columns: [TranscriberListAccessory] = [.column("28.10.2026 9:53", .dateTime), .column("25m", .length)]
         let faces = TranscriberAvatarStack.listFaces(width: panes.list)
         #expect(faces == 2)
         // The longest title that is cut beside two faces and whole beside one and the count, because
-        // the width of the clock column decides which one that is.
+        // the width of the day and time column decides which one that is.
         let words = "Zorvane quarterly planning and review"
         // Found in a loop: a closure or a macro around the check would leave the main actor.
         var fitting: String?
@@ -677,15 +677,15 @@ struct MeetingsAreaDesignTests {
         #expect(MeetingsView.namingTitleOnce("All meetings", in: sections).map(\.title) == ["Halvik launch standup", "View"])
     }
 
-    /// A short and a missing length keep the column, so times line up down the list.
-    @Test func rowTimesAndLengthsKeepTheirColumns() {
+    /// A short and a missing length keep the column, so days and times line up down the list.
+    @Test func rowStartAndLengthsKeepTheirColumns() {
         let utc = TimeZone(identifier: "UTC")!
         let shown = MeetingsListLogic.accessories(for: Self.meeting(4, "Working", status: .processing), folderName: nil,
                                                   fixedColumns: true, locale: Locale(identifier: "en_GB"), timeZone: utc)
         let columns = shown.compactMap { accessory -> TranscriberListColumn? in
             if case .column(_, let column) = accessory { return column } else { return nil }
         }
-        #expect(columns == [.time, .length])
+        #expect(columns == [.dateTime, .length])
     }
 
     @Test func aPlaceRowKeepsItsDateApart() throws {
@@ -750,13 +750,17 @@ struct MeetingsAreaDesignTests {
         let start = Self.date(day: 17, hour: 12)
         let end = start.addingTimeInterval(1_800)
         let formatter = Date.FormatStyle(date: .omitted, time: .shortened)
-        let range = "Up next · \(start.formatted(formatter)) to \(end.formatted(formatter))"
-        #expect(range.contains(" to "))
+        let range = MeetingsCopy.TodayLine.upcomingRange(start.formatted(formatter), end.formatted(formatter))
+        #expect(range.contains(MeetingsCopy.Shared.rangeTo))
         let explanation = "Halvik launch standup is recording. Joining opens the call without transcription."
         #expect(explanation.contains("is recording"))
         #expect(explanation.contains("without transcription"))
         let source = try? Self.source("app/native/sources/native-app/meetings-today-line.swift")
-        #expect(source?.contains("Up next · \\(start) to \\(card.end.formatted") == true)
+        let copy = try? Self.source("app/native/sources/native-app/meetings-copy.swift")
+        #expect(source?.contains("MeetingsCopy.TodayLine.upcomingRange(") == true)
+        #expect(source?.contains("card.end.formatted(date: .omitted, time: .shortened)") == true)
+        #expect(copy?.contains("static func upcomingRange(_ start: String, _ end: String) -> String") == true)
+        #expect(copy?.contains("\\(start)\\(MeetingsCopy.Shared.rangeTo)\\(end)") == true)
         #expect(source?.contains("Join") == false || source?.contains("onJoinNext") == true)
     }
 
@@ -768,8 +772,10 @@ struct MeetingsAreaDesignTests {
         #expect(actions.filter { TranscriberActionPanelLogic.mark(of: $0) == .on }.map(\.id) == ["capture-mode-in_person"])
         #expect(actions.allSatisfy { !$0.subtitle!.isEmpty })
         #expect(MeetingCaptureMode.allCases.count == 2)
-        #expect(FolderBrowserTodayLine.captureTitle(.call) == "Capture mode, Live meeting")
-        #expect(FolderBrowserTodayLine.captureTitle(.inPerson) == "Capture mode, In person")
+        #expect(FolderBrowserTodayLine.captureTitle(.call)
+            == "\(MeetingsCopy.TodayLine.captureMode), \(MeetingCaptureMode.call.label)")
+        #expect(FolderBrowserTodayLine.captureTitle(.inPerson)
+            == "\(MeetingsCopy.TodayLine.captureMode), \(MeetingCaptureMode.inPerson.label)")
     }
 
     /// An event without a call is recorded in the room, so its card shows the mode and no menu.
@@ -830,7 +836,9 @@ struct MeetingsAreaDesignTests {
         #expect(line.more == 2)
         #expect(line.captureMode == .inPerson)
         let source = try? Self.source("app/native/sources/native-app/meetings-today-line.swift")
-        #expect(source?.contains("more today") == true)
+        let copy = try? Self.source("app/native/sources/native-app/meetings-copy.swift")
+        #expect(source?.contains("MeetingsCopy.TodayLine.moreToday(more)") == true)
+        #expect(copy?.contains("more today") == true)
     }
 
     @Test func selectedCompletedPreviewKeepsCheckboxes() {
@@ -1135,7 +1143,9 @@ extension MeetingsAreaDesignTests {
             TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == avatar }, in: page.probe.window)
         })
         #expect(await page.reaches { TranscriberMenuPanelHost.shared.run(actionID: "with") })
-        #expect(await page.reaches { page.probe.node(label: "Remove filter Avery Quinn") != nil })
+        #expect(await page.reaches {
+            page.probe.node(label: MeetingsCopy.Controls.removeFilter("Avery Quinn")) != nil
+        })
         #expect(await page.reaches {
             TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == "meetings.filter" }, in: page.probe.window)
         })
@@ -1143,7 +1153,9 @@ extension MeetingsAreaDesignTests {
         #expect(await page.reaches {
             TranscriberMenuPanelHost.shared.run(actionID: "range-\(MeetingBrowserFilter.lastWeek.label)")
         })
-        #expect(await page.reaches { page.probe.node(label: "Remove filter Last week") != nil })
+        #expect(await page.reaches {
+            page.probe.node(label: MeetingsCopy.Controls.removeFilter("Last week")) != nil
+        })
         #expect(await page.reaches {
             TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == "meetings.filter" }, in: page.probe.window)
         })

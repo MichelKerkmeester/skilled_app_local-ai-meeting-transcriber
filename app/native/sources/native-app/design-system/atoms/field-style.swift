@@ -2,6 +2,7 @@
 // MODULE: Transcriber Field Style
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AppKit
 import SwiftUI
 
 /// Hands a field the lengths of its surface, zoomed in the window and actual size on a floating
@@ -67,6 +68,25 @@ enum TranscriberFieldStyle {
         guard looksEnabled else { return TranscriberTheme.textTertiary }
         return isPlaceholder ? placeholderColor : valueColor
     }
+
+    /// The height one line takes in a plain field at a font. Measured from a fresh cell, so
+    /// the height follows the font alone at every zoom.
+    static func singleLineHeight(for font: NSFont) -> CGFloat {
+        let key = "\(font.fontName):\(font.pointSize)" as NSString
+        if let cached = heightCache.object(forKey: key) { return CGFloat(cached.doubleValue) }
+        let cell = NSTextFieldCell(textCell: "")
+        cell.font = font
+        cell.usesSingleLineMode = true
+        let height = cell.cellSize.height
+        heightCache.setObject(NSNumber(value: Double(height)), forKey: key)
+        return height
+    }
+
+    private static let heightCache: NSCache<NSString, NSNumber> = {
+        let cache = NSCache<NSString, NSNumber>()
+        cache.countLimit = 128
+        return cache
+    }()
 
     /// The fill of a field's face. Disabled takes the plate a disabled button takes.
     static func fill(looksEnabled: Bool) -> Color {
@@ -254,7 +274,10 @@ extension View {
                     }
                     // The system focus ring never draws: a boxed field strokes its own ring and a
                     // search field shows focus with its caret alone.
+                    // The field takes the height its face already enforces, so its frame follows
+                    // the zoom token at every step.
                     field
+                        .frame(height: m.rem(minHeight ?? size.height))
                         .focusEffectDisabled()
                         .foregroundStyle(edits ? TranscriberFieldStyle.valueColor : Color.clear)
                         .accessibilityLabel(accessibilityLabel ?? placeholder ?? "")

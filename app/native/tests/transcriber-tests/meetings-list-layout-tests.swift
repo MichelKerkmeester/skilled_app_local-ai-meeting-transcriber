@@ -551,8 +551,15 @@ struct TodayOverviewTests {
         )
         #expect(overview.cards.map(\.id) == [.meeting(2), .meeting(1), .meeting(3), .event("e1"), .event("e2")])
         #expect(overview.cards.map(\.kind) == [.recorded(.processing), .recorded(.completed), .live, .upcoming, .upcoming])
-        #expect(overview.cards.map(\.statusLabel) == ["Processing", "Notes ready", "Recording", "Coming up", "Coming up"])
-        #expect(overview.countLine == "2 recorded · 1 live · 2 to come")
+        #expect(overview.cards.map(\.statusLabel) == [
+            MeetingsCopy.TodayOverview.processing, MeetingsCopy.TodayOverview.notesReady,
+            MeetingsCopy.TodayOverview.recording, MeetingsCopy.TodayOverview.comingUp,
+            MeetingsCopy.TodayOverview.comingUp,
+        ])
+        #expect(overview.countLine == [
+            MeetingsCopy.TodayOverview.recordedCount(2), MeetingsCopy.TodayOverview.liveCount(1),
+            MeetingsCopy.TodayOverview.upcomingCount(2),
+        ].joined(separator: " · "))
         #expect(overview.nextLine == nil)
         #expect(overview.nowFraction > 0 && overview.nowFraction < 1)
         #expect(overview.spans.count == 5)
@@ -566,9 +573,11 @@ struct TodayOverviewTests {
             now: ListFixture.now, calendar: ListFixture.calendar
         )
         #expect(overview.isEmpty)
-        #expect(overview.emptyLine == "Nothing today yet")
-        #expect(overview.countLine == "No meetings")
-        #expect(overview.nextLine?.hasPrefix("Next: Partner intro, tomorrow ") == true)
+        #expect(overview.emptyLine == MeetingsCopy.TodayOverview.nothingTodayYet)
+        #expect(overview.countLine == MeetingsCopy.TodayOverview.noMeetings)
+        #expect(overview.nextLine?.hasPrefix(
+            MeetingsCopy.TodayOverview.nextPrefix + "Partner intro"
+                + MeetingsCopy.TodayOverview.tomorrowTime("")) == true)
 
         let nothing = TodayOverviewLogic.overview(meetings: [], upcoming: [], now: ListFixture.now, calendar: ListFixture.calendar)
         #expect(nothing.isEmpty && nothing.nextLine == nil)
@@ -644,7 +653,8 @@ struct TodayOverviewTests {
                                       calendarEventID: "series", calendarOccurrence: series[0].resolvedCalendarOccurrence)
         let twice = TodayOverviewLogic.overview(meetings: [recording], upcoming: series, now: ListFixture.now, calendar: ListFixture.calendar)
         #expect(twice.cards.map(\.id) == [.meeting(2), .event("series")] && twice.cards.last?.start == series[1].startDate)
-        #expect(overview.countLine == "1 recorded · 1 to come")
+        #expect(overview.countLine == [MeetingsCopy.TodayOverview.recordedCount(1),
+                                        MeetingsCopy.TodayOverview.upcomingCount(1)].joined(separator: " · "))
 
         // The series moved to four o'clock while the app was closed, so nothing links it to the page.
         var later = ListFixture.event("series", "Standup", start: ListFixture.date(hour: 16))
@@ -786,13 +796,13 @@ struct TodayOverviewTests {
         let transcribeOnly = TodayCardActionLogic.resolve(kind: .upcoming, hasMeetingURL: true,
                                                           joinDefault: .recordOnly, isRecordingBusy: true)
         #expect(transcribeOnly.action == .addToMeetings)
-        #expect(transcribeOnly.label == "Add to meetings")
+        #expect(transcribeOnly.label == MeetingsCopy.TodayOverview.addToMeetings)
         #expect(transcribeOnly.spokenShortcut == "Return")
 
         let noLink = TodayCardActionLogic.resolve(kind: .upcoming, hasMeetingURL: false,
                                                   joinDefault: .joinAndRecord, isRecordingBusy: false)
         #expect(noLink.action == .addToMeetings)
-        #expect(noLink.label == "Add to meetings")
+        #expect(noLink.label == MeetingsCopy.TodayOverview.addToMeetings)
 
         let recorded = TodayCardActionLogic.resolve(kind: .recorded(.completed), hasMeetingURL: false,
                                                     joinDefault: .joinAndRecord, isRecordingBusy: false)
@@ -966,8 +976,10 @@ struct TodayOverviewTests {
         )
         let group = TodayFinishedGroupLogic.group(overview)
         #expect(!overview.isEmpty)
-        #expect(overview.countLine == "2 recorded")
-        #expect(overview.nextLine?.hasPrefix("Next: Tomorrow intro, tomorrow ") == true)
+        #expect(overview.countLine == MeetingsCopy.TodayOverview.recordedCount(2))
+        #expect(overview.nextLine?.hasPrefix(
+            MeetingsCopy.TodayOverview.nextPrefix + "Tomorrow intro"
+                + MeetingsCopy.TodayOverview.tomorrowTime("")) == true)
         #expect(overview.spans.count == 2)
         #expect(group.active.isEmpty)
         #expect(group.finished.map(\.id) == [.meeting(1), .meeting(2)])
@@ -1245,17 +1257,45 @@ struct MeetingsBottomEdgeTests {
         #expect(root.contains("} : nil,"))
     }
 
-    @Test("Rows carry status, folder, start time and length as accessories")
+    @Test("Rows carry status, folder, day and time and length as accessories")
     func rowAccessories() {
         let utc = TimeZone(identifier: "UTC")!
         let start = Date(timeIntervalSince1970: 1_765_447_200)
         let recording = ListFixture.meeting(1, "Standup", start: start, minutes: 25, status: .recording)
         let accessories = MeetingsListLogic.accessories(for: recording, folderName: "Clients",
                                                         locale: Locale(identifier: "en_GB"), timeZone: utc)
-        #expect(accessories == [.tag("Recording", .destructive), .folder("Clients"), .text("10:00"), .text("25m")])
+        #expect(accessories == [.tag("Recording", .destructive), .folder("Clients"),
+                                .text("11.12.2025 10:00"), .text("25m")])
         let processing = ListFixture.meeting(2, "Budget", start: start, minutes: 0, status: .processing)
         #expect(MeetingsListLogic.accessories(for: processing, folderName: nil, locale: Locale(identifier: "en_GB"), timeZone: utc)
-                == [.tag("Processing", .warning), .text("10:00")])
+                == [.tag("Processing", .warning), .text("11.12.2025 10:00")])
+        // With fixed columns the same value stands in the day and time column, and a missing
+        // start keeps the column's place empty.
+        #expect(MeetingsListLogic.accessories(for: recording, folderName: "Clients", fixedColumns: true,
+                                              locale: Locale(identifier: "en_GB"), timeZone: utc)
+                == [.tag("Recording", .destructive), .folder("Clients"),
+                    .column("11.12.2025 10:00", .dateTime), .column("25m", .length)])
+        let undated = MeetingRecord(id: 3, title: "Undated", startTime: "", durationSeconds: 0,
+                                    rawTranscript: "", formattedNotes: "", wordCount: 0, folderID: nil,
+                                    status: .completed)
+        #expect(MeetingsListLogic.accessories(for: undated, folderName: nil, fixedColumns: true,
+                                              locale: Locale(identifier: "en_GB"), timeZone: utc)
+                == [.column("", .dateTime), .column("", .length)])
+    }
+
+    @Test("A meeting at midnight names its day with the clock of the region")
+    func rowAccessoriesAtMidnight() {
+        let utc = TimeZone(identifier: "UTC")!
+        // 2025-12-11 00:00 in UTC, the start the row above reads at 10:00 ten hours later.
+        let midnight = Date(timeIntervalSince1970: 1_765_447_200 - 10 * 3_600)
+        let meeting = ListFixture.meeting(4, "Midnight", start: midnight, minutes: 5, status: .completed)
+        // A 24 hour region reads the hour as 00, a 12 hour region as 12 with its day period.
+        #expect(MeetingsListLogic.accessories(for: meeting, folderName: nil, fixedColumns: true,
+                                              locale: Locale(identifier: "en_GB"), timeZone: utc)
+                == [.column("11.12.2025 00:00", .dateTime), .column("5m", .length)])
+        #expect(MeetingsListLogic.accessories(for: meeting, folderName: nil, fixedColumns: true,
+                                              locale: Locale(identifier: "en_US"), timeZone: utc)
+                == [.column("11.12.2025 12:00\u{202F}AM", .dateTime), .column("5m", .length)])
     }
 }
 

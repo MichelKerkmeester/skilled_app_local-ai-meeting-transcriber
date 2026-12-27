@@ -1,0 +1,36 @@
+# Meeting: code
+
+The Swift files of the [Meeting](../README.md) page. Each file here is a link to the code of the app.
+
+<!-- component-pages:folder-files:start -->
+- [`meeting-copy.swift`](../../../../native/sources/native-app/meeting-copy.swift)
+- [`meeting-detail-chrome.swift`](../../../../native/sources/native-app/meeting-detail-chrome.swift)
+- [`meeting-detail-view.swift`](../../../../native/sources/native-app/meeting-detail-view.swift)
+- [`meeting-edits.swift`](../../../../native/sources/native-app/meeting-edits.swift)
+- [`meeting-links-line.swift`](../../../../native/sources/native-app/meeting-links-line.swift)
+- [`meeting-media-view.swift`](../../../../native/sources/native-app/meeting-media-view.swift)
+- [`meeting-notes-outline.swift`](../../../../native/sources/native-app/meeting-notes-outline.swift)
+- [`meeting-notes-view.swift`](../../../../native/sources/native-app/meeting-notes-view.swift)
+- [`meeting-page-models.swift`](../../../../native/sources/native-app/meeting-page-models.swift)
+- [`meeting-page-scroll.swift`](../../../../native/sources/native-app/meeting-page-scroll.swift)
+- [`meeting-page-shells.swift`](../../../../native/sources/native-app/meeting-page-shells.swift)
+- [`meeting-participants-view.swift`](../../../../native/sources/native-app/meeting-participants-view.swift)
+- [`meeting-people-copy.swift`](../../../../native/sources/native-app/meeting-people-copy.swift)
+- [`meeting-playback-model.swift`](../../../../native/sources/native-app/meeting-playback-model.swift)
+- [`meeting-playback-preferences.swift`](../../../../native/sources/native-app/meeting-playback-preferences.swift)
+- [`meeting-player-copy.swift`](../../../../native/sources/native-app/meeting-player-copy.swift)
+- [`meeting-recording-player-view.swift`](../../../../native/sources/native-app/meeting-recording-player-view.swift)
+- [`meeting-speaker-assignment-view.swift`](../../../../native/sources/native-app/meeting-speaker-assignment-view.swift)
+- [`meeting-speaker-lanes.swift`](../../../../native/sources/native-app/meeting-speaker-lanes.swift)
+- [`meeting-transcript-player-view.swift`](../../../../native/sources/native-app/meeting-transcript-player-view.swift)
+- [`meeting-transcript-view.swift`](../../../../native/sources/native-app/meeting-transcript-view.swift)
+- [`notes-block-decorations.swift`](../../../../native/sources/native-app/notes-block-decorations.swift)
+- [`notes-block-document.swift`](../../../../native/sources/native-app/notes-block-document.swift)
+- [`notes-block-editor.swift`](../../../../native/sources/native-app/notes-block-editor.swift)
+- [`notes-block-interactions.swift`](../../../../native/sources/native-app/notes-block-interactions.swift)
+- [`notes-block-page.swift`](../../../../native/sources/native-app/notes-block-page.swift)
+- [`notes-copy.swift`](../../../../native/sources/native-app/notes-copy.swift)
+- [`notes-editor-layout.swift`](../../../../native/sources/native-app/notes-editor-layout.swift)
+- [`transcript-speaker-picker.swift`](../../../../native/sources/native-app/transcript-speaker-picker.swift)
+- [`transcript-turns.swift`](../../../../native/sources/native-app/transcript-turns.swift)
+<!-- component-pages:folder-files:end -->

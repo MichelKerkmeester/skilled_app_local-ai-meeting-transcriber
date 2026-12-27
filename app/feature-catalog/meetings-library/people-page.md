@@ -40,7 +40,7 @@ A person's row shows the initials in a 24 point circle, the name in semibold wit
 
 Clicking anywhere on a person's row or pressing Return opens the panel for that person beside the table. Choosing another row while the panel is open shows that person and keeps the chosen tab. Return on the row the panel already shows, Escape, or the close button in the panel head closes it. Escape closes the panel before it clears a search. While the panel is open the table hides the Email and Voice columns, since the panel shows both. When less than 400 points of the page would be left beside the panel, the panel covers the page and closing it brings the table back on the same row.
 
-In a narrow window the columns give way in turn: the contact bar first, then Source, Email, Last met and Meetings, so the name and the voice stay at every width, at 200 percent zoom as at the 520 point minimum window. The Meetings column also leaves whenever the Name column is narrower than an unnamed voice's meeting title, at any width. The column headings stay in place while the rows scroll under them. A search or scope that finds nothing, a failed read and the empty page show the shared empty state with one button that leads on.
+In a narrow window the columns give way in turn: the contact bar first, then Source, Email, Last met and Meetings, so the name and the voice stay at every width, at 200 percent zoom as at the 520 point minimum window. The Meetings column also leaves whenever the Name column is narrower than an unnamed voice's meeting title, at any width. The column headings stay in place while the rows scroll under them. A search or scope that finds nothing, a failed read and the empty page show the shared empty state with its leading actions.
 
 ### The panel
 
@@ -48,7 +48,7 @@ The panel head shows the face at 36 points, the name and a close button. Under t
 
 Card shows the email address with "From" and its source, then two figures side by side. Talk time is the person's share of the measured speaking seconds in the meetings of the last 30 days, as a percent, and a dash while no voice was measured there. Together, 30 days is the recorded length of those meetings. Under them, "Open with <first name>" lists the unticked tasks of meeting notes whose owner is this person, each with its due date when it has one. The owner is the whole name, or the first name alone while no other person on the page has that first name. Ticking a task marks it done in those notes, with the same write the meeting page uses, and a line that changed in the meantime stays unticked. Then "Recent meetings" lists the newest three meetings with their date and time, and a click opens one.
 
-Timeline lists every meeting of the person, newest first, each with its date and time, its title and one line. The line is the count of the person's open tasks in that meeting, such as "Two tasks still open", else its first decision, else nothing. No model writes that line. A click opens the meeting. The list is lazy and reads twenty meetings at a time as it scrolls.
+Timeline lists every meeting of the person, newest first, each with its day and time in one value such as "13.11.2026 16:45", its title and one line. The line is the count of the person's open tasks in that meeting, such as "Two tasks still open", else its first decision, else nothing. No model writes that line. A click opens the meeting. The list is lazy and reads twenty meetings at a time as it scrolls.
 
 Voice lists every stored sample of the person with its meeting title, its date and its length, a play button and a delete button, then "Forget voice…". Play and delete keep their write and their confirmation from the row and the Actions panel. A recording that is not kept cannot play and says so. A person with no sample reads "No voice yet". Forgetting the voice of the open person clears the selection, and a person with typed details stays listed and open without a voice.
 
@@ -72,7 +72,7 @@ A double click on the name puts the caret in it, as Command R and the panel's Ed
 
 ### Keys and playing
 
-The first row is selected when the screen opens. Up and down move the selection. Space plays the selected row's voice and stops it on a second press, as Quick Look previews a file, while the search field is empty, so a name with a space can still be typed into a search. A person plays the newest stored sample, an unnamed voice its own. A refusal leaves a note in the bar, such as "No kept recording is known to hold this sample, so it cannot play." Return opens or closes the panel of a person and opens the meeting of an unnamed voice. Command R renames. Command J asks. Command K opens Actions. Tab reaches the tabs of the panel, the task ticks and the sample buttons from the keyboard. The fold triangle and its arrow keys are gone. The meetings they showed stand on the Timeline tab and in "Open a meeting".
+The first row is selected when the screen opens. Up and down move the selection. Space plays the selected row's voice and stops it on a second press, as Quick Look previews a file, while the search field is empty, so a name with a space can still be typed into a search. A person plays the newest stored sample, an unnamed voice its own. A refusal leaves a note in the bar, such as "No kept recording is known to hold this sample, so it cannot play." Return opens or closes the panel of a person and opens the meeting of an unnamed voice. Command R renames. Command J asks. Command K opens Actions. Tab reaches the tabs of the panel, the task ticks and the sample buttons from the keyboard. The Timeline tab and "Open a meeting" hold every meeting of the person.
 
 ### Until the first read, empty and failed states
 
@@ -92,9 +92,9 @@ Command K opens the action panel. For a person it lists "Open card" or "Close ca
 
 ### Library page review
 
-The table keeps the editing, sorting and playing the page had and gains the contact bar of the last 30 days. The panel shows one person with card, timeline and voice, so how often, when and about what a person was met is answered without opening meeting after meeting. The fold-out rows and the sample bars are gone and their content stands in the panel.
+The table holds the editing, sorting and playing with the contact bar of the last 30 days. The panel shows one person with card, timeline and voice, so how often, when and about what a person was met is answered without opening meeting after meeting.
 
-An empty People page shows the shared borderless `TranscriberEmptyState` with "No people yet" and "Name a speaker in a meeting to keep a voice sample on this Mac.", a "Start meeting" action with its Command-N key cap and an "Import audio" action. Both actions come from the shared `TranscriberCreationActions` pair, with their titles and shortcut owned there, shared with the empty Meetings library. When a transcript still holds a generic speaker label with no applied name it adds a route to that meeting. The scope chip, the search field and the outlined icon tile stay hidden while the collection is truly empty, command syntax stays in help, the local voice sample note is explained where a speaker is named and the action bar reads "People" with the Start meeting primary action beside Ask and Actions.
+An empty People page shows the shared borderless `TranscriberEmptyState` with "No people yet" and "Name a speaker in a meeting to keep a voice sample on this Mac.". Its action group holds an "Import audio" button from `TranscriberCreationActions` and, when a transcript still holds a generic speaker label with no applied name, a "Review unnamed speakers" button that opens that meeting. The scope chip, the search field and the outlined icon tile stay hidden while the collection is truly empty, command syntax stays in help, the local voice sample note is explained where a speaker is named and the action bar reads "People" with the Start meeting primary action and its Command-N key cap beside Ask and Actions.
 
 The Meetings column also leaves whenever the Name column is narrower than an unnamed voice's meeting title, at any width.
 
@@ -119,10 +119,10 @@ The Meetings column also leaves whenever the Name column is narrower than an unn
 | `native/sources/native-app/people-table-layout.swift` | Shared | line 637: PeopleTableWidthMemory keeps the measured cells of the table between the steps of a window resize, keyed by the rows, the open edit, the day, the zoom and the font, so a step that changes none of them only shares the new width out |
 | `native/sources/native-app/people-table-layout.swift` | Shared | line 30: PeopleSort is the column and direction, kept per page in the user defaults |
 | `native/sources/native-app/people-table.swift` | Handler | line 121: PeopleTableRow draws a person's row with its face, the name at rest or in its field, and every field |
-| `native/sources/native-app/people-table.swift` | Handler | line 399: PeopleVoiceCell draws the play button and the sample count, with no bars |
-| `native/sources/native-app/people-table.swift` | Handler | line 433: PeopleVoiceTableRow draws an unnamed voice pinned above the people |
+| `native/sources/native-app/people-table.swift` | Handler | line 400: PeopleVoiceCell draws the play button and the sample count, with no bars |
+| `native/sources/native-app/people-table.swift` | Handler | line 434: PeopleVoiceTableRow draws an unnamed voice pinned above the people |
 | `native/sources/native-app/person-card-view.swift` | Handler | line 100: PersonPanelLogic reads the card facts, the open tasks, the timeline in pages and the tick write of one person |
-| `native/sources/native-app/person-card-view.swift` | Handler | line 241: PersonPanelView draws the panel head, the tabs and the Card, Timeline and Voice content |
+| `native/sources/native-app/person-card-view.swift` | Handler | line 238: PersonPanelView draws the panel head, the tabs and the Card, Timeline and Voice content |
 | `native/sources/native-app/person-details-view.swift` | Handler | line 295: PersonDetailsView draws the Details tab at rest and in its edit boxes, with the shared menus and calendar |
 | `native/sources/native-app/person-details-view.swift` | Handler | line 62: PersonDetailsDraft holds the words of the open form and the reasons a save was refused |
 | `native/sources/transcriber-core/person-details-store.swift` | Shared | line 662: savePersonDetails writes every typed field of one person in one transaction |
@@ -144,7 +144,7 @@ The Meetings column also leaves whenever the Name column is narrower than an unn
 | `native/sources/native-app/people-view.swift` | Handler | line 858: store saves a typed email or keeps the field open with the format error |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1521: renamePerson stores a new name and refuses an empty, taken or Contacts name |
 | `native/sources/native-app/sidebar-order.swift` | Shared | line 29: SidebarOrder keeps the saved order that decides where "People" sits |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1469: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1463: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | Routes the "People" destination to `PeopleView` and draws its action bar |
 
 ### Validation And Tests

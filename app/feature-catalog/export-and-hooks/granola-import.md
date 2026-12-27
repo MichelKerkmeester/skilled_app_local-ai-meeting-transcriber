@@ -35,7 +35,7 @@ A CSV must carry the expected Granola header. The parser requires `document_id`,
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/granola-import-view.swift` | Handler | line 83: GranolaImportView shows the guide, the file picker and the preview |
+| `native/sources/native-app/granola-import-view.swift` | Handler | line 69: GranolaImportView shows the guide, the file picker and the preview |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 990: screenActions opens the sheet from "Import from Granola…" in the action panel |
 | `native/sources/native-app/controller.swift` | Handler | line 1665: importGranolaMeetings stores the records and schedules a sync |
 | `native/sources/transcriber-core/granola-import.swift` | Shared | line 39: GranolaImport parses CSV and ZIP exports and bounds their size |

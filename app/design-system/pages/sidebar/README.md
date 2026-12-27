@@ -26,7 +26,7 @@ The sidebar lists the app screens and meeting folders and changes the screen whe
 
 | Area | Holds |
 |---|---|
-| Header | Coral diamond mark and Transcriber, with the collapse toggle |
+| Header | Brand mark and Transcriber, with the collapse toggle |
 | Capture | Start meeting button, or the live meeting pill and Stop |
 | Search | Search row with its key cap |
 | Sections | Library, Capture and App headings with their rows |

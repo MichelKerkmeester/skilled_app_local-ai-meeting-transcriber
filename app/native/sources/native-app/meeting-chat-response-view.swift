@@ -81,7 +81,7 @@ struct MeetingChatAnswerView: View {
                 .padding(TranscriberTheme.spacing8)
                 .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
                 .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .stroke(TranscriberTheme.surfaceBorder, lineWidth: 1).allowsHitTesting(false))
+                    .stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline).allowsHitTesting(false))
         } else {
             response
         }

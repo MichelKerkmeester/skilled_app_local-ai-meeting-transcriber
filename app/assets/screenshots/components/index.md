@@ -150,6 +150,7 @@ The component manifest in `app/design-system/components.json` names each compone
 | 26 | folder-tree-row | Folder tree row | `app/native/sources/native-app/design-system/organisms/folder-tree-row.md` | `app/native/sources/native-app/design-system/organisms/folder-tree-row.swift` | [dark](../../../design-system/components/organisms/folder-tree-row/folder-tree-row.png) |
 | 27 | drag-plate | Drag plate | `app/native/sources/native-app/design-system/molecules/drag-plate.md` | `app/native/sources/native-app/design-system/molecules/drag-feedback.swift` | [dark](../../../design-system/components/molecules/drag-plate/drag-plate.png) |
 | 28 | drop-outline | Drop outline | `app/native/sources/native-app/design-system/molecules/drop-outline.md` | `app/native/sources/native-app/design-system/molecules/drag-feedback.swift` | [dark](../../../design-system/components/molecules/drop-outline/drop-outline.png) |
+| 93 | brand-mark | Brand mark | `app/native/sources/native-app/design-system/atoms/brand-mark.md` | `app/native/sources/native-app/design-system/atoms/brand-mark.swift` | [dark](../../../design-system/components/atoms/brand-mark/brand-mark.png) |
 
 ## Extra galleries
 

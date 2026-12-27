@@ -11,6 +11,7 @@ enum ChatCopy {
     enum Common {
         static let cancel = "Cancel"
         static let delete = "Delete"
+        static let ok = "OK"
         static let save = "Save"
         static let open = "Open"
         static let meetingContext = "Meeting context"
@@ -209,6 +210,38 @@ enum ChatCopy {
         static let badgeVision = "Vision"
         static let badgeOnThisMac = "On this Mac"
         static let badgeDefault = "Default"
+    }
+
+    /// The Manage skills sheet: its header, the grouped list and the detail pane.
+    enum SkillsManager {
+        static let importSkill = "Import SKILL.md…"
+        static let newSkill = "New skill"
+        static let done = "Done"
+        static let inMenu = "In menu"
+        static let handleHelp = "Drag to reorder. Option-Command-Up and Down move the selected skill."
+        static let shownInMenu = "Shown in menu"
+        static let hiddenFromMenu = "Hidden from menu"
+        static let hideFromMenu = "Hide from menu"
+        static let showInMenu = "Show in menu"
+        static let moveUp = "Move up"
+        static let moveDown = "Move down"
+        static let reads = "Reads"
+        static let alsoUsedFor = "Also used for"
+        static let tag = "Tag"
+        static let instructions = "Instructions"
+        static let readOnly = "Read only"
+        static let instructionsUnreadable = "These instructions could not be read."
+        static let noSkillSelected = "No skill selected"
+        static let edit = "Edit…"
+        static let duplicate = "Duplicate…"
+        static let duplicateToEdit = "Duplicate to edit…"
+        static let openInTemplates = "Open in Templates"
+        static let deleteAction = "Delete…"
+        static let reviewSkill = "Review skill"
+        static let deleteTemplateMessage = "It is also a meeting template, so it is removed from the template picker too. Meetings already summarized keep their notes."
+
+        static func inMenuLabel(_ title: String) -> String { "\(inMenu), \(title)" }
+        static func deleteTitle(_ title: String) -> String { "Delete “\(title)”?" }
     }
 
     /// The copy and keys the chat chrome shares.

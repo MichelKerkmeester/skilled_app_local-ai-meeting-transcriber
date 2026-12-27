@@ -71,6 +71,7 @@ The frontmatter allows `Read`, `Bash`, `Grep` and `Glob` only. The surface never
 
 - Read the target source and its folder `README.md` before changing it.
 - Use the design-system tokens and the shared settings definitions.
+- Update `app/design-system/` in the same commit as every change a person can see, and with every new, renamed or removed part or page: README, picture and lists. Follow [`design-system-folder.md`](./references/swiftui/design-system-folder.md).
 - Add a new test suite to `GATE_TEST_FILTERS` in `scripts/gate-config.sh` and to one shard's filter list in `app/scripts/run_ci_test_shard.sh` in the same commit.
 - Keep fixtures synthetic and never commit meeting content, names or email addresses.
 - Verify against the commit and app lane that actually ran.
@@ -94,6 +95,7 @@ The frontmatter allows `Read`, `Bash`, `Grep` and `Glob` only. The surface never
 
 - The changed behaviour has tests in `GATE_TEST_FILTERS` and the filtered gate passes twice.
 - The build prints its `ok` line and the checkers stay at baseline.
+- `app/design-system/` shows the change, and its two checks print `issues 0`.
 - The feature catalog, playbook and changelog match the changed behaviour.
 - No private data, colleague name or email address enters a tracked file.
 

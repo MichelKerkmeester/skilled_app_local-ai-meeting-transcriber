@@ -34,18 +34,27 @@
       "summary"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md"
+      "implementation-summary.md",
+      "app/native/sources/native-app/meetings-list-layout.swift",
+      "app/native/sources/native-app/design-system/molecules/list-row.swift",
+      "app/native/sources/native-app/meetings-desk-view.swift",
+      "app/native/sources/native-app/folders-page.swift",
+      "app/native/sources/native-app/design-system/organisms/folder-tree-row.swift",
+      "app/native/sources/native-app/global-search-layout.swift",
+      "app/native/sources/native-app/person-card-view.swift",
+      "app/native/sources/native-app/meetings-copy.swift",
+      "app/native/sources/native-app/activity-list-layout.swift"
     ],
     "entities": [],
     "causal_summary": "A meeting row shows either its clock time or its day, never both",
     "created_at": "2026-12-25T22:00:00Z",
-    "last_save_at": "2026-12-25T22:02:50.596Z",
+    "last_save_at": "2026-12-27T09:08:58.282Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -55,13 +64,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4d0dd706fc4b57c5653271a399856d89299b3dfa0e71fdd74ff68360ee93294a",
+    "source_fingerprint": "sha256:766e868f42862e05f2f393b99a70f0e5fd8226e64140ec55a77ff4ff08ca7cc3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "75229716ffb3b3816997b4a1bb4054112d43ae3617c460643e1c9539e001595b",
-      "plan.md": "9e71a9998511bc924d2444ee5919200b3c32fa107f02a62f73d6254e2d4d3f54",
-      "tasks.md": "d43ccbb4e93eab10db214fb80af5c3b9281d12bba0d5a74d55be1c38da9683aa",
-      "implementation-summary.md": "7051f7e7a70991a709257c797c85d505ea5ad408a23c065db95227f31fc46bcc"
+      "spec.md": "2f457aa71a2eed7f919f5c3d1ef02235ff934e6a79acb36784d9cfe7757aadfb",
+      "plan.md": "730dab6fedfb0efeb646db6edc3a0734f911d6925bb99c99bfc8ad09af5fa76a",
+      "tasks.md": "45a65c70e96aa30f9eaf024ff3385b6902c96dc45c67fa4ddfb5e4fdd2b86006",
+      "implementation-summary.md": "c9dfd49e4f40f68fe6d4edaa67d43862afda056d9cdcb4b9ff6d31fd469717b5"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -23,26 +23,26 @@ enum InsightsCardEditing {
                 id: "insights-card-toggle-\(card.rawValue)",
                 title: card.title,
                 symbol: card.actionSymbol,
-                subtitle: available.contains(card) ? nil : "No figures in this period",
+                subtitle: available.contains(card) ? nil : InsightsCopy.CardEditing.noFiguresInThisPeriod,
                 mark: layout.hidden.contains(card) ? .off : .on
             ) {
                 toggle(card)
             }
         }
         let history = [
-            TranscriberAction(id: "insights-layout-undo", title: "Undo", symbol: "arrow.uturn.backward",
+            TranscriberAction(id: "insights-layout-undo", title: InsightsCopy.CardEditing.undo, symbol: "arrow.uturn.backward",
                               shortcut: TranscriberActionBarHistory.undoShortcut, isEnabled: canUndo,
                               shortcutIsMenuOwned: true, perform: undo),
-            TranscriberAction(id: "insights-layout-redo", title: "Redo", symbol: "arrow.uturn.forward",
+            TranscriberAction(id: "insights-layout-redo", title: InsightsCopy.CardEditing.redo, symbol: "arrow.uturn.forward",
                               shortcut: TranscriberActionBarHistory.redoShortcut, isEnabled: canRedo,
                               shortcutIsMenuOwned: true, perform: redo),
         ]
         return [
-            TranscriberActionSection(id: "insights-cards", title: "Cards", actions: cards,
+            TranscriberActionSection(id: "insights-cards", title: InsightsCopy.CardEditing.cards, actions: cards,
                                      kind: .checkbox, staysOpen: true),
-            TranscriberActionSection(id: "insights-history", title: "History", actions: history),
+            TranscriberActionSection(id: "insights-history", title: InsightsCopy.CardEditing.history, actions: history),
             TranscriberActionSection(id: "insights-reset", actions: [
-                TranscriberAction(id: "insights-layout-reset", title: "Reset layout",
+                TranscriberAction(id: "insights-layout-reset", title: InsightsCopy.CardEditing.resetLayout,
                                   symbol: "arrow.counterclockwise", isEnabled: !layout.isStandard, perform: reset),
             ]),
         ]
@@ -55,17 +55,17 @@ enum InsightsCardEditing {
         let index = visible.firstIndex(of: card)
         return [
             TranscriberActionSection(id: "insights-card-order", title: card.title, actions: [
-                TranscriberAction(id: "insights-move-earlier", title: "Move earlier", symbol: "arrow.up",
+                TranscriberAction(id: "insights-move-earlier", title: InsightsCopy.CardEditing.moveEarlier, symbol: "arrow.up",
                                   isEnabled: index.map { $0 > 0 } ?? false) {
                     move(card, -1)
                 },
-                TranscriberAction(id: "insights-move-later", title: "Move later", symbol: "arrow.down",
+                TranscriberAction(id: "insights-move-later", title: InsightsCopy.CardEditing.moveLater, symbol: "arrow.down",
                                   isEnabled: index.map { $0 + 1 < visible.count } ?? false) {
                     move(card, 1)
                 },
             ]),
             TranscriberActionSection(id: "insights-card-visibility", actions: [
-                TranscriberAction(id: "insights-hide-card", title: "Hide", symbol: "eye.slash") {
+                TranscriberAction(id: "insights-hide-card", title: InsightsCopy.CardEditing.hide, symbol: "eye.slash") {
                     hide(card)
                 },
             ]),
@@ -317,12 +317,12 @@ struct InsightsEditableCard<Content: View>: View {
             .id(card)
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel("\(card.title) card")
+            .accessibilityLabel(InsightsCopy.CardEditing.cardLabel(card.title))
             .accessibilityIdentifier(InsightsCardEditing.itemID(card))
-            .accessibilityHint("Drag the grip or heading, or use the arrow keys on the grip, to move this card.")
-            .accessibilityAction(named: "Move earlier") { actions.move(-1) }
-            .accessibilityAction(named: "Move later") { actions.move(1) }
-            .accessibilityAction(named: "Hide") { actions.hide() }
+            .accessibilityHint(InsightsCopy.CardEditing.dragHint)
+            .accessibilityAction(named: InsightsCopy.CardEditing.moveEarlier) { actions.move(-1) }
+            .accessibilityAction(named: InsightsCopy.CardEditing.moveLater) { actions.move(1) }
+            .accessibilityAction(named: InsightsCopy.CardEditing.hide) { actions.hide() }
             .transcriberItemContextMenu(
                 itemID: InsightsCardEditing.itemID(card),
                 title: card.title,
@@ -380,8 +380,8 @@ struct InsightsEditableCard<Content: View>: View {
             .insightsCardDrag(actions, dragSession: dragSession, source: .grip)
             .dragHandCursor(identifier: "insights-card-grip-\(card.rawValue)",
                             isDragging: gripDragging, isVisible: showsControls)
-            .help("Drag \(card.title), or open card actions")
-            .accessibilityLabel("Reorder \(card.title)")
+            .help(InsightsCopy.CardEditing.dragHelp(card.title))
+            .accessibilityLabel(InsightsCopy.CardEditing.reorderLabel(card.title))
             .accessibilityIdentifier("insights-card-grip-\(card.rawValue)")
             // The grip alone holds the card's keyboard place. A focusable card would take the keyboard
             // from the rows, charts and tiles inside it.
@@ -397,10 +397,10 @@ struct InsightsEditableCard<Content: View>: View {
             }
 
             Button(action: actions.hide) {
-                TranscriberButtonLabel("Hide", leading: .eyeSlash)
+                TranscriberButtonLabel(InsightsCopy.CardEditing.hide, leading: .eyeSlash)
             }
             .buttonStyle(TranscriberRevealedButtonStyle(base: .transcriber(.secondary), isVisible: showsControls))
-            .accessibilityLabel("Hide \(card.title)")
+            .accessibilityLabel(InsightsCopy.CardEditing.hideLabel(card.title))
             .accessibilityIdentifier("insights-card-hide-\(card.rawValue)")
             .transcriberForcedFocus()
             .focused($hideFocused)

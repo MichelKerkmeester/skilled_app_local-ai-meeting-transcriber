@@ -172,11 +172,11 @@ struct DesignSystemOrganismTests {
         #expect(shell.contains("struct TranscriberListScreen"))
     }
 
-    @Test("every organism page keeps the five headings")
+    @Test("every organism page keeps the required sections of the template")
     func organismPages() throws {
         for slug in ["card", "action-bar", "action-panel", "player-controls", "list-screen"] {
             let page = try Self.source("native/sources/native-app/design-system/organisms/\(slug).md")
-            for heading in ["**Anatomy.**", "**Variants and sizes.**", "**States.**", "**Keyboard and accessibility.**", "**Usage.**"] {
+            for heading in ["## When to use it", "## Anatomy", "## States", "## Keyboard and VoiceOver", "## Properties", "## Tokens", "## Where it is used"] {
                 #expect(page.contains(heading), "\(slug) lacks \(heading)")
             }
         }

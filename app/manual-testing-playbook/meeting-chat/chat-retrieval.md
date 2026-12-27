@@ -32,7 +32,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Chat** in the sidebar and then click **New chat**.
-2. Open the composer plus menu and choose **Choose meetings…**.
+2. Click the plus in the scope row above the composer to open **Meeting context**.
 3. In the **Meeting context** sheet choose **Specific meetings**, tick the fixture recording and click **Apply**.
 4. Type `Wat is het budget voor de Velmoor lanterns?` into the composer and press Command Return.
 5. Wait until the answer and its source line are shown.

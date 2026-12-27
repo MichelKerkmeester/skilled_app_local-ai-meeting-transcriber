@@ -133,9 +133,8 @@ struct MeetingsTimelinePane: View {
 
     /// The date, time, length and folder in one line, as the reading area writes them.
     private var facts: String {
-        let start = MeetingBrowserLogic.parseDate(record.startTime).map {
-            "\(TranscriberDateFormatting.listDate($0)) \($0.formatted(date: .omitted, time: .shortened))"
-        }
+        let start = MeetingBrowserLogic.parseDate(record.startTime)
+            .map { TranscriberDateFormatting.listDateTime($0) }
         return MeetingsReadingLayout.factsLine(
             [start, MeetingsReadingLayout.lengthLabel(record.durationSeconds), folderName])
     }

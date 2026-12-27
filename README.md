@@ -26,7 +26,7 @@ The repository holds two halves of one workflow. The app keeps a local library o
 Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in Claude Code, OpenCode and Pi, or any agent CLI that reads `AGENTS.md`.
 
 <p align="center">
-  <img src="app/assets/screenshots/screens/dark/01-meetings-list.png" alt="Skilled Transcriber Meetings page in Desk with the Today band, grouped meeting rows, the reading area beside the list and the action bar" width="900" />
+  <img src="app/design-system/pages/meetings/screenshots/01-meetings-list.png" alt="Skilled Transcriber Meetings page in Desk with the Today band, grouped meeting rows, the reading area beside the list and the action bar" width="900" />
 </p>
 <p align="center"><sub>Every screenshot in this README is drawn from invented fixture data by the fixture-only screenshot library.</sub></p>
 

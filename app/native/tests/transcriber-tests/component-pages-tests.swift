@@ -6,8 +6,9 @@ import Foundation
 import Testing
 
 /// The component page contract: every generated block on every page and folder list is current
-/// with the Swift code, every page stands beside its Swift file with plain words first, and a
-/// planted drift of each block kind fails the generator check by name.
+/// with the Swift code, every page stands beside its Swift file and names its real Swift type,
+/// the links and the document shape hold, and a planted drift of each block kind fails the
+/// generator check by name.
 @Suite("Component pages")
 struct ComponentPagesTests {
     struct Manifest: Decodable {
@@ -16,6 +17,7 @@ struct ComponentPagesTests {
 
     struct Component: Decodable {
         let name: String
+        let swiftType: String?
         let file: String
         let page: String?
     }
@@ -28,15 +30,17 @@ struct ComponentPagesTests {
 
     static var sourcesRoot: URL { repoApp.appendingPathComponent("native/sources/native-app") }
     static var generator: URL { repoApp.appendingPathComponent("design-system/scripts/component-pages.py") }
+    static var linker: URL { repoApp.appendingPathComponent("design-system/scripts/component-links.py") }
+    static var shaper: URL { repoApp.appendingPathComponent("design-system/scripts/check-readme-shape.py") }
 
     static func manifest() throws -> Manifest {
         try JSONDecoder().decode(Manifest.self, from: Data(contentsOf: repoApp.appendingPathComponent("design-system/components.json")))
     }
 
-    static func runGenerator(root: URL, arguments: [String]) -> (Int32, String) {
+    static func runScript(_ script: URL, root: URL, arguments: [String]) -> (Int32, String) {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-        process.arguments = ["python3", generator.path, "--root", root.path] + arguments
+        process.arguments = ["python3", script.path, "--root", root.path] + arguments
         let pipe = Pipe()
         process.standardOutput = pipe
         process.standardError = pipe
@@ -50,23 +54,97 @@ struct ComponentPagesTests {
         return (process.terminationStatus, String(data: data, encoding: .utf8) ?? "")
     }
 
-    @Test("the generated blocks on every page and folder list are current")
-    func generatedBlocksAreCurrent() throws {
-        // The manifest list is checked with the pages.
+    static func runGenerator(root: URL, arguments: [String]) -> (Int32, String) {
+        runScript(generator, root: root, arguments: arguments)
+    }
+
+    static func makeStage() throws -> URL {
         // A copied app tree has no folder above it, so a staging folder links the app in.
         let stage = FileManager.default.temporaryDirectory
             .appendingPathComponent("component-pages-live-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: stage, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: stage) }
         try FileManager.default.createSymbolicLink(
             at: stage.appendingPathComponent("app"), withDestinationURL: Self.repoApp)
-        let (status, output) = Self.runGenerator(
-            root: stage, arguments: ["--check"])
-        #expect(status == 0, "generator check failed:\n\(output)")
+        return stage
+    }
+
+    static func copyTree(from source: URL, to target: URL) throws {
+        let fileManager = FileManager.default
+        try fileManager.createDirectory(at: target, withIntermediateDirectories: true)
+        for name in try fileManager.contentsOfDirectory(atPath: source.path) {
+            let from = source.appendingPathComponent(name)
+            let to = target.appendingPathComponent(name)
+            if let destination = try? fileManager.destinationOfSymbolicLink(atPath: from.path) {
+                try fileManager.createSymbolicLink(atPath: to.path, withDestinationPath: destination)
+            } else {
+                var isDirectory: ObjCBool = false
+                if fileManager.fileExists(atPath: from.path, isDirectory: &isDirectory), isDirectory.boolValue {
+                    try copyTree(from: from, to: to)
+                } else {
+                    try fileManager.copyItem(at: from, to: to)
+                }
+            }
+        }
+    }
+
+    static func makeShapeStage() throws -> URL {
+        // The shape check follows relative links, so its tree keeps the documents as real files.
+        let fileManager = FileManager.default
+        let stage = fileManager.temporaryDirectory
+            .appendingPathComponent("component-shape-live-\(UUID().uuidString)")
+        let app = stage.appendingPathComponent("app")
+        try fileManager.createDirectory(at: app, withIntermediateDirectories: true)
+        try copyTree(from: Self.repoApp.appendingPathComponent("design-system"),
+                     to: app.appendingPathComponent("design-system"))
+        try fileManager.createSymbolicLink(at: app.appendingPathComponent("assets"),
+                                           withDestinationURL: Self.repoApp.appendingPathComponent("assets"))
+        try fileManager.createSymbolicLink(at: app.appendingPathComponent("native"),
+                                           withDestinationURL: Self.repoApp.appendingPathComponent("native"))
+        // The guides and page documents link to the skill recipes beside the app folder
+        // in the repository. A gate copies the app folder alone, so the staged tree gives
+        // those sibling targets a place when the repository folder is absent.
+        let sibling = Self.repoApp.deletingLastPathComponent().appendingPathComponent("sk-code--skilled-transcriber")
+        let staged = stage.appendingPathComponent("sk-code--skilled-transcriber")
+        if fileManager.fileExists(atPath: sibling.path) {
+            try fileManager.createSymbolicLink(at: staged, withDestinationURL: sibling)
+        } else {
+            let recipes = staged.appendingPathComponent("recipes")
+            try fileManager.createDirectory(at: recipes, withIntermediateDirectories: true)
+            for name in ["change-words.md", "change-a-picture.md", "change-a-card.md"] {
+                try Data().write(to: recipes.appendingPathComponent(name))
+            }
+        }
+        return stage
+    }
+
+    @Test("the generated blocks on every page and folder list are current")
+    func generatedBlocksAreCurrent() throws {
+        let stage = try Self.makeStage()
+        defer { try? FileManager.default.removeItem(at: stage) }
+        let (status, output) = Self.runGenerator(root: stage, arguments: ["--check"])
+        #expect(status == 0, "component-pages.py --check failed:\n\(output)")
         #expect(output.contains("issues 0"), "\(output)")
     }
 
-    @Test("every page stands beside its Swift file with plain words before Swift")
+    @Test("the links of every part, token, helper and page resolve to their source")
+    func componentLinksAreCurrent() throws {
+        let stage = try Self.makeStage()
+        defer { try? FileManager.default.removeItem(at: stage) }
+        let (status, output) = Self.runScript(Self.linker, root: stage, arguments: ["--check"])
+        #expect(status == 0, "component-links.py --check failed:\n\(output)")
+        #expect(output.contains("issues 0"), "\(output)")
+    }
+
+    @Test("every design system document stays inside the shape template")
+    func readmeShapeIsClean() throws {
+        let stage = try Self.makeShapeStage()
+        defer { try? FileManager.default.removeItem(at: stage) }
+        let (status, output) = Self.runScript(Self.shaper, root: stage, arguments: [])
+        #expect(status == 0, "check-readme-shape.py failed:\n\(output)")
+        #expect(output.contains("issues 0"), "\(output)")
+    }
+
+    @Test("every page stands beside its Swift file and names its real Swift type")
     func pagesBesideSwiftFiles() throws {
         let manifest = try Self.manifest()
         for component in manifest.components {
@@ -77,13 +155,85 @@ struct ComponentPagesTests {
             let fileParts = component.file.split(separator: "/")
             #expect(fileParts.count >= 3 && String(parts[1]) == String(fileParts[1]),
                     "\(component.name) page \(page) does not stand beside \(component.file)")
+            let type = try #require(component.swiftType)
+            let source = try String(contentsOf: Self.sourcesRoot.appendingPathComponent(component.file), encoding: .utf8)
+            let declaration = "\\b(?:struct|enum|class|actor|typealias|protocol)\\s+\(NSRegularExpression.escapedPattern(for: type))\\b"
+            #expect(source.range(of: declaration, options: .regularExpression) != nil,
+                    "\(component.name) Swift type \(type) does not stand in \(component.file)")
             let url = Self.sourcesRoot.appendingPathComponent(page)
             let text = try String(contentsOf: url, encoding: .utf8)
             #expect(text.hasPrefix("# "), "\(component.name) page has no title first")
-            let properties = try #require(text.range(of: "## Properties"))
-            let swift = try #require(text.range(of: "\nSwift:"))
-            #expect(properties.lowerBound < swift.lowerBound,
-                    "\(component.name) page puts Swift before its Properties")
+            let slug = String(parts[2].dropLast(3))
+            let layerReadme = try String(contentsOf: Self.sourcesRoot.appendingPathComponent("design-system/\(parts[1])/README.md"), encoding: .utf8)
+            let generated = layerReadme.components(separatedBy: "\n").first { $0.hasPrefix("- [`\(slug).md`](") }
+            let line = try #require(generated, "\(component.name) generated folder list has no entry for \(slug).md")
+            let fileName = (component.file as NSString).lastPathComponent
+            #expect(line.contains("(`\(type)`) in `\(fileName)`"),
+                    "\(component.name) generated folder list does not name \(type) in \(fileName): \(line)")
+            let swiftTypeRow = "| Swift type | `\(type)` |"
+            #expect(text.contains(swiftTypeRow),
+                    "\(component.name) page \(page) does not name its real Swift type \(type)")
+            let facts = try #require(text.range(of: swiftTypeRow))
+            let when = try #require(text.range(of: "\n## When to use it\n"))
+            let properties = try #require(text.range(of: "\n## Properties\n"))
+            #expect(facts.lowerBound < when.lowerBound,
+                    "\(component.name) page puts its Swift type after its hand-written sections")
+            #expect(when.lowerBound < properties.lowerBound,
+                    "\(component.name) page puts generated blocks before its hand-written sections")
+        }
+        // A token file or helper without a page has a README of its own in its component folder.
+        let fileManager = FileManager.default
+        for layer in ["atoms", "molecules", "organisms", "tokens"] {
+            let folder = Self.sourcesRoot.appendingPathComponent("design-system/\(layer)")
+            let names = try fileManager.contentsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".swift") }.sorted()
+            for name in names {
+                let file = "design-system/\(layer)/\(name)"
+                if manifest.components.contains(where: { $0.file == file }) { continue }
+                let stem = String(name.dropLast(".swift".count))
+                let readme = Self.repoApp.appendingPathComponent("design-system/components/\(layer)/\(stem)/README.md")
+                guard let own = try? String(contentsOf: readme, encoding: .utf8) else {
+                    #expect(Bool(false), "\(layer)/\(stem)/README.md is missing")
+                    continue
+                }
+                #expect((try? fileManager.destinationOfSymbolicLink(atPath: readme.path)) == nil,
+                        "\(layer)/\(stem)/README.md is a link, not its own README")
+                #expect(own.hasPrefix("# "), "\(layer)/\(stem)/README.md has no title first")
+            }
+        }
+    }
+
+    @Test("every part folder README is a real file, and the page beside the Swift file leads to it")
+    func partFolderReadmesAreRealFiles() throws {
+        let fileManager = FileManager.default
+        let manifest = try Self.manifest()
+        for component in manifest.components {
+            let page = try #require(component.page)
+            let parts = page.split(separator: "/")
+            guard parts.count == 3, parts[2].hasSuffix(".md") else { continue }
+            let slug = String(parts[2].dropLast(3))
+            let readme = Self.repoApp.appendingPathComponent("design-system/components/\(parts[1])/\(slug)/README.md")
+            let text = try String(contentsOf: readme, encoding: .utf8)
+            #expect((try? fileManager.destinationOfSymbolicLink(atPath: readme.path)) == nil,
+                    "\(component.name) folder README is a link, not a real file")
+            #expect(text.hasPrefix("# "), "\(component.name) folder README has no title first")
+            let beside = Self.sourcesRoot.appendingPathComponent(page)
+            #expect(beside.resolvingSymlinksInPath().path == readme.resolvingSymlinksInPath().path,
+                    "\(page) does not lead to the README in the design system folder")
+        }
+    }
+
+    @Test("every token README is a real file and copies no token value")
+    func tokenReadmesAreRealFiles() throws {
+        let fileManager = FileManager.default
+        let tokens = Self.repoApp.appendingPathComponent("design-system/components/tokens")
+        let enumerator = try #require(fileManager.enumerator(at: tokens, includingPropertiesForKeys: nil))
+        while let url = enumerator.nextObject() as? URL {
+            guard url.lastPathComponent == "README.md" else { continue }
+            #expect((try? fileManager.destinationOfSymbolicLink(atPath: url.path)) == nil,
+                    "\(url.path) is a link, not a real README")
+            let text = try String(contentsOf: url, encoding: .utf8)
+            #expect(text.range(of: "#[0-9A-Fa-f]{6}", options: .regularExpression) == nil,
+                    "\(url.lastPathComponent) in \(url.deletingLastPathComponent().lastPathComponent) writes a token value by hand")
         }
     }
 

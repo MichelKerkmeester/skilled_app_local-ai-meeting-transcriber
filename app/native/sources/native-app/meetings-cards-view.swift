@@ -88,7 +88,7 @@ struct MeetingsCardsGrid: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Meetings")
+        .accessibilityLabel(MeetingsCopy.Shared.meetings)
     }
 
     private func lines(_ group: MeetingsReadingLayout.Group, columns: Int) -> [[FolderMeetingRow]] {

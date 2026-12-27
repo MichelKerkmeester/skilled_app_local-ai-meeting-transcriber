@@ -720,7 +720,8 @@ struct DesignReviewExperimentalTests {
         #expect(DictionarySuggestionCopy.accessibilityValue(isOn: false) == "Off")
         #expect(DictionarySuggestionCopy.hint.contains("correction"))
         let view = try Self.source("dictionary-view.swift")
-        #expect(view.contains("\"Turn suggestions on\""))
+        let copy = try Self.source("dictionary-copy.swift")
+        #expect(copy.contains("\"Turn suggestions on\""))
         #expect(view.contains("handleDictionaryCorrectionPromptsToggle(!suggestionsOn)"))
         #expect(view.contains("\"near-matches\""))
     }

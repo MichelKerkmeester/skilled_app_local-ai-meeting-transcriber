@@ -551,6 +551,25 @@ enum MeetingCopy {
         static func deletePresetTitle(_ name: String) -> String { "Delete \"\(name)\"?" }
     }
 
+    /// The words of the finished transcript page: its turns, find bar and speaker filter.
+    enum Transcript {
+        static let noTranscriptAvailable = "No transcript available"
+        static let noMatches = "No matches"
+        static let copy = "Copy"
+        static let findInTranscript = "Find in transcript"
+        static let previousMatch = "Previous match"
+        static let nextMatch = "Next match"
+        static let speaker = "Speaker"
+        static let allSpeakers = "All speakers"
+        static let showAllSpeakers = "Show all speakers"
+        static let resumeFollowing = "Resume following the transcript"
+
+        static func counterLabel(index: Int?, count: Int) -> String {
+            guard count > 0 else { return noMatches }
+            return "\((index ?? 0) + 1) of \(count)"
+        }
+    }
+
     /// Words every part of the meeting pages uses with one meaning.
     enum Shared {
         static let cancel = "Cancel"

@@ -163,12 +163,17 @@ The one-line keyboard list item, the taller setup row and the display-only row.
 - A marked title too long is cut before marking. The ellipsis is never marked and visible letters keep their mark.
 - VoiceOver reads the whole title.
 
-### Columns and meters
+### Date and time columns
 
 - A `.date` column is as wide as `28.12.2026` or `Yesterday`, so dates line up and none is cut.
+- A `.dateTime` column holds a day and its clock time in one value, such as `28.12.2026 16:45`.
+- Its fixed width comes from the widest full date before every clock the region shows. Meeting rows fill it from `listDateTime`.
 - Numeric list dates use `listDate`, or `listDateTime` where date and clock share a value.
 - Today and Yesterday stay words where the list uses relative forms.
 - A `.time` column takes the widest localized short clock as its minimum width.
+
+### Other columns and meters
+
 - A `.length` column takes `10:59:00` as its minimum width.
 - Longer values grow and an empty value keeps the column's place.
 - A `.matchCount` column has fixed width measured from `99 matches`.

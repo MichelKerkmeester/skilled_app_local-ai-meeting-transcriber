@@ -355,7 +355,10 @@ extension PeopleTableTests {
             .appendingPathComponent("sources/native-app/people-table.swift")
         let source = try String(contentsOf: file, encoding: .utf8)
         #expect(!source.contains("symbol: \"calendar\""))
-        #expect(source.contains(".accessibilityLabel(\"Meeting \\(voice.meetingTitle)\")"))
+        #expect(source.contains(".accessibilityLabel(PeopleCopy.Table.meeting(voice.meetingTitle))"))
+        let copyFile = file.deletingLastPathComponent().appendingPathComponent("people-copy.swift")
+        let copy = try String(contentsOf: copyFile, encoding: .utf8)
+        #expect(copy.contains("\"Meeting \\(title)\""))
     }
 
     @Test("An unnamed voice keeps its name and Play in the narrowest table")

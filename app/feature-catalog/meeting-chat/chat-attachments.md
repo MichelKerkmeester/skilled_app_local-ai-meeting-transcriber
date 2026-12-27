@@ -15,13 +15,13 @@ version: 1.0.0.0
 
 The composer attaches images, PDFs, Markdown and text files to a question and keeps each original file in place.
 
-A user picks the files with Attach files in the composer's plus menu. The app stores a reference to each file on disk, not a copy.
+A user picks the files with Attach files in the composer's plus menu or with the Attach button in the Chat page composer tool row. The app stores a reference to each file on disk, not a copy.
 
 ---
 
 ## 2. HOW IT WORKS
 
-The plus menu's Attach files item opens a file importer limited to `ChatFileReader.supportedContentTypes`, which covers images, PDF, plain text and Markdown. `ChatFileReader.references` records a bookmark, a content digest, the kind and the byte count for each file, and a second selection of the same bytes fills one slot only. The composer shows a chip per file with its name, kind and size, plus a thumbnail for an image or a PDF, and it shows "Checking attachments…" while the list is prepared.
+The plus menu's Attach files item and the page Attach button open a file importer limited to `ChatFileReader.supportedContentTypes`, which covers images, PDF, plain text and Markdown. `ChatFileReader.references` records a bookmark, a content digest, the kind and the byte count for each file, and a second selection of the same bytes fills one slot only. The composer shows a chip per file with its name, kind and size, plus a thumbnail for an image or a PDF, and it shows "Checking attachments…" while the list is prepared.
 
 The limits sit in `ChatFileReader`: `maximumFiles` files with the image count bounded in `validateLimits`, `maximumFileBytes` for one file, `maximumTotalBytes` in total and `maximumContextCharacters` of text. Before a send, `withOriginal` reads the file again and compares the digest, so a changed file reports `ChatFileError.changed` and a file that is gone or cannot be read reports `ChatFileError.unavailable`.
 

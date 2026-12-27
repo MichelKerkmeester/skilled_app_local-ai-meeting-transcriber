@@ -75,6 +75,26 @@ enum PeopleCopy {
         static func detailsContext(_ name: String) -> String { "\(name) · Details" }
     }
 
+    /// The words of the People table cells and rows.
+    enum Table {
+        static let name = "Name"
+        static let email = "Email"
+        static let openMeetingToName = "Open meeting to name"
+        static let oneMeeting = "1 meeting"
+
+        static func source(_ source: String) -> String { "Source \(source)" }
+        static func lastMet(_ date: String) -> String { "Last met \(date)" }
+        static func jobTitleAndCompany(_ subtitle: String) -> String { "Job title and company \(subtitle)" }
+        static func contactsNameHelp(_ name: String) -> String { "\(name). This name comes from Contacts." }
+        static func renameHelp(_ name: String, note: String) -> String { "\(name). \(note)" }
+        static func contactsNameLabel(_ name: String) -> String { "\(name), name from Contacts" }
+        static func emailLabel(_ address: String) -> String { "Email \(address)" }
+        static func fieldError(field: String, message: String) -> String { "\(field) error: \(message)" }
+        static func playSampleOf(_ label: String) -> String { "Play sample of \(label)" }
+        static func stopSampleOf(_ label: String) -> String { "Stop sample of \(label)" }
+        static func meeting(_ title: String) -> String { "Meeting \(title)" }
+    }
+
     enum Dialog {
         static let contactNameDefault = "This name"
         static let forgetVoiceDefaultName = "this person"

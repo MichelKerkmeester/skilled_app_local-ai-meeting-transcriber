@@ -514,6 +514,7 @@ struct PageCopyTests {
         #expect(ChatCopy.Common.cancel == "Cancel")
         #expect(ChatCopy.Common.delete == "Delete")
         #expect(ChatCopy.Common.save == "Save")
+        #expect(ChatCopy.Common.ok == "OK")
     }
 
     @Test("the dictionary suggestion card says its question and buttons in plain words")
@@ -1064,5 +1065,502 @@ struct PageCopyTests {
             == "The unsaved template draft could not be written. It stays in memory and the app will try again with the next change.")
         #expect(keeper.writeFailed.contains("stays in memory"))
         #expect(keeper.blockedCurrentSuffix.contains("current draft could not be written"))
+    }
+
+    @Test("the People table says its field labels, VoiceOver lines and row actions in plain words")
+    func peopleTableWords() {
+        let table = PeopleCopy.Table.self
+        #expect([table.name, table.email, table.openMeetingToName, table.oneMeeting]
+            == ["Name", "Email", "Open meeting to name", "1 meeting"])
+        #expect(PeopleCopy.Panel.notMeasuredDash == "–")
+        #expect(table.source("Contacts") == "Source Contacts")
+        #expect(table.lastMet("Today") == "Last met Today")
+        #expect(table.jobTitleAndCompany("Product lead, Acme") == "Job title and company Product lead, Acme")
+        #expect(table.contactsNameHelp("Jordan Lee") == "Jordan Lee. This name comes from Contacts.")
+        #expect(table.renameHelp("Jordan Lee", note: "Speaker names in every meeting follow the new name.")
+            == "Jordan Lee. Speaker names in every meeting follow the new name.")
+        #expect(table.contactsNameLabel("Jordan Lee") == "Jordan Lee, name from Contacts")
+        #expect(table.emailLabel("jordan@example.com") == "Email jordan@example.com")
+        #expect(table.fieldError(field: "Name", message: "A name is needed.") == "Name error: A name is needed.")
+        #expect(table.playSampleOf("Jordan Lee") == "Play sample of Jordan Lee")
+        #expect(table.stopSampleOf("Jordan Lee") == "Stop sample of Jordan Lee")
+        #expect(table.meeting("Budget review") == "Meeting Budget review")
+        #expect([PeopleCopy.List.rename, PeopleCopy.List.playSample, PeopleCopy.List.stopSample]
+            == ["Rename", "Play sample", "Stop sample"])
+        #expect([PeopleCopy.Panel.playVoiceSample, PeopleCopy.Panel.stopVoiceSample]
+            == ["Play the voice sample", "Stop the voice sample"])
+        #expect(PeopleListLogic.count(1, PeopleCopy.Panel.meetingWord) == "1 meeting")
+        #expect(PeopleListLogic.count(12, PeopleCopy.Panel.meetingWord) == "12 meetings")
+    }
+
+    @Test("the Dictionary suggestions row and empty page keep their plain words")
+    func dictionarySuggestionAndEmptyWords() {
+        #expect(DictionarySuggestionCopy.label == "Dictionary suggestions")
+        #expect(DictionarySuggestionCopy.description == "Suggest corrections for words that dictation gets wrong.")
+        #expect(DictionarySuggestionCopy.hint
+            == "Briefly reads focused app text after dictation to detect corrections.")
+        #expect(DictionarySuggestionCopy.accessibilityValue(isOn: true) == "On")
+        #expect(DictionarySuggestionCopy.accessibilityValue(isOn: false) == "Off")
+        #expect([DictionaryEmptyCopy.title, DictionaryEmptyCopy.detail, DictionaryEmptyCopy.addTitle,
+                 DictionaryEmptyCopy.importTitle]
+            == ["No custom words yet", "Add a name or phrase to improve local transcription.", "Add word",
+                "Import dictionary…"])
+    }
+
+    @Test("the Dictionary page chrome keeps its plain words")
+    func dictionaryPageWords() {
+        let page = DictionaryPageCopy.Page.self
+        #expect([page.title, page.viewLabel, page.searchLabel, page.searchShortPlaceholder]
+            == ["Dictionary", "Dictionary view", "Search words and replacements", "Search"])
+        #expect([page.importing, page.exporting] == ["Importing…", "Exporting…"])
+        #expect(page.sortBy("Name") == "Sort by Name")
+        #expect(page.sortedAnnouncement("Name") == "Sorted by Name")
+        #expect(page.selectedCount(3) == "3 selected")
+        #expect(page.importPanelTitle(app: "Skilled Transcriber") == "Import Skilled Transcriber Dictionary")
+        #expect(page.exportPanelTitle(app: "Skilled Transcriber") == "Export Skilled Transcriber Dictionary")
+        #expect([page.importPanelMessage, page.importPrompt, page.exportPrompt]
+            == ["Choose a JSON dictionary file", "Import", "Export"])
+        #expect(DictionaryPageCopy.WordDetail.category == "Category")
+        #expect([DictionaryPageCopy.ok, DictionaryPageCopy.delete] == ["OK", "Delete"])
+    }
+
+    @Test("the Dictionary Actions panel and its toasts keep their plain words")
+    func dictionaryActionAndToastWords() {
+        let actions = DictionaryPageCopy.Actions.self
+        #expect([actions.customMatch, actions.editWord, actions.duplicate, actions.select, actions.deselect,
+                 actions.deleteWord]
+            == ["Custom match…", "Edit word", "Duplicate", "Select", "Deselect", "Delete word…"])
+        #expect([actions.clearSelection, actions.newTag, actions.allTags, actions.show, actions.threshold,
+                 actions.sort, actions.selectAllShownWords, actions.exportDictionary, actions.review,
+                 actions.clear, actions.deleteAction, actions.typeAWordFirst]
+            == ["Clear selection", "New tag…", "All tags", "Show", "Threshold", "Sort",
+                "Select all shown words", "Export dictionary…", "Review", "Clear", "Delete…", "Type a word first"])
+        #expect(actions.selectWord("Fen-Karu") == "Select Fen-Karu")
+        #expect(actions.deselectWord("Fen-Karu") == "Deselect Fen-Karu")
+        #expect(actions.saved("Fen-Karu") == "Saved Fen-Karu")
+        #expect(actions.added("Fen-Karu") == "Added Fen-Karu")
+        #expect(actions.thresholdSet("Default", "85%") == "Threshold set to Default, 85%")
+        #expect(actions.tagged(1, "Team") == "Tagged 1 word Team")
+        #expect(actions.tagged(3, "Team") == "Tagged 3 words Team")
+        #expect(actions.deletedWords(1) == "Word deleted")
+        #expect(actions.deletedWords(3) == "3 words deleted")
+        #expect(DictionaryPageCopy.List.bulkDeleteAction(1) == "Delete 1 word…")
+        #expect(DictionaryPageCopy.List.bulkDeleteAction(3) == "Delete 3 words…")
+        #expect(DictionaryReviewCopy.turnSuggestionsOn == "Turn suggestions on")
+        #expect(DictionaryReviewCopy.turnSuggestionsOff == "Turn suggestions off")
+        #expect(DictionaryReviewCopy.turnNearMatchesOn == "Turn near matches on")
+        #expect(DictionaryReviewCopy.turnNearMatchesOff == "Turn near matches off")
+    }
+
+    @Test("the Dictionary row, match panel and dialogs keep their plain words")
+    func dictionaryRowMatchAndDialogWords() {
+        let row = DictionaryPageCopy.Row.self
+        #expect([row.noTags, row.marked, row.focused, row.moreActions, row.newWordHeardAs, row.writeAs,
+                 row.newWordWriteAs, DictionaryReviewCopy.newWord]
+            == ["No tags", "Marked", "Focused", "More actions", "New word, heard as", "Write as",
+                "New word, write as", "New word"])
+        let match = DictionaryPageCopy.Match.self
+        #expect([match.percentPlaceholder, match.percentLabel, match.percentSign, match.sliderLabel]
+            == ["85", "Threshold percent", "%", "Matching threshold"])
+        #expect(match.thresholdTitle == "Match threshold")
+        #expect(match.panelHelp
+            == "Match is how close the heard word must sound before Write as replaces it. The arrow keys step by one on the Match cell.")
+        #expect(match.help(percent: "85%", band: "Default")
+            == "85%, Default. Match is how close the heard word must sound before Write as replaces it.")
+        #expect(match.accessibilityLabel("85%", "Default") == "Match 85%, Default")
+        #expect(DictionaryPageCopy.Dialogs.enableAccessibilityTitle == "Enable Accessibility?")
+        #expect(DictionaryPageCopy.Dialogs.enable == "Enable")
+        #expect(DictionaryPageCopy.Dialogs.enableAccessibilityMessage(app: "Skilled Transcriber")
+            == "Dictionary suggestions briefly read focused app text via Accessibility after dictation. Grant access, then relaunch Skilled Transcriber to turn suggestions on.")
+        #expect(DictionaryPageCopy.List.tagsFor("Fen-Karu") == "Tags for Fen-Karu")
+        #expect(DictionaryPageCopy.WordDetail.tags("Team") == "Tags Team")
+    }
+
+    @Test("the Manage skills sheet keeps its plain words")
+    func chatSkillsManagerWords() {
+        let copy = ChatCopy.SkillsManager.self
+        #expect([copy.importSkill, copy.newSkill, copy.done, copy.inMenu]
+            == ["Import SKILL.md…", "New skill", "Done", "In menu"])
+        #expect(copy.inMenuLabel("Hiring") == "In menu, Hiring")
+        #expect(copy.handleHelp == "Drag to reorder. Option-Command-Up and Down move the selected skill.")
+        #expect([copy.shownInMenu, copy.hiddenFromMenu, copy.hideFromMenu, copy.showInMenu, copy.moveUp, copy.moveDown]
+            == ["Shown in menu", "Hidden from menu", "Hide from menu", "Show in menu", "Move up", "Move down"])
+        #expect([copy.reads, copy.alsoUsedFor, copy.tag, copy.instructions, copy.readOnly]
+            == ["Reads", "Also used for", "Tag", "Instructions", "Read only"])
+        #expect(copy.instructionsUnreadable == "These instructions could not be read.")
+        #expect(copy.noSkillSelected == "No skill selected")
+        #expect([copy.edit, copy.duplicate, copy.duplicateToEdit, copy.openInTemplates, copy.deleteAction,
+                 copy.reviewSkill]
+            == ["Edit…", "Duplicate…", "Duplicate to edit…", "Open in Templates", "Delete…", "Review skill"])
+        #expect(copy.deleteTitle("Hiring") == "Delete “Hiring”?")
+        #expect(copy.deleteTemplateMessage
+            == "It is also a meeting template, so it is removed from the template picker too. Meetings already summarized keep their notes.")
+    }
+
+    // MARK: Meetings
+
+    @Test("the Import from Granola sheet says its states in plain words")
+    func granolaImportWords() {
+        let copy = MeetingsCopy.GranolaImportCopy.self
+        #expect([MeetingsCopy.Shared.cancel, MeetingsCopy.Shared.delete, copy.done,
+                 copy.chooseDifferentFiles, copy.chooseExport]
+            == ["Cancel", "Delete", "Done", "Choose different files…", "Choose ZIP or CSV…"])
+        #expect(copy.importFinished == "Import finished")
+        #expect(copy.subtitle(recordCount: 1, hasReport: false)
+            == "1 meeting found. Check the list, then import.")
+        #expect(copy.subtitle(recordCount: 12, hasReport: false)
+            == "12 meetings found. Check the list, then import.")
+        #expect(copy.subtitle(recordCount: 0, hasReport: false)
+            == "Already have an export? Choose your files below to preview the meetings.")
+        #expect(copy.subtitle(recordCount: 12, hasReport: true) == "Import finished")
+        #expect(copy.result(imported: 0) == "These meetings are already in \(AppIdentity.displayName).")
+        #expect(copy.result(imported: 1) == "1 meeting imported.")
+        #expect(copy.result(imported: 3) == "3 meetings imported.")
+        #expect(copy.importRecords(1) == "Import 1 meeting")
+        #expect(copy.importRecords(3) == "Import 3 meetings")
+        #expect([copy.title, copy.previewHeading, copy.previewLimit, copy.processingExport,
+                 copy.privacyNote, copy.exportAccessibility, copy.untitledDocument]
+            == ["Import from Granola", "Preview", "Previewing the first 50 meetings",
+                "Processing export…", "Imported meetings stay on this Mac",
+                "How to export from Granola in three steps", "Untitled document"])
+        #expect(copy.exportOpenTitle == "Open your workspace in Granola")
+        #expect(copy.exportOpenDetail == "From the workspace menu, go to Settings → Profile.")
+        #expect(copy.exportRequestTitle == "Request an export")
+        #expect(copy.exportRequestDetail == "Under Export historical data, choose Generate CSV.")
+        #expect(copy.exportSelectTitle == "Select your workspaces")
+        #expect(copy.exportSelectDetail == "Choose Generate CSV again to confirm, then wait for the export.")
+        #expect(copy.createdLine("14:34", "Team") == "Created 14:34 · Team")
+        #expect(copy.nothingImported("The file is unreadable.") == "Nothing was imported. The file is unreadable.")
+    }
+
+    @Test("the Meetings dialogs ask their questions and toasts in plain words")
+    func meetingsDialogWords() {
+        let copy = MeetingsCopy.Alerts.self
+        #expect([copy.deleteFolderQuestion, copy.renameMeetingQuestion, copy.meetingTitlePlaceholder,
+                 copy.rename, copy.newFolderQuestion, copy.folderNamePlaceholder, copy.create,
+                 copy.newFolderMessage]
+            == ["Delete folder?", "Rename meeting", "Meeting title", "Rename",
+                "New folder", "Folder name", "Create",
+                "Create a new folder and move this meeting into it."])
+        #expect(copy.deleteFolderMessage("Team") == "Delete Team? Its meetings move to Unfiled. Subfolders are kept.")
+        #expect(copy.renamedToast("Standup") == "Renamed to Standup")
+        #expect(copy.deletedToast("Standup") == "Deleted Standup")
+    }
+
+    @Test("the Meetings bar names its view switch and filters in plain words")
+    func meetingsControlWords() {
+        let copy = MeetingsCopy.Controls.self
+        #expect([copy.view, copy.viewSwitchHelp, copy.filterMeetings, copy.filterMeetingsHelp, copy.filter]
+            == ["View", "View: desk, cards or timeline (⌃⌘4, ⌃⌘5, ⌃⌘6)", "Filter meetings",
+                "Sort and choose which meetings to show", "Filter"])
+        #expect(copy.removeFilter("Team") == "Remove filter Team")
+        #expect(copy.removeFilter("Avery Quinn") == "Remove filter Avery Quinn")
+        #expect(copy.removeFilter("Last week") == "Remove filter Last week")
+    }
+
+    @Test("the Meetings reading area and its copy button keep their plain words")
+    func meetingsReadingWords() {
+        let copy = MeetingsCopy.Reading.self
+        #expect([copy.summary, copy.decisions, copy.actionItems, copy.noNotesYet, copy.details, copy.copied]
+            == ["Summary", "Decisions", "Action items", "No notes yet.", "Details", "Copied"])
+        #expect(copy.copySummaryHelp("Copy notes", shortcut: "⇧⌘C") == "Copy notes (⇧⌘C)")
+        #expect(MeetingsCopy.Shared.openCount(2) == "2 open")
+        #expect(MeetingsCopy.Shared.meetings == "Meetings")
+    }
+
+    @Test("the Today line names the next meeting and its capture mode in plain words")
+    func todayLineWords() {
+        let copy = MeetingsCopy.TodayLine.self
+        #expect(copy.upcomingRange("14:00", "14:30") == "Up next · 14:00 to 14:30")
+        #expect(copy.upcomingStart("14:00") == "Up next · 14:00")
+        #expect(copy.upNextLabel("14:00") == "Up next, 14:00")
+        #expect(copy.moreToday(2) == "2 more today")
+        #expect(MeetingsCopy.Shared.plusCount(2) == "+2")
+        #expect(copy.joinHelp("Join only", shortcut: "⌘T") == "Join only (⌘T)")
+        #expect(FolderBrowserTodayLine.captureTitle(.call) == "Capture mode, Live meeting")
+        #expect(FolderBrowserTodayLine.captureTitle(.inPerson) == "Capture mode, In person")
+        #expect(copy.chooseHowCaptured == "Choose how the next meeting is captured")
+        #expect(copy.captureHelp("Capture mode, Live meeting")
+            == "Capture mode, Live meeting. Choose how the next meeting is captured")
+    }
+
+    @Test("the Today band names its cards, counts and empty states in plain words")
+    func todayOverviewWords() {
+        let copy = MeetingsCopy.TodayOverview.self
+        #expect([MeetingsCopy.Shared.today, MeetingsCopy.Shared.calendar, copy.recording, copy.comingUp,
+                 copy.notesReady, copy.processing, copy.noteStatus, copy.failed, copy.interrupted,
+                 copy.nextPrefix, copy.next, copy.stop, copy.stopRecording, copy.noMeetings,
+                 copy.addToMeetings, copy.openMeeting, copy.earlierHours, copy.laterHours,
+                 copy.todayStripHeight, copy.selectSentence, copy.searchModelsPlaceholder, copy.searchModels,
+                 copy.noMatchingModels]
+            == ["Today", "Calendar", "Recording", "Coming up", "Notes ready", "Processing", "Note", "Failed",
+                "Interrupted", "Next: ", "Next", "Stop", "Stop recording", "No meetings", "Add to meetings",
+                "Open meeting", "Earlier hours", "Later hours", "Today strip height",
+                "Select a meeting to see it below", "Search models…", "Search models", "No matching models"])
+        #expect(copy.nothingTodayYet == "Nothing today yet")
+        #expect(copy.nothingRecordedToday == "Nothing recorded today")
+        #expect(copy.noMoreMeetingsToday == "No more meetings today")
+        #expect(copy.recordedCount(1) == "1 recorded")
+        #expect(copy.liveCount(1) == "1 live")
+        #expect(copy.interruptedCount(1) == "1 interrupted")
+        #expect(copy.upcomingCount(1) == "1 to come")
+        #expect(copy.upcomingCount(2) == "2 to come")
+        #expect(copy.upcomingCount(3) == "3 to come")
+        #expect(copy.recordedCount(2) == "2 recorded")
+        #expect([copy.recordedCount(1), copy.upcomingCount(1)].joined(separator: " · ")
+            == "1 recorded · 1 to come")
+        #expect([copy.recordedCount(1), copy.noMoreMeetingsToday].joined(separator: " · ")
+            == "1 recorded · No more meetings today")
+        #expect(copy.nextPrefix + "Partner intro" + copy.tomorrowTime("") == "Next: Partner intro, tomorrow ")
+        #expect(copy.nextPrefix + "Tomorrow intro" + copy.tomorrowTime("") == "Next: Tomorrow intro, tomorrow ")
+        #expect(TodayOverviewLogic.countLine(recorded: 2, live: 1, upcoming: 2) == "2 recorded · 1 live · 2 to come")
+        #expect(TodayOverviewLogic.countLine(recorded: 1, live: 0, upcoming: 2, interrupted: 1)
+            == "1 recorded · 1 interrupted · 2 to come")
+        #expect(TodayOverviewLogic.countLine(recorded: 0, live: 0, upcoming: 0) == "No meetings")
+        #expect(TodayOverviewLogic.statusLabel(for: .completed) == "Notes ready")
+        #expect(TodayOverviewLogic.statusLabel(for: .processing) == "Processing")
+        #expect(TodayOverviewLogic.statusLabel(for: .recording) == "Recording")
+        #expect(TodayOverviewLogic.statusLabel(for: .noteOnly) == "Note")
+        #expect(TodayOverviewLogic.statusLabel(for: .failed) == "Failed")
+        let now = Date()
+        let live = TodayCard(id: .meeting(1), kind: .live, title: "Standup", start: now, end: now)
+        let upcoming = TodayCard(id: .event("e1"), kind: .upcoming, title: "Review", start: now, end: now)
+        #expect(live.statusLabel == "Recording")
+        #expect(upcoming.statusLabel == "Coming up")
+        #expect(TodayEventPrimary.addToMeetings.label == "Add to meetings")
+        #expect(copy.moreAtTime(2) == "2 more at this time")
+        #expect(copy.liveTime("15:00") == "live 15:00")
+        #expect(copy.pausedTime("14:00", "15:00") == "14:00 · 15:00")
+        #expect(copy.liveClockTime("14:00", "15:00") == "14:00 · live 15:00")
+        #expect(copy.recordedTime("14:00", "25m") == "14:00 · 25m")
+        #expect(copy.timeRange("14:00", "14:30") == "14:00 to 14:30")
+        #expect(copy.calendarHelp("⌘K") == "Calendar (⌘K)")
+        #expect(copy.tomorrowTime("9:30") == ", tomorrow 9:30")
+        #expect(copy.laterTime("Fri", "9:30") == ", Fri 9:30")
+        #expect(copy.hourLabel(14) == "14:00")
+        #expect(copy.joinCommandHelp("Join & transcribe") == "Join & transcribe (Command-T)")
+        #expect(copy.calendarAccessNotGiven == "Calendar access has not been given")
+        #expect(copy.allowAccess == "Allow access")
+        #expect(copy.calendarAccessAddOnly == "Calendar access only allows adding events")
+        #expect(copy.calendarAccessOff == "Calendar access is off")
+        #expect(copy.openSystemSettings == "Open System Settings")
+        #expect(copy.hideAccessNotice == "Hide. Settings, Meetings turns it back on")
+        #expect(CalendarAccessSnapshot(status: .notDetermined, accountReadable: false).notice
+            == CalendarAccessNotice(message: "Calendar access has not been given", action: "Allow access"))
+        #expect(CalendarAccessSnapshot(status: .writeOnly, accountReadable: false).notice
+            == CalendarAccessNotice(message: "Calendar access only allows adding events",
+                                    action: "Open System Settings"))
+        #expect(CalendarAccessSnapshot(status: .denied, accountReadable: false).notice
+            == CalendarAccessNotice(message: "Calendar access is off", action: "Open System Settings"))
+        let empty = TodayOverviewLogic.overview(meetings: [], upcoming: [], now: now, calendar: .current)
+        #expect(empty.emptyLine == "Nothing today yet")
+        #expect(empty.statusLine(calendar: CalendarAccessSnapshot(status: .denied, accountReadable: false))
+            == "Nothing recorded today")
+        let start = ISO8601DateFormatter().string(from: now.addingTimeInterval(-600))
+        let done = MeetingRecord(id: 1, title: "Standup", startTime: start, durationSeconds: 300,
+                                 rawTranscript: "", formattedNotes: "", wordCount: 0,
+                                 folderID: nil, status: .completed)
+        let today = TodayOverviewLogic.overview(meetings: [done], upcoming: [], now: now, calendar: .current)
+        #expect(today.closingLine(calendar: CalendarAccessSnapshot(status: .fullAccess, accountReadable: false))
+            == "No more meetings today")
+        #expect(TodayNextLine(title: "Standup", time: ", tomorrow 9:30").line == "Next: Standup, tomorrow 9:30")
+    }
+
+    @Test("the transcript page and its find bar keep their plain words")
+    func transcriptPageWords() {
+        let copy = MeetingCopy.Transcript.self
+        #expect([copy.noTranscriptAvailable, copy.noMatches, copy.copy, copy.findInTranscript]
+            == ["No transcript available", "No matches", "Copy", "Find in transcript"])
+        #expect([copy.previousMatch, copy.nextMatch, copy.speaker, copy.allSpeakers,
+                 copy.showAllSpeakers, copy.resumeFollowing]
+            == ["Previous match", "Next match", "Speaker", "All speakers",
+                "Show all speakers", "Resume following the transcript"])
+    }
+
+    @Test("the counter names the position in the match list")
+    func transcriptCounterWords() {
+        #expect(TranscriptFind.counterLabel(index: nil, count: 0) == "No matches")
+        #expect(TranscriptFind.counterLabel(index: nil, count: 12) == "1 of 12")
+        #expect(TranscriptFind.counterLabel(index: 2, count: 12) == "3 of 12")
+        #expect(MeetingCopy.Transcript.counterLabel(index: nil, count: 0) == "No matches")
+        #expect(MeetingCopy.Transcript.counterLabel(index: nil, count: 12) == "1 of 12")
+        #expect(MeetingCopy.Transcript.counterLabel(index: 2, count: 12) == "3 of 12")
+    }
+
+    @Test("the Insights period choices and chart switch keep their plain words")
+    func insightsPeriodAndChartWords() {
+        #expect([InsightsCopy.Period.sevenDays, InsightsCopy.Period.thirtyDays, InsightsCopy.Period.ninetyDays,
+                 InsightsCopy.Period.twelveMonths, InsightsCopy.Period.allTime]
+            == ["7 days", "30 days", "90 days", "12 months", "All time"])
+        let chart = InsightsCopy.Chart.self
+        #expect([chart.dictated, chart.meetings, chart.day, chart.week, chart.month, chart.word, chart.words,
+                 chart.meeting, chart.meetingPlural]
+            == ["Dictated", "Meetings", "day", "week", "month", "word", "words", "meeting", "meetings"])
+        #expect(chart.wordsPer(chart.day) == "Words dictated per day")
+        #expect(chart.wordsPer(chart.week) == "Words dictated per week")
+        #expect(chart.wordsPer(chart.month) == "Words dictated per month")
+        #expect(chart.meetingsPer(chart.week) == "Meetings recorded per week")
+        #expect(chart.paceLabel("week one", pace: 120) == "week one · 120 WPM")
+        #expect(chart.chartLabel("Words dictated per week") == "Words dictated per week chart")
+        #expect(chart.wordCount(1) == "1 word")
+        #expect(chart.wordCount(100) == "100 words")
+        #expect(chart.wordCount(24) == "24 words")
+        #expect(chart.activeDaysCaption(active: 24, total: 30) == "24 of 30 days active")
+        #expect(InsightsPageLogic.activeDaysCaption(active: 24, total: 30) == "24 of 30 days active")
+        #expect(InsightsPageLogic.sessionCaption(1) == "1 session")
+        #expect(chart.noActivityYet == "No activity yet")
+        #expect(chart.noDictationWords == "No dictation words in this period yet.")
+        #expect(chart.noMeetingsInPeriod == "No meetings in this period yet.")
+        #expect(chart.dailyActivity == "Daily activity")
+        #expect(chart.activityMetric == "Activity metric")
+        #expect(chart.periodTotals == "Period totals")
+        #expect(chart.clearSelection == "Clear selection")
+        #expect(chart.busiestDay == "Busiest day")
+        #expect(chart.busiestWeek == "Busiest week")
+        #expect(chart.busiestMonth == "Busiest month")
+        #expect(chart.firstDictationToday == "First dictation today")
+        #expect(chart.today == "today")
+        #expect(chart.firstDictationOn("17 Dec 2026") == "First dictation on 17 Dec 2026")
+        #expect(chart.dayWord("17 Dec 2026") == "on 17 Dec 2026")
+        #expect(chart.firstDictationTitle(destination: "Notes") == "Your first dictation is in Notes")
+        #expect(chart.firstDictationMessage(words: 24, dayText: chart.today)
+            == "You dictated 24 words today. Dictate again tomorrow to reach a two\u{2011}day streak.")
+        #expect(chart.firstDictationMessage(words: 24, dayText: chart.dayWord("17 Dec 2026"))
+            == "You dictated 24 words on 17 Dec 2026. Dictate again tomorrow to reach a two\u{2011}day streak.")
+        #expect("09.12.2026 · \(1320.formatted()) \(chart.words)" == "09.12.2026 · \(1320.formatted()) words")
+        #expect("05.12.2026 · 4 \(chart.meetingPlural)" == "05.12.2026 · 4 meetings")
+        #expect("09.12.2026 · 7 \(chart.words)" == "09.12.2026 · 7 words")
+        #expect("09.02.2026 – 15.02.2026 · 7 \(chart.words)" == "09.02.2026 – 15.02.2026 · 7 words")
+        #expect("29.12.2025 – 04.01.2026 · 7 \(chart.words)" == "29.12.2025 – 04.01.2026 · 7 words")
+        #expect("Feb · 7 \(chart.words)" == "Feb · 7 words")
+        #expect("Feb 2025 · 7 \(chart.words)" == "Feb 2025 · 7 words")
+        #expect(chart.paceValue(131) == "131 WPM")
+        #expect(chart.paceValue(138) == "138 WPM")
+    }
+
+    @Test("the Insights page bar, actions and states keep their plain words")
+    func insightsPageChromeWords() {
+        let page = InsightsCopy.Page.self
+        #expect([page.overview, page.timeRange, page.copySummary, page.saveImage]
+            == ["Overview", "Time range", "Copy summary", "Save image"])
+        #expect(page.saveImageHelp == "Save an image of your aggregate figures")
+        #expect(page.copySummaryHelp("⌘C") == "Copy your aggregate figures as text (⌘C)")
+        #expect([page.searchCardsPlaceholder, page.searchCardsLabel, page.cardsHelp]
+            == ["Search cards…", "Search cards", "Show, hide and arrange cards"])
+        #expect([page.refreshInsights, page.copyImage, page.askAboutActivity, page.openDictations, page.period]
+            == ["Refresh insights", "Copy image", "Ask about activity", "Open Dictations", "Period"])
+        #expect([page.searchActionsPlaceholder, page.searchActionsLabel]
+            == ["Search insights actions…", "Search insights actions"])
+        #expect([page.allStatsStayHere, page.updatingFigures, page.refreshingInsights]
+            == ["All stats stay on this Mac.", "Updating figures", "Refreshing local insights"])
+        #expect([page.couldNotRefresh, page.showingPreviousResults, page.noActivityDetail, page.showAllTime]
+            == ["Couldn't refresh", "Showing the previous results.",
+                "Dictate or record a meeting to see activity here.", "Show all time"])
+        #expect([page.allCardsHidden, page.noCardsToShow, page.useCardsDetail]
+            == ["All cards are hidden", "No cards to show in this period",
+                "Use Cards to choose which cards appear."])
+        #expect([page.couldNotLoadActivity, page.activityStillOnThisMac, page.loadingYourActivity]
+            == ["Couldn't load your activity", "Your meetings and dictations are still on this Mac.",
+                "Loading your activity"])
+        #expect(page.shareUnavailable == "No activity in this period to share. Choose a longer period.")
+        #expect([page.unfold, page.fold, page.showTheChart, page.hideTheChart]
+            == ["Unfold", "Fold", "Show the chart", "Hide the chart"])
+        #expect([page.copiedSummary, page.copiedImage, page.imageNotCopied, page.savedImage, page.imageNotSaved]
+            == ["Copied summary", "Copied image", "The image couldn't be copied", "Saved image",
+                "The image couldn't be saved"])
+        #expect(page.activityFileName(app: "Skilled Transcriber", label: "30 days")
+            == "Skilled Transcriber activity – 30 days.png")
+        #expect(page.customType(1) == "Custom type 1")
+    }
+
+    @Test("the Insights copied summary and totals keep their plain words")
+    func insightsSummaryAndTotalsWords() {
+        let page = InsightsCopy.Page.self
+        #expect(page.summaryRange("30 days") == "Insights for 30 days")
+        #expect(page.summaryWordsDictated("15,755", "184 sessions") == "Words dictated: 15,755 (184 sessions)")
+        #expect(page.summaryWordsTranscribed("48,360", "In meetings") == "Words transcribed: 48,360 (In meetings)")
+        #expect(page.summaryMeetings("24", "12h 40m recorded") == "Meetings: 24 (12h 40m recorded)")
+        #expect(page.summaryDictationPace(138) == "Dictation pace: 138 words per minute")
+        #expect(page.summaryCurrentStreak("6 days") == "Current streak: 6 days")
+        #expect(page.summaryAllTimeBest("12 days") == "All-time best: 12 days")
+        #expect(page.summaryDictationsByApp + "Notes 74, Mail 46" == "Dictations by app: Notes 74, Mail 46")
+        #expect(page.summaryMeetingsByType + "\(page.customType(1)) 1" == "Meetings by type: Custom type 1 1")
+        #expect(page.summaryAllTime(words: "58,412", transcribed: "174,620", meetings: "86", pace: 131)
+            == "All time: 58,412 words dictated, 174,620 words transcribed, 86 meetings, 131 WPM dictation pace")
+        let totals = InsightsCopy.Totals.self
+        #expect([totals.meetingWords, totals.transcribed, totals.wordsDictatedLower, totals.wordsTranscribedLower,
+                 totals.dictationPaceLower, totals.allTimeTotals]
+            == ["Meeting words", "Transcribed", "words dictated", "words transcribed", "dictation pace", "All time totals"])
+        #expect([totals.dictationCaption(1), totals.dictationCaption(184)] == ["1 dictation", "184 dictations"])
+        #expect(totals.quietPeriodTitle("30 days") == "No activity in these 30 days")
+        #expect(totals.quietPeriodMessage(meetings: 86, dictatedWords: 58_412)
+            == "You have 86 meetings and \(58_412.formatted()) dictated words in All time.")
+        #expect(totals.quietPeriodMessage(meetings: 1, dictatedWords: 1)
+            == "You have 1 meeting and 1 dictated words in All time.")
+    }
+
+    @Test("the Insights breakdown cards, words card and typing card keep their plain words")
+    func insightsBreakdownWords() {
+        let breakdown = InsightsCopy.Breakdown.self
+        #expect([breakdown.otherApps, breakdown.otherTypes, breakdown.otherModels, breakdown.showAllTypes,
+                 breakdown.showFewer, breakdown.showFewerRows, breakdown.showEveryRow]
+            == ["Other apps", "Other types", "Other models", "Show all types", "Show fewer",
+                "Show fewer rows", "Show every row"])
+        #expect(breakdown.endpointNotRecorded == "Endpoint not recorded")
+        #expect(breakdown.onDeviceRoute("custom") == "On-device · custom")
+        #expect(breakdown.onDeviceRoute("whisper") == "On-device · whisper")
+        #expect("OpenAI · " + breakdown.onDeviceRoute("whisper") == "OpenAI · On-device · whisper")
+        #expect("NVIDIA · " + breakdown.onDeviceRoute("fluidaudio") == "NVIDIA · On-device · fluidaudio")
+        #expect(breakdown.unrecordedModelNote(6)
+            == "Model not recorded for 6 earlier or synced sessions. New dictations on this Mac will appear here by model.")
+        #expect(breakdown.unrecordedModelNote(1)
+            == "Model not recorded for 1 earlier or synced session. New dictations on this Mac will appear here by model.")
+        #expect(breakdown.unrecordedModelNote(6).contains("Model not recorded"))
+        #expect([breakdown.wordsWrittenForYou, breakdown.suggestionsAccepted, breakdown.ofSuggestionsShown]
+            == ["Words written for you", "Suggestions accepted", "Of suggestions shown"])
+        #expect(breakdown.takenLastDays(14) == "Taken, last 14 days")
+        #expect([breakdown.dictationsByModel, breakdown.noDictationsYet, breakdown.dictateOnceForApps]
+            == ["Dictations by model", "No dictations yet", "Dictate once to see your apps here."])
+        #expect(breakdown.noCompletedMeetingsDetail
+            == "Finish a transcript to see meeting types and common words here.")
+        #expect([breakdown.mostUsedWords, breakdown.dictations, breakdown.noWordsInPeriod, breakdown.typingSuggestions]
+            == ["Most-used words", "Dictations", "No words to show for this period yet.", "Typing suggestions"])
+        #expect(breakdown.firstDictationRow(24) == "1 session · 24 words")
+        #expect([breakdown.meetingsCountPhrase(1), breakdown.meetingsCountPhrase(24)] == ["1 meeting", "24 meetings"])
+        #expect(breakdown.wordCountLabel(word: "lantern", count: 8) == "lantern, used 8 times")
+        #expect(breakdown.rankedMeterLabel("Notes", "38%") == "Notes meter, 38%")
+        #expect(breakdown.rankedRowHint(sessions: 1, percentage: "25%") == "1 session, 25%")
+        #expect(breakdown.rankedRowHint(sessions: 4, percentage: "50%") == "4 sessions, 50%")
+    }
+
+    @Test("the Curiosities card and the card editing controls keep their plain words")
+    func insightsCuriositiesAndCardEditingWords() {
+        let curiosities = InsightsCopy.Curiosities.self
+        #expect([curiosities.title, curiosities.expanded, curiosities.collapsed]
+            == ["Curiosities", "Expanded", "Collapsed"])
+        #expect(curiosities.metricTitle == "English words before a language switch")
+        #expect(curiosities.loading == "Loading curiosity…")
+        #expect(curiosities.noEligibleSwitches == "No eligible language switches recorded yet.")
+        #expect(curiosities.noEligibleSwitches.contains("No eligible language switches"))
+        #expect(curiosities.loadFailed == "Couldn't load this curiosity. Try again.")
+        #expect(curiosities.footerNote
+            == "Just for fun: the median English stretch in Bodhan Flex Mixed dictations during this period. Estimated on this Mac from the original transcript; Romanized switches may be missed.")
+
+        let editing = InsightsCopy.CardEditing.self
+        #expect([editing.cards, editing.noFiguresInThisPeriod, editing.undo, editing.redo, editing.history,
+                 editing.resetLayout, editing.moveEarlier, editing.moveLater, editing.hide]
+            == ["Cards", "No figures in this period", "Undo", "Redo", "History", "Reset layout",
+                "Move earlier", "Move later", "Hide"])
+        #expect(editing.dragHint
+            == "Drag the grip or heading, or use the arrow keys on the grip, to move this card.")
+        #expect(editing.cardLabel("Typing suggestions") == "Typing suggestions card")
+        #expect(editing.cardLabel("Who you meet with") == "Who you meet with card")
+        #expect(editing.cardLabel("Period totals") == "Period totals card")
+        #expect(editing.dragHelp("Daily activity") == "Drag Daily activity, or open card actions")
+        #expect(editing.reorderLabel("Period totals") == "Reorder Period totals")
+        #expect(editing.reorderLabel("Daily activity") == "Reorder Daily activity")
+        #expect(editing.hideLabel("Period totals") == "Hide Period totals")
+        #expect(editing.hideLabel("Daily activity") == "Hide Daily activity")
+        #expect(editing.hiddenCard("Period totals") == "Hidden Period totals")
     }
 }

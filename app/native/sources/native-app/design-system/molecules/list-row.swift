@@ -120,6 +120,9 @@ enum TranscriberListColumn: Hashable, Sendable {
     /// The date of a row, such as 25.12.2026, or the word that stands for a near day. One width
     /// holds both, so dates line up across rows and none is cut at the column's edge.
     case date
+    /// A day and its clock time in one value, such as 25.12.2026 9:53. One width holds every
+    /// value the region can show, so a meeting row taken alone says when the meeting was.
+    case dateTime
     /// A clock time.
     case time
     /// A recorded length, up to `longestLength`.
@@ -134,7 +137,7 @@ enum TranscriberListColumn: Hashable, Sendable {
     /// True for a column whose values never run past its samples, so it draws at one fixed width.
     var usesFixedWidth: Bool {
         switch self {
-        case .date, .matchCount: return true
+        case .date, .dateTime, .matchCount: return true
         case .time, .length: return false
         }
     }
@@ -152,6 +155,13 @@ enum TranscriberListColumn: Hashable, Sendable {
     /// Tabular figures make every date as wide as the next, so one date and the longest word do.
     static let dateSamples = ["28.12.2026", "Yesterday"]
 
+    /// The widest values the date and time column shows in `locale`: a full date before the
+    /// clock at the hours that can carry the widest hour or day period, and the longest word
+    /// for a near day before the same clocks.
+    static func dateTimeSamples(locale: Locale) -> [String] {
+        timeSamples(locale: locale).flatMap { ["28.12.2026 \($0)", "Yesterday \($0)"] }
+    }
+
     @MainActor private static var measured: [String: CGFloat] = [:]
 
     /// The column's width in points at the current zoom.
@@ -162,6 +172,7 @@ enum TranscriberListColumn: Hashable, Sendable {
         let samples: [String]
         switch self {
         case .date: samples = Self.dateSamples
+        case .dateTime: samples = Self.dateTimeSamples(locale: locale)
         case .time: samples = Self.timeSamples(locale: locale)
         case .length: samples = [Self.longestLength]
         case .matchCount: samples = [Self.longestMatchCount]
@@ -189,7 +200,7 @@ enum TranscriberListAccessory: Hashable {
     case folder(String)
     case text(String)
     /// A metadata value in a right-aligned trailing column, such as a result's date, a meeting's
-    /// time or its length. An empty value keeps the column's place.
+    /// day and time or its length. An empty value keeps the column's place.
     case column(String, TranscriberListColumn = .date)
     /// A small gray symbol, read to VoiceOver by its label.
     case symbol(String, label: String)

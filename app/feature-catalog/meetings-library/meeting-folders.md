@@ -41,9 +41,9 @@ The Meetings page shows every place in Desk, Cards or Timeline, described in [fo
 | `native/sources/native-app/controller.swift` | Handler | `createFolder`, `createSubfolder`, `moveMeeting` and `deleteFolder` call the store and refresh app state |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 1031: folderSections lists the folders a meeting can move to and offers a new folder |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 2628: placeActions lists a folder's open, subfolder, rename, top-level and delete actions |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 2408: sections groups a place's meetings by day, or by week and month inside a folder |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 2385: sections groups a place's meetings by day, or by week and month inside a folder |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 2641: managedFolder adds the rename field, the context menu, reordering and meeting drops to a folder row |
-| `native/sources/native-app/meetings-desk-view.swift` | View | line 192: TranscriberListSectionHeader draws one section header per date group |
+| `native/sources/native-app/meetings-desk-view.swift` | View | line 201: TranscriberListSectionHeader draws one section header per date group |
 
 ### Validation And Tests
 

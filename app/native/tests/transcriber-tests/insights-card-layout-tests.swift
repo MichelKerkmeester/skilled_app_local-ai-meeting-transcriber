@@ -179,9 +179,9 @@ struct InsightsCardLayoutTests {
         let rows = sections[0].actions
         #expect(rows.count == InsightsCard.allCases.count)
         #expect(rows.first { $0.title == "Most-used words" }?.mark == .off)
-        #expect(rows.first { $0.title == "Most-used words" }?.subtitle == "No figures in this period")
+        #expect(rows.first { $0.title == "Most-used words" }?.subtitle == InsightsCopy.CardEditing.noFiguresInThisPeriod)
         #expect(rows.first { $0.title == "Daily activity" }?.mark == .on)
-        #expect(sections.last?.actions.first?.title == "Reset layout")
+        #expect(sections.last?.actions.first?.title == InsightsCopy.CardEditing.resetLayout)
         #expect(sections[1].actions.allSatisfy { $0.shortcutIsMenuOwned })
 
         rows.first { $0.title == "Most-used words" }?.perform()
@@ -320,7 +320,7 @@ struct InsightsCardLayoutTests {
                                       height: 1800 * TranscriberTheme.zoom.factor)
         defer { probe.close() }
         await probe.settle(16)
-        let card = try #require(probe.node(label: "Typing suggestions card")).frame
+        let card = try #require(probe.node(label: InsightsCopy.CardEditing.cardLabel(InsightsCard.typingSuggestions.title))).frame
         let expected = InsightsPageLogic.column(detailWidth: 1000 * TranscriberTheme.zoom.factor).content
         #expect(abs(card.width - expected) <= 2, "card \(card.width), row \(expected)")
     }
@@ -337,7 +337,7 @@ struct InsightsCardLayoutTests {
                                       height: 1800 * TranscriberTheme.zoom.factor)
         defer { probe.close() }
         await probe.settle(16)
-        let card = try #require(probe.node(label: "Typing suggestions card")).frame
+        let card = try #require(probe.node(label: InsightsCopy.CardEditing.cardLabel(InsightsCard.typingSuggestions.title))).frame
         let expected = InsightsPageLogic.column(detailWidth: 1920 * TranscriberTheme.zoom.factor).content
         #expect(abs(card.width - expected) <= 2, "card \(card.width), row \(expected)")
     }
@@ -355,13 +355,13 @@ struct InsightsCardLayoutTests {
         defer { probe.close() }
         await probe.settle(16)
 
-        try #require(probe.node(label: "Reorder Period totals")).focus()
+        try #require(probe.node(label: InsightsCopy.CardEditing.reorderLabel(InsightsCard.periodTotals.title))).focus()
         await probe.settle()
-        #expect(try #require(probe.node(label: "Hide Period totals")).press())
+        #expect(try #require(probe.node(label: InsightsCopy.CardEditing.hideLabel(InsightsCard.periodTotals.title))).press())
         await probe.settle()
         #expect(isolated.store.load().hidden.contains(.periodTotals))
-        #expect(probe.node(label: "Period totals card") == nil)
-        #expect(probe.strings.contains { $0.contains("Hidden Period totals") })
+        #expect(probe.node(label: InsightsCopy.CardEditing.cardLabel(InsightsCard.periodTotals.title)) == nil)
+        #expect(probe.strings.contains { $0.contains(InsightsCopy.CardEditing.hiddenCard(InsightsCard.periodTotals.title)) })
 
         // Cards stands in Actions now, so the restore goes through the panel's card rows.
         let actions = try #require(probe.nodes.first {
@@ -424,15 +424,15 @@ struct InsightsCardLayoutTests {
         defer { probe.close() }
         await probe.settle(16)
         var cards = 0
-        for card in InsightsCard.allCases where probe.node(label: "\(card.title) card") != nil {
+        for card in InsightsCard.allCases where probe.node(label: InsightsCopy.CardEditing.cardLabel(card.title)) != nil {
             cards += 1
-            #expect(probe.node(label: "Reorder \(card.title)") != nil, "no grip on \(card.title)")
-            #expect(probe.node(label: "Hide \(card.title)") != nil, "no Hide on \(card.title)")
+            #expect(probe.node(label: InsightsCopy.CardEditing.reorderLabel(card.title)) != nil, "no grip on \(card.title)")
+            #expect(probe.node(label: InsightsCopy.CardEditing.hideLabel(card.title)) != nil, "no Hide on \(card.title)")
         }
         #expect(cards > 3, "the page drew \(cards) cards")
 
         // Hide works on a card nothing has touched yet.
-        #expect(try #require(probe.node(label: "Hide Daily activity")).press())
+        #expect(try #require(probe.node(label: InsightsCopy.CardEditing.hideLabel(InsightsCard.dailyActivity.title))).press())
         await probe.settle()
         #expect(isolated.store.load().hidden.contains(.dailyActivity))
     }
@@ -451,15 +451,15 @@ struct InsightsCardLayoutTests {
                                       height: 1200 * TranscriberTheme.zoom.factor)
         defer { probe.close() }
         await probe.settle(16)
-        let cards = try #require(probe.node(label: "Cards"), "no Cards button in \(probe.strings)")
+        let cards = try #require(probe.node(label: InsightsCopy.CardEditing.cards), "no Cards button in \(probe.strings)")
         #expect(cards.role == NSAccessibility.Role.button.rawValue)
         #expect(cards.press())
         await probe.settle()
         let menu = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
         let texts = RenderedAccessibilityNode.all(menu).flatMap(\.text)
-        #expect(texts.contains("Reset layout"), "\(texts)")
-        #expect(texts.contains("Undo"), "\(texts)")
-        #expect(texts.contains("Redo"), "\(texts)")
+        #expect(texts.contains(InsightsCopy.CardEditing.resetLayout), "\(texts)")
+        #expect(texts.contains(InsightsCopy.CardEditing.undo), "\(texts)")
+        #expect(texts.contains(InsightsCopy.CardEditing.redo), "\(texts)")
         #expect(texts.contains { $0.contains("Daily activity") }, "\(texts)")
     }
 
@@ -474,10 +474,10 @@ struct InsightsCardLayoutTests {
                                       height: 2400 * TranscriberTheme.zoom.factor)
         defer { probe.close() }
         await probe.settle(16)
-        let card = try #require(probe.node(label: "Reorder Daily activity"))
+        let card = try #require(probe.node(label: InsightsCopy.CardEditing.reorderLabel(InsightsCard.dailyActivity.title)))
         card.focus()
         await probe.settle()
-        #expect(probe.node(label: "Reorder Daily activity")?.isFocused == true)
+        #expect(probe.node(label: InsightsCopy.CardEditing.reorderLabel(InsightsCard.dailyActivity.title))?.isFocused == true)
         let before = isolated.store.load().order.firstIndex(of: .dailyActivity)!
         for type in [NSEvent.EventType.keyDown, .keyUp] {
             let event = try #require(NSEvent.keyEvent(
@@ -500,9 +500,14 @@ struct InsightsCardLayoutTests {
             .deletingLastPathComponent()
             .appendingPathComponent("sources/native-app/insights-card-editing.swift")
         let source = try String(contentsOf: url, encoding: .utf8)
-        #expect(source.contains(".accessibilityAction(named: \"Move earlier\")"))
-        #expect(source.contains(".accessibilityAction(named: \"Move later\")"))
-        #expect(source.contains(".accessibilityAction(named: \"Hide\")"))
+        let copy = try String(contentsOf: url.deletingLastPathComponent().appendingPathComponent("insights-copy.swift"),
+                              encoding: .utf8)
+        #expect(source.contains(".accessibilityAction(named: InsightsCopy.CardEditing.moveEarlier)"))
+        #expect(source.contains(".accessibilityAction(named: InsightsCopy.CardEditing.moveLater)"))
+        #expect(source.contains(".accessibilityAction(named: InsightsCopy.CardEditing.hide)"))
+        #expect(copy.contains("Move earlier"))
+        #expect(copy.contains("Move later"))
+        #expect(copy.contains("Hide"))
 
         var layout = InsightsCardLayout()
         let sections = InsightsCardEditing.cardSections(layout: layout, card: .words, move: { card, offset in
@@ -554,8 +559,8 @@ struct InsightsCardLayoutTests {
                                       height: 1000 * TranscriberTheme.zoom.factor)
         defer { probe.close() }
         await probe.settle(16)
-        #expect(probe.strings.contains("All cards are hidden"))
-        #expect(probe.nodes.contains { $0.label == "Cards" })
-        #expect(probe.strings.contains { $0.hasPrefix("Overview") })
+        #expect(probe.strings.contains(InsightsCopy.Page.allCardsHidden))
+        #expect(probe.nodes.contains { $0.label == InsightsCopy.CardEditing.cards })
+        #expect(probe.strings.contains { $0.hasPrefix(InsightsCopy.Page.overview) })
     }
 }

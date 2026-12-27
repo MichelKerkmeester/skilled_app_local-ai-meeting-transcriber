@@ -2,13 +2,13 @@
 
 The Meetings page browses the meeting library and opens one meeting.
 
-![Meetings](./screenshots/01z-meetings-browser-all.png)
+![Meetings](./screenshots/30a-meetings-desk.png)
 
 | Fact | Value |
 |---|---|
 | Opens from | Sidebar, Command-1 |
 | Main code | [`meetings-view.swift`](../../../native/sources/native-app/meetings-view.swift) |
-| Words | [`meetings-list-layout.swift`](../../../native/sources/native-app/meetings-list-layout.swift) |
+| Words | [`meetings-copy.swift`](../../../native/sources/native-app/meetings-copy.swift) |
 
 ## What you can do
 

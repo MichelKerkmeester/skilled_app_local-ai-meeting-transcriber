@@ -101,21 +101,21 @@ struct ChatSkillsManagerView: View {
         }
         .alert(ChatSkillsMenu.editorErrorTitle,
                isPresented: Binding(get: { editorError != nil }, set: { if !$0 { editorError = nil } })) {
-            Button("OK", role: .cancel) { editorError = nil }
+            Button(ChatCopy.Common.ok, role: .cancel) { editorError = nil }
         } message: {
             Text(editorError ?? "")
         }
-        .alert(deleting.map { "Delete “\($0.title)”?" } ?? "",
+        .alert(deleting.map { ChatCopy.SkillsManager.deleteTitle($0.title) } ?? "",
                isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })) {
             // Cancel is the default for a destructive choice; Delete takes Command-Backspace.
-            Button("Cancel", role: .cancel) { deleting = nil }
-            Button("Delete", role: .destructive) { deleteSelected() }
+            Button(ChatCopy.Common.cancel, role: .cancel) { deleting = nil }
+            Button(ChatCopy.Common.delete, role: .destructive) { deleteSelected() }
                 .keyboardShortcut(.delete, modifiers: .command)
         } message: {
-            Text("It is also a meeting template, so it is removed from the template picker too. Meetings already summarized keep their notes.")
+            Text(ChatCopy.SkillsManager.deleteTemplateMessage)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Manage skills")
+        .accessibilityLabel(ChatSkillsMenu.managerSheetTitle)
         .accessibilityIdentifier(ChatPopoverIdentifiers.skillsManager)
     }
 
@@ -128,9 +128,9 @@ struct ChatSkillsManagerView: View {
                 .accessibilityAddTraits(.isHeader)
                 .help(ChatSkillsMenu.sheetSubtitle)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            button("Import SKILL.md…", kind: .secondary) { importSkill() }
-            button("New skill", kind: .primary) { editor = SkillEditorDraft() }
-            button("Done", kind: .quiet) { onClose() }
+            button(ChatCopy.SkillsManager.importSkill, kind: .secondary) { importSkill() }
+            button(ChatCopy.SkillsManager.newSkill, kind: .primary) { editor = SkillEditorDraft() }
+            button(ChatCopy.SkillsManager.done, kind: .quiet) { onClose() }
                 .keyboardShortcut(.cancelAction)
         }
         .padding(.horizontal, TranscriberTheme.spacing16)
@@ -142,8 +142,8 @@ struct ChatSkillsManagerView: View {
         VStack(spacing: 0) {
             HStack(spacing: TranscriberTheme.spacing8) {
                 TranscriberSearchField(ChatSkillsMenu.placeholder, text: $query, isFocused: $queryFocused,
-                                  accessibilityLabel: "Search skills")
-                Text("In menu")
+                                  accessibilityLabel: ChatSkillsMenu.queryLabel)
+                Text(ChatCopy.SkillsManager.inMenu)
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .fixedSize()
@@ -186,8 +186,8 @@ struct ChatSkillsManagerView: View {
         let terms = TranscriberSearchHighlightLogic.terms(in: query)
         return TranscriberReorderableRow(title: skill.title, isSelected: isSelected, isDropTarget: dropTarget == skill.id,
                                     isChecked: Binding(get: { isShown }, set: { setShown(skill, $0) }),
-                                    checkLabel: "In menu, \(skill.title)",
-                                    handleHelp: "Drag to reorder. Option-Command-Up and Down move the selected skill.",
+                                    checkLabel: ChatCopy.SkillsManager.inMenuLabel(skill.title),
+                                    handleHelp: ChatCopy.SkillsManager.handleHelp,
                                     highlightTerms: terms,
                                     checkboxTrails: true)
         .focusable()
@@ -204,12 +204,14 @@ struct ChatSkillsManagerView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(skill.title)
-        .accessibilityValue(isShown ? "Shown in menu" : "Hidden from menu")
+        .accessibilityValue(isShown ? ChatCopy.SkillsManager.shownInMenu : ChatCopy.SkillsManager.hiddenFromMenu)
         .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
         .accessibilityAction { selectedID = skill.id }
-        .accessibilityAction(named: isShown ? "Hide from menu" : "Show in menu") { setShown(skill, !isShown) }
-        .accessibilityAction(named: "Move up") { move(skill, by: -1) }
-        .accessibilityAction(named: "Move down") { move(skill, by: 1) }
+        .accessibilityAction(named: isShown ? ChatCopy.SkillsManager.hideFromMenu : ChatCopy.SkillsManager.showInMenu) {
+            setShown(skill, !isShown)
+        }
+        .accessibilityAction(named: ChatCopy.SkillsManager.moveUp) { move(skill, by: -1) }
+        .accessibilityAction(named: ChatCopy.SkillsManager.moveDown) { move(skill, by: 1) }
     }
 
     // MARK: Detail
@@ -252,9 +254,11 @@ struct ChatSkillsManagerView: View {
                     }
                     .accessibilityElement(children: .combine)
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                        fact("Reads") { factText(ChatSkillsMenu.reads(skill).prefix(1).uppercased() + ChatSkillsMenu.reads(skill).dropFirst()) }
-                        fact("Also used for") { factText(ChatSkillsMenu.alsoUsedFor(skill)) }
-                        fact("Tag") {
+                        fact(ChatCopy.SkillsManager.reads) {
+                            factText(ChatSkillsMenu.reads(skill).prefix(1).uppercased() + ChatSkillsMenu.reads(skill).dropFirst())
+                        }
+                        fact(ChatCopy.SkillsManager.alsoUsedFor) { factText(ChatSkillsMenu.alsoUsedFor(skill)) }
+                        fact(ChatCopy.SkillsManager.tag) {
                             Text(ChatSkillsMenu.tag(of: skill))
                                 .font(TranscriberTheme.calloutSemibold())
                                 .foregroundStyle(TranscriberTheme.textPrimary)
@@ -262,19 +266,19 @@ struct ChatSkillsManagerView: View {
                         }
                     }
                     HStack(spacing: TranscriberTheme.spacing8) {
-                        Text("Instructions")
+                        Text(ChatCopy.SkillsManager.instructions)
                             .font(TranscriberTheme.captionMedium())
                             .foregroundStyle(TranscriberTheme.textPrimary)
                             .accessibilityAddTraits(.isHeader)
                         Spacer(minLength: 0)
-                        Text("Read only")
+                        Text(ChatCopy.SkillsManager.readOnly)
                             .font(TranscriberTheme.metadata())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                     }
                     // A fixed box that scrolls, so long instructions can be read to the end without
                     // pushing the actions below out of the pane.
                     ScrollView {
-                        Text((try? skill.loadInstructions()) ?? "These instructions could not be read.")
+                        Text((try? skill.loadInstructions()) ?? ChatCopy.SkillsManager.instructionsUnreadable)
                             .font(TranscriberTheme.font(size: ChatSkillsManagerMetrics.codeSize, design: .monospaced))
                             .foregroundStyle(TranscriberTheme.textSecondary)
                             .textSelection(.enabled)
@@ -302,7 +306,7 @@ struct ChatSkillsManagerView: View {
                 .padding(TranscriberTheme.spacing16 + TranscriberTheme.spacing2)
             }
         } else {
-            Text("No skill selected")
+            Text(ChatCopy.SkillsManager.noSkillSelected)
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -332,14 +336,15 @@ struct ChatSkillsManagerView: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             HStack(spacing: TranscriberTheme.spacing8) {
                 if skill.personal {
-                    button("Edit…", kind: .secondary) { edit(skill, duplicate: false) }
+                    button(ChatCopy.SkillsManager.edit, kind: .secondary) { edit(skill, duplicate: false) }
                 }
-                button(skill.personal ? "Duplicate…" : "Duplicate to edit…", kind: .secondary) { edit(skill, duplicate: true) }
+                button(skill.personal ? ChatCopy.SkillsManager.duplicate : ChatCopy.SkillsManager.duplicateToEdit,
+                       kind: .secondary) { edit(skill, duplicate: true) }
                 if skill.source != .history {
-                    button("Open in Templates", kind: .secondary) { openInTemplates() }
+                    button(ChatCopy.SkillsManager.openInTemplates, kind: .secondary) { openInTemplates() }
                 }
                 if skill.personal {
-                    button("Delete…", kind: .destructive) { deleting = skill }
+                    button(ChatCopy.SkillsManager.deleteAction, kind: .destructive) { deleting = skill }
                 }
             }
             Text(skill.personal ? ChatSkillsMenu.yoursNote : ChatSkillsMenu.builtInNote)
@@ -420,7 +425,7 @@ struct ChatSkillsManagerView: View {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
         panel.allowsMultipleSelection = false
-        panel.prompt = "Review skill"
+        panel.prompt = ChatCopy.SkillsManager.reviewSkill
         panel.begin { result in
             guard result == .OK, let url = panel.url else { return }
             do { editor = try SkillEditorDraft(importing: url) }

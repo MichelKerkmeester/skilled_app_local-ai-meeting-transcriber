@@ -127,6 +127,8 @@ The native text field chrome for boxed, bare and search fields, with a matching 
 <!-- component-pages:where-used:start -->
 ### Screens
 
+- Meeting detail screen: `meeting-detail-view.swift`
+- Meeting templates blocks screen: `meeting-templates-blocks-view.swift`
 - Meeting templates screen: `meeting-templates-view.swift`
 - Onboarding screen: `onboarding-view.swift`
 

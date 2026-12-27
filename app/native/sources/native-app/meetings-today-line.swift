@@ -117,8 +117,10 @@ struct FolderBrowserTodayLine: View {
                 .accessibilityHidden(true)
             let start = card.start.formatted(date: .omitted, time: .shortened)
             let text = switch form {
-            case .range: "Up next · \(start) to \(card.end.formatted(date: .omitted, time: .shortened))"
-            case .start: "Up next · \(start)"
+            case .range:
+                MeetingsCopy.TodayLine.upcomingRange(
+                    start, card.end.formatted(date: .omitted, time: .shortened))
+            case .start: MeetingsCopy.TodayLine.upcomingStart(start)
             case .clock: start
             }
             Text(text)
@@ -128,7 +130,7 @@ struct FolderBrowserTodayLine: View {
         .foregroundStyle(TranscriberTheme.textSecondary)
         .fixedSize()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Up next, \(card.start.formatted(date: .omitted, time: .shortened))")
+        .accessibilityLabel(MeetingsCopy.TodayLine.upNextLabel(card.start.formatted(date: .omitted, time: .shortened)))
     }
 
     @ViewBuilder
@@ -153,7 +155,7 @@ struct FolderBrowserTodayLine: View {
     static let titleFloor = TranscriberListMetrics.leastTitleWidth
 
     private func moreToday(form: MoreForm) -> some View {
-        Text(form == .words ? "\(more) more today" : "+\(more)")
+        Text(form == .words ? MeetingsCopy.TodayLine.moreToday(more) : MeetingsCopy.Shared.plusCount(more))
             .font(TranscriberTheme.metadata())
             .foregroundStyle(TranscriberTheme.textTertiary)
             .fixedSize()
@@ -169,7 +171,7 @@ struct FolderBrowserTodayLine: View {
         }
         .buttonStyle(.transcriber(.secondary, size: .regular))
         .fixedSize()
-        .help(explanation ?? "\(action) (\(MeetingsBottomEdge.todayShortcut.label))")
+        .help(explanation ?? MeetingsCopy.TodayLine.joinHelp(action, shortcut: MeetingsBottomEdge.todayShortcut.label))
         .accessibilityHint(explanation ?? "")
     }
 
@@ -194,7 +196,9 @@ struct FolderBrowserTodayLine: View {
     }
 
     /// What VoiceOver reads for the mode: "Capture mode, Live meeting".
-    static func captureTitle(_ mode: MeetingCaptureMode) -> String { "Capture mode, \(mode.label)" }
+    static func captureTitle(_ mode: MeetingCaptureMode) -> String {
+        "\(MeetingsCopy.TodayLine.captureMode), \(mode.label)"
+    }
 
     private func captureLabel(_ mode: MeetingCaptureMode, showsCaret: Bool) -> some View {
         HStack(spacing: TranscriberTheme.spacing4) {
@@ -216,7 +220,8 @@ struct FolderBrowserTodayLine: View {
     /// one checked so the next event's recording mode is inspectable before it starts.
     static func captureSections(current: MeetingCaptureMode,
                                 select: @escaping (MeetingCaptureMode) -> Void) -> [TranscriberActionSection] {
-        [TranscriberActionSection(id: "capture-mode", title: "Capture mode", actions: MeetingCaptureMode.allCases.map { mode in
+        [TranscriberActionSection(id: "capture-mode", title: MeetingsCopy.TodayLine.captureMode,
+                                   actions: MeetingCaptureMode.allCases.map { mode in
             TranscriberAction(id: "capture-mode-\(mode.rawValue)", title: mode.label,
                          symbol: MeetingCaptureModeControl.symbol(for: mode), subtitle: mode.detail,
                          mark: mode == current ? .on : .off) {
@@ -232,7 +237,7 @@ struct FolderBrowserTodayLine: View {
         TranscriberMenuTrigger(itemID: "folder-today-capture-mode", title: Self.captureTitle(current),
                                sections: Self.captureSections(current: current, select: select),
                                keepsSectionTitles: true,
-                               help: "Choose how the next meeting is captured") {
+                               help: MeetingsCopy.TodayLine.chooseHowCaptured) {
             captureLabel(current, showsCaret: true)
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .padding(.horizontal, TranscriberTheme.spacing8)

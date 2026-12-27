@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The chat searches saved history and reads attached documents through registered tools.
 
-The assistant uses these tools while answering a question in the chat window or the floating Ask panel. The user does not open a separate screen for them, and the model receives only the tools that apply to the current request.
+The assistant uses these tools while answering a question on any chat surface, including the Chat page, the column beside a meeting, the chat window and the floating Ask panel. The user does not open a separate screen for them, and the model receives only the tools that apply to the current request.
 
 ---
 

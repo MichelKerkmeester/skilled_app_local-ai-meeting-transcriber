@@ -93,21 +93,21 @@ struct FoldersTreeTests {
     func spoken() {
         #expect(FoldersTree.spoken(folder: "Vantor", count: 2, newest: "Today", isOpen: false, depth: 1)
             == "Vantor folder, 2 meetings, newest Today, closed, level 2")
-        #expect(FoldersTree.spoken(meeting: "Review", marks: [], open: 2, people: ["Avery"], date: "Today",
-                                   time: "9:53", length: "25m", depth: 0)
-            == "Review, 2 open, Avery, Today, 9:53, 25m, level 1")
+        #expect(FoldersTree.spoken(meeting: "Review", marks: [], open: 2, people: ["Avery"],
+                                   dateTime: "09.12.2026 9:53", length: "25m", depth: 0)
+            == "Review, 2 open, Avery, 09.12.2026 9:53, 25m, level 1")
     }
 
     @Test("the preview leaves first, then the columns fold in their order")
     func folding() {
-        let widths: [FoldersColumn: CGFloat] = [.tasks: 60, .people: 80, .date: 80, .time: 50, .length: 60]
+        let widths: [FoldersColumn: CGFloat] = [.tasks: 60, .people: 80, .dateTime: 138, .length: 60]
         func plan(_ page: CGFloat) -> FoldersPagePlan {
             FoldersPagePlan.plan(page: page, preview: 300, widths: widths, nameLeast: 200, gap: 8, insets: 40)
         }
         #expect(plan(920).showsPreview)
         #expect(!plan(700).showsPreview)
         #expect(plan(700).columns == FoldersColumn.allCases)
-        #expect(plan(560).columns == [.name, .people, .date, .time, .length])
+        #expect(plan(560).columns == [.name, .people, .dateTime, .length])
         #expect(plan(200).columns == [.name])
     }
 
@@ -122,22 +122,22 @@ struct FoldersTreeTests {
     @Test("folder, meeting and older names share one type step at the menu height")
     @MainActor
     func rowNamesShareOneStep() throws {
-        let keys: [FoldersColumn] = [.name, .people, .date, .length]
+        let keys: [FoldersColumn] = [.name, .people, .dateTime, .length]
         let layout = TranscriberTableColumnLayout(
             columns: keys.map { TranscriberTableColumn(key: $0, title: $0.title, alignsTrailing: $0 != .name) },
-            widths: [.name: rem(320), .people: rem(80), .date: rem(80), .length: rem(56)])
+            widths: [.name: rem(320), .people: rem(80), .dateTime: rem(140), .length: rem(56)])
         let probe = RenderedViewProbe(VStack(alignment: .leading, spacing: 0) {
             TranscriberFolderTreeRow(
                 content: TranscriberFolderTreeRowContent(
                     kind: .folder(isOpen: true, symbol: .folderSimple), depth: 0,
-                    name: "Client projects", count: 6, date: "Today", length: "7h 26m",
+                    name: "Client projects", count: 6, dateTime: "09.12.2026 9:53", length: "7h 26m",
                     spoken: "Client projects folder spoken"),
                 layout: layout, isSelected: false, onSelect: {}, onOpen: {}, onToggle: {},
                 marks: { EmptyView() }, people: { EmptyView() }, editor: EmptyView?.none)
             TranscriberFolderTreeRow(
                 content: TranscriberFolderTreeRowContent(
                     kind: .meeting(glyph: .symbol("waveform")), depth: 1,
-                    name: "Zorvane quarterly planning", date: "Today", length: "25m", openTasks: 2,
+                    name: "Zorvane quarterly planning", dateTime: "09.12.2026 9:53", length: "25m", openTasks: 2,
                     spoken: "Zorvane quarterly planning spoken"),
                 layout: layout, isSelected: true, onSelect: {}, onOpen: {}, onToggle: {},
                 marks: { EmptyView() }, people: { Text("Person") }, editor: EmptyView?.none)

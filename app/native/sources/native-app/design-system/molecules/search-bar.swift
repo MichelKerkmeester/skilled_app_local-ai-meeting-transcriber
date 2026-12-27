@@ -99,9 +99,12 @@ extension EnvironmentValues {
 /// Keys a picker-style search field hands to the list it filters instead of the field editor.
 /// The field leaves keys to an input method that is still composing marked text.
 struct TranscriberSearchFieldKeys {
-    var onMove: (Int) -> Void = { _ in }
+    /// Up and Down move through a list, or nil where they move the caret in the field.
+    var onMove: ((Int) -> Void)?
     var onSubmit: () -> Void = {}
     var onEscape: () -> Void = {}
+    /// Tab while the field keeps the keyboard, or nil where Tab moves focus on.
+    var onTab: (() -> Void)?
 }
 
 /// A search field drawn behind a magnifying glass, with a clear button at its trailing edge while
@@ -229,30 +232,22 @@ struct TranscriberSearchField: View {
                     .background(TranscriberCaretAtEndOnFocus(isFocused: isFocused.wrappedValue).accessibilityHidden(true))
                     .accessibilityIdentifier(accessibilityIdentifier ?? "")
             } else {
-                TextField("", text: $text)
-                    .textFieldStyle(.plain)
+                PickerFieldBridge(text: $text, isFocused: isFocused,
+                                  keys: TranscriberSearchFieldKeys(
+                                      onSubmit: { onSubmit?() },
+                                      onEscape: { escapeField() },
+                                      onTab: onTab),
+                                  font: font, zoom: TranscriberTheme.zoom.factor)
+                    // SwiftUI drops a focus request that no view is bound to.
                     .focused(isFocused)
                     .focusEffectDisabled()
-                    .accessibilityIdentifier(accessibilityIdentifier ?? "")
-                    .transcriberField(placeholder, value: text, isFocused: isFocused.wrappedValue,
-                                 leadingSymbol: "magnifyingglass", font: font.font,
-                                 accessibilityLabel: accessibilityLabel, chrome: chrome,
-                                 leadingSymbolSize: leadingSymbolSize,
-                                 shortPlaceholder: shortPlaceholder, size: size)
+                    .transcriberPickerField(placeholder, value: text, isFocused: isFocused.wrappedValue,
+                                       leadingSymbol: "magnifyingglass", font: font.font,
+                                       accessibilityLabel: accessibilityLabel, chrome: chrome,
+                                       leadingSymbolSize: leadingSymbolSize,
+                                       shortPlaceholder: shortPlaceholder, size: size)
                     .background(TranscriberCaretAtEndOnFocus(isFocused: isFocused.wrappedValue).accessibilityHidden(true))
-                    .onSubmit { onSubmit?() }
-                    .onExitCommand {
-                        switch TranscriberSearchFieldLogic.escape(text: text) {
-                        case .clear: text = ""
-                        case .release:
-                            if let onEmptyEscape { onEmptyEscape() } else { isFocused.wrappedValue = false }
-                        }
-                    }
-                    .onKeyPress(keys: [.tab, KeyEquivalent("\u{19}")]) { _ in
-                        guard let onTab else { return .ignored }
-                        onTab()
-                        return .handled
-                    }
+                    .accessibilityIdentifier(accessibilityIdentifier ?? "")
             }
             if let trailingText {
                 Text(trailingText)
@@ -268,6 +263,14 @@ struct TranscriberSearchField: View {
         }
     }
 
+    private func escapeField() {
+        switch TranscriberSearchFieldLogic.escape(text: text) {
+        case .clear: text = ""
+        case .release:
+            if let onEmptyEscape { onEmptyEscape() } else { isFocused.wrappedValue = false }
+        }
+    }
+
     private func clear() {
         let cleared = TranscriberSearchFieldLogic.cleared()
         text = cleared.text
@@ -275,7 +278,7 @@ struct TranscriberSearchField: View {
     }
 }
 
-/// The native field behind a picker-style shared search field. The AppKit field keeps editing,
+/// The native field behind a shared search field. The AppKit field keeps editing,
 /// undo and input methods, and hands the list keys to `keys` only once no input method is
 /// composing marked text.
 struct PickerFieldBridge: NSViewRepresentable {
@@ -347,6 +350,15 @@ struct PickerFieldBridge: NSViewRepresentable {
             }
         }
     }
+
+    /// The field takes the proposed height, so its frame follows the height the chrome
+    /// proposes at the current zoom.
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSTextField, context: Context) -> CGSize? {
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? nsView.fittingSize.width
+        let height = proposal.height.flatMap { $0.isFinite ? $0 : nil }
+            ?? TranscriberFieldStyle.singleLineHeight(for: nativeFont)
+        return CGSize(width: width, height: height)
+    }
 }
 
 /// The delegate of the picker-style shared field. Tests drive the same delegate the window uses,
@@ -377,10 +389,17 @@ final class TranscriberSearchFieldPickerCoordinator: NSObject, NSTextFieldDelega
     func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
         guard !textView.hasMarkedText() else { return false }
         switch selector {
-        case #selector(NSResponder.moveDown(_:)): keys.onMove(1)
-        case #selector(NSResponder.moveUp(_:)): keys.onMove(-1)
+        case #selector(NSResponder.moveDown(_:)):
+            guard let onMove = keys.onMove else { return false }
+            onMove(1)
+        case #selector(NSResponder.moveUp(_:)):
+            guard let onMove = keys.onMove else { return false }
+            onMove(-1)
         case #selector(NSResponder.insertNewline(_:)): keys.onSubmit()
         case #selector(NSResponder.cancelOperation(_:)): keys.onEscape()
+        case #selector(NSResponder.insertTab(_:)), #selector(NSResponder.insertBacktab(_:)):
+            guard let onTab = keys.onTab else { return false }
+            onTab()
         default: return false
         }
         return true

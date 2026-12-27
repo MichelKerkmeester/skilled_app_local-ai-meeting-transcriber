@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Meeting chat keeps each conversation as a session that can be reopened, renamed or deleted.
 
-A user meets sessions in the chat window's sidebar and in the floating panel's "Conversations" popover. Each saved chat keeps its title, its meeting scope and its turns.
+A user meets sessions in the list column of the Chat page, in the chat window's sidebar and in the floating panel's "Conversations" popover. Each saved chat keeps its title, its meeting scope and its turns.
 
 ---
 

@@ -111,17 +111,41 @@ struct TranscriberSearchBarTests {
         #expect(moves == [1, -1] && submits == 1 && escapes == 1)
     }
 
+    @Test("A search field without a list leaves the arrows and Tab to the text, and Escape and Return keep their meaning")
+    func plainKeysLeaveTheArrowsToTheText() {
+        var submits = 0
+        var escapes = 0
+        var tabs = 0
+        let coordinator = TranscriberSearchFieldPickerCoordinator(keys: TranscriberSearchFieldKeys(
+            onSubmit: { submits += 1 }, onEscape: { escapes += 1 }))
+        let field = NSTextField()
+        let textView = NSTextView()
+        for selector in [#selector(NSResponder.moveDown(_:)), #selector(NSResponder.moveUp(_:)),
+                         #selector(NSResponder.insertTab(_:)), #selector(NSResponder.insertBacktab(_:))] {
+            #expect(!coordinator.control(field, textView: textView, doCommandBy: selector))
+        }
+        #expect(coordinator.control(field, textView: textView, doCommandBy: #selector(NSResponder.insertNewline(_:))))
+        #expect(coordinator.control(field, textView: textView, doCommandBy: #selector(NSResponder.cancelOperation(_:))))
+        #expect(submits == 1 && escapes == 1)
+        coordinator.keys.onTab = { tabs += 1 }
+        #expect(coordinator.control(field, textView: textView, doCommandBy: #selector(NSResponder.insertTab(_:))))
+        #expect(tabs == 1)
+    }
+
     // MARK: - Rows
 
-    @Test("A global result shows its count before the date, and an uncounted one shows none")
+    @Test("A global meeting result shows its count before its day and time, and an uncounted one shows none")
     func globalRowCount() {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = Self.utc
-        let counted = GlobalSearchRowLogic.row(for: Self.result(.meeting, "1", count: 50), calendar: calendar)
-        #expect(counted.accessories == [.column("50 matches", .matchCount), .column("09.10.2025")])
+        let counted = GlobalSearchRowLogic.row(for: Self.result(.meeting, "1", count: 50), calendar: calendar, locale: Self.gb)
+        #expect(counted.accessories == [.column("50 matches", .matchCount), .column("09.10.2025 9:53", .dateTime)])
         // An uncounted row keeps the empty column, so every excerpt ends at one x.
-        let uncounted = GlobalSearchRowLogic.row(for: Self.result(.meeting, "2", count: nil), calendar: calendar)
-        #expect(uncounted.accessories == [.column("", .matchCount), .column("09.10.2025")])
+        let uncounted = GlobalSearchRowLogic.row(for: Self.result(.meeting, "2", count: nil), calendar: calendar, locale: Self.gb)
+        #expect(uncounted.accessories == [.column("", .matchCount), .column("09.10.2025 9:53", .dateTime)])
+        // A result of another kind keeps the day alone in the date column.
+        let dictation = GlobalSearchRowLogic.row(for: Self.result(.dictation, "3", count: nil), calendar: calendar, locale: Self.gb)
+        #expect(dictation.accessories == [.column("", .matchCount), .column("09.10.2025", .date)])
     }
 
     @Test("A meeting row and an activity row end their gray text with the count")

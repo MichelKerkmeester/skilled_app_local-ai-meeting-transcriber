@@ -19,27 +19,6 @@ private enum DictionaryRowMetrics {
     static let percentTextSize: CGFloat = TranscriberStep.text12
 }
 
-// MARK: - 2b. SUGGESTIONS AND EMPTY COPY
-/// The Suggestions row explains near its label what turning suggestions on does, and hands
-/// VoiceOver the label, the switch value and the hint together as one control.
-enum DictionarySuggestionCopy {
-    static let label = "Dictionary suggestions"
-    static let description = "Suggest corrections for words that dictation gets wrong."
-    static let hint = "Briefly reads focused app text after dictation to detect corrections."
-
-    static func accessibilityValue(isOn: Bool) -> String {
-        isOn ? "On" : "Off"
-    }
-}
-
-/// The empty Dictionary page copy its controls draw.
-enum DictionaryEmptyCopy {
-    static let title = "No custom words yet"
-    static let detail = "Add a name or phrase to improve local transcription."
-    static let addTitle = "Add word"
-    static let importTitle = "Import dictionary…"
-}
-
 // MARK: - 3. DICTIONARY VIEW
 /// The dictionary as one row per written word under All words, with a pane beside the list for
 /// the chosen word, and the corrections Transcriber suggests under To review. A click or the
@@ -173,7 +152,7 @@ struct DictionaryView: View {
                 reviewBar(state)
             } else {
                 TranscriberActionBar(
-                    title: "Dictionary",
+                    title: DictionaryPageCopy.Page.title,
                     context: barDetail,
                     titleSymbol: DashboardTab.dictionary.barSymbol,
                     toast: toast,
@@ -214,8 +193,8 @@ struct DictionaryView: View {
 
     private var barDetail: String? {
         switch appState.dictionaryFileOperation {
-        case .importing: return "Importing…"
-        case .exporting: return "Exporting…"
+        case .importing: return DictionaryPageCopy.Page.importing
+        case .exporting: return DictionaryPageCopy.Page.exporting
         case nil: return nil
         }
     }
@@ -250,7 +229,7 @@ struct DictionaryView: View {
                 selection = TranscriberListSelection.reconciled(state.selection, previousOrder: previous, newOrder: current)
             }
             .onChange(of: browser.sort) { _, sort in
-                AccessibilityNotification.Announcement("Sorted by \(sort.title)").post()
+                AccessibilityNotification.Announcement(DictionaryPageCopy.Page.sortedAnnouncement(sort.title)).post()
             }
             .onChange(of: browser.query.search) { _, _ in selection = nil }
             .onChange(of: state.selection) { _, _ in shownForm = nil }
@@ -345,9 +324,9 @@ struct DictionaryView: View {
                     if isWords {
                         TranscriberSearchField(DictionaryListLogic.searchPlaceholder, text: $browser.query.search,
                                                isFocused: $searchFocused,
-                                               accessibilityLabel: "Search words and replacements",
+                                               accessibilityLabel: DictionaryPageCopy.Page.searchLabel,
                                                accessibilityIdentifier: "dictionary.search", chrome: .boxed,
-                                               shortPlaceholder: "Search")
+                                               shortPlaceholder: DictionaryPageCopy.Page.searchShortPlaceholder)
                     } else {
                         Spacer(minLength: 0)
                     }
@@ -409,7 +388,7 @@ struct DictionaryView: View {
         return TranscriberSegmentedControl(
             options: DictionaryPageView.allCases,
             selection: Binding(get: { browser.page }, set: { show($0) }),
-            accessibilityLabel: "Dictionary view",
+            accessibilityLabel: DictionaryPageCopy.Page.viewLabel,
             selectedKind: .tinted,
             size: .control(.regular),
             title: { "\($0.title) \($0 == .words ? words : waiting)" })
@@ -437,7 +416,7 @@ struct DictionaryView: View {
             if DictionaryListLogic.hasFilters(browser.query) {
                 TranscriberChoiceChip(
                     title: DictionaryListLogic.scopeLabel(browser.query, tagCounts: state.index.tagCounts),
-                    symbol: .x, isChosen: true, spokenTitle: "Clear filters") {
+                    symbol: .x, isChosen: true, spokenTitle: DictionaryPageCopy.List.clearFilters) {
                     browser.query.replacement = .all
                     browser.query.threshold = .all
                     browser.query.tag = .all
@@ -449,7 +428,7 @@ struct DictionaryView: View {
             TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing4) { chips }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Category")
+        .accessibilityLabel(DictionaryPageCopy.WordDetail.category)
     }
 
     // MARK: - 5. LIST AND PANE
@@ -603,8 +582,8 @@ struct DictionaryView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("Sort by \(key.title)")
-        .accessibilityLabel("Sort by \(key.title)")
+        .help(DictionaryPageCopy.Page.sortBy(key.title))
+        .accessibilityLabel(DictionaryPageCopy.Page.sortBy(key.title))
         .accessibilityValue(isActive ? key.directionTitle(ascending: browser.sort.ascending) : "")
     }
 
@@ -617,7 +596,7 @@ struct DictionaryView: View {
                 browser.clearFilters()
                 addFilterNotice = nil
             } label: {
-                TranscriberButtonLabel("Clear filters", size: .compact)
+                TranscriberButtonLabel(DictionaryPageCopy.List.clearFilters, size: .compact)
                     .foregroundStyle(TranscriberTheme.accentText)
             }
             .buttonStyle(.transcriber(.quiet, size: .compact))
@@ -840,7 +819,7 @@ struct DictionaryView: View {
             }
             controller.saveWord(draft, replacing: group)
             selection = draft.forms.first?.id
-            showToast("Saved \(draft.written.trimmingCharacters(in: .whitespacesAndNewlines))")
+            showToast(DictionaryPageCopy.Actions.saved(draft.written.trimmingCharacters(in: .whitespacesAndNewlines)))
         }
         self.draft = nil
         cellFocus = nil
@@ -918,7 +897,7 @@ struct DictionaryView: View {
         guard isAdding, cellFocus?.row == DictionaryTable.newRowID else { return nil }
         // Save stays dim until the row holds a word that is not a duplicate.
         let duplicate = takenNewWord(in: state.words) != nil
-        return .draft(context: "New word", isDirty: true,
+        return .draft(context: DictionaryReviewCopy.newWord, isDirty: true,
                       errorCount: duplicate ? 1 : 0, isValid: newDraft.canSave && !duplicate)
     }
 
@@ -945,7 +924,7 @@ struct DictionaryView: View {
     /// field in a dictation app does, so many spellings go in one after another.
     private func addNewWord() {
         guard newDraft.canSave else {
-            showToast("Type a word first")
+            showToast(DictionaryPageCopy.Actions.typeAWordFirst)
             return
         }
         if let taken = DictionaryListLogic.duplicate(of: newDraft.word, in: appState.config.customWords) {
@@ -964,7 +943,7 @@ struct DictionaryView: View {
         case .hidden(let notice):
             addFilterNotice = notice
         }
-        showToast("Added \(word.word)")
+        showToast(DictionaryPageCopy.Actions.added(word.word))
         newDraft = DictionaryEditDraft(threshold: newDraft.threshold)
         cellFocus = DictionaryCell(row: DictionaryTable.newRowID, column: .word)
     }
@@ -1161,7 +1140,7 @@ struct DictionaryView: View {
                                 shown: [UUID]) -> [TranscriberActionSection] {
         var sections: [TranscriberActionSection] = []
         if !marked.isEmpty {
-            sections.append(TranscriberActionSection(id: "marked", title: "\(marked.count) selected",
+            sections.append(TranscriberActionSection(id: "marked", title: DictionaryPageCopy.Page.selectedCount(marked.count),
                                                      actions: markedActions(marked, cursor: item, index: index, shown: shown)))
         } else if let item, browser.page == .words {
             let actions = itemActions(item)
@@ -1183,7 +1162,7 @@ struct DictionaryView: View {
                          symbol: "gauge.with.dots.needle.50percent",
                          mark: preset == selected ? .on : .off) {
                 apply(preset.value)
-                showToast("Threshold set to \(preset.name), \(DictionaryListLogic.percentLabel(preset.value))")
+                showToast(DictionaryPageCopy.Actions.thresholdSet(preset.name, DictionaryListLogic.percentLabel(preset.value)))
             }
         }, kind: .radio)]
     }
@@ -1196,12 +1175,12 @@ struct DictionaryView: View {
             controller.setThreshold($0, forCustomWords: group.ids)
         }
         threshold.append(TranscriberActionSection(id: "threshold-custom", actions: [
-            TranscriberAction(id: "threshold-custom", title: "Custom match…", symbol: "slider.horizontal.3") {
+            TranscriberAction(id: "threshold-custom", title: DictionaryPageCopy.Actions.customMatch, symbol: "slider.horizontal.3") {
                 openThreshold(group.id)
             },
         ]))
         return [
-            TranscriberAction(id: "edit", title: "Edit word", symbol: "pencil") { startEditing(group) },
+            TranscriberAction(id: "edit", title: DictionaryPageCopy.Actions.editWord, symbol: "pencil") { startEditing(group) },
             TranscriberAction(id: "tags", title: DictionaryListLogic.tagsActionTitle, symbol: "tag",
                          shortcut: DictionaryShortcuts.tags,
                          children: tagPanelSections(for: group)) {},
@@ -1210,14 +1189,14 @@ struct DictionaryView: View {
                          shortcut: DictionaryShortcuts.threshold, children: threshold,
                          subtitle: DictionaryListLogic.matchMenuSubtitle) {},
             // The copy stands in the open edit and is stored only once it is spelled apart.
-            TranscriberAction(id: "duplicate", title: "Duplicate", symbol: "plus.square.on.square",
+            TranscriberAction(id: "duplicate", title: DictionaryPageCopy.Actions.duplicate, symbol: "plus.square.on.square",
                               shortcut: DictionaryShortcuts.duplicate) {
                 addForm(to: group, copying: group.entries.first)
             },
-            TranscriberAction(id: "select", title: "Select", symbol: "checkmark.circle", shortcut: DictionaryShortcuts.select) {
+            TranscriberAction(id: "select", title: DictionaryPageCopy.Actions.select, symbol: "checkmark.circle", shortcut: DictionaryShortcuts.select) {
                 toggleMark(group.id)
             },
-            TranscriberAction(id: "delete", title: "Delete word…", symbol: "trash", shortcut: DictionaryShortcuts.delete,
+            TranscriberAction(id: "delete", title: DictionaryPageCopy.Actions.deleteWord, symbol: "trash", shortcut: DictionaryShortcuts.delete,
                          role: .destructive) {
                 deleteTargets = [group.id]
             },
@@ -1254,7 +1233,7 @@ struct DictionaryView: View {
         // build a selection word by word.
         if let cursor {
             let isMarked = words.contains(cursor.id)
-            actions.append(TranscriberAction(id: "marked-toggle", title: isMarked ? "Deselect \(cursor.word)" : "Select \(cursor.word)",
+            actions.append(TranscriberAction(id: "marked-toggle", title: isMarked ? DictionaryPageCopy.Actions.deselectWord(cursor.word) : DictionaryPageCopy.Actions.selectWord(cursor.word),
                                         symbol: isMarked ? "circle" : "checkmark.circle", shortcut: DictionaryShortcuts.select) {
                 toggleMark(cursor.id)
             })
@@ -1272,13 +1251,13 @@ struct DictionaryView: View {
                          shortcut: DictionaryShortcuts.tags,
                          children: addTagSections(existing: allTagNames(), excluding: []) { tag in
                              controller.addTag(tag, toCustomWords: ids)
-                             showToast("Tagged \(words.count == 1 ? "1 word" : "\(words.count) words") \(tag)")
+                             showToast(DictionaryPageCopy.Actions.tagged(words.count, tag))
                          } onNew: { isAddingTagToMarked = true }),
-            TranscriberAction(id: "marked-delete", title: DictionaryListLogic.bulkDeleteLabel(count: words.count) + "…",
+            TranscriberAction(id: "marked-delete", title: DictionaryPageCopy.List.bulkDeleteAction(words.count),
                          symbol: "trash", shortcut: DictionaryShortcuts.delete, role: .destructive) {
                 deleteTargets = words
             },
-            TranscriberAction(id: "marked-clear", title: "Clear selection", symbol: "xmark.circle") { marked = [] },
+            TranscriberAction(id: "marked-clear", title: DictionaryPageCopy.Actions.clearSelection, symbol: "xmark.circle") { marked = [] },
         ]
     }
 
@@ -1295,7 +1274,7 @@ struct DictionaryView: View {
         }
         return (choices.isEmpty ? [] : [TranscriberActionSection(id: "add-tag-existing", actions: choices)]) + [
             TranscriberActionSection(id: "add-tag-create-section", actions: [
-                TranscriberAction(id: DictionaryActionIDs.newTag, title: "New tag…", symbol: "plus", perform: onNew),
+                TranscriberAction(id: DictionaryActionIDs.newTag, title: DictionaryPageCopy.Actions.newTag, symbol: "plus", perform: onNew),
             ]),
         ]
     }
@@ -1307,8 +1286,8 @@ struct DictionaryView: View {
         }
         let shownTag = DictionaryBrowser.displayedTagFilter(browser.query.tag, tagCounts: tagCounts)
         var tags = [
-            option(DictionaryActionIDs.tagFilterAll, "All tags", on: shownTag == .all) { browser.query.tag = .all },
-            option(DictionaryActionIDs.tagFilterUntagged, "Untagged", on: shownTag == .untagged) { browser.query.tag = .untagged },
+            option(DictionaryActionIDs.tagFilterAll, DictionaryPageCopy.Actions.allTags, on: shownTag == .all) { browser.query.tag = .all },
+            option(DictionaryActionIDs.tagFilterUntagged, DictionaryPageCopy.List.untagged, on: shownTag == .untagged) { browser.query.tag = .untagged },
         ]
         tags += tagCounts.map { entry in
             option(DictionaryActionIDs.tagFilter(entry.tag), "\(entry.tag) (\(entry.count))", on: shownTag == .tag(entry.tag)) {
@@ -1324,22 +1303,22 @@ struct DictionaryView: View {
             }
         }
         return [
-            TranscriberAction(id: "show", title: "Show", symbol: "line.3.horizontal.decrease", children: [
+            TranscriberAction(id: "show", title: DictionaryPageCopy.Actions.show, symbol: "line.3.horizontal.decrease", children: [
                 TranscriberActionSection(id: "show-options", actions: DictionaryReplacementFilter.allCases.map { filter in
                     option("show-\(filter.id)", filter.title, on: browser.query.replacement == filter) { browser.query.replacement = filter }
                 }, kind: .radio),
             ]),
-            TranscriberAction(id: "filter-tag", title: "Tag", symbol: "tag", children: [
+            TranscriberAction(id: "filter-tag", title: DictionaryPageCopy.Browser.tagLabel, symbol: "tag", children: [
                 TranscriberActionSection(id: "tag-options", actions: tags, kind: .radio),
             ]),
-            TranscriberAction(id: "filter-threshold", title: "Threshold", symbol: "gauge.with.dots.needle.50percent", children: [
+            TranscriberAction(id: "filter-threshold", title: DictionaryPageCopy.Actions.threshold, symbol: "gauge.with.dots.needle.50percent", children: [
                 TranscriberActionSection(id: "threshold-options", actions: DictionaryThresholdFilter.allCases.map { filter in
                     option("filter-threshold-\(filter.id)", filter.title, on: browser.query.threshold == filter) {
                         browser.query.threshold = filter
                     }
                 }, kind: .radio),
             ]),
-            TranscriberAction(id: "sort", title: "Sort", symbol: "arrow.up.arrow.down", children: [
+            TranscriberAction(id: "sort", title: DictionaryPageCopy.Actions.sort, symbol: "arrow.up.arrow.down", children: [
                 TranscriberActionSection(id: "sort-options", actions: sorts, kind: .radio),
             ]),
         ]
@@ -1348,7 +1327,7 @@ struct DictionaryView: View {
     /// Marks every word the search and filters show. Command-A is drawn but answered by the
     /// list's own monitor, because the Edit menu owns the key.
     private func selectAllAction(_ shown: [UUID]) -> TranscriberAction {
-        TranscriberAction(id: "select-all", title: "Select all shown words", symbol: "checkmark.circle.fill",
+        TranscriberAction(id: "select-all", title: DictionaryPageCopy.Actions.selectAllShownWords, symbol: "checkmark.circle.fill",
                      shortcut: DictionaryShortcuts.selectAll, isEnabled: !shown.isEmpty, shortcutIsMenuOwned: true) {
             marked = Set(shown)
         }
@@ -1358,7 +1337,7 @@ struct DictionaryView: View {
         let busy = appState.dictionaryFileOperation != nil
         let suggestionsOn = appState.config.enableDictionaryCorrectionPrompts
         var main: [TranscriberAction] = [
-            TranscriberAction(id: "add", title: "Add word", symbol: "plus", shortcut: DictionaryShortcuts.add, perform: startAdding),
+            TranscriberAction(id: "add", title: DictionaryEmptyCopy.addTitle, symbol: "plus", shortcut: DictionaryShortcuts.add, perform: startAdding),
             MeetingsActivityActions.ask(scope: .meetings) { controller.showMeetingChatWindow() },
         ]
         main.append(contentsOf: filterActions(tagCounts: index.tagCounts))
@@ -1366,7 +1345,7 @@ struct DictionaryView: View {
             main.append(selectAllAction(shown))
         }
         if DictionaryListLogic.hasFilters(browser.query) || browser.category != .all {
-            main.append(TranscriberAction(id: "clear-filters", title: "Clear filters", symbol: "line.3.horizontal.decrease") {
+            main.append(TranscriberAction(id: "clear-filters", title: DictionaryPageCopy.List.clearFilters, symbol: "line.3.horizontal.decrease") {
                 browser.query.replacement = .all
                 browser.query.threshold = .all
                 browser.query.tag = .all
@@ -1375,26 +1354,26 @@ struct DictionaryView: View {
         }
         let nearMatchesOn = appState.config.enableNearMatchSuggestions
         let files: [TranscriberAction] = [
-            TranscriberAction(id: "import", title: "Import dictionary…", symbol: "square.and.arrow.down",
+            TranscriberAction(id: "import", title: DictionaryEmptyCopy.importTitle, symbol: "square.and.arrow.down",
                          shortcut: DictionaryShortcuts.importFile, isEnabled: !busy, perform: importDictionary),
-            TranscriberAction(id: "export", title: "Export dictionary…", symbol: "square.and.arrow.up",
+            TranscriberAction(id: "export", title: DictionaryPageCopy.Actions.exportDictionary, symbol: "square.and.arrow.up",
                          shortcut: DictionaryShortcuts.exportFile, isEnabled: !busy && !index.words.isEmpty,
                          perform: exportDictionary),
-            TranscriberAction(id: "suggestions", title: suggestionsOn ? "Turn suggestions off" : "Turn suggestions on",
+            TranscriberAction(id: "suggestions", title: suggestionsOn ? DictionaryReviewCopy.turnSuggestionsOff : DictionaryReviewCopy.turnSuggestionsOn,
                          symbol: "text.badge.checkmark") {
                 handleDictionaryCorrectionPromptsToggle(!suggestionsOn)
             },
-            TranscriberAction(id: "near-matches", title: nearMatchesOn ? "Turn near matches off" : "Turn near matches on",
+            TranscriberAction(id: "near-matches", title: nearMatchesOn ? DictionaryReviewCopy.turnNearMatchesOff : DictionaryReviewCopy.turnNearMatchesOn,
                          symbol: "magnifyingglass") {
                 controller.setNearMatchSuggestionsEnabled(!nearMatchesOn)
             },
         ]
         var sections: [TranscriberActionSection] = [
-            TranscriberActionSection(id: "screen", title: "Dictionary", actions: main),
+            TranscriberActionSection(id: "screen", title: DictionaryPageCopy.Page.title, actions: main),
             TranscriberActionSection(id: "dictionary-files", actions: files),
         ]
         if browser.page == .review {
-            sections.append(TranscriberActionSection(id: "review", title: "Review", actions: [
+            sections.append(TranscriberActionSection(id: "review", title: DictionaryPageCopy.Actions.review, actions: [
                 TranscriberAction(id: "review-add", title: DictionaryReviewCopy.addWord, symbol: "check",
                                   shortcut: .returnKey) {
                     reviewAddRequest &+= 1
@@ -1403,7 +1382,7 @@ struct DictionaryView: View {
                                   shortcut: TranscriberShortcut(key: .delete)) {
                     reviewDismissRequest &+= 1
                 },
-                TranscriberAction(id: "review-play", title: "Play", symbol: "play.fill",
+                TranscriberAction(id: "review-play", title: DictionaryReviewCopy.play, symbol: "play.fill",
                                   shortcut: TranscriberShortcut(" "), isEnabled: reviewOpenPlayable) {
                     reviewPlayToggle &+= 1
                 },
@@ -1423,7 +1402,7 @@ struct DictionaryView: View {
         let canAdd = reviewOpenSuggestion != nil
             && !reviewWritten.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         return TranscriberActionBar(
-            title: "Dictionary",
+            title: DictionaryPageCopy.Page.title,
             context: barDetail,
             titleSymbol: DashboardTab.dictionary.barSymbol,
             toast: toast,
@@ -1441,9 +1420,9 @@ struct DictionaryView: View {
                                          isEnabled: reviewOpenSuggestion != nil) {
                     reviewDismissRequest &+= 1
                 },
-                TranscriberActionBarItem(id: "dictionary.review.play", label: "Play",
+                TranscriberActionBarItem(id: "dictionary.review.play", label: DictionaryReviewCopy.play,
                                          kind: .quiet, shortcut: TranscriberShortcut(" "),
-                                         spoken: "Play the sentence", help: "Play the sentence",
+                                         spoken: DictionaryReviewCopy.playSentence, help: DictionaryReviewCopy.playSentence,
                                          isEnabled: reviewOpenPlayable) {
                     reviewPlayToggle &+= 1
                 },
@@ -1459,14 +1438,14 @@ struct DictionaryView: View {
         let count = state.marked.count
         let ids = entryIDs(of: state.marked, in: state.index)
         return TranscriberActionBar(
-            title: "Dictionary",
-            context: "\(count) selected",
+            title: DictionaryPageCopy.Page.title,
+            context: DictionaryPageCopy.Page.selectedCount(count),
             titleSymbol: DashboardTab.dictionary.barSymbol,
             itemActions: [
-                TranscriberActionBarItem(id: "dictionary.clear", label: "Clear", kind: .quiet, shortcut: .escape) {
+                TranscriberActionBarItem(id: "dictionary.clear", label: DictionaryPageCopy.Actions.clear, kind: .quiet, shortcut: .escape) {
                     marked = []
                 },
-                TranscriberActionBarItem(id: "dictionary.delete", label: "Delete…", kind: .destructive,
+                TranscriberActionBarItem(id: "dictionary.delete", label: DictionaryPageCopy.Actions.deleteAction, kind: .destructive,
                                          spoken: DictionaryListLogic.bulkDeleteLabel(count: count)) {
                     deleteTargets = state.marked
                 },
@@ -1498,24 +1477,24 @@ struct DictionaryView: View {
     private func dialogs(_ view: some View, state: ListState) -> some View {
         let forms = entryIDs(of: deleteTargets, in: state.index)
         return view
-            .alert("Enable Accessibility?", isPresented: $isShowingAccessibilityPrompt) {
-                Button("Cancel", role: .cancel) {
+            .alert(DictionaryPageCopy.Dialogs.enableAccessibilityTitle, isPresented: $isShowingAccessibilityPrompt) {
+                Button(DictionaryPageCopy.cancel, role: .cancel) {
                     controller.cancelDictionaryCorrectionAccessibilityEnableRequest()
                 }
-                Button("Enable") {
+                Button(DictionaryPageCopy.Dialogs.enable) {
                     controller.requestDictionaryCorrectionAccessibilityEnable()
                 }
             } message: {
-                Text("Dictionary suggestions briefly read focused app text via Accessibility after dictation. Grant access, then relaunch \(AppIdentity.displayName) to turn suggestions on.")
+                Text(DictionaryPageCopy.Dialogs.enableAccessibilityMessage(app: AppIdentity.displayName))
             }
             .alert(
-                "Dictionary",
+                DictionaryPageCopy.Page.title,
                 isPresented: Binding(
                     get: { appState.dictionaryFileMessage != nil },
                     set: { if !$0 { appState.dictionaryFileMessage = nil } }
                 )
             ) {
-                Button("OK", role: .cancel) { appState.dictionaryFileMessage = nil }
+                Button(DictionaryPageCopy.ok, role: .cancel) { appState.dictionaryFileMessage = nil }
             } message: {
                 Text(appState.dictionaryFileMessage ?? "")
             }
@@ -1523,15 +1502,15 @@ struct DictionaryView: View {
                 DictionaryPageCopy.deleteTitle(words: deleteTargets.count),
                 isPresented: Binding(get: { !deleteTargets.isEmpty }, set: { if !$0 { deleteTargets = [] } })
             ) {
-                Button("Delete", role: .destructive) {
+                Button(DictionaryPageCopy.delete, role: .destructive) {
                     let targets = deleteTargets
                     if targets.contains(state.index.group(holding: editedEntry)?.id ?? UUID()) { draft = nil }
                     controller.removeCustomWords(ids: forms)
                     marked.subtract(targets)
                     deleteTargets = []
-                    showToast(targets.count == 1 ? "Word deleted" : "\(targets.count) words deleted")
+                    showToast(DictionaryPageCopy.Actions.deletedWords(targets.count))
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(DictionaryPageCopy.cancel, role: .cancel) {}
             } message: {
                 Text(DictionaryPageCopy.deleteMessage(words: deleteTargets.count, forms: forms.count))
             }
@@ -1539,9 +1518,9 @@ struct DictionaryView: View {
 
     private func importDictionary() {
         let panel = NSOpenPanel()
-        panel.title = "Import \(AppIdentity.displayName) Dictionary"
-        panel.message = "Choose a JSON dictionary file"
-        panel.prompt = "Import"
+        panel.title = DictionaryPageCopy.Page.importPanelTitle(app: AppIdentity.displayName)
+        panel.message = DictionaryPageCopy.Page.importPanelMessage
+        panel.prompt = DictionaryPageCopy.Page.importPrompt
         panel.allowedContentTypes = [.json]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
@@ -1560,8 +1539,8 @@ struct DictionaryView: View {
 
     private func exportDictionary() {
         let panel = NSSavePanel()
-        panel.title = "Export \(AppIdentity.displayName) Dictionary"
-        panel.prompt = "Export"
+        panel.title = DictionaryPageCopy.Page.exportPanelTitle(app: AppIdentity.displayName)
+        panel.prompt = DictionaryPageCopy.Page.exportPrompt
         panel.nameFieldStringValue = "transcriber-dictionary.json"
         panel.allowedContentTypes = [.json]
         panel.canCreateDirectories = true
@@ -1638,7 +1617,7 @@ struct DictionaryGroupRow: View {
         .frame(maxWidth: .infinity, minHeight: rem(TranscriberRowHeight.twoLine.height), alignment: .leading)
         .overlay(alignment: .leading) {
             if showsMarks {
-                DictionarySelectionToggle(isOn: isMarked, label: "Select \(group.word)", action: onToggleMark)
+                DictionarySelectionToggle(isOn: isMarked, label: DictionaryPageCopy.Actions.selectWord(group.word), action: onToggleMark)
                     .padding(.leading, TranscriberTheme.spacing8)
                     .allowsHitTesting(false)
             }
@@ -1669,12 +1648,12 @@ struct DictionaryGroupRow: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(DictionaryPageCopy.rowLabel(word: group.word, category: group.category,
                                                         heard: group.heard.map(\.word), count: count))
-        .accessibilityValue(isMarked ? "Marked" : (isSelected ? "Focused" : ""))
+        .accessibilityValue(isMarked ? DictionaryPageCopy.Row.marked : (isSelected ? DictionaryPageCopy.Row.focused : ""))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction(.default, onClick)
-        .accessibilityAction(named: "Edit word", onEdit)
-        .accessibilityAction(named: isMarked ? "Deselect" : "Select", onToggleMark)
-        .accessibilityAction(named: "More actions", onMore)
+        .accessibilityAction(named: DictionaryPageCopy.Actions.editWord, onEdit)
+        .accessibilityAction(named: isMarked ? DictionaryPageCopy.Actions.deselect : DictionaryPageCopy.Actions.select, onToggleMark)
+        .accessibilityAction(named: DictionaryPageCopy.Row.moreActions, onMore)
     }
 
     private func cell(_ text: String, width: CGFloat, weight: Font.Weight = .regular, ink: Color) -> some View {
@@ -1695,7 +1674,7 @@ struct DictionaryGroupRow: View {
     private func presentTagsPanel() {
         let sections = tagsPanelSections()
         TranscriberMenuPanelHost.shared.present(
-            TranscriberMenuPanelRequest(title: "Tags for \(group.word)", sections: sections,
+            TranscriberMenuPanelRequest(title: DictionaryPageCopy.List.tagsFor(group.word), sections: sections,
                                         variant: .list, onClose: onTagsPanelClose),
             anchor: .list(trigger: rowAnchor.screenFrame), parent: rowAnchor.window)
     }
@@ -1780,9 +1759,9 @@ struct DictionaryMatchCell: View {
         .modifier(DictionaryMatchPanelHost(isPresented: $isPresented, threshold: threshold, onCommit: onSet))
         // A narrow column draws the percent alone, so the help names the band with it.
         .help(showsBand ? DictionaryListLogic.matchTermExplanation
-              : "\(spec.percent), \(spec.band). \(DictionaryListLogic.matchTermExplanation)")
+              : DictionaryPageCopy.Match.help(percent: spec.percent, band: spec.band))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Match")
+        .accessibilityLabel(DictionaryPageCopy.List.matchTerm)
         .accessibilityValue("\(spec.percent), \(spec.band)")
         .accessibilityAdjustableAction { direction in
             switch direction {
@@ -1817,7 +1796,7 @@ struct DictionaryTagsCell: View {
                     .help(tags.joined(separator: ", "))
             case .chips(let shown):
                 TranscriberTagGroup(
-                    title: tags.isEmpty ? "No tags" : "Tags \(tags.joined(separator: ", "))",
+                    title: tags.isEmpty ? DictionaryPageCopy.Row.noTags : DictionaryPageCopy.WordDetail.tags(tags.joined(separator: ", ")),
                     tags: shown.map { TranscriberTagGroup.Tag(id: $0, label: $0) },
                     style: .removable,
                     onRemove: { onRemove($0.label) },
@@ -1856,7 +1835,7 @@ struct DictionaryNewWordRow: View {
     var body: some View {
         fields
             .accessibilityElement(children: .contain)
-            .accessibilityLabel("New word")
+            .accessibilityLabel(DictionaryReviewCopy.newWord)
     }
 
     /// The fields of both forms in one container, so a zoom or a narrower window moves each field
@@ -1922,18 +1901,18 @@ struct DictionaryNewWordRow: View {
     // The empty row keeps its fields' hairline and dark well at rest, so it reads as fields to type
     // into on the lit plate.
     private var wordField: some View {
-        TranscriberInlineTextCell(placeholder: "New word", text: $draft.word, focus: focus, focusValue: cell(.word),
+        TranscriberInlineTextCell(placeholder: DictionaryReviewCopy.newWord, text: $draft.word, focus: focus, focusValue: cell(.word),
                              isRowHovered: true, isInvalid: isWordInvalid,
                              font: TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium),
-                             accessibilityLabel: "New word, heard as",
+                             accessibilityLabel: DictionaryPageCopy.Row.newWordHeardAs,
                              onSubmit: onSubmit, onTab: { onTab(cell(.word), $0) })
             .background(TranscriberTheme.backgroundBase, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
     }
 
     private var replacementField: some View {
-        TranscriberInlineTextCell(placeholder: "Write as", text: $draft.replacement, focus: focus,
+        TranscriberInlineTextCell(placeholder: DictionaryPageCopy.Row.writeAs, text: $draft.replacement, focus: focus,
                              focusValue: cell(.replacement), isRowHovered: true,
-                             accessibilityLabel: "New word, write as",
+                             accessibilityLabel: DictionaryPageCopy.Row.newWordWriteAs,
                              onSubmit: onSubmit, onTab: { onTab(cell(.replacement), $0) })
             .background(TranscriberTheme.backgroundBase, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
     }
@@ -1950,7 +1929,7 @@ struct DictionaryNewWordRow: View {
         .modifier(DictionaryMatchPanelHost(isPresented: $isMatchPresented, threshold: draft.threshold,
                                            onCommit: { draft.threshold = $0 }))
         .help(DictionaryListLogic.createRowMatchHelp)
-        .accessibilityLabel("Match \(spec.percent), \(spec.band)")
+        .accessibilityLabel(DictionaryPageCopy.Match.accessibilityLabel(spec.percent, spec.band))
     }
 
     @ViewBuilder
@@ -2137,7 +2116,7 @@ private struct DictionaryMatchPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             HStack {
-                Text(DictionaryListLogic.matchTerm + " threshold")
+                Text(DictionaryPageCopy.Match.thresholdTitle)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                 Spacer()
@@ -2145,13 +2124,13 @@ private struct DictionaryMatchPanel: View {
                     TextField("", text: $draft.percentText)
                         .textFieldStyle(.plain)
                         .focused($percentFocused)
-                        .transcriberField("85", value: draft.percentText, isFocused: percentFocused,
+                        .transcriberField(DictionaryPageCopy.Match.percentPlaceholder, value: draft.percentText, isFocused: percentFocused,
                                      font: .system(size: TranscriberTheme.textSize(DictionaryRowMetrics.percentTextSize), weight: .medium, design: .monospaced),
-                                     accessibilityLabel: "Threshold percent", chrome: .bare)
+                                     accessibilityLabel: DictionaryPageCopy.Match.percentLabel, chrome: .bare)
                         .dictionaryFieldWell()
                         .frame(width: DictionaryRowMetrics.percentColumnWidth)
                         .onSubmit { onCommit(draft.settle()) }
-                    Text("%")
+                    Text(DictionaryPageCopy.Match.percentSign)
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                 }
@@ -2164,7 +2143,7 @@ private struct DictionaryMatchPanel: View {
                 ),
                 in: CustomWord.thresholdRange,
                 marks: DictionaryThresholdPreset.allCases.map { TranscriberSliderMark(value: $0.value, title: $0.name) },
-                label: "Matching threshold",
+                label: DictionaryPageCopy.Match.sliderLabel,
                 valueLabel: { "\(DictionaryListLogic.percentLabel($0)), \(DictionaryListLogic.bandChip(for: $0))" },
                 step: 0.01,
                 trackWidth: 200
@@ -2184,7 +2163,7 @@ private struct DictionaryMatchPanel: View {
                 }
             }
 
-            Text(DictionaryListLogic.matchTermExplanation + " The arrow keys step by one on the Match cell.")
+            Text(DictionaryPageCopy.Match.panelHelp)
                 .font(TranscriberTheme.metadata())
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)

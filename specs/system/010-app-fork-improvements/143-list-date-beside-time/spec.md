@@ -21,9 +21,9 @@ contextType: "implementation"
 |---|---|
 | **Level** | 2 |
 | **Priority** | P1, operator request of 2026-12-25 |
-| **Status** | Planned |
+| **Status** | Built. The suites run once on the joined version. |
 | **Created** | 2026-12-25 |
-| **Branch** | `join-1225`, forwarded to `d129-rel` |
+| **Branch** | `layout-date` |
 | **Parent** | `specs/system/010-app-fork-improvements` |
 <!-- /ANCHOR:metadata -->
 
@@ -60,6 +60,12 @@ $ git show 8ce6f269f:app/native/sources/native-app/design-system/molecules/list-
 ```
 
 The option that names the day exists and no caller turns it on. In a folder the day replaces the time. The date column and the time column each measure samples of their own, and none of them holds a date with a time.
+
+Rechecked on 27 December 2026 against the rebuilt app. No caller turns the option on in the
+code of today either. The Desk rows already carry a day word or a date with the time under
+the title. Cards and Timeline blocks carry a start on a card. The Folders page carries Date
+and Time in separate columns and folds Time away first. Global search meeting results carry
+the day alone. The inventory of every place stands in `implementation-summary.md`.
 <!-- /ANCHOR:measured-behavior -->
 
 ---
@@ -83,8 +89,12 @@ The option that names the day exists and no caller turns it on. In a folder the 
 |---|---|---|
 | `app/native/sources/native-app/meetings-list-layout.swift` | Modify | One value for day and time, the unused option goes |
 | `app/native/sources/native-app/design-system/molecules/list-row.swift` | Modify | A column kind for date and time |
-| `app/native/sources/native-app/meetings-view.swift` | Modify | Folder rows keep the time beside the day |
-| `app/native/sources/native-app/activity-list-layout.swift` | Modify | Meeting rows use the same column |
+| `app/native/sources/native-app/meetings-desk-view.swift` | Modify | Desk rows carry the one value under the title |
+| `app/native/sources/native-app/folders-page.swift` and `folders-tree.swift` | Modify | One Date and time column in place of the Date and Time columns |
+| `app/native/sources/native-app/design-system/organisms/folder-tree-row.swift` | Modify | The merged column cell |
+| `app/native/sources/native-app/global-search-layout.swift` and `global-search-panel.swift` | Modify | Meeting results and recent meetings carry day and time |
+| `app/native/sources/native-app/person-card-view.swift` | Modify | A person's meetings carry day and time in the stamp |
+| `app/native/sources/native-app/meetings-copy.swift` | Modify | The words this packet adds |
 | `app/native/tests/transcriber-tests/` | Modify | Tests and pictures |
 | `app/` | Modify | Documents follow |
 <!-- /ANCHOR:scope -->
@@ -192,8 +202,10 @@ REQ ids run in one sequence across the P0 and P1 tables.
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- Assumption: "Today" and "Yesterday" stay as words in the row, as "Today 16:45". The operator is told about it.
+- Settled in the lane order: the form is "13.11.2026 16:45" in every meeting row. The words
+  Today and Yesterday do not stand in these rows. Day headings keep their words.
 - Assumption: the day headings stay, although the row now names the day too.
+- Open: the operator answer on the rows in the next installed version (task T010).
 <!-- /ANCHOR:questions -->
 
 ---

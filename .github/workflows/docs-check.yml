@@ -11,7 +11,7 @@ on:
       - 'README.md'
       - 'app/README.md'
       - 'app/assets/screenshots/**'
-      - 'app/design-system/pages/**'
+      - 'app/design-system/**'
       - 'app/native/sources/native-app/**'
       - 'scripts/checks/check_readme_images.py'
       - '.github/workflows/docs-check.yml'
@@ -21,7 +21,7 @@ on:
       - 'README.md'
       - 'app/README.md'
       - 'app/assets/screenshots/**'
-      - 'app/design-system/pages/**'
+      - 'app/design-system/**'
       - 'app/native/sources/native-app/**'
       - 'scripts/checks/check_readme_images.py'
       - '.github/workflows/docs-check.yml'
@@ -47,6 +47,12 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
+
+      - name: Check the design system folder
+        run: python3 app/design-system/scripts/component-pages.py --check
+
+      - name: Check the length and links of its READMEs
+        run: python3 app/design-system/scripts/check-readme-shape.py
 
       - name: Check README images against the screenshot library
         run: python3 -I scripts/checks/check_readme_images.py --root .

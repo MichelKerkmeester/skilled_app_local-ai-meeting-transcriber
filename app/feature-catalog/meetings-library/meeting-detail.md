@@ -55,8 +55,8 @@ The details rail has a draggable leading edge between 240 and 560 points. A pull
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | line 3508: finishedPage lays out the player card, tabs, document and context rail |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4803: recordingPage draws the recording bar, layout chooser and the notes and live transcript panes |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | line 5138: processingPage draws the progress banner and editable My notes |
-| `native/sources/native-app/meeting-transcript-view.swift` | Handler | line 314: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
-| `native/sources/native-app/meeting-transcript-view.swift` | Shared | line 211: TranscriptPlayback places transcript times in the saved recording |
+| `native/sources/native-app/meeting-transcript-view.swift` | Handler | line 313: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
+| `native/sources/native-app/meeting-transcript-view.swift` | Shared | line 210: TranscriptPlayback places transcript times in the saved recording |
 | `native/sources/native-app/meeting-notes-view.swift` | Handler | line 8: MeetingNotesView draws read-only list previews and imported manual notes |
 | `native/sources/native-app/notes-block-editor.swift` | Handler | line 3089: NotesBlockEditor hosts the always-editable meeting notes surface |
 | `native/sources/native-app/meeting-page-models.swift` | Shared | line 14: MeetingPageLayout holds the breakpoints and narrow rules |

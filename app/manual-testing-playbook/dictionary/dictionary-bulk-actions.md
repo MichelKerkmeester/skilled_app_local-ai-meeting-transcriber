@@ -43,7 +43,7 @@ Preconditions:
 
 - Step 4: the action bar shows `2 selected` with **Clear**, **Delete…** in coral (VoiceOver reads "Delete 2 words"), **Add tag** and **Set match**, then **Ask** (Command-J) beside **Actions** (Command-K), and both rows show a ticked check box.
 - Step 5: the first press unmarks `Kestrelite` and the bar shows `1 selected`, the second marks it again. **Set match** draws the Return key cap, Return opens its choices under the button, and both rows stay marked after Escape.
-- Step 6: both fixture rows show a `lantern` chip.
+- Step 6: both fixture words carry `lantern` and the pane facts of a selected row read **Tags lantern**.
 - Step 7: only the `Velmoor` row remains and the action bar shows `1 selected`.
 - Step 8: the dialog is titled `Delete 2 words?` and its message says the words leave the dictionary.
 - Step 9: both fixture rows disappear and the action bar shows the word count again.
@@ -61,7 +61,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. With the search field empty, press Command-A and check that the action bar count matches the listed rows. Press Escape to clear the selection and delete nothing while your own words are selected.
 2. Clear the search field and check that both fixture rows are listed before deleting.
-3. Click one fixture row, press Command-T and check the picker for the `lantern` chip.
+3. Click one fixture row, press Command-T and check the picker for `lantern` under **On this word**.
 
 ---
 

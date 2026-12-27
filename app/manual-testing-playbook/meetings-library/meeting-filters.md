@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the **Order** section and **Date range** in the action panel and the way each chosen value changes the meeting list. It then checks the **Search meetings…** field and the **Clear filters** action. The record sources in the scope menu appear only after an iPhone has synced with this Mac, so this run does not depend on them.
+This scenario checks the **Order** section and **Date range** in the action panel and the way each chosen value changes the meeting list. It then checks the **Search meetings…** field and the **Clear filters** action. The record sources in the Filter menu appear only after an iPhone has synced with this Mac, so this run does not depend on them.
 
 ---
 
@@ -69,7 +69,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check the library holds a second meeting with a different start time, since one row cannot show an order change.
 2. Open **Date range** again and read which ranges it lists, since a library with only today's meetings offers nothing besides **All time**.
-3. Clear the search field and set the scope menu back to **All meetings**, since a search or a folder narrows the rows before the sort order applies.
+3. Clear the search field and set the Filter menu back to **All meetings**, since a search or a folder narrows the rows before the sort order applies.
 
 ---
 

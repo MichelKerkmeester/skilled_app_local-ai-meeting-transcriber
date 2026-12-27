@@ -40,6 +40,6 @@ Point implement work at `sk-code/shared/references/workflow-implement.md` in the
 ## 3. LOCAL APP EVIDENCE
 
 - Swift specifics: `references/swift/skilled-transcriber-swift.md`.
-- SwiftUI and design system: `references/swiftui/design-system.md` and `references/swiftui/components.md`.
+- SwiftUI and design system: `references/swiftui/design-system.md` and `references/swiftui/components.md`. After a visible change also `references/swiftui/design-system-folder.md`.
 - Build and land: `references/build-and-land.md`.
 - Testing: `references/testing/swift-testing.md` and `references/testing/gate.md`.

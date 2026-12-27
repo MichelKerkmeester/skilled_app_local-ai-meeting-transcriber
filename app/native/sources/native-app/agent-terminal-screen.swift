@@ -245,7 +245,7 @@ struct AgentTerminalSetupView: View {
     /// Below this pane width a row's button moves under its text, so the text keeps a readable measure.
     static var compactWidth: CGFloat { rem(560) }
     /// The row icon tile, which also sets the notice's glyph column so both texts share one edge.
-    private static var iconSize: CGFloat { rem(32) }
+    private static var iconSize: CGFloat { rem(TranscriberStep.glyph32) }
 
     private var canPrepare: Bool { !agentFolder.isEmpty && !skillFolder.isEmpty }
     private var canStart: Bool { !agentFolder.isEmpty }
@@ -357,7 +357,7 @@ struct AgentTerminalSetupView: View {
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
         .overlay(
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
         )
     }
 
@@ -656,7 +656,7 @@ struct AgentTerminalDisabledView: View {
 // MARK: - 12. AGENT TERMINAL SCREEN METRICS
 /// The monospaced size of the chosen shell path, in unzoomed points for the theme to scale.
 private enum AgentTerminalScreenMetrics {
-    static let pathFontSize: CGFloat = 12
+    static let pathFontSize: CGFloat = TranscriberStep.text12
     /// The space the setup column's parts report their bottom edges in.
     static let columnSpace = "agentTerminal.column"
     /// The space the resting scroll measures the column against.
@@ -766,7 +766,7 @@ struct TerminalShellIdleView: View {
     /// The least width of Start shell, in unzoomed points.
     private static let startButtonMinimumWidth: CGFloat = 128
     /// The tile behind the shell glyph, square at the row icon size.
-    private static var iconTileSize: CGFloat { rem(32) }
+    private static var iconTileSize: CGFloat { rem(TranscriberStep.glyph32) }
     /// The width of the idle column, wide enough for the closing line on one measure.
     private static var columnWidth: CGFloat { rem(592) }
 

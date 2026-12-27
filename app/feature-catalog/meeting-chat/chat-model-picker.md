@@ -16,7 +16,7 @@ version: 1.1.0.0
 
 The model chip opens a searchable picker grouped by provider, and the chat settings panel sets this chat's model, thinking, creativity, instructions and whether this chat may search saved meetings.
 
-A user opens the picker from the model chip on the second line of the chat header, next to the chat title, or with Option-Command-M. The sliders button in the header, or Option-Command-I, opens the chat settings panel. A chat keeps its own model, so a change in one chat never moves the next meeting summary.
+A user opens the picker from the model chip on the second line of the chat header in the chat window and the floating panel, from the model chip in the composer tool row on the Chat page and the column beside a meeting, or with Option-Command-M. In the chat window the sliders button in the header, or Option-Command-I, opens the chat settings panel. On the Chat page the Chat settings action or Option-Command-I opens the Settings tab of the right pane. A chat keeps its own model, so a change in one chat never moves the next meeting summary.
 
 ---
 
@@ -28,7 +28,7 @@ Return chooses the highlighted model for this chat. Command-Return makes it the 
 
 A chat's settings are a `MeetingChatSettings` record in the session's JSON body, so older chats decode with none and no table changed. `ChatRequestOverlay.config` builds each request from the chat's settings over the chat default over the meeting summary settings. The chat default is `chat_default` in the config. While it is unset, chats follow the summary model. The Meetings pane shows it as "Chat default model", with "Use summary model" to clear it.
 
-The chat settings panel docks at the trailing edge of the chat window when the window is at least 988 points wide (268 history + 420 conversation minimum + 300 inspector), and overlays the conversation in the floating panel or a narrower window. It holds the model, the thinking level, a creativity slider, standing instructions, the meeting context, the "Search saved meetings" switch, Reset and "Use for new chats". The editor shows inherited instructions. Clearing them keeps this chat free of instructions until Reset. It shows "Files are read when attached. Meeting content goes only to the selected model. Web search is off." Escape closes the panel after find and before the window.
+The chat settings panel docks at the trailing edge of the chat window when the window is at least 988 points wide (268 history + 420 conversation minimum + 300 inspector), and overlays the conversation in the floating panel or a narrower window. On the Chat page the same settings stand in the Settings tab of the right pane. It holds the model, the thinking level, a creativity slider, standing instructions, the meeting context, the "Search saved meetings" switch, Reset and "Use for new chats". The editor shows inherited instructions. Clearing them keeps this chat free of instructions until Reset. It shows "Files are read when attached. Meeting content goes only to the selected model. Web search is off." Escape closes the panel after find and before the window.
 
 Creativity sets the request temperature only where `ChatCreativityPolicy` allows it: Anthropic, Ollama, LM Studio, a custom endpoint and OpenAI models without reasoning. Claude Code, ChatGPT and Gemma on this Mac show the slider off with the reason. Instructions follow the fixed source rules in the system prompt and never reach a title or a summary request.
 

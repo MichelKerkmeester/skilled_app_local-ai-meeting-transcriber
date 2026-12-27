@@ -61,6 +61,7 @@ State what every change owes the docs: one catalog entry with anchored source an
 
 ## 4. SCREENSHOTS AND README ALIGNMENT
 
+- A visible change updates `app/design-system/` in the same commit. What each kind of change owes, and the checks, stand in `references/swiftui/design-system-folder.md`.
 - When a page changes, re-take the screenshot reference set with the fixture-only render harness described in `references/testing/screenshots.md`, update `app/assets/screenshots/screens/index.md` and the contact sheet, and run `python3 app/scripts/check_set.py app/assets/screenshots` with plain `python3`.
 - Keep the root `README.md`, `app/README.md`, `app/ARCHITECTURE.md`, the skill references, `sk-cli--skilled-transcriber/references/user-guide.md`, `app/database-schema.md` and the `DOCS` line aligned with the change.
 - `check_readme_images.py` checks every README image path, index row, moving mark and the index `Head:` commit against the newest UI commit.

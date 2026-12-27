@@ -701,7 +701,7 @@ struct PathBarNavigationTests {
         defer { page.close() }
         // People stands in the Filter menu of the reading bar.
         for part in ["Meetings", Self.clients] {
-            try await page.clickControl("Filter meetings")
+            try await page.clickControl(MeetingsCopy.Controls.filterMeetings)
             try await page.pick("People")
             #expect(await page.reaches { page.row.isEmpty })
             page.controller.showMeetingDocument(id: page.olderID)
@@ -755,7 +755,7 @@ struct PathBarNavigationTests {
         defer { page.close() }
         try await page.clickControl("Cards")
         #expect(await page.reaches { page.lists(Self.older) })
-        let chip = "Remove filter \(Self.guest)"
+        let chip = MeetingsCopy.Controls.removeFilter(Self.guest)
         let avatar = TranscriberAvatarStack.triggerID(meetingID: page.olderID, index: 0)
         #expect(await page.reaches {
             TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == avatar }, in: page.window)

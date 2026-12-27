@@ -89,9 +89,9 @@ struct MenuBarIconRendererTests {
         let sourceRect = MenuBarIconRenderer.canonicalMarkSourceRect
         let mask = MenuBarIconRenderer.canonicalMarkMask
 
-        #expect(sourceRect == CGRect(x: 20, y: 185, width: 984, height: 655))
+        #expect(sourceRect == CGRect(x: 238, y: 185, width: 514, height: 655))
         #expect(MenuBarIconRenderer.canonicalMarkOpacityBoost == 1.08)
-        #expect(mask?.width == 984)
+        #expect(mask?.width == 514)
         #expect(mask?.height == 655)
         if let mask, let provider = mask.dataProvider, let data = provider.data {
             let bytes = CFDataGetBytePtr(data)!

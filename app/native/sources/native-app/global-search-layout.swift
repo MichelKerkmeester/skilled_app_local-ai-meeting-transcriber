@@ -151,19 +151,25 @@ enum GlobalSearchRowLogic {
         for result: GlobalSearchResult,
         shape: GlobalSearchRowShape = .full,
         now: Date = Date(),
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        locale: Locale = .current
     ) -> GlobalSearchRow {
         let title = result.title.isEmpty ? result.kind.searchLabel : result.title
-        let day = dayText(result.date, now: now, calendar: calendar)
+        // A meeting result names its day and its clock time in one value. Every other kind
+        // keeps the day alone in its column.
+        let isMeeting = result.kind == .meeting
+        let stamp = isMeeting
+            ? TranscriberDateFormatting.listDateTime(result.date, locale: locale, timeZone: calendar.timeZone)
+            : dayText(result.date, now: now, calendar: calendar)
         var below = secondLine(for: result, title: title)
         let count = result.matchCount.flatMap { $0 > 0 ? TranscriberMatchCount.label($0) : nil }
         var accessories: [TranscriberListAccessory] = []
         // An uncounted row keeps the column, so every excerpt ends at one x.
         if shape == .full { accessories.append(.column(count ?? "", .matchCount)) }
         if shape == .dateBelow {
-            below = [day, below].filter { !$0.isEmpty }.joined(separator: " · ")
+            below = [stamp, below].filter { !$0.isEmpty }.joined(separator: " · ")
         } else {
-            accessories.append(.column(day, .date))
+            accessories.append(.column(stamp, isMeeting ? .dateTime : .date))
         }
         return GlobalSearchRow(
             id: result.id,

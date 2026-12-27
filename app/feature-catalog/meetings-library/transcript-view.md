@@ -51,7 +51,7 @@ The player stands at the foot of the transcript while its rows scroll, behind on
 | `native/sources/native-app/meeting-edits.swift` | Handler | The open edit, its three outcomes, the file of unsaved edits and the alert that offers them |
 | `native/sources/native-app/transcript-speaker-picker.swift` | Handler | line 63: TranscriptSpeakerPicker builds the row speaker people picker and the one-line split |
 | `native/sources/native-app/transcript-turns.swift` | Shared | `TranscriptTurns` reads written names as speakers and splits a line of several turns, for display only |
-| `native/sources/native-app/meeting-transcript-view.swift` | Handler | line 314: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
+| `native/sources/native-app/meeting-transcript-view.swift` | Handler | line 313: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
 | `native/sources/native-app/design-system/molecules/transcript-turn.swift` | Shared | line 17: TranscriberTranscriptTurn draws one saved gutter turn or live turn with its time link and highlight slot |
 | `native/sources/native-app/design-system/molecules/search-highlight.swift` | Shared | line 236: TranscriberSearchHighlight and TranscriberSearchHighlightLogic draw every transcript find match |
 | `native/sources/native-app/design-system/atoms/time-link.swift` | Shared | line 40: TranscriberTimeLink draws the notes time pill and seeks in place, while a saved transcript row carries its plain time |

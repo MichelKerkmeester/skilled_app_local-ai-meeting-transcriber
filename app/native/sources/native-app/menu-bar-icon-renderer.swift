@@ -12,7 +12,7 @@ enum MenuBarIconRenderer {
     /// Pixel bounds of the waveform mark inside the canonical 1024px app icon.
     /// The menu-bar mark is extracted from this source directly; it is never
     /// reconstructed from approximate bars or inferred measurements.
-    static let canonicalMarkSourceRect = CGRect(x: 20, y: 185, width: 984, height: 655)
+    static let canonicalMarkSourceRect = CGRect(x: 238, y: 185, width: 514, height: 655)
     // token-exempt(localOpacity): the extracted icon mask gains alpha by this measured artwork factor
     static let canonicalMarkOpacityBoost: CGFloat = 1.08
     static let canonicalMarkMask: CGImage? = loadCanonicalMarkMask()

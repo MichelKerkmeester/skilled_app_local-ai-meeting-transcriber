@@ -76,16 +76,18 @@ struct TodayBandCalendarTests {
     }
 
     @Test("Without access the row names what is missing and offers the one way to mend it", arguments: [
-        (EKAuthorizationStatus.notDetermined, "Calendar access has not been given", "Allow access"),
-        (.denied, "Calendar access is off", "Open System Settings"),
-        (.restricted, "Calendar access is off", "Open System Settings"),
-        (.writeOnly, "Calendar access only allows adding events", "Open System Settings"),
+        (EKAuthorizationStatus.notDetermined, MeetingsCopy.TodayOverview.calendarAccessNotGiven,
+         MeetingsCopy.TodayOverview.allowAccess),
+        (.denied, MeetingsCopy.TodayOverview.calendarAccessOff, MeetingsCopy.TodayOverview.openSystemSettings),
+        (.restricted, MeetingsCopy.TodayOverview.calendarAccessOff, MeetingsCopy.TodayOverview.openSystemSettings),
+        (.writeOnly, MeetingsCopy.TodayOverview.calendarAccessAddOnly, MeetingsCopy.TodayOverview.openSystemSettings),
     ])
     func noAccess(status: EKAuthorizationStatus, message: String, action: String) async {
         let controller = makeController(CalendarStub(status, events: [event("sync")]))
         await controller.refreshUpcomingCalendarEvents()
         #expect(controller.appState.calendarAccessNotice == CalendarAccessNotice(message: message, action: action))
-        #expect(overview(controller).statusLine(calendar: controller.appState.calendarAccess) == "Nothing recorded today")
+        #expect(overview(controller).statusLine(calendar: controller.appState.calendarAccess)
+            == MeetingsCopy.TodayOverview.nothingRecordedToday)
         #expect(overview(controller).closingLine(calendar: controller.appState.calendarAccess) == nil)
     }
 
@@ -156,7 +158,7 @@ struct TodayBandCalendarTests {
         #expect(controller.appState.todayBandEvents.map(\.id) == ["remote"])
         controller.calendarAccountFetcher = { _, _, _ in throw URLError(.userAuthenticationRequired) }
         await controller.refreshUpcomingCalendarEvents()
-        #expect(controller.appState.calendarAccessNotice?.message == "Calendar access is off")
+        #expect(controller.appState.calendarAccessNotice?.message == MeetingsCopy.TodayOverview.calendarAccessOff)
     }
 
     @Test("With nothing left today the band names the next meeting of the coming days, outside the reminder window")
@@ -167,10 +169,12 @@ struct TodayBandCalendarTests {
         #expect(controller.appState.upcomingCalendarEvents.isEmpty)
         #expect(overview(controller).isEmpty)
         #expect(overview(controller).closingLine(calendar: controller.appState.calendarAccess)?
-            .hasPrefix("Next: early, tomorrow ") == true)
+            .hasPrefix(MeetingsCopy.TodayOverview.nextPrefix + "early, " + MeetingsCopy.TodayOverview.tomorrowWord + " ")
+            == true)
 
         controller.appState.hiddenCalendarEventIDs = ["early"]
-        #expect(overview(controller).nextLine?.hasPrefix("Next: far, ") == true)
+        #expect(overview(controller).nextLine?
+            .hasPrefix(MeetingsCopy.TodayOverview.nextPrefix + "far, ") == true)
         controller.appState.hiddenCalendarEventIDs = ["early", "far"]
         #expect(overview(controller).nextLine == nil)
     }
@@ -179,8 +183,10 @@ struct TodayBandCalendarTests {
     func closingWords() {
         let done = ListFixture.meeting(1, "Standup", start: ListFixture.date(hour: 9))
         let day = TodayOverviewLogic.overview(meetings: [done], upcoming: [], now: ListFixture.now, calendar: ListFixture.calendar)
-        #expect(day.closingLine(calendar: CalendarAccessSnapshot(status: .fullAccess, accountReadable: false)) == "No more meetings today")
-        #expect(day.closingLine(calendar: CalendarAccessSnapshot(status: .denied, accountReadable: true)) == "No more meetings today")
+        #expect(day.closingLine(calendar: CalendarAccessSnapshot(status: .fullAccess, accountReadable: false))
+            == MeetingsCopy.TodayOverview.noMoreMeetingsToday)
+        #expect(day.closingLine(calendar: CalendarAccessSnapshot(status: .denied, accountReadable: true))
+            == MeetingsCopy.TodayOverview.noMoreMeetingsToday)
         #expect(day.closingLine(calendar: CalendarAccessSnapshot(status: .denied, accountReadable: false)) == nil)
         #expect(day.closingLine(calendar: nil) == nil)
     }
@@ -325,7 +331,9 @@ final class TodayBandPage {
         return read(node.node, selector)
     }
 
-    var band: RenderedAccessibilityNode? { nodes.first { $0.label == "Today" && !$0.children.isEmpty } }
+    var band: RenderedAccessibilityNode? {
+        nodes.first { $0.label == MeetingsCopy.Shared.today && !$0.children.isEmpty }
+    }
     var bandNodes: [RenderedAccessibilityNode] { band.map { RenderedAccessibilityNode.all($0.node) } ?? [] }
     var bandLabels: [String] { bandNodes.flatMap(\.text) }
     var bandHeight: CGFloat { band.map { Self.frame($0).height } ?? 0 }
@@ -463,14 +471,16 @@ struct TodayBandPageTests {
                                      events: ["Review", "Planning"], location: location, view: view)
         defer { page.close() }
         page.record("Live")
-        #expect(await page.reaches { page.card("Live")?.label?.contains("Recording") == true })
-        #expect(page.card("Working")?.label?.contains("Processing") == true)
-        #expect(page.card("Live")?.label?.contains("Recording") == true)
-        #expect(page.card("Review")?.label?.contains("Coming up") == true)
+        #expect(await page.reaches {
+            page.card("Live")?.label?.contains(MeetingsCopy.TodayOverview.recording) == true
+        })
+        #expect(page.card("Working")?.label?.contains(MeetingsCopy.TodayOverview.processing) == true)
+        #expect(page.card("Live")?.label?.contains(MeetingsCopy.TodayOverview.recording) == true)
+        #expect(page.card("Review")?.label?.contains(MeetingsCopy.TodayOverview.comingUp) == true)
         #expect(page.card("Planning") != nil)
         #expect(page.card("Done") != nil)
         #expect(page.bandLabels.contains("Finished, 1 meeting"))
-        #expect(!page.labels.contains { $0.hasPrefix("Up next") })
+        #expect(!page.labels.contains { $0.hasPrefix(MeetingsCopy.TodayLine.upNext) })
         let band = try #require(page.band)
         #expect(TodayBandPage.frame(band).width >= TodayBandPage.wide.width - 40)
     }
@@ -487,12 +497,17 @@ struct TodayBandPageTests {
         try #require(folders.count == 2)
         page.controller.moveMeeting(id: try #require(page.ids["Filed"]), toFolder: folders[0])
         #expect(await page.reaches { page.card("Review") != nil && page.card("Loose") != nil })
-        #expect(page.bandLabels.contains { $0.contains("Calendar access is off") })
+        #expect(page.bandLabels.contains { $0.contains(MeetingsCopy.TodayOverview.calendarAccessOff) })
 
         page.controller.openFolderBrowser(.folder(folders[0]))
         #expect(await page.reaches { page.card("Filed") != nil && page.card("Loose") == nil })
         #expect(page.card("Review") == nil)
-        #expect(!page.bandLabels.contains { $0.contains("Calendar access") || $0.contains("No more meetings") })
+        #expect(!page.bandLabels.contains {
+            $0.contains(MeetingsCopy.TodayOverview.calendarAccessOff)
+                || $0.contains(MeetingsCopy.TodayOverview.calendarAccessAddOnly)
+                || $0.contains(MeetingsCopy.TodayOverview.calendarAccessNotGiven)
+                || $0.contains(MeetingsCopy.TodayOverview.noMoreMeetingsToday)
+        })
 
         page.controller.openFolderBrowser(.folder(folders[1]))
         #expect(await page.reaches { page.band == nil })
@@ -517,7 +532,12 @@ struct TodayBandPageTests {
             $0.appState.calendarAccess = CalendarAccessSnapshot(status: .fullAccess, accountReadable: false)
         }
         defer { page.close() }
-        #expect(await page.reaches { page.bandLabels.contains { $0.contains("1 recorded · No more meetings today") } })
+        #expect(await page.reaches {
+            page.bandLabels.contains {
+                $0.contains(MeetingsCopy.TodayOverview.recordedCount(1) + " · "
+                    + MeetingsCopy.TodayOverview.noMoreMeetingsToday)
+            }
+        })
         #expect(page.bandLabels.contains("Finished, 1 meeting"))
     }
 
@@ -530,12 +550,16 @@ struct TodayBandPageTests {
         var opened = 0
         page.controller.openCalendarPrivacy = { opened += 1 }
         page.controller.calendarReader = CalendarStub(.denied, events: []).reader
-        #expect(await page.reaches { page.bandLabels.contains { $0.contains("Calendar access is off") } })
+        #expect(await page.reaches {
+            page.bandLabels.contains { $0.contains(MeetingsCopy.TodayOverview.calendarAccessOff) }
+        })
         #expect(page.bandLabels.contains("Finished, 1 meeting"))
-        #expect(page.button("Open System Settings")?.press() == true)
+        #expect(page.button(MeetingsCopy.TodayOverview.openSystemSettings)?.press() == true)
         #expect(await page.reaches { opened == 1 })
         page.controller.updateConfig { $0.showCalendarAccessRow = false }
-        #expect(await page.reaches { !page.bandLabels.contains { $0.contains("Calendar access is off") } })
+        #expect(await page.reaches {
+            !page.bandLabels.contains { $0.contains(MeetingsCopy.TodayOverview.calendarAccessOff) }
+        })
         #expect(page.band != nil)
     }
 
@@ -551,12 +575,12 @@ struct TodayBandPageTests {
         #expect(page.controller.config.meetingsTodayRows == 2)
         // The drawn folded header: Today, the date and the counts, then Next with its
         // title, Join and the caret.
-        #expect(page.bandLabels.contains("Today"))
-        #expect(page.bandLabels.contains { $0.contains("2 to come") })
-        #expect(page.bandLabels.contains("Next"))
+        #expect(page.bandLabels.contains(MeetingsCopy.Shared.today))
+        #expect(page.bandLabels.contains { $0.contains(MeetingsCopy.TodayOverview.upcomingCount(2)) })
+        #expect(page.bandLabels.contains(MeetingsCopy.TodayOverview.next))
         #expect(page.bandLabels.contains("Review"))
         #expect(page.button("Join & transcribe") != nil)
-        #expect(!page.bandLabels.contains { $0.hasPrefix("Up next") })
+        #expect(!page.bandLabels.contains { $0.hasPrefix(MeetingsCopy.TodayLine.upNext) })
         #expect(page.card("Review") == nil)
         #expect(page.bandHeight <= 52 && page.bandHeight < open / 2)
         let saved = try JSONEncoder().encode(page.controller.config)
@@ -564,7 +588,7 @@ struct TodayBandPageTests {
         #expect(page.button(unfoldTitle)?.press() == true)
         #expect(page.controller.config.meetingsTodayRows == 2)
         #expect(await page.reaches { page.card("Review") != nil })
-        #expect(!page.bandLabels.contains { $0.hasPrefix("Up next") })
+        #expect(!page.bandLabels.contains { $0.hasPrefix(MeetingsCopy.TodayLine.upNext) })
     }
 
     /// The strip at the smallest width opens where the present time and the next meeting
@@ -638,10 +662,12 @@ struct TodayBandPageTests {
         defer { probe.close() }
         await probe.settle()
         let counts = try #require(probe.nodes.first {
-            ($0.label ?? $0.value ?? "").contains("3 to come")
+            ($0.label ?? $0.value ?? "").contains(MeetingsCopy.TodayOverview.upcomingCount(3))
         }).frame
         // A plain text carries its words as its value, where a control carries them as its label.
-        let next = try #require(probe.nodes.first { ($0.label ?? $0.value) == "Next" }).frame
+        let next = try #require(probe.nodes.first {
+            ($0.label ?? $0.value) == MeetingsCopy.TodayOverview.next
+        }).frame
         if abs(counts.midY - next.midY) <= rem(4) {
             #expect(next.minX >= counts.maxX + rem(4), "\(width): Next clears the counts")
         } else {
@@ -658,11 +684,13 @@ struct TodayBandPageTests {
         #expect(fold.minX >= join.maxX - 1, "\(width): the caret stands after Join, last at the right")
         #expect(fold.maxX <= probe.window.frame.maxX + 1, "\(width): the caret stands inside the pane")
         #expect(fold.width >= rem(24) && fold.width <= rem(40), "\(width): the caret frame \(fold)")
-        let calendar = try #require(probe.nodes.first { $0.label == "Calendar" && $0.role == "AXButton" }).frame
+        let calendar = try #require(probe.nodes.first {
+            $0.label == MeetingsCopy.Shared.calendar && $0.role == "AXButton"
+        }).frame
         #expect(calendar.minX >= probe.window.frame.minX && calendar.maxX <= join.minX,
                 "\(width): Calendar stays whole before Join")
         let capture = try #require(probe.nodes.first {
-            ($0.label ?? "").contains("Capture mode")
+            ($0.label ?? "").contains(MeetingsCopy.TodayLine.captureMode)
         }).frame
         let model = try #require(probe.nodes.first {
             ($0.label ?? "").contains("Transcription models")
@@ -892,20 +920,22 @@ struct TodayBandPageTests {
         #expect(page.actions("Real one").contains(switchTitle))
         #expect(page.card("Left over") != nil)
         #expect(!page.actions("Left over").contains { $0.contains("Stop") || $0 == switchTitle })
-        #expect(page.card("Left over")?.label?.contains("Interrupted") == true)
-        #expect(page.bandLabels.contains { $0.contains("1 interrupted") })
+        #expect(page.card("Left over")?.label?.contains(MeetingsCopy.TodayOverview.interrupted) == true)
+        #expect(page.bandLabels.contains { $0.contains(MeetingsCopy.TodayOverview.interruptedCount(1)) })
         #expect(page.bandLabels.contains("next meeting"))
 
         // The rows stand newest first, so the first is the real one and the next the left-over one.
         await page.key(.shortcut(MeetingsBottomEdge.actionsShortcut))
         #expect(await page.reaches { page.labels.contains { $0.contains("Pause recording") } })
-        #expect(page.labels.contains { $0.contains("Stop recording") })
+        #expect(page.labels.contains { $0.contains(MeetingsCopy.TodayOverview.stopRecording) })
         await page.key(.escape)
         await page.key(.moveDown)
         await page.key(.moveDown)
         await page.key(.shortcut(MeetingsBottomEdge.actionsShortcut))
         #expect(await page.reaches { page.labels.contains { $0.contains("Open Real one") } })
-        #expect(!page.labels.contains { $0.contains("Pause recording") || $0.contains("Stop recording") || $0 == switchTitle })
+        #expect(!page.labels.contains {
+            $0.contains("Pause recording") || $0.contains(MeetingsCopy.TodayOverview.stopRecording) || $0 == switchTitle
+        })
         #expect(await page.key(.shortcut(MeetingsBottomEdge.captureModeShortcut)) == false)
         await page.key(.escape)
 
@@ -1027,7 +1057,8 @@ struct TodayBandPageTests {
     /// 588 points is the page at 150 percent in a window of 1225 points.
     @Test("At 150 percent a busy day keeps every count and the full date, the hint down to its cap")
     func headerKeepsTheHint() {
-        let counts = ["2 recorded", "1 live", "3 to come"]
+        let counts = [MeetingsCopy.TodayOverview.recordedCount(2), MeetingsCopy.TodayOverview.liveCount(1),
+                      MeetingsCopy.TodayOverview.upcomingCount(3)]
         let dates: [TodayHeaderLogic.DateForm: String] = [.full: "Thursday, 9 October", .short: "Thu, 9 Oct"]
         let first = TodayHeaderLogic.forms(parts: 3).first { form in
             TodayHeaderLogic.rowWidth(
@@ -1049,13 +1080,15 @@ struct TodayBandPageTests {
             Form(date: .full, parts: 0, hint: .none),
             Form(date: .full, parts: 0, hint: .none, shortensTitle: true),
         ])
-        let next = TodayNextLine(title: "Quillet weekly sync with the whole launch group", time: ", tomorrow 9:30")
+        let time = MeetingsCopy.TodayOverview.tomorrowTime("9:30")
+        let next = TodayNextLine(title: "Quillet weekly sync with the whole launch group", time: time)
         func width(_ shortens: Bool) -> CGFloat {
             TodayHeaderLogic.rowWidth(date: nil, parts: [], finished: nil, showsArrows: false, shortcut: nil,
                                       hintWords: nil, showsFold: false, next: next, shortensTitle: shortens)
         }
         #expect(width(true) < width(false))
-        #expect(next.line == "Next: Quillet weekly sync with the whole launch group, tomorrow 9:30")
+        #expect(next.line == MeetingsCopy.TodayOverview.nextPrefix
+            + "Quillet weekly sync with the whole launch group" + time)
     }
 
     @Test("The compact band caps its finished rows, and a low page holds one row of the strip")
@@ -1083,7 +1116,8 @@ struct TodayBandPageTests {
         #expect(TodayOverviewLogic.isInterrupted(card, recordingID: 2))
         #expect(!TodayOverviewLogic.isInterrupted(card, recordingID: 1))
         #expect(TodayOverviewLogic.countLine(recorded: 1, live: 0, upcoming: 2, interrupted: 1)
-            == "1 recorded · 1 interrupted · 2 to come")
+            == [MeetingsCopy.TodayOverview.recordedCount(1), MeetingsCopy.TodayOverview.interruptedCount(1),
+                MeetingsCopy.TodayOverview.upcomingCount(2)].joined(separator: " · "))
     }
 
     @Test("Paused stands on the live card in amber, and in one row its Stop stands in the header")
@@ -1099,16 +1133,22 @@ struct TodayBandPageTests {
         // test fails when that control is missing there.
         page.controller.updateConfig { $0.meetingsTodayRows = 1 }
         #expect(await page.reaches {
-            page.bandNodes.filter { $0.role == "AXButton" && $0.label == "Stop recording" }.count == 1
+            page.bandNodes.filter {
+                $0.role == "AXButton" && $0.label == MeetingsCopy.TodayOverview.stopRecording
+            }.count == 1
         })
-        let stops = page.bandNodes.filter { $0.role == "AXButton" && $0.label == "Stop recording" }
+        let stops = page.bandNodes.filter {
+            $0.role == "AXButton" && $0.label == MeetingsCopy.TodayOverview.stopRecording
+        }
         #expect(stops.count == 1)
         let stop = TodayBandPage.frame(try #require(stops.first))
         let band = TodayBandPage.frame(try #require(page.band))
         #expect(band.maxY - stop.midY <= rem(40), "Stop stands in the header of \(band), at \(stop)")
         #expect(page.controller.config.meetingsTodayRows == 1)
         page.controller.updateConfig { $0.meetingsTodayRows = 2 }
-        #expect(await page.reaches { page.bandLabels.contains("Select a meeting to see it below") })
+        #expect(await page.reaches {
+            page.bandLabels.contains(MeetingsCopy.TodayOverview.selectSentence)
+        })
     }
 
     @Test("On a very wide page a card and a meeting row stop growing",
@@ -1168,7 +1208,9 @@ struct TodayBandPageTests {
         #expect(await page.reaches { page.card("Standup") != nil })
         page.record("Standup")
         page.controller.appState.meetingRecordedTime = held
-        #expect(await page.reaches { page.card("Standup")?.label?.contains("live 15:00") == true })
+        #expect(await page.reaches {
+            page.card("Standup")?.label?.contains(MeetingsCopy.TodayOverview.liveTime("15:00")) == true
+        })
     }
 
     @Test("A finished row of the band takes the list row's time and length columns")
@@ -1245,7 +1287,9 @@ struct TodayInterruptedCardTests {
         let probe = RenderedViewProbe(todayBand(overview, now: now), width: rem(620), height: rem(300))
         defer { probe.close() }
         await probe.settle()
-        #expect(probe.strings.contains { $0.hasPrefix("Halvik handover, ") && $0.contains(" · 25m, Interrupted") })
+        #expect(probe.strings.contains {
+            $0.hasPrefix("Halvik handover, ") && $0.contains(" · 25m, " + MeetingsCopy.TodayOverview.interrupted)
+        })
     }
 }
 
@@ -1605,7 +1649,8 @@ extension TranscriberZoomGlobalTests {
             let probe = RenderedViewProbe(todayBand(overview, now: now), width: rem(620), height: rem(300))
             defer { probe.close() }
             await probe.settle()
-            forms.append([probe.strings.contains(date), probe.strings.contains { $0.contains("1 to come") }])
+            forms.append([probe.strings.contains(date),
+                          probe.strings.contains { $0.contains(MeetingsCopy.TodayOverview.upcomingCount(1)) }])
         }
         #expect(forms == [[true, true], [true, true]])
     }
@@ -1624,7 +1669,7 @@ extension TranscriberZoomGlobalTests {
                                                    now: now, calendar: .current)
         let next = try #require(overview.next)
         #expect(next.title == title)
-        #expect(next.time.hasPrefix(", tomorrow "))
+        #expect(next.time.hasPrefix(", " + MeetingsCopy.TodayOverview.tomorrowWord + " "))
         let day = overview.day.formatted(.dateTime.weekday(.wide).day().month(.wide))
         for step in [TranscriberZoomStep.percent100, .percent150] {
             setGlobalZoom(step)
@@ -1661,7 +1706,7 @@ extension TranscriberZoomGlobalTests {
         await probe.settle()
 
         // The folded header reads Next, so the words Up next stand nowhere.
-        #expect(!probe.strings.contains { $0.hasPrefix("Up next") })
+        #expect(!probe.strings.contains { $0.hasPrefix(MeetingsCopy.TodayLine.upNext) })
         let name = try #require(probe.nodes.first { $0.label == title || $0.value == title }).frame
         let join = try #require(probe.nodes.first { $0.role == "AXButton" && $0.label?.contains("Join & transcribe") == true }).frame
         let fold = try #require(probe.node(label: TodayFinishedGroupLogic.foldTitle(isFolded: true))).frame
@@ -1670,9 +1715,11 @@ extension TranscriberZoomGlobalTests {
         #expect(fold.minX >= join.maxX - 1, "the caret stands after Join")
         #expect(fold.maxX <= probe.window.frame.maxX + 1)
         // Both glyph menus stand before Join, their modes in words to VoiceOver.
-        #expect(probe.nodes.contains { ($0.label ?? "").contains("Capture mode") })
+        #expect(probe.nodes.contains { ($0.label ?? "").contains(MeetingsCopy.TodayLine.captureMode) })
         #expect(probe.nodes.contains { ($0.label ?? "").contains("Transcription models") })
-        let capture = try #require(probe.nodes.first { ($0.label ?? "").contains("Capture mode") }).frame
+        let capture = try #require(probe.nodes.first {
+            ($0.label ?? "").contains(MeetingsCopy.TodayLine.captureMode)
+        }).frame
         let model = try #require(probe.nodes.first { ($0.label ?? "").contains("Transcription models") }).frame
         #expect(capture.maxX <= join.minX + 1 && model.maxX <= join.minX + 1, "the glyph menus stand before Join")
     }
@@ -1736,7 +1783,7 @@ extension TranscriberZoomGlobalTests {
         let day = page.now.formatted(.dateTime.weekday(.wide).day().month(.wide))
         #expect(await page.reaches { page.bandLabels.contains(day) }, "\(day) on \(size)")
         // The cards scroll sideways, so an event card may wait past the edge. Nothing else may.
-        #expect(page.outside.filter { !$0.contains("Coming up") } == [])
+        #expect(page.outside.filter { !$0.contains(MeetingsCopy.TodayOverview.comingUp) } == [])
         // The hint may leave for the date, the key it names does not.
         if comingUp { #expect(await page.key(.shortcut(MeetingsBottomEdge.todayShortcut))) }
     }
@@ -1755,7 +1802,8 @@ extension TranscriberZoomGlobalTests {
             let card = TodayBandPage.frame(try #require(page.card("Review")))
             #expect(card.width >= rem(TodayTimelineMetrics.oneRowMinimumWidth) - 1, "\(card) on \(size)")
             #expect(card.maxX <= page.probe.window.frame.maxX + 1, "\(card) on \(size)")
-            #expect(page.outside.filter { !$0.contains("Coming up") } == [], "\(size)")
+            #expect(page.outside.filter { !$0.contains(MeetingsCopy.TodayOverview.comingUp) } == [],
+                    "\(size)")
             #expect(page.button("Join & transcribe") != nil || page.bandLabels.contains { $0.contains("Join") }, "\(size)")
             #expect(page.bandHeight <= rem(146), "\(size): \(page.bandHeight)")
             #expect(page.roomBelow >= page.host.bounds.height * 0.5, "\(size): \(page.roomBelow)")
@@ -1789,7 +1837,7 @@ extension TranscriberZoomGlobalTests {
         let join = TodayBandPage.frame(try #require(page.bandNodes.first { $0.role == "AXButton" && $0.label?.contains("Join only") == true }))
         #expect(abs(name.midY - join.midY) <= rem(4), "the title and Join stand on one row")
         #expect(name.width >= rem(FolderBrowserTodayLine.titleFloor) - 1)
-        #expect(!page.bandLabels.contains { $0.hasPrefix("Up next") })
+        #expect(!page.bandLabels.contains { $0.hasPrefix(MeetingsCopy.TodayLine.upNext) })
         #expect(page.outside == [])
         // The list may start one text line lower than on a quiet page, for the recording sentence.
         let top = page.probe.window.frame.maxY - TodayBandPage.frame(try #require(page.row("Live"))).maxY
@@ -1805,8 +1853,8 @@ extension TranscriberZoomGlobalTests {
                                      size: TodayBandPage.zoomed, view: nil) { $0.updateConfig { $0.meetingsTodayFolded = true } }
         defer { page.close() }
         #expect(await page.reaches { page.bandLabels.contains("Quarterly planning review") })
-        #expect(page.bandLabels.contains("Today"))
-        #expect(!page.bandLabels.contains { $0.hasPrefix("Up next") })
+        #expect(page.bandLabels.contains(MeetingsCopy.Shared.today))
+        #expect(!page.bandLabels.contains { $0.hasPrefix(MeetingsCopy.TodayLine.upNext) })
         #expect(page.button("Join & transcribe") != nil)
         #expect(page.outside == [])
     }

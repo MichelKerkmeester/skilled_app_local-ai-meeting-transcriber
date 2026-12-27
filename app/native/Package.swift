@@ -57,7 +57,7 @@ let package = Package(
             name: "TranscriberCore",
             dependencies: [.product(name: "ZIPFoundation", package: "ZIPFoundation")],
             path: "sources/transcriber-core",
-            exclude: ["README.md", "qwen3-asr/README.md"],
+            exclude: ["README.md", "qwen3-asr/README.md", "qwen3-asr/LICENSE-Apache-2.0"],
             resources: [.copy("resources/ZIPFoundation-LICENSE.txt"), .copy("resources/med-asr"), .copy("resources/skills")],
             linkerSettings: [
                 .linkedLibrary("sqlite3"),
@@ -97,6 +97,7 @@ let package = Package(
             "design-system/atoms/avatar.md",
             "design-system/atoms/badge.md",
             "design-system/atoms/button.md",
+            "design-system/atoms/brand-mark.md",
             "design-system/atoms/divider.md",
             "design-system/atoms/field.md",
             "design-system/atoms/floating-glass-button.md",

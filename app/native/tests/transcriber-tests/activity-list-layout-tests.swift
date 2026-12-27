@@ -132,15 +132,15 @@ struct ActivityRowTests {
         #expect(run.icon == .symbol("cursorarrow.click"))
     }
 
-    @Test("A meeting opens on Return and carries its status glyph and tag, then its time and length")
+    @Test("A meeting opens on Return and carries its status glyph and tag, then its day and time and length")
     func meetingRow() {
         let row = ActivityFixture.row(ActivityFixture.meeting(status: .processing))
         #expect(row.primary == .open("Open meeting"))
         #expect(row.text == nil)
-        #expect(row.accessories == [.tag("Processing", .warning), .column("9:53", .time), .column("25m", .length)])
+        #expect(row.accessories == [.tag("Processing", .warning), .column("09.10.2025 9:53", .dateTime), .column("25m", .length)])
         #expect(row.icon == .status("hourglass", .warning))
         let live = ActivityFixture.row(ActivityFixture.meeting(status: .recording, minutes: 0))
-        #expect(live.accessories == [.tag("Recording", .destructive), .column("9:53", .time), .column("", .length)])
+        #expect(live.accessories == [.tag("Recording", .destructive), .column("09.10.2025 9:53", .dateTime), .column("", .length)])
         #expect(live.icon == .status("record.circle", .destructive))
     }
 
@@ -156,7 +156,7 @@ struct ActivityRowTests {
         #expect(row.accessories == MeetingsListLogic.accessories(for: record, folderName: "Client projects", matchCount: 3,
                                                                  fixedColumns: true,
                                                                  locale: ActivityFixture.gb, timeZone: ActivityFixture.utc))
-        #expect(row.accessories == [.folder("Client projects"), .column("3 matches", .matchCount), .column("9:53", .time), .column("25m", .length)])
+        #expect(row.accessories == [.folder("Client projects"), .column("3 matches", .matchCount), .column("09.10.2025 9:53", .dateTime), .column("25m", .length)])
     }
 
     @Test("The question before a meeting is deleted names it, on every surface that asks")

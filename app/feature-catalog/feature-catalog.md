@@ -1500,7 +1500,7 @@ See [`meeting-detection/meeting-now-overlay.md`](meeting-detection/meeting-now-o
 
 #### Description
 
-The Meetings screen is a keyboard browser of meetings with one path header, a search row with Privacy and the date range, the Today band, date-grouped rows with people, a detail pane and an action bar.
+The Meetings screen is a keyboard browser of meetings: an action bar heading the page, a page bar with search, chips, the count, Filter and the view switch, the Today band and the meetings in Desk, Cards or Timeline.
 
 #### Current Reality
 
@@ -1612,7 +1612,7 @@ See [`meetings-library/folder-browser.md`](meetings-library/folder-browser.md) f
 
 #### Description
 
-The meeting list filters meetings by date range, sort order and the device that made the recording.
+The meeting list filters meetings by sort key and order, date range, scope, source and Privacy.
 
 #### Current Reality
 
@@ -1932,7 +1932,7 @@ See [`meetings-library/older-meeting-speaker-review.md`](meetings-library/older-
 
 #### Description
 
-The People screen lists the voices this Mac remembers as a sortable table with every field on its row, a name and an email that edit in place, a voice that plays on Space and meetings that fold out under the row.
+The People screen lists the voices this Mac remembers as a table with a contact bar over 30 days per person and opens one person in a panel with a card, typed details, a timeline and their voice. A name and an email edit in place on the row and Space plays the voice.
 
 #### Current Reality
 
@@ -2174,7 +2174,7 @@ See [`summaries-and-templates/meeting-templates.md`](summaries-and-templates/mee
 
 #### Description
 
-The dedicated Templates page lists read-only starters and custom meeting templates and lets the user create, duplicate, edit, delete, reorder, set default, see a sample result, export and import them.
+The dedicated Templates page picks read-only starters and custom meeting templates in a name menu and edits one template as blocks beside a live Example, with create, duplicate, edit, delete, reorder, set default, export and import.
 
 #### Current Reality
 
@@ -2190,7 +2190,7 @@ See [`summaries-and-templates/templates-manager.md`](summaries-and-templates/tem
 
 #### Description
 
-The Templates page exports custom meeting templates, including their optional output skeletons, in a versioned v2 JSON file and imports v2, legacy v1 and config-shaped files back into the list.
+The Templates page exports custom meeting templates, including their optional output skeletons, in a versioned v2 JSON file and imports v2, legacy v1 and config-shaped files back into the Templates page.
 
 #### Current Reality
 
@@ -2448,7 +2448,7 @@ See [`meeting-chat/chat-sessions.md`](meeting-chat/chat-sessions.md) for full im
 
 #### Description
 
-The book icon in the Chat header opens a searchable skills menu grouped by source with a line per skill, and Manage skills shows, hides, reorders, previews, duplicates, edits and deletes them.
+The Skills book icon in the chat header and the Shortcuts button in the Chat page composer tool row open a searchable skills menu grouped by source with a line per skill, and Manage skills shows, hides, reorders, previews, duplicates, edits and deletes them.
 
 #### Current Reality
 
@@ -2498,7 +2498,7 @@ See [`dictionary/whisper-meeting-vocabulary.md`](dictionary/whisper-meeting-voca
 
 #### Description
 
-The Dictionary destination shows saved words as an editable table and lets a person add, edit in place, tag, sort, filter and delete them.
+The Dictionary destination lists saved words one row per written word and lets a person add, edit in the pane, tag, sort, filter and delete them.
 
 #### Current Reality
 
@@ -2594,7 +2594,7 @@ See [`dictionary/dictionary-suggestions.md`](dictionary/dictionary-suggestions.m
 
 #### Description
 
-The Dictionary screen narrows the word table with search text, replacement, threshold and tag, then sorts it by any column.
+The Dictionary page narrows the grouped word list with search text, a category chip and the Show, Tag and Threshold filters, then sorts it by a column heading or the Sort page.
 
 #### Current Reality
 
@@ -2610,7 +2610,7 @@ See [`dictionary/dictionary-search-sort.md`](dictionary/dictionary-search-sort.m
 
 #### Description
 
-Tags group dictionary words, appear in each word's Tags cell and filter the word table.
+Tags group dictionary words, stand beside each heard form in the pane and filter the word list.
 
 #### Current Reality
 

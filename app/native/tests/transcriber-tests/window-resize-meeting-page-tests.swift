@@ -183,6 +183,89 @@ struct WindowResizeMeetingPageTests {
                                                  driveFresh: { transcriptOpened($0) })
     }
 
+    @Test("the find field keeps its design height through a zoom step")
+    @MainActor
+    func fieldHeightsThroughZoom() async throws {
+        let fixture = try MeetingPageResizeFixture()
+        defer { fixture.close() }
+        let zoom = TranscriberTheme.zoom
+        let restingScale = zoom.scale
+        defer { zoom.setScale(restingScale) }
+
+        func axHeight(_ host: NSView, identifier: String) -> CGFloat? {
+            HostedNode.all(host).first { $0.identifier == identifier }?.frame.height
+        }
+        func wideHeights(_ host: NSView) -> [CGFloat] {
+            HostedNode.all(host)
+                .filter { $0.identifier == "" && $0.frame.width >= 1_200 && $0.frame.height < 200 }
+                .map(\.frame.height)
+                .sorted()
+        }
+        func makeFresh() -> (NSHostingView<AnyView>, PinnedScaleWindow) {
+            let host = NSHostingView(rootView: AnyView(fixture.page(scope: "")))
+            let size = fixture.window.contentRect(forFrameRect: fixture.window.frame).size
+            let window = PinnedScaleWindow(
+                contentRect: NSRect(x: -20_000, y: -20_000, width: size.width, height: size.height),
+                styleMask: [.titled, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.appearance = NSAppearance(named: .darkAqua)
+            window.contentView = host
+            host.frame = NSRect(origin: .zero, size: size)
+            host.layoutSubtreeIfNeeded()
+            window.displayIfNeeded()
+            CATransaction.flush()
+            _ = pressLabel("Transcript", in: host)
+            host.layoutSubtreeIfNeeded()
+            window.displayIfNeeded()
+            CATransaction.flush()
+            return (host, window)
+        }
+        func check(_ stage: String, _ host: NSView, _ fresh: NSView) {
+            let findWant = rem(MeetingPageMetrics.transcriptSearchFieldHeight)
+            let findHosted = axHeight(host, identifier: "meeting.transcript.find") ?? -1
+            let findFresh = axHeight(fresh, identifier: "meeting.transcript.find") ?? -1
+            #expect(abs(findHosted - findWant) <= 0.5,
+                    "\(stage): hosted find height \(findHosted), want \(findWant)")
+            #expect(abs(findFresh - findWant) <= 0.5,
+                    "\(stage): fresh find height \(findFresh), want \(findWant)")
+            let blocksHosted = wideHeights(host)
+            let blocksFresh = wideHeights(fresh)
+            #expect(blocksHosted == blocksFresh,
+                    "\(stage): wide block heights hosted \(blocksHosted), fresh \(blocksFresh)")
+        }
+
+        fixture.host(fixture.page(scope: ""), width: 1_280)
+        fixture.draw()
+        try await fixture.settle(1_000)
+        try #require(pressLabel("Transcript", in: fixture.host), "the page has no Transcript tab")
+        try await fixture.waitUntil("the transcript did not open") {
+            fixture.containsText("agree on the beta date")
+        }
+        fixture.draw()
+        let (freshRest, restWindow) = makeFresh()
+        check("at rest", fixture.host, freshRest)
+        restWindow.contentView = nil
+        restWindow.close()
+
+        zoom.setScale(1.25)
+        fixture.draw()
+        try await fixture.settle(300)
+        fixture.draw()
+        let (freshZoom, zoomWindow) = makeFresh()
+        check("zoomed", fixture.host, freshZoom)
+        zoomWindow.contentView = nil
+        zoomWindow.close()
+
+        zoom.setScale(restingScale)
+        fixture.draw()
+        try await fixture.settle(300)
+        fixture.draw()
+        let (freshBack, backWindow) = makeFresh()
+        check("at rest after zoom", fixture.host, freshBack)
+        backWindow.contentView = nil
+        backWindow.close()
+    }
+
     @Test("a page resized while finished keeps the new width when it goes back to an open state")
     @MainActor
     func reopenedPageTakesTheNewWidth() async throws {

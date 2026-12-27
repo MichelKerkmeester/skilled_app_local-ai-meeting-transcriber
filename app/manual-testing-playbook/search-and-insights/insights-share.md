@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that Save image on the Insights header writes a local PNG of aggregate figures only at 1200 by 630 points. The card carries the period totals, streaks and aggregate breakdowns, so it must carry the same numbers as the screen and no transcript, person name, template name, meeting title or email address.
+This scenario checks that Save image in the Insights page bar writes a local PNG of aggregate figures only at 1200 by 630 points. The card carries the period totals, streaks and aggregate breakdowns, so it must carry the same numbers as the screen and no transcript, person name, template name, meeting title or email address.
 
 ---
 
@@ -33,11 +33,11 @@ Preconditions:
 
 1. Open Skilled Transcriber and click **Meetings** in the sidebar.
 2. Choose **All activity** in the scope menu, then click the **words** figure to open Insights. Select **30 days**, wait for the snapshot for that range and read the four totals under **Overview**.
-3. Click **Save image** in the header.
+3. Click **Save image** in the page bar.
 4. Choose a folder and file name in the save panel and save.
 5. Open the saved file in Finder and read its size and contents.
 6. Return to Insights and click **Actions**, then **Copy summary**.
-7. Click **Copy image** in the **Overview** row and paste into an empty Preview or TextEdit document.
+7. Press Shift-Command-C, or open **Actions** and choose **Copy image**, then paste into an empty Preview or TextEdit document.
 
 ### Expected Signals
 

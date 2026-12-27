@@ -116,7 +116,7 @@ struct PanelWidthTests {
 
     @Test("a chosen Folders preview width stands inside its limits, the list keeps 400 points and Name keeps its least width")
     func foldersPreviewChosenWidth() {
-        let widths: [FoldersColumn: CGFloat] = [.tasks: 60, .people: 80, .date: 80, .time: 50, .length: 60]
+        let widths: [FoldersColumn: CGFloat] = [.tasks: 60, .people: 80, .dateTime: 138, .length: 60]
         for factor: CGFloat in [1, 1.5] {
             for pageUnzoomed in stride(from: 520, through: 1_920, by: 37) {
                 let page = CGFloat(pageUnzoomed) * factor
@@ -156,7 +156,7 @@ struct PanelWidthTests {
         // The Folders plan reads the standard preview: with these column widths Name at its
         // least width and the rest need 610 points, and the standard preview at the crossing
         // page is 284, so the preview stands from a page of 895 points.
-        let widths: [FoldersColumn: CGFloat] = [.tasks: 60, .people: 80, .date: 80, .time: 50, .length: 60]
+        let widths: [FoldersColumn: CGFloat] = [.tasks: 60, .people: 80, .dateTime: 138, .length: 60]
         func showsPreview(_ page: CGFloat) -> Bool {
             let standard = TranscriberFluidLength.sidePanel.points(width: page, factor: 1)
             return FoldersPagePlan.plan(page: page, preview: standard + 1, widths: widths,

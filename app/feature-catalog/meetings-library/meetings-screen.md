@@ -1,6 +1,6 @@
 ---
 title: "Meetings screen"
-description: "The Meetings screen is a keyboard browser of meetings with one path header, a search row with Privacy and the date range, the Today band, date-grouped rows with people, a detail pane and an action bar."
+description: "The Meetings screen is a keyboard browser of meetings: an action bar heading the page, a page bar with search, chips, the count, Filter and the view switch, the Today band and the meetings in Desk, Cards or Timeline."
 trigger_phrases:
   - "meetings screen"
   - "meetings list"
@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The Meetings screen is a keyboard browser of meetings: an action bar heading the page, a page bar with search, chips, the count, Filter and the view switch, the Today band and the meetings in Desk, Cards or Timeline. The browser is described in [folder-browser.md](folder-browser.md). Its scope menu also turns it into the activity feed that replaced the Timeline page.
+The Meetings screen is a keyboard browser of meetings: an action bar heading the page, a page bar with search, chips, the count, Filter and the view switch, the Today band and the meetings in Desk, Cards or Timeline. The browser is described in [folder-browser.md](folder-browser.md). Its Filter menu also turns it into the activity feed that replaced the Timeline page.
 
 The user opens it from the "Meetings" item in the sidebar. The page has no title. In a folder or Unfiled the path header stands at the top. At All meetings the action bar names the place.
 
@@ -30,7 +30,7 @@ The page has no line of figures. Those stand on the activity feed, on Dictations
 
 At All meetings and at the Meetings root the Today band stands above the list across the full width, described in [today-overview.md](today-overview.md), and steps aside while a search or a person filter is set. A live, processing or failed meeting is a card there and also a row with its status tag.
 
-In Desk each row is a two line row of at least 44 points: the title over its start and length, then the state marks that `MeetingsListLogic.accessories` returns and an N open badge where tasks wait. The marks include a coral "Recording", amber "Paused", gray "Starting", amber "Interrupted", amber "Processing" or coral "Failed" tag, the device tag of a synced meeting and a small speaker symbol when the meeting keeps a saved recording the meeting page can play. A Granola import shows no length. "Interrupted" is a stored recording without an end that is not the one running now. Its menu says so and offers no Stop, Pause or Discard. While another meeting records, the menu names it and offers **Open** for it. Cards and Timeline draw the same meetings in their own forms, described below.
+In Desk each row is a two line row of at least 44 points: the title over its day and time and length as `13.11.2026 16:45`, then the state marks that `MeetingsListLogic.accessories` returns and an N open badge where tasks wait. The clock in the second line follows the region of the Mac. The marks include a coral "Recording", amber "Paused", gray "Starting", amber "Interrupted", amber "Processing" or coral "Failed" tag, the device tag of a synced meeting and a small speaker symbol when the meeting keeps a saved recording the meeting page can play. A Granola import shows no length. "Interrupted" is a stored recording without an end that is not the one running now. Its menu says so and offers no Stop, Pause or Discard. While another meeting records, the menu names it and offers **Open** for it. Cards and Timeline draw the same meetings in their own forms, described below.
 
 From 760 points the reading area beside the Desk list follows the selection: the title, its date, time, length and folder, its people as faces, the copy button beside the title, then the summary, the decisions and the action items, then any other section of the notes, drawn by the meeting page's own renderer with nothing cut off. Notes without a summary, decisions or action items, an agenda, a transcript and a calendar event draw as the preview pane does, with its people, folder and template facts. A bare address in a people line reads as the name in front of its at sign, so "jordan.vale@example.com" shows as "Jordan Vale". A calendar event shows its time, guests and link host in that pane. Below 760 points the reading area folds away, and a click on a row then opens the meeting as before.
 
@@ -52,7 +52,7 @@ A place without a picked view opens in Desk. Under the Today band one `Transcrib
 
 "Filter" holds Sort by, Order, the date range, the scope with folders, activity, sources and People, and Privacy. In Timeline the sort rests and says the view always shows meetings in time order. A person, a date range and a record source stand as chips with a cross. While Privacy is on, a Privacy switch stands in the bar with its note under it.
 
-Desk groups the meetings as "Today", "Earlier this week", "Last week" and then months, newest first, each heading with count and recorded length. A row has the title over start and length, the state marks and "N open" for open action items. The chosen row wears a plain plate, and its meeting is read in the area beside the list: title, date, time, length and folder, faces, the copy button, the summary, the decisions, the action items with "N open", then any other section of the notes. Notes without a summary, decisions or action items, an agenda, a transcript and a calendar event draw as the preview does. The edge between the list and the reading area pulls the list between 240 and 560 points at its fluid standard, the reading area keeps 400 points, and the release stores the width in unzoomed points. A double click returns to the standard width.
+Desk groups the meetings as "Today", "Earlier this week", "Last week" and then months, newest first, each heading with count and recorded length. A row has the title over its day and time and length, the state marks and "N open" for open action items. The chosen row wears a plain plate, and its meeting is read in the area beside the list: title, date, time, length and folder, faces, the copy button, the summary, the decisions, the action items with "N open", then any other section of the notes. Notes without a summary, decisions or action items, an agenda, a transcript and a calendar event draw as the preview does. The edge between the list and the reading area pulls the list between 240 and 560 points at its fluid standard, the reading area keeps 400 points, and the release stores the width in unzoomed points. A double click returns to the standard width.
 
 A click on a checkbox flips that line of the notes and saves it only while the stored text is the one that was read. A refused save keeps the stored text and says so.
 
@@ -83,19 +83,19 @@ The entry All folders stands in the bar of Desk and Cards and in Actions. It ope
 | `native/sources/native-app/meetings-page-controls.swift` | View | the page bar, the chips and the view switch |
 | `native/tests/transcriber-tests/meetings-reading-layout-tests.swift` | Automated test | groups, note parts, card foot, grid moves and the guarded tick |
 | `native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 16: DesignReviewExperimentalTests covers the pristine Meetings pane and the compact rail decisions |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 3049: MeetingsEmptyLibraryLogic and MeetingsCompactRailLogic decide the pristine library and compact rail |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 3026: MeetingsEmptyLibraryLogic and MeetingsCompactRailLogic decide the pristine library and compact rail |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 367: MeetingsView builds the path header, the page actions, the search row, the rows, the detail pane and the action bar |
 | `native/sources/native-app/meetings-page-controls.swift` | View | line 55: MeetingsReadingBar draws the search field, the chips, the count, Filter and the view switch |
 | `native/sources/native-app/design-system/molecules/stats-line.swift` | Shared | line 85: TranscriberPrivacyControl binds the Privacy switch to `private_mode` |
 | `native/sources/native-app/activity-list-components.swift` | Shared | line 536: StatlineDateMenu draws the date menu at the end of the search row |
 | `native/sources/native-app/meetings-list-layout.swift` | Handler | line 64: MeetingsListLogic orders the selection and builds each row's accessories |
-| `native/sources/native-app/meetings-list-layout.swift` | Handler | line 849: MeetingsDetailPane draws the pane that follows the selection |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 747: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
+| `native/sources/native-app/meetings-list-layout.swift` | Handler | line 826: MeetingsDetailPane draws the pane that follows the selection |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 724: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 919: copySummary puts the text on the pasteboard and names it in the action bar |
-| `native/sources/native-app/meetings-desk-view.swift` | View | line 192: TranscriberListSectionHeader draws one section header per date group |
+| `native/sources/native-app/meetings-desk-view.swift` | View | line 201: TranscriberListSectionHeader draws one section header per date group |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 1978: folderActionSections lists the view, sort and Use as defaults in the action panel |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 2408: sections groups the rows by day, or by week and month inside a folder |
-| `native/sources/native-app/design-system/molecules/list-row.swift` | Shared | line 366: TranscriberListRow draws the one-line row with its accessories and selection plate |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 2385: sections groups the rows by day, or by week and month inside a folder |
+| `native/sources/native-app/design-system/molecules/list-row.swift` | Shared | line 377: TranscriberListRow draws the one-line row with its accessories and selection plate |
 | `native/sources/native-app/controller.swift` | Handler | `showMeetingsHome` sets the selected folder and the route, and `showMeetingDocument` sets the selected meeting and the route |
 
 ### Validation And Tests

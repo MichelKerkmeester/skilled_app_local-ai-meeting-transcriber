@@ -1618,6 +1618,10 @@ struct TemplatesPage: View {
                               .foregroundStyle(TranscriberTheme.textTertiary))
                     .textFieldStyle(.plain)
                     .font(TranscriberTheme.title2Semibold())
+                    // The field takes its font's one line height, so its height follows
+                    // the zoom with the font at every step.
+                    .frame(height: TranscriberFieldStyle.singleLineHeight(
+                        for: TranscriberTheme.nativeFont(size: TranscriberStep.text20, weight: .semibold)))
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(1)
                     .frame(maxWidth: rem(TranscriberPageBarMetrics.titleMinimum))

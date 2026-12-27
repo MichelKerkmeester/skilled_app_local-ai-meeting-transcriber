@@ -18,7 +18,16 @@ How the visible brand is written and which brand artwork the app ships.
 
 - The cover and brand specimens use the Skilled Transcriber artwork.
 - The files live in [assets/brand](../assets/brand/) and [assets.json](../assets/brand/assets.json) describes them.
-- The supplied icons, lockups and wordmarks are used directly.
+### The mark
+
+- Every file shows the same wave of four bars. The third bar is the tallest and stands in coral.
+- On a square the wave stands a little left of the middle, so that it looks centred.
+- [`generate_brand.py`](../scripts/generate_brand.py) draws every file from that one wave. Change the wave there and never in a file.
+- The menu bar mark is cut from the app icon.
+- Beside the app name the app draws the [Brand mark](../components/atoms/brand-mark/README.md).
+
+### Colour and use
+
 - The animated recording-indicator specimens remain UI behaviour examples.
 - The light-blue-on-site-ink lockup uses `#6AA0F4` over `#080E16`.
 - The primary transparent lockup uses `#12365B`.

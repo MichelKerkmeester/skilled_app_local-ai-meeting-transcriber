@@ -807,14 +807,8 @@ struct SidebarView: View {
     @ViewBuilder
     private var sidebarHeader: some View {
         HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
-            // The brand mark is Raycast's coral diamond: a 10 point square, 2 point corners,
-            // turned 45 degrees. It sits apart from any status, so its coral reads as the brand.
-            RoundedRectangle(cornerRadius: SidebarViewMetrics.brandMarkCorner)
-                .fill(TranscriberTheme.recordingFill)
-                .frame(width: TranscriberTheme.glyphMicro, height: TranscriberTheme.glyphMicro)
-                .rotationEffect(.degrees(45))
-                .frame(width: TranscriberTheme.glyphMedium, height: TranscriberTheme.glyphMedium)
-                .accessibilityHidden(true)
+            TranscriberBrandMark(height: TranscriberTheme.glyphMedium)
+                .frame(width: TranscriberTheme.glyphMedium)
             Text("Transcriber")
                 .font(TranscriberTheme.paneTitle())
                 .foregroundStyle(TranscriberTheme.textPrimary)
@@ -2134,7 +2128,6 @@ private struct SidebarToggleFocus: ViewModifier {
 private enum SidebarViewMetrics {
     static var sectionHeaderTopInset: CGFloat { TranscriberTheme.spacing10 }
     static var sectionHeaderBottomInset: CGFloat { TranscriberTheme.spacing3 }
-    static var brandMarkCorner: CGFloat { rem(TranscriberStep.corner2) }
     static var meetingsHeaderActionWidth: CGFloat { rem(24) }
     static var folderDepthIndent: CGFloat { rem(TranscriberStep.space12) }
     static var folderDisclosureWidth: CGFloat { rem(20) }

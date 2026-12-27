@@ -24,9 +24,10 @@ private enum SearchFixture {
         title: String = "Weekly review",
         excerpt: String = "Send the notes",
         app: String = "",
-        media: Bool = true
+        media: Bool = true,
+        date: Date = morning
     ) -> GlobalSearchResult {
-        GlobalSearchResult(kind: kind, sourceID: "1", date: morning, title: title, excerpt: excerpt,
+        GlobalSearchResult(kind: kind, sourceID: "1", date: date, title: title, excerpt: excerpt,
                            appName: app, bundleID: "", mediaAvailable: media)
     }
 }
@@ -110,6 +111,30 @@ struct GlobalSearchRowTests {
         #expect(GlobalSearchRowLogic.row(for: meeting).subtitle == "Zoom")
         #expect(GlobalSearchRowLogic.row(for: SearchFixture.result(excerpt: "")).subtitle.isEmpty)
         #expect(GlobalSearchPanelLayout.rowHeight == TranscriberRowHeight.twoLine.height)
+    }
+
+    @Test("A meeting result carries its day and time in one column, and under the title when narrow")
+    func meetingRowDateTime() {
+        let gb = Locale(identifier: "en_GB")
+        let meeting = GlobalSearchRowLogic.row(
+            for: SearchFixture.result(.meeting, excerpt: "to finance"),
+            calendar: SearchFixture.calendar, locale: gb)
+        #expect(meeting.accessories == [.column("", .matchCount), .column("09.10.2025 9:53", .dateTime)])
+        let narrow = GlobalSearchRowLogic.row(
+            for: SearchFixture.result(.meeting, excerpt: "to finance"),
+            shape: .dateBelow, calendar: SearchFixture.calendar, locale: gb)
+        #expect(narrow.accessories.isEmpty)
+        #expect(narrow.subtitle == "09.10.2025 9:53 · to finance")
+        // At midnight a 24 hour region reads 00:00 and a 12 hour region reads 12 with AM.
+        let midnight = Date(timeIntervalSince1970: 1_759_968_000)
+        let atMidnightGB = GlobalSearchRowLogic.row(
+            for: SearchFixture.result(.meeting, date: midnight),
+            calendar: SearchFixture.calendar, locale: gb)
+        #expect(atMidnightGB.accessories.last == .column("09.10.2025 00:00", .dateTime))
+        let atMidnightUS = GlobalSearchRowLogic.row(
+            for: SearchFixture.result(.meeting, date: midnight),
+            calendar: SearchFixture.calendar, locale: Locale(identifier: "en_US"))
+        #expect(atMidnightUS.accessories.last == .column("09.10.2025 12:00\u{202F}AM", .dateTime))
     }
 
     @Test("Today is named, every other day is its date")

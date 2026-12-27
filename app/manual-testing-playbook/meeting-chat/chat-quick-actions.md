@@ -30,7 +30,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Chat** in the sidebar.
-2. Click **New chat** in the header.
+2. Open **Actions** in the page bar and choose **Open in window**, then click **New chat** in the window header.
 3. Click the plus button at the leading edge of the composer row. Its tooltip reads **More chat options**, and choose **Prepare a question…**.
 4. Read the four entries in the menu.
 5. Choose **Decisions**.

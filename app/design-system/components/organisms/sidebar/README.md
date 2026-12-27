@@ -28,7 +28,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 
 | Slot | Holds | Optional |
 |---|---|---|
-| Brand mark | A 10 point coral diamond turned 45 degrees in a 16 point square | No |
+| Brand mark | The [Brand mark](../../atoms/brand-mark/README.md), 16 points high | No |
 | Title | "Transcriber" in `paneTitle`, 15 points semibold in `textPrimary` | No |
 | Toggle | The `sidebarSimple` glyph at `glyphMedium` in `textTertiary`, in a 26 point square target | No |
 | Capture control | The Start meeting button or the live and processing pills | No |
@@ -251,7 +251,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 62 tokens</b></summary>
+<summary><b>All 60 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -288,9 +288,6 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `SidebarViewMetrics.railDotInset` | `rem(TranscriberStep.space6)` | How far a rail item's dot stands in from the item's top trailing corner. |
 | `SidebarViewMetrics.sectionHeaderTopInset` | `TranscriberTheme.spacing10` | The top inset of a sidebar section header. |
 | `SidebarViewMetrics.sectionHeaderBottomInset` | `TranscriberTheme.spacing3` | The bottom inset of a sidebar section header. |
-| `SidebarViewMetrics.brandMarkCorner` | `rem(TranscriberStep.corner2)` | The corner radius of the sidebar brand mark diamond. |
-| `recordingFill` | `#FF6363` | Labelled stop/record buttons: coral, the one live color, with dark ink so the label reads. |
-| `glyphMicro` | `10 px` | A glyph inside a chip or a metadata mark. |
 | `paneTitle` | `fontSize 15 px, fontWeight 600` | The paneTitle type role at 15 points with semibold weight. |
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
@@ -313,6 +310,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `SidebarViewMetrics.dragChipMaxWidth` | `rem(320)` | The most width a dragged sidebar chip takes. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
+| `glyphMicro` | `10 px` | A glyph inside a chip or a metadata mark. |
 | `SidebarViewMetrics.cutRowOpacity` | `0.001` | - |
 | `SidebarViewMetrics.scrollFadeHeight` | `rem(24)` | The height of the sidebar scroll fade band. |
 | `spacing24` | `24 px` | A gap or inset of 24 points on the shared spacing scale. |

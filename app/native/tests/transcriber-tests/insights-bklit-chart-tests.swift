@@ -130,15 +130,21 @@ struct InsightsBklitChartTests {
     @Test("one bar heads the page with no breadcrumb and Back returns to the origin")
     func oneBarHeadsThePageAndBackReturns() throws {
         let view = try Self.source("insights-view.swift")
+        let copy = try Self.source("insights-copy.swift")
         #expect(!view.contains("TranscriberPaneHeader("))
         #expect(!view.contains("TranscriberPaneCrumb("))
-        #expect(view.contains("title: \"All stats stay on this Mac.\","))
+        #expect(view.contains("title: InsightsCopy.Page.allStatsStayHere,"))
+        #expect(copy.contains("All stats stay on this Mac."))
         // The read over the figures stands after the title, which stays in the bar.
-        #expect(view.contains("detail: isUpdating ? \"Updating figures\" : isRefreshing && snapshot != nil ? \"Refreshing local insights\" : nil,"))
+        #expect(view.contains("detail: isUpdating ? InsightsCopy.Page.updatingFigures\n                : isRefreshing && snapshot != nil ? InsightsCopy.Page.refreshingInsights : nil,"))
+        #expect(copy.contains("Updating figures"))
+        #expect(copy.contains("Refreshing local insights"))
         #expect(!view.contains("titleSymbol: .chartBar"))
         // Save image is the filled button of the page bar now, not of the header bar.
-        #expect(view.contains("TranscriberPageBar(title: \"Overview\", facts: dateRangeText, inset: grid.margin + grid.gutter)"))
-        #expect(view.contains("TranscriberButtonLabel(\"Save image\")"))
+        #expect(view.contains("TranscriberPageBar(title: InsightsCopy.Page.overview, facts: dateRangeText, inset: grid.margin + grid.gutter)"))
+        #expect(copy.contains("Overview"))
+        #expect(view.contains("TranscriberButtonLabel(InsightsCopy.Page.saveImage)"))
+        #expect(copy.contains("Save image"))
         #expect(view.contains("buttonStyle(.transcriber(.primary))"))
         // No page header stands under the bar, so the bar draws the rule itself.
         #expect(view.contains("onActions: { togglePanel() },\n            placement: .headerWithRule"))
@@ -167,18 +173,24 @@ struct InsightsBklitChartTests {
 
     @Test("period controls offer the five ranges, default to 30 days and keep refresh and Save image")
     func periodControls() throws {
-        #expect(InsightsPageLogic.rangeLabels.map(\.label) == ["7 days", "30 days", "90 days", "12 months", "All time"])
+        let labels = [InsightsCopy.Period.sevenDays, InsightsCopy.Period.thirtyDays, InsightsCopy.Period.ninetyDays,
+                      InsightsCopy.Period.twelveMonths, InsightsCopy.Period.allTime]
+        #expect(InsightsPageLogic.rangeLabels.map(\.label) == labels)
         #expect(InsightsPageLogic.rangeLabels.map(\.range) == InsightsRange.allCases)
-        #expect(InsightsPageLogic.rangeLabel(.thirtyDays) == "30 days")
+        #expect(InsightsPageLogic.rangeLabel(.thirtyDays) == InsightsCopy.Period.thirtyDays)
         let view = try Self.source("insights-view.swift")
+        let copy = try Self.source("insights-copy.swift")
         // The chosen period is kept for the next visit.
         #expect(InsightsPageLogic.rangePreferenceKey == "insights.range.v1")
         #expect(view.contains("@AppStorage(InsightsPageLogic.rangePreferenceKey) private var range: InsightsRange = .thirtyDays"))
-        #expect(view.contains(".accessibilityLabel(\"Time range\")"))
-        #expect(view.contains("Refreshing local insights"))
+        #expect(view.contains(".accessibilityLabel(InsightsCopy.Page.timeRange)"))
+        #expect(copy.contains("Time range"))
+        #expect(view.contains("InsightsCopy.Page.refreshingInsights"))
+        #expect(copy.contains("Refreshing local insights"))
         // Refresh left the page bar and stands in Actions only.
         #expect(!view.contains("Refresh local insights"))
-        #expect(view.contains("Save image"))
+        #expect(view.contains("InsightsCopy.Page.saveImage"))
+        #expect(copy.contains("Save image"))
         #expect(view.contains("buttonStyle(.transcriber(.primary))"))
         // Cards stands in the page bar too, as a glyph when the header is tight. Its entries
         // stay in Actions with the same menu sections.
@@ -190,10 +202,10 @@ struct InsightsBklitChartTests {
             firstDictation: nil, refresh: {}, save: {}, copy: {}, ask: {}, openDictations: {},
             setRange: { _ in }, setMetric: { _ in })
         let period = try #require(sections.first { $0.id == "period" })
-        #expect(period.actions.map(\.title) == ["7 days", "30 days", "90 days", "12 months", "All time"])
-        #expect(period.actions.filter(\.isChosen).map(\.title) == ["30 days"])
-        #expect(sections.flatMap(\.actions).contains { $0.title == "Save image" })
-        #expect(sections.flatMap(\.actions).contains { $0.title == "Refresh insights" })
+        #expect(period.actions.map(\.title) == labels)
+        #expect(period.actions.filter(\.isChosen).map(\.title) == [InsightsCopy.Period.thirtyDays])
+        #expect(sections.flatMap(\.actions).contains { $0.title == InsightsCopy.Page.saveImage })
+        #expect(sections.flatMap(\.actions).contains { $0.title == InsightsCopy.Page.refreshInsights })
     }
 
     @Test("the dense strip stands at its drawn height and the regular strip keeps its own")
@@ -278,18 +290,23 @@ struct InsightsBklitChartTests {
             == "20.12.2025 – 19.12.2026")
 
         let items = InsightsPageLogic.periodItems(snapshot)
-        #expect(items.map(\.label) == ["Words dictated", "Meeting words", "Meetings", "Dictation pace"])
+        #expect(items.map(\.label) == [InsightsCopy.Share.wordsDictated, InsightsCopy.Totals.meetingWords,
+                                        InsightsCopy.Share.meetings, InsightsCopy.Share.dictationPace])
         #expect(items.map(\.value) == [15755.formatted(), 48360.formatted(), 24.formatted(), 138.formatted()])
-        #expect(items.map(\.caption) == ["184 dictations", "Transcribed", "12h 40m recorded", "Words per minute"])
+        #expect(items.map(\.caption) == [InsightsCopy.Totals.dictationCaption(184), InsightsCopy.Totals.transcribed,
+                                          "12h 40m recorded", InsightsCopy.Share.wordsPerMinute])
         // Green stands for the dictation figures and blue for the meeting figures.
         #expect(items.map(\.trendColor) == [TranscriberTheme.chartCategory2, TranscriberTheme.chartCategory1,
                                            TranscriberTheme.chartCategory1, TranscriberTheme.chartCategory2])
 
         let lifetime = InsightsPageLogic.lifetimeItems(snapshot)
-        #expect(lifetime.map(\.value) == [58412.formatted(), 174620.formatted(), 86.formatted(), "131 WPM"])
-        #expect(lifetime.map(\.caption) == ["words dictated", "words transcribed", "meetings", "dictation pace"])
+        #expect(lifetime.map(\.value) == [58412.formatted(), 174620.formatted(), 86.formatted(),
+                                         InsightsCopy.Chart.paceValue(131)])
+        #expect(lifetime.map(\.caption) == [InsightsCopy.Totals.wordsDictatedLower,
+                                             InsightsCopy.Totals.wordsTranscribedLower,
+                                             InsightsCopy.Chart.meetingPlural,
+                                             InsightsCopy.Totals.dictationPaceLower])
         #expect(InsightsPageLogic.durationCaption(0) == "0 min recorded")
-        #expect(InsightsPageLogic.sessionCaption(1) == "1 session")
     }
 
     // MARK: - 4. Daily bars
@@ -337,9 +354,8 @@ struct InsightsBklitChartTests {
 
         let footer = InsightsPageLogic.busiestFooter(points: points, firstDictation: nil, now: Self.now,
                                                      calendar: calendar, unitName: InsightsMetric.words.unitName)
-        #expect(footer.label == "Busiest day")
-        #expect(footer.value == "09.12.2026 · \(1320.formatted()) words")
-        #expect(InsightsPageLogic.activeDaysCaption(active: 24, total: 30) == "24 of 30 days active")
+        #expect(footer.label == InsightsCopy.Chart.busiestDay)
+        #expect(footer.value == "09.12.2026 · \(1320.formatted()) \(InsightsCopy.Chart.words)")
 
         let weekly = InsightsPageLogic.chartPoints(snapshot: snapshot, range: .twelveMonths, metric: .words, calendar: calendar)
         let monthly = InsightsPageLogic.chartPoints(snapshot: snapshot, range: .allTime, metric: .words, calendar: calendar)
@@ -356,9 +372,9 @@ struct InsightsBklitChartTests {
                                                           metric: .meetings, calendar: calendar)
         let meetingFooter = InsightsPageLogic.busiestFooter(points: meetingPoints, firstDictation: nil, now: Self.now,
                                                             calendar: calendar, unitName: InsightsMetric.meetings.unitName)
-        #expect(meetingFooter.label == "Busiest day")
-        #expect(meetingFooter.value == "05.12.2026 · 4 meetings")
-        #expect(!meetingFooter.value.contains("words"))
+        #expect(meetingFooter.label == InsightsCopy.Chart.busiestDay)
+        #expect(meetingFooter.value == "05.12.2026 · 4 \(InsightsCopy.Chart.meetingPlural)")
+        #expect(!meetingFooter.value.contains(InsightsCopy.Chart.words))
         let view = try? Self.source("insights-view.swift")
         #expect(view?.contains("unitName: metric.unitName") == true)
     }
@@ -603,7 +619,7 @@ struct InsightsBklitChartTests {
         let fixture = Self.wideSnapshot()
         let rows = InsightsPageLogic.appRows(fixture)
         #expect(rows.reduce(0) { $0 + $1.sessions } == fixture.selected.dictationSessions)
-        #expect(rows.last?.name == "Other apps")
+        #expect(rows.last?.name == InsightsCopy.Breakdown.otherApps)
         #expect(rows.last?.sessions == 11)
     }
 
@@ -643,7 +659,9 @@ struct InsightsBklitChartTests {
         #expect(rows.last?.percentage == "25%")
 
         let source = try Self.source("insights-view.swift")
-        #expect(source.contains("No completed meetings"))
+        let copy = try Self.source("insights-copy.swift")
+        #expect(source.contains("InsightsCopy.Share.noCompletedMeetings"))
+        #expect(copy.contains("No completed meetings"))
         #expect(source.contains("TranscriberDonutChart("))
     }
 
@@ -656,17 +674,18 @@ struct InsightsBklitChartTests {
         #expect(!InsightsPageLogic.isFirstDictation(Self.wideSnapshot()))
         let calendar = Self.utc
         let notice = InsightsPageLogic.firstDictationNotice(try #require(snapshot.firstDictation), now: Self.now, calendar: calendar)
-        #expect(notice.title == "Your first dictation is in Notes")
-        #expect(notice.message == "You dictated 24 words today. Dictate again tomorrow to reach a two\u{2011}day streak.")
+        #expect(notice.title == InsightsCopy.Chart.firstDictationTitle(destination: "Notes"))
+        #expect(notice.message == InsightsCopy.Chart.firstDictationMessage(words: 24, dayText: InsightsCopy.Chart.today))
 
         let items = InsightsPageLogic.periodItems(snapshot)
         #expect(items.map(\.value) == ["24", "0", "0", "96"])
-        #expect(items.map(\.caption) == ["1 dictation", "No meetings yet", "0 min recorded", "Words per minute"])
+        #expect(items.map(\.caption) == [InsightsCopy.Totals.dictationCaption(1), InsightsCopy.Share.noMeetingsYet,
+                                          "0 min recorded", InsightsCopy.Share.wordsPerMinute])
         let points = InsightsPageLogic.chartPoints(snapshot: snapshot, range: .thirtyDays, metric: .words, calendar: calendar)
         let footer = InsightsPageLogic.busiestFooter(points: points, firstDictation: snapshot.firstDictation,
                                                      now: Self.now, calendar: calendar, unitName: InsightsMetric.words.unitName)
-        #expect(footer.label == "First dictation today")
-        #expect(footer.value == "24 words")
+        #expect(footer.label == InsightsCopy.Chart.firstDictationToday)
+        #expect(footer.value == InsightsCopy.Chart.wordCount(24))
         #expect(InsightsPageLogic.dayCount(snapshot.currentStreakDays) == "1 day")
         #expect(InsightsPageLogic.appRows(snapshot).map(\.name) == ["Notes"])
         #expect(InsightsPageLogic.meetingTypeRows(snapshot).isEmpty)
@@ -676,8 +695,8 @@ struct InsightsBklitChartTests {
         let earlierNotice = InsightsPageLogic.firstDictationNotice(
             InsightsFirstDictation(destinationName: "Notes", day: calendar.startOfDay(for: earlier), words: 24),
             now: Self.now, calendar: calendar)
-        #expect(earlierNotice.message.contains("on 17 Dec 2026"))
-        #expect(!earlierNotice.message.contains("today"))
+        #expect(earlierNotice.message.contains(InsightsCopy.Chart.dayWord("17 Dec 2026")))
+        #expect(!earlierNotice.message.contains(InsightsCopy.Chart.today))
 
         let store = try makeStore()
         try store.insertDictation(text: "one two three four", durationSeconds: 2.5, targetAppName: "Notes",
@@ -690,8 +709,11 @@ struct InsightsBklitChartTests {
         #expect(try store.insightsSnapshot(range: .thirtyDays, now: Self.now, calendar: calendar).firstDictation == nil)
 
         let source = try Self.source("insights-view.swift")
-        #expect(source.contains("Your first dictation is in"))
-        #expect(source.contains("Open Dictations"))
+        let copy = try Self.source("insights-copy.swift")
+        #expect(source.contains("InsightsCopy.Chart.firstDictationTitle(destination: first.destinationName)"))
+        #expect(copy.contains("Your first dictation is in"))
+        #expect(source.contains("InsightsCopy.Page.openDictations"))
+        #expect(copy.contains("Open Dictations"))
         #expect(source.contains("isFirstDictation"))
     }
 
@@ -792,8 +814,11 @@ struct InsightsBklitChartTests {
         #expect(!share.contains("Share…"))
         #expect(!view.contains("NSSharingServicePicker"))
         #expect(!view.contains("Copy Image"))
-        #expect(view.contains("All stats stay on this Mac"))
-        #expect(view.contains("Copy summary"))
+        let copy = try Self.source("insights-copy.swift")
+        #expect(view.contains("InsightsCopy.Page.allStatsStayHere"))
+        #expect(copy.contains("All stats stay on this Mac"))
+        #expect(view.contains("InsightsCopy.Page.copySummary"))
+        #expect(copy.contains("Copy summary"))
         #expect(view.contains("TranscriberActionBar"))
         #expect(view.contains("TranscriberActionPanel"))
         #expect(view.contains("NSSavePanel"))
@@ -1008,7 +1033,7 @@ struct InsightsBklitChartTests {
         let start = try #require(InsightsRange.sevenDays.startDate(now: Self.now, calendar: Self.utc))
         #expect(Self.utc.dateComponents([.day], from: start, to: Self.utc.startOfDay(for: Self.now)).day == 6)
         #expect(InsightsPageLogic.chartAggregation(for: .sevenDays) == .daily)
-        #expect(InsightsPageLogic.rangeLabel(.sevenDays) == "7 days")
+        #expect(InsightsPageLogic.rangeLabel(.sevenDays) == InsightsCopy.Period.sevenDays)
     }
 
     @Test("a quiet period with earlier history offers all time, never a busy or empty library")
@@ -1020,8 +1045,8 @@ struct InsightsBklitChartTests {
                                      dailyActivity: [], currentStreakDays: 0, longestStreakDays: 12, activeDaysInRange: 0,
                                      dictationWords: [], meetingWords: [], appUsage: [])
         let notice = InsightsPageLogic.quietPeriodNotice(quiet, range: .thirtyDays)
-        #expect(notice?.title == "No activity in these 30 days")
-        #expect(notice?.message == "You have 86 meetings and \(58_412.formatted()) dictated words in All time.")
+        #expect(notice?.title == InsightsCopy.Totals.quietPeriodTitle(InsightsPageLogic.rangeLabel(.thirtyDays).lowercased()))
+        #expect(notice?.message == InsightsCopy.Totals.quietPeriodMessage(meetings: 86, dictatedWords: 58_412))
         #expect(InsightsPageLogic.quietPeriodNotice(quiet, range: .allTime) == nil)
     }
 

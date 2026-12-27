@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 A finished chat answer can be copied or saved as Markdown or PDF with its numbered sources.
 
-A user meets the Copy button and the Export menu under a completed answer in the chat window or the floating Ask panel. Copy takes the answer text alone, and Export adds the question, the model and the source list.
+A user meets the Copy button and the Export menu under a completed answer in the chat window or the floating Ask panel. On the Chat page and the column beside a meeting Copy and Try again stand under the newest answer while Export stands in the answer context menu and in the page Actions. Copy takes the answer text alone, and Export adds the question, the model and the source list.
 
 ---
 
@@ -23,7 +23,7 @@ A user meets the Copy button and the Export menu under a completed answer in the
 
 The "Copy" button copies the answer text. Citation markers become bracketed numbers, Markdown links and HTML tags are removed, and bold markers are dropped. The clipboard holds no source list. The button label changes to "Copied" for a moment after a successful copy.
 
-The "Export" menu offers "Export answer as PDF" and "Export answer as Markdown". When the answer has an edited draft, the menu also offers "Copy edited draft", "Export edited draft as PDF" and "Export edited draft as Markdown". The draft actions use the edited text. The export keeps the source list of the original answer and marks that the references belong to the original.
+In the chat window and the floating panel the "Export" menu offers "Export answer as PDF" and "Export answer as Markdown". The Chat page answer context menu and page Actions offer the same export rows. When the answer has an edited draft, the menu also offers "Copy edited draft", "Export edited draft as PDF" and "Export edited draft as Markdown". The draft actions use the edited text. The export keeps the source list of the original answer and marks that the references belong to the original.
 
 The save panel opens with the chosen format. The Markdown export starts with the chat title, the question and the provider with the model, and it adds the context label when one exists. A "## Sources" section repeats each numbered source with its title, date and kind, adds the timestamp when the source has one, and indents the excerpt so meeting text stays plain. The excerpt it writes comes from `SpeakerNameCitationText`, so it shows the meeting's current speaker names while the passage still sits in the transcript. The stored citation keeps its original text. When coverage exists, a closing line names how many eligible saved meetings supplied evidence. The app opens the saved file after a successful write and shows the alert "Export failed" when the write fails.
 
@@ -37,7 +37,7 @@ The save panel opens with the chosen format. The Markdown export starts with the
 |---|---|---|
 | `native/sources/native-app/meeting-chat-exporter.swift` | Handler | line 17: MeetingChatExporter builds the clipboard text, the Markdown and the saved file |
 | `native/sources/native-app/speaker-name-citation-text.swift` | Shared | line 27: shownExcerpts of `SpeakerNameCitationText` names the excerpts the export writes under "## Sources" |
-| `native/sources/native-app/meeting-chat-view.swift` | Handler | Draws the Copy button and the Export menu under a completed answer |
+| `native/sources/native-app/meeting-chat-view.swift` | Handler | Draws the Copy button and the export menu for a completed answer on each surface |
 | `native/sources/native-app/meeting-exporter.swift` | Shared | Provides `MeetingExportFormat` and `writePDF` for the export |
 
 ### Validation And Tests
