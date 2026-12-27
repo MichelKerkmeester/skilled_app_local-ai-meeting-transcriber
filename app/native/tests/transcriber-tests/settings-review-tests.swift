@@ -323,7 +323,8 @@ struct SettingsReviewTests {
         let after = try #require(SettingsSearchIndex.entries.first {
             $0.heading == "After a meeting" && $0.destination == .pane(.meetings)
         }).rows.map(\.title)
-        #expect(after == ["Final transcript", "Language", "Default template", "Templates", "Summary retries",
+        #expect(after == ["Write a summary automatically", "Final transcript", "Language", "Default template",
+                          "Templates", "Summary retries",
                           "Auto-export meetings", "Destination folder", "Content", "File format",
                           "Enable post-meeting hook", "Hook details", "Hook script", "Timeout"])
     }

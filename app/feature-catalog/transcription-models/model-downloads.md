@@ -28,6 +28,8 @@ The `download` method on `ModelDownloadCoordinator` takes a `ModelDownloadManife
 
 Progress arrives as `ModelDownloadProgress` snapshots. `ModelDownloadPhase` runs through `downloading`, `preparing`, `ready`, `paused` and `failed`. A snapshot carries the current file, `completedBytes`, `totalBytes`, `bytesPerSecond`, `estimatedSecondsRemaining` and `retryCount`. `fractionCompleted` returns a value between zero and one, or nil when no total is known. In the "Models" screen the card shows a progress bar, a phase label such as "Downloading" or "Preparing", the current file name and the byte and time detail, and a "Pause download" button stops the transfer.
 
+On the Models page the details pane has a draggable leading edge between 240 and 480 points. A pull previews the pane and the list beside it and the release stores the width in unzoomed points. A double click forgets the stored width and the fluid side panel width returns. Where the wider pane would take the list under 400 points the pane replaces the list instead of standing beside it.
+
 ---
 
 ## 3. SOURCE FILES

@@ -719,7 +719,8 @@ struct DictationsView: View {
     private func suggestionCard(for entry: TimelineEntry, width: CGFloat) -> some View {
         if suggestionEntryID == entry.id {
             let cardWidth = min(max(width - rem(DictationFeedMetrics.textLeadingInset)
-                                    - 2 * rem(DictationFeedMetrics.entryInset), 0), rem(560))
+                                    - 2 * rem(DictationFeedMetrics.entryInset), 0),
+                                    rem(DictationFeedMetrics.suggestionCardMaximumWidth))
             switch suggestionModel.state {
             case .idle:
                 EmptyView()

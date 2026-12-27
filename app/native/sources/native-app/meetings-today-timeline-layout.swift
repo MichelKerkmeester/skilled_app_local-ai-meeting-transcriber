@@ -70,7 +70,10 @@ enum TimelineStripLogic {
     /// Lays the items out in one or two lanes. In two lanes each card takes the first lane that
     /// is free at its start. In one lane each card ends a gap before the next start and gives up
     /// the end of its title, and a card with too little room for any title joins the overflow at
-    /// its time instead. A start never moves in either form.
+    /// its time instead. A start never moves in either form. With an overflow control width, the
+    /// hidden times that stand closer than that width become one control holding them all, and a
+    /// card of the first lane that would start under it joins it instead, so no card starts under
+    /// a control.
     static func layout<ID: Hashable>(
         items: [TimelineStripItem<ID>],
         rows: Int,
@@ -82,7 +85,8 @@ enum TimelineStripLogic {
         maximumWidth: CGFloat,
         actionMaximumWidth: CGFloat,
         oneRowMinimumWidth: CGFloat,
-        barLeastWidth: CGFloat
+        barLeastWidth: CGFloat,
+        overflowWidth: CGFloat = 0
     ) -> TimelineStripLayout<ID> {
         let width = hourWidth(viewport: viewport, hours: hours, least: leastHourWidth)
         let content = contentWidth(hours: hours, hourWidth: width)
@@ -120,7 +124,41 @@ enum TimelineStripLogic {
                                            barLeast: barLeastWidth))
             }
         }
+        if overflowWidth > 0 { mergeOverflows(&result, items: items, controlWidth: overflowWidth) }
         return result
+    }
+
+    /// One control for the hidden times closer than a control width, standing at the first of
+    /// them. A card of the first lane that starts inside its span joins it, because the control
+    /// stands in that lane. The ids keep the order the items were laid out in.
+    private static func mergeOverflows<ID: Hashable>(_ result: inout TimelineStripLayout<ID>,
+                                                     items: [TimelineStripItem<ID>],
+                                                     controlWidth: CGFloat) {
+        var order: [ID: Int] = [:]
+        for (index, item) in items.enumerated() where order[item.id] == nil { order[item.id] = index }
+        var merged: [TimelineStripOverflow<ID>] = []
+        for overflow in result.overflows.sorted(by: { $0.x < $1.x }) {
+            if let last = merged.indices.last, overflow.x - merged[last].x < controlWidth {
+                merged[last].ids.append(contentsOf: overflow.ids)
+            } else {
+                merged.append(overflow)
+            }
+        }
+        var frames: [TimelineStripFrame<ID>] = []
+        for frame in result.frames {
+            if frame.lane == 0, let index = merged.firstIndex(where: {
+                $0.x <= frame.x && frame.x < $0.x + controlWidth
+            }) {
+                merged[index].ids.append(frame.id)
+            } else {
+                frames.append(frame)
+            }
+        }
+        result.frames = frames
+        result.overflows = merged.map { overflow in
+            TimelineStripOverflow(x: overflow.x,
+                                  ids: overflow.ids.sorted { (order[$0] ?? 0) < (order[$1] ?? 0) })
+        }
     }
 
     /// The scroll offset an arrow moves the strip to: one page of the viewport further or back,
@@ -212,7 +250,7 @@ enum TodayTimelineMetrics {
     /// The least width of one hour before the day scrolls sideways.
     static let leastHourWidth: CGFloat = 72
     /// The gap between two lanes, and before the next start in one row.
-    static let laneGap: CGFloat = 4
+    static let laneGap: CGFloat = TranscriberStep.space4
     /// One card lane, the two-line row height.
     static let cardHeight: CGFloat = TranscriberRowHeight.twoLine.height
     /// Both lanes with the gap between them.
@@ -220,19 +258,21 @@ enum TodayTimelineMetrics {
     /// The hour axis over the strip: the labels stand close over the first lane, as drawn.
     static let axisHeight: CGFloat = 18
     /// The room between the axis and the strip, which folding also gives up.
-    static let stopAxisGap: CGFloat = 8
+    static let stopAxisGap: CGFloat = TranscriberStep.space8
     /// The gap between the header and the strip, which folding also gives up.
-    static let headerStripSpacing: CGFloat = 6
+    static let headerStripSpacing: CGFloat = TranscriberStep.space6
     /// The width of one hour label, centred on its hour line. Half of it stands before the
     /// first line and half after the last, so every label centres on its line inside the day.
     static let hourLabelWidth: CGFloat = 40
     /// The least bar width along a card's foot.
     static let barLeastWidth: CGFloat = 4
     /// The least room between the time of now and the hour label beside it.
-    static let nowLabelGap: CGFloat = 4
+    static let nowLabelGap: CGFloat = TranscriberStep.space4
     /// The least room a card needs in one row to show the start of its title. Below it the card
     /// joins the "+N" control at its time instead of standing as a sliver.
     static let oneRowMinimumWidth: CGFloat = 72
+    /// The width of the "+N" control at a hidden time, which hidden times closer than it share.
+    static let overflowControlWidth: CGFloat = 48
 }
 
 // MARK: - 3. TODAY ADAPTER
@@ -295,7 +335,8 @@ enum TodayTimelineLayout {
             maximumWidth: rem(TodayOverviewBand.stripCardMinimumWidth),
             actionMaximumWidth: rem(TodayOverviewBand.actionCardMaximumWidth),
             oneRowMinimumWidth: rem(TodayTimelineMetrics.oneRowMinimumWidth),
-            barLeastWidth: rem(TodayTimelineMetrics.barLeastWidth)
+            barLeastWidth: rem(TodayTimelineMetrics.barLeastWidth),
+            overflowWidth: rem(TodayTimelineMetrics.overflowControlWidth)
         )
         for index in strip.frames.indices { strip.frames[index].x += leading }
         for index in strip.overflows.indices { strip.overflows[index].x += leading }
@@ -309,11 +350,11 @@ enum TodayTimelineLayout {
         let calendar = Calendar.current
         let nowText = String(format: "%d:%02d", calendar.component(.hour, from: now),
                              calendar.component(.minute, from: now))
-        let nowWidth = rem(TodayHeaderLogic.textWidth(nowText, size: 11, weight: .medium))
+        let nowWidth = rem(TodayHeaderLogic.textWidth(nowText, size: TranscriberStep.text11, weight: .medium))
         let gap = rem(TodayTimelineMetrics.nowLabelGap)
         let hiddenHours = hours.indices.filter { index in
             let hourText = "\(calendar.component(.hour, from: hours[index])):00"
-            let hourWidth = rem(TodayHeaderLogic.textWidth(hourText, size: 11, weight: .medium))
+            let hourWidth = rem(TodayHeaderLogic.textWidth(hourText, size: TranscriberStep.text11, weight: .medium))
             let room = abs(leading + CGFloat(index) * strip.hourWidth - nowX) - (nowWidth + hourWidth) / 2
             return room < gap
         }

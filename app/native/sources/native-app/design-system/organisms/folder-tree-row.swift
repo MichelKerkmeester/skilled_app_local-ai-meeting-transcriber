@@ -11,7 +11,7 @@ import TranscriberCore
 enum TranscriberFolderTreeRowMetrics {
     static let height = TranscriberRowHeight.menu
     /// The room of the glyph beside the arrow, so names of folders and meetings share one x.
-    static var glyphSlot: CGFloat { rem(16) }
+    static var glyphSlot: CGFloat { rem(TranscriberStep.glyph16) }
     /// The step one level adds.
     static var indent: CGFloat { TranscriberTheme.spacing24 }
     /// The x of the guide line of a level, under the middle of that level's arrow.
@@ -207,7 +207,7 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
             if case .status(let symbol, let tone, let label) = listIcon {
                 TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall,
                                       label: label.isEmpty ? nil : label)
-                    .foregroundStyle(tone == .neutral ? TranscriberTheme.listAsh : tone.ink)
+                    .foregroundStyle(tone == .neutral ? TranscriberTheme.textLabel : tone.ink)
             } else {
                 TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)

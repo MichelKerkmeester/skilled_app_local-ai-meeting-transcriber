@@ -47,6 +47,8 @@ The Templates page edits a template as blocks beside a live example. A pure read
 
 The block list offers Summary, Decisions, Questions, Quotes, Numbers, Per person and Timeline, then the tags title, date and people. The tags insert their placeholders in a layout and rest dimmed in a template without one. A block is added by the list, by Add a block, by Return on a focused block, or by dragging it into the editor. A grip moves its card by drag, by its menu, or by the arrow keys. Remove offers Undo. The template list opens from the caret beside the name in the page bar, with the default mark, Move up and Move down, Change icon and Delete. The name edits in place in the page bar, and its errors stand under it. Text mode keeps the instructions editor, the heading helper, the output layout editor with its line numbers and errors, Insert placeholder, and the disclosure of what is sent to the model. Both modes edit the same draft. A text the layout document editor cannot hold unchanged refuses Blocks and is edited as text only.
 
+The edges between the block list and the editor and between the editor and the example can be pulled. The block list stands between 160 and 280 points and the example between 240 and 560 points, each at its fluid standard until a width is chosen. The editor takes the rest and keeps at least 360 points. A pull changes the panel beside the edge and the editor only, names both widths in unzoomed points beside the pointer while the edge is held, and writes the chosen width on the release. The arrow keys step a focused edge by 8 points and VoiceOver names the panel and its width. A double click or the Reset width action forgets the chosen width. All templates share the two chosen widths. Under 900 points the example folds and its edge goes with it. Under 520 points the block list folds too.
+
 The example is built from the draft alone. It starts on one of the two invented meetings, which fill the kinds with invented lines and say the model writes an own heading. The person can pick a recent meeting of this Mac. Its saved notes then fill the section under a heading of the same name, compared without case, and a block with no match says it is not in this meeting. No model runs for the example, and no note of a saved meeting is written into a template.
 
 ---
@@ -60,7 +62,7 @@ The example is built from the draft alone. It starts on one of the two invented 
 | `native/sources/transcriber-core/meeting-templates.swift` | Shared | line 149: MeetingTemplates declares the auto template, the built-ins, the skeletons and the resolution rules |
 | `native/sources/transcriber-core/meeting-template-skeleton.swift` | Shared | line 373: MeetingTemplateSkeleton owns the placeholder engine, validation, instruction block and fixture preview |
 | `native/sources/native-app/meeting-summary-client.swift` | Shared | line 768: summaryInstructions places the prompt or the structured skeleton block in the summary instructions |
-| `native/sources/native-app/controller.swift` | Handler | line 4492: createCustomMeetingTemplate stores a new template with its optional skeleton |
+| `native/sources/native-app/controller.swift` | Handler | line 4503: createCustomMeetingTemplate stores a new template with its optional skeleton |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | Covers the template menu on eligible recording and finished meetings |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Declares the `meeting_template` default setting |
 
@@ -74,6 +76,7 @@ The example is built from the draft alone. It starts on one of the two invented 
 | `native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Checks `selected_template_skeleton` round trips through insert, summary update and transcript update |
 | `native/tests/transcriber-tests/template-block-document-tests.swift` | Automated test | Checks the lossless round trip of every built-in template and of hostile text, plus the range edits |
 | `native/tests/transcriber-tests/template-block-editor-tests.swift` | Automated test | Checks the panel folds, the example for invented and saved meetings, drag placement and the move announcement |
+| `native/tests/transcriber-tests/template-panel-width-tests.swift` | Automated test | Checks the panel limits, the coupled fit over page widths and zoom steps, the readouts while pulling and the stored widths in their own store |
 
 ---
 

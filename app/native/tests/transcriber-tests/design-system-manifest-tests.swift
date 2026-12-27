@@ -8,11 +8,13 @@ import Testing
 
 /// `app/design-system/components.json` is the one list of shared components: what exists, its
 /// tier, its Swift type, the enum axes a designer sees as Figma variant properties and where its
-/// README and HTML entries are. These checks keep Swift, the manifest and the docs in step.
+/// page beside its Swift file and its HTML entry are. These checks keep Swift, the manifest and
+/// the docs in step.
 ///
-/// Parity and the unlisted view check are enforced: every shared component carries its README
-/// entry and HTML anchor, every declared type, part, model and axis exists, and a new shared
-/// `Transcriber` view that the manifest does not name fails the gate.
+/// Parity and the unlisted view check are enforced: every shared component carries its page and
+/// HTML anchor, and a README anchor while the manifest still points there, every declared type,
+/// part, model and axis exists, and a new shared `Transcriber` view that the manifest does not
+/// name fails the gate.
 @Suite("Design system manifest")
 struct DesignSystemManifestTests {
     static let enforced = true
@@ -33,6 +35,7 @@ struct DesignSystemManifestTests {
         let slots: [String]
         let parts: [Part]
         let model: [String]
+        let page: String?
         let readme: String?
         let html: String?
     }
@@ -238,6 +241,7 @@ struct DesignSystemManifestTests {
     struct Docs {
         let readmeAnchors: Set<String>
         let htmlIDs: Set<String>
+        let pagePaths: Set<String>
     }
 
     static func parityFindings(_ manifest: Manifest, sources: [String: String], docs: Docs) -> [String] {
@@ -277,12 +281,28 @@ struct DesignSystemManifestTests {
                     findings.append("\(component.name): axis \(axis.property) names no swiftEnum or swiftType")
                 }
             }
-            if let readme = component.readme {
+            if let page = component.page {
+                let parts = page.split(separator: "/")
+                let fileParts = component.file.split(separator: "/")
+                let fileTier = fileParts.count >= 3 ? String(fileParts[1]) : ""
+                guard parts.count == 3, parts[0] == "design-system",
+                      parts[2].hasSuffix(".md"), parts[2] != "README.md" else {
+                    findings.append("\(component.name): malformed page \(page)")
+                    continue
+                }
+                if String(parts[1]) != fileTier {
+                    findings.append("\(component.name): page \(page) stands in the wrong tier folder for \(component.file)")
+                }
+                if !docs.pagePaths.contains(page) {
+                    findings.append("\(component.name): page \(page) does not exist")
+                }
+            } else {
+                findings.append("\(component.name): no component page")
+            }
+            if let readme = component.readme, readme != component.page {
                 if let slug = anchor(readme, prefix: "README.md"), docs.readmeAnchors.contains(slug) {} else {
                     findings.append("\(component.name): README anchor \(readme) does not exist")
                 }
-            } else {
-                findings.append("\(component.name): no README entry")
             }
             if let html = component.html {
                 if let id = anchor(html, prefix: "design-system.html"), docs.htmlIDs.contains(id) {} else {
@@ -329,9 +349,18 @@ struct DesignSystemManifestTests {
 
     static func docs() throws -> Docs {
         let folder = appURL.appendingPathComponent("design-system")
+        var pagePaths: Set<String> = []
+        let sourcesRoot = appURL.appendingPathComponent("native/sources/native-app/design-system")
+        for tier in ["atoms", "molecules", "organisms"] {
+            let tierFolder = sourcesRoot.appendingPathComponent(tier)
+            for name in (try? FileManager.default.contentsOfDirectory(atPath: tierFolder.path)) ?? [] where name.hasSuffix(".md") && name != "README.md" {
+                pagePaths.insert("design-system/\(tier)/\(name)")
+            }
+        }
         return Docs(
             readmeAnchors: markdownAnchors(try String(contentsOf: folder.appendingPathComponent("README.md"), encoding: .utf8)),
-            htmlIDs: htmlIDs(try String(contentsOf: folder.appendingPathComponent("design-system.html"), encoding: .utf8)))
+            htmlIDs: htmlIDs(try String(contentsOf: folder.appendingPathComponent("design-system.html"), encoding: .utf8)),
+            pagePaths: pagePaths)
     }
 
     static func report(_ title: String, _ findings: [String]) {
@@ -384,7 +413,8 @@ struct DesignSystemManifestTests {
         #expect(setup.file == "design-system/molecules/setup-steps.swift")
         #expect(setup.model.contains("TranscriberSetupStepsLogic"))
         #expect(setup.model.contains("TranscriberSetupStepsModel"))
-        #expect(setup.readme == "README.md#setup-steps")
+        #expect(setup.readme == nil)
+        #expect(setup.page == "design-system/molecules/setup-steps.md")
         #expect(setup.html == "design-system.html#setup-steps")
         let keyCap = try #require(byName["Key cap"])
         #expect(keyCap.axes.first(where: { $0.property == "style" })?.values == ["inline", "preview", "chip"])
@@ -433,10 +463,11 @@ struct DesignSystemManifestTests {
         """
         let manifest = try Self.decode(Data(json.utf8))
         let parity = Self.parityFindings(manifest, sources: ["a.swift": source],
-                                         docs: Docs(readmeAnchors: ["other"], htmlIDs: []))
+                                         docs: Docs(readmeAnchors: ["other"], htmlIDs: [], pagePaths: []))
         #expect(parity.contains { $0.contains("axis size lists") })
         #expect(parity.contains { $0.contains("README anchor README.md#thing does not exist") })
         #expect(parity.contains { $0.contains("no HTML catalogue entry") })
+        #expect(parity.contains { $0.contains("no component page") })
         #expect(Self.unlistedFindings(manifest, sources: ["a.swift": source]) == ["a.swift: TranscriberStray is a shared view missing from components.json"])
 
         #expect(throws: (any Error).self) { try Self.decode(Data(#"{"components": [{"name": "x"}], "internals": []}"#.utf8)) }

@@ -341,9 +341,13 @@ struct MeetingExporter {
 
     // MARK: - 4. MARKDOWN → NSAttributedString (NO WebKit)
 
+    // token-exempt(fontCall): the printed page keeps the system face at paper sizes
     private static let bodyFont = NSFont.systemFont(ofSize: 13)
+    // token-exempt(fontCall): the printed page keeps the system face at paper sizes
     private static let h1Font = NSFont.systemFont(ofSize: 22, weight: .bold)
+    // token-exempt(fontCall): the printed page keeps the system face at paper sizes
     private static let h2Font = NSFont.systemFont(ofSize: 17, weight: .bold)
+    // token-exempt(fontCall): the printed page keeps the system face at paper sizes
     private static let h3Font = NSFont.systemFont(ofSize: 14, weight: .semibold)
     private static let textColor = TranscriberTheme.appKitBlack
 
@@ -357,6 +361,7 @@ struct MeetingExporter {
             if trimmed.isEmpty {
                 result.append(NSAttributedString(string: "\n", attributes: [.font: bodyFont]))
             } else if trimmed == "---" {
+                // token-exempt(fontCall): the printed page keeps the system face at paper sizes
                 let rule = NSMutableAttributedString(string: "\n", attributes: [.font: NSFont.systemFont(ofSize: MeetingExportPageMetrics.ruleGapSize)])
                 let para = NSMutableParagraphStyle()
                 para.paragraphSpacingBefore = 6

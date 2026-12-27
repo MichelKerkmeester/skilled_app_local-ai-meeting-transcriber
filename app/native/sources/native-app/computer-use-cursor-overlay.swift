@@ -110,7 +110,7 @@ func makeClickThroughOverlayPanel(frame: CGRect) -> NSPanel {
     panel.isOpaque = false
     panel.hasShadow = false
     panel.ignoresMouseEvents = true
-    panel.level = .statusBar
+    panel.level = TranscriberWindowLevel.status.level
     panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
     return panel
 }

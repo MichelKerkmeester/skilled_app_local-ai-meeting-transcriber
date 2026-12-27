@@ -26,7 +26,7 @@ struct TranscriberFloatingPanelSurface<Content: View>: View {
             .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: m.cornerPanel))
             .overlay {
                 RoundedRectangle(cornerRadius: m.cornerPanel)
-                    .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
+                    .strokeBorder(TranscriberTheme.listBorder, lineWidth: m.hairline)
                     .allowsHitTesting(false)
             }
             .overlay(alignment: .top) {
@@ -286,9 +286,9 @@ enum TranscriberPagePanelLayout {
         let maximumHeight: CGFloat
     }
 
-    static let gap: CGFloat = 4
+    static let gap: CGFloat = TranscriberStep.space4
     /// The room every menu keeps to the edge of its page.
-    static let margin: CGFloat = 12
+    static let margin: CGFloat = TranscriberStep.space12
     /// Both sides lower than this show too few rows beside a field, so the menu takes the height
     /// of the page instead and covers its row.
     static let usefulHeight: CGFloat = 180

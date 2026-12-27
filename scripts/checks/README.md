@@ -36,6 +36,7 @@ version: 1.0.0.0
 | `test_check_playbook_scenarios.py` | Unit tests for `check_playbook_scenarios.py`, built with `unittest`. |
 | `test_check_readme_images.py` | Unit tests for `check_readme_images.py`, built with `unittest` in temporary git repositories. |
 | `test_check_notice_lines.py` | Unit tests for `check_notice_lines.py`, built with `unittest` in temporary folders. |
+| `test_design_skill_router.py` | Unit tests for the design skill router in `sk-code--skilled-transcriber/ROUTER.md`, run on the router file in the repository tree. |
 | `exclusions.txt` | Paths that `convention_check.py` leaves out. |
 
 ---
@@ -129,7 +130,7 @@ Run from the repository root.
 python3 -I -m unittest discover -s scripts/checks -p "test_*.py"
 ```
 
-The tests are named `test_<tool>.py`, use `unittest` and build their inputs in a temporary folder. A test never reads a file outside its own folder and the temporary folder. The discovery pattern reads every test module in the folder.
+The tests are named `test_<tool>.py`, use `unittest` and build their inputs in a temporary folder. A test never reads a file outside its own folder and the temporary folder. The router test is the exception. It reads `ROUTER.md` and its recipes from the repository root, because a gate copy holds the app folder alone. The discovery pattern reads every test module in the folder.
 
 ---
 

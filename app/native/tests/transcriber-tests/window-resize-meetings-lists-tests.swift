@@ -182,13 +182,14 @@ private func runStateSequence(view: FolderBrowserViewMode) async throws {
         fixture.page(pageState.snapshot(), scope: "fresh-" + UUID().uuidString, width: 1_500, height: 800),
         label: "\(view.rawValue) back again", comparesScrollerKnob: false)
 
-    // Another selection through the arrow key, the first item of the folder: the newest child folder.
+    // Another selection through the arrow key, the first item: the newest meeting of the
+    // first day group, which is the item the key lands on in Desk and Cards.
     let monitor = try #require(fixture.keyMonitor(), "no key monitor took the page")
     try #require(monitor.configuration?.handler(.moveDown, .none) == true, "the list did not take an arrow key")
     fixture.draw()
     try await fixture.settle(200)
     fixture.draw()
-    let chosen = FolderBrowserItem.folder(fixture.childFolderIDs[0])
+    let chosen = FolderBrowserItem.meeting(fixture.parentMeetingIDs[0])
     try await fixture.expectMatchesFreshHost(
         fixture.page(pageState.snapshot(selection: chosen), scope: "fresh-" + UUID().uuidString,
                      width: 1_500, height: 800),
@@ -200,7 +201,8 @@ private func runStateSequence(view: FolderBrowserViewMode) async throws {
             try #require(monitor.configuration?.handler(.moveDown, .none) == true, "the list did not take an arrow key")
             fixture.draw()
         }
-        let meetingID = fixture.parentMeetingIDs[0]
+        // Three more downs walk the four meetings of the folder to the last one.
+        let meetingID = fixture.parentMeetingIDs[4]
         try fixture.store.updateMeetingNotes(id: meetingID, formattedNotes: "Invented words for the preview.")
         fixture.controller.syncAppState()
         fixture.draw()

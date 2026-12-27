@@ -123,7 +123,7 @@ struct InsightsRankingCard: View {
     @ViewBuilder
     private var content: some View {
         if let rows, !rows.isEmpty {
-            // The rows spread over the height the card beside this one gives it, as drawn.
+            // The rows spread over the height the card beside this one gives it, so both cards end level.
             ForEach(Array(rows.prefix(InsightsRanking.cardRows).enumerated()), id: \.element.id) { index, row in
                 let label = InsightsRankingRowLabel(place: index + 1, row: row, segment: .people, face: .row,
                                                     nameWidth: InsightsRankingMetrics.cardNameWidth)
@@ -339,7 +339,7 @@ struct InsightsRankingView<RangePicker: View>: View {
         if let chosen, let figures {
             let loaded = notes?.ids == chosenIDs
             ScrollView {
-                VStack(alignment: .leading, spacing: TranscriberFluidLength.cardGap.points(width: 0)) {
+                VStack(alignment: .leading, spacing: TranscriberFluidLength.fluidCardGap.points(width: 0)) {
                     head(figures)
                     trio(figures, tasksRead: loaded)
                     chartCard(figures)

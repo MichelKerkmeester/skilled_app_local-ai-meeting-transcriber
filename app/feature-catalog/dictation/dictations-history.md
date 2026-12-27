@@ -71,7 +71,7 @@ When no dictation exists yet, the page defers counts, filters and formatting tip
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/dictations-view.swift` | Handler | line 97: DictationsView declares the search row with its chips, the feed, the day headings, the empty state and the bar content |
-| `native/sources/native-app/dictation-feed-row.swift` | Handler | line 40: DictationFeedRowView draws one dictation in full with Play, Copy and the chosen entry actions |
+| `native/sources/native-app/dictation-feed-row.swift` | Handler | line 46: DictationFeedRowView draws one dictation in full with Play, Copy and the chosen entry actions |
 | `native/sources/native-app/dictation-audio-store.swift` | Shared | line 11: DictationAudioStore keeps, finds, deletes and cleans up the sound of dictations |
 | `native/sources/native-app/dictation-audio-player.swift` | Shared | line 20: DictationAudioPlayer plays one kept sound at a time off the main actor |
 | `native/sources/native-app/activity-list-layout.swift` | Shared | line 75: ActivityListLogic builds the row of a dictation, groups entries by day, counts a day in words and routes Improve |

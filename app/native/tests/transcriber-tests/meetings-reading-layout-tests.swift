@@ -94,6 +94,32 @@ struct MeetingsReadingLayoutTests {
         #expect(!read.rest.contains("# Planning"))
     }
 
+    @Test("Only the heading of the whole note is left out, a part with subheadings keeps its name")
+    func headingsKeepTheirParts() {
+        let nested = MeetingsReadingNotes.read("# Planning\n\n## Risks\n### Budget\nToo high.\n## Empty\n## Next\nAsk Sam.")
+        #expect(nested.rest == "## Risks\n### Budget\nToo high.\n## Next\nAsk Sam.")
+        // Two headings of one level name two parts, and a title with words of its own stays.
+        #expect(MeetingsReadingNotes.read("# Risks\n## Budget\nToo high.\n# Next\nAsk Sam.").rest.contains("# Risks"))
+        #expect(MeetingsReadingNotes.read("# Planning\nWith Sam.\n## Next\nAsk Sam.").rest.contains("# Planning"))
+        #expect(MeetingsReadingNotes.read("# Planning\nWith Sam.").rest == "# Planning\nWith Sam.")
+    }
+
+    @Test("Bringing a chosen row into view ends when the row stands there and when a newer choice comes")
+    @MainActor
+    func bringEnds() async {
+        let rows = MeetingsAppearedRows()
+        var scrolls = 0
+        await rows.bring(7) { scrolls += 1; if scrolls == 3 { rows.note(7) } }
+        #expect(scrolls == 4)
+        rows.leave(7)
+        scrolls = 0
+        let older = Task { @MainActor in await rows.bring(7) { scrolls += 1 } }
+        while scrolls == 0 { await Task.yield() }
+        older.cancel()
+        await older.value
+        #expect(scrolls <= 2)
+    }
+
     @Test("A card foot reads All done when every task is ticked and nothing without tasks")
     func footLabels() {
         #expect(MeetingsReadingNotes.read("## Action items\n- [x] Done").footLabel == "All done")
@@ -363,7 +389,13 @@ struct MeetingsReadingLayoutTests {
         defer { probe.close() }
         let title = try #require(probe.node(containing: "Zorvane quarterly planning"))
         #expect(title.frame.height <= rem(56))
-        #expect(title.frame.width >= rem(200))
+        // The title's accessibility frame reports its longest line, so the width it
+        // takes is measured against that line in the title face: squeezed beside the
+        // faces, the first line would break after one word.
+        let titleFont = NSFont.systemFont(ofSize: 20 * TranscriberTheme.zoom.factor, weight: .semibold)
+        let firstLineWidth = ("Zorvane quarterly" as NSString).size(withAttributes: [.font: titleFont]).width
+        #expect(title.frame.width >= firstLineWidth - 2 * TranscriberTheme.zoom.factor,
+                "first title line \(title.frame.width) of \(firstLineWidth)")
         let facts = try #require(probe.node(containing: "10.12.2026"))
         #expect(title.frame.minY > facts.frame.minY)
         let heading = try #require(probe.node(label: "Summary"))
@@ -523,10 +555,20 @@ struct MeetingsReadingLayoutTests {
         let viewSource = try String(contentsOf: packageRoot
             .appendingPathComponent("sources/native-app/meetings-view.swift"), encoding: .utf8)
         let changeStart = try #require(viewSource.range(of: "func setFolderView"))
-        let changeEnd = try #require(viewSource.range(of: "private func setFolderSort", range: changeStart.upperBound..<viewSource.endIndex))
+        let changeEnd = try #require(viewSource.range(of: "func setFolderSort", range: changeStart.upperBound..<viewSource.endIndex))
         #expect(viewSource[changeStart.lowerBound..<changeEnd.lowerBound]
             .contains("TranscriberMotion.perform"),
                 "a view change must take its motion from the shared setting")
+
+        // The shared motion a view change runs through follows the forced setting at once
+        // and still runs its change in the same call.
+        var changes = 0
+        TranscriberMotion.setting.forced = true
+        #expect(TranscriberMotion.prefersReducedMotion)
+        #expect(TranscriberMotion.perform { changes += 1; return changes } == 1)
+        TranscriberMotion.setting.forced = false
+        #expect(!TranscriberMotion.prefersReducedMotion)
+        #expect(TranscriberMotion.perform { changes += 1; return changes } == 2)
 
         TranscriberMotion.setting.forced = true
         defer { TranscriberMotion.setting.forced = nil }
@@ -544,11 +586,17 @@ struct MeetingsReadingLayoutTests {
         await probe.settle()
         let scroll = try #require(probe.scrollViews.first)
         let before = scroll.contentView.bounds.origin.y
-        model.markedID = rows[20].id
-        await probe.settle(3, milliseconds: 20)
+        // Rows stand newest first, so the oldest meeting stands last: the far jump.
+        model.markedID = rows.first?.id
+        // The scroll hops through a task before it lands, so settle until it has had
+        // its rounds rather than a fixed few.
+        await probe.settle(20, milliseconds: 25)
         let after = scroll.contentView.bounds.origin.y
-        #expect(after > before + rem(400))
-        let chosen = try #require(probe.node(containing: "Invented meeting 21"))
+        // Twenty-nine rows of the two-line step stand above the chosen row, less the
+        // 300-point viewport that already shows the last of them.
+        #expect(after > before + rem(900), "scroll moved from \(before) to \(after)")
+        let chosen = try #require(probe.nodes.first { ($0.label ?? "").hasPrefix("Invented meeting 1,") },
+                                  "chosen row labels: \(probe.strings)")
         let viewport = scroll.convert(scroll.bounds, to: nil)
         #expect(chosen.frame.intersects(viewport))
     }

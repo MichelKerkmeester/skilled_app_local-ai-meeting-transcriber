@@ -258,6 +258,7 @@ struct FolderDragSessionTests {
         let bench = try DragBench()
         defer { bench.tearDown() }
         let before = bench.fixture.appState.folders.map(\.id)
+        let foldersBefore = bench.fixture.appState.folders
         bench.add(2, bench.plate(bench.first))
         bench.add(1, bench.plate(bench.second))
         // A meeting row inside the second folder widens its branch below the folder's row.
@@ -268,8 +269,10 @@ struct FolderDragSessionTests {
         #expect(bench.session.line == CGRect(x: 0, y: 0, width: 200, height: 0))
         bench.session.drop(at: bench.point(1))
         let order = bench.fixture.appState.folders.map(\.id)
-        #expect(order == FolderOrder.moved(bench.first, over: bench.second,
-                                           in: bench.fixture.appState.folders) ?? order)
+        // The order the drop saves is the one FolderOrder.moved makes in the folders as they
+        // stood before it, a sibling branch carried over the other whole.
+        let expected = try #require(FolderOrder.moved(bench.first, over: bench.second, in: foldersBefore))
+        #expect(order == expected)
         #expect(order != before)
         let notice = try #require(bench.fixture.appState.filingNotice)
         notice.perform()

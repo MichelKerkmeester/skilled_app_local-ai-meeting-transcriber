@@ -8,10 +8,10 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades"
-    last_updated_at: "2026-12-26T20:35:00Z"
+    last_updated_at: "2026-12-27T03:50:00Z"
     last_updated_by: "main-session"
-    recent_action: "Joined six more pages, twenty-six of thirty-five stand in join-1225"
-    next_safe_action: "Compare and join each finished builder"
+    recent_action: "Joined all value lanes of 032, the missing roles are being added"
+    next_safe_action: "Join fix-l, fix-n, fix-q and fix-r, then run every suite and the budget"
     blockers: []
     key_files: []
     session_dedup:
@@ -140,11 +140,15 @@ and findings belong here.
 | 007 | In Progress | Joined on 2026-12-26 after run 007/stack1, pictures fit. Its player holds the recording it plays. The full test, review and answer are open |
 | 005, 008 | In Progress | Joined on 2026-12-26 after runs 005/stack1 and 008/stack2, pictures fit. 008 removes Icons, List and Columns as the operator approved. The full test, review and answer are open |
 | 009 | In Progress | Joined on 2026-12-26 after run 009/stack1, pictures fit and the drag code was read. The full test, review, a try with a real pointer and the answer are open |
-| 021, 025 | In Progress | Built and read, each in a repair round |
-| 003 | In Progress | First build |
-| 016 | In Progress | Being built on the shared divider of packet 144, which the operator allowed on 2026-12-26. Both join after the other pages |
-| 032, 033 | In Progress | The step scale of 032 is joined, eight pictures before and after are equal to the pixel. The page generator of 033 is joined. The rest of 032 waits for every page build, 033 waits for build-032; both land before the one full test |
-| 034, 035 | Pending | Planned on 2026-12-26. 034 waits for build-033, 035 waits for build-034; both land before the one full test |
+| 025 | In Progress | Joined on 2026-12-26 as bc2719f25 after its repair, pictures fit. The full test, review and answer are open |
+| 021 | In Progress | Joined on 2026-12-26 as b1b4e9f46 after run 021/stack1. A waiting card no longer lies over the last tasks of a note, pictures fit. The full test, review and answer are open |
+| 003 | In Progress | Joined on 2026-12-27 as fb823101b. The axis ends one hour after the last meeting, every card stands whole and 16 tests pass. The full test, review and answer are open |
+| 016 | In Progress | Joined with packet 144 on 2026-12-27 as 92afbb4f0. The pull edges of Desk, Timeline and Folders followed in d699183fc. The full test, review and answer are open |
+| Joined repairs | In Progress | Repairs a to k, m, o and p are joined. Chat and Terminal speed (fix-l), the template cards (fix-n), the picture states (fix-q) and a pull edge that takes the keyboard by itself (fix-r) are being finished. Every suite runs again after them |
+| 032 | In Progress | The start line is joined (b74c74202). All value lanes of step 4 are joined. One builder adds the missing roles, eight files of the open repairs come after that |
+| 033 | In Progress | All pages stand beside their Swift files, joined in e3cec99cd. The full test, review and a try of three pages by the operator are open |
+| 034 | In Progress | The commands, the start page, six recipes and the design route are joined (fe1f5f680). Moving the words into copy files waits for the lanes of 032 |
+| 035 | Pending | Planned on 2026-12-26. It waits for build-034 and lands before the one full test |
 
 ### Deviations and findings
 

@@ -82,9 +82,8 @@ struct MeetingsReadingMarks: View {
             switch mark {
             case .tag(let text, let tone): TranscriberBadge(text: text, tone: tone).fixedSize()
             case .symbol(let symbol, let label):
-                TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall)
+                TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall, label: label)
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .accessibilityLabel(label)
                     .help(label)
             default: EmptyView()
             }
@@ -106,10 +105,69 @@ struct MeetingsReadingMarks: View {
 enum MeetingsDeskMetrics {
     /// Under this page width, in unzoomed points, the reading area folds away.
     static let foldsBelow: CGFloat = TranscriberPageGrid.narrowBreakpoint
+    /// The least and the most width the Desk list takes when its edge is pulled, in unzoomed
+    /// points. Its standard is the side panel share of the page.
+    static let listMinimum: CGFloat = 240
+    static let listMaximum: CGFloat = 560
+    /// The least and the most width the preview beside the Timeline rows and the Folders list
+    /// takes when its edge is pulled, in unzoomed points. Its standard is the side panel share.
+    static let previewMinimum: CGFloat = 240
+    static let previewMaximum: CGFloat = 560
 
-    static func listWidth(page: CGFloat, factor: CGFloat = TranscriberTheme.zoom.factor) -> CGFloat {
-        isFolded(page: page, factor: factor)
-            ? page : TranscriberFluidLength.sidePanel.points(width: page, factor: factor)
+    /// The least width the main part beside a pulled edge keeps, in points as drawn.
+    static func mainLeastWidth(factor: CGFloat) -> CGFloat {
+        TranscriberMetrics(factor: factor).rem(TranscriberPageGrid.mainListMinimum)
+    }
+
+    static func listWidth(page: CGFloat, factor: CGFloat = TranscriberTheme.zoom.factor,
+                          chosenWidth: CGFloat? = nil) -> CGFloat {
+        if isFolded(page: page, factor: factor) { return page }
+        let standard = TranscriberFluidLength.sidePanel.points(width: page, factor: factor)
+        guard let chosenWidth, factor > 0 else { return standard }
+        let drawn = (TranscriberPanelWidthLogic.resolved(
+            stored: chosenWidth, standard: standard / factor,
+            minimum: listMinimum, maximum: listMaximum) * factor).rounded()
+        return fitted(drawn, page: page, mainLeast: mainLeastWidth(factor: factor))
+    }
+
+    /// The drawn width of the preview beside the Timeline rows or the Folders list. A chosen
+    /// width stands above the side panel share inside its limits and gives way where the main
+    /// part beside it would fall under `mainLeast`, so the chosen width waits for a wider page.
+    static func previewWidth(page: CGFloat, factor: CGFloat, chosenWidth: CGFloat?,
+                             mainLeast: CGFloat) -> CGFloat {
+        let standard = TranscriberFluidLength.sidePanel.points(width: page, factor: factor)
+        guard let chosenWidth, factor > 0 else { return standard }
+        let drawn = (TranscriberPanelWidthLogic.resolved(
+            stored: chosenWidth, standard: standard / factor,
+            minimum: previewMinimum, maximum: previewMaximum) * factor).rounded()
+        return fitted(drawn, page: page, mainLeast: mainLeast)
+    }
+
+    /// The most width a pull of the Desk list edge reaches in points as drawn, so the reading
+    /// area beside it keeps its least width while the edge moves.
+    static func listPullMaximum(page: CGFloat, factor: CGFloat) -> CGFloat {
+        pullMaximum(page: page, factor: factor, least: listMinimum, most: listMaximum,
+                    mainLeast: mainLeastWidth(factor: factor))
+    }
+
+    /// The most width a pull of the preview edge reaches in points as drawn, so the main part
+    /// beside it keeps `mainLeast` while the edge moves.
+    static func previewPullMaximum(page: CGFloat, factor: CGFloat, mainLeast: CGFloat) -> CGFloat {
+        pullMaximum(page: page, factor: factor, least: previewMinimum, most: previewMaximum,
+                    mainLeast: mainLeast)
+    }
+
+    private static func pullMaximum(page: CGFloat, factor: CGFloat, least: CGFloat, most: CGFloat,
+                                    mainLeast: CGFloat) -> CGFloat {
+        let metrics = TranscriberMetrics(factor: factor)
+        return max(metrics.rem(least),
+                   min(metrics.rem(most), fitted(metrics.rem(most), page: page, mainLeast: mainLeast)))
+    }
+
+    /// A drawn panel width held so the main part beside it keeps `mainLeast` and the hairline
+    /// between them.
+    private static func fitted(_ drawn: CGFloat, page: CGFloat, mainLeast: CGFloat) -> CGFloat {
+        min(drawn, max(0, page - TranscriberTheme.hairline - mainLeast))
     }
 
     static func isFolded(page: CGFloat, factor: CGFloat = TranscriberTheme.zoom.factor) -> Bool {
@@ -120,8 +178,10 @@ enum MeetingsDeskMetrics {
 // MARK: - 3. LIST
 struct MeetingsDeskList: View {
     let source: MeetingsReadingSource
+    @State private var appeared = MeetingsAppearedRows()
 
     var body: some View {
+        let _ = PerformanceCounters.count(.meetingsListDrawing)
         ScrollViewReader { reader in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
@@ -131,73 +191,70 @@ struct MeetingsDeskList: View {
                             // row words, so they come off on both sides.
                             .padding(.horizontal, -TranscriberTheme.spacing2)
                         ForEach(group.rows) { row in
-                            MeetingsDeskRow(row: row, source: source).id(row.id)
+                            deskRow(row, source: source).equatable().id(row.id)
+                                .onAppear { appeared.note(row.id) }
+                                .onDisappear { appeared.leave(row.id) }
                         }
                     }
                 }
+                .scrollTargetLayout()
                 .padding(.horizontal, rem(TranscriberPageGrid.sideListInset))
                 .padding(.bottom, TranscriberTheme.spacing8)
                 .keepsPlaceThroughZoom()
             }
             .scrollBounceBehavior(.basedOnSize)
             .focusSection()
-            .onChange(of: source.markedID, initial: true) { _, id in
-                guard let id else { return }
-                Task { @MainActor in TranscriberMotion.perform { reader.scrollTo(id) } }
+            .task(id: source.markedID) {
+                guard let id = source.markedID,
+                      source.groups.contains(where: { $0.rows.contains { $0.id == id } }) else { return }
+                await appeared.bring(id) { TranscriberMotion.perform { reader.scrollTo(id) } }
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Meetings")
     }
-}
 
-/// One meeting of the Desk list: the title over start and length, and its open tasks at the end.
-struct MeetingsDeskRow: View {
-    let row: FolderMeetingRow
-    let source: MeetingsReadingSource
-    @State private var isHovering = false
-
-    var body: some View {
+    /// One row as the shell compares it: the words, marks and counts the row draws, read from
+    /// the source while the list describes its rows, so a kept row draws nothing again.
+    private func deskRow(_ row: FolderMeetingRow, source: MeetingsReadingSource) -> EquatableDeskRowView {
         let entry = source.entry(row.id)
-        let _ = source.prefetch(source.aheadIDs(after: row.id))
         let marks = source.record(row.id).map { source.marks($0) } ?? []
         let open = entry?.notes.openCount ?? 0
         let parts = source.startAndLength(row)
         let line = MeetingsListLogic.rowSubtitle(
             folder: [parts.start, parts.length].compactMap { $0 }.joined(separator: " · "),
             matchCount: source.matchCounts[row.id])
-        let spoken = ([row.title, line] + MeetingsReadingMarks.spoken(marks) + (open > 0 ? ["\(open) open"] : []))
-            .joined(separator: ", ")
-        HStack(spacing: TranscriberTheme.spacing8) {
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-                Text(row.title)
-                    .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                Text(line)
-                    .font(TranscriberTheme.metadata())
-                    .monospacedDigit()
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            MeetingsReadingMarks(marks: marks)
-            if open > 0 {
-                TranscriberBadge(text: "\(open) open", tabularDigits: true).fixedSize()
-            }
-        }
-        .padding(.horizontal, TranscriberTheme.spacing8)
-        .frame(minHeight: rem(TranscriberRowHeight.twoLine.height))
-        .background(plate, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-        .help("\(row.title)\n\(source.folderName(row.folderID))")
-        .onHover { isHovering = $0 }
-        .modifier(MeetingsReadingItem(row: row, source: source, spoken: spoken,
-                                      cornerRadius: TranscriberTheme.cornerMedium))
-    }
-
-    private var plate: Color {
-        if source.markedID == row.id { return TranscriberTheme.surfaceSelected }
-        return isHovering ? TranscriberTheme.backgroundHover : Color.clear
+        let spoken = ([row.title, line] + MeetingsReadingMarks.spoken(marks)
+            + (open > 0 ? ["\(open) open"] : [])).joined(separator: ", ")
+        return EquatableDeskRowView(
+            row: row, source: source, isMarked: source.markedID == row.id, line: line, marks: marks,
+            open: open, folderName: source.folderName(row.folderID), spoken: spoken,
+            zoomScale: TranscriberTheme.zoom.scale)
     }
 }
+
+/// The rows a lazy meetings list draws now, kept by hand so a row that comes or goes never
+/// redraws the list.
+@MainActor
+final class MeetingsAppearedRows {
+    private var ids: Set<Int64> = []
+
+    func note(_ id: Int64) { ids.insert(id) }
+    func leave(_ id: Int64) { ids.remove(id) }
+
+    /// One instant scroll lands at the edge of the rows a lazy list has drawn. A chosen row far
+    /// away is reached by scrolling again while the list draws the next stretch, until the row
+    /// itself stands there. A newer choice cancels this one, so the two never pull at the list.
+    func bring(_ id: Int64, scroll: () -> Void) async {
+        for _ in 0..<200 {
+            scroll()
+            if ids.contains(id) {
+                scroll()
+                return
+            }
+            do { try await Task.sleep(for: .milliseconds(16)) } catch { return }
+        }
+    }
+}
+
+

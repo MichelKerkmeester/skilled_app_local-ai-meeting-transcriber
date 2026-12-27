@@ -594,10 +594,10 @@ private struct CalendarFittedLine<Leading: View, Trailing: View>: View {
 // MARK: - CALENDAR CARDS
 /// The geometry of the calendar settings cards at actual size.
 enum CalendarCardMetrics {
-    static var innerPadding: CGFloat { rem(16) }
+    static var innerPadding: CGFloat { rem(TranscriberStep.space16) }
     static var headerHeight: CGFloat { rem(56) }
-    static var rowPadding: CGFloat { rem(14) }
-    static var eventPadding: CGFloat { rem(8) }
+    static var rowPadding: CGFloat { rem(TranscriberStep.space14) }
+    static var eventPadding: CGFloat { rem(TranscriberStep.space8) }
     static var setupRowHeight: CGFloat { rem(40) }
     private static var showPlateWidth: CGFloat { rem(57) }
     private static var showPlateHeight: CGFloat { rem(16) }

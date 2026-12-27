@@ -94,9 +94,10 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     }
 
     func bringToFront() {
+        // token-exempt(alpha): the onboarding window stands fully opaque while shown
         window?.alphaValue = 1
         window?.ignoresMouseEvents = false
-        window?.level = .floating
+        window?.level = TranscriberWindowLevel.floating.level
         window?.makeKeyAndOrderFront(nil)
         window?.orderFrontRegardless()
         NSApplication.shared.activate(ignoringOtherApps: true)
@@ -110,15 +111,19 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
             // a floating guide, such as Microphone. The user can return to the
             // still-visible, interactive onboarding window without first
             // granting the permission.
+            // token-exempt(alpha): the onboarding window stands fully opaque while shown
             window.alphaValue = 1
             window.ignoresMouseEvents = false
+            // token-exempt(layer): the onboarding window takes the ordinary main window level
             window.level = .normal
             window.orderBack(nil)
         case .guideControlled:
             // Keep onboarding mounted and recoverable behind System Settings
             // while the guide validates the target window. The guide controller
             // only suppresses it after usable overlay frames are available.
+            // token-exempt(layer): the onboarding window takes the ordinary main window level
             window.level = .normal
+            // token-exempt(alpha): the onboarding window stands fully opaque while shown
             window.alphaValue = 1
             window.ignoresMouseEvents = false
             window.orderBack(nil)
@@ -134,13 +139,16 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
             // Keep the SwiftUI hierarchy mounted while the guide is attached to
             // System Settings. Ordering the window out fires OnboardingView's
             // onDisappear, which intentionally dismisses the permission guide.
+            // token-exempt(layer): the onboarding window takes the ordinary main window level
             window.level = .normal
             window.alphaValue = 0
             window.ignoresMouseEvents = true
         case .restoredWithoutActivation:
             // Leaving System Settings must make onboarding recoverable without
             // activating Transcriber over the application the user chose.
+            // token-exempt(layer): the onboarding window takes the ordinary main window level
             window.level = .normal
+            // token-exempt(alpha): the onboarding window stands fully opaque while shown
             window.alphaValue = 1
             window.ignoresMouseEvents = false
             window.orderFrontRegardless()
@@ -151,8 +159,10 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
 
     func prepareForNativePermissionPrompt() {
         guard let window else { return }
+        // token-exempt(alpha): the onboarding window stands fully opaque while shown
         window.alphaValue = 1
         window.ignoresMouseEvents = false
+        // token-exempt(layer): the onboarding window takes the ordinary main window level
         window.level = .normal
         window.makeKeyAndOrderFront(nil)
         NSApplication.shared.activate(ignoringOtherApps: true)
@@ -175,7 +185,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         window.delegate = self
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
-        window.level = .floating
+        window.level = TranscriberWindowLevel.floating.level
         window.collectionBehavior = [.moveToActiveSpace]
         window.backgroundColor = TranscriberTheme.backgroundRaisedNSColor
         // OnboardingView forces .preferredColorScheme(.dark), so pin the window to the dark

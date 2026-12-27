@@ -14,7 +14,7 @@ enum MeetingsCardsMetrics {
     /// The card height in unzoomed points, so every row of cards lines up.
     static let cardHeight: CGFloat = 148
     /// The summary text size in unzoomed points, the callout step its fitting measurer needs.
-    static let summaryTextSize: CGFloat = 13
+    static let summaryTextSize: CGFloat = TranscriberStep.text13
     static let limit = 5
     /// A page without the room for a reading area holds two cards at most.
     static let narrowLimit = 2
@@ -45,6 +45,8 @@ struct MeetingsCardsGrid: View {
     /// The width of the page in points on screen.
     let width: CGFloat
 
+    @State private var appeared = MeetingsAppearedRows()
+
     var body: some View {
         let columns = MeetingsCardsMetrics.columns(page: width)
         let inset = MeetingsCardsMetrics.inset
@@ -62,6 +64,8 @@ struct MeetingsCardsGrid: View {
                             HStack(alignment: .top, spacing: gap) {
                                 ForEach(line) { row in
                                     MeetingsCard(row: row, source: source, textWidth: summaryWidth).id(row.id)
+                                        .onAppear { appeared.note(row.id) }
+                                        .onDisappear { appeared.leave(row.id) }
                                 }
                                 ForEach(line.count..<columns, id: \.self) { _ in
                                     Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
@@ -70,15 +74,17 @@ struct MeetingsCardsGrid: View {
                         }
                     }
                 }
+                .scrollTargetLayout()
                 .padding(.horizontal, inset)
                 .padding(.bottom, gap)
                 .keepsPlaceThroughZoom()
             }
             .scrollBounceBehavior(.basedOnSize)
             .focusSection()
-            .onChange(of: source.markedID, initial: true) { _, id in
-                guard let id else { return }
-                Task { @MainActor in TranscriberMotion.perform { reader.scrollTo(id) } }
+            .task(id: source.markedID) {
+                guard let id = source.markedID,
+                      source.groups.contains(where: { $0.rows.contains { $0.id == id } }) else { return }
+                await appeared.bring(id) { TranscriberMotion.perform { reader.scrollTo(id) } }
             }
         }
         .accessibilityElement(children: .contain)

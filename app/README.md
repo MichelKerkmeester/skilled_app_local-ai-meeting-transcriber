@@ -20,7 +20,7 @@ version: 1.0.0.0
 
 Skilled Transcriber is a native SwiftUI and AppKit app for on-device dictation and meeting transcription. Its source lives in `app/`, split into the Swift package `native`, the Cotypist input method, the Xcode project spec and the bundled resources. The app records your microphone and system audio, transcribes on-device by default, stores the library in SQLite and exposes the library to agents through `transcriber-cli`.
 
-First run opens the onboarding window at 800 by 560 with the Setup rail. The default Dictation use case has six steps in six views. Meetings alone has six steps in five views because Permissions and Meetings share one access view. A use case that includes both push-to-talk and meetings has eight steps in seven views for the same reason. The design system components it uses are documented in [design-system/DESIGN.md](design-system/DESIGN.md) and [design-system/README.md](design-system/README.md).
+First run opens the onboarding window at 800 by 560 on one checklist page. `SetupChecklistLogic` lists seven steps for a full setup in this order: Speech model, Microphone, Try your voice, Sound of the call, Dictation key, Write in other apps and Your calendar. A use case lists fewer steps where a step does not apply. Each step opens in a card under its row and can be opened again or skipped. The design system components it uses are documented in [design-system/DESIGN.md](design-system/DESIGN.md) and [design-system/README.md](design-system/README.md).
 
 The public product page, feature screenshots and user-facing install steps live in the [root README](../README.md). This page covers the app source, local builds and tests.
 

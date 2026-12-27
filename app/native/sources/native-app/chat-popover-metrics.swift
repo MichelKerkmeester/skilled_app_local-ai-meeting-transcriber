@@ -42,6 +42,9 @@ struct ChatPopoverMetrics: Equatable {
 
     /// Unscaled reference numbers that more than one surface shares.
     static let panelWidth: CGFloat = 560
+    /// The least and the most the floating panel takes when its edge is pulled, in unzoomed points.
+    static let panelMinimumWidth: CGFloat = 400
+    static let panelMaximumWidth: CGFloat = 720
     static let minimumWindowWidth: CGFloat = 520
     static let minimumWindowHeight: CGFloat = 420
     static let defaultWindowWidth: CGFloat = 720
@@ -62,28 +65,29 @@ struct ChatPopoverMetrics: Equatable {
 
     // Header
     var headerHeight: CGFloat { rem(44) }
-    var headerHorizontalPadding: CGFloat { rem(12) }
-    var headerVerticalPadding: CGFloat { rem(6) }
-    var headerSpacing: CGFloat { rem(8) }
+    var headerHorizontalPadding: CGFloat { rem(TranscriberStep.space12) }
+    var headerVerticalPadding: CGFloat { rem(TranscriberStep.space6) }
+    var headerSpacing: CGFloat { rem(TranscriberStep.space8) }
+    // token-exempt(stepValue): the header control square keeps its drawn side in this surface
     var controlSize: CGFloat { rem(32) }
-    var titleLineSize: CGFloat { 13 }
-    var subtitleLineSize: CGFloat { 11 }
-    var titleSpacing: CGFloat { rem(2) }
+    var titleLineSize: CGFloat { TranscriberStep.text13 }
+    var subtitleLineSize: CGFloat { TranscriberStep.text11 }
+    var titleSpacing: CGFloat { rem(TranscriberStep.space2) }
 
     // Messages
     var messageSpacing: CGFloat { rem(28) }
     /// The gap between the parts of one exchange on the Chat page: divider, question and
     /// answer stand one ladder step of 12 points apart, so a whole exchange fits the window
     /// height beside the composer. The window and the panel keep the wider shared spacing.
-    var pageMessageSpacing: CGFloat { rem(12) }
+    var pageMessageSpacing: CGFloat { rem(TranscriberStep.space12) }
     /// The room above the page composer inside its column: with the thread's foot padding
     /// the card stands 12 points under the last message.
-    var pageComposerTopPadding: CGFloat { rem(4) }
+    var pageComposerTopPadding: CGFloat { rem(TranscriberStep.space4) }
     var messageColumnMaximumWidth: CGFloat { rem(752) }
-    var messagePadding: CGFloat { rem(24) }
-    var userPillHorizontalPadding: CGFloat { rem(12) }
-    var userPillVerticalPadding: CGFloat { rem(10) }
-    var answerLineSize: CGFloat { 16 }
+    var messagePadding: CGFloat { rem(TranscriberStep.space24) }
+    var userPillHorizontalPadding: CGFloat { rem(TranscriberStep.space12) }
+    var userPillVerticalPadding: CGFloat { rem(TranscriberStep.space10) }
+    var answerLineSize: CGFloat { TranscriberStep.text16 }
     /// The band at the foot of a streaming answer that fades out, about its newest line.
     var streamingFadeHeight: CGFloat { rem(28) }
 
@@ -91,15 +95,19 @@ struct ChatPopoverMetrics: Equatable {
     var composerRowHeight: CGFloat { rem(44) }
     var composerEditorHeight: CGFloat { rem(34) }
     var composerEditorRowHeight: CGFloat { rem(36) }
-    var composerVerticalPadding: CGFloat { rem(5) }
-    var composerHorizontalPadding: CGFloat { rem(12) }
-    var composerSpacing: CGFloat { rem(8) }
-    var composerTopPadding: CGFloat { rem(8) }
-    var composerBottomPadding: CGFloat { rem(12) }
-    /// The composer, its chips and its lists end 12 points outside the message text on both sides,
-    /// in a wide window as in the smallest one.
+    var composerVerticalPadding: CGFloat { rem(TranscriberStep.space5) }
+    var composerHorizontalPadding: CGFloat { rem(TranscriberStep.space12) }
+    var composerSpacing: CGFloat { rem(TranscriberStep.space8) }
+    var composerTopPadding: CGFloat { rem(TranscriberStep.space8) }
+    var composerBottomPadding: CGFloat { rem(TranscriberStep.space12) }
+    /// The composer, its chips and its lists end 12 points outside the message text on both sides
+    /// in the popover surfaces, in a wide window as in the smallest one.
     var composerMaximumWidth: CGFloat { messageColumnMaximumWidth - 2 * composerHorizontalPadding }
+    /// The Chat page composer stands on the thread edges: its card ends where the message
+    /// text ends, in a wide window as in the smallest one.
+    var pageComposerMaximumWidth: CGFloat { messageColumnMaximumWidth - 2 * messagePadding }
     var composerMaximumHeight: CGFloat { rem(Self.composerMaximumHeightPoints) }
+    // token-exempt(stepValue): the send button square keeps its drawn side in this surface
     var sendButtonSize: CGFloat { rem(24) }
     /// The plus is the same 24 point square as Send, so the two ends of the row match.
     var plusButtonSize: CGFloat { sendButtonSize }
@@ -107,7 +115,7 @@ struct ChatPopoverMetrics: Equatable {
     /// it, so the placeholder's first line sits exactly where the caret's does.
     var composerTextInset: CGFloat { rem(8) }
     /// AppKit's line fragment padding. The editor keeps it unzoomed, so the placeholder does too.
-    static let editorLineFragmentPadding: CGFloat = 5
+    static let editorLineFragmentPadding: CGFloat = TranscriberStep.space5
     var placeholderLeading: CGFloat { Self.editorLineFragmentPadding }
     var placeholderTop: CGFloat { composerTextInset }
     /// How far the plus and Send sit above the row's bottom: half the room a one-line editor
@@ -115,8 +123,8 @@ struct ChatPopoverMetrics: Equatable {
     /// grown draft keeps both buttons level with its last line instead of drifting to its middle.
     var composerButtonBottomInset: CGFloat { (composerEditorHeight - sendButtonSize) / 2 }
     /// The field chrome's inset around the editor row.
-    var composerFieldHorizontalInset: CGFloat { rem(14) }
-    var composerFieldVerticalInset: CGFloat { rem(4) }
+    var composerFieldHorizontalInset: CGFloat { rem(TranscriberStep.space14) }
+    var composerFieldVerticalInset: CGFloat { rem(TranscriberStep.space4) }
 
     /// The vertical centre of each part of a one-line composer row, from the row's bottom, for
     /// the alignment check: the plus, the placeholder's line, the caret's line and Send.
@@ -161,17 +169,27 @@ struct ChatPopoverMetrics: Equatable {
         inspectorOpen && !inspectorDocks(surface: surface, width: width)
     }
 
+    /// The least and the most the history column and the inspector take when their edges are
+    /// pulled, in unzoomed points.
+    static let minimumHistoryWidth: CGFloat = 180
+    static let maximumHistoryWidth: CGFloat = 400
+    static let minimumInspectorWidth: CGFloat = 240
+    static let maximumInspectorWidth: CGFloat = 480
+
     /// Whether the window is too narrow to hold the history column beside the reading column's
     /// minimum. The history then gives way, and the header offers the recent chats as a menu.
-    /// An unmeasured width keeps the column.
-    func historyGivesWay(width: CGFloat) -> Bool {
-        width > 0 && width < historyWidth(window: width) + rem(TranscriberChatLayout.conversationMinimumWidth)
+    /// An unmeasured width keeps the column. A chosen history width gives way sooner, so the
+    /// reading column keeps its minimum where the window has no room for both.
+    func historyGivesWay(width: CGFloat, chosenHistoryWidth: CGFloat? = nil) -> Bool {
+        width > 0 && width < historyWidth(window: width, chosenWidth: chosenHistoryWidth)
+            + rem(TranscriberChatLayout.conversationMinimumWidth)
     }
 
     /// Whether the history column is left out: in a window too narrow for it, and while an open
     /// inspector overlays the window, so the conversation keeps its full minimum width.
-    func overlayHidesHistory(surface: ChatPresentationSurface, width: CGFloat, inspectorOpen: Bool) -> Bool {
-        (surface == .window && historyGivesWay(width: width))
+    func overlayHidesHistory(surface: ChatPresentationSurface, width: CGFloat, inspectorOpen: Bool,
+                             chosenHistoryWidth: CGFloat? = nil) -> Bool {
+        (surface == .window && historyGivesWay(width: width, chosenHistoryWidth: chosenHistoryWidth))
             || showsInspectorScrim(surface: surface, width: width, inspectorOpen: inspectorOpen)
     }
 
@@ -200,9 +218,9 @@ struct ChatPopoverMetrics: Equatable {
     static let suggestionHeaderHeight: CGFloat = 34
     static let suggestionExtraHeight: CGFloat = suggestionHeaderHeight + 1 + 2
     /// Room between the header's rule and the top of a list that fills the window.
-    static let suggestionTopGap: CGFloat = 8
+    static let suggestionTopGap: CGFloat = TranscriberStep.space8
     /// The gap between a list and the composer's parts under it.
-    private static let suggestionListGap: CGFloat = 6
+    private static let suggestionListGap: CGFloat = TranscriberStep.space6
     /// Two whole rows, the line that says the list goes on, and the foot.
     static let suggestionMinimumHeight: CGFloat = 149
 
@@ -237,13 +255,23 @@ struct ChatPopoverMetrics: Equatable {
     var historySearchHeight: CGFloat { rem(TranscriberChatLayout.historySearchHeight) }
     var historyFooterHeight: CGFloat { rem(TranscriberChatLayout.historyFooterHeight) }
     /// The history column in a window of `window` drawn points: the shared side column, which is
-    /// the 268 point column from a wide window and narrows with the window.
-    func historyWidth(window: CGFloat) -> CGFloat {
-        TranscriberFluidLength.sideColumn.points(width: window, factor: scale)
+    /// the 268 point column from a wide window and narrows with the window. A chosen width in
+    /// unzoomed points stands above the share inside its limits.
+    func historyWidth(window: CGFloat, chosenWidth: CGFloat? = nil) -> CGFloat {
+        let fluid = TranscriberFluidLength.sideColumn.points(width: window, factor: scale)
+        guard let chosenWidth, scale > 0 else { return fluid }
+        return TranscriberPanelWidthLogic.resolved(
+            stored: chosenWidth, standard: fluid / scale,
+            minimum: Self.minimumHistoryWidth, maximum: Self.maximumHistoryWidth) * scale
     }
-    /// The inspector beside or over a surface of `width` drawn points: the shared side panel.
-    func inspectorWidth(surface width: CGFloat) -> CGFloat {
-        TranscriberFluidLength.sidePanel.points(width: width, factor: scale)
+    /// The inspector beside or over a surface of `width` drawn points: the shared side panel. A
+    /// chosen width in unzoomed points stands above the share inside its limits.
+    func inspectorWidth(surface width: CGFloat, chosenWidth: CGFloat? = nil) -> CGFloat {
+        let fluid = TranscriberFluidLength.sidePanel.points(width: width, factor: scale)
+        guard let chosenWidth, scale > 0 else { return fluid }
+        return TranscriberPanelWidthLogic.resolved(
+            stored: chosenWidth, standard: fluid / scale,
+            minimum: Self.minimumInspectorWidth, maximum: Self.maximumInspectorWidth) * scale
     }
     var minimumWindowSize: CGSize {
         CGSize(width: rem(Self.minimumWindowWidth), height: rem(Self.minimumWindowHeight))
@@ -255,17 +283,22 @@ struct ChatPopoverMetrics: Equatable {
 
     /// The floating panel's width over a content column that shows `visibleColumn` points: 560
     /// at most, and never wider than the column less a 16 point gutter on each side, so Send
-    /// stays on screen at the 520 point window minimum.
-    func panelWidth(visibleColumn: CGFloat?) -> CGFloat {
-        let widest = rem(Self.panelWidth)
+    /// stays on screen at the 520 point window minimum. A chosen width in unzoomed points stands
+    /// above the standard inside its limits and stays under the same column cap, so it waits
+    /// where the window has no room for it.
+    func panelWidth(visibleColumn: CGFloat?, chosenWidth: CGFloat? = nil) -> CGFloat {
+        let unzoomed = TranscriberPanelWidthLogic.resolved(
+            stored: chosenWidth, standard: Self.panelWidth,
+            minimum: Self.panelMinimumWidth, maximum: Self.panelMaximumWidth)
+        let widest = rem(unzoomed)
         guard let visibleColumn else { return widest }
         return max(0, min(widest, visibleColumn - 2 * rem(Self.panelGutter)))
     }
 
     /// The margin the floating panel keeps to the window's edge, as the Actions panel does.
-    static let panelMargin: CGFloat = 16
+    static let panelMargin: CGFloat = TranscriberStep.space16
     /// The room the panel's card keeps around the chat.
-    static let panelCardInset: CGFloat = 6
+    static let panelCardInset: CGFloat = TranscriberStep.space6
 
     /// The most height, in drawn points, the chat inside the floating panel may take: the window
     /// less what stands under the card, the card's own room and the margin above it.
@@ -512,7 +545,11 @@ struct ChatTwoColumnLayout: Layout {
     /// The least column that still reads as a column, in drawn points.
     let minimumColumnWidth: CGFloat
 
-    init(spacing: CGFloat = TranscriberTheme.spacing12, minimumColumnWidth: CGFloat = rem(200)) {
+    /// The default least column width, following the zoom like every drawn length.
+    static var defaultMinimumColumnWidth: CGFloat { rem(200) }
+
+    init(spacing: CGFloat = TranscriberTheme.spacing12,
+         minimumColumnWidth: CGFloat = ChatTwoColumnLayout.defaultMinimumColumnWidth) {
         self.spacing = spacing
         self.minimumColumnWidth = minimumColumnWidth
     }

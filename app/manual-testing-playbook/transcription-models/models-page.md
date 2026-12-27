@@ -1,7 +1,7 @@
 ---
 title: "MUE-020 -- Models page"
 description: "This scenario checks Models page for MUE-020: the four job cards with their stored models, tables, scores and effect lines, then one searchable list grouped by category under All models, a fixed status column and setting chips per row, a language change from the row and the selected model's actions in the pane, on Return and in Command K. It also checks idle release and the next model load."
-version: 1.1.0.0
+version: 1.2.0.0
 ---
 
 # MUE-020 -- Models page
@@ -10,7 +10,7 @@ version: 1.1.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the screen where a model is installed, compared and chosen. It reads the four job cards, opens another card, reads the scores line in the pane and goes to All models. It then searches and scopes the one list, reads the fixed status column and setting chips, changes the Language chip from the row, changes a variant in the pane, opens the Command K panel and opens one delete confirmation to see that it asks before it removes anything. The category headings use the prominent shared form, with larger semibold primary ink and a hairline above every section but the first. Each heading and its rule stay with the first row in a short list. The "Unavailable on this Mac" group appears only when a model installed for a newer macOS runs on an older one, which you cannot create from the app, so the scenario leaves that group alone. The last steps leave the app quiet long enough for idle release and check that dictation and a meeting load their models again.
+This scenario checks the screen where a model is installed, compared and chosen. It reads the four job cards, opens another card, reads the scores line in the pane and goes to All models. It then searches and scopes the one list, reads the fixed status column and setting chips, changes the Language chip from the row, changes a variant in the pane, opens the Command K panel and opens one delete confirmation to see that it asks before it removes anything. The category headings use the prominent shared form, with larger semibold primary ink and a hairline above every section but the first. Each heading and its rule stay with the first row in a short list. The "Unavailable on this Mac" group appears only when a model installed for a newer macOS runs on an older one, which you cannot create from the app, so the scenario leaves that group alone. It also opens the comparison of two models on one minute of a saved recording from the Meetings card and returns with Escape. The last steps leave the app quiet long enough for idle release and check that dictation and a meeting load their models again.
 
 ---
 
@@ -24,6 +24,7 @@ Preconditions:
 - Whisper Small Multilingual is downloaded and Parakeet v3 is not downloaded.
 - **Bodhan Core** is not downloaded on this Mac.
 - No model download and no model delete is running.
+- A finished meeting with a saved recording stands in the library and two models that can transcribe meetings are downloaded.
 - Skilled Transcriber has Microphone, System Audio and Accessibility access.
 - The downloaded live caption, voice detection and speaker models needed by your normal meeting setup are available.
 - You know your dictation shortcut and can leave the app untouched for a little over thirty minutes.
@@ -54,6 +55,13 @@ Preconditions:
 17. Open TextEdit, click in a new document, hold the dictation shortcut and say `We keep the Kestrelite frames.` Then release and read the inserted text.
 18. Press Command-N to start a meeting with live text, read `The north path has no power.` aloud, click **Stop** and wait for the meeting to finish.
 19. Read the app's log lines for the idle release and the models loading again, without any transcript content.
+20. Pull the details pane edge wider and narrower, then double click it to reset it, and narrow the window until the pane replaces the list.
+21. Open the **Meetings** card and click **Compare two on my recording**.
+22. Read the player title, the minute label and both columns. Click **Play** in the player, then press the Right arrow twice and the Left arrow once, then pause.
+23. Click **Other minute** and read the minute label that follows.
+24. Open the right column model menu, read its models, then press Escape.
+25. Read the effect line under the columns, then click **Use** for meetings of the right column.
+26. Click **Use** for meetings of the left column to restore the old model, then press Escape.
 
 ### Expected Signals
 
@@ -76,6 +84,13 @@ Preconditions:
 - Step 17: the microphone starts at once and the text can follow a few seconds later while the model loads again. The insertion matches the short sentence, with no word missing from the start.
 - Step 18: live text, voice detection and speaker names work as before because the meeting start loads its helpers again.
 - Step 19: one line reports the idle release and one reports the models loading again, without any transcript content.
+- Step 20: the pane and the list follow the pointer while pulled and keep the width after the release and after a restart. A double click returns the pane to its fluid width. A wider pane that would take the list under its least width replaces the list instead.
+- Step 21: the comparison opens over the job cards with **Back to models** in the page bar. The player names the newest meeting with a saved recording and its first minute with speech. Both columns name downloaded models of this Mac and the left column reads **In use for Meetings**.
+- Step 22: the minute plays and pauses. The side arrows move inside the minute. Words that differ stand marked in both columns with their seconds and counts under them.
+- Step 23: the label names the next minute with speech and both columns transcribe it again.
+- Step 24: the menu lists the downloaded models that can transcribe meetings, without hosted models and without the model of the left column. Escape closes the menu and the page stays.
+- Step 25: the effect line says what the switch changes. After **Use**, the right column reads **In use for Meetings** and the left button reads **Use** for meetings.
+- Step 26: the old model reads **In use for Meetings** again. Escape returns to the job cards.
 
 ### Evidence
 
@@ -83,7 +98,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the four job cards name their stored models with one card open at a time, the pane scores say Not measured yet and No published figure known while nothing stands behind a bar, the prominent headings and their rules stay with the first rows, the search and the category menu narrow the list, the status column and chips line up, the **Language** chip changes and restores the setting from the row, the **Parakeet** variant menu lists its four variants, the **Precision** label sits on its own line under **Language** with a matching **Download** button, the panel offers the **Whisper** actions and cancelling the delete confirmation leaves the row unchanged. The downloaded status survives idle release and the next dictation and meeting reload their models without losing the opening word.
+- PASS when the four job cards name their stored models with one card open at a time, the pane scores say Not measured yet and No published figure known while nothing stands behind a bar, the prominent headings and their rules stay with the first rows, the search and the category menu narrow the list, the status column and chips line up, the **Language** chip changes and restores the setting from the row, the **Parakeet** variant menu lists its four variants, the **Precision** label sits on its own line under **Language** with a matching **Download** button, the panel offers the **Whisper** actions and cancelling the delete confirmation leaves the row unchanged. The comparison plays one minute, marks differing words in both columns with their seconds and counts, offers no hosted model in its menus, changes Meetings only on Use and returns on Escape. A model, meeting or minute choice made while a pass runs restarts over the new choice with the old texts gone at once, a meeting or dictation start leaves both columns stopped with Run again, and a busy transcription stands as a notice with Try again over the player and columns. The downloaded status survives idle release and the next dictation and meeting reload their models without losing the opening word.
 - FAIL when a category shows no rows, a chip click selects or opens the model, the Language chip does not read back or restore the noted value, a selected model offers no action at all or the precision label wraps or leaves its row. It also fails when **Cancel** removes the model, a downloaded model reads **Not downloaded** after idle release, the first dictation loses its opening word or the meeting helpers do not load again.
 
 ### Failure Triage
@@ -99,7 +114,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example only one dictation model is downloaded, a required permission is missing or you cannot leave the app quiet for the idle-release wait.
-- Undo: step 9 restores the **Whisper** language value noted in step 7. If the run stops after step 8, choose that noted value yourself. Delete the new dictation and the fixture meeting and recording and any export they produced. The other steps open menus and cancel a confirmation without changing a file.
+- Undo: step 19 restores the meeting model from the comparison. If the run stops after step 18, press **Use** for meetings on the other column yourself. Step 9 restores the **Whisper** language value noted in step 7. If the run stops after step 8, choose that noted value yourself. Delete the new dictation and the fixture meeting and recording and any export they produced. The other steps open menus and cancel a confirmation without changing a file.
 
 ---
 

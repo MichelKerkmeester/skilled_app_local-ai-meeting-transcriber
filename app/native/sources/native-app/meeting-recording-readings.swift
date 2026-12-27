@@ -136,6 +136,7 @@ final class MeetingLevelMeter {
 
     /// A picture starts on the level it draws.
     init(level: CGFloat = 0) {
+        // token-exempt(layer): the audio level is a smoothed capture value, not a window level
         self.level = level
     }
 

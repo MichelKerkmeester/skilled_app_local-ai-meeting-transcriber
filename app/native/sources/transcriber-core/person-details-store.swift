@@ -888,11 +888,17 @@ extension DictationStore {
              sqlite3_column_type(statement, 5) == SQLITE_NULL ? nil : MeetingChatSQL.text(statement, 5))
         }
         for entry in entries {
-            if let customID = entry.3 {
+            if entry.3 != nil {
+                // A written details row rewrites its own fields under new row ids. The
+                // person, label and value name the field, and a field changed after the
+                // merge matches none of them. Only the last such field goes, since the merge
+                // added one and put it at the end.
                 try MeetingChatSQL.execute("""
                     DELETE FROM meeting_person_custom_fields
-                    WHERE id = ? AND label = ? AND value = ?
-                    """, [.integer(customID), .text(entry.4 ?? ""), .text(entry.5 ?? "")], db: db)
+                    WHERE id = (SELECT id FROM meeting_person_custom_fields
+                                WHERE person_id = ? AND label = ? AND value = ?
+                                ORDER BY position DESC, id DESC LIMIT 1)
+                    """, [.text(targetID), .text(entry.4 ?? ""), .text(entry.5 ?? "")], db: db)
                 continue
             }
             guard let column = PersonDetailColumn(rawValue: entry.0) else { continue }

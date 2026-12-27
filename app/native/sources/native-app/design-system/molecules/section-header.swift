@@ -100,11 +100,11 @@ struct TranscriberListSectionHeader: View {
                     .lineLimit(1)
                     .fixedSize()
                     .font(TranscriberTheme.metadata())
-                    .foregroundStyle(TranscriberTheme.listAsh)
+                    .foregroundStyle(TranscriberTheme.textLabel)
             }
         }
         .font(style == .prominent ? TranscriberTheme.headline() : TranscriberTheme.metadata())
-        .foregroundStyle(style == .prominent ? TranscriberTheme.textPrimary : TranscriberTheme.listAsh)
+        .foregroundStyle(style == .prominent ? TranscriberTheme.textPrimary : TranscriberTheme.textLabel)
         // Less the slot and its gap, so the title itself stands `horizontalInset` in, on the text line
         // of the rows under it.
         .padding(.leading, horizontalInset - rem(Self.chevronSlotWidth) - TranscriberTheme.spacing6)

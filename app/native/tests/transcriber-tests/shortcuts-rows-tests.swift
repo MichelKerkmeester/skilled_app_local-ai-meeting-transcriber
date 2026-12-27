@@ -104,7 +104,8 @@ struct ShortcutsRowsTests {
             ShortcutsTableLogic.sections(entries, query: query, config: config, filter: filter).flatMap { $0.entries.map(\.title) }
         }
         #expect(titles("quill", .changed) == ["Hold to edit with Quill"])
-        #expect(titles("quill", .free).isEmpty)
+        // The computer use row stands in the Quill area and is off, so Free keeps it.
+        #expect(titles("quill", .free) == ["Hold for a computer use command"])
         #expect(titles("", .changed) == ["Hold to edit with Quill"])
         #expect(!titles("", .free).isEmpty)
         #expect(titles("zzqx", .all).isEmpty)
@@ -353,48 +354,63 @@ struct ShortcutsRowsTests {
                 width: width, height: 800)
             await probe.settle()
             func textNode(_ label: String) throws -> RenderedAccessibilityNode {
-                let matches = probe.nodes.filter { $0.label == label && $0.value == nil }
+                // A row title stands as static text in the value, under the recorder cell that
+                // shares the name, so the shortest match is the text and never the cell.
+                let matches = probe.nodes.filter { ($0.label ?? $0.value ?? "") == label }
                 return try #require(matches.min { $0.frame.height < $1.frame.height }, "no \(label) text")
             }
             func topmost(_ label: String) throws -> RenderedAccessibilityNode {
-                let matches = probe.nodes.filter { $0.label == label && $0.value == nil }
+                let matches = probe.nodes.filter { ($0.label ?? $0.value ?? "") == label }
                 let shortest = try #require(matches.map(\.frame.height).min(), "no \(label) text")
                 let lines = matches.filter { abs($0.frame.height - shortest) <= 1 }
                 return try #require(lines.max { $0.frame.maxY < $1.frame.maxY }, "no \(label) text")
             }
             let title = try textNode("Shortcuts")
+            // The heading node is the heading row frame. The table column starts one list
+            // margin before it, and the heading words stand one page bar inset inside that.
             let heading = try textNode("Recording")
             let firstRow = try textNode("Start or stop meeting recording")
             let secondRow = try textNode("Stop recording")
+            let thirdRow = try textNode("Stop and discard recording")
             let lastRow = try topmost("Switch Live meeting or In person")
             let nextHeading = try textNode("Dictation")
+            let nextHeadingRow = try #require(
+                probe.nodes.first { $0.label == "Dictation" && $0.role == "AXHeading" },
+                "no Dictation heading row")
             let nextRow = try textNode("Hold to dictate")
-            let fixedMatches = probe.nodes.filter { $0.label == "Fixed" }
+            let fixedMatches = probe.nodes.filter { ($0.label ?? $0.value ?? "") == "Fixed" }
             let fixed = try #require(fixedMatches.max { $0.frame.maxY < $1.frame.maxY }, "no Fixed word")
             let clear = try #require(probe.nodes.first { $0.label == "Clear Start or stop meeting recording" },
                                      "no Clear button")
-            // The title, the group names and the row titles stand on the column's leading edge.
-            #expect(abs(title.frame.minX - heading.frame.minX) <= 1,
-                    "title \(title.frame.minX) heading \(heading.frame.minX) at \(width)")
-            #expect(abs(title.frame.minX - firstRow.frame.minX) <= 1,
-                    "title \(title.frame.minX) row \(firstRow.frame.minX) at \(width)")
+            let tableLeading = heading.frame.minX - TranscriberTheme.spacing10
+            // The title stands one page bar inset inside the head column, centred in the
+            // window. The group names and row titles stand one page bar inset inside the
+            // table column, which the scroll view centres on its own width.
+            let headLeading = (width - SettingsPageMetrics.formWidth) / 2
+            #expect(abs(title.frame.minX - (headLeading + TranscriberTheme.spacing20)) <= 1,
+                    "title \(title.frame.minX) head \(headLeading) at \(width)")
+            #expect(abs(firstRow.frame.minX - (tableLeading + TranscriberTheme.spacing20)) <= 1,
+                    "row \(firstRow.frame.minX) table \(tableLeading) at \(width)")
+            #expect(abs(nextHeading.frame.minX - (tableLeading + TranscriberTheme.spacing20)) <= 1,
+                    "heading \(nextHeading.frame.minX) table \(tableLeading) at \(width)")
             // Fixed and Clear end on the column's trailing edge, one page bar inset inside it.
             #expect(abs(clear.frame.maxX - fixed.frame.maxX) <= 1,
                     "clear \(clear.frame.maxX) fixed \(fixed.frame.maxX) at \(width)")
-            let columnWidth = fixed.frame.maxX + TranscriberTheme.spacing20
-                - (title.frame.minX - TranscriberTheme.spacing20)
+            let columnWidth = fixed.frame.maxX + TranscriberTheme.spacing20 - tableLeading
             #expect(abs(columnWidth - SettingsPageMetrics.formWidth) <= 1,
                     "column \(columnWidth) at \(width)")
-            // Two rows of a group stand one hairline past a row height apart.
-            let withinPitch = firstRow.frame.minY - secondRow.frame.minY
+            // Two rows of a group stand one hairline past a row height apart. The pitch reads
+            // on plain rows, clear of the blocked first row and its access word.
+            let withinPitch = secondRow.frame.minY - thirdRow.frame.minY
             let wantedPitch = rem(ShortcutsTableMetrics.rowHeight) + TranscriberTheme.hairline
             #expect(abs(withinPitch - wantedPitch) <= 0.5,
                     "within \(withinPitch) wanted \(wantedPitch) at \(width)")
-            // The last row of a group stands past the next heading by its height alone: the
-            // heading's own hairline closes the group, and no row hairline stands under the row.
+            // The last row of a group stands past the next heading row by the row height and
+            // the heading height together, with no row hairline under the row.
             let acrossPitch = lastRow.frame.minY - nextRow.frame.minY
-            #expect(abs((acrossPitch - withinPitch) - nextHeading.frame.height) <= 0.5,
-                    "across \(acrossPitch) heading \(nextHeading.frame.height) at \(width)")
+            let wantedAcross = rem(ShortcutsTableMetrics.rowHeight) + nextHeadingRow.frame.height
+            #expect(abs(acrossPitch - wantedAcross) <= 1,
+                    "across \(acrossPitch) wanted \(wantedAcross) at \(width)")
             probe.close()
             try? FileManager.default.removeItem(at: directory)
         }

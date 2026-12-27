@@ -442,5 +442,5 @@ enum ChatSkillsManagerMetrics {
     /// The room under a group that takes a dropped skill.
     static let groupEndDropHeight: CGFloat = 6
     static let detailTitleSize: CGFloat = 17
-    static let codeSize: CGFloat = 12
+    static let codeSize: CGFloat = TranscriberStep.text12
 }

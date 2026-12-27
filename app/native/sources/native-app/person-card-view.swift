@@ -99,6 +99,7 @@ struct PersonPanelData: Sendable, Equatable {
 // MARK: - 4. LOGIC
 enum PersonPanelLogic {
     /// The meetings the timeline reads at a time.
+    // token-exempt(stepValue): the timeline page count is a number of meetings not a text size
     static let pageSize = 20
     /// The meetings the Card tab lists.
     static let recentLimit = 3
@@ -433,7 +434,7 @@ struct PersonPanelView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.transcriber(.quiet))
             .accessibilityLabel(stored.map { "Note about \(person.displayName): \($0)" }
                                  ?? "Add a note about \(person.displayName)")
             .accessibilityHint("Opens the note for editing")
@@ -539,6 +540,7 @@ struct PersonPanelView: View {
             }
             .frame(maxWidth: .infinity, minHeight: rem(TranscriberRowHeight.sidebar.height), alignment: .leading)
             .contentShape(Rectangle())
+            .modifier(SidebarRowFeedback(isSelected: false))
         }
         .buttonStyle(.plain)
         .accessibilityHint("Opens the meeting")
@@ -594,6 +596,7 @@ struct PersonPanelView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(alignment: .topLeading) { rail(isLast: isLast) }
             .contentShape(Rectangle())
+            .modifier(SidebarRowFeedback(isSelected: false))
         }
         .buttonStyle(.plain)
         .accessibilityHint("Opens the meeting")

@@ -304,7 +304,7 @@ extension View {
 /// stays in the gap to a heading above the row, and it keeps the same margin to every window edge.
 enum FeatureTourSpotlightGeometry {
     static let outset: CGFloat = 4
-    static let edgeInset: CGFloat = 4
+    static let edgeInset: CGFloat = TranscriberStep.space4
 
     static func expanded(_ spotlight: CGRect, in containerSize: CGSize) -> CGRect? {
         let bounds = CGRect(origin: .zero, size: containerSize)
@@ -605,8 +605,8 @@ enum FeatureTourViewMetrics {
     static var spotlightCorner: CGFloat { rem(10) }
     static var cardWidth: CGFloat { rem(380) }
     /// The room the card keeps to the window's edge, and to the spotlight.
-    static var calloutMargin: CGFloat { rem(20) }
-    static var calloutGap: CGFloat { rem(24) }
+    static var calloutMargin: CGFloat { rem(TranscriberStep.space20) }
+    static var calloutGap: CGFloat { rem(TranscriberStep.space24) }
     /// The least room beside the spotlight that still holds the title, the buttons and a few lines.
     static var calloutMinimumRoom: CGSize { CGSize(width: rem(280), height: rem(200)) }
     static var calloutIconSide: CGFloat { rem(24) }

@@ -303,6 +303,7 @@ struct ZoomedCheckboxStyle: ToggleStyle {
     /// The drawn box alone, also for a card that shows a tick and takes no click.
     struct Face: View {
         let isOn: Bool
+        // token-exempt(localOpacity): the standalone tick face draws no wash by default
         var overlayOpacity: Double = 0
 
         var body: some View {

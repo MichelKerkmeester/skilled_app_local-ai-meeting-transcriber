@@ -271,7 +271,7 @@ struct CalendarPageView: View {
                 picker(now: now, snapshot: snapshot)
                     .padding(.leading, TranscriberTheme.spacing20)
                     .padding(.top, actionBarHeight + barHeight + TranscriberTheme.spacing8)
-                    .zIndex(1)
+                    .zIndex(TranscriberLayer.raised.zIndex)
             }
         }
         }
@@ -842,7 +842,7 @@ struct CalendarPageView: View {
                         y: y - rem(CalendarPageMetrics.nowChipRaise))
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-                .id(CalendarPageMetrics.nowAnchorID)
+                ScrollPlaceAnchor(id: CalendarPageMetrics.nowAnchorID, axis: .vertical, place: y)
             }
             if snapshot.blocks.isEmpty {
                 Text(dayStatusLine(snapshot: snapshot))
@@ -922,8 +922,8 @@ struct CalendarPageView: View {
                         .fill(chosen ? TranscriberTheme.surfaceSelected : TranscriberTheme.surfacePrimary)
                     if !chosen {
                         RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                            .fill(block.kind == .upcoming ? TranscriberTheme.upcoming.opacity(CalendarPageMetrics.upcomingTintAlpha)
-                                  : block.kind == .live ? TranscriberTheme.recording.opacity(CalendarPageMetrics.liveTintAlpha)
+                            .fill(block.kind == .upcoming ? TranscriberTheme.upcoming.opacity(TranscriberTheme.upcomingWash)
+                                  : block.kind == .live ? TranscriberTheme.recording.opacity(TranscriberTheme.liveWash)
                                   : Color.clear)
                     }
                 }
@@ -941,7 +941,7 @@ struct CalendarPageView: View {
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
                     .strokeBorder(chosen ? TranscriberTheme.borderStrong
                                  : block.kind == .live ? TranscriberTheme.recording.opacity(CalendarPageMetrics.liveBorderAlpha)
-                                 : TranscriberTheme.listBorder, lineWidth: 1)
+                                 : TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
                     .allowsHitTesting(false)
             }
             .contentShape(Rectangle())
@@ -1070,7 +1070,7 @@ struct CalendarPageView: View {
         .background(face, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
         .overlay {
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .strokeBorder(chosen ? TranscriberTheme.borderStrong : TranscriberTheme.listBorder, lineWidth: 1)
+                .strokeBorder(chosen ? TranscriberTheme.borderStrong : TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         }
         .accessibilityElement(children: .contain)
@@ -1084,7 +1084,7 @@ struct CalendarPageView: View {
                 ForEach(Array(names.prefix(3).enumerated()), id: \.offset) { _, name in
                     TranscriberAvatar(name: name, size: TranscriberAvatarSize.row.side)
                         .overlay {
-                            Circle().strokeBorder(face, lineWidth: 1)
+                            Circle().strokeBorder(face, lineWidth: TranscriberTheme.hairline)
                         }
                 }
             }
@@ -1567,8 +1567,6 @@ enum CalendarPageMetrics {
     static let nowChipRaise: CGFloat = 8
     static let nowLineHeight: CGFloat = 1
     static let upcomingEdgeWidth: CGFloat = 2
-    static let upcomingTintAlpha: CGFloat = 0.08
-    static let liveTintAlpha: CGFloat = 0.08
     static let liveBorderAlpha: CGFloat = 0.45
     static let cardTimeWidth: CGFloat = 40
     static let cardBodyIndent: CGFloat = 52

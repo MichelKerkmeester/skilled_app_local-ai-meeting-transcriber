@@ -151,10 +151,10 @@ struct VoiceTestCard: View {
     private var recordingRow: some View {
         HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
             TranscriberIcon(.microphone, size: TranscriberTheme.glyphMedium, weight: .state)
-                .foregroundStyle(presentation.isRecording ? TranscriberTheme.recording : TranscriberTheme.textSecondary)
+                .foregroundStyle(presentation.isRecording ? TranscriberTheme.destructiveText : TranscriberTheme.textSecondary)
             Text(presentation.isRecording ? "Recording" : "Ready")
                 .font(TranscriberTheme.calloutSemibold())
-                .foregroundStyle(presentation.isRecording ? TranscriberTheme.recording : TranscriberTheme.textSecondary)
+                .foregroundStyle(presentation.isRecording ? TranscriberTheme.destructiveText : TranscriberTheme.textSecondary)
             Text(presentation.elapsedText)
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textSecondary)

@@ -122,7 +122,7 @@ The Meetings column also leaves whenever the Name column is narrower than an unn
 | `native/sources/native-app/people-table.swift` | Handler | line 399: PeopleVoiceCell draws the play button and the sample count, with no bars |
 | `native/sources/native-app/people-table.swift` | Handler | line 433: PeopleVoiceTableRow draws an unnamed voice pinned above the people |
 | `native/sources/native-app/person-card-view.swift` | Handler | line 100: PersonPanelLogic reads the card facts, the open tasks, the timeline in pages and the tick write of one person |
-| `native/sources/native-app/person-card-view.swift` | Handler | line 242: PersonPanelView draws the panel head, the tabs and the Card, Timeline and Voice content |
+| `native/sources/native-app/person-card-view.swift` | Handler | line 243: PersonPanelView draws the panel head, the tabs and the Card, Timeline and Voice content |
 | `native/sources/native-app/person-details-view.swift` | Handler | line 294: PersonDetailsView draws the Details tab at rest and in its edit boxes, with the shared menus and calendar |
 | `native/sources/native-app/person-details-view.swift` | Handler | line 62: PersonDetailsDraft holds the words of the open form and the reasons a save was refused |
 | `native/sources/transcriber-core/person-details-store.swift` | Shared | line 662: savePersonDetails writes every typed field of one person in one transaction |

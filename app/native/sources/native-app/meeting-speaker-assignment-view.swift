@@ -927,7 +927,7 @@ struct MeetingSpeakerChipLabel: View {
                     in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         .overlay(
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
         )
         // The drawn chip is small; the target around it keeps the full 28 point height.
         .frame(minHeight: TranscriberTheme.controlHeight)

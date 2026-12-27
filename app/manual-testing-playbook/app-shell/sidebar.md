@@ -64,6 +64,7 @@ Preconditions:
 30. Choose **Reset sidebar order** and check the default rows and Library, Capture, App in the full sidebar and rail.
 31. If the update fixture is available, read the Settings row at its label size and at the narrower indicator size. Repeat with a downloaded-app-update fixture.
 32. Click **Calendar** under **Meetings** and read the row. Hold the pointer over it and read the key cap. Drag it below **Templates**, press Command-8 and read the page. Press Command-2 and read which page opens. Choose **Reset sidebar order** from the Calendar row menu and press Command-8 again.
+33. Pull the sidebar edge wider and narrower, double click it to reset it, then narrow the window below 760 points and widen it again.
 
 ### Expected Signals
 
@@ -97,6 +98,7 @@ Preconditions:
 - Step 30: Reset restores both default orders and leaves an empty saved value. Row, section, folder and meeting drags never show one another's marks.
 - Step 31: the update fixture shows a text-only Update capsule and the downloaded-app fixture shows Ready. Both sizes keep the word, and the indicator size uses tighter horizontal padding while the Settings label stays whole.
 - Step 32: Calendar stands in Library straight after Meetings and its folders, shows Command-8 under the pointer and keeps Command-8 below Templates. Command-2 opens Templates in the moved order. Reset puts Calendar back after Meetings.
+- Step 33: the sidebar follows the pointer while pulled and keeps the width after the release and after a restart. A double click returns it to 196 points. Below 760 points the icon rail stands unchanged, and widening again brings the chosen width back.
 
 ### Evidence
 

@@ -84,10 +84,10 @@ enum PeopleTable {
     ]
 
     /// The gap between two columns, in points before the zoom.
-    static let columnGap: CGFloat = 16
+    static let columnGap: CGFloat = TranscriberStep.space16
 
     /// The point size of the table's cells: the caption role, so a two line row stays compact.
-    static let cellTextSize: CGFloat = 12
+    static let cellTextSize: CGFloat = TranscriberStep.text12
 
     /// The columns the open panel covers, since it shows both itself.
     static let panelHiddenColumns: Set<PeopleSortKey> = [.email, .voice]
@@ -174,7 +174,7 @@ enum PeopleTable {
         meetingLineLeading + TranscriberTableMeasurement.textWidth(title, size: meetingLineTextSize)
     }
 
-    private static let meetingLineTextSize: CGFloat = 11
+    private static let meetingLineTextSize: CGFloat = TranscriberStep.text11
 
     /// The measured cells of one set of rows: the preferred width of every column and the widest
     /// meeting title an unnamed voice draws in the Name column. Measuring sets every cell in type,

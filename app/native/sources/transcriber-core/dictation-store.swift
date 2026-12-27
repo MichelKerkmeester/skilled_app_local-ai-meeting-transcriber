@@ -1860,7 +1860,7 @@ public final class DictationStore {
                 hasRecording: [5, 6, 7].contains { index in
                     guard sqlite3_column_type(statement, Int32(index)) != SQLITE_NULL,
                           !stringColumn(statement, index: Int32(index)).isEmpty else { return false }
-                    // A saved recording the clean up removed no longer counts as held audio.
+                    // A saved recording the clean up removes counts as not held audio.
                     return index != 7 || !removedSavedPaths.contains(stringColumn(statement, index: Int32(index)))
                 }
             ))

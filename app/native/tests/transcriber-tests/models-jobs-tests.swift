@@ -167,7 +167,9 @@ struct ModelsJobsTests {
         #expect(rows.count == MeetingSummaryBackendOption.all.count)
         #expect(rows.first?.title == "fixture-summary-model")
         #expect(rows.first.map { ModelsJobsLogic.isInUse($0, job: .summaries, snapshot: snapshot) } == true)
-        #expect(rows.contains { $0.title == MeetingSummaryBackendOption.gemmaMLX.label })
+        let gemmaTitle = Gemma4LiteRTModel.generalPurpose
+            .first { $0.nativeChatModelID == fixtureConfig().gemmaChatModel }?.label
+        #expect(rows.contains { $0.title == gemmaTitle })
     }
 
     @Test("every entry of the present list stays reachable through All models")
@@ -181,7 +183,13 @@ struct ModelsJobsTests {
             entry("Coming", kind: .comingSoon("fixture-soon")),
         ]
         let sections = ModelsListLogic.sections(entries, query: "", scope: nil)
-        #expect(sections.flatMap(\.entries).map(\.id) == entries.map(\.id))
+        let reached = sections.flatMap(\.entries)
+        #expect(reached.count == entries.count)
+        #expect(Set(reached.map(\.id)) == Set(entries.map(\.id)))
+        for category in ModelsCategory.allCases {
+            #expect(reached.filter { $0.category == category }.map(\.id)
+                == entries.filter { $0.category == category }.map(\.id))
+        }
         let snapshot = ModelsJobSnapshot.from(config: fixtureConfig())
         let dictationRows = ModelsJobsLogic.rows(entries: entries, job: .dictation, snapshot: snapshot,
                                                  summaryOptions: [], config: fixtureConfig())
@@ -296,11 +304,14 @@ struct ModelsJobsTests {
         let (probe, fixture) = try await jobsProbe(preview: jobsPreview())
         defer { closeProbe(probe, fixture: fixture) }
         let title = try #require(probe.node(label: "Models"))
+        // The Meetings node is the card header button, inside the card inset, so the
+        // card edge stands one inset outside it.
         let card = try #require(probe.nodes.first { ($0.label ?? "").hasPrefix("Meetings,") })
-        #expect(abs(card.frame.minX - title.frame.minX) <= 1.5)
+        #expect(abs((card.frame.minX - TranscriberTheme.spacing16) - title.frame.minX) <= 1.5)
         let barHeight = rem(TranscriberPageGrid.pageBarHeight)
-        let expected = barHeight - (barHeight - title.frame.height) / 2 + rem(12)
-        #expect(abs((title.frame.minY - card.frame.minY) - expected) <= 2)
+        let expected = (barHeight - title.frame.height) / 2 + rem(12)
+        let cardTop = card.frame.maxY + TranscriberTheme.spacing16
+        #expect(abs((title.frame.minY - cardTop) - expected) <= 2)
     }
 
     @Test("a table subtitle stands on one line and its row keeps the two line height")
@@ -320,12 +331,13 @@ struct ModelsJobsTests {
         let (probe, fixture) = try await jobsProbe(preview: jobsPreview())
         defer { closeProbe(probe, fixture: fixture) }
         let card = try #require(probe.nodes.first { ($0.label ?? "").hasPrefix("Meetings,") })
-        let head = try #require(probe.node(label: "Model"))
+        // Plain texts carry their words in the value, controls in the label.
+        let head = try #require(probe.nodes.first { ($0.label ?? $0.value) == "Model" })
         let row = try #require(probe.nodes.first { ($0.label ?? "").hasPrefix("Parakeet,") })
         #expect(abs(head.frame.minX - card.frame.minX) <= 1.5)
         #expect(abs(row.frame.minX - card.frame.minX) <= 1.5)
         let use = try #require(probe.node(label: "Use Parakeet for Meetings"))
-        let inUse = try #require(probe.node(label: "In use"))
+        let inUse = try #require(probe.nodes.first { ($0.label ?? $0.value) == "In use" })
         #expect(abs(use.frame.maxX - card.frame.maxX) <= 1.5)
         #expect(abs(inUse.frame.maxX - card.frame.maxX) <= 1.5)
     }
@@ -336,9 +348,9 @@ struct ModelsJobsTests {
         defer { TranscriberTheme.zoom.setScale(previousScale) }
         let (probe, fixture) = try await jobsProbe(preview: jobsPreview())
         defer { closeProbe(probe, fixture: fixture) }
-        let status = try #require(probe.nodes.first { ($0.label ?? "").hasPrefix("Status:") })
-        let size = try #require(probe.nodes.first { ($0.label ?? "").hasPrefix("Size:") })
-        let usedFor = try #require(probe.nodes.first { ($0.label ?? "").hasPrefix("Used for:") })
+        let status = try #require(probe.nodes.first { ($0.label ?? $0.value ?? "").hasPrefix("Status:") })
+        let size = try #require(probe.nodes.first { ($0.label ?? $0.value ?? "").hasPrefix("Size:") })
+        let usedFor = try #require(probe.nodes.first { ($0.label ?? $0.value ?? "").hasPrefix("Used for:") })
         #expect(size.frame.minX > status.frame.minX + 40)
         #expect(abs(status.frame.minY - size.frame.minY) <= 2)
         #expect(abs(usedFor.frame.minX - status.frame.minX) <= 1.5)
@@ -347,7 +359,7 @@ struct ModelsJobsTests {
         let deleteButton = try #require(probe.node(label: "Delete"))
         #expect(abs(use.frame.minY - deleteButton.frame.minY) <= 1.5)
         #expect(abs(use.frame.width - deleteButton.frame.width) <= 1.5)
-        #expect(abs((660 - use.frame.maxY) - rem(16)) <= 2)
+        #expect(abs((use.frame.minY - probe.window.frame.minY) - rem(16)) <= 2)
         let effect = try #require(probe.node(containing: "Switching to Parakeet changes Meetings only"))
         #expect(abs((effect.frame.minY - use.frame.maxY) - rem(12)) <= 2)
     }
@@ -357,15 +369,15 @@ struct ModelsJobsTests {
         let previousScale = TranscriberTheme.zoom.scale
         defer { TranscriberTheme.zoom.setScale(previousScale) }
         let (withRecords, firstFixture) = try await jobsProbe(preview: jobsPreview())
-        let headed = withRecords.nodes.filter { $0.label == "Accuracy" }.count
+        let headed = withRecords.nodes.filter { ($0.label ?? $0.value) == "Accuracy" }.count
         closeProbe(withRecords, fixture: firstFixture)
         #expect(headed >= 1)
         var preview = jobsPreview()
         preview.accuracyRecords = []
         let (withoutRecords, secondFixture) = try await jobsProbe(preview: preview)
         defer { closeProbe(withoutRecords, fixture: secondFixture) }
-        #expect(withoutRecords.nodes.filter { $0.label == "Accuracy" }.isEmpty)
-        #expect(withoutRecords.nodes.contains { $0.label == "Speed" })
+        #expect(withoutRecords.nodes.filter { ($0.label ?? $0.value) == "Accuracy" }.isEmpty)
+        #expect(withoutRecords.nodes.contains { ($0.label ?? $0.value) == "Speed" })
     }
 
     @Test("a table without one measured speed leaves its Speed column out")
@@ -376,7 +388,7 @@ struct ModelsJobsTests {
         preview.speedRuns = [:]
         let (probe, fixture) = try await jobsProbe(preview: preview)
         defer { closeProbe(probe, fixture: fixture) }
-        #expect(probe.nodes.filter { $0.label == "Speed" }.isEmpty)
+        #expect(probe.nodes.filter { ($0.label ?? $0.value) == "Speed" }.isEmpty)
     }
 
     private struct JobsPageHost: View {
@@ -419,12 +431,18 @@ struct ModelsJobsTests {
 
     private func jobsProbe(preview: ModelsRenderPreview) async throws -> (probe: RenderedViewProbe<AnyView>, fixture: JobsFixture) {
         let fixture = try jobsFixture()
-        fixture.controller.settingsAvailabilityScan = { _ in SettingsModelAvailability() }
+        let availability = SettingsModelAvailability(
+            backendIDs: Set((BackendOption.systemManaged + [.parakeetUnified, .whisperSmall])
+                .map { $0.backend + ":" + $0.model }))
+        fixture.controller.settingsAvailabilityScan = { _ in availability }
         fixture.controller.settingsAvailabilityFolderLook = { [:] }
         fixture.controller.calendarReader = CalendarReader(availableCalendars: { [] }, upcomingEvents: { _, _, _, _ in [] })
         fixture.controller.calendarAccountStore = CalendarAccountStore(defaults: nil, initialAccounts: [])
         fixture.controller.calendarWriteConsentStore = CalendarWriteConsentStore(defaults: nil)
         fixture.controller.syncAppState()
+        fixture.controller.appState.settingsModelAvailability = availability
+        fixture.controller.appState.modelLibrary.reconcile(availability)
+        TranscriberTheme.zoom.set(.actualSize)
         TranscriberTheme.zoom.setScale(1)
         let host = JobsPageHost(controller: fixture.controller)
             .environment(\.modelsRenderPreview, preview)
@@ -454,7 +472,7 @@ struct ModelsJobsTests {
         let controller = TranscriberController(
             runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
             dictationStore: store, configStore: configStore,
-            downloadedBackendOptions: { [.parakeetUnified, .whisperSmall] })
+            downloadedBackendOptions: { [.parakeetUnified, .whisperSmall, .appleSpeechAnalyzer] })
         controller.meetingModels.makesVoicePrints = false
         return JobsFixture(controller: controller, directory: directory)
     }

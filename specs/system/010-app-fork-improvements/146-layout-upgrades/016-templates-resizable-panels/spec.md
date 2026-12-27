@@ -21,7 +21,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, layout approved by the operator on 2026-12-26 |
-| **Status** | Planned |
+| **Status** | In Progress |
 | **Created** | 2026-12-26 |
 | **Branch** | `join-1225`, forwarded to `d129-rel` |
 | **Parent Spec** | ../spec.md |

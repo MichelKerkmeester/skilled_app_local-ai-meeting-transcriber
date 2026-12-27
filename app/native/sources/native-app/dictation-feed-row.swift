@@ -15,7 +15,13 @@ enum DictationFeedMetrics {
     static let textColumnWidth: CGFloat = 512
     static let playColumnWidth: CGFloat = 72
     static let copyColumnWidth: CGFloat = 72
-    static let entryInset: CGFloat = 4
+    static let entryInset: CGFloat = TranscriberStep.space4
+    /// How far a column rises from its first baseline to the shared first-line middle.
+    static let firstBaselineRise: CGFloat = 5
+    /// The least room the words count keeps while the text column shrinks around it.
+    static let wordsColumnMinimumWidth: CGFloat = 74
+    /// The widest card the suggestion under an entry takes.
+    static let suggestionCardMaximumWidth: CGFloat = 560
     /// Where the text starts, past the time and app columns and their gaps.
     static var textLeadingInset: CGFloat {
         timeColumnWidth + appColumnWidth + 2 * 8
@@ -190,14 +196,14 @@ struct DictationFeedRowView<Detail: View, Card: View>: View {
     private var timeColumn: some View {
         timeText
             .frame(width: rem(DictationFeedMetrics.timeColumnWidth), alignment: .trailing)
-            .alignmentGuide(.dictationFeedFirstLine) { $0[.firstTextBaseline] - rem(5) }
+            .alignmentGuide(.dictationFeedFirstLine) { $0[.firstTextBaseline] - rem(DictationFeedMetrics.firstBaselineRise) }
     }
 
     /// Where the text stands under the time, both start on one left edge.
     private var leadingTime: some View {
         timeText
             .fixedSize()
-            .alignmentGuide(.dictationFeedFirstLine) { $0[.firstTextBaseline] - rem(5) }
+            .alignmentGuide(.dictationFeedFirstLine) { $0[.firstTextBaseline] - rem(DictationFeedMetrics.firstBaselineRise) }
     }
 
     @ViewBuilder
@@ -213,7 +219,7 @@ struct DictationFeedRowView<Detail: View, Card: View>: View {
             }
         }
         .frame(width: rem(DictationFeedMetrics.appColumnWidth), alignment: .leading)
-        .alignmentGuide(.dictationFeedFirstLine) { $0[.firstTextBaseline] - rem(5) }
+        .alignmentGuide(.dictationFeedFirstLine) { $0[.firstTextBaseline] - rem(DictationFeedMetrics.firstBaselineRise) }
     }
 
     @ViewBuilder
@@ -233,13 +239,13 @@ struct DictationFeedRowView<Detail: View, Card: View>: View {
             }
             .font(TranscriberTheme.callout())
             .foregroundStyle(TranscriberTheme.textPrimary)
-            .lineSpacing(rem(3))
+            .lineSpacing(TranscriberTheme.spacing3)
             .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: rem(DictationFeedMetrics.textColumnWidth), alignment: .leading)
         }
         .frame(maxWidth: rem(DictationFeedMetrics.textColumnWidth), alignment: .leading)
-        .alignmentGuide(.dictationFeedFirstLine) { $0[.firstTextBaseline] - rem(5) }
+        .alignmentGuide(.dictationFeedFirstLine) { $0[.firstTextBaseline] - rem(DictationFeedMetrics.firstBaselineRise) }
         // The text takes its capped width first, and the words take the room left.
         .layoutPriority(1)
     }
@@ -254,8 +260,8 @@ struct DictationFeedRowView<Detail: View, Card: View>: View {
             .lineLimit(1)
             // The least room the count keeps while the text column shrinks around it, so
             // the words step down last among the columns that share their line.
-            .frame(minWidth: rem(74), maxWidth: .infinity, alignment: .trailing)
-            .alignmentGuide(.dictationFeedFirstLine) { $0[.firstTextBaseline] - rem(5) }
+            .frame(minWidth: rem(DictationFeedMetrics.wordsColumnMinimumWidth), maxWidth: .infinity, alignment: .trailing)
+            .alignmentGuide(.dictationFeedFirstLine) { $0[.firstTextBaseline] - rem(DictationFeedMetrics.firstBaselineRise) }
     }
 
     @ViewBuilder
@@ -277,7 +283,7 @@ struct DictationFeedRowView<Detail: View, Card: View>: View {
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .lineLimit(1)
                 .frame(width: rem(DictationFeedMetrics.playColumnWidth), alignment: .center)
-                .alignmentGuide(.dictationFeedFirstLine) { $0[.firstTextBaseline] - rem(5) }
+                .alignmentGuide(.dictationFeedFirstLine) { $0[.firstTextBaseline] - rem(DictationFeedMetrics.firstBaselineRise) }
                 .accessibilityHidden(true)
         }
     }

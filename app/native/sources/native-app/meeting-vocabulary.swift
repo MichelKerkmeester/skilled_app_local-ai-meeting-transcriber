@@ -22,7 +22,7 @@ enum MeetingVocabulary {
         MeetingTranscriptDictionary.apply(to: text, customWords: customWords)
     }
 
-    /// The changed text with what was changed, for a transcript that will be saved.
+    /// The text after the replacements, with each replacement, for a transcript that will be saved.
     static func applyRecording(to text: String, customWords: [CustomWord])
         -> (text: String, changedLineCount: Int, corrections: [DictionaryCorrection]) {
         let report = MeetingTranscriptDictionary.applyReporting(to: text, customWords: customWords)

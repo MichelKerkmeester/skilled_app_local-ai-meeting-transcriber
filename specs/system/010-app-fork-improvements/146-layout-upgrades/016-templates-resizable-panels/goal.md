@@ -73,11 +73,12 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Build | Pending | Starts when `verify.sh 015 build` pass and packet 144 has landed |
+| Build | Built and drawn | Lane runs build-1 and build-2 drew the panel pictures. Tests did not run on this commit under the code first rule |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | Nothing to report |
+| Shared divider additions | The divider and store gained the Templates panel ids and a held plate offset option with today's look as default. The handover names them for the join with packet 144 |
+| Tests and operator try | The full test runs once on the joined version. The pull try under a real pointer stays open for the operator |
 <!-- /ANCHOR:log -->

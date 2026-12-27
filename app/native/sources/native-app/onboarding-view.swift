@@ -640,7 +640,7 @@ struct OnboardingView: View {
     private var headerBar: some View {
         HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
             TranscriberSetupBrandMark()
-                .frame(width: rem(20), height: rem(20))
+                .frame(width: TranscriberTheme.glyphLarge, height: TranscriberTheme.glyphLarge)
                 .accessibilityHidden(true)
             Text("Transcriber")
                 .font(TranscriberTheme.paneTitle())
@@ -994,7 +994,7 @@ struct OnboardingView: View {
                 Spacer(minLength: 0)
                 Text("Select all that apply")
                     .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.listAsh)
+                    .foregroundStyle(TranscriberTheme.textLabel)
             }
             .modifier(SidebarWholeRow())
             Color.clear.frame(height: TranscriberTheme.spacing12)
@@ -3105,7 +3105,7 @@ struct OnboardingView: View {
                 Spacer(minLength: 0)
                 Text("Shortcuts")
                     .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.listAsh)
+                    .foregroundStyle(TranscriberTheme.textLabel)
             }
             .modifier(SidebarWholeRow())
             Color.clear.frame(height: TranscriberTheme.spacing12)

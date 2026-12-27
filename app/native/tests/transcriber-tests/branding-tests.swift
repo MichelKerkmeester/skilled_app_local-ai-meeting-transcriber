@@ -96,9 +96,9 @@ struct ForkVisibleBrandTests {
     private static let requiredStrings: [(file: String, strings: [String])] = [
         ("about-view.swift", ["AppIdentity.displayName", "Based on work by Pranav Hari", "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app", "https://www.buymeacoffee.com/michelkerkmeester"]),
         ("app-delegate.swift", ["AppIdentity.displayName"]),
-        ("onboarding-view.swift", ["Welcome to \\(AppIdentity.displayName)", "Turn conversations into notes and dictate into any app on your Mac.", "What will you use it for?"]),
+        ("onboarding-view.swift", ["Set up in three minutes", "Everything stays on this Mac.", "What will you use it for?"]),
         ("onboarding-window-controller.swift", ["Welcome to \\(AppIdentity.displayName)"]),
-        ("settings-view.swift", ["AppIdentity.displayName", "Pro Cleanup uses its trained cleanup instructions", "Override the detected Claude Code CLI", "App-managed HTTP headers cannot be overridden", "Only affects the app", "Covers the whole screen"]),
+        ("settings-view.swift", ["AppIdentity.displayName", "Pro Cleanup uses its trained cleanup instructions", "Override the detected Claude Code CLI", "App-managed HTTP headers cannot be overridden", "Only affects the app", "Get a reminder before a meeting on your calendar."]),
         ("settings-section-list.swift", ["App data and downloaded models", "Override the detected Claude Code CLI"]),
         ("local-storage-usage-view.swift", ["AppIdentity.displayName"]),
         ("insights-share-view.swift", ["AppIdentity.displayName", "AppIdentity.repositoryURL"]),

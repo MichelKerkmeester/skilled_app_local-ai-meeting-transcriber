@@ -107,9 +107,9 @@ struct FolderTile: View {
             }
             if isEmpty || summary.isUnfiled {
                 shape.strokeBorder(plateEdge, style: StrokeStyle(
-                    lineWidth: 1, dash: [FolderBrowserViewMetrics.tileDash, FolderBrowserViewMetrics.tileDashGap]))
+                    lineWidth: TranscriberTheme.hairline, dash: [FolderBrowserViewMetrics.tileDash, FolderBrowserViewMetrics.tileDashGap]))
             } else {
-                shape.strokeBorder(plateEdge, lineWidth: 1)
+                shape.strokeBorder(plateEdge, lineWidth: TranscriberTheme.hairline)
             }
         }
         .frame(width: w, height: h)
@@ -127,7 +127,7 @@ struct FolderTile: View {
             var axis = Path()
             axis.move(to: CGPoint(x: padding, y: axisBase))
             axis.addLine(to: CGPoint(x: w - padding, y: axisBase))
-            context.stroke(axis, with: .color(.white.opacity(TranscriberTheme.opacitySubtle)), lineWidth: 1)
+            context.stroke(axis, with: .color(TranscriberTheme.textPrimary.opacity(TranscriberTheme.opacitySubtle)), lineWidth: TranscriberTheme.hairline)
             let span = max(w - 2 * padding, 1)
             let maxHeight = max(axisBase - top, 0)
             let newest = FolderSummaryLogic.newestSpanIndex(spans)
@@ -333,7 +333,7 @@ struct FolderSummaryDetail: View {
             Spacer(minLength: TranscriberTheme.spacing8)
             Text(FolderBrowserLogic.shortDate(latest.date, now: now))
                 .font(TranscriberTheme.metadata())
-                .foregroundStyle(TranscriberTheme.listAsh)
+                .foregroundStyle(TranscriberTheme.textLabel)
                 .lineLimit(1)
         }
         .frame(height: TranscriberTheme.controlHeight)
@@ -360,7 +360,7 @@ private struct FolderMeetingGlyph: View {
         if case .status(let symbol, let tone, let label) = glyph {
             TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall,
                                   label: label.isEmpty ? nil : label)
-                .foregroundStyle(tone == .neutral ? TranscriberTheme.listAsh : tone.ink)
+                .foregroundStyle(tone == .neutral ? TranscriberTheme.textLabel : tone.ink)
         } else {
             TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
@@ -390,12 +390,13 @@ private enum FolderBrowserViewMetrics {
     /// The band under the timeline of a large tile that holds the month names.
     static var tileMonthBand: CGFloat { rem(12) }
     static var tileDash: CGFloat { rem(4) }
-    static var tileDashGap: CGFloat { rem(3) }
+    static var tileDashGap: CGFloat { rem(TranscriberStep.space3) }
     /// Half the width of a short month name, and how far under the axis its middle stands.
     static var monthNameHalfWidth: CGFloat { rem(11) }
     static var monthNameDrop: CGFloat { rem(7) }
     static var factLabelWidth: CGFloat { rem(80) }
     /// The leading glyph slot of a newest meeting, and the wider one of the list.
-    static var glyphSlot: CGFloat { rem(14) }
-    static var listGlyphSlot: CGFloat { rem(16) }
+    static var glyphSlot: CGFloat { rem(TranscriberStep.glyph14) }
+    static var listGlyphSlot: CGFloat { rem(TranscriberStep.glyph16) }
 }
+

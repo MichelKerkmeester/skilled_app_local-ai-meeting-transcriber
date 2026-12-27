@@ -134,7 +134,7 @@ struct DesignSystemMoleculeTests {
 
     @Test("the row page accounts for every custom row")
     func rowPageAccountsForCustomRows() throws {
-        let page = try Self.source("design-system/components/list-row/README.md")
+        let page = try Self.source("native/sources/native-app/design-system/molecules/list-row.md")
         for name in [
             "ActivityRowView", "ModelsListRow", "SettingsSectionRow", "SearchMeetingRow", "SearchDictationRow",
             "DictionaryWordRow", "DictionaryEditRow", "DictionarySuggestionRow",
@@ -245,7 +245,7 @@ struct DesignSystemMoleculeTests {
     @Test("every molecule page keeps the five headings")
     func moleculePages() throws {
         for slug in ["pane-header", "notice", "list-row", "section-header", "search-bar", "scope-chip", "menu-label", "empty-state", "setup-steps", "sheet-footer", "model-picker-header"] {
-            let page = try Self.source("design-system/components/\(slug)/README.md")
+            let page = try Self.source("native/sources/native-app/design-system/molecules/\(slug).md")
             for heading in ["**Anatomy.**", "**Variants and sizes.**", "**States.**", "**Keyboard and accessibility.**", "**Usage.**"] {
                 #expect(page.contains(heading), "\(slug) lacks \(heading)")
             }
@@ -270,13 +270,13 @@ struct DesignSystemMoleculeTests {
         for needle in ["case status(", "case action(", "case hint(", "case keyCap(", "case list, setup", "var trailing: AnyView?", "var onAccessoryAction"] {
             #expect(row.contains(needle), "list row lacks \(needle)")
         }
-        let rowPage = try Self.source("design-system/components/list-row/README.md")
+        let rowPage = try Self.source("native/sources/native-app/design-system/molecules/list-row.md")
         #expect(rowPage.contains("layout"))
         #expect(rowPage.contains("setup"))
         let pane = try Self.source("native/sources/native-app/design-system/molecules/pane-header.swift")
         #expect(pane.contains("case pane, setup"))
         #expect(pane.contains("SetupMetrics"))
-        let setupPage = try Self.source("design-system/components/setup-steps/README.md")
+        let setupPage = try Self.source("native/sources/native-app/design-system/molecules/setup-steps.md")
         #expect(setupPage.contains("Untitled UI"))
         #expect(setupPage.contains("195"))
     }
@@ -1141,9 +1141,9 @@ struct DesignSystemMoleculeTests {
         #expect(NSHostingView(rootView: disclosure).fittingSize.height == 24)
     }
 
-    @Test("the times of the transcript gutter end on one line, whatever their length")
+    @Test("the times of the transcript gutter start on one line, whatever their length")
     @MainActor
-    func gutterTimesEndOnOneLine() async throws {
+    func gutterTimesStartOnOneLine() async throws {
         let probe = RenderedViewProbe(VStack(spacing: 0) {
             TranscriberTranscriptTurn(time: "00:05", speaker: "Avery Quinn", text: "First.", timeAction: {})
             TranscriberTranscriptTurn(time: "1:02:03", speaker: "Jordan Vale", text: "Second.", timeAction: {})
@@ -1154,11 +1154,9 @@ struct DesignSystemMoleculeTests {
         let short = try #require(probe.node(label: "Play from 00:05")).frame
         let long = try #require(probe.node(label: "Play from 1:02:03")).frame
         let plain = try #require(probe.nodes.first { $0.text.contains("12:40") }).frame
-        #expect(abs(short.maxX - long.maxX) < 1, "pills end at \(short.maxX) and \(long.maxX)")
-        // A time without a button has no pill, so it ends where the digits of a pill end. The
-        // frame of the button counts its click area, which reaches past the pill.
-        let inset = rem(MeetingPageMetrics.timeLinkPaddingX + TranscriberButtonStyle.hitOutset(size: nil, extendsHitArea: true))
-        #expect(abs(plain.maxX - (long.maxX - inset)) < 1, "plain time ends at \(plain.maxX)")
+        #expect(abs(short.minX - long.minX) < 1, "times start at \(short.minX) and \(long.minX)")
+        #expect(long.width > short.width + 1, "a longer time grows to the right")
+        #expect(abs(plain.minX - long.minX) < 1, "a time without a button starts at \(plain.minX), not \(long.minX)")
     }
 
     /// The image's pixels as red, green, blue and alpha, row by row from the top.

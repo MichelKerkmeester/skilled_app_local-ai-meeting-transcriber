@@ -501,7 +501,7 @@ struct TranscriberNotice: View {
         .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel))
         .overlay {
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         }
         .accessibilityElement(children: .contain)
@@ -583,7 +583,7 @@ struct TranscriberNotice: View {
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel))
         .overlay(
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
         )
     }
 
@@ -766,7 +766,7 @@ struct TranscriberNotice: View {
 
 private enum NoticeBlockerMetrics {
     static let width: CGFloat = 472
-    static let verticalPadding: CGFloat = 14
+    static let verticalPadding: CGFloat = TranscriberStep.space14
 }
 
 private struct NoticeCombineAccessibility: ViewModifier {

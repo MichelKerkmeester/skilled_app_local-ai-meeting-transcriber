@@ -78,7 +78,7 @@ private struct TranscriberSelectableCardFace: View {
                            value: interaction)
             }
             .overlay {
-                shape.strokeBorder(edge, lineWidth: 1)
+                shape.strokeBorder(edge, lineWidth: TranscriberTheme.hairline)
                     .allowsHitTesting(false)
             }
             .transcriberFocusRing(shape, isFocused: showsFocus)

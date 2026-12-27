@@ -115,7 +115,7 @@ struct DictionaryWordDetailView: View {
                         .truncationMode(.tail)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.transcriber(.quiet))
                 .help("Open \(sentence.title)")
                 .accessibilityAddTraits(.isLink)
                 Spacer(minLength: 0)

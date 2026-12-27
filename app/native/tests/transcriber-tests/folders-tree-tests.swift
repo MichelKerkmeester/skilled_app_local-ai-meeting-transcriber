@@ -117,16 +117,15 @@ struct FoldersTreeTests {
         #expect(TranscriberFolderTreeRowMetrics.height.height == 32)
     }
 
-    // Fails while a folder name stands larger than a meeting title and the rows stand 36 points
-    // apart: folder, meeting and older names share one type step here, and the rows stand one
-    // menu step apart, editor row included.
+    // Folder, meeting and older names share one type step here, and the rows stand one menu
+    // step apart, editor row included.
     @Test("folder, meeting and older names share one type step at the menu height")
     @MainActor
     func rowNamesShareOneStep() throws {
-        let keys: [FoldersColumn] = [.name, .date, .length]
+        let keys: [FoldersColumn] = [.name, .people, .date, .length]
         let layout = TranscriberTableColumnLayout(
             columns: keys.map { TranscriberTableColumn(key: $0, title: $0.title, alignsTrailing: $0 != .name) },
-            widths: [.name: rem(320), .date: rem(80), .length: rem(56)])
+            widths: [.name: rem(320), .people: rem(80), .date: rem(80), .length: rem(56)])
         let probe = RenderedViewProbe(VStack(alignment: .leading, spacing: 0) {
             TranscriberFolderTreeRow(
                 content: TranscriberFolderTreeRowContent(
@@ -141,7 +140,7 @@ struct FoldersTreeTests {
                     name: "Zorvane quarterly planning", date: "Today", length: "25m", openTasks: 2,
                     spoken: "Zorvane quarterly planning spoken"),
                 layout: layout, isSelected: true, onSelect: {}, onOpen: {}, onToggle: {},
-                marks: { EmptyView() }, people: { EmptyView() }, editor: EmptyView?.none)
+                marks: { EmptyView() }, people: { Text("Person") }, editor: EmptyView?.none)
             TranscriberFolderTreeRow(
                 content: TranscriberFolderTreeRowContent(
                     kind: .folder(isOpen: false, symbol: .folderSimple), depth: 1,
@@ -153,18 +152,30 @@ struct FoldersTreeTests {
                     kind: .more, depth: 1, name: "Show 4 older meetings",
                     spoken: "Show 4 older meetings spoken"),
                 layout: layout, isSelected: false, onSelect: {}, onOpen: {}, onToggle: {},
-                marks: { EmptyView() }, people: { EmptyView() }, editor: EmptyView?.none)
+                marks: { EmptyView() }, people: { Text("Person") }, editor: EmptyView?.none)
         }
         .padding(TranscriberTheme.spacing12)
         .background(TranscriberTheme.backgroundBase), width: rem(640), height: rem(220))
         defer { probe.close() }
-        let folder = try #require(probe.node(containing: "Client projects folder spoken"))
-        let meeting = try #require(probe.node(containing: "Zorvane quarterly planning spoken"))
-        let more = try #require(probe.node(containing: "Show 4 older meetings spoken"))
-        #expect(abs(folder.frame.height - meeting.frame.height) <= 1)
-        #expect(abs(more.frame.height - meeting.frame.height) <= 1)
-        #expect(abs(abs(meeting.frame.minY - folder.frame.minY) - rem(32)) <= 1)
-        #expect(abs(abs(more.frame.minY - meeting.frame.minY) - rem(64)) <= 1)
+        // The name of each row as VoiceOver reads it, the element that carries the spoken label.
+        // A row container can carry the same words whole when the name stands alone in it, so
+        // the name element itself is the shortest of the matches, the same kind on every row.
+        // The people cell of the meeting and older rows stands beside the name, as it does for
+        // a meeting with people, and keeps the name element separate from its container.
+        func nameNode(_ spoken: String) -> RenderedAccessibilityNode? {
+            probe.nodes.filter { $0.label?.contains(spoken) == true }.min { $0.frame.height < $1.frame.height }
+        }
+        let folder = try #require(nameNode("Client projects folder spoken"))
+        let meeting = try #require(nameNode("Zorvane quarterly planning spoken"))
+        let more = try #require(nameNode("Show 4 older meetings spoken"))
+        #expect(abs(folder.frame.height - meeting.frame.height) <= 1,
+                "folder \(folder.frame) meeting \(meeting.frame)")
+        #expect(abs(more.frame.height - meeting.frame.height) <= 1,
+                "more \(more.frame) meeting \(meeting.frame)")
+        #expect(abs(abs(meeting.frame.minY - folder.frame.minY) - rem(32)) <= 1,
+                "folder \(folder.frame) meeting \(meeting.frame)")
+        #expect(abs(abs(more.frame.minY - meeting.frame.minY) - rem(64)) <= 1,
+                "meeting \(meeting.frame) more \(more.frame)")
     }
 
     @Test("an old stored view reads as no pick and keeps the sort of the Folders page")

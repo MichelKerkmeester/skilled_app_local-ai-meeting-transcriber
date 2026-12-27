@@ -31,8 +31,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the shared divider offers limits, reset, keyboard and a label slot (`app/native/sources/native-app/design-system/`). Verify: the panel width suite of packet 144 prints `issues 0`
-- [ ] T002 Note the layout cost of the page before the change (`app/native/tests/transcriber-tests/performance-budget-tests.swift`). Verify: T PerformanceBudgetTests prints `issues 0`
+- [x] T001 Confirm the shared divider offers limits, reset, keyboard and a label slot (`app/native/sources/native-app/design-system/`). Verify: the panel width suite of packet 144 prints `issues 0` [VERIFIED_AT:2eb6f8d23e584b69a87f87b7a8216ab81c782ee5:2143465051fe]
+- [x] T002 Note the layout cost of the page before the change (`app/native/tests/transcriber-tests/performance-budget-tests.swift`). Verify: T PerformanceBudgetTests prints `issues 0` [VERIFIED_AT:2eb6f8d23e584b69a87f87b7a8216ab81c782ee5:d4a13830d620]
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -40,9 +40,9 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Write the fit rule with limits and order (`app/native/sources/native-app/meeting-templates-layout.swift`). Verify: T TemplatePanelWidthTests prints `issues 0`
-- [ ] T004 Put the shared divider on both edges (`app/native/sources/native-app/meeting-templates-blocks-view.swift`). Verify: T TemplatePanelWidthTests prints `issues 0`
-- [ ] T005 Add the rest mark and the widths label (`app/native/sources/native-app/design-system/`). Verify: T TemplatePanelWidthTests prints `issues 0`
+- [x] T003 Write the fit rule with limits and order (`app/native/sources/native-app/meeting-templates-layout.swift`). Verify: T TemplatePanelWidthTests prints `issues 0` [VERIFIED_AT:2eb6f8d23e584b69a87f87b7a8216ab81c782ee5:374c73f20d33]
+- [x] T004 Put the shared divider on both edges (`app/native/sources/native-app/meeting-templates-blocks-view.swift`). Verify: T TemplatePanelWidthTests prints `issues 0` [VERIFIED_AT:2eb6f8d23e584b69a87f87b7a8216ab81c782ee5:3d24b5242d81]
+- [x] T005 Add the rest mark and the widths label (`app/native/sources/native-app/design-system/`). Verify: T TemplatePanelWidthTests prints `issues 0` [VERIFIED_AT:2eb6f8d23e584b69a87f87b7a8216ab81c782ee5:f4bb3143c309]
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -51,8 +51,8 @@ contextType: "implementation"
 ## Phase 3: Verification
 
 - [ ] T006 Run the width, template and budget suites (`app/native/tests/transcriber-tests/template-panel-width-tests.swift`). Verify: the three filters print `issues 0`
-- [ ] T007 Draw and look at the pulled edge (`app/native/tests/transcriber-tests/templates-state-shots.swift`). Verify: the picture run writes `templates-panels-pulling`
-- [ ] T008 Update documents and changelog (`app/design-system/README.md`). Verify: `python3 scripts/checks/convention_check.py app` prints `violations=0`
+- [x] T007 Draw and look at the pulled edge (`app/native/tests/transcriber-tests/templates-state-shots.swift`). Verify: the picture run writes `templates-panels-pulling` [VERIFIED_AT:2eb6f8d23e584b69a87f87b7a8216ab81c782ee5:2701c6830311]
+- [x] T008 Update documents and changelog (`app/design-system/README.md`). Verify: `python3 scripts/checks/convention_check.py app` prints `violations=0` [VERIFIED_AT:2eb6f8d23e584b69a87f87b7a8216ab81c782ee5:14674a2a9203]
 - [ ] T009 Validate this phase (`specs/system/010-app-fork-improvements/146-layout-upgrades/016-templates-resizable-panels/spec.md`). Verify: `validate.sh --strict --quiet` prints `RESULT: PASSED`
 - [ ] T010 Run the drawing loop of the parent spec for `templates-4` until no difference is open (`../scripts/drawing-check.py`). Verify: `python3 ../scripts/drawing-check.py check 016` prints `RESULT: PASSED`.
 - [ ] T011 Bring the design system and the code skill up to date (`sk-code--skilled-transcriber/SKILL.md`). Verify: the manifest and catalogue tests print `issues 0`.

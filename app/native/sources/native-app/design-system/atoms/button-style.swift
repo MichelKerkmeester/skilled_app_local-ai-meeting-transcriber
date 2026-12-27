@@ -323,7 +323,7 @@ struct TranscriberButtonChrome: View {
                     }
                     face.fill(stateOverlay)
                     if depth == .lifted || depth == .rim {
-                        face.strokeBorder(rimColor, lineWidth: 1)
+                        face.strokeBorder(rimColor, lineWidth: TranscriberTheme.hairline)
                             .allowsHitTesting(false)
                     }
                     // The disabled edge lies under the label, so whatever the label draws on the
@@ -345,8 +345,8 @@ struct TranscriberButtonChrome: View {
                         .allowsHitTesting(false)
                 } else if bordered && isStyleEnabled {
                     face.strokeBorder(
-                        kind == .destructiveTinted ? TranscriberTheme.recording.opacity(0.2) : TranscriberTheme.surfaceBorder,
-                        lineWidth: 1
+                        kind == .destructiveTinted ? TranscriberTheme.recording.opacity(TranscriberTheme.opacityLight) : TranscriberTheme.surfaceBorder,
+                        lineWidth: TranscriberTheme.hairline
                     )
                     .allowsHitTesting(false)
                 }

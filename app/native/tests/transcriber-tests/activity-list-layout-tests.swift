@@ -164,7 +164,7 @@ struct ActivityRowTests {
         #expect(MeetingDeleteCopy.message(meetingTitle: "Budget review").contains("delete \u{201C}Budget review\u{201D}?"))
         #expect(MeetingDeleteCopy.message(meetingTitle: " ").contains("this untitled meeting"))
         #expect(ActivityActionLogic.deleteConfirmation(for: ActivityFixture.meeting()).message.contains("\u{201C}Budget review\u{201D}"))
-        for file in ["meetings-view", "meeting-detail-view", "meeting-list-item-view"] {
+        for file in ["meetings-page-alerts", "meeting-detail-view", "meeting-list-item-view"] {
             let source = try MeetingsAreaDesignTests.source("app/native/sources/native-app/\(file).swift")
             #expect(source.contains("MeetingDeleteCopy.message(meetingTitle:"), "\(file)")
             #expect(!source.contains("want to delete this meeting"), "\(file)")
@@ -690,8 +690,10 @@ extension ActivityRowTests {
         // secondary ink instead of the small metadata role.
         #expect(row.contains(".font(TranscriberTheme.headline())"))
         #expect(row.contains(".font(TranscriberTheme.callout())"))
-        // The words column takes the room the capped text leaves, at the trailing edge.
-        #expect(row.contains(".frame(maxWidth: .infinity, alignment: .trailing)"))
+        // The words column takes the room the capped text leaves, at the trailing edge,
+        // and keeps its least room whole before the text column gives way.
+        #expect(DictationFeedMetrics.wordsColumnMinimumWidth == 74)
+        #expect(row.contains(".frame(minWidth: rem(DictationFeedMetrics.wordsColumnMinimumWidth), maxWidth: .infinity, alignment: .trailing)"))
         // Equal room above and below a one line entry, on the two line ladder step.
         #expect(row.contains("TranscriberRowHeight.twoLine.height"))
         #expect(row.contains(".padding(.vertical, TranscriberTheme.spacing8)"))

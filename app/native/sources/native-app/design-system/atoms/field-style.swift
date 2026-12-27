@@ -30,9 +30,10 @@ enum TranscriberFieldStyle {
     /// and 14 point value sit centred, with the shared focus ring drawn by the boxed chrome.
     enum SetupMetrics {
         static let fieldHeight: CGFloat = TranscriberControlSize.large.height
+        // token-exempt(stepValue): the leading glyph is measured against the tall setup field
         static let leadingSymbolSize: CGFloat = 18
         static let horizontalPadding: CGFloat = TranscriberControlSize.large.sidePadding
-        static let contentSpacing: CGFloat = 8
+        static let contentSpacing: CGFloat = TranscriberStep.space8
     }
 
     /// The room beside the text. A regular field keeps the 8 points of a compact control, so its

@@ -374,6 +374,11 @@ struct MeetingTranscriptView: View {
     @Environment(\.meetingTranscriptRenderFind) private var renderFind
     @State private var messages: [TranscriptChatMessage]
     @State private var columnWidth: CGFloat = 0
+    /// The room the widest shown name needs beside the face, in plain points. Measured once for
+    /// each change of the shown names, the font or the zoom, and kept here so a redrawn row
+    /// measures nothing.
+    @State private var speakerColumnNeededWidth: CGFloat = 0
+    @State private var speakerColumnMeasuredKey: TranscriptSpeakerColumn.Key?
     /// Read once per transcript, because parsing a clock time for every line on every render would
     /// run at the playback clock's own rate.
     @State private var lineOffsets: [Int: TimeInterval] = [:]
@@ -475,6 +480,11 @@ struct MeetingTranscriptView: View {
                             // Read once for the list, so a long transcript does not recount
                             // its speakers for every row it draws.
                             let shared = sharedFirstNames
+                            let turnLayout = Self.turnLayout(columnWidth: columnWidth,
+                                                             factor: TranscriberTheme.zoom.factor)
+                            let speakerColumn = TranscriptSpeakerColumn.columnWidth(
+                                needed: speakerColumnNeededWidth,
+                                base: TranscriptSpeakerColumn.baseWidth(for: turnLayout))
                             if shownMessages.isEmpty {
                                 // A chosen speaker with no line for the search says so in
                                 // words, because an empty page reads as a fault.
@@ -484,7 +494,8 @@ struct MeetingTranscriptView: View {
                                     .padding(TranscriberTheme.spacing24)
                             }
                             ForEach(shownMessages) { message in
-                                transcriptTurn(message, cited: cited, active: active, sharedFirstNames: shared)
+                                transcriptTurn(message, cited: cited, active: active, sharedFirstNames: shared,
+                                                 layout: turnLayout, speakerColumnWidth: speakerColumn)
                                     .background {
                                         if let pageTarget, pageTarget.id == message.id {
                                             MeetingPageRevealer(serial: pageTarget.serial, animated: pageTarget.animated)
@@ -563,7 +574,8 @@ struct MeetingTranscriptView: View {
                         isMissing: isMissingRecording,
                         isActive: playbackIsActive,
                         onRead: onRecordingRead,
-                        audioHold: audioHold)
+                        audioHold: audioHold,
+                        wordsColumn: wordsColumn)
                     .id(recordingPath ?? "")
                 }
             }
@@ -581,6 +593,9 @@ struct MeetingTranscriptView: View {
                 selectMatch(0, proxy: proxy)
             }
             .onChange(of: quotedTurn, initial: true) { _, turn in onQuoteTurn(turn) }
+            // A task keyed by the shown names, the zoom and the name font measures a changed
+            // column once. A redraw with the same key measures nothing.
+            .task(id: speakerColumnKeyNow) { measureSpeakerColumn() }
         }
     }
 
@@ -598,9 +613,52 @@ struct MeetingTranscriptView: View {
         })
     }
 
+    /// The row names the list shows, one per speaker in the order they first talk. A line
+    /// with no speaker shows the unknown name its title gives it.
+    private var shownSpeakerNames: [String] {
+        let shown = TranscriptFind.visibleMessages(messages, speaker: findSpeaker)
+        let shared = sharedFirstNames
+        var names: [String] = []
+        func add(_ label: String?) {
+            let title = MeetingSpeakerChip.title(label: label, model: speakerNames)
+            let rowName = TranscriptFind.rowName(displayName: title, sharedFirstNames: shared)
+            if !rowName.isEmpty, !names.contains(rowName) { names.append(rowName) }
+        }
+        for speaker in TranscriptFind.speakers(in: shown) { add(speaker) }
+        if shown.contains(where: { $0.speaker == nil }) { add(nil) }
+        return names
+    }
+
+    /// What a measurement depends on. The font size stands in the key because the width floor
+    /// can hold the font while the zoom still moves.
+    private var speakerColumnKeyNow: TranscriptSpeakerColumn.Key {
+        let factor = TranscriberTheme.zoom.factor
+        return TranscriptSpeakerColumn.Key(names: shownSpeakerNames, factor: factor,
+                                           fontSize: TranscriptSpeakerColumn.font(factor: factor).pointSize)
+    }
+
+    /// Where the words start in plain points. The player below starts its wave and its lanes
+    /// on the same column, so a grown speaker column moves every start together.
+    private var wordsColumn: CGFloat {
+        TranscriptSpeakerColumn.wordsColumn(
+            needed: speakerColumnNeededWidth,
+            layout: Self.turnLayout(columnWidth: columnWidth, factor: TranscriberTheme.zoom.factor))
+    }
+
+    /// Measures the shown names and keeps the widest room beside the face. The guard keeps a
+    /// redrawn line from measuring again while names, font and zoom stand still.
+    private func measureSpeakerColumn() {
+        let key = speakerColumnKeyNow
+        guard speakerColumnMeasuredKey != key else { return }
+        speakerColumnMeasuredKey = key
+        speakerColumnNeededWidth = TranscriptSpeakerColumn.neededWidth(
+            names: key.names, factor: key.factor, font: TranscriptSpeakerColumn.font(factor: key.factor))
+    }
+
     @ViewBuilder
     private func transcriptTurn(_ message: TranscriptChatMessage, cited: Int?, active: Int?,
-                                sharedFirstNames: Set<String>) -> some View {
+                                sharedFirstNames: Set<String>, layout: TranscriberTranscriptTurn.Layout,
+                                speakerColumnWidth: CGFloat) -> some View {
         let speakerTitle = MeetingSpeakerChip.title(label: message.speaker, model: speakerNames)
         let rowName = TranscriptFind.rowName(displayName: speakerTitle, sharedFirstNames: sharedFirstNames)
         let offset = lineOffsets[message.id]
@@ -629,7 +687,7 @@ struct MeetingTranscriptView: View {
             speaker: rowName,
             text: message.text,
             avatarName: speakerTitle,
-            layout: Self.turnLayout(columnWidth: columnWidth, factor: TranscriberTheme.zoom.factor),
+            layout: layout,
             highlightTerms: highlightTerms,
             isActive: message.id == active,
             isCurrentMatch: message.id == currentMatchID,
@@ -642,7 +700,8 @@ struct MeetingTranscriptView: View {
                                                 speaker: speakerTitle, sections: $0(message))
             },
             speakerAccessibilityLabel: speakerTitle,
-            onAddToNotes: addToNotes
+            onAddToNotes: addToNotes,
+            speakerColumnWidth: speakerColumnWidth
         )
         let title = time.map { "\(speakerTitle) \($0)" } ?? speakerTitle
         return turn.transcriberItemContextMenu(
@@ -990,7 +1049,78 @@ struct MeetingTranscriptView: View {
     }
 }
 
-// MARK: - 5. TRANSCRIPT PLAYBACK AND SCROLL OBSERVERS
+// MARK: - 5. SPEAKER COLUMN WIDTH
+
+/// The speaker column grown for the longest shown name. Every row of the transcript shares the
+/// column and the words start that follows from it. The player starts its wave and its lanes on
+/// that same start. A name wider than the widest column wraps whole in its column.
+enum TranscriptSpeakerColumn {
+    /// What one measurement depends on: the shown names, the zoom factor and the name font size.
+    struct Key: Equatable {
+        let names: [String]
+        let factor: CGFloat
+        let fontSize: CGFloat
+    }
+
+    /// The face and its gap, in plain points. The name takes the room the column leaves.
+    static var avatarRoom: CGFloat {
+        MeetingPageMetrics.transcriptSpeakerAvatarSize + TranscriberStep.space8
+    }
+
+    /// The own column of a saved layout in plain points. The stacked and live layouts take the
+    /// gutter column as their fall-back start for the player below them.
+    static func baseWidth(for layout: TranscriberTranscriptTurn.Layout) -> CGFloat {
+        layout == .compactGutter ? MeetingPageMetrics.transcriptCompactSpeakerColumnWidth
+            : MeetingPageMetrics.transcriptSpeakerColumnWidth
+    }
+
+    /// The name font at a zoom factor, the face the rows draw their names in.
+    static func font(factor: CGFloat) -> NSFont {
+        TranscriberTheme.nativeFont(size: MeetingPageMetrics.transcriptSpeakerNameSize,
+                                    weight: .medium, scale: factor)
+    }
+
+    /// The room beside the face the widest distinct name needs, in plain points. Each distinct
+    /// name is measured once, so a long transcript measures its speakers and not its lines.
+    static func neededWidth(names: [String], factor: CGFloat, font: NSFont) -> CGFloat {
+        guard factor > 0 else { return avatarRoom }
+        var seen = Set<String>()
+        var widest: CGFloat = 0
+        for name in names where seen.insert(name).inserted {
+            PerformanceCounters.count(.transcriptSpeakerNameMeasurement)
+            let width = ceil((name as NSString).size(withAttributes: [.font: font]).width)
+            widest = max(widest, width)
+        }
+        return avatarRoom + widest / factor
+    }
+
+    /// The column the rows share: at least the layout's own column, and at most the widest
+    /// column a name may take.
+    static func columnWidth(needed: CGFloat, base: CGFloat) -> CGFloat {
+        min(max(base, ceil(needed)), MeetingPageMetrics.transcriptSpeakerColumnMaximumWidth)
+    }
+
+    /// The shared column for a set of shown names measured in one font at one zoom factor.
+    static func columnWidth(names: [String], base: CGFloat, factor: CGFloat, font: NSFont) -> CGFloat {
+        columnWidth(needed: neededWidth(names: names, factor: factor, font: font), base: base)
+    }
+
+    /// Where the words start in plain points: the play column, the time gutter, the shared
+    /// speaker column and one gap between each column.
+    static func wordsColumn(needed: CGFloat, layout: TranscriberTranscriptTurn.Layout) -> CGFloat {
+        MeetingPageMetrics.transcriptPlayColumnWidth
+            + MeetingPageMetrics.transcriptPlayTimeGutterWidth
+            + columnWidth(needed: needed, base: baseWidth(for: layout))
+            + 3 * TranscriberStep.space8
+    }
+}
+
+extension PerformanceCounters.Name {
+    /// A shown speaker name was measured for the shared speaker column.
+    static let transcriptSpeakerNameMeasurement = PerformanceCounters.Name(rawValue: "transcriptSpeakerNameMeasurement")
+}
+
+// MARK: - 6. TRANSCRIPT PLAYBACK AND SCROLL OBSERVERS
 
 /// Reports the active turn whenever the playback clock or play state changes, so the page's
 /// scroll view keeps only the active row id and never rebuilds the list on every tick.

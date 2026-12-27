@@ -698,6 +698,46 @@ actor TranscriptionCoordinator {
         _appleSpeechTranscriber = nil
     }
 
+    /// Lets go of the loaded transcriber of one backend. A comparison pass
+    /// calls this for a model no job uses, so the next pass loads into free
+    /// memory. The models in use load again at the end of the comparison.
+    func unloadTranscriber(for backend: BackendOption) async {
+        switch backend.backend {
+        case "fluidaudio":
+            await unloadFluidAudioTranscriber(ifLoadedModelID: backend.model)
+        case "parakeet-unified":
+            await unloadParakeetUnifiedTranscriber()
+        case "whisper":
+            _ = try? await withModelReservation(for: "whisper") { await whisperTranscriber.shutdown() }
+        case "sensevoice":
+            _ = try? await withModelReservation(for: "sensevoice") { await senseVoiceTranscriber.shutdown() }
+        case "qwen":
+            await unloadQwen3Transcriber()
+        case "mlx-speech":
+            await unloadMLXSpeechTranscriber()
+        case "medasr":
+            await unloadMedASRTranscriber()
+        case "apple-speech":
+            await unloadAppleSpeechTranscriber()
+        case "bodhan":
+            await unloadBodhanTranscriber(ifLoadedModelID: backend.model)
+        case "nemotron35":
+            if #available(macOS 15, *) { await unloadNemotron35Transcriber() }
+        case "gemma4-litert":
+            await unloadGemma4LiteRTTranscriber()
+        case "cohere":
+            if #available(macOS 15, *) {
+                _ = try? await withModelReservation(for: "cohere") {
+                    if let transcriber = _cohereTranscriber as? CohereTranscribeTranscriber {
+                        await transcriber.shutdown()
+                    }
+                }
+            }
+        default:
+            break
+        }
+    }
+
     @available(macOS 15, *)
     private var qwen3Transcriber: Qwen3AsrTranscriber {
         if _qwen3Transcriber == nil {
@@ -1880,13 +1920,19 @@ actor TranscriptionCoordinator {
         qwen3AsrLanguage: Qwen3AsrLanguage = Qwen3AsrLanguage.defaultLanguage,
         parakeetLanguage: ParakeetLanguage = ParakeetLanguage.defaultLanguage,
         appleSpeechLanguage: String = AppleSpeechLanguageOption.systemIdentifier,
+        countsAsMeetingTranscription: Bool = true,
+        recordsSpeed: Bool = true,
         progress: @escaping @Sendable (Double, String) async -> Void = { _, _ in }
     ) async throws -> SpeechTranscriptionResult {
         await beginModelUse()
         defer { Task { await endModelUse() } }
-        let analytics = AnalyticsAttempt(.meeting_transcription, fields: [.source: .postprocess],
-            model: .catalog(provider: backend.backend, model: backend.model))
-        defer { analytics.finish(Task.isCancelled ? .cancelled : .failed) }
+        // A comparison pass reads a clip without becoming a meeting: it
+        // counts no transcription and writes no measured speed.
+        let analytics = countsAsMeetingTranscription
+            ? AnalyticsAttempt(.meeting_transcription, fields: [.source: .postprocess],
+                model: .catalog(provider: backend.backend, model: backend.model))
+            : nil
+        defer { analytics?.finish(Task.isCancelled ? .cancelled : .failed) }
         let result = try await MeetingRecordingTranscriber().transcribe(url: url, channel: channel, infer: { chunk in
             try await self.transcribeMeetingChunk(
                 at: chunk,
@@ -1897,10 +1943,11 @@ actor TranscriptionCoordinator {
                 whisperLanguage: whisperLanguage,
                 qwen3AsrLanguage: qwen3AsrLanguage,
                 parakeetLanguage: parakeetLanguage,
-                appleSpeechLanguage: appleSpeechLanguage
+                appleSpeechLanguage: appleSpeechLanguage,
+                recordsSpeed: recordsSpeed
             )
         }, progress: progress)
-        analytics.finish(.success)
+        analytics?.finish(.success)
         return result
     }
 
@@ -1913,7 +1960,8 @@ actor TranscriptionCoordinator {
         whisperLanguage: WhisperKitLanguage = WhisperKitLanguage.defaultLanguage,
         qwen3AsrLanguage: Qwen3AsrLanguage = Qwen3AsrLanguage.defaultLanguage,
         parakeetLanguage: ParakeetLanguage = ParakeetLanguage.defaultLanguage,
-        appleSpeechLanguage: String = AppleSpeechLanguageOption.systemIdentifier
+        appleSpeechLanguage: String = AppleSpeechLanguageOption.systemIdentifier,
+        recordsSpeed: Bool = true
     ) async throws -> SpeechTranscriptionResult {
         await beginModelUse()
         defer { Task { await endModelUse() } }
@@ -1940,7 +1988,8 @@ actor TranscriptionCoordinator {
             whisperLanguage: whisperLanguage,
             qwen3AsrLanguage: qwen3AsrLanguage,
             parakeetLanguage: parakeetLanguage,
-            appleSpeechLanguage: appleSpeechLanguage
+            appleSpeechLanguage: appleSpeechLanguage,
+            recordsSpeed: recordsSpeed
         ) })
     }
 
@@ -2369,7 +2418,8 @@ actor TranscriptionCoordinator {
         nemotronPromptId: Int32? = nil,
         wordTiming: Bool = false,
         permitHeld: Bool = false,
-        requiresCompleteText: Bool = false
+        requiresCompleteText: Bool = false,
+        recordsSpeed: Bool = true
     ) async throws -> SpeechTranscriptionResult {
         let infer = {
             self.activeBackend = backend.backend
@@ -2394,7 +2444,7 @@ actor TranscriptionCoordinator {
                 nemotronPromptId: nemotronPromptId, wordTiming: wordTiming,
                 requiresCompleteText: requiresCompleteText)
             // One finished real run writes its two durations and nothing about the audio.
-            if let audioSeconds = MeetingSilenceScanner.duration(of: url) {
+            if recordsSpeed, let audioSeconds = MeetingSilenceScanner.duration(of: url) {
                 let processingSeconds = ProcessInfo.processInfo.systemUptime - started
                 await MainActor.run {
                     ModelSpeedStore.shared.record(modelID: backend.model, audioSeconds: audioSeconds,

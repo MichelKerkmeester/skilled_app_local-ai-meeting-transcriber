@@ -7,7 +7,8 @@
 // hosts it, with a store, a home and defaults of this test's own. Six arrow presses may run at
 // most three row bodies each and may build the panel's action tree not at all, because a plain
 // arrow reads none of it. What the rows draw must still follow the library: a changed title, a
-// changed folder, changed people and a changed zoom must reach the accessibility labels, Return
+// changed folder and a changed zoom must reach the accessibility labels, changed people reach
+// the reading pane, Return
 // must open the meeting the highlight stands on, and an action's shortcut must still run with the
 // panel closed.
 import AppKit
@@ -102,11 +103,12 @@ struct MeetingsRowBodyRunsTests {
                 "the renamed row never drew again")
         #expect(fixture.label(containing: renamed) != nil, "the new title never reached the drawn row")
 
-        // A changed folder must reach the drawn row's second line. The destination is a subfolder,
-        // so its name stands nowhere else on the page but the moved row. The move notice names the
+        // A changed folder must reach the drawn row's second line and the reading pane of the
+        // highlighted meeting, which is the meeting this section moves. The destination is a
+        // subfolder, so its name stands nowhere else on the page. The move notice names the
         // folder too, so it is cleared before the row is read.
         let rowsBeforeFolder = PerformanceCounters.value(.meetingRowBodyRuns)
-        fixture.controller.moveMeeting(id: fixture.firstMeetingID, toFolder: fixture.destinationFolderID)
+        fixture.controller.moveMeeting(id: meetingID, toFolder: fixture.destinationFolderID)
         fixture.draw()
         try await fixture.settle(300)
         #expect(PerformanceCounters.value(.meetingRowBodyRuns) > rowsBeforeFolder,
@@ -114,24 +116,33 @@ struct MeetingsRowBodyRunsTests {
         fixture.state.filingNotice = nil
         fixture.draw()
         try await fixture.settle(300)
-        #expect(fixture.label(containingAll: [renamed, fixture.destinationFolderName]) != nil,
+        // The reading pane entry reloads after the move, so its folder words land when it does.
+        for _ in 0..<30 where !fixture.anyText(containing: fixture.destinationFolderName) {
+            fixture.draw()
+            try await fixture.settle(300)
+        }
+        #expect(fixture.anyText(containing: fixture.destinationFolderName),
                 "the row kept its old folder name")
+        #expect(fixture.label(containing: renamed) != nil, "the moved row lost its title")
 
-        // Changed people must reach the drawn row's faces.
-        let rowsBeforePeople = PerformanceCounters.value(.meetingRowBodyRuns)
+        // Changed people must reach the reading pane of the highlighted meeting. A Desk row
+        // draws no faces, so no row needs to draw again for people.
         for index in 0..<5 {
             try fixture.store.attachMeetingParticipant(
-                meetingID: fixture.secondMeetingID,
+                meetingID: meetingID,
                 participant: MeetingParticipantDraft(participantIdentifier: "manual:arrow-\(index)",
                                                      displayName: "Invented arrow person \(index)"))
         }
         fixture.controller.syncAppState()
         fixture.draw()
         try await fixture.settle(300)
-        #expect(PerformanceCounters.value(.meetingRowBodyRuns) > rowsBeforePeople,
-                "the row with new people never drew again")
+        // The pane entry reloads with the new people, so their names land when it does.
+        for _ in 0..<30 where !fixture.anyText(containing: "Invented arrow person") {
+            fixture.draw()
+            try await fixture.settle(300)
+        }
         #expect(fixture.anyText(containing: "Invented arrow person"),
-                "the new people never reached the drawn row")
+                "the new people never reached the drawn page")
 
         // A changed zoom must reach the drawn rows: the geometry rescales and no row keeps stale
         // words. The scale is set directly, the way a picture sets one, and goes back after. The
@@ -192,8 +203,8 @@ private final class RowBodyFixture {
         previousDefaults = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
         var values = previousDefaults ?? [:]
         values[TranscriberZoom.preferenceKey] = TranscriberZoomStep.actualSize.rawValue
-        // All meetings as a list, the view in which the list draws, and marked as migrated, so the
-        // page does not rewrite the view when it appears.
+        // All meetings in the Desk, the list the page draws by default, and marked as migrated,
+        // so the page does not rewrite the view when it appears.
         values[MeetingsFolderBrowserMemory.storageKey] =
             #"{"defaults":{"iconSize":"medium","sort":{"key":"lastMeeting","ascending":false}},"folders":{"all":{"pickedView":"list","sort":{"key":"lastMeeting","ascending":false},"iconSize":"medium"}}}"#
         values[MeetingsFolderBrowserMemory.storageKey + ".responsive"] = true

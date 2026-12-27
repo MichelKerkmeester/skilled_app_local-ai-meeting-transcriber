@@ -990,6 +990,8 @@ struct CalendarAccountLoopTests {
         controller.calendarAccountStore = CalendarAccountStore(defaults: nil, initialAccounts: [googleAccount, microsoftAccount])
         controller.calendarWriteConsentStore = CalendarWriteConsentStore(defaults: nil)
         controller.calendarReader = CalendarReader(availableCalendars: { [] }, upcomingEvents: { _, _, _, _ in [] })
+        // The fixture events carry no meeting link, and the links only choice hides those by default.
+        controller.appState.config.calendarMeetingLinksOnly = false
         let server = StalledServer()
         var asked: [String] = []
         controller.calendarAccountFetcher = { account, _, _ in

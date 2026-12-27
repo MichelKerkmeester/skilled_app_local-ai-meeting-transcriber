@@ -717,10 +717,10 @@ enum MeetingNotesRhythm {
         var inList: Bool { self == .list || self == .listBox }
     }
 
-    static let stackSpacing: CGFloat = 2
+    static let stackSpacing: CGFloat = TranscriberStep.space2
     /// Lifts a 13 point line's natural 16 point box to the document's 20.
-    static let lineBoxPadding: CGFloat = 2
-    static let wrappedLineSpacing: CGFloat = 4
+    static let lineBoxPadding: CGFloat = TranscriberStep.space2
+    static let wrappedLineSpacing: CGFloat = TranscriberStep.space4
     static let headingTop: CGFloat = 13
     static let headingBottom: CGFloat = 4
     static let minorHeadingTop: CGFloat = 9
@@ -728,21 +728,21 @@ enum MeetingNotesRhythm {
     static let listBlockTop: CGFloat = 9
     static let listBlockBottom: CGFloat = 11
     /// The margin a rule, a code block or a table keeps from the text around it.
-    static let boxMargin: CGFloat = 10
+    static let boxMargin: CGFloat = TranscriberStep.space10
     /// The reading type, and the two steps of code under it and under the body of a narrow pane.
-    static let readingSize: CGFloat = 16
-    static let codeSize: CGFloat = 14
-    static let compactCodeSize: CGFloat = 12
-    static let readingLineSpacing: CGFloat = 5
+    static let readingSize: CGFloat = TranscriberStep.text16
+    static let codeSize: CGFloat = TranscriberStep.text14
+    static let compactCodeSize: CGFloat = TranscriberStep.text12
+    static let readingLineSpacing: CGFloat = TranscriberStep.space5
     /// A quote is a 2 point bar with its text 12 points in, as a document's blockquote.
     static let quoteBarWidth: CGFloat = 2
-    static let quoteTextInset: CGFloat = 12
+    static let quoteTextInset: CGFloat = TranscriberStep.space12
     /// The widest a table cell grows before it wraps, on a page and in a narrow pane.
     static let tableCellMaxWidth: CGFloat = 280
     static let compactTableCellMaxWidth: CGFloat = 180
-    static let tableCellHorizontalPadding: CGFloat = 10
+    static let tableCellHorizontalPadding: CGFloat = TranscriberStep.space10
     /// A narrow pane's cell padding, so four columns of short words fit its 294 point text width.
-    static let compactTableCellHorizontalPadding: CGFloat = 6
+    static let compactTableCellHorizontalPadding: CGFloat = TranscriberStep.space6
     /// The narrowest a table column gets on a page before the table scrolls instead. A column
     /// whose longest word is wider keeps that word's width.
     static let tableColumnMinWidth: CGFloat = 72
@@ -901,5 +901,5 @@ private struct PageRhythm: ViewModifier {
 /// Local inset for a code block's text. The theme applies the window zoom when it reads a
 /// length.
 private enum MeetingNotesViewMetrics {
-    static var codeBlockVerticalInset: CGFloat { rem(10) }
+    static var codeBlockVerticalInset: CGFloat { rem(TranscriberStep.space10) }
 }

@@ -572,7 +572,7 @@ struct LiveTranscriptView: View {
                 .clipShape(RoundedRectangle(cornerRadius: m.cornerSmall))
                 .overlay {
                     RoundedRectangle(cornerRadius: m.cornerSmall)
-                        .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                        .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: m.hairline)
                 }
             }
             .buttonStyle(.plain)

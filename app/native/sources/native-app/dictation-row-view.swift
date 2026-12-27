@@ -117,7 +117,7 @@ struct DictationDetailView: View {
 // MARK: - 3. DICTATION DETAIL METRICS
 /// Unzoomed lengths of the open row. The theme applies the window zoom when it reads one.
 private enum DictationDetailMetrics {
-    static let readingLineSpacing: CGFloat = 3
+    static let readingLineSpacing: CGFloat = TranscriberStep.space3
     static let stepColumnWidth: CGFloat = 48
-    static let monoSize: CGFloat = 12
+    static let monoSize: CGFloat = TranscriberStep.text12
 }

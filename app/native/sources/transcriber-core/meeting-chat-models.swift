@@ -29,6 +29,35 @@ public enum MeetingChatTurnState: String, Codable, Sendable {
     public var isPending: Bool { self == .finding || self == .writing }
 }
 
+/// Whether a line taken from an answer still waits for its decision in the note.
+/// A kept or discarded line stays on its turn so the answer never offers it twice
+/// in the same state, and a fresh press replaces it with a new pending line.
+public enum MeetingChatSuggestionState: String, Codable, Sendable {
+    case pending, kept, discarded
+}
+
+/// One line from a finished answer that waits outside the note text until the
+/// person keeps or discards it. It stands on the turn it came from, so deleting
+/// the chat takes it, and the note reads it only through the pending query.
+public struct MeetingChatSuggestion: Codable, Equatable, Sendable {
+    public var turnID: UUID
+    public var meetingID: Int64
+    public var text: String
+    /// The kind the answer itself named, such as Risk. Missing when it named none,
+    /// and never invented by the app.
+    public var kind: String? = nil
+    /// The clock label of the source passage, such as "06:52". Missing without a timed source.
+    public var timestamp: String? = nil
+    /// The seconds of that label in the recording, for the time link a kept line carries.
+    public var sourceSeconds: Int? = nil
+    public var state: MeetingChatSuggestionState
+    public init(turnID: UUID, meetingID: Int64, text: String, kind: String? = nil,
+                timestamp: String? = nil, sourceSeconds: Int? = nil, state: MeetingChatSuggestionState) {
+        self.turnID = turnID; self.meetingID = meetingID; self.text = text; self.kind = kind
+        self.timestamp = timestamp; self.sourceSeconds = sourceSeconds; self.state = state
+    }
+}
+
 public enum MeetingChatSourceKind: String, Codable, Sendable {
     case transcript, manualNotes, generatedNotes, title
     public var label: String {
@@ -156,6 +185,12 @@ public struct MeetingChatTurn: Codable, Identifiable, Sendable {
     public var askedAt: Date? = nil
     /// When the answer finished. Missing while an answer streams and on older turns.
     public var answeredAt: Date? = nil
+    /// The kind the answer named for itself, such as Risk. Missing on answers written
+    /// before the field existed and on answers that named none.
+    public var answerKind: String? = nil
+    /// The line this answer offered to a note and whether it was kept or discarded.
+    /// Missing on turns stored before the field existed, which decode with none.
+    public var suggestion: MeetingChatSuggestion? = nil
 }
 
 /// One step an answer ran: a search, a read or the writing itself, with the state it ended in.
@@ -214,6 +249,10 @@ public struct MeetingChatSourceChoice: Identifiable, Sendable {
     /// The saved recording length in seconds, or nil when the meeting has none. A source can
     /// only offer Play from a place in a recording that exists.
     public var meetingLengthSeconds: Double? = nil
+    public init(id: Int64, title: String, startDate: Date, folderID: Int64?, meetingLengthSeconds: Double? = nil) {
+        self.id = id; self.title = title; self.startDate = startDate; self.folderID = folderID
+        self.meetingLengthSeconds = meetingLengthSeconds
+    }
 }
 
 /// A shared history representation keeps selection and provider budgets identical.

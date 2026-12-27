@@ -31,11 +31,11 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Meetings** in the sidebar, then click **All meetings** in column 1.
+1. Click **Meetings** in the sidebar. Open **Filter** beside the search field and choose **All meetings**.
 2. Read the action bar at the top of the page, the header row under it and the pane on the right, then scroll the pane's notes to their end.
 3. Press the down arrow until the row of `Lantern Orchard check-in` is highlighted, then press Return.
 4. Press Escape.
-5. Click the scope menu right of the search field and choose **People**.
+5. Open **Filter** beside the search field and choose **People**.
 6. Click **Meetings** in the switch at the top of the People view.
 7. Read the small header above the newest group of rows.
 8. Type `lantern` into the field whose placeholder reads **Search meetings…**.
@@ -46,14 +46,14 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the page has no title. One header row with back, forward, the path and the view switch sits at the top, the row with **New folder**, **Move**, **Copy notes**, **Export** and **Ask** under it, then the search field with the sort chip, **All meetings**, **Privacy** and the date menu on its right, the **Up next** card when an event is coming up, and the list holds a title-first row for `Lantern Orchard check-in` with the folder on its secondary line, its people, its start time and its length. An empty library spans the unused panes with one empty state, **Start meeting** first with the Command-N key cap and **Import audio** beside it.
-- Step 2: the pane keeps the title, **Date**, **People**, **Folder** and **Template** in place while the notes under a small **Notes** label scroll to their last line with nothing cut, headings, bullets, checkboxes, quotes, tables and code drawn as on the meeting page. A table narrows its columns to fit the pane as far as its words allow. A table still too wide scrolls sideways inside its box with a fade at the right edge. A long code line in the preview pane wraps inside its box so the whole line reads. The **People** row shows each person as a chip with initials and name, two to a line when both whole names fit and one to a line in the narrower pane, with no name cut to a few letters. The action bar at the top reads the place name on the left, and **Open meeting** with a Return key cap and **Actions** with Command-K on the right. **Ask** stands in the row of page actions.
+- Step 1: the page has no title. The action bar stands at the top. Under the Today band when it shows, one bar holds **All folders**, the search field, **Filter** and the Desk, Cards and Timeline switch, and the Desk list holds a row for `Lantern Orchard check-in` with its title over its start and length and its state marks. An empty library spans the unused panes with one empty state, **Start meeting** first with the Command-N key cap and **Import audio** beside it.
+- Step 2: the reading area shows the title, its date, time, length and folder line and its people, then the summary, decisions and action items, and the whole area scrolls to its last line with nothing cut, headings, bullets, checkboxes, quotes, tables and code drawn as on the meeting page. A table narrows its columns to fit the pane as far as its words allow. A table still too wide scrolls sideways inside its box with a fade at the right edge. A long code line in the preview pane wraps inside its box so the whole line reads. The people stand as initials avatars in the head, collapsing to a count where the line is tight. The action bar at the top reads the place name on the left, and **Open meeting** with a Return key cap, **Ask** with Command-J and **Actions** with Command-K on the right.
 - Step 3: the highlight moves one row per press and Return replaces the list with the meeting page, with a **Meetings ›** crumb and the title at the top.
 - Step 4: the meeting list is back on screen with the same row highlighted.
 - Step 5: the rows give way to a search field that reads **Search people…**.
 - Step 6: the meeting rows and the action bar at the top are back.
-- Step 7: the rows sit under an uppercased header that reads **Today**, **Yesterday** or a weekday with its day and month, and each older day has a header of its own.
-- Step 8: the list keeps the fixture row and drops every other meeting, and the **Up next** line steps aside.
+- Step 7: the rows sit under a group header such as **Today** or **Earlier this week**, each with its count and recorded length.
+- Step 8: the list keeps the fixture row and drops every other meeting, and the Today band steps aside.
 - Step 9: the empty state reads **No matches for “zzz”** with **Searched in All meetings.** under it and a **Clear search** button.
 - Step 10: the field is empty and the full list is back under its day headers.
 - Step 11: hovering the button shows **Copy summary (⇧⌘C)** when the notes have a summary heading, else **Copy notes (⇧⌘C)**. After the click it shows a check for a moment and the bar shows **Copied the summary** for about three seconds when the notes have a summary heading, else **Copied the notes**, **Copied the agenda** or **Copied the transcript**. TextEdit receives the summary's markdown without its heading, or the whole text the pane shows.
@@ -73,7 +73,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 1. If the arrows fail to move the highlight, close any sheet or multi-line editor first. The Meetings search field itself does not block Up and Down.
 2. Quit and reopen Skilled Transcriber, then open the row again, since a fresh window rebuilds the list.
 3. Check the sidebar shows **Meetings** highlighted, since another page can hold a stale meeting page.
-4. Widen the window to at least 667 points when the pane and its copy button are missing, since a narrower window hides the pane. Shift-Command-C still copies there.
+4. Widen the window to at least 760 points when the reading area and its copy button are missing, since a narrower window folds the reading area away. Shift-Command-C still copies there.
 
 ---
 

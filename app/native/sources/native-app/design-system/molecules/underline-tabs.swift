@@ -304,10 +304,10 @@ struct TranscriberUnderlineTabs<Option: Hashable>: View {
 
 /// The numbers of the tabs, kept apart so the tests read them.
 enum TranscriberUnderlineTabMetrics {
-    static let labelSize: CGFloat = 14
+    static let labelSize: CGFloat = TranscriberStep.text14
     static let height: CGFloat = 36
     static let underline: CGFloat = 2
-    static let spacing: CGFloat = 20
+    static let spacing: CGFloat = TranscriberStep.space20
 }
 
 struct TranscriberUnderlineTab: View {
@@ -327,7 +327,7 @@ struct TranscriberUnderlineTab: View {
 
     private var ink: Color {
         guard isEnabled else { return TranscriberTheme.textTertiary }
-        return isSelected || isHovering ? TranscriberTheme.textPrimary : TranscriberTheme.listAsh
+        return isSelected || isHovering ? TranscriberTheme.textPrimary : TranscriberTheme.textLabel
     }
 
     private var spokenName: String {
@@ -354,7 +354,7 @@ struct TranscriberUnderlineTab: View {
                         .padding(.vertical, TranscriberTheme.spacing2)
                         .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny))
                         .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny)
-                            .stroke(TranscriberTheme.surfaceBorder, lineWidth: 1).allowsHitTesting(false))
+                            .stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline).allowsHitTesting(false))
                         .accessibilityHidden(true)
                 }
                 if showsKeyCap, let shortcut {

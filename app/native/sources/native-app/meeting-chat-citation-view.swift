@@ -34,7 +34,7 @@ struct MeetingChatCitationView: View {
     /// The popover over an answer, the room for its excerpt and the excerpt's line gap.
     private static let popoverWidth: CGFloat = 440
     private static let excerptMaximumHeight: CGFloat = 300
-    private static let excerptLineSpacing: CGFloat = 5
+    private static let excerptLineSpacing: CGFloat = TranscriberStep.space5
 
     let citation: MeetingChatCitation
     let coordinator: MeetingChatCoordinator

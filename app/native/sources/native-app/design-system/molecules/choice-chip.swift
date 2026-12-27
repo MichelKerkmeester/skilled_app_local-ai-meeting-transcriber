@@ -13,6 +13,8 @@ struct TranscriberChoiceChip: View {
     var isChosen = false
     var spokenTitle: String? = nil
     let action: () -> Void
+    @State private var isHovered = false
+    @FocusState private var isFocused: Bool
 
     var body: some View {
         Button(action: action) {
@@ -29,18 +31,24 @@ struct TranscriberChoiceChip: View {
             }
             .font(TranscriberTheme.captionMedium())
             .foregroundStyle(isChosen ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
-            .padding(.horizontal, rem(TranscriberControlSize.compact.sidePadding + 2))
+            .padding(.horizontal, TranscriberTheme.spacing10)
             .frame(height: rem(TranscriberControlSize.compact.height))
-            .background(isChosen ? TranscriberTheme.surfaceSelected : .clear, in: TranscriberControlShape.capsule)
+            .background(isChosen ? TranscriberTheme.surfaceSelected
+                         : (isHovered ? TranscriberTheme.backgroundHover : .clear),
+                        in: TranscriberControlShape.capsule)
             .overlay {
                 TranscriberControlShape.capsule.strokeBorder(
                     isChosen ? TranscriberTheme.borderStrong : TranscriberTheme.surfaceBorder,
-                    lineWidth: 1)
+                    lineWidth: TranscriberTheme.hairline)
                     .allowsHitTesting(false)
             }
             .contentShape(TranscriberControlShape.capsule)
         }
         .buttonStyle(.plain)
+        .focused($isFocused)
+        .focusEffectDisabled()
+        .transcriberFocusRing(TranscriberControlShape.capsule, isFocused: isFocused)
+        .onHover { isHovered = $0 }
         .help(spokenTitle ?? title)
         .accessibilityLabel(spokenTitle ?? title)
         .accessibilityAddTraits(isChosen ? .isSelected : [])

@@ -62,6 +62,7 @@ enum AppFonts {
             let descriptor = face.fontDescriptor.addingAttributes([.featureSettings: [tabularFigures]])
             font = NSFont(descriptor: descriptor, size: size) ?? face
         } else {
+            // token-exempt(fontCall): the fallback face keeps the system font when Inter is missing
             font = NSFont.systemFont(ofSize: size, weight: weight)
         }
         cache.setObject(font, forKey: key)

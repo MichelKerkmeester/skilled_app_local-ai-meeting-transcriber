@@ -16,7 +16,7 @@ version: 1.1.0.0
 
 The Shortcuts screen lists every shortcut of the app grouped by prominent area headings in two-line rows with one line of help under each title. The four global shortcuts record a new key, clear to off and add a key in their own row. One conflict starts Replace shortcut, and several conflicts are visited in table order.
 
-It is the "Shortcuts" tab of the Settings page, and a search in that window's toolbar lists matching shortcuts too. A feature tour step can scroll the screen to the recording mode control or to the computer use shortcut.
+It is the "Shortcuts" tab of the Settings page, and the Settings page search lists matching shortcuts too. A feature tour step can scroll the screen to the recording mode control or to the computer use shortcut.
 
 ---
 

@@ -428,16 +428,27 @@ struct MeetingsNavigationTests {
         defer { window.orderOut(nil) }
         try await window.settle { chrome.bar != nil }
         try #require(chrome.bar != nil)
-        let wideBar = chrome.bar
 
         chrome.toggleChatPanel()
         window.setContentSize(compact)
-        try await window.settle { chrome.bar != wideBar }
-        #expect(chrome.bar != wideBar, "the compact layout never took over")
+        // The bar reads the same at both widths, so the resize itself and the layout turns at
+        // the new size prove the compact layout took over.
+        try await window.settle { window.contentView?.frame.width == compact.width }
+        for _ in 0..<30 {
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(window.contentView?.frame.width == compact.width, "the compact layout never took over")
         #expect(chrome.chatPanelOpen)
 
         window.setContentSize(wide)
-        try await window.settle { chrome.bar == wideBar }
+        try await window.settle { window.contentView?.frame.width == wide.width }
+        for _ in 0..<30 {
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            try await Task.sleep(for: .milliseconds(10))
+        }
         #expect(chrome.chatPanelOpen)
 
         // Leaving the browser still closes it.

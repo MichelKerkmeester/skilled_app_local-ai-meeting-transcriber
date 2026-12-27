@@ -9,6 +9,7 @@ import SwiftUI
 public enum TranscriberMarkdownLayout {
     /// Lists and quotes step in for this many levels at most. A deeper level keeps its place in
     /// the parsed document but draws at this indent, so a narrow column keeps room for text.
+    // token-exempt(stepValue): the maximum indent depth is a nesting count
     public static let maxIndentDepth = 4
 
     /// The located blocks and list layout of the last few answers drawn, newest first, so a view
@@ -224,7 +225,7 @@ public struct TranscriberMarkdownBulletMark<Style: ShapeStyle>: View {
         if depth % 2 == 0 {
             Circle().fill(style).frame(width: dotSize, height: dotSize)
         } else {
-            Circle().strokeBorder(style, lineWidth: 1).frame(width: ringSize, height: ringSize)
+            Circle().strokeBorder(style, lineWidth: TranscriberTheme.hairline).frame(width: ringSize, height: ringSize)
         }
     }
 }

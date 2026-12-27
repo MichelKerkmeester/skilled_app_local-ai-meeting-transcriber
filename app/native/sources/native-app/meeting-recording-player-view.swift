@@ -686,7 +686,7 @@ private extension View {
                 .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
                 .overlay(
                     RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                        .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                        .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                 )
         } else {
             self
@@ -817,7 +817,7 @@ struct RecordingWaveformView: View {
                         .padding(.horizontal, MeetingRecordingPlayerMetrics.timeLabelHorizontalInset)
                         .padding(.vertical, MeetingRecordingPlayerMetrics.timeLabelVerticalInset)
                         .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MeetingRecordingPlayerMetrics.timeLabelCorner))
-                        .overlay(RoundedRectangle(cornerRadius: MeetingRecordingPlayerMetrics.timeLabelCorner).strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: MeetingRecordingPlayerMetrics.timeLabelCorner).strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline))
                         .fixedSize()
                         .position(x: min(max(proxy.size.width * shownHover, half), max(half, proxy.size.width - half)),
                                   y: m.rem(MeetingRecordingPlayerMetrics.timeLabelCentre))
@@ -863,7 +863,7 @@ private enum MeetingRecordingPlayerMetrics {
     /// From the top of the waveform to the middle of the hover time label.
     static let timeLabelCentre: CGFloat = 8
 
-    static var timeLabelHorizontalInset: CGFloat { rem(5) }
+    static var timeLabelHorizontalInset: CGFloat { rem(TranscriberStep.space5) }
     static var timeLabelVerticalInset: CGFloat { rem(1) }
-    static var timeLabelCorner: CGFloat { rem(4) }
+    static var timeLabelCorner: CGFloat { rem(TranscriberStep.corner4) }
 }

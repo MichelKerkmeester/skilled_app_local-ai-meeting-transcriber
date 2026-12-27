@@ -927,23 +927,37 @@ extension PeopleTableTests {
         }
         let edge = 2 * factor
         let headingName = try nodeFrame("Sort by Name")
-        // The group header is one accessibility element for its whole line, inset by the
-        // row chrome inset from its leading edge.
+        // The heading button frame starts at the header padding edge, one chrome inset
+        // before its words, and ends one inset short of its trailing words. The group
+        // header is one element for its whole line, and its frame starts at its title words.
         let groupLine = try nodeFrame("Needs a name, 1")
-        let groupTitleLeft = groupLine.minX + TranscriberInlineTableMetrics.horizontalInset * factor
-        let rowName = try nodeFrame("Avery Quinn")
-        let faceLeft = rowName.minX - TranscriberTheme.spacing8 - TranscriberAvatarSize.face.side * factor
-        #expect(abs(groupTitleLeft - headingName.minX) <= edge, "group \(groupTitleLeft) heading \(headingName.minX)")
-        #expect(abs(faceLeft - headingName.minX) <= edge + factor, "face \(faceLeft) heading \(headingName.minX)")
+        let groupTitleLeft = groupLine.minX
+        let headingTextLeft = headingName.minX + TranscriberInlineTableMetrics.horizontalInset * factor
+        // The lazy list draws its row a turn after the headings under load. The row reads
+        // as one element opening with the name, so its leading edge takes the chrome inset
+        // the face stands at inside it.
+        for _ in 0..<40 where probe.node(containing: "Avery Quinn") == nil {
+            await probe.settle(1, milliseconds: 25)
+        }
+        let rowNode = try #require(probe.nodes.first { ($0.label ?? "").hasPrefix("Avery Quinn,") })
+        let rowFrame = rowNode.frame.offsetBy(dx: -probe.window.frame.minX, dy: 0)
+        let faceLeft = rowFrame.minX + TranscriberInlineTableMetrics.horizontalInset * factor
+        #expect(abs(groupTitleLeft - headingTextLeft) <= edge, "group \(groupTitleLeft) heading \(headingTextLeft)")
+        #expect(abs(faceLeft - headingTextLeft) <= edge + factor, "face \(faceLeft) heading \(headingTextLeft)")
+        // A value cell reads its words as its value, so its frame is found by value.
+        func valueFrame(_ value: String) throws -> CGRect {
+            let node = try #require(probe.nodes.first { $0.value == value }, Comment(rawValue: value))
+            return node.frame.offsetBy(dx: -probe.window.frame.minX, dy: 0)
+        }
         let headingMeetings = try nodeFrame("Sort by Meetings")
-        let meetingsNumber = try nodeFrame("12 meetings")
-        #expect(abs(headingMeetings.maxX - meetingsNumber.maxX) <= edge,
+        let meetingsNumber = try valueFrame("12 meetings")
+        #expect(abs(headingMeetings.maxX + TranscriberInlineTableMetrics.horizontalInset * factor - meetingsNumber.maxX) <= edge,
                 "heading \(headingMeetings.maxX) number \(meetingsNumber.maxX)")
         let headingLastMet = try nodeFrame("Sort by Last met")
-        let today = try nodeFrame("Last met Today")
-        #expect(abs(headingLastMet.maxX - today.maxX) <= edge,
+        let today = try valueFrame("Last met Today")
+        #expect(abs(headingLastMet.maxX + TranscriberInlineTableMetrics.horizontalInset * factor - today.maxX) <= edge,
                 "heading \(headingLastMet.maxX) date \(today.maxX)")
-        let samples = try nodeFrame("3 samples")
+        let samples = try valueFrame("3 samples")
         #expect(samples.maxX <= width - 20 * factor + 2 * factor, "voice ends at \(samples.maxX) of \(width)")
         if let document = probe.scrollViews.first?.documentView {
             #expect(document.bounds.width <= width + edge, "rows run to \(document.bounds.width) of \(width)")

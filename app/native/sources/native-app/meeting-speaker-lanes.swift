@@ -174,10 +174,12 @@ enum MeetingSpeakerLanes {
 // MARK: - 4. LANE METRICS
 
 /// The sizes of the speaker lanes in plain points. The lane holds a face, a name and a bar
-/// track of one row height, and the playhead spans every row.
+/// track of one row height, and the playhead spans every row. The bars start on the words
+/// column of the transcript rows above. A caller whose shown names grow that column hands in
+/// the wider start, and the lane label takes the wider room.
 enum MeetingSpeakerLaneMetrics {
     static let rowHeight: CGFloat = 24
-    static let faceSize: CGFloat = 20
+    static let faceSize: CGFloat = TranscriberStep.glyph20
     static let faceColumnWidth: CGFloat = 28
     static let labelColumnWidth: CGFloat = 132
     /// Under this width of the player the label gives way to the face alone, because the bars
@@ -185,12 +187,24 @@ enum MeetingSpeakerLaneMetrics {
     /// player takes the width the page leaves it.
     static let compactWidth: CGFloat = 480
     static let trackHeight: CGFloat = 12
-    static let barInset: CGFloat = 2
-    static let trackCorner: CGFloat = 4
-    static let barCorner: CGFloat = 2
+    static let barInset: CGFloat = TranscriberStep.space2
+    static let trackCorner: CGFloat = TranscriberStep.corner4
+    static let barCorner: CGFloat = TranscriberStep.corner4 / 2
     static let minimumBarWidth: CGFloat = 2
     static let cursorHeadWidth: CGFloat = 8
     static let cursorHeadHeight: CGFloat = 5
+
+    /// The label room in plain points for a words column start: the face column and one gap on
+    /// each side of the label stand before the bars.
+    static func labelColumnWidth(wordsColumn: CGFloat) -> CGFloat {
+        max(0, wordsColumn - faceColumnWidth - 2 * TranscriberStep.space8)
+    }
+
+    /// Where the bars start in plain points, the words column itself.
+    static func barsOffset(wordsColumn: CGFloat) -> CGFloat {
+        faceColumnWidth + 2 * TranscriberStep.space8 + labelColumnWidth(wordsColumn: wordsColumn)
+    }
+
     /// How many lanes stand in the player at once. More lanes scroll inside the player, so the
     /// words keep the rest of the page.
     static let visibleRows = 5
@@ -211,6 +225,7 @@ struct MeetingSpeakerLanesView: View {
     let displayName: (String) -> String
     let onSeek: (TimeInterval) -> Void
     let onPickSpeaker: (String) -> Void
+    var wordsColumn: CGFloat = MeetingTranscriptPlayerMetrics.wordsColumn
 
     @FocusState private var focusedLabel: String?
 
@@ -223,7 +238,7 @@ struct MeetingSpeakerLanesView: View {
             * CGFloat(min(max(lanes.count, 1), MeetingSpeakerLaneMetrics.visibleRows))
         return GeometryReader { proxy in
             let compact = proxy.size.width < rem(MeetingSpeakerLaneMetrics.compactWidth)
-            let labelWidth = compact ? 0 : rem(MeetingSpeakerLaneMetrics.labelColumnWidth)
+            let labelWidth = compact ? 0 : rem(MeetingSpeakerLaneMetrics.labelColumnWidth(wordsColumn: wordsColumn))
             let barsX = rem(MeetingSpeakerLaneMetrics.faceColumnWidth)
                 + TranscriberTheme.spacing8 + labelWidth + TranscriberTheme.spacing8
             let rowHeight = rem(MeetingSpeakerLaneMetrics.rowHeight)
@@ -302,7 +317,7 @@ struct MeetingSpeakerLanesView: View {
                     HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
                         Text(name)
                             .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptSpeakerNameSize,
-                                                        weight: isActive ? .semibold : .regular))
+                                                        weight: .medium))
                             .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
                             .lineLimit(1)
                             .truncationMode(.tail)
@@ -319,6 +334,7 @@ struct MeetingSpeakerLanesView: View {
             }
             .frame(height: rowHeight, alignment: .leading)
             .contentShape(Rectangle())
+            .modifier(SidebarRowFeedback(isSelected: false))
         }
         .buttonStyle(.plain)
         .focused($focusedLabel, equals: lane.label)

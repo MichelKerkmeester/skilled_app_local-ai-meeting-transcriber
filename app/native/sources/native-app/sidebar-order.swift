@@ -273,8 +273,8 @@ enum SidebarRowAccessory: Equatable {
 /// size first in a horizontal fit and drops the capsule to its indicator before the label could
 /// wrap or truncate.
 enum SidebarUpdateRowLogic {
-    static let iconColumnWidth: CGFloat = 20
-    static let rowGap: CGFloat = 8
+    static let iconColumnWidth: CGFloat = TranscriberStep.glyph20
+    static let rowGap: CGFloat = TranscriberStep.space8
 
     /// The Accessibility value the row carries while an update is waiting, so the availability is
     /// announced on the Settings row itself.

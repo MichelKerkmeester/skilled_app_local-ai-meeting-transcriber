@@ -33,8 +33,9 @@ struct TranscriberSwitchStyle: ToggleStyle {
     static let trackOnHex = TranscriberTheme.toggleAccentHex
     static let trackOffHex = TranscriberTheme.listBorderHex
     static let knobHex = TranscriberTheme.textPrimaryHex
-    static let compactKnobOffHex = TranscriberTheme.listAshHex
+    static let compactKnobOffHex = TranscriberTheme.textLabelHex
     /// The least hit height of the switch, so its 20 point face never leaves a 24 point target.
+    // token-exempt(stepValue): the least hit height keeps its measured accessibility floor
     static let minimumHitExtent: CGFloat = 24
     /// Opacity of a disabled switch, track and knob together.
     static let disabledOpacity: Double = TranscriberTheme.disabledGraphic
@@ -118,7 +119,7 @@ struct TranscriberSwitchStyle: ToggleStyle {
                 }
                 .overlay(alignment: isOn ? .trailing : .leading) {
                     Circle()
-                        .fill(size == .compact && !isOn ? TranscriberTheme.listAsh : TranscriberTheme.textPrimary)
+                        .fill(size == .compact && !isOn ? TranscriberTheme.textLabel : TranscriberTheme.textPrimary)
                         .frame(width: rem(metrics.knob), height: rem(metrics.knob))
                         // A hairline of shade keeps the white knob apart from the green track,
                         // as the system knob's own shadow does.

@@ -661,6 +661,9 @@ final class MeetingsListChrome {
     var showErrorRequest = 0
     /// Bumped when the composer opens, so it takes the caret.
     var chatFocusRequest = 0
+    /// True while a dashboard panel edge holds the keyboard, so a page monitor leaves the
+    /// left and right arrows to it.
+    var panelResizeFocused = false
 
     func toggleChatPanel() {
         chatPanelOpen.toggle()
@@ -1704,12 +1707,13 @@ struct FolderSort: Equatable, Hashable, Codable, Sendable {
 
 /// The views of the Meetings page, in switch order. A stored name of another view reads as no pick.
 enum FolderBrowserViewMode: String, CaseIterable, Hashable, Codable, Sendable {
-    case desk, cards
+    case desk, cards, timeline
 
     var label: String {
         switch self {
         case .desk: return "Desk"
         case .cards: return "Cards"
+        case .timeline: return "Timeline"
         }
     }
 
@@ -1717,6 +1721,7 @@ enum FolderBrowserViewMode: String, CaseIterable, Hashable, Codable, Sendable {
         switch self {
         case .desk: return "list.bullet"
         case .cards: return "square.grid.2x2"
+        case .timeline: return "clock"
         }
     }
 
@@ -1725,10 +1730,14 @@ enum FolderBrowserViewMode: String, CaseIterable, Hashable, Codable, Sendable {
         switch self {
         case .desk: return TranscriberShortcut("4", [.control, .command])
         case .cards: return TranscriberShortcut("5", [.control, .command])
+        case .timeline: return TranscriberShortcut("6", [.control, .command])
         }
     }
 
-    var toggled: FolderBrowserViewMode { self == .desk ? .cards : .desk }
+    var toggled: FolderBrowserViewMode {
+        let all = Self.allCases
+        return all[(all.firstIndex(of: self).map { $0 + 1 } ?? 0) % all.count]
+    }
 }
 
 /// The semantic zoom of a folder tile, picked from the unzoomed width so text never drops below
@@ -2532,6 +2541,14 @@ struct MeetingsFolderBrowserRenderState: Equatable {
     var query: String?
     /// A folder shown in its name field.
     var renaming: Int64?
+    /// The width in unzoomed points a held Desk list edge stands at, or nil while it stands free.
+    var previewDeskListWidth: CGFloat? = nil
+    /// The width in unzoomed points a held preview edge stands at, shared by the Timeline pane
+    /// and the Folders preview, or nil while it stands free.
+    var previewPaneWidth: CGFloat? = nil
+    /// The height from the top of a held edge where the pointer stands in a picture, in
+    /// unzoomed points, or nil while no edge stands held in the picture.
+    var previewHeldY: CGFloat? = nil
 }
 
 private struct MeetingsFolderBrowserRenderKey: EnvironmentKey {
@@ -2663,24 +2680,26 @@ struct MeetingsPaneWidths: Equatable {
         + TranscriberPageGrid.mainListMinimum
 
     static func resolve(pane: CGFloat) -> MeetingsPaneWidths {
+        let base: MeetingsPaneWidths
         if MeetingsCompactRailLogic.isCompactWidth(detailWidth: pane, factor: 1) {
             let preview = MeetingsCompactRailLogic.showsPreview(detailWidth: pane, factor: 1)
                 ? MeetingsCompactRailLogic.previewWidth : 0
-            return MeetingsPaneWidths(preview: preview, places: TranscriberBrowserMetrics.ancestor,
+            base = MeetingsPaneWidths(preview: preview, places: TranscriberBrowserMetrics.ancestor,
                                       list: max(pane - preview, 0), isNarrow: true)
-        }
-        if pane < compactStart {
+        } else if pane < compactStart {
             let places = TranscriberBrowserMetrics.tightPlaces
             let preview = min(MeetingsCompactRailLogic.previewWidth, pane - places - TranscriberBrowserMetrics.tightList)
-            return MeetingsPaneWidths(preview: preview, places: places, list: pane - preview - places, isNarrow: false)
+            base = MeetingsPaneWidths(preview: preview, places: places, list: pane - preview - places, isNarrow: false)
+        } else {
+            let isWide = pane >= wideStart
+            let growth = max(pane - TranscriberPageGrid.previewGrowthStart, 0) * TranscriberPageGrid.previewGrowth
+            let preview = isWide
+                ? min(TranscriberPageGrid.preview + growth.rounded(), TranscriberPageGrid.previewMaximum)
+                : TranscriberPageGrid.previewCompact
+            let places = isWide ? TranscriberBrowserMetrics.places : TranscriberBrowserMetrics.ancestor
+            base = MeetingsPaneWidths(preview: preview, places: places, list: pane - preview - places, isNarrow: false)
         }
-        let isWide = pane >= wideStart
-        let growth = max(pane - TranscriberPageGrid.previewGrowthStart, 0) * TranscriberPageGrid.previewGrowth
-        let preview = isWide
-            ? min(TranscriberPageGrid.preview + growth.rounded(), TranscriberPageGrid.previewMaximum)
-            : TranscriberPageGrid.previewCompact
-        let places = isWide ? TranscriberBrowserMetrics.places : TranscriberBrowserMetrics.ancestor
-        return MeetingsPaneWidths(preview: preview, places: places, list: pane - preview - places, isNarrow: false)
+        return base
     }
 }
 
@@ -2779,7 +2798,7 @@ struct MeetingsCappedLabel: Layout {
 /// zoom when it reads a length.
 enum MeetingsDetailPaneMetrics {
     static var paneHorizontalInset: CGFloat { rem(18) }
-    static var factRowSpacing: CGFloat { rem(10) }
+    static var factRowSpacing: CGFloat { rem(TranscriberStep.space10) }
     /// A pane under this width uses the narrow label column.
     static var narrowPane: CGFloat { rem(250) }
     static var narrowFactLabel: CGFloat { rem(56) }
@@ -3019,17 +3038,18 @@ final class TodayOverviewMemory {
 }
 
 // MARK: - 13. PRISTINE EMPTY LIBRARY
-/// The pristine Meetings library: no meetings, no query and no filter, so the results and the
-/// preview merge into one pane beside the folder column while the saved view preference stays
-/// untouched for the first meeting.
+/// The pristine Meetings library: no meetings or folders, no query and no filter, so the results
+/// and the preview merge into one pane while the saved view preference stays untouched for the
+/// first meeting. A folder ends the pristine state, so the Folders page that names a new folder
+/// can stand in its place.
 enum MeetingsEmptyLibraryLogic {
     static let title = "No meetings yet"
     static let detail = "Record a meeting or use an audio file."
     static let clearFiltersTitle = "Clear filters"
 
-    static func isPristine(totalMeetingCount: Int, hasPreset: Bool, query: String,
+    static func isPristine(totalMeetingCount: Int, hasFolders: Bool, hasPreset: Bool, query: String,
                            hasOriginFilter: Bool, hasPersonFilter: Bool, filterIsAll: Bool) -> Bool {
-        totalMeetingCount == 0 && !hasPreset
+        totalMeetingCount == 0 && !hasFolders && !hasPreset
             && query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && !hasOriginFilter && !hasPersonFilter && filterIsAll
     }

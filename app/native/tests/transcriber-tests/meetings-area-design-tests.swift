@@ -337,7 +337,7 @@ struct MeetingsAreaDesignTests {
 
     @Test func folderActionSeparatesCreationFromView() {
         let viewTitles = FolderBrowserViewMode.allCases.map(\.label)
-        #expect(viewTitles == ["Desk", "Cards", "Icons", "List", "Columns"])
+        #expect(viewTitles == ["Desk", "Cards", "Timeline"])
         #expect(!viewTitles.contains("New folder"))
         let source = try? Self.source("app/native/sources/native-app/meetings-view.swift")
         #expect(source?.contains("TranscriberActionSection(id: \"new\", title: \"New\"") == true)
@@ -431,7 +431,9 @@ struct MeetingsAreaDesignTests {
         #expect(components.contains(".transcriberScopeChip()"))
         #expect(components.contains("TranscriberTheme.captionMedium()"))
         let view = try Self.source("app/native/sources/native-app/meetings-view.swift")
-        #expect(view.contains("showsChip: true"))
+        // In Meetings the chosen range stands in the bar as a chip with its cross, in the
+        // face of the controls beside it. The feed keeps the statline capsule.
+        #expect(view.contains("MeetingsFilterChip(title: selectedFilter.label)"))
         let feed = try Self.source("app/native/sources/native-app/activity-feed-view.swift")
         #expect(!feed.contains("showsChip"))
     }
@@ -505,11 +507,12 @@ struct MeetingsAreaDesignTests {
             #expect(!text.contains("PrivacyStatlineControl"))
             #expect(!text.contains("PrivacyStatlineNote"))
         }
-        for file in ["activity-feed-view.swift", "dictations-view.swift"] {
-            let text = try Self.source("app/native/sources/native-app/\(file)")
-            #expect(text.contains("TranscriberStatsLine("))
-        }
-        // The figures stand on Activity, Dictations and Insights. The list keeps Privacy and the dates.
+        let feed = try Self.source("app/native/sources/native-app/activity-feed-view.swift")
+        #expect(feed.contains("TranscriberStatsLine("))
+        // Dictations counts each day in its headings, so no figures line stands on that page.
+        let dictations = try Self.source("app/native/sources/native-app/dictations-view.swift")
+        #expect(!dictations.contains("TranscriberStatsLine("))
+        // The figures stand on Activity and Insights. The list keeps Privacy and the dates.
         #expect(try !Self.source("app/native/sources/native-app/meetings-view.swift").contains("TranscriberStatsLine("))
         for file in ["meetings-view.swift", "activity-feed-view.swift"] {
             let text = try Self.source("app/native/sources/native-app/\(file)")
@@ -517,7 +520,7 @@ struct MeetingsAreaDesignTests {
             #expect(text.contains("TranscriberPrivacyNote()"))
             // The list is drawn after the row with Privacy and would cover the open explanation.
             #expect(text.contains(file == "meetings-view.swift"
-                ? "// The explanation of Privacy lies over the list.\n            .zIndex(1)" : "headerLine.zIndex(1)"))
+                ? "// The explanation of Privacy lies over the list.\n            .zIndex(TranscriberLayer.raised.zIndex)" : "headerLine.zIndex(TranscriberLayer.raised.zIndex)"))
         }
         #expect(TranscriberMatchCount.accessory(2) == .column("2 matches", .matchCount))
         #expect(TranscriberMatchCount.accessory(0) == nil)
@@ -1107,18 +1110,20 @@ extension MeetingsAreaDesignTests {
     @Test("The band and list that scroll as one page end in the fade and More below of the lists")
     func thePageThatScrollsAsOneCarriesTheCue() throws {
         let source = try Self.source("app/native/sources/native-app/meetings-view.swift")
-        let start = try #require(source.range(of: "private func todayAndList("))
-        let end = try #require(source.range(of: "private func browserList(", range: start.upperBound..<source.endIndex))
+        let start = try #require(source.range(of: "func todayAndList("))
+        let end = try #require(source.range(of: "func browserList(", range: start.upperBound..<source.endIndex))
         let page = source[start.lowerBound..<end.lowerBound]
         #expect(page.contains("SidebarFadingScroll(surface: TranscriberTheme.backgroundBase,"))
         #expect(!page.contains("ScrollView(.vertical)"))
     }
 
     /// 620 points is the page of a 1225 window at 150 percent. The row is measured at 100 percent,
-    /// where every part of it scales alike.
+    /// where every part of it scales alike. Cards carry the faces a Desk row at this width folds
+    /// away, and the sort stands in the Filter panel, so both filters are set the way a person
+    /// sets them there.
     @Test("A person and a date filter leave the sort its name on a 620 point page")
     func theSortKeepsItsNameBesideBothFilters() async throws {
-        let page = try MeetingsListPage(width: rem(620))
+        let page = try MeetingsListPage(width: rem(620), view: .cards)
         defer { page.close() }
         try page.store.attachMeetingParticipant(meetingID: page.ids[0], participant: MeetingParticipantDraft(
             participantIdentifier: "email:avery.quinn@example.com", displayName: "Avery Quinn",
@@ -1130,32 +1135,42 @@ extension MeetingsAreaDesignTests {
             TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == avatar }, in: page.probe.window)
         })
         #expect(await page.reaches { TranscriberMenuPanelHost.shared.run(actionID: "with") })
-        #expect(await page.reaches { page.probe.node(label: "Remove filter for Avery Quinn") != nil })
+        #expect(await page.reaches { page.probe.node(label: "Remove filter Avery Quinn") != nil })
         #expect(await page.reaches {
-            TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == "statline.date-range" }, in: page.probe.window)
+            TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == "meetings.filter" }, in: page.probe.window)
         })
+        #expect(await page.reaches { TranscriberMenuPanelHost.shared.run(actionID: "range") })
         #expect(await page.reaches {
-            TranscriberMenuPanelHost.shared.run(actionID: "date-\(MeetingBrowserFilter.lastWeek)")
+            TranscriberMenuPanelHost.shared.run(actionID: "range-\(MeetingBrowserFilter.lastWeek.label)")
+        })
+        #expect(await page.reaches { page.probe.node(label: "Remove filter Last week") != nil })
+        #expect(await page.reaches {
+            TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == "meetings.filter" }, in: page.probe.window)
         })
         await page.probe.settle(20)
-        // The glyph alone is as wide as it is high and a little more. The word and its arrow are not.
-        let sort = TranscriberSortChip.announcement(title: "Last meeting", ascending: false)
-        let chip = try #require(page.probe.node(label: sort))
-        #expect(chip.frame.width > rem(90), "the sort chip is \(chip.frame.width) points wide")
+        // The chosen sort is read with its whole name and its mark, beside both filter chips.
+        let panel = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
+        let sort = try #require(RenderedAccessibilityNode.all(panel).first { $0.label == "Last meeting" })
+        #expect(sort.value == "✓")
+        TranscriberMenuPanelHost.shared.close(notify: false)
     }
 
-    /// 1028 and 543 points are the pages of windows of 1225 and 740.
+    /// 1028 and 543 points are the pages of windows of 1225 and 740. Move stands in the
+    /// action bar at every width and Ask stands in the Actions panel, so neither shows
+    /// twice and neither is missing: the bar carries Move alone, no page action row
+    /// repeats either one, and the page offers Ask once.
     @Test(arguments: [CGFloat(1028), 543]) func moveAndAskShowOnce(width: CGFloat) async throws {
         let page = try MeetingsListPage(width: width)
         defer { page.close() }
         await page.chooseFirstRow()
         #expect(await page.reaches { page.chrome.bar?.primaryLabel == "Open meeting" })
         let bar = try #require(page.chrome.bar)
-        let isWide = width > 760
-        #expect(page.helped(moveHelp) == (isWide ? 1 : 0))
-        #expect(page.helped(askHelp) == (isWide ? 1 : 0))
-        #expect(bar.secondaryLabel == (isWide ? nil : "Move"))
-        #expect(bar.showsAsk == !isWide)
+        #expect(page.helped(moveHelp) == 0)
+        #expect(page.helped(askHelp) == 0)
+        #expect(bar.secondaryLabel == "Move")
+        #expect(!bar.showsAsk)
+        let source = try Self.source("app/native/sources/native-app/meetings-view.swift")
+        #expect(source.components(separatedBy: "MeetingsActivityActions.ask(scope: .meetings)").count == 2)
         #expect(await page.key(.shortcut(MeetingsBottomEdge.moveShortcut)))
         #expect(await page.reaches { page.shows("Move to folder") })
     }
@@ -1182,11 +1197,11 @@ extension MeetingsAreaDesignTests {
         #expect(await page.reaches { page.sheetText.contains { $0.contains("Find participants") } })
     }
 
-    /// Ask on the page, its row in Command-K and Command-J open one chat. The chat is a window, so
-    /// this reads the source and opens none.
+    /// Ask on the page, its row in Command-K and Command-J open one chat. The chat opens
+    /// apart from the page, so this reads the source and opens none.
     @Test func askAndItsKeyOpenOneChat() async throws {
         let source = try Self.source("app/native/sources/native-app/meetings-view.swift")
-        let start = try #require(source.range(of: "TranscriberPageAction(id: \"ask\""))
+        let start = try #require(source.range(of: "MeetingsActivityActions.ask(scope: .meetings)"))
         let action = source[start.lowerBound...].prefix(500)
         #expect(action.contains("controller.showMeetingChatWindow()") && !action.contains("toggleChatPanel"))
         #expect(source.contains("if shortcut == MeetingsBottomEdge.askShortcut { controller.showMeetingChatWindow(); return true }"))
@@ -1231,8 +1246,10 @@ extension MeetingsAreaDesignTests {
         #expect(await page.reaches { page.shows(MeetingsListPage.titles[0]) })
     }
 
+    /// A card names the folder that holds the meeting, by that folder alone. The path
+    /// through its parents stands where a preview or a search result names the folder.
     @Test func aRowOfTheOpenFolderNamesThatFolderAlone() async throws {
-        let page = try MeetingsListPage(width: 543)
+        let page = try MeetingsListPage(width: 543, view: .cards)
         defer { page.close() }
         let parent = try #require(page.controller.createFolder(name: "Client projects"))
         let child = try #require(page.controller.createSubfolder(name: "Workshops", parentID: parent))
@@ -1241,9 +1258,11 @@ extension MeetingsAreaDesignTests {
         page.controller.openFolderBrowser(.folder(child))
         #expect(await page.reaches { page.row(title)?.label?.contains("Workshops") == true })
         #expect(page.row(title)?.label?.contains("Client projects") == false)
-        // Outside the folder the narrow page has no folder column, so the row names the path.
         page.controller.openFolderBrowser(.all)
-        #expect(await page.reaches { page.row(title)?.label?.contains("Client projects / Workshops") == true })
+        #expect(await page.reaches { page.row(title)?.label?.contains("Workshops") == true })
+        #expect(page.row(title)?.label?.contains("Client projects") == false)
+        #expect(MeetingsListLogic.folderPath(child, folders: page.controller.appState.folders)
+                == "Client projects / Workshops")
     }
 
     @Test func aNarrowSearchWithoutAMatchSaysSo() async throws {
@@ -1265,17 +1284,26 @@ extension MeetingsAreaDesignTests {
         #expect(page.count("Clear search") >= 1)
     }
 
+    /// Privacy stands in the bar while it is on, with its note under the bar. The date
+    /// range stands in the Filter panel the bar opens, at every width.
     @Test(arguments: [CGFloat(1028), 760, 520]) func privacyAndDatesStandInTheSearchRow(width: CGFloat) async throws {
         let page = try MeetingsListPage(width: width) { $0.appState.privateMode = true }
         defer { page.close() }
         await page.chooseFirstRow()
         #expect(page.shows("Privacy mode"))
-        #expect(page.shows("Date range"))
         // While Privacy is on the row stands its note; the full explanation hangs on the switch
         // as its help and shows on hover and keyboard focus, which the copy test pins.
         #expect(page.shows(TranscriberPrivacyLogic.note))
         #expect(page.probe.nodes.contains { ($0.help ?? "").contains(TranscriberPrivacyLogic.explanation) })
         #expect(!page.shows("avg WPM") && !page.shows("words dictated"))
+        await page.show()
+        #expect(await page.reaches {
+            TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == "meetings.filter" }, in: page.probe.window)
+        })
+        await page.probe.settle(12)
+        let panel = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
+        #expect(RenderedAccessibilityNode.all(panel).contains { $0.label == "Date range" })
+        TranscriberMenuPanelHost.shared.close(notify: false)
     }
 
     /// A pane of 760 points leaves the list 320, and 1028 leaves it 416. In a list under 400
@@ -1335,12 +1363,20 @@ extension TranscriberZoomGlobalTests {
     func meetingsPageAtDoubleSize() async throws {
         setGlobalZoom(.percent200)
         defer { setGlobalZoom(.actualSize) }
-        let page = try MeetingsListPage(width: 1028)
+        let page = try MeetingsListPage(width: 1028) { $0.appState.privateMode = true }
         defer { page.close() }
         await page.chooseFirstRow()
-        #expect(page.shows("Privacy mode") && page.shows("Date range"))
+        #expect(page.shows("Privacy mode"))
         #expect(page.chrome.bar?.secondaryLabel == "Move")
         #expect(await page.key(.moveDown))
         #expect(await page.reaches { page.selectedRow == MeetingsListPage.titles[1] })
+        await page.show()
+        #expect(await page.reaches {
+            TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == "meetings.filter" }, in: page.probe.window)
+        })
+        await page.probe.settle(12)
+        let panel = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
+        #expect(RenderedAccessibilityNode.all(panel).contains { $0.label == "Date range" })
+        TranscriberMenuPanelHost.shared.close(notify: false)
     }
 }

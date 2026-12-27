@@ -63,7 +63,8 @@ struct DesignSystemConventionTests {
         // scan adds the named lengths that hold a scaled value, see `ScaledNames`. An avatar takes
         // plain points and scales them itself.
         Rule(name: "doubleScale", pattern: #"(\brem\([^)]*|\bfont\(size: *[^),]*)TranscriberTheme\.(spacing|corner|glyph|control|focusRing|page)|\bTranscriberAvatar\([^)]*size: *rem\("#),
-        Rule(name: "focusRing", pattern: #"\.(strokeBorder|stroke)\(TranscriberTheme\.accentText\b"#, skips: ["design-system/atoms/focus-ring.swift"]),
+        // The drop outline owns its accent stroke in drag-feedback, as the focus ring owns its ring.
+        Rule(name: "focusRing", pattern: #"\.(strokeBorder|stroke)\(TranscriberTheme\.accentText\b"#, skips: ["design-system/atoms/focus-ring.swift", "design-system/molecules/drag-feedback.swift"]),
         // Glows inside the overlay artwork are drawing, not elevation.
         Rule(name: "shadow", pattern: #"\.shadow\("#, skips: ["overlay-artwork/"]),
         Rule(name: "duration", pattern: #"\.(ease[A-Za-z]+|linear|spring|smooth|snappy|bouncy)\([^)]*\b(duration|response): *[0-9]"#, skips: ["overlay-artwork/"]),
@@ -274,46 +275,35 @@ struct DesignSystemConventionTests {
     /// Chromeless `.buttonStyle(.plain)` sites stay only where the control draws its own pointer and
     /// focus behaviour. Every entry names a durable reason.
     static let allowlist: [AllowlistEntry] = [
-        AllowlistEntry(rule: "plain", file: "chat-popover-chrome.swift", reason: "chromeless hit area inside custom chat chrome"),
-        AllowlistEntry(rule: "plain", file: "chat-settings-inspector.swift", reason: "chromeless hit area inside custom chat chrome"),
+        AllowlistEntry(rule: "plain", file: "chat-settings-inspector.swift", reason: "chromeless hit area on the meeting scope field that draws its own menu field label"),
         AllowlistEntry(rule: "plain", file: "claude-logo-shape.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
-        AllowlistEntry(rule: "plain", file: "dictionary-browser-views.swift", reason: "chromeless hit area inside a custom table or row cell"),
-        AllowlistEntry(rule: "plain", file: "dictionary-view.swift", reason: "chromeless hit area on a custom row or picker cell"),
-        AllowlistEntry(rule: "plain", file: "dictionary-review-view.swift", reason: "chromeless hit area on a custom queue row cell"),
-        AllowlistEntry(rule: "plain", file: "failed-dictations-view.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
-        AllowlistEntry(rule: "plain", file: "feature-tour-view.swift", reason: "chromeless hit area on a custom page control"),
+        AllowlistEntry(rule: "plain", file: "design-system/molecules/choice-chip.swift", reason: "chromeless hit area on a custom capsule chip that draws its own hover fill, chosen fill and focus ring"),
+        AllowlistEntry(rule: "plain", file: "dictionary-browser-views.swift", reason: "chromeless hit areas on the tag remove button and the tag add row that draw their own glyph and text"),
+        AllowlistEntry(rule: "plain", file: "dictionary-view.swift", reason: "chromeless hit area on the column sort header that draws its own label and direction mark"),
+        AllowlistEntry(rule: "plain", file: "dictionary-review-view.swift", reason: "chromeless hit area on a custom queue row that draws its own selection and hover plate and focus ring"),
         AllowlistEntry(rule: "plain", file: "iphone-bridge-card.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "live-transcript-view.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
-        AllowlistEntry(rule: "plain", file: "local-storage-usage-view.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
-        AllowlistEntry(rule: "plain", file: "meeting-chat-view.swift", reason: "chromeless hit area inside custom chat chrome"),
-        AllowlistEntry(rule: "plain", file: "meeting-notes-view.swift", reason: "chromeless hit area on a custom row or picker cell"),
-        AllowlistEntry(rule: "plain", file: "meeting-participants-view.swift", reason: "chromeless hit area on a custom row or picker cell"),
-        AllowlistEntry(rule: "plain", file: "meeting-screen-source-picker.swift", reason: "chromeless hit area on a custom row or picker cell"),
-        AllowlistEntry(rule: "plain", file: "meeting-speaker-assignment-view.swift", reason: "chromeless hit area on a custom row or picker cell"),
-        AllowlistEntry(rule: "plain", file: "meeting-templates-manager-view.swift", reason: "chromeless hit area on a custom row or picker cell"),
-        AllowlistEntry(rule: "plain", file: "meeting-templates-view.swift", reason: "chromeless hit area on a custom row or picker cell"),
-        AllowlistEntry(rule: "plain", file: "design-system/organisms/date-field.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
+        AllowlistEntry(rule: "plain", file: "local-storage-usage-view.swift", reason: "chromeless hit areas on the usage disclosure row and the models disclosure button that draw their own text and caret"),
+        AllowlistEntry(rule: "plain", file: "meeting-notes-view.swift", reason: "chromeless hit area on the task tick box that draws its own tick face"),
+        AllowlistEntry(rule: "plain", file: "meeting-speaker-assignment-view.swift", reason: "chromeless hit area on the speaker chip that draws its own fill and hover state"),
+        AllowlistEntry(rule: "plain", file: "meeting-speaker-lanes.swift", reason: "chromeless hit area on a custom lane row that draws its own hover fill and focus ring"),
+        AllowlistEntry(rule: "plain", file: "models-view.swift", reason: "chromeless hit areas on custom job rows that draw their own hover fill, selection plate and focus ring"),
+        AllowlistEntry(rule: "plain", file: "design-system/organisms/date-field.swift", reason: "chromeless hit areas on the month chevrons and day cells that draw their own glyphs and day marks"),
         AllowlistEntry(rule: "plain", file: "design-system/molecules/form-parts.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
-        AllowlistEntry(rule: "plain", file: "design-system/molecules/attachment.swift", reason: "chromeless hit area on the remove button that draws its own glyph"),
-        AllowlistEntry(rule: "plain", file: "design-system/molecules/attachment-preview.swift", reason: "chromeless hit area on the remove button that draws its own glyph"),
         AllowlistEntry(rule: "plain", file: "design-system/molecules/disclosure.swift", reason: "chromeless hit area on the disclosure trigger that draws its own chevron"),
-        AllowlistEntry(rule: "plain", file: "design-system/molecules/source-passage.swift", reason: "chromeless hit area on the passage row that draws its own surface and edge"),
         AllowlistEntry(rule: "plain", file: "design-system/organisms/person-card.swift", reason: "chromeless hit area on the person card trigger that draws its own ring"),
         AllowlistEntry(rule: "plain", file: "design-system/molecules/search-bar.swift", reason: "chromeless hit area on the search clear button that draws its own hover glyph"),
         AllowlistEntry(rule: "plain", file: "design-system/molecules/section-header.swift", reason: "chromeless hit area on the disclosure header that draws its own chevron"),
-        AllowlistEntry(rule: "plain", file: "design-system/molecules/segmented-control.swift", reason: "chromeless hit area on a custom segmented control that draws its own track and indicator"),
-        AllowlistEntry(rule: "plain", file: "design-system/organisms/side-panel.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
+        AllowlistEntry(rule: "plain", file: "design-system/molecules/setup-steps.swift", reason: "chromeless hit area on a custom checklist row that draws its own hover fill and focus ring"),
+        AllowlistEntry(rule: "plain", file: "design-system/organisms/side-panel.swift", reason: "chromeless hit area on the panel close button that draws its own glyph"),
         AllowlistEntry(rule: "plain", file: "design-system/organisms/recording-indicator-picker.swift", reason: "chromeless hit area on a custom radio row that draws its own selection and focus"),
-        AllowlistEntry(rule: "plain", file: "design-system/organisms/meetings-folder-browser.swift", reason: "chromeless hit area inside a custom table or row cell"),
+        AllowlistEntry(rule: "plain", file: "design-system/organisms/meetings-folder-browser.swift", reason: "chromeless hit area on the latest meeting row that draws its own date and state word"),
         AllowlistEntry(rule: "plain", file: "design-system/organisms/action-panel.swift", reason: "chromeless hit area inside the shared action panel rows and tip"),
         AllowlistEntry(rule: "plain", file: "design-system/organisms/editable-table.swift", reason: "chromeless hit area inside a custom table or row cell"),
-        AllowlistEntry(rule: "plain", file: "meetings-view.swift", reason: "chromeless hit area on the removable person filter chip"),
-        AllowlistEntry(rule: "plain", file: "onboarding-view.swift", reason: "chromeless hit area on a selectable card that draws its own chrome"),
-        AllowlistEntry(rule: "plain", file: "people-table.swift", reason: "chromeless hit area inside a custom table or row cell"),
-        AllowlistEntry(rule: "plain", file: "search-results-view.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
-        AllowlistEntry(rule: "plain", file: "settings-page.swift", reason: "chromeless hit area on a custom page control"),
+        AllowlistEntry(rule: "plain", file: "person-card-view.swift", reason: "chromeless hit areas on custom meeting rows that draw their own hover fill and focus ring"),
+        AllowlistEntry(rule: "plain", file: "search-results-view.swift", reason: "chromeless hit areas on the clear search text and the scope tab that draw their own text and selection fill"),
         AllowlistEntry(rule: "plain", file: "shortcuts-view.swift", reason: "chromeless hit area on a custom row or picker cell"),
-        AllowlistEntry(rule: "plain", file: "transcript-bubble.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
+        AllowlistEntry(rule: "plain", file: "transcript-bubble.swift", reason: "chromeless hit area on the copy icon button that shows and hides with its message"),
     ]
 
     // MARK: - Look-alike recipes
@@ -885,7 +875,7 @@ struct DesignSystemConventionTests {
         #expect(counts["plain"]?["design-system/organisms/editable-table.swift"] == 3)
         #expect((counts["spacing"]?["design-system/organisms/editable-table.swift"] ?? 0) == 0)
         #expect(baseline["plain"]?["design-system/organisms/editable-table.swift"] == 3)
-        #expect(baseline["plain"]?["design-system/organisms/date-field.swift"] == 4)
+        #expect(baseline["plain"]?["design-system/organisms/date-field.swift"] == 3)
         #expect(!sources.keys.contains { $0.hasPrefix("design-system/tokens/") })
         #expect(!sources.keys.contains("design-system/components-screen.swift"))
     }
@@ -1080,8 +1070,8 @@ struct DesignSystemConventionTests {
     // MARK: - Widened token rules
 
     /// The rules of the widened scan. Every drawing file is read by these rules, also the
-    /// floating surfaces. The baseline rows for them are written once the last page join
-    /// stands, so until then this scan reports its counts and excuses nothing by a row.
+    /// floating surfaces. Their baseline rows stand in the baseline file, so a count may
+    /// fall from its row but never rise above it.
     static let tokenRuleNames: [String] = [
         "hex", "systemColor", "strokeWidth", "alpha", "localOpacity", "motion",
         "fontCall", "layer", "layerShadow", "stepValue", "deadToken", "deprecated",
@@ -1106,7 +1096,7 @@ struct DesignSystemConventionTests {
     private static let tokenSystemFontPattern = regex(#"\bNSFont\.(?:systemFont|boldSystemFont|monospacedSystemFont|monospacedDigitSystemFont)\b"#)
     private static let tokenFontSizePattern = regex(#"\b(?:font|nativeFont|unscaledFont)\(size:\s*([0-9]+(?:\.[0-9]+)?)(?:\s*,\s*weight:\s*\.(\w+))?(?:\s*,\s*design:\s*\.(\w+))?"#)
     private static let tokenLayerZPattern = regex(#"\.zIndex\(\s*-?[0-9]"#)
-    private static let tokenLayerLevelPattern = regex(#"\.level\s*=\s*(?!TranscriberWindowLevel)"#)
+    private static let tokenLayerLevelPattern = regex(#"\.level\s*=\s*(?!\s*TranscriberWindowLevel)"#)
     private static let tokenLayerShadowPattern = regex(#"\bshadow(?:Radius|Offset|Opacity|Color)\b"#)
     private static let tokenStepStoredPattern = regex(#"(?:let|var)\s+(\w+)(?:\s*:\s*CGFloat)?\s*=\s*(?:rem\(\s*)?(-?[0-9][0-9_]*(?:\.[0-9]+)?)"#)
     private static let tokenStepComputedPattern = regex(#"\bvar\s+(\w+)\s*:\s*CGFloat\s*\{\s*(?:return\s+)?(?:rem\(\s*)?(-?[0-9][0-9_]*(?:\.[0-9]+)?)"#)
@@ -1414,6 +1404,9 @@ struct DesignSystemConventionTests {
                 print("DESIGN-SYSTEM-TOKEN \(rule) \(file): \(count)")
             }
         }
+        let baseline = try Self.loadBaseline()
+        let findings = Self.baselineViolations(counts, baseline: baseline)
+        #expect(findings.isEmpty, "\(findings.joined(separator: "; "))")
     }
 
     private static let allSourcesCache: Result<[String: String], Error> = Result {

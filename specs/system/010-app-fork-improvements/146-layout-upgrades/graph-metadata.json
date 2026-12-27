@@ -79,14 +79,14 @@
     "entities": [],
     "causal_summary": "The operator wrote on 2026-12-26: \"Start creating phases or multiple phases per request design upgrade\"",
     "created_at": "2026-12-26T06:51:50Z",
-    "last_save_at": "2026-12-26T21:36:43.887Z",
+    "last_save_at": "2026-12-27T04:12:14.586Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:5b502c8f0b2d1ce01ddda4d37b51f55c16568e4bc1900c6c4d87b508000a8548",
+    "source_fingerprint": "sha256:fb2bc975ed711408cf101b38c7a02907ab32608d7755f5aad8f751e6daa46de3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "b003fd8235c2c420646f93ee1d0c2be78853f35889d2f42e7cc2c9f93d95019c"

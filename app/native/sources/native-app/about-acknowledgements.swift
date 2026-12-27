@@ -1057,7 +1057,7 @@ struct AboutNoticesView: View {
                     .padding(.horizontal, TranscriberTheme.spacing24)
                     .padding(.vertical, TranscriberTheme.spacing20)
                     // The jump menu hangs under its button, over the text.
-                    .zIndex(1)
+                    .zIndex(TranscriberLayer.raised.zIndex)
                 TranscriberDivider(tone: .list)
                 notices
                     .overlay {
@@ -1408,10 +1408,10 @@ private extension View {
 /// Local text sizes and insets for the acknowledgements list. The theme applies the window zoom
 /// when it builds a font or reads a length.
 private enum AboutAcknowledgementsMetrics {
-    static let documentBodyFontSize: CGFloat = 12
-    static let noticePathFontSize: CGFloat = 11
+    static let documentBodyFontSize: CGFloat = TranscriberStep.text12
+    static let noticePathFontSize: CGFloat = TranscriberStep.text11
     /// The jump menu's width in unzoomed points, as its board draws it.
     static let jumpPanelWidth: CGFloat = 330
 
-    static var sectionHeadingLeadingInset: CGFloat { rem(2) }
+    static var sectionHeadingLeadingInset: CGFloat { rem(TranscriberStep.space2) }
 }

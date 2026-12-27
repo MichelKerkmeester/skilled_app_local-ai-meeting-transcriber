@@ -35,13 +35,16 @@ enum ChatPageMode: String, CaseIterable, Identifiable {
     }
 }
 
-/// Which surface hosts MeetingChatView: the floating panel in the lower corner or the separate
-/// chat window.
+/// Which surface hosts MeetingChatView: the floating panel in the lower corner, the separate
+/// chat window, the Chat page in the main window, or the column beside a meeting. Every
+/// surface hosts the same conversation through one coordinator.
 enum ChatPresentationSurface: Equatable {
     case panel
     case window
     /// The Chat page in the main window, hosting the same conversation as the panel and window.
     case page
+    /// The column at the right of a meeting page, reading the page's message parts at its width.
+    case docked
 }
 
 // MARK: - 2. WINDOW FRAME STORE
@@ -129,12 +132,47 @@ struct ChatWindowContent: View {
     let model: ChatWindowModel
     var onClose: () -> Void
     var onToggle: () -> Void
+    /// The history width a pull stands at, in unzoomed points, until the release stores it.
+    @State private var historyWidthPreview: CGFloat? = nil
+    /// True while the history edge holds the keyboard, so the window monitor leaves the side arrows to it.
+    @State private var historyResizeFocused = false
+
+    private var chosenHistoryWidth: CGFloat? {
+        historyWidthPreview
+            ?? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.chatHistory)
+    }
+
+    /// The history column's trailing edge in the chat window. A pull previews the column and
+    /// the conversation beside it and the release stores the width in unzoomed points.
+    private func chatWindowHistoryDivider(window: CGFloat) -> some View {
+        let store = TranscriberPanelWidthStore.live
+        let factor = ChatPopoverMetrics.live.scale
+        return TranscriberPanelWidthDivider(
+            value: ChatPopoverMetrics.live.historyWidth(window: window, chosenWidth: chosenHistoryWidth),
+            minimum: rem(ChatPopoverMetrics.minimumHistoryWidth),
+            maximum: rem(ChatPopoverMetrics.maximumHistoryWidth),
+            standard: ChatPopoverMetrics.live.historyWidth(window: window),
+            label: "Chat history width",
+            onPreview: { drawn in
+                historyWidthPreview = drawn.map { factor > 0 ? $0 / factor : $0 }
+            },
+            onCommit: { drawn in
+                if factor > 0 { store.setWidth(drawn / factor, panel: TranscriberPanelWidthID.chatHistory) }
+                historyWidthPreview = nil
+            },
+            onReset: {
+                store.clear(panel: TranscriberPanelWidthID.chatHistory)
+                historyWidthPreview = nil
+            },
+            onFocusChange: { historyResizeFocused = $0 })
+            .offset(x: rem(TranscriberPaneDividerMetrics.verticalEdgeWidth) / 2)
+    }
 
     var body: some View {
         let coordinator = controller.meetingChatCoordinator
         let metrics = ChatPopoverMetrics.live
         GeometryReader { proxy in
-            let overlayHidesHistory = metrics.overlayHidesHistory(surface: .window, width: proxy.size.width, inspectorOpen: model.inspectorIsOpen)
+            let overlayHidesHistory = metrics.overlayHidesHistory(surface: .window, width: proxy.size.width, inspectorOpen: model.inspectorIsOpen, chosenHistoryWidth: chosenHistoryWidth)
             HStack(spacing: 0) {
                 if model.drawsSidebar && !overlayHidesHistory {
                     ChatHistorySidebar(
@@ -146,7 +184,13 @@ struct ChatWindowContent: View {
                         onOpenChat: { model.mode = .chat },
                         onToggleWindow: onToggle
                     )
-                    .frame(width: metrics.historyWidth(window: proxy.size.width))
+                    .frame(width: metrics.historyWidth(window: proxy.size.width, chosenWidth: chosenHistoryWidth))
+                    .overlay(alignment: .trailing) {
+                        chatWindowHistoryDivider(window: proxy.size.width)
+                    }
+                    // The edge stands half over the conversation, so the history draws over it
+                    // and the whole edge stays grabbable.
+                    .zIndex(TranscriberLayer.raised.zIndex)
                     Rectangle()
                         .fill(TranscriberTheme.listHairline)
                         .frame(width: TranscriberTheme.hairline)
@@ -198,6 +242,9 @@ struct ChatWindowContent: View {
             TranscriberItemContextMenuPresenter()
         }
         .transcriberKeyMonitor(isActive: true, editorShortcuts: [ChatPopoverKeys.find, ChatPopoverKeys.toggleWindow]) { command, _ in
+            if historyResizeFocused, command == .shortcut(.leftArrow) || command == .shortcut(.rightArrow) {
+                return false
+            }
             if TranscriberContextMenuCoordinator.isAnyOpen { return false }
             if command == .escape {
                 switch model.escapeAction(isAnswering: coordinator.isBusy) {
@@ -300,7 +347,7 @@ final class ChatWindowController: NSObject, NSWindowDelegate {
         window.titlebarSeparatorStyle = .none
         window.titleVisibility = .hidden
         window.isMovableByWindowBackground = true
-        window.level = .floating
+        window.level = TranscriberWindowLevel.floating.level
         window.hidesOnDeactivate = true
         window.collectionBehavior = [.fullScreenNone]
         window.backgroundColor = TranscriberTheme.backgroundDeepNSColor

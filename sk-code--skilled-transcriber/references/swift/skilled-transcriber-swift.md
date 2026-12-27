@@ -137,6 +137,8 @@ Every Swift file is renamed to kebab-case. The `.swift` ending stays.
 
 ## 7. WHAT NEVER CHANGES
 
+This section governs a comment-only pass. It does not forbid a planned move of words into a page copy file, where the declaration keeps its name and value and only its file changes. It does not forbid a planned move the change itself names, with the reader told in the change record.
+
 - No code token changes. No declaration moves, because a move can change memberwise initializers, `CaseIterable` order and layout.
 - No identifier is renamed and no `UPPER_SNAKE` constant is introduced.
 - A string literal keeps its exact bytes, including multi-line, raw and interpolated strings and regex literals.

@@ -75,7 +75,7 @@ struct RotatingSyncIcon: View {
         }
 
         rotationDegrees = 0
-        withAnimation(.linear(duration: 0.9).repeatForever(autoreverses: false)) {
+        withAnimation(TranscriberMotion.spin) {
             rotationDegrees = 360
         }
     }

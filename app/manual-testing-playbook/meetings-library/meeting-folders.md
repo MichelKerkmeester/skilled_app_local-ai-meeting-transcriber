@@ -1,6 +1,6 @@
 ---
 title: "MUE-079 -- Meeting folders"
-description: "This scenario checks Meeting folders for MUE-079: a new folder starts empty in column 1, takes a moved meeting, lists it in the folder's date groups and gives the meeting back to Unfiled when it is deleted."
+description: "This scenario checks Meeting folders for MUE-079: a new folder starts empty on the Folders page, takes a moved meeting, lists it under the folder and gives the meeting back to Unfiled when it is deleted."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks a new folder in column 1 of the meetings browser, the **Move to folder** action that puts a meeting into it, and how the folder's meetings show inside it. The folder count and the folder's column are how a long library stays sorted. A search narrows the folder's meetings, and deleting a folder must never take the meetings with it: they return to Unfiled.
+This scenario checks a new folder on the Folders page, the **Move to folder** action that puts a meeting into it, and how the folder's meetings show inside it. The folder count is how a long library stays sorted. A search narrows the folder's meetings, and deleting a folder must never take the meetings with it: they return to Unfiled.
 
 ---
 

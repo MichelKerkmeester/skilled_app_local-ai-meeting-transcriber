@@ -29,7 +29,7 @@ public struct TranscriberSourcePassage: View {
                 Text("\(number)").font(theme.codeFont(11))
                     .frame(minWidth: theme.compactControlHeight, minHeight: theme.compactControlHeight)
                     .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.cornerTiny))
-                    .overlay(RoundedRectangle(cornerRadius: theme.cornerTiny).stroke(theme.border, lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: theme.cornerTiny).stroke(theme.border, lineWidth: TranscriberTheme.hairline))
                 VStack(alignment: .leading, spacing: theme.spacing4) {
                     Text(metadata).font(theme.metadata(.medium)).foregroundStyle(theme.muted)
                     Text(preview).font(theme.caption()).lineLimit(3)

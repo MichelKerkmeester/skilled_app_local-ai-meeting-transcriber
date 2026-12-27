@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks what leaves the chat window: the clipboard and a saved Markdown file. Copy takes the answer text alone, while the export adds the question, the provider with its model and the numbered source list. The three draft entries in the same menu (Copy edited draft, Export edited draft as PDF and Export edited draft as Markdown) appear only after an answer carries an edited draft, which this run does not create.
+This scenario checks what leaves a chat answer: the clipboard and a saved Markdown file. Copy takes the answer text alone, while the export adds the question, the provider with its model and the numbered source list. The three draft entries in the same menu (Copy edited draft, Export edited draft as PDF and Export edited draft as Markdown) appear only after an answer carries an edited draft, which this run does not create.
 
 ---
 
@@ -70,7 +70,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no meeting AI provider is connected.
-- Undo: Close the TextEdit document without saving. Drag the exported file to the Trash. Right-click the chat row in the chat window's sidebar and choose **Delete chat…**, then confirm with **Delete**.
+- Undo: Close the TextEdit document without saving. Drag the exported file to the Trash. Right-click the chat row in the Chat page list and choose **Delete chat…**, then confirm with **Delete**.
 
 ---
 

@@ -58,6 +58,6 @@ public struct TranscriberAttachmentPreview: View {
         }
         .frame(width: theme.metric(Self.width), alignment: .leading).padding(theme.spacing8)
         .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.cornerMedium))
-        .overlay(RoundedRectangle(cornerRadius: theme.cornerMedium).stroke(theme.border, lineWidth: 1).allowsHitTesting(false))
+        .overlay(RoundedRectangle(cornerRadius: theme.cornerMedium).stroke(theme.border, lineWidth: TranscriberTheme.hairline).allowsHitTesting(false))
     }
 }

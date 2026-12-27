@@ -36,6 +36,8 @@ Each Settings pane opens with the section's name in a page bar over its hairline
 
 A status line under a Settings menu ends on the control's right edge, the word and then its button. A warning stands in the page's fixed head, and a found history row carries Clear… with the same question as the form. Past a 1920 window the section list and its page stand centred as one group.
 
+The side list has a draggable trailing edge between 180 and 320 points. A pull previews the list and the form beside it and the release stores the width in unzoomed points. A double click forgets the stored width and 180 points returns. The grouped wide page measures the list at the chosen width.
+
 ---
 
 ## 3. SOURCE FILES
@@ -44,14 +46,14 @@ A status line under a Settings menu ends on the control's right edge, the word a
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/settings-page.swift` | Handler | line 636: SettingsPageView draws the Settings header, the section list or the section menu, the search field, the open section and the search results |
+| `native/sources/native-app/settings-page.swift` | Handler | line 652: SettingsPageView draws the Settings header, the section list or the section menu, the search field, the open section and the search results |
 | `native/sources/native-app/settings-page.swift` | Shared | line 151: SettingsPageMetrics holds the side list width, the 784 point form column and the 1024 point threshold |
-| `native/sources/native-app/settings-page.swift` | Shared | line 596: SettingsResultTarget orders every search hit for Up, Down and Return |
+| `native/sources/native-app/settings-page.swift` | Shared | line 612: SettingsResultTarget orders every search hit for Up, Down and Return |
 | `native/sources/native-app/settings-page.swift` | Shared | line 17: SettingsTab lists the eleven sections and maps a destination and a moved main window page to its section |
-| `native/sources/native-app/settings-page.swift` | Shared | line 404: SettingsSectionHistory keeps the section back and forward stacks |
-| `native/sources/native-app/settings-page.swift` | Shared | line 452: SettingsWindowSearch searches the settings index and the Shortcuts table and counts hits per section |
-| `native/sources/native-app/settings-page.swift` | Shared | line 1236: SettingsSectionsList draws the shared section list under a header, which the page fills with its search field |
-| `native/sources/native-app/controller.swift` | Handler | line 7791: openSettings is the one route into the Settings page for every caller, and settingsPageBack and settingsPageForward step its section history |
+| `native/sources/native-app/settings-page.swift` | Shared | line 420: SettingsSectionHistory keeps the section back and forward stacks |
+| `native/sources/native-app/settings-page.swift` | Shared | line 468: SettingsWindowSearch searches the settings index and the Shortcuts table and counts hits per section |
+| `native/sources/native-app/settings-page.swift` | Shared | line 1303: SettingsSectionsList draws the shared section list under a header, which the page fills with its search field |
+| `native/sources/native-app/controller.swift` | Handler | line 7811: openSettings is the one route into the Settings page for every caller, and settingsPageBack and settingsPageForward step its section history |
 | `native/sources/native-app/settings-section-list.swift` | Shared | line 471: open selects the section, pane, Models category and heading of a destination and asks the Settings page to come forward |
 | `native/sources/native-app/settings-view.swift` | Handler | line 156: SettingsView draws the selected pane content in the form and the speaker rows of the "During a meeting" card |
 | `native/sources/native-app/settings-definitions.swift` | Shared | line 152: add defines `speaker_voice_memory` with the label "Remember voices", plus `speaker_auto_naming` and `speaker_live_names` after it |

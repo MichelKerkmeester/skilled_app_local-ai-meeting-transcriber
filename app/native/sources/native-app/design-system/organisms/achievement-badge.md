@@ -1,0 +1,93 @@
+# Achievement badge
+
+The round badge of one achievement track. Tier 1, a single component. Follows [Untitled UI's Progress circles](https://www.untitledui.com/react/components/progress-indicators) for the ring and its Featured icons for the glyph on a tinted disc.
+
+## Properties
+
+<!-- component-pages:properties:start -->
+| Property | Type | Default | Meaning | Set by |
+|---|---|---|---|---|
+| `badge` | `Achievement` | - | The badge the part draws. | stored property |
+| `large` | `Bool` | `false` | Whether the badge takes its large size. | stored property |
+<!-- component-pages:properties:end -->
+
+**Anatomy.** Slots: the disc, the track glyph and the ring. An unlocked badge draws its glyph and ring in its track's categorical chart colour over a disc of the same colour at `opacityLight`. The ring fills by the share of the way to the next tier over a `listBorder` track. A locked badge draws a padlock and its ring in `textTertiary`.
+
+**Variants and sizes.** One axis, `large`: false draws `badgeSize` in a gallery tile and true draws `badgeSizeLarge` with a larger glyph on a card.
+
+**States.** Locked, unlocked with a tier under way, and complete with a full ring. It never takes hover, focus or selection. The tile or card around it does.
+
+## Tokens
+
+<!-- component-pages:tokens:start -->
+| Role | Value | Meaning |
+|---|---|---|
+| `chartCategory2` | `#59D499` | Categorical series 2 of a chart breakdown. |
+| `chartCategory1` | `#56C2FF` | The first categorical series of a chart breakdown, in blue. |
+| `chartCategory5` | `#A48BFF` | Categorical series 5 of a chart breakdown. |
+| `chartCategory3` | `#FFC531` | Categorical series 3 of a chart breakdown. |
+| `chartCategory4` | `#FF6363` | Categorical series 4 of a chart breakdown. |
+| `chartCategory6` | `#34B7A7` | Categorical series 6 of a chart breakdown. |
+| `chartCategory7` | `#FF79C6` | Categorical series 7 of a chart breakdown. |
+| `TranscriberChartMetrics.badgeSizeLarge` | `Double(TranscriberChartMetrics.badgeSizeLarge)` | The badge size large of a chart. |
+| `TranscriberChartMetrics.badgeSize` | `Double(TranscriberChartMetrics.badgeSize)` | The badge size of a chart. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+| `opacityLight` | `0.2` | A light plain opacity step. |
+| `opacitySubtle` | `0.1` | A subtle plain opacity step. |
+| `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
+| `TranscriberChartMetrics.badgeRingWidth` | `Double(TranscriberChartMetrics.badgeRingWidth)` | The badge ring width of a chart. |
+| `glyphDisplay` | `32 px` | A glyph in an empty state. |
+| `glyphLarge` | `20 px` | A glyph in headers and sheet titles. |
+| `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
+| `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
+| `sectionHeading` | `fontSize 11 px, fontWeight 600` | The sectionHeading type role at 11 points with semibold weight. |
+| `title3Semibold` | `fontSize 18 px, fontWeight 600` | The title3Semibold type role at 18 points with semibold weight. |
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
+| `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
+| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `AchievementCardMetrics.celebrationWidth` | `rem(260)` | Narrow enough that the thank-you breaks into two lines with several words on the last. |
+| `spacing24` | `24 px` | A gap or inset of 24 points on the shared spacing scale. |
+| `TranscriberChartMetrics.achievementCardWidth` | `Double(TranscriberChartMetrics.achievementCardWidth)` | The achievement card width of a chart. |
+| `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
+| `headline` | `fontSize 14 px, fontWeight 600` | The headline type role at 14 points with semibold weight. |
+| `controlHeight` | `28 px` | The height of a regular control. |
+| `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
+| `TranscriberChartMetrics.tierPipSize` | `Double(TranscriberChartMetrics.tierPipSize)` | The tier pip size of a chart. |
+| `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
+| `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
+| `glyphSmall` | `14 px` | A glyph in menus and rows. |
+| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
+| `InsightsPageMetrics.cardPadding` | `TranscriberTheme.spacing12` | The padding inside an Insights card. |
+| `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
+| `paneTitle` | `fontSize 15 px, fontWeight 600` | The paneTitle type role at 15 points with semibold weight. |
+| `TranscriberChartMetrics.achievementTileMinWidth` | `Double(TranscriberChartMetrics.achievementTileMinWidth)` | The achievement tile min width of a chart. |
+| `AchievementCardMetrics.tileTwoUpMinWidth` | `rem(144)` | The narrowest tile of two across: the badge and room for a title and its second line, each over two lines. The gallery takes one column only on a page that cannot hold two of these. |
+| `calloutMedium` | `fontSize 13 px, fontWeight 500` | The calloutMedium type role at 13 points with medium weight. |
+| `InsightsPageMetrics.tileTitleMinimumScale` | `0.8` | The smallest scale an Insights tile title shrinks to. |
+| `cornerMedium` | `8 px` | The corner of a field or a row. |
+| `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
+| `hairline` | `1 px` | A one point rule at every zoom. |
+<!-- component-pages:tokens:end -->
+
+**Keyboard and accessibility.** None, decorative content hidden from VoiceOver. The title, count and date beside it carry the meaning, so nothing rests on the hue.
+
+**Usage.**
+
+- Use it inside `AchievementGallery` tiles and on `AchievementCard`.
+- Use `TranscriberIcon` for a plain glyph that carries no progress.
+
+## Where it is used
+
+<!-- component-pages:where-used:start -->
+- No caller outside its own file.
+<!-- component-pages:where-used:end -->
+
+## Gallery
+
+![Achievement badge gallery](../../../../../assets/screenshots/components/dark/achievement-badge.png)
+
+Swift: `AchievementBadge(badge:large:)` in `achievement-card.swift`.
+
+## Source
+
+- [`achievement-card.swift`](achievement-card.swift)

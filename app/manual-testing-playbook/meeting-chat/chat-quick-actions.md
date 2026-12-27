@@ -20,7 +20,7 @@ Needs: none
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- The chat window is idle, with no answer being written.
+- Chat is idle, with no answer being written.
 
 - Feature ID: MUE-115
 - Feature Name: Chat quick actions
@@ -42,7 +42,7 @@ Preconditions:
 - Step 4: the menu lists **My next steps**, **Decisions**, **Draft follow-up** and **Weekly recap**.
 - Step 5: the menu closes and the composer holds a full question about the decisions that were agreed, with a request to cite each decision.
 - Step 6: the caret sits in the composer and the conversation area is still empty. No answer line and no working line appear.
-- On a new chat at the window's opening size the four first questions stand in two rows of two.
+- On a new chat at the opening size the four first questions stand in two rows of two.
 
 ### Evidence
 
@@ -57,14 +57,14 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Click **New chat** and choose **Decisions** again, to see whether the composer fills on a second try.
 2. Choose **Draft follow-up** and check whether the composer fills from that entry as well.
-3. Check that the chat window is idle: no spinner in the composer and no answer in progress.
+3. Check that Chat is idle: no spinner in the composer and no answer in progress.
 
 ---
 
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the chat window is busy with another answer.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example Chat is busy with another answer.
 - Undo: Click **New chat** to clear the prepared text. Nothing was saved and no setting changed.
 
 ---

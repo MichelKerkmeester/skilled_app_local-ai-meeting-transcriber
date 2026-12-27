@@ -42,11 +42,15 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "app/native/sources/native-app/models-compare-view.swift",
+      "app/native/sources/native-app/models-compare-run.swift",
+      "app/native/sources/native-app/models-compare-diff.swift",
       "app/native/sources/native-app/meeting-recording-transcriber.swift",
       "app/native/sources/native-app/transcription-runtime.swift",
       "app/native/sources/native-app/controller.swift",
       "app/native/sources/native-app/models-view.swift",
       "app/native/sources/native-app/settings-page.swift",
+      "app/native/tests/transcriber-tests/models-compare-tests.swift",
       "app/native/tests/transcriber-tests/models-state-shots.swift",
       "app/design-system/README.md",
       "app/feature-catalog/transcription-models/models-page.md",
@@ -56,7 +60,7 @@
     "entities": [],
     "causal_summary": "A person can only judge a model by switching to it and transcribing a whole meeting again, which replaces the stored transcript",
     "created_at": "2026-12-26T06:52:12Z",
-    "last_save_at": "2026-12-26T08:18:42.334Z",
+    "last_save_at": "2026-12-26T21:51:54.483Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -67,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c3f3ed3eb17a8a619970adf1e3347fd35ccb1fba93d5c4aca1e16b7073c4d1aa",
+    "source_fingerprint": "sha256:35166fa34674bd55ccff950cca1852da7dc702c0a1f3430cb5f4eb48b33428c5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "2f2dfd60cc0b08f13a1e13288a643e15431e9b168497d7e3c88b08fa3703133e",
+      "spec.md": "aa1ac89508c3fd3ffdef26dcf9b51648af118205cb18a9acd748e90a065ff5f6",
       "plan.md": "51bf47fb3a26e6c9e0a3560181ff1791f0227a4b7cd8a23de3b352a208a6c20e",
-      "tasks.md": "653123a60fc220f747c4c5ba06056dea2ffab31f9ffacd70970f5590ebb6fa10",
-      "implementation-summary.md": "9215c4d2b008fc83cdc43e29acda64f17bf5f53050cfe1aff361a6c04dc432e8"
+      "tasks.md": "70161a15de7e862fd6bae3d177acf2361b20ddcea208dd7ab00d323a6e01318e",
+      "implementation-summary.md": "67a2eb92282a5edf8758551b437c4a88fd6b88af21fdf758a06374190de396d0"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -16,7 +16,7 @@ private enum DictionaryRowMetrics {
     static let headerHeight: CGFloat = 32
     static var iconBoxSize: CGFloat { rem(15) }
     static var percentColumnWidth: CGFloat { rem(48) }
-    static let percentTextSize: CGFloat = 12
+    static let percentTextSize: CGFloat = TranscriberStep.text12
 }
 
 // MARK: - 2b. SUGGESTIONS AND EMPTY COPY
@@ -306,8 +306,8 @@ struct DictionaryView: View {
             newDraft.replacement = replacement
             startAdding()
         case .marked(let ids):
-            marked = Set(ids.compactMap { index.group(holding: $0)?.id })
-            selection = marked.first
+            let groups = ids.compactMap { index.group(holding: $0)?.id }
+            (marked, selection) = (Set(groups), groups.first)
             anchor = selection
         case .tagsPanel(let id):
             selection = id
@@ -511,7 +511,8 @@ struct DictionaryView: View {
 
     private func listColumn(_ state: ListState, width: CGFloat) -> some View {
         let gutter = TranscriberFluidLength.pageGutter.points(width: width)
-        let columns = DictionaryColumns.plan(width: max(width - 2 * gutter, 0),
+        let markRoom = state.marked.isEmpty ? 0 : DictionaryBrowserMetrics.markRoom
+        let columns = DictionaryColumns.plan(width: max(width - 2 * gutter - markRoom, 0),
                                              measured: model.measured(state.index, scale: rem(1)),
                                              gap: TranscriberTheme.spacing16, scale: rem(1))
         return VStack(spacing: 0) {
@@ -519,7 +520,7 @@ struct DictionaryView: View {
                 emptyState.transcriberEmptyPlacement()
             } else {
                 if !state.words.isEmpty {
-                    header(columns)
+                    header(columns, markRoom: markRoom)
                         .padding(.horizontal, gutter - TranscriberTheme.spacing8)
                 }
                 ScrollViewReader { scroller in
@@ -566,13 +567,14 @@ struct DictionaryView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
-    private func header(_ columns: DictionaryColumns) -> some View {
+    private func header(_ columns: DictionaryColumns, markRoom: CGFloat) -> some View {
         HStack(spacing: TranscriberTheme.spacing16) {
             headerButton(.word, width: columns.word)
             if let width = columns.category { headerButton(.category, width: width) }
             if let width = columns.heard { headerButton(.heard, width: width) }
             headerButton(.corrections, width: columns.corrections, alignment: .trailing)
         }
+        .padding(.leading, markRoom)
         .padding(.horizontal, TranscriberTheme.spacing8)
         .frame(maxWidth: .infinity, minHeight: rem(DictionaryRowMetrics.headerHeight), alignment: .leading)
         .overlay(alignment: .bottom) {
@@ -1631,12 +1633,13 @@ struct DictionaryGroupRow: View {
                 .lineLimit(1)
                 .frame(width: columns.corrections, alignment: .trailing)
         }
+        .padding(.leading, showsMarks ? DictionaryBrowserMetrics.markRoom : 0)
         .padding(.horizontal, TranscriberTheme.spacing8)
         .frame(maxWidth: .infinity, minHeight: rem(TranscriberRowHeight.twoLine.height), alignment: .leading)
         .overlay(alignment: .leading) {
             if showsMarks {
                 DictionarySelectionToggle(isOn: isMarked, label: "Select \(group.word)", action: onToggleMark)
-                    .offset(x: -DictionaryBrowserMetrics.selectionWidth + TranscriberTheme.spacing4)
+                    .padding(.leading, TranscriberTheme.spacing8)
                     .allowsHitTesting(false)
             }
         }
@@ -1652,7 +1655,8 @@ struct DictionaryGroupRow: View {
         .contentShape(Rectangle())
         // A click in the mark's place toggles that word alone and keeps the other marks.
         .simultaneousGesture(SpatialTapGesture().onEnded {
-            if showsMarks && $0.location.x < TranscriberTheme.spacing8 { onToggleMark() } else { onClick() }
+            let markEnd = TranscriberTheme.spacing8 + DictionaryBrowserMetrics.markRoom
+            if showsMarks && $0.location.x < markEnd { onToggleMark() } else { onClick() }
         })
         .onHover(perform: onHover)
         .transcriberMenuAnchor(rowAnchor)
@@ -2198,7 +2202,7 @@ extension View {
             .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             .overlay {
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .strokeBorder(TranscriberTheme.borderStrong, lineWidth: 1)
+                    .strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
                     .allowsHitTesting(false)
             }
     }
@@ -2275,6 +2279,6 @@ struct DictionarySelectAllMonitor: NSViewRepresentable {
 /// Unzoomed lengths for the dictionary page's row rhythm. The theme applies the
 /// window zoom when it reads a length.
 private enum DictionaryViewMetrics {
-    static var rowSpacing: CGFloat { rem(10) }
-    static var rowHorizontalInset: CGFloat { rem(10) }
+    static var rowSpacing: CGFloat { rem(TranscriberStep.space10) }
+    static var rowHorizontalInset: CGFloat { rem(TranscriberStep.space10) }
 }

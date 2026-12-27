@@ -242,8 +242,8 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `typography-tests.swift` | Typography tokens. |
 | `nemotron-streaming-tests.swift` | Streaming dictation control and Nemotron WAV loading with recorder and transcriber fakes. |
 | `notch-indicator-tests.swift` | Notch indicator geometry, notices and pointer behavior. |
-| `onboarding-flow-tests.swift` | Onboarding eight steps in seven views, resume steps, model gating and completion tabs. |
-| `onboarding-progress-tests.swift` | Onboarding progress schema five, step migration, meeting choice and the permission gate. |
+| `onboarding-flow-tests.swift` | Stored onboarding step order per use case, counts, resume and completion tabs. |
+| `onboarding-progress-tests.swift` | Onboarding progress schema six, version five migration, meeting choice persistence and permission gate resume. |
 | `onboarding-redesign-tests.swift` | Onboarding pure view state: welcome cards, model compare and download formatting, shortcut preview, permission rows, practice phases, finish quick reference and window metrics. |
 | `parakeet-model-preparation-tests.swift` | Parakeet model preparation. |
 | `paste-controller-tests.swift` | Paste controller behavior. |

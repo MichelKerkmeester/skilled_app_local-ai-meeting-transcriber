@@ -23,7 +23,7 @@ struct SearchResultsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-            Divider().foregroundStyle(TranscriberTheme.surfaceBorder)
+            TranscriberDivider(tone: .surface)
 
             if totalCount == 0 {
                 emptyState
@@ -192,7 +192,7 @@ private struct SearchDictationRow: View {
                     Button(action: onCopyTrace) {
                         TranscriberIcon(.clipboardText, size: TranscriberTheme.glyphSmall)
                             .foregroundStyle(TranscriberTheme.textTertiary)
-                            .frame(width: rem(28), height: rem(28))
+                            .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                     }
                     .buttonStyle(.transcriber(.quiet))
                     .help("Copy CUA trace")
@@ -201,7 +201,7 @@ private struct SearchDictationRow: View {
                 Button(action: onCopy) {
                     TranscriberIcon(.copy, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .frame(width: rem(28), height: rem(28))
+                        .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                 }
                 .buttonStyle(.transcriber(.quiet))
                 .help("Copy")
@@ -214,7 +214,7 @@ private struct SearchDictationRow: View {
         .background(isHovered ? TranscriberTheme.backgroundHover : Color.clear)
         .contentShape(Rectangle())
         .onHover { hovering in
-            withAnimation(.easeInOut(duration: 0.15)) { isHovered = hovering }
+            withAnimation(.easeInOut(duration: TranscriberMotion.navigationDuration)) { isHovered = hovering }
         }
         .onTapGesture(perform: onCopy)
     }
@@ -264,7 +264,7 @@ private struct SearchMeetingRow: View {
         .background(isHovered ? TranscriberTheme.backgroundHover : Color.clear)
         .contentShape(Rectangle())
         .onHover { hovering in
-            withAnimation(.easeInOut(duration: 0.15)) { isHovered = hovering }
+            withAnimation(.easeInOut(duration: TranscriberMotion.navigationDuration)) { isHovered = hovering }
         }
         .onTapGesture(perform: onSelect)
     }

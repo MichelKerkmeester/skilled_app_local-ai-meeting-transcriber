@@ -101,11 +101,13 @@ struct MeetingDetailActionPanelTests {
         let ids = MeetingDetailActionLogic.ids(state)
         #expect(ids == [
             .copy, .notes, .transcript, .ask,
-            .resume, .followUp, .playPause, .splitRecording,
+            .resume, .followUp, .playPause, .splitRecording, .keepAudio,
             .export, .regenerate, .regenerateWith, .template, .retranscribe,
             .rename, .move, .people, .showRecording,
             .delete,
         ])
+        #expect(DetailFixture.item(.keepAudio, in: state)?.title == "Keep this meeting's audio")
+        #expect(DetailFixture.item(.keepAudio, in: state)?.isChecked == false)
         let delete = DetailFixture.item(.delete, in: state)
         #expect(delete?.isDestructive == true && delete?.shortcut == MeetingDetailShortcuts.delete)
         #expect(DetailFixture.item(.move, in: state)?.shortcut == MeetingsBottomEdge.moveShortcut)
@@ -433,7 +435,7 @@ struct MeetingDetailHeaderTests {
     }
 
     @MainActor
-    @Test("The people count stands in the header, and a request of the list opens the sheet once")
+    @Test("The people count stands in the details pane, and a request of the list opens the sheet once")
     func peopleRequest() async throws {
         let page = try await MeetingPageProbe.make(width: 930, prepare: { library, id in
             for name in ["Avery Quinn", "Jordan Vale"] {
@@ -444,7 +446,14 @@ struct MeetingDetailHeaderTests {
         defer { page.close() }
         await page.show()
         #expect(page.control("Add people") == nil)
-        #expect(page.has("people, opens the list"))
+        // The people are read after the page appears, as the Add people test waits for its control.
+        // A finished meeting counts its people in the Details pane beside the open tasks.
+        var counted = false
+        for _ in 0..<200 {
+            if page.has("people ·") { counted = true; break }
+            await page.settle(1)
+        }
+        #expect(counted)
         page.chrome.peopleRequest = page.meetingID
         await page.settle()
         #expect(page.chrome.peopleRequest == nil)

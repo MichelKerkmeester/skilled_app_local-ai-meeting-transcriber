@@ -709,9 +709,12 @@ struct InsightsBklitChartTests {
                 width: width * TranscriberTheme.zoom.factor, height: 400 * TranscriberTheme.zoom.factor)
             defer { probe.close() }
             await probe.settle(16)
-            let lines = probe.nodes.filter { $0.label?.hasSuffix(" trend") == true }
-            #expect(lines.count == 4, "at width \(width): \(probe.strings)")
-            return Set(lines.map { $0.frame.minX.rounded() }).count
+            // Each figure speaks as one element naming its label, value and caption, trend or not.
+            let figures = probe.nodes.filter { node in
+                items.contains { node.label?.hasPrefix("\($0.label), ") == true }
+            }
+            #expect(figures.count == 4, "at width \(width): \(probe.strings)")
+            return Set(figures.map { $0.frame.minX.rounded() }).count
         }
         #expect(await columns(at: 866, size: .dense) == 4)
         #expect(await columns(at: 477, size: .compact) == 2)

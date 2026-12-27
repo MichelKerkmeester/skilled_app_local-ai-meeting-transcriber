@@ -33,7 +33,7 @@ struct AboutTaglineTests {
         #expect(about.contains("Text(Self.tagline)"))
     }
 
-    @Test("onboarding welcome shows the approved setup subtitle")
+    @Test("onboarding first start shows the approved setup title and privacy line")
     func onboardingShowsApprovedSubtitle() throws {
         #expect(AppIdentity.tagline == AboutView.tagline)
         let onboarding = try String(
@@ -44,7 +44,10 @@ struct AboutTaglineTests {
                 .appendingPathComponent("onboarding-view.swift"),
             encoding: .utf8
         )
-        #expect(onboarding.contains("Turn conversations into notes and dictate into any app on your Mac."))
+        // First start is one checklist page now, with no welcome screen of its own.
+        #expect(onboarding.contains("Set up in three minutes"))
+        #expect(onboarding.contains("Everything stays on this Mac."))
+        #expect(!onboarding.contains("Turn conversations into notes and dictate into any app on your Mac."))
         #expect(!onboarding.contains("Local-first dictation and meeting transcription for macOS."))
     }
 }

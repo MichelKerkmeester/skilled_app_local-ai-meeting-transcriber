@@ -1629,7 +1629,7 @@ Prompt: `I want to open a meeting from my list and then come back to the list.`
 
 Needs: recording
 
-Desired user-visible outcome: Return opens the meeting page, Escape returns to the list, the scope menu and the switch change what the page shows, and the copy button and Shift-Command-C put the summary on the pasteboard with a toast.
+Desired user-visible outcome: Return opens the meeting page, Escape returns to the list, the Filter menu and the switch change what the page shows, and the copy button and Shift-Command-C put the summary on the pasteboard with a toast.
 
 #### Test Execution
 > **Feature File:** [MUE-078](meetings-library/meetings-screen.md)
@@ -1638,14 +1638,14 @@ Desired user-visible outcome: Return opens the meeting page, Escape returns to t
 ### MUE-079 | Meeting folders
 
 #### Description
-A new folder made in column 1 of the meetings browser shows an empty column and a count of `0`. Moving the meeting into it raises the count to `1` and lists it in the folder's date groups, and deleting the folder leaves the meeting in Unfiled.
+A new folder made on the Folders page shows an empty folder with a count of `0`. Moving the meeting into it raises the count to `1` and lists it under the folder, and deleting the folder leaves the meeting in Unfiled.
 
 #### Scenario Contract
 Prompt: `I want to put a meeting into a new folder, see it there and then remove the folder again.`
 
 Needs: recording
 
-Desired user-visible outcome: The folder count goes from `0` to `1` as the meeting moves in, the meeting shows as a row in the folder's column, and deleting the folder leaves the meeting in Unfiled.
+Desired user-visible outcome: The folder count goes from `0` to `1` as the meeting moves in, the meeting shows as a row under the folder on the Folders page, and deleting the folder leaves the meeting in Unfiled.
 
 #### Test Execution
 > **Feature File:** [MUE-079](meetings-library/meeting-folders.md)
@@ -4126,14 +4126,14 @@ Desired user-visible outcome: **Dictations** and **Meetings** select those sideb
 ### MUE-191 | Onboarding
 
 #### Description
-Setup shows eight steps in seven views. It offers **Continue** for a model already on disk and ends on the **Meetings** page of the dashboard.
+Setup shows one checklist page with a count, progress bar and step rows. A card opens under each row. Finish setup later keeps the done and skipped marks. Open Transcriber ends on the **Meetings** page when meetings are chosen.
 
 #### Scenario Contract
 Prompt: `I am starting Skilled Transcriber for the first time and want setup for meeting notes and dictation without granting every permission now.`
 
 Needs: model-download
 
-Desired user-visible outcome: The full flow shows the Setup rail counting 1 of 8 through 8 of 8 (**4–5 of 8** on the shared Permissions and Meetings view). The model step offers **Continue**. **Set up later** skips permissions and continues to **Try dictation** and on to **Open Meetings**, which ends setup on the dashboard **Meetings** page.
+Desired user-visible outcome: With Dictation and Meetings chosen, the page shows seven rows at once. Change opens the name and use cards. A skipped row says Skipped and is not counted. Finish setup later opens the dashboard and keeps the marks. Open Transcriber ends on the **Meetings** page.
 
 #### Test Execution
 > **Feature File:** [MUE-191](app-shell/onboarding.md)
@@ -4142,14 +4142,14 @@ Desired user-visible outcome: The full flow shows the Setup rail counting 1 of 8
 ### MUE-192 | Onboarding permission gate
 
 #### Description
-Grant the microphone permission inside setup and check that the gate keeps the primary button disabled while the other permissions are still missing.
+Grant the microphone permission inside its checklist card and check that a skipped permission step keeps its card and stays out of the count.
 
 #### Scenario Contract
 Prompt: `I want to see how Skilled Transcriber asks for microphone access before it lets me continue setup.`
 
 Needs: model-download, permission
 
-Desired user-visible outcome: The shared **Set up access on your Mac** view shows the permission rows with purpose, status and an **Allow access** action. The primary button stays disabled while access is missing, and **Set up later** continues to **Try dictation**, where **Skip test** and **Open Dictations** end setup with the dashboard on **Dictations**.
+Desired user-visible outcome: Each permission card shows its purpose, status and action. The microphone card moves from waiting to Allowed. A skipped step is not counted and keeps its card. Try your voice names the step that grants what practice needs.
 
 #### Test Execution
 > **Feature File:** [MUE-192](app-shell/onboarding-permissions.md)
@@ -4446,7 +4446,7 @@ Desired user-visible outcome: Every shared icon surface draws Phosphor glyphs in
 ### MUE-242 | Main window zoom
 
 #### Description
-A zoom scales the main window and its presented surfaces, the Agent terminal font in the separate chat window and the onboarding window, while the documented floating exemptions stay fixed. It keeps a running recording, an input method composition and the notes undo stack intact, answers its shortcuts on both layouts and leaves a usable page at 200 percent at the window minimum.
+A zoom scales the main window and its presented surfaces, the Agent terminal font on the Terminal page and the onboarding window, while the documented floating exemptions stay fixed. It keeps a running recording, an input method composition and the notes undo stack intact, answers its shortcuts on both layouts and leaves a usable page at 200 percent at the window minimum.
 
 #### Scenario Contract
 Prompt: `I want to make the Skilled Transcriber window larger and smaller like a web page, also while a meeting records.`
@@ -4462,10 +4462,10 @@ Desired user-visible outcome: The recording and its timer run through the zoom w
 ### MUE-261 | Agent terminal
 
 #### Description
-The Terminal page of the chat window shows a permanent notice about what the agent can and cannot read, starts a shell only on an explicit click, and ends the shell and hides its sidebar row while private mode is on.
+The Terminal page shows a permanent notice about what the agent can and cannot read, starts a shell only on an explicit click, and ends the shell and hides its sidebar row while private mode is on.
 
 #### Scenario Contract
-Prompt: `I want a terminal in the chat window that tells me plainly what the agent can read, starts only when I ask, and stops when I turn private mode on.`
+Prompt: `I want a terminal page that tells me plainly what the agent can read, starts only when I ask, lets me drag a meeting number into the shell without running it, and stops when I turn private mode on.`
 
 Needs: none
 

@@ -154,5 +154,5 @@ struct LocalStorageUsageView: View {
 private enum LocalStorageUsageMetrics {
     static var modelRowLeadingInset: CGFloat { rem(30) }
     static var barHeight: CGFloat { rem(8) }
-    static var iconColumn: CGFloat { rem(20) }
+    static var iconColumn: CGFloat { rem(TranscriberStep.glyph20) }
 }

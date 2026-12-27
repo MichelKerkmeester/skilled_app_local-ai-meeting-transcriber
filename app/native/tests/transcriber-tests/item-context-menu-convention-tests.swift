@@ -16,7 +16,7 @@ struct ItemContextMenuConventionTests {
     }
 
     /// The surveyed surfaces of the app. Every surface with item actions adopts the modifier;
-    /// the two without item actions are recorded with their reason.
+    /// those without item actions are recorded with their reason.
     static let surfaces: [Surface] = [
         .init(name: "Meetings list row", files: ["meetings-view.swift"], hasItemActions: true, reason: nil),
         .init(name: "Today band card", files: ["meetings-today-overview.swift"], hasItemActions: true, reason: nil),
@@ -41,7 +41,8 @@ struct ItemContextMenuConventionTests {
         .init(name: "Insights", files: ["insights-view.swift"], hasItemActions: false,
               reason: "No item actions: refresh and share are page buttons only."),
         .init(name: "Meeting template row", files: ["meeting-templates-manager-view.swift"], hasItemActions: true, reason: nil),
-        .init(name: "Templates page row", files: ["meeting-templates-view.swift"], hasItemActions: true, reason: nil),
+        .init(name: "Templates name menu", files: ["meeting-templates-view.swift"], hasItemActions: false,
+              reason: "No item actions: a template is chosen and acted on from the name menu and the page bar."),
     ]
 
     /// No native context menu is allowed in the app target. A text range keeps the AppKit
@@ -145,8 +146,9 @@ struct ItemContextMenuConventionTests {
         let findings = Self.surfaceFindings(in: try Self.sources(), table: Self.surfaces)
         for finding in findings { Issue.record(Comment(rawValue: finding)) }
         #expect(findings.isEmpty)
-        #expect(Self.surfaces.count == 21)
+        #expect(Self.surfaces.count == 22)
         let passive = Self.surfaces.filter { !$0.hasItemActions }
         #expect(passive.contains { $0.name == "Insights" && ($0.reason ?? "").lowercased().contains("no item actions") })
+        #expect(passive.contains { $0.name == "Templates name menu" && ($0.reason ?? "").lowercased().contains("no item actions") })
     }
 }

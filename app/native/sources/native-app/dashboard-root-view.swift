@@ -19,6 +19,9 @@ enum DashboardWindowLayout {
     static let compactQuickNotesThreshold: CGFloat = 600
     /// The expanded sidebar column, Raycast's 196 point side list.
     static let sidebarWidth: CGFloat = 196
+    /// The least and the most the expanded sidebar takes when its edge is pulled, in unzoomed points.
+    static let sidebarMinimumWidth: CGFloat = 168
+    static let sidebarMaximumWidth: CGFloat = 320
     /// The icon rail width when the sidebar is collapsed in regular mode or shown in compact mode.
     static let collapsedSidebarWidth: CGFloat = 68
     /// Compact mode starts below the width where an inline full sidebar would leave the detail
@@ -50,9 +53,17 @@ enum DashboardWindowLayout {
     }
 
     /// The width of the inline sidebar column in points for a presentation style. The overlay
-    /// sits above the layout, so its inline column is the rail.
-    static func inlineWidth(for style: DashboardSidebarPresentationStyle, factor: CGFloat = TranscriberTheme.zoom.factor) -> CGFloat {
-        TranscriberMetrics(factor: factor).rem(style == .inline ? sidebarWidth : collapsedSidebarWidth)
+    /// sits above the layout, so its inline column is the rail. A chosen width stands above the
+    /// standard one while it stands inside its limits, and the rail never takes it.
+    static func inlineWidth(for style: DashboardSidebarPresentationStyle, storedWidth: CGFloat? = nil,
+                            factor: CGFloat = TranscriberTheme.zoom.factor) -> CGFloat {
+        guard style == .inline else {
+            return TranscriberMetrics(factor: factor).rem(collapsedSidebarWidth)
+        }
+        let unzoomed = TranscriberPanelWidthLogic.resolved(
+            stored: storedWidth, standard: sidebarWidth,
+            minimum: sidebarMinimumWidth, maximum: sidebarMaximumWidth)
+        return TranscriberMetrics(factor: factor).rem(unzoomed)
     }
 
     /// The width the detail column shows inside the window: the window less the inline sidebar
@@ -61,10 +72,11 @@ enum DashboardWindowLayout {
     static func detailWidth(
         windowWidth: CGFloat,
         style: DashboardSidebarPresentationStyle,
+        storedSidebarWidth: CGFloat? = nil,
         hairline: CGFloat = TranscriberTheme.hairline,
         factor: CGFloat = TranscriberTheme.zoom.factor
     ) -> CGFloat {
-        windowWidth - inlineWidth(for: style, factor: factor) - hairline
+        windowWidth - inlineWidth(for: style, storedWidth: storedSidebarWidth, factor: factor) - hairline
     }
 }
 
@@ -135,9 +147,13 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
     /// time a button takes it. Without it SwiftUI hands the request to the first text field of the
     /// page, such as the meeting title, and selects all its text.
     var toggleTakesKeyboard: Bool?
+    /// Told while the sidebar edge holds the keyboard, so the dashboard leaves the side arrows to it.
+    var onSidebarResizeFocus: ((Bool) -> Void)? = nil
     @ViewBuilder let sidebar: (DashboardSidebarPresentationStyle, FocusState<DashboardSidebarFocus?>.Binding) -> SidebarContent
     @ViewBuilder let detail: () -> DetailContent
     @State private var detailAsksForTopEdge = false
+    /// The sidebar width a pull stands at, in unzoomed points, until the release stores it.
+    @State private var sidebarWidthPreview: CGFloat? = nil
     @State private var windowButtonsMaxX: CGFloat = 0
     @FocusState private var sidebarFocus: DashboardSidebarFocus?
     @FocusState private var detailHoldsFocus: Bool
@@ -176,6 +192,32 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
         }
     }
 
+    /// The sidebar's trailing edge. A pull previews the width beside the detail and the release
+    /// stores it in unzoomed points, so the detail only lays out again.
+    private func sidebarWidthDivider(width: CGFloat) -> some View {
+        let store = TranscriberPanelWidthStore.live
+        let factor = TranscriberTheme.zoom.factor
+        return TranscriberPanelWidthDivider(
+            value: width,
+            minimum: rem(DashboardWindowLayout.sidebarMinimumWidth),
+            maximum: rem(DashboardWindowLayout.sidebarMaximumWidth),
+            standard: rem(DashboardWindowLayout.sidebarWidth),
+            label: "Sidebar width",
+            onPreview: { drawn in
+                sidebarWidthPreview = drawn.map { factor > 0 ? $0 / factor : $0 }
+            },
+            onCommit: { drawn in
+                if factor > 0 { store.setWidth(drawn / factor, panel: TranscriberPanelWidthID.sidebar) }
+                sidebarWidthPreview = nil
+            },
+            onReset: {
+                store.clear(panel: TranscriberPanelWidthID.sidebar)
+                sidebarWidthPreview = nil
+            },
+            onFocusChange: { onSidebarResizeFocus?($0) })
+            .offset(x: rem(TranscriberPaneDividerMetrics.verticalEdgeWidth) / 2)
+    }
+
     // The titlebar is see-through and the traffic lights sit over the sidebar. A screen whose
     // first line is a Raycast bar asks to run up to the window's top edge, as Raycast's search
     // bar does; it gets that only beside a sidebar wide enough to keep the lights off the bar.
@@ -185,7 +227,9 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
         let style = presentation.style
         let showsSidebar = !usesCompactQuickNotes
         let inlineStyle: DashboardSidebarPresentationStyle = style == .overlay ? .rail : style
-        let inlineWidth = DashboardWindowLayout.inlineWidth(for: inlineStyle)
+        let chosenSidebarWidth = sidebarWidthPreview
+            ?? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.sidebar)
+        let inlineWidth = DashboardWindowLayout.inlineWidth(for: inlineStyle, storedWidth: chosenSidebarWidth)
         let showsOverlay = showsSidebar && style == .overlay
         let reachesTop = DashboardTopEdge.detailReachesTop(
             requested: detailAsksForTopEdge,
@@ -202,6 +246,14 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
                         .frame(width: inlineWidth, alignment: .leading)
                         .frame(maxHeight: .infinity)
                         .clipped()
+                        .overlay(alignment: .trailing) {
+                            if inlineStyle == .inline {
+                                sidebarWidthDivider(width: inlineWidth)
+                            }
+                        }
+                        // The edge stands half over the detail column, so the sidebar draws over
+                        // it and the whole edge stays grabbable.
+                        .zIndex(inlineStyle == .inline ? 1 : 0)
                         .accessibilityHidden(showsOverlay)
                         .allowsHitTesting(!showsOverlay)
                         .disabled(showsOverlay)
@@ -246,7 +298,10 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
                 DashboardSidebarOverlay(
                     isOpen: showsOverlay,
                     titlebarHeight: titlebarHeight,
-                    protectedWidth: rem(DashboardWindowLayout.sidebarWidth),
+                    protectedWidth: rem(TranscriberPanelWidthLogic.resolved(
+                        stored: chosenSidebarWidth, standard: DashboardWindowLayout.sidebarWidth,
+                        minimum: DashboardWindowLayout.sidebarMinimumWidth,
+                        maximum: DashboardWindowLayout.sidebarMaximumWidth)),
                     onDismiss: { trigger in
                         switch trigger {
                         case .outsideClick:
@@ -259,7 +314,7 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
                     sidebar(.overlay, $sidebarFocus)
                         .id(presentation.overlayOpenings)
                 }
-                .zIndex(2)
+                .zIndex(TranscriberLayer.cover.zIndex)
                 .allowsHitTesting(showsOverlay)
             }
         }
@@ -454,7 +509,8 @@ struct DashboardRootView: View {
 
             DashboardContentLayout(
                 presentation: sidebarPresentation,
-                usesCompactQuickNotes: usesCompactQuickNotes
+                usesCompactQuickNotes: usesCompactQuickNotes,
+                onSidebarResizeFocus: { focused in meetingsChrome.panelResizeFocused = focused }
             ) { style, focus in
                 EquatableSidebarView(content: sidebarContent(style, focus: focus),
                                      style: style, model: sidebarPresentation)
@@ -637,6 +693,8 @@ private struct DashboardBottomEdgeView: View {
     let meetingsChrome: MeetingsListChrome
     let sidebarPresentation: DashboardSidebarPresentation
     let windowWidth: CGFloat
+    /// The floating panel width a pull stands at, in unzoomed points, until the release stores it.
+    @State private var chatPanelWidthPreview: CGFloat? = nil
 
     var body: some View {
         bottomEdge(windowWidth: windowWidth)
@@ -659,7 +717,41 @@ private struct DashboardBottomEdgeView: View {
     /// The compact overlay sits above the detail, so its width is the same as the closed rail.
     private func visibleDetailWidth(windowWidth width: CGFloat) -> CGFloat {
         if DashboardWindowLayout.usesCompactQuickNotes(width: width, hasOpenMeeting: hasOpenMeeting) { return width }
-        return DashboardWindowLayout.detailWidth(windowWidth: width, style: sidebarPresentation.style, hairline: TranscriberTheme.hairline)
+        return DashboardWindowLayout.detailWidth(
+            windowWidth: width, style: sidebarPresentation.style,
+            storedSidebarWidth: TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.sidebar),
+            hairline: TranscriberTheme.hairline)
+    }
+
+    /// The floating panel's leading edge. A pull previews the panel wider or narrower and the
+    /// release stores it in unzoomed points. The panel stands at the trailing side, so the edge
+    /// moving right narrows it.
+    private func chatPanelWidthDivider(width: CGFloat, visibleColumn: CGFloat) -> some View {
+        let store = TranscriberPanelWidthStore.live
+        let factor = TranscriberTheme.zoom.factor
+        return TranscriberPanelWidthDivider(
+            value: width,
+            minimum: rem(ChatPopoverMetrics.panelMinimumWidth),
+            // The panel fits under its column cap, so a pull stops where the page stops drawing.
+            maximum: min(rem(ChatPopoverMetrics.panelMaximumWidth),
+                         max(rem(ChatPopoverMetrics.panelMinimumWidth),
+                             visibleColumn - 2 * rem(ChatPopoverMetrics.panelGutter))),
+            standard: rem(ChatPopoverMetrics.panelWidth),
+            side: .trailing,
+            label: "Chat panel width",
+            onPreview: { drawn in
+                chatPanelWidthPreview = drawn.map { factor > 0 ? $0 / factor : $0 }
+            },
+            onCommit: { drawn in
+                if factor > 0 { store.setWidth(drawn / factor, panel: TranscriberPanelWidthID.chatPanel) }
+                chatPanelWidthPreview = nil
+            },
+            onReset: {
+                store.clear(panel: TranscriberPanelWidthID.chatPanel)
+                chatPanelWidthPreview = nil
+            },
+            onFocusChange: { focused in meetingsChrome.panelResizeFocused = focused })
+            .offset(x: -rem(TranscriberPaneDividerMetrics.verticalEdgeWidth) / 2)
     }
 
     /// The composer along the bottom edge. The list screens' action bar is the page header.
@@ -669,7 +761,9 @@ private struct DashboardBottomEdgeView: View {
         let collapsed = layout.composer == .collapsed
         let floats = layout.composer.floats
         let visibleColumn = visibleDetailWidth(windowWidth: windowWidth)
-        let panelWidth = ChatPopoverMetrics.live.panelWidth(visibleColumn: visibleColumn)
+        let chosenPanelWidth = chatPanelWidthPreview
+            ?? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.chatPanel)
+        let panelWidth = ChatPopoverMetrics.live.panelWidth(visibleColumn: visibleColumn, chosenWidth: chosenPanelWidth)
         VStack(spacing: 0) {
             // One structural location across every destination preserves the native editor,
             // draft, selection and undo stack while browsing. Folding it away and floating it as
@@ -693,11 +787,16 @@ private struct DashboardBottomEdgeView: View {
                                 in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel))
                     .overlay {
                         RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel)
-                            .strokeBorder(TranscriberTheme.borderStrong.opacity(floats ? 1 : 0), lineWidth: 1)
+                            .strokeBorder(TranscriberTheme.borderStrong.opacity(floats ? 1 : 0), lineWidth: TranscriberTheme.hairline)
                             .allowsHitTesting(false)
                     }
                     .transcriberElevation(floats ? .floating : nil)
                     .frame(maxWidth: floats ? panelWidth : .infinity)
+                    .overlay(alignment: .leading) {
+                        if floats {
+                            chatPanelWidthDivider(width: panelWidth, visibleColumn: visibleColumn)
+                        }
+                    }
                     .fixedSize(horizontal: false, vertical: floats)
                     .padding(.trailing, floats ? TranscriberTheme.spacing8 : 0)
                     .padding(.bottom, floats ? TranscriberTheme.spacing16 + (showsMeetingDocument ? rem(TranscriberActionBar.height) : 0) : 0)
@@ -710,7 +809,7 @@ private struct DashboardBottomEdgeView: View {
                     .frame(height: floats ? 0 : nil, alignment: .bottom)
                     .allowsHitTesting(!collapsed)
                     .accessibilityHidden(collapsed)
-                    .zIndex(1)
+                    .zIndex(TranscriberLayer.raised.zIndex)
             }
         }
     }
@@ -978,7 +1077,7 @@ private struct DashboardFeatureTourOverlayView: View {
                     onSkip: { controller.skipFeatureTourInvitation() }
                 )
                 .frame(width: proxy.size.width, height: proxy.size.height)
-                .zIndex(101)
+                .zIndex(TranscriberLayer.toast.zIndex)
             } else if let tour = appState.activeFeatureTour,
                       tour.steps.indices.contains(appState.featureTourStepIndex) {
                 let step = tour.steps[appState.featureTourStepIndex]
@@ -1002,7 +1101,7 @@ private struct DashboardFeatureTourOverlayView: View {
                     onNext: { controller.showNextFeatureTourStep() },
                     onDismiss: { controller.dismissFeatureTour() }
                 )
-                .zIndex(100)
+                .zIndex(TranscriberLayer.panel.zIndex)
             }
         }
     }
@@ -1140,5 +1239,5 @@ private struct DashboardDiagnosticSheetModifier: ViewModifier {
 private enum DashboardRootViewMetrics {
     /// The side inset of a page's bar, which the window buttons must clear when the page reaches
     /// the top edge.
-    static var barInset: CGFloat { rem(16) }
+    static var barInset: CGFloat { rem(TranscriberStep.space16) }
 }

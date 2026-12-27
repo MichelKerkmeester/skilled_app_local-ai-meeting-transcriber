@@ -58,7 +58,7 @@ _memory:
 | AC-007 | REQ-007 | Given a grip next to an edge, When the pointer crosses, Then each shows its own cursor | T TemplatePanelWidthTests, tried by the operator | Unmet | - | - |
 | AC-008 | REQ-008 | Given a focused edge, When an arrow or Reset width is used, Then the width changes and is announced | T TemplatePanelWidthTests | Unmet | - | - |
 | AC-009 | REQ-009 | Given the stored budget, When the suite runs, Then no instruction count fails | T PerformanceBudgetTests | Unmet | - | - |
-| AC-010 | REQ-010 | Given the build, When the picture run and checker run, Then both pass | the picture run writes `templates-panels-pulling` and `python3 scripts/checks/convention_check.py app` prints `violations=0` | Unmet | - | - |
+| AC-010 | REQ-010 | Given the build, When the picture run and checker run, Then both pass | the picture run writes `templates-panels-pulling` and `python3 scripts/checks/convention_check.py app` prints `violations=0` | Met | - | e35cd79 |
 | AC-011 | REQ-011 | Given the built page and its approved drawings, When a reviewer who did not build it judges each pair, Then every difference is repaired or accepted with a reason and the operator has answered | `python3 ../scripts/drawing-check.py check 016` | Unmet | - | - |
 | AC-012 | REQ-012 | Given the finished phase, When the design system and the code skill are read, Then they describe the app as built | `F DesignSystemManifestTests`, `F DesignSystemCatalogTests` and the phase record | Unmet | - | - |
 <!-- /ANCHOR:criteria -->
@@ -70,5 +70,5 @@ _memory:
 
 **Closeable:** No
 
-Nothing is built. All criteria are open.
+Built and drawn. AC-010 is met by the picture run and the convention checker on commit e35cd79. The other criteria stay open where the joined test run, the running app try, or the drawing judge is still owed.
 <!-- /ANCHOR:closure -->

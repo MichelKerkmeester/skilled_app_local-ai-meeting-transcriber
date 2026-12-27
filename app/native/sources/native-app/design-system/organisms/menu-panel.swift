@@ -110,9 +110,9 @@ struct TranscriberMenuPanelFrame: Equatable {
 /// The numbers a Menu panel places by: the list widths, the gap to a trigger and the screen
 /// margin, shared by every trigger and the floating host.
 enum TranscriberMenuPanelLayout {
-    static let gap: CGFloat = 4
-    static let margin: CGFloat = 8
-    static let statusGap: CGFloat = 4
+    static let gap: CGFloat = TranscriberStep.space4
+    static let margin: CGFloat = TranscriberStep.space8
+    static let statusGap: CGFloat = TranscriberStep.space4
     static let listMinWidth: CGFloat = 220
     static let listMaxWidth: CGFloat = 330
     static let listWithFieldWidth: CGFloat = 260
@@ -355,7 +355,7 @@ enum TranscriberMenuPanelLayout {
     }
 
     /// The trigger's title inset, which a pop-up panel's row title lines up with.
-    static let popUpTriggerTitleInset: CGFloat = 10
+    static let popUpTriggerTitleInset: CGFloat = TranscriberStep.space10
 
     /// The offset from the top of a panel to the middle of the chosen row, for a pop-up whose
     /// chosen row sits over the trigger.
@@ -461,6 +461,9 @@ enum TranscriberMenuAccessibilityBuilder {
         let markChar: String?
         let hasSubmenu: Bool
         let shortcut: String?
+        /// The row badges, carried with the shortcut in the item help, so a mark such as
+        /// the default template reaches VoiceOver and not only the eye.
+        var hint: String? = nil
         let children: [Node]
     }
 
@@ -477,13 +480,15 @@ enum TranscriberMenuAccessibilityBuilder {
         for section in sections {
             if let title = section.title, !title.isEmpty {
                 nodes.append(Node(role: "staticText", label: title, isEnabled: true, markChar: nil,
-                                  hasSubmenu: false, shortcut: nil, children: []))
+                                  hasSubmenu: false, shortcut: nil, hint: nil, children: []))
             }
             for action in section.actions {
                 let submenu = pageRows(for: action)
+                let badges = action.badges.map(\.text).joined(separator: ", ")
                 nodes.append(Node(role: "menuItem", label: action.title, isEnabled: action.isEnabled,
                                   markChar: markChar(TranscriberActionPanelLogic.mark(of: action)),
                                   hasSubmenu: !submenu.isEmpty, shortcut: action.shortcut?.label,
+                                  hint: badges.isEmpty ? nil : badges,
                                   children: submenu))
             }
         }
@@ -549,7 +554,8 @@ final class TranscriberAccessibilityMenuItem: NSAccessibilityElement {
         menuItemMarkChar = node.markChar
         menuItemCmdChar = node.shortcut
         if let mark = node.markChar { setAccessibilityValue(mark) }
-        if let shortcut = node.shortcut { setAccessibilityHelp(shortcut) }
+        let help = [node.hint, node.shortcut].compactMap { $0 }.joined(separator: ", ")
+        if !help.isEmpty { setAccessibilityHelp(help) }
         setAccessibilityParent(parent)
         rowChildren = node.children.map { child in
             let element = TranscriberAccessibilityMenuItem()
@@ -1385,8 +1391,9 @@ struct TranscriberMenuAnchorReader: NSViewRepresentable {
 enum TranscriberMenuTriggerLayout {
     static let popUpHeight: CGFloat = 28
     static let popUpCorner: CGFloat = 7
-    static let popUpTitlePadding: CGFloat = 10
-    static let popUpIndicatorPadding: CGFloat = 8
+    static let popUpTitlePadding: CGFloat = TranscriberStep.space10
+    static let popUpIndicatorPadding: CGFloat = TranscriberStep.space8
+    // token-exempt(stepValue): the pop up caret glyph keeps its measured size
     static let popUpIndicatorSize: CGFloat = 12
 
     static func popUpWidth(choices: [TranscriberAction], width: CGFloat?) -> CGFloat {

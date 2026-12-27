@@ -24,6 +24,8 @@ enum TranscriberBrowserMetrics {
     /// The preview pane, full and beside a small page. `TranscriberPageGrid` reads both.
     static let preview: CGFloat = 344
     static let compactPreview: CGFloat = 284
+    /// The least the active level keeps beside the places column before the two columns scroll.
+    static let pairedList: CGFloat = 200
     static let header: CGFloat = 40
     static let place: CGFloat = 36
     static let meeting: CGFloat = 44

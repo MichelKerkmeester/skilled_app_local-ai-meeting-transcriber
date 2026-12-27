@@ -1159,7 +1159,7 @@ struct TranscriberActionPanel: View {
         .overlay {
             if drawsSurface {
                 RoundedRectangle(cornerRadius: m.cornerPanel)
-                    .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
+                    .strokeBorder(TranscriberTheme.listBorder, lineWidth: m.hairline)
                     .allowsHitTesting(false)
             }
         }

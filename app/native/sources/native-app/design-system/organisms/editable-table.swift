@@ -66,7 +66,7 @@ extension View {
             }
             .overlay {
                 if invalidEdges.isEmpty, let edge = state.edge {
-                    shape.strokeBorder(edge, lineWidth: 1)
+                    shape.strokeBorder(edge, lineWidth: TranscriberTheme.hairline)
                         .allowsHitTesting(false)
                 }
                 ForEach(Array(invalidEdges.enumerated()), id: \.offset) { _, edge in

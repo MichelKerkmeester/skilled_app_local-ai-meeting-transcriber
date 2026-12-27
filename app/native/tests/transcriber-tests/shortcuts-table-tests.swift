@@ -115,8 +115,11 @@ struct ShortcutsTableTests {
         let view = try String(contentsOf: URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("sources/native-app/shortcuts-view.swift"), encoding: .utf8)
-        // Fails when a scroll animates with its own curve, which ignores Reduce Motion.
-        #expect(!view.contains("easeInOut"))
+        // Fails when a scroll animates with its own curve, which ignores Reduce Motion. The one
+        // easeInOut a scroll may never take is the recording caret blink, which its own guard
+        // stops under Reduce Motion.
+        #expect(view.components(separatedBy: ".easeInOut").count - 1 == 1)
+        #expect(view.contains("guard isLiveRecording, !reduceMotion else { return }"))
         #expect(view.components(separatedBy: "reduceMotion: reduceMotion").count == 4)
         // Fails when the caret blinks under Reduce Motion, or holds still in a live recording.
         #expect(ShortcutRecorderCell.caretOpacity(isLive: true, reduceMotion: true, visible: false) == 1)

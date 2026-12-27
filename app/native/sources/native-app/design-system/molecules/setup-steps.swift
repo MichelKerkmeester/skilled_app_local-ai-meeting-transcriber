@@ -111,37 +111,38 @@ struct TranscriberSetupSteps: View {
     let model: TranscriberSetupStepsModel
 
     enum Metrics {
-        static let brandSidePadding: CGFloat = 16
-        static let brandSpacing: CGFloat = 10
+        static let brandSidePadding: CGFloat = TranscriberStep.space16
+        static let brandSpacing: CGFloat = TranscriberStep.space10
         static let brandMarkSize: CGFloat = 28
-        static let brandTitleSize: CGFloat = 15
+        static let brandTitleSize: CGFloat = TranscriberStep.text15
         static let brandTitleLineHeight: CGFloat = 21
         static let brandToSetupSpacing: CGFloat = 48
-        static let setupSidePadding: CGFloat = 20
-        static let setupBottomPadding: CGFloat = 12
-        static let headerLabelSize: CGFloat = 12
-        static let headerCountSize: CGFloat = 12
+        static let setupSidePadding: CGFloat = TranscriberStep.space20
+        static let setupBottomPadding: CGFloat = TranscriberStep.space12
+        static let headerLabelSize: CGFloat = TranscriberStep.text12
+        static let headerCountSize: CGFloat = TranscriberStep.text12
         static let rowHeight: CGFloat = 40
         static let compactRowHeight: CGFloat = 34
-        static let rowSideMargin: CGFloat = 8
-        static let rowVerticalMargin: CGFloat = 2
+        static let rowSideMargin: CGFloat = TranscriberStep.space8
+        static let rowVerticalMargin: CGFloat = TranscriberStep.space2
+        // token-exempt(stepValue): the indicator circle is measured to hold its number and check
         static let rowIndicatorSize: CGFloat = 20
-        static let rowIndicatorNumberSize: CGFloat = 11
-        static let rowIndicatorCheckSize: CGFloat = 14
-        static let rowSpacing: CGFloat = 12
-        static let rowLabelSize: CGFloat = 13
-        static let privacySpacing: CGFloat = 6
-        static let privacyTopPadding: CGFloat = 16
+        static let rowIndicatorNumberSize: CGFloat = TranscriberStep.text11
+        static let rowIndicatorCheckSize: CGFloat = TranscriberStep.glyph14
+        static let rowSpacing: CGFloat = TranscriberStep.space12
+        static let rowLabelSize: CGFloat = TranscriberStep.text13
+        static let privacySpacing: CGFloat = TranscriberStep.space6
+        static let privacyTopPadding: CGFloat = TranscriberStep.space16
         /// The least room between the last step and the privacy line.
-        static let privacyLeastGap: CGFloat = 14
+        static let privacyLeastGap: CGFloat = TranscriberStep.space14
         /// The foot under the privacy line, which gives way before the steps do.
         static let privacyLeastFoot: CGFloat = 8
         static let privacyFoot: CGFloat = 24
-        static let privacyTitleSize: CGFloat = 12
-        static let privacyBodySize: CGFloat = 12
+        static let privacyTitleSize: CGFloat = TranscriberStep.text12
+        static let privacyBodySize: CGFloat = TranscriberStep.text12
         static let privacyLineHeight: CGFloat = 18
-        static let lockGlyphSize: CGFloat = 16
-        static let lockSpacing: CGFloat = 8
+        static let lockGlyphSize: CGFloat = TranscriberStep.glyph16
+        static let lockSpacing: CGFloat = TranscriberStep.space8
         static let brandMarkSideRatio: CGFloat = 0.72
         static let brandMarkCornerRatio: CGFloat = 0.18
         static let brandBarSpacingRatio: CGFloat = 0.06
@@ -217,7 +218,7 @@ struct TranscriberSetupSteps: View {
             Spacer(minLength: 0)
             Text(model.countLabel)
                 .font(TranscriberTheme.font(size: Metrics.headerCountSize, weight: .medium))
-                .foregroundStyle(TranscriberTheme.listAsh)
+                .foregroundStyle(TranscriberTheme.textLabel)
                 .monospacedDigit()
                 .accessibilityLabel("Step \(model.countLabel)")
         }
@@ -271,7 +272,7 @@ struct TranscriberSetupSteps: View {
                     .strokeBorder(TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
                 Text("\(number)")
                     .font(TranscriberTheme.font(size: Metrics.rowIndicatorNumberSize, weight: .semibold))
-                    .foregroundStyle(TranscriberTheme.listAsh)
+                    .foregroundStyle(TranscriberTheme.textLabel)
                     .monospacedDigit()
             }
         }
@@ -283,7 +284,7 @@ struct TranscriberSetupSteps: View {
         switch status {
         case .current: return TranscriberTheme.textPrimary
         case .completed: return TranscriberTheme.textSecondary
-        case .upcoming: return TranscriberTheme.listAsh
+        case .upcoming: return TranscriberTheme.textLabel
         }
     }
 
@@ -373,11 +374,12 @@ enum TranscriberSetupChecklistStep: Int, CaseIterable, Hashable, Sendable {
 /// the hairline under the open card, so a row with a card under it leaves its own hairline out.
 struct TranscriberSetupChecklistRow: View {
     enum Metrics {
+        // token-exempt(stepValue): the checklist mark circle is measured to hold its number and check
         static let markSize: CGFloat = 20
-        static let markNumberSize: CGFloat = 11
-        static let markCheckSize: CGFloat = 14
-        static let rowSpacing: CGFloat = 12
-        static let verticalPadding: CGFloat = 2
+        static let markNumberSize: CGFloat = TranscriberStep.text11
+        static let markCheckSize: CGFloat = TranscriberStep.glyph14
+        static let rowSpacing: CGFloat = TranscriberStep.space12
+        static let verticalPadding: CGFloat = TranscriberStep.space2
     }
 
     let number: Int
@@ -388,6 +390,8 @@ struct TranscriberSetupChecklistRow: View {
     var isOpen = false
     var showsSeparator = true
     let onToggle: () -> Void
+    @State private var isHovered = false
+    @FocusState private var isFocused: Bool
 
     private var stateWord: String {
         if isDone { return "Done" }
@@ -447,9 +451,14 @@ struct TranscriberSetupChecklistRow: View {
             .padding(.vertical, rem(Metrics.verticalPadding))
             .frame(minHeight: rem(TranscriberRowHeight.list.height), alignment: .center)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .background(isHovered ? TranscriberTheme.backgroundHover : Color.clear)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .focused($isFocused)
+        .focusEffectDisabled()
+        .transcriberFocusRing(Rectangle(), isFocused: isFocused, placement: .inside)
+        .onHover { isHovered = $0 }
         .overlay(alignment: .bottom) {
             if showsSeparator {
                 Rectangle()
@@ -478,7 +487,7 @@ struct TranscriberSetupChecklistRow: View {
                                   lineWidth: TranscriberTheme.hairline)
                 Text("\(number)")
                     .font(TranscriberTheme.font(size: Metrics.markNumberSize, weight: .semibold))
-                    .foregroundStyle(isOpen ? TranscriberTheme.textPrimary : TranscriberTheme.listAsh)
+                    .foregroundStyle(isOpen ? TranscriberTheme.textPrimary : TranscriberTheme.textLabel)
                     .monospacedDigit()
             }
         }

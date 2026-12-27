@@ -90,3 +90,15 @@ struct TranscriberDropOutline: View {
         }
     }
 }
+
+extension View {
+    /// The dashed edge of a slot that takes a dragged thing and carries words of its own.
+    /// The slot draws its tint fill and its words, so only the edge stands here.
+    func transcriberDashedDropOutline(radius: CGFloat) -> some View {
+        overlay {
+            RoundedRectangle(cornerRadius: radius)
+                .strokeBorder(TranscriberTheme.accentText,
+                              style: StrokeStyle(lineWidth: TranscriberTheme.hairline, dash: [4]))
+        }
+    }
+}

@@ -30,7 +30,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Chat** in the sidebar and click **New chat** in the header.
+1. Click **Chat** in the sidebar. Open **Actions** in the page bar and choose **Open in window**, then click **New chat** in the window header.
 2. Open the composer plus menu and choose **Choose meetings…**, choose **Specific meetings**, tick the fixture recording and click **Apply**.
 3. Click the composer field and type `What did Doctor Bramble say about the budget?`
 4. Click the square **Send** button at the right end of the composer row. Its tooltip reads **Send question. ⌘↵ sends, ↵ starts a new line.**

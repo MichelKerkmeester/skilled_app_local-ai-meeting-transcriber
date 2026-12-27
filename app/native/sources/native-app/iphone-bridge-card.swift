@@ -642,6 +642,7 @@ struct IPhoneBridgeQRCodeSheet: View {
                 QRCodeImage(payload: deepLinkURL.absoluteString)
                     .frame(width: IPhoneBridgeMetrics.codeSide, height: IPhoneBridgeMetrics.codeSide)
                     .padding(TranscriberTheme.spacing8)
+                    // token-exempt(shorthandColor): the scannable code needs a pure white background
                     .background(.white)
                     .accessibilityHidden(codeIsExpired)
                     .overlay {

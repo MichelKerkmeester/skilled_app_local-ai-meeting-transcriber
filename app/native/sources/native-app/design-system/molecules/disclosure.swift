@@ -71,8 +71,8 @@ struct TranscriberDisclosureStyle: DisclosureGroupStyle {
 private struct TranscriberDisclosureRow<Label: View>: View {
     /// Between the label and its caret, and the caret, in unzoomed points. A generic type holds
     /// no stored statics, so these are computed.
-    private static var gap: CGFloat { 8 }
-    private static var caretGlyph: CGFloat { 14 }
+    private static var gap: CGFloat { TranscriberStep.space8 }
+    private static var caretGlyph: CGFloat { TranscriberStep.glyph14 }
     /// The least height of a chat disclosure's row, such as Reasoning or Tool use.
     private static var chatRowHeight: CGFloat { 24 }
 

@@ -23,7 +23,7 @@ enum NotificationDismissButton {
         button.contentTintColor = TranscriberTheme.appKitWhite.withAlphaComponent(0.86)
         button.wantsLayer = true
         button.layer?.backgroundColor = TranscriberTheme.appKitBlack.withAlphaComponent(0.70).cgColor
-        button.layer?.borderWidth = 1
+        button.layer?.borderWidth = TranscriberTheme.fixed.hairline
         button.layer?.borderColor = TranscriberTheme.appKitWhite.withAlphaComponent(0.55).cgColor
         button.layer?.cornerRadius = size / 2
         button.toolTip = "Dismiss"

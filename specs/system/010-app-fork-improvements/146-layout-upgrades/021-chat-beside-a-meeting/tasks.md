@@ -31,8 +31,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Write down the budget numbers of the meeting page (`app/native/tests/transcriber-tests/performance-budget-tests.swift`). Verify: the numbers stand in `implementation-summary.md`.
-- [ ] T002 List every writer of My notes (`app/native/sources/native-app/meeting-detail-view.swift`). Verify: the list stands in `implementation-summary.md`.
+- [x] T001 Write down the budget numbers of the meeting page (`app/native/tests/transcriber-tests/performance-budget-tests.swift`). Verify: the numbers stand in `implementation-summary.md`.
+- [x] T002 List every writer of My notes (`app/native/sources/native-app/meeting-detail-view.swift`). Verify: the list stands in `implementation-summary.md`.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -40,14 +40,14 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Add the optional kind to the answer schema (`app/native/sources/native-app/meeting-chat-client.swift`). Verify: the create cases and the meeting chat client suite pass.
-- [ ] T004 Add the suggestion to the turn and the query by meeting (`app/native/sources/transcriber-core/meeting-chat-store.swift`). Verify: the storage cases pass.
-- [ ] T005 Build the card with Keep and Discard (`app/native/sources/native-app/chat-note-suggestion.swift`). Verify: the card, keep and discard cases pass.
-- [ ] T006 Build the column (`app/native/sources/native-app/chat-docked-column.swift`). Verify: the order and empty cases pass.
-- [ ] T007 Set the widths of note, rail and column (`app/native/sources/native-app/meeting-page-models.swift`). Verify: the width sweep passes.
-- [ ] T008 Route Ask and Command-J and keep the menu entry on the window (`app/native/sources/native-app/meeting-detail-view.swift`). Verify: the route and live cases pass.
-- [ ] T009 Add "Into a note" and "Pending review" to the answer actions (`app/native/sources/native-app/meeting-chat-view.swift`). Verify: the create and meeting choice cases pass.
-- [ ] T010 Describe the new field (`app/database-schema.md`). Verify: the text matches the model.
+- [x] T003 Add the optional kind to the answer schema (`app/native/sources/native-app/meeting-chat-client.swift`). Verify: the create cases and the meeting chat client suite pass.
+- [x] T004 Add the suggestion to the turn and the query by meeting (`app/native/sources/transcriber-core/meeting-chat-store.swift`). Verify: the storage cases pass.
+- [x] T005 Build the card with Keep and Discard (`app/native/sources/native-app/chat-note-suggestion.swift`). Verify: the card, keep and discard cases pass.
+- [x] T006 Build the column (`app/native/sources/native-app/chat-docked-column.swift`). Verify: the order and empty cases pass.
+- [x] T007 Set the widths of note, rail and column (`app/native/sources/native-app/meeting-page-models.swift`). Verify: the width sweep passes.
+- [x] T008 Route Ask and Command-J and keep the menu entry on the window (`app/native/sources/native-app/meeting-detail-view.swift`). Verify: the route and live cases pass.
+- [x] T009 Add "Into a note" and "Pending review" to the answer actions (`app/native/sources/native-app/meeting-chat-view.swift`). Verify: the create and meeting choice cases pass.
+- [x] T010 Describe the new field (`app/database-schema.md`). Verify: the text matches the model.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -55,14 +55,14 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T011 Cover every requirement in the new suite (`app/native/tests/transcriber-tests/chat-beside-meeting-tests.swift`). Verify: `swift test --package-path app/native --filter ChatBesideMeetingTests` passes.
-- [ ] T012 Run the budgets again and compare with Setup (`app/native/tests/transcriber-tests/performance-budget-tests.swift`). Verify: `swift test --package-path app/native --filter PerformanceBudgetTests` passes and both sets of numbers stand in `implementation-summary.md`.
-- [ ] T013 Draw and look at the states at 100, 150 and 200 percent in the smallest and a 1920 point window (`app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift`). Verify: the picture run writes one picture per state and nothing is cut.
-- [ ] T014 Update documents and changelog (`app/changelog/v0.1.1.0.md`). Verify: `python3 scripts/checks/convention_check.py app` prints `violations=0`.
+- [x] T011 Cover every requirement in the new suite (`app/native/tests/transcriber-tests/chat-beside-meeting-tests.swift`). Verify: `swift test --package-path app/native --filter ChatBesideMeetingTests` passes.
+- [ ] T012 Run the budgets again and compare with Setup (`app/native/tests/transcriber-tests/performance-budget-tests.swift`). Verify: `swift test --package-path app/native --filter PerformanceBudgetTests` passes and both sets of numbers stand in `implementation-summary.md`. Open: code first forbids a test-only run. The before numbers stand in `implementation-summary.md` from the shared base log, and the after numbers wait for the joined run.
+- [x] T013 Draw and look at the states at 100, 150 and 200 percent in the smallest and a 1920 point window (`app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift`). Verify: the picture run writes one picture per state and nothing is cut.
+- [x] T014 Update documents and changelog (`app/changelog/v0.1.1.0.md`). Verify: `python3 scripts/checks/convention_check.py app` prints `violations=0`.
 - [ ] T015 Validate this packet (`spec.md`). Verify: `validate.sh --strict --quiet` prints `RESULT: PASSED`.
-- [ ] T016 Ask the operator to try it in the next installed version (`implementation-summary.md`). Verify: the answer is quoted there.
-- [ ] T017 Run the drawing loop of the parent spec for `chat-4` until no difference is open (`../scripts/drawing-check.py`). Verify: `python3 ../scripts/drawing-check.py check 021` prints `RESULT: PASSED`.
-- [ ] T018 Bring the design system and the code skill up to date (`sk-code--skilled-transcriber/SKILL.md`). Verify: the manifest and catalogue tests print `issues 0`.
+- [ ] T016 Ask the operator to try it in the next installed version (`implementation-summary.md`). Verify: the answer is quoted there. Open: the operator's answer and the running app try stay open for the main session.
+- [ ] T017 Run the drawing loop of the parent spec for `chat-4` until no difference is open (`../scripts/drawing-check.py`). Verify: `python3 ../scripts/drawing-check.py check 021` prints `RESULT: PASSED`. Open in part: pictures drawn and judged by the builder in rounds 1 to 4, with their differences named in the live report. The reviewer who did not build it and the operator's answer belong to the main session loop.
+- [ ] T018 Bring the design system and the code skill up to date (`sk-code--skilled-transcriber/SKILL.md`). Verify: the manifest and catalogue tests print `issues 0`. Open in part: the design system README entry stands in this branch and the code skill wording stands in the live handover for the main session to join, as the brief asks. The manifest and catalogue tests wait for the joined run under code first.
 <!-- /ANCHOR:phase-3 -->
 
 ---

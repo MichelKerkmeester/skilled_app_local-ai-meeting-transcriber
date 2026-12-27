@@ -34,7 +34,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Skilled Transcriber, click **Meetings** in the sidebar, choose **All activity** in the scope menu, then click the **words** figure. Select **30 days** and wait for the snapshot for that range.
+1. Open Skilled Transcriber, click **Meetings** in the sidebar, open **Filter** and choose **All activity**, then click the **words** figure. Select **30 days** and wait for the snapshot for that range.
 2. Scroll to **Most-used words** and read the **Meetings** chip row.
 3. Look for the fixture words and for any speaker label.
 4. Read the count beside `kestrelite` in the Meetings chip row.
@@ -49,7 +49,7 @@ Preconditions:
 - Step 2: the card is titled **Most-used words** with a **Dictations** chip row and a **Meetings** chip row.
 - Step 3: `kestrelite`, `frame`, `lantern` and `south` appear in the **Meetings** chip row, which shows a plural as its singular, and the word `speaker` does not appear in either row.
 - Step 4: the chip shows the number of times that word was used and its accessibility label reads it out.
-- Step 5: the chat window opens with the composer at the bottom, showing the placeholder `Ask a question…`.
+- Step 5: the Chat page opens with the composer at the bottom, showing the placeholder `Ask a question…`.
 - Step 6: a chip naming the fixture meeting appears above the composer.
 - Step 7: the question appears as a sent message and an answer follows after a short wait.
 - Step 8: open the source list under the answer and click one passage. The card that opens has the button **Open in meeting**.

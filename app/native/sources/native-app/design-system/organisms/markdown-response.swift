@@ -75,12 +75,12 @@ public struct TranscriberMarkdownResponse: View {
     private static let bulletDotSide: CGFloat = 5
     private static let bulletRingSide: CGFloat = 6
     /// The room between the lines of an answer.
-    private static let lineSpacing: CGFloat = 4
+    private static let lineSpacing: CGFloat = TranscriberStep.space4
     /// A quote's bar, and how far each level of quote steps in.
     private static let quoteBarWidth: CGFloat = 3
     private static let quoteInset: CGFloat = 13
     /// The room above and below a quote, a rule and a table.
-    private static let blockInset: CGFloat = 4
+    private static let blockInset: CGFloat = TranscriberStep.space4
     /// The fade at the cut edge of a code or table box.
     private static let boxFade: CGFloat = 24
 
@@ -256,7 +256,7 @@ struct TranscriberMarkdownListColumns {
     /// The step of one level, the mark's column and its gap to the text, in unzoomed points.
     private static let step: CGFloat = 16
     private static let markColumn: CGFloat = 14
-    private static let markGap: CGFloat = 8
+    private static let markGap: CGFloat = TranscriberStep.space8
 
     init(metric: (CGFloat) -> CGFloat) {
         indentStep = metric(Self.step)

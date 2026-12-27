@@ -44,6 +44,7 @@ struct TranscriberBarChartPoint: Identifiable, Equatable {
         self.dateLabel = dateLabel
         self.weekdayLabel = weekdayLabel
         self.tickLabel = tickLabel
+        // token-exempt(layer): the chart point level is a heat step index
         self.level = level
     }
 }
@@ -296,7 +297,7 @@ enum TranscriberBarChartMetrics {
     static var plotTrailing: CGFloat { TranscriberChartMetrics.plotTrailingMargin }
     static var xLabelArea: CGFloat { rem(24) }
     static var axisLabelGap: CGFloat { TranscriberChartMetrics.axisLabelGap }
-    static var axisLabelOffset: CGFloat { rem(5) }
+    static var axisLabelOffset: CGFloat { rem(TranscriberStep.space5) }
     static var axisLabelWidth: CGFloat { rem(34) }
     static var cornerRadius: CGFloat { TranscriberChartMetrics.barCornerRadius }
     static var zeroHeight: CGFloat { TranscriberChartMetrics.zeroBarHeight }
@@ -308,9 +309,9 @@ enum TranscriberBarChartMetrics {
     static var crosshairWidth: CGFloat { rem(1) }
     static var dotSize: CGFloat { rem(8) }
     static var datePillPaddingVertical: CGFloat { TranscriberTheme.spacing3 }
-    static var tooltipOffset: CGFloat { rem(10) }
+    static var tooltipOffset: CGFloat { rem(TranscriberStep.space10) }
     static var tooltipVerticalInset: CGFloat { rem(18) }
-    static var tooltipCornerOffset: CGFloat { rem(8) }
+    static var tooltipCornerOffset: CGFloat { rem(TranscriberStep.space8) }
     static var emptyLineWidth: CGFloat { rem(1) }
 }
 

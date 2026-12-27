@@ -33,10 +33,10 @@ Preconditions:
 
 1. Click the menu bar status icon.
 2. Press Down until the **Cleanup model** row is highlighted (the fifth row when no upcoming calendar events are shown), then press Right, then Left and Escape.
-3. On the Meetings page click the scope chip, press Down and type two letters of a folder name, then pick that folder's row with Return.
+3. On the Meetings page open **Filter** beside the search field, press Down until a folder row with a mark column is highlighted, then pick that folder with Return.
 4. Right-click a meeting row and move the pointer over a row.
 5. Open Settings and click a finite setting pop-up, then press Down and Return.
-6. Open a meeting, open the Export page and read its rows. Open Edit people for the speaker-picker check. Then open Chat's scope picker, enable **Date range** and click the **From** date field.
+6. Open a meeting, open the Export page and read its rows. Open Edit people for the speaker-picker check. Then press Command-J, open the column composer's plus menu and choose **Choose meetings…**, enable **Date range** and click the **From** date field.
 7. In the calendar press Right, Page Down and then Return.
 8. Narrow the window until the meeting header becomes compact and look for the Actions button.
 9. Open the notification card chevron if a prompt is visible, or open a Models row chip, and read its choices.
@@ -45,14 +45,14 @@ Preconditions:
 12. Scroll a long list away from a pull-down trigger, then click the trigger and check the panel anchors to the trigger's current position.
 13. Set the window zoom to 125 percent and open a pop-up button, a pull-down chip and the Settings model pop-up, checking the chosen row and title stay lined up with the trigger.
 14. Move the main window near a screen edge and open a pull-down chip and a context menu, checking the panel stays inside the visible screen.
-15. Open the chat window's history, skills and model menus and a date field calendar inside a floating panel, checking each anchors to its trigger.
+15. Press Command-J on **Meetings** to open the chat window, then open its history, skills and model menus and a date field calendar inside a floating panel, checking each anchors to its trigger.
 16. Resize the main window while a menu is closed, then open a pull-down chip, checking it anchors to the resized trigger.
 
 ### Expected Signals
 
 - Step 1: a custom dark panel opens under the status icon on the clicked screen, with the status item shown pressed. The rows are in sentence case and no native macOS menu is drawn.
 - Step 2: the highlight wraps at the ends, the Cleanup model page opens with its back row, Left returns and Escape closes the panel.
-- Step 3: the scope chip opens a List panel with a mark column, the typed prefix moves the highlight, and Return chooses the folder, closes the panel and opens the folder in the browser.
+- Step 3: the Filter panel opens with a mark column, Down moves the highlight, and Return chooses the folder, closes the panel and opens that folder on the Meetings page.
 - Step 4: the context menu opens at the pointer, the meeting row keeps a one point Mist outline while open, and an outside click closes it.
 - Step 5: the setting pop-ups share the column's right and left edges, the setting pop-up shows its current value, the opened list places the chosen row over the trigger with its title aligned and reaches the trigger's right edge, and the new choice is saved.
 - Step 6: the Export page lists the current document and the full meeting as PDF and Markdown before the save panel opens. Edit people supplies the speaker-picker check. Chat's **From** date field and its calendar draw on the same custom floating surface, and no native popover is drawn.

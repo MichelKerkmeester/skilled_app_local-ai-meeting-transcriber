@@ -214,8 +214,8 @@ struct CalendarDetailPaneView: View {
             style: .inset, inset: TranscriberTheme.spacing8,
             fill: TranscriberTheme.surfacePrimary, border: TranscriberTheme.listBorder,
             accentSheen: row.isUpcoming
-                ? LinearGradient(colors: [TranscriberTheme.upcoming.opacity(CalendarPageMetrics.upcomingTintAlpha),
-                                          TranscriberTheme.upcoming.opacity(CalendarPageMetrics.upcomingTintAlpha)],
+                ? LinearGradient(colors: [TranscriberTheme.upcoming.opacity(TranscriberTheme.upcomingWash),
+                                          TranscriberTheme.upcoming.opacity(TranscriberTheme.upcomingWash)],
                                  startPoint: .top, endPoint: .bottom)
                 : nil) {
             HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {

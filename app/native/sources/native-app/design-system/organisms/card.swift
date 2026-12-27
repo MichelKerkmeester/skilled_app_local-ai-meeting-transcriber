@@ -58,7 +58,7 @@ struct TranscriberCard<Content: View>: View {
             .overlay {
                 if showsBorder {
                     RoundedRectangle(cornerRadius: style.radius)
-                        .strokeBorder(border ?? TranscriberTheme.surfaceBorder, lineWidth: 1)
+                        .strokeBorder(border ?? TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                         .allowsHitTesting(false)
                 }
             }

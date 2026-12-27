@@ -68,11 +68,11 @@ struct SidebarToggleButton: View {
 
 // MARK: - 3. SIDEBAR VIEW
 struct SidebarView: View {
-    private var sidebarIconColumnWidth: CGFloat { rem(20) }
+    private var sidebarIconColumnWidth: CGFloat { rem(TranscriberStep.glyph20) }
     /// Matches the search field's inner padding so the row icon column sits
     /// exactly under the magnifier instead of 6pt to its right.
-    private var sidebarRowHorizontalPadding: CGFloat { rem(8) }
-    private var sidebarRowOuterPadding: CGFloat { rem(8) }
+    private var sidebarRowHorizontalPadding: CGFloat { rem(TranscriberStep.space8) }
+    private var sidebarRowOuterPadding: CGFloat { rem(TranscriberStep.space8) }
     let appState: AppState
     let controller: TranscriberController
     var isCollapsed: Bool = false
@@ -2136,7 +2136,7 @@ private enum SidebarViewMetrics {
     static var sectionHeaderBottomInset: CGFloat { TranscriberTheme.spacing3 }
     static var brandMarkCorner: CGFloat { rem(2) }
     static var meetingsHeaderActionWidth: CGFloat { rem(24) }
-    static var folderDepthIndent: CGFloat { rem(12) }
+    static var folderDepthIndent: CGFloat { rem(TranscriberStep.space12) }
     static var folderDisclosureWidth: CGFloat { rem(20) }
     static var folderDisclosureHeight: CGFloat { rem(TranscriberRowHeight.sidebar.height) }
     static var heldSelectionGlyph: CGFloat { TranscriberTheme.glyphMicro }
@@ -2148,9 +2148,10 @@ private enum SidebarViewMetrics {
     static var railItem: CGSize { CGSize(width: rem(40), height: TranscriberTheme.largeControlHeight) }
     static var railDotSide: CGFloat { rem(7) }
     /// How far a rail item's dot stands in from the item's top trailing corner.
-    static var railDotInset: CGFloat { rem(6) }
+    static var railDotInset: CGFloat { rem(TranscriberStep.space6) }
     static var scrollFadeHeight: CGFloat { rem(24) }
     /// Draws nothing, yet is not zero, which would take a cut row away from VoiceOver too.
+    // token-exempt(localOpacity): a cut row stays present for VoiceOver at near zero opacity
     static let cutRowOpacity = 0.001
 }
 

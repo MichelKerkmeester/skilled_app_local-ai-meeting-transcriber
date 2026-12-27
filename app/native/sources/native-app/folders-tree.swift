@@ -274,8 +274,7 @@ struct FoldersPagePlan: Equatable {
                      gap: CGFloat, insets: CGFloat) -> FoldersPagePlan {
         var shown = FoldersColumn.allCases
         func needed() -> CGFloat {
-            let columns = shown.reduce(0) { $0 + ($1 == .name ? nameLeast : widths[$1] ?? 0) }
-            return columns + CGFloat(shown.count - 1) * gap + insets
+            FoldersPagePlan.needed(columns: shown, widths: widths, nameLeast: nameLeast, gap: gap, insets: insets)
         }
         if page - preview >= needed() { return FoldersPagePlan(showsPreview: true, columns: shown) }
         for column in FoldersColumn.foldOrder {
@@ -283,5 +282,12 @@ struct FoldersPagePlan: Equatable {
             shown.removeAll { $0 == column }
         }
         return FoldersPagePlan(showsPreview: false, columns: shown)
+    }
+
+    /// The width the shown columns need with Name at its least width, plus the gaps and insets.
+    static func needed(columns: [FoldersColumn], widths: [FoldersColumn: CGFloat], nameLeast: CGFloat,
+                       gap: CGFloat, insets: CGFloat) -> CGFloat {
+        columns.reduce(0) { $0 + ($1 == .name ? nameLeast : widths[$1] ?? 0) }
+            + CGFloat(max(columns.count - 1, 0)) * gap + insets
     }
 }

@@ -516,7 +516,7 @@ final class VoiceTestSession: ObservableObject {
                 // A match that already stands needs no waiting.
                 applyVerdict(text: text)
             } else {
-                // The checking line stands until the model had its named time to finish its words.
+                // The checking line stands until the model gets its named time to finish its words.
                 judgementDeadline = clock.now + VoiceTestThresholds.finishSeconds
             }
             return

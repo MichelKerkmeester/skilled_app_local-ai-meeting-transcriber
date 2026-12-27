@@ -51,15 +51,13 @@ struct TranscriberTranscriptTurn: View {
     var speakerAccessibilityLabel: String? = nil
     /// Puts this turn in the notes. The button shows on hover and while the keyboard holds it.
     var onAddToNotes: (() -> Void)? = nil
+    /// The speaker column in plain points, measured by the caller for every shown name together.
+    /// Nil keeps the layout's own column.
+    var speakerColumnWidth: CGFloat? = nil
     @State private var isHovered = false
     @FocusState private var addIsFocused: Bool
 
     static let addToNotesTitle = "Add to notes"
-
-    /// The compact columns: the time column still holds its digits, and the speaker column a
-    /// longer name beside the avatar while the words take what room is left.
-    private static let compactTimeGutterWidth: CGFloat = 48
-    private static let compactSpeakerColumnWidth: CGFloat = 104
 
     init(time: String? = nil, speaker: String, text: String, avatarName: String? = nil,
          layout: Layout = .gutter, highlightTerms: [String] = [], isActive: Bool = false,
@@ -67,7 +65,7 @@ struct TranscriberTranscriptTurn: View {
          timeAction: (() -> Void)? = nil, timeLink: AnyView? = nil, onPlay: (() -> Void)? = nil,
          speakerTrigger: ((AnyView) -> AnyView)? = nil,
          speakerHelp: String? = nil, speakerAccessibilityLabel: String? = nil,
-         onAddToNotes: (() -> Void)? = nil) {
+         onAddToNotes: (() -> Void)? = nil, speakerColumnWidth: CGFloat? = nil) {
         self.time = time
         self.speaker = speaker
         self.text = text
@@ -86,6 +84,16 @@ struct TranscriberTranscriptTurn: View {
         self.speakerHelp = speakerHelp
         self.speakerAccessibilityLabel = speakerAccessibilityLabel
         self.onAddToNotes = onAddToNotes
+        self.speakerColumnWidth = speakerColumnWidth
+    }
+
+    /// The caller's grown column, held between the layout's own column and the widest column.
+    /// A single row then never moves the words column away from the rows beside it.
+    private var effectiveSpeakerColumnWidth: CGFloat {
+        let base = layout == .compactGutter ? MeetingPageMetrics.transcriptCompactSpeakerColumnWidth
+            : MeetingPageMetrics.transcriptSpeakerColumnWidth
+        guard let speakerColumnWidth else { return base }
+        return min(max(speakerColumnWidth, base), MeetingPageMetrics.transcriptSpeakerColumnMaximumWidth)
     }
 
     /// The avatar and name, inside the page's trigger when the row offers one.
@@ -112,8 +120,7 @@ struct TranscriberTranscriptTurn: View {
         case .gutter, .compactGutter:
             savedRow {
                 speakerIdentity { speakerNameRow }
-                    .frame(width: rem(layout == .compactGutter ? Self.compactSpeakerColumnWidth
-                        : MeetingPageMetrics.transcriptSpeakerColumnWidth), alignment: .leading)
+                    .frame(width: rem(effectiveSpeakerColumnWidth), alignment: .leading)
                 savedMessage
             }
         case .stacked:
@@ -267,7 +274,7 @@ struct TranscriberTranscriptTurn: View {
 
     private var timeGutterWidth: CGFloat {
         if onPlay != nil { return MeetingPageMetrics.transcriptPlayTimeGutterWidth }
-        return layout == .compactGutter ? Self.compactTimeGutterWidth
+        return layout == .compactGutter ? MeetingPageMetrics.transcriptCompactTimeGutterWidth
             : MeetingPageMetrics.transcriptTimeGutterWidth
     }
 

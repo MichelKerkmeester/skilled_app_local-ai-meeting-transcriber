@@ -30,8 +30,8 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Chat** in the sidebar.
-2. Click **New chat** in the header.
+1. Click **Chat** in the sidebar. Open **Actions** in the page bar and choose **Open in window**.
+2. Click **New chat** in the window header.
 3. Click the composer field and open the plus menu's **Choose meetings…** item.
 4. Click **Specific meetings** and tick the fixture recording.
 5. Click **Cancel**.

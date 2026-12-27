@@ -34,7 +34,7 @@ struct TranscriberAvatar: View {
             .minimumScaleFactor(0.7)
             .foregroundStyle(TranscriberTheme.textPrimary)
             .frame(width: m.rem(size), height: m.rem(size))
-            .background(isUnknown ? Color.clear : TranscriberTheme.listIron, in: Circle())
+            .background(isUnknown ? Color.clear : TranscriberTheme.surfaceMark, in: Circle())
             .overlay {
                 if isUnknown {
                     Circle().strokeBorder(TranscriberTheme.borderStrong,

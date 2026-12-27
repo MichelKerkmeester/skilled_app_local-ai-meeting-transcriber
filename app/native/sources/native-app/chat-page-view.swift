@@ -276,6 +276,21 @@ struct ChatPageView: View {
     @State private var paneTab: ChatPagePaneTab = .sources
     @State private var paneRequested = false
     @State private var listRequested = false
+    /// The history and pane widths pulls stand at, in unzoomed points, until release.
+    @State private var historyWidthPreview: CGFloat? = nil
+    @State private var paneWidthPreview: CGFloat? = nil
+    /// True while a panel edge holds the keyboard, so the page monitor leaves the side arrows to it.
+    @State private var panelResizeFocused = false
+
+    private var chosenHistoryWidth: CGFloat? {
+        historyWidthPreview
+            ?? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.chatHistory)
+    }
+
+    private var chosenPaneWidth: CGFloat? {
+        paneWidthPreview
+            ?? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.chatPagePane)
+    }
     @State private var findRequest = 0
     @State private var focusRequest = 0
     @State private var showScopePicker = false
@@ -330,7 +345,14 @@ struct ChatPageView: View {
                             showsActionBar: false,
                             pageRows: true,
                             onNewChat: { startNewChat() })
-                            .frame(width: TranscriberFluidLength.sideColumn.points(width: proxy.size.width))
+                            .frame(width: ChatPopoverMetrics.live.historyWidth(window: proxy.size.width,
+                                                                                 chosenWidth: chosenHistoryWidth))
+                            .overlay(alignment: .trailing) {
+                                chatHistoryDivider(window: proxy.size.width)
+                            }
+                            // The edge stands half over the conversation, so the history draws
+                            // over it and the whole edge stays grabbable.
+                            .zIndex(1)
                         Rectangle()
                             .fill(TranscriberTheme.listHairline)
                             .frame(width: TranscriberTheme.hairline)
@@ -339,13 +361,18 @@ struct ChatPageView: View {
                     conversation
                     if paneVisible(plan), !plan.paneOverlays {
                         pane(overlays: false)
-                            .frame(width: TranscriberFluidLength.sidePanel.points(width: proxy.size.width))
+                            .frame(width: ChatPopoverMetrics.live.inspectorWidth(surface: proxy.size.width,
+                                                                                   chosenWidth: chosenPaneWidth))
+                            .overlay(alignment: .leading) {
+                                chatPaneDivider(window: proxy.size.width)
+                            }
                     }
                 }
                 .overlay(alignment: .trailing) {
                     if paneVisible(plan), plan.paneOverlays {
                         pane(overlays: true)
-                            .frame(width: TranscriberFluidLength.sidePanel.points(width: proxy.size.width))
+                            .frame(width: ChatPopoverMetrics.live.inspectorWidth(surface: proxy.size.width,
+                                                                                   chosenWidth: chosenPaneWidth))
                     }
                 }
             }
@@ -353,6 +380,9 @@ struct ChatPageView: View {
         }
         .background(TranscriberTheme.backgroundBase)
         .transcriberKeyMonitor(isActive: true, editorShortcuts: [ChatPageKeys.newChat, ChatPageKeys.settings, ChatPageKeys.actions]) { command, _ in
+            if panelResizeFocused, command == .shortcut(.leftArrow) || command == .shortcut(.rightArrow) {
+                return false
+            }
             if TranscriberContextMenuCoordinator.isAnyOpen { return false }
             switch command {
             case .shortcut(ChatPageKeys.newChat):
@@ -378,6 +408,59 @@ struct ChatPageView: View {
                 Task { await coordinator.setScope(scope) }
             }
         }
+    }
+
+    /// The history column's trailing edge on the Chat page. A pull previews the column and the
+    /// conversation beside it and the release stores the width in unzoomed points.
+    private func chatHistoryDivider(window: CGFloat) -> some View {
+        let store = TranscriberPanelWidthStore.live
+        let factor = TranscriberTheme.zoom.factor
+        return TranscriberPanelWidthDivider(
+            value: ChatPopoverMetrics.live.historyWidth(window: window, chosenWidth: chosenHistoryWidth),
+            minimum: rem(ChatPopoverMetrics.minimumHistoryWidth),
+            maximum: rem(ChatPopoverMetrics.maximumHistoryWidth),
+            standard: ChatPopoverMetrics.live.historyWidth(window: window),
+            label: "Chat history width",
+            onPreview: { drawn in
+                historyWidthPreview = drawn.map { factor > 0 ? $0 / factor : $0 }
+            },
+            onCommit: { drawn in
+                if factor > 0 { store.setWidth(drawn / factor, panel: TranscriberPanelWidthID.chatHistory) }
+                historyWidthPreview = nil
+            },
+            onReset: {
+                store.clear(panel: TranscriberPanelWidthID.chatHistory)
+                historyWidthPreview = nil
+            },
+            onFocusChange: { panelResizeFocused = $0 })
+            .offset(x: rem(TranscriberPaneDividerMetrics.verticalEdgeWidth) / 2)
+    }
+
+    /// The right pane's leading edge on the Chat page, while it stands docked beside the
+    /// conversation. A pull previews both sides and the release stores the width.
+    private func chatPaneDivider(window: CGFloat) -> some View {
+        let store = TranscriberPanelWidthStore.live
+        let factor = TranscriberTheme.zoom.factor
+        return TranscriberPanelWidthDivider(
+            value: ChatPopoverMetrics.live.inspectorWidth(surface: window, chosenWidth: chosenPaneWidth),
+            minimum: rem(ChatPopoverMetrics.minimumInspectorWidth),
+            maximum: rem(ChatPopoverMetrics.maximumInspectorWidth),
+            standard: ChatPopoverMetrics.live.inspectorWidth(surface: window),
+            side: .trailing,
+            label: "Chat pane width",
+            onPreview: { drawn in
+                paneWidthPreview = drawn.map { factor > 0 ? $0 / factor : $0 }
+            },
+            onCommit: { drawn in
+                if factor > 0 { store.setWidth(drawn / factor, panel: TranscriberPanelWidthID.chatPagePane) }
+                paneWidthPreview = nil
+            },
+            onReset: {
+                store.clear(panel: TranscriberPanelWidthID.chatPagePane)
+                paneWidthPreview = nil
+            },
+            onFocusChange: { panelResizeFocused = $0 })
+            .offset(x: -rem(TranscriberPaneDividerMetrics.verticalEdgeWidth) / 2)
     }
 
     /// Whether the right pane stands at all: the plan allows it, and there is an answer to

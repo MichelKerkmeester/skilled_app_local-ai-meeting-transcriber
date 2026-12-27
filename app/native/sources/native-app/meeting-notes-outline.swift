@@ -106,9 +106,11 @@ struct MeetingNotesProofPane: View {
     let onOpenTranscript: () -> Void
 
     var body: some View {
+        // The dot joins its two facts without a break beside it, so a wrapped subtitle
+        // never starts its second line with the dot alone.
         TranscriberDetailPane(
             title: "Said at \(timeLabel)",
-            facts: subtitle,
+            facts: subtitle.replacingOccurrences(of: " · ", with: "\u{00A0}·\u{00A0}"),
             storedWidth: storedWidth,
             actions: [TranscriberDetailPaneAction(title: "Open the whole transcript", symbol: .list, run: onOpenTranscript)],
             onClose: onClose,

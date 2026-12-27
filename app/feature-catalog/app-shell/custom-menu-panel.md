@@ -46,10 +46,10 @@ The status item no longer owns an `NSMenu`. `StatusBarController` opens the Menu
 | `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 112: TranscriberMenuPanelLayout places a panel and fits a list width |
 | `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 404: TranscriberMenuPanelKeyboard maps the full keyboard table |
 | `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 454: TranscriberMenuAccessibilityBuilder builds the menu role tree |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 609: TranscriberMenuPanelModel holds the live state of one hosted panel |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 865: TranscriberMenuPanelWindow is the borderless non-activating floating host window |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 889: TranscriberMenuPanelHost presents and closes the one floating Menu panel |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 1566: TranscriberPopUpButton is the closed pop-up control showing its current value |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 615: TranscriberMenuPanelModel holds the live state of one hosted panel |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 871: TranscriberMenuPanelWindow is the borderless non-activating floating host window |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 895: TranscriberMenuPanelHost presents and closes the one floating Menu panel |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 1573: TranscriberPopUpButton is the closed pop-up control showing its current value |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 9: TranscriberActionMark and TranscriberActionGroupKind extend the row and section model |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 830: TranscriberActionPanel draws the panel with back row, mark column and value text |
 | `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 27: TranscriberCalendarLogic holds the locale calendar, grid and typed date rules |

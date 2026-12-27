@@ -19,7 +19,7 @@ contextType: "implementation"
 |---|---|
 | **Level** | 2 |
 | **Priority** | P1, approved layout with one drawing question open |
-| **Status** | Planned |
+| **Status** | In Progress |
 | **Created** | 2026-12-26 |
 | **Branch** | `join-1225`, forwarded to `d129-rel` |
 | **Parent Spec** | ../spec.md |

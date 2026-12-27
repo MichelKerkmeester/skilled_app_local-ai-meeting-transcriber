@@ -52,7 +52,7 @@ extension View {
                     .strokeBorder(
                         TranscriptBubbleStyle.border(isUser: isUser, isPartial: isPartial),
                         // The dash pattern belongs to the hairline stroke, so it stays unscaled with it.
-                        style: StrokeStyle(lineWidth: 1, dash: isPartial ? [4, 3] : [])
+                        style: StrokeStyle(lineWidth: m.hairline, dash: isPartial ? [4, 3] : [])
                     )
             }
     }

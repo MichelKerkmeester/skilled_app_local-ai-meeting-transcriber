@@ -246,7 +246,7 @@ public struct MeetingChatStore: Sendable {
             }
             var invalidated = Set<UUID>()
             for var turn in turns where !(Set((turn.fileDependencies ?? turn.fileAttachments ?? []).map(\.id)).isDisjoint(with: ids)) {
-                turn.state = .sourceDeleted; turn.originalAnswer = nil; turn.editableDraft = nil; turn.citations = []; turn.documentCoverage = nil
+                turn.state = .sourceDeleted; turn.originalAnswer = nil; turn.editableDraft = nil; turn.citations = []; turn.documentCoverage = nil; turn.suggestion = nil
                 turn.error = "An original attachment changed or is unavailable. Attach the file again."
                 invalidated.insert(turn.id)
                 try saveTurn(turn, db: db)
@@ -313,7 +313,7 @@ public struct MeetingChatStore: Sendable {
     public func dependenciesAreCurrent(_ dependencies: [MeetingChatDependency]) throws -> Bool {
         try connection { db in try sourcesMatch(dependencies, db: db) }
     }
-    public func finishTurn(turnID: UUID, answer: String, citations: [MeetingChatCitation], dependencies: [MeetingChatDependency], coverage: MeetingChatCoverage? = nil, isDraft: Bool = false, attemptID: UUID? = nil, documentCoverage: [ChatDocumentCoverage]? = nil, followUps: [String]? = nil, steps: [MeetingChatStep]? = nil) throws -> Bool {
+    public func finishTurn(turnID: UUID, answer: String, citations: [MeetingChatCitation], dependencies: [MeetingChatDependency], coverage: MeetingChatCoverage? = nil, isDraft: Bool = false, attemptID: UUID? = nil, documentCoverage: [ChatDocumentCoverage]? = nil, followUps: [String]? = nil, steps: [MeetingChatStep]? = nil, kind: String? = nil) throws -> Bool {
         try connection { db in try MeetingChatSQL.transaction(db: db) {
             guard var turn = try turn(turnID, db: db), turn.state.isPending,
                   attemptID == nil || turn.attemptID == attemptID,
@@ -338,6 +338,7 @@ public struct MeetingChatStore: Sendable {
             turn.coverage = coverage; turn.isDraft = isDraft
             if let followUps { turn.followUps = followUps }
             if let steps { turn.steps = steps }
+            if let kind { turn.answerKind = kind }
             try saveTurn(turn, db: db)
             return true
         } }
@@ -348,7 +349,7 @@ public struct MeetingChatStore: Sendable {
             guard attemptID == nil || turn.attemptID == attemptID else { return }
             guard state != .writing || turn.state.isPending else { return }
             turn.state = state; turn.error = error
-            if state != .completed { turn.originalAnswer = nil; turn.editableDraft = nil; turn.citations = []; turn.documentCoverage = nil }
+            if state != .completed { turn.originalAnswer = nil; turn.editableDraft = nil; turn.citations = []; turn.documentCoverage = nil; turn.suggestion = nil }
             try saveTurn(turn, db: db)
         } }
     }
@@ -357,6 +358,53 @@ public struct MeetingChatStore: Sendable {
             guard var turn = try turn(turnID, db: db), turn.state == .completed else { return }
             turn.editableDraft = text; try saveTurn(turn, db: db)
         } }
+    }
+    /// Stores one pending line on its finished turn. A turn with a line still pending
+    /// keeps that line, so a second press never makes a second card. A kept or
+    /// discarded line is replaced, because the press that follows it is a new choice.
+    @discardableResult
+    public func setSuggestion(_ suggestion: MeetingChatSuggestion, turnID: UUID) throws -> Bool {
+        guard suggestion.turnID == turnID, suggestion.state == .pending,
+              !suggestion.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        return try connection { db in try MeetingChatSQL.transaction(db: db) {
+            guard var turn = try turn(turnID, db: db), turn.state == .completed,
+                  turn.originalAnswer != nil, turn.suggestion?.state != .pending else { return false }
+            turn.suggestion = suggestion
+            try saveTurn(turn, db: db)
+            return true
+        } }
+    }
+    /// Moves a pending line to its kept or discarded state. A line already decided
+    /// keeps its state, so keeping twice decides once.
+    @discardableResult
+    public func setSuggestionState(_ state: MeetingChatSuggestionState, turnID: UUID) throws -> Bool {
+        guard state != .pending else { return false }
+        return try connection { db in try MeetingChatSQL.transaction(db: db) {
+            guard var turn = try turn(turnID, db: db), turn.suggestion?.state == .pending else { return false }
+            turn.suggestion?.state = state
+            try saveTurn(turn, db: db)
+            return true
+        } }
+    }
+    /// The pending lines of one meeting in the order they were made, across its chats.
+    /// A deleted meeting has none, even while its turns still stand with a kept line.
+    public func pendingSuggestions(meetingID: Int64) throws -> [MeetingChatSuggestion] {
+        try connection { db in
+            let bodies = try MeetingChatSQL.rows("""
+                SELECT t.body FROM meeting_chat_turns t
+                WHERE json_extract(t.body,'$.suggestion.meetingID')=?
+                  AND json_extract(t.body,'$.suggestion.state')='pending'
+                  AND EXISTS (SELECT 1 FROM meetings m WHERE m.id=? AND m.deleted_at IS NULL)
+                ORDER BY t.rowid
+                """, [.integer(meetingID), .integer(meetingID)], db: db) {
+                MeetingChatSQL.text($0, 0)
+            }
+            return try bodies.compactMap { body in
+                let turn = try MeetingChatSQL.decode(MeetingChatTurn.self, body)
+                guard turn.suggestion?.state == .pending, turn.suggestion?.meetingID == meetingID else { return nil }
+                return turn.suggestion
+            }
+        }
     }
     public func restartTurn(id: UUID, provider: String, model: String) throws -> MeetingChatTurn? {
         try connection { db in try MeetingChatSQL.transaction(db: db) {
@@ -371,7 +419,7 @@ public struct MeetingChatStore: Sendable {
                 try saveSession(session, db: db)
             }
             turn.state = .finding; turn.originalAnswer = nil; turn.editableDraft = nil; turn.citations = []; turn.documentCoverage = nil
-            turn.followUps = nil; turn.steps = nil; turn.answeredAt = nil
+            turn.followUps = nil; turn.steps = nil; turn.answeredAt = nil; turn.answerKind = nil; turn.suggestion = nil
             turn.error = nil; turn.provider = provider; turn.model = model; turn.coverage = nil
             turn.attemptID = UUID()
             try MeetingChatSQL.execute("DELETE FROM meeting_chat_dependencies WHERE turn_id=?", [.text(id.uuidString)], db: db)

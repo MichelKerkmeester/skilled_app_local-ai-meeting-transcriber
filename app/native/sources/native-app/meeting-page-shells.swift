@@ -21,6 +21,20 @@ extension EnvironmentValues {
     }
 }
 
+private struct MeetingRailChosenWidthKey: EnvironmentKey {
+    static let defaultValue: CGFloat? = nil
+}
+
+extension EnvironmentValues {
+    /// The chosen width of the meeting page's right column in unzoomed points: the width a pull
+    /// stands at, else the stored one. The page publishes it so every width follower lays out
+    /// the same rail while the edge is pulled.
+    var meetingRailChosenWidth: CGFloat? {
+        get { self[MeetingRailChosenWidthKey.self] }
+        set { self[MeetingRailChosenWidthKey.self] = newValue }
+    }
+}
+
 /// The width class of the meeting page: the breakpoints the page's own value reads. A resize step
 /// inside one class changes none of them, so a finished page is described again only when one is
 /// crossed.
@@ -145,19 +159,27 @@ struct MeetingPageWidths {
     let documentColumn: CGFloat
     let finishedColumn: CGFloat
     let finishedTrailing: CGFloat
+    /// The width the docked chat column takes beside the page, zero while it stands closed.
+    let chatWidth: CGFloat
 
-    init(pageWidth: CGFloat, status: MeetingStatus, railIsKnownEmpty: Bool, factor: CGFloat) {
+    init(pageWidth: CGFloat, status: MeetingStatus, railIsKnownEmpty: Bool, factor: CGFloat,
+         chosenRailWidth: CGFloat? = nil, chatWidth: CGFloat = 0) {
         let block = MeetingPageLayout.blockWidth(page: pageWidth, factor: factor)
         let rail = MeetingPageLayout.contextRailWidth(width: block, status: status,
-                                                      isKnownEmpty: railIsKnownEmpty, factor: factor)
-        let room = MeetingPageLayout.documentRoom(width: block, railWidth: rail, factor: factor)
-        let inset = MeetingPageLayout.titleLeadingInset(status: status, width: block, railWidth: rail, factor: factor)
+                                                      isKnownEmpty: railIsKnownEmpty, factor: factor,
+                                                      chosenWidth: chosenRailWidth)
+        // The room beside the trailing panes ends where the chat column begins, so the
+        // document keeps its inset from the column as it keeps it from the rail.
+        let trailing = rail + chatWidth
+        let room = MeetingPageLayout.documentRoom(width: block, railWidth: trailing, factor: factor)
+        let inset = MeetingPageLayout.titleLeadingInset(status: status, width: block, railWidth: trailing, factor: factor)
         blockWidth = block
         railWidth = rail
         documentInset = inset
         documentColumn = max(room - 2 * inset, 0)
-        finishedColumn = MeetingPageLayout.finishedColumnWidth(pageWidth: block, railWidth: rail, factor: factor)
-        finishedTrailing = max(block - rail, 0) - room
+        finishedColumn = MeetingPageLayout.finishedColumnWidth(pageWidth: block, railWidth: trailing, factor: factor)
+        finishedTrailing = max(block - trailing, 0) - room
+        self.chatWidth = chatWidth
     }
 }
 
@@ -184,6 +206,8 @@ struct MeetingDocumentColumnWidths {
 /// Reads the page width for the document, its notes editor and the column widths that follow it.
 struct MeetingDocumentColumn<Content: View>: View {
     @Environment(\.meetingPageWidth) private var pageWidth
+    @Environment(\.meetingRailChosenWidth) private var railChosenWidth
+    @Environment(\.meetingChatBesideWidth) private var chatWidth
     let status: MeetingStatus
     let railIsKnownEmpty: Bool
     /// Whether the document is the finished notes page, which draws the outline beside the note.
@@ -209,11 +233,12 @@ struct MeetingDocumentColumn<Content: View>: View {
     var body: some View {
         let factor = TranscriberTheme.zoom.factor
         let widths = MeetingPageWidths(pageWidth: pageWidth, status: status,
-                                       railIsKnownEmpty: railIsKnownEmpty, factor: factor)
+                                       railIsKnownEmpty: railIsKnownEmpty, factor: factor,
+                                       chosenRailWidth: railChosenWidth, chatWidth: chatWidth)
         let column = widths.finishedColumn
         let narrow = pageWidth > 0 && MeetingPageLayout.isNarrow(width: pageWidth, factor: factor)
         let finishedNotes = isFinishedNotes && !narrow
-        let leading = max(widths.blockWidth - widths.railWidth - widths.finishedTrailing, 0)
+        let leading = max(widths.blockWidth - widths.railWidth - widths.chatWidth - widths.finishedTrailing, 0)
         let showsOutline = finishedNotes && MeetingNotesLayoutRules.showsOutline(
             pageWidth: leading, railWidth: 0,
             hasEntries: hasOutlineEntries, factor: factor)
@@ -230,7 +255,7 @@ struct MeetingDocumentColumn<Content: View>: View {
         // The transcript takes the whole page width between the page edges, so its column
         // follows the block the title row stands in and not the reading column the notes use.
         let documentWidth = isTranscript
-            ? MeetingPageLayout.transcriptColumnWidth(pageWidth: pageWidth, factor: factor)
+            ? MeetingPageLayout.transcriptColumnWidth(pageWidth: pageWidth, factor: factor, chatWidth: chatWidth)
             : narrowColumn
         let widthsForDocument = MeetingDocumentColumnWidths(
             columnWidth: documentWidth,
@@ -251,6 +276,7 @@ struct MeetingDocumentColumn<Content: View>: View {
 /// Puts the header on its leading inset and its trailing page gutter as the page width changes.
 struct MeetingHeaderColumn<Content: View>: View {
     @Environment(\.meetingPageWidth) private var pageWidth
+    @Environment(\.meetingRailChosenWidth) private var railChosenWidth
     let status: MeetingStatus
     let railIsKnownEmpty: Bool
     let content: Content
@@ -264,7 +290,7 @@ struct MeetingHeaderColumn<Content: View>: View {
     var body: some View {
         let factor = TranscriberTheme.zoom.factor
         let widths = MeetingPageWidths(pageWidth: pageWidth, status: status,
-                                       railIsKnownEmpty: railIsKnownEmpty, factor: factor)
+                                       railIsKnownEmpty: railIsKnownEmpty, factor: factor, chosenRailWidth: railChosenWidth)
         content
             .padding(.leading, widths.documentInset)
             .padding(.trailing, MeetingPageLayout.headerHorizontalPadding(width: widths.blockWidth, factor: factor))
@@ -274,6 +300,7 @@ struct MeetingHeaderColumn<Content: View>: View {
 /// Keeps a notice on the document column and its leading inset as the page width changes.
 struct MeetingNoticeColumn<Content: View>: View {
     @Environment(\.meetingPageWidth) private var pageWidth
+    @Environment(\.meetingRailChosenWidth) private var railChosenWidth
     let status: MeetingStatus
     let railIsKnownEmpty: Bool
     let content: Content
@@ -287,7 +314,7 @@ struct MeetingNoticeColumn<Content: View>: View {
     var body: some View {
         let widths = MeetingPageWidths(pageWidth: pageWidth, status: status,
                                        railIsKnownEmpty: railIsKnownEmpty,
-                                       factor: TranscriberTheme.zoom.factor)
+                                       factor: TranscriberTheme.zoom.factor, chosenRailWidth: railChosenWidth)
         content
             .frame(width: widths.documentColumn, alignment: .leading)
             .padding(.leading, widths.documentInset)
@@ -300,6 +327,8 @@ struct MeetingNoticeColumn<Content: View>: View {
 /// belongs to instead of over the narrower reading column.
 struct MeetingMediaColumnFrame: ViewModifier {
     @Environment(\.meetingPageWidth) private var pageWidth
+    @Environment(\.meetingRailChosenWidth) private var railChosenWidth
+    @Environment(\.meetingChatBesideWidth) private var chatWidth
     let status: MeetingStatus
     let railIsKnownEmpty: Bool
     let usesTranscriptColumn: Bool
@@ -313,10 +342,11 @@ struct MeetingMediaColumnFrame: ViewModifier {
     func body(content: Content) -> some View {
         let widths = MeetingPageWidths(pageWidth: pageWidth, status: status,
                                        railIsKnownEmpty: railIsKnownEmpty,
-                                       factor: TranscriberTheme.zoom.factor)
+                                       factor: TranscriberTheme.zoom.factor,
+                                       chosenRailWidth: railChosenWidth, chatWidth: chatWidth)
         let width = usesTranscriptColumn
             ? MeetingPageLayout.transcriptColumnWidth(pageWidth: pageWidth,
-                                                      factor: TranscriberTheme.zoom.factor)
+                                                      factor: TranscriberTheme.zoom.factor, chatWidth: chatWidth)
             : widths.finishedColumn
         content
             .frame(width: width)
@@ -327,6 +357,8 @@ struct MeetingMediaColumnFrame: ViewModifier {
 /// Keeps the document tab row on the document column as the page width changes.
 struct MeetingTabsRowColumn: View {
     @Environment(\.meetingPageWidth) private var pageWidth
+    @Environment(\.meetingRailChosenWidth) private var railChosenWidth
+    @Environment(\.meetingChatBesideWidth) private var chatWidth
     @Binding var selection: MeetingDocumentMode
     let isTabsDisabled: Bool
     let isTight: Bool
@@ -348,7 +380,8 @@ struct MeetingTabsRowColumn: View {
     var body: some View {
         let widths = MeetingPageWidths(pageWidth: pageWidth, status: status,
                                        railIsKnownEmpty: railIsKnownEmpty,
-                                       factor: TranscriberTheme.zoom.factor)
+                                       factor: TranscriberTheme.zoom.factor,
+                                       chosenRailWidth: railChosenWidth, chatWidth: chatWidth)
         MeetingDocumentTabsRow(
             selection: $selection,
             columnWidth: widths.finishedColumn,
@@ -362,6 +395,8 @@ struct MeetingTabsRowColumn: View {
 /// Leaves the finished page its trailing room beside the right column.
 struct MeetingFinishedPageColumn: ViewModifier {
     @Environment(\.meetingPageWidth) private var pageWidth
+    @Environment(\.meetingRailChosenWidth) private var railChosenWidth
+    @Environment(\.meetingChatBesideWidth) private var chatWidth
     let status: MeetingStatus
     let railIsKnownEmpty: Bool
 
@@ -373,7 +408,8 @@ struct MeetingFinishedPageColumn: ViewModifier {
     func body(content: Content) -> some View {
         let widths = MeetingPageWidths(pageWidth: pageWidth, status: status,
                                        railIsKnownEmpty: railIsKnownEmpty,
-                                       factor: TranscriberTheme.zoom.factor)
+                                       factor: TranscriberTheme.zoom.factor,
+                                       chosenRailWidth: railChosenWidth, chatWidth: chatWidth)
         content.padding(.trailing, widths.finishedTrailing)
     }
 }
@@ -382,6 +418,7 @@ struct MeetingFinishedPageColumn: ViewModifier {
 /// the pane takes exactly the frame width instead of its own fluid width.
 struct MeetingFinishedPaneWidth<Content: View>: View {
     @Environment(\.meetingPageWidth) private var pageWidth
+    @Environment(\.meetingRailChosenWidth) private var railChosenWidth
     let status: MeetingStatus
     let railIsKnownEmpty: Bool
     let content: (CGFloat) -> Content
@@ -395,7 +432,7 @@ struct MeetingFinishedPaneWidth<Content: View>: View {
     var body: some View {
         let widths = MeetingPageWidths(pageWidth: pageWidth, status: status,
                                        railIsKnownEmpty: railIsKnownEmpty,
-                                       factor: TranscriberTheme.zoom.factor)
+                                       factor: TranscriberTheme.zoom.factor, chosenRailWidth: railChosenWidth)
         content(widths.railWidth)
     }
 }
@@ -403,6 +440,7 @@ struct MeetingFinishedPaneWidth<Content: View>: View {
 /// Gives the finished page's right column its width as the page width changes.
 struct MeetingFinishedRailFrame: ViewModifier {
     @Environment(\.meetingPageWidth) private var pageWidth
+    @Environment(\.meetingRailChosenWidth) private var railChosenWidth
     let status: MeetingStatus
     let railIsKnownEmpty: Bool
 
@@ -414,7 +452,7 @@ struct MeetingFinishedRailFrame: ViewModifier {
     func body(content: Content) -> some View {
         let widths = MeetingPageWidths(pageWidth: pageWidth, status: status,
                                        railIsKnownEmpty: railIsKnownEmpty,
-                                       factor: TranscriberTheme.zoom.factor)
+                                       factor: TranscriberTheme.zoom.factor, chosenRailWidth: railChosenWidth)
         content
             .frame(width: widths.railWidth)
             .frame(maxHeight: .infinity, alignment: .top)
@@ -527,7 +565,7 @@ struct MeetingPartShell<Inputs: Equatable, Content: View>: View, Equatable {
 extension PerformanceCounters.Name {
     /// The whole meeting page was described again.
     static let meetingPageRuns = PerformanceCounters.Name(rawValue: "meetingPageRuns")
-    /// The forms of the row over the document were described again.
+    /// The tab row over a meeting document was described again.
     static let meetingTabsRuns = PerformanceCounters.Name(rawValue: "meetingTabsRuns")
     /// A shell of the meeting page was described again.
     static let meetingPartRuns = PerformanceCounters.Name(rawValue: "meetingPartRuns")
@@ -676,6 +714,10 @@ struct MeetingDocumentInputs: Equatable {
     let outlineCurrentHeadingLine: Int?
     /// The latest request to bring an outline entry to the top of the notes.
     let outlineScrollRequest: MeetingOutlineScrollRequest?
+    /// The lines from chat still waiting in this meeting's notes.
+    let noteSuggestions: [MeetingChatSuggestion]
+    /// Why a keep failed to save, by the turn of the card it belongs to.
+    let suggestionErrors: [UUID: String]
 
     nonisolated static func == (left: Self, right: Self) -> Bool {
         left.announcements == right.announcements
@@ -715,6 +757,8 @@ struct MeetingDocumentInputs: Equatable {
             && left.savedRecordingPath == right.savedRecordingPath
             && left.shownNotes == right.shownNotes
             && left.proofSeconds == right.proofSeconds
+            && left.noteSuggestions == right.noteSuggestions
+            && left.suggestionErrors == right.suggestionErrors
             // The current heading line is left out on purpose: the outline beside the
             // document reads it as page state, so a heading change while scrolling
             // redraws the pane and not the whole document shell.

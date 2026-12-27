@@ -128,7 +128,7 @@ struct MeetingScreenSourcePicker: View {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 MeetingScreenThumbnail(source: source, render: previewRenders[source.id])
                     .frame(height: thumbnailHeight).frame(maxWidth: .infinity)
-                    .background(.black.opacity(TranscriberTheme.opacityLight))
+                    .background(TranscriberTheme.shadow.opacity(TranscriberTheme.opacityLight))
                     .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                     HStack(spacing: TranscriberTheme.spacing6) {
@@ -214,9 +214,9 @@ private struct MeetingScreenThumbnail: View {
 /// The grid inset beside the shared theme roles. The theme applies the
 /// window zoom when it reads a length.
 private enum MeetingScreenSourcePickerMetrics {
-    static var gridInset: CGFloat { rem(2) }
+    static var gridInset: CGFloat { rem(TranscriberStep.space2) }
     /// The check box's side and the gap to its label.
-    static var checkLabelInset: CGFloat { rem(16) + TranscriberTheme.spacing8 }
+    static var checkLabelInset: CGFloat { rem(TranscriberStep.space16) + TranscriberTheme.spacing8 }
     static var thumbnailRange: ClosedRange<CGFloat> { rem(64)...rem(120) }
     static var sourceColumnMinimum: CGFloat { rem(200) }
     static var sourceIconSide: CGFloat { rem(18) }

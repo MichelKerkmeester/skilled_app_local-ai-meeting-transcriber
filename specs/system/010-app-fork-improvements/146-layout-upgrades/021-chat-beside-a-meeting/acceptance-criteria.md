@@ -78,5 +78,5 @@ _memory:
 
 **Closeable:** No
 
-Nothing is built. All criteria are open.
+The phase is built on `layout-021` and drawn in five rounds. Every criterion that rests on a test stays Unmet, because code first forbids a test run in the phase and no criterion may be called Met on a test without a run on its commit. The suite for them stands compiled in every lane build and registered in the gate and one CI shard for the joined run. The picture criterion holds drawn pictures that the builder read beside the drawing. The reviewer who did not build the page, the operator answer, the drawing check, the budget numbers after, and the manifest and catalogue tests all stay open for the main session. The known limits stand in `implementation-summary.md`.
 <!-- /ANCHOR:closure -->

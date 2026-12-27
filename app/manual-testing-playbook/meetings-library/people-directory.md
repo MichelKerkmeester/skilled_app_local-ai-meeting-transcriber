@@ -31,12 +31,12 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Meetings** in the sidebar.
-2. Click the scope menu right of the search field and choose **People**.
+2. Open **Filter** beside the search field and choose **People**.
 3. Type `Kestrelite` into **Search people…**.
 4. Clear the search field and type `Teasel`.
 5. Click the `Captain Teasel` row.
 6. Click the meeting row under the name.
-7. Click **Meetings ›** at the top, click **People** and read the left of the `Captain Teasel` row.
+7. Click **Meetings ›** at the top, open **Filter** and choose **People**, then read the left of the `Captain Teasel` row.
 
 ### Expected Signals
 

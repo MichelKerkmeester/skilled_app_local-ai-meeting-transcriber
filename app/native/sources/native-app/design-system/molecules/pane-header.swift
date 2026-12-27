@@ -12,8 +12,8 @@ enum TranscriberPaneHeaderMetrics {
     static var gap: CGFloat { TranscriberTheme.spacing12 }
     static var crumbGap: CGFloat { TranscriberTheme.spacing6 }
     // Type sizes in plain points, because `TranscriberTheme.font(size:)` scales them itself.
-    static let crumbSize: CGFloat = 12
-    static let currentCrumbSize: CGFloat = 13
+    static let crumbSize: CGFloat = TranscriberStep.text12
+    static let currentCrumbSize: CGFloat = TranscriberStep.text13
     static var separatorSize: CGFloat { TranscriberTheme.glyphMicro }
     static var historyButtonSize: CGFloat { TranscriberTheme.controlHeight }
     static var historyIconSize: CGFloat { TranscriberTheme.glyphSmall }
@@ -51,12 +51,12 @@ extension View {
 /// optional accessory beside the title. The title reads the shared `paneTitle` role, so two panes
 /// cannot drift apart. The spacing details stay parameters so an existing pane keeps its rhythm.
 enum TranscriberPaneHeaderSetupMetrics {
-    static let titleSize: CGFloat = 24
+    static let titleSize: CGFloat = TranscriberStep.text24
     static let titleLineHeight: CGFloat = 30
     static let titleTracking: CGFloat = -0.6
-    static let subtitleSize: CGFloat = 14
+    static let subtitleSize: CGFloat = TranscriberStep.text14
     static let subtitleLineHeight: CGFloat = 20
-    static let subtitleSpacing: CGFloat = 8
+    static let subtitleSpacing: CGFloat = TranscriberStep.space8
 }
 
 struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
@@ -71,9 +71,9 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
     /// The lines a pane's subtitle may take, more than one for facts that must stay whole.
     var subtitleLines = 1
     /// The horizontal gap between the leading view and the title block, in unzoomed points.
-    var spacing: CGFloat = 10
+    var spacing: CGFloat = TranscriberStep.space10
     /// The gap between the title line and the subtitle, in unzoomed points.
-    var titleBottomPadding: CGFloat = 2
+    var titleBottomPadding: CGFloat = TranscriberStep.space2
     var style: Style = .pane
     /// The fixed height of a full-width page header, or nil for a pane's natural height.
     var fixedHeight: CGFloat? = nil
@@ -89,7 +89,7 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
     /// The title's type when a pane needs a step above the shared `paneTitle`, or nil for it.
     /// A host that sets this also sets `titleSize`, the line box the larger title stands in.
     var titleFont: Font? = nil
-    var titleSize: CGFloat = 15
+    var titleSize: CGFloat = TranscriberStep.text15
     let leading: Leading
     let accessory: Accessory
     /// When set, the header draws the shared breadcrumb form: history buttons, the crumb trail

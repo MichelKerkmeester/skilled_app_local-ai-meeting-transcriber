@@ -23,20 +23,20 @@ struct TranscriberKeyCap: View {
         /// The least box of an inline cap, so one glyph still reads as a key.
         static let inlineMinWidth: CGFloat = 18
         static let inlineMinHeight: CGFloat = 17
-        static let chipSize: CGFloat = 12
-        static let chipCornerRadius: CGFloat = 6
-        static let chipVerticalPadding: CGFloat = 3
-        static let chipHorizontalPadding: CGFloat = 6
+        static let chipSize: CGFloat = TranscriberStep.text12
+        static let chipCornerRadius: CGFloat = TranscriberStep.corner6
+        static let chipVerticalPadding: CGFloat = TranscriberStep.space3
+        static let chipHorizontalPadding: CGFloat = TranscriberStep.space6
         static let chipMinHeight: CGFloat = 24
-        static let previewCornerRadius: CGFloat = 8
+        static let previewCornerRadius: CGFloat = TranscriberStep.corner8
         static let previewHeight: CGFloat = 56
         static let previewLipHeight: CGFloat = 3
         static let previewGlyphSize: CGFloat = 18
         static let previewGlyphLineHeight: CGFloat = 24
-        static let previewNameSize: CGFloat = 11
+        static let previewNameSize: CGFloat = TranscriberStep.text11
         static let previewNameLineHeight: CGFloat = 17
-        static let previewTopPadding: CGFloat = 5
-        static let previewHorizontalPadding: CGFloat = 8
+        static let previewTopPadding: CGFloat = TranscriberStep.space5
+        static let previewHorizontalPadding: CGFloat = TranscriberStep.space8
         static let previewDefaultWidth: CGFloat = 76
     }
 
@@ -101,7 +101,7 @@ struct TranscriberKeyCap: View {
             }
             .overlay {
                 RoundedRectangle(cornerRadius: m.cornerSmall)
-                    .strokeBorder(isEnabled ? TranscriberTheme.surfaceBorder : TranscriberTheme.listBorder, lineWidth: 1)
+                    .strokeBorder(isEnabled ? TranscriberTheme.surfaceBorder : TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
             }
             .fixedSize()
     }
@@ -127,7 +127,7 @@ struct TranscriberKeyCap: View {
             }
             .overlay {
                 RoundedRectangle(cornerRadius: m.cornerTiny)
-                    .strokeBorder(isEnabled ? TranscriberTheme.surfaceBorder : TranscriberTheme.listBorder, lineWidth: 1)
+                    .strokeBorder(isEnabled ? TranscriberTheme.surfaceBorder : TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
             }
             .fixedSize()
     }
@@ -157,7 +157,7 @@ struct TranscriberKeyCap: View {
         let ink = isPressed ? TranscriberTheme.onAccent : TranscriberTheme.textSecondary
         return ZStack(alignment: .top) {
             RoundedRectangle(cornerRadius: m.rem(Metrics.previewCornerRadius))
-                .fill(isPressed ? TranscriberTheme.listAsh
+                .fill(isPressed ? TranscriberTheme.textLabel
                                 : isEnabled ? TranscriberTheme.surfaceBorder : TranscriberTheme.listBorder)
                 .frame(width: capWidth, height: m.rem(Metrics.previewHeight))
                 .offset(y: m.rem(Metrics.previewLipHeight))

@@ -11,7 +11,7 @@ import SwiftUI
 /// room, so it never covers the Input Sources sheet or its add dialog (both centred on the window).
 enum CotypistSetupGuideLayout {
     static let size = CGSize(width: 300, height: 290)
-    static let gap: CGFloat = 14
+    static let gap: CGFloat = TranscriberStep.space14
 
     static func frame(besides settingsWindow: CGRect, on screen: CGRect) -> CGRect {
         let y = min(max(settingsWindow.maxY - size.height - 52, screen.minY + 12), screen.maxY - size.height - 12)
@@ -81,7 +81,7 @@ final class CotypistSetupGuideController {
         panel.hasShadow = false
         panel.hidesOnDeactivate = false
         panel.becomesKeyOnlyIfNeeded = true
-        panel.level = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue + 1)
+        panel.level = TranscriberWindowLevel.guide.level
         panel.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary, .transient, .ignoresCycle]
         let view = NSHostingView(rootView: CotypistSetupGuideView(model: model) { [weak self] in
             self?.onClose?()
@@ -137,7 +137,7 @@ struct CotypistSetupGuideView: View {
                 .frame(height: CotypistSetupGuideMetrics.rowHeight)
                 .overlay(
                     RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerMedium)
-                        .stroke(TranscriberTheme.accent, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
+                        .stroke(TranscriberTheme.accent, style: StrokeStyle(lineWidth: TranscriberTheme.fixed.strokeMedium, dash: [6, 4]))
                 )
 
             if model.suggestsRelogin {
@@ -159,7 +159,7 @@ struct CotypistSetupGuideView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(TranscriberTheme.backgroundRaised)
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerPanel))
-        .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerPanel).stroke(TranscriberTheme.surfaceBorder, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerPanel).stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.fixed.hairline))
         .shadow(color: TranscriberTheme.shadow.opacity(TranscriberTheme.accentShadePressed),
                 radius: TranscriberTheme.fixed.spacing12, y: TranscriberTheme.fixed.spacing4)
         .padding(CotypistSetupGuideMetrics.panelOuterInset)
@@ -188,7 +188,7 @@ private enum CotypistSetupGuideMetrics {
     static let noteLeadingInset: CGFloat = 26
     static let rowHeight: CGFloat = 46
     static let stepBadgeSide: CGFloat = 18
-    static let panelOuterInset: CGFloat = 2
+    static let panelOuterInset: CGFloat = TranscriberStep.space2
 }
 
 // MARK: - TEXT SIZES

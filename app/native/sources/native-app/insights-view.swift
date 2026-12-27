@@ -90,7 +90,7 @@ enum InsightsPageMetrics {
     /// The least column for a model's words and route, so the meters beside short ones start on one line.
     static var modelLabelWidth: CGFloat { rem(220) }
     /// The size of the metadata line under a row's name, at actual size, for measuring it.
-    static let modelLineSize: CGFloat = 11
+    static let modelLineSize: CGFloat = TranscriberStep.text11
     /// What a model row keeps beside that column for its glyph, gaps, shortest meter, count and share.
     static var modelRowReserve: CGFloat { rem(150) }
     /// Below this a stacked model card cannot hold that column beside its meter and figures.
@@ -114,7 +114,6 @@ enum InsightsPageMetrics {
     /// The pitch of a ranked row, which holds a name over its words.
     static var breakdownRowMinHeight: CGFloat { rem(TranscriberRowHeight.twoLine.height) }
     static var errorHeight: CGFloat { rem(220) }
-    static var skeletonBreakdownHeight: CGFloat { rem(250) }
     static var skeletonCorner: CGFloat { TranscriberTheme.cornerLarge }
     static var skeletonBlockRadius: CGFloat { TranscriberTheme.cornerSmall }
     static var skeletonLineHeight: CGFloat { rem(16) }
@@ -1756,7 +1755,8 @@ struct InsightsView: View {
         let pageState = TranscriberCalendarHeatmapLogic.pages(from: days, now: data.generatedAt, calendar: .current)
         return TranscriberCard(style: .raised, inset: padding) {
             VStack(alignment: .leading, spacing: 0) {
-                // The title line is as high as the one beside it, with its segments.
+                // The title line takes the height of its tallest part, so the title stands
+                // level with the titles of the cards beside it.
                 HStack(alignment: .center) {
                     panelTitle(title)
                     Spacer()
@@ -1766,7 +1766,6 @@ struct InsightsView: View {
                         panelCaption(months)
                     }
                 }
-                .frame(height: TranscriberTheme.controlHeight)
                 // Fixed, so the figures and weekdays stay put when a paged month has fewer weeks. The
                 // calendar takes the spare height and keeps its key on the bottom.
                 figures()
@@ -2215,8 +2214,13 @@ struct InsightsView: View {
             skeletonCard(wordScaleCard(shape))
         case .ranking:
             skeletonCard(InsightsRankingCard(rows: nil, failed: false, open: { _ in }, openPeople: {}, retry: {}))
-        case .apps, .meetingTypes:
-            skeletonCard(Color.clear.frame(height: InsightsPageMetrics.skeletonBreakdownHeight))
+        case .apps:
+            skeletonCard(appBreakdownCard(shape, tight: inputs.tight,
+                                          stretches: shape.firstDictation == nil
+                                              && inputs.openBreakdowns.isDisjoint(with: [.apps, .meetingTypes])))
+        case .meetingTypes:
+            skeletonCard(meetingTypeCard(shape, tight: inputs.tight,
+                                         stretches: inputs.openBreakdowns.isDisjoint(with: [.apps, .meetingTypes])))
         default:
             EmptyView()
         }

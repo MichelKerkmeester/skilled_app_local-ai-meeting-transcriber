@@ -71,7 +71,7 @@ public struct TranscriberTool: View {
         .disclosureGroupStyle(TranscriberDisclosureStyle())
         .padding(theme.spacing12)
         .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.cornerMedium))
-        .overlay(RoundedRectangle(cornerRadius: theme.cornerMedium).stroke(theme.border, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: theme.cornerMedium).stroke(theme.border, lineWidth: TranscriberTheme.hairline))
     }
 
     @ViewBuilder private func section(_ title: String, text: String?, ink: Color) -> some View {

@@ -145,15 +145,17 @@ struct DesignReviewExperimentalTests {
 
     @Test("an empty Meetings library uses one merged pane with one useful total")
     func emptyMeetingsSinglePane() {
-        #expect(MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: 0, hasPreset: false, query: "",
+        #expect(MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: 0, hasFolders: false, hasPreset: false, query: "",
                                                      hasOriginFilter: false, hasPersonFilter: false, filterIsAll: true))
-        #expect(!MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: 1, hasPreset: false, query: "",
+        #expect(!MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: 1, hasFolders: false, hasPreset: false, query: "",
                                                       hasOriginFilter: false, hasPersonFilter: false, filterIsAll: true))
-        #expect(!MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: 0, hasPreset: true, query: "",
+        #expect(!MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: 0, hasFolders: true, hasPreset: false, query: "",
                                                       hasOriginFilter: false, hasPersonFilter: false, filterIsAll: true))
-        #expect(!MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: 0, hasPreset: false, query: "launch",
+        #expect(!MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: 0, hasFolders: false, hasPreset: true, query: "",
                                                       hasOriginFilter: false, hasPersonFilter: false, filterIsAll: true))
-        #expect(!MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: 0, hasPreset: false, query: "",
+        #expect(!MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: 0, hasFolders: false, hasPreset: false, query: "launch",
+                                                      hasOriginFilter: false, hasPersonFilter: false, filterIsAll: true))
+        #expect(!MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: 0, hasFolders: false, hasPreset: false, query: "",
                                                       hasOriginFilter: false, hasPersonFilter: true, filterIsAll: true))
         #expect(MeetingsEmptyLibraryLogic.title == "No meetings yet")
         #expect(MeetingsEmptyLibraryLogic.detail == "Record a meeting or use an audio file.")
@@ -178,18 +180,23 @@ struct DesignReviewExperimentalTests {
         #expect(MeetingsEmptyLibraryLogic.footerDetail(count: 1) == "1 meeting")
     }
 
-    @Test("empty Meetings calls the shared empty state actions directly and keeps the compact sort chip band")
+    @Test("empty Meetings calls the shared empty state actions directly and keeps Sort behind Filter")
     func emptyMeetingsSharesActionsAndCompactSearchBand() throws {
         let layout = try Self.source("meetings-list-layout.swift")
         #expect(!layout.contains("static func actions(hasFilters:"))
         let view = try Self.source("meetings-view.swift")
         #expect(view.contains("emptyStateActions(cause, showsModelControl: showsModelControl)"))
-        #expect(view.contains("folderSortChip(compact: !form.showsSortTitle, sort: sort,"))
+        // The sort stands in the Filter menu of the reading bar, built from the same sort
+        // sections the panel uses, so the place sort stays reachable at every width.
+        let filterStart = try #require(view.range(of: "func readingFilterSections"))
+        let filterEnd = try #require(view.range(of: "\n    func ", range: filterStart.upperBound..<view.endIndex))
+        let filter = String(view[filterStart.lowerBound..<filterEnd.lowerBound])
+        #expect(filter.contains("folderSortMenuSections(context.settings.sort)"))
     }
 
     @Test("a pristine Meetings library hides unavailable history, sort and scope tools and keeps the view preference")
     func emptyMeetingsHidesUnavailableTools() {
-        let pristine = MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: 0, hasPreset: false, query: "",
+        let pristine = MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: 0, hasFolders: false, hasPreset: false, query: "",
                                                            hasOriginFilter: false, hasPersonFilter: false, filterIsAll: true)
         #expect(pristine)
         let settings = FolderBrowserSettings()
@@ -312,15 +319,6 @@ struct DesignReviewExperimentalTests {
         if settles { await probe.settle(12) }
     }
 
-    /// Picks a view from the panel, which every width of the page shares.
-    private func pickView(_ title: String, in probe: RenderedViewProbe<some View>) async throws {
-        try await press("k", code: 40, .command, in: probe)
-        await wait(probe) { !fields(in: probe).isEmpty && probe.strings.contains { $0.hasPrefix("Rename") || $0 == title } }
-        try await enter(title, in: probe)
-        await wait(probe) { !probe.strings.contains { $0.hasPrefix("Rename") || $0.hasPrefix("Import from") } }
-        try await pressReturn(in: probe)
-    }
-
     private func openDocument(_ library: SampleLibrary) -> Int64? {
         if case .document(let id) = library.controller.appState.meetingsNavigationState { return id }
         return nil
@@ -414,11 +412,14 @@ struct DesignReviewExperimentalTests {
         try await filterPanel("New folder", in: probe)
         try await pressReturn(in: probe)
         #expect(library.controller.appState.folders.count == 1)
-        await wait(probe) { fields(in: probe).last?.stringValue == "New Folder" }
-        #expect(fields(in: probe).last?.stringValue == "New Folder", "The new folder does not open its name")
-        try await enter("Fixture folder", in: probe, settles: false)
+        // The name field stands in the Folders page list, beside the page search field, so it
+        // is found by its text and not by standing last.
+        await wait(probe) { fields(in: probe).contains { $0.stringValue == "New Folder" } }
+        #expect(fields(in: probe).contains { $0.stringValue == "New Folder" }, "The new folder does not open its name")
+        let folderField = try #require(fields(in: probe).first { $0.stringValue == "New Folder" })
+        try await enter("Fixture folder", into: folderField, in: probe, settles: false)
         try await pressReturn(in: probe)
-        await wait(probe) { probe.strings.contains { $0.contains("Fixture folder") } && fields(in: probe).isEmpty }
+        await wait(probe) { probe.strings.contains { $0.contains("Fixture folder") } }
         #expect(library.controller.appState.folders.first?.name == "Fixture folder")
         try await press("k", code: 40, .command, in: probe)
         await wait(probe) { !fields(in: probe).isEmpty }
@@ -426,77 +427,94 @@ struct DesignReviewExperimentalTests {
     }
 
     // Guards an empty library that opens a folder without saying so: New meeting then files into
-    // a folder while no row names that folder.
-    @Test("the empty library marks the folder it opened and names it in the path")
+    // a folder while no row names that folder. The folder stands on the Folders page, and
+    // its preview beside the list names it.
+    @Test("the empty library marks the folder it opened and shows its name beside the list")
     func pristineMarksTheOpenFolder() async throws {
         let support = FileManager.default.temporaryDirectory
             .appendingPathComponent("transcriber-pristine-folder-\(UUID().uuidString)", isDirectory: true)
         let library = try SampleLibrary.make(support: support, vault: TestCredentialVault(), empty: true)
         defer { try? FileManager.default.removeItem(at: support) }
         let folder = try #require(library.controller.createFolder(name: "Fixture folder"))
-        let (probe, _) = await meetingsProbe(library)
+        let (probe, chrome) = await meetingsProbe(library, width: 1225)
         defer { probe.close() }
+        // The row as VoiceOver reads it, beside the disclosure arrow that carries the bare name.
         func row(_ title: String) -> RenderedAccessibilityNode? {
             probe.nodes.first {
-                $0.role == NSAccessibility.Role.button.rawValue && $0.label?.contains(title) == true
+                $0.role == NSAccessibility.Role.button.rawValue && $0.label?.contains("\(title) folder") == true
             }
         }
-        func pathNames(_ part: String) -> Bool {
-            probe.nodes.contains { $0.role == NSAccessibility.Role.staticText.rawValue && $0.text.contains(part) }
+        func namesFolder() -> Bool {
+            probe.nodes.contains { $0.role == NSAccessibility.Role.staticText.rawValue && $0.text.contains("Fixture folder") }
         }
-        #expect(row("All meetings")?.isSelected == false)
+        #expect(!namesFolder())
+        let allFolders = try #require(probe.nodes.first {
+            $0.role == NSAccessibility.Role.button.rawValue && $0.label == "All folders"
+        }, "no All folders button")
+        #expect(allFolders.press())
+        await wait(probe) { row("Fixture folder") != nil }
         #expect(row("Fixture folder")?.isSelected == false)
-        #expect(!pathNames("Fixture folder"))
+        #expect(row("Unfiled")?.isSelected == false)
         #expect(try #require(row("Fixture folder")).press())
-        await wait(probe) { row("Fixture folder")?.isSelected == true }
-        #expect(library.controller.appState.selectedFolderID == folder)
+        await wait(probe) { library.controller.appState.foldersPage.chosen == .folder(folder) }
+        #expect(library.controller.appState.foldersPage.chosen == .folder(folder))
         #expect(row("Fixture folder")?.isSelected == true)
-        #expect(row("All meetings")?.isSelected == false)
-        #expect(pathNames("Fixture folder"), "The path does not name the open folder")
+        #expect(row("Unfiled")?.isSelected == false)
+        await wait(probe) { namesFolder() }
+        #expect(namesFolder(), "The preview beside the list does not name the open folder")
+        #expect(chrome.bar?.title == "Folders")
         #expect(!probe.strings.contains { $0.contains("move a meeting here") })
     }
 
-    @Test("compact Icons scrolls the list to keep the highlight in sight")
+    @Test("compact Desk scrolls the list to keep the highlight in sight")
     func compactIconsFollowTheHighlight() async throws {
         let library = SampleLibrary.preview()
         defer { try? FileManager.default.removeItem(at: library.support) }
+        // Enough meetings to run past the lower edge of a short window.
+        for number in 1...40 {
+            _ = try library.store.insertMeeting(
+                title: "Overflow meeting \(number)", calendarEventID: nil,
+                startTime: Date().addingTimeInterval(-Double(number) * 3_600),
+                endTime: Date().addingTimeInterval(-Double(number) * 3_600 + 1_200),
+                rawTranscript: "", formattedNotes: "", micAudioPath: nil, systemAudioPath: nil)
+        }
+        library.controller.syncAppState()
         let (probe, _) = await meetingsProbe(library, height: 360)
         defer { probe.close() }
         library.controller.openFolderBrowser(.all)
         await probe.settle(12)
-        try await pickView("Icons", in: probe)
         func offset() -> CGFloat { probe.scrollViews.map { $0.contentView.bounds.origin.y }.max() ?? 0 }
         let start = offset()
-        for _ in 0..<12 { try await press("\u{F701}", code: 125, in: probe) }
+        for _ in 0..<45 where offset() <= start { try await press("\u{F701}", code: 125, in: probe) }
         await wait(probe) { offset() > start }
         #expect(offset() > start)
     }
 
-    // Guards a highlight that walks out of sight: a folder tile answers to the grid's String id,
-    // so a reader asked for the item itself never moves and Return opens a folder off screen.
-    @Test("Icons scrolls to a highlighted folder tile and back to All meetings", arguments: [CGFloat(700), 1225])
+    // Guards a highlight that walks out of sight on the Folders page: a reader asked for the
+    // item itself never moves and Return opens a folder off screen.
+    @Test("the Folders page scrolls to a highlighted folder row and back to the top", arguments: [CGFloat(700), 1225])
     func iconsFollowAFolderHighlight(width: CGFloat) async throws {
         let library = SampleLibrary.preview()
         defer { try? FileManager.default.removeItem(at: library.support) }
         // Enough folders to run past the lower edge of a short window.
         for number in 1...40 { _ = library.controller.createFolder(name: "Overflow \(number)") }
+        library.controller.syncAppState()
         let (probe, _) = await meetingsProbe(library, width: width, height: 360)
         defer { probe.close() }
-        library.controller.openFolderBrowser(.library)
+        library.controller.openFoldersPage()
         await probe.settle(12)
-        try await pickView("Icons", in: probe)
         func offset() -> CGFloat { probe.scrollViews.map { $0.contentView.bounds.origin.y }.max() ?? 0 }
         let start = offset()
-        for _ in 0..<5 { try await press("\u{F701}", code: 125, in: probe) }
+        for _ in 0..<45 where offset() <= start { try await press("\u{F701}", code: 125, in: probe) }
         await wait(probe) { offset() > start }
-        #expect(offset() > start, "The highlighted folder tile stays below the edge")
+        #expect(offset() > start, "The highlighted folder row stays below the edge")
         let lowered = offset()
-        for _ in 0..<5 { try await press("\u{F700}", code: 126, in: probe) }
+        for _ in 0..<45 where offset() >= lowered { try await press("\u{F700}", code: 126, in: probe) }
         await wait(probe) { offset() < lowered }
-        #expect(offset() < lowered, "All meetings is highlighted and the list stays down")
+        #expect(offset() < lowered, "The first row is highlighted and the list stays down")
     }
 
-    @Test("compact Columns selects a folder by its typed letters")
+    @Test("on the Folders page typed letters choose a folder and Return opens it in place")
     func compactColumnsTypeSelect() async throws {
         let library = SampleLibrary.preview()
         defer { try? FileManager.default.removeItem(at: library.support) }
@@ -504,28 +522,35 @@ struct DesignReviewExperimentalTests {
         let folder = try #require(state.folders.first { $0.name == SampleLibrary.clientFolderName })
         let (probe, _) = await meetingsProbe(library)
         defer { probe.close() }
-        library.controller.openFolderBrowser(.library)
+        library.controller.openFoldersPage()
         await probe.settle(12)
-        try await pickView("Columns", in: probe)
         #expect(probe.window.makeFirstResponder(nil))
         try await press("c", code: 8, in: probe)
         try await press("l", code: 37, in: probe)
+        await wait(probe) { state.foldersPage.chosen == .folder(folder.id) }
+        #expect(state.foldersPage.chosen == .folder(folder.id))
         try await pressReturn(in: probe)
-        #expect(state.folderBrowserLocation == .folder(folder.id))
+        #expect(state.foldersPage.open.contains(folder.id))
     }
 
-    @Test("compact Icons previews the highlighted place, not the first meeting")
+    @Test("the Folders page preview shows the highlighted folder, not the first place")
     func compactPreviewShowsTheHighlight() async throws {
         let library = SampleLibrary.preview()
         defer { try? FileManager.default.removeItem(at: library.support) }
-        let (probe, _) = await meetingsProbe(library)
+        let state = library.controller.appState
+        let folder = try #require(state.folders.first { $0.name == SampleLibrary.clientFolderName })
+        let (probe, _) = await meetingsProbe(library, width: 1225)
         defer { probe.close() }
-        #expect(!probe.strings.contains { $0.hasPrefix("Library, ") })
-        library.controller.openFolderBrowser(.library)
+        library.controller.openFoldersPage()
         await probe.settle(12)
-        try await pickView("Icons", in: probe)
-        await wait(probe) { probe.strings.contains { $0.hasPrefix("Library, ") } }
-        #expect(probe.strings.contains { $0.hasPrefix("Library, ") }, "All meetings is highlighted and the pane shows a meeting")
+        // At rest the preview reads the first row, Unfiled. Revealing a folder highlights it,
+        // and the preview follows the highlight to that folder.
+        await wait(probe) { probe.strings.contains { $0.hasPrefix("Unfiled, ") } }
+        #expect(probe.strings.contains { $0.hasPrefix("Unfiled, ") }, "the preview does not read the first place at rest")
+        #expect(!probe.strings.contains { $0.hasPrefix("Folder, ") })
+        library.controller.openFoldersPage(revealing: folder.id)
+        await wait(probe) { probe.strings.contains { $0.hasPrefix("Folder, ") } }
+        #expect(probe.strings.contains { $0.hasPrefix("Folder, ") }, "the highlighted folder is not previewed")
     }
 
     // MARK: - Empty People, Dictations and Dictionary

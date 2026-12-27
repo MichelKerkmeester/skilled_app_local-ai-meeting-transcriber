@@ -20,7 +20,7 @@ contextType: "implementation"
 |---|---|
 | **Level** | 2 |
 | **Priority** | P1, after 032 and before the full test and the designer phases |
-| **Status** | Planned |
+| **Status** | In Progress |
 | **Created** | 2026-12-26 |
 | **Branch** | `join-1225`, forwarded to `d129-rel` |
 | **Parent Spec** | ../spec.md |

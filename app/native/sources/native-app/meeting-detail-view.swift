@@ -140,6 +140,28 @@ private struct MeetingDocumentTabsForms: View {
     }
 }
 
+/// The tab line under a finished meeting's title bar. On the transcript its trailing end
+/// carries the Related menu, so the places the right column held stay reachable there. Both
+/// documents share this bar, so switching tabs moves nothing under it.
+struct FinishedMeetingTabsBar<Trailing: View>: View {
+    @Binding var selection: MeetingDocumentMode
+    @ViewBuilder let trailing: () -> Trailing
+
+    var body: some View {
+        let _ = PerformanceCounters.count(.meetingTabsRuns)
+        TranscriberPageBar(
+            tabs: MeetingDocumentMode.allCases,
+            selection: $selection,
+            accessibilityLabel: "Notes or transcript",
+            title: { $0 == .notes ? "Notes" : "Transcript" },
+            shortcut: { $0 == .notes ? MeetingDetailShortcuts.notes : MeetingDetailShortcuts.transcript },
+            height: MeetingPageMetrics.finishedTabsBarHeight
+        ) {
+            trailing()
+        }
+    }
+}
+
 // MARK: - 3. MEETING NOTES SOURCE
 enum MeetingNotesSource {
     case summary
@@ -404,6 +426,15 @@ struct MeetingDetailView: View {
     @State private var summaryEdited = false
     /// The My notes editor on screen, which takes Mark this moment as an edit of its own.
     @State private var manualNotesEditor = NotesEditorHandle()
+    /// Whether the chat column stands beside this finished meeting.
+    @State private var chatColumnOpen = false
+    /// The exact page width last measured, held unobserved so a resize step stores
+    /// it without describing the page again. Ask routing reads it at key time.
+    @State private var measuredPageWidth = ChatBesideMeetingMeasuredWidth()
+    /// The pending lines waiting in this meeting's notes, read from the chat store.
+    @State private var noteSuggestions: [MeetingChatSuggestion] = []
+    /// Why a keep failed to save, by the turn of the card it belongs to.
+    @State private var suggestionErrors: [UUID: String] = [:]
     @State private var noteWriterID = UUID()
     /// The AI notes editor on screen, so Undo and Redo in the page bar reach it as well.
     @State private var summaryEditor = NotesEditorHandle()
@@ -443,6 +474,16 @@ struct MeetingDetailView: View {
     @State private var contextRail = ContextRailModel()
     /// The meeting the rail was read for. Until it is the shown one, the rail keeps its room empty.
     @State private var contextRailMeetingID: Int64?
+    /// The rail width a pull stands at, in unzoomed points, until the release stores it.
+    @State private var railWidthPreview: CGFloat? = nil
+    /// True while the rail edge holds the keyboard, so the page monitor leaves the side arrows to it.
+    @State private var railResizeFocused = false
+
+    /// The rail width the page follows: the pull's width while held, else the stored one.
+    private var railChosenWidth: CGFloat? {
+        railWidthPreview
+            ?? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.meetingRail)
+    }
     /// The seconds of the time whose lines stand in the proof pane, or nil while it is closed.
     @State private var proofSeconds: Int?
     /// The section the pressed time stands in, for the head of the proof pane.
@@ -466,6 +507,7 @@ struct MeetingDetailView: View {
     @Environment(\.meetingNotesEditorRender) private var notesEditorRender
     @Environment(\.meetingManualNotesEditorRender) private var manualNotesEditorRender
     @Environment(\.meetingProofRender) private var proofRender
+    @Environment(\.chatBesideMeetingRender) private var chatBesideRender
     private var isInProgress: Bool { meeting?.status == .recording || meeting?.status == .processing }
     @State private var isSummarizing = false
     private var isRetranscribing: Bool {
@@ -576,6 +618,7 @@ struct MeetingDetailView: View {
     var body: some View {
         let _ = PerformanceCounters.count(.meetingPageRuns, scope: counterScope)
         meetingDocument
+            .environment(\.meetingRailChosenWidth, railChosenWidth)
             // Command F reaches a running recording as well, but only a finished meeting
             // has a transcript to search, so the others keep their current document.
             .onChange(of: appState.transcriptFindRequest) { _, _ in focusTranscriptFind() }
@@ -612,6 +655,7 @@ struct MeetingDetailView: View {
                         initialWidth: pageContentWidth,
                         status: meeting.status,
                         onWidth: { width in
+                            measuredPageWidth.value = width
                             if meeting.status != .completed, abs(pageContentWidth - width) > 0.5 {
                                 pageContentWidth = width
                             }
@@ -633,6 +677,7 @@ struct MeetingDetailView: View {
                     if renderShowsScreenVideo { openScreenVideoMeetingID = meeting.id }
                     if let renderRecordingPane { narrowPane = renderRecordingPane }
                     if let proofRender { proofSeconds = proofRender.seconds }
+                    if chatBesideRender?.isOpen == true { chatColumnOpen = true }
                     retryRefusedNotes(for: meeting)
                 }
                 .onChange(of: meeting.id) { _, _ in
@@ -650,6 +695,7 @@ struct MeetingDetailView: View {
                     // What Undo would put back belongs to the meeting as it was before this recording.
                     if status == .recording || status == .processing {
                         if toastActionLabel == "Undo" { withdrawToast() }
+                        chatColumnOpen = false
                         closeEditors(for: meeting)
                     }
                     syncLocalState(with: meeting)
@@ -1885,6 +1931,9 @@ struct MeetingDetailView: View {
         pendingTemplateID = meeting.map { controller.meetingTemplateSnapshot(for: $0).id } ?? controller.defaultMeetingTemplate().id
         if meetingChanged {
             addingNotes = false
+            chatColumnOpen = false
+            noteSuggestions = []
+            suggestionErrors = [:]
             manualNotesEditor.forgetNewMark()
             notesSearchTerms = []
             transcriptSeekRequest = nil
@@ -1947,17 +1996,23 @@ extension MeetingDetailView {
         content
             .transcriberKeyMonitor(isActive: chrome != nil || onBack != nil,
                               editorShortcuts: MeetingDetailKeyLogic.editorShortcuts(isLive: meeting.status == .recording)) { command, focus in
-                handlePageKey(command, focus: focus, meeting: meeting)
+                if (railResizeFocused || chrome?.panelResizeFocused == true),
+                   command == .shortcut(.leftArrow) || command == .shortcut(.rightArrow) {
+                    return false
+                }
+                return handlePageKey(command, focus: focus, meeting: meeting)
             }
             .onChange(of: barContent(for: meeting), initial: true) { _, content in
                 chrome?.bar = content
             }
             .onChange(of: chrome?.primaryRequest) { _, _ in runPrimary(for: meeting) }
+            .onChange(of: chrome?.askRequest) { _, _ in routeAsk(entry: .askButton, meeting: meeting) }
+            .task(id: suggestionReloadKey(meeting)) { await reloadNoteSuggestions(meetingID: meeting.id) }
             .onChange(of: chrome?.actionsRequest) { _, _ in togglePanel() }
             .onChange(of: chrome?.toastActionRequest) { _, _ in runToastAction() }
             .onChange(of: panel.query) { _, _ in panel.selection = nil }
             .task(id: meeting.id) { await reloadPeople(meetingID: meeting.id) }
-            .onDisappear { chrome?.closeChatPanel() }
+            .onDisappear { chatColumnOpen = false; chrome?.closeChatPanel() }
             .onAppear {
                 switch openPanelOnAppear {
                 case .actions:
@@ -2061,7 +2116,10 @@ extension MeetingDetailView {
             detail: nil,
             toast: toast,
             toastActionLabel: toastActionLabel,
-            primaryLabel: MeetingDetailPrimaryAction.resolve(state).label
+            primaryLabel: MeetingDetailPrimaryAction.resolve(state).label,
+            // A finished meeting answers its own Ask with the column or the panel,
+            // so the bar raises the request here instead of opening chat itself.
+            askLabel: meeting.status == .completed ? "Ask" : nil
         )
     }
 
@@ -2399,14 +2457,20 @@ extension MeetingDetailView {
             return true
         }
         switch MeetingDetailKeyLogic.outcome(for: command, focus: focus,
-                                             chatOpen: chrome?.chatPanelOpen == true, canGoBack: onBack != nil,
+                                             chatOpen: chrome?.chatPanelOpen == true || chatColumnOpen, canGoBack: onBack != nil,
                                              editorShortcuts: MeetingDetailKeyLogic.editorShortcuts(isLive: meeting.status == .recording)) {
         case .back:
             onBack?()
         case .closeChat:
-            chrome?.closeChatPanel()
+            if controller.meetingChatCoordinator.isBusy {
+                controller.meetingChatCoordinator.stop()
+            } else if chatColumnOpen {
+                closeChatColumn()
+            } else {
+                chrome?.closeChatPanel()
+            }
         case .toggleChat:
-            controller.showMeetingChatWindow()
+            routeAsk(entry: .commandJ, meeting: meeting)
         case .toggleActions:
             togglePanel()
         case .itemMenu:
@@ -2554,13 +2618,17 @@ extension MeetingDetailView {
     private var pageScrollsAsWhole: Bool {
         guard let meeting else { return false }
         return scrollsAsWhole(for: meeting, viewport: pageViewportHeight, documentTop: documentTop,
-                              factor: TranscriberTheme.zoom.factor)
+                              factor: TranscriberTheme.zoom.factor,
+                              stacksDetails: meeting.status == .completed && documentMode == .notes
+                                  && pageIsNarrow,
+                              hasWaitingCards: !noteSuggestions.isEmpty)
     }
 
     private func scrollsAsWhole(for meeting: MeetingRecord, viewport: CGFloat, documentTop: CGFloat,
-                                factor: CGFloat) -> Bool {
+                                factor: CGFloat, stacksDetails: Bool, hasWaitingCards: Bool) -> Bool {
         guard !showsManualNotesEditor(for: meeting) else { return false }
-        return MeetingPageLayout.pageScrolls(viewport: viewport, documentTop: documentTop, factor: factor)
+        return MeetingPageLayout.pageScrolls(viewport: viewport, documentTop: documentTop, factor: factor,
+                                             stacksDetails: stacksDetails, hasWaitingCards: hasWaitingCards)
     }
 
     private var playerTopMargin: CGFloat {
@@ -2803,14 +2871,7 @@ extension MeetingDetailView {
                     .padding(.horizontal, TranscriberTheme.spacing20)
                     .padding(.vertical, TranscriberTheme.spacing8)
             }
-            TranscriberPageBar(
-                tabs: MeetingDocumentMode.allCases,
-                selection: $documentMode,
-                accessibilityLabel: "Notes or transcript",
-                title: { $0 == .notes ? "Notes" : "Transcript" },
-                shortcut: { $0 == .notes ? MeetingDetailShortcuts.notes : MeetingDetailShortcuts.transcript },
-                height: MeetingPageMetrics.finishedTabsBarHeight
-            ) {
+            FinishedMeetingTabsBar(selection: $documentMode) {
                 if let relatedOnLine {
                     AnyView(transcriptRelatedMenu(meeting, model: relatedOnLine))
                 } else {
@@ -2834,14 +2895,14 @@ extension MeetingDetailView {
         let folderName = meeting.folderID.flatMap { id in appState.folders.first { $0.id == id } }?.name ?? "Unfiled"
         let madeBy = MeetingFinalModel.madeByText(storedIDs: meeting.transcriptionModel)
         let lead = [when, duration].compactMap { $0 }
-        // The model name leaves first when the line is short, then nothing is cut.
+        // On a short line the model name leaves first and the length second. The folder is the one
+        // choice on the line, so it stays at every width and shortens last.
         return ViewThatFits(in: .horizontal) {
             factsLine(lead: lead, folderName: folderName, meeting: meeting, tail: madeBy.flatMap { $0.isEmpty ? nil : $0 })
             factsLine(lead: lead, folderName: folderName, meeting: meeting, tail: nil)
-            Text(lead.joined(separator: " · "))
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
+            factsLine(lead: [when], folderName: folderName, meeting: meeting, tail: nil)
+            factsLine(lead: [when], folderName: folderName, meeting: meeting, tail: nil)
+                .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .contain)
     }
@@ -2863,6 +2924,7 @@ extension MeetingDetailView {
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .lineLimit(1)
+                    .layoutPriority(1)
             }
             factsDot
             finishedFolderControl(meeting, folderName: folderName)
@@ -3234,7 +3296,34 @@ extension MeetingDetailView {
               !railIsKnownEmpty else { return 0 }
         let factor = TranscriberTheme.zoom.factor
         return MeetingPageLayout.contextRailWidth(width: TranscriberPageGrid.wideColumn * factor,
-                                                  status: meeting.status, isKnownEmpty: false, factor: factor)
+                                                  status: meeting.status, isKnownEmpty: false, factor: factor,
+                                                  chosenWidth: railChosenWidth)
+    }
+
+    /// The rail's leading edge. A pull previews the rail and the document column beside it and
+    /// the release stores the width in unzoomed points, so only those two sides lay out again.
+    private func railWidthDivider(paneWidth: CGFloat, plan: ChatBesideMeetingPlan) -> some View {
+        let store = TranscriberPanelWidthStore.live
+        let factor = TranscriberTheme.zoom.factor
+        return TranscriberPanelWidthDivider(
+            value: paneWidth,
+            minimum: rem(MeetingPageLayout.railMinimumWidth),
+            maximum: plan.railMaximum,
+            standard: plan.railStandard,
+            side: .trailing,
+            label: "Details width",
+            onPreview: { drawn in
+                railWidthPreview = drawn.map { factor > 0 ? $0 / factor : $0 }
+            },
+            onCommit: { drawn in
+                if factor > 0 { store.setWidth(drawn / factor, panel: TranscriberPanelWidthID.meetingRail) }
+                railWidthPreview = nil
+            },
+            onReset: {
+                store.clear(panel: TranscriberPanelWidthID.meetingRail)
+                railWidthPreview = nil
+            },
+            onFocusChange: { railResizeFocused = $0 })
     }
 
     private func loadedContextRail(for meeting: MeetingRecord) -> ContextRailModel? {
@@ -3422,51 +3511,73 @@ extension MeetingDetailView {
         // finished meeting always show their details pane, so an empty rail model keeps its
         // room there.
         let effectiveRailIsKnownEmpty = documentMode == .transcript
-        let showsRail = meeting.status == .completed && pageWidthClass.hasPageWidth && !pageWidthClass.isNarrow
-            && !effectiveRailIsKnownEmpty
-        return HStack(alignment: .top, spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                MeetingRailNotices(status: meeting.status, railIsKnownEmpty: effectiveRailIsKnownEmpty) {
-                    retranscriptionStatus(for: meeting)
-                } second: {
-                    untranscribedPartNotice(for: meeting)
+        return ChatBesideMeetingSlot(isOpen: chatColumnOpen, railIsKnownEmpty: effectiveRailIsKnownEmpty) { plan in
+            // Beside the column the rail folds first, so every follower inside the
+            // leading column reads the rail as empty while the column stands without it.
+            let followerRailIsKnownEmpty = effectiveRailIsKnownEmpty || (plan.showsColumn && !plan.showsRail)
+            HStack(alignment: .top, spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
+                    MeetingRailNotices(status: meeting.status, railIsKnownEmpty: effectiveRailIsKnownEmpty) {
+                        retranscriptionStatus(for: meeting)
+                    } second: {
+                        untranscribedPartNotice(for: meeting)
+                    }
+                    pageMedia(meeting, railIsKnownEmpty: followerRailIsKnownEmpty)
+                    VStack(spacing: 0) {
+                        pageDocument(meeting, railIsKnownEmpty: followerRailIsKnownEmpty)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    }
+                    .frame(minHeight: pageScrollsAsWhole ? rem(MeetingPageMetrics.documentFloorHeight) : nil,
+                           alignment: .top)
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.pageSpace)).minY } action: { top in
+                        if abs(documentTop - top) > 0.5 { documentTop = top }
+                    }
                 }
-                pageMedia(meeting, railIsKnownEmpty: effectiveRailIsKnownEmpty)
-                VStack(spacing: 0) {
-                    pageDocument(meeting, railIsKnownEmpty: effectiveRailIsKnownEmpty)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                }
-                .frame(minHeight: pageScrollsAsWhole ? rem(MeetingPageMetrics.documentFloorHeight) : nil,
-                       alignment: .top)
-                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.pageSpace)).minY } action: { top in
-                    if abs(documentTop - top) > 0.5 { documentTop = top }
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .modifier(MeetingFinishedPageColumn(status: meeting.status, railIsKnownEmpty: effectiveRailIsKnownEmpty))
-            // The menus of the notes reach over the right column, which would else draw on them
-            // and take their clicks.
-            .zIndex(1)
-            if showsRail {
-                MeetingFinishedPaneWidth(status: meeting.status, railIsKnownEmpty: effectiveRailIsKnownEmpty) { paneWidth in
-                    Group {
-                        // Only the notes page stands beside a right column. The transcript
-                        // page folds the same contents into the Related menu on its tab line.
-                        if documentMode == .notes {
-                            // The pane takes the rail frame width, so its own fluid width never
-                            // stands wider than the column the page gives it.
-                            if let proofSeconds {
-                                proofPane(meeting, seconds: proofSeconds,
-                                          storedWidth: paneWidth > 0 ? paneWidth : nil)
-                            } else {
-                                detailsPane(meeting, model: loadedContextRail(for: meeting) ?? ContextRailModel(),
-                                            storedWidth: paneWidth > 0 ? paneWidth : nil)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .modifier(MeetingFinishedPageColumn(status: meeting.status, railIsKnownEmpty: followerRailIsKnownEmpty))
+                // The menus of the notes reach over the right column, which would else draw on them
+                // and take their clicks.
+                .zIndex(TranscriberLayer.raised.zIndex)
+                if plan.showsRail {
+                    // The edge stands over both sides of its boundary, so it can be grabbed whole
+                    // while the menus of the notes still draw over the rail.
+                    MeetingFinishedPaneWidth(status: meeting.status, railIsKnownEmpty: followerRailIsKnownEmpty) { paneWidth in
+                        if paneWidth > 0 {
+                            railWidthDivider(paneWidth: paneWidth, plan: plan)
+                        }
+                    }
+                    .frame(width: 0)
+                    .zIndex(TranscriberLayer.cover.zIndex)
+                    MeetingFinishedPaneWidth(status: meeting.status, railIsKnownEmpty: followerRailIsKnownEmpty) { paneWidth in
+                        Group {
+                            // Only the notes page stands beside a right column. The transcript
+                            // page folds the same contents into the Related menu on its tab line.
+                            if documentMode == .notes {
+                                // The pane takes the rail frame width, so its own fluid width never
+                                // stands wider than the column the page gives it.
+                                if let proofSeconds {
+                                    proofPane(meeting, seconds: proofSeconds,
+                                              storedWidth: paneWidth > 0 ? paneWidth : nil)
+                                } else {
+                                    detailsPane(meeting, model: loadedContextRail(for: meeting) ?? ContextRailModel(),
+                                                storedWidth: paneWidth > 0 ? paneWidth : nil)
+                                }
                             }
                         }
                     }
+                    .modifier(MeetingFinishedRailFrame(status: meeting.status, railIsKnownEmpty: followerRailIsKnownEmpty))
                 }
-                .modifier(MeetingFinishedRailFrame(status: meeting.status, railIsKnownEmpty: effectiveRailIsKnownEmpty))
+                if plan.showsColumn {
+                    ChatDockedColumnView(
+                        appState: appState,
+                        controller: controller,
+                        onOpenInChat: { controller.showMeetingChatPageKeepingConversation() },
+                        onClose: { closeChatColumn() })
+                        .frame(width: plan.columnWidth)
+                        .frame(maxHeight: .infinity, alignment: .top)
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .task(id: "\(meeting.id)|\(meeting.status.rawValue)|\(meeting.savedRecordingPath ?? "")|\(appState.sessionRecordingsRevision)") {
@@ -3607,6 +3718,8 @@ extension MeetingDetailView {
     /// the shells, so a width step never describes the media shell again.
     private struct MeetingRailNotices<First: View, Second: View>: View {
         @Environment(\.meetingPageWidth) private var pageWidth
+        @Environment(\.meetingRailChosenWidth) private var railChosenWidth
+        @Environment(\.meetingChatBesideWidth) private var chatWidth
         let status: MeetingStatus
         let railIsKnownEmpty: Bool
         let first: () -> First
@@ -3623,7 +3736,8 @@ extension MeetingDetailView {
         var body: some View {
             let widths = MeetingPageWidths(pageWidth: pageWidth, status: status,
                                            railIsKnownEmpty: railIsKnownEmpty,
-                                           factor: TranscriberTheme.zoom.factor)
+                                           factor: TranscriberTheme.zoom.factor,
+                                           chosenRailWidth: railChosenWidth, chatWidth: chatWidth)
             let railWidth = widths.railWidth
             let column = widths.finishedColumn
             if railWidth > 0 {
@@ -4064,6 +4178,130 @@ extension MeetingDetailView {
         showToast("Added to notes", actionLabel: "Show") { documentMode = .notes }
     }
 
+    // MARK: - Chat beside the meeting
+
+    /// Routes an Ask entry of this page: the column beside the note where it fits,
+    /// the floating panel where it does not, and the window on the paths that keep
+    /// it. A quote stands beside the draft on every path that opens chat.
+    private func routeAsk(entry: ChatAskEntry, meeting: MeetingRecord, quote: MeetingChatQuote? = nil) {
+        let coordinator = controller.meetingChatCoordinator
+        let route = ChatBesideMeetingLayout.route(entry: entry, status: meeting.status,
+                                                  pageWidth: measuredPageWidth.value,
+                                                  factor: TranscriberTheme.zoom.factor)
+        switch route {
+        case .column:
+            if chatColumnOpen {
+                if let quote {
+                    coordinator.setComposerQuote(quote)
+                } else if entry == .askButton {
+                    closeChatColumn()
+                }
+            } else {
+                activateChatColumn(meeting: meeting, quote: quote)
+            }
+        case .panel:
+            if let quote { coordinator.setComposerQuote(quote) }
+            if chatColumnOpen { closeChatColumn() }
+            chrome?.toggleChatPanel()
+        case .window:
+            if let quote {
+                controller.showMeetingChatWindow(quote: quote)
+            } else {
+                controller.showMeetingChatWindow()
+            }
+        }
+    }
+
+    /// Opens the column on this meeting's conversation, or keeps it open and
+    /// puts the asked-about words beside its draft.
+    private func activateChatColumn(meeting: MeetingRecord, quote: MeetingChatQuote? = nil) {
+        let coordinator = controller.meetingChatCoordinator
+        coordinator.selectChat(forMeetingID: meeting.id)
+        if let quote { coordinator.setComposerQuote(quote) }
+        chrome?.closeChatPanel()
+        chatColumnOpen = true
+    }
+
+    /// Closes the column and gives the keyboard back to the notes editor. On
+    /// the transcript the notes editor stands hidden, so the keyboard stays
+    /// with the transcript page there.
+    private func closeChatColumn() {
+        chatColumnOpen = false
+        guard ChatBesideMeetingLayout.closeFocus(documentMode: documentMode) == .notesEditor else { return }
+        let handle = showsMyNotes ? manualNotesEditor : summaryEditor
+        DispatchQueue.main.async {
+            handle.session?.controller.textView.becomeFirstResponder()
+        }
+    }
+
+    /// The reload key of the waiting cards: the meeting with the coordinator's
+    /// suggestion counter, which goes up only when published suggestion states
+    /// change, so a press, a retry or a deleted chat reads again.
+    private func suggestionReloadKey(_ meeting: MeetingRecord) -> String {
+        "\(meeting.id)|\(controller.meetingChatCoordinator.suggestionRevision)"
+    }
+
+    /// Reads the pending lines of one meeting from the chat store. A read that
+    /// lands after the page moved to another meeting writes nothing.
+    private func reloadNoteSuggestions(meetingID: Int64) async {
+        let loaded = await controller.meetingChatCoordinator.pendingSuggestions(meetingID: meetingID)
+        guard !Task.isCancelled, loadedMeetingID == meetingID else { return }
+        noteSuggestions = loaded
+        if loaded.isEmpty { suggestionErrors = [:] }
+    }
+
+    /// Discards one waiting line of its own meeting. No note changes, and the
+    /// answer offers its line again on the next press.
+    private func discardSuggestion(_ suggestion: MeetingChatSuggestion) {
+        suggestionErrors[suggestion.turnID] = nil
+        Task {
+            await controller.meetingChatCoordinator.discardSuggestion(turnID: suggestion.turnID)
+            await reloadNoteSuggestions(meetingID: suggestion.meetingID)
+        }
+    }
+
+    /// Keeps one waiting line in My notes of its own meeting. The line joins
+    /// the text the editor holds, unsaved words included, and the card leaves
+    /// only once the store reads the same notes back. A line already standing
+    /// in the notes writes nothing a second time, so keeping twice adds once.
+    private func keepSuggestion(_ suggestion: MeetingChatSuggestion) {
+        let line = ChatNoteSuggestionLogic.noteLine(suggestion)
+        let meetingID = suggestion.meetingID
+        flushPendingNotesSave()
+        guard let current = controller.meeting(id: meetingID) else {
+            suggestionErrors[suggestion.turnID] = "Could not save this line to My notes. The suggestion is still waiting below."
+            return
+        }
+        var manual = controller.typedManualNotes(for: current)
+        if !ChatNoteSuggestionLogic.alreadyInNotes(line: line, in: manual) {
+            if showsMyNotes, loadedMeetingID == meetingID, let session = manualNotesEditor.session {
+                session.appendLine(line)
+                flushPendingNotesSave()
+                manual = manualNotesEditor.session?.controller.markdown ?? controller.typedManualNotes(for: current)
+            } else {
+                manual = ChatNoteSuggestionLogic.appending(line: line, to: manual)
+                controller.updateMeetingManualNotes(id: meetingID, notes: manual)
+            }
+        } else {
+            controller.flushCachedMeetingManualNotes(id: meetingID, sync: false)
+            manual = controller.typedManualNotes(for: current)
+        }
+        guard ChatNoteSuggestionLogic.alreadyInNotes(line: line, in: manual),
+              controller.hasPersistedMeetingManualNotes(id: meetingID, notes: manual) else {
+            suggestionErrors[suggestion.turnID] = "Could not save this line to My notes. The suggestion is still waiting below."
+            return
+        }
+        suggestionErrors[suggestion.turnID] = nil
+        Task {
+            if await controller.meetingChatCoordinator.markSuggestionKept(turnID: suggestion.turnID) {
+                await reloadNoteSuggestions(meetingID: meetingID)
+            } else {
+                suggestionErrors[suggestion.turnID] = "Could not save this line to My notes. The suggestion is still waiting below."
+                await reloadNoteSuggestions(meetingID: meetingID)
+            }
+        }
+    }
+
     // MARK: - Document shell
 
     private func pageDocument(_ meeting: MeetingRecord, railIsKnownEmpty: Bool) -> some View {
@@ -4122,7 +4360,9 @@ extension MeetingDetailView {
             shownNotes: shownNotes(for: meeting),
             proofSeconds: proofSeconds,
             outlineCurrentHeadingLine: outlineCurrentHeadingLine,
-            outlineScrollRequest: outlineScrollRequest
+            outlineScrollRequest: outlineScrollRequest,
+            noteSuggestions: noteSuggestions,
+            suggestionErrors: suggestionErrors
         )
     }
 
@@ -4132,7 +4372,10 @@ extension MeetingDetailView {
         let meeting = inputs.meeting
         let factor = TranscriberTheme.zoom.factor
         let scrollsAsWhole = scrollsAsWhole(for: meeting, viewport: inputs.pageViewportHeight,
-                                            documentTop: inputs.documentTop, factor: factor)
+                                            documentTop: inputs.documentTop, factor: factor,
+                                            stacksDetails: meeting.status == .completed
+                                                && inputs.documentMode == .notes && widths.isNarrow,
+                                            hasWaitingCards: !inputs.noteSuggestions.isEmpty)
         let short = inputs.pageContentHeight > 0
             && MeetingPageLayout.isShort(height: inputs.pageContentHeight, factor: factor)
         let tight = inputs.pageContentHeight > 0
@@ -4293,8 +4536,22 @@ extension MeetingDetailView {
                 onMessage: { message in showToast(message) }
             )
             .id("\(meeting.id)-\(inputs.showsMyNotes ? "my" : "ai")")
+            // A waiting card never takes the editor under four lines. A page that scrolls as a whole
+            // sets no least height here, because the frame would then shrink the editor to the room
+            // it is offered and the cards would lie over the last lines of the note.
+            .frame(minHeight: inputs.noteSuggestions.isEmpty || scrollsAsWhole
+                ? nil : rem(4 * NotesEditorMetrics.bodyLineHeight), alignment: .top)
             .onAppear { followNotesEditor() }
             .onDisappear { followNotesEditor() }
+            }
+            if !inputs.noteSuggestions.isEmpty {
+                ChatNoteSuggestionStack(
+                    suggestions: inputs.noteSuggestions,
+                    errorMessages: inputs.suggestionErrors,
+                    scrollsWithPage: scrollsAsWhole,
+                    onKeep: { suggestion in keepSuggestion(suggestion) },
+                    onDiscard: { suggestion in discardSuggestion(suggestion) })
+                    .padding(.top, TranscriberTheme.spacing12)
             }
         }
         // On a short page the first line follows the tabs directly, unless a row stands between.
@@ -4360,7 +4617,8 @@ extension MeetingDetailView {
 
     /// Opens the meeting's chat with the words the person asked about above the question.
     private func askAbout(_ quote: NotesAskQuote, meeting: MeetingRecord) {
-        controller.showMeetingChatWindow(quote: MeetingChatQuote(meetingID: meeting.id, text: quote.text, time: quote.time))
+        routeAsk(entry: .commandJ, meeting: meeting,
+                 quote: MeetingChatQuote(meetingID: meeting.id, text: quote.text, time: quote.time))
     }
 
     private func transcriptPane(_ inputs: MeetingDocumentInputs, names: MeetingSpeakerNamesModel?,
@@ -4575,7 +4833,7 @@ extension MeetingDetailView {
                     recordingNotesPane(meeting)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                         // The menus of the notes reach over the transcript beside them.
-                        .zIndex(1)
+                        .zIndex(TranscriberLayer.raised.zIndex)
                 }
                 if effective == .sideBySide {
                     Rectangle()
@@ -5507,7 +5765,7 @@ struct MarqueeTitleTextField: View {
     var titleWeight: Font.Weight = .bold
     var titleTracking: CGFloat = 0
     /// Unzoomed room above and below the line, so the clipped field never cuts a descender.
-    var verticalPadding: CGFloat = 4
+    var verticalPadding: CGFloat = TranscriberStep.space4
     let onSubmit: () -> Void
     let onTextChange: () -> Void
 

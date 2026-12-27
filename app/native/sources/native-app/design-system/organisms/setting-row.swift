@@ -103,12 +103,12 @@ private struct SettingsGroupStyleKey: EnvironmentKey {
 /// title and descriptions 12.
 enum SettingsFormMetrics {
     static let formHorizontalInset: CGFloat = TranscriberPageGrid.gutter
-    static let formTopInset: CGFloat = 6
+    static let formTopInset: CGFloat = TranscriberStep.space6
     static let rowHeight: CGFloat = 46
     /// A row whose label has one line of description, hairline included.
     static let describedRowHeight: CGFloat = 60
     /// The gap between a label and its description.
-    static let descriptionSpacing: CGFloat = 3
+    static let descriptionSpacing: CGFloat = TranscriberStep.space3
     /// A label column taller than this has three text lines or more, so its control stands on the
     /// first line. One or two lines centre it.
     static let tallLabelHeight: CGFloat = 46
@@ -118,36 +118,36 @@ enum SettingsFormMetrics {
     static let labelLineHeight: CGFloat = 17
     static let headingTopSpacing: CGFloat = 18
     /// The gap between a heading and its first row.
-    static let headingBottomSpacing: CGFloat = 4
+    static let headingBottomSpacing: CGFloat = TranscriberStep.space4
     /// A search result row pads its text this far in from its own edge, so the results list sits
     /// this much further out than the form and a found row's text lines up with the form's.
-    static let resultRowInset: CGFloat = 10
-    static let resultRowVerticalInset: CGFloat = 8
-    static let resultColumnSpacing: CGFloat = 12
+    static let resultRowInset: CGFloat = TranscriberStep.space10
+    static let resultRowVerticalInset: CGFloat = TranscriberStep.space8
+    static let resultColumnSpacing: CGFloat = TranscriberStep.space12
     /// The form in cards: the heading's gap above and below, its place on the card edge and the
     /// rows' inset inside the card.
-    static let cardHeadingTopSpacing: CGFloat = 24
-    static let cardHeadingBottomSpacing: CGFloat = 8
+    static let cardHeadingTopSpacing: CGFloat = TranscriberStep.space24
+    static let cardHeadingBottomSpacing: CGFloat = TranscriberStep.space8
     static let cardHeadingInset: CGFloat = 0
-    static let cardRowInset: CGFloat = 16
+    static let cardRowInset: CGFloat = TranscriberStep.space16
     /// The one padding a card keeps above its first row and under its last one, the 8 point
     /// spacing step, so a control there never stands against the card's edge. The rows keep
     /// their own height.
-    static let cardRowsVerticalInset: CGFloat = 8
+    static let cardRowsVerticalInset: CGFloat = TranscriberStep.space8
     /// The loading placeholder's bars: a heading bar and row bars, in unzoomed points.
     static let skeletonHeadingHeight: CGFloat = 10
     static let skeletonBarHeight: CGFloat = 10
     static let skeletonHeadingLineHeight: CGFloat = 18
     /// A search source group's card on the Settings page: its inset around the row plates and
     /// its gap to the next group heading.
-    static let resultCardInset: CGFloat = 6
-    static let resultCardBottomSpacing: CGFloat = 8
+    static let resultCardInset: CGFloat = TranscriberStep.space6
+    static let resultCardBottomSpacing: CGFloat = TranscriberStep.space8
     /// The space above and below content in a card that is not a row, and the tighter one for a
     /// notice or a disclosure that carries its own box or indent.
-    static let cardBlockInset: CGFloat = 16
-    static let cardBlockCompactInset: CGFloat = 12
+    static let cardBlockInset: CGFloat = TranscriberStep.space16
+    static let cardBlockCompactInset: CGFloat = TranscriberStep.space12
     /// The gap above a card whose group shows no heading.
-    static let headinglessTopSpacing: CGFloat = 16
+    static let headinglessTopSpacing: CGFloat = TranscriberStep.space16
     /// The results list's own inset: the form's, less the row's.
     static var resultListInset: CGFloat { formHorizontalInset - resultRowInset }
 

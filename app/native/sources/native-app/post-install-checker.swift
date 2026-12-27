@@ -303,7 +303,7 @@ enum PostInstallChecker {
         window.title = String(format: NSLocalizedString("Installing %@",
             comment: "Install progress window title"), appName)
         window.isReleasedWhenClosed = false
-        window.level = .floating
+        window.level = TranscriberWindowLevel.floating.level
         window.appearance = NSAppearance(named: .darkAqua)
 
         window.center()

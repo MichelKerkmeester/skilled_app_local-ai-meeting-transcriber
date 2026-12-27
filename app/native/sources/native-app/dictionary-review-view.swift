@@ -301,7 +301,7 @@ struct DictionaryReviewView: View {
     }
 
     /// A new open suggestion starts from its own words: the written form it proposes, the
-    /// category of the word it joins if any, and the fix box ticked as drawn. The field and
+    /// category of the word it joins if any, and the fix box ticked. The field and
     /// chips belong to the open suggestion alone, so an answer never carries over.
     private func resetFields() {
         guard let open else { return }
@@ -706,6 +706,8 @@ struct DictionarySuggestionRow: View {
     let evidence: DictionarySuggestionEvidence?
     let isSelected: Bool
     let onSelect: () -> Void
+    @State private var isHovered = false
+    @FocusState private var isFocused: Bool
 
     private var meetingTitle: String? { evidence?.place?.title ?? evidence?.matches.first?.title }
     private var dayText: String {
@@ -776,10 +778,16 @@ struct DictionarySuggestionRow: View {
             .padding(.horizontal, TranscriberTheme.spacing8)
             .padding(.vertical, TranscriberTheme.spacing4)
             .frame(maxWidth: .infinity, minHeight: rem(TranscriberRowHeight.twoLine.height), alignment: .leading)
-            .background(TranscriberSelectionPlate(isSelected: isSelected, radius: TranscriberTheme.cornerMedium))
+            .background(TranscriberSelectionPlate(isSelected: isSelected, isHovering: isHovered,
+                                                  radius: TranscriberTheme.cornerMedium))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .focused($isFocused)
+        .focusEffectDisabled()
+        .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium),
+                              isFocused: isFocused, placement: .inside)
+        .onHover { isHovered = $0 }
         .accessibilityLabel(DictionaryReviewCopy.queueLabel(
             suggestion: suggestion, badge: badge, meetingTitle: meetingTitle, day: dayText))
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])

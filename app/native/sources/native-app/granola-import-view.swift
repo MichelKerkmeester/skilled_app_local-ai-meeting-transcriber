@@ -178,7 +178,7 @@ struct GranolaImportView: View {
                             .frame(width: GranolaImportMetrics.stepNumberSide, height: GranolaImportMetrics.stepNumberSide)
                             .background(TranscriberTheme.surfaceSelected, in: Circle())
                             .overlay {
-                                Circle().strokeBorder(TranscriberTheme.listIron, lineWidth: 1)
+                                Circle().strokeBorder(TranscriberTheme.surfaceMark, lineWidth: TranscriberTheme.hairline)
                             }
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4 - TranscriberTheme.hairline) {

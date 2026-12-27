@@ -36,7 +36,7 @@ Preconditions:
 2. Under **When a meeting starts**, read **Default action** and note its value. It reads **Join & transcribe**.
 3. Set **Default action** to **Transcribe only**.
 4. In Calendar, create the fixture calendar event with a start five minutes from now, a length of 15 minutes and the link in the location field.
-5. Click **Meetings** in the sidebar and click **All meetings** in column 1.
+5. Click **Meetings** in the sidebar. Open **Filter** beside the search field and choose **All meetings**.
 6. Read the action shown on the **Up next** line.
 7. Right-click the **Up next** line and read the actions the menu offers.
 8. Press Escape, then press Command-T once.

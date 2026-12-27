@@ -225,6 +225,19 @@ struct MeetingSpeakerLanesTests {
         #expect(model.currentTime >= 1.49)
     }
 
+    // The bars stand after the face column and its gaps around the label. A wider words column
+    // gives the label the wider room and moves the bars to that same start.
+    @Test("The lane bars start on the words column when the speaker column grows")
+    func laneBarsShareWordsStart() {
+        for wordsColumn in [CGFloat(176), 183, 196, 220] {
+            #expect(MeetingSpeakerLaneMetrics.barsOffset(wordsColumn: wordsColumn) == wordsColumn)
+            #expect(MeetingSpeakerLaneMetrics.labelColumnWidth(wordsColumn: wordsColumn) == wordsColumn - 44,
+                    "face 28 and two gaps of 8 stand before the label at \(wordsColumn)")
+        }
+        #expect(MeetingTranscriptPlayerMetrics.wordsColumn == 176,
+                "play 28 and time 40 and speaker 84 and three gaps of 8 make the drawn start")
+    }
+
     @Test("A lane press in the middle lands in the middle of the recording")
     func lanePressFraction() {
         #expect(MeetingSpeakerLanes.fraction(at: 50, duration: 100) == 0.5)

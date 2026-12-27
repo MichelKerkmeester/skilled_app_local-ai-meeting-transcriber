@@ -407,8 +407,11 @@ struct ChatSkillsPanelTests {
     @Test("Skills has its own glyph, and the sparkle stays the hosted model's")
     func skillsGlyphIsNotTheModelGlyph() throws {
         let chrome = try ChatSkillsTestSources.source("chat-popover-chrome.swift")
-        #expect(chrome.contains("TranscriberIcon(.book, size: TranscriberTheme.glyphMedium)"))
-        #expect(!chrome.contains(".sparkle"))
+        let skillsButton = try #require(chrome.range(of: "struct ChatSkillsButtonLabel"))
+        let button = String(chrome[skillsButton.lowerBound...].prefix(1_200))
+        #expect(button.contains("TranscriberIcon(.book, size: TranscriberTheme.glyphMedium)"))
+        #expect(!button.contains(".sparkle"))
+        #expect(chrome.contains("TranscriberIcon(.sparkle, size: TranscriberTheme.glyphMedium)"))
         let view = try ChatSkillsTestSources.source("meeting-chat-view.swift")
         #expect(view.contains("title: \"Skills…\", symbol: \"text.book.closed\""))
         #expect(view.contains("suggestionHeader(icon: .book"))

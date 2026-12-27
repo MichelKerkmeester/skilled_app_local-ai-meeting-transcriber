@@ -58,7 +58,7 @@ The page follows the window width. Row height is two lines. Column widths come f
 | `native/sources/native-app/dictionary-word-detail-view.swift` | Handler | line 12: DictionaryWordDetailView draws the pane with the heard forms, the sentences and the edit of one word |
 | `native/sources/native-app/dictionary-page-model.swift` | Handler | line 43: DictionaryPageModel builds the grouped index, the counts and the sentences once per change |
 | `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 824: DictionaryColumns plans the columns of the grouped table, and DictionaryPageCopy holds its words |
-| `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 33: DictionaryBrowserState keeps the shared page state, and the bulk calls sit beside it |
+| `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 36: DictionaryBrowserState keeps the shared page state, and the bulk calls sit beside it |
 | `native/sources/native-app/design-system/molecules/choice-chip.swift` | Shared | line 10: TranscriberChoiceChip draws one choice of a row of choices |
 | `native/sources/transcriber-core/dictionary-groups.swift` | Shared | line 118: DictionaryGroups builds the groups by written word, their sorts and the edit draft of a word |
 | `native/sources/transcriber-core/dictionary-correction-log.swift` | Shared | line 235: DictionaryCorrectionWriter writes the local record of corrections off the main thread |
@@ -66,8 +66,8 @@ The page follows the window width. Row height is two lines. Column widths come f
 | `native/sources/transcriber-core/custom-word-matcher.swift` | Shared | line 17: CustomWord carries its optional category |
 | `native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | line 16: CustomWordDictionaryCodec keeps the category in import and export |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 140: migrateIfNeeded runs the migration of the correction table in its chain |
-| `native/sources/native-app/controller.swift` | Handler | line 8710: DictionaryCorrectionWriter records the corrections of saved meetings and dictations |
-| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 940: DictionaryView takes the `dictionary` destination |
+| `native/sources/native-app/controller.swift` | Handler | line 8791: DictionaryCorrectionWriter records the corrections of saved meetings and dictations |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1039: DictionaryView takes the `dictionary` destination |
 | `native/sources/native-app/sidebar-order.swift` | Shared | line 766: Dictionary names the destination and gives it a sidebar icon |
 
 ### Validation And Tests

@@ -208,17 +208,78 @@ struct SetupChecklistTests {
     }
 
     @Test("reopening setup writes per step and never runs the first-run write")
+    @MainActor
     func reopenWritesPerStepOnly() throws {
+        // Leaving a reopened setup closes it without the first-run write. The leave path
+        // is private to the view, so its routing is pinned where it stands; the writes it
+        // must never make are checked by running the per-step writes themselves.
         let view = try sourceFile("onboarding-view.swift")
-        let leave = try slice(view, from: "        if isReopening {", to: "            return\n        }")
+        let leave = try slice(view, from: "private func leaveSetup(", to: "            return\n        }")
         #expect(leave.contains("closeReopenedOnboarding"))
         #expect(!leave.contains("completeOnboarding"))
-        #expect(view.contains("applyReopenedOnboardingModel"))
-        #expect(view.contains("applyReopenedOnboardingHotkey"))
-        let controller = try sourceFile("controller.swift")
-        #expect(controller.contains("func showOnboardingAgain()"))
-        #expect(controller.contains("func applyReopenedOnboardingModel"))
-        #expect(controller.contains("func applyReopenedOnboardingHotkey"))
+        let controllerSource = try sourceFile("controller.swift")
+        #expect(controllerSource.contains("func showOnboardingAgain()"))
+
+        let support = FileManager.default.temporaryDirectory
+            .appendingPathComponent("setup-reopen-writes-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: support) }
+        let store = DictationStore(databaseURL: support.appendingPathComponent("transcriber.db"))
+        try store.migrateIfNeeded()
+        var seeded = AppConfig()
+        seeded.userName = "Fixture Person"
+        seeded.hasCompletedOnboarding = true
+        seeded.dictationHotkey = HotkeyConfig(keyCode: 58, label: "Left Option")
+        seeded.computerUseHotkey = HotkeyConfig(keyCode: 55, label: "Left Cmd")
+        seeded.enableComputerUseHotkey = true
+        seeded.enableComputerUsePlanner = false
+        seeded.enablePushToTalk = false
+        seeded.onboardingUseCase = OnboardingUseCase.everything.rawValue
+        seeded.showMeetingDetectionNotification = false
+        seeded.meetingSummaryBackend = MeetingSummaryBackendOption.openAI.backend
+        seeded.cohereLanguage = CohereTranscribeLanguage.german.rawValue
+        let configStore = makeTestConfigStore(supportDirectory: support)
+        configStore.save(seeded)
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: support, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store, configStore: configStore,
+            downloadedBackendOptions: { [.parakeetUnified, .whisperSmall] })
+        let before = controller.config
+        #expect(before.userName == "Fixture Person")
+        #expect(before.dictationHotkey == seeded.dictationHotkey)
+        #expect(before.meetingSummaryBackend == seeded.meetingSummaryBackend)
+
+        controller.applyReopenedOnboardingModel(.whisperSmall)
+        var after = controller.config
+        #expect(after.sttBackend == BackendOption.whisperSmall.backend)
+        #expect(after.sttModel == BackendOption.whisperSmall.model)
+        #expect(after.meetingTranscriptionBackend == BackendOption.whisperSmall.backend)
+        #expect(after.meetingTranscriptionModel == BackendOption.whisperSmall.model)
+        #expect(after.userName == before.userName)
+        #expect(after.hasCompletedOnboarding == before.hasCompletedOnboarding)
+        #expect(after.dictationHotkey == before.dictationHotkey)
+        #expect(after.computerUseHotkey == before.computerUseHotkey)
+        #expect(after.enableComputerUseHotkey == before.enableComputerUseHotkey)
+        #expect(after.enableComputerUsePlanner == before.enableComputerUsePlanner)
+        #expect(after.enablePushToTalk == before.enablePushToTalk)
+        #expect(after.onboardingUseCase == before.onboardingUseCase)
+        #expect(after.showMeetingDetectionNotification == before.showMeetingDetectionNotification)
+        #expect(after.meetingSummaryBackend == before.meetingSummaryBackend)
+        #expect(after.cohereLanguage == before.cohereLanguage)
+
+        let newHotkey = HotkeyConfig(keyCode: 61, label: "Right Option")
+        controller.applyReopenedOnboardingHotkey(newHotkey)
+        after = controller.config
+        #expect(after.dictationHotkey == newHotkey)
+        #expect(after.sttBackend == BackendOption.whisperSmall.backend)
+        #expect(after.meetingTranscriptionBackend == BackendOption.whisperSmall.backend)
+        #expect(after.userName == before.userName)
+        #expect(after.computerUseHotkey == before.computerUseHotkey)
+        #expect(after.enableComputerUseHotkey == before.enableComputerUseHotkey)
+        #expect(after.enableComputerUsePlanner == before.enableComputerUsePlanner)
+        #expect(after.onboardingUseCase == before.onboardingUseCase)
+        #expect(after.meetingSummaryBackend == before.meetingSummaryBackend)
+        #expect(after.cohereLanguage == before.cohereLanguage)
     }
 
     @Test("setup opens again from Settings, General and its search index")

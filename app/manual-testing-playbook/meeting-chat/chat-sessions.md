@@ -31,7 +31,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Chat** in the sidebar.
+1. Click **Chat** in the sidebar. Open **Actions** in the page bar and choose **Open in window**.
 2. Click **New chat** in the window header.
 3. Open the composer plus menu, choose **Choose meetings…**, choose **Specific meetings** in the **Meeting context** sheet, tick the fixture recording and click **Apply**.
 4. Type `What did we decide about the north path?` into the composer and press Command Return.

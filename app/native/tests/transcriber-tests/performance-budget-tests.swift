@@ -5,6 +5,7 @@
 import AppKit
 import AVFoundation
 import Darwin
+import Observation
 import Foundation
 import SwiftUI
 import Testing
@@ -120,6 +121,11 @@ private enum Budget {
     /// measures the main thread only. No value is stored yet: the first joined run records them.
     static let deskScroll: Double? = nil
     static let cardsScroll: Double? = nil
+    /// Scroll, search and resize in the Timeline view, in millions of instructions. Each limit
+    /// stands a tenth over the median measured on the built app.
+    static let timelineScroll: Double? = 460
+    static let timelineSearch: Double? = 540
+    static let timelineResize: Double? = 700
     static let unchangedRefresh = 36.0
     static let listAtRest = 1.3
     static let pausedRecordingAtRest = 1.1
@@ -131,6 +137,19 @@ private enum Budget {
     static let letterInChatSearch: Double? = 45
     static let openLongChat: Double? = 320
     static let resizeChatPage: Double? = 390
+    /// One step of a Templates panel pull lays out the two panels beside the pulled edge and
+    /// writes nothing. No value is stored yet: the first joined run records it.
+    static let templatesPanelPullStep: Double? = nil
+    // A window resize step on the Meetings page and one step of a panel drag, in millions of
+    // instructions. No value is stored yet: the first joined run records them, and no limit is
+    // raised to pass. The drag step moves the sidebar through the store the Meetings page
+    // reads and redraws the page around its laid out width, which is the laying out a held
+    // edge does on every step.
+    static let resizeMeetingsPage: Double? = nil
+    static let dragPanelDivider: Double? = nil
+    /// One step of a Desk list pull, in millions of instructions, about a tenth over the
+    /// median the step measured at 234.8.
+    static let deskPanelDivider: Double? = 258.3
 
     /// Library connections the main thread opens. PF-03 keeps one open, so a step opens none.
     static let connections = 0
@@ -155,6 +174,7 @@ private enum Budget {
 private final class PerformanceBudget {
     private let home: URL
     private var controller: TranscriberController!
+    private var store: DictationStore!
     private var window: NSWindow!
     private var host: NSHostingView<AnyView>!
     private var folders: [Int64] = []
@@ -199,6 +219,7 @@ private final class PerformanceBudget {
         try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
         let store = DictationStore(databaseURL: support.appendingPathComponent("transcriber.db"))
         try store.migrateIfNeeded()
+        self.store = store
 
         for index in 0..<7 {
             folders.append(try store.createFolder(name: "Invented folder \(index + 1)"))
@@ -700,6 +721,96 @@ private final class PerformanceBudget {
             resizeWindow(width: 2160 - CGFloat(index + 1) * 160)
         }
         resizeWindow(width: 2160)
+
+        // One window resize step on the Meetings page, then one step of a panel drag: the
+        // sidebar the Meetings page draws moves through the live store it reads, and the
+        // page redraws around its laid out width, the work a held edge does per step. The
+        // arrival check reads the window width as well as the page, so the reset that puts
+        // the Meetings page on screen is not already there.
+        _ = try await step("resize the meetings page", budget: Budget.resizeMeetingsPage, reset: {
+            controller.showMeetingsHome()
+            resizeWindow(width: 2160)
+            draw()
+            try await settle()
+        }, arrived: { index in
+            state.selectedTab == .meetings && state.meetingsNavigationState == .browser
+                && window.frame.width == 2160 - CGFloat(index + 1) * 160
+        }) { index in
+            resizeWindow(width: 2160 - CGFloat(index + 1) * 160)
+        }
+        resizeWindow(width: 2160)
+        try await showList()
+        // The sidebar targets stand in unzoomed points inside its limits, and each repeat
+        // starts at the middle width, so no repeat is already at its target.
+        let sidebarStore = TranscriberPanelWidthStore.live
+        // The drag steps read their laid out edges through the accessibility tree, which the
+        // hosted page only exposes whole with the enhanced user interface attribute on. It
+        // goes back to the value it held before the steps, so the steps after them measure
+        // the page as they measured it before.
+        let enhancedBeforeDragSteps = NSApp.accessibilityAttributeValue(
+            NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+        let originalSidebarWidth = sidebarStore.storedWidth(panel: TranscriberPanelWidthID.sidebar)
+        let dragTargets: [CGFloat] = [180, 300, 180, 300, 180, 300]
+        func laidOutSidebarWidth() -> CGFloat? {
+            NSApp.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+            guard let node = RenderedAccessibilityNode.all(host)
+                .first(where: { $0.label == "Sidebar width" }) else { return nil }
+            return node.frame.midX - window.frame.minX
+        }
+        let drag = try await step("drag a panel divider step", budget: Budget.dragPanelDivider, reset: {
+            sidebarStore.setWidth(240, panel: TranscriberPanelWidthID.sidebar)
+            draw()
+            try await settle()
+        }, arrived: { index in
+            guard let laidOut = laidOutSidebarWidth() else { return false }
+            return abs(laidOut - rem(dragTargets[index])) < 1
+        }) { index in
+            sidebarStore.setWidth(dragTargets[index], panel: TranscriberPanelWidthID.sidebar)
+        }
+        limit("connections on a drag step", drag.connections, atMost: Budget.connections)
+        if let originalSidebarWidth {
+            sidebarStore.setWidth(originalSidebarWidth, panel: TranscriberPanelWidthID.sidebar)
+        } else {
+            sidebarStore.clear(panel: TranscriberPanelWidthID.sidebar)
+        }
+        draw()
+        try await settle()
+        // The same step on the Desk list edge: Desk reads its list width through the live
+        // store, so a write here lays out the list and the reading area around the new width,
+        // the work a held Desk edge does on every step.
+        try await showList()
+        let deskStore = TranscriberPanelWidthStore.live
+        let originalDeskWidth = deskStore.storedWidth(panel: TranscriberPanelWidthID.meetingsDeskList)
+        let deskDragTargets: [CGFloat] = [260, 480, 260, 480, 260, 480]
+        func laidOutDeskDivider() -> CGFloat? {
+            NSApp.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+            guard let node = RenderedAccessibilityNode.all(host)
+                .first(where: { $0.label == "Desk list width" }) else { return nil }
+            return node.frame.midX - window.frame.minX
+        }
+        let deskDrag = try await step("drag a Desk panel divider step", budget: Budget.deskPanelDivider, reset: {
+            let monitor = views(host).compactMap { $0 as? TranscriberKeyMonitor.MonitorView }
+                .first { $0.configuration?.isActive == true }
+            _ = monitor?.configuration?.handler(.shortcut(FolderBrowserViewMode.desk.shortcut), .none)
+            deskStore.setWidth(360, panel: TranscriberPanelWidthID.meetingsDeskList)
+            draw()
+            try await settle()
+        }, arrived: { index in
+            guard let laidOut = laidOutDeskDivider(), let sidebar = laidOutSidebarWidth() else { return false }
+            return abs(laidOut - sidebar - rem(deskDragTargets[index])) < 2
+        }) { index in
+            deskStore.setWidth(deskDragTargets[index], panel: TranscriberPanelWidthID.meetingsDeskList)
+        }
+        limit("connections on a Desk drag step", deskDrag.connections, atMost: Budget.connections)
+        if let originalDeskWidth {
+            deskStore.setWidth(originalDeskWidth, panel: TranscriberPanelWidthID.meetingsDeskList)
+        } else {
+            deskStore.clear(panel: TranscriberPanelWidthID.meetingsDeskList)
+        }
+        NSApp.accessibilitySetValue(enhancedBeforeDragSteps,
+                                   forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+        draw()
+        try await settle()
         // The Terminal page: opening it draws its list and the idle shell face, and its search
         // reads titles already loaded, so a letter costs one pass over the rows and no connection.
         let terminal = try await step("go to the Terminal page", budget: Budget.openTerminalPage, reset: {
@@ -786,10 +897,137 @@ private final class PerformanceBudget {
             scroll(grid, to: 600)
         }
         limit("connections on a Cards scroll", cards.connections, atMost: Budget.connections)
+
+        // Timeline: recent meetings fill the two weeks of every calendar week start, so the
+        // rows scroll, the search filters them and a resize lays them out again. The meetings
+        // are added after the earlier steps, so their library stays as it was.
+        let timelineCalendar = Calendar.current
+        let timelineDay = timelineCalendar.startOfDay(for: Date())
+        for offset in -6..<14 {
+            for slot in 0..<4 {
+                let when = timelineDay.addingTimeInterval(Double(offset) * 86_400 + 9 * 3_600 + Double(slot) * 60)
+                _ = try store.insertMeeting(
+                    title: "Invented agenda timeline \(offset)-\(slot)", calendarEventID: nil,
+                    startTime: when, endTime: when.addingTimeInterval(1_800),
+                    rawTranscript: "", formattedNotes: "## Summary\n\nInvented timeline notes.",
+                    micAudioPath: nil, systemAudioPath: nil, savedRecordingPath: nil, folderID: nil)
+            }
+        }
+        controller.syncAppState()
+        try await showList()
+        try #require(pickView(.timeline), "the Timeline shortcut did not take")
+        draw()
+        try await settle()
+        func timelineScrollView() -> NSScrollView? {
+            views(host).compactMap { $0 as? NSScrollView }
+                .filter { ($0.documentView?.frame.height ?? 0) > $0.contentView.bounds.height + 1_200 }
+                .max { $0.frame.width < $1.frame.width }
+        }
+        func scrollTimeline(_ scrollView: NSScrollView, to y: CGFloat) {
+            scrollView.contentView.scroll(to: NSPoint(x: scrollView.contentView.bounds.minX, y: y))
+            scrollView.reflectScrolledClipView(scrollView.contentView)
+        }
+        var timelinePicked = false
+        let timelineScroll = try await step("scroll the Timeline rows by 600 points", budget: Budget.timelineScroll, reset: {
+            timelinePicked = pickView(.timeline)
+            try await settle()
+            if let scroll = timelineScrollView() { scrollTimeline(scroll, to: 0) }
+            timelinePicked = false
+        }, arrived: { _ in timelinePicked }) { _ in
+            timelinePicked = pickView(.timeline)
+            draw()
+            let timeline = try #require(timelineScrollView(), "no Timeline rows are long enough to scroll")
+            scrollTimeline(timeline, to: 600)
+        }
+        limit("connections on a Timeline scroll", timelineScroll.connections, atMost: Budget.connections)
+
+        _ = pickView(.timeline)
+        draw()
+        try await settle()
+        let timelineField = try #require(views(host).compactMap { $0 as? NSTextField }.first { $0.isEditable },
+                                         "no Timeline search field")
+        window.makeFirstResponder(timelineField)
+        try await settle()
+        let timelineEditor = try #require(window.firstResponder as? NSTextView)
+        let timelineWord = Array("agenda")
+        let timelineSearch = try await step("letter in the Timeline search", budget: Budget.timelineSearch, arrived: { index in
+            timelineEditor.string == String(timelineWord[...index])
+        }) { index in
+            timelineEditor.insertText(String(timelineWord[index]), replacementRange: NSRange(location: NSNotFound, length: 0))
+        }
+        limit("connections on a letter in the Timeline search", timelineSearch.connections, atMost: Budget.connections)
+        timelineEditor.selectAll(nil)
+        timelineEditor.insertText("", replacementRange: timelineEditor.selectedRange())
+        window.makeFirstResponder(nil)
+
+        _ = pickView(.timeline)
+        draw()
+        try await settle()
+        _ = try await step("resize the Timeline view", budget: Budget.timelineResize, reset: {
+            resizeWindow(width: 2160)
+            draw()
+        }) { index in
+            resizeWindow(width: 2160 - CGFloat(index + 1) * 160)
+        }
+        resizeWindow(width: 2160)
         _ = pickView(.desk)
         draw()
         try await settle()
 
+        // One step of a Templates panel pull: the example edge moves by one keyboard step
+        // in unzoomed points, so the editor and the example lay out at the new width and
+        // the block list stands. The step writes no stored width, as a held pull does not.
+        let pullProbe = TemplatesPanelPullProbeState()
+        host.rootView = AnyView(TemplatesPanelPullProbe(probe: pullProbe))
+        draw()
+        try await settle(1_000)
+        _ = try await step("templates panel pull step", budget: Budget.templatesPanelPullStep, reset: {
+            pullProbe.previewExampleWidth = nil
+            draw()
+        }, arrived: { index in
+            pullProbe.previewExampleWidth == 296 + CGFloat(index) * 8
+        }) { index in
+            pullProbe.previewExampleWidth = 296 + CGFloat(index) * 8
+        }
+        host.rootView = AnyView(DashboardRootView(appState: state, controller: controller))
+        draw()
+        try await settle(1_000)
+
         print("BUDGET done, \(failures) instruction failures")
+    }
+}
+
+// MARK: - Templates panel pull probe
+
+/// The draft and the held example width a pull step lays the Templates workspace out at.
+@Observable
+@MainActor
+private final class TemplatesPanelPullProbeState {
+    var source = "## Needs\n- Use the client words to describe each request.\n\n"
+        + "## Answers\n- Name the person who gave each answer.\n\n"
+        + "## Next steps\n- [ ] Give each task an owner and a due date. Use the date that was said in the call.\n"
+    var prompt = "Use short sentences. Name each speaker."
+    var previewExampleWidth: CGFloat?
+}
+
+/// The Templates workspace at a held example width, so a pull step measures its layout.
+private struct TemplatesPanelPullProbe: View {
+    @Bindable var probe: TemplatesPanelPullProbeState
+
+    var body: some View {
+        TemplateBlocksWorkspace(
+            source: $probe.source,
+            prompt: $probe.prompt,
+            hasLayout: true,
+            isReadOnly: false,
+            pageWidth: rem(1120),
+            mode: .constant(.blocks),
+            exampleChoice: .constant(.initial),
+            savedMeetings: [],
+            exampleOverride: nil,
+            state: TemplateBlocksWorkspaceState(),
+            previewExampleWidth: probe.previewExampleWidth,
+            onRemoveBlock: { _, _ in })
+            .frame(width: rem(1120), height: rem(800))
     }
 }

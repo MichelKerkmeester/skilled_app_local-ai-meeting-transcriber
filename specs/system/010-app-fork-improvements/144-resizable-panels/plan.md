@@ -28,18 +28,22 @@ contextType: "implementation"
 ### Overview
 One divider part is drawn on the line between two panels. It changes a chosen width, and the present rule for that panel takes the chosen width in place of the share of the window.
 
-First proposal for the limits, in unzoomed points:
+The limits as built, in unzoomed points. A standard that follows the window stands at its tier
+width, so a missing or outside stored value returns to the tier, not to one number:
 
-| Panel | Minimum | Standard today | Maximum |
+| Panel | Minimum | Standard | Maximum |
 |---|---|---|---|
 | Sidebar | 168 | 196 | 320 |
-| Places column | 200 | 268 | 400 |
-| Folder column | 160 | 220 | 400 |
-| Preview and meeting page rail | 240 | 284 to 344 | 560 |
-| Models details | 240 | 284 to 344 | 480 |
-| Chat history | 180 | 200 to 268 | 400 |
-| Settings list | 180 | 208 | 320 |
-| Chat inspector | 240 | 284 to 344 | 480 |
+| Places column | 200 | 268, 220 or 200 by tier | 400 |
+| Folder column | 160 | 220 by ancestor tier | 400 |
+| Meetings preview | 240 | 284 to 344 by tier | 560 |
+| Meeting page rail | 240 | 284 to 344 by fluid share | 560 |
+| Models details | 240 | 284 to 344 by fluid share | 480 |
+| Settings list | 180 | 180 | 320 |
+| Chat history | 180 | 200 to 268 by fluid share | 400 |
+| Chat inspector | 240 | 284 to 344 by fluid share | 480 |
+| Chat page pane | 240 | 284 to 344 by fluid share | 480 |
+| Floating chat panel | 400 | 560 | 720 |
 <!-- /ANCHOR:summary -->
 
 ---

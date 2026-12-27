@@ -21,7 +21,7 @@ Needs: none
 Preconditions:
 - Skilled Transcriber is installed and open.
 - Screenshots are saved as files to the Desktop, not to the clipboard.
-- No file is attached to the composer in the chat window.
+- No file is attached to the composer on the Chat page.
 
 - Feature ID: MUE-113
 - Feature Name: Chat attachments

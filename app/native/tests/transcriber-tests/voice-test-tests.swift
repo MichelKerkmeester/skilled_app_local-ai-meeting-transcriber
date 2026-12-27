@@ -204,12 +204,18 @@ struct VoiceTestTests {
                                        transcript: "avery sends the notes, to Jordan on Friday!"))
         #expect(VoiceTestJudge.matches(sentence: Self.sentence,
                                        transcript: "Avery sends notes to Jordan on Friday"))
-        #expect(!VoiceTestJudge.matches(sentence: Self.sentence,
+        // Six of the eight words in order is the match line; five is not.
+        #expect(VoiceTestJudge.matches(sentence: Self.sentence,
                                         transcript: "Avery sends notes to Jordan on"))
         #expect(!VoiceTestJudge.matches(sentence: Self.sentence,
-                                        transcript: "Friday Jordan on to notes the sends Avery"))
+                                         transcript: "Avery sends notes to Jordan"))
         #expect(!VoiceTestJudge.matches(sentence: Self.sentence,
+                                        transcript: "Friday Jordan on to notes the sends Avery"))
+        // Seven of the eight in order still matches, with the wrong word beside them.
+        #expect(VoiceTestJudge.matches(sentence: Self.sentence,
                                         transcript: "Avery sends the mail to Jordan on Friday"))
+        #expect(!VoiceTestJudge.matches(sentence: Self.sentence,
+                                         transcript: "Avery sends the parcel to Robin on Monday"))
         #expect(VoiceTestJudge.matches(sentence: "One two three four",
                                        transcript: "one two three extra"))
         #expect(!VoiceTestJudge.matches(sentence: "One two three four",
@@ -277,7 +283,7 @@ struct VoiceTestTests {
         let rig = try makeRig()
         rig.session.start()
         speakLoudly(rig: rig)
-        rig.session.receiveTranscript(committed: "Avery sends the mail to Jordan on Friday", tail: "")
+        rig.session.receiveTranscript(committed: "Avery sends the parcel to Robin on Monday", tail: "")
         rig.clock.now = 3
         rig.session.tick()
         #expect(rig.session.presentation.phase == .checking)
@@ -421,7 +427,7 @@ struct VoiceTestTests {
         let rig = try makeRig()
         rig.session.start()
         speakLoudly(rig: rig)
-        rig.session.receiveTranscript(committed: "Avery sends the mail to Jordan on Friday", tail: "")
+        rig.session.receiveTranscript(committed: "Avery sends the parcel to Robin on Monday", tail: "")
         rig.clock.now = 3
         rig.session.tick()
         rig.clock.now = 3 + VoiceTestThresholds.finishSeconds
@@ -790,10 +796,12 @@ struct VoiceTestTests {
             .appendingPathComponent("sources/native-app/onboarding-view.swift"), encoding: .utf8)
         #expect(source.contains("if openChecklistStep == .tryVoice {\n                skipVoiceTest()"))
         #expect(source.contains("guard voiceTestPresentation.canAccept else { return false }"))
-        #expect(source.contains("stopVoiceTestForMeetingStart()"))
+        // The view hands its stop to the controller, and a meeting start calls it there.
+        #expect(source.contains("controller.voiceTestStopHandler = {"))
         let controllerSource = try String(contentsOf: URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("sources/native-app/controller.swift"), encoding: .utf8)
         #expect(controllerSource.contains("voiceTestStopHandler"))
+        #expect(controllerSource.contains("stopVoiceTestForMeetingStart()"))
     }
 }

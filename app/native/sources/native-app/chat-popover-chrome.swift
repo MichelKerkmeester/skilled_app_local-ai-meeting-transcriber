@@ -287,7 +287,7 @@ struct ChatMessageView<Content: View>: View {
             .foregroundStyle(TranscriberTheme.textPrimary)
             .frame(width: side, height: side)
             .background(TranscriberTheme.backgroundRaised, in: Circle())
-            .overlay(Circle().stroke(TranscriberTheme.surfaceBorder, lineWidth: 1).allowsHitTesting(false))
+            .overlay(Circle().stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline).allowsHitTesting(false))
             .accessibilityHidden(true)
     }
 }
@@ -393,7 +393,7 @@ struct ChatComposerCard<Top: View, Field: View, Bottom: View>: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .stroke(drawsCard ? TranscriberTheme.surfaceBorder : Color.clear, lineWidth: 1)
+                .stroke(drawsCard ? TranscriberTheme.surfaceBorder : Color.clear, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         )
     }
@@ -491,7 +491,7 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .stroke(drawsField ? TranscriberTheme.surfaceBorder : Color.clear, lineWidth: 1)
+                .stroke(drawsField ? TranscriberTheme.surfaceBorder : Color.clear, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         )
         // Never focused here, so the ring draws only where a picture forces it.
@@ -601,7 +601,7 @@ struct ChatHistorySidebar: View {
                 // On the page the field is a framed box sharing the New chat button's edges below it.
                 .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium), isFocused: false)
                 .padding(.horizontal, TranscriberTheme.spacing12)
-                .frame(height: pageRows ? rem(44) : metrics.historySearchHeight)
+                .frame(height: pageRows ? metrics.headerHeight : metrics.historySearchHeight)
                 .overlay(alignment: .bottom) {
                     if !pageRows {
                         Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline).allowsHitTesting(false)
@@ -894,7 +894,7 @@ struct ChatScopeChipsView: View {
                 }
             }
         }
-        .frame(height: rem(28))
+        .frame(height: TranscriberTheme.controlHeight)
     }
 
     private func chipView(_ chip: ChatPageScopeLogic.Chip) -> some View {
@@ -906,13 +906,14 @@ struct ChatScopeChipsView: View {
     }
 
     private var plusButton: some View {
-        Button(action: onPlus) {
+        let buttonSize = ChatPopoverMetrics.live.plusButtonSize
+        return Button(action: onPlus) {
             TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .frame(width: rem(24), height: rem(24))
+                .frame(width: buttonSize, height: buttonSize)
                 .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                 .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                    .stroke(TranscriberTheme.surfaceBorder, lineWidth: 1).allowsHitTesting(false))
+                    .stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline).allowsHitTesting(false))
         }
         .buttonStyle(.transcriberIcon(size: .regular))
         .disabled(!canRemove)
@@ -923,7 +924,7 @@ struct ChatScopeChipsView: View {
     private var countSeparator: some View {
         Rectangle()
             .fill(TranscriberTheme.surfaceBorder)
-            .frame(width: TranscriberTheme.hairline, height: rem(16))
+            .frame(width: TranscriberTheme.hairline, height: TranscriberTheme.spacing16)
             .padding(.leading, TranscriberTheme.spacing2)
             .allowsHitTesting(false)
             .accessibilityHidden(true)

@@ -76,11 +76,13 @@ struct MeetingAudioCleanupChoice: Equatable, Sendable {
 
     var isOff: Bool { stored.days == nil }
 
-    /// Whether this choice would remove more than the choice a run began with. A wider
-    /// choice never widens a run under way, because the files it adds were never counted
-    /// for that run. A counted bound widens when it admits a path the first bound held
-    /// back or drops the bound altogether.
+    /// Whether this choice would remove more than the choice a run began with. An off
+    /// choice removes nothing, so it widens nothing. A wider choice never widens a run
+    /// under way, because the files it adds were never counted for that run. A counted
+    /// bound widens when it admits a path the first bound held back or drops the bound
+    /// altogether.
     func removesMoreThan(_ initial: MeetingAudioCleanupChoice) -> Bool {
+        guard stored.days != nil else { return false }
         if let days = stored.days, let initialDays = initial.stored.days, days < initialDays { return true }
         if stored.days != nil, initial.stored.days == nil { return true }
         if allowUnmarked, !initial.allowUnmarked { return true }

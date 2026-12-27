@@ -265,6 +265,7 @@ struct MeetingsReadingNotes: Equatable, Sendable {
         var readSummary = false
         var inFence = false
         let lines = markdown.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        let titleLine = titleLine(of: lines)
         for (index, line) in lines.enumerated() {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") {
@@ -280,7 +281,7 @@ struct MeetingsReadingNotes: Equatable, Sendable {
                     readSummary = true
                 } else if summaryLevel != nil {
                     summary.append(line)
-                } else {
+                } else if index != titleLine {
                     rest.append(line)
                 }
                 continue
@@ -303,7 +304,34 @@ struct MeetingsReadingNotes: Equatable, Sendable {
         return notes
     }
 
-    /// Leaves out a heading with no words under it, such as the title line of the notes.
+    /// The line of the heading that names the whole note: the first one, with every other heading
+    /// under it and no words of its own. The page shows the title already.
+    private static func titleLine(of lines: [String]) -> Int? {
+        var title: (line: Int, level: Int)?
+        var hasPart = false
+        var inFence = false
+        for (index, line) in lines.enumerated() {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed.isEmpty { continue }
+            let isFence = trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~")
+            if isFence { inFence.toggle() }
+            let heading = isFence || inFence ? nil : MeetingsPreviewCopy.heading(trimmed)
+            guard let title else {
+                guard let heading else { return nil }
+                title = (index, heading.level)
+                continue
+            }
+            if let heading {
+                if heading.level <= title.level { return nil }
+                hasPart = true
+            } else if !hasPart {
+                return nil
+            }
+        }
+        return hasPart ? title?.line : nil
+    }
+
+    /// Leaves out a heading with no words under it, neither its own nor in a part below it.
     private static func droppingEmptyHeadings(_ lines: [String]) -> [String] {
         var kept: [String] = []
         for (index, line) in lines.enumerated() {

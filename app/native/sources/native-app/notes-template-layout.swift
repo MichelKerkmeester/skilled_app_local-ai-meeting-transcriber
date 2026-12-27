@@ -267,6 +267,9 @@ extension NotesBlockEditorController {
         // The page around the editor scrolls, and the editor is as high as its text.
         scrollView.hasVerticalScroller = false
         (scrollView as? NotesEditorScrollView)?.passesScrollOn = true
+        // The frame the page sets holds the whole text, so a height the text view kept
+        // from a narrower width is held down to it and leaves nothing to scroll.
+        (scrollView as? NotesEditorScrollView)?.holdsWholeText = true
         applyStylesPreservingSelection()
     }
 

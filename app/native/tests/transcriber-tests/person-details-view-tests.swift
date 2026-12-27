@@ -380,9 +380,10 @@ struct PersonDetailsViewTests {
         let rows = try ["Job title, Product lead", "Company, Zorvane", "Department, Product"].map { label in
             try #require(probe.node(containing: label), Comment(rawValue: label)).frame
         }
-        for row in rows {
-            #expect(row.height >= rem(32) - 1, "row height \(row.height)")
-        }
+        // Accessibility frames report the text bounds, so the row step is measured as
+        // the pitch between rows in their spacing-free stack, which is the row height.
+        #expect(abs(rows[2].minY - rows[0].minY) / 2 >= rem(32) - 1,
+                "row pitch \(abs(rows[2].minY - rows[0].minY) / 2)")
         #expect(abs(rows[0].minY - rows[1].minY) >= rem(32) - 1, "first step \(rows)")
         #expect(abs(rows[1].minY - rows[2].minY) >= rem(32) - 1, "second step \(rows)")
 
@@ -419,13 +420,16 @@ struct PersonDetailsViewTests {
         defer { editProbe.close() }
         await editProbe.settle()
         let editHeading = try #require(editProbe.node(label: "Work")).frame
-        let candidates = editProbe.nodes.filter { $0.label == "Job title" }
-        let labelNode = try #require(candidates.min(by: { $0.frame.minX < $1.frame.minX }), "edit label")
+        // The label text carries its words as its value, the field carries them as its
+        // label, so both spellings of the same words are candidates for each place.
+        let candidates = editProbe.nodes.filter { $0.label == "Job title" || $0.value == "Job title" }
+        let labelNode = try #require(candidates.min(by: { $0.frame.minX < $1.frame.minX }),
+                                     "edit label candidates: \(candidates.map { "\($0.label ?? "nil")/\($0.value ?? "nil")@\($0.frame.minX),\($0.frame.width)" }) heading \(editHeading.minX)")
         let fieldNode = try #require(candidates.max(by: { $0.frame.minX < $1.frame.minX }), "edit field")
         let editInset = labelNode.frame.minX - editHeading.minX
         let valueOffset = fieldNode.frame.minX - editHeading.minX
         #expect(abs(editInset - readInset) <= 2 * factor,
-                "edit labels stand \(editInset) inside the heading, at rest \(readInset)")
+                "edit labels stand \(editInset) inside the heading, at rest \(readInset); candidates \(candidates.map { "\($0.label ?? "nil")/\($0.value ?? "nil")@\($0.frame.minX)" })")
         #expect(abs(valueOffset - rem(85)) <= 2.5 * factor, "edit values stand \(valueOffset) from the heading")
     }
 
@@ -482,7 +486,10 @@ struct PersonDetailsViewTests {
         _ = try fieldNode("Gender")
         let ageField = try fieldNode("Age").frame
         let reason = try #require(probe.node(containing: PersonDetailsValues.ageInvalidMessage)).frame
-        #expect(reason.minX >= ageField.minX - 1 && reason.minX <= ageField.minX + 2 * factor,
+        // The refusal line stands at the value column: its warning glyph and the gap after
+        // it come before its words, by the glyph and spacing tokens the line is drawn with.
+        let refusalLead = TranscriberTheme.glyphSmall + TranscriberTheme.spacing8
+        #expect(abs(reason.minX - (ageField.minX + refusalLead)) <= 2 * factor,
                 "reason stands at \(reason.minX), words at \(ageField.minX)")
         #expect(reason.maxY <= ageField.minY + 1, "reason stands under the age words")
         let jobOffset = try fieldNode("Job title").frame.offsetBy(dx: -probe.window.frame.minX, dy: 0)
@@ -522,7 +529,9 @@ struct PersonDetailsViewTests {
         await probe.settle()
         let panelWindow = try #require(TranscriberMenuPanelHost.shared.window)
         let margin = TranscriberElevation.windowMargin(TranscriberMetrics.live)
-        let content = panelWindow.frame.insetBy(dx: -margin, dy: -margin)
+        // The panel window carries its shadow rim around the placed panel, so the panel
+        // itself stands one rim inside the window frame.
+        let content = panelWindow.frame.insetBy(dx: margin, dy: margin)
         #expect(abs(content.maxX - caret.frame.maxX) <= 2,
                 "menu right edge \(content.maxX), trigger \(caret.frame.maxX)")
         #expect(content.maxY <= caret.frame.minY + 2,

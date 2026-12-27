@@ -23,7 +23,7 @@ Preconditions:
 - The fixture recording exists: record the fixture script through the app, or use an earlier fixture recording that is still in the library.
 - The fixture meeting shows **Completed** in **Meetings**.
 - A dictation exists that holds the word `lantern`.
-- The Meetings scope menu right of the search field shows **All meetings**, and the date menu at the end of the search row shows no label beside its icon.
+- The **Filter** menu beside the search field holds **All activity** under **Activity**.
 
 - Feature ID: MUE-141
 - Feature Name: Meetings activity feed
@@ -33,7 +33,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open Skilled Transcriber, read the **Capture** section of the sidebar and click **Meetings**.
-2. Open the scope menu that shows **All meetings** and choose **All activity** under **Activity**.
+2. Open **Filter** beside the search field and choose **All activity** under **Activity**.
 3. Read the day header above the fixture meeting row.
 4. Type `Kestrelite` into the field whose placeholder reads **Search activity…**.
 5. Open the scope menu, which now shows **All activity**, and choose **Dictations**.
@@ -44,7 +44,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: **Capture** lists **Dictations** and **Insights** and no **Timeline** row. The Meetings page shows no line of figures. Its search row ends with the **Privacy** switch, whose 12 point explanation shows on hover and focus before toggling, and the date menu.
+- Step 1: **Capture** lists **Dictations** and **Insights** and no **Timeline** row. The Meetings page shows no line of figures. Its bar holds **All folders**, the search field, **Filter** and the view switch.
 - Step 2: the chip reads **All activity**, the placeholder reads **Search activity…**, the path reads **Meetings** and then **All activity**, a gray line under the search shows the **day streak**, **words**, **WPM** and **meetings** figures drawn by the shared `TranscriberStatsLine`, and rows of every kind sit one line each under upper-case day headers; the action bar at the top reads **All activity** and names the highlighted row's action with a Return key cap.
 - Step 3: the header is **Today** or **Yesterday** or a date. The meeting row beneath it looks as it does on the meetings list: the waveform glyph, the fixture meeting title, then its start time and its length on the right.
 - Step 4: the list narrows to the rows whose text holds `Kestrelite` and the dictation row drops out. Each row ends its gray text with a count such as **2 matches**, and the search bar shows the total after the field.
@@ -75,7 +75,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the fixture meeting is not in the library.
-- Undo: press Escape, clear the search field, set the date menu back to **All time** and set the scope menu back to **All meetings**.
+- Undo: press Escape, clear the search field, set the date menu back to **All time** and choose **Meetings** in the scope menu.
 
 ---
 

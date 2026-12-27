@@ -64,7 +64,7 @@ _memory:
 | AC-013 | REQ-013 | Given VoiceOver on, When the person moves through the comparison page, Then each item says what it is and what it would do | Accessibility expectations in `app/native/tests/transcriber-tests/models-compare-tests.swift` print `issues 0`, then one pass with VoiceOver | Unmet | - | - |
 | AC-014 | REQ-014 | Given Reduce Motion on, When the page changes state, Then nothing slides, pulses or scrolls by itself | `app/native/tests/transcriber-tests/models-compare-tests.swift` checks the reduced motion path and prints `issues 0` | Unmet | - | - |
 | AC-015 | REQ-015 | Given the measures taken before the change, When the same measures run after it, Then no number is over its budget or above the earlier one beyond its noise | `swift test --package-path app/native --filter PerformanceBudgetTests` and `--filter WindowResize` print `issues 0`, with numbers before and after | Unmet | - | - |
-| AC-016 | REQ-016 | Given the picture run, When it finishes, Then each listed state has a picture that was looked at | The screenshot reference run writes one picture per state from `app/native/tests/transcriber-tests/models-state-shots.swift` | Unmet | - | - |
+| AC-016 | REQ-016 | Given the picture run, When it finishes, Then each listed state has a picture that was looked at | The screenshot reference run writes one picture per state from `app/native/tests/transcriber-tests/models-state-shots.swift` | Met | - | c65883b5764e8807f0fa3af105619f804c68afc2 |
 | AC-017 | REQ-017 | Given the built change, When the document checkers run, Then every one passes and no document names a control that is gone | `python3 scripts/checks/convention_check.py app`, `check_catalog_anchors.py` and `check_playbook_scenarios.py` print no violation and the changelog shape check passes | Unmet | - | - |
 | AC-018 | REQ-018 | Given the built page and its approved drawings, When a reviewer who did not build it judges each pair, Then every difference is repaired or accepted with a reason and the operator has answered | `python3 ../scripts/drawing-check.py check 025` | Unmet | - | - |
 | AC-019 | REQ-019 | Given the finished phase, When the design system and the code skill are read, Then they describe the app as built | `F DesignSystemManifestTests`, `F DesignSystemCatalogTests` and the phase record | Unmet | - | - |
@@ -77,5 +77,5 @@ _memory:
 
 **Closeable:** No
 
-Nothing is built. All criteria are open.
+The page is built and drawn in code. Every criterion that rests on a test run stays Unmet until the main session runs the suites on the joined version, because the tests did not run in this phase. The independent reviewer judgment, the operator answer and the operator tries stand open as well. The picture states stand in the live folder of this phase and were looked at against the drawing.
 <!-- /ANCHOR:closure -->

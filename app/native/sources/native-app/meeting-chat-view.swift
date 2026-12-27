@@ -26,6 +26,8 @@ struct MeetingChatView: View {
     /// The strip of attached files: with a page or image preview, and with names only.
     private static let previewStripHeight: CGFloat = 180
     private static let fileStripHeight: CGFloat = 76
+    /// The least height of a scope meeting card, so its two lines keep their padding.
+    private static let scopeCardMinimumHeight: CGFloat = 44
 
     let appState: AppState
     let controller: TranscriberController
@@ -111,6 +113,15 @@ struct MeetingChatView: View {
     /// panel stays drawn under its anchored Menu panel.
     @State private var menuOpen = false
     @State private var showInspector = false
+    /// The inspector width a pull stands at, in unzoomed points, until the release stores it.
+    @State private var inspectorWidthPreview: CGFloat? = nil
+    /// True while the inspector edge holds the keyboard, so a surface monitor leaves the side arrows to it.
+    @State private var inspectorResizeFocused = false
+
+    private var chosenInspectorWidth: CGFloat? {
+        inspectorWidthPreview
+            ?? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.chatInspector)
+    }
     @State private var surfaceWidth: CGFloat = 0
     @State private var surfaceHeight: CGFloat = 0
     /// Where the last message ends, measured from the top of the visible conversation, and the
@@ -212,8 +223,14 @@ struct MeetingChatView: View {
     }
 
     private var showsHeader: Bool {
-        surface != .page && (surface == .window || expanded || (!composerIsCompact && coordinator.selectedSessionID != nil))
+        (surface == .window || surface == .panel)
+            && (surface == .window || expanded || (!composerIsCompact && coordinator.selectedSessionID != nil))
     }
+
+    /// Whether this surface draws its messages as the Chat page draws them: named
+    /// messages with their times, the framed answer and the page composer card.
+    /// The column beside a meeting reads the same parts at its own width.
+    private var usesPageChrome: Bool { surface == .page || surface == .docked }
 
     /// A key that names this surface, so the panel, the window and the page anchor their own menus.
     private var surfaceID: String {
@@ -221,6 +238,7 @@ struct MeetingChatView: View {
         case .window: "window"
         case .page: "page"
         case .panel: "panel"
+        case .docked: "docked"
         }
     }
     private var modelChipID: String { "chat.modelChip." + surfaceID }
@@ -334,6 +352,34 @@ struct MeetingChatView: View {
         .focusSection()
     }
 
+    /// The inspector's leading edge while it stands beside the conversation. A pull previews
+    /// both sides and the release stores the width in unzoomed points. Overlaid, the inspector
+    /// has no edge to pull.
+    private func chatInspectorDivider(metrics: ChatPopoverMetrics, surfaceWidth: CGFloat) -> some View {
+        let store = TranscriberPanelWidthStore.live
+        let factor = metrics.scale
+        return TranscriberPanelWidthDivider(
+            value: metrics.inspectorWidth(surface: surfaceWidth, chosenWidth: chosenInspectorWidth),
+            minimum: rem(ChatPopoverMetrics.minimumInspectorWidth),
+            maximum: rem(ChatPopoverMetrics.maximumInspectorWidth),
+            standard: metrics.inspectorWidth(surface: surfaceWidth),
+            side: .trailing,
+            label: "Chat inspector width",
+            onPreview: { drawn in
+                inspectorWidthPreview = drawn.map { factor > 0 ? $0 / factor : $0 }
+            },
+            onCommit: { drawn in
+                if factor > 0 { store.setWidth(drawn / factor, panel: TranscriberPanelWidthID.chatInspector) }
+                inspectorWidthPreview = nil
+            },
+            onReset: {
+                store.clear(panel: TranscriberPanelWidthID.chatInspector)
+                inspectorWidthPreview = nil
+            },
+            onFocusChange: { inspectorResizeFocused = $0 })
+            .offset(x: -rem(TranscriberPaneDividerMetrics.verticalEdgeWidth) / 2)
+    }
+
     /// The conversation with the chat settings inspector: docked beside it in a wide chat window,
     /// over it in the floating panel and a narrow window, where Escape closes it first.
     private var chatWithInspector: some View {
@@ -351,7 +397,10 @@ struct MeetingChatView: View {
                 }
             }
             if inspectorInLayout {
-                inspector.frame(width: metrics.inspectorWidth(surface: effectiveSurfaceWidth))
+                inspector.frame(width: metrics.inspectorWidth(surface: effectiveSurfaceWidth, chosenWidth: chosenInspectorWidth))
+                    .overlay(alignment: .leading) {
+                        chatInspectorDivider(metrics: metrics, surfaceWidth: effectiveSurfaceWidth)
+                    }
             }
         }
         // The measured height is the room offered, never what a tall child asked for, so the
@@ -359,7 +408,7 @@ struct MeetingChatView: View {
         .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
         .overlay(alignment: .trailing) {
             if showInspector && !inspectorInLayout && surface != .page {
-                inspector.frame(width: metrics.inspectorWidth(surface: effectiveSurfaceWidth))
+                inspector.frame(width: metrics.inspectorWidth(surface: effectiveSurfaceWidth, chosenWidth: chosenInspectorWidth))
             }
         }
         .onGeometryChange(for: CGSize?.self) { isFoldedAway ? nil : $0.size } action: { size in
@@ -371,14 +420,19 @@ struct MeetingChatView: View {
             if surfaceHeight != size.height { surfaceHeight = size.height }
             if surfaceWidth != size.width { surfaceWidth = size.width }
         }
-        .transcriberKeyMonitor(isActive: showsHeader || showInspector || surface == .page, editorShortcuts: ChatPopoverKeys.surfaceKeys) { command, _ in
+        .transcriberKeyMonitor(isActive: showsHeader || showInspector || usesPageChrome, editorShortcuts: ChatPopoverKeys.surfaceKeys) { command, _ in
+            if inspectorResizeFocused, command == .shortcut(.leftArrow) || command == .shortcut(.rightArrow) {
+                return false
+            }
             if TranscriberContextMenuCoordinator.isAnyOpen { return false }
             // Find closes before the inspector or a running answer inside the panel.
             if command == .escape, isFinding { closeFind(); return true }
-            // On the page Escape stops a running answer and otherwise rests.
-            if command == .escape, surface == .page, coordinator.isBusy { coordinator.stop(); return true }
+            // On the page Escape stops a running answer and otherwise rests. Beside a
+            // meeting it stops the answer first and only then closes the column.
+            if command == .escape, usesPageChrome, coordinator.isBusy { coordinator.stop(); focusComposer(); return true }
+            if command == .escape, surface == .docked, !showInspector { onEscape?(); return true }
             // The chat window orders Escape itself. The panel closes an open inspector first.
-            if command == .escape, showInspector, surface == .panel { setInspector(false); return true }
+            if command == .escape, showInspector, surface == .panel || surface == .docked { setInspector(false); return true }
             if command == .shortcut(ChatPopoverKeys.modelPicker), showsHeader, !coordinator.isBusy {
                 menuOpen = true
                 if !TranscriberSecondaryClickRegistry.shared.trigger(itemID: modelChipID) { menuOpen = false }
@@ -410,7 +464,7 @@ struct MeetingChatView: View {
         let turns = previewTurns ?? coordinator.turns
         let scope = coordinator.scope
         return Group {
-            if surface == .page {
+            if usesPageChrome {
                 pageContent(turns: turns, scope: scope)
             } else {
                 VStack(spacing: 0) {
@@ -435,6 +489,9 @@ struct MeetingChatView: View {
         }
         .transcriberKeyMonitor(isActive: (surface == .panel && docked && expanded) || isFinding,
                           editorShortcuts: [ChatPopoverKeys.find]) { command, _ in
+            if inspectorResizeFocused, command == .shortcut(.leftArrow) || command == .shortcut(.rightArrow) {
+                return false
+            }
             if TranscriberContextMenuCoordinator.isAnyOpen { return false }
             // Escape closes an open find bar first; the next Escape stops or closes as before.
             if command == .escape && isFinding { closeFind(); return true }
@@ -520,6 +577,9 @@ struct MeetingChatView: View {
     @ViewBuilder
     private func pageContent(turns: [MeetingChatTurn], scope: MeetingChatScope) -> some View {
         let metrics = ChatPopoverMetrics.live
+        if surface == .docked {
+            dockedContent(turns: turns, scope: scope)
+        } else {
         VStack(spacing: 0) {
             if isFinding { findBar }
             if turns.isEmpty && !coordinator.isLoadingConversation {
@@ -552,6 +612,30 @@ struct MeetingChatView: View {
                 composer(topPadding: metrics.pageComposerTopPadding).layoutPriority(1)
             }
         }
+        }
+    }
+
+    /// The column's thread and composer: the conversation, and over an empty
+    /// composer the two standing prompts whose press only fills the field.
+    @ViewBuilder
+    private func dockedContent(turns: [MeetingChatTurn], scope: MeetingChatScope) -> some View {
+        let metrics = ChatPopoverMetrics.live
+        VStack(spacing: 0) {
+            if isFinding { findBar }
+            if turns.isEmpty && !coordinator.isLoadingConversation {
+                Spacer(minLength: 0)
+                ChatFollowUpsView(followUps: ChatBesideMeetingLayout.emptyPrompts) { question in
+                    coordinator.composerDraft = question
+                    focusComposer()
+                }
+                .padding(.horizontal, TranscriberTheme.spacing12)
+                .padding(.bottom, TranscriberTheme.spacing8)
+                composer(topPadding: 0, bottomPadding: TranscriberTheme.spacing12).layoutPriority(1)
+            } else {
+                conversation(turns: turns, scope: scope)
+                composer(topPadding: 0, bottomPadding: TranscriberTheme.spacing12).layoutPriority(1)
+            }
+        }
     }
 
     /// The four prepared questions of a new chat in two columns. A press puts the question
@@ -573,7 +657,7 @@ struct MeetingChatView: View {
                             .accessibilityHidden(true)
                     }
                     .padding(TranscriberTheme.spacing12)
-                    .frame(maxWidth: .infinity, minHeight: rem(36), alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: TranscriberTheme.largeControlHeight, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(TranscriberSelectableCardStyle(isSelected: false))
@@ -640,7 +724,7 @@ struct MeetingChatView: View {
             Spacer(minLength: 0)
         }
         .padding(TranscriberTheme.spacing12)
-        .frame(maxWidth: .infinity, minHeight: rem(44), alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: rem(Self.scopeCardMinimumHeight), alignment: .leading)
         .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
         .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium).stroke(TranscriberTheme.surfaceBorder, lineWidth: 1).allowsHitTesting(false))
         .accessibilityElement(children: .ignore)
@@ -669,7 +753,7 @@ struct MeetingChatView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: surface == .page ? metrics.pageMessageSpacing : metrics.messageSpacing) {
+                LazyVStack(alignment: .leading, spacing: usesPageChrome ? metrics.pageMessageSpacing : metrics.messageSpacing) {
                     if coordinator.isLoadingConversation {
                         HStack(spacing: TranscriberTheme.spacing8) {
                             ProgressView().transcriberSpinner()
@@ -696,9 +780,11 @@ struct MeetingChatView: View {
                 // The page thread ends 8 points under its last message, so with the
                 // composer's own top padding the card stands 12 points under the text. Its
                 // top padding steps down to 8 so a whole exchange fits the window height.
-                .padding(.horizontal, metrics.messagePadding)
-                .padding(.top, surface == .page ? TranscriberTheme.spacing8 : metrics.messagePadding)
-                .padding(.bottom, surface == .page ? TranscriberTheme.spacing8 : metrics.messagePadding)
+                // Beside a meeting the thread shares the composer's twelve point
+                // edges, so its words and the card stand on one line at column width.
+                .padding(.horizontal, surface == .docked ? TranscriberTheme.spacing12 : metrics.messagePadding)
+                .padding(.top, surface == .docked ? TranscriberTheme.spacing4 : usesPageChrome ? TranscriberTheme.spacing8 : metrics.messagePadding)
+                .padding(.bottom, surface == .docked ? TranscriberTheme.spacing2 : usesPageChrome ? TranscriberTheme.spacing8 : metrics.messagePadding)
                 .frame(maxWidth: metrics.messageColumnMaximumWidth, alignment: .leading)
                 .frame(maxWidth: .infinity)
             }
@@ -1051,7 +1137,8 @@ struct MeetingChatView: View {
     }
 
     private var pagePlaceholder: String {
-        coordinator.turns.isEmpty && previewTurns?.isEmpty != false ? "Ask about these meetings…" : "Ask a follow-up…"
+        if surface == .docked { return "Ask about this meeting…" }
+        return coordinator.turns.isEmpty && previewTurns?.isEmpty != false ? "Ask about these meetings…" : "Ask a follow-up…"
     }
 
     /// The page composer's scope row: one chip per limit, the plus that opens the scope
@@ -1061,14 +1148,21 @@ struct MeetingChatView: View {
         let chips = ChatPageScopeLogic.chips(
             scope: coordinator.scope,
             folderName: { id in appState.folders.first { $0.id == id }?.name },
-            meetingTitle: { id in choices.first { $0.id == id }?.title },
+            // Beside one meeting the chip names that meeting as this one, as the
+            // column head already says what the conversation is about.
+            meetingTitle: { id in
+                if surface == .docked, case .meetings(let ids) = coordinator.scope.selection, ids == [id] {
+                    return "This meeting"
+                }
+                return choices.first { $0.id == id }?.title
+            },
             now: fixedNow ?? Date())
         let count = ChatPageScopeLogic.matchingChoices(scope: coordinator.scope, choices: choices).count
         return ChatScopeChipsView(
             chips: chips,
             countLabel: ChatPageScopeLogic.countLabel(count),
             canRemove: !footerControlsDisabled,
-            showsSearchNote: (attachedMeetingIDs?.isEmpty == false) && requestConfig.chatSearchesLibrary,
+            showsSearchNote: surface != .docked && (attachedMeetingIDs?.isEmpty == false) && requestConfig.chatSearchesLibrary,
             onRemove: { chip in removeScopeChip(chip) },
             onPlus: { showScope = true })
     }
@@ -1191,8 +1285,10 @@ struct MeetingChatView: View {
                 }
         }
         // The lists, the chips and the field share one left and one right line, also in a wide window.
-        .frame(maxWidth: metrics.composerMaximumWidth)
-        .padding(.horizontal, padded ? metrics.composerHorizontalPadding : 0)
+        // On the Chat page that line is the thread's own edge, so the card and the messages
+        // end together at the side padding of the column.
+        .frame(maxWidth: surface == .page ? metrics.pageComposerMaximumWidth : metrics.composerMaximumWidth)
+        .padding(.horizontal, padded ? (surface == .page ? metrics.messagePadding : metrics.composerHorizontalPadding) : 0)
         .frame(maxWidth: .infinity)
         .padding(.top, topPadding ?? metrics.composerTopPadding)
         .padding(.bottom, bottomPadding ?? metrics.composerBottomPadding)
@@ -1250,18 +1346,18 @@ struct MeetingChatView: View {
     /// in the header and the plus menu, and inside the floating panel the panel card is the
     /// frame, so this card draws no edge of its own there.
     private func composerCard(_ metrics: ChatPopoverMetrics) -> some View {
-        let showsTop = surface == .page
+        let showsTop = usesPageChrome
             || (attachedMeetingIDs?.isEmpty == false)
             || !coordinator.composerFiles.isEmpty
             || coordinator.composerQuote != nil
             || coordinator.isPreparingFiles
         return ChatComposerCard(
-            drawsCard: surface == .page || !floats,
+            drawsCard: usesPageChrome || !floats,
             showsTop: showsTop,
-            showsBottom: surface == .page)
+            showsBottom: usesPageChrome)
         {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
-                if surface == .page {
+                if usesPageChrome {
                     pageScopeChips
                 } else if let ids = attachedMeetingIDs, !ids.isEmpty { attachmentChips(ids) }
                 if !coordinator.composerFiles.isEmpty { fileChips }
@@ -1275,7 +1371,7 @@ struct MeetingChatView: View {
                 }
             }
         } field: {
-            if surface == .page {
+            if usesPageChrome {
                 ChatComposerBar(
                     isFocused: composerFocused,
                     isBusy: pageIsBusy,
@@ -1441,7 +1537,10 @@ struct MeetingChatView: View {
     /// from the surface width the window fixes, so the list can never widen what caps it.
     private var slashOfferedWidth: CGFloat {
         let metrics = ChatPopoverMetrics.live
-        let drawn = min(effectiveSurfaceWidth - 2 * metrics.composerHorizontalPadding, metrics.composerMaximumWidth)
+        let onPage = surface == .page
+        let sidePadding = onPage ? metrics.messagePadding : metrics.composerHorizontalPadding
+        let maximum = onPage ? metrics.pageComposerMaximumWidth : metrics.composerMaximumWidth
+        let drawn = min(effectiveSurfaceWidth - 2 * sidePadding, maximum)
         return max(0, drawn) / metrics.scale
     }
 
@@ -1760,15 +1859,15 @@ struct MeetingChatView: View {
     }
 
     @ViewBuilder private func turnView(_ turn: MeetingChatTurn, isNewest: Bool) -> some View {
-        VStack(alignment: .leading, spacing: surface == .page ? TranscriberTheme.spacing8 : TranscriberTheme.spacing12) {
+        VStack(alignment: .leading, spacing: surface == .docked ? TranscriberTheme.spacing4 : usesPageChrome ? TranscriberTheme.spacing8 : TranscriberTheme.spacing12) {
             let questionText = turn.skillTitle.map { title in
                 ([title] + turn.question.split(maxSplits: 1, whereSeparator: { $0.isWhitespace }).dropFirst().map(String.init)).joined(separator: " ")
             } ?? turn.question
-            HoverMessageActions(alignment: .trailing) {
+            HoverMessageActions(alignment: .trailing, reservesActionSpace: surface != .docked) {
                 ChatMessageView(role: .user,
-                                headerName: surface == .page ? "You" : nil,
-                                headerTime: surface == .page ? messageTime(turn.askedAt) : nil,
-                                userPillWidthCap: surface == .page ? { width in
+                                headerName: usesPageChrome ? "You" : nil,
+                                headerTime: usesPageChrome ? messageTime(turn.askedAt) : nil,
+                                userPillWidthCap: usesPageChrome ? { width in
                                     width - rem(TranscriberAvatarSize.face.side) - TranscriberTheme.spacing12
                                 } : nil) {
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
@@ -1790,16 +1889,16 @@ struct MeetingChatView: View {
                 let phase = ChatPopoverMetrics.pendingPhase(isActiveTurn ? coordinator.phase : "",
                                                              turnIsFinding: turn.state == .finding)
                 ChatMessageView(role: .assistant,
-                                headerName: surface == .page ? "Transcriber" : nil,
-                                headerTime: surface == .page ? messageTime(turn.answeredAt ?? turn.askedAt) : nil,
-                                showsAssistantMark: surface == .page) {
-                    VStack(alignment: .leading, spacing: surface == .page ? TranscriberTheme.spacing8 : TranscriberTheme.spacing16) {
-                        if pending && surface == .page {
+                                headerName: usesPageChrome ? "Transcriber" : nil,
+                                headerTime: usesPageChrome ? messageTime(turn.answeredAt ?? turn.askedAt) : nil,
+                                showsAssistantMark: usesPageChrome) {
+                    VStack(alignment: .leading, spacing: surface == .docked ? TranscriberTheme.spacing4 : usesPageChrome ? TranscriberTheme.spacing8 : TranscriberTheme.spacing16) {
+                        if pending && usesPageChrome {
                             ChatStepListView(steps: ChatPageStepLogic.steps(for: turn, activities: pageActivities,
                                                                             isActivityTurn: isActivityTurn || previewActivities != nil),
                                              framed: true)
                         }
-                        if pending && surface != .page {
+                        if pending && !usesPageChrome {
                             VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
                                 // Streaming reasoning already provides its own thinking indicator.
                                 if !(isActiveTurn && coordinator.reasoningIsStreaming && !visibleReasoningSummaries.isEmpty) {
@@ -1819,7 +1918,7 @@ struct MeetingChatView: View {
                                 }
                             }.padding(.vertical, TranscriberTheme.spacing4).frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        if surface == .page && !pending {
+                        if usesPageChrome && !pending {
                             let steps = ChatPageStepLogic.steps(for: turn, activities: pageActivities, isActivityTurn: isActivityTurn)
                             if !steps.isEmpty {
                                 TranscriberDisclosure(title: "Research · \(steps.count) steps", icon: .magnifyingGlass) {
@@ -1828,7 +1927,7 @@ struct MeetingChatView: View {
                             }
                         }
                         if isActivityTurn {
-                            if surface != .page && !pending && !coordinator.activities.isEmpty {
+                            if !usesPageChrome && !pending && !coordinator.activities.isEmpty {
                                 TranscriberDisclosure(title: "Research · \(coordinator.activities.count) steps", icon: .magnifyingGlass) {
                                     activityRows
                                 }
@@ -1840,23 +1939,23 @@ struct MeetingChatView: View {
                         }
                         if let answer = turn.originalAnswer {
                             let answerView = MeetingChatAnswerView(answer: answer, citations: turn.citations, highlightTerms: findTerms,
-                                                                     marksAsPills: surface == .page,
-                                                                     selectedSourceKey: surface == .page ? (coordinator.selectedSourceKey ?? turn.citations.first?.sourceKey) : nil,
-                                                                     textFont: surface == .page ? TranscriberTheme.callout() : nil,
-                                                                     framed: surface == .page)
+                                                                     marksAsPills: usesPageChrome,
+                                                                     selectedSourceKey: usesPageChrome ? (coordinator.selectedSourceKey ?? turn.citations.first?.sourceKey) : nil,
+                                                                     textFont: usesPageChrome ? TranscriberTheme.callout() : nil,
+                                                                     framed: surface == .page || surface == .docked)
                                 .chatStreamingFade(isStreaming: pending && isActiveTurn)
                                 .environment(\.openURL, OpenURLAction { url in
                                     let key = String(url.path.dropFirst())
                                     guard MeetingChatView.isCitation(url), let source = turn.citations.first(where: { $0.sourceKey == key }) else { return .discarded }
                                     ProductAnalytics.event(.chat, .result_action, fields: [.action: .citation_open])
-                                    if surface == .page {
+                                    if usesPageChrome {
                                         coordinator.selectSource(source)
                                     } else {
                                         citation = source
                                     }
                                     return .handled
                                 })
-                            if surface == .page, let session = coordinator.sessions.first(where: { $0.id == turn.sessionID }) {
+                            if usesPageChrome, let session = coordinator.sessions.first(where: { $0.id == turn.sessionID }) {
                                 answerView.transcriberItemContextMenu(
                                     itemID: "chat.answer.\(turn.id.uuidString)",
                                     title: session.title,
@@ -1867,14 +1966,26 @@ struct MeetingChatView: View {
                             } else {
                                 answerView
                             }
-                            if surface != .page && !turn.citations.isEmpty {
+                            if !usesPageChrome && !turn.citations.isEmpty {
                                 MeetingChatSourcesView(citations: turn.citations, databaseURL: coordinator.store.databaseURL) {
                                     ProductAnalytics.event(.chat, .result_action, fields: [.action: .citation_open])
                                     citation = $0
                                 }
                             }
-                            if surface == .page && ChatPageStepLogic.showsNewestActions(turn: turn, isNewest: isNewest) {
-                                ChatAnswerActionsView(
+                            if surface == .docked, isNewest, !pending,
+                               let quoted = turn.citations.first(where: { $0.sourceKey == coordinator.selectedSourceKey })
+                                   ?? turn.citations.first {
+                                ChatDockedQuoteView(
+                                    appState: appState,
+                                    citation: quoted,
+                                    record: controller.meeting(id: quoted.meetingID),
+                                    lengthSeconds: (previewChoices ?? coordinator.sourceChoices)
+                                        .first { $0.id == quoted.meetingID }?.meetingLengthSeconds,
+                                    coordinator: coordinator,
+                                    audioHold: { _ in controller.meetingAudioHold(for: quoted.meetingID) })
+                            }
+                            if usesPageChrome && ChatPageStepLogic.showsNewestActions(turn: turn, isNewest: isNewest) {
+                                let answerActions = ChatAnswerActionsView(
                                     turn: turn,
                                     isEnabled: !coordinator.isBusy && !coordinator.isUpdatingChat,
                                     onCopy: {
@@ -1885,6 +1996,27 @@ struct MeetingChatView: View {
                                         let config = requestConfig
                                         Task { await coordinator.retry(turnID: turn.id, config: config, contextWindowTokens: modelContextWindow) }
                                     })
+                                if surface == .docked {
+                                    // One row while the column holds it, as drawn. At the
+                                    // narrowest column the waiting word takes its own row
+                                    // over Copy and Try again instead of clipping theirs.
+                                    ViewThatFits(in: .horizontal) {
+                                        HStack(spacing: 0) {
+                                            intoNoteButton(turn)
+                                            Spacer(minLength: TranscriberTheme.spacing2)
+                                            answerActions
+                                        }
+                                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                                            intoNoteButton(turn)
+                                            answerActions
+                                        }
+                                    }
+                                } else {
+                                    HStack(spacing: TranscriberTheme.spacing8) {
+                                        answerActions
+                                        intoNoteButton(turn)
+                                    }
+                                }
                                 if let followUps = turn.followUps, !ChatPageStepLogic.followUpsShown(followUps).isEmpty {
                                     ChatFollowUpsView(followUps: followUps) { question in
                                         coordinator.composerDraft = question
@@ -1923,6 +2055,20 @@ struct MeetingChatView: View {
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// The Into a note control under a finished answer: a press that waits in the
+    /// chosen meeting's note, or the standing pending word while it waits there.
+    @ViewBuilder
+    private func intoNoteButton(_ turn: MeetingChatTurn) -> some View {
+        let choices = previewChoices ?? coordinator.sourceChoices
+        ChatIntoNoteButton(
+            state: ChatNoteSuggestionLogic.buttonState(of: turn, choices: choices),
+            meetings: ChatNoteSuggestionLogic.targetMeetings(of: turn, choices: choices),
+            itemID: "chat.intoNote.\(turn.id.uuidString)") { meetingID in
+            Task { await coordinator.createSuggestion(turnID: turn.id, meetingID: meetingID) }
+        }
+        .disabled(coordinator.isBusy || coordinator.isUpdatingChat)
+    }
+
     /// What the person typed first and, apart and quieter, the meeting's words it is about.
     @ViewBuilder
     private func questionBody(_ text: String) -> some View {
@@ -1939,10 +2085,10 @@ struct MeetingChatView: View {
     @ViewBuilder
     private func questionLabel(_ text: String) -> some View {
         if !findTerms.isEmpty {
-            TranscriberSearchHighlight(text, terms: findTerms, font: TranscriberTheme.body())
+            TranscriberSearchHighlight(text, terms: findTerms, font: TranscriberTheme.callout())
                 .lineSpacing(rem(Self.questionLineSpacing)).textSelection(.enabled)
         } else {
-            Text(text).font(TranscriberTheme.body()).lineSpacing(rem(Self.questionLineSpacing)).textSelection(.enabled)
+            Text(text).font(TranscriberTheme.callout()).lineSpacing(rem(Self.questionLineSpacing)).textSelection(.enabled)
         }
     }
 
@@ -1972,7 +2118,7 @@ struct MeetingChatView: View {
     @ViewBuilder private func answerActions(_ turn: MeetingChatTurn, focus: FocusState<ChatMessageActionFocus?>.Binding) -> some View {
         // On the page the actions stand under the newest answer and Export lives in the
         // answer's context menu, so the hover strip draws nothing there.
-        if surface == .page {
+        if usesPageChrome {
             EmptyView()
         } else if let session = coordinator.sessions.first(where: { $0.id == turn.sessionID }) {
             HStack(spacing: TranscriberTheme.spacing4) {
@@ -2370,6 +2516,10 @@ private struct HoverMessageActions<Message: View, Actions: View>: View {
     let alignment: HorizontalAlignment
     /// True under the newest answer, whose actions show without a pointer.
     var isPinned = false
+    /// True keeps the hidden action row in layout, so the message never moves
+    /// when the pointer reaches its actions. False collapses the row while it
+    /// stays hidden, for a surface whose exchange fills its first screen.
+    var reservesActionSpace = true
     @ViewBuilder let message: () -> Message
     @ViewBuilder let actions: (FocusState<ChatMessageActionFocus?>.Binding) -> Actions
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
@@ -2377,11 +2527,14 @@ private struct HoverMessageActions<Message: View, Actions: View>: View {
     @State private var hovering = false
     @FocusState private var focusedAction: ChatMessageActionFocus?
     var body: some View {
-        VStack(alignment: alignment, spacing: TranscriberTheme.spacing4) {
+        let showsActions = isPinned || hovering || focusedAction != nil || voiceOver || showButtonShapes
+        VStack(alignment: alignment, spacing: reservesActionSpace || showsActions ? TranscriberTheme.spacing4 : 0) {
             message()
             actions($focusedAction)
                 .focusSection()
-                .opacity(isPinned || hovering || focusedAction != nil || voiceOver || showButtonShapes ? 1 : 0)
+                .opacity(showsActions ? 1 : 0)
+                .frame(height: reservesActionSpace || showsActions ? nil : 0)
+                .allowsHitTesting(reservesActionSpace || showsActions)
         }
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
@@ -2442,6 +2595,7 @@ private struct ChatQuotedWords: View {
             }
             text
                 .lineLimit(isOpen ? nil : Self.restingLines)
+                .lineSpacing(TranscriberTheme.spacing4)
                 .textSelection(.enabled)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shownHeight = $0 }
                 .background(alignment: .top) {

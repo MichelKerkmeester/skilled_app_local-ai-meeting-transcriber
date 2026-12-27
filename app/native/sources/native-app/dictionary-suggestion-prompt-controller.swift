@@ -70,7 +70,7 @@ final class DictionarySuggestionPromptController: NSObject {
             backing: .buffered,
             defer: false
         )
-        panel.level = .floating
+        panel.level = TranscriberWindowLevel.floating.level
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
         panel.isOpaque = false
         panel.backgroundColor = .clear
@@ -216,7 +216,7 @@ final class DictionarySuggestionPromptController: NSObject {
     private func animateOut(completion: @escaping @MainActor @Sendable () -> Void) {
         guard let panel else { completion(); return }
         NSAnimationContext.runAnimationGroup({ context in
-            context.duration = 0.2
+            context.duration = TranscriberMotion.revealDuration
             panel.animator().alphaValue = 0
         }, completionHandler: {
             Task { @MainActor in
@@ -368,7 +368,7 @@ struct DictionarySuggestionCard: View {
                     in: RoundedRectangle(cornerRadius: TranscriberCallNoticeMetrics.cornerRadius))
         .overlay {
             RoundedRectangle(cornerRadius: TranscriberCallNoticeMetrics.cornerRadius)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.fixed.hairline)
                 .allowsHitTesting(false)
         }
         .preferredColorScheme(.dark)

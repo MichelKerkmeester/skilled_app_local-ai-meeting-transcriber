@@ -79,7 +79,7 @@ struct MeetingListItemView: View {
                     .transcriberRowActivation(isSelected: isSelected, action: onSelect)
                     .accessibilityHint("Open meeting")
 
-                Spacer(minLength: rem(4))
+                Spacer(minLength: TranscriberTheme.spacing4)
 
                 HStack(spacing: TranscriberTheme.spacing6) {
                     relationshipIndicators
@@ -172,7 +172,7 @@ struct MeetingListItemView: View {
     private func relationshipIcon(_ systemName: String, help: String) -> some View {
         TranscriberStoredIcon(symbol: systemName, size: TranscriberTheme.glyphSmall, label: help)
             .foregroundStyle(TranscriberTheme.accentText)
-            .frame(width: rem(28), height: rem(28))
+            .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
             .help(help)
     }
 
@@ -200,7 +200,7 @@ struct MeetingListItemView: View {
                         ? TranscriberTheme.accentText
                         : (isHovering ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
                 )
-                .frame(width: rem(28), height: rem(28))
+                .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
         }
         .fixedSize()
         .alert("New Folder", isPresented: $showNewFolderPrompt) {
@@ -235,7 +235,7 @@ struct MeetingListItemView: View {
         } label: {
             TranscriberIcon(.trash, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(isRevealed ? TranscriberTheme.destructiveText : TranscriberTheme.textTertiary)
-                .frame(width: rem(28), height: rem(28))
+                .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
         }
         .buttonStyle(.transcriber(.quiet))
         .focused($isDeleteFocused)
@@ -341,5 +341,5 @@ private extension MeetingStatus {
 /// Local spacing in the folder badge of a meeting list item. The theme applies the window zoom
 /// when it reads a length.
 private enum MeetingListItemMetrics {
-    static var folderBadgeSpacing: CGFloat { rem(2) }
+    static var folderBadgeSpacing: CGFloat { rem(TranscriberStep.space2) }
 }

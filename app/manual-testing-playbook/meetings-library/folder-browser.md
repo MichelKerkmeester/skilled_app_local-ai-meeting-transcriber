@@ -1,6 +1,6 @@
 ---
 title: "MUE-257 -- Folder browser"
-description: "This scenario checks Folder browser for MUE-257: Desk and Cards, the path row of a folder, the avatar stack and person card, back and forward returning to the same folder and selection, the retired meeting column, the view keys and per-place memory."
+description: "This scenario checks Folder browser for MUE-257: Desk, Cards and Timeline, the path row of a folder, the avatar stack and person card, back and forward returning to the same folder and selection, the retired meeting column, the view keys and per-place memory."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the meetings browser. Desk lists meetings in day groups and Cards shows a card per meeting. A folder's page carries one row with back and forward, the full path and the meta figure. Meeting rows show their people as initials avatars, and a hover opens a person card. It also checks that opening a meeting no longer shows a date meetings column and that Escape returns to the same folder and selection, the view keys Control-Command-4 and 5, the sort and the per-place memory with Use as defaults. A native menu, a second path bar or a person card that runs the wrong person's actions misleads every later step.
+This scenario checks the Meetings page. Desk lists the meetings beside a reading area, Cards shows a card per meeting and Timeline sets two weeks on one hour axis. A folder's page carries one row with back and forward, the full path and the meta figure. The chosen meeting shows its people as initials avatars in the reading area, in Cards and Timeline cards and on the Folders page, and a hover opens a person card. It also checks that opening a meeting no longer shows a date meetings column and that Escape returns to the same folder and selection, the view keys Control-Command-4, 5 and 6, the sort and the per-place memory with Use as defaults. A native menu, a second path bar or a person card that runs the wrong person's actions misleads every later step.
 
 Design wave check: at compact width the preview hides before titles squeeze, the path keeps the whole scope and the header bar shows the total with Open meeting and Actions, giving up Ask first and then Move as the window tightens, with Command-J still opening the chat.
 
@@ -29,7 +29,7 @@ Preconditions:
 
 - Feature ID: MUE-257
 - Feature Name: Folder browser
-- Scenario Title: Meetings browser in Desk and Cards with people
+- Scenario Title: Meetings browser in Desk, Cards and Timeline with people
 - Scenario Objective: Desk is the view before a pick, a folder opens with its path row, the path parts and app-owned menus work and the person card opens from an avatar or a chip with working Open in People, Meetings with the person and Rename speaker.
 - Exact Prompt: `I want to see all my meetings and my folders in one place, and see who was in each meeting.`
 
@@ -43,7 +43,7 @@ Preconditions:
 6. Press Control-Command-5 and Control-Command-4 and read the two views.
 7. Drag the window edge narrow and widen it again, reading the view each time.
 8. Open the Filter menu, sort by **Name** twice, then by recorded time, and read the order.
-9. Rest the pointer on the second avatar of a meeting row for about half a second and read the card. Move the pointer away, then press Escape if the card is still open.
+9. Rest the pointer on an avatar in the reading area beside the list for about half a second and read the card. Move the pointer away, then press Escape if the card is still open.
 10. Select a meeting row with the keyboard and press Control-Command-P. Press Down and Return on **Meetings with** the person, read the browser and the chip beside the search field, then click the chip's x. Set the filter again and click **All meetings** in the path.
 11. Rest the pointer on a person chip in the preview pane and pick **Rename speaker…**. Read the People page, press Escape to leave the name unchanged, and return to Meetings.
 12. Click an avatar once without waiting for the card and read where it goes. Return to Meetings.
@@ -53,8 +53,8 @@ Preconditions:
 ### Expected Signals
 
 - Step 1: the page opens in Desk with search, Filter and the Desk and Cards switch in one bar. The Move, Open meeting, Ask and Actions bar is the first row of the page. The sidebar shows the Meetings row with the nested, collapsible folder tree under it.
-- Step 2: the Today band stands above the meetings across the full width, then Today, Yesterday and older day headers follow. A row shows the title, up to three initials avatars, the time and the length.
-- Step 3: Unfiled lists only meetings with no folder, in day groups. A folder lists its meetings under This week, Last week, Earlier in <month> (for example Earlier in December) and month headers. The path grows with each level.
+- Step 2: the Today band stands above the meetings across the full width, then the Desk group headers follow. A Desk row shows the title over its start and length, with its state marks and an N open badge where tasks wait.
+- Step 3: Unfiled lists only meetings with no folder. A folder lists its meetings in the same Desk groups. The path grows with each level.
 - Step 4: Command-Up returns to the enclosing place. Command-[ returns to the place left behind and Command-] goes forward again, and the forward chevron dims when there is nothing ahead. Mouse button 3 and a swipe left do the same as Command-[, and mouse button 4 and a swipe right the same as Command-].
 - Step 5: a part lights up under the pointing hand and no other part moves. The parent folder opens its own page and Meetings opens the library root. The caret opens the app's own Menu panel anchored under it, with the places inside that part and the current one checked, never a system menu, and a right click on the part opens the same list. **…** lists the hidden parts and a pick opens that place.
 - Step 6: Control-Command-5 draws a card per meeting and Control-Command-4 returns to the day list. Control-Command-1, 2 and 3 do nothing.
@@ -66,7 +66,7 @@ Preconditions:
 - Step 12: a single click opens that person on the People page without showing the card.
 - Step 13: the action panel has no Group by row. New folder sits in its own New group apart from the View choices. Use as defaults makes the current place's choices the default for every folder.
 - Step 14: VoiceOver reads a folder row's name and count, an avatar as Open and the person's name in People with a Show person card action, and a path part as a link such as Open Meetings and the caret beside it as Places in Meetings. The card's header reads as one element followed by its three actions.
-- On a narrow page a row drops its faces before its folder word, and a long last path part keeps its first three letters and the dots.
+- On a narrow page the reading area folds away, and a long last path part keeps its first three letters and the dots.
 
 ### Evidence
 
@@ -104,6 +104,9 @@ Use an invented library with a meeting that has a summary, a decision and two ac
 4. In Desk press Up and Down, then Return. In Cards press the four arrows. Command-K lists the meeting menu with "Copy notes".
 5. Quit and reopen the app. Each place opens in the view you picked.
 6. Make the window narrow. The reading area folds away and a click opens the meeting.
+7. Press Timeline or Control-Command-6. Two weeks stand on one hour axis with no day strip above them. Click a meeting of last week. Its range stands on the axis and its summary, decisions and action items stand in the pane. Press Return and the meeting opens.
+8. In Timeline press Up and Down across the days and Left and Right inside a day. Tick an action item in the pane and open the meeting to see the box ticked. Make the window narrow. The pane folds away and a click opens the meeting.
+9. Press Desk. The day strip stands above the list again at the height you left it. Press Command-T and the next meeting joins as it does in Desk.
 
 ---
 

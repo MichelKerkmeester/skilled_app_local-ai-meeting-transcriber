@@ -271,7 +271,7 @@ struct TranscriberConfirmationCard: View {
                     in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel))
         .overlay {
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         }
         // Escape cancels as Return does, also where no caller watches for it.

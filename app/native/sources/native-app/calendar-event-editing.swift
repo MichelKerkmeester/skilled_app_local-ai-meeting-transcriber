@@ -297,7 +297,7 @@ private enum CalendarEventFormMetrics {
     /// A form in a popover of its own. An inline one takes its card's width.
     static var popoverWidth: CGFloat { rem(340) }
     /// The column of glyphs beside the lines of an event's details.
-    static var glyphColumn: CGFloat { rem(16) }
+    static var glyphColumn: CGFloat { rem(TranscriberStep.glyph16) }
 }
 
 /// An event's details, with answering, editing and deleting only when the account consented to

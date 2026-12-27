@@ -66,7 +66,7 @@ struct ActionBarHeaderTests {
     @Test("Pages that draw their own bar put it first, and panels and documents keep a footer")
     func pagesPlaceTheirBar() throws {
         for (file, first) in [("dictionary-view.swift", "if !state.marked.isEmpty {"),
-                              ("insights-view.swift", "actionBar\n                ScrollViewReader")] {
+                              ("insights-view.swift", "actionBar\n                if let route = rankingRoute {")] {
             let text = try ActionBarHeaderSources.source(file)
             #expect(text.contains(first), "\(file) does not lead with its action bar")
         }
@@ -95,7 +95,11 @@ struct ActionBarHeaderTests {
             let line = $0.drop { $0 == " " }
             return line.isEmpty || line.hasPrefix("//")
         })
-        #expect(meeting[block.upperBound...].hasPrefix("                pageHeader(meeting, "))
+        let headerBlock = meeting[block.upperBound...].prefix(600)
+        #expect(headerBlock.hasPrefix("                Group {\n"))
+        let finished = try #require(headerBlock.range(of: "finishedBars(meeting, "))
+        let plainHeader = try #require(headerBlock.range(of: "pageHeader(meeting, "))
+        #expect(finished.lowerBound < plainHeader.lowerBound)
         #expect(!meeting.contains("placement: .footer"))
         // Its panel hangs under that bar over the path row, never over the opposite corner.
         #expect(meeting.contains(".overlay(alignment: TranscriberActionBarPlacement.header.panelAlignment) {\n                if panel.isOpen"))

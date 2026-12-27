@@ -19,7 +19,7 @@ enum ModelsStateShots {
     private static let wide = NSSize(width: 1920, height: 1000)
     private static let small = NSSize(width: 520, height: 600)
 
-    static func screens() -> [Shot] { shortcuts + models + hostedModels + about + jobs }
+    static func screens() -> [Shot] { shortcuts + models + hostedModels + about + jobs + compare }
 
     static func components() -> [Shot] {
         [
@@ -348,6 +348,97 @@ enum ModelsStateShots {
             jobsShot("24-models-narrow-details", "The details of Parakeet as their own view in the narrowest window, with Jobs above them", size: small, preview: preview {
                 $0.jobDetails = true
             }),
+        ]
+    }
+
+    // MARK: - 3C. MODELS COMPARE
+
+    /// The invented waveform bars a picture draws in place of a recording.
+    private static var drawnPeaks: [UInt8] {
+        (0..<512).map { index in
+            let wave = abs(sin(Double(index) * 0.09)) * 0.7
+                + abs(sin(Double(index) * 0.023 + 1.7)) * 0.3
+            return UInt8(min(255, max(18, Int(wave * 240))))
+        }
+    }
+
+    /// The drawn comparison: Apple Speech against Parakeet on one minute of
+    /// an invented meeting, with the differing words marked.
+    private static func drawnCompare(_ mutate: (inout ModelsCompareRenderPreview) -> Void = { _ in }) -> ModelsCompareRenderPreview {
+        let apple = ModelsCompareModel(option: .appleSpeechAnalyzer, name: "Apple Speech", maker: "Apple")
+        let parakeet = ModelsCompareModel(option: .parakeetUnified, name: "Parakeet", maker: "NVIDIA")
+        var preview = ModelsCompareRenderPreview(
+            meetings: [ModelsCompareMeetingOption(id: 1, title: "Quillet design review", dateText: "09.12.2026")],
+            selectedMeetingIndex: 0,
+            offered: [apple, parakeet],
+            leftModelID: apple.id,
+            rightModelID: parakeet.id,
+            inUseModelID: apple.id,
+            leftState: .done(text: "Then we show the brannix team how the new header works.\n\nThe second layout has one line less, and the date is on the left.\n\nSam sends the pictures on Monday.", seconds: 4),
+            rightState: .done(text: "Then we show the Brennix team how the new header works.\n\nThe second layout has one line less, and the date sits at the left.\n\nSam sends the pictures on Monday.", seconds: 2),
+            minuteStart: 240,
+            clipSeconds: 60,
+            isPlaying: true,
+            fraction: 0.42,
+            peaks: drawnPeaks,
+            dictionaryNames: ["Brennix"])
+        mutate(&preview)
+        return preview
+    }
+
+    private static func compareShot(_ name: String, _ state: String, size: NSSize = usual,
+                                    preview: ModelsCompareRenderPreview) -> Shot {
+        window(name, state, size: size,
+               preview: ModelsRenderPreview(comparePreview: preview)) { fixture in
+            drawnJobs(fixture)
+            fixture.show(.models)
+        }
+    }
+
+    private static var compare: [Shot] {
+        [
+            compareShot("models-2", "Both columns done on one minute from 04:00: the differing words marked, the seconds and counts under each text, Keep on the left and Use on the right",
+                        preview: drawnCompare()),
+            compareShot("25-models-running", "The left model transcribing the minute while the right column waits",
+                        preview: drawnCompare {
+                            $0.leftState = .running
+                            $0.rightState = .waiting
+                            $0.isPlaying = false
+                            $0.fraction = 0
+                        }),
+            compareShot("25-models-failed", "The right model failed on this minute with Try again under its message",
+                        preview: drawnCompare {
+                            $0.rightState = .failed(message: "The model could not transcribe this minute.")
+                        }),
+            compareShot("25-models-no-recording", "No meeting with a saved recording: the page names it and offers the way back",
+                        preview: drawnCompare {
+                            $0.meetings = []
+                            $0.missing = .noRecording
+                        }),
+            compareShot("25-models-one-model", "Only one downloaded model: the page names it and offers the way back to Models",
+                        preview: drawnCompare {
+                            $0.offered = [$0.offered[0]]
+                            $0.missing = .oneModel
+                        }),
+            compareShot("25-models-silent", "A recording without a minute of speech: the page names it",
+                        preview: drawnCompare { $0.missing = .noSpeech }),
+            compareShot("25-models-stopped", "A meeting or dictation stopped the comparison: both columns say so and offer to run it again",
+                        preview: drawnCompare {
+                            $0.leftState = .stopped
+                            $0.rightState = .stopped
+                            $0.isPlaying = false
+                            $0.fraction = 0
+                        }),
+            compareShot("25-models-busy", "Another transcription uses the models: the notice stands over the player and columns with Try again",
+                        preview: drawnCompare {
+                            $0.leftState = .waiting
+                            $0.rightState = .waiting
+                            $0.missing = .busy
+                            $0.isPlaying = false
+                            $0.fraction = 0
+                        }),
+            compareShot("25-models-narrow", "Both columns done in the narrowest window: the player folds and the columns stack",
+                        size: small, preview: drawnCompare()),
         ]
     }
 

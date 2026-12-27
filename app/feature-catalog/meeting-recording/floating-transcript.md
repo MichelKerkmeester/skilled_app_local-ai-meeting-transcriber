@@ -37,7 +37,7 @@ The panel uses a 360 by 320 point frame from `panelSize`. `FirstMouseHostingView
 |---|---|---|
 | `native/sources/native-app/floating-meeting-transcript-panel.swift` | Handler | line 177: FloatingMeetingTranscriptPanelController hosts the panel and routes its clicks |
 | `native/sources/native-app/floating-indicator-controller.swift` | Handler | line 363: meetingTranscriptPanel shows the panel under the recorder card |
-| `native/sources/native-app/meeting-recorder-view.swift` | Shared | line 181: transcriptFrame places the panel under, above or beside the recorder |
+| `native/sources/native-app/meeting-recorder-view.swift` | Shared | line 183: transcriptFrame places the panel under, above or beside the recorder |
 | `native/sources/native-app/notch-indicator-controller.swift` | Handler | line 283: meetingTranscript hosts the notch variant of the panel |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Defines the `meeting_hover_transcript` toggle |
 

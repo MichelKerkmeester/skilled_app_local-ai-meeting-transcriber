@@ -33,7 +33,7 @@
       "views"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -41,8 +41,11 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "app/native/sources/native-app/meetings-timeline-layout.swift",
+      "app/native/sources/native-app/meetings-timeline-view.swift",
       "app/native/sources/native-app/meetings-list-layout.swift",
       "app/native/sources/native-app/meetings-view.swift",
+      "app/native/sources/native-app/meetings-today-timeline-layout.swift",
       "app/native/tests/transcriber-tests/meetings-folder-browser-tests.swift",
       "app/native/tests/transcriber-tests/meetings-state-shots.swift",
       "app/native/tests/transcriber-tests/performance-budget-tests.swift",
@@ -54,7 +57,7 @@
     "entities": [],
     "causal_summary": "The Meetings browser has the views Icons, List and Columns, and phase 030 adds Desk and Cards",
     "created_at": "2026-12-26T06:51:53Z",
-    "last_save_at": "2026-12-26T08:18:33.693Z",
+    "last_save_at": "2026-12-27T00:27:25.496Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -65,13 +68,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:fb68b36c3893feb917073cf3d981ce6cd1bf049260a09eeb805f892968c3cc5d",
+    "source_fingerprint": "sha256:c027e14ecffb7f401c28b4103c0cc5b5951ea01ffc4492d353722f040dd41d57",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "58c4c12939ed8b58ae6d037b5d931b43084aa027ee19821bde4606fc88f95c05",
+      "spec.md": "38748e1b561c61d3a53b9b6018994de8ec4a4614ff0b581fb5c1b553182b970a",
       "plan.md": "5f10a51fbaf567da3a10ba4fef75623815c7d0d41f0fd399f4cb4043c0e33359",
-      "tasks.md": "be70c92e8b3d3b9352fbef45ded777378f4bbbe314d20209029d94470f752770",
-      "implementation-summary.md": "488caa8ea151eb95b08e74762afa9ffe043dcae6aeaf693bf2bd07330a6fb5a5"
+      "tasks.md": "8c32e7c9e2eb59dc62c2b72fd73a41324da68d789184db5cd38525460650766b",
+      "implementation-summary.md": "34e89bfaac1ec381db43ea90688501e92543966757ddb1a176a46c12905d8e54"
     },
     "last_active_child_id": null,
     "last_active_at": null

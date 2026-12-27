@@ -173,15 +173,15 @@ struct TranscriberActionBar: View {
 
     enum SetupMetrics {
         static let barHeight: CGFloat = 71
-        static let horizontalPadding: CGFloat = 32
-        static let spacing: CGFloat = 12
-        static let quietSpacing: CGFloat = 8
+        static let horizontalPadding: CGFloat = TranscriberStep.space32
+        static let spacing: CGFloat = TranscriberStep.space12
+        static let quietSpacing: CGFloat = TranscriberStep.space8
         static let controlHeight: CGFloat = 32
-        static let buttonTextSize: CGFloat = 13
-        static let quietTextSize: CGFloat = 13
+        static let buttonTextSize: CGFloat = TranscriberStep.text13
+        static let quietTextSize: CGFloat = TranscriberStep.text13
         static let backArrowSize: CGFloat = 15
-        static let forwardArrowSize: CGFloat = 16
-        static let arrowSpacing: CGFloat = 8
+        static let forwardArrowSize: CGFloat = TranscriberStep.glyph16
+        static let arrowSpacing: CGFloat = TranscriberStep.space8
     }
 
     let title: String
@@ -299,6 +299,7 @@ struct TranscriberActionBar: View {
     private enum Metrics {
         static let statusDotSize: CGFloat = 6
         /// The rule between the page name and what stands beside it.
+        // token-exempt(stepValue): the context rule height is a measured rule length
         static let contextRuleHeight: CGFloat = 12
         /// The rule between the page's own actions and the shared ones.
         static let actionRuleHeight: CGFloat = 16

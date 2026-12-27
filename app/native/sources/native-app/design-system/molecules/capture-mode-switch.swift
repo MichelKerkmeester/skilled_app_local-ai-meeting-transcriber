@@ -97,7 +97,7 @@ enum MeetingCaptureModeControl {
     static let namedSegmentHeight: CGFloat = TranscriberControlSize.regular.height
         - 2 * MeetingCaptureModeSwitchMetrics.inset
     static let namedAloneSegmentHeight: CGFloat = 30 - 2 * MeetingCaptureModeSwitchMetrics.inset
-    static let namedLabelSize: CGFloat = 12
+    static let namedLabelSize: CGFloat = TranscriberStep.text12
 
     /// The visible label of a named capture segment.
     static func segmentTitle(for mode: MeetingCaptureMode) -> String {
@@ -157,12 +157,12 @@ enum MeetingCaptureModeControl {
 /// Component metrics of the capture mode switch. Lengths stay in points and scale through
 /// the live or fixed metrics at the call site.
 enum MeetingCaptureModeSwitchMetrics {
-    static let inset: CGFloat = 2
+    static let inset: CGFloat = TranscriberStep.space2
     /// Both icon forms stand with their track at the dense control height. The mini form is only
     /// narrower, so a narrow card keeps room for its start time.
     static let iconMiniSegment = CGSize(width: 20, height: TranscriberControlSize.compact.height - 2 * inset)
     static let iconCompactSegment = CGSize(width: 26, height: TranscriberControlSize.compact.height - 2 * inset)
-    static let namedSpacing: CGFloat = 6
+    static let namedSpacing: CGFloat = TranscriberStep.space6
     /// The least height of the area that takes a click, however low the segment is drawn.
     static let minimumHitHeight: CGFloat = 24
 }
@@ -237,7 +237,7 @@ struct MeetingCaptureModeSwitch: View {
         }
         .overlay {
             RoundedRectangle(cornerRadius: trackRadius)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         }
         .transcriberFocusRing(RoundedRectangle(cornerRadius: trackRadius), isFocused: showsGroupFocusRing)

@@ -628,6 +628,194 @@ struct MeetingPageTests {
         #expect(turn.layout == .gutter)
     }
 
+    // The room beside the face is the avatar and its gap together. The words start is the play
+    // column and the time gutter and the speaker column with one gap between each column.
+    @Test("Speaker 1 and Speaker 12 grow the shared speaker column and Avery keeps the base column",
+          arguments: [CGFloat(1), 1.5, 2])
+    func speakerColumnGrowth(factor: CGFloat) {
+        let font = TranscriptSpeakerColumn.font(factor: factor)
+        func measured(_ name: String) -> CGFloat {
+            ceil((name as NSString).size(withAttributes: [.font: font]).width)
+        }
+        let faceRoom = MeetingPageMetrics.transcriptSpeakerAvatarSize + TranscriberStep.space8
+        for name in ["Speaker 1", "Speaker 12"] {
+            let column = TranscriptSpeakerColumn.columnWidth(names: [name], base: 84, factor: factor, font: font)
+            #expect(column > 84 && column <= MeetingPageMetrics.transcriptSpeakerColumnMaximumWidth,
+                    "\(name) at factor \(factor) takes a column of \(column)")
+            #expect((column - faceRoom) * factor >= measured(name),
+                    "\(name) does not fit its column at factor \(factor)")
+        }
+        let longest = TranscriptSpeakerColumn.columnWidth(
+            names: ["Speaker 1", "Speaker 12", "Avery"], base: 84, factor: factor, font: font)
+        let twelve = TranscriptSpeakerColumn.columnWidth(names: ["Speaker 12"], base: 84, factor: factor, font: font)
+        #expect(longest == twelve, "the longest shown name sets the column for every row")
+        #expect(TranscriptSpeakerColumn.columnWidth(names: ["Avery"], base: 84, factor: factor, font: font) == 84,
+                "a short name keeps the column of the approved page")
+        #expect(TranscriptSpeakerColumn.columnWidth(names: [], base: 84, factor: factor, font: font) == 84)
+        let needed = TranscriptSpeakerColumn.neededWidth(names: ["Speaker 12"], factor: factor, font: font)
+        #expect(TranscriptSpeakerColumn.wordsColumn(needed: needed, layout: .gutter)
+            == MeetingPageMetrics.transcriptPlayColumnWidth + MeetingPageMetrics.transcriptPlayTimeGutterWidth
+                + twelve + 3 * TranscriberStep.space8)
+        let shortNeeded = TranscriptSpeakerColumn.neededWidth(names: ["Avery"], factor: factor, font: font)
+        #expect(TranscriptSpeakerColumn.wordsColumn(needed: shortNeeded, layout: .gutter) == 176,
+                "play 28 and time 40 and speaker 84 and three gaps of 8 make the drawn start")
+    }
+
+    @Test("The compact column holds Speaker 1 and Speaker 12 on one line",
+          arguments: [CGFloat(1), 1.5, 2])
+    func compactSpeakerColumn(factor: CGFloat) {
+        let font = TranscriptSpeakerColumn.font(factor: factor)
+        let faceRoom = MeetingPageMetrics.transcriptSpeakerAvatarSize + TranscriberStep.space8
+        for name in ["Speaker 1", "Speaker 12"] {
+            let column = TranscriptSpeakerColumn.columnWidth(
+                names: [name], base: MeetingPageMetrics.transcriptCompactSpeakerColumnWidth,
+                factor: factor, font: font)
+            #expect(column >= MeetingPageMetrics.transcriptCompactSpeakerColumnWidth
+                && column <= MeetingPageMetrics.transcriptSpeakerColumnMaximumWidth)
+            #expect((column - faceRoom) * factor >= ceil((name as NSString).size(withAttributes: [.font: font]).width),
+                    "\(name) does not fit the compact column at factor \(factor)")
+        }
+        #expect(MeetingPageMetrics.transcriptSpeakerColumnMaximumWidth == 128)
+        let longName = "Jordan Alexander Vale of the second team"
+        #expect(TranscriptSpeakerColumn.columnWidth(names: [longName], base: 84, factor: factor, font: font) == 128,
+                "a name past the widest column stops at the widest column and wraps whole")
+    }
+
+    private static let speakerColumnTranscript = """
+    [00:05] Speaker 1: First words stand here.
+    [00:14] Speaker 12: Second words stand here.
+    [00:22] Avery Quinn: Third words stand here.
+    """
+
+    @Test("Speaker 1, Speaker 12 and Avery stand on one line and the words and lanes share one start",
+          arguments: [(TranscriberZoomStep.percent100, CGFloat(900)), (TranscriberZoomStep.percent150, 1_100), (TranscriberZoomStep.percent200, 1_300)])
+    func speakerNamesShareOneStart(zoom: TranscriberZoomStep, width: CGFloat) async throws {
+        TranscriberTheme.zoom.set(zoom)
+        TranscriberTheme.zoom.setScale(1)
+        defer {
+            TranscriberTheme.zoom.set(.percent100)
+            TranscriberTheme.zoom.setScale(1)
+            UserDefaults.standard.removeObject(forKey: TranscriberZoom.preferenceKey)
+        }
+        let factor = zoom.factor
+        let preview = MeetingPlayerRenderPreview(duration: 250, currentTime: 10, rate: 1,
+                                                 isPlaying: false, peaks: [12, 40, 90, 40],
+                                                 lanesShown: true, skipSilence: false)
+        let view = MeetingTranscriptView(transcript: Self.speakerColumnTranscript, recordedLength: 250)
+            .environment(\.meetingPlayerRenderPreview, preview)
+        let probe = RenderedViewProbe(view, width: width, height: 360 * factor)
+        defer { probe.close() }
+        await probe.settle(20)
+        let speaker1 = try #require(probe.nodes.first { $0.label == "Speaker 1" || $0.value == "Speaker 1" },
+                                    "no Speaker 1 row")
+        let speaker12 = try #require(probe.nodes.first { $0.label == "Speaker 12" || $0.value == "Speaker 12" },
+                                     "no Speaker 12 row")
+        let avery = try #require(probe.nodes.first {
+            $0.label == "Avery Quinn" || $0.value == "Avery Quinn" || $0.value == "Avery" }, "no Avery row")
+        #expect(abs(speaker1.frame.height - avery.frame.height) <= 2 * factor,
+                "Speaker 1 stands \(speaker1.frame.height) high beside Avery at \(avery.frame.height)")
+        #expect(abs(speaker12.frame.height - avery.frame.height) <= 2 * factor,
+                "Speaker 12 stands \(speaker12.frame.height) high beside Avery at \(avery.frame.height)")
+        #expect(speaker12.frame.width > speaker1.frame.width)
+        #expect(speaker1.frame.minX == speaker12.frame.minX && speaker12.frame.minX == avery.frame.minX)
+        func wordsFrame(_ words: String) throws -> CGRect {
+            try #require(probe.node(containing: words), "no words \(words)").frame
+        }
+        let starts = try [wordsFrame("First words"), wordsFrame("Second words"), wordsFrame("Third words")].map(\.minX)
+        #expect(starts.max()! - starts.min()! <= 2 * factor, "the words start at \(starts)")
+        #expect(starts[0] > rem(176), "the grown column moved the words start past the base start")
+        // The lane button holds the face column and the label. One gap stands after the label
+        // before the bars, so its end plus that gap is where the bars start.
+        let lane = try #require(probe.node(containing: "Speaker 1, 1 turn"), "no lane for Speaker 1")
+        #expect(abs((lane.frame.maxX + rem(TranscriberStep.space8)) - starts[0]) <= 2 * factor,
+                "the lanes start at \(lane.frame.maxX + rem(TranscriberStep.space8)) and the words at \(starts[0])")
+    }
+
+    @Test("In the compact form Speaker 1 and Speaker 12 stand on one line with one words start",
+          arguments: [(TranscriberZoomStep.percent100, CGFloat(400)), (TranscriberZoomStep.percent150, 600), (TranscriberZoomStep.percent200, 800)])
+    func compactSpeakerNamesOnOneLine(zoom: TranscriberZoomStep, width: CGFloat) async throws {
+        TranscriberTheme.zoom.set(zoom)
+        TranscriberTheme.zoom.setScale(1)
+        defer {
+            TranscriberTheme.zoom.set(.percent100)
+            TranscriberTheme.zoom.setScale(1)
+            UserDefaults.standard.removeObject(forKey: TranscriberZoom.preferenceKey)
+        }
+        let factor = zoom.factor
+        #expect(MeetingTranscriptView.turnLayout(columnWidth: width, factor: factor) == .compactGutter)
+        let probe = RenderedViewProbe(MeetingTranscriptView(transcript: Self.speakerColumnTranscript),
+                                      width: width, height: 320 * factor)
+        defer { probe.close() }
+        await probe.settle(20)
+        let speaker1 = try #require(probe.nodes.first { $0.label == "Speaker 1" || $0.value == "Speaker 1" },
+                                    "no Speaker 1 row")
+        let speaker12 = try #require(probe.nodes.first { $0.label == "Speaker 12" || $0.value == "Speaker 12" },
+                                     "no Speaker 12 row")
+        let avery = try #require(probe.nodes.first {
+            $0.label == "Avery Quinn" || $0.value == "Avery Quinn" || $0.value == "Avery" }, "no Avery row")
+        #expect(abs(speaker1.frame.height - avery.frame.height) <= 2 * factor,
+                "Speaker 1 wraps in the compact form at factor \(factor)")
+        #expect(abs(speaker12.frame.height - avery.frame.height) <= 2 * factor,
+                "Speaker 12 wraps in the compact form at factor \(factor)")
+        func wordsFrame(_ words: String) throws -> CGRect {
+            try #require(probe.node(containing: words), "no words \(words)").frame
+        }
+        let starts = try [wordsFrame("First words"), wordsFrame("Second words"), wordsFrame("Third words")].map(\.minX)
+        #expect(starts.max()! - starts.min()! <= 2 * factor, "the words start at \(starts)")
+    }
+
+    @Test("A name longer than the widest column wraps whole and keeps its full name")
+    @MainActor
+    func longSpeakerNameWrapsWhole() async throws {
+        let longName = "Jordan Alexander Vale of the second team"
+        let column = TranscriptSpeakerColumn.columnWidth(
+            names: [longName], base: 84, factor: 1, font: TranscriptSpeakerColumn.font(factor: 1))
+        #expect(column == MeetingPageMetrics.transcriptSpeakerColumnMaximumWidth)
+        let turn = TranscriberTranscriptTurn(time: "00:05", speaker: longName, text: "Words stand here.",
+                                             speakerColumnWidth: column)
+        let probe = RenderedViewProbe(turn, width: 760, height: 160)
+        defer { probe.close() }
+        await probe.settle()
+        let name = try #require(probe.nodes.first { $0.label == longName || $0.value == longName },
+                                "the full name is cut or missing")
+        #expect(name.frame.height > rem(28), "the long name stands on one line at \(name.frame.height)")
+        let words = try #require(probe.node(containing: "Words stand here."), "no words beside the name")
+        #expect(words.frame.minX > rem(176), "the words moved past the base start")
+    }
+
+    @Observable
+    final class SpeakerColumnRedrawTick {
+        var tick = 0
+    }
+
+    private struct SpeakerColumnRedrawProbe: View {
+        @Bindable var tick: SpeakerColumnRedrawTick
+        var body: some View {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Tick \(tick.tick)")
+                MeetingTranscriptView(transcript: MeetingPageTests.speakerColumnTranscript)
+            }
+        }
+    }
+
+    @Test("A redrawn line measures no speaker name again while the shown names stand still")
+    @MainActor
+    func redrawMeasuresNoNameAgain() async throws {
+        let before = PerformanceCounters.value(.transcriptSpeakerNameMeasurement)
+        let tick = SpeakerColumnRedrawTick()
+        let probe = RenderedViewProbe(SpeakerColumnRedrawProbe(tick: tick), width: 900, height: 420)
+        defer { probe.close() }
+        await probe.settle(20)
+        let firstMeasure = PerformanceCounters.value(.transcriptSpeakerNameMeasurement) - before
+        #expect(firstMeasure == 3, "Speaker 1, Speaker 12 and Avery were measured \(firstMeasure) times")
+        _ = try #require(probe.nodes.first { $0.label == "Speaker 12" || $0.value == "Speaker 12" },
+                         "no Speaker 12 row after the first draw")
+        tick.tick += 1
+        await probe.settle(20)
+        #expect(PerformanceCounters.value(.transcriptSpeakerNameMeasurement) - before == firstMeasure,
+                "drawing the lines again measured a name again")
+    }
+
     @Test("The transcript find bar counts with the shared match count wording and filters speakers")
     func transcriptFindBar() {
         #expect(TranscriberMatchCount.findPosition(nil, count: 0) == "No matches")
@@ -1095,12 +1283,20 @@ struct MeetingPageTests {
                                       to: "struct MeetingFinishedRailFrame")
         #expect(follower.contains(".padding(.trailing, widths.finishedTrailing)"))
         let column = try #require(page.range(
-            of: ".modifier(MeetingFinishedPageColumn(status: meeting.status, railIsKnownEmpty: effectiveRailIsKnownEmpty))"))
-        let rail = try #require(page.range(of: "if showsRail {", range: column.upperBound..<page.endIndex))
-        #expect(page[column.upperBound..<rail.lowerBound].contains(".zIndex(1)"))
+            of: ".modifier(MeetingFinishedPageColumn(status: meeting.status, railIsKnownEmpty: followerRailIsKnownEmpty))"))
+        let rail = try #require(page.range(of: "if plan.showsRail {", range: column.upperBound..<page.endIndex))
+        #expect(page[column.upperBound..<rail.lowerBound].contains(".zIndex(TranscriberLayer.raised.zIndex)"))
+        // The edge stands before the rail in the row, so it lies on their boundary. Only the edge
+        // stands over the notes, never the rail itself.
+        let edge = try #require(page.range(of: "railWidthDivider(paneWidth:", range: rail.upperBound..<page.endIndex))
+        let edgeEnd = try #require(page.range(of: ".zIndex(TranscriberLayer.cover.zIndex)", range: edge.upperBound..<page.endIndex))
+        let frame = try #require(page.range(of: ".modifier(MeetingFinishedRailFrame(", range: rail.upperBound..<page.endIndex))
+        #expect(edgeEnd.upperBound < frame.lowerBound)
+        let chat = try #require(page.range(of: "if plan.showsColumn {", range: frame.upperBound..<page.endIndex))
+        #expect(!page[edgeEnd.upperBound..<chat.lowerBound].contains(".zIndex("))
         let pane = try #require(page.range(of: "                    recordingNotesPane(meeting)\n"))
         let next = try #require(page.range(of: "if effective == .sideBySide {", range: pane.upperBound..<page.endIndex))
-        #expect(page[pane.upperBound..<next.lowerBound].contains(".zIndex(1)"))
+        #expect(page[pane.upperBound..<next.lowerBound].contains(".zIndex(TranscriberLayer.raised.zIndex)"))
     }
 
     @Test("Everything under the path row stops growing at the widest page")
@@ -2078,9 +2274,7 @@ extension MeetingPageTests {
         let record = try #require(page.record)
         let dateText = MeetingBrowserLogic.parseDate(record.startTime)
             .map { TranscriberDateFormatting.listDateTime($0) } ?? record.startTime
-        let lead = [dateText, MeetingHeaderText.duration(seconds: record.durationSeconds)]
-            .compactMap { $0 }.joined(separator: " · ")
-        let date = try #require(page.textFrame(lead))
+        let date = try #require(page.textFrame(dateText))
         let folder = try #require(page.frame("Change folder") ?? page.frame("Add to folder"))
         let node = page.controls.first {
             ($0.label?.hasPrefix("Open ") == true && $0.label?.hasSuffix("in People") == true)
@@ -2108,9 +2302,7 @@ extension MeetingPageTests {
         let record = try #require(page.record)
         let dateText = MeetingBrowserLogic.parseDate(record.startTime)
             .map { TranscriberDateFormatting.listDateTime($0) } ?? record.startTime
-        let lead = [dateText, MeetingHeaderText.duration(seconds: record.durationSeconds)]
-            .compactMap { $0 }.joined(separator: " · ")
-        let date = try #require(page.textFrame(lead))
+        let date = try #require(page.textFrame(dateText))
         let node = page.controls.first {
             ($0.label?.hasPrefix("Open ") == true && $0.label?.hasSuffix("in People") == true)
                 || $0.label == MeetingPeopleSheet.addTitle

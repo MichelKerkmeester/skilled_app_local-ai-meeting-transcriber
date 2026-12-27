@@ -38,7 +38,7 @@ final class DictationAudioPlayer {
         let prepared = await Task.detached(priority: .userInitiated) { () -> AVAudioPlayer? in
             guard let player = try? AVAudioPlayer(contentsOf: url) else { return nil }
             player.prepareToPlay()
-            return player.play() ? player : nil
+            return SoundOutput.play(player) ? player : nil
         }.value
         guard own == request, playingID == dictationID else {
             prepared?.stop()
@@ -46,7 +46,7 @@ final class DictationAudioPlayer {
         }
         guard let prepared else {
             playingID = nil
-            // A file deleted between the draw and the press reads as no longer kept.
+            // A file deleted between the draw and the press reads as missing rather than unreadable.
             return FileManager.default.fileExists(atPath: url.path) ? .unreadable : .missing
         }
         player = prepared

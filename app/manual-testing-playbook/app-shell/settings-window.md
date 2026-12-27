@@ -40,8 +40,9 @@ Preconditions:
 9. Press Escape once.
 10. Open Chat, click the model chip and choose **Connect a provider…**.
 11. Make the main window narrower than 1024 points, then wider again.
-12. Press Command-K on the Settings page, press Down, then Escape. Click **Models**, press Command-K, read the panel and press Escape. Click **Meetings**, click **Jump to section**, then press Command-K and Escape. Click **Shortcuts**, press Command-K, choose **Find in settings** and type `floating`. Press Command-K, then Escape, then Return. Click **Models**, click **Search models…**, type `whi`, press Command-K, then Escape, and type `sper`. Click **Shortcuts**, click **Record shortcut**, click **Find** in the header and type `floating`.
+12. Press Command-K on the Settings page, press Down, then Escape. Click **Models**, press Command-K, read the panel and press Escape. Click **Meetings**, click **Jump to section**, then press Command-K and Escape. Click **Shortcuts**, press Command-K, choose **Find in settings** and type `floating`. Press Command-K, then Escape, then Return. Click **Models**, press Command-F, type `whi`, press Command-K, then Escape, and type `sper`. Click **Shortcuts**, click **Record shortcut**, click **Find** in the header and type `floating`.
 13. Type `micro` in **Search by action or key…**, press Down, then Return, then click **Back to results**.
+14. Pull the section list edge wider and narrower, then double click it to reset it.
 
 ### Expected Signals
 
@@ -50,14 +51,15 @@ Preconditions:
 - Step 3: **Experimental** opens at once with its Computer Use, Quill and Cotypist groups.
 - Step 4: back steps to **Appearance**.
 - Step 5: forward returns to **Experimental**.
-- Step 6: the page shows the Models list with its own **Search models…** field. Choosing **Dictations** opens the Dictations page, and clicking the Settings row opens the Settings page again on the last section it showed.
+- Step 6: the page shows the Models list and the header field reads **Search settings and models…**. Choosing **Dictations** opens the Dictations page, and clicking the Settings row opens the Settings page again on the last section it showed.
 - Step 7: Command-F puts the caret in **Search settings and models…** and no search panel opens. The sections show hit counts and the sections with no hit dim, and the page lists **Keep visible when idle** with its switch under **Recording indicator · Appearance**, the word tinted.
 - Step 8: settings rows with **dictation** come first under a named header with the total and the source group path and count, then a **Shortcuts** group lists matching shortcuts with their scope, availability and keys. Choosing a setting opens its section scrolled to its heading, and choosing a shortcut opens the Shortcuts section filtered to the query.
 - Step 9: the first Escape clears the query and the section's page comes back.
-- Step 10: the Settings page opens in the main window on **Meetings** scrolled to **Summaries**, and the Chat window stays open behind it.
+- Step 10: the Settings page opens in the main window on **Meetings** scrolled to **Summaries**.
 - Step 11: below 1024 points the side list gives way to one section menu over the page, with the search field above the page, and the open section, the query and the scroll position stay. Open the menu and choose **Privacy** to check it opens. Wider again, the side list returns.
 - Step 12: the Actions panel opens under **Actions** with a filter field, **Find in settings**, the three zoom commands and the sections with the open one checked. No row is cut, and **More below** names what continues. Down moves the highlight and Escape closes the panel. On **Models** the header holds the only **Actions** button and its panel lists the selected model's commands first, then the Settings commands. On **Meetings** the Actions panel replaces the open **Jump to section** panel. On **Shortcuts**, **Find in settings** puts the caret in **Search by action or key…** and `floating` lists settings instead of filtering the shortcuts. After Command-K and Escape the caret is still there, and Return opens the selected result. On **Models** the filter reads `whisper`. On **Shortcuts**, **Find** ends the recording, `floating` lists settings and the shortcut keeps its key. The sidebar **Search** row shows no key cap while Settings is open, and with the sidebar collapsed the magnifying glass's tooltip reads **Search all history** without a key.
 - Step 13: the header reads **“micro”** with its result count, **Go to setting** and **Clear**. Down moves the selected row, Return opens that setting's section, and **Back to results** brings the query and its results back.
+- Step 14: the list and the form follow the pointer while pulled and keep the width after the release and after a restart. A double click returns the list to 180 points.
 - A status line under a menu ends on the menu's right edge, and a found history row carries Clear… with a question before it clears.
 
 ### Evidence

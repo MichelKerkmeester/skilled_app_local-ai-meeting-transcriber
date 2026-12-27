@@ -9,10 +9,12 @@ import SwiftUI
 import Testing
 @testable import TranscriberApp
 
-/// Swift stays the source of the tokens. The design system publishes a copy in the W3C design
-/// tokens format, laid out as Figma variable collections, so a designer can import it and the HTML
-/// catalogue can read it. The copy is built here from the theme the app resolves and compared byte
-/// for byte with the committed file, so a theme change and its token change land in one commit.
+/// Swift stays the source of the tokens, and `TranscriberTokenCatalog` is the one list. The
+/// design system publishes a copy in the W3C design tokens format, laid out as Figma variable
+/// collections, so a designer can import it and the HTML catalogue can read it. The copy, the
+/// token tables in DESIGN.md and the HTML swatches are built here from the catalog and compared
+/// byte for byte with the committed files, so a token change and its publications land in one
+/// commit.
 @MainActor
 @Suite("Design token export", .serialized)
 struct DesignTokenExportTests {
@@ -425,6 +427,35 @@ struct DesignTokenExportTests {
         ("shaderCheapFrameMs", TranscriberTheme.ArtworkTokens.shaderCheapFrameMs),
     ]
 
+    /// Overlay motion names that hold times, so the export marks them as durations. The bounces
+    /// and the pop scale stay plain numbers.
+    static let overlayDurationNames: Set<String> = [
+        "popIn", "riseDuration", "bloomDuration", "driftDuration", "dropDuration",
+        "typewriterDuration", "entranceDelay", "driftDelay", "urgencyWindow", "goMoment",
+        "urgencySweep", "settleAfterStart",
+    ]
+
+    /// Chart names that hold times, so the export marks them as durations.
+    static let chartDurationNames: Set<String> = [
+        "reveal", "barStaggerWindow", "heatmapSweep", "cellSettle", "sparklineDraw", "pieTick",
+        "morph", "tooltipFadeOutDelay", "tooltipFadeIn", "tooltipFadeOut", "reducedMotionFade",
+        "shimmerSweep",
+    ]
+
+    /// Chart names that hold counts, shares, opacities, scales or spring and curve values, so
+    /// the export keeps them as plain numbers. The remaining chart measurements are lengths.
+    static let chartNumberNames: Set<String> = [
+        "curveX1", "curveY1", "curveX2", "curveY2", "crosshairStiffness", "crosshairDamping",
+        "tooltipStiffness", "tooltipDamping", "preferredAspect", "gridRowCount", "peakWash",
+        "pastStreakOpacity", "dimmedOpacity", "cellEntranceScale", "barGradientFloor",
+        "sparklineFillOpacity", "sparklineFloor",
+    ]
+
+    /// The colour roles of each swatch group in the HTML catalogue, in drawing order.
+    static let swatchBackgrounds = ["backgroundDeep", "backgroundBase", "backgroundRaised", "backgroundHover"]
+    static let swatchSurfaces = ["surfacePrimary", "surfaceSelected", "surfaceBorder"]
+    static let swatchAccent = ["accent", "recording", "transcribing", "success", "info", "upcoming", "joinAction"]
+
     private static func curveValues(_ curve: TranscriberTheme.EasingTokens.Curve) -> [Double] {
         [curve.x1, curve.y1, curve.x2, curve.y2]
     }
@@ -489,17 +520,29 @@ struct DesignTokenExportTests {
     /// The body of one enum declaration, so its static roles can be checked without matching
     /// the theme's unrelated declarations.
     static func enumBody(named name: String, in source: String) -> String? {
-        guard let start = source.range(of: "enum \(name) {") else { return nil }
-        var depth = 1
-        var index = start.upperBound
-        while index < source.endIndex {
-            let character = source[index]
-            if character == "{" { depth += 1 }
-            if character == "}" {
-                depth -= 1
-                if depth == 0 { return String(source[start.upperBound..<index]) }
+        var searchFrom = source.startIndex
+        while let found = source.range(of: "enum \(name)", range: searchFrom..<source.endIndex) {
+            let afterName = found.upperBound
+            if afterName < source.endIndex {
+                let next = source[afterName]
+                if next.isLetter || next.isNumber || next == "_" {
+                    searchFrom = afterName
+                    continue
+                }
             }
-            index = source.index(after: index)
+            guard let brace = source.range(of: "{", range: afterName..<source.endIndex) else { return nil }
+            var depth = 1
+            var index = brace.upperBound
+            while index < source.endIndex {
+                let character = source[index]
+                if character == "{" { depth += 1 }
+                if character == "}" {
+                    depth -= 1
+                    if depth == 0 { return String(source[brace.upperBound..<index]) }
+                }
+                index = source.index(after: index)
+            }
+            return nil
         }
         return nil
     }
@@ -532,83 +575,482 @@ struct DesignTokenExportTests {
         ])
     }
 
+    /// The catalog entries of one family in published order, with any later catalog entry of
+    /// the family at the end in catalog order.
+    static func orderedEntries(_ family: TranscriberTokenFamily, preferred: [String]) -> [TranscriberTokenEntry] {
+        var result = preferred.compactMap { TranscriberTokenCatalog.entry(family: family, name: $0) }
+        result += TranscriberTokenCatalog.entries.filter { $0.family == family && !preferred.contains($0.name) }
+        return result
+    }
+
+    /// The pairs of one published token. The meaning stands beside every value, and a token with
+    /// a replacement names it, so a designer who imports the file meets the same guidance.
+    static func notedPairs(_ entry: TranscriberTokenEntry, _ pairs: [(String, Node)]) -> [(String, Node)] {
+        var result = pairs
+        result.append(("$description", .string(entry.meaning)))
+        if let replacedBy = entry.replacedBy {
+            result.append(("$deprecated", .string("Use `\(replacedBy)` instead.")))
+        }
+        return result
+    }
+
+    static func plainNumber(_ value: Double) -> Node {
+        .object([("$type", .string("number")), ("$value", .number(value))])
+    }
+
+    static func plainLength(_ value: Double) -> Node {
+        .object([("$type", .string("dimension")),
+                 ("$value", .object([("value", .number(value)), ("unit", .string("px"))]))])
+    }
+
+    static func numberToken(_ entry: TranscriberTokenEntry, _ value: Double) -> Node {
+        .object(notedPairs(entry, [("$type", .string("number")), ("$value", .number(value))]))
+    }
+
+    static func lengthToken(_ entry: TranscriberTokenEntry, _ value: Double) -> Node {
+        .object(notedPairs(entry, [("$type", .string("dimension")),
+                                   ("$value", .object([("value", .number(value)), ("unit", .string("px"))]))]))
+    }
+
+    static func durationToken(_ entry: TranscriberTokenEntry, _ value: Double) -> Node {
+        .object(notedPairs(entry, [("$type", .string("duration")),
+                                   ("$value", .object([("value", .number(value)), ("unit", .string("s"))]))]))
+    }
+
+    static func stringToken(_ entry: TranscriberTokenEntry, _ value: String) -> Node {
+        .object(notedPairs(entry, [("$type", .string("string")), ("$value", .string(value))]))
+    }
+
+    /// The plain number a catalog entry resolves to, for the kinds that carry one.
+    static func numberValue(of entry: TranscriberTokenEntry) -> Double? {
+        switch entry.value {
+        case .number(let value): return value
+        case .length(let value): return Double(value)
+        case .duration(let value): return value
+        case .hex(let value): return Double(value)
+        default: return nil
+        }
+    }
+
+    static func colorToken(_ entry: TranscriberTokenEntry, primitiveByHex: [Int: String], in appearance: NSAppearance) -> Node {
+        guard case .color(let color) = entry.value else { return numberToken(entry, 0) }
+        let resolved = resolve(color, in: appearance)
+        if resolved.alpha == 1, let primitive = primitiveByHex[resolved.rgb] {
+            return .object(notedPairs(entry, [("$type", .string("color")),
+                                              ("$value", .string("{Primitives.color.\(primitive)}"))]))
+        }
+        return .object(notedPairs(entry, [("$type", .string("color")),
+                                          ("$value", colorValue(resolved.rgb, alpha: resolved.alpha))]))
+    }
+
+    /// The Swift names of the chart measurements, so the export publishes each under a `chart`
+    /// prefix.
+    static var chartMetricNames: Set<String> {
+        Set(motion.compactMap { item -> String? in
+            guard item.name.hasPrefix("chart") else { return nil }
+            let rest = item.name.dropFirst("chart".count)
+            return rest.prefix(1).lowercased() + rest.dropFirst()
+        })
+    }
+
+    static func chartExportName(for entry: TranscriberTokenEntry) -> String {
+        guard chartMetricNames.contains(entry.name) else { return entry.name }
+        return "chart" + entry.name.prefix(1).uppercased() + entry.name.dropFirst()
+    }
+
+    static func chartEntry(forExportName name: String) -> TranscriberTokenEntry? {
+        if let found = TranscriberTokenCatalog.entry(family: .chart, name: name) { return found }
+        guard name.hasPrefix("chart") else { return nil }
+        let rest = name.dropFirst("chart".count)
+        return TranscriberTokenCatalog.entry(family: .chart, name: rest.prefix(1).lowercased() + rest.dropFirst())
+    }
+
+    /// Every export path one catalog entry publishes at, so a check can prove each entry lands
+    /// in the file with its meaning. A fluid entry publishes its three limits, and a chart
+    /// measurement publishes under its prefixed name.
+    static func exportPaths(for entry: TranscriberTokenEntry) -> [String] {
+        switch entry.family {
+        case .primitive: return ["Primitives.color.\(entry.name)"]
+        case .color: return ["Roles.color.\(entry.name)"]
+        case .opacity: return ["Roles.opacity.\(entry.name)"]
+        case .spacing, .radius, .size, .layout, .setup, .chat, .markdown, .ladder:
+            return ["Metrics.\(entry.family).\(entry.name)"]
+        case .fluid:
+            return ["Metrics.fluid.\(entry.name)Minimum", "Metrics.fluid.\(entry.name)Share",
+                    "Metrics.fluid.\(entry.name)Maximum"]
+        case .grid: return ["Metrics.grid.\(entry.name)"]
+        case .elevation: return ["Metrics.elevation.\(entry.name)"]
+        case .motion: return ["Metrics.motion.\(entry.name)"]
+        case .easing: return ["Metrics.easing.\(entry.name)"]
+        case .artwork: return ["Metrics.artwork.\(entry.name)"]
+        case .type: return ["Metrics.type.\(entry.name)"]
+        case .chromeMotion: return ["Motion.chrome.\(entry.name)"]
+        case .chart: return ["Motion.chart.\(chartExportName(for: entry))"]
+        case .stroke: return ["Metrics.stroke.\(entry.name)"]
+        case .layer: return ["Metrics.layer.\(entry.name)"]
+        case .windowLevel: return ["Metrics.windowLevel.\(entry.name)"]
+        case .step: return ["Metrics.step.\(entry.name)"]
+        case .print: return ["Metrics.print.\(entry.name)"]
+        }
+    }
+
     static func document(themeSource: String) throws -> Node {
         let appearance = try #require(NSAppearance(named: .darkAqua))
-
-        let primitiveTokens: [(String, Node)] = primitives.map { primitive in
-            (primitive.name, .object([("$type", .string("color")), ("$value", colorValue(primitive.hex))]))
+        let primitiveEntries = orderedEntries(.primitive, preferred: primitives.map(\.name))
+        var primitiveByHex: [Int: String] = [:]
+        for entry in primitiveEntries {
+            if case .hex(let hex) = entry.value { primitiveByHex[hex] = entry.name }
+        }
+        let primitiveTokens: [(String, Node)] = primitiveEntries.map { entry in
+            guard case .hex(let hex) = entry.value else { return (entry.name, numberToken(entry, 0)) }
+            return (entry.name, .object(notedPairs(entry, [("$type", .string("color")), ("$value", colorValue(hex))])))
         }
 
-        let roleTokens: [(String, Node)] = colorRoles.map { role in
-            let resolved = resolve(role.color, in: appearance)
-            if resolved.alpha == 1, let primitive = primitives.first(where: { $0.hex == resolved.rgb }) {
-                return (role.name, .object([("$type", .string("color")),
-                                            ("$value", .string("{Primitives.color.\(primitive.name)}"))]))
-            }
-            return (role.name, .object([("$type", .string("color")), ("$value", colorValue(resolved.rgb, alpha: resolved.alpha))]))
+        let roleTokens: [(String, Node)] = orderedEntries(.color, preferred: colorRoles.map(\.name)).map { entry in
+            (entry.name, colorToken(entry, primitiveByHex: primitiveByHex, in: appearance))
         }
 
-        let opacityTokens: [(String, Node)] = opacities.map { ($0.name, .object([("$type", .string("number")), ("$value", .number($0.value))])) }
+        let opacityTokens: [(String, Node)] = orderedEntries(.opacity, preferred: opacities.map(\.name)).map { entry in
+            (entry.name, numberToken(entry, numberValue(of: entry) ?? 0))
+        }
 
         var lengthGroups: [(String, Node)] = []
-        for group in ["spacing", "radius", "size", "layout", "setup", "chat", "markdown", "ladder"] {
-            let items = lengths.filter { $0.group == group }
-                .map { ($0.name, Node.object([("$type", .string("number")), ("$value", .number(Double($0.value)))])) }
+        let lengthFamilies: [(String, TranscriberTokenFamily)] = [
+            ("spacing", .spacing), ("radius", .radius), ("size", .size), ("layout", .layout),
+            ("setup", .setup), ("chat", .chat), ("markdown", .markdown), ("ladder", .ladder),
+        ]
+        for (group, family) in lengthFamilies {
+            let preferred = lengths.filter { $0.group == group }.map(\.name)
+            let items = orderedEntries(family, preferred: preferred).map { entry in
+                (entry.name, lengthToken(entry, numberValue(of: entry) ?? 0))
+            }
             lengthGroups.append((group, .object(items)))
         }
 
-        func numbers(_ items: [(name: String, value: Double)]) -> Node {
-            .object(items.map { ($0.name, .object([("$type", .string("number")), ("$value", .number($0.value))])) })
-        }
-        let elevationGroup: [(String, Node)] = elevations.map { item in
-            (item.name, numbers([("opacity", item.level.opacity), ("radius", Double(item.level.radius)),
-                                 ("y", Double(item.level.y))]))
+        let fluidTokens: [(String, Node)] = orderedEntries(.fluid, preferred: ["pageGutter", "cardGap", "columnGap", "sideColumn", "sidePanel"])
+            .flatMap { entry -> [(String, Node)] in
+                guard case .fluid(let length) = entry.value else { return [] }
+                return [
+                    ("\(entry.name)Minimum", lengthToken(entry, Double(length.minimum))),
+                    ("\(entry.name)Share", numberToken(entry, Double(length.share))),
+                    ("\(entry.name)Maximum", lengthToken(entry, Double(length.maximum))),
+                ]
+            }
+
+        let gridTokens: [(String, Node)] = orderedEntries(.grid, preferred: grid.map(\.name)).map { entry in
+            // The preview growth is a share of the pane, so it stays a plain number.
+            if entry.name == "previewGrowth" { return (entry.name, numberToken(entry, numberValue(of: entry) ?? 0)) }
+            return (entry.name, lengthToken(entry, numberValue(of: entry) ?? 0))
         }
 
-        let motionGroup: [(String, Node)] = motionTokens.map {
-            ($0.name, Node.object([("$type", .string("number")), ("$value", .number($0.value))]))
+        let elevationTokens: [(String, Node)] = orderedEntries(.elevation, preferred: elevations.map(\.name)).map { entry in
+            guard case .elevation(let level) = entry.value else { return (entry.name, numberToken(entry, 0)) }
+            var pairs: [(String, Node)] = [("$description", .string(entry.meaning))]
+            if let replacedBy = entry.replacedBy {
+                pairs.append(("$deprecated", .string("Use `\(replacedBy)` instead.")))
+            }
+            pairs += [("opacity", plainNumber(level.opacity)),
+                      ("radius", plainLength(Double(level.radius))),
+                      ("y", plainLength(Double(level.y)))]
+            return (entry.name, .object(pairs))
         }
-        let easingGroup: [(String, Node)] = easingTokens.map {
-            ($0.name, Node.object([
-                ("$type", .string("cubicBezier")),
-                ("$value", .array($0.curve.map { .number($0) })),
-            ]))
+
+        let motionTokensExported: [(String, Node)] = orderedEntries(.motion, preferred: motionTokens.map(\.name)).map { entry in
+            let value = numberValue(of: entry) ?? 0
+            if overlayDurationNames.contains(entry.name) { return (entry.name, durationToken(entry, value)) }
+            return (entry.name, numberToken(entry, value))
         }
-        let artworkGroup: [(String, Node)] = artworkTokens.map {
-            ($0.name, Node.object([("$type", .string("number")), ("$value", .number($0.value))]))
+        let easingTokensExported: [(String, Node)] = orderedEntries(.easing, preferred: easingTokens.map(\.name)).map { entry in
+            guard case .easing(let curve) = entry.value else { return (entry.name, numberToken(entry, 0)) }
+            let points: [Node] = curveValues(curve).map { .number($0) }
+            let pairs: [(String, Node)] = [("$type", .string("cubicBezier")), ("$value", .array(points))]
+            return (entry.name, .object(notedPairs(entry, pairs)))
+        }
+        let artworkTokensExported: [(String, Node)] = orderedEntries(.artwork, preferred: artworkTokens.map(\.name)).map { entry in
+            (entry.name, numberToken(entry, numberValue(of: entry) ?? 0))
         }
 
         let styles = textStyles(in: themeSource)
-        let typeTokens: [(String, Node)] = [("fontFamily", .object([("$type", .string("string")), ("$value", .string(AppFonts.family))]))]
-            + styles.map { style in
-                var fields: [(String, Node)] = [
-                    ("fontSize", .object([("$type", .string("number")), ("$value", .number(Double(style.size)))])),
-                    ("fontWeight", .object([("$type", .string("number")), ("$value", .number(Double(style.weight)))])),
-                ]
-                if style.design != "default" {
-                    fields.append(("fontDesign", .object([("$type", .string("string")), ("$value", .string(style.design))])))
-                }
-                return (style.name, .object(fields))
+        var typeTokens: [(String, Node)] = []
+        if let entry = TranscriberTokenCatalog.entry(family: .type, name: "fontFamily"),
+           case .string(let family) = entry.value {
+            typeTokens.append(("fontFamily", stringToken(entry, family)))
+        }
+        var coveredStyles: Set<String> = ["fontFamily"]
+        for style in styles {
+            guard let entry = TranscriberTokenCatalog.entry(family: .type, name: style.name),
+                  case .textStyle(let size, let weight, let design) = entry.value else { continue }
+            coveredStyles.insert(style.name)
+            var pairs: [(String, Node)] = [("$description", .string(entry.meaning)),
+                                           ("fontSize", plainLength(Double(size))),
+                                           ("fontWeight", plainNumber(Double(weight)))]
+            if design != "default" {
+                pairs.append(("fontDesign", .object([("$type", .string("string")), ("$value", .string(design))])))
             }
-        let chartMotionTokens: [(String, Node)] = motion.map { item in
-            (item.name, .object([("$type", .string("number")), ("$value", .number(item.value))]))
+            typeTokens.append((style.name, .object(pairs)))
+        }
+        for entry in TranscriberTokenCatalog.entries where entry.family == .type && !coveredStyles.contains(entry.name) {
+            typeTokens.append((entry.name, genericToken(entry, primitiveByHex: primitiveByHex, in: appearance)))
         }
 
+        let strokeTokens: [(String, Node)] = orderedEntries(.stroke, preferred: ["strokeMedium", "strokeStrong"]).map { entry in
+            (entry.name, lengthToken(entry, numberValue(of: entry) ?? 0))
+        }
+        let layerTokens: [(String, Node)] = orderedEntries(.layer, preferred: ["raised", "cover", "panel", "toast"]).map { entry in
+            guard case .layer(let layer) = entry.value else { return (entry.name, numberToken(entry, 0)) }
+            return (entry.name, numberToken(entry, layer.zIndex))
+        }
+        let levelTokens: [(String, Node)] = orderedEntries(.windowLevel, preferred: ["floating", "guide", "status", "menu", "veil", "notice"]).map { entry in
+            guard case .windowLevel(let level) = entry.value else { return (entry.name, numberToken(entry, 0)) }
+            return (entry.name, numberToken(entry, Double(level.level.rawValue)))
+        }
+        let stepTokens: [(String, Node)] = TranscriberTokenCatalog.entries.filter { $0.family == .step }.map { entry in
+            if case .number = entry.value { return (entry.name, numberToken(entry, numberValue(of: entry) ?? 0)) }
+            return (entry.name, lengthToken(entry, numberValue(of: entry) ?? 0))
+        }
+        let printTokens: [(String, Node)] = orderedEntries(.print, preferred: ["pageWidth", "pageHeight", "margin", "ruleGapSize"]).map { entry in
+            (entry.name, lengthToken(entry, numberValue(of: entry) ?? 0))
+        }
+
+        let chromeTokens: [(String, Node)] = orderedEntries(.chromeMotion, preferred: chromeMotion.map(\.name)).map { entry in
+            // A repeating animation carries no readable length, so the export names the kind.
+            if entry.name == "pulse" || entry.name == "spin" {
+                return (entry.name, stringToken(entry, "repeating loop"))
+            }
+            let value = numberValue(of: entry) ?? 0
+            if entry.name == "pressedScale" { return (entry.name, numberToken(entry, value)) }
+            return (entry.name, durationToken(entry, value))
+        }
+
+        var chartEntries = motion.compactMap { chartEntry(forExportName: $0.name) }
+        let chartCovered = Set(chartEntries.map(\.name))
+        chartEntries += TranscriberTokenCatalog.entries.filter { $0.family == .chart && !chartCovered.contains($0.name) }
+        let chartTokens: [(String, Node)] = chartEntries.map { entry in
+            let value = numberValue(of: entry) ?? 0
+            if chartDurationNames.contains(entry.name) { return (chartExportName(for: entry), durationToken(entry, value)) }
+            if chartNumberNames.contains(entry.name) { return (chartExportName(for: entry), numberToken(entry, value)) }
+            return (chartExportName(for: entry), lengthToken(entry, value))
+        }
+
+        let metrics: [(String, Node)] = lengthGroups + [
+            ("fluid", .object(fluidTokens)),
+            ("grid", .object(gridTokens)),
+            ("elevation", .object(elevationTokens)),
+            ("motion", .object(motionTokensExported)),
+            ("easing", .object(easingTokensExported)),
+            ("artwork", .object(artworkTokensExported)),
+            ("type", .object(typeTokens)),
+            ("stroke", .object(strokeTokens)),
+            ("layer", .object(layerTokens)),
+            ("windowLevel", .object(levelTokens)),
+            ("step", .object(stepTokens)),
+            ("print", .object(printTokens)),
+        ]
+
         return .object([
-            ("$description", .string("Exported from app/native/sources/native-app/design-system/tokens by DesignTokenExportTests. Do not edit by hand: change the Swift theme and run the regenerate command the test prints.")),
+            ("$description", .string("Exported from app/native/sources/native-app/design-system/tokens by DesignTokenExportTests from TranscriberTokenCatalog. Do not edit by hand: change the catalog token and run the regenerate command the test prints.")),
             ("Primitives", .object([("color", .object(primitiveTokens))])),
             ("Roles", .object([("color", .object(roleTokens)), ("opacity", .object(opacityTokens))])),
-            ("Metrics", .object(lengthGroups + [
-                ("fluid", numbers(fluid)),
-                ("grid", numbers(grid)),
-                ("elevation", .object(elevationGroup)),
-                ("motion", .object(motionGroup)),
-                ("easing", .object(easingGroup)),
-                ("artwork", .object(artworkGroup)),
-                ("type", .object(typeTokens)),
-            ])),
-            ("Motion", .object([("chrome", numbers(chromeMotion)), ("chart", .object(chartMotionTokens))])),
+            ("Metrics", .object(metrics)),
+            ("Motion", .object([("chrome", .object(chromeTokens)), ("chart", .object(chartTokens))])),
         ])
+    }
+
+    /// The token node for a catalog kind the named groups do not publish, so a later entry of
+    /// the family still lands in the file instead of vanishing from it.
+    static func genericToken(_ entry: TranscriberTokenEntry, primitiveByHex: [Int: String], in appearance: NSAppearance) -> Node {
+        switch entry.value {
+        case .hex(let hex):
+            return .object(notedPairs(entry, [("$type", .string("color")), ("$value", colorValue(hex))]))
+        case .color:
+            return colorToken(entry, primitiveByHex: primitiveByHex, in: appearance)
+        case .number(let value):
+            return numberToken(entry, value)
+        case .length(let value):
+            return lengthToken(entry, Double(value))
+        case .duration(let value):
+            return durationToken(entry, value)
+        case .string(let value):
+            return stringToken(entry, value)
+        case .fluid(let length):
+            return .object(notedPairs(entry, [("$type", .string("dimension")),
+                                              ("$value", .object([("value", .number(Double(length.minimum))), ("unit", .string("px"))]))]))
+        case .elevation(let level):
+            return .object(notedPairs(entry, [("$type", .string("number")), ("$value", .number(level.opacity))]))
+        case .easing(let curve):
+            let points: [Node] = curveValues(curve).map { .number($0) }
+            let pairs: [(String, Node)] = [("$type", .string("cubicBezier")), ("$value", .array(points))]
+            return .object(notedPairs(entry, pairs))
+        case .textStyle(let size, let weight, let design):
+            var pairs: [(String, Node)] = [("$description", .string(entry.meaning)),
+                                           ("fontSize", plainLength(Double(size))),
+                                           ("fontWeight", plainNumber(Double(weight)))]
+            if design != "default" {
+                pairs.append(("fontDesign", .object([("$type", .string("string")), ("$value", .string(design))])))
+            }
+            return .object(pairs)
+        case .animation:
+            return stringToken(entry, "repeating loop")
+        case .layer(let layer):
+            return numberToken(entry, layer.zIndex)
+        case .windowLevel(let level):
+            return numberToken(entry, Double(level.level.rawValue))
+        }
+    }
+
+    // MARK: - Generated documents
+
+    /// The heading of one family table in DESIGN.md, in words a designer reads first.
+    static func familyTitle(_ family: TranscriberTokenFamily) -> String {
+        switch family {
+        case .primitive: return "Primitives"
+        case .color: return "Colour roles"
+        case .opacity: return "Opacities"
+        case .spacing: return "Spacing"
+        case .radius: return "Corner radii"
+        case .size: return "Control and glyph sizes"
+        case .layout: return "Page layout lengths"
+        case .setup: return "Setup lengths"
+        case .chat: return "Chat lengths"
+        case .markdown: return "Markdown lengths"
+        case .ladder: return "Row and avatar ladder"
+        case .fluid: return "Fluid lengths"
+        case .grid: return "Page grid lines"
+        case .elevation: return "Elevation"
+        case .motion: return "Overlay motion"
+        case .easing: return "Easing curves"
+        case .artwork: return "Overlay artwork"
+        case .type: return "Type roles"
+        case .chromeMotion: return "Chrome motion"
+        case .chart: return "Chart values"
+        case .stroke: return "Stroke widths"
+        case .layer: return "Layers"
+        case .windowLevel: return "Window levels"
+        case .step: return "Plain steps"
+        case .print: return "Printed page"
+        }
+    }
+
+    static func weightName(_ weight: Int) -> String {
+        switch weight {
+        case 100: return "thin"
+        case 200: return "ultraLight"
+        case 300: return "light"
+        case 400: return "regular"
+        case 500: return "medium"
+        case 600: return "semibold"
+        default: return "\(weight)"
+        }
+    }
+
+    /// One table cell in plain text. A pipe would break the table, so it is escaped.
+    static func tableCell(_ text: String) -> String {
+        text.replacingOccurrences(of: "\n", with: " ")
+            .replacingOccurrences(of: "|", with: "\\|")
+    }
+
+    /// The value of one catalog entry as a designer reads it in a table.
+    static func proseValue(of entry: TranscriberTokenEntry, in appearance: NSAppearance) -> String {
+        switch entry.value {
+        case .hex(let hex):
+            return String(format: "#%06X", hex & 0xFFFFFF)
+        case .color(let color):
+            let resolved = resolve(color, in: appearance)
+            let hex = String(format: "#%06X", resolved.rgb & 0xFFFFFF)
+            return resolved.alpha == 1 ? hex : "\(hex) at \(Node.format(resolved.alpha))"
+        case .number(let value):
+            return Node.format(value)
+        case .length(let value):
+            return "\(Node.format(Double(value))) px"
+        case .duration(let value):
+            return "\(Node.format(value)) s"
+        case .string(let value):
+            return value
+        case .fluid(let length):
+            return "\(Node.format(Double(length.minimum))) px to \(Node.format(Double(length.maximum))) px, share \(Node.format(Double(length.share)))"
+        case .elevation(let level):
+            return "opacity \(Node.format(level.opacity)), radius \(Node.format(Double(level.radius))) px, offset \(Node.format(Double(level.y))) px"
+        case .easing(let curve):
+            return curveValues(curve).map(Node.format).joined(separator: ", ")
+        case .textStyle(let size, let weight, let design):
+            let base = "\(Node.format(Double(size))) px, \(weightName(weight))"
+            return design == "default" ? base : "\(base), \(design)"
+        case .animation:
+            return "repeating loop"
+        case .layer(let layer):
+            return Node.format(layer.zIndex)
+        case .windowLevel(let level):
+            return Node.format(Double(level.level.rawValue))
+        }
+    }
+
+    /// The generated table of one family: heading, header and one row per catalog entry.
+    static func designTable(for family: TranscriberTokenFamily, in appearance: NSAppearance) -> String {
+        var lines = ["### \(familyTitle(family))", "",
+                     "| Token | Value | Means | Never for |",
+                     "| --- | --- | --- | --- |"]
+        for entry in TranscriberTokenCatalog.entries where entry.family == family {
+            var means = entry.meaning
+            if let replacedBy = entry.replacedBy {
+                means += " Deprecated. Use `\(replacedBy)` instead."
+            }
+            lines.append("| `\(entry.name)` | \(tableCell(proseValue(of: entry, in: appearance))) | \(tableCell(means)) | \(tableCell(entry.neverFor ?? "")) |")
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    /// The text between each marker pair replaced, or nil when a pair is missing or out of
+    /// order. The markers themselves stay, so the hand prose around a block is preserved.
+    static func replacingBlocks(in text: String, _ blocks: [(start: String, end: String, content: String)]) -> String? {
+        var result = text
+        for block in blocks {
+            guard let start = result.range(of: block.start),
+                  let end = result.range(of: block.end, range: start.upperBound..<result.endIndex) else { return nil }
+            result.replaceSubrange(start.upperBound..<end.lowerBound, with: block.content)
+        }
+        return result
+    }
+
+    static func designDocument() throws -> String {
+        let appearance = try #require(NSAppearance(named: .darkAqua))
+        let text = try String(contentsOf: designURL, encoding: .utf8)
+        let blocks = TranscriberTokenFamily.allCases.map { family -> (start: String, end: String, content: String) in
+            let name = "\(family)"
+            return ("<!-- tokens:\(name):start -->", "<!-- tokens:\(name):end -->",
+                    "\n" + designTable(for: family, in: appearance) + "\n")
+        }
+        return try #require(replacingBlocks(in: text, blocks), "a token table marker pair is missing in DESIGN.md")
+    }
+
+    /// One swatch line in the form the HTML catalogue draws.
+    static func swatchLine(forRole name: String, in appearance: NSAppearance) -> String? {
+        guard let entry = TranscriberTokenCatalog.entry(family: .color, name: name),
+              case .color(let color) = entry.value else { return nil }
+        let resolved = resolve(color, in: appearance)
+        let hex = String(format: "#%06X", resolved.rgb & 0xFFFFFF)
+        let red = (resolved.rgb >> 16) & 0xFF
+        let green = (resolved.rgb >> 8) & 0xFF
+        let blue = resolved.rgb & 0xFF
+        let background = resolved.alpha == 1 ? hex : "rgba(\(red),\(green),\(blue),\(Node.format(resolved.alpha)))"
+        let label = resolved.alpha == 1 ? hex : "\(hex) at \(Node.format(resolved.alpha))"
+        return "    <div class=\"swatch\"><div class=\"color-block\" style=\"background:\(background)\"></div><div class=\"info\"><div class=\"name\">\(name)</div><div class=\"hex\">\(label)</div></div></div>"
+    }
+
+    static func swatchLines(forRoles names: [String], in appearance: NSAppearance) -> String {
+        names.compactMap { swatchLine(forRole: $0, in: appearance) }.joined(separator: "\n")
+    }
+
+    static func htmlDocument() throws -> String {
+        let appearance = try #require(NSAppearance(named: .darkAqua))
+        let text = try String(contentsOf: htmlURL, encoding: .utf8)
+        let groups: [(String, [String])] = [
+            ("background", swatchBackgrounds), ("surface", swatchSurfaces), ("accent", swatchAccent),
+        ]
+        let blocks = groups.map { group -> (start: String, end: String, content: String) in
+            ("<!-- tokens:swatches-\(group.0):start -->", "<!-- tokens:swatches-\(group.0):end -->",
+             "\n" + swatchLines(forRoles: group.1, in: appearance) + "\n")
+        }
+        return try #require(replacingBlocks(in: text, blocks), "a swatch marker pair is missing in design-system.html")
     }
 
     // MARK: - Files
@@ -620,6 +1062,8 @@ struct DesignTokenExportTests {
             .deletingLastPathComponent().deletingLastPathComponent()
     }
     static var tokensURL: URL { appURL.appendingPathComponent("design-system/tokens/tokens.json") }
+    static var designURL: URL { appURL.appendingPathComponent("design-system/DESIGN.md") }
+    static var htmlURL: URL { appURL.appendingPathComponent("design-system/design-system.html") }
     static var themeURL: URL {
         appURL.appendingPathComponent("native/sources/native-app/design-system/tokens/theme.swift")
     }
@@ -629,24 +1073,63 @@ struct DesignTokenExportTests {
 
     // MARK: - Tests
 
-    @Test("the committed tokens file equals the export of the Swift theme")
+    @Test("the committed publications equal the catalog export")
     func committedFileMatchesTheme() throws {
         let theme = try String(contentsOf: Self.themeURL, encoding: .utf8)
         let expected = try Self.document(themeSource: theme).json() + "\n"
+        let expectedDesign = try Self.designDocument()
+        let expectedHTML = try Self.htmlDocument()
         if ProcessInfo.processInfo.environment["TRANSCRIBER_WRITE_TOKENS"] == "1" {
             try FileManager.default.createDirectory(at: Self.tokensURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             try expected.write(to: Self.tokensURL, atomically: true, encoding: .utf8)
+            try expectedDesign.write(to: Self.designURL, atomically: true, encoding: .utf8)
+            try expectedHTML.write(to: Self.htmlURL, atomically: true, encoding: .utf8)
         }
         let committed = (try? String(contentsOf: Self.tokensURL, encoding: .utf8)) ?? ""
         if committed != expected {
             let scratch = TranscriberTestHostKeptFolder().appendingPathComponent("transcriber-tokens.expected.json")
             try? expected.write(to: scratch, atomically: true, encoding: .utf8)
             Issue.record("""
-            app/design-system/tokens/tokens.json differs from the Swift theme. Regenerate it with:
+            app/design-system/tokens/tokens.json differs from TranscriberTokenCatalog. Regenerate the publications with:
               \(Self.regenerate)
             or copy the expected file written to \(scratch.path).
             """)
         }
+        let committedDesign = (try? String(contentsOf: Self.designURL, encoding: .utf8)) ?? ""
+        if committedDesign != expectedDesign {
+            Issue.record("""
+            The token tables in app/design-system/DESIGN.md differ from TranscriberTokenCatalog. Regenerate the publications with:
+              \(Self.regenerate)
+            """)
+        }
+        let committedHTML = (try? String(contentsOf: Self.htmlURL, encoding: .utf8)) ?? ""
+        if committedHTML != expectedHTML {
+            Issue.record("""
+            The swatches in app/design-system/design-system.html differ from TranscriberTokenCatalog. Regenerate the publications with:
+              \(Self.regenerate)
+            """)
+        }
+    }
+
+    @Test("lengths carry px, times carry s, and notes carry meanings and replacements")
+    func unitsNotesAndReplacements() throws {
+        let doc = try Self.document(themeSource: try String(contentsOf: Self.themeURL, encoding: .utf8)).json()
+        #expect(doc.contains("\"$type\": \"dimension\""), "a length exports as a dimension")
+        #expect(doc.contains("\"unit\": \"px\""), "a dimension carries px")
+        #expect(doc.contains("\"$type\": \"duration\""), "a time exports as a duration")
+        #expect(doc.contains("\"unit\": \"s\""), "a duration carries s")
+        #expect(doc.contains("\"$description\": \"Warm Sand: a meeting that is still to come.\""),
+                "sand carries its meaning")
+        #expect(doc.contains("\"$description\": \"Agent activity on screen and an available update.\""),
+                "info carries its meaning")
+        #expect(doc.contains("\"$deprecated\": \"Use `textLabel` instead.\""), "listAsh names its replacement")
+        #expect(doc.contains("\"$deprecated\": \"Use `surfaceMark` instead.\""), "listIron names its replacement")
+        #expect(doc.contains("\"$deprecated\": \"Use `fluidCardGap` instead.\""), "the fluid card gap names its replacement")
+        let deprecatedCount = doc.components(separatedBy: "\"$deprecated\"").count - 1
+        #expect(deprecatedCount == 5, "the export names 5 deprecated tokens, found \(deprecatedCount)")
+        #expect(doc.contains("\"pulse\": {"), "pulse is exported")
+        #expect(doc.contains("\"$value\": \"repeating loop\""), "a repeating animation exports its kind")
+        #expect(doc.contains("\"previewGrowth\": {"), "the preview growth is exported")
     }
 
     @Test("every palette primitive and theme role is exported")

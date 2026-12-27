@@ -181,7 +181,7 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
         }
         .overlay {
             RoundedRectangle(cornerRadius: trackRadius)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         }
         .accessibilityElement(children: .contain)
@@ -251,7 +251,7 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
         .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: m.cornerMedium))
         .overlay {
             RoundedRectangle(cornerRadius: m.cornerMedium)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         }
         .accessibilityElement(children: .contain)

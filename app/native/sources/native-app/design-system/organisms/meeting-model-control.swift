@@ -12,7 +12,7 @@ enum MeetingModelControlMetrics {
     /// Wide enough for a model name, its badge and its fixing action on one line, so the longest
     /// hosted name leaves the word Connect whole.
     static let panelWidth: CGFloat = 432
-    static let horizontalInset: CGFloat = 8
+    static let horizontalInset: CGFloat = TranscriberStep.space8
     static let maximumNameWidth: CGFloat = 170
     /// The least of a cut name that still tells two models apart.
     static let minimumNameWidth: CGFloat = 48

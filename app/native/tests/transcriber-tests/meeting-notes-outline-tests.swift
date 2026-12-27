@@ -297,10 +297,17 @@ struct MeetingNotesOutlineTests {
         #expect(abs(playFrame.minY - proofTitle.minY) < proofTitle.height,
                 "Play stands at \(playFrame.minY), the title at \(proofTitle.minY)")
 
-        let selected = try #require(proofProbe.node(label: "Avery Quinn, 00:31: We keep the old path."),
-                                    "no chosen turn")
-        let unchosen = try #require(proofProbe.node(label: "Avery Quinn, 00:14: Friday works."),
-                                    "no first turn")
+        // A turn row is the widest element carrying its words: its plate, not the text
+        // inside it, is what stands on the shared edges below.
+        func turnNode(containing words: String) -> RenderedAccessibilityNode? {
+            proofProbe.nodes
+                .filter { ($0.label ?? $0.value ?? "").contains(words) }
+                .max(by: { $0.frame.width < $1.frame.width })
+        }
+        let selected = try #require(turnNode(containing: "We keep the old path."),
+                                    "no chosen turn in: \(proofProbe.strings)")
+        let unchosen = try #require(turnNode(containing: "Friday works."),
+                                    "no first turn in: \(proofProbe.strings)")
         #expect(abs(localFrame(proofProbe, selected).minX - (proofTitle.minX - TranscriberTheme.spacing8)) <= 1,
                 "the chosen plate starts at \(localFrame(proofProbe, selected).minX), the title at \(proofTitle.minX)")
         #expect(abs(localFrame(proofProbe, unchosen).minX - proofTitle.minX) <= 1,

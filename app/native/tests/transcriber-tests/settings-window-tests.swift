@@ -644,7 +644,9 @@ struct SettingsPageRenderedTests {
     }
 
     // Fails when the key does nothing on a section, or opens the chat another way than the button.
-    @Test("The header's Ask and its key open the Chat page on every kind of section",
+    // The Ask entries of Settings, Models and Shortcuts open the separate chat window on its
+    // history index, while the sidebar row and the View menu key open the Chat page.
+    @Test("The header's Ask and its key open the same chat window on every kind of section",
           arguments: [SettingsTab.general, .models, .shortcuts], [false, true])
     func askOpensOneChat(tab: SettingsTab, byKey: Bool) async throws {
         let library = makeLibrary(tab)
@@ -652,7 +654,7 @@ struct SettingsPageRenderedTests {
         let suite = "settings-ask-\(UUID())"
         let defaults = try #require(UserDefaults(suiteName: suite))
         let chat = library.controller.installChatWindowForTesting(defaults: defaults)
-        // Ask opens the page in the main window; the separate window stays closed here.
+        // The chat opens for real, so it is see-through and leaves the screen alone.
         chat.presentationWindow?.alphaValue = 0
         chat.model.showsSidebar = false
         defer {
@@ -668,9 +670,9 @@ struct SettingsPageRenderedTests {
             #expect(try #require(askButtons(probe).first).press())
         }
         await probe.settle()
-        #expect(library.controller.appState.selectedTab == .meetingChat)
-        #expect(!library.controller.isChatWindowShowing)
-        #expect(!chat.model.showsSidebar)
+        #expect(library.controller.isChatWindowShowing)
+        #expect(chat.model.showsSidebar)
+        #expect(library.controller.appState.selectedTab == .settings)
     }
 
     // Fails when recording a key takes Ask or Find out of the bar, or leaves Ask working.
@@ -852,7 +854,9 @@ struct SettingsPageRenderedTests {
         defer { probe.close() }
         await probe.settle(20, milliseconds: 25)
         func textNode(_ name: String) throws -> RenderedAccessibilityNode {
-            let matches = probe.nodes.filter { ($0.label ?? "").hasPrefix(name) && $0.value == nil }
+            // The row's words stand as static text in the value, under the control that shares
+            // the name, so the shortest match is the text and never the menu beside it.
+            let matches = probe.nodes.filter { ($0.label ?? $0.value ?? "").hasPrefix(name) }
             return try #require(matches.min { $0.frame.height < $1.frame.height }, "no \(name) label")
         }
         func detailNode(_ words: String) throws -> RenderedAccessibilityNode {
@@ -860,7 +864,11 @@ struct SettingsPageRenderedTests {
             return try #require(matches.min { $0.frame.height < $1.frame.height }, "no \(words)")
         }
         func controlNode(_ name: String) throws -> RenderedAccessibilityNode {
-            try #require(probe.nodes.first { $0.label == name && $0.value != nil }, "no \(name) control")
+            // A menu speaks its definition title, which can carry the row's name at its end.
+            let control = probe.nodes.first {
+                ($0.label ?? "").lowercased().hasSuffix(name.lowercased()) && $0.value != nil
+            }
+            return try #require(control, "no \(name) control")
         }
         let clear = rem(17) - 1
         let stopDetail = try detailNode("Stop when the call ends")
@@ -896,7 +904,7 @@ struct SettingsPageRenderedTests {
         await probe.settle(20, milliseconds: 25)
         let heading = try #require(probe.node(label: "Recording"), "no Recording heading")
         let stopMatches = probe.nodes.filter {
-            ($0.label ?? "").hasPrefix("Stop recording automatically") && $0.value == nil
+            ($0.label ?? $0.value ?? "").hasPrefix("Stop recording automatically")
         }
         let stopLabel = try #require(stopMatches.min { $0.frame.height < $1.frame.height }, "no stop label")
         let before = try #require(probe.node(label: "Before a meeting"), "no Before a meeting heading")
@@ -928,7 +936,7 @@ struct SettingsPageRenderedTests {
         await probe.settle(20, milliseconds: 25)
         let heading = try #require(probe.node(label: "Recording"), "no Recording heading")
         let stopMatches = probe.nodes.filter {
-            ($0.label ?? "").hasPrefix("Stop recording automatically") && $0.value == nil
+            ($0.label ?? $0.value ?? "").hasPrefix("Stop recording automatically")
         }
         let stopLabel = try #require(stopMatches.min { $0.frame.height < $1.frame.height }, "no stop label")
         let cardEdge = stopLabel.frame.minX - rem(SettingsFormMetrics.cardRowInset)
@@ -1225,6 +1233,10 @@ struct SettingsPageRenderedTests {
         let probe = RenderedViewProbe(page(library), width: 600, height: 800)
         defer { probe.close() }
         await probe.settle()
+        // The jobs page opens the full list from its All models button, as a person does.
+        let allModels = probe.nodes.filter { ($0.label ?? "").hasPrefix("All models") }
+        #expect(try #require(allModels.first, "no All models button").press())
+        await probe.settle(20)
         // Right arrow opens the details of the selected model in one column.
         try press("\u{F703}", code: 124, in: probe.window)
         await probe.settle(20)

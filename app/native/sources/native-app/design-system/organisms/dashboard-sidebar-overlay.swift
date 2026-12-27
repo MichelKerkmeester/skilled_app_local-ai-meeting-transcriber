@@ -61,7 +61,7 @@ struct DashboardSidebarOverlay<SidebarContent: View>: View {
     private var panel: some View {
         content()
             .padding(.top, titlebarHeight)
-            .frame(width: rem(DashboardWindowLayout.sidebarWidth), alignment: .leading)
+            .frame(width: protectedWidth, alignment: .leading)
             .frame(maxHeight: .infinity, alignment: .leading)
             .clipped()
             .background(TranscriberTheme.backgroundRaised)

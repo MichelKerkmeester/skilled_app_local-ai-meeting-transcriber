@@ -56,9 +56,9 @@ enum MeetingRecorderKey: Equatable {
 enum MeetingRecorderLayout {
     static let width: CGFloat = 416
     /// The free room a narrow screen keeps beside the recorder.
-    static let screenMargin: CGFloat = 8
+    static let screenMargin: CGFloat = TranscriberStep.space8
     static let controlHeight = TranscriberControlSize.regular.height
-    static let lineInset: CGFloat = 10
+    static let lineInset: CGFloat = TranscriberStep.space10
     static let lineHeight = controlHeight + 2 * lineInset
     /// The card padding and the hairline edge inside it.
     static let padding = TranscriberTheme.fixed.spacing16 + 1
@@ -66,7 +66,7 @@ enum MeetingRecorderLayout {
     static let partGap = TranscriberTheme.fixed.spacing12
     static let headingHeight: CGFloat = 38
     /// The step from the title to the state line under it.
-    static let headingGap: CGFloat = 5
+    static let headingGap: CGFloat = TranscriberStep.space5
     static let waveHeight: CGFloat = 24
     static let dotSide: CGFloat = 8
     static let timeWidth: CGFloat = 40
@@ -77,6 +77,8 @@ enum MeetingRecorderLayout {
     static let noteWidth: CGFloat = 64
     static let cardHeight = 2 * padding + headingHeight + partGap + waveHeight + partGap + controlHeight
     static let noteRowHeight = gap + controlHeight
+    /// How long the card takes to grow between its line and its expanded face.
+    static let expandDuration = 0.16
 
     static func height(expanded: Bool, noteOpen: Bool) -> CGFloat {
         guard expanded else { return lineHeight }
@@ -122,7 +124,7 @@ enum MeetingRecorderLayout {
 /// Where the line and the card stand on a screen, in screen coordinates.
 @MainActor
 enum MeetingRecorderPlacement {
-    static let edgeInset: CGFloat = 8
+    static let edgeInset: CGFloat = TranscriberStep.space8
     static let notchGap = TranscriberTheme.fixed.spacing16
 
     static func lineSize(in visibleFrame: NSRect) -> NSSize {
@@ -372,7 +374,8 @@ struct MeetingRecorderView: View {
             .clipShape(shape)
             .environment(\.transcriberZoomExempt, true)
             // Reduce Motion opens the card at once. The buttons keep their place while it grows.
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: model.isExpanded)
+            .animation(TranscriberMotion.animation(.easeOut(duration: Layout.expandDuration),
+                                                   reduceMotion: reduceMotion), value: model.isExpanded)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(MeetingRecorderCopy.spokenLine(time: model.isStarting ? "" : model.clock(at: Date())))
     }

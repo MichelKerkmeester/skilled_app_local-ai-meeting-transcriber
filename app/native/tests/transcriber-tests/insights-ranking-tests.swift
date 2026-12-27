@@ -206,7 +206,7 @@ struct InsightsRankingTests {
         let rebuilt = memo.rows(source: changed, segment: .people)
         #expect(rebuilt.first?.name == "Sam Ortega")
         let withNotes = memo.detail(source: Self.library, segment: .people, row: rows[0],
-                                    notes: ["- [x] Done {owner=Jordan Vale}"], range: .thirtyDays, now: Self.now)
+                                    notes: ["## Action items\n- [x] Done {owner=Jordan Vale}"], range: .thirtyDays, now: Self.now)
         #expect(withNotes.tasksText == "1 of 1")
     }
 

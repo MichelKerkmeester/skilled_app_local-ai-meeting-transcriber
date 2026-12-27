@@ -236,7 +236,7 @@ struct CalendarMonthView: View {
                     .fill(TranscriberTheme.surfacePrimary)
                 if entry.kind == .upcoming {
                     RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                        .fill(TranscriberTheme.upcoming.opacity(CalendarPageMetrics.upcomingTintAlpha))
+                        .fill(TranscriberTheme.upcoming.opacity(TranscriberTheme.upcomingWash))
                 }
             }
         }

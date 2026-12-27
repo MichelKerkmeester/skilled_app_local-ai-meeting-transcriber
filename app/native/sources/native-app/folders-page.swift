@@ -59,6 +59,11 @@ struct FoldersContext {
     let plan: FoldersPagePlan
     let layout: TranscriberTableColumnLayout<FoldersColumn>
     let previewWidth: CGFloat
+    /// The preview width at the standard side panel share, which the fold rule reads.
+    let previewStandardWidth: CGFloat
+    /// The least width beside the preview and its hairline: the list least width and the room
+    /// the shown columns need, whichever is wider.
+    let previewMainLeast: CGFloat
 }
 
 // MARK: - 3. PAGE
@@ -83,7 +88,7 @@ extension MeetingsView {
                 foldersSearchRow(context)
             }
             .frame(width: width, alignment: .leading)
-            .zIndex(1)
+            .zIndex(TranscriberLayer.raised.zIndex)
         }) {
             FilingNoticeBar(appState: appState)
             meetingStartNotices
@@ -98,6 +103,7 @@ extension MeetingsView {
                         .frame(width: context.previewWidth)
                         .frame(maxHeight: .infinity, alignment: .top)
                         .clipped()
+                        .overlay(alignment: .leading) { foldersPreviewDivider(context, pageWidth: width) }
                 }
             }
         }
@@ -107,13 +113,16 @@ extension MeetingsView {
         .transcriberKeyMonitor(
             isActive: true,
             editorShortcuts: [MeetingsBottomEdge.askShortcut],
-            takesSideArrows: foldersQuery.isEmpty && !panel.isOpen,
+            takesSideArrows: foldersQuery.isEmpty && !panel.isOpen && !chrome.panelResizeFocused,
             onTypeSelect: { characters in
                 guard !panel.isOpen else { return false }
                 return foldersTypeSelect(characters, context: context)
             }
         ) { command, focus in
-            handleFoldersKey(command, focus: focus, context: context)
+            if chrome.panelResizeFocused, command == .shortcut(.leftArrow) || command == .shortcut(.rightArrow) {
+                return false
+            }
+            return handleFoldersKey(command, focus: focus, context: context)
         }
         .onChange(of: foldersBarContent(context), initial: true) { _, content in chrome.bar = content }
         .onChange(of: chrome.primaryRequest) { _, _ in
@@ -178,20 +187,34 @@ extension MeetingsView {
             // memory's batch, never while the page draws.
             meeting = appState.meetingRows.first { $0.id == id } ?? readingMemory.record(id: id)
         }
-        let previewWidth = TranscriberFluidLength.sidePanel.points(width: width)
+        // The plan folds the preview at the standard width, so a chosen width never folds it
+        // away and never brings it back. The drawn preview then fits beside the list least
+        // width and the room the shown columns need, and waits there for a wider page.
+        let standardPreviewWidth = TranscriberFluidLength.sidePanel.points(width: width)
         let widths = foldersColumnWidths()
         let plate = rem(TranscriberPageGrid.listPlateInset)
         let inset = rem(TranscriberInlineTableMetrics.horizontalInset)
         let gap = rem(TranscriberInlineTableMetrics.columnGap)
-        let plan = FoldersPagePlan.plan(page: width, preview: previewWidth + TranscriberTheme.hairline, widths: widths,
-                                        nameLeast: rem(FoldersPageMetrics.nameLeast), gap: gap,
-                                        insets: 2 * (plate + inset))
+        // token-exempt(stepValue): the factor counts both plate edges and is no length
+        let insets = 2 * (plate + inset)
+        let nameLeast = rem(FoldersPageMetrics.nameLeast)
+        let plan = FoldersPagePlan.plan(page: width, preview: standardPreviewWidth + TranscriberTheme.hairline,
+                                        widths: widths, nameLeast: nameLeast, gap: gap, insets: insets)
+        let factor = TranscriberTheme.zoom.factor
+        let previewMainLeast = max(MeetingsDeskMetrics.mainLeastWidth(factor: factor),
+                                   FoldersPagePlan.needed(columns: plan.columns, widths: widths,
+                                                          nameLeast: nameLeast, gap: gap, insets: insets))
+        let previewWidth = MeetingsDeskMetrics.previewWidth(page: width, factor: factor,
+                                                            chosenWidth: chosenMeetingsPreviewWidth,
+                                                            mainLeast: previewMainLeast)
         let table = width - (plan.showsPreview ? previewWidth + TranscriberTheme.hairline : 0) - 2 * plate
         return FoldersContext(now: now, rows: rows, meetings: meetings, summaries: summaries, sort: sort,
                               chosen: chosen, selection: selection, selectedMeeting: meeting,
                               selectedFolder: selection?.folder, plan: plan,
                               layout: foldersLayout(plan: plan, widths: widths, table: table),
-                              previewWidth: previewWidth)
+                              previewWidth: previewWidth,
+                              previewStandardWidth: standardPreviewWidth,
+                              previewMainLeast: previewMainLeast)
     }
 
     /// The width of each column beside Name: the wider of its head and its longest value. The
@@ -285,7 +308,7 @@ extension MeetingsView {
         })
         .transcriberWindowDragArea()
         .dashboardReachesTopEdge()
-        .zIndex(1)
+        .zIndex(TranscriberLayer.raised.zIndex)
     }
 
     private func foldersSearchRow(_ context: FoldersContext) -> some View {
@@ -482,6 +505,36 @@ extension MeetingsView {
     }
 
     // MARK: PREVIEW
+
+    /// The preview's leading edge. A pull previews the preview and the list beside it and the
+    /// release stores the width in unzoomed points, shared with the Timeline pane.
+    private func foldersPreviewDivider(_ context: FoldersContext, pageWidth: CGFloat) -> some View {
+        let store = TranscriberPanelWidthStore.live
+        let factor = TranscriberTheme.zoom.factor
+        return TranscriberPanelWidthDivider(
+            value: context.previewWidth,
+            minimum: rem(MeetingsDeskMetrics.previewMinimum),
+            maximum: MeetingsDeskMetrics.previewPullMaximum(
+                page: pageWidth, factor: factor, mainLeast: context.previewMainLeast),
+            standard: context.previewStandardWidth,
+            side: .trailing,
+            label: "Preview width",
+            previewValue: folderRenderState?.previewPaneWidth == nil ? nil : context.previewWidth,
+            previewHeldY: folderRenderState?.previewHeldY.map { rem($0) },
+            onPreview: { drawn in
+                meetingsPreviewWidthPreview = drawn.map { factor > 0 ? $0 / factor : $0 }
+            },
+            onCommit: { drawn in
+                if factor > 0 { store.setWidth(drawn / factor, panel: TranscriberPanelWidthID.meetingsPreview) }
+                meetingsPreviewWidthPreview = nil
+            },
+            onReset: {
+                store.clear(panel: TranscriberPanelWidthID.meetingsPreview)
+                meetingsPreviewWidthPreview = nil
+            },
+            onFocusChange: { focused in chrome.panelResizeFocused = focused })
+            .offset(x: -rem(TranscriberPaneDividerMetrics.verticalEdgeWidth) / 2)
+    }
 
     // The glyph from the loaded rows alone, so choosing a folder reads nothing from the store.
     private func foldersGlyph(_ id: Int64) -> TranscriberListIcon {

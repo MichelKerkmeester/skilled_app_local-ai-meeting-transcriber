@@ -179,12 +179,12 @@ struct TranscriberLineNumberedEditor: View {
         placeholderInks == nil ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary
     }
 
-    static let editorFontSize: CGFloat = 13
+    static let editorFontSize: CGFloat = TranscriberStep.text13
     /// The leading added under every line, so a long layout reads as a list of lines.
-    static let extraLineSpacing: CGFloat = 5
+    static let extraLineSpacing: CGFloat = TranscriberStep.space5
     /// The gutter keeps this width until the last line number needs more.
     private static let numberColumnMinimum: CGFloat = 20
-    private static let textInsetVertical: CGFloat = 12
+    private static let textInsetVertical: CGFloat = TranscriberStep.space12
 
     private var lines: [String] { text.components(separatedBy: "\n") }
 
@@ -202,7 +202,7 @@ struct TranscriberLineNumberedEditor: View {
     /// own line height plus the added spacing. The gutter and the error band step by the same
     /// amount, so line 12 stays beside line 12 however long the layout runs.
     static var linePitch: CGFloat {
-        let font = NSFont.monospacedSystemFont(ofSize: TranscriberTheme.textSize(editorFontSize), weight: .regular)
+        let font = TranscriberTheme.nativeFont(size: editorFontSize, weight: .regular, design: .monospaced)
         return NSLayoutManager().defaultLineHeight(for: font) + rem(extraLineSpacing)
     }
 
@@ -215,7 +215,7 @@ struct TranscriberLineNumberedEditor: View {
 
     /// The width every line number takes: 20 points, or the digits of the last number.
     static func numberWidth(lineCount: Int) -> CGFloat {
-        let digit = NSFont.monospacedSystemFont(ofSize: TranscriberTheme.textSize(editorFontSize), weight: .regular)
+        let digit = TranscriberTheme.nativeFont(size: editorFontSize, weight: .regular, design: .monospaced)
             .maximumAdvancement.width
         return max(rem(numberColumnMinimum), ceil(CGFloat(String(lineCount).count) * digit))
     }
@@ -437,6 +437,7 @@ private struct TranscriberCodeEditor: NSViewRepresentable {
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineSpacing = lineSpacing
         let attributes: [NSAttributedString.Key: Any] = [
+            // token-exempt(fontCall): the editor font size arrives already scaled by its caller
             .font: NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular),
             .foregroundColor: NSColor(literalInk),
             .paragraphStyle: paragraph,

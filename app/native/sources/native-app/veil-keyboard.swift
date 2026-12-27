@@ -75,6 +75,7 @@ enum VeilKeyboardRule {
         guard window.level != 0, window.level != dockLevel,
               let app = window.level < 0 ? finder : window.owner else { return .replaces(nil) }
         let documents = windows.reversed().reduce(into: [pid_t: Int]()) { found, window in
+            // token-exempt(layer): the reading compares against the ordinary main window level
             if window.level == 0 { found[window.owner] = window.number }
         }
         return .replaces(VeilOutsideClick(point: point, window: number, app: app, documents: documents))
@@ -87,6 +88,7 @@ enum VeilKeyboardRule {
     }
 
     private static func document(of app: pid_t, in windows: [VeilScreenWindow]) -> VeilScreenWindow? {
+        // token-exempt(layer): the reading compares against the ordinary main window level
         windows.first { $0.owner == app && $0.level == 0 }
     }
 

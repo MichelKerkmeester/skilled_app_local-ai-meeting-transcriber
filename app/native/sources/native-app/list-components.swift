@@ -296,5 +296,5 @@ enum TranscriberListComponentsMetrics {
     /// The search line at the top of a list screen. It is a bar that reaches under the titlebar,
     /// not a row of the list, so it stands off the row heights.
     static let searchBarHeight: CGFloat = 48
-    static var rowTitleLeadingInset: CGFloat { rem(2) }
+    static var rowTitleLeadingInset: CGFloat { rem(TranscriberStep.space2) }
 }

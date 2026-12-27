@@ -620,6 +620,7 @@ enum ScreenContextCapture {
 
     private static func framesRepresentSameWindow(_ candidate: CGRect, _ focused: CGRect) -> Bool {
         let coordinateTolerance: CGFloat = 12
+        // token-exempt(stepValue): the window frame matching allowance is a comparison tolerance not a text size
         let sizeTolerance: CGFloat = 18
         return abs(candidate.minX - focused.minX) <= coordinateTolerance
             && abs(candidate.minY - focused.minY) <= coordinateTolerance

@@ -585,6 +585,7 @@ struct TranscriberDetailsPeopleRows: View {
         } else {
             personLabel(person)
                 .accessibilityElement(children: .combine)
+                .accessibilityLabel(person.name)
                 .accessibilityValue(person.seconds > 0 ? person.talkLabel : "")
         }
     }

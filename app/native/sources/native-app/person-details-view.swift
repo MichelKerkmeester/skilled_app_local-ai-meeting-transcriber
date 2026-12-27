@@ -352,37 +352,52 @@ struct PersonDetailsView: View {
         func said(_ label: String, _ value: String?) -> String {
             value.map { "\(label), \($0)" } ?? "\(label), not set"
         }
+        let locationParts = PersonDetailsLogic.locationParts(details, now: now)
+        let ageParts = PersonDetailsLogic.ageParts(details, today: now)
+        func missing(_ value: String?) -> Bool { value?.isEmpty ?? true }
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             group("Work") {
-                readRow("Job title", said("Job title", details.jobTitle)) {
+                readRow("Job title", said("Job title", details.jobTitle),
+                        addField: missing(details.jobTitle) ? .jobTitle : nil) {
                     valueText(details.jobTitle, field: .jobTitle)
                 }
-                readRow("Company", said("Company", details.company)) {
+                readRow("Company", said("Company", details.company),
+                        addField: missing(details.company) ? .company : nil) {
                     valueText(details.company, field: .company)
                 }
-                readRow("Department", said("Department", details.department)) {
+                readRow("Department", said("Department", details.department),
+                        addField: missing(details.department) ? .department : nil) {
                     valueText(details.department, field: .department)
                 }
-                readRow("Works with you since", said("Works with you since", PersonDetailsLogic.sinceLabel(details))) {
+                readRow("Works with you since", said("Works with you since", PersonDetailsLogic.sinceLabel(details)),
+                        addField: missing(PersonDetailsLogic.sinceLabel(details)) ? .since : nil) {
                     valueText(PersonDetailsLogic.sinceLabel(details), field: .since)
                 }
             }
             group("Personal") {
-                readRow("Location", said("Location", PersonDetailsLogic.locationParts(details, now: now).map { "\($0.main) \($0.rest ?? "")" })) {
-                    partsRow(PersonDetailsLogic.locationParts(details, now: now), field: .location)
+                readRow("Location", said("Location", locationParts.map { "\($0.main) \($0.rest ?? "")" }),
+                        addField: locationParts == nil ? .location : nil) {
+                    partsRow(locationParts, field: .location)
                 }
-                readRow("Age", said("Age", PersonDetailsLogic.ageParts(details, today: now).map { "\($0.main) \($0.rest ?? "")" })) {
-                    partsRow(PersonDetailsLogic.ageParts(details, today: now), field: .age)
+                readRow("Age", said("Age", ageParts.map { "\($0.main) \($0.rest ?? "")" }),
+                        addField: ageParts == nil ? .age : nil) {
+                    partsRow(ageParts, field: .age)
                 }
-                readRow("Gender", said("Gender", details.gender)) { valueText(details.gender, field: .gender) }
-                readRow("Pronouns", said("Pronouns", details.pronouns)) { valueText(details.pronouns, field: .pronouns) }
-                readRow("Languages", said("Languages", details.languages)) { valueText(details.languages, field: .languages) }
+                readRow("Gender", said("Gender", details.gender),
+                        addField: missing(details.gender) ? .gender : nil) { valueText(details.gender, field: .gender) }
+                readRow("Pronouns", said("Pronouns", details.pronouns),
+                        addField: missing(details.pronouns) ? .pronouns : nil) { valueText(details.pronouns, field: .pronouns) }
+                readRow("Languages", said("Languages", details.languages),
+                        addField: missing(details.languages) ? .languages : nil) { valueText(details.languages, field: .languages) }
             }
             group("Contact", trailingAddField: true) {
-                readRow("Email", said("Email", details.email)) { valueText(details.email, field: .email) }
-                readRow("Phone", said("Phone", details.phone)) { valueText(details.phone, field: .phone) }
+                readRow("Email", said("Email", details.email),
+                        addField: missing(details.email) ? .email : nil) { valueText(details.email, field: .email) }
+                readRow("Phone", said("Phone", details.phone),
+                        addField: missing(details.phone) ? .phone : nil) { valueText(details.phone, field: .phone) }
                 ForEach(details.customFields) { field in
-                    readRow(field.label, said(field.label, field.value)) {
+                    readRow(field.label, said(field.label, field.value),
+                            addField: field.value.isEmpty ? .phone : nil) {
                         valueText(field.value, field: .phone)
                     }
                 }
@@ -400,6 +415,8 @@ struct PersonDetailsView: View {
                     .font(TranscriberTheme.calloutMedium())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(1)
+                    .accessibilityLabel(title)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 if trailingAddField {
                     Button(action: onAddField) {
@@ -410,14 +427,11 @@ struct PersonDetailsView: View {
                         }
                         .font(TranscriberTheme.captionMedium())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.transcriber(.quiet))
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .accessibilityLabel("Add field")
                 }
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(title)
-            .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 0) { content() }
                 .padding(.leading, PersonDetailsMetrics.labelInset)
         }
@@ -428,20 +442,41 @@ struct PersonDetailsView: View {
     /// the row, and the value beside it wrapping freely, so a wrapping value makes its row
     /// taller than the step. VoiceOver reads the row as the words handed in, with an empty
     /// field as not set.
-    private func readRow(_ label: String, _ spoken: String,
+    private func readRow(_ label: String, _ spoken: String, addField: PersonDetailsField? = nil,
                          @ViewBuilder value: () -> some View) -> some View {
-        HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
-            Text(label)
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .frame(width: PersonDetailsMetrics.labelWidth, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
-            value()
-                .frame(maxWidth: .infinity, alignment: .leading)
+        // An empty field keeps its Add button outside the spoken row, so the button stays
+        // reachable instead of being folded into the row's words.
+        return Group {
+            if let addField {
+                HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                    Text(label)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .frame(width: PersonDetailsMetrics.labelWidth, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(minHeight: PersonDetailsMetrics.rowHeight)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(spoken)
+                    addButton(for: addField)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(minHeight: PersonDetailsMetrics.rowHeight)
+            } else {
+                HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                    Text(label)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .frame(width: PersonDetailsMetrics.labelWidth, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(minHeight: PersonDetailsMetrics.rowHeight)
+                    value()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(minHeight: PersonDetailsMetrics.rowHeight)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(spoken)
+            }
         }
-        .frame(minHeight: PersonDetailsMetrics.rowHeight)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(spoken)
     }
 
     @ViewBuilder
@@ -486,7 +521,7 @@ struct PersonDetailsView: View {
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriber(.quiet, size: .compact))
         .accessibilityLabel("Add")
     }
 
@@ -732,7 +767,7 @@ private struct PersonDetailsEditor: View {
             .frame(maxWidth: .infinity, minHeight: PersonDetailsMetrics.rowHeight, alignment: .leading)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriber(.quiet, size: .compact))
         .foregroundStyle(TranscriberTheme.textSecondary)
         .overlay(alignment: .top) { topRuleOverlay(true) }
         .accessibilityLabel("Add field")

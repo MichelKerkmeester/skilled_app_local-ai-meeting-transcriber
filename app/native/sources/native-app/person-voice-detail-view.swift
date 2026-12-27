@@ -35,7 +35,7 @@ struct PeoplePaneFacts: View {
             ForEach(rows, id: \.0) { label, value in
                 HStack(alignment: .firstTextBaseline, spacing: PersonVoiceDetailMetrics.factLabelSpacing) {
                     Text(label)
-                        .foregroundStyle(TranscriberTheme.listAsh)
+                        .foregroundStyle(TranscriberTheme.textLabel)
                         .frame(width: PersonVoiceDetailMetrics.dateColumnWidth, alignment: .leading)
                     Text(value)
                         .foregroundStyle(TranscriberTheme.textSecondary)
@@ -93,7 +93,7 @@ struct ForgetAllVoicesButton: View {
 private enum PersonVoiceDetailMetrics {
     static var dateColumnWidth: CGFloat { rem(80) }
     static var paneHorizontalInset: CGFloat { rem(18) }
-    static var factLabelSpacing: CGFloat { rem(10) }
+    static var factLabelSpacing: CGFloat { rem(TranscriberStep.space10) }
     static var factsVerticalInset: CGFloat { rem(13) }
 }
 

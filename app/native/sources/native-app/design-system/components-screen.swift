@@ -105,6 +105,18 @@ struct ComponentsScreen: View {
                 TranscriberBadge(text: "Ready", tone: .success)
                 TranscriberBadge(text: "Needs review", tone: .warning)
             }
+            sampleRow("Check box") {
+                Toggle("Sounds good", isOn: .constant(true)).toggleStyle(ZoomedCheckboxStyle(showsLabel: true))
+                Toggle("Sounds good", isOn: .constant(false)).toggleStyle(ZoomedCheckboxStyle(showsLabel: true))
+            }
+            sampleRow("Trigger chrome") {
+                Text("All meetings").font(TranscriberTheme.captionMedium()).foregroundStyle(TranscriberTheme.textPrimary)
+                    .transcriberTriggerChrome(.chip)
+                Text("Word").font(TranscriberTheme.captionMedium()).foregroundStyle(TranscriberTheme.textPrimary)
+                    .transcriberTriggerChrome(.field)
+                Text("Sort by").font(TranscriberTheme.captionMedium()).foregroundStyle(TranscriberTheme.textPrimary)
+                    .transcriberTriggerChrome(.bare)
+            }
             sampleRow("Fields") {
                 TextField("", text: .constant("Quillet"))
                     .textFieldStyle(.plain)
@@ -180,6 +192,45 @@ struct ComponentsScreen: View {
                                                .init(id: "folded", label: "Folded", offset: -82)],
                                        selection: 0, accessibilityLabel: "Fixture pane height")
                     .frame(width: rem(240))
+            }
+            sampleRow("Panel width divider") {
+                HStack(spacing: 0) {
+                    Text("Fixture panel")
+                        .font(TranscriberTheme.callout())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .frame(width: rem(160), alignment: .leading)
+                    TranscriberPanelWidthDivider(value: rem(160), minimum: rem(120), maximum: rem(320),
+                                                 standard: rem(160), label: "Fixture panel width")
+                    .frame(height: rem(120))
+                    Text("Fixture page")
+                        .font(TranscriberTheme.callout())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                }
+                .frame(height: rem(120))
+            }
+            sampleRow("Progress bar") {
+                TranscriberProgressBar(fraction: 0.4, label: "Download")
+                    .frame(width: rem(240))
+            }
+            sampleRow("Skeleton rows") {
+                TranscriberSkeletonRows(count: 2, height: .single)
+                    .frame(width: rem(360))
+            }
+            sampleRow("Starting bar") {
+                TranscriberStartingBar(message: "Waiting for the microphone to start.", onCancel: {})
+                    .frame(width: rem(520))
+            }
+            sampleRow("Selectable card") {
+                Button {} label: {
+                    Text("Parakeet Unified").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textPrimary)
+                        .padding(.horizontal, rem(12)).padding(.vertical, rem(10))
+                }
+                .buttonStyle(TranscriberSelectableCardStyle(isSelected: true))
+                Button {} label: {
+                    Text("WhisperKit").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textPrimary)
+                        .padding(.horizontal, rem(12)).padding(.vertical, rem(10))
+                }
+                .buttonStyle(TranscriberSelectableCardStyle(isSelected: false))
             }
             sampleRow("Setup checklist row") {
                 VStack(alignment: .leading, spacing: 0) {

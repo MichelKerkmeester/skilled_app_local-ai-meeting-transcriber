@@ -66,5 +66,7 @@ _memory:
 
 **Closeable:** No
 
-Nothing is built. All criteria are open.
+Built and compiled beside the page builds, with pictures at least and most widths. No criterion
+rests on a test run yet, so all stay Unmet. The full test run and the performance budget run
+once on the joined version, and the operator drags panels in the installed app after that.
 <!-- /ANCHOR:closure -->

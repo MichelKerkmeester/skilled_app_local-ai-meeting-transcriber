@@ -109,6 +109,23 @@ struct MeetingPlaybackModelTests {
         #expect(!model.isPlaying)
     }
 
+    @Test("stop silences the sound and keeps the loaded file ready to play again")
+    func stopSilencesAndKeepsLoadedFile() throws {
+        let file = try SilentRecording.write(seconds: 1)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let model = MeetingPlaybackModel()
+        try model.load(url: file)
+        model.toggle()
+        #expect(model.isPlaying)
+        model.stop()
+        #expect(!model.isPlaying)
+        #expect(model.isLoaded)
+        #expect(model.loadedPath == file.path)
+        model.toggle()
+        #expect(model.isPlaying)
+        model.stop()
+    }
+
     @Test("reaching the end stops the player and rewinds it, and play at the end starts over")
     func endOfRecordingRewinds() async throws {
         let file = try SilentRecording.write(seconds: 0.3)

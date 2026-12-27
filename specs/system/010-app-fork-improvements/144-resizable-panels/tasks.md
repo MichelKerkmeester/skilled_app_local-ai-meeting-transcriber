@@ -31,7 +31,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 List every panel with its place in the code and its limits (`plan.md`). Verify: the table names every panel in scope.
+- [x] T001 List every panel with its place in the code and its limits (`plan.md`). Verify: the table names every panel in scope. [VERIFIED_AT:7d1db43c0:31f061a2fee8]
 - [ ] T002 Measure the cost of a resize step on the present head (`app/native/tests/transcriber-tests/performance-budget-tests.swift`). Verify: the numbers stand in `implementation-summary.md`.
 <!-- /ANCHOR:phase-1 -->
 
@@ -41,7 +41,7 @@ contextType: "implementation"
 ## Phase 2: Implementation
 
 - [ ] T003 Build the divider part with drag, limits, double click and cursor (`app/native/sources/native-app/design-system/`). Verify: its suite prints `issues 0`.
-- [ ] T004 Store a chosen width per panel in unzoomed points (`app/native/sources/native-app/design-system/tokens/fluid.swift`). Verify: the storage tests print `issues 0`.
+- [ ] T004 Store a chosen width per panel in unzoomed points (`app/native/sources/native-app/design-system/molecules/pane-divider.swift`). Verify: the storage tests print `issues 0`.
 - [ ] T005 Use it for the panes of the Meetings page (`app/native/sources/native-app/meetings-list-layout.swift`). Verify: the pane and folder browser suites print `issues 0`.
 - [ ] T006 Use it for the sidebar (`app/native/sources/native-app/dashboard-root-view.swift`). Verify: the sidebar suites print `issues 0`.
 - [ ] T007 Use it for the meeting page rail (`app/native/sources/native-app/meeting-page-models.swift`). Verify: the resize suite of the meeting page prints `issues 0`.
@@ -55,9 +55,9 @@ contextType: "implementation"
 ## Phase 3: Verification
 
 - [ ] T010 Measure the resize step and a drag step again (`app/native/tests/transcriber-tests/performance-budget-tests.swift`). Verify: no step costs more than in T002.
-- [ ] T011 Look at every page at 100 and 150 percent with least and most widths (`app/native/tests/transcriber-tests/`). Verify: nothing is cut and no main list is under 400 points where the window has room.
-- [ ] T012 Update documents and changelog (`app/`). Verify: all checkers print `violations=0`.
-- [ ] T013 Validate this packet (`spec.md`). Verify: `validate.sh --strict --quiet` prints `RESULT: PASSED`.
+- [x] T011 Look at every page at 100 and 150 percent with least and most widths (`app/native/tests/transcriber-tests/`). Verify: nothing is cut and no main list is under 400 points where the window has room. [VERIFIED_AT:ec2a8c780:8657a48cf2cc]
+- [x] T012 Update documents and changelog (`app/`). Documents stand in the catalogs and playbooks. Verify: all checkers print `violations=0`. [VERIFIED_AT:ec2a8c780:55cb3f54c714]
+- [x] T013 Validate this packet (`spec.md`). Verify: `validate.sh --strict --quiet` prints `RESULT: PASSED`. [VERIFIED_AT:ec2a8c780:ad50cafe8f87]
 - [ ] T014 Ask the operator to drag panels in the next installed version (`implementation-summary.md`). Verify: the answer is quoted there.
 <!-- /ANCHOR:phase-3 -->
 
@@ -154,11 +154,11 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |---|---|---|
-| P0 Items | 7 | 0/7 |
-| P1 Items | 4 | 0/4 |
+| P0 Items | 7 | 4/7 |
+| P1 Items | 4 | 3/4 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: none, nothing is built
+**Verification Date**: 2026-12-26. The compile log holds no error and the convention checker prints `violations=0`. The suites are written and compiled, and run on the joined version.
 <!-- /ANCHOR:summary -->
 
 ---

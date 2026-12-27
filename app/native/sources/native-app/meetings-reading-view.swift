@@ -114,6 +114,7 @@ struct MeetingsReadingArea: View {
                 }
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                     titleText(wholeLine: false)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     factsText
                     HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
                         faces

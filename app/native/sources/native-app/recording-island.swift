@@ -34,9 +34,9 @@ enum RecordingIslandLayout {
     /// The space between the word of a pause and the clock that stands beside it.
     static let clockGap = TranscriberTheme.fixed.spacing6
     static let iconSize = TranscriberTheme.fixed.glyphMedium
-    static let lineSize: CGFloat = 12
-    static let titleSize: CGFloat = 11
-    static let statusSize: CGFloat = 11
+    static let lineSize: CGFloat = TranscriberStep.text12
+    static let titleSize: CGFloat = TranscriberStep.text11
+    static let statusSize: CGFloat = TranscriberStep.text11
     static let barCount = 9
     static let barWidth = TranscriberTheme.fixed.spacing2
     static let barSpacing = TranscriberTheme.fixed.spacing3

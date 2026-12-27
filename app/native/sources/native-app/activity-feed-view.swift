@@ -123,7 +123,7 @@ struct ActivityFeedView: View {
             pathBar
             searchRow
                 .transcriberPinnedPageColumn(maxWidth: TranscriberPageGrid.wideColumn, gutter: 0)
-            headerLine.zIndex(1)
+            headerLine.zIndex(TranscriberLayer.raised.zIndex)
             if searchPending && !keepsSearchRows {
                 ActivityLoadingView(label: "Searching activity")
             } else if state.groups.isEmpty {
@@ -308,7 +308,7 @@ struct ActivityFeedView: View {
                     }
                 }
             }
-            .frame(minHeight: TranscriberTheme.compactControlHeight).zIndex(1)
+            .frame(minHeight: TranscriberTheme.compactControlHeight).zIndex(TranscriberLayer.raised.zIndex)
             if appState.privateMode {
                 TranscriberPrivacyNote()
             }

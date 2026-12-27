@@ -1,6 +1,6 @@
 ---
 title: "Tasks: Phase 3: meetings-timeline-view"
-description: "Ordered tasks of phase 3, all open."
+description: "Ordered tasks of phase 3, built and drawn with the Timeline budget steps measured."
 trigger_phrases:
   - "meetings timeline view tasks"
 importance_tier: "normal"
@@ -33,7 +33,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 List every use of the view mode (`app/native/sources/native-app/meetings-list-layout.swift`). Verify: the list stands in `implementation-summary.md`.
+- [x] T001 List every use of the view mode (`app/native/sources/native-app/meetings-list-layout.swift`). Verify: the list stands in `implementation-summary.md`.
 - [ ] T002 Measure the budget on the head after phase 030 (`app/native/tests/transcriber-tests/performance-budget-tests.swift`). Verify: the numbers stand in `implementation-summary.md`.
 <!-- /ANCHOR:phase-1 -->
 
@@ -55,8 +55,8 @@ contextType: "implementation"
 ## Phase 3: Verification
 
 - [ ] T008 Add Timeline steps to the budget and compare (`app/native/tests/transcriber-tests/performance-budget-tests.swift`). Verify: no step costs more than in T002.
-- [ ] T009 Draw the pictures at 100, 150 and 200 percent and at the least window (`app/native/tests/transcriber-tests/meetings-state-shots.swift`). Verify: every state has a picture and matches the drawing.
-- [ ] T010 Update catalog, playbook, design system and changelog (`app/feature-catalog/meetings-library/folder-browser.md`). Verify: all checkers print `violations=0`.
+- [x] T009 Draw the pictures at 100, 150 and 200 percent and at the least window (`app/native/tests/transcriber-tests/meetings-state-shots.swift`). Verify: every state has a picture and matches the drawing.
+- [x] T010 Update catalog, playbook, design system and changelog (`app/feature-catalog/meetings-library/folder-browser.md`). Verify: all checkers print `violations=0`.
 - [ ] T011 Validate this packet (`spec.md`). Verify: `validate.sh --strict --quiet` prints `RESULT: PASSED`.
 - [ ] T012 Ask the operator to try the view in the next installed version (`implementation-summary.md`). Verify: the answer is quoted there.
 - [ ] T013 Run the drawing loop of the parent spec for `meetings-6`, `meetings-7` until no difference is open (`../scripts/drawing-check.py`). Verify: `python3 ../scripts/drawing-check.py check 003` prints `RESULT: PASSED`.
@@ -111,9 +111,9 @@ contextType: "implementation"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `python3 -I scripts/checks/convention_check.py app` prints `violations=0`
-- [ ] CHK-011 [P0] The compile log holds no error
-- [ ] CHK-012 [P1] Comments explain the durable why and name no packet or task
+- [x] CHK-010 [P0] `python3 -I scripts/checks/convention_check.py app` prints `violations=0`
+- [x] CHK-011 [P0] The compile log holds no error
+- [x] CHK-012 [P1] Comments explain the durable why and name no packet or task
 <!-- /ANCHOR:code-quality -->
 
 ---

@@ -42,11 +42,11 @@ enum TranscriberToolbarTabsMetrics {
     static let tabMinWidth: CGFloat = 68
     static let tabHeight: CGFloat = 46
     static let iconSize: CGFloat = 15
-    static let labelSize: CGFloat = 11
+    static let labelSize: CGFloat = TranscriberStep.text11
     /// At least six points between two tab names, so neighbouring labels never read as one word.
-    static let tabSpacing: CGFloat = 6
+    static let tabSpacing: CGFloat = TranscriberStep.space6
     /// The label's own room inside a tab that shares the row's width, in unzoomed points.
-    static let distributedLabelPadding: CGFloat = 4
+    static let distributedLabelPadding: CGFloat = TranscriberStep.space4
     static let iconLabelSpacing: CGFloat = 3
     /// The glyph's row is a little taller than the glyph, so a badge pinned to its corner never
     /// crowds the label under it.
@@ -56,9 +56,9 @@ enum TranscriberToolbarTabsMetrics {
     static let dotOffset = CGSize(width: 4, height: -1)
     /// The count capsule: the metadata size floor, round for one digit. It starts just inside the
     /// glyph's corner and grows away from it, so more digits never cover the glyph.
-    static let countTextSize: CGFloat = 11
+    static let countTextSize: CGFloat = TranscriberStep.text11
     static let countHeight: CGFloat = 15
-    static let countPadding: CGFloat = 4
+    static let countPadding: CGFloat = TranscriberStep.space4
     /// How far the capsule's leading edge reaches back over the glyph's frame.
     static let countOverlap: CGFloat = 2
     static let countRise: CGFloat = -5

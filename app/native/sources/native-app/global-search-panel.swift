@@ -738,7 +738,8 @@ struct GlobalSearchPanel: View {
                 let updated = try? await controller.globalSearchWorker.changeToken()
                 let retryPartial = !model.unavailableKinds.isEmpty && Date() >= partialRetryAt
                 guard updated == nil || updated != revision || retryPartial else { continue }
-                // A meeting renamed, moved or deleted while the panel is open reads as it is now.
+                // A meeting renamed, moved or deleted while the panel is open reads under
+                // its current name and place, so the open panel refreshes.
                 if updated != revision { recentsVersion += 1 }
                 revision = updated
                 partialRetryAt = Date().addingTimeInterval(30)
@@ -1522,7 +1523,7 @@ struct GlobalSearchOverlay: View {
                             .transcriberTopHighlight(radius: TranscriberTheme.cornerPanel)
                             .overlay {
                                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel)
-                                    .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
+                                    .strokeBorder(TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
                                     .allowsHitTesting(false)
                             }
                             .transcriberElevation(.spotlight)

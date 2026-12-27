@@ -588,15 +588,16 @@ struct ChatPageLayoutTests {
         #expect(ChatPageScopeLogic.cardSubline(earlier, now: day).hasPrefix(TranscriberDateFormatting.listDate(earlier.startDate)))
     }
 
-    @Test("a citation mark draws its number without brackets and reads as its source")
+    @Test("a citation mark draws its number without brackets, padded by its plate, and reads only that number")
     func pillMarkNumber() {
         let attributed = MeetingChatView.attributedAnswer("Ship Friday [[S2]] now", citations: [citation("S1", meetingID: 1), citation("S2", meetingID: 2)])
         let marked = MeetingChatAnswerView.pillMarks(attributed, selectedKey: "S2")
         #expect(!String(marked.characters).contains("[2]"))
+        #expect(String(marked.characters).contains(" 2 "))
         let linkRuns = marked.runs.filter { $0.link != nil }
         #expect(linkRuns.count == 1)
         if let run = linkRuns.first {
-            #expect(String(marked[run.range].characters) == " 2 ")
+            #expect(String(marked[run.range].characters) == "2")
         }
         #expect(MeetingChatAnswerView.markNumber(in: "[12]") == "12")
         #expect(MeetingChatAnswerView.markNumber(in: "12") == "12")
@@ -644,7 +645,7 @@ struct ChatPageLayoutTests {
 
     @Test("the recording glyph draws its outline at 26 by 32 with five bars")
     func recordingGlyphDrawn() throws {
-        let host = ChatDrawnHost(AnyView(ChatRecordingFileGlyph().background(Color.white)), width: 90, height: 90)
+        let host = ChatDrawnHost(AnyView(ChatRecordingFileGlyph().background(Color.black)), width: 90, height: 90)
         defer { host.close() }
         host.draw()
         let bitmap = try #require(host.bitmap())
@@ -652,17 +653,19 @@ struct ChatPageLayoutTests {
         var minX = Int.max, maxX = 0, minY = Int.max, maxY = 0
         var middleRowRuns = 0
         var inRun = false
+        // The host stands in the dark appearance, so the glyph ink is the light secondary
+        // ink: it stands out from the black ground, not from white.
         let isInk: (Int, Int) -> Bool = { x, y in
             guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { return false }
-            return color.redComponent + color.greenComponent + color.blueComponent < 2.2
+            return color.redComponent + color.greenComponent + color.blueComponent > 1.0
         }
         for y in 0..<bitmap.pixelsHigh {
             for x in 0..<bitmap.pixelsWide where isInk(x, y) {
                 minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y)
             }
         }
-        #expect(maxX - minX + 1 >= Int(24 * factor))
-        #expect(maxY - minY + 1 >= Int(30 * factor))
+        #expect(maxX - minX + 1 >= Int(24 * factor), "ink width \(maxX - minX + 1) factor \(factor) bitmap \(bitmap.pixelsWide)x\(bitmap.pixelsHigh)")
+        #expect(maxY - minY + 1 >= Int(30 * factor), "ink height \(maxY - minY + 1)")
         let middleY = (minY + maxY) / 2
         for x in 0..<bitmap.pixelsWide {
             if isInk(x, middleY) {
@@ -709,43 +712,49 @@ struct ChatPageLayoutTests {
     }
 
     @Test("the scope row stands on one line from the chips to the count")
-    func scopeRowDrawn() throws {
+    @MainActor
+    func scopeRowDrawn() async throws {
         let chips = [
             ChatPageScopeLogic.Chip(kind: .folder(5), title: "Client projects"),
             ChatPageScopeLogic.Chip(kind: .dateRange, title: "Last 30 days"),
         ]
-        let host = ChatDrawnHost(AnyView(
+        // The shared rendered probe, not the bitmap host: the count is a plain text, and
+        // only the rendered probe exposes plain texts in its accessibility tree.
+        let probe = RenderedViewProbe(
             ChatScopeChipsView(chips: chips, countLabel: "6 meetings", onRemove: { _ in }, onPlus: {})
-                .background(Color.black)
-        ), width: 560, height: 80)
-        defer { host.close() }
-        host.draw()
-        func node(_ label: String) -> ChatDrawnNode? { host.nodes.first { $0.label == label } }
+                .background(Color.black),
+            width: 560, height: 80)
+        defer { probe.close() }
+        await probe.settle()
+        func node(_ label: String) -> RenderedAccessibilityNode? { probe.node(label: label) }
         let first = try #require(node("Remove Client projects"))
         let plus = try #require(node("Choose meetings…"))
-        let count = try #require(node("6 meetings"))
-        #expect(abs(count.frame.minY - first.frame.minY) <= 2)
-        #expect(abs(plus.frame.minY - first.frame.minY) <= 2)
+        // The count text carries its words as its value, so it is found by containing.
+        let count = try #require(probe.node(containing: "6 meetings"), "scope labels: \(probe.strings)")
+        #expect(abs(count.frame.midY - first.frame.midY) <= 2)
+        #expect(abs(plus.frame.midY - first.frame.midY) <= 2)
         #expect(plus.frame.minX >= first.frame.maxX - 2)
         #expect(count.frame.minX >= plus.frame.maxX - 2)
         #expect(plus.frame.width <= 30)
     }
 
     @Test("the question stands on one line at the column width less the mark room")
+    @MainActor
     func questionOneLine() async throws {
-        let host = ChatDrawnHost(AnyView(
+        // The shared rendered probe: it settles the view until its container width lands,
+        // which the one-draw bitmap host never exposed.
+        let probe = RenderedViewProbe(
             ChatMessageView(role: .user, headerName: "You", headerTime: "13:34",
                             userPillWidthCap: { width in width - rem(TranscriberAvatarSize.face.side) - TranscriberTheme.spacing12 }) {
                 Text("What did we decide about the export path?")
                     .font(TranscriberTheme.callout())
             }
-            .background(Color.black)
-        ), width: 359, height: 140)
-        defer { host.close() }
-        host.draw()
-        try await Task.sleep(for: .milliseconds(80))
-        host.draw()
-        let question = try #require(host.nodes.first { $0.label == "What did we decide about the export path?" })
+            .background(Color.black),
+            width: 359, height: 140)
+        defer { probe.close() }
+        await probe.settle()
+        let question = try #require(probe.node(containing: "What did we decide about the export path?"),
+                                    "question labels: \(probe.strings)")
         #expect(question.frame.height <= 24, "the question took \(question.frame.height) points, more than one line")
     }
 
@@ -760,17 +769,35 @@ struct ChatPageLayoutTests {
         ), width: 430, height: 90)
         defer { host.close() }
         host.draw()
+        // The button is one accessibility element: its spoken name carries the word, and
+        // no separate word element stands inside it. The plate is measured instead by
+        // its frame against the width its contents take, and by its bright fill.
         let button = try #require(host.nodes.first { ($0.label ?? "").contains("Stop answer") })
-        let word = try #require(host.nodes.first { $0.label == "Stop" })
-        #expect(word.frame.minX >= button.frame.minX - 1)
-        #expect(word.frame.maxX <= button.frame.maxX + 1)
-        #expect(word.frame.minY >= button.frame.minY - 1)
-        #expect(word.frame.maxY <= button.frame.maxY + 1)
+        #expect(button.label == ChatPopoverCopy.stopLabel)
+        let factor = TranscriberTheme.zoom.factor
+        let stopFont = NSFont.systemFont(ofSize: 12 * factor, weight: .medium)
+        let stopWidth = ("Stop" as NSString).size(withAttributes: [.font: stopFont]).width
+        let contentWidth = TranscriberTheme.glyphSmall + TranscriberTheme.spacing6
+            + stopWidth + 2 * TranscriberTheme.spacing8
+        #expect(button.frame.width >= contentWidth - 1 && button.frame.width <= contentWidth + 4 * factor,
+                "plate width \(button.frame.width) for contents \(contentWidth)")
         #expect(button.frame.width > 44)
+        #expect(button.frame.height >= ChatPopoverMetrics.live.sendButtonSize - 1,
+                "plate height \(button.frame.height)")
+        let bitmap = try #require(host.bitmap())
+        var bright = 0
+        for y in 0..<bitmap.pixelsHigh {
+            for x in 0..<bitmap.pixelsWide {
+                guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { continue }
+                if color.redComponent + color.greenComponent + color.blueComponent > 2.4 { bright += 1 }
+            }
+        }
+        #expect(bright > 400, "bright plate pixels \(bright)")
     }
 
     @Test("the pane lists the meetings read while answering, checked, with its sentence")
-    func pendingPaneDrawn() throws {
+    @MainActor
+    func pendingPaneDrawn() async throws {
         let (coordinator, url) = try coordinatorFixture()
         defer { try? FileManager.default.removeItem(at: url) }
         func drawnCitation(_ key: String, _ id: Int64, _ title: String, _ stamp: String) -> MeetingChatCitation {
@@ -783,24 +810,27 @@ struct ChatPageLayoutTests {
             drawnCitation("S2", 2, "Brennix Labs onboarding", "00:12:07"),
             drawnCitation("S3", 3, "Fen-Karu launch retro", "00:18:40"),
         ]
-        let host = ChatDrawnHost(AnyView(
+        // The shared rendered probe: the pending sentence is a plain text, which only
+        // that probe exposes in this harness.
+        let probe = RenderedViewProbe(
             ChatSourcePane(citations: citations,
                            selectedKey: Binding(get: { nil }, set: { _ in }),
                            choices: [], meeting: { _ in nil }, coordinator: coordinator,
                            onOpen: { _ in },
                            pendingNote: "Source numbers appear when the answer is ready.",
                            showsPendingChecks: true)
-                .background(Color.black)
-        ), width: 304, height: 520)
-        defer { host.close() }
-        host.draw()
-        let labels = host.nodes.compactMap(\.label)
+                .background(Color.black),
+            width: 304, height: 520)
+        defer { probe.close() }
+        await probe.settle()
+        let labels = probe.strings
         #expect(labels.contains { $0.contains("Zorvane quarterly planning") })
         #expect(labels.contains { $0.contains("Brennix Labs onboarding") })
         #expect(labels.contains { $0.contains("Fen-Karu launch retro") })
-        #expect(labels.contains { $0.contains("Source numbers appear when the answer is ready.") })
+        #expect(labels.contains { $0.contains("Source numbers appear when the answer is ready.") },
+                "pending labels: \(labels)")
         #expect(!labels.contains { $0.contains("Source 1") })
-        let cardFrames = host.nodes.filter { ($0.label ?? "").contains(" quarterly planning") || ($0.label ?? "").contains("Labs onboarding") || ($0.label ?? "").contains("launch retro") }.map(\.frame)
+        let cardFrames = probe.nodes.filter { ($0.label ?? "").contains(" quarterly planning") || ($0.label ?? "").contains("Labs onboarding") || ($0.label ?? "").contains("launch retro") }.map(\.frame)
         #expect(cardFrames.count >= 3)
     }
 

@@ -203,6 +203,21 @@ struct TemplateBlockEditorTests {
         #expect(TemplateBlocksLogic.wrappedLineCount(text: "Use the client words.\n\n", width: 300, factor: 1) == 1)
         #expect(TemplateBlocksLogic.withoutTrailingBlankLines("Use the client words.\n\n") == "Use the client words.")
         #expect(TemplateBlocksLogic.withoutTrailingBlankLines("One.\n\nTwo.\n") == "One.\n\nTwo.")
+        // The shown text leaves the trailing breaks off, and a write puts the same breaks
+        // back, so the stored text keeps them while the box holds the shown lines alone.
+        #expect(TemplateBlocksLogic.withoutTrailingBreaks("Use the client words.\n\n") == "Use the client words.")
+        #expect(TemplateBlocksLogic.trailingBreakRun(of: "Use the client words.\r\n\r\n") == "\r\n\r\n")
+        #expect(TemplateBlocksLogic.trailingBreakCount(in: "Use the client words.\n\n") == 2)
+        // Break sequences count a CRLF pair as one break, and the box grows by the
+        // breaks a person typed at the end of the shown text.
+        #expect(TemplateBlocksLogic.trailingBreakSequenceCount(in: "words\r\n\r\n") == 2)
+        #expect(TemplateBlocksLogic.trailingBreakSequenceCount(in: "words\n\n") == 2)
+        #expect(TemplateBlocksLogic.trailingBreakSequenceCount(in: "words\r") == 1)
+        #expect(TemplateBlocksLogic.trailingBreakSequenceCount(in: "words") == 0)
+        #expect(TemplateBlocksLogic.editorBodyHeight(
+            text: "words", width: 300, factor: 1, trailingBreaks: 2) == 60)
+        // A line of spaces at the end stands in the text view, so it counts as a line.
+        #expect(TemplateBlocksLogic.wrappedLineCount(text: "Use the client words.\n  ", width: 300, factor: 1) == 2)
         // A line typed or wrapped adds exactly one line allowance, at every zoom.
         #expect(TemplateBlocksLogic.wrappedLineCount(text: "One.\nTwo.", width: 300, factor: 1) == 2)
         #expect(TemplateBlocksLogic.editorBodyHeight(text: "One.\nTwo.", width: 300, factor: 1) == 40)
@@ -281,7 +296,10 @@ struct TemplateBlockEditorTests {
         defer { probe.close() }
         await probe.settle()
         let heading = try #require(probe.node(label: "Heading"))
-        let instructions = try #require(probe.node(label: "Instructions, for the whole note"))
+        let instructions = try #require(probe.nodes.first { node in
+            let text = node.label ?? node.value ?? ""
+            return text.hasPrefix("Instructions") && text.contains("whole note")
+        })
         guard let cardEditor = textEditors(in: probe.window.contentView)
             .first(where: { $0.string.contains("client words") }),
               let wholeEditor = textEditors(in: probe.window.contentView)
@@ -319,6 +337,483 @@ struct TemplateBlockEditorTests {
         } else { Issue.record("The card editor laid out its first line after typing") }
     }
 
+    @Test("every card editor stands as high as its box at every width, after a resize and edits")
+    @MainActor
+    func cardEditorsStandAsHighAsTheirBoxes() async throws {
+        let structured = "# {{title}}\n\nDate: {{date}}\nAttendees: {{attendees}}\n\n"
+            + "## Summary\n{{summary}}\n\n## Action items\n{{action_items}}\n\n## Decisions\n{{decisions}}\n"
+        let clientCall = "## Needs\n- Use the client words to describe each request.\n\n"
+            + "## Answers\n- Name the person who gave each answer.\n\n"
+            + "## Next steps\n- [ ] Give each task an owner and a due date. Use the date that was said in the call.\n"
+        let templates = [
+            (structured, "Summarize the meeting using the structured skeleton below."),
+            (clientCall, "Use short sentences. Name each speaker."),
+        ]
+        for (source, prompt) in templates {
+            for width in [400.0, 700.0, 900.0] {
+                let holder = TemplateBlockEditorHeightProbeState(source: source, prompt: prompt, width: width)
+                let probe = RenderedViewProbe(
+                    TemplateBlockCardsColumnProbe(holder: holder).frame(width: 1000, height: 1100),
+                    width: 1000, height: 1100)
+                await probe.settle(12, milliseconds: 25)
+                expectEditorsFitBoxes(in: probe.window.contentView)
+                probe.close()
+            }
+        }
+        // One standing column through a resize, a caret at the end of a card, a wheel turn
+        // over the card and a line typed and deleted at its end.
+        let holder = TemplateBlockEditorHeightProbeState(
+            source: structured,
+            prompt: "Summarize the meeting using the structured skeleton below.", width: 400)
+        let probe = RenderedViewProbe(
+            TemplateBlockCardsColumnProbe(holder: holder).frame(width: 1000, height: 1100),
+            width: 1000, height: 1100)
+        defer { probe.close() }
+        await probe.settle(12, milliseconds: 25)
+        expectEditorsFitBoxes(in: probe.window.contentView)
+        holder.width = 900
+        await probe.settle(12, milliseconds: 25)
+        expectEditorsFitBoxes(in: probe.window.contentView)
+        holder.width = 700
+        await probe.settle(12, milliseconds: 25)
+        expectEditorsFitBoxes(in: probe.window.contentView)
+        guard let summary = textEditors(in: probe.window.contentView)
+            .first(where: { $0.string.contains("summary") }),
+              let scroll = summary.enclosingScrollView else {
+            Issue.record("The summary editor and its box stand in the column")
+            return
+        }
+        #expect(probe.window.makeFirstResponder(summary))
+        summary.setSelectedRange(NSRange(location: (summary.string as NSString).length, length: 0))
+        await probe.settle()
+        // The caret at the end of the shown text stands on its last line, whole inside
+        // the box, and the box has not scrolled itself to put it there.
+        if let manager = summary.layoutManager {
+            var lastLine: CGRect = .zero
+            manager.enumerateLineFragments(
+                forGlyphRange: NSRange(location: 0, length: (summary.string as NSString).length)
+            ) { rect, _, _, _, stop in
+                lastLine = rect
+                stop.pointee = false
+            }
+            let caretLineEnd = lastLine.maxY + summary.textContainerInset.height
+            #expect(caretLineEnd <= scroll.frame.height + 1,
+                    "the last line stands in its box at \(caretLineEnd) against \(scroll.frame.height)")
+        } else { Issue.record("The summary editor laid out its lines") }
+        #expect(abs(scroll.contentView.bounds.origin.y) <= 0.5)
+        // A wheel turn over the card leaves the card where it stands.
+        let wheel = try #require(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2,
+                                         wheel1: 0, wheel2: -40, wheel3: 0))
+        scroll.scrollWheel(with: try #require(NSEvent(cgEvent: wheel)))
+        await probe.settle(4, milliseconds: 10)
+        #expect(abs(scroll.contentView.bounds.origin.y) <= 0.5,
+                "a wheel turn over the card moved the card by \(scroll.contentView.bounds.origin.y)")
+        expectEditorsFitBoxes(in: probe.window.contentView)
+        // A line typed at the end stands in the box, and the stored block keeps the breaks
+        // it ends with. Deleting the line gives the stored block back whole.
+        summary.setSelectedRange(NSRange(location: (summary.string as NSString).length, length: 0))
+        summary.insertText("\nAdded line.", replacementRange: summary.selectedRange())
+        await probe.settle(12, milliseconds: 25)
+        expectEditorsFitBoxes(in: probe.window.contentView)
+        #expect(holder.source.contains("Added line.\n\n## Action items"))
+        let end = (summary.string as NSString).length
+        summary.insertText("", replacementRange: NSRange(location: max(0, end - 12), length: min(12, end)))
+        await probe.settle(12, milliseconds: 25)
+        expectEditorsFitBoxes(in: probe.window.contentView)
+        #expect(holder.source.contains("{{summary}}\n\n## Action items"))
+    }
+
+    @Test("return at the end of a card starts a new line for the next word")
+    @MainActor
+    func returnAtEndOfCardStartsNewLine() async throws {
+        let initial = "# Title words\n\nDate line words\n\n## Summary\nsummary words here\n\n"
+            + "## Action items\n{{action_items}}\n"
+        let holder = TemplateBlockEditorHeightProbeState(
+            source: initial, prompt: "Use short sentences. Name each speaker.", width: 700)
+        let probe = RenderedViewProbe(
+            TemplateBlockCardsColumnProbe(holder: holder).frame(width: 1000, height: 1100),
+            width: 1000, height: 1100)
+        defer { probe.close() }
+        await probe.settle(10, milliseconds: 20)
+        let summary = try #require(cardEditor(
+            label: "Summary text", containing: "summary words here", in: probe.window.contentView))
+        await focusEnd(of: summary, probe: probe)
+        let plainBox = boxHeight(of: summary)
+        pressReturn(in: summary)
+        await probe.settle(10, milliseconds: 20)
+        // The new line stands in the editor while the keyboard is in the card.
+        #expect(summary.string == "summary words here\n")
+        #expect(summary.selectedRange().location == (summary.string as NSString).length)
+        #expect(abs(boxHeight(of: summary) - (plainBox + 20)) <= 1.5,
+                "the box grew by one line to \(boxHeight(of: summary)) from \(plainBox)")
+        #expect(holder.source == initial)
+        expectEditorsFitBoxes(in: probe.window.contentView)
+        await typeWord("next", in: summary, probe: probe)
+        #expect(summary.string == "summary words here\nnext")
+        #expect(holder.source.contains("summary words here\nnext\n\n## Action items"))
+        #expect(abs(boxHeight(of: summary) - (plainBox + 20)) <= 1.5)
+        expectEditorsFitBoxes(in: probe.window.contentView)
+        await undoUntil(summary, reaches: "summary words here", probe: probe)
+        #expect(summary.string == "summary words here")
+        #expect(holder.source == initial)
+    }
+
+    @Test("return at the end of the top card and the whole note starts a new line")
+    @MainActor
+    func returnAtEndOfTopAndWholeNoteStartsNewLine() async throws {
+        let initial = "# Title words\n\nDate line words\n\n## Summary\nsummary words here\n\n"
+            + "## Action items\n{{action_items}}\n"
+        let initialPrompt = "Use short sentences. Name each speaker."
+        let holder = TemplateBlockEditorHeightProbeState(
+            source: initial, prompt: initialPrompt, width: 700)
+        let probe = RenderedViewProbe(
+            TemplateBlockCardsColumnProbe(holder: holder).frame(width: 1000, height: 1100),
+            width: 1000, height: 1100)
+        defer { probe.close() }
+        await probe.settle(10, milliseconds: 20)
+        let top = try #require(cardEditor(
+            label: "Top of the note", containing: "Date line words", in: probe.window.contentView))
+        let topCore = "# Title words\n\nDate line words"
+        await focusEnd(of: top, probe: probe)
+        let topBox = boxHeight(of: top)
+        pressReturn(in: top)
+        await probe.settle(10, milliseconds: 20)
+        #expect(top.string == topCore + "\n")
+        #expect(top.selectedRange().location == (top.string as NSString).length)
+        #expect(abs(boxHeight(of: top) - (topBox + 20)) <= 1.5,
+                "the top box grew by one line to \(boxHeight(of: top)) from \(topBox)")
+        #expect(holder.source == initial)
+        await typeWord("next", in: top, probe: probe)
+        #expect(top.string == topCore + "\nnext")
+        #expect(holder.source.contains("Date line words\nnext\n\n## Summary"))
+        #expect(abs(boxHeight(of: top) - (topBox + 20)) <= 1.5)
+        await undoUntil(top, reaches: topCore, probe: probe)
+        #expect(top.string == topCore)
+        #expect(holder.source == initial)
+        let whole = try #require(cardEditor(
+            label: "Instructions", containing: "Use short sentences", in: probe.window.contentView))
+        await focusEnd(of: whole, probe: probe)
+        let wholeBox = boxHeight(of: whole)
+        pressReturn(in: whole)
+        await probe.settle(10, milliseconds: 20)
+        #expect(whole.string == initialPrompt + "\n")
+        #expect(whole.selectedRange().location == (whole.string as NSString).length)
+        #expect(abs(boxHeight(of: whole) - (wholeBox + 20)) <= 1.5,
+                "the whole note box grew by one line to \(boxHeight(of: whole)) from \(wholeBox)")
+        #expect(holder.prompt == initialPrompt)
+        #expect(holder.source == initial)
+        await typeWord("next", in: whole, probe: probe)
+        #expect(whole.string == initialPrompt + "\nnext")
+        #expect(holder.prompt == initialPrompt + "\nnext")
+        #expect(holder.source == initial)
+        #expect(abs(boxHeight(of: whole) - (wholeBox + 20)) <= 1.5)
+        expectEditorsFitBoxes(in: probe.window.contentView)
+        await undoUntil(whole, reaches: initialPrompt, probe: probe)
+        #expect(whole.string == initialPrompt)
+        #expect(holder.prompt == initialPrompt)
+        #expect(holder.source == initial)
+    }
+
+    @Test("three returns at the end of a card keep the blank lines before the next word")
+    @MainActor
+    func returnThreeTimesKeepsBlankLines() async throws {
+        let initial = "## Summary\nsummary words here\n\n## Action items\n{{action_items}}\n"
+        let holder = TemplateBlockEditorHeightProbeState(
+            source: initial, prompt: "Use short sentences.", width: 700)
+        let probe = RenderedViewProbe(
+            TemplateBlockCardsColumnProbe(holder: holder).frame(width: 1000, height: 1100),
+            width: 1000, height: 1100)
+        defer { probe.close() }
+        await probe.settle(10, milliseconds: 20)
+        let summary = try #require(cardEditor(
+            label: "Summary text", containing: "summary words here", in: probe.window.contentView))
+        await focusEnd(of: summary, probe: probe)
+        let plainBox = boxHeight(of: summary)
+        pressReturn(in: summary)
+        await probe.settle(6, milliseconds: 15)
+        pressReturn(in: summary)
+        await probe.settle(6, milliseconds: 15)
+        pressReturn(in: summary)
+        await probe.settle(10, milliseconds: 20)
+        #expect(summary.string == "summary words here\n\n\n")
+        #expect(summary.selectedRange().location == (summary.string as NSString).length)
+        #expect(abs(boxHeight(of: summary) - (plainBox + 60)) <= 1.5,
+                "the box grew by three lines to \(boxHeight(of: summary)) from \(plainBox)")
+        #expect(holder.source == initial)
+        expectEditorsFitBoxes(in: probe.window.contentView)
+        await typeWord("next", in: summary, probe: probe)
+        #expect(summary.string == "summary words here\n\n\nnext")
+        #expect(holder.source.contains("summary words here\n\n\nnext\n\n## Action items"))
+        await undoUntil(summary, reaches: "summary words here", probe: probe)
+        #expect(summary.string == "summary words here")
+        #expect(holder.source == initial)
+    }
+
+    @Test("return and backspace at the end of a card give the stored text back")
+    @MainActor
+    func returnThenBackspaceRestoresStoredText() async throws {
+        let initial = "## Summary\nsummary words here\n\n## Action items\n{{action_items}}\n"
+        let holder = TemplateBlockEditorHeightProbeState(
+            source: initial, prompt: "Use short sentences.", width: 700)
+        let probe = RenderedViewProbe(
+            TemplateBlockCardsColumnProbe(holder: holder).frame(width: 1000, height: 1100),
+            width: 1000, height: 1100)
+        defer { probe.close() }
+        await probe.settle(10, milliseconds: 20)
+        let summary = try #require(cardEditor(
+            label: "Summary text", containing: "summary words here", in: probe.window.contentView))
+        await focusEnd(of: summary, probe: probe)
+        let plainBox = boxHeight(of: summary)
+        pressReturn(in: summary)
+        await probe.settle(10, milliseconds: 20)
+        #expect(summary.string == "summary words here\n")
+        summary.deleteBackward(nil)
+        await probe.settle(10, milliseconds: 20)
+        #expect(summary.string == "summary words here")
+        #expect(abs(boxHeight(of: summary) - plainBox) <= 1.5)
+        #expect(holder.source == initial)
+        let undo = try #require(summary.undoManager)
+        #expect(undo.canUndo)
+        undo.undo()
+        await probe.settle(10, milliseconds: 20)
+        // The return and its deletion stand in one typing step in the undo history.
+        #expect(summary.string == "summary words here")
+        #expect(holder.source == initial)
+        #expect(!undo.canUndo)
+    }
+
+    @Test("return and leaving a card drop the typed break and keep the stored text")
+    @MainActor
+    func returnThenLeavingRestoresStoredText() async throws {
+        let initial = "## Summary\nsummary words here\n\n## Action items\n{{action_items}}\n"
+        let holder = TemplateBlockEditorHeightProbeState(
+            source: initial, prompt: "Use short sentences.", width: 700)
+        let probe = RenderedViewProbe(
+            TemplateBlockCardsColumnProbe(holder: holder).frame(width: 1000, height: 1100),
+            width: 1000, height: 1100)
+        defer { probe.close() }
+        await probe.settle(10, milliseconds: 20)
+        let summary = try #require(cardEditor(
+            label: "Summary text", containing: "summary words here", in: probe.window.contentView))
+        await focusEnd(of: summary, probe: probe)
+        let plainBox = boxHeight(of: summary)
+        pressReturn(in: summary)
+        await probe.settle(10, milliseconds: 20)
+        #expect(summary.string == "summary words here\n")
+        #expect(holder.source == initial)
+        _ = probe.window.makeFirstResponder(nil)
+        await probe.settle(12, milliseconds: 25)
+        // A break with no word after it leaves the view with the keyboard.
+        #expect(summary.string == "summary words here")
+        #expect(abs(boxHeight(of: summary) - plainBox) <= 1.5)
+        #expect(holder.source == initial)
+        let undo = try #require(summary.undoManager)
+        #expect(undo.canUndo)
+        await focusEnd(of: summary, probe: probe)
+        undo.undo()
+        await probe.settle(10, milliseconds: 20)
+        #expect(summary.string == "summary words here\n")
+        #expect(holder.source == initial)
+        undo.undo()
+        await probe.settle(10, milliseconds: 20)
+        #expect(summary.string == "summary words here")
+        #expect(holder.source == initial)
+    }
+
+    @Test("return at the end of a CRLF card keeps the stored breaks in their kind")
+    @MainActor
+    func returnAtEndOfCRLFCardKeepsBreakKind() async throws {
+        let initial = "## Summary\r\nsummary words here\r\n\r\n"
+            + "## Action items\r\n{{action_items}}\r\n"
+        let holder = TemplateBlockEditorHeightProbeState(
+            source: initial, prompt: "Use short sentences.", width: 700)
+        let probe = RenderedViewProbe(
+            TemplateBlockCardsColumnProbe(holder: holder).frame(width: 1000, height: 1100),
+            width: 1000, height: 1100)
+        defer { probe.close() }
+        await probe.settle(10, milliseconds: 20)
+        let summary = try #require(cardEditor(
+            label: "Summary text", containing: "summary words here", in: probe.window.contentView))
+        await focusEnd(of: summary, probe: probe)
+        pressReturn(in: summary)
+        await probe.settle(10, milliseconds: 20)
+        #expect(summary.string == "summary words here\n")
+        #expect(holder.source == initial)
+        await typeWord("next", in: summary, probe: probe)
+        #expect(summary.string == "summary words here\nnext")
+        let expected = "## Summary\r\nsummary words here\r\nnext\r\n\r\n"
+            + "## Action items\r\n{{action_items}}\r\n"
+        #expect(holder.source == expected)
+        await undoUntil(summary, reaches: "summary words here", probe: probe)
+        #expect(summary.string == "summary words here")
+        #expect(holder.source == initial)
+    }
+
+    @Test("return in the middle of a card starts the rest on a new line")
+    @MainActor
+    func returnInMiddleStartsNewLine() async throws {
+        let initial = "## Summary\nsummary words here\n\n## Action items\n{{action_items}}\n"
+        let holder = TemplateBlockEditorHeightProbeState(
+            source: initial, prompt: "Use short sentences.", width: 700)
+        let probe = RenderedViewProbe(
+            TemplateBlockCardsColumnProbe(holder: holder).frame(width: 1000, height: 1100),
+            width: 1000, height: 1100)
+        defer { probe.close() }
+        await probe.settle(10, milliseconds: 20)
+        let summary = try #require(cardEditor(
+            label: "Summary text", containing: "summary words here", in: probe.window.contentView))
+        #expect(probe.window.makeFirstResponder(summary))
+        summary.setSelectedRange(NSRange(location: 8, length: 0))
+        await probe.settle(6, milliseconds: 15)
+        let plainBox = boxHeight(of: summary)
+        pressReturn(in: summary)
+        await probe.settle(10, milliseconds: 20)
+        #expect(summary.string == "summary \nwords here")
+        #expect(summary.selectedRange().location == 9)
+        #expect(abs(boxHeight(of: summary) - (plainBox + 20)) <= 1.5)
+        #expect(holder.source.contains("summary \nwords here\n\n## Action items"))
+        await typeWord("next", in: summary, probe: probe)
+        #expect(summary.string == "summary \nnextwords here")
+        #expect(holder.source.contains("summary \nnextwords here\n\n## Action items"))
+        await undoUntil(summary, reaches: "summary words here", probe: probe)
+        #expect(summary.string == "summary words here")
+        #expect(holder.source == initial)
+    }
+
+    @Test("marked text after a return at the end of a card survives settling and commits whole")
+    @MainActor
+    func markedTextAfterReturnCommitsWhole() async throws {
+        let initial = "## Summary\nsummary words here\n\n## Action items\n{{action_items}}\n"
+        let holder = TemplateBlockEditorHeightProbeState(
+            source: initial, prompt: "Use short sentences.", width: 700)
+        let probe = RenderedViewProbe(
+            TemplateBlockCardsColumnProbe(holder: holder).frame(width: 1000, height: 1100),
+            width: 1000, height: 1100)
+        defer { probe.close() }
+        await probe.settle(10, milliseconds: 20)
+        let summary = try #require(cardEditor(
+            label: "Summary text", containing: "summary words here", in: probe.window.contentView))
+        await focusEnd(of: summary, probe: probe)
+        let plainBox = boxHeight(of: summary)
+        pressReturn(in: summary)
+        await probe.settle(10, milliseconds: 20)
+        #expect(summary.string == "summary words here\n")
+        summary.setMarkedText("wo", selectedRange: NSRange(location: 2, length: 0),
+                              replacementRange: summary.selectedRange())
+        await probe.settle(10, milliseconds: 20)
+        #expect(summary.hasMarkedText())
+        #expect(summary.string == "summary words here\nwo")
+        expectEditorsFitBoxes(in: probe.window.contentView)
+        summary.unmarkText()
+        await probe.settle(6, milliseconds: 15)
+        #expect(!summary.hasMarkedText())
+        await typeWord("rd", in: summary, probe: probe)
+        await probe.settle(10, milliseconds: 20)
+        #expect(summary.string == "summary words here\nword")
+        #expect(holder.source.contains("summary words here\nword\n\n## Action items"))
+        #expect(abs(boxHeight(of: summary) - (plainBox + 20)) <= 1.5)
+        await undoUntil(summary, reaches: "summary words here", probe: probe)
+        #expect(summary.string == "summary words here")
+        #expect(holder.source == initial)
+    }
+
+    @Test("a blank line stored between words stays through opening, focusing and leaving")
+    @MainActor
+    func storedBlankLineBetweenWordsStays() async throws {
+        let initial = "## Summary\nfirst words\n\nsecond words\n\n"
+            + "## Action items\n{{action_items}}\n"
+        let holder = TemplateBlockEditorHeightProbeState(
+            source: initial, prompt: "Use short sentences.", width: 700)
+        let probe = RenderedViewProbe(
+            TemplateBlockCardsColumnProbe(holder: holder).frame(width: 1000, height: 1100),
+            width: 1000, height: 1100)
+        defer { probe.close() }
+        await probe.settle(10, milliseconds: 20)
+        let summary = try #require(cardEditor(
+            label: "Summary text", containing: "first words", in: probe.window.contentView))
+        let plainBox = boxHeight(of: summary)
+        #expect(summary.string == "first words\n\nsecond words")
+        #expect(holder.source == initial)
+        await focusEnd(of: summary, probe: probe)
+        #expect(summary.string == "first words\n\nsecond words")
+        #expect(holder.source == initial)
+        _ = probe.window.makeFirstResponder(nil)
+        await probe.settle(12, milliseconds: 25)
+        #expect(summary.string == "first words\n\nsecond words")
+        #expect(abs(boxHeight(of: summary) - plainBox) <= 1.5)
+        #expect(holder.source == initial)
+    }
+
+    @MainActor
+    private func cardEditor(label: String, containing text: String, in view: NSView?) -> NSTextView? {
+        textEditors(in: view).first { $0.accessibilityLabel() == label }
+            ?? textEditors(in: view).first { $0.string.contains(text) }
+    }
+
+    @MainActor
+    private func focusEnd<Content: View>(of editor: NSTextView,
+                                          probe: RenderedViewProbe<Content>) async {
+        #expect(probe.window.makeFirstResponder(editor))
+        editor.setSelectedRange(NSRange(location: (editor.string as NSString).length, length: 0))
+        await probe.settle(6, milliseconds: 15)
+    }
+
+    @MainActor
+    private func pressReturn(in editor: NSTextView) {
+        editor.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+    }
+
+    @MainActor
+    private func typeWord<Content: View>(_ word: String, in editor: NSTextView,
+                                         probe: RenderedViewProbe<Content>) async {
+        for letter in word {
+            editor.insertText(String(letter), replacementRange: editor.selectedRange())
+            await probe.settle(4, milliseconds: 15)
+        }
+    }
+
+    @MainActor
+    private func undoUntil<Content: View>(_ editor: NSTextView, reaches target: String,
+                                          probe: RenderedViewProbe<Content>) async {
+        var steps = 0
+        while editor.string != target, steps < 12 {
+            guard let undo = editor.undoManager, undo.canUndo else { break }
+            undo.undo()
+            steps += 1
+            await probe.settle(6, milliseconds: 20)
+        }
+        #expect(editor.string == target, "undo reached the text before typing, at \(editor.string)")
+        #expect(steps > 0, "the typed text stood in the undo history")
+    }
+
+    @MainActor
+    private func boxHeight(of editor: NSTextView) -> CGFloat {
+        editor.enclosingScrollView?.frame.height ?? -1
+    }
+
+    @MainActor
+    private func expectEditorsFitBoxes(in view: NSView?) {
+        let editors = textEditors(in: view)
+        #expect(!editors.isEmpty)
+        for editor in editors {
+            guard let scroll = editor.enclosingScrollView else {
+                Issue.record("Every editor stands in a box")
+                continue
+            }
+            let label = editor.accessibilityLabel() ?? "editor"
+            var used = -1.0
+            if let manager = editor.layoutManager, let container = editor.textContainer {
+                used = manager.usedRect(for: container).height
+            }
+            #expect(editor.frame.height <= scroll.frame.height + 1,
+                    "\(label): text view \(editor.frame.height) stands in a box of \(scroll.frame.height)")
+            #expect(used <= scroll.frame.height + 1,
+                    "\(label): laid out text \(used) stands in a box of \(scroll.frame.height)")
+            #expect(abs(scroll.contentView.bounds.origin.y) <= 0.5,
+                    "\(label): its box scrolled by itself to \(scroll.contentView.bounds.origin.y)")
+        }
+    }
+
     @Test("example tasks stand a control height apart and their sections keep the card pitch")
     @MainActor
     func exampleTaskPitch() async throws {
@@ -341,14 +836,57 @@ struct TemplateBlockEditorTests {
             width: 360, height: 560)
         defer { probe.close() }
         await probe.settle()
-        let book = try #require(probe.node(label: "Book the first training"))
-        let send = try #require(probe.node(label: "Send the account list"))
+        let book = try #require(probe.nodes.first {
+            $0.label == "Book the first training" || $0.value == "Book the first training" })
+        let send = try #require(probe.nodes.first {
+            $0.label == "Send the account list" || $0.value == "Send the account list" })
         let taskPitch = abs(book.frame.minY - send.frame.minY)
         #expect(taskPitch >= 26 && taskPitch <= 30)
-        let answers = try #require(probe.node(label: "Answers"))
-        let nextSteps = try #require(probe.node(label: "Next steps"))
+        let answers = try #require(probe.nodes.first { $0.label == "Answers" || $0.value == "Answers" })
+        let nextSteps = try #require(probe.nodes.first { $0.label == "Next steps" || $0.value == "Next steps" })
         let sectionPitch = abs(nextSteps.frame.minY - answers.frame.minY)
         #expect(sectionPitch >= 68 && sectionPitch <= 84)
+    }
+
+    @Test("the plated example section stands outside the text column and its tasks keep one line at the least example width")
+    @MainActor
+    func platedSectionOutsets() async throws {
+        let meeting = TemplateBlockExampleMeeting(
+            id: -1, title: "Brennix Labs onboarding",
+            dateLabel: "08.12.2026 at 10:30", lengthLabel: "35 min",
+            notes: "## Needs\n- Training before Christmas\n- One account per person\n\n"
+                + "## Answers\n- **Jordan** offered training on Tuesday.\n"
+                + "- **Sam** said the accounts were ready.\n\n"
+                + "## Next steps\n- [ ] Book the first training · 15.12.2026 · JV\n"
+                + "- [ ] Send the account list · 11.12.2026 · SO\n")
+        let source = "## Needs\n- Use the client words to describe each request.\n\n"
+            + "## Answers\n- Name the person who gave each answer.\n\n"
+            + "## Next steps\n- [ ] Give each task an owner and a due date. Use the date that was said in the call.\n"
+        let probe = RenderedViewProbe(
+            TemplateBlockExamplePanel(source: source, choice: .saved(meetingID: -1),
+                                      savedMeetings: [], overrideMeeting: meeting,
+                                      inserted: nil, chosenBlockIndex: 2, onChoice: { _ in })
+                .frame(width: 296, height: 560),
+            width: 296, height: 560)
+        defer { probe.close() }
+        await probe.settle()
+        // The plated heading stands in line with the plain headings above it, not one
+        // plate padding inside them. A heading or task may stand in the accessibility
+        // value instead of the label, as the wider example reads them.
+        let needs = try #require(probe.nodes.first { $0.label == "Needs" || $0.value == "Needs" },
+                                 "no Needs heading among \(probe.strings)")
+        let nextSteps = try #require(probe.nodes.first { $0.label == "Next steps" || $0.value == "Next steps" },
+                                     "no Next steps heading among \(probe.strings)")
+        #expect(abs(nextSteps.frame.minX - needs.frame.minX) <= 2,
+                "the plated heading stands with the words above at \(nextSteps.frame.minX) and \(needs.frame.minX)")
+        // Both tasks keep one line, one control height apart, at this width.
+        let book = try #require(probe.nodes.first { $0.label == "Book the first training" || $0.value == "Book the first training" },
+                                "no first task among \(probe.strings)")
+        let send = try #require(probe.nodes.first { $0.label == "Send the account list" || $0.value == "Send the account list" },
+                                "no second task among \(probe.strings)")
+        let taskPitch = abs(book.frame.minY - send.frame.minY)
+        #expect(taskPitch >= 26 && taskPitch <= 30,
+                "the tasks stand one line apart at a pitch of \(taskPitch)")
     }
 
     @Test("the example shows the chosen meeting notes, and a meeting that went away falls back")
@@ -369,9 +907,11 @@ struct TemplateBlockEditorTests {
                 width: 360, height: 400)
             defer { probe.close() }
             await probe.settle()
-            #expect(probe.node(label: "Training before Christmas") != nil,
+            #expect(probe.nodes.contains {
+                $0.label == "Training before Christmas" || $0.value == "Training before Christmas" },
                     "the chosen meeting notes stand in the example")
-            #expect(probe.nodes.contains { ($0.label ?? "").hasPrefix("Chosen title") },
+            #expect(probe.nodes.contains {
+                $0.label?.hasPrefix("Chosen title") == true || $0.value?.hasPrefix("Chosen title") == true },
                     "the chosen meeting title stands over its notes")
         }
         do {
@@ -383,9 +923,12 @@ struct TemplateBlockEditorTests {
                 width: 360, height: 400)
             defer { probe.close() }
             await probe.settle()
-            #expect(probe.nodes.contains { ($0.label ?? "").hasPrefix(MeetingTemplateSkeleton.defaultFixture.title) },
+            #expect(probe.nodes.contains {
+                $0.label?.hasPrefix(MeetingTemplateSkeleton.defaultFixture.title) == true
+                    || $0.value?.hasPrefix(MeetingTemplateSkeleton.defaultFixture.title) == true },
                     "a saved choice with no meeting behind it falls back to the invented example")
-            #expect(probe.node(label: "Training before Christmas") == nil)
+            #expect(!probe.nodes.contains {
+                $0.label == "Training before Christmas" || $0.value == "Training before Christmas" })
         }
     }
 
@@ -415,6 +958,38 @@ struct TemplateBlockEditorTests {
         #expect(window.makeFirstResponder(editor))
         editor.setSelectedRange(NSRange(location: (editor.string as NSString).length, length: 0))
         editor.insertText(text, replacementRange: editor.selectedRange())
+    }
+}
+
+/// The draft and width a hosted cards column edits, held so a typed word or a new width
+/// reaches the column again.
+@Observable
+@MainActor
+private final class TemplateBlockEditorHeightProbeState {
+    var source: String
+    var prompt: String
+    var width: CGFloat
+
+    init(source: String, prompt: String, width: CGFloat) {
+        self.source = source
+        self.prompt = prompt
+        self.width = width
+    }
+}
+
+private struct TemplateBlockCardsColumnProbe: View {
+    @Bindable var holder: TemplateBlockEditorHeightProbeState
+
+    var body: some View {
+        TemplateBlockCardsColumn(
+            source: Binding(get: { holder.source }, set: { holder.source = $0 }),
+            prompt: Binding(get: { holder.prompt }, set: { holder.prompt = $0 }),
+            hasLayout: true, isReadOnly: false,
+            state: TemplateBlocksWorkspaceState(),
+            cardFrames: .constant([:]), editorFrame: .constant(.zero),
+            onRemoveBlock: { _, _ in }, onInsertAfterChosen: { _ in },
+            onDragChanged: { _, _ in }, onDragEnded: { _, _ in })
+        .frame(width: holder.width, height: 1000, alignment: .topLeading)
     }
 }
 

@@ -272,8 +272,8 @@ enum TranscriberCallNoticeMetrics {
     static let sideInset: CGFloat = TranscriberMetrics.fixed.spacing20
     static let verticalInset: CGFloat = TranscriberMetrics.fixed.spacing16
     static let stripHeight: CGFloat = 3
-    static let titleSize: CGFloat = 14
-    static let messageSize: CGFloat = 13
+    static let titleSize: CGFloat = TranscriberStep.text14
+    static let messageSize: CGFloat = TranscriberStep.text13
     static let actionHeight: CGFloat = 28
     static let actionMinWidth: CGFloat = 112
     static let iconSize: CGFloat = 22
@@ -281,6 +281,7 @@ enum TranscriberCallNoticeMetrics {
     /// The least the words take beside the buttons. With less left for them, the buttons stand
     /// under the words.
     static let minimumWordsWidth: CGFloat = 160
+    // token-exempt(stepValue): the close button keeps its measured square frame
     static let closeSize: CGFloat = 18
     static let promptMenuWidth: CGFloat = 220
 }

@@ -14,8 +14,9 @@ import SwiftUI
 
 /// The sizes of the foot player row in plain points. The wave stands taller than the controls
 /// beside it, because the reader follows sound with the eye as well as the ear. The waveform
-/// and the lanes start on the words column of the rows above: play 28, time 40, face 20 and
-/// name 56, with an 8 point gap between each column.
+/// and the lanes start on the words column of the rows above. That column is play 28, time 40
+/// and speaker 84 as their base, with an 8 point gap between each column. A caller whose shown
+/// names grow the speaker column hands in the wider start it measured for the rows.
 enum MeetingTranscriptPlayerMetrics {
     static let waveHeight: CGFloat = 28
     static let wordsColumn: CGFloat = 176
@@ -38,6 +39,7 @@ struct MeetingTranscriptPlayerView: View {
     private let preferences: MeetingPlaybackPreferences
     private let onRead: (String, Bool) -> Void
     private let audioHold: () -> MeetingAudioHold?
+    private let wordsColumn: CGFloat
 
     @StateObject private var ownPlayback = MeetingPlaybackModel()
 
@@ -49,7 +51,8 @@ struct MeetingTranscriptPlayerView: View {
          isMissing: Bool = false, isActive: Bool = true,
          preferences: MeetingPlaybackPreferences = MeetingPlaybackPreferences(),
          onRead: @escaping (String, Bool) -> Void = { _, _ in },
-         audioHold: @escaping () -> MeetingAudioHold? = { nil }) {
+         audioHold: @escaping () -> MeetingAudioHold? = { nil },
+         wordsColumn: CGFloat = MeetingTranscriptPlayerMetrics.wordsColumn) {
         self.recordingPath = recordingPath
         self.sharedPlayback = playback
         self.lanes = lanes
@@ -62,6 +65,7 @@ struct MeetingTranscriptPlayerView: View {
         self.preferences = preferences
         self.onRead = onRead
         self.audioHold = audioHold
+        self.wordsColumn = wordsColumn
     }
 
     var body: some View {
@@ -69,7 +73,8 @@ struct MeetingTranscriptPlayerView: View {
             recordingPath: recordingPath, playback: sharedPlayback ?? ownPlayback,
             lanes: lanes, talkTimes: talkTimes, onlySpeakerLabel: onlySpeakerLabel,
             laneName: laneName, onPickSpeaker: onPickSpeaker, isMissing: isMissing,
-            isActive: isActive, preferences: preferences, onRead: onRead, audioHold: audioHold)
+            isActive: isActive, preferences: preferences, onRead: onRead, audioHold: audioHold,
+            wordsColumn: wordsColumn)
     }
 }
 
@@ -86,6 +91,7 @@ private struct MeetingTranscriptPlayerContent: View {
     let preferences: MeetingPlaybackPreferences
     let onRead: (String, Bool) -> Void
     let audioHold: () -> MeetingAudioHold?
+    let wordsColumn: CGFloat
 
     @Environment(\.meetingPlayerRenderPreview) private var pinned: MeetingPlayerRenderPreview?
     @StateObject private var laneChoice = MeetingPlayerChoice()
@@ -137,7 +143,8 @@ private struct MeetingTranscriptPlayerContent: View {
                     talkTimes: talkTimes, onlySpeakerLabel: onlySpeakerLabel,
                     displayName: laneName,
                     onSeek: { playback.seek(toTime: $0) },
-                    onPickSpeaker: onPickSpeaker)
+                    onPickSpeaker: onPickSpeaker,
+                    wordsColumn: wordsColumn)
             }
         }
         .padding(.vertical, TranscriberTheme.spacing12)
@@ -235,7 +242,7 @@ private struct MeetingTranscriptPlayerContent: View {
             transport
             currentTimeText
         }
-        .frame(width: rem(MeetingTranscriptPlayerMetrics.wordsColumn - 8), alignment: .leading)
+        .frame(width: rem(wordsColumn - TranscriberStep.space8), alignment: .leading)
     }
 
     /// Under the width of one line the choices take a second line under the wave, so no

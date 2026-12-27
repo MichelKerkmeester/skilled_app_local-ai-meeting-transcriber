@@ -33,7 +33,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. On **Meetings**, click **All meetings** in column 1 and right-click the **Today** card of the linked event.
+1. On **Meetings**, open **Filter** beside the search field, choose **All meetings**, then right-click the **Today** card of the linked event.
 2. Pick **Switch to In person** in the Menu panel.
 3. Right-click the line again, pick **Switch to Live meeting**, then right-click it once more and pick **Switch to In person**.
 4. Press Command-T to join the event and start its recording.

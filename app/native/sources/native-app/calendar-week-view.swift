@@ -164,7 +164,7 @@ struct CalendarWeekView: View {
                             y: y - rem(CalendarPageMetrics.nowChipRaise))
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
-                    .id(CalendarWeekMetrics.nowAnchorID)
+                ScrollPlaceAnchor(id: CalendarWeekMetrics.nowAnchorID, axis: .vertical, place: y)
             }
         }
     }
@@ -285,8 +285,8 @@ struct CalendarWeekView: View {
                         .fill(chosen ? TranscriberTheme.surfaceSelected : TranscriberTheme.surfacePrimary)
                     if !chosen {
                         RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                            .fill(block.kind == .upcoming ? TranscriberTheme.upcoming.opacity(CalendarPageMetrics.upcomingTintAlpha)
-                                  : block.kind == .live ? TranscriberTheme.recording.opacity(CalendarPageMetrics.liveTintAlpha)
+                            .fill(block.kind == .upcoming ? TranscriberTheme.upcoming.opacity(TranscriberTheme.upcomingWash)
+                                  : block.kind == .live ? TranscriberTheme.recording.opacity(TranscriberTheme.liveWash)
                                   : Color.clear)
                     }
                 }
@@ -296,7 +296,7 @@ struct CalendarWeekView: View {
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
                     .strokeBorder(chosen ? TranscriberTheme.borderStrong
                                  : block.kind == .live ? TranscriberTheme.recording.opacity(CalendarPageMetrics.liveBorderAlpha)
-                                 : TranscriberTheme.listBorder, lineWidth: 1)
+                                 : TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
                     .allowsHitTesting(false)
             }
             // The leading edge stands over the stroke, so a coming block shows the whole
@@ -325,8 +325,8 @@ struct CalendarWeekView: View {
 /// applies the window zoom when a length is read, and the hour scale stands with the day view.
 private enum CalendarWeekMetrics {
     static let weekendWidth: CGFloat = 48
-    static let blockLeadingInset: CGFloat = 3
-    static let blockTrailingInset: CGFloat = 2
+    static let blockLeadingInset: CGFloat = TranscriberStep.space3
+    static let blockTrailingInset: CGFloat = TranscriberStep.space2
     /// The least column width, in unzoomed points, at which a block still shows its name.
     static let leastTitleWidth: CGFloat = 64
     static let todayDiscSide: CGFloat = 20

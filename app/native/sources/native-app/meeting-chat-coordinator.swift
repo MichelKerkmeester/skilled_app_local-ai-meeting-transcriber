@@ -113,6 +113,9 @@ actor MeetingChatWorker {
         try store.turns(sessionID: sessionID).contains { $0.state == .completed && $0.originalAnswer != nil }
     }
     func saveDraft(turnID: UUID, text: String) throws { try store.saveDraft(turnID: turnID, text: text) }
+    func setSuggestion(_ suggestion: MeetingChatSuggestion, turnID: UUID) throws -> Bool { try store.setSuggestion(suggestion, turnID: turnID) }
+    func setSuggestionState(_ state: MeetingChatSuggestionState, turnID: UUID) throws -> Bool { try store.setSuggestionState(state, turnID: turnID) }
+    func pendingSuggestions(meetingID: Int64) throws -> [MeetingChatSuggestion] { try store.pendingSuggestions(meetingID: meetingID) }
     func prepareNextMeeting() throws -> Bool { try retrieval.prepareNextMeeting() }
     func choices() throws -> [MeetingChatSourceChoice] { try store.sourceChoices() }
     func source(_ id: Int64) throws -> MeetingChatSourceSnapshot? { try store.sourceSnapshots(scope: .init(selection: .meetings([id]))).first }
@@ -311,7 +314,7 @@ actor MeetingChatWorker {
     }
     func finish(turn: MeetingChatTurn, answer: MeetingChatAnswer, dependencies: [MeetingChatDependency], isDraft: Bool, documentCoverage: [ChatDocumentCoverage] = [], steps: [MeetingChatStep]? = nil) throws -> Bool {
         try validateFileSources(sessionID: turn.sessionID, force: true)
-        return try store.finishTurn(turnID: turn.id, answer: answer.markdown, citations: answer.citations, dependencies: dependencies, coverage: answer.coverage, isDraft: isDraft, attemptID: turn.attemptID, documentCoverage: documentCoverage.isEmpty ? nil : documentCoverage, followUps: answer.followUps.isEmpty ? nil : answer.followUps, steps: steps)
+        return try store.finishTurn(turnID: turn.id, answer: answer.markdown, citations: answer.citations, dependencies: dependencies, coverage: answer.coverage, isDraft: isDraft, attemptID: turn.attemptID, documentCoverage: documentCoverage.isEmpty ? nil : documentCoverage, followUps: answer.followUps.isEmpty ? nil : answer.followUps, steps: steps, kind: answer.kind)
     }
 }
 
@@ -460,6 +463,10 @@ final class MeetingChatCoordinator {
     var errorMessage: String?
     var scrollAnchors: [UUID: UUID] = [:]
     private(set) var sourceMutationVersion: Int64 = 0
+    /// Goes up when the suggestion states of the published turns change, so a page
+    /// that shows waiting lines reloads them by reading one number.
+    private(set) var suggestionRevision = 0
+    @ObservationIgnored private var suggestionSignature: [String] = []
     private(set) var sourceChoices: [MeetingChatSourceChoice] = []
     private var draftScope = MeetingChatScopePolicy.empty
     private var draftScopeWasChosen = false
@@ -674,7 +681,22 @@ final class MeetingChatCoordinator {
         if errorMessage == Self.historyReadError || errorMessage == Self.previousAnswersReadError { errorMessage = nil }
         if let id = requested, sessionIDs.contains(id) { turns = snapshot.turns; turnsSessionID = id }
         else { selectedSessionID = nil; turns = []; turnsSessionID = nil }
+        noteSuggestionSignature()
     }
+
+    /// The suggestion states of a turn list in one line per turn, without its answer
+    /// words, so a streaming answer leaves it unchanged.
+    static func suggestionSignature(of turns: [MeetingChatTurn]) -> [String] {
+        turns.map { "\($0.id)|\($0.suggestion?.state.rawValue ?? "")" }
+    }
+
+    private func noteSuggestionSignature() {
+        let signature = Self.suggestionSignature(of: turns)
+        guard signature != suggestionSignature else { return }
+        suggestionSignature = signature
+        suggestionRevision += 1
+    }
+
     private func failHistoryLoad(requested: UUID?) {
         // Index/new-draft navigation may intentionally skip another read. An error
         // from the conversation we left must not appear in that new composer.
@@ -683,6 +705,7 @@ final class MeetingChatCoordinator {
         errorMessage = Self.historyReadError
         // End the loading state; the conversation stays selected so the user can retry.
         if turnsSessionID != requested { turns = []; turnsSessionID = requested }
+        noteSuggestionSignature()
     }
     @discardableResult
     func createChat(scope: MeetingChatScope, implicit: Bool = false) async -> UUID? {
@@ -1299,6 +1322,55 @@ final class MeetingChatCoordinator {
     }
     func saveDraft(turnID: UUID, text: String) async {
         do { try await worker.saveDraft(turnID: turnID, text: text); await refreshHistory() } catch { errorMessage = error.localizedDescription }
+    }
+    /// Shows the latest conversation that began at this meeting, as the separate window
+    /// does, or an unused draft scoped to it. A running answer keeps the conversation
+    /// it belongs to, so the column lists that answer instead of switching under it.
+    func selectChat(forMeetingID meetingID: Int64) {
+        guard !isBusy, !isUpdatingChat else { return }
+        if let session = sessions.first(where: { session in
+            guard session.anchorMeetingID == meetingID,
+                  case .meetings(let ids) = session.scope.selection else { return false }
+            return ids.contains(meetingID)
+        }) {
+            selectChat(id: session.id)
+            return
+        }
+        showIndex()
+        prepareMeetingDraft(id: meetingID)
+    }
+    /// Makes the turn's line wait in the chosen meeting's note. The note itself is not
+    /// touched until the card is kept, and a second press makes no second line.
+    @discardableResult
+    func createSuggestion(turnID: UUID, meetingID: Int64) async -> Bool {
+        guard let turn = turns.first(where: { $0.id == turnID }),
+              let suggestion = ChatNoteSuggestionLogic.suggestion(for: turn, meetingID: meetingID) else { return false }
+        do {
+            let stored = try await worker.setSuggestion(suggestion, turnID: turnID)
+            guard stored else { return false }
+            await refreshHistory()
+            return true
+        } catch { errorMessage = error.localizedDescription; return false }
+    }
+    /// Discards the turn's pending line. No note changes.
+    func discardSuggestion(turnID: UUID) async {
+        do { _ = try await worker.setSuggestionState(.discarded, turnID: turnID); await refreshHistory() }
+        catch { errorMessage = error.localizedDescription }
+    }
+    /// Marks the turn's line kept, after the meeting page wrote it into My notes. A
+    /// line already decided keeps its state, so keeping twice decides once.
+    @discardableResult
+    func markSuggestionKept(turnID: UUID) async -> Bool {
+        do {
+            let stored = try await worker.setSuggestionState(.kept, turnID: turnID)
+            guard stored else { return false }
+            await refreshHistory()
+            return true
+        } catch { errorMessage = error.localizedDescription; return false }
+    }
+    /// The pending lines of one meeting, in the order they were made.
+    func pendingSuggestions(meetingID: Int64) async -> [MeetingChatSuggestion] {
+        (try? await worker.pendingSuggestions(meetingID: meetingID)) ?? []
     }
     func refreshChoices() async { do { sourceChoices = try await worker.choices() } catch { errorMessage = error.localizedDescription } }
     func source(_ id: Int64) async -> MeetingChatSourceSnapshot? { try? await worker.source(id) }

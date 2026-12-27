@@ -74,8 +74,9 @@ enum MeetingNativeToolTransport {
                 "schema": ["type": "object", "properties": [
                     "status": ["type": "string", "enum": request.allowedAnswerStatuses],
                     "markdown": ["type": "string"],
-                    "followUps": ["type": "array", "items": ["type": "string"], "maxItems": 2]
-                ], "required": ["status", "markdown", "followUps"], "additionalProperties": false]]]
+                    "followUps": ["type": "array", "items": ["type": "string"], "maxItems": 2],
+                    "kind": ["type": ["string", "null"], "maxLength": 24]
+                ], "required": ["status", "markdown", "followUps", "kind"], "additionalProperties": false]]]
         ]
         if !request.requiresMeetingAnswerFormat { body.removeValue(forKey: "text") }
         if let temperature = ChatCreativityPolicy.temperature(request.base.config) { body["temperature"] = temperature }

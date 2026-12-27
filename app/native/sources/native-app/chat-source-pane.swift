@@ -102,7 +102,7 @@ enum ChatPageSourceLogic {
 
     /// The title size of a source card, in unzoomed points: one step under the callout, so
     /// the longest source titles stand whole in the pane at the narrowest pane width.
-    static let cardTitleSize: CGFloat = 12
+    static let cardTitleSize: CGFloat = TranscriberStep.text12
 
     /// Whether a title stands whole in a source card of `cardWidth` drawn points: the glyph,
     /// its gap and the number plate take their room, and the title may take the rest. The
@@ -112,6 +112,7 @@ enum ChatPageSourceLogic {
         func step(_ points: CGFloat) -> CGFloat { points * scale }
         let room = cardWidth - step(10) * 2 - step(ChatRecordingFileGlyph.outlineSize.width)
             - step(6) - step(20) - step(2)
+        // token-exempt(fontCall): the fit check measures titles in the system face at the card size
         let font = NSFont.systemFont(ofSize: step(cardTitleSize), weight: .medium)
         return (title as NSString).size(withAttributes: [.font: font]).width <= room
     }
@@ -128,14 +129,14 @@ struct ChatRecordingFileGlyph: View {
     var body: some View {
         ZStack {
             documentOutline
-            HStack(alignment: .center, spacing: rem(2)) {
+            HStack(alignment: .center, spacing: TranscriberTheme.spacing2) {
                 ForEach([7, 12, 17, 11, 14], id: \.self) { height in
                     Rectangle()
                         .fill(TranscriberTheme.textSecondary)
-                        .frame(width: rem(2), height: rem(CGFloat(height)))
+                        .frame(width: TranscriberTheme.spacing2, height: rem(CGFloat(height)))
                 }
             }
-            .offset(y: rem(3))
+            .offset(y: TranscriberTheme.spacing3)
         }
         .frame(width: rem(Self.outlineSize.width), height: rem(Self.outlineSize.height))
         .accessibilityHidden(true)
@@ -143,23 +144,23 @@ struct ChatRecordingFileGlyph: View {
 
     /// The document's edge with its folded corner, stroked in the secondary ink.
     private var documentOutline: some View {
-        let width = rem(Self.outlineSize.width)
-        let height = rem(Self.outlineSize.height)
+        let drawnWidth = rem(Self.outlineSize.width)
+        let drawnHeight = rem(Self.outlineSize.height)
         let ink = TranscriberTheme.textSecondary
         return ZStack {
             Path { path in
-                path.move(to: CGPoint(x: width * 0.22, y: height * 0.03))
-                path.addLine(to: CGPoint(x: width * 0.62, y: height * 0.03))
-                path.addLine(to: CGPoint(x: width * 0.82, y: height * 0.23))
-                path.addLine(to: CGPoint(x: width * 0.82, y: height * 0.97))
-                path.addLine(to: CGPoint(x: width * 0.22, y: height * 0.97))
+                path.move(to: CGPoint(x: drawnWidth * 0.05, y: drawnHeight * 0.03))
+                path.addLine(to: CGPoint(x: drawnWidth * 0.62, y: drawnHeight * 0.03))
+                path.addLine(to: CGPoint(x: drawnWidth * 0.94, y: drawnHeight * 0.23))
+                path.addLine(to: CGPoint(x: drawnWidth * 0.94, y: drawnHeight * 0.97))
+                path.addLine(to: CGPoint(x: drawnWidth * 0.05, y: drawnHeight * 0.97))
                 path.closeSubpath()
             }
             .stroke(ink, lineWidth: rem(1.25))
             Path { path in
-                path.move(to: CGPoint(x: width * 0.62, y: height * 0.03))
-                path.addLine(to: CGPoint(x: width * 0.62, y: height * 0.23))
-                path.addLine(to: CGPoint(x: width * 0.82, y: height * 0.23))
+                path.move(to: CGPoint(x: drawnWidth * 0.62, y: drawnHeight * 0.03))
+                path.addLine(to: CGPoint(x: drawnWidth * 0.62, y: drawnHeight * 0.23))
+                path.addLine(to: CGPoint(x: drawnWidth * 0.94, y: drawnHeight * 0.23))
             }
             .stroke(ink, lineWidth: rem(1.25))
         }
@@ -315,7 +316,7 @@ struct ChatSourcePane: View {
                             .font(TranscriberTheme.captionMedium())
                             .monospacedDigit()
                             .foregroundStyle(passage.citation.sourceKey == selected?.sourceKey ? TranscriberTheme.onAccent : TranscriberTheme.textSecondary)
-                            .frame(minWidth: rem(20), minHeight: rem(20))
+                            .frame(minWidth: TranscriberTheme.spacing20, minHeight: TranscriberTheme.spacing20)
                             .background(passage.citation.sourceKey == selected?.sourceKey ? TranscriberTheme.accent : TranscriberTheme.surfacePrimary,
                                         in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                             .accessibilityHidden(true)
@@ -375,7 +376,7 @@ struct ChatSourcePane: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
         .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-            .stroke(TranscriberTheme.surfaceBorder, lineWidth: 1).allowsHitTesting(false))
+            .stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline).allowsHitTesting(false))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(ChatPageSourceLogic.spokenPendingCard(group: group, timeLabel: time))
         .accessibilityIdentifier("chat-source-card-\(group.id)")
@@ -402,7 +403,7 @@ struct ChatSourcePane: View {
                         .font(TranscriberTheme.captionMedium())
                         .monospacedDigit()
                         .foregroundStyle(TranscriberTheme.onAccent)
-                        .frame(minWidth: rem(20), minHeight: rem(20))
+                        .frame(minWidth: TranscriberTheme.spacing20, minHeight: TranscriberTheme.spacing20)
                         .background(TranscriberTheme.accent, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                         .accessibilityHidden(true)
                 }
@@ -456,7 +457,7 @@ struct ChatSourcePane: View {
             .padding(TranscriberTheme.spacing12)
             .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .stroke(TranscriberTheme.surfaceBorder, lineWidth: 1).allowsHitTesting(false))
+                .stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline).allowsHitTesting(false))
             if changed {
                 Text("This source changed since the answer was written.")
                     .font(TranscriberTheme.caption())

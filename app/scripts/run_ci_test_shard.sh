@@ -263,6 +263,7 @@ case "${shard}" in
       ModelMakerTests
       ModelsHostedRowTests
       ModelsJobsTests
+      ModelsCompareTests
       ModelScoresTests
       ModelsListLayoutTests
       ModelsListRowAccessibilityTests
@@ -391,6 +392,7 @@ case "${shard}" in
       ChatModelSettingsTests
       ChatPageModeTests
       ChatPageLayoutTests
+      ChatBesideMeetingTests
       ChatPopoverKeyTests
       ChatPopoverLayoutTests
       ChatPopoverNavigationTests
@@ -404,6 +406,8 @@ case "${shard}" in
       DateFieldCalendarTests
       DesignReviewExperimentalTests
       DesignSystemAtomTests
+      ComponentPagesTests
+      DesignSkillRouterTests
       DesignSystemCatalogTests
       DesignSystemComponentsTests
       DesignSystemConventionTests
@@ -512,6 +516,7 @@ case "${shard}" in
       MeetingTemplatesPageTests
       TemplateBlockDocumentTests
       TemplateBlockEditorTests
+      TemplatePanelWidthTests
       MeetingTemporaryAudioCleanupTests
       MeetingTranscriptRepairTests
       MeetingVocabularyCorpusTests
@@ -530,6 +535,7 @@ case "${shard}" in
       MenuPanelV2Tests
       MergedMeetingsBrowserTests
       MeetingsReadingLayoutTests
+      MeetingsTimelineLayoutTests
       FoldersTreeTests
       MicrophoneBleedFilterTests
       MicrosoftCalendarClientTests
@@ -669,6 +675,11 @@ case "${shard}" in
       TimelineRedirectTests
       TodayBandCalendarTests
       TodayBandPageTests
+      PanelWidthTests
+      PanelWidthStorageTests
+      PanelWidthStoreReaderTests
+      PanelDividerCursorTests
+      PanelDividerAccessibilityTests
       TodayInterruptedCardTests
       TodayTimelineLayoutTests
       TranscriberActionPanelStateTests

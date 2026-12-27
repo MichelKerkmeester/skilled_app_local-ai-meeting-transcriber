@@ -7,7 +7,7 @@ trigger_phrases:
   - "download a speech model"
   - "set active model"
   - "delete a model"
-version: 1.1.0.0
+version: 1.2.0.0
 ---
 
 # Models page
@@ -15,6 +15,8 @@ version: 1.1.0.0
 ## 1. OVERVIEW
 
 The Models screen opens with four job cards for meetings, dictation, summaries and live captions. Each card names the model in use and opens to a table of its choices with their actions. The pane beside the cards shows the chosen row with its scores and the line that says what a switch changes. All models in the page bar opens the full searchable list grouped by category, with a fixed status column and setting chips per row and the selected model's options and actions in a pane on the right.
+
+The Meetings card also opens a comparison of two models on one minute of a saved recording.
 
 It is the "Models" tab of the Settings page. A person opens it from that tab, from a "View cleanup models" or "Choose Model…" link, or from the sidebar's Settings row while a cleanup model has an update, to install a model, to compare installed models, or to change the model that dictation and meetings use.
 
@@ -31,6 +33,14 @@ Use changes the one job of its card. Meetings writes the final transcript model,
 A speed comes only from real runs on this Mac. The transcription runtime records the seconds of audio and of transcription for each finished run, without model loading or waiting, and holds no text, title or path. A speed stands after five runs of at least three seconds with two minutes of audio together, worked out over the last fifty such runs. A bar is that speed against the fastest measured model on this Mac. Below the limit the row has no speed bar and the pane says Not measured yet with the runs so far. A hosted model has no measured speed.
 
 An accuracy bar comes only from a published record that holds the model and its variant, the figure, what the figure measures, the test set, the language, the source name, its public address and the date it was read. A record with an empty field is not used and a variant never borrows a sibling figure. Bars draw only within the one reference test set of a language. Any other record stands as text with its source in the pane. A model without a record shows no bar and no number. Where no visible row has a record the Accuracy column leaves the table. No shipped record stands until a figure is collected with its source read and named, so a person sees no Accuracy column and the pane says that no published figure is known.
+
+### Compare two on one minute
+
+The Meetings card holds a Compare two on my recording button at the left of its footer row. It opens a comparison over the job cards. The player plays one minute of the newest meeting with a saved recording, starting at the first minute with speech. The title menu picks another meeting with a recording. Other minute moves to the next minute with speech and wraps at the end. Space plays or pauses and the side arrows move inside the minute.
+
+Each column transcribes the minute with one downloaded model of this Mac. A menu over each column picks its model and never offers the other column's model or a hosted model. The passes run one after the other. The seconds under a column measure its pass without loading. Words that differ stand on the neutral plate under a single underline in both columns, neighbouring differing words under one mark. A name from the dictionary that one text has and the other lacks is named under the count. No line says a text is right or wrong. The two cards stand at one height with their seconds, counts and buttons on shared lines. Under both columns the effect line of the jobs says what a switch changes. Use for meetings writes the final model of Meetings only. Keep changes nothing.
+
+A comparison stores nothing. The minute is a temporary mono file under a name of its own that goes away when the view closes, on cancel and on failure. The pass counts no meeting transcription and records no speed. The comparison does not start during a recording, a re-transcription, an import or a model change, and a meeting or dictation start cancels it and silences the player first. While it runs, re-transcription, import and model changes wait, through the reload at its end. Afterwards the models in use load again. Choosing another model, meeting or minute cancels the run in flight, waits for its end and starts again, and the old texts leave as soon as the choice is made. A run a meeting or dictation stopped leaves both columns stopped with Run again. Without a saved recording, with fewer than two downloaded models or without a minute of speech, the page names what is missing. While another transcription uses the models, when the recording is no longer there or when the minute cannot be read, the page says so over the player and columns with Try again. Escape goes back to the job cards.
 
 ### Search, categories and grouping
 
@@ -69,10 +79,14 @@ Speech models leave memory after thirty minutes without use. The transcription c
 | `native/sources/native-app/app-state.swift` | Shared | line 74: ModelsCategory declares the category titles and their order |
 | `native/sources/native-app/models.swift` | Shared | BackendOption holds the label, the size label, the description, the installed check and the compatibility check for each model |
 | `native/sources/native-app/models-jobs.swift` | Shared | ModelsJob and ModelsJobsLogic hold the four jobs, their rows and order, the stored choices and the effect line |
+| `native/sources/native-app/models-compare-view.swift` | Handler | ModelsCompareView draws the comparison page, its player and its two columns, and wires Use for meetings to the Meetings setter |
+| `native/sources/native-app/models-compare-run.swift` | Shared | ModelsCompareRunner runs two passes in one task from handed in steps, with order, release, cancel, cleanup and reload. ModelsCompareOwner holds the current choice of meeting, minute and models with its clip in one task from handed in steps, so the newest choice always wins and closing the page starts nothing |
+| `native/sources/native-app/models-compare-diff.swift` | Shared | ModelsCompareDiff aligns the words of both texts and marks differing words and dictionary names |
+| `native/sources/native-app/models-compare-clip.swift` | Shared | ModelsCompareMinutes finds the minutes with speech and ModelsCompareClipStore writes the temporary mono minute and takes no new clip after its folder was cleaned up |
 | `native/sources/native-app/model-speed-store.swift` | Shared | ModelSpeedStore keeps the measured run times per model on this Mac and ModelSpeedLogic works out when a speed shows |
 | `native/sources/native-app/model-accuracy-records.swift` | Shared | ModelAccuracyRecord holds one published figure with its source and ModelAccuracyLogic decides which records draw a bar |
 | `native/sources/native-app/model-availability-folders.swift` | Shared | line 12: ModelAvailabilityFolders holds the known model folders and the cheap look at their modification dates |
-| `native/sources/native-app/settings-page.swift` | Handler | line 1113: modelsSection draws ModelsView (line 1113) for the models tab that case .models (line 1091) routes to |
+| `native/sources/native-app/settings-page.swift` | Handler | line 1180: modelsSection draws ModelsView (line 1113) for the models tab that case .models (line 1091) routes to |
 
 ### Validation And Tests
 
@@ -85,6 +99,7 @@ Speech models leave memory after thirty minutes without use. The transcription c
 | `native/tests/transcriber-tests/model-availability-return-tests.swift` | Automated test | Suites "Model availability on return" and "Model availability folders" count the scans over ten returns, with none when nothing moved, one after a changed folder and one when Models is open, and check the folder look and its change detection |
 | `native/tests/transcriber-tests/models-jobs-tests.swift` | Automated test | Suite "Models jobs" checks the card order and stored models, the effect lines, the row order and reachability and that Use changes one job only |
 | `native/tests/transcriber-tests/model-scores-tests.swift` | Automated test | Suite "Model scores" checks the speed limits, the last fifty runs, the store file and the accuracy record rules |
+| `native/tests/transcriber-tests/models-compare-tests.swift` | Automated test | Suite "Models compare" checks the word alignment, the minutes with speech, the run order and every way the run stops, the offered models and Use for meetings |
 
 ---
 

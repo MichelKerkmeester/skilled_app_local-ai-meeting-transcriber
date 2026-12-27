@@ -131,6 +131,15 @@ final class MeetingPlaybackModel: ObservableObject {
         isLoaded = false
     }
 
+    /// Silences the sound and keeps the loaded file and its place, so the
+    /// same minute can play again from where it stopped.
+    func stop() {
+        guard let player else { return }
+        player.pause()
+        isPlaying = false
+        currentTime = player.currentTime
+    }
+
     func toggle() {
         guard let player else { return }
         if player.isPlaying {

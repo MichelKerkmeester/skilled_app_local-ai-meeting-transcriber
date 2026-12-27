@@ -404,12 +404,12 @@ enum MeetingPeopleSheetMetrics {
     static let headerHeight: CGFloat = 52
     static let footerHeight: CGFloat = 52
     static let rowHeight: CGFloat = 44
-    static let windowMargin: CGFloat = 24
+    static let windowMargin: CGFloat = TranscriberStep.space24
 
     static func size(window: CGSize?, factor: CGFloat) -> CGSize {
         let wanted = CGSize(width: width * factor, height: height * factor)
         guard let window else { return wanted }
-        let margin = 2 * windowMargin
+        let margin = windowMargin + windowMargin
         return CGSize(width: max(min(wanted.width, window.width - margin), 0),
                       height: max(min(wanted.height, window.height - margin), 0))
     }

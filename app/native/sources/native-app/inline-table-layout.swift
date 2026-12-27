@@ -22,11 +22,11 @@ enum TranscriberInlineTableMetrics {
     static let cellHeight: CGFloat = 28
     /// The row's text inset from the page edge: the list's 6 point margin and the row's 10,
     /// less the cell's own inset, so a cell's text lines up with the header label above it.
-    static let horizontalInset: CGFloat = 8
-    static let columnGap: CGFloat = 8
-    static let cellInset: CGFloat = 8
-    static let headerLabelSize: CGFloat = 11
-    static let rowRadius: CGFloat = 8
+    static let horizontalInset: CGFloat = TranscriberStep.space8
+    static let columnGap: CGFloat = TranscriberStep.space8
+    static let cellInset: CGFloat = TranscriberStep.space8
+    static let headerLabelSize: CGFloat = TranscriberStep.text11
+    static let rowRadius: CGFloat = TranscriberStep.corner8
 }
 
 // MARK: - 3. COLUMNS
@@ -115,6 +115,7 @@ enum TranscriberTableMeasurement {
         depthStep: CGFloat = 0
     ) -> CGFloat {
         let zoom = TranscriberTheme.zoom.factor
+        // token-exempt(stepValue): the factor counts both cell edges and is no length
         let inset = 2 * TranscriberInlineTableMetrics.cellInset * zoom
         let arrow = sortable ? (rem(TranscriberInlineTableMetrics.columnGap / 2) + TranscriberTheme.glyphSmall) : 0
         let headerWidth = textWidth(header, size: TranscriberInlineTableMetrics.headerLabelSize, weight: .medium)

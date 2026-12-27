@@ -269,12 +269,15 @@ extension ActivityHeaderTests {
         let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("sources/native-app/dictations-view.swift"), encoding: .utf8)
-        let heading = try #require(source.range(of: "TranscriberListSectionHeader(title: group.header)"))
+        let heading = try #require(source.range(of: "TranscriberListSectionHeader(title: group.header, style: .prominent)"))
         let modifier = try #require(source.range(
             of: ".modifier(SidebarWholeRow(room: rem(TranscriberListMetrics.avatarRowHeight)))",
             range: heading.upperBound..<source.endIndex))
         let between = source[heading.upperBound..<modifier.lowerBound]
-        #expect(between.count < 160)
+        // Only the day figures button may stand on the heading before the modifier: no row
+        // or group loop intervenes, so the modifier still binds to the heading itself.
+        #expect(between.contains(".overlay(alignment: .bottomTrailing)"))
         #expect(!between.contains("ForEach"))
+        #expect(!between.contains("DictationFeedRowView"))
     }
 }

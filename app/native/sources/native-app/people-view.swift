@@ -1592,7 +1592,7 @@ struct PeopleView: View {
                         .buttonStyle(.transcriber(.secondary))
                 }
                 if lastReview != nil {
-                    Divider().background(TranscriberTheme.surfaceBorder)
+                    TranscriberDivider()
                     lastReviewRow
                 }
             }
@@ -1898,6 +1898,7 @@ struct PeopleActionLabel: View {
 
 /// Initials in a neutral circle, so a long list has a shape to scan by.
 struct PeopleMonogram: View {
+    // token-exempt(stepValue): the monogram circle keeps its measured drawn diameter
     static var size: CGFloat { rem(32) }
     /// The person page header pairs the circle with a section title, so it uses the larger size.
     static var headerSize: CGFloat { rem(48) }
@@ -1913,7 +1914,7 @@ struct PeopleMonogram: View {
             .minimumScaleFactor(0.7)
             .frame(width: size, height: size)
             .background(TranscriberTheme.surfacePrimary, in: Circle())
-            .overlay { Circle().strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1) }
+            .overlay { Circle().strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline) }
             .accessibilityHidden(true)
     }
 

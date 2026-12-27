@@ -94,7 +94,7 @@ private struct StatCard: View {
         }
         .buttonStyle(InsightsStatButtonStyle(reduceMotion: reduceMotion))
         .onHover { hovering in
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.12)) { isHovered = hovering }
+            withAnimation(reduceMotion ? nil : TranscriberMotion.feedback) { isHovered = hovering }
         }
         .help(accessibilityHint)
         .accessibilityLabel("\(value) \(label)")

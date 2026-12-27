@@ -26,7 +26,7 @@ The repository holds two halves of one workflow. The app keeps a local library o
 Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in Claude Code, OpenCode and Pi, or any agent CLI that reads `AGENTS.md`.
 
 <p align="center">
-  <img src="app/assets/screenshots/screens/dark/01-meetings-list.png" alt="Skilled Transcriber meetings browser with column 1, the Today band, day-grouped meeting rows with avatar stacks, the preview pane and the action bar" width="900" />
+  <img src="app/assets/screenshots/screens/dark/01-meetings-list.png" alt="Skilled Transcriber Meetings page in Desk with the Today band, grouped meeting rows, the reading area beside the list and the action bar" width="900" />
 </p>
 <p align="center"><sub>Every screenshot in this README is drawn from invented fixture data by the fixture-only screenshot library.</sub></p>
 
@@ -50,7 +50,7 @@ Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in
 
 ### The meetings browser
 
-The Meetings page is one keyboard-first browser. Desk lists the meetings beside a reading area with the summary, decisions and action items of the chosen one, and Cards shows them as a grid. A place without a picked view opens in Desk. A picked view stays for that place. All folders opens a page where every folder opens in place with its meetings, and the chosen folder or meeting reads beside it. One header row holds back, forward and the full path. Click a linked part to open the place it names or, where present, its caret to list the places inside that part. The Today band shows today's meetings and events as cards on an hour axis with a line at the present time. Pull its lower edge to show two rows, one row or the header alone. Rows show who took part, and hovering a face opens a person card with Open in People, Meetings with the person and Rename speaker. Up and down move the selection, Return opens the meeting, and Command K lists every action.
+The Meetings page is one keyboard-first browser. Desk lists the meetings beside a reading area with the summary, decisions and action items of the chosen one, Cards shows them as a grid and Timeline sets two weeks on one hour axis. A place without a picked view opens in Desk. A picked view stays for that place. All folders opens a page where every folder opens in place with its meetings, and the chosen folder or meeting reads beside it. In a folder or Unfiled, one header row holds back, forward and the full path. Click a linked part to open the place it names or, where present, its caret to list the places inside that part. The Today band shows today's meetings and events as cards on an hour axis with a line at the present time. Pull its lower edge to show two rows, one row or the header alone. Rows show who took part, and hovering a face opens a person card with Open in People, Meetings with the person and Rename speaker. Up and down move the selection, Return opens the meeting, and Command K lists every action.
 
 ### Meeting notes and summaries
 
@@ -82,23 +82,23 @@ One minute before a calendar meeting starts, a notice can cover the whole screen
 
 ### Templates
 
-A template tells the summary which sections to write. The Templates page holds your own templates and six starters: Auto and five built-in templates. A template can be instructions alone or a page layout with placeholders such as the title, the attendees and the action items, with a live example beside it. You build it from blocks or write it as text.
+A template tells the summary which sections to write. The Templates page holds your own templates and six starters: Auto and five built-in templates. A template can be instructions alone or a page layout with placeholders such as the title, the attendees and the action items, with a live example beside it. You build it from blocks or write it as text, and you can pull the three panels of the page to the widths you like.
 
 ### Ask Meetings
 
-Chat is a page with your chats, the conversation and its numbered sources, which you can play or open at their place in the meeting. Open in window in Actions gives the same chat a window of its own. Command J and the Ask button in the action bar open a floating composer in the lower corner of the page. Attach saved meetings with `@`, continue with follow-ups and open a cited passage to check the source in the meeting.
+Chat is a page with your chats, the conversation and its numbered sources, which you can play or open at their place in the meeting. Open in window in Actions gives the same chat a window of its own. Command J and the Ask button in the action bar open a floating composer in the lower corner of the page. On a finished meeting they open the chat as a column beside the note where the window has room, and an answer can wait in the note until you press Keep. Attach saved meetings with `@`, continue with follow-ups and open a cited passage to check the source in the meeting.
 
 ### Dictation and the notch
 
 Dictation works anywhere: hold the hotkey, double-tap for hands-free recording or press to toggle. Dictations collect in one searchable feed with their full text, grouped by day. Return copies the text and Command Return pastes it. Play lets you hear a dictation again, Improve proposes a better text and Into a note turns it into a note. The sound of a dictation stays on your Mac for 7 days, or as long as you choose. During dictation and live meetings a recording indicator shows that recording is live: the classic floating capsule by default, with Minimal and the Notch style around the camera notch as options in Settings. A meeting shows as one small line with its time, sound, Pause and Stop, and opens under the pointer to mark a moment or type a note.
 
 <p align="center">
-  <img src="app/assets/screenshots/screens/dark/15-dictations.png" alt="The Dictations feed with the full text of each dictation under its day" width="900" />
+  <img src="app/assets/screenshots/screens/dark/15-dictations-feed.png" alt="The Dictations feed with the full text of each dictation under its day" width="900" />
 </p>
 
 ### Models
 
-Models opens on the four jobs a model can do: Meetings, Dictation, Summaries and Live captions. Each names the model in use and opens to a table of choices, and Use changes that job alone. Speed comes from real runs on your Mac. All models shows one searchable list grouped as Transcription, Live meetings, Cleanup, Quill and Cotypist. Rows show the maker when known and the model state. Local downloads show a size. The two hosted Mistral rows have no size or downloaded files, say Sends audio to Mistral and show connection state. The detail pane shows the controls applicable to the selected model, including Connect or Use for a hosted model. Choose Parakeet for English, multilingual models for other languages and local or hosted cleanup when you want it. One small control names the live and the final model of a meeting. You can change either before the meeting, while it runs, afterwards with Re-transcribe or as the default.
+Models opens on the four jobs a model can do: Meetings, Dictation, Summaries and Live captions. Each names the model in use and opens to a table of choices, and Use changes that job alone. Speed comes from real runs on your Mac. Compare two on my recording writes one minute of a saved meeting with two downloaded models and marks the words that differ. All models shows one searchable list grouped as Transcription, Live meetings, Cleanup, Quill and Cotypist. Rows show the maker when known and the model state. Local downloads show a size. The two hosted Mistral rows have no size or downloaded files, say Sends audio to Mistral and show connection state. The detail pane shows the controls applicable to the selected model, including Connect or Use for a hosted model. Choose Parakeet for English, multilingual models for other languages and local or hosted cleanup when you want it. One small control names the live and the final model of a meeting. You can change either before the meeting, while it runs, afterwards with Re-transcribe or as the default.
 
 With your own Mistral key, the Voxtral 3.1 models can write dictation, live text and finished transcripts with speaker labels. They stay off until you choose one, and the first choice asks before any audio leaves your Mac. The live test with a real key is still open.
 
@@ -116,7 +116,7 @@ Insights turns the library into figures that stay on this Mac. It opens with a s
 
 ### Sidebar, action panel and settings
 
-Drag the Library, Capture and App sections of the sidebar into the order you want. Settings stays at the foot. A folder name that does not fit shows whole when you hover over it. Every list screen shares the same keyboard model. Command K opens a filterable action panel with every action and its key. Settings is a regular page in the main window with its own list of eleven sections (General, Meetings, Dictation, Models, Shortcuts, Notifications, Calendar, Privacy, Appearance, Experimental and About), one section menu below 1024 points and one search over every setting and shortcut. Command-comma opens it on its last section.
+Drag the Library, Capture and App sections of the sidebar into the order you want. Settings stays at the foot. A folder name that does not fit shows whole when you hover over it. Pull the edge of the sidebar or of a side panel to give it the width you want. The app keeps it, and a double click brings the standard width back. Every list screen shares the same keyboard model. Command K opens a filterable action panel with every action and its key. Settings is a regular page in the main window with its own list of eleven sections (General, Meetings, Dictation, Models, Shortcuts, Notifications, Calendar, Privacy, Appearance, Experimental and About), one section menu below 1024 points and one search over every setting and shortcut. Command-comma opens it on its last section.
 
 &nbsp;
 
@@ -252,7 +252,7 @@ The app is built for the keyboard. Every list shares search, selection, Return f
 | Command K | Open the action panel for the selection |
 | Command J | Open Ask Meetings chat |
 | Command F | Find in the open meeting's transcript, search everything or find a setting on the Settings page |
-| Command Shift F | Find words in the open chat in the chat window |
+| Command Shift F | Find words in the open chat |
 | Command 1 to Command 7 | Open a sidebar page, counted from the top of the sidebar |
 | Command 8 | Open Calendar |
 | Command N | Start meeting from any page |

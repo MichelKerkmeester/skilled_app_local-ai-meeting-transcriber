@@ -38,6 +38,11 @@ Options:
                  file that is missing is named and not created.
     --dry-run    Write fresh skeleton pages and folder lists under DIR.
     --pages-dir  With --check, read pages from DIR in the dry run layout.
+    --without-manifest-list
+                 Leave the design system README out of the targets. The
+                 manifest list belongs there once its entries are replaced
+                 by that list, so until then pages and folder lists are
+                 checked on their own. A plain run includes the README.
 
 The default mode is --check, so a plain run writes nothing.
 
@@ -50,10 +55,21 @@ property name and the first row wins.
 Token roles come from the component file. A role is a TranscriberTheme,
 TranscriberPageGrid or TranscriberFluidLength member, a member of a local
 Metrics type, or a member of a variable typed TranscriberMetrics. Values
-come from the token catalog when the role stands in it.
+come from the token catalog export when the role stands in it, and meanings
+come from the Swift token catalog beside the token files. A local Metrics
+value stands with the value and comment its own file gives it, including
+values an extension of the Metrics type adds. A token with no comment takes
+hand words by its full role name, then by its leaf name, from the maps below.
 
 Where used lists every other source file that names the type. A view
 modifier function in the same file also counts when other files call it.
+A caller file that holds no component is named in plain words: a screen
+by its place, and any other file by what it is. Neither is called a
+component page.
+
+Property meanings come from the doc comment over the stored property or
+the parameter. A property with no comment takes hand words by type and
+property name, then by property name alone, from the maps below.
 """
 from __future__ import annotations
 
@@ -102,8 +118,780 @@ NOT_ROLES = {
     "increasesContrast",
     "fixed",
     "live",
+    "nativeFont",
+    "nativeCaptionMedium",
+    "nativeCallout",
+    "growsAcross",
+    "guideOffset",
 }
 SECTION_PRIORITY = {"Roles": 0, "Metrics": 1, "Motion": 1, "Primitives": 2}
+
+# Hand words for a property whose Swift declaration carries no doc comment.
+# The key is the Swift type and property name. A key by property name alone
+# stands after it, for a name whose words hold in every component.
+HAND_MEANINGS: dict[str, str] = {
+    "MeetingModelControl.final": "The final model choice behind the chip.",
+    "MeetingModelControl.live": "The live model choice behind the chip.",
+    "RecordingIndicatorStylePicker.selection": "The recording indicator style in use.",
+    "TranscriberAvatar.name": "The name the initials come from.",
+    "TranscriberAvatar.size": "The avatar size step.",
+    "TranscriberDragPlate.detail": "The drop words under the dragged name.",
+    "TranscriberEditableTable.layout": "The column layout of the table.",
+    "TranscriberEmptyState.action": "The action its button runs.",
+    "TranscriberFolderTreeRow.content": "The row content the tree supplies.",
+    "TranscriberFolderTreeRow.layout": "The column layout of the tree.",
+    "TranscriberIcon.label": "The spoken label for the glyph, when it carries meaning alone.",
+    "TranscriberIcon.name": "The glyph to draw.",
+    "TranscriberIcon.size": "The glyph side in points.",
+    "TranscriberPhosphorIcon.name": "The glyph to draw.",
+    "TranscriberPhosphorIcon.size": "The glyph side in points.",
+    "TranscriberSampleNotesPreview.content": "The sample note content to preview.",
+    "TranscriberProgressBar.tint": "The fill colour of the progress bar.",
+    "TranscriberSegmentedControl.symbol": "The glyph for a segment, by option.",
+    "TranscriberSkeletonRows.controls": "The control parts of a row that carries its own controls, when one stands.",
+    "TranscriberTriggerChrome.face": "The trigger face drawn behind the label.",
+    "ZoomedCheckboxStyle.showsLabel": "Whether the toggle label stands beside the box and ticks on click.",
+    "TranscriberSegmentedControl.title": "The title for a segment, by option.",
+    "TranscriberSelectionBubble.onMark": "Called with the mark the reader chooses.",
+    "TranscriberStoredIcon.size": "The glyph side in points.",
+    "TranscriberStoredIcon.symbol": "The stored glyph name to draw.",
+    "TranscriberUnderlineTabs.title": "The title for a tab, by option.",
+}
+HAND_MEANINGS_BY_NAME: dict[str, str] = {
+    "accent": "The accent colour the part draws with.",
+    "accentSheen": "The sheen gradient over the card face, when drawn.",
+    "accessibilityHint": "The extra words VoiceOver reads after the row.",
+    "accessibilityIdentifier": "The identifier the part carries for checks and automation.",
+    "accessibilityLabel": "The spoken name for the part.",
+    "accessibilityValue": "The value VoiceOver reads for the badge.",
+    "accessories": "The trailing accessories the row draws.",
+    "accessory": "The trailing accessory the caller supplies.",
+    "action": "Called when the action runs.",
+    "actionIsEnabled": "Whether the notice action can run.",
+    "actionTitle": "The title of the notice action button.",
+    "actions": "The actions the part offers.",
+    "activeChapterID": "The chapter that stands active in the rail.",
+    "activeKey": "The column key of the active sort.",
+    "allowedChoiceIDs": "The choice ids the setting control may offer, when limited.",
+    "answer": "The answer words shown.",
+    "appIcon": "The icon of the app the part names.",
+    "appName": "The name of the app the part names.",
+    "appState": "The app state the sidebar reads.",
+    "ascending": "Whether the sort runs in ascending order.",
+    "attributed": "The attributed words with their highlights.",
+    "avatarName": "The name behind the avatar, when drawn.",
+    "back": "The place the back button names.",
+    "background": "The highlight colour behind the matched words.",
+    "badge": "The badge the part draws.",
+    "badges": "The badges the gallery lists.",
+    "barTone": "The tone of the event card bar.",
+    "blockName": "The name of the template block.",
+    "border": "The edge colour, when the caller names one.",
+    "calendar": "The calendar the heatmap reads.",
+    "canGoBack": "Whether the pane can go back.",
+    "canGoForward": "Whether the pane can go forward.",
+    "candidate": "The next meeting the overlay offers.",
+    "caption": "The caption words beside the title.",
+    "captureMode": "The capture mode in use, when one stands.",
+    "captureModeNotice": "The notice words for the capture mode, when one stands.",
+    "captureSymbol": "The glyph that stands for recording.",
+    "celebration": "Whether the card celebrates the achievement.",
+    "choice": "The chosen sample note, when one stands.",
+    "chrome": "The field chrome the search field draws.",
+    "closeLabel": "The spoken name of the close button.",
+    "color": "The colour the caller passes for the drawing.",
+    "coloring": "How the heatmap colours its days.",
+    "columns": "The table columns in order.",
+    "content": "The content the caller supplies.",
+    "contentHeight": "The height of the answer content.",
+    "controller": "The app controller the part reads.",
+    "controls": "The controls the caller supplies.",
+    "cornerRadius": "The radius of the box corners.",
+    "count": "The count shown beside the part, when one stands.",
+    "crumbs": "The path crumbs from the library root to the folder.",
+    "days": "The days the heatmap draws.",
+    "defaultAction": "The default action for joining the meeting.",
+    "destination": "Where the update badge takes the reader.",
+    "detail": "The detail words under the main words.",
+    "dismissHelp": "The help words for the dismiss button.",
+    "display": "How the field shows its date.",
+    "distributesWidth": "Whether every tab takes an equal share of the row.",
+    "docks": "Whether the panel docks to its edge.",
+    "dragsWindow": "Whether a drag on the bar moves the window.",
+    "due": "The due words shown on the action item.",
+    "edge": "The box edge colour.",
+    "edgeWidth": "The box edge width in points.",
+    "elapsed": "The elapsed time words shown while recording.",
+    "elapsedSeconds": "The elapsed seconds behind the reasoning time, when one stands.",
+    "emptyMessage": "The words shown when there is nothing to show.",
+    "error": "The error words, when the tool failed.",
+    "explicitRanges": "The ranges to highlight, when the caller names them.",
+    "facts": "The facts line the part shows, when one stands.",
+    "fadeWidth": "The width of the fade at the trailing edge.",
+    "fill": "The surface fill, when the caller names one.",
+    "fillsWidth": "Whether the box spans the full width.",
+    "final": "The final model the chip offers.",
+    "fontSize": "The size of the initials type.",
+    "footer": "The footer the caller supplies, when one stands.",
+    "glyph": "The glyph the part draws.",
+    "header": "The header view above the list, when one stands.",
+    "height": "The height in points the caller passes.",
+    "help": "The help words the part carries, when it stands.",
+    "highlightTerms": "The words to highlight in the text.",
+    "hintShortcut": "The shortcut shown on the hint action.",
+    "history": "The back and forward history the chevrons read, when no visits stand.",
+    "horizontalPadding": "The side padding in points.",
+    "icon": "The glyph the part draws.",
+    "id": "The setting id the control edits.",
+    "importAudioHint": "The hint words for importing audio.",
+    "in": "The range the slider moves in.",
+    "index": "The decision number at the line start.",
+    "initiallyExpanded": "Whether the part starts expanded.",
+    "inlineContent": "The inline content transform, when the caller sets one.",
+    "input": "The tool input words, when one stands.",
+    "inset": "The inset in points the caller passes.",
+    "instruction": "The instruction words the part shows.",
+    "intervals": "The axis intervals the chart draws.",
+    "isActive": "Whether the part stands active.",
+    "isChosen": "Whether the chip stands chosen.",
+    "isCited": "Whether the turn stands cited.",
+    "isCollapsed": "Whether the part stands collapsed.",
+    "isDecorative": "Whether the glyph stays decorative and hidden from VoiceOver.",
+    "isDone": "Whether the action item is done.",
+    "isEnabled": "Whether the part can be used.",
+    "isFocused": "Whether the field holds keyboard focus.",
+    "isHovering": "Whether the pointer stands over the plate.",
+    "isInvalid": "Whether the field stands invalid.",
+    "isNewMeetingDisabled": "Whether the new meeting action stands disabled.",
+    "isOpen": "Whether the sidebar overlay stands open.",
+    "isPartial": "Whether the turn stands partial.",
+    "isPaused": "Whether recording stands paused.",
+    "isPlaying": "Whether playback is running.",
+    "isPressed": "Whether the key cap stands pressed.",
+    "isSelected": "Whether the part stands selected.",
+    "isVisible": "Whether the block handle stands visible.",
+    "itemID": "The id of the item the part stands for.",
+    "items": "The figures the strip lays out.",
+    "keepsSectionTitles": "Whether section titles stay visible in the menu.",
+    "kind": "The button kind the part takes.",
+    "label": "The label the caller supplies.",
+    "large": "Whether the badge takes its large size.",
+    "last": "The last meeting date, when one stands.",
+    "layout": "The layout form the part takes.",
+    "leading": "The leading content the caller supplies.",
+    "leadingPeriod": "The leading period words, when one stands.",
+    "least": "The least width of the part at the left, in points, when the caller names one.",
+    "links": "The people links behind the faces.",
+    "live": "The live model the chip offers.",
+    "locale": "The locale the calendar reads.",
+    "mark": "The drag mark that says whether the row takes the drop.",
+    "markdown": "The Markdown words to draw.",
+    "marks": "The marks along the track.",
+    "maximumTitleWidth": "The most width the attachment title may take, in points.",
+    "measureTitle": "The title width the controls count against.",
+    "meetingID": "The meeting the faces belong to.",
+    "menuSections": "The sections a crumb opens, by crumb.",
+    "message": "The message words shown.",
+    "meta": "The quiet figure beside the path.",
+    "metadata": "The metadata words under the preview.",
+    "microphoneBlocked": "Whether the microphone stands blocked.",
+    "minHeight": "The least height in points.",
+    "mode": "The capture mode in use.",
+    "model": "The model that holds the part's state and rules.",
+    "name": "The name shown.",
+    "narrow": "Whether the part takes its narrow form.",
+    "newMeetingHint": "The hint words for starting a new meeting.",
+    "notice": "The notice words shown under the switch, when one stands.",
+    "now": "The current date the part reads.",
+    "number": "The passage number shown in the plate.",
+    "onAction": "Called with the joining action the reader picks.",
+    "onActions": "Called when the Actions menu runs.",
+    "onActivate": "Called when the part is activated.",
+    "onAdd": "Called when the reader adds a tag.",
+    "onAsk": "Called when the reader asks.",
+    "onBack": "Called when the reader goes back.",
+    "onBlockType": "Called when a block type is chosen.",
+    "onCancel": "Called when the reader cancels.",
+    "onClose": "Called when the reader closes the part.",
+    "onCollapse": "Called when the part collapses.",
+    "onCommand": "Called with the toolbar command the reader runs.",
+    "onDestinationChosen": "Called when a destination is chosen.",
+    "onDismiss": "Called when the part is dismissed.",
+    "onDue": "Called when the due date is tapped.",
+    "onFollowUp": "Called when a follow up is chosen.",
+    "onForward": "Called when the reader goes forward.",
+    "onGripDragChanged": "Called while the grip drag moves, with the drag size.",
+    "onGripDragEnded": "Called when the grip drag ends, with the drag size.",
+    "onHint": "Called when the hint action runs.",
+    "onImportAudio": "Called when the reader imports audio.",
+    "onInsert": "Called when the reader inserts at the caret.",
+    "onMark": "Called when the reader marks the moment.",
+    "onMore": "Called when the reader asks for more.",
+    "onNewMeeting": "Called when the reader starts a new meeting.",
+    "onOpen": "Called when the reader opens the part.",
+    "onOpenFolder": "Called when the reader opens a folder.",
+    "onOpenRelated": "Called with the related item the reader opens.",
+    "onOwner": "Called when the owner is tapped.",
+    "onPageAction": "Called when the page action runs.",
+    "onPrimary": "Called when the primary action runs.",
+    "onRemove": "Called when the reader removes the item.",
+    "onReview": "Called when the reader reviews the request.",
+    "onRun": "Called with the action the reader runs.",
+    "onSave": "Called when the reader saves.",
+    "onSecondary": "Called when the secondary action runs.",
+    "onSeek": "Called when the reader seeks to the decision.",
+    "onSeekChapter": "Called with the chapter the reader opens.",
+    "onSelect": "Called when the reader chooses.",
+    "onSelectCaptureMode": "Called with the capture mode the reader picks.",
+    "onSetupLeading": "Called when the setup leading action runs.",
+    "onSetupPrimary": "Called when the setup primary action runs.",
+    "onSetupQuiet": "Called when the setup quiet action runs.",
+    "onShortcutCapture": "Called with the captured shortcut assignment.",
+    "onSkill": "Called with the skill the reader picks.",
+    "onSkipBack": "Called when the reader skips back.",
+    "onSkipForward": "Called when the reader skips forward.",
+    "onSnooze": "Called when the reader snoozes the meeting.",
+    "onSort": "Called with the column key the reader sorts by.",
+    "onStop": "Called when the reader stops recording.",
+    "onSubmit": "Called when the reader submits the search.",
+    "onSupport": "Called with the milestone action the reader picks.",
+    "onTab": "Called when the reader tabs out of the field.",
+    "onTimestamp": "Called when a timestamp is tapped.",
+    "onToastAction": "Called when the toast action runs.",
+    "onToggle": "Called when the reader toggles the part.",
+    "onToggleCollapsed": "Called when the sidebar toggle runs.",
+    "onTogglePause": "Called when the pause action runs.",
+    "onTogglePlayback": "Called when play or pause runs.",
+    "options": "The options to choose between.",
+    "orientation": "The direction the divider runs.",
+    "outcome": "The finished outcome behind the instruction, when one stands.",
+    "output": "The tool output words, when one stands.",
+    "owner": "The owner name shown on the item, when one stands.",
+    "pageActionSymbol": "The glyph of the page action.",
+    "pageTitle": "The title of the page the panel opens over.",
+    "placeholder": "The placeholder words shown in the empty field.",
+    "plotHeight": "The height of the plot area in points.",
+    "points": "The points the chart draws.",
+    "presentation": "The presentation form the notice takes.",
+    "preview": "The preview the caller supplies, when one stands.",
+    "previewOptions": "Whether the overlay previews its alternatives.",
+    "primaryLabel": "The label of the primary action, when one stands.",
+    "primaryProminence": "How strongly the primary action stands out.",
+    "protectedFrame": "The frame that stays protected, by size.",
+    "protectedWidth": "The width of the protected content at the leading edge.",
+    "query": "The filter words, held by the caller.",
+    "queryLabel": "The spoken name of the filter field.",
+    "question": "The question the answer answers, when one stands.",
+    "radius": "The corner radius in points.",
+    "ramp": "The colour ramp the bars climb.",
+    "range": "The date range on offer, when one stands.",
+    "reduceMotion": "Whether the system asks for reduced motion.",
+    "refusal": "Why recording refuses to start, when it does.",
+    "requiresReview": "Whether the instruction needs a review.",
+    "role": "Whether the message stands as the user or the assistant.",
+    "row": "The content for a table row.",
+    "rows": "The table rows in order.",
+    "search": "The search field the caller supplies.",
+    "secondaryAction": "Called when the secondary action runs.",
+    "secondaryShortcut": "The shortcut on the secondary action, when one stands.",
+    "sections": "The panel sections the menu shows.",
+    "selectedID": "The id of the chosen row, when one stands.",
+    "selection": "The chosen value, held by the caller.",
+    "setupLeadingEnabled": "Whether the setup leading action can run.",
+    "setupLeadingLabel": "The setup leading action label, when one stands.",
+    "setupLeadingShowsArrow": "Whether the setup leading action shows its arrow.",
+    "setupPrimaryEnabled": "Whether the setup primary action can run.",
+    "setupPrimaryKind": "The button kind of the setup primary action.",
+    "setupPrimaryLabel": "The setup primary action label, when one stands.",
+    "setupPrimaryShowsArrow": "Whether the setup primary action shows its arrow.",
+    "setupQuietEnabled": "Whether the setup quiet action can run.",
+    "setupQuietLabel": "The setup quiet action label, when one stands.",
+    "shape": "The shape form the button takes.",
+    "shortcut": "The keyboard shortcut for the part.",
+    "showsBorder": "Whether the card draws its border.",
+    "showsCaptureModeSwitch": "Whether the overlay shows the capture mode switch.",
+    "showsChevron": "Whether the menu label shows its chevron.",
+    "showsGlyph": "Whether the glyph stands drawn.",
+    "showsLegend": "Whether the heatmap shows its legend.",
+    "showsPreview": "Whether the preview area stands drawn.",
+    "showsSelection": "Whether the open tab takes its selection plate.",
+    "showsTitle": "Whether the label words stand beside the glyph.",
+    "size": "The size step the part takes.",
+    "slices": "The slices the donut draws.",
+    "spaced": "Whether the shortcut glyphs stand spaced apart.",
+    "spacing": "The spacing beside the glyph, when the caller names one.",
+    "speaker": "The speaker name shown for the turn.",
+    "splitHelp": "The help words for the split action.",
+    "splitMenuTitle": "The title of the split action menu.",
+    "splitSymbol": "The glyph of the split action, when one stands.",
+    "spokenTitle": "The spoken title, when it differs from the drawn label.",
+    "state": "The state the part draws.",
+    "stats": "The activity figures the line lays out.",
+    "status": "The status words the part shows.",
+    "statusRows": "The progress rows the notice lists.",
+    "step": "The size of one step along the track.",
+    "steps": "The steps the slider offers, with a title each.",
+    "stops": "The named stops the divider edge snaps to.",
+    "style": "The style step the part takes.",
+    "subtitle": "The subtitle words under the title, when one stands.",
+    "subtitleInk": "The ink of the subtitle.",
+    "summary": "The summary the part draws.",
+    "supportActions": "The milestone actions the card offers.",
+    "surface": "The surface colour the part draws on.",
+    "symbol": "The glyph the part draws.",
+    "tabs": "The tabs the part lays out.",
+    "tag": "The tag badge beside the title, when one stands.",
+    "tags": "The tags in reading order.",
+    "terms": "The words to find and highlight.",
+    "text": "The words the part shows or edits.",
+    "time": "The time words shown.",
+    "timeAction": "Called when the time is tapped.",
+    "timeLink": "The time link view, when the caller supplies one.",
+    "timeVerb": "The verb beside the time link.",
+    "timestampLabel": "The timestamp words shown on the item, when one stands.",
+    "tintsImage": "Whether the glyph image takes a tint.",
+    "title": "The title shown.",
+    "titleInk": "The ink of the title.",
+    "titleSize": "The title size in points, when the caller names one.",
+    "titleSymbol": "The glyph beside the strip title, when one stands.",
+    "titlebarHeight": "The title bar height the overlay clears.",
+    "toast": "The toast words shown in the bar, when one stands.",
+    "toastActionLabel": "The label of the toast action, when one stands.",
+    "toggleFocus": "The focus binding of the sidebar toggle, when one stands.",
+    "toggleFocusValue": "The focus value the toggle carries.",
+    "tone": "The tone the part takes.",
+    "toolResults": "The tool results the instruction lists.",
+    "trailing": "The trailing control the caller supplies.",
+    "triggers": "The dismiss triggers the layer answers.",
+    "unitName": "The unit name the chart speaks for its values.",
+    "uses": "The model uses the list lays out.",
+    "value": "The slider value, held by the caller.",
+    "valueLabel": "The spoken label for a slider value, by value.",
+    "values": "The values along the track.",
+    "variant": "The menu label form the part takes.",
+    "verb": "The verb beside the time.",
+    "visits": "The dashboard visits behind the chevrons, when the page passes them.",
+    "weight": "The glyph weight the part draws.",
+    "width": "The width in points, when the caller names one.",
+}
+
+# Hand words for a token role with no catalog meaning and no local comment.
+# The key is the full role name as pages draw it. A key by leaf name alone
+# stands after it, for a plain catalog role.
+HAND_TOKEN_MEANINGS: dict[str, str] = {
+    "DashboardSidebarOverlayMetrics.edgeWidth": "The width of the panel's trailing edge hairline.",
+    "DashboardSidebarOverlayMetrics.transition": "The panel's slide and fade transition from the leading edge.",
+    "FolderBrowserViewMetrics.factLabelSpacing": "The gap after a fact label in the folder summary pane.",
+    "FolderBrowserViewMetrics.factLabelWidth": "The width of a fact label in the folder summary pane.",
+    "FolderBrowserViewMetrics.factRowVerticalInset": "The vertical inset of a fact row in the folder summary pane.",
+    "FolderBrowserViewMetrics.monthNameDrop": "How far a month name stands below the tile axis.",
+    "FolderBrowserViewMetrics.paneHorizontalInset": "The horizontal inset of the folder preview pane.",
+    "FolderBrowserViewMetrics.sectionSpacing": "The spacing between sections of the folder summary pane.",
+    "FolderBrowserViewMetrics.subtitleTopInset": "The inset above the folder summary subtitle.",
+    "FolderBrowserViewMetrics.tileBarLarge": "The bar width of a large folder tile timeline bar.",
+    "FolderBrowserViewMetrics.tileBarMedium": "The bar width of a medium folder tile timeline bar.",
+    "FolderBrowserViewMetrics.tileBarSmall": "The bar width of a small folder tile timeline bar.",
+    "FolderBrowserViewMetrics.tileDash": "The dash length of an empty or Unfiled tile's dashed edge.",
+    "FolderBrowserViewMetrics.tileDashGap": "The gap in an empty or Unfiled tile's dashed edge.",
+    "FolderBrowserViewMetrics.tilePadLarge": "The padding inside a large folder tile.",
+    "FolderBrowserViewMetrics.tilePadMedium": "The padding inside a medium folder tile.",
+    "FolderBrowserViewMetrics.tilePadSmall": "The padding inside a small folder tile.",
+    "FolderBrowserViewMetrics.tileShortestBar": "The shortest bar a folder tile timeline draws.",
+    "InsightsPageMetrics.cardPadding": "The padding inside an Insights card.",
+    "InsightsPageMetrics.tileTitleMinimumScale": "The smallest scale an Insights tile title shrinks to.",
+    "MeetingCaptureModeSwitchMetrics.iconCompactSegment": "The segment size of the compact icon capture mode switch.",
+    "MeetingCaptureModeSwitchMetrics.inset": "The track inset of the capture mode switch.",
+    "MeetingCaptureModeSwitchMetrics.namedSpacing": "The gap between the named capture mode segments.",
+    "MeetingModelControlMetrics.horizontalInset": "The horizontal inset inside the meeting model chip.",
+    "MeetingModelControlMetrics.maximumNameWidth": "The most width a model name takes in the meeting model chip.",
+    "MeetingNowMetrics.avatarFontSize": "The font size of the attendee avatars on the Meeting now card.",
+    "MeetingNowMetrics.avatarOverlap": "How far attendee avatars overlap on the Meeting now card.",
+    "MeetingNowMetrics.avatarSize": "The size of the attendee avatars on the Meeting now card.",
+    "MeetingNowMetrics.badgeHeight": "The height of the no-link badge on the Meeting now card.",
+    "MeetingNowMetrics.cardWidth": "The width of the Meeting now card.",
+    "MeetingNowMetrics.cornerRadius": "The corner radius of the Meeting now card.",
+    "MeetingNowMetrics.dividerBlockSpacing": "The spacing around the divider block on the Meeting now card.",
+    "MeetingNowMetrics.gap12": "A 12 point gap on the Meeting now card.",
+    "MeetingNowMetrics.gap20": "A 20 point gap on the Meeting now card.",
+    "MeetingNowMetrics.gap8": "An 8 point gap on the Meeting now card.",
+    "MeetingNowMetrics.inset": "The inset of the Meeting now card.",
+    "MeetingNowMetrics.keyboardHintHeight": "The height of the keyboard hint capsule under the Meeting now card.",
+    "MeetingNowMetrics.optionsHang": "How far the alternatives panel hangs back over the Meeting now card.",
+    "MeetingNowMetrics.optionsWidth": "The width of the alternatives panel on the Meeting now card.",
+    "MeetingNowMetrics.outerClearance": "The clearance the Meeting now card keeps from the display edge.",
+    "MeetingNowMetrics.peopleRowHeight": "The height of the people row on the Meeting now card.",
+    "MeetingNowMetrics.statusRowHeight": "The height of the status row on the Meeting now card.",
+    "ModelUseListMetrics.statusDot": "The side of the status dot beside a model use.",
+    "NotchInstructionMetrics.accentBorderOpacity": "The opacity of the accent border on the notch instruction panel.",
+    "NotchInstructionMetrics.accentBorderWidth": "The width of the accent border on the notch instruction panel.",
+    "NotchInstructionMetrics.appIconSize": "The size of the app icon on the notch instruction panel.",
+    "NotchInstructionMetrics.horizontalPadding": "The horizontal padding inside the notch instruction panel.",
+    "NotchInstructionMetrics.instructionSize": "The font size of the instruction text on the notch instruction panel.",
+    "NotchInstructionMetrics.panelRadius": "The corner radius of the notch instruction panel.",
+    "NotchInstructionMetrics.reviewLeadSize": "The font size of the review lead line on the notch instruction panel.",
+    "NotchInstructionMetrics.reviewReasonLines": "How many lines the review reason may take on the notch instruction panel.",
+    "NotchInstructionMetrics.toolResultMinHeight": "The least height of a tool result row on the notch instruction panel.",
+    "NotchInstructionMetrics.toolResultSize": "The font size of tool result text on the notch instruction panel.",
+    "NotchInstructionMetrics.verticalPadding": "The vertical padding inside the notch instruction panel.",
+    "NoticeBlockerMetrics.verticalPadding": "The vertical padding inside the blocker notice card.",
+    "NoticeBlockerMetrics.width": "The width of the blocker notice card.",
+    "SidebarMetrics.rowHeight": "The height of a sidebar row.",
+    "TranscriberDonutLegendMetrics.maxWidth": "The most width a donut legend takes.",
+    "TranscriberFolderTreeRowMetrics.height": "The height of a folder tree row.",
+    "TranscriberFormPartsMetrics.insertTagFontSize": "The font size of an insert tag label.",
+    "TranscriberFormPartsMetrics.tagContentSpacing": "The spacing inside a tag between its glyph and label.",
+    "TranscriberMenuChipMetrics.contentSpacing": "The spacing between menu chip content parts.",
+    "TranscriberMenuChipMetrics.height": "The height of a menu chip label.",
+    "TranscriberPathBarMetrics.crumbHorizontalInset": "The horizontal inset inside a path bar crumb.",
+    "TranscriberPathBarMetrics.crumbSpacing": "The spacing between path bar crumbs.",
+    "MeetingPageMetrics.actionItemRowMinHeight": "The least height of an action item row.",
+    "MeetingPageMetrics.actionTextSize": "The font size of action item text.",
+    "MeetingPageMetrics.checkboxTapSize": "The tap target of a task check box.",
+    "MeetingPageMetrics.decisionIndexSize": "The font size of a decision row index.",
+    "MeetingPageMetrics.decisionIndexWidth": "The width of a decision row index column.",
+    "MeetingPageMetrics.decisionRowMinHeight": "The least height of a decision row.",
+    "MeetingPageMetrics.decisionTextSize": "The font size of decision text.",
+    "MeetingPageMetrics.liveAvatarFontSize": "The font size of the initials in a live transcript avatar.",
+    "MeetingPageMetrics.liveAvatarSize": "The size of a live transcript avatar.",
+    "MeetingPageMetrics.liveMessageIndent": "The indent of a live transcript message under its head.",
+    "MeetingPageMetrics.liveMessageLineSpacing": "The line spacing of a live transcript message.",
+    "MeetingPageMetrics.liveMessageSize": "The font size of a live transcript message.",
+    "MeetingPageMetrics.liveNameSize": "The font size of a live transcript speaker name.",
+    "MeetingPageMetrics.liveRowGap": "The gap between live transcript head rows.",
+    "MeetingPageMetrics.liveTimeSize": "The font size of a live transcript time.",
+    "MeetingPageMetrics.personCardWidth": "The width of the person card on the meeting page.",
+    "MeetingPageMetrics.processingActionHeight": "The height of the processing banner action.",
+    "MeetingPageMetrics.processingBannerPaddingX": "The horizontal padding of the processing banner.",
+    "MeetingPageMetrics.processingBannerPaddingY": "The vertical padding of the processing banner.",
+    "MeetingPageMetrics.processingDetailSize": "The font size of the processing banner detail line.",
+    "MeetingPageMetrics.processingLabelColumnWidth": "The width of the processing status label column.",
+    "MeetingPageMetrics.processingSpinnerSize": "The size of the processing banner spinner.",
+    "MeetingPageMetrics.processingStatusLabelSize": "The font size of a processing status label.",
+    "MeetingPageMetrics.processingStatusRowHeight": "The height of a processing status row.",
+    "MeetingPageMetrics.processingStatusSize": "The font size of processing status row text.",
+    "MeetingPageMetrics.processingTitleSize": "The font size of the processing banner title.",
+    "MeetingPageMetrics.railChapterGlyphSize": "The size of a chapter glyph in the context rail.",
+    "MeetingPageMetrics.railChapterNameSize": "The font size of a chapter name in the context rail.",
+    "MeetingPageMetrics.railChapterRowHeight": "The height of a chapter row in the context rail.",
+    "MeetingPageMetrics.railHeadingGap": "The gap after a context rail heading.",
+    "MeetingPageMetrics.railHeadingHeight": "The height of a context rail heading line.",
+    "MeetingPageMetrics.railHeadingSize": "The font size of a context rail heading.",
+    "MeetingPageMetrics.railLabelSize": "The font size of a context rail section label.",
+    "MeetingPageMetrics.railPaddingHorizontal": "The horizontal padding of the context rail.",
+    "MeetingPageMetrics.railPaddingVertical": "The vertical padding of the context rail.",
+    "MeetingPageMetrics.railPersonAvatarFontSize": "The font size of the initials in a rail person avatar.",
+    "MeetingPageMetrics.railPersonAvatarSize": "The size of a rail person avatar.",
+    "MeetingPageMetrics.railPersonNameSize": "The font size of a rail person name.",
+    "MeetingPageMetrics.railPersonRowHeight": "The height of a rail person row.",
+    "MeetingPageMetrics.railRelatedRowHeight": "The height of a rail related meeting row.",
+    "MeetingPageMetrics.railSectionSpacing": "The spacing between context rail sections.",
+    "MeetingPageMetrics.railTalkMeterHeight": "The height of the talk meter in a rail person row.",
+    "MeetingPageMetrics.railTalkMeterWidth": "The width of the talk meter in a rail person row.",
+    "MeetingPageMetrics.railTalkTimeSize": "The font size of the talk time in a rail person row.",
+    "MeetingPageMetrics.recordingBarGap": "The gap between recording bar parts.",
+    "MeetingPageMetrics.recordingBarHeight": "The height of the recording bar.",
+    "MeetingPageMetrics.recordingBarShortHeight": "The height of the recording bar on a short page.",
+    "MeetingPageMetrics.recordingDividerHeight": "The height of the vertical divider in the recording bar.",
+    "MeetingPageMetrics.recordingDotSize": "The size of the recording dot.",
+    "MeetingPageMetrics.recordingLabelSize": "The font size of the recording bar title label.",
+    "MeetingPageMetrics.recordingModeSize": "The font size of the recording bar mode line.",
+    "MeetingPageMetrics.recordingTimerSize": "The font size of the recording timer.",
+    "MeetingPageMetrics.recordingWaveformBarGap": "The gap between recording waveform bars.",
+    "MeetingPageMetrics.recordingWaveformBarWidth": "The width of a recording waveform bar.",
+    "MeetingPageMetrics.recordingWaveformHeight": "The height of the recording waveform.",
+    "MeetingPageMetrics.recordingWaveformWidth": "The width of the recording waveform.",
+    "MeetingPageMetrics.timeLinkFontSize": "The font size of a time link.",
+    "MeetingPageMetrics.timeLinkGlyphSize": "The size of a time link glyph.",
+    "MeetingPageMetrics.timeLinkPaddingX": "The horizontal padding of a time link.",
+    "MeetingPageMetrics.timeLinkPaddingY": "The vertical padding of a time link.",
+    "MeetingPageMetrics.transcriptCompactSpeakerColumnWidth": "The speaker column width of a compact transcript gutter.",
+    "MeetingPageMetrics.transcriptMessageLineSpacing": "The line spacing of transcript message text.",
+    "MeetingPageMetrics.transcriptMessageSize": "The font size of transcript message text.",
+    "MeetingPageMetrics.transcriptRowTrailingPadding": "The trailing padding of a transcript row.",
+    "MeetingPageMetrics.transcriptRowVerticalPadding": "The vertical padding of a transcript row.",
+    "MeetingPageMetrics.transcriptSpeakerAvatarFontSize": "The font size of the initials in a transcript speaker avatar.",
+    "MeetingPageMetrics.transcriptSpeakerAvatarSize": "The size of a transcript speaker avatar.",
+    "MeetingPageMetrics.transcriptSpeakerColumnWidth": "The width of the transcript speaker column.",
+    "MeetingPageMetrics.transcriptSpeakerNameSize": "The font size of a transcript speaker name.",
+    "MeetingPageMetrics.transcriptTimeGutterWidth": "The width of the transcript time gutter.",
+    "MeetingPageMetrics.transcriptTimeSize": "The font size of transcript time text.",
+    "NotesEditorMetrics.blockMenuWidth": "The width of the block menu panel.",
+    "NotesEditorMetrics.bubbleButtonCorner": "The corner radius of a selection bubble button.",
+    "NotesEditorMetrics.bubbleButtonHeight": "The height of a selection bubble button.",
+    "NotesEditorMetrics.bubbleButtonPaddingX": "The horizontal padding of a labelled selection bubble button.",
+    "NotesEditorMetrics.bubbleGlyphButtonWidth": "The width of a glyph-only selection bubble button.",
+    "NotesEditorMetrics.bubbleGlyphGap": "The gap between controls in the first selection bubble row.",
+    "NotesEditorMetrics.chipHeight": "The height of a task owner or due chip in the notes editor.",
+    "NotesEditorMetrics.dueChipCorner": "The corner radius of a due chip.",
+    "NotesEditorMetrics.dueChipFontSize": "The font size of a due chip label.",
+    "NotesEditorMetrics.dueChipGlyphSize": "The size of a due chip glyph.",
+    "NotesEditorMetrics.handleControlSize": "The height of a block handle control.",
+    "NotesEditorMetrics.handleCorner": "The corner radius of the active block handle grip plate.",
+    "NotesEditorMetrics.handleGripDotSize": "The size of a grip dot in the block handle.",
+    "NotesEditorMetrics.handleGripWidth": "The width of the grip alone in a narrow margin.",
+    "NotesEditorMetrics.handleIconSize": "The size of the insert glyph in the block handle.",
+    "NotesEditorMetrics.handlePaddingY": "The vertical padding of the block handle strip.",
+    "NotesEditorMetrics.handleStripWidth": "The width of the full block handle strip.",
+    "NotesEditorMetrics.headingSize": "The font size of a notes heading.",
+    "NotesEditorMetrics.ownerAvatarFontSize": "The font size of the initials in a task owner avatar.",
+    "NotesEditorMetrics.ownerAvatarSize": "The size of a task owner avatar.",
+    "NotesEditorMetrics.ownerChipCorner": "The corner radius of a task owner chip.",
+    "NotesEditorMetrics.ownerChipPaddingRight": "The right padding of a task owner chip.",
+    "NotesEditorMetrics.ownerChipPaddingX": "The horizontal padding of a task owner chip.",
+    "NotesEditorMetrics.ownerNameSize": "The font size of a task owner name.",
+    "NotesEditorMetrics.pageActionCorner": "The corner radius of a page action button.",
+    "NotesEditorMetrics.pageActionFontSize": "The font size of a page action label.",
+    "NotesEditorMetrics.pageActionGap": "The gap between a page action glyph and its label.",
+    "NotesEditorMetrics.pageActionGlyphSize": "The size of a page action glyph.",
+    "NotesEditorMetrics.pageActionHeight": "The height of a page action button.",
+    "NotesEditorMetrics.pageActionPaddingX": "The horizontal padding inside a page action button.",
+    "NotesEditorMetrics.pageActionsGap": "The gap between page actions in the row.",
+    "NotesEditorMetrics.pageActionsPaddingX": "The row padding of the page actions row.",
+    "NotesEditorMetrics.pageActionsRowHeight": "The height of the page actions row with a title.",
+    "NotesEditorMetrics.savedStatusGlyphSize": "The size of the saved status glyph.",
+    "NotesEditorMetrics.savedStatusSize": "The font size of the saved status words.",
+    "NotesEditorMetrics.selectionBubbleCorner": "The corner radius of the selection bubble.",
+    "NotesEditorMetrics.selectionBubblePaddingX": "The horizontal padding inside the selection bubble rows.",
+    "NotesEditorMetrics.selectionBubblePaddingY": "The vertical padding inside the selection bubble.",
+    "NotesEditorMetrics.selectionBubbleRowHeight": "The height of the first selection bubble row.",
+    "NotesEditorMetrics.selectionBubbleSkillsRowHeight": "The height of the selection bubble skills row.",
+    "NotesEditorMetrics.selectionBubbleWidth": "The width of the selection bubble.",
+    "NotesEditorMetrics.slashPanelWidth": "The width of the slash inserter panel.",
+    "NotesEditorMetrics.suggestionTitleSize": "The font size of a suggestion title in the notes editor.",
+    "NotesEditorMetrics.taskCheckboxSize": "The size of a task check box.",
+    "NotesEditorMetrics.taskDueChipWidth": "The width of a task due chip column.",
+    "NotesEditorMetrics.taskOwnerChipWidth": "The width of a task owner chip column.",
+    "NotesEditorMetrics.taskRowGap": "The gap between task row parts.",
+    "NotesEditorMetrics.taskRowHeight": "The height of a task row in the notes editor.",
+    "NotesEditorMetrics.taskTextSize": "The font size of task text.",
+    "NotesEditorMetrics.timestampChipCorner": "The corner radius of a timestamp chip.",
+    "NotesEditorMetrics.timestampChipFontSize": "The font size of a timestamp chip label.",
+    "NotesEditorMetrics.timestampChipGlyphSize": "The size of a timestamp chip glyph.",
+    "NotesEditorMetrics.timestampChipPaddingX": "The horizontal padding of a timestamp chip.",
+    "NotesEditorMetrics.toolbarButtonCorner": "The corner radius of a notes toolbar button.",
+    "NotesEditorMetrics.toolbarButtonHeight": "The height of a notes toolbar button.",
+    "NotesEditorMetrics.toolbarButtonPaddingX": "The horizontal padding of a labelled notes toolbar button.",
+    "NotesEditorMetrics.toolbarCorner": "The corner radius of the notes toolbar bar.",
+    "NotesEditorMetrics.toolbarFontSize": "The font size of notes toolbar labels.",
+    "NotesEditorMetrics.toolbarHeight": "The height of the notes toolbar bar.",
+    "NotesEditorMetrics.toolbarIconSize": "The size of a notes toolbar glyph.",
+    "NotesEditorMetrics.toolbarPaddingX": "The horizontal padding inside the notes toolbar bar.",
+    "NotesEditorMetrics.toolbarSeparatorGap": "The gap around a notes toolbar group separator.",
+    "NotesEditorMetrics.toolbarSeparatorHeight": "The height of a notes toolbar group separator.",
+    "NotesEditorMetrics.turnIntoPanelWidth": "The width of the Turn into panel.",
+    "RecordingIndicatorStyleMetrics.barHeights": "The heights of the waveform bars in the recording preview.",
+    "RecordingIndicatorStyleMetrics.barSpacing": "The spacing between waveform bars in the recording preview.",
+    "RecordingIndicatorStyleMetrics.barWidth": "The width of a waveform bar in the recording preview.",
+    "RecordingIndicatorStyleMetrics.capsuleHeight": "The height of the at-rest preview capsule.",
+    "RecordingIndicatorStyleMetrics.capsuleWidth": "The width of the at-rest preview capsule.",
+    "RecordingIndicatorStyleMetrics.housingSize": "The size of the camera housing in the preview field.",
+    "RecordingIndicatorStyleMetrics.labelColumnWidth": "The width of the style label column in the picker.",
+    "RecordingIndicatorStyleMetrics.listeningFontSize": "The font size of the listening words in the preview.",
+    "RecordingIndicatorStyleMetrics.notchRadius": "The corner radius of the notch bar in the preview.",
+    "RecordingIndicatorStyleMetrics.previewFieldSize": "The size of a style preview field.",
+    "RecordingIndicatorStyleMetrics.previewSpacing": "The spacing in a style preview field.",
+    "RecordingIndicatorStyleMetrics.quietBarHeight": "The height of the quiet bar in the recording preview.",
+    "RecordingIndicatorStyleMetrics.quietBarWidth": "The width of the quiet bar in the recording preview.",
+    "RecordingIndicatorStyleMetrics.recordingCapsuleHeight": "The height of the recording preview capsule.",
+    "RecordingIndicatorStyleMetrics.recordingCapsuleWidth": "The width of the recording preview capsule.",
+    "RecordingIndicatorStyleMetrics.rowDetailFontSize": "The font size of a style row detail line.",
+    "RecordingIndicatorStyleMetrics.rowHeight": "The height of a style picker row.",
+    "RecordingIndicatorStyleMetrics.rowRadius": "The corner radius of a style picker row.",
+    "RecordingIndicatorStyleMetrics.rowTitleFontSize": "The font size of a style row title.",
+    "RecordingIndicatorStyleMetrics.selectedBorderWidth": "The border width of the selected style row.",
+    "SettingsFormMetrics.cardHeadingBottomSpacing": "The spacing below a settings card heading.",
+    "SettingsFormMetrics.cardHeadingInset": "The inset of a settings card heading.",
+    "SettingsFormMetrics.cardRowInset": "The inset of a settings card row.",
+    "SettingsFormMetrics.headingTopSpacing": "The spacing above a settings form heading.",
+    "SettingsFormMetrics.skeletonBarHeight": "The height of a settings skeleton bar.",
+    "SettingsFormMetrics.skeletonHeadingLineHeight": "The line height of a settings skeleton heading.",
+    "SetupMetrics.arrowSpacing": "The spacing between setup footer arrows.",
+    "SetupMetrics.backArrowSize": "The size of the setup back arrow.",
+    "SetupMetrics.buttonTextSize": "The font size of setup footer button text.",
+    "SetupMetrics.forwardArrowSize": "The size of the setup forward arrow.",
+    "SetupMetrics.horizontalPadding": "The horizontal padding in a setup form.",
+    "SetupMetrics.quietSpacing": "The spacing of quiet setup footer actions.",
+    "SetupMetrics.quietTextSize": "The font size of quiet setup footer text.",
+    "SetupMetrics.spacing": "The spacing of setup footer actions.",
+    "SidebarViewMetrics.brandMarkCorner": "The corner radius of the sidebar brand mark diamond.",
+    "SidebarViewMetrics.dragChipMaxWidth": "The most width a dragged sidebar chip takes.",
+    "SidebarViewMetrics.folderDepthIndent": "How far each folder tree level indents.",
+    "SidebarViewMetrics.folderDisclosureHeight": "The height of the folder disclosure slot.",
+    "SidebarViewMetrics.folderDisclosureWidth": "The width of the folder disclosure slot.",
+    "SidebarViewMetrics.heldSelectionGlyph": "The size of the held-selection glyph in a folded folder row.",
+    "SidebarViewMetrics.heldSelectionWidth": "The width of the held-selection caret slot in a folded folder row.",
+    "SidebarViewMetrics.meetingsHeaderActionWidth": "The width of the meetings header action in the sidebar.",
+    "SidebarViewMetrics.preparationStatusLineSpacing": "The line spacing of the preparation status text.",
+    "SidebarViewMetrics.railDotSide": "The side of a rail status dot.",
+    "SidebarViewMetrics.railRuleWidth": "The width of the rule under a rail group.",
+    "SidebarViewMetrics.scrollFadeHeight": "The height of the sidebar scroll fade band.",
+    "SidebarViewMetrics.sectionHeaderBottomInset": "The bottom inset of a sidebar section header.",
+    "SidebarViewMetrics.sectionHeaderTopInset": "The top inset of a sidebar section header.",
+    "TranscriberActionPanelMetrics.dismissBoxSide": "The side of the dismiss box in a panel.",
+    "TranscriberActionPanelMetrics.iconColumnWidth": "The width of the icon column in panel rows.",
+    "TranscriberActionPanelMetrics.markColumnWidth": "The width of the mark column in panel rows.",
+    "TranscriberActionPanelMetrics.mixedMarkHeight": "The height of the mixed mark dash in panel rows.",
+    "TranscriberActionPanelMetrics.mixedMarkWidth": "The width of the mixed mark dash in panel rows.",
+    "TranscriberBarChartMetrics.axisLabelOffset": "How far axis labels stand from the plot.",
+    "TranscriberBarChartMetrics.axisLabelWidth": "The width of an axis label column.",
+    "TranscriberBarChartMetrics.cornerRadius": "The corner radius of a bar.",
+    "TranscriberBarChartMetrics.crosshairWidth": "The width of the bar chart crosshair.",
+    "TranscriberBarChartMetrics.dashOff": "The off length of a dashed grid line.",
+    "TranscriberBarChartMetrics.dashOn": "The on length of a dashed grid line.",
+    "TranscriberBarChartMetrics.datePillPaddingVertical": "The vertical padding of the bar chart date pill.",
+    "TranscriberBarChartMetrics.dotSize": "The size of the busiest-bar dot.",
+    "TranscriberBarChartMetrics.emptyLineWidth": "The width of the empty line in an empty bar chart.",
+    "TranscriberBarChartMetrics.plotLeading": "The leading margin of the bar chart plot.",
+    "TranscriberBarChartMetrics.plotTop": "The top margin of the bar chart plot.",
+    "TranscriberBarChartMetrics.plotTrailing": "The trailing margin of the bar chart plot.",
+    "TranscriberBarChartMetrics.tooltipOffset": "How far the bar chart tooltip stands from its bar.",
+    "TranscriberBarChartMetrics.tooltipPaddingHorizontal": "The horizontal padding of the bar chart tooltip.",
+    "TranscriberBarChartMetrics.tooltipPaddingVertical": "The vertical padding of the bar chart tooltip.",
+    "TranscriberBarChartMetrics.tooltipVerticalInset": "The vertical inset of the bar chart tooltip.",
+    "TranscriberBarChartMetrics.xLabelArea": "The height of the bar chart x-axis label area.",
+    "TranscriberBarChartMetrics.zeroHeight": "The height of a zero bar in the bar chart.",
+    "TranscriberBrowserMetrics.avatar": "The size of a browser avatar face.",
+    "TranscriberBrowserMetrics.card": "The width of the browser person card.",
+    "TranscriberBrowserMetrics.chip": "The height of a browser chip.",
+    "TranscriberBrowserMetrics.overlap": "How far browser avatars overlap.",
+    "TranscriberBrowserMetrics.place": "The height of a browser place row.",
+    "TranscriberCalendarHeatmapMetrics.compactCellHeight": "The cell height at compact heatmap size.",
+    "TranscriberCalendarHeatmapMetrics.compactWidth": "The grid width at compact heatmap size.",
+    "TranscriberCalendarHeatmapMetrics.gap": "The gap between heatmap cells.",
+    "TranscriberCalendarHeatmapMetrics.pagerIconSize": "The size of a month pager glyph.",
+    "TranscriberCalendarHeatmapMetrics.radius": "The corner radius of a heatmap cell.",
+    "TranscriberCalendarHeatmapMetrics.regularCellHeight": "The cell height at regular heatmap size.",
+    "TranscriberCalendarHeatmapMetrics.regularWidth": "The grid width at regular heatmap size.",
+    "TranscriberCalendarHeatmapMetrics.swatchRadius": "The radius of a legend swatch corner.",
+    "TranscriberCalendarHeatmapMetrics.swatchSize": "The size of a legend swatch.",
+    "TranscriberCalendarHeatmapMetrics.todayOutlineInset": "How far the today outline stands outside its heatmap cell.",
+    "TranscriberCalendarHeatmapMetrics.todayOutlineWidth": "The width of the today outline on a heatmap cell.",
+    "TranscriberCalendarHeatmapMetrics.tooltipPaddingHorizontal": "The horizontal padding of the heatmap tooltip.",
+    "TranscriberCalendarHeatmapMetrics.tooltipPaddingVertical": "The vertical padding of the heatmap tooltip.",
+    "TranscriberCallNoticeMetrics.cardWidth": "The width of a call notice card.",
+    "TranscriberCallNoticeMetrics.closeSize": "The size of the call notice close button.",
+    "TranscriberCallNoticeMetrics.cornerRadius": "The corner radius of a call notice card.",
+    "TranscriberCallNoticeMetrics.messageSize": "The font size of a call notice message.",
+    "TranscriberCallNoticeMetrics.promptMenuWidth": "The width of the call notice prompt menu.",
+    "TranscriberCallNoticeMetrics.sideInset": "The side inset of a call notice.",
+    "TranscriberCallNoticeMetrics.stripHeight": "The height of the call notice countdown strip.",
+    "TranscriberCallNoticeMetrics.titleSize": "The font size of a call notice title.",
+    "TranscriberCallNoticeMetrics.verticalInset": "The vertical inset of a call notice.",
+    "TranscriberDateFieldMetrics.dayColumnWidth": "The width of a calendar day column.",
+    "TranscriberDateFieldMetrics.dayGridSpacing": "The gap between calendar day cells.",
+    "TranscriberDateFieldMetrics.dotSide": "The side of a month picker day dot.",
+    "TranscriberDateFieldMetrics.fieldLeadingInset": "The leading inset of the date field text.",
+    "TranscriberDateFieldMetrics.highlightInset": "The inset of the panel top highlight line.",
+    "TranscriberDateFieldMetrics.monthPickerDayWidth": "The width of a month picker day column.",
+    "TranscriberDateFieldMetrics.monthPickerRowHeight": "The height of a month picker week row.",
+    "TranscriberDateFieldMetrics.monthPickerWeekWidth": "The width of the month picker week number column.",
+    "TranscriberDateFieldMetrics.panelCorner": "The corner radius of the calendar panel.",
+    "TranscriberDateFieldMetrics.panelWidth": "The width of the calendar panel.",
+    "TranscriberDateFieldMetrics.ringWidth": "The width of the month picker upcoming-day ring.",
+    "TranscriberDateFieldMetrics.weekdayRowHeight": "The height of the calendar weekday row.",
+    "TranscriberInlineTableMetrics.cellInset": "The inset inside an editable table cell.",
+    "TranscriberInlineTableMetrics.headerHeight": "The height of the editable table header.",
+    "TranscriberInlineTableMetrics.headerLabelSize": "The font size of an editable table header label.",
+    "TranscriberInlineTableMetrics.rowHeight": "The height of an editable table row.",
+    "TranscriberInlineTableMetrics.rowRadius": "The corner radius of an editable table row plate.",
+    "TranscriberLineChartMetrics.activeDotSize": "The size of the active line chart dot.",
+    "TranscriberLineChartMetrics.dotRing": "The ring width of a line chart dot.",
+    "TranscriberLineChartMetrics.dotSize": "The size of a line chart dot.",
+    "TranscriberLineChartMetrics.lineWidth": "The width of the line chart line.",
+    "TranscriberLineChartMetrics.valueLift": "How far a value label rises above its line chart dot.",
+    "TranscriberLineChartMetrics.valueSize": "The size of a line chart value label box.",
+    "TranscriberListMetrics.actionPanelAvatarFontSize": "The font size of a person avatar in an action panel row.",
+    "TranscriberListMetrics.actionPanelFadeHeight": "The height of the fade at a cut edge of a scrolling action panel list.",
+    "TranscriberListMetrics.actionPanelHairline": "The hairline width in an action panel.",
+    "TranscriberListMetrics.actionPanelMaxHeight": "The most height of an action panel.",
+    "TranscriberListMetrics.actionPanelPadding": "The padding inside an action panel.",
+    "TranscriberListMetrics.actionPanelRoomCap": "The most a panel list grows to where its panel has the room.",
+    "TranscriberListMetrics.actionPanelRowHeight": "The height of an action panel row.",
+    "TranscriberListMetrics.actionPanelScrollCap": "The scroll list cap of an action panel before it grows into available room.",
+    "TranscriberListMetrics.actionPanelSearchHeight": "The height of the action panel search field.",
+    "TranscriberListMetrics.leadingTextWidth": "The width of the leading text column in a list row.",
+    "TranscriberListMetrics.menuBackRowHeight": "The height of the menu panel back row.",
+    "TranscriberListMetrics.menuListMaxWidth": "The widest width of a menu panel list.",
+    "TranscriberListMetrics.menuListWithFieldWidth": "The width of a menu panel list with a filter field.",
+    "TranscriberListMetrics.meterMinWidth": "The least width of a list row meter.",
+    "TranscriberListMetrics.meterRadius": "The corner radius of a list row meter.",
+    "TranscriberListMetrics.percentWidth": "The width of a percent accessory column in a list row.",
+    "TranscriberListMetrics.ringSide": "The side of a ring accessory in a list row.",
+    "TranscriberListMetrics.rowHeight": "The height of a list row.",
+    "TranscriberListMetrics.setupAccessorySpacing": "The spacing of setup row accessories.",
+    "TranscriberListMetrics.setupActionHeight": "The height of a setup row action.",
+    "TranscriberListMetrics.setupHorizontalPadding": "The horizontal padding of a setup row.",
+    "TranscriberListMetrics.setupSpacing": "The spacing between setup row parts.",
+    "TranscriberListMetrics.setupStatusGlyphSize": "The size of a setup row status glyph.",
+    "TranscriberListMetrics.setupStatusSize": "The font size of setup row status text.",
+    "TranscriberListMetrics.setupStatusSpacing": "The spacing of a setup row status.",
+    "TranscriberListMetrics.setupSubtitleSize": "The font size of a setup row subtitle.",
+    "TranscriberListMetrics.setupTextSpacing": "The spacing between setup row text lines.",
+    "TranscriberListMetrics.statWidth": "The width of a stat accessory column in a list row.",
+    "TranscriberListMetrics.titleSize": "The font size of a list row title.",
+    "TranscriberNoticeMetrics.actionHeight": "The height of a notice action button.",
+    "TranscriberNoticeMetrics.glyphSize": "The size of a notice status glyph.",
+    "TranscriberNoticeMetrics.rowGap": "The gap between notice rows.",
+    "TranscriberPaneDividerMetrics.gripBottomInset": "The bottom inset of the pane divider grip.",
+    "TranscriberPaneDividerMetrics.gripHeight": "The height of the horizontal pane divider grip.",
+    "TranscriberPaneDividerMetrics.verticalGripHeight": "The height of the vertical pane divider grip.",
+    "TranscriberPaneHeaderMetrics.crumbGap": "The gap between pane header crumbs.",
+    "TranscriberPaneHeaderMetrics.crumbSize": "The font size of a pane header crumb.",
+    "TranscriberPaneHeaderMetrics.currentCrumbSize": "The font size of the current pane header crumb.",
+    "TranscriberPaneHeaderMetrics.gap": "The gap between pane header parts.",
+    "TranscriberPaneHeaderMetrics.historyButtonSize": "The size of a pane header history button.",
+    "TranscriberPaneHeaderMetrics.historyIconSize": "The size of a pane header history glyph.",
+    "TranscriberPaneHeaderMetrics.horizontalPadding": "The horizontal padding of a pane header.",
+    "TranscriberPaneHeaderMetrics.separatorSize": "The size of a pane header separator glyph.",
+    "TranscriberPaneHeaderSetupMetrics.subtitleLineHeight": "The line height of a setup pane header subtitle.",
+    "TranscriberPaneHeaderSetupMetrics.subtitleSize": "The font size of a setup pane header subtitle.",
+    "TranscriberPaneHeaderSetupMetrics.subtitleSpacing": "The spacing above a setup pane header subtitle.",
+    "TranscriberPaneHeaderSetupMetrics.titleLineHeight": "The line height of a setup pane header title.",
+    "TranscriberPaneHeaderSetupMetrics.titleSize": "The font size of a setup pane header title.",
+    "TranscriberPaneHeaderSetupMetrics.titleTracking": "The tracking of a setup pane header title.",
+    "TranscriberPlayerMetrics.playSize": "The size of the player play circle.",
+    "TranscriberPlayerMetrics.skipGlyph": "The size of a player skip glyph.",
+    "TranscriberPlayerMetrics.skipLabelSize": "The font size of the player skip seconds label.",
+    "TranscriberPlayerMetrics.skipTarget": "The target size of a player skip button.",
+    "TranscriberSliderMetrics.highDotSide": "The side of the large end dot of a slider track.",
+    "TranscriberSliderMetrics.thumbSide": "The side of a slider thumb.",
+    "TranscriberSortChipMetrics.labelHorizontalInset": "The horizontal inset of the sort chip label.",
+    "TranscriberStatStripMetrics.compactCellsHeight": "The height of the compact stat strip cell rows.",
+    "TranscriberStatStripMetrics.compactGap": "The gap between compact stat strip cells.",
+    "TranscriberStatStripMetrics.denseGap": "The gap between dense stat strip cells.",
+    "TranscriberStatStripMetrics.dividerWidth": "The width of a stat strip cell divider.",
+    "TranscriberStatStripMetrics.inlineItemGap": "The gap between inline stat strip items.",
+    "TranscriberStatStripMetrics.radius": "The corner radius of the stat strip card.",
+    "TranscriberStatStripMetrics.regularGap": "The gap between regular stat strip cells.",
+    "TranscriberStatStripMetrics.valueTracking": "The tracking of a stat strip value.",
+    "TranscriberSteppedSliderMetrics.markHeight": "The height of a stepped slider tick mark.",
+    "TranscriberSteppedSliderMetrics.thumbSide": "The side of a stepped slider thumb.",
+    "TranscriberTableMarkMetrics.dotSide": "The side of a table group needs-action dot.",
+    "TranscriberTableMarkMetrics.meterHeight": "The height of a table value meter.",
+    "TranscriberTableMarkMetrics.meterWidth": "The width of a table value meter.",
+    "TranscriberToolbarTabsMetrics.countHeight": "The height of a toolbar tab count capsule.",
+    "TranscriberToolbarTabsMetrics.countPadding": "The horizontal padding of a toolbar tab count capsule.",
+    "TranscriberToolbarTabsMetrics.countRise": "How far a toolbar tab count capsule rises above its glyph.",
+    "TranscriberToolbarTabsMetrics.dotSize": "The size of a toolbar tab dot badge.",
+    "TranscriberToolbarTabsMetrics.iconLabelSpacing": "The spacing between a toolbar tab icon and its label.",
+    "TranscriberToolbarTabsMetrics.iconSize": "The base height of a toolbar tab icon row.",
+    "TranscriberToolbarTabsMetrics.labelSize": "The font size of a toolbar tab label.",
+    "TranscriberToolbarTabsMetrics.tabHeight": "The height of a toolbar tab.",
+    "TranscriberUnderlineTabMetrics.height": "The height of an underline tab row.",
+    "TranscriberUnderlineTabMetrics.labelSize": "The font size of an underline tab label.",
+    "TranscriberUnderlineTabMetrics.spacing": "The gap between underline tabs.",
+    "TranscriberUnderlineTabMetrics.underline": "The thickness of the underline tab indicator.",
+    "TranscriberUnderlineTabViewMetrics.labelBottomInset": "The bottom inset of an underline tab label.",
+    "ZoomedCheckboxMetrics.checkBoxSide": "The side of the drawn check box.",
+    "ZoomedCheckboxMetrics.checkGlyph": "The size of the check glyph inside the box.",
+}
+
+HAND_TOKEN_MEANINGS_BY_LEAF: dict[str, str] = {
+    "glyphWeightDisplay": "The Regular Phosphor weight, for display glyphs at 24 points and up.",
+    "glyphWeightLine": "The Bold Phosphor weight, for glyphs at rest.",
+    "glyphWeightState": "The Fill Phosphor weight, for a glyph in an active or selected state.",
+    "textPrimaryHex": "The hex form of the primary white ink.",
+}
 
 
 def marker(kind: str, side: str) -> str:
@@ -526,6 +1314,99 @@ def catalog_lookup(index: dict[str, list[CatalogEntry]], leaf: str) -> CatalogEn
     return best[0]
 
 
+SWIFT_CATALOG_ENTRY_RE = re.compile(
+    r'\.init\(\s*name:\s*"([^"]+)",\s*family:\s*\.(\w+),\s*value:\s*(.+?),\s*meaning:\s*"((?:[^"\\]|\\.)*)"',
+    re.S,
+)
+
+
+def simplify_swift_value(expr: str) -> str:
+    """Read a plain catalog value expression as its plain value."""
+    text = collapse(expr).rstrip(",")
+    for wrapper in ("number", "length", "duration"):
+        prefix = f".{wrapper}("
+        if text.startswith(prefix) and text.endswith(")"):
+            return format_scalar(float(text[len(prefix):-1])) if re.fullmatch(r"-?\d+(?:\.\d+)?", text[len(prefix):-1].strip()) else text[len(prefix):-1].strip()
+    return text
+
+
+def load_swift_catalog(path: Path | None) -> dict[str, list[dict]]:
+    """Read token names, families, values and meanings from the Swift catalog."""
+    entries: dict[str, list[dict]] = {}
+    if path is None or not path.is_file():
+        return entries
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return entries
+    for match in SWIFT_CATALOG_ENTRY_RE.finditer(text):
+        name, family, value, meaning = match.groups()
+        entries.setdefault(name, []).append(
+            {
+                "family": family,
+                "value": simplify_swift_value(value),
+                "meaning": collapse(meaning.replace('\\"', '"')),
+            }
+        )
+    return entries
+
+
+def swift_family_preferences(dotted: str) -> list[str]:
+    """List the Swift catalog families a dotted export name prefers, in order."""
+    parts = dotted.split(".")
+    if not parts:
+        return []
+    if parts[0] == "Primitives":
+        return ["primitive"]
+    if len(parts) > 1:
+        return [parts[1], "color", "primitive"]
+    return ["color", "primitive"]
+
+
+def merge_swift_meanings(
+    index: dict[str, list[CatalogEntry]], swift_entries: dict[str, list[dict]]
+) -> None:
+    """Fill empty meanings in a catalog index from the Swift catalog."""
+    for leaf, entries in index.items():
+        candidates = swift_entries.get(leaf, [])
+        if not candidates:
+            continue
+        for entry in entries:
+            if entry.meaning:
+                continue
+            for family in swift_family_preferences(entry.dotted):
+                match = next((c for c in candidates if c["family"] == family), None)
+                if match:
+                    entry.meaning = match["meaning"]
+                    break
+
+
+def swift_catalog_index(swift_entries: dict[str, list[dict]]) -> dict[str, list[CatalogEntry]]:
+    """Build a catalog index from Swift entries alone, for a missing export."""
+    index: dict[str, list[CatalogEntry]] = {}
+    for name, candidates in swift_entries.items():
+        for candidate in candidates:
+            if candidate["value"]:
+                index.setdefault(name, []).append(
+                    CatalogEntry(name, candidate["value"], candidate["meaning"], 1)
+                )
+    return index
+
+
+def add_swift_fallback_entries(
+    index: dict[str, list[CatalogEntry]], swift_entries: dict[str, list[dict]]
+) -> None:
+    """Add catalog roles the export lacks, at a priority the export beats."""
+    for name, candidates in swift_entries.items():
+        if name in index:
+            continue
+        for candidate in candidates:
+            if candidate["value"]:
+                index.setdefault(name, []).append(
+                    CatalogEntry(name, candidate["value"], candidate["meaning"], 2)
+                )
+
+
 # ───────────────────────────────────────────────────────────────
 # 4. COMPONENT MODEL
 # ───────────────────────────────────────────────────────────────
@@ -562,7 +1443,12 @@ def component_slug(entry: dict) -> str:
     """Return the slug from the manifest page field, or from the name."""
     page = entry.get("page", "")
     if page:
-        parent = PurePosixPath(page).parent.name
+        path = PurePosixPath(page)
+        # A page beside its Swift file is named by the slug itself. The old
+        # folder page was a README inside the slug folder.
+        if path.stem and path.stem != "README":
+            return path.stem
+        parent = path.parent.name
         if parent and parent != ".":
             return parent
     name = str(entry.get("name", "component")).lower()
@@ -1002,6 +1888,26 @@ def read_type(clean: str, original: str, type_name: str) -> TypeInfo:
         # their nested enums. A type with neither names itself.
         info.rows = enum_fallback_rows(clean, original, open_brace, close_brace, type_name, kind)
 
+    # A row read from an initialiser takes its words from the stored
+    # property, a facade or another initialiser when its own parameter
+    # carries no doc comment. Hand words stand last.
+    meaning_lookup: dict[str, str] = {}
+    for source_rows in (
+        [row for row, _private in stored_all],
+        [row for facade in all_facades for row in facade.rows],
+        [row for rows, _private in all_inits for row in rows],
+    ):
+        for source_row in source_rows:
+            if source_row.meaning and source_row.name not in meaning_lookup:
+                meaning_lookup[source_row.name] = source_row.meaning
+    for row in info.rows:
+        if not row.meaning and row.name in meaning_lookup:
+            row.meaning = meaning_lookup[row.name]
+        if not row.meaning:
+            row.meaning = HAND_MEANINGS.get(
+                f"{type_name}.{row.name}", HAND_MEANINGS_BY_NAME.get(row.name, "")
+            )
+
     # Name a facade beside each row it also sets, so a style or modifier
     # property carries the way callers name it.
     by_name: dict[str, list[str]] = {}
@@ -1055,7 +1961,7 @@ def find_roles(clean: str) -> list[tuple[str, str]]:
             leaf = match.group(leaf_group)
             if leaf in NOT_ROLES:
                 continue
-            if leaf_group == 2 and pattern is patterns[3]:
+            if leaf_group == 2 and _order == 4:
                 owner = match.group(1)
                 if owner == "TranscriberMetrics":
                     continue
@@ -1068,6 +1974,70 @@ def find_roles(clean: str) -> list[tuple[str, str]]:
             found.append((match.start(), display, leaf))
     found.sort(key=lambda item: item[0])
     return [(display, leaf) for _pos, display, leaf in found]
+
+
+def find_local_metrics(clean: str, original: str) -> dict[tuple[str, str], tuple[str, str]]:
+    """Read local Metrics values and comments from one file.
+
+    Keys are owner and leaf. A leaf key with no owner stands only when one
+    local Metrics type in the file names it, so a plain role can find it.
+    """
+    by_leaf: dict[str, tuple[str, str]] = {}
+    repeated: set[str] = set()
+    found: dict[tuple[str, str], tuple[str, str]] = {}
+    decl_re = re.compile(r"\b(?:struct|enum|class)\s+([A-Za-z_]\w*)[^{]*\{")
+    extension_re = re.compile(r"\bextension\s+([A-Za-z_]\w*)[^{]*\{")
+    static_re = re.compile(
+        r"\bstatic\s+(?:let|var)\s+([A-Za-z_]\w*)\s*(?::[^=\n{]+?)?\s*(=|\{)"
+    )
+    matches = list(decl_re.finditer(clean))
+    matches += [
+        match
+        for match in extension_re.finditer(clean)
+        if match.group(1).endswith("Metrics") and match.group(1) != "TranscriberMetrics"
+    ]
+    for match in matches:
+        owner = match.group(1)
+        if not owner.endswith("Metrics") and owner != "TranscriberTheme":
+            continue
+        brace = match.end() - 1
+        close = find_matching(clean, brace)
+        if close < 0:
+            continue
+        body_clean = clean[brace + 1:close]
+        body_original = original[brace + 1:close]
+        for static_match in static_re.finditer(body_clean):
+            if brace_depth_at(body_clean, static_match.start()) != 0:
+                continue
+            name = static_match.group(1)
+            value_start = static_match.end()
+            if static_match.group(2) == "=":
+                line_end = body_original.find("\n", value_start)
+                stop = line_end if line_end >= 0 else len(body_original)
+                value = collapse(body_original[value_start:stop]).rstrip(",")
+            else:
+                # A computed value reads to its closing brace. A body that
+                # branches is no plain value, so it stands aside.
+                close_brace = find_matching(body_clean, value_start - 1)
+                if close_brace < 0:
+                    continue
+                value = collapse(body_original[value_start:close_brace])
+                if len(value) > 140 or any(
+                    word in value for word in (" switch ", "return", "guard", " if ")
+                ):
+                    continue
+            if not value:
+                continue
+            meaning = doc_meaning_before(original, brace + 1 + static_match.start())
+            found[(owner, name)] = (value, meaning)
+            if name in by_leaf:
+                repeated.add(name)
+            else:
+                by_leaf[name] = (value, meaning)
+    for leaf, pair in by_leaf.items():
+        if leaf not in repeated:
+            found[("", leaf)] = pair
+    return found
 
 
 @dataclass
@@ -1086,6 +2056,28 @@ def is_type_use(clean: str, type_name: str) -> int:
 def accessor_label(name: str, needs_paren: bool) -> str:
     """Return the display form of one accessor name."""
     return f".{name}(...)" if needs_paren else f".{name}"
+
+
+def plain_caller_detail(rel: str) -> str:
+    """Name a caller file that holds no component, in plain words.
+
+    A screen is named as the screen it is. Any other file is named by
+    what it is, with no claim that a component page stands for it.
+    """
+    path = PurePosixPath(rel)
+    tokens = path.stem.split("-")
+    core = tokens[:]
+    is_screen_word = False
+    while core and core[-1] in ("view", "page", "screen"):
+        core.pop()
+        is_screen_word = True
+    if "screens" in path.parts[:-1]:
+        is_screen_word = True
+    if is_screen_word and core:
+        human = " ".join(core)
+        return f"{human[:1].upper()}{human[1:]} screen"
+    human = " ".join(tokens)
+    return f"{human[:1].upper()}{human[1:]} file"
 
 
 def caller_entries(
@@ -1123,7 +2115,7 @@ def caller_entries(
             pages = ", ".join(host.page_rel() for host in hosts)
             detail = f"{names} ({pages})"
         else:
-            detail = "no component page"
+            detail = plain_caller_detail(source.rel)
         if via and not direct:
             detail += f", through {via_label}"
         lines.append(f"- `{where}`: {detail}, {mentions} {noun}.")
@@ -1151,8 +2143,16 @@ def escape_cell(text: str) -> str:
 
 
 def code_cell(text: str) -> str:
-    """Wrap cell text in backticks, with inner backticks as quotes."""
-    return "`" + escape_cell(text).replace("`", "'") + "`"
+    """Wrap cell text in backticks, with inner backticks as quotes.
+
+    A backticked case after a dot stands plain, as it is written in code
+    without the escape, so a switch style reads with a plain dot.
+    """
+    cell = escape_cell(text)
+    cell = re.sub(r"\.`([A-Za-z_]\w*)`", r".\1", cell)
+    if re.fullmatch(r"`[A-Za-z_]\w*`", cell):
+        cell = cell[1:-1]
+    return "`" + cell.replace("`", "'") + "`"
 
 
 def render_properties(rows: list[PropertyRow]) -> str:
@@ -1171,20 +2171,37 @@ def render_properties(rows: list[PropertyRow]) -> str:
     return "\n".join(lines)
 
 
-def render_tokens(roles: list[tuple[str, str]], catalog: dict) -> str:
-    """Render the token role table through the catalog."""
+def render_tokens(
+    roles: list[tuple[str, str]],
+    catalog: dict,
+    local_metrics: dict[tuple[str, str], tuple[str, str]] | None = None,
+) -> str:
+    """Render the token role table through the catalog and local Metrics."""
     if not roles:
         return "No token roles were found in the component file."
+    local_metrics = local_metrics or {}
     lines = [
         "| Role | Value | Meaning |",
         "|---|---|---|",
     ]
     for display, leaf in roles:
+        owner = display.split(".", 1)[0] if "." in display else ""
+        local = local_metrics.get((owner, leaf)) or local_metrics.get(("", leaf))
         entry = catalog_lookup(catalog, leaf)
-        if entry is None:
-            lines.append(f"| {code_cell(display)} | - | - |")
+        hand = HAND_TOKEN_MEANINGS.get(display, HAND_TOKEN_MEANINGS_BY_LEAF.get(leaf, ""))
+        if entry is None and local is None:
+            meaning = escape_cell(hand) if hand else "-"
+            lines.append(f"| {code_cell(display)} | - | {meaning} |")
+        elif entry is None:
+            assert local is not None
+            meaning_text = local[1] or hand
+            meaning = escape_cell(meaning_text) if meaning_text else "-"
+            lines.append(
+                f"| {code_cell(display)} | {code_cell(local[0])} | {meaning} |"
+            )
         else:
-            meaning = escape_cell(entry.meaning) if entry.meaning else "-"
+            meaning_text = entry.meaning or (local[1] if local else "") or hand
+            meaning = escape_cell(meaning_text) if meaning_text else "-"
             lines.append(
                 f"| {code_cell(display)} | {code_cell(entry.value)} | {meaning} |"
             )
@@ -1232,15 +2249,21 @@ def component_blocks(
     file_components: dict[str, list[Component]],
     catalog: dict,
     source_prefix: str,
+    global_metrics: dict[tuple[str, str], tuple[str, str]] | None = None,
 ) -> dict[str, str]:
     """Build the three page blocks for one component."""
     clean, original = swift_texts.get(component.file, ("", ""))
     info = read_type(clean, original, component.swift_type) if clean else TypeInfo()
     roles = find_roles(clean) if clean else []
+    local_metrics = dict(global_metrics or {})
+    if clean:
+        # A Metrics value in the component file itself wins over the same
+        # owner and leaf read from another file.
+        local_metrics.update(find_local_metrics(clean, original))
     accessors = info.accessor_names()
     return {
         "properties": render_properties(info.rows),
-        "tokens": render_tokens(roles, catalog),
+        "tokens": render_tokens(roles, catalog, local_metrics),
         "where-used": "\n".join(
             caller_entries(
                 component, sources, file_components, source_prefix, accessors
@@ -1338,6 +2361,7 @@ def build_targets(
     catalog: dict,
     pages_dir: Path | None,
     sources_root: Path,
+    include_manifest_list: bool = True,
 ) -> list[Target]:
     """Build every target file and its blocks for one layout."""
     texts = swift_texts(sources_root)
@@ -1352,10 +2376,15 @@ def build_targets(
     except ValueError:
         source_prefix = ""
 
+    global_metrics: dict[tuple[str, str], tuple[str, str]] = {}
+    for rel, (clean_text, original_text) in sorted(texts.items()):
+        for key, pair in find_local_metrics(clean_text, original_text).items():
+            global_metrics.setdefault(key, pair)
+
     targets: list[Target] = []
     for comp in components:
         blocks = component_blocks(
-            comp, texts, sources, file_components, catalog, source_prefix
+            comp, texts, sources, file_components, catalog, source_prefix, global_metrics
         )
         if pages_dir is not None:
             path = pages_dir / comp.page_rel()
@@ -1379,21 +2408,22 @@ def build_targets(
             display = f"{SWIFT_SOURCES.as_posix()}/{folder}/README.md"
         targets.append(Target(display, path, blocks))
 
-    if pages_dir is not None:
-        manifest_path = pages_dir / "manifest-list.md"
-        manifest_display = "manifest-list.md"
-        docs_prefix = SWIFT_SOURCES.as_posix()
-    else:
-        manifest_path = root / DOCS_DIR / "README.md"
-        manifest_display = f"{DOCS_DIR.as_posix()}/README.md"
-        docs_prefix = "../" + SWIFT_SOURCES.as_posix()
-    targets.append(
-        Target(
-            manifest_display,
-            manifest_path,
-            {"manifest-list": render_manifest_list(components, docs_prefix)},
+    if include_manifest_list:
+        if pages_dir is not None:
+            manifest_path = pages_dir / "manifest-list.md"
+            manifest_display = "manifest-list.md"
+            docs_prefix = SWIFT_SOURCES.as_posix()
+        else:
+            manifest_path = root / DOCS_DIR / "README.md"
+            manifest_display = f"{DOCS_DIR.as_posix()}/README.md"
+            docs_prefix = "../" + SWIFT_SOURCES.as_posix()
+        targets.append(
+            Target(
+                manifest_display,
+                manifest_path,
+                {"manifest-list": render_manifest_list(components, docs_prefix)},
+            )
         )
-    )
     return targets
 
 
@@ -1528,6 +2558,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--components", default=None, help="Path to components.json")
     parser.add_argument("--tokens", default=None, help="Path to the token catalog export")
     parser.add_argument("--sources", default=None, help="Root of the app Swift sources")
+    parser.add_argument(
+        "--without-manifest-list",
+        action="store_true",
+        help="Leave the design system README manifest list out of the targets",
+    )
     parser.add_argument("--check", action="store_true", help="Report stale blocks only")
     parser.add_argument("--apply", action="store_true", help="Rewrite blocks in place")
     parser.add_argument("--dry-run", default=None, metavar="DIR", help="Write skeleton pages under DIR")
@@ -1557,6 +2592,14 @@ def main(argv: list[str] | None = None) -> int:
 
     components = load_components(components_path)
     catalog = load_catalog(tokens_path)
+    swift_catalog = load_swift_catalog(
+        sources_root / "design-system" / "tokens" / "token-catalog.swift"
+    )
+    if catalog:
+        merge_swift_meanings(catalog, swift_catalog)
+        add_swift_fallback_entries(catalog, swift_catalog)
+    elif swift_catalog:
+        catalog = swift_catalog_index(swift_catalog)
     pages_dir = Path(args.pages_dir).resolve() if args.pages_dir else None
 
     if args.dry_run:
@@ -1564,7 +2607,14 @@ def main(argv: list[str] | None = None) -> int:
         targets = build_targets(root, components, catalog, out_dir, sources_root)
         return run_dry_run(targets, components, out_dir)
 
-    targets = build_targets(root, components, catalog, pages_dir, sources_root)
+    targets = build_targets(
+        root,
+        components,
+        catalog,
+        pages_dir,
+        sources_root,
+        include_manifest_list=not args.without_manifest_list,
+    )
     if args.apply:
         return run_apply(targets)
     return run_check(targets)

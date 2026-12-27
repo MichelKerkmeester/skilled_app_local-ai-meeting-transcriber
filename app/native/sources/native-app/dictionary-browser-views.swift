@@ -11,6 +11,9 @@ import TranscriberCore
 /// reserved narrow bar width.
 enum DictionaryBrowserMetrics {
     static var selectionWidth: CGFloat { rem(22) }
+    /// The room every row and the header give the check box while words are marked, so the box
+    /// stands on the text line inside the row at any window width.
+    static var markRoom: CGFloat { selectionWidth + TranscriberTheme.spacing4 }
     /// The gutter between Heard as and Write as: the arrow sits in it with room to spare so it
     /// never touches a focused field outline or its focus ring.
     static var arrowGutterWidth: CGFloat { rem(DictionaryTable.arrowGutter) }
@@ -122,8 +125,6 @@ struct DictionarySelectionToggle: View {
     var body: some View {
         Toggle(isOn: Binding(get: { isOn }, set: { _ in action() })) { Text(label) }
             .toggleStyle(ZoomedCheckboxStyle())
-            // The box starts on the page's text line, 16 points from the edge of the list.
-            .padding(.leading, TranscriberTheme.spacing2)
             .frame(width: DictionaryBrowserMetrics.selectionWidth, height: DictionaryBrowserMetrics.selectionWidth,
                    alignment: .leading)
             .contentShape(Rectangle())
@@ -349,6 +350,6 @@ private enum DictionaryBrowserViewsMetrics {
     static var tagListHeight: CGFloat { rem(168) }
     static var tagPanelWidth: CGFloat { rem(240) }
     static var sheetWidth: CGFloat { rem(260) }
-    static var tagListSpacing: CGFloat { rem(2) }
-    static var pickerFieldInset: CGFloat { rem(10) }
+    static var tagListSpacing: CGFloat { rem(TranscriberStep.space2) }
+    static var pickerFieldInset: CGFloat { rem(TranscriberStep.space10) }
 }

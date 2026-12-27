@@ -477,15 +477,15 @@ enum MeetingNowMetrics {
     static let optionsHang: CGFloat = 46
     static let cardWidth: CGFloat = 472
     static let inset: CGFloat = 28
-    static let cornerRadius: CGFloat = 20
+    static let cornerRadius: CGFloat = TranscriberStep.corner20
     static let outerClearance: CGFloat = 24
     static let avatarSize: CGFloat = 22
     static let avatarFontSize: CGFloat = 8
     static let avatarOverlap: CGFloat = 6
-    static let dividerBlockSpacing: CGFloat = 20
-    static let gap8: CGFloat = 8
-    static let gap12: CGFloat = 12
-    static let gap20: CGFloat = 20
+    static let dividerBlockSpacing: CGFloat = TranscriberStep.space20
+    static let gap8: CGFloat = TranscriberStep.space8
+    static let gap12: CGFloat = TranscriberStep.space12
+    static let gap20: CGFloat = TranscriberStep.space20
     static let statusRowHeight: CGFloat = 18
     static let peopleRowHeight: CGFloat = 22
     static let badgeHeight: CGFloat = 26
@@ -1387,7 +1387,7 @@ struct MeetingNowOverlay: View {
             ForEach(Array(shown.enumerated()), id: \.offset) { index, name in
                 TranscriberAvatar(name: name, size: MeetingNowMetrics.avatarSize, fontSize: MeetingNowMetrics.avatarFontSize)
                     .overlay {
-                        Circle().strokeBorder(TranscriberTheme.backgroundRaised, lineWidth: 1)
+                        Circle().strokeBorder(TranscriberTheme.backgroundRaised, lineWidth: m.hairline)
                     }
                     .zIndex(Double(shown.count - index))
             }

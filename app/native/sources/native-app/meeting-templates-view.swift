@@ -1023,6 +1023,26 @@ struct TemplatesPage: View {
     @State private var blocksMode: TemplateBlocksMode = .blocks
     /// The block workspace state the page bar and its keys reach: hint, drag and chosen card.
     @State private var blocksState = TemplateBlocksWorkspaceState()
+    /// The chosen widths of the block list and the example in unzoomed points, read from the
+    /// one observable store. Every template shares them, and a pull writes one only on
+    /// release. A picture reads none, so it draws the standard widths a fresh page takes.
+    private var storedBlocksPanelWidth: CGFloat? {
+        renderState == nil
+            ? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.templatesBlocks)
+            : nil
+    }
+
+    private var storedExamplePanelWidth: CGFloat? {
+        renderState == nil
+            ? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.templatesExample)
+            : nil
+    }
+    /// The width a held edge stands at in unzoomed points, or nil while it stands free.
+    @State private var blocksPanelPreview: CGFloat?
+    @State private var examplePanelPreview: CGFloat?
+    /// The height from the top of a held edge where a picture holds the pointer, in unzoomed
+    /// points, or nil while the page stands free.
+    @State private var panelHeldY: CGFloat?
     /// Where the live example takes its lines from, starting on an invented meeting.
     @State private var exampleChoice: TemplateBlockExampleChoice = .initial
     /// The recent meetings of this Mac the example menu offers. The entries carry no
@@ -1544,7 +1564,10 @@ struct TemplatesPage: View {
     // MARK: Page bar
 
     private func blocksPageBar(width: CGFloat) -> some View {
-        TranscriberPageBar(measureTitle: displayName, leading: {
+        // Under 520 points the smaller inset is what keeps every control inside the pane.
+        TranscriberPageBar(measureTitle: displayName,
+                           inset: TranscriberPageGrid.isBelow(520, width: width) ? TranscriberTheme.spacing12 : nil,
+                           leading: {
             HStack(spacing: TranscriberTheme.spacing8) {
                 nameControl
                 nameMenuTrigger(title: displayName)
@@ -1731,7 +1754,7 @@ struct TemplatesPage: View {
         ]
         if isNewDraft {
             // A new draft begins from any template in the library, as the form under the name
-            // offered before: the starters first, then the person's own templates.
+            // does: the starters first, then the person's own templates.
             actions.append(TranscriberAction(
                 id: "start-from", title: "Start from a starter", symbol: "plus",
                 children: startFromSections()))
@@ -1836,6 +1859,34 @@ struct TemplatesPage: View {
 
     // MARK: Workspace and text column
 
+    /// Writes a chosen block list width in unzoomed points on its release or arrow step.
+    private func commitBlocksPanelWidth(_ width: CGFloat) {
+        blocksPanelPreview = nil
+        guard renderState == nil else { return }
+        TranscriberPanelWidthStore.live.setWidth(width, panel: TranscriberPanelWidthID.templatesBlocks)
+    }
+
+    /// Writes a chosen example width in unzoomed points on its release or arrow step.
+    private func commitExamplePanelWidth(_ width: CGFloat) {
+        examplePanelPreview = nil
+        guard renderState == nil else { return }
+        TranscriberPanelWidthStore.live.setWidth(width, panel: TranscriberPanelWidthID.templatesExample)
+    }
+
+    /// Forgets the chosen block list width, so it follows the window again.
+    private func resetBlocksPanelWidth() {
+        blocksPanelPreview = nil
+        guard renderState == nil else { return }
+        TranscriberPanelWidthStore.live.clear(panel: TranscriberPanelWidthID.templatesBlocks)
+    }
+
+    /// Forgets the chosen example width, so it follows the window again.
+    private func resetExamplePanelWidth() {
+        examplePanelPreview = nil
+        guard renderState == nil else { return }
+        TranscriberPanelWidthStore.live.clear(panel: TranscriberPanelWidthID.templatesExample)
+    }
+
     @ViewBuilder
     private func blocksWorkspaceView(width: CGFloat) -> some View {
         if let current = draft {
@@ -1852,6 +1903,17 @@ struct TemplatesPage: View {
                 exampleOverride: exampleOverride,
                 chosenMeeting: chosenExampleMeeting,
                 state: blocksState,
+                storedBlocksWidth: storedBlocksPanelWidth,
+                storedExampleWidth: storedExamplePanelWidth,
+                previewBlocksWidth: blocksPanelPreview,
+                previewExampleWidth: examplePanelPreview,
+                previewHeldY: panelHeldY,
+                onPreviewBlocksWidth: { blocksPanelPreview = $0 },
+                onPreviewExampleWidth: { examplePanelPreview = $0 },
+                onCommitBlocksWidth: commitBlocksPanelWidth,
+                onCommitExampleWidth: commitExamplePanelWidth,
+                onResetBlocksWidth: resetBlocksPanelWidth,
+                onResetExampleWidth: resetExamplePanelWidth,
                 onRemoveBlock: { previous, fromSkeleton in
                     removedBlockBackup = (previous: previous, fromSkeleton: fromSkeleton)
                 }
@@ -1869,6 +1931,17 @@ struct TemplatesPage: View {
                 exampleOverride: exampleOverride,
                 chosenMeeting: chosenExampleMeeting,
                 state: blocksState,
+                storedBlocksWidth: storedBlocksPanelWidth,
+                storedExampleWidth: storedExamplePanelWidth,
+                previewBlocksWidth: blocksPanelPreview,
+                previewExampleWidth: examplePanelPreview,
+                previewHeldY: panelHeldY,
+                onPreviewBlocksWidth: { blocksPanelPreview = $0 },
+                onPreviewExampleWidth: { examplePanelPreview = $0 },
+                onCommitBlocksWidth: commitBlocksPanelWidth,
+                onCommitExampleWidth: commitExamplePanelWidth,
+                onResetBlocksWidth: resetBlocksPanelWidth,
+                onResetExampleWidth: resetExamplePanelWidth,
                 onRemoveBlock: { _, _ in }
             )
         }
@@ -1911,7 +1984,7 @@ struct TemplatesPage: View {
                             diagnostics: check.skeletonDiagnostics,
                             normalizedSkeleton: check.normalizedSkeleton
                         )
-                        .zIndex(1)
+                        .zIndex(TranscriberLayer.raised.zIndex)
                         instructionTailView(current)
                     } else if let starter = selectedDefinition {
                         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
@@ -1928,7 +2001,7 @@ struct TemplatesPage: View {
                                     help: "None. \(starter.title) uses the layout written in its instructions.")
                             }
                         }
-                        .zIndex(1)
+                        .zIndex(TranscriberLayer.raised.zIndex)
                         instructionTailView(MeetingTemplatesPageLogic.Draft(starter: starter))
                     }
                 }
@@ -1942,18 +2015,76 @@ struct TemplatesPage: View {
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { documentArea = $0 }
             .frame(maxWidth: .infinity, alignment: .topLeading)
                 if panels.showsExampleInline {
-                    Rectangle()
-                        .fill(TranscriberTheme.listHairline)
-                        .frame(width: TranscriberTheme.hairline)
-                        .frame(maxHeight: .infinity)
                     examplePanelView
-                        .frame(width: TranscriberFluidLength.exampleColumn.points(width: width),
+                        .frame(width: TemplatePanelLayout.drawnWidth(
+                            TemplatePanelLayout.fit(pageWidth: width, storedBlocks: nil,
+                                                    storedExample: examplePanelPreview ?? storedExamplePanelWidth,
+                                                    showsPalette: false, showsExampleInline: true).example,
+                            factor: TranscriberTheme.zoom.factor),
                                alignment: .leading)
                         .background(TranscriberTheme.backgroundRaised)
                 }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        // The edge stands on the boundary of the editor and the example, so its grip zone
+        // takes no width from the fit the readouts name.
+        .overlay(alignment: .topLeading) {
+            if panels.showsExampleInline, width > 0 {
+                ZStack(alignment: .topLeading) {
+                    // The boundary rule stands inside the width the fit names, at the trailing edge
+                    // of the editor, under the edge that stands on the same boundary.
+                    Rectangle()
+                        .fill(TranscriberTheme.listHairline)
+                        .frame(width: TranscriberTheme.hairline)
+                        .frame(maxHeight: .infinity)
+                        .offset(x: width - TemplatePanelLayout.drawnWidth(
+                            TemplatePanelLayout.fit(pageWidth: width, storedBlocks: nil,
+                                                    storedExample: examplePanelPreview ?? storedExamplePanelWidth,
+                                                    showsPalette: false, showsExampleInline: true).example,
+                            factor: TranscriberTheme.zoom.factor)
+                            - TranscriberTheme.hairline)
+                        .allowsHitTesting(false)
+                    textExampleDivider(width: width, panels: panels)
+                        .offset(x: width - TemplatePanelLayout.drawnWidth(
+                            TemplatePanelLayout.fit(pageWidth: width, storedBlocks: nil,
+                                                    storedExample: examplePanelPreview ?? storedExamplePanelWidth,
+                                                    showsPalette: false, showsExampleInline: true).example,
+                            factor: TranscriberTheme.zoom.factor)
+                            - rem(TranscriberPaneDividerMetrics.verticalEdgeWidth) / 2)
+                }
+            }
+        }
+    }
+
+    /// The edge between the text editor and the example, sharing the chosen example width
+    /// with the blocks face. The block list stands folded in this face, so only this edge
+    /// shows here.
+    private func textExampleDivider(width: CGFloat, panels: TemplateBlocksLogic.Panels) -> some View {
+        let factor = TranscriberTheme.zoom.factor
+        let page = width / factor
+        let fit = TemplatePanelLayout.fit(pageWidth: width, storedBlocks: nil,
+                                          storedExample: examplePanelPreview ?? storedExamplePanelWidth,
+                                          showsPalette: false, showsExampleInline: panels.showsExampleInline,
+                                          factor: factor)
+        return TranscriberPanelWidthDivider(
+            value: TemplatePanelLayout.drawnWidth(fit.example, factor: factor),
+            minimum: TemplatePanelLayout.drawnWidth(TemplatePanelLayout.exampleLeast, factor: factor),
+            maximum: TemplatePanelLayout.drawnWidth(
+                TemplatePanelLayout.exampleMaximum(pageWidth: width, blocks: 0, factor: factor), factor: factor),
+            standard: TemplatePanelLayout.drawnWidth(TemplatePanelLayout.standardExample(pageUnzoomed: page), factor: factor),
+            side: .trailing,
+            label: "Example panel width",
+            previewValue: examplePanelPreview == nil ? nil
+                : TemplatePanelLayout.drawnWidth(fit.example, factor: factor),
+            heldLabel: { shown in
+                TemplatePanelLayout.exampleReadout(editor: page - shown / factor, example: shown / factor)
+            },
+            previewHeldY: panelHeldY.map { rem($0) },
+            onPreview: { examplePanelPreview = $0.map { $0 / factor } },
+            onCommit: { commitExamplePanelWidth($0 / factor) },
+            onReset: resetExamplePanelWidth)
+            .frame(maxHeight: .infinity)
     }
 
     /// Reads the recent meetings of this Mac once, off the main thread, for the example
@@ -2395,7 +2526,7 @@ struct TemplatesPage: View {
                         .modifier(TemplatesKeptEditor(isShown: showsText))
                 }
             }
-            .zIndex(1)
+            .zIndex(TranscriberLayer.raised.zIndex)
 
             if let caption = readable ? MeetingTemplatesPageLogic.layoutCaption(normalizedSkeleton)
                 : MeetingTemplatesPageLogic.textOnlyNote {
@@ -2501,7 +2632,9 @@ struct TemplatesPage: View {
         text?.superview?.isHidden = !toText
         keptLayoutEditors = draftDocumentID
         showsRawLayout = toText
-        guard holdsKeyboard else { return }
+        // The document takes the keyboard on this switch when nothing else holds it. The
+        // text editor takes it only from the document that held it.
+        guard holdsKeyboard || !toText else { return }
         if toText {
             withLayoutEditor(showing: current.skeleton) { _ in }
         } else {
@@ -2654,6 +2787,9 @@ struct TemplatesPage: View {
         blocksState.chosenBlockIndex = renderState.chosenBlockIndex
         blocksState.hintKind = renderState.hintKind
         blocksState.showsFoldedExample = renderState.showsFoldedExample
+        blocksPanelPreview = renderState.previewBlocksWidth
+        examplePanelPreview = renderState.previewExampleWidth
+        panelHeldY = renderState.previewHeldY
         if let dragKind = renderState.dragKind {
             blocksState.dragKind = dragKind
             blocksState.dragOrigin = renderState.dragOrigin ?? .zero
@@ -4035,6 +4171,13 @@ struct TemplatesPageRenderState: Equatable {
     var dragTranslation: CGSize = .zero
     /// True while a folded page shows the example in the editor place.
     var showsFoldedExample = false
+    /// The width in unzoomed points a held block edge stands at, or nil while it stands free.
+    var previewBlocksWidth: CGFloat? = nil
+    /// The width in unzoomed points a held example edge stands at, or nil while it stands free.
+    var previewExampleWidth: CGFloat? = nil
+    /// The height from the top of a held edge where the pointer stands in a picture, in
+    /// unzoomed points, or nil while no edge stands held in the picture.
+    var previewHeldY: CGFloat? = nil
 }
 
 private struct TemplatesPageRenderStateKey: EnvironmentKey {
@@ -4063,9 +4206,9 @@ extension EnvironmentValues {
 /// Local lengths and text sizes for the templates list, editor and sample result. The theme applies the
 /// window zoom when it builds a font or reads a length.
 private enum TemplatesViewMetrics {
-    static let templateCodeSize: CGFloat = 12
+    static let templateCodeSize: CGFloat = TranscriberStep.text12
     /// The size the bar sets its draft name, status and error count in.
-    static let barCaptionSize: CGFloat = 12
+    static let barCaptionSize: CGFloat = TranscriberStep.text12
     /// The icon grid's popover, in unzoomed points as the panel host reads it.
     static let iconPanelWidth: CGFloat = 280
     static let iconCellSide: CGFloat = 36
@@ -4094,7 +4237,7 @@ private enum TemplatesViewMetrics {
     /// Above and below the title's text, so its first line sits on the icon's centre.
     static var titleVerticalPadding: CGFloat { rem(7) }
     static var titleIconTopInset: CGFloat { (titleFieldHeight - titleIconSize) / 2 }
-    static var instructionsLineSpacing: CGFloat { rem(4) }
+    static var instructionsLineSpacing: CGFloat { rem(TranscriberStep.space4) }
     /// The least height of the layout document, which holds the two lines of the empty hint.
     static var layoutShortest: CGFloat { rem(56) }
 }

@@ -763,6 +763,13 @@ private struct AgentTerminalRestingScroll<Content: View>: View {
 /// The idle face of a plain shell. It asks for nothing but the Start click, because a shell in the
 /// home folder needs no folder setup, and it starts nothing itself.
 struct TerminalShellIdleView: View {
+    /// The least width of Start shell, in unzoomed points.
+    private static let startButtonMinimumWidth: CGFloat = 128
+    /// The tile behind the shell glyph, square at the row icon size.
+    private static var iconTileSize: CGFloat { rem(32) }
+    /// The width of the idle column, wide enough for the closing line on one measure.
+    private static var columnWidth: CGFloat { rem(592) }
+
     let notice: AgentTerminalNotice?
     let onStart: () -> Void
 
@@ -770,7 +777,7 @@ struct TerminalShellIdleView: View {
         VStack(spacing: TranscriberTheme.spacing16) {
             TranscriberIcon(.terminalWindow, size: TranscriberTheme.glyphMedium, weight: .line)
                 .foregroundStyle(TranscriberTheme.accentText)
-                .frame(width: rem(32), height: rem(32))
+                .frame(width: Self.iconTileSize, height: Self.iconTileSize)
                 .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
                 .accessibilityHidden(true)
             VStack(spacing: TranscriberTheme.spacing4) {
@@ -799,7 +806,7 @@ struct TerminalShellIdleView: View {
                         .font(TranscriberControlSize.large.font())
                 }
                 .padding(.horizontal, TranscriberTheme.spacing24)
-                .frame(minWidth: rem(128))
+                .frame(minWidth: rem(Self.startButtonMinimumWidth))
             }
             .buttonStyle(.transcriber(.primary, size: .large))
             .fixedSize()
@@ -810,7 +817,7 @@ struct TerminalShellIdleView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: rem(592))
+        .frame(maxWidth: Self.columnWidth)
         .padding(.horizontal, TranscriberTheme.pageInset)
         .padding(.top, TranscriberTheme.spacing32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

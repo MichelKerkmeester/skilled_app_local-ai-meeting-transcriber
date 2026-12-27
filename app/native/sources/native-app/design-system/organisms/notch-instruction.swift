@@ -532,15 +532,15 @@ enum NotchInstructionMetrics {
     /// The width the controller gives the panel under the cutout, before the screen clamp.
     static let instructionWidth: CGFloat = 440
     static let horizontalPadding: CGFloat = 18
-    static let verticalPadding: CGFloat = 10
+    static let verticalPadding: CGFloat = TranscriberStep.space10
     static let panelRadius: CGFloat = 18
     static let accentBorderWidth: CGFloat = 0.75
     static let accentBorderOpacity: Double = 0.5
     static let appIconSize: CGFloat = 18
-    static let instructionSize: CGFloat = 13
-    static let toolResultSize: CGFloat = 12
+    static let instructionSize: CGFloat = TranscriberStep.text13
+    static let toolResultSize: CGFloat = TranscriberStep.text12
     static let toolResultMinHeight: CGFloat = 28
-    static let reviewLeadSize: CGFloat = 13
+    static let reviewLeadSize: CGFloat = TranscriberStep.text13
     /// The line of the lead: its 14 point glyph and 13 point words share 16 points.
     static let reviewLeadHeight: CGFloat = 16
     static let reviewReasonLines = 2

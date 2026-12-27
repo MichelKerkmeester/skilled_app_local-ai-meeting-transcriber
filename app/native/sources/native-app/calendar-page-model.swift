@@ -1145,8 +1145,7 @@ enum CalendarPageKeyLogic {
                 }
             }
             if shortcut == TranscriberShortcut("t", .command) { return .joinNext }
-            // The shared bar keys hold in every segment while the picker stands shut, as the
-            // day page settled them.
+            // The shared bar keys hold in every segment while the picker stands shut.
             if !pickerOpen, shortcut == MeetingsBottomEdge.actionsShortcut { return .toggleActions }
             if !pickerOpen, shortcut == MeetingsBottomEdge.askShortcut { return .ask }
             return nil

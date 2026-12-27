@@ -484,6 +484,27 @@ struct NotesTemplateLayoutTests {
         #expect(band.height > firstRow.height * 1.5)
     }
 
+    @Test("A layout editor resized narrow and back keeps its text inside the frame the page sets")
+    func layoutEditorKeepsTextInsideItsFrame() {
+        let long = String(repeating: "words ", count: 40)
+        let session = Self.layoutSession("# {{title}}\n\n\(long)\n\n## Summary\n{{summary}}\n")
+        let window = Self.window(holding: session)
+        defer { window.close() }
+        let controller = session.controller
+        controller.setWidth(300)
+        _ = controller.documentHeight
+        controller.scrollView.setFrameSize(NSSize(width: 300, height: controller.documentHeight))
+        controller.textView.layoutSubtreeIfNeeded()
+        let narrowHeight = controller.documentHeight
+        controller.setWidth(640)
+        _ = controller.documentHeight
+        controller.scrollView.setFrameSize(NSSize(width: 640, height: controller.documentHeight))
+        controller.textView.layoutSubtreeIfNeeded()
+        #expect(controller.textView.frame.height <= controller.scrollView.contentSize.height + 1,
+                "text \(controller.textView.frame.height) in a frame of \(controller.scrollView.contentSize.height)")
+        #expect(controller.documentHeight < narrowHeight)
+    }
+
     @Test("The insert menu offers the placeholders by name and no meeting rows")
     func insertMenuOffersPlaceholders() {
         let rows = TemplateLayoutText.slashColumns(query: "").flatMap { $0 }.flatMap(\.actions)

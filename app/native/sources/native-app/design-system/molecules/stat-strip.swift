@@ -241,7 +241,7 @@ struct TranscriberStatStrip: View {
             }
             .frame(minHeight: TranscriberChartMetrics.sparklineHeight)
             // The caption follows this row, and the trend's tooltip has to draw over it.
-            .zIndex(1)
+            .zIndex(TranscriberLayer.raised.zIndex)
             caption(item)
                 .accessibilityHidden(true)
         }

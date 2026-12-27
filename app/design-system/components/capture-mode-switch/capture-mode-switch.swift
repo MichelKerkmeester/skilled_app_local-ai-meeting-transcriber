@@ -1,1 +1,0 @@
-../../../native/sources/native-app/design-system/molecules/capture-mode-switch.swift

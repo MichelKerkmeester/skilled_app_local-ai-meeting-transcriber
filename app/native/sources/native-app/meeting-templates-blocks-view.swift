@@ -421,16 +421,17 @@ enum TemplateBlocksLogic {
         return mark.map { String($0) }.joined(separator: " ")
     }
 
-    /// How many lines `text` takes in an editor `width` points wide. Blank lines at the end
-    /// take no room, since they carry no words and the next card or heading owns the breaks
-    /// between blocks. A blank line in the middle counts as a line. Before any width is
-    /// measured a line takes 44 characters, so the first layout errs tall, never cut.
+    /// How many lines `text` takes in an editor `width` points wide. The caller passes the
+    /// shown text, which carries no trailing breaks, so every line it holds stands in the
+    /// text view, a line of spaces at its end included. A blank line in the middle counts
+    /// as a line. Before any width is measured a line takes 44 characters, so the first
+    /// layout errs tall, never cut.
     static func wrappedLineCount(text: String, width: CGFloat, fontSize: CGFloat = 13,
                                  factor: CGFloat = TranscriberTheme.zoom.factor) -> Int {
         var lines = text.components(separatedBy: "\n").map {
             $0.hasSuffix("\r") ? String($0.dropLast()) : $0
         }
-        while lines.last?.trimmingCharacters(in: .whitespaces).isEmpty == true {
+        while lines.last == "" {
             lines.removeLast()
         }
         guard !lines.isEmpty else { return 1 }
@@ -453,10 +454,14 @@ enum TemplateBlocksLogic {
     /// The height of a card body editor holding `text` in `width` points: one line
     /// allowance per wrapped line, so the caret and a wrapped last line always stand
     /// whole at every zoom. Card bodies read at the callout size, the whole note at the
-    /// body size, so the count takes the size it measures for.
+    /// body size, so the count takes the size it measures for. Breaks a person types at
+    /// the end stand in the editor while the keyboard is in it, so the caller adds the
+    /// count the editor reports for them.
     static func editorBodyHeight(text: String, width: CGFloat, fontSize: CGFloat = 13,
-                                 factor: CGFloat = TranscriberTheme.zoom.factor) -> CGFloat {
+                                 factor: CGFloat = TranscriberTheme.zoom.factor,
+                                 trailingBreaks: Int = 0) -> CGFloat {
         let rows = wrappedLineCount(text: text, width: width, fontSize: fontSize, factor: factor)
+            + max(0, trailingBreaks)
         return CGFloat(rows) * TemplateBlocksMetrics.cardBodyLineHeight * factor
     }
 
@@ -469,6 +474,63 @@ enum TemplateBlocksLogic {
             trimmed.removeLast()
         }
         return trimmed
+    }
+
+    /// The text as an editable card shows it: the line breaks a stored block ends with are
+    /// left off, since the next card or heading owns them and the text view would lay them
+    /// out as blank lines under the last words. Spaces on a last line stay, because the
+    /// text view lays that line out and the caret can stand on it.
+    static func withoutTrailingBreaks(_ text: String) -> String {
+        var scalars = Array(text.unicodeScalars)
+        while let last = scalars.last, last == "\n" || last == "\r" {
+            scalars.removeLast()
+        }
+        return String(String.UnicodeScalarView(scalars))
+    }
+
+    /// The run of line breaks `text` ends with, kept whole so a write can put back the
+    /// breaks the shown text left off.
+    static func trailingBreakRun(of text: String) -> String {
+        var run: [Unicode.Scalar] = []
+        for scalar in text.unicodeScalars.reversed() {
+            guard scalar == "\n" || scalar == "\r" else { break }
+            run.insert(scalar, at: 0)
+        }
+        return String(String.UnicodeScalarView(run))
+    }
+
+    /// How many line breaks `text` ends with, for text whose breaks stand in one kind
+    /// while the stored text keeps its own kind.
+    static func trailingBreakCount(in text: String) -> Int {
+        var count = 0
+        for scalar in text.unicodeScalars.reversed() {
+            guard scalar == "\n" else { break }
+            count += 1
+        }
+        return count
+    }
+
+    /// How many break sequences `text` ends with. A CRLF pair counts as one break.
+    static func trailingBreakSequenceCount(in text: String) -> Int {
+        let scalars = Array(text.unicodeScalars)
+        var index = scalars.count
+        var count = 0
+        while index > 0 {
+            let scalar = scalars[index - 1]
+            if scalar == "\n" {
+                count += 1
+                index -= 1
+                if index > 0, scalars[index - 1] == "\r" {
+                    index -= 1
+                }
+            } else if scalar == "\r" {
+                count += 1
+                index -= 1
+            } else {
+                break
+            }
+        }
+        return count
     }
 }
 
@@ -503,6 +565,27 @@ struct TemplateBlocksWorkspace: View {
     /// list carries only the words its menu shows.
     var chosenMeeting: TemplateBlockExampleMeeting? = nil
     var state: TemplateBlocksWorkspaceState
+    /// The chosen widths of the block list and the example in unzoomed points, held by the
+    /// page. Nil follows the fluid standard, so a missing or broken stored width never
+    /// strands a panel.
+    var storedBlocksWidth: CGFloat? = nil
+    var storedExampleWidth: CGFloat? = nil
+    /// The width a pull holds the block list or the example at in unzoomed points, or nil
+    /// while that edge stands free. A pull changes this alone, so the panel on the far side
+    /// of the edge keeps its width and layout until the release writes the choice.
+    var previewBlocksWidth: CGFloat? = nil
+    var previewExampleWidth: CGFloat? = nil
+    /// The height from the top of a held edge where a picture holds the pointer, in unzoomed
+    /// points, or nil while neither edge stands held in a picture.
+    var previewHeldY: CGFloat? = nil
+    var onPreviewBlocksWidth: (CGFloat?) -> Void = { _ in }
+    var onPreviewExampleWidth: (CGFloat?) -> Void = { _ in }
+    /// Runs on a release or an arrow step with the chosen width in unzoomed points.
+    var onCommitBlocksWidth: (CGFloat) -> Void = { _ in }
+    var onCommitExampleWidth: (CGFloat) -> Void = { _ in }
+    /// Runs on a double click or the Reset width action, where the host forgets the width.
+    var onResetBlocksWidth: () -> Void = {}
+    var onResetExampleWidth: () -> Void = {}
     var onRemoveBlock: (String, Bool) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -522,6 +605,70 @@ struct TemplateBlocksWorkspace: View {
         !panels.showsExampleInline && state.showsFoldedExample
     }
 
+    /// The zoom factor the drawn widths stand at. The page width the workspace is offered
+    /// already stands in drawn points, so every stored width converts through this factor.
+    private var factor: CGFloat { TranscriberTheme.zoom.factor }
+
+    /// The three panel widths the page stands at now, pulled or at rest.
+    private var fit: TemplatePanelLayout.Widths {
+        TemplatePanelLayout.fit(pageWidth: pageWidth,
+                                storedBlocks: previewBlocksWidth ?? storedBlocksWidth,
+                                storedExample: previewExampleWidth ?? storedExampleWidth,
+                                showsPalette: panels.showsPalette,
+                                showsExampleInline: panels.showsExampleInline,
+                                factor: factor)
+    }
+
+    private func drawn(_ unzoomed: CGFloat) -> CGFloat {
+        TemplatePanelLayout.drawnWidth(unzoomed, factor: factor)
+    }
+
+    /// The edge between the block list and the editor. A pull moves the block list and the
+    /// editor and stops where the editor keeps its least width.
+    private func blocksDivider(_ fit: TemplatePanelLayout.Widths) -> some View {
+        let page = pageWidth / factor
+        return TranscriberPanelWidthDivider(
+            value: drawn(fit.blocks),
+            minimum: drawn(TemplatePanelLayout.blocksLeast),
+            maximum: drawn(TemplatePanelLayout.blocksMaximum(pageWidth: pageWidth, example: fit.example, factor: factor)),
+            standard: drawn(TemplatePanelLayout.standardBlocks(pageUnzoomed: page)),
+            side: .leading,
+            label: "Blocks panel width",
+            previewValue: previewBlocksWidth == nil ? nil : drawn(fit.blocks),
+            heldLabel: { shown in
+                TemplatePanelLayout.blocksReadout(blocks: shown / factor,
+                                                  editor: page - shown / factor - fit.example)
+            },
+            previewHeldY: previewHeldY.map { rem($0) },
+            onPreview: { onPreviewBlocksWidth($0.map { $0 / factor }) },
+            onCommit: { onCommitBlocksWidth($0 / factor) },
+            onReset: onResetBlocksWidth)
+            .frame(maxHeight: .infinity)
+    }
+
+    /// The edge between the editor and the example. A pull moves the example and the editor
+    /// and stops where the editor keeps its least width.
+    private func exampleDivider(_ fit: TemplatePanelLayout.Widths) -> some View {
+        let page = pageWidth / factor
+        return TranscriberPanelWidthDivider(
+            value: drawn(fit.example),
+            minimum: drawn(TemplatePanelLayout.exampleLeast),
+            maximum: drawn(TemplatePanelLayout.exampleMaximum(pageWidth: pageWidth, blocks: fit.blocks, factor: factor)),
+            standard: drawn(TemplatePanelLayout.standardExample(pageUnzoomed: page)),
+            side: .trailing,
+            label: "Example panel width",
+            previewValue: previewExampleWidth == nil ? nil : drawn(fit.example),
+            heldLabel: { shown in
+                TemplatePanelLayout.exampleReadout(editor: page - fit.blocks - shown / factor,
+                                                   example: shown / factor)
+            },
+            previewHeldY: previewHeldY.map { rem($0) },
+            onPreview: { onPreviewExampleWidth($0.map { $0 / factor }) },
+            onCommit: { onCommitExampleWidth($0 / factor) },
+            onReset: onResetExampleWidth)
+            .frame(maxHeight: .infinity)
+    }
+
     var body: some View {
         let content = HStack(alignment: .top, spacing: 0) {
             if panels.showsPalette {
@@ -536,12 +683,24 @@ struct TemplateBlocksWorkspace: View {
                     onDragChanged: updatePaletteDrag,
                     onDragEnded: endPaletteDrag
                 )
-                .frame(width: TranscriberFluidLength.blockColumn.points(width: pageWidth))
+                .equatable()
+                .frame(width: drawn(fit.blocks))
                 .background(TranscriberTheme.backgroundDeep)
-                Rectangle()
-                    .fill(TranscriberTheme.listHairline)
-                    .frame(width: TranscriberTheme.hairline)
-                    .frame(maxHeight: .infinity)
+                // The boundary rule stands inside the width the fit names, at the trailing edge
+                // of the list panel, so the three widths still add up to the page.
+                .overlay(alignment: .trailing) {
+                    Rectangle()
+                        .fill(TranscriberTheme.listHairline)
+                        .frame(width: TranscriberTheme.hairline)
+                        .frame(maxHeight: .infinity)
+                        .allowsHitTesting(false)
+                }
+                // The edge stands on the boundary of the panels, so its grip zone takes
+                // no width from the fit the readouts name.
+                .overlay(alignment: .trailing) {
+                    blocksDivider(fit)
+                        .offset(x: rem(TranscriberPaneDividerMetrics.verticalEdgeWidth) / 2)
+                }
             }
             ScrollView {
                 HStack(alignment: .top, spacing: 0) {
@@ -567,12 +726,9 @@ struct TemplateBlocksWorkspace: View {
                                alignment: .leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         if panels.showsExampleInline {
-                            Rectangle()
-                                .fill(TranscriberTheme.listHairline)
-                                .frame(width: TranscriberTheme.hairline)
-                                .frame(maxHeight: .infinity)
                             examplePanel
-                                .frame(width: TranscriberFluidLength.exampleColumn.points(width: pageWidth),
+                                .equatable()
+                                .frame(width: drawn(fit.example),
                                        alignment: .leading)
                         }
                     }
@@ -584,7 +740,7 @@ struct TemplateBlocksWorkspace: View {
                         // than the editor, for the full height of the scrolling content.
                         Rectangle()
                             .fill(TranscriberTheme.backgroundRaised)
-                            .frame(width: TranscriberFluidLength.exampleColumn.points(width: pageWidth))
+                            .frame(width: drawn(fit.example))
                     }
                 }
             }
@@ -593,6 +749,26 @@ struct TemplateBlocksWorkspace: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { workspaceOrigin = $0.origin }
+        // The example edge stands on the boundary of the editor and the example, over the
+        // scrolling pair, so its plate stays beside the pointer at the middle of the window
+        // and its grip zone takes no width from the fit.
+        .overlay(alignment: .topLeading) {
+            if panels.showsExampleInline, !showsFoldedExample, pageWidth > 0 {
+                ZStack(alignment: .topLeading) {
+                    // The boundary rule stands inside the width the fit names, at the trailing edge
+                    // of the editor, under the edge that stands on the same boundary.
+                    Rectangle()
+                        .fill(TranscriberTheme.listHairline)
+                        .frame(width: TranscriberTheme.hairline)
+                        .frame(maxHeight: .infinity)
+                        .offset(x: pageWidth - drawn(fit.example) - TranscriberTheme.hairline)
+                        .allowsHitTesting(false)
+                    exampleDivider(fit)
+                        .offset(x: pageWidth - drawn(fit.example)
+                                - rem(TranscriberPaneDividerMetrics.verticalEdgeWidth) / 2)
+                }
+            }
+        }
 
         ZStack(alignment: .topLeading) {
             content
@@ -618,7 +794,7 @@ struct TemplateBlocksWorkspace: View {
         TemplateBlockDocument(source: source)
     }
 
-    private var examplePanel: some View {
+    private var examplePanel: TemplateBlockExamplePanel {
         TemplateBlockExamplePanel(
             source: source,
             choice: exampleChoice,
@@ -640,9 +816,9 @@ struct TemplateBlocksWorkspace: View {
                     Rectangle()
                         .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                 }
-                .frame(width: rem(10), height: rem(10))
+                .frame(width: TranscriberTheme.spacing10, height: TranscriberTheme.spacing10)
                 .rotationEffect(.degrees(45))
-                .offset(x: rem(-5))
+                .offset(x: -TranscriberTheme.spacing5)
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                 Text(kind.title)
                     .font(TranscriberTheme.calloutSemibold())
@@ -798,7 +974,7 @@ struct TemplateBlocksWorkspace: View {
 /// The block list at the left of the workspace. A row adds its kind after the chosen card on a
 /// click or Return, and drags it anywhere in the editor. While its kind is being dragged the
 /// row stands dashed and dim where it began.
-struct TemplateBlocksPalette: View {
+struct TemplateBlocksPalette: View, Equatable {
     var hasLayout: Bool
     var isReadOnly: Bool
     var state: TemplateBlocksWorkspaceState
@@ -808,6 +984,17 @@ struct TemplateBlocksPalette: View {
     var onTag: (String) -> Void
     var onDragChanged: (TemplateBlockKind, CGSize) -> Void
     var onDragEnded: (TemplateBlockKind, CGSize) -> Void
+
+    /// Two lists are the same while the page draws them the same, so a pull of the other
+    /// edge leaves this list standing without a new layout. The bindings and the callbacks
+    /// reach the same workspace either way and take no part in the comparison.
+    static func == (lhs: TemplateBlocksPalette, rhs: TemplateBlocksPalette) -> Bool {
+        lhs.hasLayout == rhs.hasLayout
+            && lhs.isReadOnly == rhs.isReadOnly
+            && lhs.state === rhs.state
+            && lhs.state.dragKind == rhs.state.dragKind
+            && lhs.state.hintKind == rhs.state.hintKind
+    }
     @FocusState private var focusedKind: TemplateBlockKind?
     @State private var hoveredKind: TemplateBlockKind?
 
@@ -948,12 +1135,13 @@ private struct TemplateBlockTextEditor: NSViewRepresentable {
     var fontSize: CGFloat
     var isFocused: Bool
     var onFocusChange: (Bool) -> Void
+    var onTrailingBreaksChange: (Int) -> Void = { _ in }
     let accessibilityLabel: String
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeNSView(context: Context) -> NSScrollView {
-        let scroll = NSScrollView()
+        let scroll = TemplateBlockEditorScrollView()
         scroll.drawsBackground = false
         scroll.borderType = .noBorder
         scroll.hasVerticalScroller = false
@@ -983,6 +1171,14 @@ private struct TemplateBlockTextEditor: NSViewRepresentable {
         editor.onFocusChange = { [weak coordinator = context.coordinator] focused in
             DispatchQueue.main.async { coordinator?.parent.onFocusChange(focused) }
         }
+        editor.onDidResignFocus = { [weak editor, weak coordinator = context.coordinator] in
+            guard let editor else { return }
+            coordinator?.removeTrailingBreaks(in: editor)
+        }
+        context.coordinator.editor = editor
+        NotificationCenter.default.addObserver(
+            context.coordinator, selector: #selector(Coordinator.storageDidProcessEditing(_:)),
+            name: NSTextStorage.didProcessEditingNotification, object: editor.textStorage)
         return scroll
     }
 
@@ -991,6 +1187,8 @@ private struct TemplateBlockTextEditor: NSViewRepresentable {
         context.coordinator.parent = self
         style(editor, coordinator: context.coordinator)
         show(text, in: editor, coordinator: context.coordinator)
+        context.coordinator.reportTrailingBreaks(in: editor)
+        (scroll as? TemplateBlockEditorScrollView)?.fitText()
         if isFocused, editor.window?.firstResponder !== editor {
             editor.window?.makeFirstResponder(editor)
         }
@@ -1018,12 +1216,24 @@ private struct TemplateBlockTextEditor: NSViewRepresentable {
         guard !editor.hasMarkedText(), coordinator.styledFont != font,
               let storage = editor.textStorage, storage.length > 0 else { return }
         coordinator.styledFont = font
+        // Attribute writes alone never change the stored text.
+        coordinator.isApplying = true
         storage.setAttributes(editor.typingAttributes,
                               range: NSRange(location: 0, length: storage.length))
+        coordinator.isApplying = false
     }
 
     private func show(_ newText: String, in editor: NSTextView, coordinator: Coordinator) {
         guard !editor.hasMarkedText(), editor.string != newText else { return }
+        let shownCore = TemplateBlocksLogic.withoutTrailingBreaks(editor.string)
+        let newCore = TemplateBlocksLogic.withoutTrailingBreaks(newText)
+        if shownCore == newCore {
+            // Breaks typed at the end stand in the editor while it holds the keyboard.
+            // A keyboard gone takes them out of the view as a step undo can reverse.
+            guard editor.window?.firstResponder !== editor else { return }
+            coordinator.removeTrailingBreaks(in: editor)
+            return
+        }
         let selection = editor.selectedRange()
         let length = (editor.string as NSString).length
         coordinator.isApplying = true
@@ -1045,15 +1255,90 @@ private struct TemplateBlockTextEditor: NSViewRepresentable {
         var parent: TemplateBlockTextEditor
         var isApplying = false
         var styledFont: NSFont?
+        var reportedTrailingBreaks = 0
+        weak var editor: NSTextView?
 
         init(_ parent: TemplateBlockTextEditor) {
             self.parent = parent
         }
 
+        deinit {
+            NotificationCenter.default.removeObserver(self)
+        }
+
         func textDidChange(_ notification: Notification) {
             guard !isApplying, let editor = notification.object as? NSTextView else { return }
-            if parent.text != editor.string { parent.text = editor.string }
+            writeEditorText(in: editor)
         }
+
+        /// Storage edits carry the write as well, since an undo does not always reach
+        /// the delegate as a change report.
+        @objc func storageDidProcessEditing(_ notification: Notification) {
+            guard !isApplying, let editor else { return }
+            writeEditorText(in: editor)
+        }
+
+        /// Undo can land the editor back on the text the binding last read, so the
+        /// write stands on every change and never waits for a difference.
+        private func writeEditorText(in editor: NSTextView) {
+            parent.text = editor.string
+            reportTrailingBreaks(in: editor)
+        }
+
+        /// The box grows by the breaks standing at the end of the shown text, so the
+        /// caller hears each count the editor reaches.
+        func reportTrailingBreaks(in editor: NSTextView) {
+            let count = TemplateBlocksLogic.trailingBreakSequenceCount(in: editor.string)
+            guard count != reportedTrailingBreaks else { return }
+            reportedTrailingBreaks = count
+            parent.onTrailingBreaksChange(count)
+        }
+
+        /// Breaks with no word after them leave the view with the keyboard. The removal
+        /// registers as its own undo step and writes nothing back, so the stored text
+        /// keeps the breaks it stands with.
+        func removeTrailingBreaks(in editor: NSTextView) {
+            guard !editor.hasMarkedText(), let storage = editor.textStorage else { return }
+            let run = TemplateBlocksLogic.trailingBreakRun(of: editor.string)
+            let length = (editor.string as NSString).length
+            let runLength = (run as NSString).length
+            guard runLength > 0, runLength <= length else { return }
+            let range = NSRange(location: length - runLength, length: runLength)
+            editor.breakUndoCoalescing()
+            isApplying = true
+            if editor.shouldChangeText(in: range, replacementString: "") {
+                storage.replaceCharacters(in: range, with: "")
+                editor.didChangeText()
+            }
+            isApplying = false
+            editor.breakUndoCoalescing()
+            reportedTrailingBreaks = 0
+            let report = parent.onTrailingBreaksChange
+            DispatchQueue.main.async { report(0) }
+        }
+    }
+}
+
+/// The scroll view of a card or whole note editor. The page around the card scrolls, so a
+/// wheel turn over the card goes on to the page.
+private final class TemplateBlockEditorScrollView: NSScrollView {
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        fitText()
+    }
+
+    /// A text view keeps a former, larger height, which would leave it something to scroll.
+    /// The box the caller sets holds the whole shown text, so the text view is held to it.
+    func fitText() {
+        guard let text = documentView as? NSTextView else { return }
+        let height = max(text.minSize.height, contentSize.height)
+        if text.frame.height > height + 0.5 {
+            text.setFrameSize(NSSize(width: text.frame.width, height: height))
+        }
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        nextResponder?.scrollWheel(with: event)
     }
 }
 
@@ -1061,6 +1346,7 @@ private struct TemplateBlockTextEditor: NSViewRepresentable {
 /// keyboard so the page can mark the card it stands in.
 private final class TemplateBlockTextView: NSTextView {
     var onFocusChange: ((Bool) -> Void)?
+    var onDidResignFocus: (() -> Void)?
 
     override func becomeFirstResponder() -> Bool {
         let tookFocus = super.becomeFirstResponder()
@@ -1070,7 +1356,10 @@ private final class TemplateBlockTextView: NSTextView {
 
     override func resignFirstResponder() -> Bool {
         let leftFocus = super.resignFirstResponder()
-        if leftFocus { onFocusChange?(false) }
+        if leftFocus {
+            onFocusChange?(false)
+            onDidResignFocus?()
+        }
         return leftFocus
     }
 }
@@ -1094,6 +1383,9 @@ struct TemplateBlockCardsColumn: View {
     @FocusState private var gripFocus: Int?
     @FocusState private var wholeNoteFocused: Bool
     @State private var wholeNoteHovered = false
+    @State private var wholeNoteTrailingBreaks = 0
+    @State private var topCardTrailingBreaks = 0
+    @State private var cardTrailingBreaks: [Int: Int] = [:]
     /// The width the column took at its last measure, so a card body can count its wrapped
     /// lines before the next layout pass.
     @State private var measuredWidth: CGFloat = 0
@@ -1192,8 +1484,15 @@ struct TemplateBlockCardsColumn: View {
     private var leadBinding: Binding<String> {
         let current = document
         return Binding(
-            get: { current.leadText },
-            set: { source = current.source.replacingCharacters(in: current.leadRange, with: $0) }
+            get: { TemplateBlocksLogic.withoutTrailingBreaks(current.leadText) },
+            set: { shown in
+                // The shown text leaves the lead breaks off, and the write puts them back,
+                // so the stored lead keeps every break it stands with. Breaks typed at
+                // the end leave with the shown text, so they never add to the stored run.
+                let core = TemplateBlocksLogic.withoutTrailingBreaks(shown)
+                let written = core + TemplateBlocksLogic.trailingBreakRun(of: current.leadText)
+                source = current.source.replacingCharacters(in: current.leadRange, with: written)
+            }
         )
     }
 
@@ -1212,10 +1511,19 @@ struct TemplateBlockCardsColumn: View {
                 // the hairline edge and the keyboard the raised well, and the vertical
                 // inset is the same in every state so the words never move.
                 let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                TemplateBlockTextEditor(text: text, fontSize: 14, isFocused: wholeNoteFocused,
+                // The shown text leaves the trailing breaks off, and the write puts them
+                // back, so the stored text keeps every break it stands with. Breaks typed
+                // at the end leave with the shown text, so they never add to the stored run.
+                let shown = Binding<String>(
+                    get: { TemplateBlocksLogic.withoutTrailingBreaks(text.wrappedValue) },
+                    set: { text.wrappedValue = TemplateBlocksLogic.withoutTrailingBreaks($0)
+                        + TemplateBlocksLogic.trailingBreakRun(of: text.wrappedValue) }
+                )
+                TemplateBlockTextEditor(text: shown, fontSize: TranscriberStep.text14, isFocused: wholeNoteFocused,
                                         onFocusChange: { wholeNoteFocused = $0 },
+                                        onTrailingBreaksChange: { wholeNoteTrailingBreaks = $0 },
                                         accessibilityLabel: label)
-                    .frame(height: TemplateBlocksLogic.editorBodyHeight(text: stored, width: wholeNoteWidth, fontSize: 14))
+                    .frame(height: TemplateBlocksLogic.editorBodyHeight(text: TemplateBlocksLogic.withoutTrailingBreaks(stored), width: wholeNoteWidth, fontSize: TranscriberStep.text14, trailingBreaks: wholeNoteTrailingBreaks))
                     .padding(.vertical, rem(TemplateBlocksMetrics.wholeNoteVerticalInset))
                     .background(wholeNoteFocused ? TranscriberTheme.backgroundRaised : Color.clear, in: shape)
                     .overlay {
@@ -1251,8 +1559,9 @@ struct TemplateBlockCardsColumn: View {
                 } else {
                     TemplateBlockTextEditor(text: leadBinding, fontSize: 13, isFocused: false,
                                             onFocusChange: { _ in },
+                                            onTrailingBreaksChange: { topCardTrailingBreaks = $0 },
                                             accessibilityLabel: "Top of the note")
-                        .frame(height: TemplateBlocksLogic.editorBodyHeight(text: lead, width: topCardBodyWidth))
+                        .frame(height: TemplateBlocksLogic.editorBodyHeight(text: TemplateBlocksLogic.withoutTrailingBreaks(lead), width: topCardBodyWidth, trailingBreaks: topCardTrailingBreaks))
                 }
             }
             }
@@ -1270,7 +1579,7 @@ struct TemplateBlockCardsColumn: View {
 
     private func blockCard(index: Int, block: TemplateBlockDocument.Block) -> some View {
         let body = block.body(in: source)
-        let displayed = TemplateBlockDocument.displayBody(body)
+        let displayed = TemplateBlocksLogic.withoutTrailingBreaks(TemplateBlockDocument.displayBody(body))
         let format = TemplateBlockDocument.format(ofBody: body)
         let isDragSource = state.dragCardIndex == index
         return TranscriberCard(
@@ -1318,8 +1627,9 @@ struct TemplateBlockCardsColumn: View {
                                         onFocusChange: { focused in
                                             if focused { focusedCard = index }
                                         },
+                                        onTrailingBreaksChange: { cardTrailingBreaks[index] = $0 },
                                         accessibilityLabel: "\(block.title) text")
-                    .frame(height: TemplateBlocksLogic.editorBodyHeight(text: displayed, width: cardBodyWidth))
+                    .frame(height: TemplateBlocksLogic.editorBodyHeight(text: displayed, width: cardBodyWidth, trailingBreaks: cardTrailingBreaks[index] ?? 0))
                     .padding(.leading, rem(TemplateBlocksMetrics.gripWidth) + TranscriberTheme.spacing8)
             }
         }
@@ -1352,9 +1662,21 @@ struct TemplateBlockCardsColumn: View {
     private func bodyBinding(index: Int, storedBody: String) -> Binding<String> {
         let current = document
         return Binding(
-            get: { TemplateBlockDocument.displayBody(current.blocks[index].body(in: current.source)) },
+            get: { TemplateBlocksLogic.withoutTrailingBreaks(
+                TemplateBlockDocument.displayBody(current.blocks[index].body(in: current.source))) },
             set: { displayed in
-                let written = TemplateBlockDocument.writtenBody(displayed: displayed, storedBody: storedBody)
+                // The shown text leaves the trailing breaks off, and the write puts them
+                // back in the stored break kind, so the stored body keeps every break.
+                // Breaks typed at the end leave with the shown text, so they never add
+                // to the stored run.
+                let core = TemplateBlocksLogic.withoutTrailingBreaks(displayed)
+                var written = TemplateBlockDocument.writtenBody(displayed: core, storedBody: storedBody)
+                let trailing = TemplateBlocksLogic.trailingBreakCount(
+                    in: TemplateBlockDocument.displayBody(storedBody))
+                if trailing > 0 {
+                    written += String(repeating: TemplateBlockDocument.lineBreak(in: storedBody),
+                                       count: trailing)
+                }
                 source = current.replacingBody(at: index, with: written)
             }
         )
@@ -1455,11 +1777,7 @@ struct TemplateBlockCardsColumn: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(TranscriberTheme.accentSubtle,
                         in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-            .overlay {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .strokeBorder(TranscriberTheme.accentText,
-                                  style: StrokeStyle(lineWidth: TranscriberTheme.hairline, dash: [4]))
-            }
+            .transcriberDashedDropOutline(radius: TranscriberTheme.cornerMedium)
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Drop \(title) here")
         }
@@ -1509,7 +1827,7 @@ struct TemplateBlockCardsColumn: View {
 // MARK: - 10. EXAMPLE PANEL
 /// The live example beside the editor. It follows every change to the draft, and it is made
 /// only from the template text, the invented samples and the notes of the chosen meeting.
-struct TemplateBlockExamplePanel: View {
+struct TemplateBlockExamplePanel: View, Equatable {
     var source: String
     var choice: TemplateBlockExampleChoice
     var savedMeetings: [TemplateBlockExampleMeeting]
@@ -1520,6 +1838,19 @@ struct TemplateBlockExamplePanel: View {
     /// The card the caret chose, whose section stands on a plate in the example.
     var chosenBlockIndex: Int? = nil
     var onChoice: (TemplateBlockExampleChoice) -> Void
+
+    /// Two examples are the same while the page draws them the same, so a pull of the other
+    /// edge leaves this panel standing without a new layout. The choice callback reaches
+    /// the same page either way and takes no part in the comparison.
+    static func == (lhs: TemplateBlockExamplePanel, rhs: TemplateBlockExamplePanel) -> Bool {
+        lhs.source == rhs.source
+            && lhs.choice == rhs.choice
+            && lhs.savedMeetings == rhs.savedMeetings
+            && lhs.overrideMeeting == rhs.overrideMeeting
+            && lhs.inserted?.index == rhs.inserted?.index
+            && lhs.inserted?.kind == rhs.inserted?.kind
+            && lhs.chosenBlockIndex == rhs.chosenBlockIndex
+    }
 
     /// The meeting the panel shows. A saved meeting that went away falls back to an invented one.
     private var effectiveChoice: TemplateBlockExampleChoice {
@@ -1717,6 +2048,9 @@ struct TemplateBlockExamplePanel: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // The plate stands one plate padding outside the text column on each side, so its
+        // words stand in line with the words above and its tasks keep the whole measure.
+        .padding(.horizontal, showsPlate ? -TranscriberTheme.spacing12 : 0)
     }
 
     @ViewBuilder
@@ -1738,14 +2072,16 @@ struct TemplateBlockExamplePanel: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         case .task(let title, let due, let owner, let isChecked):
-            HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+            HStack(alignment: .center, spacing: TranscriberTheme.spacing6) {
                 // The tick face of the notes page, so a task wears one face on both surfaces.
                 NotesTickFace(isOn: isChecked)
                     .accessibilityHidden(true)
+                // The title alone takes the remaining width, so it keeps one line while
+                // the date and chip stand at the trailing edge.
                 attributed(title)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: TranscriberTheme.spacing8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 if let due {
                     Text(due)
                         .font(TranscriberTheme.caption())

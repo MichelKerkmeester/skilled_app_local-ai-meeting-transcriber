@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber Components
 
-Open this when building or changing a view, row, menu or shared component, and read the canonical style reference `app/design-system/DESIGN.md` first as `app/DESIGN.md` requires before changing a shared component. The visual reference stays in `app/design-system/README.md` and packet `061-component-library`.
+Open this when building or changing a view, row, menu or shared component. Start from the recipe that matches the change in `sk-code--skilled-transcriber/recipes/` and the part page beside its Swift file. Read `app/design-system/DESIGN.md` when you pick a token. The visual reference stays in `app/design-system/README.md`.
 
 ---
 
@@ -38,9 +38,10 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 ## 2. COMPONENT TIERS
 
 - The component library files shared components as atoms, molecules and organisms under `app/native/sources/native-app/design-system/`, with shared non-component helpers outside those folders. The manifest in `app/design-system/components.json` classifies each component as tier 1 or tier 2. Tier 1 is a single configurable component whose enums are its variants. Tier 2 is a collection or overlay: a tested behaviour model plus a data-driven Root with named slots. The theme's own three tiers are separate: `TranscriberPalette` primitives, `TranscriberTheme` roles and each component's `Tokens` or `Metrics` enum. Reuse `TranscriberPaneHeader`, `TranscriberPathBar`, `TranscriberActionBar`, `TranscriberListSectionHeader`, `TranscriberBadge`, `TranscriberEmptyState`, `TranscriberCallout`, `TranscriberTagGroup`, `TranscriberSidePanel`, `TranscriberPageBar`, `TranscriberDetailPane` with `TranscriberDetailSection`, `TranscriberSwitchStyle` and the shared inline-table components before adding a new view. The list names examples, not every shared type the app already uses. The manifest in `app/design-system/components.json` is the canonical set to check first.
-- Read the design-system README entry for a component before using it. The manifest in `app/design-system/components.json` and the README section 'Component manifest and entries' describe anatomy, variants, sizes, states and usage rules.
+- Read the component page beside its Swift file before using it. The manifest in `app/design-system/components.json` names the page field for each component. The folder README of its tier lists it. The page describes anatomy, variants, sizes, states and usage rules, with its generated properties, tokens and where it is used.
+- A changed part changes its page in the same commit, with a changelog entry. The generated blocks between the component-pages markers are never edited by hand. Run `python3 app/design-system/scripts/component-pages.py --apply` from the repository root, then the same command with `--check`, and keep the printed `issues 0`.
 - Each component keeps its local sizes in a `Tokens` or `Metrics` enum. A screen reads `TranscriberTheme` roles and component enums, never raw values.
-- A date in a list row comes from `TranscriberDateFormatting.listDate`, such as `25.12.2026`, or `listDateTime` where date and clock share one value. A trailing date uses the `.date` column. In a compact earlier Meetings browser column, put the `.date` column text in `subtitleLine` below the title instead of in the trailing accessories. That text is `Today`, `Yesterday` or the `TranscriberDateFormatting.listDate` value supplied by `FolderBrowserLogic.shortDate`. Never format a list date in the view.
+- A date in a list row comes from `TranscriberDateFormatting.listDate`, such as `25.12.2026`, or `listDateTime` where date and clock share one value. A trailing date uses the `.date` column. In a compact meeting row, put that text below the title instead of in the trailing accessories. That text is `Today`, `Yesterday` or the `TranscriberDateFormatting.listDate` value supplied by `FolderBrowserLogic.shortDate`. Never format a list date in the view.
 - Settings rows use `SettingsRow`, `SettingsSectionHeading` and `SettingsNote`. Align control columns and stack them at narrow widths.
 - Editable tables use the shared inline-table component. Every editable cell is a native field so dictation, paste, input methods and undo work.
 - Menus and panels use the component family: `TranscriberMenuPanelLayout`, `TranscriberListMetrics`, `TranscriberMenuTriggerLayout`, `TranscriberPopUpButton`, `TranscriberMenuButton` and `TranscriberMenuTrigger`. Read the numbers from the component tier, never a raw hex.
@@ -79,8 +80,12 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 
 ### Today strip
 
-- `TranscriberEventCard` is the one card of an event on a timeline. The host lays out its start and lanes and composes its words. A meeting still to come takes the tone `.upcoming`, never `info`.
+- `TranscriberEventCard` is the one card of an event on a timeline. The host lays out its start and lanes and composes its words. A meeting still to come takes the tone `.upcoming`, never `info`. Its action shows as a word alone, and only Stop carries a glyph.
 - `TranscriberPaneDivider` is the one resize edge with named stops. It previews the stop while held and writes it on release. The host names a coordinate space over the pane, so the pull tracks the pointer while the pane changes height.
+- `TranscriberPanelWidthDivider` is the one vertical edge that pulls freely between named limits. It reads its pointer in global space, previews through `onPreview` and commits on release. A shared width behind several growing columns names their count in `growingCount`.
+- `TranscriberPanelWidthStore` keeps the chosen widths in unzoomed points. It reads each number once and moves every reader at a write, so a drag step writes nothing.
+- A page with a key monitor leaves the side arrows to a focused edge through `onFocusChange`. The resize pointer comes from `DragHandCursorOwner`, never from a view beside a hand handle.
+- The edge of the meeting rail stands over the page and the rail does not, so menus of the note still draw over the rail. `MeetingPageLayout.railRoom` caps a pulled rail, so the note keeps its least width beside it and beside an open chat.
 - `TimelineStripLogic` holds the pure hour axis, lanes, bars and overflow and knows nothing of the Today band. `TodayTimelineLayout` adapts the day to it.
 - A hidden meeting carries no second list of actions. `TodayOverflowLogic` builds the "+N" panel from the card menus of the host.
 
@@ -93,6 +98,7 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 - The keyed `TranscriberSegmentedControl` draws its chosen part on the tinted plate. The light plate belongs to the main action.
 - Cards that fill the page width set `horizontalInset` of `TranscriberListSectionHeader` to zero, so heading and cards share their edges.
 - The hours scroll by themselves beside the cards and stand in the outer scroll when stacked.
+- `ScrollViewProxy.scrollTo` ignores a place set with `.offset` or `.position`. Content drawn that way gets a `ScrollPlaceAnchor` for every place a scroll aims at.
 - A meeting still to come reads `TranscriberTheme.upcoming`. Never use `info` for it.
 - Week and month build from the day snapshots of `CalendarPageModel`. A recording that runs past midnight stands only on its start day, so no view counts it twice.
 - Every key of the page goes through `CalendarPageKeyLogic.action(command:segment:pickerOpen:paneOpen:)`. Add a key there and never in a view.
@@ -103,7 +109,7 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 ### Templates page
 
 - `TemplateBlockDocument` reads a template string as a lead part and heading blocks by range. The parts join back byte for byte, and an edit touches only its own range. `TemplateBlockDocumentTests` pins the round trip.
-- The pure rules of the three panels stand in `TemplateBlocksLogic`. `TemplateBlockTextEditor` is a plain text view without inset or fragment padding, so card text starts at the edge of its heading.
+- The pure rules of the three panels stand in `TemplateBlocksLogic`. `TemplateBlockTextEditor` is a plain text view without inset or fragment padding, so card text starts at the edge of its heading. A card shows its text without the breaks it ends with and every write puts them back. A break typed at the end stands until the keyboard leaves the card.
 - A card is as high as its wrapped lines. Change the line allowance in `TemplateBlocksMetrics` and never the height of one card.
 - The example reads a saved meeting once. It runs no model and writes nothing into a template.
 - A section that a drag previews and the drop slot take the neutral accent.
@@ -161,13 +167,18 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 - Later stands in `DictionarySuggestion.snoozedUntilDay`. The page holds the shown day and moves it at midnight, so the suggestion returns while the page stands open.
 - The review queue takes the side panel length held at `DictionaryReviewMetrics.queueLeastWidth`, on the page background with one hairline.
 
-### Meetings as Desk and Cards
+### Meetings as Desk, Cards and Timeline
 
-- `FolderBrowserViewMode` holds Desk and Cards. `FolderBrowserSettings.pickedView` is nil until a person picks a view, and such a place opens in Desk.
+- `FolderBrowserViewMode` holds Desk, Cards and Timeline. `FolderBrowserSettings.pickedView` is nil until a person picks a view, and such a place opens in Desk.
 - `MeetingsReadingMemory` reads the notes of a row off the main thread in batches, with the rows ahead queued. A row draws at once and its open count lands with the batch. Its caches stay out of observation, because a refresh during a draw would redraw without end.
 - A tick in the reading area saves only while the notes are still the text that was read.
 - `TranscriberActionItemRow` has the layout `.faces` for a reading area beside a list. `TranscriberDecisionRow(showsRule: false)` is a plain bulleted list. Both stand at the callout step.
 - A card ends its summary after the last whole sentence that fits. Lengths come from `TranscriberDateFormatting.hoursMinutes`.
+- `MeetingsTimelineLayout` in `meetings-timeline-layout.swift` holds the two weeks, the shared hours, lanes, bar widths and arrow targets with no view. `meetings-timeline-view.swift` draws them.
+- The Timeline axis starts at 8, or earlier for an earlier card, and ends one hour after the last meeting. `MeetingsTimelineLayout.grid` picks the hour width at which every card stands whole. At the least hour width the grid scrolls sideways and the day column stays pinned.
+- A part that stays pinned while the grid scrolls takes the scroll as its own offset. A line drawn in the grid's coordinates must not subtract it again.
+- While the preview edge is pulled the hour grid follows the new width and the sideways scroll re-centres on the chosen card or the present time without animation, so no step of the pull jumps.
+- The Desk list edge pulls the list between 240 and 560 points at the side panel standard, and the reading area keeps 400 points. A picture holds an edge through the meetings render state and reads no stored width.
 
 ### Folders page
 
@@ -179,6 +190,7 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 - A view that does not clip reports a `visibleRect` past its own edges. Intersect it with `bounds` before you use it as a frame.
 - `meetings-task-tick.swift` is the one guarded tick of an action item from a list page.
 - `meetings-page-alerts.swift` holds the dialogs and the audio drop that the meeting list and the Folders page share.
+- Timeline and Folders share one stored preview width between 240 and 560 points at the side panel standard. Desk stores the list width under its own name, because the stored value names the leading list there and the trailing pane in the other two. The Folders plan folds the preview at the standard width, so a chosen width never folds it away and never brings it back, and the drawn preview fits beside 400 points of list and the room the shown columns need.
 - `MeetingsReadingMemory.loadedEntry` and its `recordLoader` read a record past the loaded rows off the main thread. `MeetingsReadingLayout.factsLine` keeps each middle dot on the line of the word before it.
 
 ### Chat page
@@ -190,12 +202,24 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 - `chatLastScope` keeps the scope used last. A range of the last 30 days moves with the day.
 - A citation plate has square corners, because a text run takes a fill and no rounding. It has no spoken label of its own, so the source card carries the words.
 
+### Chat beside a meeting
+
+- `ChatDockedColumnView` hosts `MeetingChatView` with the surface `.docked` beside a finished meeting. `ChatBesideMeetingLayout.route(entry:status:pageWidth:factor:)` decides between the column and the floating panel. The menu entry Ask about this meeting still opens the window.
+- The column takes the upper bound of the side panel width while the note keeps its least width, and shrinks to the lower bound below that. It never reads a share of the page width.
+- A turn stores an optional `suggestion` and an optional `answerKind`. Both read as nil on an older chat, and a wrong kind never fails an answer.
+- `MeetingChatStore.setSuggestion` keeps one waiting line per finished turn. The line belongs to no note text, so copy, export and search never hold it.
+- Keep writes My notes through the open editor as one undo step, or through the store where no editor stands. The card leaves only after `hasPersistedMeetingManualNotes` reads the line back. `ChatNoteSuggestionLogic.alreadyInNotes` keeps a second Keep from adding it again.
+- Keep, Discard and a reload act on the meeting the line itself names. A reload that lands after a change of meeting writes nothing.
+- A narrow finished page scrolls as a whole while a line waits, by `MeetingPageLayout.pageScrolls`. The rule reads no measured height, so it can not swing. The editor sets no least height there, because a flexible frame would shrink it and the cards would cover the note.
+
 ### Models by job
 
 - `ModelsJob` in `models-jobs.swift` names the four jobs. A job reads and writes its own stored choice, so Use never moves another job. All models and a search open the full list, and so does a page that points at one model.
 - `ModelSpeedStore` keeps the audio and processing seconds of finished runs and nothing else. A speed stands after five runs of at least three seconds with two minutes of audio together.
 - `ModelAccuracyRecord` needs its source, test set, language and date. A record with an empty field is not used. The shipped list is empty.
 - A score column stands only where a visible row has a figure. `ModelsJobsLogic.statusWord` gives the state for one job, so a model that serves another job reads Downloaded.
+- `ModelsCompareView` writes one minute of a recording with two models. `ModelsCompareOwner` holds the meeting, the minute and both models as one choice with one task. Every change goes through it, only the newest choice starts a run and closing it ends all work. `ModelsCompareRunner` takes every step handed in, so its tests load no model.
+- `isModelsComparing` stays true until the models in use are loaded again, also after the page closed. Work on models and an import wait for it. A meeting or a dictation calls `cancelActiveModelsCompare` and goes on.
 
 ### Global search panel
 

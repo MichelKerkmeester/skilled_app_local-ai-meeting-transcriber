@@ -14,7 +14,7 @@ import SwiftUI
 enum FloatingMeetingTranscriptPlacement {
     static let panelSize = NSSize(width: 360, height: 320)
     static let gap: CGFloat = 0
-    static let screenInset: CGFloat = 8
+    static let screenInset: CGFloat = TranscriberStep.space8
 
     static func frame(
         beside indicatorFrame: NSRect,

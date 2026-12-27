@@ -248,12 +248,13 @@ extension TranscriberPageBar where Measure == AnyView {
     /// The button title form, for a title that opens a picker under the bar. The leading view
     /// owns the title, its facts and the mark that it opens, and `measureTitle` is the width the
     /// controls count against before they take a second line.
-    init(measureTitle: String, @ViewBuilder leading: () -> Leading, @ViewBuilder controls: () -> Controls) {
+    init(measureTitle: String, inset: CGFloat? = nil,
+         @ViewBuilder leading: () -> Leading, @ViewBuilder controls: () -> Controls) {
         self.init(leading: leading(),
                   measure: AnyView(Text(measureTitle).font(TranscriberTheme.title2Semibold()).lineLimit(1)
                   .frame(maxWidth: rem(TranscriberPageBarMetrics.titleMinimum))
                   .fixedSize()),
-                  controls: controls())
+                  controls: controls(), inset: inset)
     }
 
     /// The search form. The field fills what the controls leave. A page that draws more than the

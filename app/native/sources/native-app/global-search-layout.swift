@@ -543,7 +543,7 @@ enum GlobalSearchTransition {
     static var transition: AnyTransition { .opacity }
 
     /// The dimmed window behind the panel, as the approved mockup draws it: black at 60 percent.
-    static let scrimOpacity: Double = 0.6
+    static let scrimOpacity: Double = TranscriberTheme.opacityStrong
     /// The panel's distance from the top of the window. Its shadow is the spotlight elevation.
     static let topInset: CGFloat = 80
     /// The room at each side of the panel and under it, on screen: the page gutter of a window
@@ -583,7 +583,7 @@ enum GlobalSearchPanelLayout {
     static let rowHeight = TranscriberRowHeight.twoLine.height
     static let recentSearchHeight = TranscriberRowHeight.menu.height
     /// The room over the first section title of a list.
-    static let listTopPadding: CGFloat = 4
+    static let listTopPadding: CGFloat = TranscriberStep.space4
     /// The least panel widths, in unzoomed points, that keep the match count column, the date
     /// column and the count in the foot beside its keys.
     static let countColumnLeastWidth: CGFloat = 520
@@ -593,12 +593,12 @@ enum GlobalSearchPanelLayout {
     static let startBlockHeight: CGFloat = 128
     static let actionBarHeight: CGFloat = 38
     /// The foot label starts on the edge of the search glyph and the section headings.
-    static let footLeadingInset: CGFloat = 16
+    static let footLeadingInset: CGFloat = TranscriberStep.space16
     static let sectionHeaderHeight: CGFloat = 27
-    static let listBottomPadding: CGFloat = 8
+    static let listBottomPadding: CGFloat = TranscriberStep.space8
     static let showMoreHeight: CGFloat = 44
     /// The room over the first person, in a list without section titles.
-    static let peopleListTopPadding: CGFloat = 6
+    static let peopleListTopPadding: CGFloat = TranscriberStep.space6
     /// The app filter row and a line that says something is unavailable.
     static let filterRowHeight: CGFloat = 44
     static let messageRowHeight: CGFloat = 44
@@ -619,7 +619,7 @@ enum GlobalSearchPanelLayout {
     /// Room between the search line and the top of an open action panel, and between the
     /// panel and the action bar.
     static let actionPanelTopGap: CGFloat = 7
-    static let actionPanelBottomGap: CGFloat = 6
+    static let actionPanelBottomGap: CGFloat = TranscriberStep.space6
 
     /// The root action panel's height estimate before its first layout measure, so the sheet grows
     /// to its 283 point open state instead of clamping the panel on the first frame.

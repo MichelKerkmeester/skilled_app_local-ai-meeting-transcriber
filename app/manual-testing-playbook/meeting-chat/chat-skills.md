@@ -29,7 +29,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Chat** in the sidebar and click **New chat** in the window header. Click the Skills book icon, click **Manage skills…**, record every initial **In menu** state and the full initial order, then press Escape.
+1. Click **Chat** in the sidebar. Open **Actions** in the page bar and choose **Open in window**, then click **New chat** in the window header. Click the Skills book icon, click **Manage skills…**, record every initial **In menu** state and the full initial order, then press Escape.
 2. Click the Skills book icon in the header.
 3. Type `candidate`, then press Escape.
 4. Click the Skills book icon again and click **Manage skills…** in the fixed footer.

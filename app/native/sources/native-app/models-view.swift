@@ -118,6 +118,16 @@ struct ModelsView: View {
         nonmutating set { appState.modelLibrary.liveCaptionDownloadGeneration = newValue }
     }
     @State private var showDeleteLiveCaptionModelConfirmation = false
+    /// The details width a pull stands at, in unzoomed points, until the release stores it.
+    @State private var detailsWidthPreview: CGFloat? = nil
+    /// True while the details edge holds the keyboard, so a page monitor leaves the side arrows to it.
+    @State private var detailsResizeFocused = false
+
+    /// The details width the page follows: the pull's width while held, else the stored one.
+    private var chosenDetailsWidth: CGFloat? {
+        detailsWidthPreview
+            ?? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.modelsDetails)
+    }
 
     // Post-processor state
     private var downloadingPostProcModels: Set<String> {
@@ -174,6 +184,9 @@ struct ModelsView: View {
     }
     /// Whether the four job cards stand.
     private var isJobsMode: Bool { !effectiveAllModels }
+    /// The comparison of two models stands over the job cards. A picture
+    /// holds its own state of the comparison.
+    private var effectiveCompare: Bool { showsModelsCompare || renderPreview.comparePreview != nil }
     /// The stored choice of every job, read from the one config.
     private var jobSnapshot: ModelsJobSnapshot { ModelsJobSnapshot.from(config: appState.config) }
     /// The measured runs the bars read. A picture holds its own invented runs.
@@ -197,6 +210,8 @@ struct ModelsView: View {
     @State private var detailsReplaceList = false
     /// The full list stands over the job cards. A search also opens it.
     @State private var showsAllModels = false
+    /// The comparison of two models stands over the job cards.
+    @State private var showsModelsCompare = false
     /// The job card that stands open. One card stands open at a time.
     @State private var openJob: ModelsJob? = .meetings
     /// The jobs whose table shows every row past the first four.
@@ -233,7 +248,7 @@ struct ModelsView: View {
         SettingsPageLayout(
             search: SettingsPageSearch(placeholder: "Search models…", accessibilityLabel: "Search models",
                                        identifier: "models.search", text: queryBinding,
-                                       scope: effectiveAllModels && !detailsReplaceList ? AnyView(scopeMenu()) : nil)
+                                       scope: effectiveAllModels && !effectiveCompare && !detailsReplaceList ? AnyView(scopeMenu()) : nil)
         ) {
             modelsPage
         }
@@ -267,11 +282,35 @@ struct ModelsView: View {
 
     @ViewBuilder
     private var pageContent: some View {
-        if isJobsMode {
+        if effectiveCompare {
+            comparePage
+        } else if isJobsMode {
             jobsPage
         } else {
             listPageContent
         }
+    }
+
+    /// The comparison of two models on one minute of a saved recording.
+    /// Use writes the final model of Meetings only, through the one setter.
+    private var comparePage: some View {
+        ModelsCompareView(appState: appState, controller: controller,
+                          offered: ModelsCompareModel.offered(from: jobRows(.meetings)),
+                          inUse: compareInUseModel,
+                          onUseModel: { controller.setDefaultFinalModel(.local($0)) },
+                          onExit: { showsModelsCompare = false },
+                          preview: renderPreview.comparePreview)
+    }
+
+    /// The model the Meetings job uses, as a choice of the comparison.
+    private var compareInUseModel: ModelsCompareModel? {
+        let offered = ModelsCompareModel.offered(from: jobRows(.meetings))
+        let snapshot = jobSnapshot
+        let final: MeetingFinalModel? = snapshot.liveProducesFinalTranscript
+            ? snapshot.liveFinalModel
+            : MeetingFinalModel(id: snapshot.meetingsModelID)
+        guard case .local(let option) = final else { return nil }
+        return offered.first { $0.option == option } ?? offered.first { $0.option.model == option.model }
     }
 
     private var listPageContent: some View {
@@ -316,7 +355,8 @@ struct ModelsView: View {
         }
         return GeometryReader { proxy in
             let factor = TranscriberTheme.zoom.factor
-            let beside = ModelsPageLayout.showsPaneBeside(width: proxy.size.width, factor: factor)
+            let chosen = chosenDetailsWidth
+            let beside = ModelsPageLayout.showsPaneBeside(width: proxy.size.width, factor: factor, chosenWidth: chosen)
             let replacesList = !beside && showsDetails && state.entry != nil && !state.sections.isEmpty
             Group {
                 if state.sections.isEmpty {
@@ -324,12 +364,15 @@ struct ModelsView: View {
                 } else if beside {
                     HStack(spacing: 0) {
                         listColumn(makeListInputs(
-                            width: ModelsPageLayout.listWidth(proxy.size.width, factor: factor),
+                            width: ModelsPageLayout.listWidth(proxy.size.width, factor: factor, chosenWidth: chosen),
                             opensDetails: false, factor: factor))
                         Rectangle().fill(TranscriberTheme.listHairline).frame(width: 1).accessibilityHidden(true)
                         pane(state.entry, inputs: paneInputs,
                              leading: TranscriberFluidLength.columnGap.points(width: proxy.size.width))
-                            .frame(width: ModelsPageLayout.paneWidth(proxy.size.width, factor: factor))
+                            .frame(width: ModelsPageLayout.paneWidth(proxy.size.width, factor: factor, chosenWidth: chosen))
+                            .overlay(alignment: .leading) {
+                                modelsDetailsDivider(pageWidth: proxy.size.width, factor: factor)
+                            }
                     }
                 } else if showsDetails, let entry = state.entry {
                     details(entry, inputs: paneInputs)
@@ -341,8 +384,12 @@ struct ModelsView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .preference(key: SettingsSectionMatchesNothingKey.self, value: !query.isEmpty && state.sections.isEmpty)
             .onChange(of: replacesList, initial: true) { _, replaces in detailsReplaceList = replaces }
-            .transcriberKeyMonitor(isActive: keyOwner == .section, takesSideArrows: !beside && query.isEmpty) { command, focus in
-                handle(command, focus: focus, state: state, beside: beside)
+            .transcriberKeyMonitor(isActive: keyOwner == .section,
+                              takesSideArrows: !beside && query.isEmpty && !detailsResizeFocused) { command, focus in
+                if detailsResizeFocused, command == .shortcut(.leftArrow) || command == .shortcut(.rightArrow) {
+                    return false
+                }
+                return handle(command, focus: focus, state: state, beside: beside)
             }
         }
         .background(TranscriberTheme.backgroundBase)
@@ -1476,10 +1523,37 @@ struct ModelsView: View {
                            query: queryBinding) { _ in runJobPrimary(job) }
     }
 
+    /// The details pane's leading edge. A pull previews the pane and the list beside it and the
+    /// release stores the width in unzoomed points.
+    private func modelsDetailsDivider(pageWidth: CGFloat, factor: CGFloat) -> some View {
+        let store = TranscriberPanelWidthStore.live
+        return TranscriberPanelWidthDivider(
+            value: ModelsPageLayout.paneWidth(pageWidth, factor: factor, chosenWidth: chosenDetailsWidth),
+            minimum: rem(ModelsPageLayout.paneMinimumWidth),
+            maximum: rem(ModelsPageLayout.paneMaximumWidth),
+            standard: ModelsPageLayout.paneWidth(pageWidth, factor: factor),
+            side: .trailing,
+            label: "Details width",
+            onPreview: { drawn in
+                detailsWidthPreview = drawn.map { factor > 0 ? $0 / factor : $0 }
+            },
+            onCommit: { drawn in
+                if factor > 0 { store.setWidth(drawn / factor, panel: TranscriberPanelWidthID.modelsDetails) }
+                detailsWidthPreview = nil
+            },
+            onReset: {
+                store.clear(panel: TranscriberPanelWidthID.modelsDetails)
+                detailsWidthPreview = nil
+            },
+            onFocusChange: { detailsResizeFocused = $0 })
+            .offset(x: -rem(TranscriberPaneDividerMetrics.verticalEdgeWidth) / 2)
+    }
+
     private var jobsPage: some View {
         GeometryReader { proxy in
             let factor = TranscriberTheme.zoom.factor
-            let beside = ModelsPageLayout.showsPaneBeside(width: proxy.size.width, factor: factor)
+            let chosen = chosenDetailsWidth
+            let beside = ModelsPageLayout.showsPaneBeside(width: proxy.size.width, factor: factor, chosenWidth: chosen)
             let selected = effectiveOpenJob.flatMap(selectedJobRow)
             let replacesList = !beside && effectiveJobsDetails && selected != nil
             Group {
@@ -1487,7 +1561,7 @@ struct ModelsView: View {
                     jobDetails(row, job: job)
                 } else if beside {
                     HStack(spacing: 0) {
-                        jobsList(width: ModelsPageLayout.listWidth(proxy.size.width, factor: factor), opensDetails: false)
+                        jobsList(width: ModelsPageLayout.listWidth(proxy.size.width, factor: factor, chosenWidth: chosen), opensDetails: false)
                         Rectangle().fill(TranscriberTheme.listHairline).frame(width: 1).accessibilityHidden(true)
                         Group {
                             if let job = effectiveOpenJob, let row = selected {
@@ -1498,7 +1572,10 @@ struct ModelsView: View {
                                 Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
                             }
                         }
-                        .frame(width: ModelsPageLayout.paneWidth(proxy.size.width, factor: factor))
+                        .frame(width: ModelsPageLayout.paneWidth(proxy.size.width, factor: factor, chosenWidth: chosen))
+                        .overlay(alignment: .leading) {
+                            modelsDetailsDivider(pageWidth: proxy.size.width, factor: factor)
+                        }
                     }
                 } else {
                     jobsList(width: proxy.size.width, opensDetails: true)
@@ -1506,8 +1583,12 @@ struct ModelsView: View {
             }
             .frame(maxWidth: rem(TranscriberPageGrid.wideColumn))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .transcriberKeyMonitor(isActive: keyOwner == .section, takesSideArrows: !beside && query.isEmpty) { command, focus in
-                handleJobs(command, focus: focus, beside: beside)
+            .transcriberKeyMonitor(isActive: keyOwner == .section,
+                              takesSideArrows: !beside && query.isEmpty && !detailsResizeFocused) { command, focus in
+                if detailsResizeFocused, command == .shortcut(.leftArrow) || command == .shortcut(.rightArrow) {
+                    return false
+                }
+                return handleJobs(command, focus: focus, beside: beside)
             }
         }
         .background(TranscriberTheme.backgroundBase)
@@ -1618,6 +1699,7 @@ struct ModelsView: View {
                     }
                     .frame(maxWidth: .infinity, minHeight: rem(TranscriberRowHeight.list.height), alignment: .leading)
                     .contentShape(Rectangle())
+                    .modifier(SidebarRowFeedback(isSelected: false))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("\(job.title), \(jobSnapshot.assignedLabel(for: job)), \(isOpen ? "open" : "closed")")
@@ -1679,6 +1761,13 @@ struct ModelsView: View {
                            actionWidth: actionWidth, opensDetails: opensDetails)
                 }
                 HStack(spacing: TranscriberTheme.spacing8) {
+                    if job == .meetings {
+                        Button { showsModelsCompare = true } label: {
+                            TranscriberButtonLabel("Compare two on my recording", leading: .waveform)
+                        }
+                        .buttonStyle(.transcriber(.quiet, size: .regular))
+                        .accessibilityIdentifier("models.compare.open")
+                    }
                     Spacer(minLength: 0)
                     if more > 0 {
                         Button { expandedJobs.insert(job) } label: {
@@ -1728,7 +1817,7 @@ struct ModelsView: View {
             ceil((text as NSString).size(withAttributes: [.font: font]).width)
         }
         let buttonFont = TranscriberTheme.nativeCaptionMedium
-        let headFont = TranscriberTheme.nativeFont(size: 11, weight: .medium)
+        let headFont = TranscriberTheme.nativeFont(size: TranscriberStep.text11, weight: .medium)
         let sideRoom = 2 * rem(TranscriberControlSize.regular.sidePadding) + 2
         var widest = textWidth(job.actionColumnTitle, font: headFont)
         for row in visible {
@@ -1766,6 +1855,7 @@ struct ModelsView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
+                    .modifier(SidebarRowFeedback(isSelected: isSelected))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(jobRowAccessibilityLabel(row, job: job, speedBar: speedBar, accuracyBar: accuracyBar))
@@ -1832,7 +1922,7 @@ struct ModelsView: View {
                         .monospacedDigit()
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
-                        .frame(width: rem(22), alignment: .trailing)
+                        .frame(width: rem(ModelsJobsMetrics.scoreValueWidth), alignment: .trailing)
                 }
             } else {
                 Color.clear.frame(height: TranscriberTheme.spacing16)
@@ -2062,7 +2152,7 @@ struct ModelsView: View {
                     .monospacedDigit()
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
-                    .frame(width: rem(22), alignment: .trailing)
+                    .frame(width: rem(ModelsJobsMetrics.scoreValueWidth), alignment: .trailing)
                 if let word {
                     Text(word)
                         .font(TranscriberTheme.caption())
@@ -4755,7 +4845,7 @@ private struct ModelsLabelRow<Value: View>: View {
         HStack(alignment: alignment, spacing: rem(ModelsInspectorLayout.fieldGap)) {
             Text(label)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.listAsh)
+                .foregroundStyle(TranscriberTheme.textLabel)
                 .frame(width: rem(ModelsInspectorLayout.fieldColumnWidth), alignment: .leading)
             value
         }
@@ -4787,7 +4877,9 @@ private enum ModelsJobsMetrics {
     /// Below the width where a list column folds, the score columns fold under the name.
     static let compactWidth: CGFloat = 400
     /// The round end of one score segment, half its four point height.
-    static let scoreSegmentCorner: CGFloat = 2
+    static let scoreSegmentCorner: CGFloat = TranscriberStep.corner4 / 2
+    /// The room of one score value beside its bar, wide enough for three figures.
+    static let scoreValueWidth: CGFloat = 22
 }
 
 /// One score as five segments, each filled by the share of its fifth it holds,

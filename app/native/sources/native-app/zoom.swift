@@ -49,7 +49,7 @@ enum TranscriberFluidScale {
     static let hysteresisWidth: CGFloat = 8
 
     /// The smallest text the window's width alone may produce.
-    static let textFloor: CGFloat = 11
+    static let textFloor: CGFloat = TranscriberStep.text11
 
     /// The point size on screen of text that is `points` at actual size, drawn at `factor` where
     /// the operator's step alone would give `stepFactor`. The width never takes text under the

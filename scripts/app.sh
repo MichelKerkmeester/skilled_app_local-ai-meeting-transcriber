@@ -11,6 +11,8 @@
 #   app.sh status                         Installed app, staged build, marker count
 #   app.sh build                          Build and sign to the staging folder, then verify
 #   app.sh previews                       Build the Debug SwiftUI previews with xcodebuild
+#   app.sh look <page> [--keep]           Draw one page against its committed pictures in the cache
+#   app.sh check-design                   Run the design checks and print the lane in plain words
 #   app.sh install [--dry-run]            Replace /Applications/Skilled Transcriber.app with the staged
 #                                         build, after dated backups. Skilled Transcriber and an earlier
 #                                         build of it must be closed. A dry run checks and changes nothing
@@ -286,6 +288,128 @@ cmd_previews() {
   )
 }
 
+# Draw one page against its committed pictures. The drawn pictures and the sheet stay in the
+# cache, so the repository changes only when --keep files them.
+cmd_look() {
+  local key="" keep=0 arg matched only root home sheet log head_sha pkg rc=0
+  for arg in "$@"; do
+    case "${arg}" in
+      --keep) keep=1 ;;
+      --*) refuse "usage: app.sh look <page> [--keep]" ;;
+      *[,\ @/]*) refuse "usage: app.sh look <page> [--keep]. Give a plain key without spaces or commas, such as dictionary." ;;
+      *)
+        [[ -z "${key}" ]] || refuse "usage: app.sh look <page> [--keep]. Give one page or part key."
+        key="${arg}"
+        ;;
+    esac
+  done
+  [[ -n "${key}" ]] || refuse "usage: app.sh look <page> [--keep]. Give a page or part key, such as dictionary."
+  [[ -d "${APP_SRC}" ]] || refuse "app/ is missing"
+  local manifest="${APP_SRC}/assets/screenshots/manifest.tsv"
+  [[ -f "${manifest}" ]] || die "missing ${manifest}, so no picture key can be matched"
+  [[ -f "${SKILL_ROOT}/scripts/checks/look-sheet.py" ]] || die "missing scripts/checks/look-sheet.py"
+  matched="$(python3 -I "${SKILL_ROOT}/scripts/checks/look-sheet.py" match --manifest "${manifest}" --key "${key}")" || return $?
+  only="${matched//$'\n'/,}"
+  sync_build_src
+  mkdir -p "${CACHE}/look"
+  root="$(mktemp -d "${CACHE}/look/root.XXXXXX")"
+  # The render suite refuses a synthetic home inside the real home, and the cache sits inside
+  # it, so the synthetic home stands in the system temp folder outside the real home.
+  home="$(mktemp -d "${TMPDIR:-/tmp}/transcriber-look-home.XXXXXX")"
+  sheet="$(mktemp -d "${CACHE}/look/sheet.XXXXXX")"
+  log="${CACHE}/look/draw-$(basename "${root}").log"
+  pkg="${GATE_PACKAGE_PATH#app/}"
+  echo "Drawing the ${key} pictures in the cache copy. Nothing in the repository changes yet."
+  # The pixel compare needs the image library in the user site, as the screenshot set check does,
+  # so the sheet helper runs under plain python3 and falls back to a plain reader without it.
+  if ! CFFIXED_USER_HOME="${home}" TRANSCRIBER_SCREENSHOT_RENDER=1 \
+      TRANSCRIBER_SCREENSHOT_ROOT="${root}" TRANSCRIBER_SCREENSHOT_ONLY="${only}" \
+      swift test --package-path "${BUILD_SRC}/${pkg}" \
+      --scratch-path "${CACHE}/spm/test" --filter ScreenshotReferenceRenderTests > "${log}" 2>&1; then
+    echo "Look could not draw the ${key} pictures."
+    grep -E "error:|recorded an issue|Expectation failed|no picture is called|drew nothing" "${log}" | head -20 || true
+    echo "Fix the first error above, then run look again."
+    echo "Log: ${log}"
+    rm -rf "${home}"
+    return 1
+  fi
+  rm -rf "${home}"
+  grep "SCREENSHOT-RENDER wrote" "${log}" || true
+  head_sha="$(git -C "${SKILL_ROOT}" rev-parse HEAD 2>/dev/null || true)"
+  if (( keep )); then
+    python3 "${SKILL_ROOT}/scripts/checks/look-sheet.py" compare \
+      --manifest "${manifest}" --key "${key}" --drawn-root "${root}" \
+      --assets-root "${APP_SRC}/assets/screenshots" --sheet "${sheet}" \
+      --keep --repo-root "${SKILL_ROOT}" --head "${head_sha}" || rc=$?
+  else
+    python3 "${SKILL_ROOT}/scripts/checks/look-sheet.py" compare \
+      --manifest "${manifest}" --key "${key}" --drawn-root "${root}" \
+      --assets-root "${APP_SRC}/assets/screenshots" --sheet "${sheet}" || rc=$?
+  fi
+  echo "Sheet: ${sheet}/index.html"
+  return "${rc}"
+}
+
+# Run the design checks and print the lane first. Every finding comes out as a plain sentence
+# with what to do next, and the exit stays non-zero while a check fails or the lane is red.
+cmd_check_design() {
+  local helper="${SKILL_ROOT}/scripts/checks/check-design.py"
+  local lane_output lane_word commit pkg logdir suite label existing all existing_csv missing_labels=""
+  local ran_labels="" failed=0 rc=0
+  [[ $# -eq 0 ]] || refuse "usage: app.sh check-design"
+  [[ -d "${APP_SRC}" ]] || refuse "app/ is missing"
+  [[ -f "${helper}" ]] || die "missing scripts/checks/check-design.py"
+  lane_output="$(python3 -I "${helper}" lane --root "${SKILL_ROOT}")" || die "the lane check could not read the tree"
+  sync_build_src
+  printf '%s\n' "${lane_output}"
+  lane_word="$(printf '%s\n' "${lane_output}" | sed -n 's/^Lane: \([a-z]*\)\..*/\1/p' | head -1)"
+  [[ -n "${lane_word}" ]] || lane_word="amber"
+  commit="$(git -C "${SKILL_ROOT}" rev-parse HEAD 2>/dev/null || echo "no commit")"
+  echo "Checked ${SKILL_ROOT} at ${commit}."
+  existing="$(python3 -I "${helper}" suites --root "${SKILL_ROOT}")" || die "the named design checks could not be listed"
+  all="$(python3 -I "${helper}" suites --all --root "${SKILL_ROOT}")" || die "the named design checks could not be listed"
+  mkdir -p "${CACHE}/check-design"
+  logdir="$(mktemp -d "${CACHE}/check-design/run.XXXXXX")"
+  pkg="${GATE_PACKAGE_PATH#app/}"
+  while IFS= read -r suite; do
+    [[ -n "${suite}" ]] || continue
+    label="$(python3 -I "${helper}" label --suite "${suite}")"
+    ran_labels="${ran_labels:+${ran_labels}, }${label}"
+    if swift test --package-path "${BUILD_SRC}/${pkg}" \
+        --scratch-path "${CACHE}/spm/test" --filter "${suite}" > "${logdir}/${suite}.log" 2>&1; then
+      echo "${label} is fine (issues 0)."
+    else
+      failed=1
+      echo "${label} is not right yet."
+      python3 -I "${helper}" sentences --suite "${suite}" --input "${logdir}/${suite}.log" --root "${SKILL_ROOT}"
+    fi
+  done <<< "${existing}"
+  existing_csv="$(printf '%s\n' "${existing}" | paste -sd, -)"
+  while IFS= read -r suite; do
+    [[ -n "${suite}" ]] || continue
+    case ",${existing_csv}," in
+      *",${suite},"*) ;;
+      *)
+        label="$(python3 -I "${helper}" label --suite "${suite}")"
+        missing_labels="${missing_labels:+${missing_labels}, }${label}"
+        ;;
+    esac
+  done <<< "${all}"
+  [[ -z "${missing_labels}" ]] || echo "Not there yet: ${missing_labels}. Those checks did not run."
+  if (( failed )); then
+    echo "Fix the lines above, then run check-design again."
+    rc=1
+  elif [[ "${lane_word}" == "red" ]]; then
+    echo "The checks passed, but the red lane needs an engineer. Hand the change over before it stays."
+    rc=1
+  elif [[ "${lane_word}" == "amber" ]]; then
+    echo "The checks passed, but the amber lane needs a review with the sheet before this change stays."
+  else
+    echo "Everything that ran is fine: ${ran_labels}."
+  fi
+  return "${rc}"
+}
+
 # What the backups hold: version, team, signed requirement and entitlements of each app and its tools.
 describe_app() {
   local app="$1" part
@@ -402,8 +526,10 @@ main() {
     status) cmd_status ;;
     build) cmd_build ;;
     previews) cmd_previews ;;
+    look) cmd_look "$@" ;;
+    check-design) cmd_check_design "$@" ;;
     install) cmd_install "$@" ;;
-    *) refuse "usage: app.sh status | build | previews | install [--dry-run]" ;;
+    *) refuse "usage: app.sh status | build | previews | look <page> [--keep] | check-design | install [--dry-run]" ;;
   esac
 }
 

@@ -31,13 +31,13 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Meetings** in the sidebar and click **All meetings** in column 1.
-2. Read the **Today** band above the columns, click **Finished** and read the row that opens.
-3. Pick Desk and then Cards in the view switch, click **Meetings** in the path, look at the band each time and open **All meetings** again.
+1. Click **Meetings** in the sidebar. Open **Filter** beside the search field and choose **All meetings**.
+2. Read the **Today** band above the list, click **Finished** and read the row that opens.
+3. Pick Desk and then Cards in the view switch. Press Command-Up to open the Meetings root, look at the band, then choose **All meetings** in **Filter** again.
 4. Press Up until the event's card is marked, then press Left and Right, press Down until the selection leaves the band and press Up once.
 5. Right-click the event's card, read the Menu panel, pick **Switch to In person** and right-click the card again.
 6. Pull the lower edge of the strip up until it snaps to one row, read the header and the lane that remains, pull it down to two rows again, then double-click the edge. Click the caret at the end of the **Today** header, read the line that remains, quit and reopen Skilled Transcriber, look at All meetings and click the caret again.
-7. Type `lantern` in the search field and read the page, then press Escape. Click **Unfiled** in column 1 and read the page, move `Lantern Orchard check-in` to a folder, open that folder and read the page, then click **All meetings** again.
+7. Type `lantern` in the search field and read the page, then press Escape. Open **Filter** beside the search field and choose **Unfiled**, read the page, move `Lantern Orchard check-in` to a folder, open that folder through **Filter** and read the page, then choose **All meetings** in **Filter** again.
 8. Start a disposable live recording named `Fixture live check` and read its card and the event's card. Click a row in the list and press Command-T.
 9. Press Command-period, read the warning sheet, press Return to cancel, then press Command-period again and confirm.
 10. Set the zoom to 150 percent in a window of 1225 by 800 and look at the band and the list below it. Click the event's card and press Command-L, press Command-K, Down and Escape, open **Finished**, click `Lantern Orchard check-in` once, go back and set the zoom back.

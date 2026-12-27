@@ -930,6 +930,17 @@ public final class TranscriberController: NSObject {
     private var backgroundMeetingProcessingCount = 0
     private var activeMeetingResummaryCount = 0
     private var meetingRetranscriptionTasks: [Int64: Task<Void, Never>] = [:]
+    /// The comparison run of the open Models compare view, while that view
+    /// stands. The view owns the run and clears this reference on closing.
+    weak var activeModelsCompareRunner: ModelsCompareRunner?
+    /// A comparison run whose view closed while it still winds down,
+    /// reload included. The controller keeps it until it is idle, so the
+    /// comparison gate holds through the reload and no new page starts a
+    /// run beside it.
+    private(set) var retiringModelsCompareRunner: ModelsCompareRunner?
+    /// The player of the open Models compare view, so a meeting or dictation
+    /// start can silence its minute before any recording hears it.
+    weak var activeModelsComparePlayback: MeetingPlaybackModel?
     var automaticFullPassMeetingIDs: Set<Int64> = []
     private(set) var isShuttingDown = false
     private var modelFileMutationTokens: Set<UUID> = []
@@ -7672,6 +7683,15 @@ public final class TranscriberController: NSObject {
         syncAppState()
     }
 
+    /// Opens the Chat page on the conversation and draft the column beside a meeting
+    /// holds, so the question typed there stands in the page composer unchanged.
+    func showMeetingChatPageKeepingConversation() {
+        appState.meetingChatDocumentTarget = nil
+        appState.selectedTab = .meetingChat; appState.chatPageMode = .chat
+        meetingChatCoordinator.prepareSearch()
+        syncAppState()
+    }
+
     /// The separate chat window on its history index, for the Ask entries of Settings,
     /// Models and Shortcuts, which open the window.
     func showMeetingChatWindowIndex() {
@@ -8345,8 +8365,69 @@ public final class TranscriberController: NSObject {
         automaticFullPassMeetingIDs.removeAll()
     }
 
+    /// Whether a comparison of two models is running, through the reload at
+    /// its end. Re-transcription, import and model file changes wait while
+    /// one runs, because both passes hold loaded models of their own. A
+    /// meeting or a dictation never waits: each cancels the comparison and
+    /// goes on, and the reload that follows the cancel shares the loaded
+    /// models through the coordinator.
+    var isModelsComparing: Bool {
+        activeModelsCompareRunner?.isRunning == true
+            || retiringModelsCompareRunner?.isRunning == true
+    }
+
+    /// Registers the runner and player of the open Models compare view.
+    /// The registration also lets go of the runner when its last run ends,
+    /// in case the view closed while that run still wound down.
+    func registerModelsCompare(runner: ModelsCompareRunner, playback: MeetingPlaybackModel) {
+        activeModelsCompareRunner = runner
+        activeModelsComparePlayback = playback
+        runner.onBecameIdle = { [weak self, weak runner] in
+            guard let self, let runner else { return }
+            if retiringModelsCompareRunner === runner {
+                retiringModelsCompareRunner = nil
+            }
+        }
+    }
+
+    /// The Models compare view closed. A runner that still runs stays
+    /// registered as retiring until its reload ends, so re-transcription,
+    /// an import and a model file change keep waiting and a new compare
+    /// page cannot start beside the reload. An idle runner goes at once.
+    func modelsCompareViewDisappeared(runner: ModelsCompareRunner,
+                                      playback: MeetingPlaybackModel?) {
+        if activeModelsComparePlayback === playback {
+            activeModelsComparePlayback = nil
+        }
+        guard activeModelsCompareRunner === runner else { return }
+        activeModelsCompareRunner = nil
+        if runner.isRunning {
+            retiringModelsCompareRunner = runner
+        }
+    }
+
+    /// Whether a new comparison may start. It shares the gate of
+    /// re-transcription: no recording, no import and no model change.
+    func canStartModelsCompare() -> Bool {
+        !isShuttingDown && !isModelsComparing && meetingRetranscriptionTasks.isEmpty
+            && appState.modelFileMutationCount == 0 && appState.activeAudioImportCount == 0
+            && !isMeetingRecording() && !isStartingMeetingRecording
+            && backgroundMeetingProcessingCount == 0 && importTask == nil
+            && !isInteractiveAudioActivityInProgress
+    }
+
+    /// Stops a running comparison because a meeting or a dictation starts.
+    /// The sound stops first, so the minute never plays into a recording.
+    /// The run removes its clip and loads the models in use again. A finished
+    /// run keeps its texts and its clip, and only the sound stops.
+    func cancelActiveModelsCompare() {
+        activeModelsComparePlayback?.stop()
+        activeModelsCompareRunner?.cancel()
+        retiringModelsCompareRunner?.cancel()
+    }
+
     func canRetranscribeMeeting(_ meeting: MeetingRecord) -> Bool {
-        !isShuttingDown && meetingRetranscriptionTasks.isEmpty && appState.modelFileMutationCount == 0 && appState.activeAudioImportCount == 0 && !isMeetingRecording() && !isStartingMeetingRecording
+        !isShuttingDown && !isModelsComparing && meetingRetranscriptionTasks.isEmpty && appState.modelFileMutationCount == 0 && appState.activeAudioImportCount == 0 && !isMeetingRecording() && !isStartingMeetingRecording
             && backgroundMeetingProcessingCount == 0 && importTask == nil
             && !isInteractiveAudioActivityInProgress
             && (meeting.status == .completed || meeting.status == .failed)
@@ -8713,7 +8794,7 @@ public final class TranscriberController: NSObject {
                     self.scheduleNearMatchSuggestions(transcript: rawTranscript)
                     self.recordTranscriptModel(meetingID: meeting.id, model: selectedModel.id)
                     // The whole saved recording transcribed again without failing, so any gap
-                    // mark from the live pass no longer describes this transcript.
+                    // mark from the live pass does not describe this transcript.
                     try? self.dictationStore.setMeetingAudioGapState(id: meeting.id, state: .clear)
                     if hosted != nil { await MistralFinishedChannels.shared.forget(recording: recordingURL) }
                     self.matchMeetingLengthToRecording(id: meeting.id)
@@ -10420,6 +10501,7 @@ public final class TranscriberController: NSObject {
         // Keep this after backend normalization and live-meeting creation so
         // a failed meeting start does not silently cancel an active dictation.
         cancelDictationAudioSessionForMeetingRecordingIfNeeded()
+        cancelActiveModelsCompare()
         syncDictationRecorderWarmup(intent: .idlePrewarm(.meetingStateChanged))
 
         updateMeetingStartStatus("Meeting transcription will start shortly.")
@@ -10694,6 +10776,10 @@ public final class TranscriberController: NSObject {
 
     /// Presents a file picker and imports an audio file for offline transcription.
     func importAudioFile(folderID: Int64? = nil) {
+        guard !isModelsComparing else {
+            presentErrorAlert(title: "Audio processing in progress", message: "Wait for the current comparison to finish, or close it, before importing audio.")
+            return
+        }
         guard ensureNoMeetingRetranscription() else { return }
         guard !isMeetingRecording(), !isStartingMeetingRecording, appState.modelFileMutationCount == 0 else { return }
         guard normalizeMeetingTranscriptionSelectionForAvailability() != nil else {
@@ -10722,6 +10808,10 @@ public final class TranscriberController: NSObject {
 
     /// Imports an audio file from a URL (drag-and-drop or file picker).
     func importAudioFileFromURL(_ url: URL, folderID: Int64? = nil) {
+        guard !isModelsComparing else {
+            presentErrorAlert(title: "Audio processing in progress", message: "Wait for the current comparison to finish, or close it, before importing audio.")
+            return
+        }
         guard ensureNoMeetingRetranscription() else { return }
         guard !isMeetingRecording(), !isStartingMeetingRecording, appState.modelFileMutationCount == 0 else { return }
         guard AudioFileImportController.isSupportedFileURL(url) else {
@@ -13310,12 +13400,12 @@ public final class TranscriberController: NSObject {
     }
 
     var canModifyModelFiles: Bool {
-        !isShuttingDown && !appState.meetingRetranscriptions.values.contains(where: \.isRunning) && !appState.isMeetingStarting && appState.activeAudioImportCount == 0
+        !isShuttingDown && !isModelsComparing && !appState.meetingRetranscriptions.values.contains(where: \.isRunning) && !appState.isMeetingStarting && appState.activeAudioImportCount == 0
     }
 
     /// Reserve synchronously, before an async unload/delete can yield to a retry.
     func beginModelFileMutation() -> UUID? {
-        guard !isShuttingDown, meetingRetranscriptionTasks.isEmpty, !isStartingMeetingRecording, appState.activeAudioImportCount == 0 else { return nil }
+        guard !isShuttingDown, !isModelsComparing, meetingRetranscriptionTasks.isEmpty, !isStartingMeetingRecording, appState.activeAudioImportCount == 0 else { return nil }
         let token = UUID()
         modelFileMutationTokens.insert(token)
         appState.modelFileMutationCount = modelFileMutationTokens.count
@@ -16068,6 +16158,7 @@ public final class TranscriberController: NSObject {
                   isDictationTest: isDictationTestMode) == nil else { return }
         guard ensureDictationBackendReady() else { return }
         if blockDictationForMeetingActivityIfNeeded() { return }
+        cancelActiveModelsCompare()
         fputs("[transcriber-native] prepare\n", stderr)
         if dictationLatencyTraceID == nil {
             beginDictationLatencyTrace(reason: "prepare")
@@ -16091,6 +16182,7 @@ public final class TranscriberController: NSObject {
         guard canBeginDictationInteraction else { return }
         guard ensureDictationBackendReady() else { return }
         if blockDictationForMeetingActivityIfNeeded() { return }
+        cancelActiveModelsCompare()
         if dictationLatencyTraceID == nil {
             beginDictationLatencyTrace(reason: "hotkey")
         }

@@ -209,6 +209,24 @@ enum TodayStripLogic {
         return width
     }
 
+    /// The parts of a card's second line that stand whole in `availableWidth`, in drawn points.
+    /// A part that does not fit leaves with the parts after it, so a clamped card never cuts a
+    /// number in the middle. The first part always stands.
+    static func fittingMeta(_ parts: [TranscriberEventCardMetaPart],
+                            availableWidth: CGFloat) -> [TranscriberEventCardMetaPart] {
+        var kept: [TranscriberEventCardMetaPart] = []
+        var width: CGFloat = 0
+        for part in parts {
+            let partWidth = rem(TodayHeaderLogic.textWidth(part.text, size: TranscriberStep.text11, weight: .medium))
+            let extra = kept.isEmpty ? partWidth : partWidth + rem(TranscriberTheme.fixed.spacing2)
+            guard kept.isEmpty || width + extra <= availableWidth else { break }
+            kept.append(part)
+            width += extra
+        }
+        if kept.last?.text == "·" { kept.removeLast() }
+        return kept
+    }
+
     static func hidesBefore(offset: CGFloat) -> Bool { offset > 0.5 }
 
     /// Nothing counts as hidden before the strip has been measured.
@@ -277,10 +295,10 @@ struct TodayStripRenderState: Equatable {
 /// at 150. The forms ask for these widths instead, which the zoom only multiplies.
 enum TodayHeaderLogic {
     /// The gap between two words or two controls of the header.
-    static let spacing: CGFloat = 10
+    static let spacing: CGFloat = TranscriberStep.space10
     /// The least gap between the words and the controls, which the hint's own inset widens to
     /// the gap between two words.
-    static let wordsGap: CGFloat = 6
+    static let wordsGap: CGFloat = TranscriberStep.space6
     static let disclosureIconBox: CGFloat = 15
 
     /// How the date reads: the weekday and month in full, both shortened, or not at all.
@@ -700,7 +718,7 @@ struct TodayOverviewBand: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.meetingsTodayStripRender) private var stripRenderPreset
     @Environment(\.meetingsTodayTimelinePreview) private var timelinePreviewPreset
-    /// The whole band as drawn, and the finished rows as drawn and as long as they are.
+    /// The measured height of the whole band, and of the finished rows at their own length.
     /// What the band takes beside the rows is the difference of the two heights.
     @State private var bandSize: CGSize = .zero
 
@@ -712,6 +730,10 @@ struct TodayOverviewBand: View {
     /// How wide the strip shows, and how far it has been scrolled sideways.
     @State private var stripViewport: CGFloat = 0
     @State private var stripOffset: CGFloat = 0
+    /// The selection the strip opened with, nil until the first settle. While the selection
+    /// equals it, a settle keeps the opening place instead of scrolling back to that card.
+    /// A later selection never replaces it, so a card a person picked stays in the strip.
+    @State private var stripOpenSelection: TodayCardID??
     /// The offset an arrow asked the strip to settle at.
     @State private var scrollTargetX: CGFloat?
     private static let bandSpace = "today-band"
@@ -850,30 +872,49 @@ struct TodayOverviewBand: View {
         .frame(minHeight: rem(TranscriberBrowserMetrics.control))
     }
 
-    /// The header of a page too narrow for one row: the name with the date and what still fits
-    /// of the count, then the Finished disclosure, the next meeting of a later day, the next
-    /// meeting of today in one row, the arrows, the Command-T cap and the fold caret last.
-    /// No control runs past the page.
+    /// The header of a page too narrow for one row. The controls of the strip stand on the
+    /// second line, and move up beside the name where that line would run past the page.
     private func twoLineHeader(parts: [String], next: TodayNextLine?) -> some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-            ViewThatFits(in: .horizontal) {
-                headerText(parts, date: .full)
-                headerText(Array(parts.prefix(1)), date: .full)
-                headerText([], date: .full)
-                headerText(Array(parts.prefix(1)), date: .none)
-                headerText([], date: .none)
+        ViewThatFits(in: .horizontal) {
+            twoLineHeader(parts: parts, next: next, stripControlsAbove: false)
+            twoLineHeader(parts: parts, next: next, stripControlsAbove: true)
+        }
+    }
+
+    /// The name with the date and what still fits of the count, then the Finished disclosure,
+    /// the next meeting of a later day, the next meeting of today in one row, the arrows, the
+    /// Command-T cap and the fold caret last. The name of the next meeting gives way before
+    /// any control does.
+    private func twoLineHeader(parts: [String], next: TodayNextLine?, stripControlsAbove: Bool) -> some View {
+        let showsFinished = finishedGroup.showsDisclosure && !foldedShown
+        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+            HStack(spacing: MeetingsTodayOverviewMetrics.headerSpacing) {
+                ViewThatFits(in: .horizontal) {
+                    headerText(parts, date: .full)
+                    headerText(Array(parts.prefix(1)), date: .full)
+                    headerText([], date: .full)
+                    headerText(Array(parts.prefix(1)), date: .none)
+                    headerText([], date: .none)
+                }
+                // The name line always finds a form that fits, so its widest form has no
+                // say in where the controls stand.
+                .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+                if stripControlsAbove {
+                    if showsFinished { finishedDisclosure }
+                    if !foldedShown { stripArrows }
+                }
             }
             if !overview.isEmpty || next != nil {
                 HStack(spacing: MeetingsTodayOverviewMetrics.headerSpacing) {
-                    if finishedGroup.showsDisclosure && !foldedShown { finishedDisclosure }
+                    if showsFinished && !stripControlsAbove { finishedDisclosure }
                     if let next {
                         nextMeetingLine([], next, shortensTitle: true)
                             .layoutPriority(1)
                     }
                     Spacer(minLength: MeetingsTodayOverviewMetrics.headerSpacing)
                     calendarButton
-                    if showsNextGroup { headerNextGroup }
-                    if !foldedShown { stripArrows }
+                    if showsNextGroup { headerNextGroup.layoutPriority(1) }
+                    if !foldedShown && !stripControlsAbove { stripArrows }
                     // The hint keeps its words while the row under the name has room for them.
                     // Folded, its words stand in the Join tooltip instead.
                     if !foldedShown {
@@ -951,7 +992,7 @@ struct TodayOverviewBand: View {
                     }
                     if showsFinished { finishedDisclosure }
                     if !foldedShown { stripArrows }
-                    if showsNextGroup { headerNextGroup }
+                    if showsNextGroup { headerNextGroup.layoutPriority(1) }
                     if showsHint { nextMeetingHint(showsWords: hint == .words) }
                     foldButton
                 }
@@ -1099,9 +1140,9 @@ struct TodayOverviewBand: View {
             let title = min(TodayHeaderLogic.textWidth(nextCard.title, size: 12, weight: .medium),
                             MeetingsTodayOverviewMetrics.nextGroupTitleMaximum)
             let time = foldedNextTime(nextCard)
-            // Every part stands at its drawn width with one gap before each part after the
+            // Every part stands at its measured width with one gap before each part after the
             // first, the button insets over its word and one gap after it to the fold caret,
-            // so the measure asks for the room the drawing takes.
+            // so the measure asks for the room the row takes.
             var width = TodayHeaderLogic.textWidth("Next", size: 12)
                 + TodayHeaderLogic.spacing
                 + title
@@ -1229,7 +1270,7 @@ struct TodayOverviewBand: View {
             .foregroundStyle(TranscriberTheme.textPrimary)
             .lineLimit(1)
             .truncationMode(.tail)
-            .frame(width: rem(width), alignment: .leading)
+            .frame(minWidth: 0, idealWidth: rem(width), maxWidth: rem(width), alignment: .leading)
             .help(help)
     }
 
@@ -1399,10 +1440,18 @@ struct TodayOverviewBand: View {
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                     nowLabel(day)
-                    Color.clear
-                        .frame(width: TranscriberTheme.hairline, height: TranscriberTheme.hairline)
-                        .offset(x: day.nowX, y: stripTop)
-                        .id(Self.nowAnchor)
+                    // Cards and controls are drawn with offsets, which a scroll does not follow,
+                    // so each place the strip scrolls to has an anchor of its own.
+                    ScrollPlaceAnchor(id: Self.nowAnchor, axis: .horizontal, place: day.nowX)
+                    // The opening offset itself, so the opening settle scrolls to a place
+                    // in the content instead of aiming the next card at an edge.
+                    ScrollPlaceAnchor(id: Self.openingAnchor, axis: .horizontal, place: openingX(in: day))
+                    ForEach(day.strip.frames, id: \.id) { frame in
+                        ScrollPlaceAnchor(id: Self.cardAnchor(frame.id), axis: .horizontal, place: frame.x)
+                    }
+                    ForEach(Array(day.strip.overflows.enumerated()), id: \.offset) { _, overflow in
+                        ScrollPlaceAnchor(id: Self.overflowAnchor(overflow.x), axis: .horizontal, place: overflow.x)
+                    }
                     ForEach(day.strip.frames, id: \.id) { frame in
                         if let card = overview.cards.first(where: { $0.id == frame.id }) {
                             timelineCard(card, frame: frame, stripTop: stripTop)
@@ -1411,7 +1460,6 @@ struct TodayOverviewBand: View {
                     ForEach(Array(day.strip.overflows.enumerated()), id: \.offset) { _, overflow in
                         overflowControl(overflow)
                             .offset(x: overflow.x, y: stripTop)
-                            .id(Self.overflowAnchor(overflow.x))
                     }
                 }
                 .frame(width: day.strip.contentWidth, height: stripTop + stripHeight, alignment: .topLeading)
@@ -1423,6 +1471,11 @@ struct TodayOverviewBand: View {
             .overlay { stripFade(day) }
             .onChange(of: selection, initial: true) { _, _ in settleStrip(day, with: reader) }
             .onChange(of: stripViewport) { _, _ in settleStrip(day, with: reader) }
+            // The proxy answers once the scroll view stands laid out, so the opening
+            // settle runs again after the appearance, on the standing scroll view.
+            .onAppear {
+                DispatchQueue.main.async { settleStrip(day, with: reader) }
+            }
             .onChange(of: scrollTargetX) { _, x in
                 guard let x, let anchor = anchorNear(x: x, in: day) else { return }
                 withAnimation(TranscriberMotion.animation(TranscriberMotion.feedback, reduceMotion: reduceMotion)) {
@@ -1435,6 +1488,17 @@ struct TodayOverviewBand: View {
     }
 
     private static let nowAnchor = "today-timeline-now"
+    private static let openingAnchor = "today-timeline-opening"
+
+    /// The scroll offset that ends the showing strip at the next meeting, so the present
+    /// time and that meeting stand in it together. Zero while they already stand together
+    /// at the start, or never stand together in one showing.
+    private func openingX(in day: TodayTimelineLayout.Day) -> CGFloat {
+        guard stripViewport > 0, let next = nextFrame(in: day) else { return 0 }
+        let end = next.x + next.width
+        guard end - day.nowX <= stripViewport else { return 0 }
+        return max(0, end - stripViewport)
+    }
 
     private static func overflowAnchor(_ x: CGFloat) -> String { "today-timeline-overflow-\(Int(x.rounded()))" }
 
@@ -1462,7 +1526,7 @@ struct TodayOverviewBand: View {
         return Text(text)
             .font(TranscriberTheme.metadata())
             .monospacedDigit()
-            .foregroundStyle(TranscriberTheme.recording)
+            .foregroundStyle(TranscriberTheme.destructiveText)
             .lineLimit(1)
             .frame(width: labelWidth, alignment: .center)
             .offset(x: day.nowX - labelWidth / 2, y: TranscriberTheme.spacing4)
@@ -1471,6 +1535,11 @@ struct TodayOverviewBand: View {
     }
 
     /// Brings the selected card, else now, into the strip while it stands outside what shows.
+    /// While the selection stands as it stood when the strip opened, a settle keeps the
+    /// opening place: where the present time and the next meeting both show. The settles
+    /// of one appearance run twice, on the selection and on the measured width, and the
+    /// width of the first pass can flatter the day, so the opening place is judged again
+    /// on each settle until the selection moves.
     private func settleStrip(_ day: TodayTimelineLayout.Day, with reader: ScrollViewProxy) {
         guard stripViewport > 0 else { return }
         if let preset = stripRenderPreset,
@@ -1479,6 +1548,19 @@ struct TodayOverviewBand: View {
             return
         }
         let visible = stripOffset...stripOffset + stripViewport
+        let openSelection = stripOpenSelection ?? selection
+        if stripOpenSelection == nil { stripOpenSelection = .some(selection) }
+        if selection == openSelection, let next = nextFrame(in: day) {
+            let nowShows = day.nowX >= visible.lowerBound && day.nowX <= visible.upperBound
+            let nextShows = next.x >= visible.lowerBound && next.x + next.width <= visible.upperBound
+            if nowShows && nextShows { return }
+            if next.x + next.width - day.nowX <= stripViewport {
+                reader.scrollTo(Self.openingAnchor, anchor: .leading)
+            } else if !nowShows {
+                reader.scrollTo(Self.nowAnchor, anchor: .center)
+            }
+            return
+        }
         if let selection, let frame = day.strip.frames.first(where: { $0.id == selection }) {
             if frame.x < visible.lowerBound || frame.x + frame.width > visible.upperBound {
                 reader.scrollTo(Self.cardAnchor(selection), anchor: .leading)
@@ -1488,6 +1570,13 @@ struct TodayOverviewBand: View {
         if day.nowX < visible.lowerBound || day.nowX > visible.upperBound {
             reader.scrollTo(Self.nowAnchor, anchor: .center)
         }
+    }
+
+    /// The frame of the first meeting that starts after now, among the cards the strip stands.
+    private func nextFrame(in day: TodayTimelineLayout.Day) -> TimelineStripFrame<TodayCardID>? {
+        day.strip.frames
+            .filter { frame in overview.cards.first(where: { $0.id == frame.id })?.start ?? .distantPast > now }
+            .min(by: { $0.x < $1.x })
     }
 
     /// The anchor nearest a scroll offset, among the standing cards, the overflow controls and now.
@@ -1510,9 +1599,20 @@ struct TodayOverviewBand: View {
         let showAction = showsCardAction(card)
         let row = showAction ? rowAction(card) : nil
         let laneStep = rem(TodayTimelineMetrics.cardHeight + TodayTimelineMetrics.laneGap)
+        // The face insets, and the trailing action with the gap before it, leave the second
+        // line the room its parts stand whole in.
+        var metaWidth = frame.width
+            - rem(TranscriberTheme.fixed.spacing8 + TranscriberTheme.fixed.spacing4)
+        if let row {
+            var actionWidth = TodayStripLogic.cardWidth(holding: row.stripLabel)
+            if row.action == .stop {
+                actionWidth += TranscriberTheme.fixed.glyphSmall + TranscriberTheme.fixed.spacing6
+            }
+            metaWidth -= rem(actionWidth + TranscriberTheme.fixed.spacing8)
+        }
         return TranscriberEventCard(
             title: card.title,
-            meta: metaParts(card),
+            meta: metaParts(card, availableWidth: metaWidth),
             barWidth: frame.barWidth,
             barTone: barTone(card),
             tone: eventTone(card),
@@ -1542,7 +1642,6 @@ struct TodayOverviewBand: View {
             onSelect: { onMenuSelect(card) },
             onClose: onMenuClose
         )
-        .id(Self.cardAnchor(card.id))
     }
 
     /// The "+N" control at a hidden time. Its panel lists each hidden meeting with the
@@ -1572,7 +1671,9 @@ struct TodayOverviewBand: View {
     }
 
     /// The second line of a card: its start and length, or its state in the colour of that state.
-    private func metaParts(_ card: TodayCard) -> [TranscriberEventCardMetaPart] {
+    /// A clamped card keeps only the parts that stand whole in its width.
+    private func metaParts(_ card: TodayCard,
+                           availableWidth: CGFloat) -> [TranscriberEventCardMetaPart] {
         let start = card.start.formatted(date: .omitted, time: .shortened)
         var parts = [TranscriberEventCardMetaPart(text: start, tone: .tertiary)]
         func add(_ text: String, _ tone: TranscriberEventCardMetaTone) {
@@ -1607,7 +1708,7 @@ struct TodayOverviewBand: View {
                 }
             }
         }
-        return parts
+        return TodayStripLogic.fittingMeta(parts, availableWidth: availableWidth)
     }
 
     private func isInterrupted(_ card: TodayCard) -> Bool {
@@ -1868,7 +1969,7 @@ struct TodayOverviewBand: View {
     /// Where a finished row's title starts: the shared list row's 10 point inset, 15 point icon
     /// and 10 point gap. The disclosure chevron takes the icon's slot, so the "Finished" label,
     /// the row titles and the overflow line start at one left edge.
-    private static var finishedTitleInset: CGFloat { rem(10 + 15 + 10) }
+    private static var finishedTitleInset: CGFloat { rem(TranscriberStep.space10 + 15 + TranscriberStep.space10) }
 
     /// The registry id of a card, matching the Meetings list's keyboard open path.
     static func menuItemID(_ id: TodayCardID) -> String {
@@ -1925,21 +2026,21 @@ private enum MeetingsTodayOverviewMetrics {
     /// The sentence at the right of the two row header, which leaves first in a narrow header.
     static var selectSentence: String { "Select a meeting to see it below" }
     static var headerSpacing: CGFloat { rem(TodayHeaderLogic.spacing) }
-    static var finishedSectionSpacing: CGFloat { rem(2) }
+    static var finishedSectionSpacing: CGFloat { rem(TranscriberStep.space2) }
     static var finishedColumnWidth: CGFloat {
         rem(TranscriberPageGrid.wideColumn - 2 * TranscriberPageGrid.listPlateInset)
     }
     /// How far the finished rows reach past the band's side inset, to the plate edge of the list.
     static var finishedRowOutset: CGFloat { TranscriberTheme.spacing16 - rem(TranscriberPageGrid.listPlateInset) }
-    static var overflowTrailingInset: CGFloat { rem(10) }
-    static var overflowTopInset: CGFloat { rem(2) }
+    static var overflowTrailingInset: CGFloat { rem(TranscriberStep.space10) }
+    static var overflowTopInset: CGFloat { rem(TranscriberStep.space2) }
     static var finishedDisclosureSpacing: CGFloat { rem(TodayHeaderLogic.spacing) }
     static var disclosureIconBox: CGFloat { rem(TodayHeaderLogic.disclosureIconBox) }
     static var disclosureCorner: CGFloat { rem(7) }
     /// The width an hour label takes, centred on its gridline.
     static let hourLabelWidth: CGFloat = TodayTimelineMetrics.hourLabelWidth
     /// The width of the "+N" control at a hidden time.
-    static let overflowWidth: CGFloat = 48
+    static let overflowWidth: CGFloat = TodayTimelineMetrics.overflowControlWidth
     /// The folded glyph menu in plain points: the glyph and its caret, the gap between
     /// them and the side insets of the shared chip label.
     static let foldedGlyphMenuWidth: CGFloat = 2 * 10 + 2 * 14 + 6

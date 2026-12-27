@@ -250,7 +250,7 @@ struct ShortcutsView: View {
                 .background(ink.opacity(TranscriberTheme.warningTintRest), in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                 .overlay {
                     RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                        .strokeBorder(offersJump ? TranscriberTheme.warningBorder : TranscriberTheme.listBorder, lineWidth: 1)
+                        .strokeBorder(offersJump ? TranscriberTheme.warningBorder : TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
                 }
             }
             .buttonStyle(.plain)
@@ -475,7 +475,7 @@ struct ShortcutsView: View {
                 list.selection = entry.id
                 runPrimary(entry)
             },
-            trailing: { trailing(entry, state: state) }
+            trailing: { trailing(entry, state: state, compact: compact) }
         )
         let itemSections = actionSections(entry, definitions: state.definitions).filter { $0.id == "shortcut" }
         let menuLine = line.transcriberItemContextMenu(
@@ -499,11 +499,11 @@ struct ShortcutsView: View {
     /// can change, Add shortcut where a global shortcut is off, the capture field while it
     /// records, and the keys with Fixed where no key can change.
     @ViewBuilder
-    private func trailing(_ entry: ShortcutsTableEntry, state: TableState) -> some View {
+    private func trailing(_ entry: ShortcutsTableEntry, state: TableState, compact: Bool) -> some View {
         switch entry.binding {
         case .fixed(let shortcut):
             HStack(spacing: TranscriberTheme.spacing8) {
-                ShortcutKeyCaps(parts: ShortcutsTableLogic.keyColumns(shortcut.glyphs))
+                ShortcutKeyCaps(parts: ShortcutsTableLogic.keyColumns(shortcut.glyphs), leadingAligned: compact)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(shortcut.label), fixed")
                 Text("Fixed")
@@ -520,7 +520,7 @@ struct ShortcutsView: View {
                     slot
                     slot
                 }
-                .frame(width: trailingWidth, alignment: .trailing)
+                .frame(width: trailingWidth, alignment: compact ? .leading : .trailing)
             } else if case .idle = cellState {
                 HStack(spacing: TranscriberTheme.spacing8) {
                     ShortcutRecorderCell(
@@ -528,6 +528,7 @@ struct ShortcutsView: View {
                         state: cellState,
                         isEnabled: enabled,
                         accessibilityName: assignment.label,
+                        leadingAligned: compact,
                         onPress: { toggleRecording(assignment) }
                     )
                     .disabled(pendingShortcut != nil)
@@ -782,10 +783,10 @@ struct ShortcutsView: View {
                 .frame(height: rem(TranscriberControlSize.regular.height))
                 .background(TranscriberTheme.surfacePrimary)
                 .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-                .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall).strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall).strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline))
             Text("ms")
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.listAsh)
+                .foregroundStyle(TranscriberTheme.textLabel)
         }
         .help("How long to hold the shortcut before it activates (\(HotkeyTriggerTiming.minThresholdMilliseconds)–\(HotkeyTriggerTiming.maxThresholdMilliseconds) ms).")
     }
@@ -1430,8 +1431,12 @@ struct ShortcutsTableRow<Trailing: View>: View {
 // MARK: - 2c. RECORDER CELL
 /// The key caps of one shortcut in straight columns, right aligned in the keys width so the
 /// same modifier stands under itself on every row. A long key name sizes its cap to its glyph.
+/// Under the text of a compact row the caps start at the text edge instead, so no chord
+/// floats indented under its row.
 struct ShortcutKeyCaps: View {
     let parts: [String]
+    /// Starts the caps at the leading edge, for a row where the keys stand under the text.
+    var leadingAligned = false
 
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing4) {
@@ -1439,7 +1444,7 @@ struct ShortcutKeyCaps: View {
                 TranscriberKeyCap(glyph: part, fixedWidth: part.count == 1 ? ShortcutsTableMetrics.keyCapWidth : nil)
             }
         }
-        .frame(width: rem(ShortcutsTableMetrics.keysWidth), alignment: .trailing)
+        .frame(width: rem(ShortcutsTableMetrics.keysWidth), alignment: leadingAligned ? .leading : .trailing)
     }
 }
 
@@ -1459,18 +1464,22 @@ struct ShortcutRecorderCell: View {
     let accessibilityName: String
     /// True only for a live recording, whose caret blinks. A preview holds its caret still.
     var isLiveRecording = false
+    /// Starts the caps at the leading edge, for a compact row under its text.
+    var leadingAligned = false
     let onPress: () -> Void
     var onCancel: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var caretVisible = true
 
     init(parts: [String], state: CellState, isEnabled: Bool, accessibilityName: String,
-         isLiveRecording: Bool = false, onPress: @escaping () -> Void, onCancel: @escaping () -> Void = {}) {
+         isLiveRecording: Bool = false, leadingAligned: Bool = false,
+         onPress: @escaping () -> Void, onCancel: @escaping () -> Void = {}) {
         self.parts = parts
         self.state = state
         self.isEnabled = isEnabled
         self.accessibilityName = accessibilityName
         self.isLiveRecording = isLiveRecording
+        self.leadingAligned = leadingAligned
         self.onPress = onPress
         self.onCancel = onCancel
     }
@@ -1480,7 +1489,7 @@ struct ShortcutRecorderCell: View {
             switch state {
             case .idle:
                 Button(action: onPress) {
-                    ShortcutKeyCaps(parts: parts)
+                    ShortcutKeyCaps(parts: parts, leadingAligned: leadingAligned)
                         .frame(height: rem(ShortcutsTableMetrics.recorderHeight))
                         .contentShape(Rectangle())
                 }
@@ -1508,7 +1517,7 @@ struct ShortcutRecorderCell: View {
         }
         .onAppear {
             guard isLiveRecording, !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true)) { caretVisible = false }
+            withAnimation(.easeInOut(duration: ShortcutsViewMetrics.caretBlinkDuration).repeatForever(autoreverses: true)) { caretVisible = false }
         }
     }
 
@@ -1519,7 +1528,7 @@ struct ShortcutRecorderCell: View {
             if Self.showsRecordingPrompt(held: held) {
                 Rectangle()
                     .fill(TranscriberTheme.textPrimary)
-                    .frame(width: rem(1), height: rem(14))
+                    .frame(width: rem(1), height: TranscriberTheme.spacing14)
                     .opacity(Self.caretOpacity(isLive: isLiveRecording, reduceMotion: reduceMotion, visible: caretVisible))
                     .accessibilityHidden(true)
                 Text("Press new keys…")
@@ -1535,7 +1544,7 @@ struct ShortcutRecorderCell: View {
         .frame(width: rem(ShortcutsTableMetrics.captureWidth), height: rem(ShortcutsTableMetrics.recorderHeight), alignment: .leading)
         .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         .overlay {
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall).strokeBorder(TranscriberTheme.textSecondary, lineWidth: 1)
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall).strokeBorder(TranscriberTheme.textSecondary, lineWidth: TranscriberTheme.hairline)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Press new keys")
@@ -1704,9 +1713,11 @@ private struct ActivationDelayField: View {
 /// Unzoomed lengths and the monospaced delay field size for the shortcuts page. The theme applies
 /// the window zoom when it builds a font or reads a length.
 private enum ShortcutsViewMetrics {
-    static let delayFieldSize: CGFloat = 12
+    /// How long the capture caret takes to turn over while keys are recorded.
+    static let caretBlinkDuration = 0.55
+    static let delayFieldSize: CGFloat = TranscriberStep.text12
     static let delayFieldWidth: CGFloat = 56
 
-    static var optionRowSpacing: CGFloat { rem(10) }
-    static var rowHorizontalInset: CGFloat { rem(10) }
+    static var optionRowSpacing: CGFloat { rem(TranscriberStep.space10) }
+    static var rowHorizontalInset: CGFloat { rem(TranscriberStep.space10) }
 }

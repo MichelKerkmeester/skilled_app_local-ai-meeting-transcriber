@@ -144,15 +144,15 @@ enum InsightsShareMetrics {
     static let corner: CGFloat = 14
     static let headerGap: CGFloat = 26
     static let sectionGap: CGFloat = 22
-    static let cellGap: CGFloat = 16
-    static let cellPadding: CGFloat = 20
+    static let cellGap: CGFloat = TranscriberStep.space16
+    static let cellPadding: CGFloat = TranscriberStep.space20
     static let titleSize: CGFloat = 30
-    static let eyebrowSize: CGFloat = 13
-    static let labelSize: CGFloat = 13
+    static let eyebrowSize: CGFloat = TranscriberStep.text13
+    static let labelSize: CGFloat = TranscriberStep.text13
     static let valueSize: CGFloat = 34
-    static let captionSize: CGFloat = 12
-    static let footerSize: CGFloat = 13
-    static let markSize: CGFloat = 15
+    static let captionSize: CGFloat = TranscriberStep.text12
+    static let footerSize: CGFloat = TranscriberStep.text13
+    static let markSize: CGFloat = TranscriberStep.text15
 }
 
 // MARK: - 6. SHARE CARD
@@ -182,7 +182,7 @@ private struct InsightsShareCard: View {
 
     private var header: some View {
         HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing6) {
                 Text(content.rangeLabel.uppercased())
                     .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.eyebrowSize, weight: .semibold))
                     .tracking(1.6)
@@ -195,11 +195,11 @@ private struct InsightsShareCard: View {
             Text(AppIdentity.displayName)
                 .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.markSize, weight: .semibold))
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .padding(.horizontal, TranscriberTheme.spacing12)
-                .padding(.vertical, TranscriberTheme.spacing6)
-                .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+                .padding(.horizontal, TranscriberTheme.fixed.spacing12)
+                .padding(.vertical, TranscriberTheme.fixed.spacing6)
+                .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerMedium))
                 .overlay {
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+                    RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerMedium)
                         .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                 }
         }
@@ -208,7 +208,7 @@ private struct InsightsShareCard: View {
     private var statsRow: some View {
         HStack(spacing: 0) {
             ForEach(Array(content.stats.enumerated()), id: \.offset) { index, stat in
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing6) {
                     Text(stat.label)
                         .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.labelSize, weight: .medium))
                         .foregroundStyle(TranscriberTheme.textSecondary)
@@ -238,7 +238,7 @@ private struct InsightsShareCard: View {
     }
 
     private var streaksCard: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing12) {
             Text("Dictation streaks")
                 .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.labelSize, weight: .semibold))
                 .foregroundStyle(TranscriberTheme.textPrimary)
@@ -265,7 +265,7 @@ private struct InsightsShareCard: View {
     }
 
     private func breakdownCard(title: String, rows: [InsightsShareContent.BreakdownRow], empty: String) -> some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing8) {
             Text(title)
                 .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.labelSize, weight: .semibold))
                 .foregroundStyle(TranscriberTheme.textPrimary)

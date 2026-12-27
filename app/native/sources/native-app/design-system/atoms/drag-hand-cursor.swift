@@ -11,6 +11,7 @@ enum DragHandCursorPointer: Equatable, Sendable {
     case arrow
     case openHand
     case closedHand
+    case resizeLeftRight
 
     // AppKit has both hands on macOS 14.2, while the SwiftUI grab styles need macOS 15.
     var appKitCursor: NSCursor {
@@ -18,6 +19,7 @@ enum DragHandCursorPointer: Equatable, Sendable {
         case .arrow: NSCursor.arrow
         case .openHand: NSCursor.openHand
         case .closedHand: NSCursor.closedHand
+        case .resizeLeftRight: NSCursor.resizeLeftRight
         }
     }
 }
@@ -32,6 +34,8 @@ final class DragHandCursorOwner {
         var isDragging = false
         var isVisible = true
         var windowIsKey = true
+        /// A panel edge claims the resize pointer instead of a hand, so the two never fight.
+        var showsResizeCursor = false
     }
 
     private let setPointer: @MainActor @Sendable (DragHandCursorPointer) -> Void
@@ -48,7 +52,26 @@ final class DragHandCursorOwner {
     }
 
     func setHovered(_ isHovered: Bool, for identifier: String) {
+        setClaimHovered(isHovered, for: identifier, showsResizeCursor: false)
+    }
+
+    func setDragging(_ isDragging: Bool, for identifier: String) {
+        setClaimDragging(isDragging, for: identifier, showsResizeCursor: false)
+    }
+
+    /// Claims the resize pointer for a panel edge while it is hovered.
+    func setDividerHovered(_ isHovered: Bool, for identifier: String) {
+        setClaimHovered(isHovered, for: identifier, showsResizeCursor: true)
+    }
+
+    /// Claims the resize pointer for a panel edge while it is pulled.
+    func setDividerDragging(_ isDragging: Bool, for identifier: String) {
+        setClaimDragging(isDragging, for: identifier, showsResizeCursor: true)
+    }
+
+    private func setClaimHovered(_ isHovered: Bool, for identifier: String, showsResizeCursor: Bool) {
         var state = states[identifier] ?? HandleState()
+        state.showsResizeCursor = showsResizeCursor
         if isHovered, let current = activeHandle, current != identifier {
             // A held drag keeps its pointer even when another handle moves under it.
             if systemDragHandle != nil || states[current]?.isDragging == true {
@@ -67,9 +90,10 @@ final class DragHandCursorOwner {
         apply()
     }
 
-    func setDragging(_ isDragging: Bool, for identifier: String) {
+    private func setClaimDragging(_ isDragging: Bool, for identifier: String, showsResizeCursor: Bool) {
         if isDragging, let system = systemDragHandle, system != identifier { return }
         var state = states[identifier] ?? HandleState()
+        state.showsResizeCursor = showsResizeCursor
         let wasDragging = state.isDragging
         state.isDragging = isDragging
         if isDragging {
@@ -165,6 +189,9 @@ final class DragHandCursorOwner {
     private func desiredPointer() -> DragHandCursorPointer {
         guard let activeHandle, let state = states[activeHandle] else { return .arrow }
         guard state.isVisible, state.windowIsKey else { return .arrow }
+        if state.showsResizeCursor {
+            return state.isHovered || state.isDragging ? .resizeLeftRight : .arrow
+        }
         if systemDragHandle == activeHandle || state.isDragging { return .closedHand }
         return state.isHovered ? .openHand : .arrow
     }

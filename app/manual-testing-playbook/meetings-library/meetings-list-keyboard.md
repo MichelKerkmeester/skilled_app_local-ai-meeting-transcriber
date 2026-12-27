@@ -21,7 +21,7 @@ Needs: recording
 Preconditions:
 - Skilled Transcriber is open.
 - The fixture recording is in the library with the title `Lantern Orchard check-in`.
-- A folder named `Lantern Orchard` exists. Create it with the plus button beside **Folders** in column 1 of the browser if it is missing.
+- A folder named `Lantern Orchard` exists. Create it on the Folders page with **New folder** if it is missing. Reach that page with **All folders** on the Meetings page.
 
 - Feature ID: MUE-248
 - Feature Name: Meetings list keyboard and actions
@@ -35,10 +35,10 @@ Preconditions:
 3. Press Command-K.
 4. Type `move`.
 5. Press Return, type `Lantern Orchard` and press Return again.
-6. Press Escape, press Escape again, then choose **Lantern Orchard** in the scope menu and read the list.
-7. Choose **All meetings** in the scope menu, highlight the fixture row and press Shift-Command-M, then choose **Unfiled**.
+6. Press Escape, press Escape again, then open **Filter** beside the search field, choose **Lantern Orchard** and read the list.
+7. Choose **All meetings** in **Filter**, highlight the fixture row and press Shift-Command-M, then choose **Unfiled**.
 8. Press Command-J and type `hello` into the chat window without clicking.
-9. Press Command-J again.
+9. Press Command-J again. Press Command-J once more, read `hello` in the composer, then press Command-J a third time.
 10. Press Command-K, press Escape, then press Command-. only if no meeting is recording.
 11. Click the search field, type `lantern`, then click the clear button at the right end of the field and type `x`.
 12. Clear the field, narrow the window until the preview pane is gone, highlight the fixture row with the down arrow, then repeat the Shift-Command-M move to `Lantern Orchard` by typing the name and pressing Return. Move it back to **Unfiled** the same way.
@@ -52,7 +52,7 @@ Preconditions:
 - Step 6: the first Escape empties the field, the second takes the caret out of it, and the folder view lists the fixture row.
 - Step 7: the folder page opens straight from the shortcut and the row returns to unfiled.
 - Step 8: the separate chat window opens over the library and its composer reads **Ask a question…**; the typed text lands in it.
-- Step 9: the chat window closes and the search field takes the keyboard again. Opening **People** shows the composer docked at the bottom with `hello` still in it.
+- Step 9: the chat window closes and the search field takes the keyboard again. It reopens with `hello` still in the composer, and closes again with the search field holding the keyboard.
 - Step 10: the panel opens and closes, and Command-. does nothing on the list because it belongs to **Stop Recording** in the Meeting menu.
 - Step 11: the clear button empties the field and goes away, the whole list comes back, and the typed `x` lands in the field because the caret stayed there.
 - Step 12: the arrow moves the highlight in the narrow list, the folder page opens over it, and Return moves the row both times without opening the meeting.

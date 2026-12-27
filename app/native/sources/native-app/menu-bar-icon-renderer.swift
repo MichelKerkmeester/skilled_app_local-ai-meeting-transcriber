@@ -13,6 +13,7 @@ enum MenuBarIconRenderer {
     /// The menu-bar mark is extracted from this source directly; it is never
     /// reconstructed from approximate bars or inferred measurements.
     static let canonicalMarkSourceRect = CGRect(x: 20, y: 185, width: 984, height: 655)
+    // token-exempt(localOpacity): the extracted icon mask gains alpha by this measured artwork factor
     static let canonicalMarkOpacityBoost: CGFloat = 1.08
     static let canonicalMarkMask: CGImage? = loadCanonicalMarkMask()
 
@@ -75,6 +76,7 @@ enum MenuBarIconRenderer {
             result.append(NSAttributedString(
                 string: "\u{2009}\(hotkeyCueLabel(for: hotkey))",
                 attributes: [
+                    // token-exempt(fontCall): the menu bar title keeps the system face at actual size
                     .font: NSFont.systemFont(ofSize: MenuBarCueMetrics.hotkeySize, weight: .medium),
                     .baselineOffset: 1,
                 ]
@@ -244,5 +246,5 @@ enum MenuBarIconRenderer {
 // MARK: - CUE METRICS
 private enum MenuBarCueMetrics {
     /// The hotkey beside the menu bar icon, at the smallest text step of the app.
-    static let hotkeySize: CGFloat = 11
+    static let hotkeySize: CGFloat = TranscriberStep.text11
 }

@@ -34,12 +34,12 @@ public struct TranscriberActivityRow: View {
     }
 
     public var body: some View {
-        HStack(alignment: .top, spacing: theme.metric(8)) {
-            stateIndicator.frame(width: theme.metric(16), height: theme.metric(16)).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: theme.metric(3)) {
-                Text(title).font(theme.font(size: 12, weight: .medium))
+        HStack(alignment: .top, spacing: theme.spacing8) {
+            stateIndicator.frame(width: theme.glyphMedium, height: theme.glyphMedium).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: theme.metric(TranscriberStep.space3)) {
+                Text(title).font(theme.caption(.medium))
                 if let detail, !detail.isEmpty {
-                    Text(detail).font(theme.font(size: 12)).foregroundStyle(theme.muted)
+                    Text(detail).font(theme.caption()).foregroundStyle(theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

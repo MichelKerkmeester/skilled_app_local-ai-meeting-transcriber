@@ -131,7 +131,7 @@ struct ChatStepListView: View {
                     in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
         .overlay(
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .stroke(framed ? TranscriberTheme.surfaceBorder : Color.clear, lineWidth: 1)
+                .stroke(framed ? TranscriberTheme.surfaceBorder : Color.clear, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         )
     }

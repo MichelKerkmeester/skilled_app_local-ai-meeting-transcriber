@@ -124,7 +124,10 @@ struct SpeakerViewRenderTests {
         #expect(probe.node(containing: "Rename") != nil)
         // The row reads as one label, so the sentence stands inside it and not as a string of its own.
         #expect(probe.strings.contains { $0.contains(PeopleTable.contactsRenameSubtitle) })
-        let button = try #require(probe.node(label: "\(PeopleTable.editEmailTitle), \(PeopleShortcuts.primary.label)"))
+        // The row reads as one label with its subtitle, as the Rename row does.
+        let button = try #require(probe.nodes.first {
+            ($0.label ?? "").hasPrefix("\(PeopleTable.editEmailTitle),") && $0.role == NSAccessibility.Role.button.rawValue
+        })
         #expect(button.press())
         await probe.settle(12)
         let text = probe.strings

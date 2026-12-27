@@ -44,6 +44,7 @@ Preconditions:
 10. Open `Lantern Orchard check-in` again, click the **Transcript** tab, then click the avatar or name of `Speaker 2` on any row.
 11. Type the first letters of a person, choose them, then click **Undo** on the toast.
 12. Press Command-K, then press Escape twice.
+13. On a finished meeting page, pull the details rail edge wider and narrower, then double click it to reset it.
 
 ### Expected Signals
 
@@ -58,6 +59,7 @@ Preconditions:
 - Step 10: the shared action panel has the query label **Search people** and the placeholder **Search people…**. It lists everyone in People, **New person…** and **Just this line**.
 - Step 11: every line of `Speaker 2` shows the chosen name, the All speakers filter lists it, and Undo puts `Speaker 2` back.
 - Step 12: The first Escape closes the panel and the second returns to Meetings when no text input holds the keyboard.
+- Step 13: the rail and the document column follow the pointer while pulled and keep the width after the release and after a restart. A double click returns the rail to its fluid width.
 - On a meeting whose recording is gone, decisions and chapters show no play mark and chapter times stay as text.
 
 ### Evidence

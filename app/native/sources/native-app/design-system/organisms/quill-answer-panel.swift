@@ -87,15 +87,15 @@ struct QuillAssistantContent: View {
 
 @MainActor
 enum QuillAssistantLayout {
-    static let padding: CGFloat = 16
+    static let padding: CGFloat = TranscriberStep.space16
     static let footerHeight: CGFloat = 26
-    static let footerActionGap: CGFloat = 12
-    static let spacing: CGFloat = 12
-    static let questionGap: CGFloat = 10
+    static let footerActionGap: CGFloat = TranscriberStep.space12
+    static let spacing: CGFloat = TranscriberStep.space12
+    static let questionGap: CGFloat = TranscriberStep.space10
     static let answerLineExtra: CGFloat = 4
     static let minimumHeight: CGFloat = 96
     static let maximumHeight: CGFloat = 420
-    static let cornerRadius: CGFloat = 16
+    static let cornerRadius: CGFloat = TranscriberStep.corner16
     static let footerActionGlyphGap: CGFloat = 5
     /// The fade over the lower edge of an answer that goes on under the footer.
     static let moreFadeHeight = TranscriberTheme.fixed.spacing24

@@ -199,7 +199,7 @@ struct ClaudeCodeSignInButton: View {
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             .overlay {
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                    .strokeBorder(TranscriberStatusTone.neutral.border, lineWidth: 1)
+                    .strokeBorder(TranscriberStatusTone.neutral.border, lineWidth: TranscriberTheme.hairline)
             }
         }
         .buttonStyle(.plain)

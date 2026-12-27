@@ -538,14 +538,23 @@ enum ModelsPageLayout {
         min(width, TranscriberPageGrid.wideColumn * factor)
     }
 
-    /// The drawn width of the pane beside the list, a side panel's share of the page.
-    static func paneWidth(_ width: CGFloat, factor: CGFloat) -> CGFloat {
-        TranscriberFluidLength.sidePanel.points(width: contentWidth(width, factor: factor), factor: factor)
+    /// The least and the most the pane takes when its edge is pulled, in unzoomed points.
+    static let paneMinimumWidth: CGFloat = 240
+    static let paneMaximumWidth: CGFloat = 480
+
+    /// The drawn width of the pane beside the list, a side panel's share of the page. A chosen
+    /// width in unzoomed points stands above the share inside its limits.
+    static func paneWidth(_ width: CGFloat, factor: CGFloat, chosenWidth: CGFloat? = nil) -> CGFloat {
+        let fluid = TranscriberFluidLength.sidePanel.points(width: contentWidth(width, factor: factor), factor: factor)
+        guard let chosenWidth, factor > 0 else { return fluid }
+        return TranscriberPanelWidthLogic.resolved(
+            stored: chosenWidth, standard: fluid / factor,
+            minimum: paneMinimumWidth, maximum: paneMaximumWidth) * factor
     }
 
     /// The drawn width of the list beside the pane and the hairline between them.
-    static func listWidth(_ width: CGFloat, factor: CGFloat) -> CGFloat {
-        max(contentWidth(width, factor: factor) - paneWidth(width, factor: factor) - 1, 0)
+    static func listWidth(_ width: CGFloat, factor: CGFloat, chosenWidth: CGFloat? = nil) -> CGFloat {
+        max(contentWidth(width, factor: factor) - paneWidth(width, factor: factor, chosenWidth: chosenWidth) - 1, 0)
     }
 
     /// Whether the full list stands over the four job cards. A search, a model another
@@ -557,9 +566,10 @@ enum ModelsPageLayout {
         showsAllModels || !queryIsEmpty || hasInitialSelection || previewsDetails || tourPointsAtRow
     }
 
-    /// Whether the pane fits beside a list of at least `mainListMinimum`.
-    static func showsPaneBeside(width: CGFloat, factor: CGFloat) -> Bool {
-        listWidth(width, factor: factor) >= TranscriberPageGrid.mainListMinimum * factor
+    /// Whether the pane fits beside a list of at least `mainListMinimum`. A chosen pane width
+    /// that would take the list under its least width waits, and the pane replaces the list.
+    static func showsPaneBeside(width: CGFloat, factor: CGFloat, chosenWidth: CGFloat? = nil) -> Bool {
+        listWidth(width, factor: factor, chosenWidth: chosenWidth) >= TranscriberPageGrid.mainListMinimum * factor
     }
 
     enum DetailsMove: Equatable { case open, close }
@@ -761,7 +771,7 @@ enum ModelsListRowLayout {
     static let chipMaxWidth: CGFloat = 110
     /// The dot before the word of the model in use, and its gap.
     static let statusDot: CGFloat = 6
-    static let statusDotGap: CGFloat = 4
+    static let statusDotGap: CGFloat = TranscriberStep.space4
 }
 
 /// How a narrow row sets a name: whole words on at most two lines, never a break inside a word.
@@ -1172,7 +1182,7 @@ private struct ModelsChipWidthLayout: Layout {
 /// not in the bundle.
 struct ModelsGlyph: View {
     /// The side of a mark in a list row.
-    static let listSize: CGFloat = 16
+    static let listSize: CGFloat = TranscriberStep.glyph16
 
     let logo: String?
     let title: String
@@ -1459,7 +1469,7 @@ struct ModelsListRow: View {
         Text(ModelsDownloadLogic.sizeText(entry.size))
             .font(TranscriberTheme.metadata())
             .monospacedDigit()
-            .foregroundStyle(TranscriberTheme.listAsh)
+            .foregroundStyle(TranscriberTheme.textLabel)
             .lineLimit(1)
             .fixedSize()
             .frame(width: sizeWidth, alignment: .trailing)
@@ -1623,6 +1633,8 @@ struct ModelsRenderPreview: Equatable {
     var speedRuns: [String: [ModelSpeedRun]]? = nil
     /// The accuracy records a picture draws in place of the published ones.
     var accuracyRecords: [ModelAccuracyRecord]? = nil
+    /// The comparison a picture draws in place of the job cards.
+    var comparePreview: ModelsCompareRenderPreview? = nil
 }
 
 private struct ModelsRenderPreviewKey: EnvironmentKey {
@@ -1931,7 +1943,7 @@ enum ModelsInspectorLayout {
     /// The label column of the facts and of the fields under them.
     static let fieldColumnWidth: CGFloat = 80
     /// The gap between that column and the value or the field.
-    static let fieldGap: CGFloat = 10
+    static let fieldGap: CGFloat = TranscriberStep.space10
     /// The width of every field, or less in a narrower pane.
     static let fieldWidth: CGFloat = 220
     /// A variant's name without the family its pane already names, for a closed field. The menu
@@ -2023,14 +2035,14 @@ enum ModelsRecommendedLogic {
 private enum ModelsListLayoutMetrics {
     static let appleGlyphScale: CGFloat = 0.72
     /// Initials never go under the metadata size.
-    static let minimumInitialsSize: CGFloat = 11
+    static let minimumInitialsSize: CGFloat = TranscriberStep.text11
     /// The room a letter mark keeps at each side of its letters.
-    static let initialsInset: CGFloat = 2
+    static let initialsInset: CGFloat = TranscriberStep.space2
     /// The padding a chip draws around its value and caret, taken out of the value's cap.
     static let chipPaddingWidth: CGFloat = 12
     /// What a name keeps before it is cut to nothing.
     static let minimumNameWidth: CGFloat = 40
 
-    static var rowSpacing: CGFloat { rem(10) }
-    static var rowHorizontalInset: CGFloat { rem(10) }
+    static var rowSpacing: CGFloat { rem(TranscriberStep.space10) }
+    static var rowHorizontalInset: CGFloat { rem(TranscriberStep.space10) }
 }

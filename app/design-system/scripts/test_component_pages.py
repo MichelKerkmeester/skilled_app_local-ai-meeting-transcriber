@@ -41,8 +41,16 @@ struct DemoWidget: View {
         Text(title)
             .font(m.captionDemo())
             .foregroundStyle(TranscriberTheme.missingRole)
+            .opacity(TranscriberTheme.upcomingDemo)
+            .frame(width: DemoWidgetMetrics.badgeSide)
+            .frame(height: DemoOtherMetrics.otherSide)
             .help("\\(m.spacing9)")
     }
+}
+
+enum DemoWidgetMetrics {
+    /// The badge side.
+    static let badgeSide: CGFloat = 12
 }
 """
 
@@ -111,6 +119,35 @@ struct DemoCaller: View {
             Text("DemoGadget")
         }
     }
+}
+"""
+
+SCREEN_SWIFT = """import SwiftUI
+
+struct DemoScreen: View {
+    var body: some View {
+        DemoWidget(title: "On a screen")
+    }
+}
+"""
+
+SWIFT_CATALOG = """import SwiftUI
+
+enum DemoTokenCatalog {
+    static let entries: [String] = [
+        .init(name: "accentDemo", family: .primitive, value: .hex(TranscriberPalette.demoHex), meaning: "Primitive accent."),
+        .init(name: "accentDemo", family: .color, value: .color(TranscriberTheme.accentDemo), meaning: "Role accent."),
+        .init(name: "spacing9", family: .spacing, value: .number(9), meaning: "Nine points at actual size."),
+        .init(name: "upcomingDemo", family: .opacity, value: .number(TranscriberTheme.upcomingDemo), meaning: "The demo upcoming wash."),
+    ]
+}
+"""
+
+OTHER_METRICS_SWIFT = """import SwiftUI
+
+enum DemoOtherMetrics {
+    /// The other side.
+    static let otherSide: CGFloat = 20
 }
 """
 
@@ -215,7 +252,12 @@ def build_tree(root: Path, with_tokens: bool = True) -> None:
     (sources / "atoms/gadget.swift").write_text(GADGET_SWIFT)
     (sources / "atoms/enum-box.swift").write_text(ENUM_SWIFT)
     (sources / "atoms/caller.swift").write_text(CALLER_SWIFT)
+    (sources / "atoms/other-metrics.swift").write_text(OTHER_METRICS_SWIFT)
     (sources / "molecules/chrome.swift").write_text(CHROME_SWIFT)
+    (sources.parent / "screens").mkdir(parents=True, exist_ok=True)
+    (sources.parent / "screens/demo-screen.swift").write_text(SCREEN_SWIFT)
+    (sources / "tokens").mkdir(parents=True, exist_ok=True)
+    (sources / "tokens/token-catalog.swift").write_text(SWIFT_CATALOG)
 
     docs = root / "app/design-system"
     (docs / "tokens").mkdir(parents=True)
@@ -281,8 +323,129 @@ class ParserUnitTests(unittest.TestCase):
         clean = component_pages.sanitize(text)
         info = component_pages.read_type(clean, text, "DemoStyle")
         rendered = component_pages.render_properties(info.rows)
-        self.assertIn(".'switch'", rendered)
+        self.assertIn("`.switch`", rendered)
+        self.assertNotIn(".'switch'", rendered)
         self.assertNotIn("``", rendered)
+
+    def test_stored_meaning_fills_init_row_and_hand_words_fill_the_rest(self):
+        text = (
+            "struct DemoThing: View {\n"
+            "    /// The heading words.\n"
+            "    let heading: String\n"
+            "    var extra = 1\n"
+            "    init(heading: String) { self.heading = heading }\n"
+            "    var body: some View { Text(heading) }\n"
+            "}\n"
+        )
+        component_pages.HAND_MEANINGS["DemoThing.extra"] = "Hand words for extra."
+        self.addCleanup(component_pages.HAND_MEANINGS.pop, "DemoThing.extra", None)
+        clean = component_pages.sanitize(text)
+        info = component_pages.read_type(clean, text, "DemoThing")
+        by_name = {row.name: row for row in info.rows}
+        self.assertEqual(by_name["heading"].meaning, "The heading words.")
+        self.assertEqual(by_name["extra"].meaning, "Hand words for extra.")
+
+    def test_screen_is_named_in_plain_words(self):
+        self.assertEqual(
+            component_pages.plain_caller_detail("meetings-view.swift"),
+            "Meetings screen",
+        )
+        self.assertEqual(
+            component_pages.plain_caller_detail("screens/demo.swift"),
+            "Demo screen",
+        )
+        self.assertEqual(
+            component_pages.plain_caller_detail("models-logic.swift"),
+            "Models logic file",
+        )
+        self.assertNotIn(
+            "no component page",
+            component_pages.plain_caller_detail("chat-page-view.swift"),
+        )
+
+    def test_slug_comes_from_a_page_beside_its_swift_file(self):
+        self.assertEqual(
+            component_pages.component_slug(
+                {"name": "Widget", "page": "design-system/atoms/widget.md"}
+            ),
+            "widget",
+        )
+        self.assertEqual(
+            component_pages.component_slug(
+                {"name": "Widget", "page": "components/widget/README.md"}
+            ),
+            "widget",
+        )
+
+    def test_swift_catalog_meaning_prefers_the_role_family(self):
+        index = {
+            "accentDemo": [
+                component_pages.CatalogEntry(
+                    "Roles.color.accentDemo", "#112233", "", 0
+                )
+            ]
+        }
+        component_pages.merge_swift_meanings(
+            index,
+            {
+                "accentDemo": [
+                    {"family": "primitive", "value": "x", "meaning": "Primitive accent."},
+                    {"family": "color", "value": "y", "meaning": "Role accent."},
+                ]
+            },
+        )
+        self.assertEqual(index["accentDemo"][0].meaning, "Role accent.")
+
+    def test_local_metrics_value_and_meaning_read_from_the_file(self):
+        text = (
+            "enum DemoThingMetrics {\n"
+            "    /// The thing side.\n"
+            "    static let side: CGFloat = 14\n"
+            "    /// The thing height, from the side and the spacing.\n"
+            "    static var height: CGFloat {\n"
+            "        side + TranscriberTheme.spacing2\n"
+            "    }\n"
+            "}\n"
+            "struct DemoThing: View {\n"
+            "    var body: some View { Color.clear.frame(width: DemoThingMetrics.side) }\n"
+            "}\n"
+        )
+        clean = component_pages.sanitize(text)
+        local = component_pages.find_local_metrics(clean, text)
+        self.assertEqual(local[("DemoThingMetrics", "side")], ("14", "The thing side."))
+        self.assertEqual(
+            local[("DemoThingMetrics", "height")],
+            ("side + TranscriberTheme.spacing2", "The thing height, from the side and the spacing."),
+        )
+
+    def test_extension_metrics_value_and_meaning_read_from_the_file(self):
+        text = (
+            "enum DemoThingMetrics {\n"
+            "    static let side: CGFloat = 14\n"
+            "}\n"
+            "extension DemoThingMetrics {\n"
+            "    /// The most the thing grows to.\n"
+            "    static let roomCap: CGFloat = 560\n"
+            "    static let fadeHeight: CGFloat = 24\n"
+            "}\n"
+        )
+        clean = component_pages.sanitize(text)
+        local = component_pages.find_local_metrics(clean, text)
+        self.assertEqual(
+            local[("DemoThingMetrics", "roomCap")], ("560", "The most the thing grows to.")
+        )
+        self.assertEqual(local[("DemoThingMetrics", "fadeHeight")], ("24", ""))
+
+    def test_hand_token_words_fill_a_missing_meaning(self):
+        local = {("TranscriberSortChipMetrics", "labelHorizontalInset"): ("10", "")}
+        rendered = component_pages.render_tokens(
+            [("TranscriberSortChipMetrics.labelHorizontalInset", "labelHorizontalInset")],
+            {},
+            local,
+        )
+        self.assertIn("The horizontal inset of the sort chip label.", rendered)
+        plain = component_pages.render_tokens([("glyphWeightLine", "glyphWeightLine")], {}, {})
+        self.assertIn("The Bold Phosphor weight, for glyphs at rest.", plain)
 
     def test_catalog_list_shape(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -359,8 +522,18 @@ class TreeRunTests(unittest.TestCase):
         self.assertIn("`accentDemo` | `#112233` | The demo accent role.", widget)
         self.assertIn("`missingRole` | - | -", widget)
         self.assertIn("`captionDemo` | `fontSize 12, fontWeight 500`", widget)
-        self.assertIn("`spacing9` | `9`", widget)
+        self.assertIn("`spacing9` | `9` | Nine points at actual size.", widget)
+        self.assertIn("`DemoWidgetMetrics.badgeSide` | `12` | The badge side.", widget)
+        self.assertIn("`DemoOtherMetrics.otherSide` | `20` | The other side.", widget)
+        self.assertIn(
+            "`upcomingDemo` | `TranscriberTheme.upcomingDemo` | The demo upcoming wash.",
+            widget,
+        )
         self.assertIn("caller.swift", widget)
+        self.assertIn("Caller file", widget)
+        self.assertIn("demo-screen.swift", widget)
+        self.assertIn("Demo screen", widget)
+        self.assertNotIn("no component page", widget)
         self.assertNotIn("ghostRole", widget)
 
         gadget = self.page(
@@ -441,6 +614,19 @@ class TreeRunTests(unittest.TestCase):
         self.assertEqual(checked.returncode, 1)
         self.assertIn("atoms/README.md folder-list", checked.stdout)
         self.assertIn("app/design-system/README.md manifest-list", checked.stdout)
+
+    def test_without_manifest_list_leaves_the_readme_alone(self):
+        readme_path = self.root / "app/design-system/README.md"
+        before = readme_path.read_text()
+        applied = run_cli(self.root, "--apply", "--without-manifest-list")
+        self.assertEqual(applied.returncode, 0, applied.stdout + applied.stderr)
+        self.assertEqual(readme_path.read_text(), before)
+        checked = run_cli(self.root, "--check", "--without-manifest-list")
+        self.assertEqual(checked.returncode, 0, checked.stdout)
+        self.assertIn("issues 0", checked.stdout)
+        full = run_cli(self.root, "--check")
+        self.assertEqual(full.returncode, 1)
+        self.assertIn("manifest-list", full.stdout)
 
     def test_missing_catalog_leaves_role_names_only(self):
         with tempfile.TemporaryDirectory() as tmp:

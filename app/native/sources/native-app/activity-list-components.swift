@@ -277,7 +277,7 @@ struct ActivityRowView: View {
                 if let matchCount {
                     Text(TranscriberMatchCount.label(matchCount))
                         .font(TranscriberTheme.metadata())
-                        .foregroundStyle(TranscriberTheme.listAsh)
+                        .foregroundStyle(TranscriberTheme.textLabel)
                         .monospacedDigit()
                         .lineLimit(1)
                         .frame(width: rem(ActivityListLogic.matchCountColumnWidth), alignment: .trailing)
@@ -391,7 +391,7 @@ struct QuillConversationDetail: View {
                         .frame(minHeight: TranscriberTheme.controlHeight)
                     }.buttonStyle(.transcriber(.quiet))
                 }.padding(.vertical, TranscriberTheme.spacing4)
-                if turn.id != fullConversation?.turns.last?.id { Divider() }
+                if turn.id != fullConversation?.turns.last?.id { TranscriberDivider() }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -614,12 +614,12 @@ struct ActivityLoadingView: View {
 /// The open row's insets beside the shared theme spacing roles. The theme applies
 /// the window zoom when it reads a length.
 private enum ActivityListComponentsMetrics {
-    static var detailsTrailingInset: CGFloat { rem(10) }
+    static var detailsTrailingInset: CGFloat { rem(TranscriberStep.space10) }
     /// The room of the app chip, the count and the caret at the end of a Dictations row.
     static var appColumnRoom: CGFloat { rem(140) }
     /// The side of a row's glyph, in plain points.
     static let iconSide: CGFloat = 15
     static let spinnerDelayMilliseconds = 300
     /// The extra space between the lines of an open row's full text.
-    static let readingLineSpacing: CGFloat = 3
+    static let readingLineSpacing: CGFloat = TranscriberStep.space3
 }

@@ -10,7 +10,9 @@ import Testing
 /// The Veil port maps onto the design system through `design-system/styles/mapping.md`. These
 /// checks read the published Veil rows and the motion and artwork token table and resolve them
 /// against the Swift theme, so a documented value that drifts, a token with no row, or a row
-/// that names no shared token fails the gate.
+/// that names no shared token fails the gate. The catalog checks prove the published export
+/// carries every catalog entry with its meaning and replacement note, and that the DESIGN.md
+/// prose names only tokens that stand in the catalog or in the code beside them.
 @MainActor
 @Suite("Design token roles", .serialized)
 struct DesignTokenRoleTests {
@@ -256,6 +258,108 @@ struct DesignTokenRoleTests {
         }
     }
 
+    // MARK: - Catalog publication
+
+    private static func node(atPath path: String, in root: DesignTokenExportTests.Node) -> DesignTokenExportTests.Node? {
+        var current = root
+        for part in path.split(separator: ".") {
+            guard case .object(let pairs) = current,
+                  let next = pairs.first(where: { $0.0 == part })?.1 else { return nil }
+            current = next
+        }
+        return current
+    }
+
+    private static func pairs(of node: DesignTokenExportTests.Node) -> [(String, DesignTokenExportTests.Node)] {
+        if case .object(let pairs) = node { return pairs }
+        return []
+    }
+
+    private static func stringValue(_ key: String, in pairs: [(String, DesignTokenExportTests.Node)]) -> String? {
+        guard let node = pairs.first(where: { $0.0 == key })?.1,
+              case .string(let value) = node else { return nil }
+        return value
+    }
+
+    @Test("every catalog entry is published with its meaning and replacement note")
+    func catalogEntriesArePublishedWithTheirNotes() throws {
+        let doc = try DesignTokenExportTests.document(themeSource: try String(contentsOf: Self.themeURL, encoding: .utf8))
+        for entry in TranscriberTokenCatalog.entries {
+            for path in DesignTokenExportTests.exportPaths(for: entry) {
+                let node = try #require(Self.node(atPath: path, in: doc), "\(path) is missing from tokens.json")
+                let pairs = Self.pairs(of: node)
+                #expect(Self.stringValue("$description", in: pairs) == entry.meaning,
+                        "\(path) does not carry the catalog meaning")
+                if let replacedBy = entry.replacedBy {
+                    #expect(Self.stringValue("$deprecated", in: pairs) == "Use `\(replacedBy)` instead.",
+                            "\(path) does not name \(replacedBy) as its replacement")
+                } else {
+                    #expect(!pairs.contains(where: { $0.0 == "$deprecated" }),
+                            "\(path) carries a replacement note with no replacement in the catalog")
+                }
+            }
+        }
+    }
+
+    /// Code names the DESIGN.md prose uses beside tokens. Placements, scale words and component
+    /// parts are not tokens, so they stand here instead of in the catalog.
+    static let proseAllowlist: Set<String> = [
+        "about", "accessibilityLabel", "accessibilityReduceMotion", "available", "avatarRowHeight",
+        "bare", "boxed", "chatTheme", "chip", "chrome", "compact", "compactDetailWidthThreshold",
+        "compactHeightThreshold", "countTrigger", "coversDesktop", "destination", "destructive",
+        "documentFloorHeight", "doubleScale", "field", "footer", "formCard", "header",
+        "headerWithRule", "indicator", "inline", "inside", "keys", "label", "large", "list",
+        "listDate", "listDateTime", "maximumHeight", "models", "neutral", "outside",
+        "primaryProminence", "prompt", "quietName", "ready", "regular", "rem", "secondRowHeightThreshold",
+        "setup", "setupControlRowHeight", "showMore", "singularUnitName", "size", "state",
+        "subtitleLine", "subtitleLineHighlights", "titleWeight", "trailing", "transcriberZoomExempt",
+        "unitName", "warning",
+    ]
+
+    /// The backticked code names in prose that are no catalog token and no allowed code name.
+    /// Generated token tables are skipped, since the writer fills them from the catalog.
+    static func tokenNameViolations(in text: String) -> [String] {
+        var proseLines: [String] = []
+        var inGenerated = false
+        for line in text.components(separatedBy: "\n") {
+            if line.contains("<!-- tokens:") && line.contains(":start -->") {
+                inGenerated = true
+                continue
+            }
+            if inGenerated {
+                if line.contains(":end -->") { inGenerated = false }
+                continue
+            }
+            proseLines.append(line)
+        }
+        let prose = proseLines.joined(separator: "\n")
+        guard let regex = try? NSRegularExpression(pattern: "`([a-z][A-Za-z0-9]*)`") else { return [] }
+        let range = NSRange(prose.startIndex..., in: prose)
+        let names = regex.matches(in: prose, range: range).compactMap { match -> String? in
+            Range(match.range(at: 1), in: prose).map { String(prose[$0]) }
+        }
+        let catalogNames = Set(TranscriberTokenCatalog.entries.map(\.name))
+        return Array(Set(names.filter { !catalogNames.contains($0) && !proseAllowlist.contains($0) })).sorted()
+    }
+
+    @Test("the DESIGN.md prose names only catalog tokens and allowed code names")
+    func designProseNamesOnlyStandingTokens() throws {
+        let violations = Self.tokenNameViolations(in: try String(contentsOf: Self.designURL, encoding: .utf8))
+        #expect(violations.isEmpty, "DESIGN.md names no such token: \(violations.joined(separator: ", "))")
+        #expect(Self.tokenNameViolations(in: "Use `spacing12` here.").isEmpty,
+                "a catalog name passes the prose check")
+        #expect(Self.tokenNameViolations(in: "Use `notAToken` here.") == ["notAToken"],
+                "a planted fake name fails the prose check")
+        let generated = """
+        Use `spacing12`.
+        <!-- tokens:color:start -->
+        | `notAToken` |
+        <!-- tokens:color:end -->
+        """
+        #expect(Self.tokenNameViolations(in: generated).isEmpty,
+                "a name inside a generated table is out of the prose check")
+    }
+
     // MARK: - Helpers
 
     /// This file sits four folders deep inside the app folder, so four parents reach `app/`.
@@ -271,6 +375,8 @@ struct DesignTokenRoleTests {
     private static var themeURL: URL {
         appURL.appendingPathComponent("native/sources/native-app/design-system/tokens/theme.swift")
     }
+
+    private static var designURL: URL { appURL.appendingPathComponent("design-system/DESIGN.md") }
 
     private static func mappingText() throws -> String {
         try String(contentsOf: mappingURL, encoding: .utf8)

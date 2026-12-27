@@ -50,10 +50,10 @@ Meeting transcripts do not go to the cleanup model. The recording path calls `cl
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/transcript-cleanup-client.swift` | Shared | line 62: TranscriptCleanupClient sends the transcript to the selected backend and cleans the reply |
-| `native/sources/native-app/transcription-runtime.swift` | Handler | line 1783: finalizeDictationTranscript runs cleanup for a dictation and keeps the raw words when cleanup returns nil |
+| `native/sources/native-app/transcription-runtime.swift` | Handler | line 1823: finalizeDictationTranscript runs cleanup for a dictation and keeps the raw words when cleanup returns nil |
 | `native/sources/native-app/qwen3-post-processor.swift` | Shared | line 60: Qwen3PostProcessorOutputCleaner strips model scaffolding and decides when the reply is unusable |
 | `native/sources/native-app/settings-view.swift` | Handler | line 1402: whenYouStopSettingsSection draws the switch and the cleanup rows in the "Dictation" pane |
-| `native/sources/native-app/controller.swift` | Handler | line 4200: setPostProcessorEnabled checks the model and stores the switch value |
+| `native/sources/native-app/controller.swift` | Handler | line 4211: setPostProcessorEnabled checks the model and stores the switch value |
 
 ### Validation And Tests
 

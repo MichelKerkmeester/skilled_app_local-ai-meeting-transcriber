@@ -405,34 +405,97 @@ extension DictionaryBrowserTests {
     }
 
     // Fails when the search placeholder is cut mid-word: at the smallest width the page gives
-    // the field and at 200 percent the short form must stand whole inside the field.
+    // the field and at 200 percent the short form must stand whole inside the field. The field
+    // is read in a hosted window, where its native text draws for real, never in a stand-in
+    // picture that centres the field and hides where its words end. Words drawn whole end
+    // where the same form ends unconstrained, so the narrow ink end must match a wide one.
     @Test("the dictionary search placeholder is never cut at the smallest width or at 200 percent")
     @MainActor
-    func searchPlaceholderNeverCut() throws {
+    func searchPlaceholderNeverCut() async throws {
         defer { TranscriberTheme.zoom.set(.percent100) }
         for zoom in [TranscriberZoomStep.percent100, .percent200] {
             TranscriberTheme.zoom.set(zoom)
             for width in [CGFloat(300), 220] {
-                let renderer = ImageRenderer(content: DictionarySearchProbe().frame(width: width))
-                renderer.scale = 2
-                let image = try #require(renderer.cgImage)
-                let pixels = try #require(Self.rgba(image))
-                let top = image.height * 35 / 100
-                let bottom = image.height * 65 / 100
-                var inkEnd = 0
-                for y in top..<bottom {
-                    for x in 0..<image.width {
-                        let offset = (y * image.width + x) * 4
-                        if pixels[offset + 3] > 200, pixels[offset] > 80 {
-                            inkEnd = max(inkEnd, x)
-                        }
-                    }
+                // Words cut by the field run on to its side padding. Their closing dots stand under
+                // the measured band, so whole words end more than the width of those dots before it.
+                func limit(_ scale: CGFloat) -> Int {
+                    Int((width - rem(TranscriberFieldStyle.sidePadding(.regular)) - rem(20)) * scale)
                 }
-                #expect(inkEnd > 0, "no placeholder drew at \(width) points and \(zoom)")
-                #expect(inkEnd < Int((width - 14) * 2),
-                        "placeholder ink ends at \(inkEnd) of \(image.width) at \(width) points and \(zoom)")
+                let real = try await Self.searchInkEnd(DictionarySearchProbe(), width: width)
+                let fullWide = try await Self.searchInkEnd(DictionarySearchProbe(), width: 600)
+                let shortWide = try await Self.searchInkEnd(
+                    DictionarySearchProbe(placeholder: "Search", shortPlaceholder: "Search"), width: 600)
+                #expect(real.inkEnd > Int(30 * real.scale), "no placeholder drew at \(width) points and \(zoom)")
+                #expect(real.inkEnd == fullWide.inkEnd || real.inkEnd == shortWide.inkEnd,
+                        "placeholder ink ends at \(real.inkEnd) at \(width) points and \(zoom), whole forms end at \(fullWide.inkEnd) and \(shortWide.inkEnd)")
+                // Words the field has to cut must pass the limit, or the check above proves nothing.
+                let long = String(repeating: "Search words ", count: 8)
+                let cut = try await Self.searchInkEnd(
+                    DictionarySearchProbe(placeholder: long, shortPlaceholder: long), width: width)
+                #expect(cut.inkEnd >= limit(cut.scale),
+                        "cut words end at \(cut.inkEnd), limit \(limit(cut.scale)), at \(width) points and \(zoom)")
             }
         }
+    }
+
+    /// The last pixel column of a hosted search field that holds ink of its words, with the
+    /// backing scale the window drew at.
+    @MainActor
+    private static func searchInkEnd(_ probe: DictionarySearchProbe, width: CGFloat) async throws -> (inkEnd: Int, scale: CGFloat) {
+        let height = rem(TranscriberControlSize.regular.height)
+        let hosted = RenderedViewProbe(probe.frame(width: width, height: height, alignment: .topLeading),
+                                       width: width, height: height)
+        defer { hosted.close() }
+        await hosted.settle(16)
+        let view = try #require(hosted.window.contentView)
+        view.displayIfNeeded()
+        let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+        let scale = CGFloat(bitmap.pixelsWide) / view.bounds.width
+        var rect = view.bounds
+        let image = try #require(bitmap.cgImage(forProposedRect: &rect, context: nil, hints: nil))
+        let pixels = try #require(rgba(image))
+        let top = image.height * 35 / 100
+        let bottom = image.height * 65 / 100
+        // The field face fills the whole width, so ink is what stands off that fill,
+        // not what passes one brightness line. The fill is the band's commonest colour.
+        var fillCounts: [UInt32: Int] = [:]
+        for y in top..<bottom {
+            for x in 0..<image.width {
+                let offset = (y * image.width + x) * 4
+                guard pixels[offset + 3] > 200 else { continue }
+                let colour = UInt32(pixels[offset]) << 16 | UInt32(pixels[offset + 1]) << 8
+                    | UInt32(pixels[offset + 2])
+                fillCounts[colour, default: 0] += 1
+            }
+        }
+        let fill = fillCounts.max { $0.value < $1.value }?.key ?? 0
+        let fillRed = Int(fill >> 16 & 0xFF)
+        let fillGreen = Int(fill >> 8 & 0xFF)
+        let fillBlue = Int(fill & 0xFF)
+        func standsOffFill(_ x: Int, _ y: Int) -> Bool {
+            let offset = (y * image.width + x) * 4
+            guard pixels[offset + 3] > 200 else { return false }
+            let distance = abs(Int(pixels[offset]) - fillRed)
+                + abs(Int(pixels[offset + 1]) - fillGreen)
+                + abs(Int(pixels[offset + 2]) - fillBlue)
+            return distance > 45
+        }
+        // A column counts when at least two rows of the band stand off the fill there,
+        // so one stray anti-aliased pixel at the border never reads as cut-off words.
+        // The outer eight points at each end are the field's own edge chrome, never
+        // the words, and stand at the zoom the field draws at.
+        func colCount(_ x: Int) -> Int {
+            var count = 0
+            for y in top..<bottom where standsOffFill(x, y) { count += 1 }
+            return count
+        }
+        var inkEnd = 0
+        let edge = Int(rem(8) * scale)
+        for x in edge..<(image.width - edge) {
+            if colCount(x) >= 2 { inkEnd = max(inkEnd, x) }
+        }
+        return (inkEnd, scale)
     }
 
     // Fails when the pane entrance stops following Reduce Motion: the settled pane must draw
@@ -485,11 +548,13 @@ extension DictionaryBrowserTests {
 
 /// The dictionary search field as the page draws it, at rest with its short placeholder.
 private struct DictionarySearchProbe: View {
+    var placeholder = DictionaryListLogic.searchPlaceholder
+    var shortPlaceholder = "Search"
     @FocusState private var focused: Bool
 
     var body: some View {
-        TranscriberSearchField(DictionaryListLogic.searchPlaceholder, text: .constant(""),
-                               isFocused: $focused, chrome: .boxed, shortPlaceholder: "Search")
+        TranscriberSearchField(placeholder, text: .constant(""),
+                               isFocused: $focused, chrome: .boxed, shortPlaceholder: shortPlaceholder)
     }
 }
 

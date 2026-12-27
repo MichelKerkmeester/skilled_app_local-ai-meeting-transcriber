@@ -2,8 +2,8 @@
 // MODULE: Meetings Page Controls
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// The one bar of Desk and Cards, with search, chips for what is set, the count, Filter and the view
-// switch, and the switch itself.
+// The one bar of the reading views, with search, chips for what is set, the count, Filter and the view
+// switch, and the switch itself, which every view of the page shows.
 import SwiftUI
 
 // MARK: - 1. VIEW SWITCH
@@ -23,7 +23,7 @@ struct MeetingsViewSwitch: View {
             title: { $0.label },
             symbol: { $0.symbol }
         )
-        .help("View: desk or cards (⌃⌘4, ⌃⌘5)")
+        .help("View: desk, cards or timeline (⌃⌘4, ⌃⌘5, ⌃⌘6)")
         .fixedSize()
     }
 }
@@ -89,7 +89,11 @@ struct MeetingsReadingBar<Chips: View>: View {
                                    help: "Sort and choose which meetings to show", variant: .list) {
                 TranscriberScopeChipLabel(title: "Filter").transcriberScopeChip()
             }
-            MeetingsViewSwitch(view: view, onPick: onPickView)
+            // Three text segments need the compact size where the count leaves the bar.
+            MeetingsViewSwitch(view: view,
+                               size: view == .timeline && width / TranscriberTheme.zoom.factor < Self.countLeavesBelow
+                                   ? .compact : .regular,
+                               onPick: onPickView)
         })
     }
 }

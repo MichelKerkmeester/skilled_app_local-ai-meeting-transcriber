@@ -80,14 +80,14 @@ struct TranscriberAccentPalette {
     /// Small white badge labels need a deeper fill on a pale accent.
     static func badgeFillHex(_ fill: Int) -> Int {
         for step in 0...shadeSteps {
-            let candidate = TranscriberContrast.mix(fill, toward: 0x000000, amount: Double(step) / Double(shadeSteps))
-            if TranscriberContrast.ratio(0xFFFFFF, candidate) >= 4.6 { return candidate }
+            let candidate = TranscriberContrast.mix(fill, toward: TranscriberTheme.darkInkHex, amount: Double(step) / Double(shadeSteps))
+            if TranscriberContrast.ratio(TranscriberTheme.textPrimaryHex, candidate) >= 4.6 { return candidate }
         }
-        return 0x000000
+        return TranscriberTheme.darkInkHex
     }
 
     static func values(fill: Int) -> Values {
-        let white = 0xFFFFFF
+        let white = TranscriberTheme.textPrimaryHex
         let ink = TranscriberTheme.onAccentHex
         let onFill = TranscriberContrast.ratio(white, fill) >= TranscriberContrast.ratio(ink, fill) ? white : ink
         // Darken under white labels; lighten under dark ones, except near-white fills.
@@ -107,7 +107,7 @@ struct TranscriberAccentPalette {
 
     private static func accentText(for fill: Int) -> Int {
         let backgrounds = textBackgrounds(fill: fill)
-        let target = 0xFFFFFF
+        let target = TranscriberTheme.textPrimaryHex
         for step in 0...shadeSteps {
             let candidate = TranscriberContrast.mix(fill, toward: target, amount: Double(step) / Double(shadeSteps))
             if backgrounds.allSatisfy({ TranscriberContrast.ratio(candidate, $0) >= derivationTarget }) {

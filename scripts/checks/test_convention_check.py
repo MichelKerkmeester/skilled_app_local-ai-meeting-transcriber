@@ -27,7 +27,6 @@ EXCLUSION_ENTRIES = [
     "native/sources/transcriber-llm/",
     "native/sources/gemma-audio-evaluation/",
     "native/sources/native-app/design-system/atoms/phosphor-icon.swift",
-    "design-system/components/phosphor-icon/phosphor-icon.swift",
     "native/sources/native-app/whisper-preview-segment-seeker.swift",
 ]
 

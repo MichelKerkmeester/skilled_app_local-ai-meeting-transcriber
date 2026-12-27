@@ -106,7 +106,7 @@ private struct ICloudLinkedDeviceRow: View {
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         .overlay {
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                .strokeBorder(TranscriberStatusTone.success.border, lineWidth: 1)
+                .strokeBorder(TranscriberStatusTone.success.border, lineWidth: TranscriberTheme.hairline)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(device.platformLabel) \(device.name), linked")
@@ -482,7 +482,7 @@ struct SettingsView: View {
                 meetingsJumpControl
             }
         }
-        .zIndex(1)
+        .zIndex(TranscriberLayer.raised.zIndex)
     }
 
     private var settingsForm: some View {
@@ -1770,7 +1770,7 @@ struct SettingsView: View {
                 .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                 .overlay(
                     RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                        .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                        .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                 )
 
             HStack {
@@ -2328,7 +2328,7 @@ struct SettingsView: View {
             }
         }
         .padding(TranscriberTheme.spacing12)
-        .background(TranscriberTheme.surfacePrimary.opacity(0.4))
+        .background(TranscriberTheme.surfacePrimary.opacity(TranscriberTheme.opacityMedium))
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
     }
 
@@ -2367,7 +2367,7 @@ struct SettingsView: View {
                         .frame(minWidth: SettingsViewMetrics.keycapSide, minHeight: SettingsViewMetrics.keycapSide)
                         .background(TranscriberTheme.surfacePrimary)
                         .clipShape(RoundedRectangle(cornerRadius: SettingsViewMetrics.keycapCorner))
-                        .overlay(RoundedRectangle(cornerRadius: SettingsViewMetrics.keycapCorner).strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: SettingsViewMetrics.keycapCorner).strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline))
                 }
             }
             Text(action)
@@ -2431,12 +2431,12 @@ struct SettingsView: View {
             Spacer(minLength: 0)
         }
         .padding(TranscriberTheme.spacing12)
-        .background(TranscriberTheme.surfacePrimary.opacity(0.4))
+        .background(TranscriberTheme.surfacePrimary.opacity(TranscriberTheme.opacityMedium))
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         .overlay(
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
                 // The dash pattern belongs to the unscaled hairline stroke, so it stays fixed too.
-                .strokeBorder(TranscriberTheme.surfaceBorder, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                .strokeBorder(TranscriberTheme.surfaceBorder, style: StrokeStyle(lineWidth: TranscriberTheme.hairline, dash: [4, 3]))
         )
     }
 
@@ -2464,7 +2464,7 @@ struct SettingsView: View {
         .frame(height: TranscriberTheme.largeControlHeight)
         .background(TranscriberTheme.surfacePrimary)
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-        .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall).strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall).strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline))
     }
 
     private func cotypistRecommendedAppButton(_ bundleID: String) -> some View {
@@ -3257,8 +3257,8 @@ struct SettingsView: View {
                     .overlay(
                         RoundedRectangle(cornerRadius: SettingsViewMetrics.menuBarIconCorner)
                             .strokeBorder(
-                                isSelected ? TranscriberTheme.accentText.opacity(0.6) : TranscriberTheme.surfaceBorder,
-                                lineWidth: 1
+                                isSelected ? TranscriberTheme.accentText.opacity(TranscriberTheme.opacityStrong) : TranscriberTheme.surfaceBorder,
+                                lineWidth: TranscriberTheme.hairline
                             )
                     )
                 }
@@ -3354,7 +3354,7 @@ struct SettingsView: View {
                     .foregroundStyle(TranscriberTheme.successText)
                 Spacer(minLength: TranscriberTheme.spacing8)
                 TranscriberTextButton("Sign out") { controller.signOutChatGPT() }
-                    .padding(.trailing, rem(-8))
+                    .padding(.trailing, -TranscriberTheme.spacing8)
                     .help("Sign out of ChatGPT")
             }
             .frame(minHeight: TranscriberTheme.controlHeight)
@@ -3965,7 +3965,7 @@ struct SettingsView: View {
             .overlay {
                 if isMuted {
                     RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                        .strokeBorder(TranscriberTheme.accent.opacity(0.35), lineWidth: 1)
+                        .strokeBorder(TranscriberTheme.accent.opacity(0.35), lineWidth: TranscriberTheme.hairline)
                 }
             }
         }
@@ -4156,7 +4156,7 @@ struct SettingsView: View {
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             .overlay(
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
             )
             .help(appState.config.autoExportMarkdownFolderPath.isEmpty ? "No destination folder selected" : appState.config.autoExportMarkdownFolderPath)
 
@@ -4212,7 +4212,7 @@ struct SettingsView: View {
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             .overlay(
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
             )
             .frame(maxWidth: .infinity)
             .help(appState.config.meetingHookPath.isEmpty ? "No hook script selected" : appState.config.meetingHookPath)
@@ -4442,7 +4442,7 @@ struct PastableSecureField: NSViewRepresentable {
 
     func makeNSView(context: Context) -> EditableNSSecureTextField {
         let field = EditableNSSecureTextField()
-        field.font = AppFonts.font(size: TranscriberTheme.textSize(13, factor: zoom))
+        field.font = TranscriberTheme.nativeFont(size: TranscriberStep.text13, scale: zoom)
         field.setPlaceholder(placeholder)
         context.coordinator.appliedZoom = zoom
         field.isBordered = drawsBezel
@@ -4459,7 +4459,7 @@ struct PastableSecureField: NSViewRepresentable {
 
     func updateNSView(_ nsView: EditableNSSecureTextField, context: Context) {
         if context.coordinator.appliedZoom != zoom {
-            nsView.font = AppFonts.font(size: TranscriberTheme.textSize(13, factor: zoom))
+            nsView.font = TranscriberTheme.nativeFont(size: TranscriberStep.text13, scale: zoom)
             nsView.setPlaceholder(placeholder)
             context.coordinator.appliedZoom = zoom
         }
@@ -4542,7 +4542,7 @@ struct PastableTextField: NSViewRepresentable {
 
     func makeNSView(context: Context) -> EditableNSTextField {
         let field = EditableNSTextField()
-        field.font = AppFonts.font(size: TranscriberTheme.textSize(13, factor: zoom))
+        field.font = TranscriberTheme.nativeFont(size: TranscriberStep.text13, scale: zoom)
         field.setPlaceholder(placeholder)
         context.coordinator.appliedZoom = zoom
         field.isBordered = drawsBezel
@@ -4561,7 +4561,7 @@ struct PastableTextField: NSViewRepresentable {
 
     func updateNSView(_ nsView: EditableNSTextField, context: Context) {
         if context.coordinator.appliedZoom != zoom {
-            nsView.font = AppFonts.font(size: TranscriberTheme.textSize(13, factor: zoom))
+            nsView.font = TranscriberTheme.nativeFont(size: TranscriberStep.text13, scale: zoom)
             nsView.setPlaceholder(placeholder)
             context.coordinator.appliedZoom = zoom
         }
@@ -4713,32 +4713,32 @@ private extension NSColor {
 /// Unzoomed point sizes and local lengths for the settings controls, previews and field insets.
 /// The theme applies the window zoom when it builds a font or reads a length.
 private enum SettingsViewMetrics {
-    static let codeSampleSize: CGFloat = 12
+    static let codeSampleSize: CGFloat = TranscriberStep.text12
 
     static var linkedDeviceLineSpacing: CGFloat { rem(1) }
-    static var promptPreviewInset: CGFloat { rem(10) }
-    static var headerListVerticalInset: CGFloat { rem(2) }
-    static var keycapGroupSpacing: CGFloat { rem(3) }
+    static var promptPreviewInset: CGFloat { rem(TranscriberStep.space10) }
+    static var headerListVerticalInset: CGFloat { rem(TranscriberStep.space2) }
+    static var keycapGroupSpacing: CGFloat { rem(TranscriberStep.space3) }
     static var keycapCorner: CGFloat { rem(5) }
     static var emptyStateTextSpacing: CGFloat { rem(2) }
-    static var quietAppChipLeadingInset: CGFloat { rem(10) }
-    static var recommendedAppButtonSpacing: CGFloat { rem(5) }
-    static var addAppTriggerHorizontalInset: CGFloat { rem(10) }
+    static var quietAppChipLeadingInset: CGFloat { rem(TranscriberStep.space10) }
+    static var recommendedAppButtonSpacing: CGFloat { rem(TranscriberStep.space5) }
+    static var addAppTriggerHorizontalInset: CGFloat { rem(TranscriberStep.space10) }
     static var menuBarIconCorner: CGFloat { rem(5) }
-    static var accountControlSpacing: CGFloat { rem(5) }
-    static var signInButtonSpacing: CGFloat { rem(5) }
-    static var signedInRowSpacing: CGFloat { rem(10) }
-    static var buttonHorizontalInset: CGFloat { rem(10) }
-    static var mutedAppsSectionSpacing: CGFloat { rem(10) }
-    static var calendarSourceTitleSpacing: CGFloat { rem(2) }
-    static var pathFieldHorizontalInset: CGFloat { rem(10) }
+    static var accountControlSpacing: CGFloat { rem(TranscriberStep.space5) }
+    static var signInButtonSpacing: CGFloat { rem(TranscriberStep.space5) }
+    static var signedInRowSpacing: CGFloat { rem(TranscriberStep.space10) }
+    static var buttonHorizontalInset: CGFloat { rem(TranscriberStep.space10) }
+    static var mutedAppsSectionSpacing: CGFloat { rem(TranscriberStep.space10) }
+    static var calendarSourceTitleSpacing: CGFloat { rem(TranscriberStep.space2) }
+    static var pathFieldHorizontalInset: CGFloat { rem(TranscriberStep.space10) }
     static var linkedDeviceTile: CGFloat { rem(30) }
     static var statusDot: CGFloat { rem(6) }
     static var keycapSide: CGFloat { rem(20) }
     static var quietAppColumn: CGFloat { rem(168) }
     static var disclosureRule: CGFloat { rem(2) }
     static var mutedCheckColumn: CGFloat { rem(16) }
-    static var mutedIconColumn: CGFloat { rem(14) }
+    static var mutedIconColumn: CGFloat { rem(TranscriberStep.glyph14) }
     static var calendarColumn: CGFloat { rem(160) }
     static var integerFieldWidth: CGFloat { rem(72) }
     static var integerUnitWidth: CGFloat { rem(58) }

@@ -1092,7 +1092,7 @@ extension MeetingTemplatesPageTests {
             await probe.settle(12)
             let nameMenu = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
             #expect(RenderedAccessibilityNode.all(nameMenu)
-                .contains { $0.hint?.contains("Default") == true })
+                .contains { $0.help?.contains("Default") == true })
             TranscriberMenuPanelHost.shared.close(notify: false)
             await probe.settle(12)
             #expect(try #require(probe.node(label: "Example meeting, Planning session")).press())
@@ -2060,7 +2060,7 @@ extension MeetingTemplatesPageTests {
         let menu = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
         let menuNodes = RenderedAccessibilityNode.all(menu)
         #expect(menuNodes.contains { $0.label == SampleLibrary.structuredTemplate.name })
-        #expect(menuNodes.contains { $0.hint?.contains("Default") == true })
+        #expect(menuNodes.contains { $0.help?.contains("Default") == true })
         TranscriberMenuPanelHost.shared.close(notify: false)
         let actions = try #require(probe.nodes.first {
             $0.label?.hasPrefix("Actions") == true && $0.role == NSAccessibility.Role.button.rawValue
@@ -3302,6 +3302,75 @@ extension MeetingTemplatesPageTests {
         #expect(keeper.kept == nil)
         #expect(!FileManager.default.fileExists(
             atPath: templatesKeeperFile(beside: library.controller.dictationStore.resolvedDatabaseURL).path))
+    }
+
+    @Test("both faces draw the boundary rule inside the width the fit names")
+    @MainActor
+    func boundaryRulesStandInBothFaces() async throws {
+        for mode in [TemplateBlocksMode.blocks, TemplateBlocksMode.text] {
+            let library = templateLibrary()
+            defer { try? FileManager.default.removeItem(at: library.support) }
+            var state = TemplatesPageRenderState(
+                selection: SampleLibrary.structuredTemplateID,
+                draft: MeetingTemplatesPageLogic.Draft(template: SampleLibrary.structuredTemplate))
+            state.blocksMode = mode
+            let probe = RenderedViewProbe(
+                TemplatesPage(appState: library.controller.appState, controller: library.controller)
+                    .environment(\.templatesPageRenderState, state),
+                width: 1225, height: 900)
+            defer { probe.close() }
+            await probe.settle(16)
+            let view = try #require(probe.window.contentView)
+            view.displayIfNeeded()
+            let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+            view.cacheDisplay(in: view.bounds, to: bitmap)
+            let scale = CGFloat(bitmap.pixelsWide) / view.bounds.width
+            func colour(_ pointX: CGFloat, _ pointY: CGFloat) -> NSColor? {
+                bitmap.colorAt(x: Int(pointX * scale), y: Int(pointY * scale))?.usingColorSpace(.sRGB)
+            }
+            // The rule reads against the panels either side of it, so the window's own
+            // colour handling cannot hide a drawn rule behind its shifted values.
+            func isRule(_ pointX: CGFloat, _ pointY: CGFloat) -> Bool {
+                guard let centre = colour(pointX, pointY),
+                      let before = colour(pointX - 3, pointY),
+                      let after = colour(pointX + 3, pointY) else { return false }
+                func standsOff(_ other: NSColor) -> Bool {
+                    abs(centre.redComponent - other.redComponent)
+                        + abs(centre.greenComponent - other.greenComponent)
+                        + abs(centre.blueComponent - other.blueComponent) > 30.0 / 255
+                }
+                return standsOff(before) && standsOff(after)
+            }
+            func ruleShare(boundary: CGFloat) -> Double {
+                var hits = 0
+                var rows = 0
+                for pointY in stride(from: 4.0, through: view.bounds.height - 4, by: 3.0) {
+                    rows += 1
+                    // The edge frame the accessibility tree reports can stand a point
+                    // from the drawn rule, so the rule is read in the columns through
+                    // the boundary and one point either side of its middle.
+                    let columns = [boundary - 1.5, boundary - 0.5, boundary + 0.5]
+                    if columns.contains(where: { isRule($0, pointY) }) { hits += 1 }
+                }
+                return rows > 0 ? Double(hits) / Double(rows) : 0
+            }
+            func boundary(_ label: String) throws -> CGFloat {
+                let node = try #require(probe.nodes.first { $0.label == label },
+                                        "the \(label) edge stands in \(mode.title) mode")
+                return node.frame.midX - probe.window.frame.minX
+            }
+            // The rule runs the full height inside the panel before the boundary.
+            if mode == .blocks {
+                let blocksBoundary = try boundary("Blocks panel width")
+                let blocksShare = ruleShare(boundary: blocksBoundary)
+                #expect(blocksShare > 0.75,
+                        "the blocks rule share \(blocksShare) stands at \(blocksBoundary) in blocks mode")
+            }
+            let exampleBoundary = try boundary("Example panel width")
+            let exampleShare = ruleShare(boundary: exampleBoundary)
+            #expect(exampleShare > 0.75,
+                    "the example rule share \(exampleShare) stands at \(exampleBoundary) in \(mode.title) mode")
+        }
     }
 
     @MainActor

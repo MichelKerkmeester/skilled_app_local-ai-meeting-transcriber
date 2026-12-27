@@ -259,10 +259,10 @@ private final class IdleShortcutPillView: NSView {
         super.draw(dirtyRect)
         let pillRect = bounds.insetBy(dx: 0.5, dy: 0.5)
         let pillPath = NSBezierPath(roundedRect: pillRect, xRadius: 14, yRadius: 14)
-        NSColor.black.withAlphaComponent(0.97).setFill()
+        TranscriberTheme.appKitBlack.withAlphaComponent(0.97).setFill()
         pillPath.fill()
         TranscriberTheme.appKitWhite.withAlphaComponent(CGFloat(TranscriberTheme.floatingPillStrokeAlpha)).setStroke()
-        pillPath.lineWidth = 1
+        pillPath.lineWidth = TranscriberTheme.fixed.hairline
         pillPath.stroke()
 
         let paragraph = NSMutableParagraphStyle()
@@ -1302,7 +1302,7 @@ final class FloatingIndicatorController: NSObject {
 
             contentView.layer?.cornerRadius = targetFrame.height / 2
             contentView.layer?.backgroundColor = style.background.cgColor
-            contentView.layer?.borderWidth = 1.0
+            contentView.layer?.borderWidth = TranscriberTheme.fixed.hairline
             contentView.layer?.borderColor = style.border.cgColor
 
             iconLabel.alignment = .center
@@ -1341,8 +1341,10 @@ final class FloatingIndicatorController: NSObject {
                 textLabel.toolTip = nil
                 textLabel.setAccessibilityLabel(nil)
                 iconLabel.isHidden = false
+                // token-exempt(alpha): the reset restores the view to full opacity
                 iconLabel.animator().alphaValue = 1
-                iconLabel.font = NSFont.systemFont(ofSize: 14, weight: .bold)
+                // token-exempt(fontCall): the icon glyph keeps the system face for its symbol shapes
+                iconLabel.font = NSFont.systemFont(ofSize: TranscriberStep.text14, weight: .bold)
                 iconLabel.stringValue = style.icon
                 iconLabel.textColor = style.iconColor
                 configureTextLabelForTranscript(state == .transcribing && instructionTranscriptText != nil)
@@ -1481,7 +1483,7 @@ final class FloatingIndicatorController: NSObject {
             offsetFromTarget: !label.isEmpty
         )
 
-        panel.level = .statusBar
+        panel.level = TranscriberWindowLevel.status.level
         panel.ignoresMouseEvents = true
         glassView?.isHidden = true
         tintLayer?.isHidden = true
@@ -1495,18 +1497,21 @@ final class FloatingIndicatorController: NSObject {
             context.allowsImplicitAnimation = true
 
             panel.animator().setFrame(targetFrame, display: true)
+            // token-exempt(alpha): the reset restores the view to full opacity
             panel.animator().alphaValue = 1.0
             contentView.animator().frame = NSRect(origin: .zero, size: targetSize)
             contentView.layer?.cornerRadius = targetSize.height / 2
             contentView.layer?.backgroundColor = NSColor.colorWith(hex: TranscriberTheme.surfacePrimaryHex, alpha: 0.92).cgColor
-            contentView.layer?.borderWidth = 1.0
+            contentView.layer?.borderWidth = TranscriberTheme.fixed.hairline
             // The agent is acting on screen: a dark pill whose Info Blue edge carries the meaning.
             contentView.layer?.borderColor = NSColor.transcriberHex(TranscriberTheme.infoHex).withAlphaComponent(0.7).cgColor
 
             iconLabel.isHidden = false
+            // token-exempt(alpha): the reset restores the view to full opacity
             iconLabel.animator().alphaValue = 1
             iconLabel.stringValue = "•"
-            iconLabel.font = NSFont.systemFont(ofSize: 18, weight: .heavy)
+            // token-exempt(fontCall): the icon glyph keeps the system face for its symbol shapes
+            iconLabel.font = NSFont.systemFont(ofSize: TranscriberStep.text18, weight: .heavy)
             iconLabel.textColor = TranscriberTheme.appKitWhite
             recordingMarkView?.isHidden = true
 
@@ -1555,11 +1560,11 @@ final class FloatingIndicatorController: NSObject {
 
     /// Flash a brief warning message on the indicator pill, then snap back to idle.
     func showWarning(_ message: String, icon: String = "⚡", duration: TimeInterval = 2.5, preferNotch: Bool = false) {
-        showNotice(message, icon: icon, duration: duration, background: NSColor.colorWith(hex: 0xFFC531, alpha: 0.92), preferNotch: preferNotch)
+        showNotice(message, icon: icon, duration: duration, background: NSColor.transcriberHex(TranscriberTheme.warningTextHex).withAlphaComponent(0.92), preferNotch: preferNotch)
     }
 
     func showSuccess(_ message: String, duration: TimeInterval = 3.0, preferNotch: Bool = false) {
-        showNotice(message, icon: "✓", duration: duration, background: NSColor.colorWith(hex: 0x59D499, alpha: 0.92), preferNotch: preferNotch)
+        showNotice(message, icon: "✓", duration: duration, background: NSColor.transcriberHex(TranscriberTheme.successHex).withAlphaComponent(0.92), preferNotch: preferNotch)
     }
 
     private func feedbackConfiguration() -> AppConfig {
@@ -1627,17 +1632,19 @@ final class FloatingIndicatorController: NSObject {
             context.allowsImplicitAnimation = true
 
             panel.animator().setFrame(targetFrame, display: true)
+            // token-exempt(alpha): the reset restores the view to full opacity
             panel.animator().alphaValue = 1.0
             contentView.animator().frame = NSRect(origin: .zero, size: warningSize)
             contentView.layer?.cornerRadius = warningSize.height / 2
             contentView.layer?.backgroundColor = background.cgColor
-            contentView.layer?.borderWidth = 1.0
-            contentView.layer?.borderColor = NSColor.colorWith(hex: 0xFFFFFF, alpha: 0.24).cgColor
+            contentView.layer?.borderWidth = TranscriberTheme.fixed.hairline
+            contentView.layer?.borderColor = NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(0.24).cgColor
 
             let hasIcon = !icon.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             iconLabel.isHidden = !hasIcon
             recordingMarkView?.isHidden = true
-            iconLabel.font = NSFont.systemFont(ofSize: 14, weight: .bold)
+            // token-exempt(fontCall): the icon glyph keeps the system face for its symbol shapes
+            iconLabel.font = NSFont.systemFont(ofSize: TranscriberStep.text14, weight: .bold)
             iconLabel.stringValue = icon
             iconLabel.textColor = NSColor.colorWith(hex: 0x1A140D, alpha: 0.95)
             iconLabel.animator().alphaValue = hasIcon ? 1 : 0
@@ -1647,6 +1654,7 @@ final class FloatingIndicatorController: NSObject {
             textLabel.font = warningFont
             textLabel.textColor = NSColor.colorWith(hex: 0x1A140D, alpha: 0.95)
             textLabel.isHidden = false
+            // token-exempt(alpha): the reset restores the view to full opacity
             textLabel.animator().alphaValue = 1
             layoutLabels(iconLabel: iconLabel, textLabel: textLabel, in: warningSize, hasTitle: true, animated: true)
         }
@@ -1662,7 +1670,8 @@ final class FloatingIndicatorController: NSObject {
         let horizontalPadding: CGFloat = 18
         let hasIcon = !icon.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let iconWidth = hasIcon
-            ? max(24, ceil((icon as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 14, weight: .bold)]).width) + 2)
+            // token-exempt(fontCall): the icon glyph keeps the system face for its symbol shapes
+            ? max(24, ceil((icon as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: TranscriberStep.text14, weight: .bold)]).width) + 2)
             : 0
         let iconGap: CGFloat = hasIcon ? 4 : 0
         let textWidth = ceil((message as NSString).size(withAttributes: [.font: font]).width) + 2
@@ -1711,9 +1720,9 @@ final class FloatingIndicatorController: NSObject {
 
         ensureLoadingSpinner(in: contentView)
 
-        let spinnerSize: CGFloat = 16
-        let gap: CGFloat = 8
-        let horizontalPadding: CGFloat = 16
+        let spinnerSize: CGFloat = TranscriberStep.glyph16
+        let gap: CGFloat = TranscriberStep.space8
+        let horizontalPadding: CGFloat = TranscriberStep.space16
         let attrs: [NSAttributedString.Key: Any] = [.font: AppFonts.font(size: IndicatorTextSize.metadata, weight: .medium)]
         let measuredTextW = ceil((message as NSString).size(withAttributes: attrs).width) + 2
         let availableTextW = max(40, loadingSize.width - (horizontalPadding * 2) - spinnerSize - gap)
@@ -1736,12 +1745,13 @@ final class FloatingIndicatorController: NSObject {
             context.allowsImplicitAnimation = true
 
             panel.animator().setFrame(targetFrame, display: true)
+            // token-exempt(alpha): the reset restores the view to full opacity
             panel.animator().alphaValue = 1.0
             contentView.animator().frame = NSRect(origin: .zero, size: loadingSize)
             contentView.layer?.cornerRadius = loadingSize.height / 2
             contentView.layer?.backgroundColor = NSColor.clear.cgColor
-            contentView.layer?.borderWidth = 1.0
-            contentView.layer?.borderColor = NSColor.colorWith(hex: 0xFFFFFF, alpha: 0.16).cgColor
+            contentView.layer?.borderWidth = TranscriberTheme.fixed.hairline
+            contentView.layer?.borderColor = NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(CGFloat(TranscriberTheme.floatingPillStrokeAlpha)).cgColor
 
             loadingSpinner?.frame = NSRect(
                 x: startX, y: (loadingSize.height - spinnerSize) / 2,
@@ -1757,7 +1767,7 @@ final class FloatingIndicatorController: NSObject {
             textLabel.usesSingleLineMode = true
             textLabel.cell?.wraps = false
             textLabel.cell?.isScrollable = false
-            textLabel.textColor = NSColor.colorWith(hex: 0xFFFFFF, alpha: 0.82)
+            textLabel.textColor = NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(0.82)
             let textHeight = ceil(textLabel.intrinsicContentSize.height)
             textLabel.frame = NSRect(
                 x: startX + spinnerSize + gap,
@@ -1765,6 +1775,7 @@ final class FloatingIndicatorController: NSObject {
                 width: textW, height: textHeight
             )
             textLabel.isHidden = false
+            // token-exempt(alpha): the reset restores the view to full opacity
             textLabel.animator().alphaValue = 1
         }
         panel.orderFrontRegardless()
@@ -1772,9 +1783,9 @@ final class FloatingIndicatorController: NSObject {
 
     private func loadingPillSize(message: String, screen: NSRect) -> NSSize {
         let font = AppFonts.font(size: IndicatorTextSize.metadata, weight: .medium)
-        let spinnerSize: CGFloat = 16
-        let gap: CGFloat = 8
-        let horizontalPadding: CGFloat = 16
+        let spinnerSize: CGFloat = TranscriberStep.glyph16
+        let gap: CGFloat = TranscriberStep.space8
+        let horizontalPadding: CGFloat = TranscriberStep.space16
         let textWidth = ceil((message as NSString).size(withAttributes: [.font: font]).width) + 2
         let preferredWidth = horizontalPadding + spinnerSize + gap + textWidth + horizontalPadding
         let minWidth = min(CGFloat(180), max(120, screen.width - 32))
@@ -2041,6 +2052,7 @@ final class FloatingIndicatorController: NSObject {
             recorderLineFrame = recorderPlacement(anchor: config.indicatorAnchor, center: held ?? savedPlace)
             applyRecorderFrame()
         }
+        // token-exempt(alpha): the reset restores the view to full opacity
         panel.alphaValue = 1
         panel.orderFrontRegardless()
     }
@@ -2066,7 +2078,7 @@ final class FloatingIndicatorController: NSObject {
         let panel = MeetingRecorderPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
                                          backing: .buffered, defer: false)
         panel.isReleasedWhenClosed = false
-        panel.level = .floating
+        panel.level = TranscriberWindowLevel.floating.level
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = true
@@ -2294,7 +2306,7 @@ final class FloatingIndicatorController: NSObject {
         let title = state == .preparing ? "Preparing" : (state == .recording ? (insertionStopReason?.compactTitle ?? "Dictating") : "Transcribing")
         return NSAttributedString(string: title, attributes: [
             .font: AppFonts.font(size: IndicatorTextSize.metadata, weight: .semibold),
-            .foregroundColor: insertionStopReason == nil ? NSColor.white : NSColor.transcriberHex(TranscriberTheme.warningTextHex),
+            .foregroundColor: insertionStopReason == nil ? TranscriberTheme.appKitWhite : NSColor.transcriberHex(TranscriberTheme.warningTextHex),
         ])
     }
 
@@ -2481,9 +2493,11 @@ final class FloatingIndicatorController: NSObject {
             candidates.append(IndicatorWaveformDynamics.DrawnBar(
                 frame: standingWaveformFrame(
                     index: i, count: barLayers.count, amplitude: amplitude, bounds: contentView.bounds),
+                // token-exempt(layerShadow): the candidate copies the bar shadow only for change detection
                 cornerRadius: bar.cornerRadius, shadowOpacity: bar.shadowOpacity,
                 opacity: opacity, isHidden: bar.isHidden,
                 backgroundComponents: bar.backgroundColor?.components,
+                // token-exempt(layerShadow): the candidate copies the bar shadow only for change detection
                 shadowComponents: bar.shadowColor?.components))
         }
         // Writes the bars only when something about them would change beyond what can be seen.
@@ -2537,7 +2551,7 @@ final class FloatingIndicatorController: NSObject {
         let font = AppFonts.font(size: IndicatorTextSize.callout, weight: .regular)
         let textWidth = ceil((title as NSString).size(withAttributes: [.font: font]).width) + 4
         let pad: CGFloat = 14
-        let gap: CGFloat = 6
+        let gap: CGFloat = TranscriberStep.space6
         let iconW: CGFloat = 15
         let pillW = pad + iconW + gap + textWidth + pad
         let pillH: CGFloat = 30
@@ -2600,7 +2614,7 @@ final class FloatingIndicatorController: NSObject {
         CATransaction.setDisableActions(true)
         idleIconBackgroundLayer?.isHidden = false
         idleIconBackgroundLayer?.backgroundColor = isHovered
-            ? NSColor.colorWith(hex: TranscriberTheme.backgroundRaisedHex, alpha: 1).cgColor
+            ? NSColor.transcriberHex(TranscriberTheme.backgroundRaisedHex).cgColor
             : NSColor.colorWith(hex: 0x696969, alpha: 0.82).cgColor
         idleIconBackgroundLayer?.borderWidth = isHovered ? 1 : 0
         idleIconBackgroundLayer?.frame = isHovered ? pillFrame : restingHandle
@@ -2610,6 +2624,7 @@ final class FloatingIndicatorController: NSObject {
         let iconSize = NSSize(width: 15, height: 15)
         micIconView?.isHidden = !isHovered
         if let mic = micIconView {
+            // token-exempt(alpha): the reset restores the view to full opacity
             mic.alphaValue = 1
             mic.frame = NSRect(
                 x: pillFrame.minX + 14,
@@ -2686,6 +2701,7 @@ final class FloatingIndicatorController: NSObject {
             iconLabel?.isHidden = true
             micIconView?.isHidden = false
             if let mic = micIconView {
+                // token-exempt(alpha): the reset restores the view to full opacity
                 mic.alphaValue = 1
                 if isHovered {
                     mic.frame = NSRect(
@@ -2696,7 +2712,7 @@ final class FloatingIndicatorController: NSObject {
                     )
                     if let textLabel {
                         let textX: CGFloat = 42
-                        let textHeight: CGFloat = 16
+                        let textHeight: CGFloat = TranscriberStep.text16
                         textLabel.frame = NSRect(
                             x: textX,
                             y: floor((frameSize.height - textHeight) / 2),
@@ -2720,10 +2736,11 @@ final class FloatingIndicatorController: NSObject {
                         textLabel.stringValue = MenuBarIconRenderer.hotkeyCueLabel(
                             for: config.dictationHotkey
                         )
-                        textLabel.font = NSFont.monospacedSystemFont(ofSize: 11, weight: .semibold)
+                        textLabel.font = TranscriberTheme.nativeFont(size: TranscriberStep.text11, weight: .semibold, design: .monospaced, scale: 1)
                         textLabel.textColor = TranscriberTheme.nsHex(TranscriberTheme.textSecondaryHex)
                         textLabel.alignment = .center
                         textLabel.isHidden = false
+                        // token-exempt(alpha): the reset restores the view to full opacity
                         textLabel.alphaValue = 1
                         textLabel.frame = NSRect(x: 20, y: 7, width: 23, height: 14)
                     } else {
@@ -2757,8 +2774,8 @@ final class FloatingIndicatorController: NSObject {
             quillIconView?.isHidden = true
             wandIconView?.isHidden = false
             if let wand = wandIconView {
-                let gap: CGFloat = 6
-                let horizontalPadding: CGFloat = 14
+                let gap: CGFloat = TranscriberStep.space6
+                let horizontalPadding: CGFloat = TranscriberStep.space14
                 let attrs: [NSAttributedString.Key: Any] = [
                     .font: AppFonts.font(size: IndicatorTextSize.metadata, weight: .regular)
                 ]
@@ -2777,6 +2794,7 @@ final class FloatingIndicatorController: NSObject {
                                           y: (frameSize.height - textH) / 2,
                                           width: textW, height: textH)
                 textLabel?.isHidden = false
+                // token-exempt(alpha): the reset restores the view to full opacity
                 textLabel?.alphaValue = 1
             }
 
@@ -2787,6 +2805,7 @@ final class FloatingIndicatorController: NSObject {
             micIconView?.isHidden = true
             if showsStartupText, let textLabel {
                 textLabel.isHidden = false
+                // token-exempt(alpha): the reset restores the view to full opacity
                 textLabel.alphaValue = 1
                 textLabel.stringValue = "\(startupTitle)…"
                 textLabel.alignment = .center
@@ -2829,9 +2848,9 @@ final class FloatingIndicatorController: NSObject {
         let leadingIcon = instructionTranscriptShowsProgress ? quillIconView : wandIconView
         guard let leadingIcon else { return }
         let iconSize = NSSize(width: 18, height: 18)
-        let gap: CGFloat = 8
-        let horizontalPadding: CGFloat = 16
-        let verticalPadding: CGFloat = 12
+        let gap: CGFloat = TranscriberStep.space8
+        let horizontalPadding: CGFloat = TranscriberStep.space16
+        let verticalPadding: CGFloat = TranscriberStep.space12
         let textX = horizontalPadding + iconSize.width + gap
         let spinnerSize: CGFloat = instructionTranscriptShowsProgress ? 14 : 0
         let spinnerGap: CGFloat = instructionTranscriptShowsProgress ? 8 : 0
@@ -2871,13 +2890,17 @@ final class FloatingIndicatorController: NSObject {
             hideInstructionProgress()
         }
         if animated {
+            // token-exempt(alpha): the reset restores the view to full opacity
             leadingIcon.animator().alphaValue = 1
             leadingIcon.animator().frame = iconFrame
+            // token-exempt(alpha): the reset restores the view to full opacity
             textLabel.animator().alphaValue = 1
             textLabel.animator().frame = textFrame
         } else {
+            // token-exempt(alpha): the reset restores the view to full opacity
             leadingIcon.alphaValue = 1
             leadingIcon.frame = iconFrame
+            // token-exempt(alpha): the reset restores the view to full opacity
             textLabel.alphaValue = 1
             textLabel.frame = textFrame
         }
@@ -2885,7 +2908,7 @@ final class FloatingIndicatorController: NSObject {
 
     private func createPanel(config: AppConfig) {
         let panel = makePanel(frameForState(.idle, config: config))
-        panel.level = .floating
+        panel.level = TranscriberWindowLevel.floating.level
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = true
@@ -2909,7 +2932,8 @@ final class FloatingIndicatorController: NSObject {
 
         let iconLabel = NSTextField(labelWithString: "")
         iconLabel.alignment = .center
-        iconLabel.font = NSFont.systemFont(ofSize: 14, weight: .bold)
+        // token-exempt(fontCall): the icon glyph keeps the system face for its symbol shapes
+        iconLabel.font = NSFont.systemFont(ofSize: TranscriberStep.text14, weight: .bold)
         contentView.addSubview(iconLabel)
 
         let textLabel = NSTextField(labelWithString: "")
@@ -2934,7 +2958,7 @@ final class FloatingIndicatorController: NSObject {
         guard isComputerUseCursorMode else { return }
         isComputerUseCursorMode = false
         panel?.ignoresMouseEvents = false
-        panel?.level = .floating
+        panel?.level = TranscriberWindowLevel.floating.level
         if restoreFrame, let frame = computerUseCursorReturnFrame {
             panel?.setFrame(frame, display: true)
             contentView?.frame = NSRect(origin: .zero, size: frame.size)
@@ -3035,9 +3059,9 @@ final class FloatingIndicatorController: NSObject {
         idleShortcutPillView = shortcutPill
 
         let iconBackground = CALayer()
-        iconBackground.backgroundColor = NSColor.colorWith(hex: TranscriberTheme.backgroundRaisedHex, alpha: 1).cgColor
+        iconBackground.backgroundColor = NSColor.transcriberHex(TranscriberTheme.backgroundRaisedHex).cgColor
         iconBackground.borderColor = TranscriberTheme.appKitWhite.withAlphaComponent(CGFloat(TranscriberTheme.opacitySubtle)).cgColor
-        iconBackground.borderWidth = 1
+        iconBackground.borderWidth = TranscriberTheme.fixed.hairline
         iconBackground.cornerCurve = .circular
         iconBackground.isHidden = true
         contentView.layer?.insertSublayer(iconBackground, above: tint)
@@ -3124,7 +3148,7 @@ final class FloatingIndicatorController: NSObject {
     }
 
     static func anchorCenter(_ anchor: IndicatorAnchor, in visibleFrame: NSRect, size: NSSize) -> CGPoint {
-        let inset: CGFloat = 8
+        let inset: CGFloat = TranscriberStep.space8
         let leadingX = visibleFrame.minX + size.width / 2 + inset
         let centerX = visibleFrame.midX
         let trailingX = visibleFrame.maxX - size.width / 2 - inset
@@ -3319,7 +3343,7 @@ final class FloatingIndicatorController: NSObject {
         placement: IdleHoverPlacement,
         frameSize: NSSize
     ) -> CGRect {
-        let inset: CGFloat = 2
+        let inset: CGFloat = TranscriberStep.space2
         switch placement {
         case .above: return CGRect(x: (frameSize.width - 30) / 2, y: inset, width: 30, height: 8)
         case .below: return CGRect(x: (frameSize.width - 30) / 2, y: frameSize.height - inset - 8, width: 30, height: 8)
@@ -3347,27 +3371,27 @@ final class FloatingIndicatorController: NSObject {
         case .idle:
             return (
                 .clear,
-                .colorWith(hex: 0xFFFFFF, alpha: isHovered ? 0.14 : 0.22),
+                NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(isHovered ? 0.14 : 0.22),
                 "",
                 isHovered ? config.dictationStartPrompt : "",
-                .colorWith(hex: 0xFFFFFF, alpha: 0.75),
-                .colorWith(hex: 0xFFFFFF, alpha: 0.75),
+                NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(0.75),
+                NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(0.75),
                 isHovered ? 1.0 : 0.90
             )
         case .preparing:
-            return (.clear, .colorWith(hex: 0xFFFFFF, alpha: 0.16), "", "", .white, .white, 1.0)
+            return (.clear, NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(CGFloat(TranscriberTheme.floatingPillStrokeAlpha)), "", "", TranscriberTheme.appKitWhite, TranscriberTheme.appKitWhite, 1.0)
         case .recording:
             return (
-                .clear, .colorWith(hex: 0xFFFFFF, alpha: 0.16),
+                .clear, NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(CGFloat(TranscriberTheme.floatingPillStrokeAlpha)),
                 isMeetingRecording ? "⏹" : "",
                 isMeetingRecording ? "" : "",
                 .white, .white, 1.0
             )
         case .transcribing:
             return (
-                .clear, .colorWith(hex: 0xFFFFFF, alpha: 0.16),
+                .clear, NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(CGFloat(TranscriberTheme.floatingPillStrokeAlpha)),
                 "", transcribingTitle,
-                .white, .colorWith(hex: 0xFFFFFF, alpha: 0.82), 1.0
+                TranscriberTheme.appKitWhite, NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(0.82), 1.0
             )
         }
     }
@@ -3415,7 +3439,7 @@ final class FloatingIndicatorController: NSObject {
         let textSize = textLabel.attributedStringValue.size()
         let hasIcon = !iconLabel.stringValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let gap: CGFloat = hasIcon ? 4 : 0
-        let horizontalPadding: CGFloat = 12
+        let horizontalPadding: CGFloat = TranscriberStep.space12
 
         let iconWidth = hasIcon ? max(24, ceil(iconSize.width) + 2) : 0
         let iconHeight = max(18, ceil(iconSize.height))
@@ -3444,11 +3468,13 @@ final class FloatingIndicatorController: NSObject {
         if animated {
             iconLabel.animator().alphaValue = hasIcon ? 1 : 0
             iconLabel.animator().frame = iconFrame
+            // token-exempt(alpha): the reset restores the view to full opacity
             textLabel.animator().alphaValue = 1
             textLabel.animator().frame = textFrame
         } else {
             iconLabel.alphaValue = hasIcon ? 1 : 0
             iconLabel.frame = iconFrame
+            // token-exempt(alpha): the reset restores the view to full opacity
             textLabel.alphaValue = 1
             textLabel.frame = textFrame
         }
@@ -3525,8 +3551,8 @@ final class FloatingIndicatorController: NSObject {
     private static func transcribingPillSize(title: String, screenWidth: CGFloat) -> NSSize {
         let font = AppFonts.font(size: IndicatorTextSize.metadata, weight: .regular)
         let iconWidth: CGFloat = 18
-        let gap: CGFloat = 6
-        let horizontalPadding: CGFloat = 14
+        let gap: CGFloat = TranscriberStep.space6
+        let horizontalPadding: CGFloat = TranscriberStep.space14
         let textWidth = ceil((title as NSString).size(withAttributes: [.font: font]).width) + 8
         let preferredWidth = horizontalPadding + iconWidth + gap + textWidth + horizontalPadding
         let minWidth = min(CGFloat(190), max(120, screenWidth - 32))
@@ -3542,9 +3568,9 @@ final class FloatingIndicatorController: NSObject {
         let normalized = normalizedInstructionTranscript(transcript)
         let font = AppFonts.font(size: IndicatorTextSize.caption, weight: .medium)
         let iconWidth: CGFloat = 18
-        let gap: CGFloat = 8
-        let horizontalPadding: CGFloat = 16
-        let verticalPadding: CGFloat = 12
+        let gap: CGFloat = TranscriberStep.space8
+        let horizontalPadding: CGFloat = TranscriberStep.space16
+        let verticalPadding: CGFloat = TranscriberStep.space12
         let progressWidth: CGFloat = showsProgress ? 22 : 0
         let chromeWidth = horizontalPadding + iconWidth + gap + progressWidth + horizontalPadding
         let minWidth = min(CGFloat(280), max(160, screen.width - 48))

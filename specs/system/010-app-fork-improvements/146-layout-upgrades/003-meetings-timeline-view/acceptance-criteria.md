@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** `system/010-app-fork-improvements/146-layout-upgrades/003-meetings-timeline-view`
 **Level:** 2
-**Status:** Draft
+**Status:** In Progress
 **Date:** 2026-12-26
 <!-- /ANCHOR:metadata -->
 
@@ -59,10 +59,10 @@ _memory:
 | AC-008 | REQ-008 | Given a large invented library, When Timeline is scrolled and searched, Then steps stay within the budget | `PerformanceBudgetTests` prints `issues 0`, with the numbers before and after | Unmet | - | - |
 | AC-009 | REQ-009 | Given keyboard or VoiceOver use, When the view is walked, Then every meeting is reached in time order | Accessibility tests print `issues 0` | Unmet | - | - |
 | AC-010 | REQ-010 | Given an empty week, an empty place and old matches, When drawn, Then each says why | Layout tests print `issues 0` | Unmet | - | - |
-| AC-011 | REQ-011 | Given long names and many entries, When drawn, Then nothing overlaps | Pictures | Unmet | - | - |
+| AC-011 | REQ-011 | Given long names and many entries, When drawn, Then nothing overlaps | Pictures | Met | - | `002e4e79e` |
 | AC-012 | REQ-012 | Given Reduce Motion on, When the arrows move off screen, Then the view jumps | Motion test prints `issues 0` | Unmet | - | - |
-| AC-013 | REQ-013 | Given the picture run, When it draws, Then each state has a picture | `ScreenshotReferenceRenderTests` with `TRANSCRIBER_SCREENSHOT_RENDER=1` prints `issues 0` | Unmet | - | - |
-| AC-014 | REQ-014 | Given the documents, When the checkers run, Then they pass | All checkers of `scripts/checks/` print `violations=0` | Unmet | - | - |
+| AC-013 | REQ-013 | Given the picture run, When it draws, Then each state has a picture | `ScreenshotReferenceRenderTests` with `TRANSCRIBER_SCREENSHOT_RENDER=1` prints `issues 0` | Met | - | `002e4e79e` |
+| AC-014 | REQ-014 | Given the documents, When the checkers run, Then they pass | All checkers of `scripts/checks/` print `violations=0` | Met | - | `002e4e79e` |
 | AC-015 | REQ-015 | Given the built page and its approved drawings, When a reviewer who did not build it judges each pair, Then every difference is repaired or accepted with a reason and the operator has answered | `python3 ../scripts/drawing-check.py check 003` | Unmet | - | - |
 | AC-016 | REQ-016 | Given the finished phase, When the design system and the code skill are read, Then they describe the app as built | `F DesignSystemManifestTests`, `F DesignSystemCatalogTests` and the phase record | Unmet | - | - |
 <!-- /ANCHOR:criteria -->
@@ -74,5 +74,5 @@ _memory:
 
 **Closeable:** No
 
-Nothing is built. All criteria are open.
+The Timeline view is built, merged and drawn on this branch. The lane test suites did not run, by the code-first rule, so every criterion resting on a lane suite stays Unmet. AC-011, AC-013 and AC-014 are Met on the final picture run and checkers at `002e4e79e`. The Timeline layout suite printed 14 tests with 0 issues on that compiled build. The Timeline budget steps carry measured limits of 460, 540 and 700 million instructions. Existing joined budget failures and the drawing review, the skill text and the operator answer stay open. Pictures are in `live/003/repair-1/` and `live/003/finish-1/`.
 <!-- /ANCHOR:closure -->

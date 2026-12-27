@@ -60,6 +60,7 @@ GATE_TEST_FILTERS=(
   MeetingTemplatesGuidedStackTests
   TemplateBlockDocumentTests
   TemplateBlockEditorTests
+  TemplatePanelWidthTests
   MeetingTemplateSnapshotStoreTests
   MeetingCandidateResolverTests
   MeetingNotificationControllerTests
@@ -189,6 +190,7 @@ GATE_TEST_FILTERS=(
   LogContentTests
   ChatPageModeTests
   ChatPageLayoutTests
+  ChatBesideMeetingTests
   ChatPopoverLayoutTests
   ChatPopoverKeyTests
   ChatWindowControllerTests
@@ -267,6 +269,8 @@ GATE_TEST_FILTERS=(
   DesignSystemMoleculeTests
   DesignSystemOrganismTests
   DesignSystemCatalogTests
+  ComponentPagesTests
+  DesignSkillRouterTests
   DesignSystemConventionTests
   OnboardingFlowTests
   SetupSheetAlignmentTests
@@ -344,12 +348,18 @@ GATE_TEST_FILTERS=(
   TodayOverviewTests
   TodayBandCalendarTests
   TodayBandPageTests
+  PanelWidthTests
+  PanelWidthStorageTests
+  PanelWidthStoreReaderTests
+  PanelDividerCursorTests
+  PanelDividerAccessibilityTests
   TodayInterruptedCardTests
   TodayTimelineLayoutTests
   UpcomingMeetingsWindowTests
   MeetingsBottomEdgeTests
   MergedMeetingsBrowserTests
   MeetingsReadingLayoutTests
+  MeetingsTimelineLayoutTests
   FoldersTreeTests
   MeetingsAreaDesignTests
   FolderSummaryTests
@@ -446,6 +456,7 @@ GATE_TEST_FILTERS=(
   ModelMakerTests
   ModelsHostedRowTests
   ModelsJobsTests
+  ModelsCompareTests
   ModelScoresTests
   ModelAvailabilityReturnTests
   ModelAvailabilityFoldersTests

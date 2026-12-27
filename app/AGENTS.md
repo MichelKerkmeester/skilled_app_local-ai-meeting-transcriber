@@ -26,6 +26,7 @@ Read the local mode before changing anything under `app/` or `scripts/`. Its ref
 - Architecture and packages: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 - Database schema and persistence: [`database-schema.md`](database-schema.md).
 - Visual reference: [`design-system/README.md`](design-system/README.md) and [`design-system/styles/mapping.md`](design-system/styles/mapping.md).
+- Designer start page: [`design-system/START.md`](design-system/START.md). It names the token table, the copy file, the recipe and the component page for each design change.
 - Contributor contract: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 - App front page: [`README.md`](README.md).
 

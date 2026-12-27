@@ -228,6 +228,12 @@ struct MeetingPageMetrics {
     static let transcriptSpeakerAvatarSize: CGFloat = 20
     static let transcriptSpeakerAvatarFontSize: CGFloat = 8
     static let transcriptSpeakerNameSize: CGFloat = 12
+    /// The widest the speaker column grows for the longest shown name. A name past this width
+    /// wraps whole under the face.
+    static let transcriptSpeakerColumnMaximumWidth: CGFloat = 128
+    /// The time and speaker columns of the compact saved row on a narrow page.
+    static let transcriptCompactTimeGutterWidth: CGFloat = 48
+    static let transcriptCompactSpeakerColumnWidth: CGFloat = 104
     static let transcriptMessageSize: CGFloat = 13
     static let transcriptMessageLineSpacing: CGFloat = 4
     static let transcriptMessageLineHeight: CGFloat = 20

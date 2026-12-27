@@ -31,7 +31,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open **Settings**, choose **Meetings**, then **Summaries**, and write down the meeting summary model and the **Chat default model** line.
-2. Click **Chat** in the sidebar and click **New chat** in the window header.
+2. Click **Chat** in the sidebar. Open **Actions** in the page bar and choose **Open in window**, then click **New chat** in the window header.
 3. Write down the model on the chip on the second line of the chat header, then press Option-Command-M.
 4. Type the provider and part of another model’s name. Clear the query, highlight that model with the arrow keys and press Right.
 5. Press Left, then press Return.

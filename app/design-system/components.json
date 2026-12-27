@@ -65,9 +65,8 @@
     }
    ],
    "model": [],
-   "readme": "README.md#button",
    "html": "design-system.html#button",
-   "page": "components/button/README.md",
+   "page": "design-system/atoms/button.md",
    "gallery": "buttons"
   },
   {
@@ -91,9 +90,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#floating-glass-button",
    "html": "design-system.html#floating-glass",
-   "page": "components/floating-glass-button/README.md",
+   "page": "design-system/atoms/floating-glass-button.md",
    "gallery": "floating-glass-button"
   },
   {
@@ -107,9 +105,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#text-button",
    "html": "design-system.html#text-button",
-   "page": "components/text-button/README.md",
+   "page": "design-system/atoms/text-button.md",
    "gallery": "text-button"
   },
   {
@@ -138,9 +135,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#badge",
    "html": "design-system.html#badge",
-   "page": "components/badge/README.md",
+   "page": "design-system/atoms/badge.md",
    "gallery": "badge"
   },
   {
@@ -184,9 +180,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#icon",
    "html": "design-system.html#icon",
-   "page": "components/icon/README.md",
+   "page": "design-system/atoms/icon.md",
    "gallery": "icon"
   },
   {
@@ -200,9 +195,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#stored-icon",
    "html": "design-system.html#stored-icon",
-   "page": "components/stored-icon/README.md",
+   "page": "design-system/atoms/stored-icon.md",
    "gallery": "stored-icon"
   },
   {
@@ -237,9 +231,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#key-cap",
    "html": "design-system.html#key-cap",
-   "page": "components/key-cap/README.md",
+   "page": "design-system/atoms/key-cap.md",
    "gallery": "key-cap"
   },
   {
@@ -263,9 +256,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#shortcut-hint",
    "html": "design-system.html#shortcut-hint",
-   "page": "components/shortcut-hint/README.md",
+   "page": "design-system/atoms/shortcut-hint.md",
    "gallery": "shortcut-hint"
   },
   {
@@ -277,9 +269,8 @@
    "slots": [],
    "parts": [],
    "model": [],
-   "readme": "README.md#selection-plate",
    "html": "design-system.html#selection-plate",
-   "page": "components/selection-plate/README.md",
+   "page": "design-system/molecules/selection-plate.md",
    "gallery": "selection-plate"
   },
   {
@@ -350,9 +341,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#list-row",
    "html": "design-system.html#list-row",
-   "page": "components/list-row/README.md",
+   "page": "design-system/molecules/list-row.md",
    "gallery": "list-row"
   },
   {
@@ -366,9 +356,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#avatar",
    "html": "design-system.html#avatar",
-   "page": "components/avatar/README.md",
+   "page": "design-system/atoms/avatar.md",
    "gallery": "avatar"
   },
   {
@@ -393,9 +382,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#list-section-header",
    "html": "design-system.html#list-section-header",
-   "page": "components/section-header/README.md",
+   "page": "design-system/molecules/section-header.md",
    "gallery": "section-header"
   },
   {
@@ -410,9 +398,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#choice-chip",
    "html": "design-system.html#choice-chip",
-   "page": "components/choice-chip/README.md",
+   "page": "design-system/molecules/choice-chip.md",
    "gallery": "choice-chip"
   },
   {
@@ -427,9 +414,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#scope-chip",
    "html": "design-system.html#scope-chip",
-   "page": "components/scope-chip/README.md",
+   "page": "design-system/molecules/scope-chip.md",
    "gallery": "scope-chip"
   },
   {
@@ -511,9 +497,8 @@
     "TranscriberActionBarItem",
     "TranscriberActionBarHistory"
    ],
-   "readme": "README.md#action-bar",
    "html": "design-system.html#action-bar",
-   "page": "components/action-bar/README.md",
+   "page": "design-system/organisms/action-bar.md",
    "gallery": "action-bar"
   },
   {
@@ -531,9 +516,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#form-section-header",
    "html": "design-system.html#form-section-header",
-   "page": "components/form-section-header/README.md",
+   "page": "design-system/molecules/form-section-header.md",
    "gallery": "form-section-header"
   },
   {
@@ -557,9 +541,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#callout",
    "html": "design-system.html#callout",
-   "page": "components/callout/README.md",
+   "page": "design-system/molecules/callout.md",
    "gallery": "callout"
   },
   {
@@ -598,9 +581,8 @@
    "model": [
     "TranscriberTagGroupLogic"
    ],
-   "readme": "README.md#tag-group",
    "html": "design-system.html#tag-group",
-   "page": "components/tag-group/README.md",
+   "page": "design-system/molecules/tag-group.md",
    "gallery": "tag-group"
   },
   {
@@ -615,9 +597,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#popover-title",
    "html": "design-system.html#popover-title",
-   "page": "components/popover-title/README.md",
+   "page": "design-system/molecules/popover-title.md",
    "gallery": "popover-title"
   },
   {
@@ -678,9 +659,8 @@
    "model": [
     "TranscriberSegmentedControlLogic"
    ],
-   "readme": "README.md#segmented-control",
    "html": "design-system.html#segmented-control",
-   "page": "components/segmented-control/README.md",
+   "page": "design-system/molecules/segmented-control.md",
    "gallery": "segmented-switch"
   },
   {
@@ -712,9 +692,8 @@
    "model": [
     "TranscriberUnderlineTabsLogic"
    ],
-   "readme": "README.md#underline-tabs",
    "html": "design-system.html#underline-tabs",
-   "page": "components/underline-tabs/README.md",
+   "page": "design-system/molecules/underline-tabs.md",
    "gallery": "underline-tabs"
   },
   {
@@ -772,9 +751,8 @@
     "TranscriberToolbarTabsKeys",
     "TranscriberToolbarTabsLogic"
    ],
-   "readme": "README.md#toolbar-tabs",
    "html": "design-system.html#toolbar-tabs",
-   "page": "components/toolbar-tabs/README.md",
+   "page": "design-system/molecules/toolbar-tabs.md",
    "gallery": "toolbar-tabs"
   },
   {
@@ -800,9 +778,8 @@
    "model": [
     "TranscriberSteppedSliderLogic"
    ],
-   "readme": "README.md#stepped-slider",
    "html": "design-system.html#stepped-slider",
-   "page": "components/stepped-slider/README.md",
+   "page": "design-system/molecules/stepped-slider.md",
    "gallery": "stepped-slider"
   },
   {
@@ -821,9 +798,8 @@
    "model": [
     "TranscriberSearchFieldLogic"
    ],
-   "readme": "README.md#search-field",
    "html": "design-system.html#search-field",
-   "page": "components/search-field/README.md",
+   "page": "design-system/molecules/search-field.md",
    "gallery": "search-field"
   },
   {
@@ -839,9 +815,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#search-bar",
    "html": "design-system.html#search-bar",
-   "page": "components/search-bar/README.md",
+   "page": "design-system/molecules/search-bar.md",
    "gallery": "search-bar"
   },
   {
@@ -875,9 +850,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#empty-state",
    "html": "design-system.html#empty-state",
-   "page": "components/empty-state/README.md",
+   "page": "design-system/molecules/empty-state.md",
    "gallery": "empty-state"
   },
   {
@@ -902,10 +876,25 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#switch",
    "html": "design-system.html#switch",
-   "page": "components/switch/README.md",
+   "page": "design-system/atoms/switch.md",
    "gallery": "switch"
+  },
+  {
+   "name": "Zoomed checkbox",
+   "tier": 1,
+   "swiftType": "ZoomedCheckboxStyle",
+   "file": "design-system/atoms/screen-control-styles.swift",
+   "axes": [],
+   "slots": [
+    "box",
+    "label"
+   ],
+   "parts": [],
+   "model": [],
+   "html": "design-system.html#zoomed-checkbox",
+   "page": "design-system/atoms/zoomed-checkbox.md",
+   "gallery": "zoomed-checkbox"
   },
   {
    "name": "Setting control",
@@ -922,9 +911,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#setting-control",
    "html": "design-system.html#setting-control",
-   "page": "components/setting-control/README.md",
+   "page": "design-system/organisms/setting-control.md",
    "gallery": "setting-control"
   },
   {
@@ -941,9 +929,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#settings-form-skeleton",
    "html": "design-system.html#settings-form-skeleton",
-   "page": "components/settings-form-skeleton/README.md",
+   "page": "design-system/organisms/settings-form-skeleton.md",
    "gallery": "settings-form-skeleton"
   },
   {
@@ -1069,9 +1056,8 @@
     "TranscriberBlockActionMenu",
     "TranscriberSlashInserterModel"
    ],
-   "readme": "README.md#action-panel",
    "html": "design-system.html#action-panel",
-   "page": "components/action-panel/README.md",
+   "page": "design-system/organisms/action-panel.md",
    "gallery": "action-panel"
   },
   {
@@ -1101,9 +1087,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#pull-down-button",
    "html": "design-system.html#pull-down-button",
-   "page": "components/pull-down-button/README.md",
+   "page": "design-system/organisms/pull-down-button.md",
    "gallery": "pull-down-button"
   },
   {
@@ -1134,9 +1119,8 @@
    "model": [
     "MeetingModelMenu"
    ],
-   "readme": "README.md#meeting-model-control",
    "html": "design-system.html#meeting-model-control",
-   "page": "components/meeting-model-control/README.md",
+   "page": "design-system/organisms/meeting-model-control.md",
    "gallery": "meeting-model-control"
   },
   {
@@ -1170,9 +1154,8 @@
     "TranscriberMenuPanelModel",
     "TranscriberMenuPanelLayout"
    ],
-   "readme": "README.md#menu-trigger",
    "html": "design-system.html#menu-trigger",
-   "page": "components/menu-trigger/README.md",
+   "page": "design-system/organisms/menu-trigger.md",
    "gallery": "menu-trigger"
   },
   {
@@ -1204,9 +1187,8 @@
     "TranscriberContextMenuLayout",
     "TranscriberMenuPanelModel"
    ],
-   "readme": "README.md#context-menu",
    "html": "design-system.html#context-menu",
-   "page": "components/context-menu/README.md",
+   "page": "design-system/organisms/context-menu.md",
    "gallery": "context-menu"
   },
   {
@@ -1281,10 +1263,9 @@
     "TranscriberTableSortMemory",
     "TranscriberTableMeasurement"
    ],
-   "readme": "README.md#editable-table",
    "html": "design-system.html#editable-table",
    "note": "The Root view renders the shared header over a page's rows while each page still composes the cell and group parts.",
-   "page": "components/editable-table/README.md",
+   "page": "design-system/organisms/editable-table.md",
    "gallery": "inline-table-parts"
   },
   {
@@ -1306,9 +1287,8 @@
     }
    ],
    "model": [],
-   "readme": "README.md#slider",
    "html": "design-system.html#slider",
-   "page": "components/slider/README.md",
+   "page": "design-system/molecules/slider.md",
    "gallery": "slider"
   },
   {
@@ -1325,9 +1305,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#sort-chip",
    "html": "design-system.html#sort-chip",
-   "page": "components/sort-chip/README.md",
+   "page": "design-system/organisms/sort-chip.md",
    "gallery": "sort-chip"
   },
   {
@@ -1365,9 +1344,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#folder-tile",
    "html": "design-system.html#folder-tile",
-   "page": "components/folder-tile/README.md",
+   "page": "design-system/organisms/folder-tile.md",
    "gallery": "folder-tile"
   },
   {
@@ -1404,9 +1382,8 @@
    "model": [
     "FoldersTree"
    ],
-   "readme": "README.md#folder-tree-row",
    "html": "design-system.html#folder-tree-row",
-   "page": "components/folder-tree-row/README.md",
+   "page": "design-system/organisms/folder-tree-row.md",
    "gallery": "folder-tree-row"
   },
   {
@@ -1422,9 +1399,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#drag-plate",
    "html": "design-system.html#drag-plate",
-   "page": "components/drag-plate/README.md",
+   "page": "design-system/molecules/drag-plate.md",
    "gallery": "drag-plate"
   },
   {
@@ -1440,9 +1416,8 @@
    "model": [
     "TranscriberDragMark"
    ],
-   "readme": "README.md#drop-outline",
    "html": "design-system.html#drop-outline",
-   "page": "components/drop-outline/README.md",
+   "page": "design-system/molecules/drop-outline.md",
    "gallery": "drop-outline"
   },
   {
@@ -1470,9 +1445,8 @@
    "model": [
     "FolderBrowserHistory"
    ],
-   "readme": "README.md#path-bar",
    "html": "design-system.html#path-bar",
-   "page": "components/path-bar/README.md",
+   "page": "design-system/organisms/path-bar.md",
    "gallery": "path-bar"
   },
   {
@@ -1500,9 +1474,8 @@
     }
    ],
    "model": [],
-   "readme": "README.md#avatar-stack",
    "html": "design-system.html#avatar-stack",
-   "page": "components/avatar-stack/README.md",
+   "page": "design-system/organisms/avatar-stack.md",
    "gallery": "avatar-stack"
   },
   {
@@ -1538,9 +1511,8 @@
    "model": [
     "TranscriberPersonLink"
    ],
-   "readme": "README.md#person-card",
    "html": "design-system.html#person-card",
-   "page": "components/person-card/README.md",
+   "page": "design-system/organisms/person-card.md",
    "gallery": "people-parts"
   },
   {
@@ -1562,9 +1534,8 @@
     "TranscriberMenuTriggerLogic",
     "TranscriberLanguageMenuLogic"
    ],
-   "readme": "README.md#pop-up-button",
    "html": "design-system.html#pop-up-button",
-   "page": "components/pop-up-button/README.md",
+   "page": "design-system/organisms/pop-up-button.md",
    "gallery": "pop-up-button"
   },
   {
@@ -1604,9 +1575,8 @@
     "TranscriberDatePickerModel",
     "TranscriberCalendarLogic"
    ],
-   "readme": "README.md#date-field",
    "html": "design-system.html#date-field",
-   "page": "components/date-field/README.md",
+   "page": "design-system/organisms/date-field.md",
    "gallery": "date-field"
   },
   {
@@ -1638,9 +1608,8 @@
     "TranscriberCalendarLogic",
     "TranscriberDatePickerModel"
    ],
-   "readme": "README.md#calendar",
    "html": "design-system.html#calendar",
-   "page": "components/calendar/README.md",
+   "page": "design-system/organisms/calendar.md",
    "gallery": "calendar"
   },
   {
@@ -1693,9 +1662,8 @@
     "SidebarSection",
     "SidebarShortcuts"
    ],
-   "readme": "README.md#sidebar",
    "html": "design-system.html#sidebar",
-   "page": "components/sidebar/README.md",
+   "page": "design-system/organisms/sidebar.md",
    "gallery": "sidebar"
   },
   {
@@ -1724,9 +1692,8 @@
    "model": [
     "DashboardSidebarPresentation"
    ],
-   "readme": "README.md#sidebar-overlay",
    "html": "design-system.html#sidebar-overlay",
-   "page": "components/sidebar-overlay/README.md",
+   "page": "design-system/organisms/sidebar-overlay.md",
    "gallery": "sidebar-overlay"
   },
   {
@@ -1749,9 +1716,8 @@
    "model": [
     "TranscriberOverlayDismissGeometry"
    ],
-   "readme": "README.md#overlay-dismiss-layer",
    "html": "design-system.html#overlay-dismiss-layer",
-   "page": "components/overlay-dismiss-layer/README.md",
+   "page": "design-system/molecules/overlay-dismiss-layer.md",
    "gallery": "overlay-dismiss-layer"
   },
   {
@@ -1763,10 +1729,9 @@
    "slots": [],
    "parts": [],
    "model": [],
-   "readme": "README.md#text-area",
    "html": "design-system.html#text-area",
    "note": "Applied through the transcriberTextArea(isFocused:isInvalid:) view modifier.",
-   "page": "components/text-area/README.md",
+   "page": "design-system/molecules/text-area.md",
    "gallery": "editor"
   },
   {
@@ -1798,9 +1763,8 @@
     "TranscriberContextMenuCoordinator",
     "TranscriberMenuPanelModel"
    ],
-   "readme": "README.md#panel-button",
    "html": "design-system.html#panel-button",
-   "page": "components/panel-button/README.md",
+   "page": "design-system/organisms/panel-button.md",
    "gallery": "panel-button"
   },
   {
@@ -1835,9 +1799,8 @@
    "model": [
     "TranscriberPageBarPlan"
    ],
-   "readme": "README.md#page-bar",
    "html": "design-system.html#page-bar",
-   "page": "components/page-bar/README.md",
+   "page": "design-system/molecules/page-bar.md",
    "gallery": "page-bar"
   },
   {
@@ -1852,9 +1815,8 @@
     "TranscriberEventCardTone",
     "TranscriberEventCardMetaPart"
    ],
-   "readme": "README.md#event-card",
    "html": "design-system.html#event-card",
-   "page": "components/event-card/README.md",
+   "page": "design-system/molecules/event-card.md",
    "gallery": "event-card"
   },
   {
@@ -1864,14 +1826,21 @@
    "file": "design-system/molecules/pane-divider.swift",
    "axes": [],
    "slots": [],
-   "parts": [],
+   "parts": [
+    {
+     "slot": "panel edge",
+     "swiftType": "TranscriberPanelWidthDivider"
+    }
+   ],
    "model": [
     "TranscriberPaneDividerLogic",
-    "TranscriberPaneDividerStop"
+    "TranscriberPaneDividerStop",
+    "TranscriberPanelWidthLogic",
+    "TranscriberPanelWidthStore",
+    "TranscriberPanelWidthID"
    ],
-   "readme": "README.md#pane-divider",
    "html": "design-system.html#pane-divider",
-   "page": "components/pane-divider/README.md",
+   "page": "design-system/molecules/pane-divider.md",
    "gallery": "pane-divider"
   },
   {
@@ -1899,9 +1868,8 @@
    "model": [
     "TranscriberDetailPaneAction"
    ],
-   "readme": "README.md#detail-pane",
    "html": "design-system.html#detail-pane",
-   "page": "components/detail-pane/README.md",
+   "page": "design-system/organisms/detail-pane.md",
    "gallery": "detail-pane"
   },
   {
@@ -1921,9 +1889,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#side-panel",
    "html": "design-system.html#side-panel",
-   "page": "components/side-panel/README.md",
+   "page": "design-system/organisms/side-panel.md",
    "gallery": "settings-rows"
   },
   {
@@ -1966,9 +1933,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#icon-button",
    "html": "design-system.html#icon-button",
-   "page": "components/icon-button/README.md",
+   "page": "design-system/atoms/icon-button.md",
    "gallery": "icon-button"
   },
   {
@@ -1993,9 +1959,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#icon-label",
    "html": "design-system.html#icon-label",
-   "page": "components/icon-label/README.md",
+   "page": "design-system/atoms/icon-label.md",
    "gallery": "icon-label"
   },
   {
@@ -2021,9 +1986,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#field",
    "html": "design-system.html#field",
-   "page": "components/field/README.md",
+   "page": "design-system/atoms/field.md",
    "gallery": "field"
   },
   {
@@ -2052,9 +2016,8 @@
    "slots": [],
    "parts": [],
    "model": [],
-   "readme": "README.md#divider",
    "html": "design-system.html#divider",
-   "page": "components/divider/README.md",
+   "page": "design-system/atoms/divider.md",
    "gallery": "divider"
   },
   {
@@ -2084,9 +2047,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#pane-header",
    "html": "design-system.html#pane-header",
-   "page": "components/pane-header/README.md",
+   "page": "design-system/molecules/pane-header.md",
    "gallery": "pane-header"
   },
   {
@@ -2135,10 +2097,51 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#notice",
    "html": "design-system.html#notice",
-   "page": "components/notice/README.md",
+   "page": "design-system/molecules/notice.md",
    "gallery": "notice"
+  },
+  {
+   "name": "Progress bar",
+   "tier": 1,
+   "swiftType": "TranscriberProgressBar",
+   "file": "design-system/molecules/progress-bar.swift",
+   "axes": [],
+   "slots": [
+    "track",
+    "fill"
+   ],
+   "parts": [],
+   "model": [],
+   "html": "design-system.html#progress-bar",
+   "page": "design-system/molecules/progress-bar.md",
+   "gallery": "progress-bar"
+  },
+  {
+   "name": "Skeleton row",
+   "tier": 1,
+   "swiftType": "TranscriberSkeletonRows",
+   "file": "design-system/molecules/skeleton-row.swift",
+   "axes": [
+    {
+     "property": "height",
+     "swiftEnum": "TranscriberSkeletonRows.Height",
+     "values": [
+      "single",
+      "double"
+     ]
+    }
+   ],
+   "slots": [
+    "glyph block",
+    "title bar",
+    "trailing bar"
+   ],
+   "parts": [],
+   "model": [],
+   "html": "design-system.html#skeleton-row",
+   "page": "design-system/molecules/skeleton-row.md",
+   "gallery": "skeleton-row"
   },
   {
    "name": "Menu label",
@@ -2170,10 +2173,34 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#menu-label",
    "html": "design-system.html#menu-label",
-   "page": "components/menu-label/README.md",
+   "page": "design-system/molecules/menu-label.md",
    "gallery": "menu-label"
+  },
+  {
+   "name": "Trigger chrome",
+   "tier": 1,
+   "swiftType": "TranscriberTriggerChrome",
+   "file": "design-system/atoms/trigger-chrome.swift",
+   "axes": [
+    {
+     "property": "face",
+     "swiftEnum": "TranscriberTriggerFace",
+     "values": [
+      "field",
+      "chip",
+      "bare"
+     ]
+    }
+   ],
+   "slots": [
+    "label"
+   ],
+   "parts": [],
+   "model": [],
+   "html": "design-system.html#trigger-chrome",
+   "page": "design-system/atoms/trigger-chrome.md",
+   "gallery": "trigger-chrome"
   },
   {
    "name": "Card",
@@ -2195,10 +2222,24 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#card",
    "html": "design-system.html#card",
-   "page": "components/card/README.md",
+   "page": "design-system/organisms/card.md",
    "gallery": "card"
+  },
+  {
+   "name": "Selectable card",
+   "tier": 1,
+   "swiftType": "TranscriberSelectableCardStyle",
+   "file": "design-system/molecules/selectable-card.swift",
+   "axes": [],
+   "slots": [
+    "label"
+   ],
+   "parts": [],
+   "model": [],
+   "html": "design-system.html#selectable-card",
+   "page": "design-system/molecules/selectable-card.md",
+   "gallery": "selectable-card"
   },
   {
    "name": "Player controls",
@@ -2213,9 +2254,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#player-controls",
    "html": "design-system.html#player-controls",
-   "page": "components/player-controls/README.md",
+   "page": "design-system/organisms/player-controls.md",
    "gallery": "player-controls"
   },
   {
@@ -2236,9 +2276,8 @@
     }
    ],
    "model": [],
-   "readme": "README.md#list-screen",
    "html": "design-system.html#list-screen",
-   "page": "components/list-screen/README.md",
+   "page": "design-system/organisms/list-screen.md",
    "gallery": "list-screen"
   },
   {
@@ -2252,9 +2291,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#search-highlight",
    "html": "design-system.html#search-highlight",
-   "page": "components/search-highlight/README.md",
+   "page": "design-system/molecules/search-highlight.md",
    "gallery": "search-highlight"
   },
   {
@@ -2291,9 +2329,8 @@
     "TranscriberSetupStepsModel",
     "TranscriberSetupChecklistStep"
    ],
-   "readme": "README.md#setup-steps",
    "html": "design-system.html#setup-steps",
-   "page": "components/setup-steps/README.md",
+   "page": "design-system/molecules/setup-steps.md",
    "gallery": "setup-steps"
   },
   {
@@ -2311,9 +2348,8 @@
    "model": [
     "TranscriberTimeLinkLogic"
    ],
-   "readme": "README.md#time-link",
    "html": "design-system.html#time-link",
-   "page": "components/time-link/README.md",
+   "page": "design-system/atoms/time-link.md",
    "gallery": "time-link"
   },
   {
@@ -2329,9 +2365,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#decision-row",
    "html": "design-system.html#decision-row",
-   "page": "components/decision-row/README.md",
+   "page": "design-system/molecules/decision-row.md",
    "gallery": "decision-row"
   },
   {
@@ -2350,9 +2385,8 @@
    "model": [
     "TranscriberActionItemRowLogic"
    ],
-   "readme": "README.md#action-item-row",
    "html": "design-system.html#action-item-row",
-   "page": "components/action-item-row/README.md",
+   "page": "design-system/molecules/action-item-row.md",
    "gallery": "action-item-row"
   },
   {
@@ -2373,9 +2407,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#transcript-turn",
    "html": "design-system.html#transcript-turn",
-   "page": "components/transcript-turn/README.md",
+   "page": "design-system/molecules/transcript-turn.md",
    "gallery": "transcript-turn"
   },
   {
@@ -2401,10 +2434,27 @@
    "model": [
     "TranscriberRecordingBarLogic"
    ],
-   "readme": "README.md#recording-bar",
    "html": "design-system.html#recording-bar",
-   "page": "components/recording-bar/README.md",
+   "page": "design-system/organisms/recording-bar.md",
    "gallery": "recording-bar"
+  },
+  {
+   "name": "Starting bar",
+   "tier": 1,
+   "swiftType": "TranscriberStartingBar",
+   "file": "design-system/molecules/starting-bar.swift",
+   "axes": [],
+   "slots": [
+    "spinner",
+    "status",
+    "message",
+    "cancel action"
+   ],
+   "parts": [],
+   "model": [],
+   "html": "design-system.html#starting-bar",
+   "page": "design-system/molecules/starting-bar.md",
+   "gallery": "starting-bar"
   },
   {
    "name": "Context rail",
@@ -2440,9 +2490,8 @@
    "model": [
     "ContextRailModel"
    ],
-   "readme": "README.md#context-rail",
    "html": "design-system.html#context-rail",
-   "page": "components/context-rail/README.md",
+   "page": "design-system/organisms/context-rail.md",
    "gallery": "context-rail"
   },
   {
@@ -2465,9 +2514,8 @@
     "NotesToolbarCommand",
     "NotesToolbarBlockType"
    ],
-   "readme": "README.md#notes-toolbar",
    "html": "design-system.html#notes-toolbar",
-   "page": "components/notes-toolbar/README.md",
+   "page": "design-system/organisms/notes-toolbar.md",
    "gallery": "notes-toolbar"
   },
   {
@@ -2488,9 +2536,8 @@
     "SelectionBubbleMark",
     "SelectionBubbleSkill"
    ],
-   "readme": "README.md#selection-bubble",
    "html": "design-system.html#selection-bubble",
-   "page": "components/selection-bubble/README.md",
+   "page": "design-system/organisms/selection-bubble.md",
    "gallery": "selection-bubble"
   },
   {
@@ -2526,9 +2573,8 @@
     "NotesBlockHandleLogic",
     "DragHandCursorOwner"
    ],
-   "readme": "README.md#block-handle",
    "html": "design-system.html#block-handle",
-   "page": "components/block-handle/README.md",
+   "page": "design-system/molecules/block-handle.md",
    "gallery": "block-handle"
   },
   {
@@ -2545,9 +2591,8 @@
    "model": [
     "TranscriberPageAction"
    ],
-   "readme": "README.md#page-actions",
    "html": "design-system.html#page-actions",
-   "page": "components/page-actions/README.md",
+   "page": "design-system/molecules/page-actions.md",
    "gallery": "page-actions"
   },
   {
@@ -2581,9 +2626,8 @@
    "model": [
     "TranscriberBarChartLogic"
    ],
-   "readme": "README.md#bar-chart",
    "html": "design-system.html#bar-chart",
-   "page": "components/bar-chart/README.md",
+   "page": "design-system/organisms/bar-chart.md",
    "gallery": "bar-chart"
   },
   {
@@ -2606,9 +2650,8 @@
    "model": [
     "TranscriberLineChartLogic"
    ],
-   "readme": "README.md#line-chart",
    "html": "design-system.html#line-chart",
-   "page": "components/line-chart/README.md",
+   "page": "design-system/organisms/line-chart.md",
    "gallery": "line-chart"
   },
   {
@@ -2658,9 +2701,8 @@
    "model": [
     "TranscriberCalendarHeatmapLogic"
    ],
-   "readme": "README.md#calendar-heatmap",
    "html": "design-system.html#calendar-heatmap",
-   "page": "components/calendar-heatmap/README.md",
+   "page": "design-system/organisms/calendar-heatmap.md",
    "gallery": "calendar-heatmap"
   },
   {
@@ -2681,9 +2723,8 @@
    "model": [
     "TranscriberSparklineLogic"
    ],
-   "readme": "README.md#sparkline",
    "html": "design-system.html#sparkline",
-   "page": "components/sparkline/README.md",
+   "page": "design-system/molecules/sparkline.md",
    "gallery": "sparkline"
   },
   {
@@ -2702,9 +2743,8 @@
    "model": [
     "TranscriberDonutLogic"
    ],
-   "readme": "README.md#donut-chart",
    "html": "design-system.html#donut-chart",
-   "page": "components/donut-chart/README.md",
+   "page": "design-system/organisms/donut-chart.md",
    "gallery": "donut-chart"
   },
   {
@@ -2731,9 +2771,8 @@
    "model": [
     "AchievementPresentation"
    ],
-   "readme": "README.md#achievement-badge",
    "html": "design-system.html#achievement-badge",
-   "page": "components/achievement-badge/README.md",
+   "page": "design-system/organisms/achievement-badge.md",
    "gallery": "achievement-badge"
   },
   {
@@ -2765,9 +2804,8 @@
    "model": [
     "AchievementPresentation"
    ],
-   "readme": "README.md#achievement-card",
    "html": "design-system.html#achievement-card",
-   "page": "components/achievement-card/README.md",
+   "page": "design-system/organisms/achievement-card.md",
    "gallery": "achievement-card"
   },
   {
@@ -2794,9 +2832,8 @@
    "model": [
     "AchievementPresentation"
    ],
-   "readme": "README.md#achievement-gallery",
    "html": "design-system.html#achievement-gallery",
-   "page": "components/achievement-gallery/README.md",
+   "page": "design-system/organisms/achievement-gallery.md",
    "gallery": "achievement-gallery"
   },
   {
@@ -2830,9 +2867,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#stat-strip",
    "html": "design-system.html#stat-strip",
-   "page": "components/stat-strip/README.md",
+   "page": "design-system/molecules/stat-strip.md",
    "gallery": "stat-strip"
   },
   {
@@ -2848,9 +2884,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#line-numbered-editor",
    "html": "design-system.html#line-numbered-editor",
-   "page": "components/line-numbered-editor/README.md",
+   "page": "design-system/molecules/line-numbered-editor.md",
    "gallery": "line-numbered-editor"
   },
   {
@@ -2871,9 +2906,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#sample-notes-preview",
    "html": "design-system.html#sample-notes-preview",
-   "page": "components/sample-notes-preview/README.md",
+   "page": "design-system/molecules/sample-notes-preview.md",
    "gallery": "sample-notes-preview"
   },
   {
@@ -2894,9 +2928,8 @@
     }
    ],
    "model": [],
-   "readme": "README.md#sheet-footer",
    "html": "design-system.html#sheet-footer",
-   "page": "components/sheet-footer/README.md",
+   "page": "design-system/molecules/sheet-footer.md",
    "gallery": "sheet-footer"
   },
   {
@@ -2933,9 +2966,8 @@
     "TranscriberCallNoticeModel",
     "TranscriberCallNoticeState"
    ],
-   "readme": "README.md#call-notice",
    "html": "design-system.html#call-notice",
-   "page": "components/call-notice/README.md",
+   "page": "design-system/organisms/call-notice.md",
    "gallery": "call-notice"
   },
   {
@@ -2970,9 +3002,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#capture-mode-switch",
    "html": "design-system.html#capture-mode-switch",
-   "page": "components/capture-mode-switch/README.md",
+   "page": "design-system/molecules/capture-mode-switch.md",
    "gallery": "capture-mode-switch"
   },
   {
@@ -3005,9 +3036,8 @@
     "MeetingNowLogic",
     "MeetingNowMetrics"
    ],
-   "readme": "README.md#meeting-now-overlay",
    "html": "design-system.html#meeting-now-overlay",
-   "page": "components/meeting-now-overlay/README.md",
+   "page": "design-system/organisms/meeting-now-overlay.md",
    "gallery": "meeting-now-overlay"
   },
   {
@@ -3035,9 +3065,8 @@
    "model": [
     "NotchInstructionLogic"
    ],
-   "readme": "README.md#notch-instruction",
    "html": "design-system.html#notch-instruction",
-   "page": "components/notch-instruction/README.md",
+   "page": "design-system/organisms/notch-instruction.md",
    "gallery": "notch-instruction"
   },
   {
@@ -3062,9 +3091,8 @@
     "QuillAssistantContent",
     "QuillAssistantFooter"
    ],
-   "readme": "README.md#quill-answer-panel",
    "html": "design-system.html#quill-answer-panel",
-   "page": "components/quill-answer-panel/README.md",
+   "page": "design-system/organisms/quill-answer-panel.md",
    "gallery": "quill-answer-panel"
   },
   {
@@ -3088,9 +3116,8 @@
    "model": [
     "RecordingIndicatorStyleLogic"
    ],
-   "readme": "README.md#recording-indicator-style-picker",
    "html": "design-system.html#recording-indicator-style-picker",
-   "page": "components/recording-indicator-style-picker/README.md",
+   "page": "design-system/organisms/recording-indicator-style-picker.md",
    "gallery": "recording-indicator-style-picker"
   },
   {
@@ -3129,9 +3156,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#update-badge",
    "html": "design-system.html#update-badge",
-   "page": "components/update-badge/README.md",
+   "page": "design-system/atoms/update-badge.md",
    "gallery": "update-badge"
   },
   {
@@ -3146,9 +3172,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#creation-actions",
    "html": "design-system.html#creation-actions",
-   "page": "components/creation-actions/README.md",
+   "page": "design-system/molecules/creation-actions.md",
    "gallery": "creation-actions"
   },
   {
@@ -3178,9 +3203,8 @@
     "ActivityStatsLogic",
     "TranscriberPrivacyLogic"
    ],
-   "readme": "README.md#stats-line",
    "html": "design-system.html#stats-line",
-   "page": "components/stats-line/README.md",
+   "page": "design-system/molecules/stats-line.md",
    "gallery": "stats-line"
   },
   {
@@ -3195,9 +3219,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#model-picker-header",
    "html": "design-system.html#model-picker-header",
-   "page": "components/model-picker-header/README.md",
+   "page": "design-system/molecules/model-picker-header.md",
    "gallery": "model-picker-header"
   },
   {
@@ -3223,9 +3246,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#model-uses",
    "html": "design-system.html#model-uses",
-   "page": "components/model-uses/README.md",
+   "page": "design-system/molecules/model-uses.md",
    "gallery": "model-uses"
   },
   {
@@ -3268,9 +3290,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#phosphor-icon",
    "html": "design-system.html#phosphor-icon",
-   "page": "components/phosphor-icon/README.md",
+   "page": "design-system/atoms/phosphor-icon.md",
    "gallery": "phosphor-icon"
   },
   {
@@ -3289,9 +3310,8 @@
     }
    ],
    "model": [],
-   "readme": "README.md#shimmer",
    "html": "design-system.html#shimmer",
-   "page": "components/shimmer/README.md",
+   "page": "design-system/atoms/shimmer.md",
    "gallery": "shimmer"
   },
   {
@@ -3306,9 +3326,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#disclosure",
    "html": "design-system.html#disclosure",
-   "page": "components/disclosure/README.md",
+   "page": "design-system/molecules/disclosure.md",
    "gallery": "disclosure"
   },
   {
@@ -3335,9 +3354,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#activity-row",
    "html": "design-system.html#activity-row",
-   "page": "components/activity-row/README.md",
+   "page": "design-system/molecules/activity-row.md",
    "gallery": "activity-row"
   },
   {
@@ -3363,9 +3381,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#reasoning",
    "html": "design-system.html#reasoning",
-   "page": "components/reasoning/README.md",
+   "page": "design-system/organisms/reasoning.md",
    "gallery": "reasoning"
   },
   {
@@ -3382,9 +3399,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#source-passage",
    "html": "design-system.html#source-passage",
-   "page": "components/source-passage/README.md",
+   "page": "design-system/molecules/source-passage.md",
    "gallery": "source-passage"
   },
   {
@@ -3407,9 +3423,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#message",
    "html": "design-system.html#message",
-   "page": "components/message/README.md",
+   "page": "design-system/molecules/message.md",
    "gallery": "message"
   },
   {
@@ -3425,9 +3440,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#attachment",
    "html": "design-system.html#attachment",
-   "page": "components/attachment/README.md",
+   "page": "design-system/molecules/attachment.md",
    "gallery": "attachment"
   },
   {
@@ -3444,9 +3458,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#attachment-preview",
    "html": "design-system.html#attachment-preview",
-   "page": "components/attachment-preview/README.md",
+   "page": "design-system/molecules/attachment-preview.md",
    "gallery": "attachment-preview"
   },
   {
@@ -3476,9 +3489,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#tool",
    "html": "design-system.html#tool",
-   "page": "components/tool/README.md",
+   "page": "design-system/molecules/tool.md",
    "gallery": "tool"
   },
   {
@@ -3492,9 +3504,8 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#markdown-box",
    "html": "design-system.html#markdown-box",
-   "page": "components/markdown-box/README.md",
+   "page": "design-system/organisms/markdown-box.md",
    "gallery": "markdown-box"
   },
   {
@@ -3513,9 +3524,8 @@
     }
    ],
    "model": [],
-   "readme": "README.md#markdown-response",
    "html": "design-system.html#markdown-response",
-   "page": "components/markdown-response/README.md",
+   "page": "design-system/organisms/markdown-response.md",
    "gallery": "markdown-response"
   }
  ],
@@ -3759,21 +3769,6 @@
    "swiftType": "TranscriberDropLine",
    "file": "design-system/molecules/list-row.swift",
    "reason": "The line that shows where a dragged row lands, drawn inside List row and between the rows of a folder drag."
-  },
-  {
-   "swiftType": "TranscriberProgressBar",
-   "file": "design-system/molecules/progress-bar.swift",
-   "reason": "The 6 point progress bar of the loading state. Its own catalogue page comes with the forms node of packet 129."
-  },
-  {
-   "swiftType": "TranscriberSelectableCardStyle",
-   "file": "design-system/molecules/selectable-card.swift",
-   "reason": "The card that can be chosen in the setup window and Settings. Its own catalogue page comes with the controls node of packet 129."
-  },
-  {
-   "swiftType": "TranscriberSkeletonRows",
-   "file": "design-system/molecules/skeleton-row.swift",
-   "reason": "The skeleton rows of the loading state. Its own catalogue page comes with the forms node of packet 129."
   },
   {
    "swiftType": "TranscriberSplitButton",

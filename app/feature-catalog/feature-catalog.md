@@ -260,7 +260,7 @@ See [`dictation/app-context.md`](dictation/app-context.md) for full implementati
 
 #### Description
 
-The dictation history lists past dictations by day as one-line keyboard rows under a search field: Return copies, Command-Return pastes into the front app, Command-Y shows the full text and Control-X deletes, plus source, app and date filters.
+The Dictations page lists every dictation in full as a feed grouped by day: Return copies the chosen entry, Command-Return pastes it into the front app, and Control-X deletes it, plus source, app and date filters.
 
 #### Current Reality
 
@@ -342,7 +342,7 @@ See [`dictation/microphone-selection.md`](dictation/microphone-selection.md) for
 
 #### Description
 
-The Models screen lists every speech, meeting, cleanup, Quill and Cotypist model in one searchable list grouped by prominent category headings, with a fixed status column and setting chips per row and the selected model's options and actions in a pane on the right.
+The Models screen opens with four job cards for meetings, dictation, summaries and live captions, each with the model in use and a table of choices. All models in the page bar opens the full searchable list grouped by category, with a fixed status column and setting chips per row and the selected model's options and actions in a pane on the right.
 
 #### Current Reality
 
@@ -1596,7 +1596,7 @@ See [`meetings-library/meeting-folders.md`](meetings-library/meeting-folders.md)
 
 #### Description
 
-The Meetings page is one Finder-style browser: column 1 lists All meetings, Unfiled and the folders, the chosen place opens as date-grouped meeting rows or a folder's subfolders and meetings, one header row carries the full path, and meeting rows link their people to a hover person card.
+The Meetings page shows the whole library, Unfiled or one folder in Desk, Cards or Timeline. In a folder or Unfiled, one header row carries back, forward and the full path. The Folders page opens every folder in place in one tree list, and meeting rows link their people to a hover person card.
 
 #### Current Reality
 
@@ -2288,7 +2288,7 @@ See [`summaries-and-templates/on-device-summary-model.md`](summaries-and-templat
 
 #### Description
 
-The separate non-modal chat window and the floating Ask panel share one compact 44 point header and composer. They answer questions about saved meetings with a model that reads the conversations in the chosen scope.
+The Chat page in the main window, the separate non-modal chat window and the floating Ask panel draw the same conversation. The window and the panel share one compact 44 point header and composer. Beside a finished meeting a column reads the same conversation with the note in view, and a line from an answer waits in the note until Keep or Discard. They answer questions about saved meetings with a model that reads the conversations in the chosen scope.
 
 #### Current Reality
 
@@ -3984,11 +3984,11 @@ See [`app-shell/app-menus.md`](app-shell/app-menus.md) for full implementation a
 
 #### Description
 
-The approved first-run onboarding window at 800 by 560: eight steps in seven views with the Setup rail, selectable use-case cards, speech model compare cards with background download progress, the shortcut keyboard preview, the shared Permissions and Meetings view, a live practice dictation and a Finish view with workflow shortcuts.
+The first-start checklist page in a resizable 800 by 560 window: every setup step on one page with a count and progress bar, any step opening in a card and opening again, a skip per step, Finish setup later and Close when all steps are done. A full setup lists seven steps. Dictation alone lists five. Meetings alone and voice notes alone list four. The speech model download, the shortcut recorder, every permission, the practice dictation and the calendar step keep their present behavior inside their cards.
 
 #### Current Reality
 
-Fork change in this design wave: the window opens at 800 by 560 with `TranscriberSetupSteps`, `OnboardingFlow` orders the eight steps in seven views, `OnboardingSetupState` holds the pure view state, and `OnboardingProgress` stores schema five progress. It starts at `OnboardingView` in `onboarding-view.swift`.
+`SetupChecklistLogic` in `onboarding-flow.swift` derives the steps for the chosen use case, the steps the live facts already satisfy and where a stored step opens next. `OnboardingProgress` stores schema six progress with done and skipped steps and reads schema five. It starts at `OnboardingView` in `onboarding-view.swift`.
 
 #### Source Files
 
@@ -4000,11 +4000,11 @@ See [`app-shell/onboarding.md`](app-shell/onboarding.md) for full implementation
 
 #### Description
 
-The shared Permissions and Meetings onboarding view shows one card of permission rows with their purpose, status and Allow access action, plus the meeting start prompt or Manual choice, and keeps the real permission gate authoritative. Set up later skips ungranted permissions and advances to the next active step or Finish. The Finish button completes setup and opens Meetings or Dictations according to completionTab.
+Each permission of first-start setup stands in its own checklist step card with its purpose, status and Allow access action, and `OnboardingPermissionGate` stays authoritative for what a use case needs. A step can be skipped and is not counted as done. Granting a permission marks its step done and opens the next step that waits.
 
 #### Current Reality
 
-Fork change in this design wave: the shared Permissions and Meetings view draws permission rows from `OnboardingPermissionGate` and the Meeting setup card. It starts at `OnboardingPermissionGate` in `onboarding-progress.swift`.
+The permission cards draw permission rows for the chosen use case from `OnboardingPermissionGate`, with the meeting start choice in the Sound of the call card. It starts at `OnboardingPermissionGate` in `onboarding-progress.swift`.
 
 #### Source Files
 
@@ -4304,7 +4304,7 @@ See [`app-shell/zoom.md`](app-shell/zoom.md) for full implementation and test fi
 
 #### Description
 
-The Terminal face of the separate chat window starts a login shell in the operator's agent folder only when the operator clicks Start, shows a permanent notice about where content goes and is off in private mode.
+The Terminal page starts a login shell in the operator's agent folder only when the operator clicks Start, shows a permanent notice about where content goes and is off in private mode.
 
 #### Current Reality
 

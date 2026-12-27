@@ -1013,5 +1013,5 @@ struct SettingsResultChevron: View {
 /// reads a length.
 private enum SettingsSectionListMetrics {
     static var emptyStateTopInset: CGFloat { rem(48) }
-    static var resultsVerticalInset: CGFloat { rem(10) }
+    static var resultsVerticalInset: CGFloat { rem(TranscriberStep.space10) }
 }

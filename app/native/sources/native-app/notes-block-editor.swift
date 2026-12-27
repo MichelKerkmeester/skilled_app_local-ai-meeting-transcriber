@@ -730,7 +730,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
                 ink = secondaryColor
             }
         case .codeBlock:
-            font = NSFont.monospacedSystemFont(ofSize: size, weight: .regular)
+            font = TranscriberTheme.nativeFont(size: size, weight: .regular, design: .monospaced, scale: 1)
             ink = secondaryColor
         case .divider:
             ink = tertiaryColor
@@ -880,6 +880,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             location = end
         }
         if isDrawn {
+            // token-exempt(fontCall): the drawn block text stands at a near zero size so it takes no room
             attributed.addAttributes([.font: NSFont.systemFont(ofSize: 0.1), .foregroundColor: NSColor(Color.clear)], range: blockRange)
             attributed.removeAttribute(.link, range: blockRange)
         }
@@ -1151,6 +1152,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             var font = AppFonts.font(size: baseSize, weight: weight, italic: span.styles.contains(.italic))
             if span.styles.contains(.inlineCode) {
                 let smallest = textSize(NotesEditorMetrics.inlineCodeSmallestSize)
+                // token-exempt(fontCall): the inline code face keeps the system monospaced face at its measured size
                 font = NSFont.monospacedSystemFont(ofSize: max(smallest, baseSize - rem(1)), weight: .regular)
             }
             attributed.addAttribute(.font, value: font, range: range)
@@ -4067,6 +4069,7 @@ struct NotesBlockEditor: View {
         let inset = rem(NotesEditorMetrics.dragPreviewInset)
         return ZStack(alignment: .topLeading) {
             Rectangle()
+                // token-exempt(alpha): the drag source fill is the complement of its own opacity metric
                 .fill(TranscriberTheme.backgroundBase.opacity(1 - NotesEditorMetrics.dragSourceOpacity))
                 .frame(width: width, height: source.height)
                 .offset(y: source.minY)

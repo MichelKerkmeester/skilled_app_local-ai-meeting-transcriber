@@ -157,7 +157,7 @@ extension View {
         overlay {
             if selected {
                 RoundedRectangle(cornerRadius: radius)
-                    .strokeBorder(TranscriberTheme.textSecondary, lineWidth: 1)
+                    .strokeBorder(TranscriberTheme.textSecondary, lineWidth: TranscriberTheme.hairline)
                     .allowsHitTesting(false)
             }
         }

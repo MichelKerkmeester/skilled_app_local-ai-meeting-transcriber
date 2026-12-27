@@ -119,15 +119,16 @@ struct DesignSystemOrganismTests {
         for path in paths { all += try String(contentsOf: Self.sourcesURL.appendingPathComponent(path), encoding: .utf8) + "\n" }
         #expect(!all.contains("func transcriberCard("))
         for name in ["StatCard", "DictationFormattingSetupCard", "TodayCardView", "WordCloudPanel", "PeopleCard"] {
-            // The four card structs keep their content model and draw their chrome through TranscriberCard.
+            // The card structs keep their content model and draw their chrome through a shared card.
             _ = name
         }
         let stats = try Self.source("native/sources/native-app/stats-header-view.swift")
         #expect(stats.contains("TranscriberCard("))
         let dictation = try Self.source("native/sources/native-app/dictation-formatting-settings-view.swift")
         #expect(dictation.contains("TranscriberCard("))
+        // The Today strip draws its cards as event cards on the hour axis.
         let today = try Self.source("native/sources/native-app/meetings-today-overview.swift")
-        #expect(today.contains("TranscriberCard("))
+        #expect(today.contains("TranscriberEventCard("))
         let people = try Self.source("native/sources/native-app/people-view.swift")
         #expect(people.contains("TranscriberCard(style: .inset, inset: inset)"))
         let card = try Self.source("native/sources/native-app/design-system/organisms/card.swift")
@@ -174,7 +175,7 @@ struct DesignSystemOrganismTests {
     @Test("every organism page keeps the five headings")
     func organismPages() throws {
         for slug in ["card", "action-bar", "action-panel", "player-controls", "list-screen"] {
-            let page = try Self.source("design-system/components/\(slug)/README.md")
+            let page = try Self.source("native/sources/native-app/design-system/organisms/\(slug).md")
             for heading in ["**Anatomy.**", "**Variants and sizes.**", "**States.**", "**Keyboard and accessibility.**", "**Usage.**"] {
                 #expect(page.contains(heading), "\(slug) lacks \(heading)")
             }

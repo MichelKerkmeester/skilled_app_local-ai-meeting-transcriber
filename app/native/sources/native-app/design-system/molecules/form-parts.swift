@@ -359,7 +359,7 @@ struct TranscriberTagGroup: View {
             if visible.overflow > 0 {
                 Text("+\(visible.overflow)")
                     .font(TranscriberTheme.metadata())
-                    .foregroundStyle(TranscriberTheme.listAsh)
+                    .foregroundStyle(TranscriberTheme.textLabel)
                     .accessibilityHidden(true)
             }
             if let onAdd {
@@ -537,7 +537,7 @@ extension View {
 private enum TranscriberFormPartsMetrics {
     /// The square of the button that adds a tag.
     static let addTagSide: CGFloat = 18
-    static let insertTagFontSize: CGFloat = 11
+    static let insertTagFontSize: CGFloat = TranscriberStep.text11
 
     static var tagContentSpacing: CGFloat { TranscriberTheme.spacing3 }
 }

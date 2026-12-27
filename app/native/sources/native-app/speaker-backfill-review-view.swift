@@ -703,7 +703,7 @@ struct SpeakerBackfillReviewView: View {
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
         .overlay(
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
         )
     }
 
@@ -780,5 +780,5 @@ struct SpeakerBackfillReviewView: View {
 /// Local spacing between a suggestion's title and its detail. The theme applies the window zoom
 /// when it reads a length.
 private enum SpeakerBackfillReviewMetrics {
-    static var suggestionTitleSpacing: CGFloat { rem(2) }
+    static var suggestionTitleSpacing: CGFloat { rem(TranscriberStep.space2) }
 }

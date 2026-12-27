@@ -166,6 +166,82 @@ enum MeetingPageStateShots {
                      reset(fixture)
                      drawingNotes(fixture)
                  }, view: { AnyView($0.dashboard) }),
+            Shot(name: "chat-4", state: "Beside a finished meeting: the Ask column with its named messages, the quoted source with Play, Pending review beside Copy and Try again, the two follow-ups and the This meeting composer, and the line from chat waiting in the note with Keep and Discard",
+                 size: NSSize(width: 1_120, height: 660), prepare: { fixture in
+                     reset(fixture)
+                     drawingNotes(fixture)
+                     besideChat(fixture, suggestions: 1)
+                 }, view: { AnyView($0.dashboard) }).opening { _, window in makeShotWindowActive(window) },
+            Shot(name: "chat-4-empty", state: "The Ask column beside a meeting never asked about: the two standing prompts over the composer, and no other meeting's chat",
+                 size: NSSize(width: 1_120, height: 660), prepare: { fixture in
+                     reset(fixture)
+                     drawingNotes(fixture)
+                     besideChat(fixture, suggestions: 0)
+                 }, view: { AnyView($0.dashboard) }).opening { _, window in makeShotWindowActive(window) },
+            Shot(name: "chat-4-many", state: "Three lines from chat waiting in the note in the order they were made, under the same column",
+                 size: NSSize(width: 1_120, height: 660), prepare: { fixture in
+                     reset(fixture)
+                     drawingNotes(fixture)
+                     besideChat(fixture, suggestions: 3)
+                 }, view: { AnyView($0.dashboard) }).opening { _, window in makeShotWindowActive(window) },
+            Shot(name: "chat-4-narrow", state: "A narrow window beside a finished meeting: no room for the column, so the floating Ask panel stands over the corner as lists draw it",
+                 size: NSSize(width: 700, height: 800), prepare: { fixture in
+                     reset(fixture)
+                     drawingNotes(fixture)
+                     besideChat(fixture, suggestions: 1)
+                     fixture.openPanel = .chat
+                 }, view: { AnyView($0.dashboard) }).opening { _, window in makeShotWindowActive(window) },
+            Shot(name: "chat-4-wide", state: "A wide window beside a finished meeting: the details pane and the Ask column stand together at the trailing edge",
+                 size: NSSize(width: 1_920, height: 1_080), prepare: { fixture in
+                     reset(fixture)
+                     drawingNotes(fixture)
+                     besideChat(fixture, suggestions: 1)
+                 }, view: { AnyView($0.dashboard) }).opening { _, window in makeShotWindowActive(window) },
+            Shot(name: "chat-4-transcript-1120", state: "The transcript tab with the Ask column open at the drawing size: rows, find line, foot player and lanes in the room beside the column",
+                 size: NSSize(width: 1_120, height: 660), prepare: { fixture in
+                     reset(fixture)
+                     drawingPlayer(fixture, at: 51, lanesShown: true)
+                     besideChat(fixture, suggestions: 1)
+                 }, view: { AnyView($0.dashboard) }).opening { _, window in makeShotWindowActive(window) },
+            Shot(name: "chat-4-transcript-1440", state: "The transcript tab with the Ask column open in a wide window: rows, find line, foot player and lanes in the room beside the column",
+                 size: NSSize(width: 1_440, height: 900), prepare: { fixture in
+                     reset(fixture)
+                     drawingPlayer(fixture, at: 51, lanesShown: true)
+                     besideChat(fixture, suggestions: 1)
+                 }, view: { AnyView($0.dashboard) }).opening { _, window in makeShotWindowActive(window) },
+            Shot(name: "chat-4-transcript-1920", state: "The transcript tab with the Ask column open in the widest window: rows, find line, foot player and lanes in the room beside the column",
+                 size: NSSize(width: 1_920, height: 1_080), prepare: { fixture in
+                     reset(fixture)
+                     drawingPlayer(fixture, at: 51, lanesShown: true)
+                     besideChat(fixture, suggestions: 1)
+                 }, view: { AnyView($0.dashboard) }).opening { _, window in makeShotWindowActive(window) },
+            Shot(name: "chat-4-transcript-1000", state: "The transcript tab in a 1000 point window: the column stands only where the rows keep their room beside it",
+                 size: NSSize(width: 1_000, height: 660), prepare: { fixture in
+                     reset(fixture)
+                     drawingPlayer(fixture, at: 51, lanesShown: true)
+                     besideChat(fixture, suggestions: 1)
+                 }, view: { AnyView($0.dashboard) }).opening { _, window in makeShotWindowActive(window) },
+            Shot(name: "chat-4-narrow-proof", state: "A narrow window with a pressed time: the proof pane stands below the note, and the line from chat waits whole above it",
+                 size: NSSize(width: 520, height: 660), prepare: { fixture in
+                     reset(fixture)
+                     drawingNotes(fixture)
+                     besideChat(fixture, suggestions: 1)
+                 }, view: { AnyView($0.dashboard.environment(\.meetingProofRender, MeetingProofRender(seconds: 31))) })
+                .opening { _, window in makeShotWindowActive(window) },
+            Shot(name: "chat-4-narrow-empty", state: "A narrow window with no notes: the empty block stands over the waiting line from chat, and the details pane below it",
+                 size: NSSize(width: 520, height: 660), prepare: { fixture in
+                     reset(fixture)
+                     insert(fixture, title: "Zorvane quarterly planning", notes: "",
+                            transcript: drawingTranscript)
+                     besideChat(fixture, suggestions: 1)
+                     fixture.meetingPageRenderDocumentMode = .notes
+                 }, view: { AnyView($0.dashboard) }).opening { _, window in makeShotWindowActive(window) },
+            Shot(name: "chat-4-transcript-narrow", state: "The transcript tab in the smallest window with a line waiting in the hidden note: rows and foot player stand as before",
+                 size: NSSize(width: 520, height: 660), prepare: { fixture in
+                     reset(fixture)
+                     drawingPlayer(fixture, at: 51, lanesShown: true)
+                     besideChat(fixture, suggestions: 1)
+                 }, view: { AnyView($0.dashboard) }).opening { _, window in makeShotWindowActive(window) },
         ]
     }
 
@@ -571,6 +647,55 @@ enum MeetingPageStateShots {
         fixture.controller.syncAppState()
         fixture.open(meeting: id)
         preview(fixture)
+    }
+
+    /// Stands the shot window key, so its controls draw in their active look.
+    private static func makeShotWindowActive(_ window: NSWindow) {
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    /// Opens the Ask column on the drawing meeting: its one meeting in draft scope,
+    /// the drawn turn over it, and the given number of lines waiting in the note.
+    private static func besideChat(_ fixture: Fixture, suggestions: Int) {
+        guard let id = fixture.appState.selectedMeetingID else { return }
+        fixture.chatPreviewChoices = [MeetingChatSourceChoice(
+            id: id, title: "Zorvane quarterly planning",
+            startDate: fixture.decemberDate(day: 10, hour: 9, minute: 53),
+            folderID: fixture.folderID("Client projects"), meetingLengthSeconds: 1_504)]
+        fixture.controller.meetingChatCoordinator.reload()
+        fixture.controller.meetingChatCoordinator.startDraft(scope: .init(selection: .meetings([id])))
+        fixture.chatBesideRenderOpen = true
+        guard suggestions > 0 else { return }
+        var turn = fixture.besidePreviewTurn(meetingID: id)
+        if suggestions == 1 {
+            fixture.saveBesidePendingSuggestion(
+                meetingID: id,
+                text: "Two partners lose their weekly file if we switch early.",
+                kind: "Risk", timestamp: "06:52", seconds: 412)
+            turn.suggestion = MeetingChatSuggestion(
+                turnID: turn.id, meetingID: id,
+                text: "Two partners lose their weekly file if we switch early.",
+                kind: "Risk", timestamp: "06:52", sourceSeconds: 412, state: .pending)
+        } else {
+            fixture.saveBesidePendingSuggestion(
+                meetingID: id,
+                text: "Two partners lose their weekly file if we switch early.",
+                kind: "Risk", timestamp: "06:52", seconds: 412)
+            fixture.saveBesidePendingSuggestion(
+                meetingID: id,
+                text: "Sam will draft the release note on Friday.",
+                kind: "Decision", timestamp: "00:48", seconds: 48)
+            fixture.saveBesidePendingSuggestion(
+                meetingID: id,
+                text: "Jordan will test the dictionary import on a clean machine.",
+                timestamp: "01:15", seconds: 75)
+            turn.suggestion = MeetingChatSuggestion(
+                turnID: turn.id, meetingID: id,
+                text: "Two partners lose their weekly file if we switch early.",
+                kind: "Risk", timestamp: "06:52", sourceSeconds: 412, state: .pending)
+        }
+        fixture.chatPreviewTurns = [turn]
     }
 
     private static func attachDrawingPeople(_ fixture: Fixture, meetingID: Int64) {

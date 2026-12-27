@@ -41,6 +41,8 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "app/native/sources/native-app/chat-docked-column.swift",
+      "app/native/sources/native-app/chat-note-suggestion.swift",
       "app/native/sources/native-app/meeting-detail-view.swift",
       "app/native/sources/native-app/meeting-page-models.swift",
       "app/native/sources/native-app/meetings-list-layout.swift",
@@ -50,16 +52,14 @@
       "app/native/sources/native-app/meeting-chat-coordinator.swift",
       "app/native/sources/transcriber-core/meeting-chat-models.swift",
       "app/native/sources/transcriber-core/meeting-chat-store.swift",
+      "app/native/tests/transcriber-tests/chat-beside-meeting-tests.swift",
       "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
-      "app/native/tests/transcriber-tests/performance-budget-tests.swift",
-      "app/database-schema.md",
-      "app/design-system/README.md",
-      "app/changelog/v0.1.1.0.md"
+      "app/native/tests/transcriber-tests/performance-budget-tests.swift"
     ],
     "entities": [],
     "causal_summary": "On a meeting page Ask opens a floating panel over the lower corner of the notes, and other entries open the separate window",
     "created_at": "2026-12-26T06:52:08Z",
-    "last_save_at": "2026-12-26T08:18:40.277Z",
+    "last_save_at": "2026-12-26T22:27:23.398Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -70,13 +70,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f287413317b90bc4cd3971f2a75ead9a8d30bf1aa96b8a3a23305dc11db557f7",
+    "source_fingerprint": "sha256:9d077e3416f8a5385e543d074681f86c72fde83dc724385f75cbe5af8aa3ae8a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9c07b934688e5fe7c3d2a8903f7c37240dc9c688c98b8af4ca1465e2bdbb1cc7",
+      "spec.md": "d24de1376e54d001c6da79c12badf505fe8c34b2a833560dae023816eb5a310d",
       "plan.md": "603ca6dd1add8fe02b4f74e5468d0307def5d9ec50d2f9d4d2beb1b877bc113c",
-      "tasks.md": "354063753d789efbfc5789f922bc4a533fb4099cf003bca32b320e3b61dd718b",
-      "implementation-summary.md": "24d7c6d98c5c414aa58af0858b914483df5e7df9ddc276a9411b9d27ff5eea11"
+      "tasks.md": "161cfdd6c245ea0ffb025934cb65c68c05b3078f782d042fdb209bb801da1827",
+      "implementation-summary.md": "03db7a1ca72ad3adf189f9306e145b2c344eff831c59d1f57a7b797d2ce0936a"
     },
     "last_active_child_id": null,
     "last_active_at": null

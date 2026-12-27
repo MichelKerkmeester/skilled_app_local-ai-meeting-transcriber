@@ -46,15 +46,15 @@
       "app/native/sources/native-app/dashboard-root-view.swift",
       "app/native/sources/native-app/meeting-page-models.swift",
       "app/native/sources/native-app/models-list-layout.swift",
-      "app/native/sources/native-app/meeting-templates-view.swift",
       "app/native/sources/native-app/settings-page.swift",
       "app/native/sources/native-app/chat-popover-metrics.swift",
-      "app/native/tests/transcriber-tests/performance-budget-tests.swift"
+      "app/native/tests/transcriber-tests/performance-budget-tests.swift",
+      "app/native/sources/native-app/design-system/molecules/pane-divider.swift"
     ],
     "entities": [],
     "causal_summary": "Every panel has a width the app works out from the window, and no divider can be dragged",
     "created_at": "2026-12-25T22:00:00Z",
-    "last_save_at": "2026-12-26T08:41:42.718Z",
+    "last_save_at": "2026-12-26T22:03:08.703Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -64,13 +64,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6de69569c52686f70dafbc08509c1eb8e8fcf28e9bdb878f01939d68950a7f6d",
+    "source_fingerprint": "sha256:889922b1ebcb3fa93efb6bab6e3b242916c0adeabe6bb1805067a772e6ffa1c9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3065616c372a923ba6e1fc41f175e0babd7736e8e2e8729aa1ef9c004371457d",
-      "plan.md": "50826783baca18e69b5ddf6185d66094ab57def42ae28021393a47122ffb438a",
-      "tasks.md": "d230aa40c3ac8e7ceb6b0bee18bf021bb6b44c5e876e3880dfaf74c03a7cd2ef",
-      "implementation-summary.md": "f753b6ee5f84b6de161a6a03bea563e6c617513bdc41ffbfb2d07950cf16d72a"
+      "spec.md": "67526ceb1eb1a54950a43d0968921c9df57fdf47d6bdece2eb8479fd10d6baa4",
+      "plan.md": "93a209ae80ec7cddad67785031cb2c2b67cc6b5efa193ca0c006b1097a78eb0b",
+      "tasks.md": "fcfbb950ea76486e461839ae61a7bd08a580354a8da33e2a0820bf29e46edcad",
+      "implementation-summary.md": "d048b094bba6cd23425d3902241342bc7a16ad7fbe7d929f8bb4106c6e0abcb1"
     },
     "last_active_child_id": null,
     "last_active_at": null

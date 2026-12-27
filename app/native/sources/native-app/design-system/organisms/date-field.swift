@@ -456,7 +456,7 @@ struct TranscriberCalendarPanelView: View {
                         if cell.isSelected {
                             Circle().fill(TranscriberTheme.accent)
                         } else if cell.isToday {
-                            Circle().strokeBorder(TranscriberTheme.accentText, lineWidth: 1)
+                            Circle().strokeBorder(TranscriberTheme.accentText, lineWidth: TranscriberTheme.hairline)
                         }
                     }
                     .contentShape(Rectangle())
@@ -483,7 +483,7 @@ private struct CalendarPanelSurface: ViewModifier {
                 .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberDateFieldMetrics.panelCorner))
                 .overlay {
                     RoundedRectangle(cornerRadius: TranscriberDateFieldMetrics.panelCorner)
-                        .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
+                        .strokeBorder(TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
                         .allowsHitTesting(false)
                 }
                 .overlay(alignment: .top) {
@@ -1169,7 +1169,7 @@ private enum TranscriberDateFieldMetrics {
     static let highlightInset: CGFloat = 1
 
     static var dayGridSpacing: CGFloat { TranscriberTheme.spacing2 }
-    static var panelCorner: CGFloat { rem(12) }
+    static var panelCorner: CGFloat { rem(TranscriberStep.corner12) }
     static var fieldLeadingInset: CGFloat { TranscriberTheme.spacing10 }
     /// The least square a pointer target may have, inside the closed field's height.
     static var calendarButton: CGFloat { rem(24) }

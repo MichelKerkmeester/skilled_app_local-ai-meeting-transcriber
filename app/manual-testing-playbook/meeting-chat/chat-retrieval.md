@@ -66,7 +66,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no meeting AI provider is connected.
-- Undo: Right-click the row in the chat window's sidebar and choose **Delete chat…**, then confirm with **Delete**. The recording and every setting stay as they were.
+- Undo: Right-click the row in the Chat page list and choose **Delete chat…**, then confirm with **Delete**. The recording and every setting stay as they were.
 
 ---
 

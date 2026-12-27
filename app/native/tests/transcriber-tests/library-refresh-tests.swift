@@ -379,9 +379,9 @@ struct LibraryRefreshTests {
         let library = try LibraryRefreshTestLibrary()
         defer { library.remove() }
         let controller = library.controller
-        let manual = "- [ ] Call the supplier"
+        let manual = "## Action items\n- [ ] Call the supplier"
         func task(_ id: Int64) -> PersonTask {
-            PersonTask(meetingID: id, line: 0, text: "Call the supplier", due: nil)
+            PersonTask(meetingID: id, line: 1, text: "Call the supplier", due: nil)
         }
 
         let savedID = try library.insertMeeting("Saved sync", notes: "")

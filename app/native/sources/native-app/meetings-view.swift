@@ -396,6 +396,9 @@ struct MeetingsView: View {
     @State var localeChangeVersion = 0
     /// The selected stop of the Today band; nil while the browser below holds the selection.
     @State var todaySelection: MeetingsListItemID?
+    /// The calendar event chosen in Timeline, kept apart from the meeting selection because an
+    /// event is not a meeting row.
+    @State private var timelineEventSelection: String?
     /// Whether the resize edge of the Today strip holds the keyboard, so the arrows stay with it.
     @State var todayResizeFocused = false
     /// The day whose finished group is open in the Today band. The local day keys the state,
@@ -427,6 +430,7 @@ struct MeetingsView: View {
         nonmutating set {
             browserSelection = newValue
             todaySelection = nil
+            timelineEventSelection = nil
         }
     }
     /// Type-to-select: the letters typed in a row and when the last one arrived.
@@ -439,12 +443,36 @@ struct MeetingsView: View {
     /// inside one minute does not loop every meeting again.
     @State var todayOverviews = TodayOverviewMemory()
     @State var folderPathFocused = false
+    /// Counts the clicks on the path. The reading list takes it as its identity, so each click
+    /// draws the list afresh from the top, also when the place and the selected row stay the same.
+    @State var pathVisits = 0
     /// The folder sections folded away in this view; every section opens again with a new view.
     @State var collapsedSections: Set<String> = []
     /// The notes Desk and Cards have read, kept between redraws.
     @State var readingMemory = MeetingsReadingMemory()
     /// Counts the ticks, so rows and cards draw the new counts at once.
     @State var readingRevision = 0
+    /// The Desk list and preview widths a pull stands at, in unzoomed points, until release.
+    @State var deskListWidthPreview: CGFloat? = nil
+    @State var meetingsPreviewWidthPreview: CGFloat? = nil
+
+    /// The Desk list width the page follows: the pull's width while held, else a picture's held
+    /// width, else the stored one. A picture reads no stored width, so it draws the standard a
+    /// fresh page takes unless its render state holds an edge.
+    var chosenDeskListWidth: CGFloat? {
+        deskListWidthPreview ?? folderRenderState?.previewDeskListWidth
+            ?? (folderRenderState == nil
+                ? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.meetingsDeskList)
+                : nil)
+    }
+
+    /// The preview width Timeline and Folders share, read as the Desk list width is.
+    var chosenMeetingsPreviewWidth: CGFloat? {
+        meetingsPreviewWidthPreview ?? folderRenderState?.previewPaneWidth
+            ?? (folderRenderState == nil
+                ? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.meetingsPreview)
+                : nil)
+    }
     /// The words typed on the Folders page, apart from the search of the list of meetings.
     @State var foldersQuery = ""
     @FocusState var foldersQueryFocused: Bool
@@ -1299,7 +1327,12 @@ struct MeetingsView: View {
         let cardColumns: Int
         /// The date groups of the list.
         let groups: [MeetingsReadingLayout.Group]
-        var selectedEvent: UnifiedCalendarEvent? { today?.selectedEvent }
+        /// The two weeks of Timeline, nil in the other views.
+        let timeline: MeetingsTimeline?
+        /// The card the Timeline pane follows: the chosen one, else the first meeting, else the
+        /// first event. Nil in the other views and while Timeline holds no card.
+        let timelineMarkedID: TodayCardID?
+        let selectedEvent: UnifiedCalendarEvent?
         /// The meetings on screen from the top down, with the folder, the search and the filters applied.
         var meetingOrder: [Int64] {
             visibleItems.compactMap { if case .meeting(let id) = $0 { id } else { nil } }
@@ -1439,14 +1472,18 @@ struct MeetingsView: View {
         let (summaries, allSummary, entries) = (place.summaries, place.allSummary, place.entries)
         let groups = readingGroups(view: settings.view, location: location, rows: place.rows, entries: entries,
                                    sort: settings.sort, now: now)
-        let items = groups.flatMap { $0.rows.map { FolderBrowserItem.meeting($0.id) } }
-        let chosen = today?.selection != nil ? nil : FolderBrowserLogic.chosenItem(
+        let timeline = settings.view == .timeline
+            ? timelineResult(location: location, entries: entries, rows: place.rows, now: now) : nil
+        let items = settings.view == .timeline
+            ? (timeline?.meetingIDs.map { FolderBrowserItem.meeting($0) } ?? [])
+            : groups.flatMap { $0.rows.map { FolderBrowserItem.meeting($0.id) } }
+        var chosen = today?.selection != nil ? nil : FolderBrowserLogic.chosenItem(
             presets: [folderRenderState?.selection, renderSelection?.meetingID.map { FolderBrowserItem.meeting($0) }],
             stored: folderSelection, items: items,
             // A list narrowed to one person marks its first result as a search does, so the path keeps
             // the place as a part that a click opens whole again.
             query: personFilter?.displayName ?? titleQuery)
-        let selection = today?.selection != nil ? nil : chosen ?? items.first
+        var selection = today?.selection != nil ? nil : chosen ?? items.first
         var selectedMeeting: MeetingRecord?
         if case .meeting(let id)? = today?.selectedCard?.id {
             selectedMeeting = scopedMeetings.first { $0.id == id }
@@ -1455,10 +1492,37 @@ struct MeetingsView: View {
         } else if case .meeting(let id)? = selection {
             selectedMeeting = appState.meetingRows.first { $0.id == id } ?? controller.meetingToDraw(id: id)
         }
+        var selectedEvent = today?.selectedEvent
+        var timelineMarkedID: TodayCardID?
+        if settings.view == .timeline, let timeline {
+            // The band stands aside in Timeline, so its selection takes no part here.
+            chosen = FolderBrowserLogic.chosenItem(
+                presets: [folderRenderState?.selection, renderSelection?.meetingID.map { FolderBrowserItem.meeting($0) }],
+                stored: folderSelection, items: items,
+                query: personFilter?.displayName ?? titleQuery)
+            selection = chosen ?? items.first
+            if let eventID = timelineEventSelection, let card = timeline.card(.event(eventID)) {
+                chosen = nil
+                selection = nil
+                selectedMeeting = nil
+                selectedEvent = card.event
+                timelineMarkedID = card.id
+            } else {
+                selectedEvent = nil
+                if case .meeting(let id)? = selection {
+                    selectedMeeting = appState.meetingRows.first { $0.id == id } ?? controller.meetingToDraw(id: id)
+                    timelineMarkedID = .meeting(id)
+                } else if let firstEvent = timeline.entries.first(where: { $0.kind == .upcoming }) {
+                    selectedEvent = firstEvent.event
+                    timelineMarkedID = firstEvent.id
+                }
+            }
+        }
         let selectedFolder: FolderSummary? = selection == .all
             ? allSummary : selection.flatMap { FolderBrowserLogic.summary(for: $0, in: summaries) }
-        // Desk keeps its reading area beside the list and Cards has none.
-        let showsPane = settings.view == .desk && !MeetingsDeskMetrics.isFolded(page: width)
+        // Desk and Timeline keep a reading pane beside the rows and Cards has none.
+        let showsPane = (settings.view == .desk || settings.view == .timeline)
+            && !MeetingsDeskMetrics.isFolded(page: width)
         return FolderContext(
             isNarrow: isNarrow,
             now: now,
@@ -1478,7 +1542,10 @@ struct MeetingsView: View {
             today: today,
             showsPane: showsPane,
             cardColumns: MeetingsCardsMetrics.columns(page: width),
-            groups: groups
+            groups: groups,
+            timeline: timeline,
+            timelineMarkedID: timelineMarkedID,
+            selectedEvent: selectedEvent
         )
     }
 
@@ -1486,6 +1553,7 @@ struct MeetingsView: View {
     /// merged pane replaces the results and the preview.
     var isPristineLibrary: Bool {
         MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: appState.totalMeetingCount,
+                                             hasFolders: !appState.folders.isEmpty,
                                              hasPreset: folderRenderState != nil,
                                              query: titleQuery,
                                              hasOriginFilter: appState.meetingOriginFilter != .all,
@@ -1558,7 +1626,7 @@ struct MeetingsView: View {
             // rows off their text line, so the header, the band and the panes each hold the width.
             .frame(width: width, alignment: .leading)
             // The explanation of Privacy lies over the list.
-            .zIndex(1)
+            .zIndex(TranscriberLayer.raised.zIndex)
         }) {
             FilingNoticeBar(appState: appState)
             meetingStartNotices
@@ -1585,7 +1653,7 @@ struct MeetingsView: View {
             isActive: true,
             editorShortcuts: [MeetingsBottomEdge.askShortcut],
             fieldTakesSpace: todayTakesSpace(context),
-            takesSideArrows: titleQuery.isEmpty && !panel.isOpen && !folderPathFocused,
+            takesSideArrows: titleQuery.isEmpty && !panel.isOpen && !folderPathFocused && !chrome.panelResizeFocused,
             onTypeSelect: { characters in
                 guard !folderPathFocused, !panel.isOpen,
                       folderTypeSelect(characters, context: context) else { return false }
@@ -1593,6 +1661,9 @@ struct MeetingsView: View {
                 return true
             }
         ) { command, focus in
+            if chrome.panelResizeFocused, command == .shortcut(.leftArrow) || command == .shortcut(.rightArrow) {
+                return false
+            }
             let used = handleFolderKey(command, focus: focus, context: context)
             let moves: [TranscriberListCommand] = [.moveUp, .moveDown, .shortcut(.leftArrow), .shortcut(.rightArrow),
                                                    .shortcut(MeetingsBottomEdge.todayShortcut)]
@@ -1603,7 +1674,9 @@ struct MeetingsView: View {
             chrome.bar = emptyLibrary ? nil : content
         }
         .onChange(of: chrome.primaryRequest) { _, _ in
-            if let item = context.today?.selection { activateToday(item, context: context) }
+            if context.settings.view == .timeline, let card = timelineMarkedCard(context) {
+                activateTimeline(card)
+            } else if let item = context.today?.selection { activateToday(item, context: context) }
             else if let card = restingReturnCard(context) { runTodayAction(todayRowAction(card).action, for: card) }
             else if let selection = context.selection { _ = folderOpen(selection, context: context) }
         }
@@ -1664,10 +1737,13 @@ struct MeetingsView: View {
             .frame(width: size.width, alignment: .leading)
             // The band stands over the list under it, so the line its edge draws while
             // held stays whole across the page instead of ending at the pane beside it.
-            .zIndex(1)
+            .zIndex(TranscriberLayer.raised.zIndex)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { todayBandHeight = $0 }
         let list = browserList(context, width: size.width, emptyLibrary: emptyLibrary)
-        if context.today != nil && MeetingsListLogic.pageScrollsAsOne(bandHeight: todayBandHeight, room: room,
+        // Timeline carries today as its own row, so the band stands aside there and returns unchanged.
+        if context.settings.view == .timeline {
+            list
+        } else if context.today != nil && MeetingsListLogic.pageScrollsAsOne(bandHeight: todayBandHeight, room: room,
                                                                       listLeast: listLeast) {
             ScrollViewReader { reader in
                 // The page ends in the fade and "More below" as the lists do, since the list's own cue
@@ -1783,6 +1859,7 @@ struct MeetingsView: View {
         personFilter = nil
         chrome.showsPeople = false
         appState.meetingsActivity = .meetings
+        pathVisits += 1
         folderNavigate(to: location)
     }
 
@@ -2012,7 +2089,13 @@ struct MeetingsView: View {
 
     /// What Return does for the marked stop of the band or the marked item of the browser.
     func folderPrimaryTitle(_ context: FolderContext) -> String? {
-        todayPrimaryTitle(context)
+        if context.settings.view == .timeline, let card = timelineMarkedCard(context) {
+            if case .meeting = card.id {
+                return ownsRecording(card) ? "Open notes" : "Open meeting"
+            }
+            return card.event.map { eventPrimary($0).label }
+        }
+        return todayPrimaryTitle(context)
             ?? restingReturnCard(context)?.event.map { eventPrimary($0).label }
             ?? recordingRowTitle(context)
             ?? FolderBrowserLogic.primaryActionTitle(selection: context.selection)
@@ -2078,6 +2161,7 @@ struct MeetingsView: View {
         let items = context.visibleItems
         // Nothing stands above a row nobody chose, so Up at rest goes on into the band.
         guard let chosen = context.chosen else { return true }
+        if context.settings.view == .timeline { return chosen == items.first }
         if context.settings.view == .cards, let current = items.firstIndex(of: chosen) {
             return MeetingsReadingLayout.gridTarget(current, counts: context.groups.map(\.rows.count),
                                                     columns: context.cardColumns, direction: .up) == nil
@@ -2091,6 +2175,7 @@ struct MeetingsView: View {
             return true
         }
         if context.settings.view == .cards { return cardsMove(offset < 0 ? .up : .down, context: context) }
+        if context.settings.view == .timeline { return timelineMove(offset < 0 ? .up : .down, context: context) }
         let order = context.visibleItems
         guard !order.isEmpty else { return false }
         if let next = TranscriberListSelection.moved(context.chosen, in: order, by: offset) {
@@ -2116,7 +2201,11 @@ struct MeetingsView: View {
 
     /// Left and Right walk the cards of a row. Desk keeps them for its reading area.
     func folderSideArrow(_ direction: TranscriberTileGridDirection, context: FolderContext) -> Bool {
-        context.settings.view == .cards && cardsMove(direction, context: context)
+        switch context.settings.view {
+        case .cards: return cardsMove(direction, context: context)
+        case .timeline: return timelineMove(direction, context: context)
+        case .desk: return false
+        }
     }
 
     func handleFolderKey(_ command: TranscriberListCommand, focus: TranscriberKeyRouting.Focus,
@@ -2140,6 +2229,8 @@ struct MeetingsView: View {
             default: break
             }
         }
+        if context.settings.view == .timeline,
+           let handled = handleTimelineKey(command, context: context) { return handled }
         if let handled = handleTodayKey(command, focus: focus, context: context) { return handled }
         switch command {
         case .moveUp: return folderMove(-1, context: context)
@@ -2270,7 +2361,7 @@ private struct MeetingPeopleDirectory: View {
                             }
                             .overlay {
                                 RoundedRectangle(cornerRadius: MeetingsViewMetrics.duplicateCardCorner)
-                                    .strokeBorder(TranscriberTheme.warningText.opacity(TranscriberTheme.opacityMedium), lineWidth: 1)
+                                    .strokeBorder(TranscriberTheme.warningText.opacity(TranscriberTheme.opacityMedium), lineWidth: TranscriberTheme.hairline)
                                     .allowsHitTesting(false)
                             }
                         }
@@ -2458,7 +2549,11 @@ extension MeetingsView {
     @ViewBuilder
     func browserHeader(_ context: FolderContext, width: CGFloat) -> some View {
         // The narrow path ends at the place, so the selected title never folds the places away.
-        let crumbs = FolderBrowserLogic.crumbs(location: context.location, selection: context.isNarrow ? nil : context.chosen,
+        // A folder chosen below this place, as the enclosing key leaves it chosen, stands at
+        // the end of the path while the walk holds no meeting choice, so the part opens it.
+        let storedFolder: FolderBrowserItem? = if case .folder = folderSelection { folderSelection } else { nil }
+        let crumbs = FolderBrowserLogic.crumbs(location: context.location,
+                                               selection: context.isNarrow ? nil : (context.chosen ?? storedFolder),
                                                folders: appState.folders, summaries: context.summaries,
                                                meetings: context.rows)
         let rows = context.location == .library ? context.rows : context.entries.meetings
@@ -2578,6 +2673,7 @@ extension MeetingsView {
     /// Cards take the whole library there.
     func readingGroups(view: FolderBrowserViewMode, location: MeetingsFolderLocation, rows: [FolderMeetingRow],
                        entries: FolderBrowserEntries, sort: FolderSort, now: Date) -> [MeetingsReadingLayout.Group] {
+        guard view != .timeline else { return [] }
         return MeetingsReadingLayout.groups(location == .library ? rows : entries.meetings,
                                             by: view == .desk ? .desk : .cards, sort: sort, now: now)
     }
@@ -2588,7 +2684,10 @@ extension MeetingsView {
             MeetingsReadingBar(
                 placeholder: folderSearchPlaceholder, query: $titleQuery, isFocused: $titleQueryFocused,
                 matchTotal: TranscriberMatchCount.total(matchCounts.values),
-                count: FolderBrowserLogic.countLabel(context.visibleItems.count), width: width,
+                count: FolderBrowserLogic.countLabel(
+                    context.settings.view == .timeline
+                        ? (context.timeline?.scopedMeetingCount ?? context.visibleItems.count)
+                        : context.visibleItems.count), width: width,
                 filterSections: readingFilterSections(context), view: context.settings.view,
                 onPickView: { setFolderView($0) }
             ) {
@@ -2611,7 +2710,7 @@ extension MeetingsView {
             .transcriberWindowDragArea()
             .dashboardReachesTopEdge()
             // The bubble of Privacy lies over the note under the bar.
-            .zIndex(1)
+            .zIndex(TranscriberLayer.raised.zIndex)
             if isPrivate {
                 TranscriberPrivacyNote()
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -2623,8 +2722,15 @@ extension MeetingsView {
     }
 
     /// Sort, date range, scope, sources, People and Privacy, which the bar keeps behind Filter.
+    /// Timeline always stands in time order, so its sort rests and says so.
     func readingFilterSections(_ context: FolderContext) -> [TranscriberActionSection] {
-        var sections = folderSortMenuSections(context.settings.sort)
+        var sections = context.settings.view == .timeline
+            ? [TranscriberActionSection(id: "sort-by", title: "Sort by", actions: [
+                TranscriberAction(id: "timeline-sort", title: "Sorted by time", symbol: "clock",
+                                  isEnabled: false,
+                                  subtitle: "Timeline always shows meetings in time order") {},
+            ])]
+            : folderSortMenuSections(context.settings.sort)
         sections.append(TranscriberActionSection(id: "date", title: "Date", actions: [
             MeetingsActivityActions.dateRange(availableFilters, current: selectedFilter,
                                               label: { $0.label }) { selectedFilter = $0 },
@@ -2641,25 +2747,64 @@ extension MeetingsView {
 
     @ViewBuilder
     func readingList(_ context: FolderContext, width: CGFloat) -> some View {
-        if context.groups.isEmpty {
+        if context.settings.view == .timeline {
+            timelineList(context, width: width)
+        } else if context.groups.isEmpty {
             folderEmptyState(context: context)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             let source = readingSource(context, width: width)
             if context.settings.view == .cards {
                 MeetingsCardsGrid(source: source, width: width)
+                    .id(pathVisits)
             } else {
                 HStack(spacing: 0) {
                     MeetingsDeskList(source: source)
-                        .frame(width: MeetingsDeskMetrics.listWidth(page: width))
+                        .frame(width: MeetingsDeskMetrics.listWidth(page: width, chosenWidth: chosenDeskListWidth))
+                        .overlay(alignment: .trailing) {
+                            if context.showsPane { deskListDivider(page: width) }
+                        }
+                        // The edge stands half over the reading area, so the list draws over it
+                        // and the whole edge stays grabbable.
+                        .zIndex(TranscriberLayer.raised.zIndex)
                     if context.showsPane {
                         TranscriberDivider(orientation: .vertical, tone: .list)
                         readingPane(context)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     }
                 }
+                .id(pathVisits)
             }
         }
+    }
+
+    /// The Desk list's trailing edge. A pull previews the list and the reading area beside it
+    /// and the release stores the width in unzoomed points.
+    func deskListDivider(page: CGFloat) -> some View {
+        let store = TranscriberPanelWidthStore.live
+        let factor = TranscriberTheme.zoom.factor
+        let shown = MeetingsDeskMetrics.listWidth(page: page, chosenWidth: chosenDeskListWidth)
+        return TranscriberPanelWidthDivider(
+            value: shown,
+            minimum: rem(MeetingsDeskMetrics.listMinimum),
+            maximum: MeetingsDeskMetrics.listPullMaximum(page: page, factor: factor),
+            standard: MeetingsDeskMetrics.listWidth(page: page),
+            label: "Desk list width",
+            previewValue: folderRenderState?.previewDeskListWidth == nil ? nil : shown,
+            previewHeldY: folderRenderState?.previewHeldY.map { rem($0) },
+            onPreview: { drawn in
+                deskListWidthPreview = drawn.map { factor > 0 ? $0 / factor : $0 }
+            },
+            onCommit: { drawn in
+                if factor > 0 { store.setWidth(drawn / factor, panel: TranscriberPanelWidthID.meetingsDeskList) }
+                deskListWidthPreview = nil
+            },
+            onReset: {
+                store.clear(panel: TranscriberPanelWidthID.meetingsDeskList)
+                deskListWidthPreview = nil
+            },
+            onFocusChange: { focused in chrome.panelResizeFocused = focused })
+            .offset(x: rem(TranscriberPaneDividerMetrics.verticalEdgeWidth) / 2)
     }
 
     func readingSource(_ context: FolderContext, width: CGFloat) -> MeetingsReadingSource {
@@ -2753,6 +2898,216 @@ extension MeetingsView {
     }
 }
 
+// MARK: - 11c. TIMELINE
+private extension MeetingsView {
+    /// The two weeks of the place in Timeline: the scoped meetings as records, and the calendar
+    /// events of the library scope that the app holds for the Today band.
+    func timelineResult(location: MeetingsFolderLocation, entries: FolderBrowserEntries,
+                        rows: [FolderMeetingRow], now: Date) -> MeetingsTimeline {
+        let scoped = location == .library ? rows : entries.meetings
+        let byID = Dictionary(appState.meetingRows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let meetings = scoped.compactMap { byID[$0.id] }
+        let scope = MeetingsListLogic.todayBandScope(at: effectiveFolderLocation, query: titleQuery,
+                                                     filtersPerson: personFilter != nil)
+        return MeetingsTimelineLayout.build(
+            meetings: meetings,
+            events: scope == .library ? appState.todayBandEvents : [],
+            knownAs: appState.calendarMeetingNames,
+            recordingID: appState.recordingMeetingID,
+            isStarting: appState.isMeetingStarting && !appState.isMeetingRecording,
+            now: now)
+    }
+
+    @ViewBuilder
+    func timelineList(_ context: FolderContext, width: CGFloat) -> some View {
+        if let timeline = context.timeline, timeline.isEmpty, timeline.scopedMeetingCount == 0 {
+            folderEmptyState(context: context)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            HStack(spacing: 0) {
+                MeetingsTimelineList(
+                    source: timelineSource(context, width: width),
+                    accessNotice: context.today?.accessNotice,
+                    onGrantAccess: { Task { await controller.grantCalendarAccess() } },
+                    onDismissAccess: { controller.updateConfig { $0.showCalendarAccessRow = false } },
+                    isPullingWidth: meetingsPreviewWidthPreview != nil)
+                if context.showsPane {
+                    TranscriberDivider(orientation: .vertical, tone: .list)
+                    timelinePane(context, width: width)
+                        .overlay(alignment: .leading) { timelinePaneDivider(page: width) }
+                }
+            }
+        }
+    }
+
+    func timelineSource(_ context: FolderContext, width: CGFloat) -> MeetingsTimelineSource {
+        // Read here, so a tick and a landed batch draw the pane again.
+        _ = readingRevision
+        _ = readingMemory.revision
+        let opensOnClick = MeetingsDeskMetrics.isFolded(page: width)
+        let chosenID: TodayCardID?
+        if let eventID = timelineEventSelection, context.timeline?.card(.event(eventID)) != nil {
+            chosenID = .event(eventID)
+        } else if case .meeting(let id)? = context.chosen {
+            chosenID = .meeting(id)
+        } else {
+            chosenID = nil
+        }
+        return MeetingsTimelineSource(
+            timeline: context.timeline ?? MeetingsTimeline(
+                weeks: [], windowStartHour: 8, windowEndHour: 18),
+            now: context.now,
+            recordingID: appState.recordingMeetingID,
+            isPaused: appState.isMeetingRecordingPaused,
+            recordedTime: appState.meetingRecordedTime,
+            markedID: context.timelineMarkedID,
+            chosenID: chosenID,
+            isSearching: personFilter != nil
+                || !titleQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+            menuSections: { todayMenuSections($0) },
+            rowAction: { todayRowAction($0) },
+            captureMode: { todayCaptureMode($0) },
+            select: { card in
+                switch card.id {
+                case .meeting(let id):
+                    folderSelection = .meeting(id)
+                    if opensOnClick { controller.showMeetingDocument(id: id) }
+                case .event(let id):
+                    browserSelection = nil
+                    timelineEventSelection = id
+                }
+            },
+            open: { controller.showMeetingDocument(id: $0) },
+            runRowAction: { card, row in runTodayAction(row.action, for: card) },
+            setCaptureMode: { card, mode in setCaptureMode(mode, for: card) },
+            menuClosed: { titleQueryFocused = true })
+    }
+
+    /// The card the Timeline pane, the bar and the panel act on.
+    func timelineMarkedCard(_ context: FolderContext) -> TodayCard? {
+        context.timelineMarkedID.flatMap { context.timeline?.card($0) }
+    }
+
+    /// The Timeline pane's leading edge. A pull previews the pane and the day rows beside it
+    /// and the release stores the width in unzoomed points.
+    func timelinePaneDivider(page: CGFloat) -> some View {
+        let store = TranscriberPanelWidthStore.live
+        let factor = TranscriberTheme.zoom.factor
+        let mainLeast = MeetingsDeskMetrics.mainLeastWidth(factor: factor)
+        let shown = MeetingsDeskMetrics.previewWidth(
+            page: page, factor: factor, chosenWidth: chosenMeetingsPreviewWidth, mainLeast: mainLeast)
+        return TranscriberPanelWidthDivider(
+            value: shown,
+            minimum: rem(MeetingsDeskMetrics.previewMinimum),
+            maximum: MeetingsDeskMetrics.previewPullMaximum(page: page, factor: factor, mainLeast: mainLeast),
+            standard: MeetingsDeskMetrics.previewWidth(
+                page: page, factor: factor, chosenWidth: nil, mainLeast: mainLeast),
+            side: .trailing,
+            label: "Timeline pane width",
+            previewValue: folderRenderState?.previewPaneWidth == nil ? nil : shown,
+            previewHeldY: folderRenderState?.previewHeldY.map { rem($0) },
+            onPreview: { drawn in
+                meetingsPreviewWidthPreview = drawn.map { factor > 0 ? $0 / factor : $0 }
+            },
+            onCommit: { drawn in
+                if factor > 0 { store.setWidth(drawn / factor, panel: TranscriberPanelWidthID.meetingsPreview) }
+                meetingsPreviewWidthPreview = nil
+            },
+            onReset: {
+                store.clear(panel: TranscriberPanelWidthID.meetingsPreview)
+                meetingsPreviewWidthPreview = nil
+            },
+            onFocusChange: { focused in chrome.panelResizeFocused = focused })
+            .offset(x: -rem(TranscriberPaneDividerMetrics.verticalEdgeWidth) / 2)
+    }
+
+    /// The chosen meeting with its reading parts, an event with the present event preview, and
+    /// nothing chosen with the present nothing selected state.
+    @ViewBuilder
+    func timelinePane(_ context: FolderContext, width: CGFloat) -> some View {
+        let factor = TranscriberTheme.zoom.factor
+        let paneWidth = MeetingsDeskMetrics.previewWidth(
+            page: width, factor: factor, chosenWidth: chosenMeetingsPreviewWidth,
+            mainLeast: MeetingsDeskMetrics.mainLeastWidth(factor: factor))
+        if let record = context.selectedMeeting,
+           let entry = readingMemory.entry(id: record.id, known: record,
+                                           announcements: appState.libraryAnnouncements,
+                                           read: { record }, priority: true),
+           entry.notes.hasParts || !entry.notes.rest.isEmpty {
+            MeetingsTimelinePane(
+                record: entry.record,
+                notes: entry.notes,
+                links: personLinks(entry.record.id),
+                folderName: MeetingsListLogic.folderFact(entry.record.folderID, folders: appState.folders),
+                searchTerms: TranscriberSearchHighlightLogic.terms(in: titleQuery),
+                storedWidth: chosenMeetingsPreviewWidth == nil ? nil : paneWidth,
+                onToggle: { toggleTask(of: entry.record, line: $0) },
+                onOpen: { controller.showMeetingDocument(id: entry.record.id) })
+        } else {
+            folderPreviewPane(context: context)
+                .frame(width: paneWidth)
+        }
+    }
+
+    /// Return on a Timeline card: a meeting opens, an event runs its primary action. A click on
+    /// an event only chooses it, so it never joins by a click.
+    func activateTimeline(_ card: TodayCard) {
+        if case .meeting(let id) = card.id {
+            controller.showMeetingDocument(id: id)
+        } else {
+            runTodayAction(todayRowAction(card).action, for: card)
+        }
+    }
+
+    func setTimelineSelection(_ id: TodayCardID) {
+        switch id {
+        case .meeting(let meetingID):
+            folderSelection = .meeting(meetingID)
+        case .event(let eventID):
+            browserSelection = nil
+            timelineEventSelection = eventID
+        }
+    }
+
+    /// One arrow move in Timeline. At rest the first arrow marks the first card.
+    func timelineMove(_ direction: TranscriberTileGridDirection, context: FolderContext) -> Bool {
+        guard let timeline = context.timeline else { return false }
+        let current: TodayCardID?
+        if let eventID = timelineEventSelection, timeline.card(.event(eventID)) != nil {
+            current = .event(eventID)
+        } else if case .meeting(let id)? = context.chosen {
+            current = .meeting(id)
+        } else {
+            current = nil
+        }
+        guard let target = MeetingsTimelineLayout.target(in: timeline, current: current, direction: direction)
+        else { return true }
+        setTimelineSelection(target)
+        return true
+    }
+
+    /// The keys of Timeline, or nil when the browser handles the command: Command-T still joins
+    /// the next meeting from the Today rules, and view shortcuts still switch views.
+    func handleTimelineKey(_ command: TranscriberListCommand, context: FolderContext) -> Bool? {
+        switch command {
+        case .moveUp: return timelineMove(.up, context: context)
+        case .moveDown: return timelineMove(.down, context: context)
+        case .shortcut(.leftArrow): return timelineMove(.left, context: context)
+        case .shortcut(.rightArrow): return timelineMove(.right, context: context)
+        case .activate:
+            guard let card = timelineMarkedCard(context) else { return nil }
+            activateTimeline(card)
+            return true
+        case .itemMenu:
+            guard let id = context.timelineMarkedID else { return false }
+            return TranscriberSecondaryClickRegistry.shared.trigger(
+                itemID: TodayOverviewBand.menuItemID(id))
+        default:
+            return nil
+        }
+    }
+}
+
 // MARK: - 12. PRISTINE LIBRARY
 extension MeetingsView {
     // MARK: PRISTINE LIBRARY
@@ -2783,6 +3138,9 @@ extension MeetingsView {
             if let used = handleOpenSurfaceKey(command, root: { pristineActionSections }) { return used }
             if folderPathFocused, FolderBrowserLogic.pathKeeps(command) { return false }
             if todayResizeFocused, command == .moveUp || command == .moveDown { return false }
+            if chrome.panelResizeFocused, command == .shortcut(.leftArrow) || command == .shortcut(.rightArrow) {
+                return false
+            }
             return handleTodayKey(command, focus: focus, context: context) ?? handlePristineKey(command)
         }
         .onChange(of: pristineBarContent, initial: true) { _, content in

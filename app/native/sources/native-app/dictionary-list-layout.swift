@@ -810,7 +810,7 @@ enum DictionaryOpenState: Equatable {
     case editing(UUID)
     /// The insertion row open after Add word, holding the typed spellings.
     case adding(word: String, replacement: String)
-    case marked(Set<UUID>)
+    case marked([UUID])
     case tagsPanel(UUID)
     /// The match panel open under a word's Match cell.
     case matchPanel(UUID)

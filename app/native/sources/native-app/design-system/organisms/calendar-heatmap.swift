@@ -240,7 +240,7 @@ enum TranscriberCalendarHeatmapMetrics {
     static var regularWidth: CGFloat { TranscriberChartMetrics.heatmapWidth }
     static var compactWidth: CGFloat { TranscriberChartMetrics.heatmapWidthNarrow }
     static var todayOutlineWidth: CGFloat { rem(1) }
-    static var todayOutlineInset: CGFloat { rem(-2) }
+    static var todayOutlineInset: CGFloat { -TranscriberTheme.spacing2 }
     static var tooltipPaddingHorizontal: CGFloat { TranscriberTheme.spacing8 }
     static var tooltipPaddingVertical: CGFloat { TranscriberTheme.spacing4 }
     static var pagerIconSize: CGFloat { TranscriberTheme.glyphSmall }

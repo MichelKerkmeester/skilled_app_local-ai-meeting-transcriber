@@ -76,10 +76,6 @@ struct TranscriberEventCardAccessibilityAction: Identifiable, Equatable {
 
 /// The numbers of the event card in unzoomed points.
 enum TranscriberEventCardMetrics {
-    /// The wash an upcoming card takes over its fill.
-    static let upcomingTintAlpha: CGFloat = 0.08
-    /// The wash a live card takes over its fill.
-    static let liveTintAlpha: CGFloat = 0.08
     /// The strength of the live card's edge.
     static let liveBorderAlpha: CGFloat = 0.45
     /// The height of the length bar along the foot.
@@ -228,9 +224,9 @@ struct TranscriberEventCard: View {
     private var faceTint: Color {
         switch tone {
         case .upcoming:
-            return TranscriberTheme.upcoming.opacity(TranscriberEventCardMetrics.upcomingTintAlpha)
+            return TranscriberTheme.upcoming.opacity(TranscriberTheme.upcomingWash)
         case .live:
-            return TranscriberTheme.recording.opacity(TranscriberEventCardMetrics.liveTintAlpha)
+            return TranscriberTheme.recording.opacity(TranscriberTheme.liveWash)
         case .recorded:
             return Color.clear
         }

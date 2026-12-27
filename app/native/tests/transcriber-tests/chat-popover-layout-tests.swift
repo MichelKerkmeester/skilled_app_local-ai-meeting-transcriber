@@ -290,8 +290,8 @@ struct ChatPopoverLayoutTests {
         #expect(row?.contains("weight: titleWeight") == true)
         #expect(row?.contains("weight: .semibold") == false)
         let chrome = try? ChatPopoverTestSources.source("chat-popover-chrome.swift")
-        #expect(chrome?.contains("metaLine: ChatIndexLogic.metaLine") == true)
-        #expect(chrome?.contains("titleWeight: .semibold") == true)
+        #expect(chrome?.contains("metaLine: pageRows ? nil : ChatIndexLogic.metaLine") == true)
+        #expect(chrome?.contains("titleWeight: pageRows ? .medium : .semibold") == true)
         #expect(chrome?.contains("accessories: ChatIndexLogic.accessories") == false)
         #expect(chrome?.contains("barHeight: TranscriberChatLayout.historyFooterHeight") == true)
         let layout = try? ChatPopoverTestSources.source("chat-index-layout.swift")
@@ -457,6 +457,7 @@ struct ChatPopoverLayoutTests {
         for metrics in [ChatPopoverMetrics.fixed, ChatPopoverMetrics(scale: 1.5)] {
             let text = metrics.messageColumnMaximumWidth - 2 * metrics.messagePadding
             #expect(metrics.composerMaximumWidth - text == 2 * metrics.composerHorizontalPadding)
+            #expect(metrics.pageComposerMaximumWidth == text)
             #expect(metrics.composerFieldHorizontalInset == metrics.rem(14))
             #expect(metrics.composerFieldVerticalInset == metrics.rem(4))
         }
@@ -833,7 +834,7 @@ struct ChatPopoverNavigationTests {
     func windowFloatsAboveTranscriberOnly() throws {
         let window = try ChatPopoverTestSources.source("chat-window-controller.swift")
         #expect(window.contains("NSWindow"))
-        #expect(window.contains("window.level = .floating"))
+        #expect(window.contains("window.level = TranscriberWindowLevel.floating.level"))
         #expect(window.contains("window.hidesOnDeactivate = true"))
         #expect(window.contains("window.collectionBehavior = [.fullScreenNone]"))
         #expect(!window.contains("activate(ignoringOtherApps"))

@@ -52,7 +52,7 @@ public struct TranscriberAttachment: View {
         .padding(.trailing, theme.spacing2)
         .padding(.vertical, theme.spacing2)
         .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.cornerSmall))
-        .overlay(RoundedRectangle(cornerRadius: theme.cornerSmall).stroke(theme.border, lineWidth: 1).allowsHitTesting(false))
+        .overlay(RoundedRectangle(cornerRadius: theme.cornerSmall).stroke(theme.border, lineWidth: TranscriberTheme.hairline).allowsHitTesting(false))
     }
 
     /// A chip that cannot be removed now steps back once, by ink alone.

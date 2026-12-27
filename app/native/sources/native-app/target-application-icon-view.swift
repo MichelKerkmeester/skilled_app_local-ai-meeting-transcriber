@@ -143,5 +143,6 @@ struct TargetApplicationFilterMenu: View {
 /// Local metrics for the destination application filter. The theme applies the window zoom when
 /// it reads a length.
 private enum TargetApplicationIconMetrics {
+    // token-exempt(stepValue): the filter symbol keeps its measured glyph size
     static var filterSymbolSize: CGFloat { rem(11) }
 }

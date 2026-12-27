@@ -55,11 +55,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Every component of `components.json` has its slug md beside its Swift file, with properties, tokens and where-used generated and current, and `ComponentPagesTests` reports 0 issues
-- [ ] The five folder READMEs list every part and every helper without a page, with its reason
-- [ ] The comparison table holds one row per component, the old folders are gone and no reader resolves into them
+- [x] Every component of `components.json` has its slug md beside its Swift file, with properties, tokens and where-used generated and current, and `ComponentPagesTests` reports 0 issues
+- [x] The five folder READMEs list every part and every helper without a page, with its reason
+- [x] The comparison table holds one row per component, the old folders are gone and no reader resolves into them
 - [ ] The build log holds no unhandled-file warning for the md pages and the component pictures are byte-equal with the start set
-- [ ] The components without a caller are named in the record and none was deleted
+- [x] The components without a caller are named in the record and none was deleted
 - [ ] `DesignSystemManifestTests`, `DesignSystemCatalogTests` and `PerformanceBudgetTests` report 0 issues, and `sk-code--skilled-transcriber/` names the new place and the same-commit rule or the phase record says why none changed
 - [ ] `python3 scripts/drawing-check.py check 033` from the packet folder prints `RESULT: PASSED`, with a reviewer who did not build the phase and the operator's try of three pages
 - [ ] `bash scripts/verify.sh 033` from the packet folder prints `RESULT: PASSED`
@@ -78,11 +78,12 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Build | Pending | Starts when `verify.sh 032 build` passes |
+| Build | Steps 1 to 4 built, then the closing step landed the docs files, dissolved the carried over blocks, gave every token row a value and meaning, and gave six candidate parts their own pages | Lane build `close1` and suites on the compiled copy. See implementation-summary.md |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
 | Counted on `1cdc578bc` | 113 components in 96 Swift files, 113 old pages with 226 symlinks, 65,489 words in `app/design-system/README.md`, 28 Swift files without a manifest component and 12 components without a caller outside their own file (see `spec.md` Measured Behavior) |
+| Recounted at build head `002607c4b` | 114 components in 97 Swift files, 114 pages moved, 31 Swift files without a manifest component (the token folder grew to 17 files), and 12 components without a caller outside their own file, a partly different set. Folder tree row, Drag plate and Drop outline joined the manifest since the earlier count, and Tile grid and Columns browser left it |
 <!-- /ANCHOR:log -->

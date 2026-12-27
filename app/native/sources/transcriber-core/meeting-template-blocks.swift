@@ -160,8 +160,8 @@ package struct TemplateBlockDocument: Equatable, Sendable {
                                 headingRange: line.contentRange,
                                 titleRange: titleStart..<titleEnd))
         }
-        // Each block runs to the next heading, so the ranges partitioned the string above
-        // without a gap. The stored ranges are set once the starts are known.
+        // Each block runs to the next heading, so the ranges partition the string with no
+        // gap. The stored ranges are set once the starts are known.
         var ranged: [Block] = []
         for (index, block) in blocks.enumerated() {
             let end = index + 1 < blocks.count ? blocks[index + 1].range.lowerBound : source.endIndex
@@ -236,12 +236,12 @@ package struct TemplateBlockDocument: Equatable, Sendable {
     private func isLineStart(in text: String, at index: String.Index) -> Bool {
         guard index > text.startIndex else { return true }
         let before = text[text.index(before: index)]
-        return before == "\n" || before == "\r"
+        return before == "\n" || before == "\r" || before == "\r\n"
     }
 
     private func endsWithBreak(_ text: String) -> Bool {
         guard let last = text.last else { return false }
-        return last == "\n" || last == "\r"
+        return last == "\n" || last == "\r" || last == "\r\n"
     }
 }
 

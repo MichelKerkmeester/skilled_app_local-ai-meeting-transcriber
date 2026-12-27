@@ -201,7 +201,7 @@ struct ChatGPTResponsesTransportTests {
         #expect(format["type"] as? String == "json_schema")
         #expect(format["strict"] as? Bool == true)
         let schema = try #require(format["schema"] as? [String: Any])
-        #expect(schema["required"] as? [String] == ["status", "markdown"])
+        #expect(schema["required"] as? [String] == ["status", "markdown", "followUps", "kind"])
         #expect(schema["additionalProperties"] as? Bool == false)
         let finalRequest = MeetingNativeToolRequest(base: request.base, inputItems: request.inputItems, tools: request.tools, allowTools: false)
         #expect(try MeetingNativeToolTransport.requestBody(finalRequest, stream: false)["tool_choice"] as? String == "none")

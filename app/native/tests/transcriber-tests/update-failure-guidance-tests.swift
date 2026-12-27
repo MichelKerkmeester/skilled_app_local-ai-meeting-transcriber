@@ -287,7 +287,7 @@ struct SidebarHitAreaTests {
             index(of: ".contentShape(Rectangle())", in: sidebarItem))
     }
 
-    @Test("the sidebar lists the nested folder tree under Meetings and opens a folder in the browser")
+    @Test("the sidebar lists the nested folder tree under Meetings and opens a folder on the Folders page")
     func sidebarRestoresFolderTree() throws {
         let sidebar = try source("design-system/organisms/sidebar-view.swift")
         #expect(sidebar.contains("private func meetingFilterRow("))
@@ -296,8 +296,11 @@ struct SidebarHitAreaTests {
         #expect(sidebar.contains("controller.openFoldersPage(revealing: folder.id)"))
         #expect(sidebar.contains(".folderDragSource(.folder(folder.id)"))
         #expect(sidebar.contains(".folderDropPlate(session: appState.folderDrag)"))
+        // The browser lists its places in the scope menu: All meetings, Unfiled and every folder.
         let browser = try source("meetings-view.swift")
-        #expect(browser.contains("func pinnedScopes("))
+        #expect(browser.contains("func scopeSections(showsMeetings: Bool, location: MeetingsFolderLocation)"))
+        #expect(browser.contains("TranscriberAction(id: \"scope-all\", title: \"All meetings\""))
+        #expect(browser.contains("TranscriberAction(id: \"scope-unfiled\", title: \"Unfiled\""))
     }
 
     private func sourceSection(in source: String, from start: String, to end: String) throws -> String {

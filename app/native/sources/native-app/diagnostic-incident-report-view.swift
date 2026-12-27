@@ -101,7 +101,7 @@ struct DiagnosticIncidentReportView: View {
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
         .overlay(
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .stroke(TranscriberTheme.destructiveText.opacity(TranscriberTheme.statusBorder), lineWidth: 1)
+                .stroke(TranscriberTheme.destructiveText.opacity(TranscriberTheme.statusBorder), lineWidth: TranscriberTheme.hairline)
         )
     }
 
@@ -119,7 +119,7 @@ struct DiagnosticIncidentReportView: View {
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             .overlay(
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .stroke(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                    .stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
             )
     }
 
@@ -162,7 +162,7 @@ struct DiagnosticIncidentReportView: View {
 /// Local monospaced body size for the diagnostic incident report. The theme applies the window
 /// zoom when it builds the font.
 private enum DiagnosticIncidentReportMetrics {
-    static let bodyFontSize: CGFloat = 12
+    static let bodyFontSize: CGFloat = TranscriberStep.text12
     /// From one line of the report to the next, at actual size.
     static let bodyLinePitch: CGFloat = 15
     static let footerHeight: CGFloat = 60

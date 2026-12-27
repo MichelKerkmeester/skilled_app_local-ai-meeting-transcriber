@@ -38,9 +38,9 @@ The temporary copy goes away when the import ends, fails or is cancelled. A copy
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/audio-file-import-controller.swift` | Handler | line 15: AudioFileImportController runs the convert, transcribe, diarize, title and persist steps |
-| `native/sources/native-app/controller.swift` | Handler | line 10832: persistImportedAudioMeeting stores the import, its voice prints and the names it matched, then starts the hook and the export |
-| `native/sources/native-app/controller.swift` | Handler | line 10696: importAudioFile opens the file panel and guards the app state before an import |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 962: screenActions holds "Import audio file…" in the action panel |
+| `native/sources/native-app/controller.swift` | Handler | line 10922: persistImportedAudioMeeting stores the import, its voice prints and the names it matched, then starts the hook and the export |
+| `native/sources/native-app/controller.swift` | Handler | line 10778: importAudioFile opens the file panel and guards the app state before an import |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 990: screenActions holds "Import audio file…" in the action panel |
 | `native/sources/native-app/transcript-formatter.swift` | Shared | line 11: TranscriptFormatter builds the labeled transcript of an imported file |
 
 ### Validation And Tests

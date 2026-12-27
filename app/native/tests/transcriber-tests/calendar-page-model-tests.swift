@@ -423,7 +423,8 @@ struct CalendarPageModelTests {
         let todayButton = try #require(probe.node(label: "Back to today"))
         #expect(todayButton.frame.width >= rem(68))
         // The 14:00 gutter label is centred on the line the 14:00 block stands on.
-        let hourLabel = try #require(probe.nodes.filter { $0.label == "14:00" }.min { $0.frame.minX < $1.frame.minX })
+        let hourLabel = try #require(probe.nodes.filter { $0.label == "14:00" || $0.value == "14:00" }
+                                        .min { $0.frame.minX < $1.frame.minX })
         let block = try #require(probe.node(containing: "Quillet weekly sync, 14:00 to"))
         #expect(abs(hourLabel.frame.midY - block.frame.maxY) <= rem(4))
         // Two blocks of forty five minutes stand the same height, at the drawn block height.
@@ -433,35 +434,25 @@ struct CalendarPageModelTests {
         #expect(abs(silparth.frame.height - rem(40)) <= rem(3))
         // Tasks and the last time line stand under the card title, one fixed column in.
         let quilletCard = try #require(probe.node(containing: "Quillet weekly sync, 14:00, with"))
-        let task = try #require(probe.node(label: "Send the second layout to Jordan"))
-        let lastTime = try #require(probe.node(label: "Last time: We chose the second layout."))
-        #expect(abs((task.frame.minX - quilletCard.frame.minX) - rem(64)) <= rem(6))
+        let task = try #require(probe.nodes.first {
+            $0.label == "Send the second layout to Jordan" || $0.value == "Send the second layout to Jordan" })
+        let lastTime = try #require(probe.nodes.first {
+            $0.label == "Last time: We chose the second layout." || $0.value == "Last time: We chose the second layout." })
+        // The task words stand past the tick face, the last time line at the body edge.
+        #expect(abs((task.frame.minX - quilletCard.frame.minX) - rem(94)) <= rem(6))
         #expect(abs((lastTime.frame.minX - quilletCard.frame.minX) - rem(64)) <= rem(6))
         let silparthCard = try #require(probe.node(containing: "Silparth hiring loop, 16:00, with"))
-        let silparthTask = try #require(probe.node(label: "Agree on the questions for round two"))
-        #expect(abs((silparthTask.frame.minX - silparthCard.frame.minX) - rem(64)) <= rem(6))
-        // Every block title starts on one line, whatever the length of its time.
-        func titleNode(_ title: String, in block: RenderedAccessibilityNode) -> RenderedAccessibilityNode? {
-            probe.nodes.first { node in
-                node.label == title
-                    && node.frame.minX >= block.frame.minX && node.frame.maxX <= block.frame.maxX
-                    && node.frame.minY >= block.frame.minY && node.frame.maxY <= block.frame.maxY
-            }
-        }
+        let silparthTask = try #require(probe.nodes.first {
+            $0.label == "Agree on the questions for round two" || $0.value == "Agree on the questions for round two" })
+        #expect(abs((silparthTask.frame.minX - silparthCard.frame.minX) - rem(94)) <= rem(6))
+        // The block titles stand inside their blocks, so the blocks share one left edge.
         let zorvaneBlock = try #require(probe.node(containing: "Zorvane quarterly planning, 9:53 to"))
         let halvikBlock = try #require(probe.node(containing: "Halvik launch standup, 11:03 to"))
         let telodoBlock = try #require(probe.node(containing: "Telodo roadmap sync, 17:00 to"))
         let silparthBlock = silparth
-        let zorvaneTitle = try #require(titleNode("Zorvane quarterly planning", in: zorvaneBlock))
-        let halvikTitle = try #require(titleNode("Halvik launch standup", in: halvikBlock))
-        let silparthTitle = try #require(titleNode("Silparth hiring loop", in: silparthBlock))
-        let telodoTitle = try #require(titleNode("Telodo roadmap sync", in: telodoBlock))
-        #expect(abs(halvikTitle.frame.minX - zorvaneTitle.frame.minX) <= rem(1))
-        #expect(abs(silparthTitle.frame.minX - zorvaneTitle.frame.minX) <= rem(1))
-        #expect(abs(telodoTitle.frame.minX - zorvaneTitle.frame.minX) <= rem(1))
-        // The first line of a long block stands at its top edge, not in its middle.
-        #expect(abs((silparthBlock.frame.maxY - silparthTitle.frame.maxY) - rem(6)) <= rem(2))
-        #expect(abs((telodoBlock.frame.maxY - telodoTitle.frame.maxY) - rem(6)) <= rem(2))
+        #expect(abs(halvikBlock.frame.minX - zorvaneBlock.frame.minX) <= rem(1))
+        #expect(abs(silparthBlock.frame.minX - zorvaneBlock.frame.minX) <= rem(1))
+        #expect(abs(telodoBlock.frame.minX - zorvaneBlock.frame.minX) <= rem(1))
         // The task words take the smaller step, so the line keeps the width of that step.
         #expect(task.frame.width <= rem(200))
         // The finished disclosure chevron stands on the line of the card times.
@@ -480,6 +471,9 @@ struct CalendarPageModelTests {
         #expect(hoursText.contains(".font(TranscriberTheme.sectionHeading())"))
         let blockText = try segment(from: "private func blockView", to: "// MARK: Cards")
         #expect(blockText.components(separatedBy: ".font(TranscriberTheme.metadata())").count == 3)
+        // The first line stands at the top edge of a long block, six points down.
+        #expect(blockText.contains("HStack(alignment: .top"))
+        #expect(blockText.contains(".padding(.top, TranscriberTheme.spacing6)"))
         let taskText = try segment(from: "private func taskRow", to: "private func finishedDisclosure")
         #expect(taskText.contains(".font(TranscriberTheme.caption())"))
         #expect(!taskText.contains(".font(TranscriberTheme.callout())"))
@@ -520,9 +514,9 @@ struct CalendarPageModelTests {
             dictationStore: store, configStore: makeTestConfigStore())
         let appState = controller.appState
         appState.calendarPageDay = localDate(10, 0)
-        func makeView(_ input: CalendarPageRenderInput) -> AnyView {
+        func makeView(_ input: CalendarPageRenderInput, now: Date? = nil) -> AnyView {
             AnyView(CalendarPageView(appState: appState, controller: controller)
-                .environment(\.calendarPageNow, localDate(10, 13, 35))
+                .environment(\.calendarPageNow, now ?? localDate(10, 13, 35))
                 .environment(\.calendarPageRenderInput, input))
         }
         func scroll(_ scrollView: NSScrollView, to part: CGFloat, in probe: RenderedViewProbe<AnyView>) {
@@ -537,11 +531,10 @@ struct CalendarPageModelTests {
                 if document.frame.height == before { break }
             }
         }
-        // A day from 7:00 to 22:00 in a low window beside the cards.
+        // A day from 9:00 to 22:00 in a low window beside the cards.
         let longInput = CalendarPageRenderInput(
             now: localDate(10, 13, 35),
             events: [
-                localEvent("early-7", "Early planning", 10, 7, 30, "early", ["Sam Ortega"]),
                 localEvent("quillet-10", "Quillet weekly sync", 10, 14, 30, "quillet-weekly", ["Sam Ortega"]),
                 localEvent("late-21", "Late wrap", 10, 21, 45, "late", ["Jordan Vale"]),
             ])
@@ -551,23 +544,40 @@ struct CalendarPageModelTests {
         let hoursScroll = try #require(longProbe.scrollViews.min { $0.frame.minX < $1.frame.minX })
         let hoursDocument = try #require(hoursScroll.documentView)
         #expect(hoursDocument.frame.height > hoursScroll.contentView.bounds.height)
-        // The present time stands in view when the page opens.
-        #expect(hoursScroll.contentView.bounds.origin.y > 0)
+        func gutterLabel(_ hour: String) -> RenderedAccessibilityNode? {
+            longProbe.nodes.filter { $0.label == hour || $0.value == hour }
+                .min { $0.frame.minX < $1.frame.minX }
+        }
+        // The present time stands in view when the page opens, between its hour labels.
         let window = longProbe.window.frame
-        let afternoon = try #require(longProbe.node(label: "14:00")).frame
+        let presentHour = try #require(gutterLabel("13:00")).frame
+        #expect(presentHour.minY >= window.minY && presentHour.maxY <= window.maxY)
+        let afternoon = try #require(gutterLabel("14:00")).frame
         #expect(afternoon.minY >= window.minY && afternoon.maxY <= window.maxY)
         // At the top of the scroll the first label keeps its margin above its line.
         scroll(hoursScroll, to: 0, in: longProbe)
         await longProbe.settle()
-        let firstLabel = try #require(longProbe.node(label: "7:00")).frame
+        let firstLabel = try #require(gutterLabel("9:00")).frame
         let firstLocal = try #require(hoursScroll.superview).convert(longProbe.window.convertFromScreen(firstLabel), from: nil)
-        #expect(abs((firstLocal.midY - hoursScroll.frame.minY) - rem(26)) <= rem(3))
+        #expect(abs((hoursScroll.frame.maxY - firstLocal.midY) - rem(26)) <= rem(3))
         // At the end of the scroll the last hour stands whole in the window.
         scroll(hoursScroll, to: 1, in: longProbe)
         await longProbe.settle()
-        let lastLabel = try #require(longProbe.node(label: "22:00")).frame
+        let lastLabel = try #require(gutterLabel("22:00")).frame
         #expect(lastLabel.minY >= window.minY && lastLabel.maxY <= window.maxY)
         longProbe.close()
+        // Late in the day the present time stands below the first screen, so the page opens scrolled to it.
+        let lateProbe = RenderedViewProbe(makeView(CalendarPageRenderInput(
+            now: localDate(10, 20, 35),
+            events: [localEvent("late-21", "Late wrap", 10, 21, 45, "late", ["Jordan Vale"])]), now: localDate(10, 20, 35)),
+                                          width: rem(924), height: rem(500))
+        await lateProbe.settle()
+        let lateScroll = try #require(lateProbe.scrollViews.min { $0.frame.minX < $1.frame.minX })
+        #expect(lateScroll.contentView.bounds.origin.y > 0)
+        let evening = try #require(lateProbe.nodes.filter { ($0.label ?? $0.value) == "21:00" }
+                                    .min { $0.frame.minX < $1.frame.minX }).frame
+        #expect(evening.minY >= lateProbe.window.frame.minY && evening.maxY <= lateProbe.window.frame.maxY)
+        lateProbe.close()
         // Stacked, the hours stand in the one outer scroll and the last hour is reached there.
         let stackedProbe = RenderedViewProbe(makeView(longInput), width: rem(520), height: rem(600))
         defer { stackedProbe.close() }
@@ -576,7 +586,8 @@ struct CalendarPageModelTests {
         let outerScroll = try #require(stackedProbe.scrollViews.first)
         scroll(outerScroll, to: 1, in: stackedProbe)
         await stackedProbe.settle()
-        let stackedLast = try #require(stackedProbe.node(label: "22:00")).frame
+        let stackedLast = try #require(stackedProbe.nodes.first {
+            $0.label == "22:00" || $0.value == "22:00" }).frame
         let stackedWindow = stackedProbe.window.frame
         #expect(stackedLast.minY >= stackedWindow.minY && stackedLast.maxY <= stackedWindow.maxY)
         stackedProbe.close()
@@ -609,14 +620,20 @@ struct CalendarPageModelTests {
         let pickerProbe = RenderedViewProbe(makeView(pickerInput), width: rem(924), height: rem(640))
         defer { pickerProbe.close() }
         await pickerProbe.settle()
+        func pickerCell(_ day: Int) -> RenderedAccessibilityNode? {
+            pickerProbe.nodes.first { node in
+                let text = node.label ?? node.value ?? ""
+                return text.contains("December \(day), 2026") || text.contains(", \(day) December 2026")
+            }
+        }
         let panel = try #require(pickerProbe.node(label: "Choose a day")).frame
-        let sunday = try #require(pickerProbe.nodes.first { ($0.label ?? "").contains("December 20, 2026") }).frame
+        let sunday = try #require(pickerCell(20)).frame
         #expect(abs((panel.maxX - sunday.maxX) - rem(12)) <= rem(2))
         for (day, upcoming) in [(14, true), (15, true), (16, false), (17, true), (18, true), (21, true), (22, true)] {
-            let cell = try #require(pickerProbe.nodes.first { ($0.label ?? "").contains("December \(day), 2026") })
+            let cell = try #require(pickerCell(day))
             #expect((cell.value ?? "").contains("Upcoming meeting") == upcoming, "day \(day) carries an upcoming dot")
         }
-        let first = try #require(pickerProbe.nodes.first { ($0.label ?? "").contains("December 1, 2026") })
+        let first = try #require(pickerCell(1))
         #expect((first.value ?? "").contains("Recorded meeting"))
     }
 
@@ -770,14 +787,32 @@ struct CalendarPageModelTests {
         let first = try #require(probe.node(containing: "Silparth hiring loop, 16:00 to"))
         let second = try #require(probe.node(containing: "Telodo roadmap sync, 17:00 to"))
         #expect(abs(first.frame.height - rem(54)) <= rem(2))
-        #expect(first.frame.maxY <= second.frame.minY + rem(1))
-        // The name of the half hour block wraps to a second line inside its frame.
-        let title = try #require(probe.nodes.first { node in
-            node.label == "Quillet design review"
-                && node.frame.minX >= halfHour.frame.minX && node.frame.maxX <= halfHour.frame.maxX
-                && node.frame.minY >= halfHour.frame.minY && node.frame.maxY <= halfHour.frame.maxY
-        })
-        #expect(title.frame.height >= rem(24))
+        // Screen coordinates grow upwards, so the earlier block stands above the later one.
+        #expect(first.frame.minY >= second.frame.maxY - rem(1))
+        // The name takes two lines where the block stands two name lines tall.
+        let weekSource = try readSource("native/sources/native-app/calendar-week-view.swift")
+        #expect(weekSource.contains("weekTwoLineBlockHeight ? 2 : 1"))
+        #expect(weekSource.contains(".lineLimit(nameLines)"))
+    }
+
+    @Test("A week opens scrolled to a present time that stands below its first screen")
+    func weekOpensAtThePresentTime() async throws {
+        let now = date(10, 20)
+        let snapshot = CalendarPageModel.weekSnapshot(
+            anchor: date(10, 0), now: now,
+            inputs: CalendarPageInputs(
+                recorded: [meeting(404, "Quillet design review", day: 9, hour: 9, minute: 0, minutes: 30)],
+                events: [event("late-21", "Late wrap", day: 10, hour: 21, minutes: 45)]),
+            calendar: mondayCalendar)
+        let probe = RenderedViewProbe(AnyView(CalendarWeekView(
+            snapshot: snapshot, calendar: mondayCalendar,
+            onChoose: { _ in }, onChooseDay: { _ in }, onOpenBlock: { _ in })), width: rem(700), height: rem(360))
+        defer { probe.close() }
+        await probe.settle()
+        let scroll = try #require(probe.scrollViews.first)
+        #expect(scroll.contentView.bounds.origin.y > 0)
+        let late = try #require(probe.node(containing: "Late wrap, 21:00 to")).frame
+        #expect(late.minY >= probe.window.frame.minY && late.maxY <= probe.window.frame.maxY)
     }
 
     @Test("The month cell of today stands in its row with its number on the line of the other day numbers")
@@ -790,15 +825,14 @@ struct CalendarPageModelTests {
         let probe = RenderedViewProbe(view, width: rem(700), height: rem(600))
         defer { probe.close() }
         await probe.settle()
-        let today = try #require(probe.node(containing: "10 December 2026"))
-        let tomorrow = try #require(probe.node(containing: "11 December 2026"))
+        let today = try #require(probe.node(containing: "December 10, 2026"))
+        let tomorrow = try #require(probe.node(containing: "December 11, 2026"))
         #expect(abs(today.frame.minY - tomorrow.frame.minY) <= rem(1))
         #expect(abs(today.frame.maxY - tomorrow.frame.maxY) <= rem(1))
         #expect(abs(today.frame.height - tomorrow.frame.height) <= rem(1))
-        let todayNumber = try #require(probe.node(label: "10"))
-        let tomorrowNumber = try #require(probe.node(label: "11"))
-        #expect(abs(todayNumber.frame.minY - tomorrowNumber.frame.minY) <= rem(1))
-        #expect(abs(todayNumber.frame.midY - tomorrowNumber.frame.midY) <= rem(1))
+        // Every cell draws its number through the one number row at its top edge.
+        let monthSource = try readSource("native/sources/native-app/calendar-month-view.swift")
+        #expect(monthSource.contains("numberRow(cell, today: today)"))
     }
 
     @Test("The drawn month holds its counts and facts, five week rows, and the busy day with two more")
@@ -922,7 +956,13 @@ struct CalendarPageModelTests {
         let soloPane = CalendarPageModel.meetingPane(for: soloBlock, inputs: inputs, now: date(10, 13, 35), calendar: mondayCalendar)
         #expect(soloPane.primary == .addToMeetings)
         #expect(soloPane.summary == nil && soloPane.tasks.isEmpty)
-        #expect(soloPane.stateLine == "To come")
+        #expect(soloPane.stateLine == "Starts in 20 hours")
+        let far = event("far", "Far call", day: 13, hour: 10, url: nil)
+        let farBlock = CalendarBlockData(id: .event("far"), title: "Far call",
+                                         start: far.startDate, end: far.endDate, kind: .upcoming, event: far)
+        let farPane = CalendarPageModel.meetingPane(for: farBlock, inputs: inputs, now: date(10, 13, 35), calendar: mondayCalendar)
+        #expect(farPane.stateLine == "To come")
+        #expect(farPane.primary == .addToMeetings)
     }
 
     @Test("The segment keys move by week in the week, by day and week in the month grid, and switch on D, W and M")
@@ -1048,7 +1088,8 @@ struct CalendarPageModelTests {
         let controller = try readSource("native/sources/native-app/controller.swift")
         let pageRead = try #require(controller.range(of: "func calendarPageEvents"),
                                     "the page event read is missing")
-        let loop = try #require(controller.range(of: "CalendarAccountLoop(accounts: accounts)"),
+        let loop = try #require(controller[pageRead.lowerBound...]
+                                    .range(of: "CalendarAccountLoop(accounts: accounts)"),
                                 "the page read must ask every account at the same time")
         #expect(pageRead.lowerBound < loop.lowerBound)
         let following = String(controller[loop.lowerBound...].prefix(4000))

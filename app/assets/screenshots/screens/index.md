@@ -154,7 +154,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 14-meetings-activity | Meetings on All activity: the scope chip, the figures with Privacy and the date menu in one gray line, one-line rows of every kind by day and the action bar | 1225x800 | - | [dark](./dark/14-meetings-activity.png) |
 | 14b-meetings-activity-action-panel | Meetings on All activity with the action panel open: the selected activity's actions, then Ask about activity, Show activity, Date range, Open insights and iCloud sync | 1225x800 | - | [dark](./dark/14b-meetings-activity-action-panel.png) |
 | 14c-meetings-privacy-on | Meetings with Privacy on: the switch lit in the gray line and the note under it | 1225x800 | - | [dark](./dark/14c-meetings-privacy-on.png) |
-| 15-dictations | Dictations: eight one-line dictations under the search field, Return to copy | 1225x800 | - | [dark](./dark/15-dictations.png) |
+| 15-dictations-feed | Dictations feed: eight dictations in full under Thursday, 9 October, each with its time and app, Return to copy | 1225x800 | - | [dark](./dark/15-dictations-feed.png) |
 | 15b-dictations-action-panel | Dictations with the action panel open: copy, paste to the front app, details and delete | 1225x800 | - | [dark](./dark/15b-dictations-action-panel.png) |
 | 15c-dictations-sync-notice | Dictations once the formatting setup tip is dismissed for the session: the setup slot stays quiet and Set up stays reachable under Setup in Actions | 1225x800 | - | [dark](./dark/15c-dictations-sync-notice.png) |
 | 15d-dictations-search-counts | Dictations searched for "the": the shared search bar with its total, and each dictation's match count | 1225x800 | - | [dark](./dark/15d-dictations-search-counts.png) |

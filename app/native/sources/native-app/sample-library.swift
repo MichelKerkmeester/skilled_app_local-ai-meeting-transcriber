@@ -212,10 +212,13 @@ struct SampleLibrary {
     /// Calendars under invented accounts, in the colors of the calendar app's defaults.
     static let calendars: [AvailableCalendar] = [
         AvailableCalendar(id: "fixture-work", title: "Work", sourceTitle: "Jordan Vale",
+                          // token-exempt(hex): invented calendar fixture colours are sample data not theme roles
                           colorHex: "#2B7DE9", typeLabel: "CalDAV"),
         AvailableCalendar(id: "fixture-team", title: "Team", sourceTitle: "Jordan Vale",
+                          // token-exempt(hex): invented calendar fixture colours are sample data not theme roles
                           colorHex: "#59D499", typeLabel: "CalDAV"),
         AvailableCalendar(id: "fixture-holidays", title: "Holidays", sourceTitle: "Subscribed Calendars",
+                          // token-exempt(hex): invented calendar fixture colours are sample data not theme roles
                           colorHex: "#FF9500", typeLabel: "Subscription"),
     ]
 

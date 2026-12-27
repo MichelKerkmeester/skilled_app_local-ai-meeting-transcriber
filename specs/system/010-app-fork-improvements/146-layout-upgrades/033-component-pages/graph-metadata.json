@@ -34,7 +34,7 @@
       "twice"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -42,25 +42,25 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "app/design-system/scripts/component-pages.py",
-      "app/design-system/scripts/test_component_pages.py",
       "app/design-system/README.md",
-      "scripts/checks/exclusions.txt",
-      "sk-code--skilled-transcriber/references/swiftui/components.md",
-      "app/design-system/components.json",
-      "app/design-system/design-system.html",
-      "app/design-system/component-entry-template.md",
       "app/design-system/DESIGN.md",
+      "app/design-system/design-system.html",
       "app/ARCHITECTURE.md",
       "app/assets/screenshots/components/index.md",
       "app/feature-catalog/app-shell/theme.md",
       "app/feature-catalog/app-shell/sidebar-overlay.md",
-      "app/native/sources/native-app/README.md"
+      "app/native/sources/native-app/README.md",
+      "app/design-system/component-entry-template.md",
+      "app/native/Package.swift",
+      "scripts/checks/exclusions.txt",
+      "app/design-system/scripts/component-pages.py",
+      "app/design-system/scripts/test_component_pages.py",
+      "sk-code--skilled-transcriber/references/swiftui/components.md"
     ],
     "entities": [],
     "causal_summary": "Each component is described twice today, in a folder under `app/design-system/components/<slug>/` and again as an entry in `app/design-system/README.md`, and neither text carries a properties table, a token list or where the component is used",
     "created_at": "2026-12-26T21:30:00Z",
-    "last_save_at": "2026-12-26T21:19:16.866Z",
+    "last_save_at": "2026-12-27T03:27:19.490Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c30bf5a8d69318666005fa23111463d7467e9c951b89b8450edd180385ebfa59",
+    "source_fingerprint": "sha256:d8b910fdb69134f414bb60057c3a5bea2e8df3b6b589a4b1c86e006931842aab",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "85a85e400d3c430447af032fe79f94417f9a9bbd8c6c2fcaaaf24ee4bbfae7b7",
+      "spec.md": "07188b00c01d1a4517bf5a27c3d5ece39460f853316d686a7b47499afbf3995a",
       "plan.md": "18166a7547228f56f6bfa0249613aeb926864fee2335b82c2ffc6cec2639685e",
-      "tasks.md": "ac68210f831e1e50439f74835fff41e2d239007ccc0cc0d06f033fcef98832ef",
-      "implementation-summary.md": "adea364a9f3c717828bbceee63f97daed8be06ca87bde5d59fd9b6a006223d4e"
+      "tasks.md": "e4c5809e56057e69e330c19ad59809377119a4b9aac441c9964e4b50194ea9aa",
+      "implementation-summary.md": "6a7067d40239b3f9faff7580af65689d48bb48e77c256581fb42d84d2c434155"
     },
     "last_active_child_id": null,
     "last_active_at": null

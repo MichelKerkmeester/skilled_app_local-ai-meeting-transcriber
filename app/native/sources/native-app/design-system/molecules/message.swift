@@ -25,10 +25,10 @@ public struct TranscriberMessage<Content: View>: View {
         Group {
             if role == .user {
                 HStack(alignment: .top, spacing: 0) {
-                    Spacer(minLength: theme.metric(24))
+                    Spacer(minLength: theme.metric(TranscriberStep.space24))
                     content
-                        .padding(.horizontal, theme.metric(14))
-                        .padding(.vertical, theme.metric(10))
+                        .padding(.horizontal, theme.metric(TranscriberStep.space14))
+                        .padding(.vertical, theme.spacing10)
                         .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.metric(14)))
                 }
             } else {

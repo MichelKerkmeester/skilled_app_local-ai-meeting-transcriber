@@ -404,7 +404,7 @@ private struct TranscriberSearchClearButton: View {
                     TranscriberIcon(.xCircle, size: TranscriberTheme.glyphMedium, weight: .state)
                 }
             }
-                .foregroundStyle(isHovering ? TranscriberTheme.textSecondary : TranscriberTheme.listAsh)
+                .foregroundStyle(isHovering ? TranscriberTheme.textSecondary : TranscriberTheme.textLabel)
                 .frame(width: TranscriberTheme.glyphLarge, height: TranscriberTheme.glyphLarge)
                 .contentShape(Rectangle())
         }
@@ -525,7 +525,7 @@ struct TranscriberSearchBar<Accessory: View>: View {
             if let count {
                 Text(count)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.listAsh)
+                    .foregroundStyle(TranscriberTheme.textLabel)
                     .monospacedDigit()
                     .lineLimit(1)
                     .fixedSize()

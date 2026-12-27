@@ -40,12 +40,12 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Write the word alignment (`app/native/sources/native-app/models-compare-diff.swift`). Verify: the alignment tests print `issues 0`.
-- [ ] T004 Read one minute from a start time (`app/native/sources/native-app/meeting-recording-transcriber.swift`). Verify: the recording transcriber suite prints `issues 0`.
-- [ ] T005 Write the run with order, cancel and clean up (`app/native/sources/native-app/models-compare-run.swift`). Verify: the store and order tests print `issues 0`.
-- [ ] T006 Share the busy gate (`app/native/sources/native-app/controller.swift`). Verify: the busy tests print `issues 0`.
-- [ ] T007 Draw the page and its states (`app/native/sources/native-app/models-compare-view.swift`). Verify: the compare suite prints `issues 0`.
-- [ ] T008 Add the button and way back (`app/native/sources/native-app/models-view.swift`). Verify: the models suites print `issues 0`.
+- [x] T003 Write the word alignment (`app/native/sources/native-app/models-compare-diff.swift`). Verify: the alignment tests print `issues 0`.
+- [x] T004 Read one minute from a start time (`app/native/sources/native-app/meeting-recording-transcriber.swift`). Verify: the recording transcriber suite prints `issues 0`.
+- [x] T005 Write the run with order, cancel and clean up (`app/native/sources/native-app/models-compare-run.swift`). Verify: the store and order tests print `issues 0`.
+- [x] T006 Share the busy gate (`app/native/sources/native-app/controller.swift`). Verify: the busy tests print `issues 0`.
+- [x] T007 Draw the page and its states (`app/native/sources/native-app/models-compare-view.swift`). Verify: the compare suite prints `issues 0`.
+- [x] T008 Add the button and way back (`app/native/sources/native-app/models-view.swift`). Verify: the models suites print `issues 0`.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -53,11 +53,13 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
+The tests are written and compile with the build. They did not run in this phase, by the code-first rule of 26 December 2026. The main session runs them on the joined version.
+
 - [ ] T009 Run one comparison with two real models and dictate right after (`app/native/tests/transcriber-tests/models-compare-tests.swift`). Verify: the dictation uses the stored model.
 - [ ] T010 Sweep widths and zoom steps (`app/native/tests/transcriber-tests/models-compare-tests.swift`). Verify: the suite prints `issues 0`.
 - [ ] T011 Check keys, VoiceOver and Reduce Motion (`app/native/tests/transcriber-tests/models-compare-tests.swift`). Verify: the suite prints `issues 0`.
 - [ ] T012 Measure performance again (`app/native/tests/transcriber-tests/performance-budget-tests.swift`). Verify: no number is above the one from setup beyond its noise.
-- [ ] T013 Add the pictures and look at each (`app/native/tests/transcriber-tests/models-state-shots.swift`). Verify: one picture per listed state.
+- [x] T013 Add the pictures and look at each (`app/native/tests/transcriber-tests/models-state-shots.swift`). Verify: one picture per listed state.
 - [ ] T014 Update documents and changelog (`app/changelog/`). Verify: all checkers print `violations=0`.
 - [ ] T015 Validate this packet (`spec.md`). Verify: `validate.sh --strict --quiet` prints `RESULT: PASSED`.
 - [ ] T016 Ask the operator to try the installed version (`implementation-summary.md`). Verify: the answer is quoted there.

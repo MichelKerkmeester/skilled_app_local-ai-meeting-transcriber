@@ -37,9 +37,14 @@ enum MeetingPageLayout {
     static let tightZoomFactor: CGFloat = 2
 
     /// Whether a finished page scrolls as a whole, because less than the floor is left under
-    /// `documentTop`, where its document starts. A page not measured yet holds still.
-    static func pageScrolls(viewport: CGFloat, documentTop: CGFloat, factor: CGFloat) -> Bool {
-        viewport > 0 && documentTop > 0 && viewport - documentTop < MeetingPageMetrics.documentFloorHeight * factor
+    /// `documentTop`, where its document starts. A page not measured yet holds still. A page
+    /// whose details stand below its notes also scrolls as a whole while a line from chat waits
+    /// in the note, so the pane below never covers the waiting cards.
+    static func pageScrolls(viewport: CGFloat, documentTop: CGFloat, factor: CGFloat,
+                            stacksDetails: Bool, hasWaitingCards: Bool) -> Bool {
+        guard viewport > 0, documentTop > 0 else { return false }
+        if stacksDetails, hasWaitingCards { return true }
+        return viewport - documentTop < MeetingPageMetrics.documentFloorHeight * factor
     }
 
     /// The narrowest page whose date line holds the folder beside the date and the length, with the
@@ -155,20 +160,40 @@ enum MeetingPageLayout {
         }
     }
 
+    /// The least and the most the right column takes when its edge is pulled, in unzoomed points.
+    static let railMinimumWidth: CGFloat = 240
+    static let railMaximumWidth: CGFloat = 560
+
     /// The width of the transcript page between the page edges the title row uses: the whole
     /// block up to the widest page, less the page inset on each side. The rows, the find line
     /// and the foot player take this width, centred in the block as the title column is.
-    static func transcriptColumnWidth(pageWidth: CGFloat, factor: CGFloat) -> CGFloat {
+    /// A chat column beside the page takes its room first.
+    static func transcriptColumnWidth(pageWidth: CGFloat, factor: CGFloat, chatWidth: CGFloat = 0) -> CGFloat {
         let block = blockWidth(page: pageWidth, factor: factor)
-        return max(block - 2 * TranscriberTheme.spacing20, 0)
+        return max(block - chatWidth - 2 * TranscriberStep.space20 * factor, 0)
     }
 
     /// The room the right column takes: the width of a side panel while it has something to show or
-    /// may still get it, and none once loading ended without a row. It is scaled already.
+    /// may still get it, and none once loading ended without a row. It is scaled already. A chosen
+    /// width in unzoomed points stands above the side panel share inside its limits.
     static func contextRailWidth(width: CGFloat, status: MeetingStatus, isKnownEmpty: Bool,
-                                 factor: CGFloat) -> CGFloat {
+                                 factor: CGFloat, chosenWidth: CGFloat? = nil) -> CGFloat {
         guard !isKnownEmpty, contextRailVisible(width: width, status: status, factor: factor) else { return 0 }
-        return TranscriberFluidLength.sidePanel.points(width: width, factor: factor)
+        let fluid = TranscriberFluidLength.sidePanel.points(width: width, factor: factor)
+        guard let chosenWidth, factor > 0 else { return fluid }
+        let standard = fluid / factor
+        let chosen = TranscriberPanelWidthLogic.resolved(
+            stored: chosenWidth, standard: standard,
+            minimum: railMinimumWidth, maximum: railMaximumWidth)
+        return min(chosen, max(standard, railRoom(width: width, factor: factor))) * factor
+    }
+
+    /// The most a pulled right column takes, in unzoomed points: its own limit, and less where the
+    /// note beside it and beside an open chat column would fall under its least width.
+    static func railRoom(width: CGFloat, factor: CGFloat, chatWidth: CGFloat = 0) -> CGFloat {
+        guard factor > 0 else { return railMaximumWidth }
+        let room = width - chatWidth - ChatBesideMeetingLayout.minimumLeadingWidth(factor: factor)
+        return min(railMaximumWidth, room / factor)
     }
 
     static func playerCardWidth(available: CGFloat, factor: CGFloat) -> CGFloat {

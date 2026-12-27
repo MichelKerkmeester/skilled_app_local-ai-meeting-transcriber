@@ -16,6 +16,8 @@ struct MeetingChatAnswer {
     let coverage: MeetingChatCoverage
     /// Up to two follow-up questions the model returned with the answer. Empty when it sent none.
     var followUps: [String] = []
+    /// The kind the answer presented its line as, such as Risk, when it sent one.
+    var kind: String? = nil
 }
 
 // MARK: - 4. MEETING CHAT TOOL CALL
@@ -129,7 +131,7 @@ enum MeetingChatClient {
         - answered: Report NEW meeting-based facts only from current source passages. Retrieve more context when needed. Cite new factual claims using a current source marker such as [[S1]]. Prior conversation can resolve references such as “that project,” but cannot establish new meeting facts or justify reusing old source markers.
         - insufficient_evidence: Explain the limitation when a meeting-fact question cannot be supported within the current scope. If no meetings are selected, ask the user to attach one for new research, while still helping transform available conversation.
         Removing a meeting from the search scope stops new retrieval; it does not erase the supplied conversation. Missing historical material must not be reconstructed. Distinguish proposals from agreements and conflicting dates. Written notes and generated summaries are labeled separately from transcripts. Mention a coverage limitation only when it materially affects the requested answer, such as an unfinished full read or an incomplete requested comparison. A focused answer need not cover unrelated meetings in the search scope.
-        Return only JSON. For a final answer, return "status" ("conversation", "answered", or "insufficient_evidence") and "markdown" (the answer or editable draft). You may also return "followUps" with up to two short follow-up questions the person could ask next. It is optional and never changes the answer. An answered reply must cite a supplied current source. A conversation reply does not need citations and must not copy historical markers. Do not produce URLs, images, HTML, or actions. Make the answer concise and useful.
+        Return only JSON. For a final answer, return "status" ("conversation", "answered", or "insufficient_evidence") and "markdown" (the answer or editable draft). You may also return "followUps" with up to two short follow-up questions the person could ask next. It is optional and never changes the answer. You may also return "kind" with one short word naming the kind of the answer's main line, such as Risk or Decision, only when the answer itself presents one. It is optional and never changes the answer. An answered reply must cite a supplied current source. A conversation reply does not need citations and must not copy historical markers. Do not produce URLs, images, HTML, or actions. Make the answer concise and useful.
         """
         let prior = promptHistory(history).map { MeetingChatHistory.promptBlock($0) }
         let sources: [[String: String]] = evidence.passages.map {
@@ -391,7 +393,7 @@ enum MeetingChatClient {
         var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if text.hasPrefix("```json"), text.hasSuffix("```") { text = String(text.dropFirst(7).dropLast(3)).trimmingCharacters(in: .whitespacesAndNewlines) }
         guard let payload = try? JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any],
-              Set(payload.keys).isSubset(of: ["status", "markdown", "followUps"]), payload["status"] != nil, payload["markdown"] != nil,
+              Set(payload.keys).isSubset(of: ["status", "markdown", "followUps", "kind"]), payload["status"] != nil, payload["markdown"] != nil,
               let status = payload["status"] as? String,
               ["conversation", "answered", "insufficient_evidence"].contains(status), let markdown = payload["markdown"] as? String,
               !markdown.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw invalid(.invalidFormat) }
@@ -404,8 +406,20 @@ enum MeetingChatClient {
             if seen.insert(key).inserted { citations.append(passage.citation) }
         }
         guard status != "answered" || !citations.isEmpty else { throw invalid(.missingCitations) }
-        return .init(markdown: markdown, citations: citations, insufficientEvidence: status == "insufficient_evidence", coverage: evidence.coverage, followUps: sanitizedFollowUps(payload["followUps"]))
+        return .init(markdown: markdown, citations: citations, insufficientEvidence: status == "insufficient_evidence", coverage: evidence.coverage, followUps: sanitizedFollowUps(payload["followUps"]), kind: sanitizedKind(payload["kind"]))
     }
+    /// The kind an answer may carry: its first line as one short word group. Anything else,
+    /// including a missing key or a wrong type, reads as no kind, so a model that ignores
+    /// the field never loses its answer over it.
+    static func sanitizedKind(_ value: Any?) -> String? {
+        guard let text = value as? String,
+              let first = text.split(whereSeparator: \.isNewline).first.map(String.init)?
+                .trimmingCharacters(in: .whitespaces) else { return nil }
+        let clipped = String(first.prefix(24)).trimmingCharacters(in: .whitespaces)
+        guard !clipped.isEmpty, clipped.rangeOfCharacter(from: .controlCharacters) == nil else { return nil }
+        return clipped
+    }
+
     /// The follow-ups an answer may carry: the first two non-empty strings, each clipped to one
     /// line. Anything else, including a missing key or a wrong type, reads as no follow-ups, so
     /// a model that ignores the field never loses its answer over it.

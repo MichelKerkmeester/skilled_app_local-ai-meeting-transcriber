@@ -194,7 +194,22 @@ enum SettingsPageMetrics {
     /// and the field with its icon and side padding inside the header padding. It is in
     /// unzoomed points, so the showing holds at every zoom through `rem`.
     static let listPoints: CGFloat = 180
+    /// The most the side list takes when its edge is pulled, in unzoomed points. Its least is
+    /// `listPoints`, the narrowest width that shows every section name and the search field whole.
+    static let listMaximumPoints: CGFloat = 320
     static var listWidth: CGFloat { rem(listPoints) }
+
+    /// The side list width in unzoomed points: a chosen width inside its limits, else the least
+    /// width above, which is also the standard the edge returns to.
+    static func resolvedListPoints(_ chosen: CGFloat?) -> CGFloat {
+        TranscriberPanelWidthLogic.resolved(stored: chosen, standard: listPoints,
+                                            minimum: listPoints, maximum: listMaximumPoints)
+    }
+
+    /// The drawn side list width for a chosen width in unzoomed points.
+    static func chosenListWidth(_ chosen: CGFloat?, factor: CGFloat = TranscriberTheme.zoom.factor) -> CGFloat {
+        TranscriberMetrics(factor: factor).rem(resolvedListPoints(chosen))
+    }
     static var formWidth: CGFloat { rem(TranscriberPageGrid.formColumn) }
     static let sectionHeight = TranscriberRowHeight.menu.height
     static let listThreshold: CGFloat = 1024
@@ -206,10 +221,10 @@ enum SettingsPageMetrics {
     /// width its cards are drawn. It grows with the window from `groupingWindowWidth`, so nothing
     /// jumps there. `scrollerRoom` is what an always-visible scroll bar takes beside the form.
     static func groupMargin(pageWidth: CGFloat, window: CGFloat, factor: CGFloat,
-                            scrollerRoom: CGFloat = 0) -> CGFloat {
+                            scrollerRoom: CGFloat = 0, chosenWidth: CGFloat? = nil) -> CGFloat {
         let metrics = TranscriberMetrics(factor: factor)
         let gutter = metrics.spacing20
-        let group = metrics.rem(listPoints) + metrics.hairline
+        let group = metrics.rem(resolvedListPoints(chosenWidth)) + metrics.hairline
             + metrics.rem(TranscriberPageGrid.formColumn) + 2 * gutter + scrollerRoom
         return max(0, min((pageWidth - group) / 2, window - groupingWindowWidth))
     }
@@ -256,10 +271,11 @@ enum SettingsPageMetrics {
 
     /// The drawn widths for a window and zoom: the form's side margin, its column and the side
     /// list while it shows, for the width sweep.
-    static func columns(window: CGFloat, factor: CGFloat) -> (gutter: CGFloat, form: CGFloat, list: CGFloat?) {
+    static func columns(window: CGFloat, factor: CGFloat,
+                        chosenWidth: CGFloat? = nil) -> (gutter: CGFloat, form: CGFloat, list: CGFloat?) {
         let metrics = TranscriberMetrics(factor: factor)
         let gutter = metrics.spacing20
-        let list = usesList(width: window, factor: factor) ? metrics.rem(listPoints) : nil
+        let list = usesList(width: window, factor: factor) ? metrics.rem(resolvedListPoints(chosenWidth)) : nil
         let form = min(window - (list ?? 0) - 2 * gutter, metrics.rem(TranscriberPageGrid.formColumn))
         return (gutter, form, list)
     }
@@ -662,12 +678,48 @@ struct SettingsPageView: View {
     @State private var shortcutsPreset: ShortcutsRenderPreview?
     @State private var shortcutsGeneration = 0
     @State private var presentationCatalog = SettingsPresentationCatalog()
+    /// The side list width a pull stands at, in unzoomed points, until the release stores it.
+    @State private var settingsListWidthPreview: CGFloat? = nil
+    /// True while the list edge holds the keyboard, so the page monitor leaves the side arrows to it.
+    @State private var settingsResizeFocused = false
+
+    /// The side list width the page follows: the pull's width while held, else the stored one.
+    private var chosenSettingsListWidth: CGFloat? {
+        settingsListWidthPreview
+            ?? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.settingsList)
+    }
     /// The grants the search results show, read when the page appears and when the app comes
     /// back to the front, so typing never asks macOS.
     @State private var permissionReading: SettingsPermissionReading?
     @FocusState private var searchFocused: Bool
 
     private var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// The side list's trailing edge. A pull previews the list and the form beside it and the
+    /// release stores the width in unzoomed points.
+    private func settingsListDivider() -> some View {
+        let store = TranscriberPanelWidthStore.live
+        let factor = TranscriberTheme.zoom.factor
+        return TranscriberPanelWidthDivider(
+            value: SettingsPageMetrics.chosenListWidth(chosenSettingsListWidth, factor: factor),
+            minimum: rem(SettingsPageMetrics.listPoints),
+            maximum: rem(SettingsPageMetrics.listMaximumPoints),
+            standard: rem(SettingsPageMetrics.listPoints),
+            label: "Settings list width",
+            onPreview: { drawn in
+                settingsListWidthPreview = drawn.map { factor > 0 ? $0 / factor : $0 }
+            },
+            onCommit: { drawn in
+                if factor > 0 { store.setWidth(drawn / factor, panel: TranscriberPanelWidthID.settingsList) }
+                settingsListWidthPreview = nil
+            },
+            onReset: {
+                store.clear(panel: TranscriberPanelWidthID.settingsList)
+                settingsListWidthPreview = nil
+            },
+            onFocusChange: { settingsResizeFocused = $0 })
+            .offset(x: rem(TranscriberPaneDividerMetrics.verticalEdgeWidth) / 2)
+    }
 
     var body: some View {
         let definitions = presentationCatalog.definitions(for: controller)
@@ -682,11 +734,15 @@ struct SettingsPageView: View {
             let margin = wide ? SettingsPageMetrics.groupMargin(
                 pageWidth: proxy.size.width, window: windowWidth ?? proxy.size.width,
                 factor: TranscriberTheme.zoom.factor,
-                scrollerRoom: SettingsWindowResults.scrollerRoom()) : 0
+                scrollerRoom: SettingsWindowResults.scrollerRoom(),
+                chosenWidth: chosenSettingsListWidth) : 0
             let tab = appState.selectedSettingsTab
             let wideSection = margin > 0 && tab == .models
                 ? SettingsPageMetrics.wideSectionInsets(
-                    area: proxy.size.width - 2 * margin - SettingsPageMetrics.listWidth - TranscriberTheme.hairline,
+                    area: proxy.size.width - 2 * margin
+                        - SettingsPageMetrics.chosenListWidth(chosenSettingsListWidth,
+                                                              factor: TranscriberTheme.zoom.factor)
+                        - TranscriberTheme.hairline,
                     room: margin,
                     gutter: TranscriberTheme.spacing20,
                     factor: TranscriberTheme.zoom.factor)
@@ -697,6 +753,12 @@ struct SettingsPageView: View {
                 HStack(spacing: 0) {
                     if wide {
                         sectionList(search, showsResults: showsResults)
+                            .overlay(alignment: .trailing) {
+                                settingsListDivider()
+                            }
+                            // The edge stands half over the form, so the list draws over it and
+                            // the whole edge stays grabbable.
+                            .zIndex(TranscriberLayer.raised.zIndex)
                         Rectangle().fill(TranscriberTheme.listHairline)
                             .frame(width: TranscriberTheme.hairline).accessibilityHidden(true)
                     }
@@ -880,6 +942,9 @@ struct SettingsPageView: View {
                 .frame(width: 0, height: 0)
                 .accessibilityHidden(true)
                 .transcriberKeyMonitor(isActive: appState.selectedTab == .settings) { command, _ in
+                    if settingsResizeFocused, command == .shortcut(.leftArrow) || command == .shortcut(.rightArrow) {
+                        return false
+                    }
                     // The header names the Ask key on every section, so the page answers it.
                     if command == .shortcut(MeetingsBottomEdge.askShortcut), !sectionCapturesKeys,
                        !TranscriberContextMenuCoordinator.isAnyOpen {
@@ -931,7 +996,8 @@ struct SettingsPageView: View {
         SettingsSectionsList(selection: tabSelection, selected: appState.selectedSettingsTab,
                              searching: !trimmedQuery.isEmpty,
                              accessories: { accessories($0, search: search) },
-                             hasHits: { search.hits[$0] != nil }) {
+                             hasHits: { search.hits[$0] != nil },
+                             chosenWidth: chosenSettingsListWidth) {
             listSearchHeader(search, showsResults: showsResults)
         }
     }
@@ -1022,7 +1088,8 @@ struct SettingsPageView: View {
             .frame(maxWidth: SettingsPageMetrics.formWidth, alignment: .leading)
             .padding(.horizontal, TranscriberTheme.spacing20)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, besideList ? SettingsPageMetrics.listWidth + TranscriberTheme.hairline : 0)
+            .padding(.leading, besideList
+                     ? SettingsPageMetrics.chosenListWidth(chosenSettingsListWidth) + TranscriberTheme.hairline : 0)
             // The form under it leaves the room of an always-visible scroll bar.
             .padding(.trailing, SettingsWindowResults.scrollerRoom())
             .padding(.bottom, TranscriberTheme.spacing8)
@@ -1239,6 +1306,8 @@ struct SettingsSectionsList<Header: View>: View {
     let searching: Bool
     let accessories: (SettingsTab) -> [TranscriberListAccessory]
     let hasHits: (SettingsTab) -> Bool
+    /// A chosen list width in unzoomed points, above the standard inside its limits.
+    var chosenWidth: CGFloat? = nil
     @ViewBuilder let header: () -> Header
 
     var body: some View {
@@ -1264,7 +1333,7 @@ struct SettingsSectionsList<Header: View>: View {
             }
             .accessibilityLabel("Settings sections")
         }
-        .frame(width: SettingsPageMetrics.listWidth)
+        .frame(width: SettingsPageMetrics.chosenListWidth(chosenWidth))
     }
 }
 
@@ -1548,5 +1617,5 @@ struct SettingsWindowResults: View {
 /// the window zoom when it reads a length.
 private enum SettingsWindowSearchMetrics {
     static var emptyStateTopInset: CGFloat { rem(48) }
-    static var resultsBottomInset: CGFloat { rem(10) }
+    static var resultsBottomInset: CGFloat { rem(TranscriberStep.space10) }
 }

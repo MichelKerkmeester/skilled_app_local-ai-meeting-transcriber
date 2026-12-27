@@ -523,7 +523,7 @@ final class AccessibilityPermissionGuideController {
         panel.hidesOnDeactivate = false
         panel.ignoresMouseEvents = ignoresMouseEvents
         panel.becomesKeyOnlyIfNeeded = true
-        panel.level = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue + 1)
+        panel.level = TranscriberWindowLevel.guide.level
         panel.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary, .transient, .ignoresCycle]
         contentView.frame = CGRect(origin: .zero, size: frame.size)
         contentView.autoresizingMask = [.width, .height]
@@ -600,8 +600,8 @@ private enum AccessibilityPermissionGuideMetrics {
     /// The room under the instruction where the drag row's own panel lies.
     static let dragRowRoom: CGFloat = 82
     static let appIconSide: CGFloat = 30
-    static let captionSize: CGFloat = 12
-    static let bodySize: CGFloat = 14
+    static let captionSize: CGFloat = TranscriberStep.text12
+    static let bodySize: CGFloat = TranscriberStep.text14
 }
 
 // MARK: - 16. COMPACT ACCESSIBILITY PERMISSION GUIDE VIEW
@@ -658,7 +658,7 @@ struct CompactAccessibilityPermissionGuideView: View {
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerPanel))
         .overlay(
             RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerPanel)
-                .stroke(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                .stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.fixed.hairline)
         )
         .shadow(color: TranscriberTheme.shadow.opacity(TranscriberTheme.opacitySubtle),
                 radius: TranscriberTheme.fixed.spacing10, y: TranscriberTheme.fixed.spacing4)
@@ -680,7 +680,7 @@ struct CompactAccessibilityPermissionGuideView: View {
 
     private func startArrowAnimation() {
         guard !isStill else { return }
-        withAnimation(.easeInOut(duration: 0.72).repeatForever(autoreverses: true)) {
+        withAnimation(TranscriberMotion.pulse) {
             arrowIsDisplaced = true
         }
     }
@@ -698,7 +698,7 @@ struct AccessibilityPermissionDragRowView: View {
                 RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerPanel)
                     .stroke(
                         TranscriberTheme.accent,
-                        style: StrokeStyle(lineWidth: 2, dash: [7, 5])
+                        style: StrokeStyle(lineWidth: TranscriberTheme.fixed.strokeStrong, dash: [7, 5])
                     )
             )
             .padding(1)
@@ -731,7 +731,7 @@ struct PermissionGuideAppRow: View {
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerMedium))
         .overlay(
             RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerMedium)
-                .stroke(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                .stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.fixed.hairline)
         )
     }
 }

@@ -477,7 +477,7 @@ final class NotchIndicatorController {
         if panel == nil {
             let panel = NotchIndicatorPanel(contentRect: .zero,
                 styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-            panel.level = .statusBar
+            panel.level = TranscriberWindowLevel.status.level
             panel.backgroundColor = .clear
             panel.isOpaque = false
             panel.hasShadow = false
@@ -706,7 +706,7 @@ final class NotchIndicatorController {
         if instructionPanel == nil {
             let panel = NotchIndicatorPanel(contentRect: .zero,
                 styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-            panel.level = .statusBar
+            panel.level = TranscriberWindowLevel.status.level
             panel.backgroundColor = .clear
             panel.isOpaque = false
             panel.hasShadow = false
@@ -922,7 +922,7 @@ private struct NotchIndicatorView: View {
                             .frame(width: TranscriberTheme.fixed.glyphMedium, height: TranscriberTheme.fixed.glyphMedium)
                         VStack(alignment: .leading, spacing: 0) {
                             Text(title).font(TranscriberTheme.fixed.font(size: RecordingIslandLayout.titleSize, weight: .semibold))
-                                .foregroundStyle(cursorInsertionStopped ? TranscriberTheme.warningText : Color.primary)
+                                .foregroundStyle(cursorInsertionStopped ? TranscriberTheme.warningText : TranscriberTheme.textPrimary)
                             if cursorInsertionStopped {
                                 Text("Still recording").font(TranscriberTheme.fixed.font(size: RecordingIslandLayout.statusSize))
                             } else if let meetingStatus {
@@ -1300,5 +1300,5 @@ final class NotchWaveformView: NSView {
 private enum NotchIndicatorMetrics {
     /// The waveform's height, and the room it leaves of the bar's height where the bar is lower.
     static let waveformHeight: CGFloat = 20
-    static let waveformInset: CGFloat = 8
+    static let waveformInset: CGFloat = TranscriberStep.space8
 }

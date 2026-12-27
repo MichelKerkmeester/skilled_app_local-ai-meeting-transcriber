@@ -109,7 +109,7 @@ enum TranscriberEmptyPlacementLogic {
     /// The least room above the block, in points at 100 percent.
     static let minimumTop: CGFloat = 48
     /// The room kept under a block's last button in a pane too low for `minimumTop`.
-    static let tightMargin: CGFloat = 16
+    static let tightMargin: CGFloat = TranscriberStep.space16
 
     /// The top of a block of `content` height in a pane of `height`. In a low pane, as under a
     /// banner at a large zoom, the room above gives way before the block's last button leaves

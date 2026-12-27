@@ -390,7 +390,7 @@ struct TranscriptCleanupPromptsManagerView: View {
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         .overlay(
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                .strokeBorder(isActive ? TranscriberTheme.accent : TranscriberTheme.surfaceBorder, lineWidth: 1)
+                .strokeBorder(isActive ? TranscriberTheme.accent : TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
         )
     }
 
@@ -638,5 +638,5 @@ private struct CleanupPresetPromptText: View {
 private enum TranscriptCleanupPromptsMetrics {
     static let promptMinHeight: CGFloat = 160
 
-    static var activeBadgeVerticalInset: CGFloat { rem(2) }
+    static var activeBadgeVerticalInset: CGFloat { rem(TranscriberStep.space2) }
 }

@@ -904,7 +904,7 @@ struct MeetingAudioCleanupTests {
         let footPlayer = try cleanupSource("meeting-transcript-player-view.swift")
         #expect(footPlayer.contains("playback.load(url: url, hold: hold)"))
         let transcript = try cleanupSource("meeting-transcript-view.swift")
-        #expect(transcript.contains("audioHold: audioHold)"))
+        #expect(transcript.contains("audioHold: audioHold,"))
         let detail = try cleanupSource("meeting-detail-view.swift")
         #expect(detail.components(separatedBy: "controller.meetingAudioHold(for: meeting.id)").count >= 5)
         let review = try cleanupSource("dictionary-review-view.swift")
@@ -914,6 +914,15 @@ struct MeetingAudioCleanupTests {
         #expect(chatPage.contains("audioHold: { controller.meetingAudioHold(for: $0) }"))
         let chatPane = try cleanupSource("chat-source-pane.swift")
         #expect(chatPane.contains("hold: audioHold(citation.meetingID)"))
+        let dockedQuote = try cleanupSource("chat-docked-column.swift")
+        #expect(dockedQuote.contains("playback.load(url: URL(fileURLWithPath: path), hold: audioHold(citation.meetingID))"))
+        let chatView = try cleanupSource("meeting-chat-view.swift")
+        #expect(chatView.contains("controller.meetingAudioHold(for: quoted.meetingID)"))
+        let compare = try cleanupSource("models-compare-view.swift")
+        #expect(compare.contains("let hold = controller.meetingAudioHold(for: meetingID)"))
+        #expect(compare.contains("withRecordingHold(controller: controller, meetingID: meetingID)"))
+        #expect(compare.contains("clipForChoice(source: source, meetingID: meetingID"))
+        #expect(compare.contains("scanAndClip(source: source, meetingID: meetingID"))
     }
 
     // MARK: - Keep choice, counting and the confirmed time
@@ -1423,8 +1432,8 @@ struct MeetingAudioCleanupTests {
 
     @Test("A pending journal with one path per meeting still reads")
     func pendingJournalWithSinglePathsStillReads() throws {
-        let json = "{\"resolvedPath\":\"/synthetic/meeting.wav\",\"meetingIDs\":[7],"
-            + "\"storedPathsByMeeting\":{\"7\":\"/synthetic/meeting.wav\"},\"sizeBytes\":10,\"removedAt\":0}"
+        let json = "[{\"resolvedPath\":\"/synthetic/meeting.wav\",\"meetingIDs\":[7],"
+            + "\"storedPathsByMeeting\":{\"7\":\"/synthetic/meeting.wav\"},\"sizeBytes\":10,\"removedAt\":0}]"
         let decoded = try JSONDecoder().decode(
             [MeetingAudioCleanupPendingRemoval].self, from: Data(json.utf8))
         #expect(decoded.first?.storedPathsByMeeting == ["7": ["/synthetic/meeting.wav"]])

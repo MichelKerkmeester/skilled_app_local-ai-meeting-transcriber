@@ -245,7 +245,7 @@ struct RestingRowTests {
         #expect(!runs(action: .none))
     }
 
-    @Test("At rest no row wears the plate, Return takes the coming meeting and the first arrow down chooses the first row")
+    @Test("At rest the first row wears the plate, Return takes the coming meeting and the first arrow down chooses the first row")
     func restThenFirstArrow() async throws {
         let fixture = try NavigationFixture()
         defer { fixture.remove() }
@@ -290,9 +290,9 @@ struct RestingRowTests {
                 charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code)))
             await probe.settle(12)
         }
-        for title in ["All meetings", "Unfiled", "Fixture folder"] {
-            #expect(try #require(row(title)).isSelected == false, "\(title) looks chosen at rest")
-        }
+        // The Desk marks its first row at rest, because the reading pane beside the list reads
+        // that meeting. The places stand in no column beside the list.
+        #expect(try #require(row("Synthetic review")).isSelected == true, "The first row does not wear the plate at rest")
         #expect(chrome.bar?.primaryLabel == TodayEventPrimary.addToMeetings.label)
 
         try await press("\r", code: 36)
@@ -300,8 +300,11 @@ struct RestingRowTests {
         #expect(controller.appState.folderBrowserLocation == .library, "Return opened a row nobody chose")
 
         try await press("\u{F701}", code: 125)
-        #expect(row("All meetings")?.isSelected == true)
-        #expect(row("Unfiled")?.isSelected == false)
-        #expect(chrome.bar?.primaryLabel == "Open All meetings")
+        // The meeting Return added stands first, and the first arrow down chooses it. The
+        // band card of the same meeting stands above the list, so the chosen row is read among
+        // the selected elements, where the band card never stands at rest.
+        #expect(probe.nodes.contains { $0.isSelected && $0.label?.contains("Synthetic planning") == true })
+        #expect(row("Synthetic review")?.isSelected == false)
+        #expect(chrome.bar?.primaryLabel == "Open meeting")
     }
 }

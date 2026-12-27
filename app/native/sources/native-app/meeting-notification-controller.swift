@@ -191,7 +191,7 @@ final class MeetingNotificationController {
             )
         }
         let built = buildCallNotice(model: model)
-        let margin: CGFloat = 16
+        let margin: CGFloat = TranscriberStep.space16
         guard let frame = verifiedNotificationFrame(
             preferredScreen: preferredScreen,
             width: built.size.width,
@@ -212,7 +212,7 @@ final class MeetingNotificationController {
             backing: .buffered,
             defer: false
         )
-        panel.level = .screenSaver
+        panel.level = TranscriberWindowLevel.notice.level
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = true
@@ -558,7 +558,7 @@ final class MeetingNotificationController {
     private func animateOut(completion: @escaping () -> Void) {
         guard let panel else { completion(); return }
         NSAnimationContext.runAnimationGroup({ ctx in
-            ctx.duration = 0.2
+            ctx.duration = TranscriberMotion.revealDuration
             panel.animator().alphaValue = 0
         }, completionHandler: completion)
     }

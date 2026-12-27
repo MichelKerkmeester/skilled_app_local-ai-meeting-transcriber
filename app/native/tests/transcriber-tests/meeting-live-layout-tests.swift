@@ -258,10 +258,17 @@ private func expectFinishedPageToolbarStaysInItsColumn(_ window: MeetingPageWind
         #expect(editor.minX >= -0.5 && editor.maxX <= width - rail + 0.5,
                 "the notes text \(editor) leaves the document of \(width - rail)")
     }
-    for label in ["Notes", "Transcript", "Choose a meeting template", "Export the meeting"] {
+    for label in ["Notes", "Transcript"] {
         let control = try #require(page.button(label) ?? page.text(label), "\(label) is missing")
         #expect(control.minX >= -0.5 && control.maxX <= width - rail + 0.5,
                 "\(label) at \(control) leaves the document of \(width - rail)")
+    }
+    // The title row runs over the document and the right column, up to the page margin.
+    let margin = TranscriberStep.space20 * factor
+    for label in ["Choose a meeting template", "Export the meeting"] {
+        let control = try #require(page.button(label) ?? page.text(label), "\(label) is missing")
+        #expect(control.minX >= -0.5 && control.maxX <= width - margin + 0.5,
+                "\(label) at \(control) leaves the title row of \(width - margin)")
     }
 }
 
@@ -274,11 +281,12 @@ private func expectFinishedTranscriptStaysInItsColumn(_ window: MeetingPageWindo
     }
     let width = page.size.width
     let factor = window.zoom.factor
-    let rail = MeetingPageLayout.contextRailWidth(width: width, status: .completed, isKnownEmpty: false, factor: factor)
+    // The transcript page has no right column, so its controls end at the page margin.
+    let margin = TranscriberStep.space20 * factor
     for label in ["Transcript", "Export the meeting"] {
         let control = try #require(page.button(label), "\(label) is missing")
-        #expect(control.minX >= -0.5 && control.maxX <= width - rail + 0.5,
-                "\(label) at \(control) leaves the document of \(width - rail)")
+        #expect(control.minX >= -0.5 && control.maxX <= width - margin + 0.5,
+                "\(label) at \(control) leaves the page row of \(width - margin)")
     }
     for node in page.probe.nodes {
         guard let frame = page.frame(node) else { continue }

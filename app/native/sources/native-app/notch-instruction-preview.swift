@@ -121,7 +121,7 @@ struct NotchInstructionPreview: View {
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.fixed.cornerSmall)))
                 .frame(maxWidth: .infinity, alignment: .top)
-                .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: expanded)
+                .animation(reduceMotion ? nil : .easeInOut(duration: TranscriberMotion.revealDuration), value: expanded)
             }
             .frame(height: stageHeight)
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerLarge))

@@ -62,13 +62,13 @@ enum RecordingIndicatorStyle: String, CaseIterable {
 /// Component metrics of the recording indicator preview fields and their drawn controls.
 enum RecordingIndicatorStyleMetrics {
     static let rowHeight: CGFloat = 166
-    static let rowRadius: CGFloat = 12
+    static let rowRadius: CGFloat = TranscriberStep.corner12
     static let previewFieldSize = CGSize(width: 150, height: 124)
-    static let previewSpacing: CGFloat = 12
+    static let previewSpacing: CGFloat = TranscriberStep.space12
     static let labelColumnWidth: CGFloat = 160
     static let selectedBorderWidth: CGFloat = 2
-    static let rowTitleFontSize: CGFloat = 14
-    static let rowDetailFontSize: CGFloat = 12
+    static let rowTitleFontSize: CGFloat = TranscriberStep.text14
+    static let rowDetailFontSize: CGFloat = TranscriberStep.text12
     static let capsuleWidth: CGFloat = 52
     static let capsuleHeight: CGFloat = 24
     static let recordingCapsuleWidth: CGFloat = 112
@@ -76,15 +76,15 @@ enum RecordingIndicatorStyleMetrics {
     static let quietBarWidth: CGFloat = 64
     static let quietBarHeight: CGFloat = 5
     static let barWidth: CGFloat = 3
-    static let barSpacing: CGFloat = 3
+    static let barSpacing: CGFloat = TranscriberStep.space3
     static let barHeights: [CGFloat] = [6, 11, 15, 11, 6]
     /// The Mac's menu bar strip and the camera housing in it, both flush with the top edge.
     static let menuBarHeight: CGFloat = 22
     static let housingSize = CGSize(width: 64, height: 19)
     /// The bar that hangs directly below the housing while recording.
     static let notchBarSize = CGSize(width: 136, height: 30)
-    static let notchRadius: CGFloat = 6
-    static let listeningFontSize: CGFloat = 11
+    static let notchRadius: CGFloat = TranscriberStep.corner6
+    static let listeningFontSize: CGFloat = TranscriberStep.text11
 }
 
 struct RecordingIndicatorStylePicker: View {
@@ -259,10 +259,10 @@ struct RecordingIndicatorPreview: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .fill(LinearGradient(colors: [TranscriberTheme.listIron, TranscriberTheme.surfaceSelected],
+                .fill(LinearGradient(colors: [TranscriberTheme.surfaceMark, TranscriberTheme.surfaceSelected],
                                      startPoint: .topLeading, endPoint: .bottomTrailing))
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
+                .strokeBorder(TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
             content
         }
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
@@ -357,6 +357,6 @@ private struct PreviewPill: ViewModifier {
         content
             .frame(width: rem(width), height: rem(height))
             .background(TranscriberTheme.backgroundRaised, in: shape)
-            .overlay { shape.strokeBorder(TranscriberTheme.borderStrong, lineWidth: 1) }
+            .overlay { shape.strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline) }
     }
 }

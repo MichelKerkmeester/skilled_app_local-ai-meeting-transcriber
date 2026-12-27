@@ -526,6 +526,12 @@ private final class ResizeBodyFixture {
         return true
     }
 
+    /// Leaves no keyboard focus in this host while a column is read, so no focus ring or
+    /// bright grip stands in the picture beside the content.
+    func clearKeyboardFocus() {
+        window.makeFirstResponder(nil)
+    }
+
     /// Hosts a fresh dashboard of the same state and size next to the hosted one and checks that
     /// the hosted sidebar column draws the same, by its accessibility nodes and by its bitmap.
     /// Polls until they agree, at most three seconds, so a busy machine does not fail the check.
@@ -538,6 +544,8 @@ private final class ResizeBodyFixture {
         var nodesEqual = false
         var bitmapEqual = false
         while true {
+            clearKeyboardFocus()
+            fresh.clearKeyboardFocus()
             draw()
             fresh.draw()
             let columnWidth = DashboardWindowLayout.inlineWidth(for: presentation.style)
@@ -564,6 +572,8 @@ private final class ResizeBodyFixture {
         var bitmapEqual = false
         var difference = ""
         while true {
+            clearKeyboardFocus()
+            fresh.clearKeyboardFocus()
             draw()
             fresh.draw()
             if let mine = windowSnapshot(host: host, window: window),
@@ -653,6 +663,10 @@ private final class FreshHost {
         host.layoutSubtreeIfNeeded()
         window.displayIfNeeded()
         CATransaction.flush()
+    }
+
+    func clearKeyboardFocus() {
+        window.makeFirstResponder(nil)
     }
 
     func node(identifier: String) -> HostedNode? {

@@ -70,7 +70,7 @@ final class NotchCompletionAnimationView: NSView {
         layer?.masksToBounds = true
         for shape in [outline, sweep] {
             shape.fillColor = nil
-            shape.lineWidth = 2
+            shape.lineWidth = TranscriberTheme.fixed.strokeStrong
             shape.lineCap = .round
             shape.opacity = 0
             layer?.addSublayer(shape)

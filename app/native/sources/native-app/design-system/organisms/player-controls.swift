@@ -8,7 +8,7 @@ import SwiftUI
 enum TranscriberPlayerMetrics {
     static let playSize: CGFloat = 30
     static let skipTarget: CGFloat = 28
-    static let skipGlyph: CGFloat = 20
+    static let skipGlyph: CGFloat = TranscriberStep.glyph20
     static let skipLabelSize: CGFloat = 8
 }
 

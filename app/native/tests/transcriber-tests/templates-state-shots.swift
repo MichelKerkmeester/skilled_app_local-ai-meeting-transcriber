@@ -282,6 +282,57 @@ enum TemplatesStateShots {
                 seedManyBlocksTemplate(fixture)
                 fixture.templatesRenderState = TemplatesPageRenderState(selection: "drawing-many-blocks")
             },
+            page("templates-panels-pulling", "The drawing: the example edge pulled wider, the edge bright and its two widths beside the pointer",
+                 size: NSSize(width: 1120, height: 660)) { fixture in
+                seedDrawingTemplate(fixture)
+                var state = drawingState()
+                state.previewExampleWidth = 296
+                state.previewHeldY = 433
+                fixture.templatesRenderState = state
+            },
+            page("templates-panels-pulling-blocks", "The block edge pulled wider, the edge bright and its two widths beside the pointer",
+                 size: NSSize(width: 1120, height: 660)) { fixture in
+                seedDrawingTemplate(fixture)
+                var state = drawingState()
+                state.previewBlocksWidth = 200
+                state.previewHeldY = 433
+                fixture.templatesRenderState = state
+            },
+            page("templates-panels-rest", "Both panel edges at rest, each with its grip mark at the middle of the edge",
+                 size: NSSize(width: 1120, height: 660)) { fixture in
+                seedDrawingTemplate(fixture)
+                fixture.templatesRenderState = drawingState()
+            },
+            page("templates-panels-899", "Under the two column breakpoint the example folds behind its button and its edge goes with it",
+                 size: NSSize(width: 899, height: 660)) { fixture in
+                fixture.sidebarPresentation.update(isCompact: true)
+                seedDrawingTemplate(fixture)
+                fixture.templatesRenderState = drawingState()
+            },
+            page("templates-panels-520", "At the small breakpoint the block list still stands with its edge and the editor beside it",
+                 size: NSSize(width: 520, height: 760)) { fixture in
+                fixture.sidebarPresentation.update(isCompact: true)
+                seedDrawingTemplate(fixture)
+                fixture.templatesRenderState = drawingState()
+            },
+            page("templates-panels-1920", "The three panels in a wide window, the editor taking the room the standards leave",
+                 size: NSSize(width: 1920, height: 660)) { fixture in
+                seedDrawingTemplate(fixture)
+                fixture.templatesRenderState = drawingState()
+            },
+            page("templates-panels-pulling-150", "The example edge pulled at 150 percent zoom, its widths still in unzoomed points",
+                 size: NSSize(width: 1920, height: 900), zoom: .percent150) { fixture in
+                seedDrawingTemplate(fixture)
+                var state = drawingState()
+                state.previewExampleWidth = 296
+                state.previewHeldY = 433
+                fixture.templatesRenderState = state
+            },
+            page("templates-panels-200", "Client call at 200 percent zoom in a wide window, the panels at their unzoomed widths grown",
+                 size: NSSize(width: 2240, height: 1000), zoom: .percent200) { fixture in
+                seedDrawingTemplate(fixture)
+                fixture.templatesRenderState = drawingState()
+            },
         ]
     }
 

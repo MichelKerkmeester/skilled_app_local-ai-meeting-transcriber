@@ -37,6 +37,7 @@ private struct TranscriberShimmerSweep: View {
             // The light moves inside a plate that stands still. A plate that travels would stretch
             // the frame VoiceOver outlines around the words.
             LinearGradient(
+                // token-exempt(alpha): the sweep band keeps its measured strength over the text
                 colors: [.clear, .primary.opacity(0.38), .clear],
                 startPoint: UnitPoint(x: isSweeping ? 1 : -0.65, y: 0.5),
                 endPoint: UnitPoint(x: isSweeping ? 1.65 : 0, y: 0.5)
@@ -69,6 +70,7 @@ struct TranscriberShimmerBlock: View {
     /// The light covers this share of the block and leans by this many degrees.
     private static let bandShare: CGFloat = 0.45
     private static let bandLean: Double = 18
+    // token-exempt(localOpacity): the block band keeps its measured sweep strength
     private static let bandOpacity: Double = 0.07
 
     var body: some View {
