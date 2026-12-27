@@ -330,6 +330,96 @@ struct WindowAppearanceTests {
         #expect(editors(in: host).first?.string == "")
     }
 
+    @Test("closing the floating chat panel gives the keyboard back to the page and keeps the draft")
+    @MainActor
+    func closingChatPanelReturnsKeyboard() async throws {
+        let support = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: support) }
+        let store = DictationStore(databaseURL: support.appendingPathComponent("transcriber.db"))
+        try store.migrateIfNeeded()
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: support, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store, configStore: makeTestConfigStore(supportDirectory: support))
+        controller.showMeetingsHome()
+        let chrome = MeetingsListChrome()
+        let host = NSHostingView(rootView: DashboardRootView(
+            appState: controller.appState, controller: controller,
+            sidebarPresentation: DashboardSidebarPresentation(), meetingsChrome: chrome))
+        host.frame = NSRect(x: 0, y: 0, width: 1100, height: 790)
+        let window = OffscreenFocusWindow(host, size: NSSize(width: 1100, height: 790))
+        defer { window.contentView = nil; window.close() }
+
+        func editors(in view: NSView) -> [NSTextView] {
+            let own = (view as? NSTextView).map { $0.identifier?.rawValue == "meeting-chat-editor" ? [$0] : [] } ?? []
+            return own + view.subviews.flatMap { editors(in: $0) }
+        }
+        func settle() async throws {
+            for _ in 0..<16 {
+                host.layoutSubtreeIfNeeded()
+                await Task.yield()
+                try await Task.sleep(for: .milliseconds(10))
+            }
+        }
+
+        for _ in 0..<100 where editors(in: host).isEmpty {
+            host.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(editors(in: host).count == 1, "the folded composer editor did not mount")
+        try await settle()
+        chrome.toggleChatPanel()
+        var editor: NSTextView?
+        for _ in 0..<200 {
+            host.layoutSubtreeIfNeeded()
+            editor = editors(in: host).first
+            if let editor, window.firstResponder === editor { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let original = try #require(editor, "the floating composer editor did not mount")
+        #expect(window.firstResponder === original, "the opened panel did not focus its composer")
+        window.makeFirstResponder(original)
+        original.insertText("Unsaved draft", replacementRange: NSRange(location: 0, length: 0))
+        original.breakUndoCoalescing()
+        original.insertText("!", replacementRange: NSRange(location: original.string.utf16.count, length: 0))
+        original.breakUndoCoalescing()
+        original.setSelectedRange(NSRange(location: 5, length: 3))
+        try await settle()
+        let coordinator = controller.meetingChatCoordinator
+        #expect(coordinator.composerDraft == "Unsaved draft!")
+
+        let escape = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+            context: nil, characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}",
+            isARepeat: false, keyCode: 53))
+        original.keyDown(with: escape)
+        try await settle()
+        #expect(!chrome.chatPanelOpen, "Escape did not close the floating chat panel")
+        #expect(window.firstResponder !== original, "a folded composer kept the keyboard")
+        let x = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+            context: nil, characters: "x", charactersIgnoringModifiers: "x",
+            isARepeat: false, keyCode: 7))
+        window.sendEvent(x)
+        try await settle()
+        #expect(coordinator.composerDraft == "Unsaved draft!", "typing after the close edited the hidden draft")
+
+        chrome.toggleChatPanel()
+        try await settle()
+        let reopened = try #require(editors(in: host).first)
+        #expect(reopened === original, "the folded composer rebuilt its editor")
+        #expect(reopened.string == "Unsaved draft!")
+        #expect(reopened.selectedRange() == NSRange(location: 5, length: 3))
+        #expect(reopened.undoManager?.canUndo == true, "closing the panel dropped the undo history")
+
+        window.makeFirstResponder(reopened)
+        controller.appState.selectedTab = .terminal
+        try await settle()
+        #expect(window.firstResponder !== reopened, "switching to Terminal left the keyboard in the folded composer")
+        #expect(coordinator.composerDraft == "Unsaved draft!")
+    }
+
     @Test("dashboard renders one working custom sidebar toggle")
     func dashboardRendersOneWorkingSidebarToggle() {
         var actionCount = 0

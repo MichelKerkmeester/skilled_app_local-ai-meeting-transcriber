@@ -217,6 +217,50 @@ struct SettingsReviewTests {
         #expect(SettingsCopy.General.restartExplanation == "Changed access in System Settings? Restart to apply changes.")
     }
 
+    // Fails when a confirmation or alert title returns to title case, standing apart from
+    // the sentence case every other settings title keeps.
+    @Test("history confirmations and the Claude Code alert title keep sentence case")
+    func historyConfirmationsKeepSentenceCase() {
+        #expect(SettingsCopy.Search.clearDictationsConfirm == "Clear dictation history")
+        #expect(SettingsCopy.Search.clearMeetingsConfirm == "Clear meeting history")
+        #expect(SettingsCopy.Meetings.claudeCodeAlertTitle == "Couldn't use Claude Code")
+    }
+
+    // Fails when the template sheet's buttons float in the content padding again instead
+    // of standing in the shared sheet footer bar.
+    @Test("the template sheet actions stand in the sheet footer")
+    func templateSheetUsesSheetFooter() throws {
+        let sheet = try Self.source("dictation-formatting-settings-view.swift")
+        let body = try #require(sheet.components(separatedBy: "struct DictationFormattingTemplateSheet").last?
+            .components(separatedBy: "/// Lengths of the formatting sheets").first)
+        #expect(body.contains("TranscriberSheetFooter(height: 50, horizontalPadding: TranscriberTheme.spacing24)"))
+        #expect(body.contains("TranscriberSheetActionLabel(DictationsCopy.Formatting.saveTemplate)"))
+        #expect(body.contains("TranscriberSheetActionLabel(DictationsCopy.cancel)"))
+    }
+
+    // Fails when the paste shortcut's closed face reads as a wide text pop-up again
+    // instead of the key caps every editable shortcut wears.
+    @Test("the paste shortcut closes on its key caps")
+    func pasteShortcutClosesOnKeyCaps() throws {
+        let control = try Self.source("paste-shortcut-control.swift")
+        #expect(control.contains("ShortcutKeyCaps(parts:"))
+        #expect(control.contains("TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)"))
+        #expect(control.contains("closedFace:"))
+    }
+
+    // Fails when a pasted field loses the shared focus ring again, because its chrome
+    // never learns that the AppKit field holds the keyboard.
+    @Test("pasted fields bridge their focus to the shared ring")
+    func pastedFieldsBridgeFocus() throws {
+        let mistral = try Self.source("mistral-connection-settings.swift")
+        #expect(mistral.contains("func settingsFieldChrome(isFocused: Bool? = nil)"))
+        #expect(mistral.contains("transcriberFieldFace(isFocused: isFocused)"))
+        let settings = try Self.source("settings-view.swift")
+        #expect(settings.contains("onFocusChange"))
+        #expect(settings.contains("focusRingType = .none"))
+        #expect(settings.contains(".focused($isFocused)"))
+    }
+
     @Test("General keyboard scrolling reaches Restart at the 125 percent zoom cap")
     func settingsViewReachesRestartAtZoomCap() throws {
         #expect(SettingsPageMetrics.navigationHeight == rem(64))
@@ -231,7 +275,7 @@ struct SettingsReviewTests {
     func buttonLabels() throws {
         let formatting = try Self.source("dictation-formatting-settings-view.swift")
         let dictationsCopy = try Self.source("dictations-copy.swift")
-        #expect(formatting.contains("TranscriberButtonLabel(DictationsCopy.Formatting.saveTemplate)"))
+        #expect(formatting.contains("TranscriberSheetActionLabel(DictationsCopy.Formatting.saveTemplate)"))
         #expect(formatting.contains("TranscriberButtonLabel(DictationsCopy.Formatting.setUp)"))
         #expect(dictationsCopy.contains("static let saveTemplate = \"Save template\""))
         #expect(dictationsCopy.contains("static let setUp = \"Set up app formatting\""))

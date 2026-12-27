@@ -255,6 +255,9 @@ struct TranscriberActionBar: View {
     /// place and dims, so the bar never shifts under the pointer.
     var askEnabled = true
     var onActions: () -> Void = {}
+    /// True while the page's Actions panel stands open, so the trigger wears the pressed face
+    /// of an open panel instead of its resting quiet face.
+    var actionsOpen = false
     /// False for the bar of a section inside a page whose own header carries the one Actions
     /// button. The section's direct actions stay on its bar and join the page's panel.
     var showsActions = true
@@ -744,7 +747,7 @@ struct TranscriberActionBar: View {
             focusedSlot(.actions, active: active,
                         ignoresForcedFocus: footerChrome && pictureFocusedSlot != .actions) {
                 barButton("Actions", shortcut: actionsShortcut, showsKey: keys,
-                          ink: TranscriberTheme.textSecondary, action: onActions)
+                          ink: TranscriberTheme.textSecondary, showsOpenFace: actionsOpen, action: onActions)
             }
         }
         if separatesSharedActions, hasAsk || showsActions, onClose != nil { barDivider }
@@ -948,12 +951,16 @@ struct TranscriberActionBar: View {
     }
 
     /// `showsKey` false drops the key cap for room. VoiceOver still hears the key, which still works.
+    /// `showsOpenFace` draws the pressed wash and strong edge of an open panel behind the words.
     private func barButton(_ label: String, shortcut: TranscriberShortcut?, showsKey: Bool = true, ink: Color,
-                           action: @escaping () -> Void) -> some View {
+                           showsOpenFace: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             TranscriberActionBarWords(label: label, shortcut: showsKey ? shortcut : nil, ink: ink)
                 .padding(.horizontal, TranscriberTheme.spacing4)
                 .frame(minHeight: rem(TranscriberControlSize.regular.height))
+                .background {
+                    if showsOpenFace { ChatHeaderOpenFace() }
+                }
                 .contentShape(Rectangle())
         }
         // A resting button is only its muted words: a plate would make it stand out more.

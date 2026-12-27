@@ -173,11 +173,19 @@ struct DictionaryReviewView: View {
     var body: some View {
         Group {
             if suggestions.isEmpty {
-                emptyState
+                VStack(spacing: 0) {
+                    if controller.canUndoLastReviewAnswer {
+                        reviewUndoBar
+                    }
+                    emptyState
+                }
             } else {
                 VStack(spacing: 0) {
                     if let lastFix, lastFix.changedMeetingCount > 0 {
                         undoBanner(lastFix)
+                    }
+                    if controller.canUndoLastReviewAnswer {
+                        reviewUndoBar
                     }
                     if showsQueue {
                         HStack(spacing: 0) {
@@ -262,6 +270,35 @@ struct DictionaryReviewView: View {
     }
 
     // MARK: - 4b. UNDO BANNER
+
+    /// The one quiet way back from the last answer, above the queue and over the empty
+    /// queue alike. It restores the suggestion and its config only. A fix to saved
+    /// transcripts keeps its own Undo fix in the banner above.
+    private var reviewUndoBar: some View {
+        HStack(spacing: TranscriberTheme.spacing8) {
+            Spacer(minLength: TranscriberTheme.spacing8)
+            Button {
+                undoLastAnswer()
+            } label: {
+                TranscriberButtonLabel(DictionaryReviewCopy.undo, size: .compact)
+            }
+            .buttonStyle(.transcriber(.quiet, size: .compact))
+            .accessibilityLabel(DictionaryReviewCopy.undoLastAnswer)
+            .accessibilityIdentifier("dictionary.review.undo")
+        }
+        .padding(.horizontal, TranscriberTheme.spacing16)
+        .frame(minHeight: rem(TranscriberRowHeight.list.height))
+        .overlay(alignment: .bottom) {
+            TranscriberDivider(tone: .list)
+                .padding(.horizontal, TranscriberTheme.spacing16)
+        }
+    }
+
+    private func undoLastAnswer() {
+        guard !isAnswering, controller.undoLastReviewAnswer() else { return }
+        evidenceStamp &+= 1
+        onMessage(DictionaryReviewCopy.suggestionRestored)
+    }
 
     private func undoBanner(_ report: DictionaryWordFixReport) -> some View {
         HStack(spacing: TranscriberTheme.spacing8) {

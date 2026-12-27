@@ -13,6 +13,17 @@ import TranscriberCore
 @MainActor
 @Suite("Meeting page in a low window")
 struct MeetingPageScrollTests {
+    @Test("A transcript with open lanes that asks for more than is left scrolls the page as a whole")
+    func transcriptNeed() {
+        func scrolls(_ need: CGFloat) -> Bool {
+            MeetingPageLayout.pageScrolls(viewport: 800, documentTop: 323, factor: 2, stacksDetails: false,
+                                          hasWaitingCards: false, documentNeed: need)
+        }
+        #expect(!scrolls(0))
+        #expect(!scrolls(477))
+        #expect(scrolls(478))
+    }
+
     @Test("The page scrolls only when less than the floor is left for the document, at every zoom")
     func floorRule() {
         for factor in [CGFloat(1), 1.5, 2] {
@@ -237,6 +248,21 @@ struct MeetingPageScrollZoomTests {
             #expect(keepFrame.maxY <= paneFrame.minY + 1,
                     "Keep ends at \(keepFrame.maxY), the pane starts at \(paneFrame.minY)")
         }
+    }
+
+    @Test("A fitting flipped document rests at its top inset, a taller one ends at its cap")
+    func endScrollHonoursTopInset() {
+        // A short note whose height plus both insets fits the clip is left at rest: scrolling
+        // it to 0 would lift its first heading by the top inset.
+        #expect(ScreenCatalogEndScroll.fits(documentHeight: 300, topInset: 18, bottomInset: 24, clipHeight: 400))
+        #expect(ScreenCatalogEndScroll.fits(documentHeight: 358, topInset: 18, bottomInset: 24, clipHeight: 400))
+        #expect(!ScreenCatalogEndScroll.fits(documentHeight: 359, topInset: 18, bottomInset: 24, clipHeight: 400))
+        #expect(ScreenCatalogEndScroll.cap(documentHeight: 1000, bottomInset: 24, clipHeight: 400) == 624)
+        // The clamp floor is the rest offset -18, never 0, and the ceiling is the cap.
+        #expect(ScreenCatalogEndScroll.clampedFlipped(originY: -50, documentHeight: 1000, topInset: 18, bottomInset: 24, clipHeight: 400) == -18)
+        #expect(ScreenCatalogEndScroll.clampedFlipped(originY: -18, documentHeight: 1000, topInset: 18, bottomInset: 24, clipHeight: 400) == -18)
+        #expect(ScreenCatalogEndScroll.clampedFlipped(originY: 700, documentHeight: 1000, topInset: 18, bottomInset: 24, clipHeight: 400) == 624)
+        #expect(ScreenCatalogEndScroll.clampedFlipped(originY: 100, documentHeight: 1000, topInset: 18, bottomInset: 24, clipHeight: 400) == 100)
     }
 
     /// Saves waiting lines on finished turns of one meeting, as a press of Into a note does.

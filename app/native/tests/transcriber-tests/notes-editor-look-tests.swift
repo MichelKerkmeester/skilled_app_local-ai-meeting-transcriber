@@ -337,24 +337,26 @@ extension NotesBlockEditorTests {
         #expect(clip.bounds.minY == 100)
     }
 
-    /// Guards against the empty hint standing on the well border and away from the text column,
-    /// where typed words start one handle margin in and one top gap down.
+    /// Guards against the empty hint standing away from where typed words start, at the left
+    /// edge of the column and one top gap down, and against a long hint running past the
+    /// right edge of the column it stands in.
     @Test("The empty hint stands at the first-line frame, in a plain note and in a layout box")
     func emptyHintStandsAtTheFirstLine() throws {
         let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent()
         let editor = try String(contentsOf: app.appendingPathComponent(
             "sources/native-app/notes-block-editor.swift"), encoding: .utf8)
+        #expect(!editor.contains(".offset(x: handleMargin, y: rem(topGap))"))
         let hint = try #require(editor.range(of: "layout?.emptyHint"))
         let after = String(editor[hint.lowerBound...])
-        #expect(after.contains(".offset(x: handleMargin, y: rem(topGap))"))
-        // The layout box keeps its pullback, so the hint offset is what carries it below the
-        // well border and onto the text column there as well.
+        #expect(after.contains(".frame(width: width, alignment: .leading)"))
+        let offset = try #require(after.range(of: ".offset(y: rem(topGap))"))
+        #expect(String(after[..<offset.lowerBound]).contains("NotesCopy.Editor.emptyHint"))
+        // The layout box keeps its pullback, so the hint stands below the well border there
+        // as well, on the same left edge its typed lines start from.
         let box = try String(contentsOf: app.appendingPathComponent(
             "sources/native-app/meeting-templates-view.swift"), encoding: .utf8)
         #expect(box.contains(".padding(.top, -rem(barRoom))"))
-        let offset = try #require(after.range(of: ".offset(x: handleMargin, y: rem(topGap))"))
-        #expect(String(after[..<offset.lowerBound]).contains("NotesCopy.Editor.emptyHint"))
         let copy = try String(contentsOf: app.appendingPathComponent(
             "sources/native-app/notes-copy.swift"), encoding: .utf8)
         #expect(copy.contains("Write a note, or type / for a list"))
@@ -1143,6 +1145,25 @@ extension NotesBlockEditorTests {
         // The tilt turns the card about its middle, so one end rises by half its width.
         let rise = card / 2 * CGFloat(sin(NotesBlockMotion.dragTilt(reduceMotion: false) * .pi / 180))
         #expect(NotesEditorMetrics.dragPreviewDrop - rise > NotesEditorMetrics.dropIndicatorHeight)
+    }
+
+    /// Guards against a lifted card sliced by the foot of the pane near the window bottom.
+    @Test("The lifted card stays inside the pane at its foot", arguments: [1, 1.5, 2] as [CGFloat])
+    func liftedCardStaysInThePane(scale: CGFloat) {
+        let metrics = TranscriberMetrics(factor: scale)
+        // A drop line low in a short pane, with and without the assign label under the card.
+        let target = 300 * scale
+        for showsLabel in [false, true] {
+            let top = NotesEditorLayout.dragCardTop(target: target, paneHeight: 320 * scale,
+                                                    showsAssignLabel: showsLabel, metrics: metrics)
+            let cardHeight = metrics.rem(NotesEditorMetrics.taskRowHeight + NotesEditorMetrics.dragPreviewPaddingY)
+            let labelHeight = showsLabel ? metrics.rem(NotesEditorMetrics.assignPillHeight) + metrics.spacing4 : 0
+            #expect(top + cardHeight + labelHeight <= 320 * scale - metrics.spacing8 + 0.01)
+            // Where the pane holds the card under the line, the clamp moves nothing.
+            let high = NotesEditorLayout.dragCardTop(target: 40 * scale, paneHeight: 320 * scale,
+                                                     showsAssignLabel: showsLabel, metrics: metrics)
+            #expect(abs(high - (40 * scale + metrics.rem(NotesEditorMetrics.dragPreviewDrop))) < 0.01)
+        }
     }
 
     /// Guards against a heading broken over three lines beside its count and meter.

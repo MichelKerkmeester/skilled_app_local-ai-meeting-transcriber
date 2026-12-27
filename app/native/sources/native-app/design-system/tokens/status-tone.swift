@@ -2,8 +2,16 @@
 // MODULE: Transcriber Status Tone
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+//
+// Section Index:
+// 1. STATE TONES
+// ───────────────────────────────────────────────────────────────
+
 import SwiftUI
 
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 1. STATE TONES - Ink and surface of each reported state
+// ═══════════════════════════════════════════════════════════════
 /// The state a badge, a notice or a status note reports. Every tone has the same strength, so an
 /// amber message never looks heavier than a red one. A surface that only names something takes
 /// `neutral`, because a hue there would read as a state. Destructive buttons keep their own steps.

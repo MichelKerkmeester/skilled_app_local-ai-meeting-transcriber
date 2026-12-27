@@ -79,6 +79,27 @@ struct MeetingMarkdownAutoExporterTests {
         #expect(contents.hasSuffix(MeetingExportBranding.markdownFooter))
     }
 
+    @Test("automatic exports carry a note-only meeting's written notes")
+    func noteOnlyAutoExportCarriesWrittenNotes() async throws {
+        let notes = "# Weekly Standup\nMy manual notes"
+        for content in [MeetingExportContent.fullMeeting, .notes] {
+            let support = makeTemporaryDirectory()
+            let destination = makeTemporaryDirectory()
+            defer { try? FileManager.default.removeItem(at: support) }
+            defer { try? FileManager.default.removeItem(at: destination) }
+            let exporter = MeetingMarkdownAutoExporter(supportDirectory: support)
+            var config = AppConfig()
+            config.autoExportMarkdownEnabled = true
+            config.autoExportMarkdownFolderPath = destination.path
+            config.autoExportMarkdownContent = content.rawValue
+            let meeting = makeMeeting(formattedNotes: "", status: .noteOnly, manualNotes: notes)
+            let url = try #require(await exporter.performExport(meeting: meeting, config: config)?.first)
+            let written = try String(contentsOf: url, encoding: .utf8)
+            #expect(written.contains(notes))
+            #expect(!written.contains("*No structured notes available.*"))
+        }
+    }
+
     @Test("filename includes date prefix and -notes suffix")
     func filenameHasDatePrefix() async throws {
         let support = makeTemporaryDirectory()
@@ -1879,7 +1900,9 @@ struct MeetingMarkdownAutoExporterTests {
         title: String = "Weekly Standup",
         startTime: String = "2026-04-14T10:00:00",
         rawTranscript: String = "[00:00:05] You: Hello everyone\n[00:00:10] Speaker 1: Hi there",
-        formattedNotes: String = "## Key Points\n\n- Discussed roadmap\n- **Action item:** Ship export feature"
+        formattedNotes: String = "## Key Points\n\n- Discussed roadmap\n- **Action item:** Ship export feature",
+        status: MeetingStatus = .completed,
+        manualNotes: String = ""
     ) -> MeetingRecord {
         MeetingRecord(
             id: id,
@@ -1890,6 +1913,8 @@ struct MeetingMarkdownAutoExporterTests {
             formattedNotes: formattedNotes,
             wordCount: 42,
             folderID: nil,
+            status: status,
+            manualNotes: manualNotes,
             selectedTemplateName: "Default",
             selectedTemplateKind: .builtin
         )

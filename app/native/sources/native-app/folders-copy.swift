@@ -40,4 +40,11 @@ enum FoldersCopy {
         static let showOlder = "Show older"
         static let openFoldersInOneList = "Open folders in one list"
     }
+
+    enum Filing {
+        static func moveFailedTitle(_ name: String) -> String { "Couldn't move \(name)" }
+        static func moveFailedMessage(_ detail: String) -> String {
+            "The folder is still where it was. \(detail)"
+        }
+    }
 }

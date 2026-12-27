@@ -30,6 +30,15 @@ enum MeetingCaptureNotice: Equatable, Sendable {
             return "The other side of the call is not recorded anymore. Your microphone goes on. Pause and resume to try again."
         }
     }
+
+    var shortMessage: String {
+        switch self {
+        case .lowDiskSpace: return MeetingCopy.ShortWarning.lowDiskSpace
+        case .recordingStopped: return MeetingCopy.ShortWarning.recordingStopped
+        case .recordingFull: return MeetingCopy.ShortWarning.recordingFull
+        case .callAudioLost: return MeetingCopy.ShortWarning.callAudioLost
+        }
+    }
 }
 
 // MARK: - 2. NOTICES OF ONE MEETING
@@ -53,6 +62,11 @@ struct MeetingCaptureNotices: Equatable {
         microphone ?? standing.first?.message
     }
 
+    /// The short line of what `message` says, so both speak of the same trouble.
+    func shortMessage(microphone: (message: String?, short: String?)) -> String? {
+        microphone.message == nil ? standing.first?.shortMessage : microphone.short
+    }
+
     private static func rank(_ notice: MeetingCaptureNotice) -> Int {
         switch notice {
         case .callAudioLost: return 0
@@ -62,7 +76,26 @@ struct MeetingCaptureNotices: Equatable {
     }
 }
 
-// MARK: - 3. DISK SPACE
+// MARK: - 3. WARNING OUTSIDE THE WINDOW
+
+/// What the floating recorder and the notch panel say while sound of the meeting is lost.
+struct MeetingRecorderWarning: Equatable, Sendable {
+    let short: String
+    let full: String
+
+    /// Capture and microphone trouble goes before a call side that never arrived.
+    static func current(audio: ActiveMeetingAudioWarning?, status: MeetingCaptureStatus,
+                        isPaused: Bool) -> MeetingRecorderWarning? {
+        if let audio { return MeetingRecorderWarning(short: audio.short ?? audio.message, full: audio.message) }
+        guard status.systemAudio.canRetry,
+              let note = MeetingCopy.Start.systemAudioNote(status, isPaused: isPaused) else { return nil }
+        let short = status.systemAudio == .silent
+            ? MeetingCopy.ShortWarning.callAudioSilent : MeetingCopy.ShortWarning.callAudioUnavailable
+        return MeetingRecorderWarning(short: short, full: "\(note.title). \(note.message)")
+    }
+}
+
+// MARK: - 4. DISK SPACE
 
 enum MeetingRecordingDiskSpace {
     /// The tracks of one meeting take about 0.6 GB an hour before they are compressed.
@@ -85,7 +118,7 @@ enum MeetingRecordingDiskSpace {
     }
 }
 
-// MARK: - 4. LINE BESIDE THE RECORDING CONTROLS
+// MARK: - 5. LINE BESIDE THE RECORDING CONTROLS
 
 extension AppState {
     /// The one warning line of a running meeting: capture trouble goes before a note about models.

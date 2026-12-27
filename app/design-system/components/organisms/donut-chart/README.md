@@ -49,7 +49,7 @@ A donut of shares with its legend and a centre figure.
 |---|---|
 | Rest | The centre shows the total and caption, with all slices at full opacity. |
 | Sweep reveal | The slices sweep in on first show over `pieTick`. |
-| Hover on a slice or legend row | That slice grows by `donutHoverGrowth`, others dim to `dimmedOpacity`, and the centre names the slice and count. |
+| Hover on a slice or legend row | That slice grows by `donutHoverGrowth`. The other slices and dots dim to `dimmedOpacity`, their words stay full ink, and the centre names the slice. |
 | Reduce Motion | The slices show at once and the growth is skipped. |
 
 ## Keyboard and VoiceOver
@@ -82,6 +82,8 @@ A donut of shares with its legend and a centre figure.
 |---|---|---|
 | `TranscriberChartMetrics.donutSliceGap` | `0.006` | The gap between donut slices as a fraction of the full turn. |
 | `TranscriberChartMetrics.dimmedOpacity` | `0.3` | The dimmed opacity of a chart. |
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
+| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `TranscriberChartMetrics.donutSizeNarrow` | `Double(TranscriberChartMetrics.donutSizeNarrow)` | The donut size narrow of a chart. |
 | `TranscriberChartMetrics.donutSize` | `Double(TranscriberChartMetrics.donutSize)` | The donut size of a chart. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
@@ -94,9 +96,7 @@ A donut of shares with its legend and a centre figure.
 | `TranscriberChartMetrics.gridDashOn` | `Double(TranscriberChartMetrics.gridDashOn)` | The grid dash on of a chart. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 | `title1` | `fontSize 24 px, fontWeight 500` | The title1 type role at 24 points with medium weight. |
-| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `TranscriberChartMetrics.legendDotSize` | `Double(TranscriberChartMetrics.legendDotSize)` | The legend dot size of a chart. |
 | `calloutMedium` | `fontSize 13 px, fontWeight 500` | The calloutMedium type role at 13 points with medium weight. |

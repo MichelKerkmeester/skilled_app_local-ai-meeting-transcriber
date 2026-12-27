@@ -23,7 +23,7 @@ The user meets it in Settings, in the "After a meeting" section, with the "Auto-
 
 ### Core behavior
 
-`MeetingMarkdownAutoExporter` returns from `exportIfConfigured` at once unless `autoExportMarkdownEnabled` is on. `performExport` trims `autoExportMarkdownFolderPath`, refuses an empty path and a path that is not absolute, creates the folder and builds the Markdown with `MeetingExporter.buildMarkdown`.
+`MeetingMarkdownAutoExporter` returns from `exportIfConfigured` at once unless `autoExportMarkdownEnabled` is on. `performExport` trims `autoExportMarkdownFolderPath`, refuses an empty path and a path that is not absolute, creates the folder and builds the Markdown with `MeetingExporter.buildMarkdown`. A note-only meeting includes its written notes in the exported file for both the "Notes" and "Full Meeting" content. A meeting with an AI summary keeps its existing text.
 
 `persistCompletedMeetingResultAndDispatchHook` reads the meeting's applied speaker names and hands them to the exporter. `performExport` passes them to `MeetingExporter.buildMarkdown`, so a "Transcript" or "Full Meeting" file shows an applied name on the label at the start of a line. A name that is empty or is only an address or a phone number is left out.
 
@@ -58,7 +58,7 @@ Each export attempt appends a line to `meeting-markdown-export.log`. `rotateLogI
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-markdown-auto-exporter.swift` | Shared | line 97: MeetingMarkdownAutoExporter writes each export from the speaker names it is given, keeps the index and rotates the log |
-| `native/sources/native-app/controller.swift` | Handler | line 12887: persistCompletedMeetingResultAndDispatchHook starts the export after the meeting is stored and passes its applied speaker names |
+| `native/sources/native-app/controller.swift` | Handler | line 13059: persistCompletedMeetingResultAndDispatchHook starts the export after the meeting is stored and passes its applied speaker names |
 | `native/sources/native-app/meeting-exporter.swift` | Handler | line 175: buildMarkdown composes the text the exporter writes and resolves the transcript through the applied speaker names |
 | `native/sources/native-app/settings-view.swift` | Handler | line 4114: autoExportFolderPicker chooses and clears the destination folder |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Declares the auto-export switch and the content and format menus |

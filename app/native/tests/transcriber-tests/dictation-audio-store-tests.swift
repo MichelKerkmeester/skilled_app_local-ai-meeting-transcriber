@@ -151,6 +151,25 @@ struct DictationAudioStoreTests {
         #expect(store.totalBytes() == 0)
     }
 
+    @Test("Clearing reports a kept sound file that cannot be removed")
+    func deleteAllThrowsWhenAFileCannotBeRemoved() throws {
+        let (store, root) = makeFolder()
+        defer {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: store.directory.path)
+            try? FileManager.default.removeItem(at: root)
+        }
+        try store.keep(try soundFile(in: root), dictationID: 1)
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: store.directory.path)
+        var threw = false
+        do {
+            try store.deleteAll()
+        } catch {
+            threw = true
+        }
+        #expect(threw)
+        #expect(FileManager.default.fileExists(atPath: store.fileURL(for: 1).path))
+    }
+
     @Test("A recovered recording is copied in and the recovery copy stays")
     func copyInKeepsSource() throws {
         let (store, root) = makeFolder()

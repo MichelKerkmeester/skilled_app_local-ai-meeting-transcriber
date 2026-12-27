@@ -51,7 +51,7 @@ A search is kept when a result is opened from the panel with typed words, cut to
 
 ### Opening a result
 
-Selecting a result resolves it against its source store. A dictation, command, Quill conversation or Cotypist session opens a text preview with "Copy text". The preview draws the text through `TranscriberSearchHighlight` with `TranscriberSearchHighlightLogic.terms(in: request.text)`, so the words the rows marked stay marked in the text they open, on the shared `searchHighlight` tint. A meeting opens the meeting document and a chat selects the saved chat. The panel rechecks the visible query every 5 seconds in `body` and refreshes when the database revision changes. When a source cannot be read, the panel names the unavailable sources and offers "Try again".
+Selecting a result resolves it against its source store. A dictation, command, Quill conversation or Cotypist session opens a text preview with "Copy text". The preview draws the text through `TranscriberSearchHighlight` with `TranscriberSearchHighlightLogic.terms(in: request.text)`, so the words the rows marked stay marked in the text they open, on the shared `searchHighlight` tint. A meeting opens the meeting document and a chat selects the saved chat. The panel rechecks the visible query every 5 seconds in `body` and refreshes when the database revision changes. The refresh of one person's meetings reads as far as the list already reaches and keeps the chosen row. When a source cannot be read, the panel names the unavailable sources and offers "Try again".
 
 ### Search highlight
 
@@ -73,7 +73,7 @@ A search section that the panel's height cuts counts with a plus. The empty, no 
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/global-search-panel.swift` | Handler | line 376: GlobalSearchPanel declares the panel, its request state and its result rows |
+| `native/sources/native-app/global-search-panel.swift` | Handler | line 393: GlobalSearchPanel declares the panel, its request state and its result rows |
 | `native/sources/native-app/global-search-layout.swift` | Shared | `GlobalSearchScope`, `GlobalSearchRowLogic` and `GlobalSearchActionLogic` define the scope menu, the two line rows, the panel sizes and the action panel |
 | `native/sources/native-app/global-search-recents.swift` | Shared | `GlobalSearchRecentsStore` keeps the last searches and opened meetings, `GlobalSearchRecentsPresentation` lists and walks them |
 | `native/sources/native-app/global-search-worker.swift` | Shared | `GlobalSearchWorker` checks database revisions and validates chat sources |

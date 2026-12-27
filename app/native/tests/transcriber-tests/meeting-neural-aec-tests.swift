@@ -227,6 +227,24 @@ struct MeetingNeuralAecTests {
         #expect(aec.diagnosticsSnapshot.fullReferenceFrames > 0)
     }
 
+    @Test("in person audio passes at once and call audio still waits for its reference")
+    func inPersonPassesImmediately() {
+        let inPersonProcessor = PassthroughAecProcessor(frameSize: 256)
+        let inPerson = MeetingNeuralAec(preloadedProcessor: inPersonProcessor)
+        inPerson.resetForStreaming()
+        let input = [Float](repeating: 0.4, count: 16_000)
+        let cleaned = inPerson.processStreamingMic(input, expectsReference: false)
+        #expect(cleaned.count == 16_000 - 16_000 % 256)
+        #expect(inPerson.diagnosticsSnapshot.bufferedMicSamples == 16_000 % 256)
+        #expect(inPersonProcessor.processedFrameCount > 0)
+
+        let callProcessor = PassthroughAecProcessor(frameSize: 256)
+        let call = MeetingNeuralAec(preloadedProcessor: callProcessor)
+        call.resetForStreaming()
+        #expect(call.processStreamingMic(input).isEmpty)
+        #expect(callProcessor.processedFrameCount == 0)
+    }
+
     @Test("LocalVQE uses timestamp aligned references")
     func localVQEUsesTimestampAlignedReferences() {
         let processor = PassthroughAecProcessor(name: "localvqe", frameSize: 256)

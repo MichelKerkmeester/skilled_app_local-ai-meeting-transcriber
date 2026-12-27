@@ -54,10 +54,10 @@ The command is safe while Skilled Transcriber runs. `removeUnusedPerson` runs in
 | `native/sources/transcriber-cli/speakers-command.swift` | Shared | line 308: removalFix joins one sentence per kind of use |
 | `native/sources/transcriber-cli/speakers-command.swift` | Shared | line 245: SpeakerRemovePersonPayload prints the removed person, the identifiers and the null undo |
 | `native/sources/transcriber-cli/speakers-command.swift` | Shared | line 971: withoutPrivateValues hides the person of a parse error |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 2870: personRemovalCheck reads whether the person exists, their uses and their typed-name identifiers |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 2879: removeUnusedPerson checks again and removes in one transaction |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 2907: personUses is the one query of everything that refers to a person |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 2958: removeTypedNamePerson deletes the person and their identifiers when nothing refers to them |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 2886: personRemovalCheck reads whether the person exists, their uses and their typed-name identifiers |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 2895: removeUnusedPerson checks again and removes in one transaction |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 2923: personUses is the one query of everything that refers to a person |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 2974: removeTypedNamePerson deletes the person and their identifiers when nothing refers to them |
 
 ### Validation And Tests
 

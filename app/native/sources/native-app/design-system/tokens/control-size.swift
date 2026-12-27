@@ -2,8 +2,16 @@
 // MODULE: Transcriber Control Size
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+//
+// Section Index:
+// 1. CONTROL SIZES
+// ───────────────────────────────────────────────────────────────
+
 import SwiftUI
 
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 1. CONTROL SIZES - Height, glyph and font of each control size
+// ═══════════════════════════════════════════════════════════════
 /// The one size name of every control: buttons, icon buttons, segmented controls, menu labels,
 /// pop-ups and fields. Controls of one size stand on one line at one height. The lengths are in
 /// plain points and go through `rem(_:)`; the font follows the zoom by itself. The switch keeps
@@ -41,6 +49,7 @@ enum TranscriberControlSize: CaseIterable, Equatable, Hashable, Sendable {
         self == .large ? metrics.calloutMedium() : metrics.captionMedium()
     }
 
+    // OLDER NAMES  ──────────────────────────────────────────────
     // The names the separate size enums had. Files that are held back still use them.
     var minHeight: CGFloat { height }
     var side: CGFloat { height }

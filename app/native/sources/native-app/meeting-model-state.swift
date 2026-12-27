@@ -78,6 +78,8 @@ final class MeetingModelMemory {
     var usesNextMeetingChoice = false
     /// The local model writing text while the meeting records.
     var recordingBackend: BackendOption?
+    /// Serializes model loads so a slower pick cannot take over after a newer one.
+    var finalSelectionGeneration = 0
     /// Passes and re-transcriptions that are sending audio now, so Privacy mode can stop them.
     var hostedRuns: Set<Int64> = []
     /// Passes waiting for the microphone or another pass to be free.

@@ -256,6 +256,7 @@ final class NotchIndicatorController {
     private var paused = false
     private var meeting = false
     private(set) var meetingStatus: String?
+    private var warningDetail: String?
     private var handsFree = false
     private var activationID = 0
     private var completionID = 0
@@ -410,7 +411,8 @@ final class NotchIndicatorController {
               accent: NSColor, instruction: String? = nil, instructionStatus: String = "",
               appName: String = "", appIcon: NSImage? = nil, question: ComputerUseQuestionSession? = nil,
               toolResults: [NotchToolResult] = [], status: NotchStatus? = nil,
-              meetingStatus: String? = nil, cursorInsertionStopped: Bool = false, renderImmediately: Bool = true) -> Bool {
+              meetingStatus: String? = nil, cursorInsertionStopped: Bool = false, warningDetail: String? = nil,
+              renderImmediately: Bool = true) -> Bool {
         guard let geometry = resolveGeometry(screen) else { hide(); return false }
         let continuesStatus = status != nil && self.status == status && isVisible
         quillAnswer = nil
@@ -463,6 +465,7 @@ final class NotchIndicatorController {
         self.title = title
         self.detail = detail
         self.meetingStatus = meetingStatus
+        self.warningDetail = warningDetail
         self.recording = recording
         self.cursorInsertionStopped = cursorInsertionStopped && recording && !meeting
         self.paused = paused
@@ -687,7 +690,7 @@ final class NotchIndicatorController {
             onHover: { [weak self] in self?.setMeetingTranscriptHovered($0) },
             cursorInsertionStopped: cursorInsertionStopped,
             recordedTime: { [weak self] in self?.recordedTime?() },
-            panelOpen: showsPanel)
+            panelOpen: showsPanel, warningDetail: warningDetail)
         if let hosting = panel.contentView as? NSHostingView<NotchIndicatorView> {
             hosting.rootView = view
         } else {
@@ -871,6 +874,7 @@ private struct NotchIndicatorView: View {
     var cursorInsertionStopped = false
     var recordedTime: () -> MeetingRecordedTime? = { nil }
     var panelOpen = false
+    var warningDetail: String? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var edgeIntensity = 0.18
@@ -895,7 +899,8 @@ private struct NotchIndicatorView: View {
                 recordedTime: { recording ? recordedTime() : nil },
                 onCancel: onCancel, onOpenHome: onOpenHome,
                 onTogglePause: onToggleMeetingPause, onStop: onStopMeeting, onHover: onHover,
-                panelOpen: panelOpen
+                panelOpen: panelOpen,
+                warningDetail: warningDetail
             )
         } else {
             notchBody

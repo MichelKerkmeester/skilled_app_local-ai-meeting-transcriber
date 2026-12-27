@@ -6,9 +6,10 @@
 """Draw every logo file from one wave, so no two files can show another mark.
 
 The wave stands once, in WAVE. The script writes the SVG files, the app icon,
-the icon set of the Mac app, the menu bar templates and the tile on the share
-pictures. The menu bar mark of the app is cut from the app icon by
-menu-bar-icon-renderer.swift. The script prints the frame that file must name.
+the bundled export logo, the icon set of the Mac app, the menu bar templates and
+the tile on the share pictures. The menu bar mark of the app is cut from the app
+icon by menu-bar-icon-renderer.swift. The script prints the frame that file must
+name.
 
 Usage:
     python3 generate_brand.py [--root DIR]
@@ -161,7 +162,8 @@ def main(argv: list[str] | None = None) -> int:
     brand, assets = root / "app/design-system/assets/brand", root / "app/assets"
     write_svgs(brand)
     icon = app_icon()
-    for path in (brand / "icon.png", assets / "app_icon.png"):
+    export_logo = root / "app/native/sources/native-app/resources/export-logo.png"
+    for path in (brand / "icon.png", assets / "app_icon.png", export_logo):
         icon.save(path)
     write_icon_set(icon, assets / "app.icns")
     menu_template(22).save(assets / "menu_m_template.png")

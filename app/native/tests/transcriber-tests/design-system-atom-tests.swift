@@ -360,6 +360,9 @@ struct DesignSystemAtomTests {
         #expect(TranscriberFocusRingLogic.shows(isFocused: false, keyboardNavigation: false, forced: true))
         #expect(!TranscriberFocusRingLogic.shows(isFocused: true, keyboardNavigation: true, isEnabled: false))
         #expect(!TranscriberFocusRingLogic.shows(isFocused: true, keyboardNavigation: true, forced: true, isEnabled: false))
+        // A group owns the ring, so a suppressed segment ring stays off even for forced focus.
+        #expect(!TranscriberFocusRingLogic.shows(isFocused: true, keyboardNavigation: true, forced: true, isSuppressed: true))
+        #expect(!TranscriberFocusRingLogic.shows(isFocused: false, keyboardNavigation: false, forced: true, isSuppressed: true))
     }
 
     @Test("the ring reads at 3 to 1 against what lies beside it")
@@ -614,6 +617,18 @@ struct DesignSystemAtomTests {
         }
     }
 
+    @Test("floating glass wash follows hover, press and selection like the solid styles")
+    func floatingGlassWash() {
+        #expect(TranscriberFloatingGlassButtonStyle.washOpacity(isPressed: false, forced: nil) == 0)
+        #expect(TranscriberFloatingGlassButtonStyle.washOpacity(isPressed: false, forced: .hover) == TranscriberTheme.stateOverlayHover)
+        #expect(TranscriberFloatingGlassButtonStyle.washOpacity(isPressed: false, forced: .selected) == TranscriberTheme.stateOverlayHover)
+        #expect(TranscriberFloatingGlassButtonStyle.washOpacity(isPressed: true, forced: nil) == TranscriberTheme.stateOverlayPressed)
+        #expect(TranscriberFloatingGlassButtonStyle.washOpacity(isPressed: false, forced: .pressed) == TranscriberTheme.stateOverlayPressed)
+        #expect(TranscriberFloatingGlassButtonStyle.washOpacity(isPressed: false, forced: .focused) == 0)
+        #expect(TranscriberFloatingGlassButtonStyle.washOpacity(isPressed: false, forced: .rest) == 0)
+        #expect(TranscriberFloatingGlassButtonStyle.washOpacity(isPressed: false, isHovered: true, forced: nil) == TranscriberTheme.stateOverlayHover)
+    }
+
     @Test("slider tracks draw their thumb ring only after keyboard navigation")
     func renderedSliderTracksFollowModality() async throws {
         try await expectFocusedParameterFollowsModality("range slider track") { isFocused in
@@ -817,6 +832,16 @@ struct DesignSystemAtomTests {
         #expect(simultaneous.contains { $0.color == TranscriberTheme.accentText && $0.width == rem(2) })
         #expect(TranscriberTheme.focusRingWidth == 2 && TranscriberTheme.focusRingGap == 2)
         #expect(TranscriberTheme.warningTintRest > 0)
+    }
+
+    @Test("the focused and invalid gallery row carries its reason while it is corrected")
+    func focusedInvalidRowCarriesItsReason() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let shots = try String(contentsOf: root.appendingPathComponent(
+            "native/tests/transcriber-tests/foundation-state-shots.swift"), encoding: .utf8)
+        #expect(shots.contains("FieldState(name: \"focused and invalid\", value: \"1.25x\", isFocused: true, isInvalid: true, message: TranscriberFieldValidation.playbackSpeedInvalid, forced: .focused)"))
     }
 
     // Fails when the disabled edge is drawn over the label, where it broke the outline of a chosen

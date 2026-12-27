@@ -87,6 +87,41 @@ enum WavWriter {
         }
     }
 
+    /// Removes leading silence from a finished mono file of ours, so its audio starts that much earlier.
+    /// Returns false and leaves the file untouched when the file is too short or the span holds sound.
+    @discardableResult
+    static func trimLeadingSilence(seconds: TimeInterval, from url: URL) throws -> Bool {
+        let samples = Int((seconds * Double(sampleRate)).rounded())
+        guard samples > 0 else { return false }
+        let removeBytes = samples * 2
+        let source = try FileHandle(forReadingFrom: url)
+        defer { try? source.close() }
+        let audioBytes = max(0, Int(try source.seekToEnd()) - headerSize)
+        guard removeBytes < audioBytes else { return false }
+        try source.seek(toOffset: UInt64(headerSize))
+        var remaining = removeBytes
+        while remaining > 0 {
+            let block = try source.read(upToCount: min(remaining, 1 << 20)) ?? Data()
+            guard !block.isEmpty, block.allSatisfy({ $0 == 0 }) else { return false }
+            remaining -= block.count
+        }
+        let shifted = url.deletingLastPathComponent().appendingPathComponent(UUID().uuidString).appendingPathExtension("wav")
+        FileManager.default.createFile(atPath: shifted.path, contents: nil)
+        do {
+            let target = try FileHandle(forWritingTo: shifted)
+            defer { try? target.close() }
+            try target.write(contentsOf: header(dataSize: audioBytes - removeBytes))
+            while let block = try source.read(upToCount: 1 << 20), !block.isEmpty {
+                try target.write(contentsOf: block)
+            }
+            _ = try FileManager.default.replaceItemAt(url, withItemAt: shifted)
+            return true
+        } catch {
+            try? FileManager.default.removeItem(at: shifted)
+            throw error
+        }
+    }
+
     /// Write Float32 samples to a temporary 16kHz mono Int16 WAV file.
     static func writeTemporaryWAV(samples: [Float], directoryName: String = "transcriber-wav-temp") throws -> URL {
         let dir = FileManager.default.temporaryDirectory

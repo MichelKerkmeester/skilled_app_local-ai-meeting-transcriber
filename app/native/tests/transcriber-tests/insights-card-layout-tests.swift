@@ -563,4 +563,40 @@ struct InsightsCardLayoutTests {
         #expect(probe.nodes.contains { $0.label == InsightsCopy.CardEditing.cards })
         #expect(probe.strings.contains { $0.hasPrefix(InsightsCopy.Page.overview) })
     }
+
+    // Fails when a tight breakdown card drops its share meter again, so the same row at a
+    // narrower width loses the figure its wide twin shows.
+    @Test("a ranked row keeps its meter and a fixed title column at every width")
+    func rankedRowKeepsItsMeter() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/insights-view.swift")
+        let source = try String(contentsOf: url, encoding: .utf8)
+        let row = try #require(source.components(separatedBy: "private func rankedRow").last?
+            .components(separatedBy: "private func emptyBreakdown").first)
+        #expect(row.contains(".tintedMeter(row.fraction, color: color"))
+        #expect(!row.contains("tight || isClose ? []"))
+        #expect(row.contains("titleWidth ?? InsightsPageMetrics.rowLabelWidth"))
+    }
+
+    // Fails when the all-hidden block loses its glyph again or stands at a fixed height
+    // near the top instead of centred in the page's free height.
+    @Test("the all-hidden block draws its glyph centred in the free height")
+    func allHiddenBlockCentresInFreeHeight() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/insights-view.swift")
+        let source = try String(contentsOf: url, encoding: .utf8)
+        let empty = try #require(source.components(separatedBy: "private func emptyCardState").last?
+            .components(separatedBy: "private func card(for section").first)
+        #expect(empty.contains("symbol: \"rectangle.on.rectangle\""))
+        #expect(empty.contains("TranscriberEmptyPlacementLogic.centre"))
+        #expect(empty.contains("inputs.freeHeight"))
+        #expect(!empty.contains("symbol: \"cards\""))
+        #expect(!empty.contains("InsightsPageMetrics.errorHeight"))
+    }
 }

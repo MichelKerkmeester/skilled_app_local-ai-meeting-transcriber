@@ -268,17 +268,20 @@ enum MeetingBrowserLogic {
     static let localParserLock = NSLock()
 
     static func parseDate(_ raw: String) -> Date? {
+        parseDate(raw, timeZone: .current)
+    }
+
+    static func parseDate(_ raw: String, timeZone: TimeZone) -> Date? {
         let key = raw as NSString
         if let cached = parsedDates.object(forKey: key) { return cached as Date }
         if let parsed = isoParsers.lazy.compactMap({ $0.date(from: raw) }).first {
             parsedDates.setObject(parsed as NSDate, forKey: key)
             return parsed
         }
-        // Local timestamps follow the current zone; refresh and parse atomically
+        // Local timestamps follow the given zone; refresh and parse atomically
         // because background exports share these formatters with the meeting list.
         localParserLock.lock()
         defer { localParserLock.unlock() }
-        let timeZone = TimeZone.current
         for parser in localParsers {
             if parser.timeZone != timeZone { parser.timeZone = timeZone }
             if let parsed = parser.date(from: raw) { return parsed }
@@ -1471,7 +1474,7 @@ struct MeetingsView: View {
         )) { makePlace(location: location, sort: settings.sort, now: now) }
         let (summaries, allSummary, entries) = (place.summaries, place.allSummary, place.entries)
         let groups = readingGroups(view: settings.view, location: location, rows: place.rows, entries: entries,
-                                   sort: settings.sort, now: now)
+                                   sort: settings.sort, now: now, scope: counterScope)
         let timeline = settings.view == .timeline
             ? timelineResult(location: location, entries: entries, rows: place.rows, now: now) : nil
         let items = settings.view == .timeline
@@ -2672,10 +2675,12 @@ extension MeetingsView {
     /// The meetings of the place in their date groups. The root lists places alone, so Desk and
     /// Cards take the whole library there.
     func readingGroups(view: FolderBrowserViewMode, location: MeetingsFolderLocation, rows: [FolderMeetingRow],
-                       entries: FolderBrowserEntries, sort: FolderSort, now: Date) -> [MeetingsReadingLayout.Group] {
+                       entries: FolderBrowserEntries, sort: FolderSort, now: Date,
+                       scope: String = "") -> [MeetingsReadingLayout.Group] {
         guard view != .timeline else { return [] }
-        return MeetingsReadingLayout.groups(location == .library ? rows : entries.meetings,
-                                            by: view == .desk ? .desk : .cards, sort: sort, now: now)
+        return placeMemory.readingGroups(location == .library ? rows : entries.meetings,
+                                         by: view == .desk ? .desk : .cards, sort: sort, now: now,
+                                         scope: scope)
     }
 
     func readingBar(_ context: FolderContext, width: CGFloat) -> some View {

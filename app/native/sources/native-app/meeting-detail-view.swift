@@ -452,6 +452,8 @@ struct MeetingDetailView: View {
     /// The height under the action bar, and where a finished page's document starts in it.
     @State private var pageViewportHeight: CGFloat = 0
     @State private var documentTop: CGFloat = 0
+    /// The height the transcript with its open speaker lanes asks for under the tabs.
+    @State private var transcriptNeed: CGFloat = 0
     @State private var transcriptEditorTextHeight: CGFloat = 0
     /// The live notes and transcript layout chosen in the recording path bar.
     @State private var recordingLayout: RecordingLayoutMode = .sideBySide
@@ -837,7 +839,7 @@ struct MeetingDetailView: View {
             }
         }
         .alert(MeetingCopy.Delete.title, isPresented: $showDeleteConfirmation, presenting: meeting) { meeting in
-            Button(MeetingCopy.Delete.button, role: .destructive) { controller.deleteMeeting(id: meeting.id) }
+            Button(MeetingCopy.Delete.button, role: .destructive) { _ = controller.deleteMeeting(id: meeting.id) }
             Button(MeetingCopy.Shared.cancel, role: .cancel) {}
         } message: { meeting in
             Text(MeetingCopy.Delete.message(meetingTitle: meeting.title))
@@ -2621,14 +2623,17 @@ extension MeetingDetailView {
                               factor: TranscriberTheme.zoom.factor,
                               stacksDetails: meeting.status == .completed && documentMode == .notes
                                   && pageIsNarrow,
-                              hasWaitingCards: !noteSuggestions.isEmpty)
+                              hasWaitingCards: !noteSuggestions.isEmpty,
+                              documentNeed: documentMode == .transcript ? transcriptNeed : 0)
     }
 
     private func scrollsAsWhole(for meeting: MeetingRecord, viewport: CGFloat, documentTop: CGFloat,
-                                factor: CGFloat, stacksDetails: Bool, hasWaitingCards: Bool) -> Bool {
+                                factor: CGFloat, stacksDetails: Bool, hasWaitingCards: Bool,
+                                documentNeed: CGFloat) -> Bool {
         guard !showsManualNotesEditor(for: meeting) else { return false }
         return MeetingPageLayout.pageScrolls(viewport: viewport, documentTop: documentTop, factor: factor,
-                                             stacksDetails: stacksDetails, hasWaitingCards: hasWaitingCards)
+                                             stacksDetails: stacksDetails, hasWaitingCards: hasWaitingCards,
+                                             documentNeed: documentNeed)
     }
 
     private var playerTopMargin: CGFloat {
@@ -4336,6 +4341,7 @@ extension MeetingDetailView {
             pageContentHeight: pageContentHeight,
             pageViewportHeight: pageViewportHeight,
             documentTop: documentTop,
+            transcriptNeed: transcriptNeed,
             speakerNames: speakerNames,
             droppedSpeakerNames: droppedSpeakerNames,
             transcriptBuiltFor: transcriptBuiltFor,
@@ -4375,7 +4381,8 @@ extension MeetingDetailView {
                                             documentTop: inputs.documentTop, factor: factor,
                                             stacksDetails: meeting.status == .completed
                                                 && inputs.documentMode == .notes && widths.isNarrow,
-                                            hasWaitingCards: !inputs.noteSuggestions.isEmpty)
+                                            hasWaitingCards: !inputs.noteSuggestions.isEmpty,
+                                            documentNeed: inputs.documentMode == .transcript ? inputs.transcriptNeed : 0)
         let short = inputs.pageContentHeight > 0
             && MeetingPageLayout.isShort(height: inputs.pageContentHeight, factor: factor)
         let tight = inputs.pageContentHeight > 0
@@ -4669,7 +4676,10 @@ extension MeetingDetailView {
                         unreadableRecordingPath = nil
                     }
                 },
-                audioHold: { controller.meetingAudioHold(for: meeting.id) }
+                audioHold: { controller.meetingAudioHold(for: meeting.id) },
+                onNeededHeight: { height in
+                    if abs(transcriptNeed - height) > 0.5 { transcriptNeed = height }
+                }
             )
             if let removedDate {
                 MeetingAudioRemovedLine(removedDate: removedDate)
@@ -4946,7 +4956,7 @@ extension MeetingDetailView {
                               message: TranscriberRecordingBarLogic.refusalText(MeetingCaptureModeControl.segmentTitle(for: mode)),
                               actionTitle: TranscriberRecordingBarLogic.retryTitle,
                               action: { controller.retryActiveMeetingCaptureMode() })
-                .transcriberPageGutter()
+                .transcriberLiveNoticeColumn()
                 .padding(.top, isShort ? TranscriberTheme.spacing4 : TranscriberTheme.spacing8)
                 .padding(.bottom, isShort ? 0 : TranscriberTheme.spacing8)
         }

@@ -267,6 +267,36 @@ struct StreamingMicRecorderBufferTests {
         #expect(recorder.stop() == nil)
     }
 
+    @Test("a buffer inside the frozen stop range reaches the recording after teardown invalidation")
+    func nativeTailBeforeTeardownStop() throws {
+        let recorder = StreamingMicRecorder(directoryName: "streaming-mic-buffer-tests")
+        let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1))
+        recorder.shouldAdmitSamples = { false }
+        recorder.nativeStopDrainRange = { 100..<104 }
+        let tap = try recorder.testing_startWithTap(format: format)
+        recorder.invalidateForTeardown()
+        let input = try buffer(format, values: Array(repeating: 0.25, count: 4))
+        tap(input, AVAudioTime(hostTime: AVAudioTime.hostTime(forSeconds: 100.0 / 16_000)))
+        let url = try #require(recorder.stop())
+        defer { try? FileManager.default.removeItem(at: url) }
+        let saved = samples(try Data(contentsOf: url))
+        #expect(!saved.isEmpty)
+        #expect(saved.allSatisfy { $0 == 8191 })
+    }
+
+    @Test("a buffer outside the frozen stop range stays refused after teardown invalidation")
+    func nativeTailOutsideStopRangeIsRefused() throws {
+        let recorder = StreamingMicRecorder(directoryName: "streaming-mic-buffer-tests")
+        let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1))
+        recorder.shouldAdmitSamples = { false }
+        recorder.nativeStopDrainRange = { 100..<104 }
+        let tap = try recorder.testing_startWithTap(format: format)
+        recorder.invalidateForTeardown()
+        let input = try buffer(format, values: Array(repeating: 0.25, count: 4))
+        tap(input, AVAudioTime(hostTime: AVAudioTime.hostTime(forSeconds: 120.0 / 16_000)))
+        #expect(recorder.stop() == nil)
+    }
+
     @Test("pause skips only paused input; rotation and reuse cannot receive an old tap's samples")
     func pauseRotateAndReuse() throws {
         let recorder = StreamingMicRecorder(directoryName: "streaming-mic-buffer-tests")

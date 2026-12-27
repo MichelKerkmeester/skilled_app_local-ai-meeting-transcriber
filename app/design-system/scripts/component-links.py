@@ -51,6 +51,7 @@ MANIFEST = Path("app/design-system/components.json")
 LINKS = Path("app/design-system/components")
 SCREENS = Path("app/assets/screenshots/screens/dark")
 PAGES = Path("app/design-system/pages")
+TOKENS = Path("app/design-system/tokens")
 PAGE_MANIFEST = PAGES / "pages.json"
 LAYERS = ("atoms", "molecules", "organisms", "tokens")
 MARKDOWN_LINK = re.compile(r"\]\(([^)#\s]+)(#[^)\s]*|)\)")
@@ -94,6 +95,9 @@ def layout(root: Path) -> tuple[dict[Path, Path], dict[Path, Path]]:
             show(LINKS / layer / "README.md", source / "README.md")
         for code in sorted((root / source).glob("*.swift")):
             relative = source / code.name
+            if layer == "tokens":
+                # The export folder shows every token file at once, beside the values written from them.
+                links[TOKENS / code.name] = relative
             # A token file or a helper has no page beside its code, so its README stands here alone.
             if relative not in covered:
                 folder = LINKS / layer / code.stem
@@ -160,6 +164,12 @@ def standing_files(root: Path) -> set[Path]:
     return found
 
 
+def stale_token_links(root: Path, links: dict[Path, Path]) -> list[Path]:
+    """Name the links of the export folder whose token file is gone."""
+    here = (path.relative_to(root) for path in (root / TOKENS).glob("*") if path.is_symlink())
+    return sorted(path for path in here if path not in links)
+
+
 def is_real(path: Path) -> bool:
     """Say whether a file stands here itself and is no link."""
     return path.is_file() and not path.is_symlink()
@@ -178,25 +188,71 @@ def documents(root: Path) -> list[Path]:
 # ───────────────────────────────────────────────────────────────
 
 
+def followed(path: Path) -> Path:
+    """Follow links by name and return the path they land on, without leaving the tree.
+
+    A staged tree stands behind a link of its own, so a resolved path can stand
+    outside the root it was asked about. Following each link by name keeps the
+    landing path beside the folder the text stands in, on a copy and in the
+    repository alike.
+    """
+    current = Path(os.path.normpath(os.path.abspath(path)))
+    for _ in range(40):
+        parts = current.parts
+        rebuilt = Path(parts[0])
+        landed = None
+        for index, part in enumerate(parts[1:], 1):
+            rebuilt = rebuilt / part
+            if rebuilt.is_symlink():
+                target = Path(os.readlink(rebuilt))
+                if not target.is_absolute():
+                    target = rebuilt.parent / target
+                rest = Path(*parts[index + 1:])
+                landed = Path(os.path.normpath(target / rest)) if rest.parts else Path(os.path.normpath(target))
+                break
+        if landed is None:
+            return current
+        current = landed
+    return current
+
+
 def repointed(root: Path, text: str, written_for: Path, stands_in: Path) -> str:
     """Point each relative link of a text at the real file, as seen from `stands_in`.
 
     `written_for` is the folder the links were written for. A text that stays in its
     folder keeps every link that already names a real file.
     """
-    base = root.resolve()
+    dest = followed(root / stands_in)
 
     def place(target: str) -> str:
         if re.match(r"[a-z]+:|/", target):
             return target
-        origin = root / os.path.normpath(written_for / target)
-        real = origin
-        if origin.is_file() and origin.resolve() != base / origin.relative_to(root):
-            real = root / origin.resolve().relative_to(base)
-        elif written_for == stands_in:
-            return target
+        # The folder the text was written for can stand behind a link of the
+        # tree itself, so the target is read from its landing folder. Both
+        # paths then stand in the one place, on a staged copy and in the
+        # repository alike.
+        written = followed(root / written_for)
+        plain = Path(os.path.normpath(written / target))
+        origin = followed(plain)
+        if written_for == stands_in and origin.is_file():
+            # A link through no link below the folder both paths share already
+            # names the real file, so it stands as written.
+            shared = 0
+            for have, want in zip(plain.parts, dest.parts):
+                if have != want:
+                    break
+                shared += 1
+            here = Path(*plain.parts[:shared]) if shared else Path(plain.anchor)
+            names_real = True
+            for part in plain.parts[shared:]:
+                here = here / part
+                if here.is_symlink():
+                    names_real = False
+                    break
+            if names_real:
+                return target
         slash = "/" if target.endswith("/") else ""
-        return os.path.relpath(real, root / stands_in) + slash
+        return os.path.relpath(origin, dest) + slash
 
     text = MARKDOWN_LINK.sub(lambda m: f"]({place(m[1])}{m[2]})", text)
     return HTML_IMAGE.sub(lambda m: m[1] + place(m[2]) + m[3], text)
@@ -207,7 +263,7 @@ def block_for_folder(root: Path, text: str, page: Path) -> str:
     path = root / page
     if not path.is_symlink():
         return text
-    home = path.resolve().relative_to(root.resolve())
+    home = followed(path)
     return repointed(root, text, page.parent, home.parent)
 
 
@@ -240,6 +296,7 @@ def link_problems(root: Path) -> list[str]:
     for path in sorted(standing_files(root) - known):
         if not (path.suffix == ".md" and is_real(root / path)):
             problems.append(f"unexpected {path}")
+    problems += [f"unexpected {path}" for path in stale_token_links(root, links)]
     problems += [f"missing README {folder / 'README.md'}" for folder in sorted(bare_folders(root))
                  if folder / "README.md" not in originals.values()]
     for path, text in sorted(folder_readmes(root).items()):
@@ -297,7 +354,10 @@ def older_pictures(root: Path) -> list[str]:
     is a list to look at and no fault.
     """
     def git(*words: str) -> str:
-        return subprocess.run(["git", "-C", str(root), *words], capture_output=True, text=True, check=True).stdout
+        try:
+            return subprocess.run(["git", "-C", str(root), *words], capture_output=True, text=True, check=True).stdout
+        except (OSError, subprocess.CalledProcessError) as error:
+            raise RuntimeError("older pictures need a git repository") from error
 
     drawn: dict[str, int] = {}
     changed: dict[str, int] = {}
@@ -367,13 +427,20 @@ def apply_links(root: Path) -> int:
             # The part or page has another folder now, so its original follows.
             if there.is_symlink():
                 there.unlink()
-            old = here.resolve().relative_to(root.resolve())
+            landed, base = followed(here), followed(root)
+            try:
+                old = landed.relative_to(base)
+            except ValueError:
+                old = Path(os.path.relpath(landed, base))
             move(root, old, original)
             moved[original] = old.parent
         if is_real(there):
             changed += set_link(root, source, original)
     for link, target in links.items():
         changed += set_link(root, link, target)
+    for path in stale_token_links(root, links):
+        (root / path).unlink()
+        changed += 1
     known = set(originals.values()) | set(links) | {PAGE_MANIFEST}
     for path in sorted(standing_files(root) - known):
         if (root / path).is_symlink():
@@ -414,7 +481,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     root = Path(args.root).resolve() if args.root else Path(__file__).resolve().parents[3]
     if args.older:
-        found = older_pictures(root)
+        try:
+            found = older_pictures(root)
+        except RuntimeError:
+            print("skipped older pictures, this tree is not a git repository")
+            return 0
         print(*found, f"older pictures {len(found)}", sep="\n")
         return 0
     if args.apply:

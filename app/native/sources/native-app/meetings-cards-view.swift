@@ -171,6 +171,8 @@ struct MeetingsCard: View {
         .onHover { isHovering = $0 }
         .modifier(MeetingsReadingItem(row: row, source: source, spoken: spoken,
                                       cornerRadius: TranscriberTheme.cornerLarge))
+        .modifier(MeetingsReadingFocus(row: row, source: source,
+                                       cornerRadius: TranscriberTheme.cornerLarge))
     }
 
     private var isMarked: Bool { source.markedID == row.id }

@@ -351,12 +351,11 @@ struct PickerFieldBridge: NSViewRepresentable {
         }
     }
 
-    /// The field takes the proposed height, so its frame follows the height the chrome
-    /// proposes at the current zoom.
+    /// The field is as high as one line of its own face, which follows the zoom. AppKit draws a
+    /// line at the top of its frame, so a taller field would lift the typed words above the glyph.
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSTextField, context: Context) -> CGSize? {
         let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? nsView.fittingSize.width
-        let height = proposal.height.flatMap { $0.isFinite ? $0 : nil }
-            ?? TranscriberFieldStyle.singleLineHeight(for: nativeFont)
+        let height = TranscriberFieldStyle.singleLineHeight(for: nativeFont)
         return CGSize(width: width, height: height)
     }
 }

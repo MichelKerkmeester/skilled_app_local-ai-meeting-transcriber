@@ -60,7 +60,6 @@ struct TranscriberTokenTierTests {
             ("listHairline", TranscriberTheme.listHairline),
             ("listBorder", TranscriberTheme.listBorder),
             ("listIron", TranscriberTheme.listIron),
-            ("listAsh", TranscriberTheme.listAsh),
             ("textPrimary", TranscriberTheme.textPrimary),
             ("textSecondary", TranscriberTheme.textSecondary),
             ("textTertiary", TranscriberTheme.textTertiary),

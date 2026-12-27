@@ -3172,7 +3172,7 @@ struct AppConfig: Codable, Equatable {
     }
 
     var callEndGraceSeconds: Double = 3
-    var callEndCountdownSeconds: Int = 10
+    var callEndCountdownSeconds: Int = 30
     var callEndClassOverride: String = ""
     var callEndMergeFloorSeconds: Double = 10
     var callEndSplitThresholdSeconds: Double = 60

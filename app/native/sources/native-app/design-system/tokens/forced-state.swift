@@ -2,10 +2,18 @@
 // MODULE: Transcriber Forced State
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+//
+// Section Index:
+// 1. INTERACTION STATE 2. INCREASE CONTRAST
+// ───────────────────────────────────────────────────────────────
+
 import AppKit
 import Observation
 import SwiftUI
 
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 1. INTERACTION STATE - Hover, press and focus answers a control draws from
+// ═══════════════════════════════════════════════════════════════
 /// A fixed interaction state for the render galleries and the debug Components screen, which
 /// cannot hover or press a view. Nil follows the pointer and the keyboard; chrome reads this value
 /// in place of its private hover and press state when it is set.
@@ -93,7 +101,9 @@ struct TranscriberInteraction: Equatable {
     }
 }
 
-// MARK: - INCREASE CONTRAST
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 2. INCREASE CONTRAST - The system contrast setting and its forced value
+// ═══════════════════════════════════════════════════════════════
 /// The macOS Increase Contrast setting as the theme reads it. A render host cannot switch the
 /// system setting, so it sets `forced`. Changed on the main thread only, and not actor isolated
 /// so the nonisolated theme roles can read it.

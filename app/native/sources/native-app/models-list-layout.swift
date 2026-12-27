@@ -1606,6 +1606,8 @@ struct ModelsPaneText: View {
             .foregroundStyle(muted ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
+            // The description leaves whole under the cue band, with the pane header.
+            .modifier(SidebarWholeRow())
     }
 }
 

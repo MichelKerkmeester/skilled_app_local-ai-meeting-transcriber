@@ -321,6 +321,15 @@ struct MeetingNotesOutlineTests {
         #expect(!MeetingNotesLayoutRules.escapeClosesProof(isProofOpen: false, isPanelOpen: false))
     }
 
+    @Test("A time link of the person stays as written, and a made up one of the model drops")
+    func ownTimeLinkStays() {
+        let transcript = "[00:00:44] You: First\n[00:00:47] Others: Second"
+        let own = "Check this [0:45](#t=45)"
+        let notes = "Made up [00:46](#t=46)\n\n### Written notes\n\n" + own
+        let kept = MeetingSummaryClient.keepingValidSourceTimes(in: notes, transcript: transcript, ownNotes: own)
+        #expect(kept == "Made up\n\n### Written notes\n\n" + own)
+    }
+
     @Test("A summary time stands only where a transcript line starts")
     func summaryTimesKeptWhereLineStarts() {
         let transcript = """

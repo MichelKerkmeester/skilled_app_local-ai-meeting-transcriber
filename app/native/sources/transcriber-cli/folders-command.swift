@@ -616,11 +616,13 @@ enum FoldersCLI {
 enum CLICommandFailure {
     static func context(arguments: [String]) -> (command: String, context: CLIContext)? {
         if arguments.first == "folders" { return FoldersCommand.failureContext(arguments: arguments) }
+        if arguments.first == "settings" { return SettingsCommand.failureContext(arguments: arguments) }
         return SpeakersCommand.failureContext(arguments: arguments)
     }
 
     static func error(_ error: Error, arguments: [String]) -> CLIError {
         if arguments.first == "folders" { return FoldersCommand.failureError(error) }
+        if arguments.first == "settings" { return SettingsCommand.failureError(error) }
         return SpeakersCommand.failureError(error, arguments: arguments)
     }
 }

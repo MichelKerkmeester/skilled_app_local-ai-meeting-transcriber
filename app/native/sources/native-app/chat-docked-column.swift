@@ -6,6 +6,7 @@
 // the same conversation and composer as the Chat page, at the side panel width.
 // The note stays editable beside it, and the meeting rail folds away before the
 // note column gives up its least width.
+import AppKit
 import SwiftUI
 import TranscriberCore
 
@@ -23,6 +24,16 @@ enum ChatBesideMeetingRoute: Equatable {
 /// The two entries on a meeting page that ask in place.
 enum ChatAskEntry: Equatable {
     case commandJ, askButton
+}
+
+/// Gives the keyboard back to the page when the floating composer folds away.
+enum MeetingChatComposerFocus {
+    /// Resigns the folded composer's editor while its view, draft and undo history stay mounted.
+    @MainActor
+    static func relinquish(_ editor: NSView) {
+        guard let window = editor.window, window.firstResponder === editor else { return }
+        window.makeFirstResponder(nil)
+    }
 }
 
 /// Where the keyboard goes when the column closes.

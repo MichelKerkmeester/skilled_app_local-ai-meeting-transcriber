@@ -127,4 +127,5 @@ The one look of a control that opens a list of choices.
 
 - Put it on a button or menu trigger label after the label's own padding. Never put it twice on one control.
 - `.transcriberTriggerPress()` lets a label that wears the chrome answer a press with `stateOverlayPressed`. Use it in place of `.plain`.
+- A split button half reads the same press state. Its chevron shades and compresses while the pointer is down.
 - The chrome owns fill, border, height and hit shape. The label keeps its own text, padding and caret.

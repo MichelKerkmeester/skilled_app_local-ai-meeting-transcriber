@@ -2,6 +2,14 @@
 // MODULE: Transcriber Theme
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+//
+// Section Index:
+// 1. COLORS            2. SURFACES          3. TEXT HIERARCHY
+// 4. ACCENT            5. SEMANTIC          6. TYPOGRAPHY
+// 7. SPACING           8. CORNER RADII      9. CHART MOTION
+// 10. CHART METRICS    11. MOTION AND ARTWORK
+// ───────────────────────────────────────────────────────────────
+
 import SwiftUI
 import TranscriberCore
 import Observation
@@ -19,7 +27,7 @@ struct TranscriberMetrics: Equatable {
     func rem(_ points: CGFloat) -> CGFloat { points * factor }
     func rem(_ size: CGSize) -> CGSize { CGSize(width: rem(size.width), height: rem(size.height)) }
 
-    // Typography
+    // TYPOGRAPHY  ───────────────────────────────────────────────
     func font(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
         TranscriberTheme.unscaledFont(size: TranscriberTheme.textSize(size, factor: factor), weight: weight, design: design)
     }
@@ -98,7 +106,7 @@ struct TranscriberMetrics: Equatable {
         return TranscriberGlyphImage.inked(glyph, NSColor(ink))
     }
 
-    // Layout
+    // LAYOUT  ───────────────────────────────────────────────────
     var pageTop: CGFloat { rem(TranscriberStep.space8) }
     /// The one side margin of cards and forms. A meeting page and a list page keep their own.
     var pageInset: CGFloat { rem(TranscriberPageGrid.gutter) }
@@ -157,6 +165,7 @@ struct TranscriberMetrics: Equatable {
     var cornerLarge: CGFloat { rem(TranscriberStep.corner16) }
     var cornerXL: CGFloat { rem(TranscriberStep.corner20) }
 
+    // CONTROL AND GLYPH LENGTHS  ────────────────────────────────
     // Control and glyph lengths, so a field, a switch, a pane header and an icon square name
     // their height and size instead of repeating the number.
     var controlHeight: CGFloat { rem(TranscriberControlSize.regular.height) }
@@ -312,8 +321,11 @@ enum TranscriberTheme {
         guard size < TranscriberFluidScale.textFloor else { return size }
         return TranscriberFluidScale.textSize(points, factor: factor, stepFactor: stepFactor(for: factor))
     }
-    // MARK: - 1. COLORS — BACKGROUNDS (LAYERED)
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 1. COLORS - The layered background steps, tinted warm
+    // ═══════════════════════════════════════════════════════════
 
+    // SURFACE LADDER  ───────────────────────────────────────────
     // Raycast's ladder, tinted warm: the surfaces keep Raycast's steps but sit on a warm
     // off-black instead of its near-black blue, because the deeper void read as too dark. The
     // sidebar sits on the page step, not the deep one, because on the deepest step the warmth
@@ -343,7 +355,9 @@ enum TranscriberTheme {
     static let backgroundHoverHex = TranscriberPalette.warmHoverHex
     static let backgroundHover = Color(hex: backgroundHoverHex)
 
-    // MARK: - 2. SURFACES (INTERACTIVE ELEMENTS)
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 2. SURFACES - Chip, badge, button fill and edge steps
+    // ═══════════════════════════════════════════════════════════
 
     /// The chip, badge and secondary button fill.
     static let surfacePrimaryHex = TranscriberPalette.warmGraphiteHex
@@ -370,13 +384,12 @@ enum TranscriberTheme {
     /// The fill of a person's initials and of a meeting's icon square in a list.
     @available(*, deprecated, renamed: "surfaceMark")
     static let listIron: Color = surfaceMark
-    /// Labels in a detail pane and a keyboard list chrome: row times, durations, app names
-    /// and section headers.
-    @available(*, deprecated, renamed: "textLabel")
-    static let listAsh: Color = textLabel
 
-    // MARK: - 3. TEXT HIERARCHY
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 3. TEXT HIERARCHY - Primary, secondary, tertiary and reading ink steps
+    // ═══════════════════════════════════════════════════════════
 
+    // TEXT INKS  ────────────────────────────────────────────────
     // Opaque inks, so a text step reads the same on every surface it sits on. Each step keeps
     // 4.5:1 on all six surfaces, and each step reads at least 1.6 times its neighbour, so
     // primary, secondary and tertiary stay apart.
@@ -401,7 +414,9 @@ enum TranscriberTheme {
     static let textSelectionHex = TranscriberPalette.ironHex
     static let textSelection = Color(hex: textSelectionHex)
 
-    // MARK: - 4. ACCENT
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 4. ACCENT - Mist fill, accent text and tint steps
+    // ═══════════════════════════════════════════════════════════
 
     /// Raycast's Mist, its one filled action color. Transcriber has no chromatic accent: primary
     /// actions, selection, links, focus and sort controls are all drawn from this neutral.
@@ -456,8 +471,11 @@ enum TranscriberTheme {
     static let topHighlightOpacity: Double = 0.07
     static var topHighlight: Color { textPrimary.opacity(topHighlightOpacity) }
 
-    // MARK: - 5. SEMANTIC
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 5. SEMANTIC - State, recording, success and chart ink roles
+    // ═══════════════════════════════════════════════════════════
 
+    // MEANING  ──────────────────────────────────────────────────
     // Color marks meaning only: live and recording state, status, destructive actions and a few
     // category tags. Plain controls never carry a hue; a switch that is on takes the success
     // green, because on is a state. The values are Raycast's coral and its
@@ -527,7 +545,9 @@ enum TranscriberTheme {
     static let warningTintRest: Double = statusFill
     static var warningBorder: Color { warningText.opacity(statusBorder) }
 
-    // MARK: - 5b. CHART ROLES
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 5.1. CHART ROLES - Chart grid, axis, series and heat ink roles
+    // ═══════════════════════════════════════════════════════════
 
     /// The chart roles every chart reads. The frame roles stay neutral so a chart belongs to
     /// the same Dark appearance as the rest of the window, and the data roles carry distinct
@@ -578,7 +598,9 @@ enum TranscriberTheme {
         Array(textSurfaceHexes().prefix(3))
     }
 
-    // MARK: - 6. TYPOGRAPHY: INTER, AS THE RAYCAST STYLE REFERENCE SETS IT
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 6. TYPOGRAPHY - Inter sizes, weights and named text roles
+    // ═══════════════════════════════════════════════════════════
 
     /// Text only, scaled by the main window zoom. SF Symbols retain system fonts; code retains
     /// its monospaced design.
@@ -644,6 +666,7 @@ enum TranscriberTheme {
         }
     }
 
+    // ZOOMED TOKENS  ────────────────────────────────────────────
     // Type, spacing and corner tokens are computed so they follow the observable zoom; the
     // sizes themselves live once, in `TranscriberMetrics`.
     static func title1() -> Font { metrics.title1() }
@@ -731,7 +754,9 @@ enum TranscriberTheme {
     static var glyphWeightState: TranscriberPhosphorWeight { metrics.glyphWeightState }
     static var glyphWeightDisplay: TranscriberPhosphorWeight { metrics.glyphWeightDisplay }
 
-    // MARK: - 7. SPACING (4PT GRID)
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 7. SPACING - The four point spacing ladder and its roles
+    // ═══════════════════════════════════════════════════════════
 
     /// Top padding for page content and for the sidebar header, so a page's heading lines up
     /// with the app name in the sidebar.
@@ -761,7 +786,9 @@ enum TranscriberTheme {
     static let opacityStrong: Double = TranscriberStep.opacityStrong
     static let opacityHeavy: Double = TranscriberStep.opacityHeavy
 
-    // MARK: - 8. CORNER RADII
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 8. CORNER RADII - Corner sizes for controls, fields, panels and cards
+    // ═══════════════════════════════════════════════════════════
 
     static var cornerMicro: CGFloat { metrics.cornerMicro }
     static var cornerTiny: CGFloat { metrics.cornerTiny }
@@ -879,7 +906,9 @@ extension TranscriberTheme {
     static func metadataRegular() -> Font { metrics.metadataRegular() }
 }
 
-// MARK: - 10. CHART MOTION
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 9. CHART MOTION - Chart animation durations in seconds
+// ═══════════════════════════════════════════════════════════════
 /// The chart motion roles ported from the bklit reference. Every chart reads these values instead
 /// of numeric literals, and each role has a Reduce Motion branch that snaps or skips the motion.
 enum TranscriberChartMotion {
@@ -897,12 +926,14 @@ enum TranscriberChartMotion {
     static let reducedMotionFade: TimeInterval = 0.12
     static let shimmerSweep: TimeInterval = 1.4
 
+    // EASING  ───────────────────────────────────────────────────
     // The cubic-bezier(0.85, 0, 0.15, 1) curve.
     static let curveX1 = 0.85
     static let curveY1 = 0.0
     static let curveX2 = 0.15
     static let curveY2 = 1.0
 
+    // SPRINGS  ──────────────────────────────────────────────────
     // Spring roles: the crosshair and dot spring at stiffness 300 and damping 30, the tooltip
     // follows with damping 20.
     static let crosshairStiffness = 300.0
@@ -969,7 +1000,9 @@ enum TranscriberChartMotion {
     }
 }
 
-// MARK: - 11. CHART COMPONENT METRICS
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 10. CHART METRICS - Chart sizes the components place
+// ═══════════════════════════════════════════════════════════════
 /// The chart geometry every chart component reads, in unzoomed points. One fixed set of
 /// proportions keeps plots, cards and gaps aligned across every chart and window width.
 enum TranscriberChartMetrics {
@@ -980,7 +1013,7 @@ enum TranscriberChartMetrics {
     static var gridDashOff: CGFloat { rem(4) }
     static let gridRowCount = 5
 
-    // Bars.
+    // BARS  ─────────────────────────────────────────────────────
     static var barCornerRadius: CGFloat { rem(4) }
     static let barSlotInset = 0.16
     /// The white laid over a series colour for the peak bar and for today in a streak, so the one
@@ -1005,7 +1038,7 @@ enum TranscriberChartMetrics {
     static var chartCardPadding: CGFloat { rem(20) }
     static var tooltipCornerRadius: CGFloat { rem(8) }
 
-    // Heatmap calendar.
+    // HEATMAP CALENDAR  ─────────────────────────────────────────
     static var cellHeight: CGFloat { rem(24) }
     static var cellHeightNarrow: CGFloat { rem(20) }
     static var cellGap: CGFloat { rem(4) }
@@ -1021,7 +1054,7 @@ enum TranscriberChartMetrics {
     static var legendSwatchRadius: CGFloat { rem(3) }
     static var legendGap: CGFloat { rem(4) }
 
-    // Bar fill, sparklines and the donut.
+    // BAR FILL, SPARKLINES AND DONUT  ───────────────────────────
     /// The opacity a bar's gradient fades to at its base, after bklit's filled bars.
     static let barGradientFloor = 0.45
     static var sparklineWidth: CGFloat { rem(92) }
@@ -1041,7 +1074,7 @@ enum TranscriberChartMetrics {
     static var donutHoverGrowth: CGFloat { rem(4) }
     static var legendDotSize: CGFloat { rem(8) }
 
-    // Achievement badges.
+    // ACHIEVEMENT BADGES  ───────────────────────────────────────
     static var badgeSize: CGFloat { rem(44) }
     static var badgeSizeLarge: CGFloat { rem(72) }
     static var badgeRingWidth: CGFloat { rem(3) }
@@ -1050,7 +1083,9 @@ enum TranscriberChartMetrics {
     static var tierPipSize: CGFloat { rem(8) }
 }
 
-// MARK: - 9. MOTION AND ARTWORK
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 11. MOTION AND ARTWORK - Artwork motion tokens and easing curves
+// ═══════════════════════════════════════════════════════════════
 
 extension TranscriberTheme {
     /// Motion tokens for the ported overlay artwork: pop-up timing, entrance durations, urgency

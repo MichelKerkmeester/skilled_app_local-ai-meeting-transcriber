@@ -407,6 +407,17 @@ struct ChatModelPickerTests {
         #expect(TranscriberSteppedSliderLogic.index(at: 120, width: 200, count: 5) == 2)
         #expect(TranscriberSteppedSliderLogic.index(at: 999, width: 200, count: 5) == 4)
         #expect(TranscriberSteppedSliderLogic.offset(of: 2, width: 200, count: 5) == 100)
+        // A tick on the filled part takes the quieter ink, a tick beyond it the fill ink,
+        // and an unset slider takes the fill ink everywhere, so no tick matches its ground.
+        #expect(TranscriberSteppedSliderLogic.tickOnFill(0, index: 2))
+        #expect(TranscriberSteppedSliderLogic.tickOnFill(2, index: 2))
+        #expect(!TranscriberSteppedSliderLogic.tickOnFill(3, index: 2))
+        #expect(!TranscriberSteppedSliderLogic.tickOnFill(0, index: nil))
+        let blendedTrack = TranscriberContrast.composite(
+            TranscriberPalette.whiteHex, opacity: TranscriberTheme.borderStrongAlpha,
+            over: TranscriberTheme.surfacePrimaryHex)
+        #expect(TranscriberContrast.ratio(TranscriberTheme.textTertiaryHex, TranscriberTheme.textSecondaryHex) >= 1.5)
+        #expect(TranscriberContrast.ratio(TranscriberTheme.textSecondaryHex, blendedTrack) >= 1.5)
     }
 }
 

@@ -33,6 +33,8 @@ A download takes every file from one fixed commit and checks its size and SHA-25
 
 `CohereTranscribeTranscriber` resolves the model folder, loads the encoder plus the prefill and decode decoders and starts a background warmup. A dictation is resampled, split into chunks with overlap and converted to mel spectrograms. The chunks are sliced one at a time, so a long recording never holds a second copy of every chunk at once. The models generate token ids and `CohereTranscribeUtils` merges the chunk texts and removes special tokens and repeated tails.
 
+The seam between two chunks is aligned word by word, with numbers counted as words. A credible alignment drops only the overlapping prefix of the next chunk and keeps a substituted word single. When the parts do not clearly match, both parts stay whole, so a word twice is preferred over a word lost. An empty recording returns empty text with no chunks and no crash. Cancellation is checked before resampling, before each chunk and before each decoded token, so a cancelled dictation stops within one step and releases the Cohere slot for the next request.
+
 ### Live preview
 
 The "Watch text appear during hands-free mode" control does not appear when Cohere is the dictation model, so the text arrives after the recording is processed. During dictation, a voice activity check skips Cohere for silent audio when voice activity detection is available.
@@ -45,7 +47,7 @@ The "Watch text appear during hands-free mode" control does not appear when Cohe
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/cohere-transcribe-backend.swift` | Shared | line 1228: CohereTranscribeTranscriber downloads or resolves the model, transcribes files and runs the background warmup |
+| `native/sources/native-app/cohere-transcribe-backend.swift` | Shared | line 1300: CohereTranscribeTranscriber downloads or resolves the model, transcribes files and runs the background warmup |
 | `native/sources/native-app/transcription-runtime.swift` | Shared | Routes dictation to Cohere and skips silent audio before inference |
 | `native/sources/native-app/models-view.swift` | Handler | Draws the "Cohere Transcribe" card with its "Language" menu |
 | `native/sources/native-app/settings-view.swift` | Handler | Shows the "Cohere language" row |
@@ -57,9 +59,10 @@ The "Watch text appear during hands-free mode" control does not appear when Cohe
 
 | File | Type | Role |
 |---|---|---|
-| `native/tests/transcriber-tests/transcription-runtime-tests.swift` | Automated test | Checks the fixed commit and digests of a download, `CohereTranscribeLanguage` prompt ids and `CohereTranscribeUtils` merge and cleanup rules |
+| `native/tests/transcriber-tests/transcription-runtime-tests.swift` | Automated test | Checks the fixed commit and digests of a download, `CohereTranscribeLanguage` prompt ids and `CohereTranscribeUtils` seam merge and cleanup rules |
 | `native/tests/transcriber-tests/cleanup-v2-tests.swift` | Automated test | Checks the `CohereTranscribeModelStore` cache folder and the `CohereTranscribeTranscriber` load path |
 | `native/tests/transcriber-tests/cohere-chunk-schedule-tests.swift` | Automated test | Checks the borders of the chunk schedule and that a long input leaves no gap |
+| `native/tests/transcriber-tests/cohere-transcribe-cancellation-tests.swift` | Automated test | Checks chunk cancellation releases the slot, an empty mel does not trap and an empty recording returns empty text |
 
 ---
 

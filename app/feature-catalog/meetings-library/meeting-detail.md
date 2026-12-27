@@ -50,15 +50,15 @@ The details rail has a draggable leading edge between 240 and 560 points. A pull
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | line 368: MeetingDetailView builds the approved page, its header and its actions |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2656: meetingPageContent composes the path bar, header, body and action bar |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2798: pageHeader draws the title, people control, metadata, duration and folder chip |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 3508: finishedPage lays out the player card, tabs, document and context rail |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4803: recordingPage draws the recording bar, layout chooser and the notes and live transcript panes |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 5138: processingPage draws the progress banner and editable My notes |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2661: meetingPageContent composes the path bar, header, body and action bar |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2803: pageHeader draws the title, people control, metadata, duration and folder chip |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 3513: finishedPage lays out the player card, tabs, document and context rail |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4813: recordingPage draws the recording bar, layout chooser and the notes and live transcript panes |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 5148: processingPage draws the progress banner and editable My notes |
 | `native/sources/native-app/meeting-transcript-view.swift` | Handler | line 313: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
 | `native/sources/native-app/meeting-transcript-view.swift` | Shared | line 210: TranscriptPlayback places transcript times in the saved recording |
 | `native/sources/native-app/meeting-notes-view.swift` | Handler | line 8: MeetingNotesView draws read-only list previews and imported manual notes |
-| `native/sources/native-app/notes-block-editor.swift` | Handler | line 3089: NotesBlockEditor hosts the always-editable meeting notes surface |
+| `native/sources/native-app/notes-block-editor.swift` | Handler | line 3096: NotesBlockEditor hosts the always-editable meeting notes surface |
 | `native/sources/native-app/meeting-page-models.swift` | Shared | line 14: MeetingPageLayout holds the breakpoints and narrow rules |
 | `native/sources/native-app/design-system/molecules/underline-tabs.swift` | Shared | line 215: TranscriberUnderlineTabs draws the document tabs with their Mist rule, key caps, tooltips and focus ring |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | line 368: MeetingDetailView builds the header, the content modes and the actions |
@@ -73,7 +73,7 @@ The details rail has a draggable leading edge between 240 and 560 points. A pull
 | `native/sources/native-app/design-system/organisms/context-rail.swift` | Shared | line 272: TranscriberContextRail draws People, Chapters and In folder sections, with the details people, fact and related rows beside it |
 | `native/sources/native-app/meeting-notes-outline.swift` | Handler | MeetingNotesOutlinePane and MeetingNotesProofPane draw the outline and the lines behind a pressed time |
 | `native/sources/native-app/design-system/molecules/notice.swift` | Shared | line 139: TranscriberNotice draws the progress banner and status rows |
-| `native/sources/native-app/design-system/tokens/meeting-page-metrics.swift` | Shared | line 9: MeetingPageMetrics holds the shared meeting page sizes |
+| `native/sources/native-app/design-system/tokens/meeting-page-metrics.swift` | Shared | line 17: MeetingPageMetrics holds the shared meeting page sizes |
 
 ### Validation And Tests
 

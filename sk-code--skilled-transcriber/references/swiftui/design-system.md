@@ -88,3 +88,32 @@ Distilled from `app/AGENTS.md` before the app contract became a pointer, plus `a
 - Settings order is General, Dictation, Meetings, Appearance, Experimental, Models, Shortcuts, About. iCloud Sync belongs in General. Computer Use, Quill and Cotypist belong in Experimental. The meeting-chat sidebar destination is Chat.
 - `TranscriberModeStyleTests` reads the role map in `app/design-system/styles/mapping.md` and fails on drift. Change the role map and the theme in the same commit.
 - App chrome uses design-system tokens only. Never hardcode app chrome colours or sizes outside the token tiers.
+
+---
+
+## 6. TOKEN FILE COMMENTS
+
+- A token file opens with the MODULE line between two rules and the SPDX line after them. A blank comment line, a Section Index in three columns and a closing rule follow. The index names the numbered sections in file order.
+- Each numbered section stands in a heavy box. The MARK line inside the box gives the number, the name and what the section holds, so the Xcode outline still works.
+- A subsection carries a dotted number such as 5.1 and stands outside the index.
+- A group of values inside a section opens with its name in capitals and a light rule, such as `// WARM SURFACES  ───`. A sentence about the group stands on the line under it.
+- Doc comments above values stay as they are. They say the role or the source of a value in plain words and never repeat its number.
+- `component-pages.py` checks the head box, the index and the section boxes in a standard run. A token file without them fails by name.
+
+```swift
+// ───────────────────────────────────────────────────────────────
+// MODULE: Transcriber Palette
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+//
+// Section Index:
+// 1. PRIMITIVES        2. COLOR HELPERS
+// ───────────────────────────────────────────────────────────────
+
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 1. PRIMITIVES - Raw hex values with no meaning attached
+// ═══════════════════════════════════════════════════════════════
+enum TranscriberPalette {
+    // WARM SURFACES  ────────────────────────────────────────────
+    // The warm surface ladder: Raycast's steps, tinted warm.
+```

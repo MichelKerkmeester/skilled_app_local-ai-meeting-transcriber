@@ -6,6 +6,18 @@
 import SwiftUI
 
 // MARK: - 2. TARGET PREFERENCE KEY
+private struct FeatureTourCollectsTargetsKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Whether a visible tour or its invitation still reads target frames.
+    var featureTourCollectsTargets: Bool {
+        get { self[FeatureTourCollectsTargetsKey.self] }
+        set { self[FeatureTourCollectsTargetsKey.self] = newValue }
+    }
+}
+
 struct FeatureTourTargetPreferenceKey: PreferenceKey {
     static var defaultValue: [FeatureTourTarget: CGRect] = [:]
 
@@ -278,23 +290,41 @@ struct FeatureTourCalloutLayout {
 }
 
 // MARK: - 8. VIEW EXTENSION
-extension View {
-    @ViewBuilder
-    func featureTourTarget(_ target: FeatureTourTarget?) -> some View {
+/// Publishes a target's frame only while a tour or its invitation stands, so an idle window
+/// spends no geometry reader or preference pass on width steps.
+private struct FeatureTourTargetView<Content: View>: View {
+    let target: FeatureTourTarget?
+    let content: Content
+    @Environment(\.featureTourCollectsTargets) private var collectsTargets
+
+    init(target: FeatureTourTarget?, @ViewBuilder content: () -> Content) {
+        self.target = target
+        self.content = content()
+    }
+
+    var body: some View {
         if let target {
-            background {
-                GeometryReader { proxy in
-                    Color.clear.preference(
-                        key: FeatureTourTargetPreferenceKey.self,
-                        value: [
-                            target: proxy.frame(in: .global)
-                        ]
-                    )
+            content.background {
+                if collectsTargets {
+                    GeometryReader { proxy in
+                        Color.clear.preference(
+                            key: FeatureTourTargetPreferenceKey.self,
+                            value: [
+                                target: proxy.frame(in: .global)
+                            ]
+                        )
+                    }
                 }
             }
         } else {
-            self
+            content
         }
+    }
+}
+
+extension View {
+    func featureTourTarget(_ target: FeatureTourTarget?) -> some View {
+        FeatureTourTargetView(target: target) { self }
     }
 }
 

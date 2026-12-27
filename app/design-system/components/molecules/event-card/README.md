@@ -65,6 +65,7 @@ One meeting or event on a timeline, with its length bar and one trailing action.
 
 ### Keyboard
 
+- Tab lands on the card, with the shared ring outside it, and selects it.
 - Return and the default VoiceOver action activate the card.
 
 ### VoiceOver

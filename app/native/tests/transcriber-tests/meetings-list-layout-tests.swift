@@ -1289,10 +1289,11 @@ struct MeetingsBottomEdgeTests {
         // 2025-12-11 00:00 in UTC, the start the row above reads at 10:00 ten hours later.
         let midnight = Date(timeIntervalSince1970: 1_765_447_200 - 10 * 3_600)
         let meeting = ListFixture.meeting(4, "Midnight", start: midnight, minutes: 5, status: .completed)
-        // A 24 hour region reads the hour as 00, a 12 hour region as 12 with its day period.
+        // A 24 hour region reads the hour with no leading zero, and a 12 hour region as 12
+        // with its day period.
         #expect(MeetingsListLogic.accessories(for: meeting, folderName: nil, fixedColumns: true,
                                               locale: Locale(identifier: "en_GB"), timeZone: utc)
-                == [.column("11.12.2025 00:00", .dateTime), .column("5m", .length)])
+                == [.column("11.12.2025 0:00", .dateTime), .column("5m", .length)])
         #expect(MeetingsListLogic.accessories(for: meeting, folderName: nil, fixedColumns: true,
                                               locale: Locale(identifier: "en_US"), timeZone: utc)
                 == [.column("11.12.2025 12:00\u{202F}AM", .dateTime), .column("5m", .length)])

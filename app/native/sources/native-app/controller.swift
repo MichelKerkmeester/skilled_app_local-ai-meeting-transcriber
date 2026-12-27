@@ -207,6 +207,7 @@ enum MeetingResummarizationPolicy {
 
 enum MeetingSummaryPersistenceError: Error, LocalizedError {
     case failedToSaveSummary(underlying: Error)
+    case transcriptChanged
 
     var errorDescription: String? {
         switch self {
@@ -216,6 +217,8 @@ enum MeetingSummaryPersistenceError: Error, LocalizedError {
                 return "The updated meeting notes could not be saved."
             }
             return "The updated meeting notes could not be saved. \(detail)"
+        case .transcriptChanged:
+            return "The transcript changed while the notes were being written, so the newer notes were kept. Generate the summary again to use the new transcript."
         }
     }
 }
@@ -673,6 +676,7 @@ public final class TranscriberController: NSObject {
     /// What else is wrong with the running capture, and the last microphone line beside it.
     private var meetingCaptureNotices = MeetingCaptureNotices()
     private var meetingMicWarningMessage: String?
+    private var meetingMicWarningShort: String?
     private var liveMeetingTitleCache: [Int64: String] = [:]
     private var liveManualNotesCache: [Int64: String] = [:]
     private var meetingNoteWriters: [UUID: (meetingID: Int64, write: (String) -> Bool)] = [:]
@@ -862,6 +866,7 @@ public final class TranscriberController: NSObject {
     private var dataDidChangeObserver: NSObjectProtocol?
     private var speakerNameChangeRelay: SpeakerNameChangeRelay?
     private var dictionaryExternalChangeRelay: DictionaryExternalChangeRelay?
+    private var settingsApplyRelay: SettingsApplyRelayServer?
     private var iCloudAppActiveObserver: NSObjectProtocol?
     private var iCloudWakeObserver: NSObjectProtocol?
     private var permissionSettingsActivationObserver: NSObjectProtocol?
@@ -1319,6 +1324,8 @@ public final class TranscriberController: NSObject {
         speakerNameChangeRelay = SpeakerNameChangeRelay()
         dictionaryExternalChangeRelay?.stop()
         dictionaryExternalChangeRelay = DictionaryExternalChangeRelay(controller: self, configURL: configStore.configPath())
+        settingsApplyRelay?.stop()
+        settingsApplyRelay = SettingsApplyRelayServer(controller: self)
         installICloudPersistentSyncObservers()
         cleanupSwapRecoveryTask = recoverInterruptedCleanupModelSwaps()
         refreshSettingsModelAvailability()
@@ -1567,6 +1574,8 @@ public final class TranscriberController: NSObject {
         speakerNameChangeRelay = nil
         dictionaryExternalChangeRelay?.stop()
         dictionaryExternalChangeRelay = nil
+        settingsApplyRelay?.stop()
+        settingsApplyRelay = nil
         if let iCloudAppActiveObserver {
             NotificationCenter.default.removeObserver(iCloudAppActiveObserver)
             self.iCloudAppActiveObserver = nil
@@ -2200,6 +2209,7 @@ public final class TranscriberController: NSObject {
         }
         appState.activeMeetingAudioWarning = activeMeetingAudioWarning
         indicator.setMeetingRecordingPaused(appState.isMeetingRecordingPaused, config: config)
+        publishMeetingRecorderWarning()
         dropVanishedVisits()
         announceUnchangedRowsIfNeeded()
     }
@@ -5966,6 +5976,55 @@ public final class TranscriberController: NSObject {
         }
     }
 
+    /// What the last review answer took away, kept until the next answer, so one Undo
+    /// restores the suggestion and the config it stood in. A fix to saved transcripts
+    /// keeps its own undo apart from this history.
+    struct ReviewAnswerHistory {
+        let suggestion: DictionarySuggestion
+        let index: Int
+        let customWords: [CustomWord]
+        let dismissedKeys: [String]
+        let reviewedDay: String
+        let reviewedCount: Int
+    }
+
+    private(set) var lastReviewAnswer: ReviewAnswerHistory?
+
+    /// Whether the last review answer can still be taken back.
+    var canUndoLastReviewAnswer: Bool { lastReviewAnswer != nil }
+
+    /// Keeps what one answer is about to take, with the config as it stands before it.
+    private func rememberReviewAnswer(_ suggestion: DictionarySuggestion) {
+        guard let index = config.dictionarySuggestions.firstIndex(where: { $0.id == suggestion.id }) else { return }
+        lastReviewAnswer = ReviewAnswerHistory(
+            suggestion: suggestion, index: index,
+            customWords: config.customWords,
+            dismissedKeys: config.dismissedDictionarySuggestionKeys,
+            reviewedDay: config.dictionaryReviewReviewedDay,
+            reviewedCount: config.dictionaryReviewReviewedCount)
+    }
+
+    /// Takes back the last review answer. The suggestion returns to its place in the
+    /// queue, and the words, dismissed keys and reviewed count it stood in return with
+    /// it. A transcript fix keeps its own undo, apart from this one.
+    @discardableResult
+    func undoLastReviewAnswer() -> Bool {
+        guard let history = lastReviewAnswer else { return false }
+        updateConfig { config in
+            config.customWords = history.customWords
+            config.dismissedDictionarySuggestionKeys = history.dismissedKeys
+            config.dictionaryReviewReviewedDay = history.reviewedDay
+            config.dictionaryReviewReviewedCount = history.reviewedCount
+            if !config.dictionarySuggestions.contains(where: { $0.id == history.suggestion.id || $0.key == history.suggestion.key }) {
+                config.dictionarySuggestions.insert(history.suggestion,
+                                                    at: min(history.index, config.dictionarySuggestions.count))
+            }
+        }
+        lastReviewAnswer = nil
+        logDictionarySuggestion("review-undo-suggestion \(dictionarySuggestionLogMetadata(history.suggestion))")
+        return true
+    }
+
     /// Adds the word a person chose in the review queue, with the category they picked. When
     /// the fix box stands ticked, the heard word is replaced in saved meetings first, each
     /// with a copy kept and an undo ready. The report holds no words, only counts and texts
@@ -5988,6 +6047,7 @@ public final class TranscriberController: NSObject {
         }
         let key = DictionarySuggestion.key(observed: suggestion.observed, replacement: suggestion.replacement)
         let pairKey = DictionarySuggestion.key(observed: suggestion.observed, replacement: writtenTrimmed)
+        rememberReviewAnswer(suggestion)
         updateConfig { config in
             let alreadyStored = config.customWords.contains {
                 DictionarySuggestion.key(observed: $0.word, replacement: $0.targetWord) == pairKey
@@ -6017,6 +6077,7 @@ public final class TranscriberController: NSObject {
     /// floating card does, and the answer counts for today.
     func reviewDismissDictionarySuggestion(id: UUID) {
         guard let suggestion = config.dictionarySuggestions.first(where: { $0.id == id }) else { return }
+        rememberReviewAnswer(suggestion)
         dismissDictionarySuggestion(suggestion)
         recordDictionaryReviewAnswer()
     }
@@ -6024,6 +6085,9 @@ public final class TranscriberController: NSObject {
     /// Puts one suggestion aside until tomorrow. Nothing else changes, so the word stays
     /// stored and returns to the queue with the next day.
     func reviewDeferDictionarySuggestion(id: UUID) {
+        // Putting a suggestion aside spends the undo of the answer before it, so Undo
+        // never reaches past the latest answer.
+        lastReviewAnswer = nil
         let tomorrow = DictionaryReviewDay.tomorrow(after: Date())
         updateConfig { config in
             guard let index = config.dictionarySuggestions.firstIndex(where: { $0.id == id }) else { return }
@@ -8252,6 +8316,7 @@ public final class TranscriberController: NSObject {
         // The summary is made from the notes and the transcript as they are now, the last keys included.
         flushWaitingNotesSave(id: meeting.id)
         let meeting = storedMeeting(id: meeting.id) ?? meeting
+        let expectedTranscript = meeting.rawTranscript
         runMeetingResummary(operation: { [self] in
             let plan = MeetingResummarizationPolicy.plan(for: meeting)
             let participantNames = await summaryParticipantNames(meetingID: meeting.id)
@@ -8286,7 +8351,7 @@ public final class TranscriberController: NSObject {
             // The page stays editable while the summary is written. Its last edit goes to the store
             // first, and the copy for Restore is what the store holds at this moment.
             flushWaitingNotesSave(id: meeting.id)
-            keepReplacedNotes(id: meeting.id, by: notes)
+            let replacedNotes = storedMeeting(id: meeting.id)?.formattedNotes
             do {
                 try dictationStore.updateMeetingSummary(
                     id: meeting.id,
@@ -8297,10 +8362,16 @@ public final class TranscriberController: NSObject {
                     selectedTemplateKind: templateSnapshot.kind,
                     selectedTemplatePrompt: templateSnapshot.prompt,
                     selectedTemplateSkeleton: templateSnapshot.skeleton,
-                    replacingTitleIfUnchanged: meeting.title
+                    replacingTitleIfUnchanged: meeting.title,
+                    replacingTranscriptIfUnchanged: expectedTranscript
                 )
+            } catch DictationStoreError.staleTranscript {
+                throw MeetingSummaryPersistenceError.transcriptChanged
             } catch {
                 throw MeetingSummaryPersistenceError.failedToSaveSummary(underlying: error)
+            }
+            if let replacedNotes, replacedNotes != notes {
+                keepReplacedNotes(id: meeting.id, replaced: replacedNotes, by: notes)
             }
             scheduleICloudSyncAfterLocalChange()
             refreshLibrary()
@@ -9147,16 +9218,21 @@ public final class TranscriberController: NSObject {
         return notes
     }
 
-    func updateMeetingTitle(id: Int64, title: String) {
+    /// True when the store holds the new title.
+    @discardableResult
+    func updateMeetingTitle(id: Int64, title: String) -> Bool {
         liveMeetingTitleCache[id] = title
+        var stored = false
         do {
             try dictationStore.updateMeetingTitle(id: id, title: title)
             liveMeetingTitleCache[id] = nil
             scheduleICloudSyncAfterLocalChange()
+            stored = true
         } catch {
             fputs("[transcriber-native] failed to update meeting title \(id): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
         }
         syncAppState()
+        return stored
     }
 
     func cacheMeetingTitle(id: Int64, title: String) {
@@ -9663,7 +9739,20 @@ public final class TranscriberController: NSObject {
 
     func moveFolder(id: Int64, toParent newParentID: Int64?) {
         let before = appState.folders.first { $0.id == id }?.parentID
-        try? dictationStore.moveFolder(id: id, toParent: newParentID)
+        do {
+            try dictationStore.moveFolder(id: id, toParent: newParentID)
+        } catch {
+            syncAppState()
+            let name = appState.folders.first { $0.id == id }?.name ?? FoldersCopy.folders
+            appState.filingNotice = FilingNotice(
+                title: FoldersCopy.Filing.moveFailedTitle(name),
+                message: FoldersCopy.Filing.moveFailedMessage(error.localizedDescription),
+                failed: true
+            ) { [weak self] in
+                self?.moveFolder(id: id, toParent: newParentID)
+            }
+            return
+        }
         syncAppState()
         // The row moves with no notice, so VoiceOver hears where it went.
         guard let folder = appState.folders.first(where: { $0.id == id }), folder.parentID != before else { return }
@@ -9681,6 +9770,15 @@ public final class TranscriberController: NSObject {
             return
         }
         moveMeeting(id: meetingID, toFolder: folderID)
+    }
+
+    /// Delete from the sidebar, which stands beside every page. The window moves only when the
+    /// Meetings list was showing the folder that goes.
+    func deleteFolderFromSidebar(id: Int64) {
+        let listShowedIt = appState.selectedTab == .meetings && appState.meetingsNavigationState == .browser
+            && (appState.selectedFolderID == id || appState.folderBrowserLocation == .folder(id))
+        deleteFolder(id: id)
+        if listShowedIt { showMeetingsHome() }
     }
 
     func deleteFolder(id: Int64) {
@@ -9940,46 +10038,59 @@ public final class TranscriberController: NSObject {
         }
     }
 
-    func deleteCotypistSession(id: Int64) {
-        try? dictationStore.deleteCotypistSession(id: id)
+    @discardableResult
+    func deleteCotypistSession(id: Int64) -> Bool {
+        do {
+            try dictationStore.deleteCotypistSession(id: id)
+        } catch {
+            presentErrorAlert(title: DictationsCopy.Activity.activityRemoveFailedTitle,
+                              message: error.localizedDescription)
+            return false
+        }
         syncAppState()
+        return true
     }
 
-    func deleteDictation(id: Int64) {
-        try? dictationStore.deleteDictation(id: id)
+    @discardableResult
+    func deleteDictation(id: Int64) -> Bool {
+        do {
+            try dictationStore.deleteDictation(id: id)
+        } catch {
+            presentErrorAlert(title: DictationsCopy.Activity.dictationDeleteFailedTitle,
+                              message: error.localizedDescription)
+            return false
+        }
         dictationAudioStore.delete(dictationID: id)
         if appState.hasMobileOriginHistory { refreshMobileHistoryEvidence() }
         scheduleICloudSyncAfterLocalChange()
         syncAppState()
+        return true
     }
 
-    func deleteMeeting(id: Int64) {
-        guard let meeting = meeting(id: id) else { return }
-        guard canDeleteMeeting(meeting) else { return }
+    /// True when the meeting is gone from the library.
+    @discardableResult
+    func deleteMeeting(id: Int64) -> Bool {
+        guard let meeting = meeting(id: id) else { return false }
+        guard canDeleteMeeting(meeting) else { return false }
 
         do {
-            // Delete the retained files first so a failed file removal does not orphan
-            // user-visible recording data after the meeting row disappears.
-            let recordings = try dictationStore.sessionRecordings(meetingID: id) + [meeting.savedRecordingPath].compactMap { $0 }
-            for path in recordings {
-                guard try shouldDeleteSavedMeetingRecording(at: path, excluding: id) else { continue }
-                try deleteSavedMeetingRecording(at: path)
-            }
             try dictationStore.deleteMeeting(id: id)
-            globalSearchRecents.removeMeeting(id)
-            if appState.hasMobileOriginHistory { refreshMobileHistoryEvidence() }
-            cleanupOrphanedMeetingWaveformCacheFiles()
-            scheduleICloudSyncAfterLocalChange()
         } catch let error as MeetingLifecycleError {
             presentErrorAlert(title: "Couldn't Delete Meeting", message: error.localizedDescription)
-            return
+            return false
         } catch {
             presentErrorAlert(
                 title: "Couldn't Delete Meeting",
                 message: MeetingLifecycleError.failedToDeleteMeeting(underlying: error).localizedDescription
             )
-            return
+            return false
         }
+
+        globalSearchRecents.removeMeeting(id)
+        if appState.hasMobileOriginHistory { refreshMobileHistoryEvidence() }
+        let recordingCleanupError = drainPendingMeetingRecordingCleanup()
+        cleanupOrphanedMeetingWaveformCacheFiles()
+        scheduleICloudSyncAfterLocalChange()
 
         if appState.selectedMeetingID == id {
             appState.selectedMeetingID = nil
@@ -10001,12 +10112,17 @@ public final class TranscriberController: NSObject {
         statusBarController?.refresh()
         refreshLibrary()
 
+        if let recordingCleanupError {
+            presentErrorAlert(title: MeetingsCopy.Alerts.filesLeftTitle,
+                              message: MeetingsCopy.Alerts.recordingCleanupLeftMessage(recordingCleanupError.localizedDescription))
+        }
         do {
             try removePrivateFilesOfDeletedMeetings(id: id)
         } catch {
             presentErrorAlert(title: "Some meeting files are left",
                               message: "The meeting is deleted, but a copy of its transcript or audio could not be removed from the app's data folder. \(error.localizedDescription)")
         }
+        return true
     }
 
     /// Removes the copies of deleted meetings that no row names: the transcripts kept before a repair,
@@ -10040,23 +10156,36 @@ public final class TranscriberController: NSObject {
             }
             do {
                 try await Task.detached(priority: .userInitiated) {
-                    try recoveries.discardAll()
                     try DictationStore(databaseURL: databaseURL).clearDictations()
-                    try? soundStore.deleteAll()
                 }.value
-                self.globalSearchRecents.clearAll()
-                self.dictationRecoveryRefreshGeneration += 1
-                self.appState.failedDictations = []
-                if self.appState.hasMobileOriginHistory { self.refreshMobileHistoryEvidence() }
-                self.scheduleICloudSyncAfterLocalChange()
-                self.statusBarController?.refresh()
-                self.refreshLibrary()
             } catch {
                 await self.refreshFailedDictations()
                 if !Task.isCancelled {
                     self.presentErrorAlert(title: "Couldn't Clear Dictation History",
                                           message: "History could not be completely cleared. \(error.localizedDescription)")
                 }
+                return
+            }
+            let leftoverFiles = await Task.detached(priority: .userInitiated) { () -> Error? in
+                var firstError: Error?
+                do { try recoveries.discardAll() } catch { firstError = error }
+                do { try soundStore.deleteAll() } catch { firstError = firstError ?? error }
+                return firstError
+            }.value
+            self.globalSearchRecents.clearAll()
+            self.dictationRecoveryRefreshGeneration += 1
+            if leftoverFiles != nil {
+                await self.refreshFailedDictations()
+            } else {
+                self.appState.failedDictations = []
+            }
+            if self.appState.hasMobileOriginHistory { self.refreshMobileHistoryEvidence() }
+            self.scheduleICloudSyncAfterLocalChange()
+            self.statusBarController?.refresh()
+            self.refreshLibrary()
+            if let leftoverFiles, !Task.isCancelled {
+                self.presentErrorAlert(title: SettingsCopy.General.clearDictationsLeftTitle,
+                                       message: SettingsCopy.General.clearDictationsLeftMessage(leftoverFiles.localizedDescription))
             }
         }
         return dictationRecoveryTask
@@ -10093,6 +10222,7 @@ public final class TranscriberController: NSObject {
         var firstError: Error?
         do { try clearSavedMeetingRecordingsDirectory() } catch { firstError = error }
         do { try removePrivateFilesOfDeletedMeetings(id: nil) } catch { firstError = firstError ?? error }
+        if let cleanupError = drainPendingMeetingRecordingCleanup() { firstError = firstError ?? cleanupError }
         return firstError
     }
 
@@ -11068,6 +11198,7 @@ public final class TranscriberController: NSObject {
         }
         meetingCaptureNotices = MeetingCaptureNotices()
         meetingMicWarningMessage = nil
+        meetingMicWarningShort = nil
         session.onCaptureStatusChanged = { [weak self] status in
             Task { @MainActor [weak self] in self?.noteMeetingCaptureStatus(status, owner: owner) }
         }
@@ -11999,30 +12130,36 @@ public final class TranscriberController: NSObject {
 
         switch resolution {
         case .keepManualNotes:
-            keepManualNotesAfterDiscard(id: id)
+            if let message = keepManualNotesAfterDiscard(id: id) {
+                presentErrorAlert(title: "Meeting Recording", message: message)
+            }
         case .deleteDraft:
-            deleteManualNotesDraftAfterDiscard(id: id)
+            if let message = deleteManualNotesDraftAfterDiscard(id: id) {
+                presentErrorAlert(title: "Meeting Recording", message: message)
+            }
         case .discardRecording:
             let manualNotes = manualNotesForLiveMeeting(id: id)
             if manualNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                deleteManualNotesDraftAfterDiscard(id: id)
+                if let message = deleteManualNotesDraftAfterDiscard(id: id) {
+                    presentErrorAlert(title: "Meeting Recording", message: message)
+                }
             } else {
                 // Defensive fallback: the UI routes manual-note meetings through
                 // explicit Keep Notes/Delete Draft choices. If notes appear after
                 // the simpler discard alert was built, preserve user-written text.
-                keepManualNotesAfterDiscard(id: id)
+                if let message = keepManualNotesAfterDiscard(id: id) {
+                    presentErrorAlert(title: "Meeting Recording", message: message)
+                }
             }
         }
         finishDiscardMeetingRecording()
     }
 
-    private func deleteManualNotesDraftAfterDiscard(id: Int64) {
-        if !deleteMeetingDraftAndScheduleSync(id: id) {
-            // Leave a row the person can see and delete, never a meeting stuck as recording.
-            updateMeetingStatusAndScheduleSync(id: id, status: .failed)
-            presentErrorAlert(title: "Meeting Recording",
-                              message: "The recording was stopped and its audio deleted, but the meeting could not be removed from the list. Delete it from Meetings.")
-        }
+    /// Removes a discarded draft after its row and recording journal commit together. Returns the
+    /// words to show when the row stayed or a recording file could not be removed.
+    private func deleteManualNotesDraftAfterDiscard(id: Int64, releasingRecordingPath: String? = nil) -> String? {
+        let extraPaths = releasingRecordingPath.map { [$0] } ?? []
+        let deleted = deleteMeetingDraftAndScheduleSync(id: id, releasingRecordingPaths: extraPaths)
         clearCachedMeetingManualNotes(id: id)
         clearCachedMeetingTitle(id: id)
         if appState.selectedMeetingID == id {
@@ -12030,12 +12167,33 @@ public final class TranscriberController: NSObject {
             appState.selectedMeetingRecord = nil
             appState.meetingsNavigationState = .browser
         }
+        guard deleted else { return MeetingsCopy.Alerts.discardRowFailedMessage }
+        let cleanupError = drainPendingMeetingRecordingCleanup()
+        if let path = releasingRecordingPath, FileManager.default.fileExists(atPath: path) {
+            return MeetingsCopy.Alerts.discardRecordingLeftMessage(cleanupError?.localizedDescription)
+        }
+        if let cleanupError { return MeetingsCopy.Alerts.discardRecordingLeftMessage(cleanupError.localizedDescription) }
+        return nil
     }
 
-    private func keepManualNotesAfterDiscard(id: Int64) {
+    private func keepManualNotesAfterDiscard(id: Int64, releasingRecordingPath: String? = nil) -> String? {
         flushCachedMeetingTitle(id: id)
         settleCachedMeetingManualNotes(id: id)
-        updateMeetingStatusAndScheduleSync(id: id, status: .noteOnly)
+        let extraPaths = releasingRecordingPath.map { [$0] } ?? []
+        do {
+            try dictationStore.convertMeetingToNoteOnlyAfterDiscard(id: id, releasingRecordingPaths: extraPaths)
+            scheduleICloudSyncAfterLocalChange()
+        } catch {
+            fputs("[transcriber-native] failed to keep the notes of discarded meeting \(id): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+            updateMeetingStatusAndScheduleSync(id: id, status: .failed)
+            return MeetingsCopy.Alerts.keepNotesRowFailedMessage
+        }
+        let cleanupError = drainPendingMeetingRecordingCleanup()
+        if let path = releasingRecordingPath, FileManager.default.fileExists(atPath: path) {
+            return MeetingsCopy.Alerts.keepNotesRecordingLeftMessage(cleanupError?.localizedDescription)
+        }
+        if let cleanupError { return MeetingsCopy.Alerts.keepNotesRecordingLeftMessage(cleanupError.localizedDescription) }
+        return nil
     }
 
     /// If `id` is a resume in flight, restore it to its prior `.completed` state
@@ -12192,9 +12350,9 @@ public final class TranscriberController: NSObject {
     }
 
     @discardableResult
-    private func deleteMeetingDraftAndScheduleSync(id: Int64) -> Bool {
+    private func deleteMeetingDraftAndScheduleSync(id: Int64, releasingRecordingPaths: [String] = []) -> Bool {
         do {
-            try dictationStore.deleteMeeting(id: id)
+            try dictationStore.deleteMeeting(id: id, releasingRecordingPaths: releasingRecordingPaths)
             globalSearchRecents.removeMeeting(id)
             scheduleICloudSyncAfterLocalChange()
             return true
@@ -12206,10 +12364,10 @@ public final class TranscriberController: NSObject {
         }
     }
 
-    /// Removes what a stop discarded during processing had made: the saved recording with its
-    /// recovery reference and waveform, the screen clips, then the row, or the written notes
-    /// kept as a note-only meeting when the person asked. A resumed meeting is restored first
-    /// so discarding a resume never deletes the meeting it continued.
+    /// Removes what a stop discarded during processing had made: the screen clips and the
+    /// row, or the written notes kept as a note-only meeting when the person asked, then the
+    /// recording files. A resumed meeting is restored first so discarding a resume never
+    /// deletes the meeting it continued.
     func resolveProcessingMeetingAfterDiscard(id: Int64, earlyRecordingPath: String?, screenSessionID: UUID) {
         if let message = settleProcessingMeetingDiscard(id: id, earlyRecordingPath: earlyRecordingPath, screenSessionID: screenSessionID) {
             presentErrorAlert(title: "Meeting Recording", message: message)
@@ -12221,45 +12379,46 @@ public final class TranscriberController: NSObject {
         let keepNotes = processingDiscardKeepsNotes.removeValue(forKey: id) ?? false
         Task { await meetingScreenRecording.discardSession(screenSessionID) }
         let restored = restoreResumedMeetingIfNeeded(id: id, keepingSessionRecording: false)
-        var undeletedPath: String?
-        if let path = earlyRecordingPath, !path.isEmpty, !(restored && meeting(id: id)?.savedRecordingPath == path) {
-            do {
-                // The file goes before the row, the order Delete meeting uses.
-                try deleteSavedMeetingRecording(at: path)
-                try? FileManager.default.removeItem(at: MeetingRecordingRecoveryReference.url(for: URL(fileURLWithPath: path)))
-            } catch {
-                undeletedPath = path
-            }
-        }
+        let recordingPath = earlyRecordingPath.flatMap { $0.isEmpty ? nil : $0 }
         defer {
             if activeMeetingAudioWarning?.meetingID == id { activeMeetingAudioWarning = nil }
             syncAppState()
         }
         if restored {
-            guard let undeletedPath else { return nil }
+            guard let recordingPath, meeting(id: id)?.savedRecordingPath != recordingPath else { return nil }
+            var queued = false
+            do {
+                try dictationStore.queueMeetingRecordingCleanup(meetingID: id, paths: [recordingPath])
+                queued = true
+            } catch {
+                fputs("[transcriber-native] failed to queue the discarded recording of resumed meeting \(id): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+            }
+            let cleanupError = queued ? drainPendingMeetingRecordingCleanup() : nil
+            if !queued {
+                try? deleteSavedMeetingRecording(at: recordingPath)
+                if !FileManager.default.fileExists(atPath: recordingPath) {
+                    try? FileManager.default.removeItem(at: MeetingRecordingRecoveryReference.url(for: URL(fileURLWithPath: recordingPath)))
+                }
+            }
+            guard FileManager.default.fileExists(atPath: recordingPath) else { return nil }
+            if queued, (try? shouldDeleteSavedMeetingRecording(at: recordingPath, excluding: id)) == false {
+                return MeetingsCopy.Alerts.discardRecordingKeptForOtherMessage(recordingPath)
+            }
             // The row names the earlier recording again, so this file is listed beside it. Otherwise
             // no row would name it and Delete meeting would leave it behind.
             do {
-                try dictationStore.addSessionRecording(meetingID: id, path: undeletedPath)
-                return "Processing was stopped, but the recording at \(undeletedPath) could not be deleted. It stays listed with this meeting, and Delete meeting tries again to remove it."
+                try dictationStore.addSessionRecording(meetingID: id, path: recordingPath)
+                let detail = cleanupError.map { " \($0.localizedDescription)" } ?? ""
+                return "Processing was stopped, but the recording at \(recordingPath) could not be deleted. It stays listed with this meeting, and Delete meeting tries again to remove it.\(detail)"
             } catch {
                 fputs("[transcriber-native] failed to list the undeleted recording of a discarded resume \(id): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
-                return "Processing was stopped, but the recording at \(undeletedPath) could not be deleted. It could not be listed with this meeting either, so remove that file in Finder."
+                return "Processing was stopped, but the recording at \(recordingPath) could not be deleted. It could not be listed with this meeting either, so remove that file in Finder."
             }
         }
-        if let undeletedPath {
-            // Keep the row with its recording path so nothing is orphaned.
-            flushCachedMeetingTitle(id: id)
-            settleCachedMeetingManualNotes(id: id)
-            updateMeetingStatusAndScheduleSync(id: id, status: .failed)
-            return "Processing was stopped, but the recording at \(undeletedPath) could not be deleted. The meeting stays in Meetings so you can delete it there."
-        }
         if keepNotes {
-            keepManualNotesAfterDiscard(id: id)
-        } else {
-            deleteManualNotesDraftAfterDiscard(id: id)
+            return keepManualNotesAfterDiscard(id: id, releasingRecordingPath: recordingPath)
         }
-        return nil
+        return deleteManualNotesDraftAfterDiscard(id: id, releasingRecordingPath: recordingPath)
     }
 
     private func updateMeetingStatusAndScheduleSync(id: Int64, status: MeetingStatus) {
@@ -12332,16 +12491,29 @@ public final class TranscriberController: NSObject {
 
     private func updateActiveMeetingAudioWarning(meetingID: Int64, health: MeetingMicHealthSnapshot) {
         meetingMicWarningMessage = health.warningMessage
+        meetingMicWarningShort = health.state.shortMessage
         publishActiveMeetingAudioWarning(meetingID: meetingID)
     }
 
     private func publishActiveMeetingAudioWarning(meetingID: Int64) {
         let nextWarning = meetingCaptureNotices.message(microphone: meetingMicWarningMessage).map {
-            ActiveMeetingAudioWarning(meetingID: meetingID, message: $0)
+            ActiveMeetingAudioWarning(meetingID: meetingID, message: $0,
+                short: meetingCaptureNotices.shortMessage(
+                    microphone: (meetingMicWarningMessage, meetingMicWarningShort)))
         }
         guard activeMeetingAudioWarning != nextWarning else { return }
         activeMeetingAudioWarning = nextWarning
         syncAppState()
+    }
+
+    /// The floating recorder and the notch panel are what a person sees while working elsewhere,
+    /// so they carry the warning too, and lose it when it clears.
+    private func publishMeetingRecorderWarning() {
+        let warning = isMeetingRecording()
+            ? MeetingRecorderWarning.current(audio: activeMeetingAudioWarning, status: appState.meetingCaptureStatus,
+                                             isPaused: isMeetingRecordingPaused())
+            : nil
+        indicator.setMeetingWarning(warning, config: config)
     }
 
     /// Freeze the choice and lock the picker synchronously, before stop awaits any work.
@@ -13305,6 +13477,10 @@ public final class TranscriberController: NSObject {
     /// The interrupted part of a resumed meeting stays a file of its own, as after a normal stop,
     /// because a second pass takes a recording for one session. It goes only with its meeting.
     func recoverRetainedMeetingRecordings() {
+        if let cleanupError = drainPendingMeetingRecordingCleanup() {
+            presentErrorAlert(title: MeetingsCopy.Alerts.filesLeftTitle,
+                              message: MeetingsCopy.Alerts.recordingCleanupLeftMessage(cleanupError.localizedDescription))
+        }
         let directory = configStore.supportDirectory().appendingPathComponent("meeting-recordings", isDirectory: true)
         guard let found = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else { return }
         settleConvertedMeetingRecordings(in: directory, files: found)
@@ -13530,6 +13706,37 @@ public final class TranscriberController: NSObject {
         return true
     }
 
+    /// Removes recording files whose meeting rows do not name them. A file another meeting
+    /// still names stays, so a shared recording is never removed. Returns the first failure.
+    @discardableResult
+    func drainPendingMeetingRecordingCleanup() -> Error? {
+        do {
+            let entries = try dictationStore.meetingRecordingCleanupEntries()
+            var firstError: Error?
+            for entry in entries {
+                do {
+                    // A meeting that still stands and names this file as its recording keeps it. The store answers,
+                    // because the loaded rows still hold a meeting that was deleted a moment ago.
+                    if let named = try dictationStore.meeting(id: entry.meetingID)?.savedRecordingPath,
+                       savedRecordingURL(from: named)?.standardizedFileURL == savedRecordingURL(from: entry.path)?.standardizedFileURL {
+                        try dictationStore.removeMeetingRecordingCleanup(path: entry.path)
+                        continue
+                    }
+                    guard try shouldDeleteSavedMeetingRecording(at: entry.path, excluding: entry.meetingID) else { continue }
+                    try deleteSavedMeetingRecording(at: entry.path)
+                    try? FileManager.default.removeItem(at: MeetingRecordingRecoveryReference.url(for: URL(fileURLWithPath: entry.path)))
+                    try dictationStore.removeSessionRecording(meetingID: entry.meetingID, path: entry.path)
+                    try dictationStore.removeMeetingRecordingCleanup(path: entry.path)
+                } catch {
+                    firstError = firstError ?? error
+                }
+            }
+            return firstError
+        } catch {
+            return error
+        }
+    }
+
     private func clearSavedMeetingRecordingsDirectory() throws {
         let recordingsDirectory = configStore.supportDirectory()
             .appendingPathComponent("meeting-recordings", isDirectory: true)
@@ -13729,6 +13936,7 @@ public final class TranscriberController: NSObject {
         guard let capture = meetingCapture, ObjectIdentifier(capture.session) == owner,
               !capture.session.capturePhase.isEnding else { return }
         appState.meetingCaptureStatus = status
+        publishMeetingRecorderWarning()
         guard capture.session.capturePhase == .preparing else { return }
         updateMeetingStartStatus(MeetingCopy.Start.startMessage(status))
     }

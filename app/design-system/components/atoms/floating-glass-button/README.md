@@ -55,7 +55,8 @@ The limited native Liquid Glass treatment for a floating navigation control on m
 | Disabled | Falls back to the solid raised button |
 
 - Reduce Transparency and Increase Contrast also fall back.
-- Reduce Motion disables the system glass reaction while the pressed wash stays.
+- Reduce Motion disables the system glass reaction while the wash stays.
+- Behind the glass a neutral wash answers the state as the solid styles do. Hover or selection takes `stateOverlayHover` and a press takes `stateOverlayPressed`.
 
 ## Keyboard and VoiceOver
 
@@ -80,8 +81,9 @@ The limited native Liquid Glass treatment for a floating navigation control on m
 <!-- component-pages:tokens:start -->
 | Role | Value | Meaning |
 |---|---|---|
-| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `stateOverlayPressed` | `0.11` | A neutral overlay over a filled face while pressed. |
+| `stateOverlayHover` | `0.06` | Shared neutral hover and pressed feedback steps for button fills, so every kind moves by the same two amounts. |
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 <!-- component-pages:tokens:end -->
 
 ## Where it is used

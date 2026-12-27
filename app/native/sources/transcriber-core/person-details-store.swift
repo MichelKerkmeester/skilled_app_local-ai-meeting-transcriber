@@ -144,7 +144,7 @@ public struct PersonBirthday: Sendable, Equatable {
 
 /// One fixed field of the details, for a merge preview and its words.
 public enum PersonDetailField: Sendable, Equatable {
-    case jobTitle, company, department, since, location, age, gender, pronouns, languages, phone, note
+    case jobTitle, company, department, since, location, timeZone, age, gender, pronouns, languages, phone, note
     /// An own field, named by its label.
     case custom(String)
 
@@ -155,6 +155,7 @@ public enum PersonDetailField: Sendable, Equatable {
         case .department: return "Department"
         case .since: return "Works with you since"
         case .location: return "Location"
+        case .timeZone: return "Time zone"
         case .age: return "Age"
         case .gender: return "Gender"
         case .pronouns: return "Pronouns"
@@ -790,7 +791,23 @@ extension DictationStore {
         consider(.department, kept: target.department, notCarried: source.department)
         consider(.since,
                  kept: target.sinceLabel, notCarried: source.sinceLabel)
-        consider(.location, kept: target.location, notCarried: source.location)
+        if target.location == nil && target.timeZoneIdentifier == nil {
+            if source.location != nil, preview.filledFields.contains(.location) == false {
+                preview.filledFields.append(.location)
+            }
+            if source.timeZoneIdentifier != nil, preview.filledFields.contains(.timeZone) == false {
+                preview.filledFields.append(.timeZone)
+            }
+        } else {
+            if let kept = target.location, let carried = source.location, kept != carried {
+                preview.conflicts.append(PersonDetailsMergePreview.Conflict(
+                    field: .location, keptValue: kept, notCarriedValue: carried))
+            }
+            if let kept = target.timeZoneIdentifier, let carried = source.timeZoneIdentifier, kept != carried {
+                preview.conflicts.append(PersonDetailsMergePreview.Conflict(
+                    field: .timeZone, keptValue: kept, notCarriedValue: carried))
+            }
+        }
         consider(.age,
                  kept: PersonDetailsValues.ageLabel(target, today: today),
                  notCarried: PersonDetailsValues.ageLabel(source, today: today))
@@ -826,10 +843,15 @@ extension DictationStore {
             journal.append((column.rawValue, value, nil))
             column.setText(value, in: &target)
         }
+        let targetHadPlace = target.location != nil || target.timeZoneIdentifier != nil
         for column in PersonDetailColumn.allCases where column != .note {
-            // Location and its zone move together, and an age stands in one of its two forms,
-            // so neither takes the other's half from the source person.
-            if column == .timeZone, target.location != nil { continue }
+            // A place and its time zone move as one pair, and an age stands in one of its two
+            // forms, so neither takes the other's half from the source person.
+            if column == .location || column == .timeZone {
+                guard !targetHadPlace else { continue }
+                fill(column)
+                continue
+            }
             if column == .ageYear, target.birthdayISO != nil || source.birthdayISO != nil { continue }
             if column == .ageValue, target.birthdayISO != nil || source.birthdayISO != nil { continue }
             fill(column)

@@ -61,6 +61,24 @@ struct MeetingsReadingLayoutTests {
         #expect(groups.last?.title == "No date")
     }
 
+    @Test("Month headings format once per month and follow the given language")
+    func monthHeadingsFormatOnceAndFollowLanguage() {
+        let rows = (1...8).map { index in
+            FolderMeetingRow(id: Int64(index), title: "Meeting \(index)",
+                             startTime: String(format: "2025-%02d-%02dT10:00:00Z", index <= 4 ? 9 : 10, min(index, 28)),
+                             durationSeconds: 1_800, folderID: nil)
+        }
+        let scope = "reading-months-\(UUID().uuidString)"
+        let english = MeetingsReadingLayout.groups(rows, by: .desk, sort: .default, now: Self.date(3, 1, 13),
+                                                   calendar: Self.calendar, locale: Locale(identifier: "en_US"),
+                                                   scope: scope)
+        #expect(PerformanceCounters.value(.readingMonthTitlesFormatted, scope: scope) == 2)
+        #expect(english.map(\.title).contains("September 2025"))
+        let french = MeetingsReadingLayout.groups(rows, by: .desk, sort: .default, now: Self.date(3, 1, 13),
+                                                  calendar: Self.calendar, locale: Locale(identifier: "fr_FR"))
+        #expect(french.map(\.title) != english.map(\.title))
+    }
+
     private static let notes = """
     # Planning
 
@@ -446,7 +464,8 @@ struct MeetingsReadingLayoutTests {
 
     private static func probeSource(groups: [MeetingsReadingLayout.Group], now: Date,
                                     records: [Int64: MeetingRecord],
-                                    markedID: Int64? = nil) -> MeetingsReadingSource {
+                                    markedID: Int64? = nil,
+                                    select: @escaping (Int64) -> Void = { _ in }) -> MeetingsReadingSource {
         let notesByID = records.mapValues { MeetingsReadingNotes.read($0.formattedNotes) }
         return MeetingsReadingSource(
             groups: groups, now: now, markedID: markedID, matchCounts: [:],
@@ -457,7 +476,7 @@ struct MeetingsReadingLayoutTests {
             marks: { _ in [.tag("Recorded", .neutral)] },
             folderName: { _ in "Client projects" },
             menuSections: { _ in [] },
-            select: { _ in }, mark: { _ in }, open: { _ in },
+            select: select, mark: { _ in }, open: { _ in },
             drag: FolderDragSession(),
             menuClosed: {})
     }
@@ -497,6 +516,42 @@ struct MeetingsReadingLayoutTests {
         #expect(Self.close(container.frame.maxX - zorvane.frame.maxX, rem(12)))
         #expect(Self.close(heading.frame.maxX - rem(10), zorvane.frame.maxX - rem(8)))
         #expect(Self.close(zorvane.frame.height, rem(44)))
+    }
+
+    // Fails while a Desk row has tap gestures only: the key loop walk, which stands in for Tab,
+    // reaches no row and nothing selects one. A focused row selects its meeting.
+    @Test("Tab reaches a Desk row and selects its meeting",
+          .enabled("Keyboard navigation is off on this Mac") {
+              await MainActor.run { NSApplication.shared.isFullKeyboardAccessEnabled }
+          })
+    func tabReachesDeskRow() async throws {
+        final class Log { var selected: [Int64] = [] }
+        let log = Log()
+        let rows = [
+            Self.timedRow(1, "Halvik launch standup", 10, 11, 3, minutes: 60),
+            Self.timedRow(2, "Zorvane quarterly planning", 10, 9, 53, minutes: 65),
+        ]
+        let now = Self.date(12, 10, 13)
+        let groups = MeetingsReadingLayout.groups(rows, by: .desk, sort: .default, now: now,
+                                                    calendar: Self.calendar)
+        let records: [Int64: MeetingRecord] = [
+            1: Self.record(rows[0], notes: "Ready."),
+            2: Self.record(rows[1], notes: "Ready."),
+        ]
+        let probe = RenderedViewProbe(MeetingsDeskList(source: Self.probeSource(
+            groups: groups, now: now, records: records, select: { log.selected.append($0) })),
+            width: rem(400), height: rem(500))
+        defer { probe.close() }
+        await probe.settle(8)
+        for _ in 0..<8 where log.selected.isEmpty {
+            if let start = (probe.window.firstResponder as? NSView) ?? probe.window.contentView {
+                probe.window.selectKeyView(following: start)
+            }
+            await probe.settle(4)
+        }
+        #expect(!log.selected.isEmpty, "Tab never selected a Desk row")
+        #expect(log.selected.first.map { rows.map(\.id).contains($0) } == true,
+                "Tab selected a meeting the list does not draw")
     }
 
     // Fails while the grid stands on the fluid gutter with wide gaps and short cards: at the

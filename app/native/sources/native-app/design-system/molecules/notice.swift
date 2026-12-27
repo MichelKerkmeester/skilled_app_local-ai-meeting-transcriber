@@ -184,6 +184,8 @@ struct TranscriberNotice: View {
     /// A second way on, for a failure or warning panel. Both buttons then stand under the text.
     var secondaryActionTitle: String? = nil
     var secondaryAction: (() -> Void)? = nil
+    /// True draws the second button as one that loses something.
+    var secondaryIsDestructive = false
     var dismissHelp: String? = nil
     var onDismiss: (() -> Void)? = nil
     var help: String? = nil
@@ -222,12 +224,13 @@ struct TranscriberNotice: View {
         if let actionTitle, let action { button(actionTitle, action: action) }
     }
 
-    private func button(_ title: String, action: @escaping () -> Void) -> some View {
+    private func button(_ title: String, kind: TranscriberButtonStyle.Kind = .secondary,
+                        action: @escaping () -> Void) -> some View {
         Button(action: action) {
             TranscriberButtonLabel(title, size: .regular)
         }
         // The shared regular button: 28 points high at the 6 point corner.
-        .buttonStyle(.transcriber(.secondary, shape: .rounded(m.cornerSmall)))
+        .buttonStyle(.transcriber(kind, shape: .rounded(m.cornerSmall)))
         .fixedSize()
         .disabled(!actionIsEnabled)
     }
@@ -359,7 +362,8 @@ struct TranscriberNotice: View {
                 if let secondaryActionTitle, let secondaryAction {
                     HStack(spacing: m.spacing8) {
                         actionButton
-                        button(secondaryActionTitle, action: secondaryAction)
+                        button(secondaryActionTitle, kind: secondaryIsDestructive ? .destructive : .secondary,
+                               action: secondaryAction)
                     }
                     .padding(.top, m.spacing6)
                 }

@@ -13,6 +13,14 @@ struct TranscriberFloatingGlassButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         TranscriberFloatingGlassChrome(configuration: configuration, shape: shape)
     }
+
+    /// The wash strength behind the glass for one moment. A press takes the pressed step,
+    /// a hover or a forced selection takes the hover step, and anything else draws none.
+    static func washOpacity(isPressed: Bool, isHovered: Bool = false, forced: TranscriberForcedInteractionState?) -> Double {
+        let interaction = TranscriberInteraction(isHovered: isHovered, isPressed: isPressed, forced: forced)
+        if interaction.showsPressed { return TranscriberTheme.stateOverlayPressed }
+        return interaction.showsHover || forced == .selected ? TranscriberTheme.stateOverlayHover : 0
+    }
 }
 
 // MARK: - 2. TRANSCRIBER FLOATING GLASS CHROME
@@ -24,6 +32,8 @@ private struct TranscriberFloatingGlassChrome: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.isFocused) private var isFocused
     @Environment(\.transcriberLooksEnabled) private var isEnabled
+    @Environment(\.transcriberForcedInteractionState) private var forcedInteraction
+    @State private var isHovered = false
 
     var body: some View {
         if #available(macOS 26.0, *),
@@ -32,12 +42,17 @@ private struct TranscriberFloatingGlassChrome: View {
             configuration.label
                 // Keep state feedback even when Reduce Motion disables glass interactivity.
                 .background {
-                    shape.fill(TranscriberTheme.textPrimary.opacity(configuration.isPressed ? TranscriberTheme.stateOverlayPressed : 0))
+                    // The same wash as the solid styles, behind the glass, so a hover or a
+                    // selection reads on this chrome as it does on every other button.
+                    shape.fill(TranscriberTheme.textPrimary.opacity(
+                        TranscriberFloatingGlassButtonStyle.washOpacity(
+                            isPressed: configuration.isPressed, isHovered: isHovered, forced: forcedInteraction)))
                         .allowsHitTesting(false)
                 }
                 .glassEffect(.regular.interactive(!reduceMotion), in: shape)
                 .transcriberFocusRing(shape, isFocused: isFocused)
                 .contentShape(shape)
+                .onHover { isHovered = $0 }
         } else {
             TranscriberButtonStyle(kind: .raised, shape: shape)
                 .makeBody(configuration: configuration)

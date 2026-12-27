@@ -22,20 +22,21 @@ extension MeetingsView {
             }
             return true
         }
-        .alert(MeetingsCopy.Alerts.deleteFolderQuestion, isPresented: Binding(get: { folderToDelete != nil }, set: { if !$0 { folderToDelete = nil } }),
+        .alert(MeetingsCopy.Alerts.deleteFolderTitle(folderToDelete?.name ?? ""), isPresented: Binding(get: { folderToDelete != nil }, set: { if !$0 { folderToDelete = nil } }),
                presenting: folderToDelete) { folder in
             Button(MeetingsCopy.Shared.delete, role: .destructive) { controller.deleteFolder(id: folder.id) }
             Button(MeetingsCopy.Shared.cancel, role: .cancel) {}
         } message: { folder in
-            Text(MeetingsCopy.Alerts.deleteFolderMessage(folder.name))
+            Text(MeetingsCopy.Alerts.deleteFolderMessage(
+                directMeetings: appState.directMeetingCountsByFolder[folder.id] ?? 0))
         }
         .alert(MeetingsCopy.Alerts.renameMeetingQuestion, isPresented: Binding(get: { renameTarget != nil }, set: { if !$0 { renameTarget = nil } })) {
             TextField(MeetingsCopy.Alerts.meetingTitlePlaceholder, text: $renameText)
             Button(MeetingsCopy.Alerts.rename) {
                 let title = renameText.trimmingCharacters(in: .whitespacesAndNewlines)
                 if let meeting = renameTarget, !title.isEmpty, title != meeting.title {
-                    controller.updateMeetingTitle(id: meeting.id, title: title)
-                    showToast(MeetingsCopy.Alerts.renamedToast(title))
+                    let stored = controller.updateMeetingTitle(id: meeting.id, title: title)
+                    showToast(MeetingsCopy.Alerts.renameToast(stored: stored, title: title))
                 }
                 renameTarget = nil
             }
@@ -44,8 +45,10 @@ extension MeetingsView {
         .alert(MeetingCopy.Delete.title, isPresented: Binding(get: { deleteTarget != nil }, set: { if !$0 { deleteTarget = nil } }),
                presenting: deleteTarget) { meeting in
             Button(MeetingCopy.Delete.button, role: .destructive) {
-                controller.deleteMeeting(id: meeting.id)
-                showToast(MeetingsCopy.Alerts.deletedToast(meeting.title))
+                // A refused delete shows its own error, so the page claims nothing.
+                if controller.deleteMeeting(id: meeting.id) {
+                    showToast(MeetingsCopy.Alerts.deletedToast(meeting.title))
+                }
                 deleteTarget = nil
             }
             Button(MeetingsCopy.Shared.cancel, role: .cancel) { deleteTarget = nil }

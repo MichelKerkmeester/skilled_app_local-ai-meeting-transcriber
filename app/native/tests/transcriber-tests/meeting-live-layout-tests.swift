@@ -297,6 +297,57 @@ private func expectFinishedTranscriptStaysInItsColumn(_ window: MeetingPageWindo
     }
 }
 
+/// A finished meeting with a recording and three speakers, its lanes open.
+@MainActor
+private func expectRowsAboveOpenLanes(_ window: MeetingPageWindowCase) async throws {
+    let support = FileManager.default.temporaryDirectory
+        .appendingPathComponent("meeting-lanes-layout-\(UUID().uuidString)", isDirectory: true)
+    defer { try? FileManager.default.removeItem(at: support) }
+    let library = try SampleLibrary.make(support: support, vault: TestCredentialVault.forDirectory(support))
+    let recording = support.appendingPathComponent("planning.wav")
+    try Data().write(to: recording)
+    let speakers = ["Avery Quinn", "Jordan Vale", "Sam Ortega"]
+    let transcript = (0..<12).map { line in
+        "[09:53:\(String(format: "%02d", line * 4 + 5))] \(speakers[line % 3]): The list goes out this afternoon."
+    }.joined(separator: "\n")
+    let start = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: 9, minute: 53)))
+    let id = try library.store.insertMeeting(
+        title: "Zorvane quarterly planning", calendarEventID: nil, startTime: start,
+        endTime: start.addingTimeInterval(60), rawTranscript: transcript, formattedNotes: "Notes.",
+        micAudioPath: nil, systemAudioPath: nil, savedRecordingPath: recording.path, folderID: nil)
+    library.controller.syncAppState()
+    let meeting = try #require(try library.store.meeting(id: id))
+    let preview = MeetingPlayerRenderPreview(duration: 60, currentTime: 20, rate: 1, isPlaying: false,
+                                             peaks: SampleLibrary.waveformPeaks, lanesShown: true, skipSilence: false)
+    let size = NSSize(width: window.pageWidth, height: window.height)
+    let view = AnyView(
+        MeetingDetailView(meeting: meeting, controller: library.controller, appState: library.controller.appState,
+                          onBack: {})
+            .environment(\.meetingPageRenderDocumentMode, .transcript)
+            .environment(\.meetingPlayerRenderPreview, preview)
+            .frame(width: size.width, height: size.height, alignment: .topLeading)
+    )
+    let probe = RenderedViewProbe(view, width: size.width, height: size.height)
+    defer { probe.close() }
+    await probe.settle(40)
+    let page = HostedMeetingPage(probe: probe, size: size)
+
+    let hideLanes = try #require(page.button("Hide lanes") ?? page.button(MeetingPlayerCopy.TranscriptPlayer.hideLanesHelp))
+    func scrollViews(_ view: NSView) -> [NSScrollView] {
+        ((view as? NSScrollView).map { [$0] } ?? []) + view.subviews.flatMap(scrollViews)
+    }
+    let above = scrollViews(try #require(probe.window.contentView)).map { view in
+        let local = view.convert(view.bounds, to: nil)
+        return CGRect(x: local.minX, y: size.height - local.maxY, width: local.width, height: local.height)
+    }.filter { $0.width > size.width / 2 && $0.maxY <= hideLanes.minY + 0.5 }
+    let rows = try #require(above.max { $0.height < $1.height }, "no rows stand above the player")
+    #expect(rows.height >= 3 * MeetingPageMetrics.transcriptRowHeight * window.zoom.factor,
+            "the rows have \(rows.height) points")
+    for name in speakers {
+        #expect(probe.nodes.contains { $0.label?.hasPrefix("\(name), ") == true }, "the lane of \(name) is gone")
+    }
+}
+
 // MARK: - 4. SUITES
 @MainActor
 @Suite("Meeting live page layout", .serialized)
@@ -501,6 +552,13 @@ struct MeetingLiveLayoutZoomTests {
             UserDefaults.standard.removeObject(forKey: TranscriberZoom.preferenceKey)
         }
         try await body()
+    }
+
+    @Test("open speaker lanes leave the transcript three rows at twice the zoom")
+    func rowsAboveOpenLanes() async throws {
+        try await atZoom(.percent200) {
+            try await expectRowsAboveOpenLanes(.init(width: 1_225, height: 800, zoom: .percent200))
+        }
     }
 
     @Test("the zoomed live page keeps every part in its pane", arguments: MeetingPageWindowCase.zoomed)

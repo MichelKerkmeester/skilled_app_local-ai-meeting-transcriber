@@ -2331,7 +2331,7 @@
    "parts": [
     {
      "slot": "brand mark",
-     "swiftType": "TranscriberSetupBrandMark"
+     "swiftType": "TranscriberBrandMark"
     },
     {
      "slot": "checklist row",

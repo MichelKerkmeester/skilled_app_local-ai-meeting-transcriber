@@ -46,6 +46,7 @@ The recording surfaces show the floating indicator, the meeting recorder card, l
 | Paused | Amber dot, `Paused`, standing clock and Resume |
 | Dictating in a meeting | `Dictating`, meeting status, waveform and Finish and Cancel dictation |
 | Live text stopped | The notice takes the sound place and keeps its text in the tooltip |
+| Lost sound | One amber line takes the sound place on the recorder and the time's place in the notch island. The tooltip holds the full words |
 | Live transcript | `Following live` while at the newest line, `Paused` when paused |
 | Indicator style | Classic, Minimal and Notch rows with At rest and Recording previews |
 | Notch instruction | Listening, Working, Needs approval and Complete states |
@@ -55,7 +56,8 @@ The recording surfaces show the floating indicator, the meeting recorder card, l
 ### Size and place
 
 - The floating recorder stays at actual size through `TranscriberTheme.fixed`. Its host sets `transcriberZoomExempt`.
-- It takes the keyboard only while the note field is open. A press on the line opens the app and a drag moves it.
+- It takes the keyboard only while the note field is open. A note left open over a dictation takes typing again after a click.
+- A press on the line opens the app and a drag moves it.
 - The recorder keeps its place among the ten places and at a dragged point.
 - On a screen narrower than the line, the sound gives way first.
 - The right-click menu answers the pointer only, so the app in front keeps the keyboard.

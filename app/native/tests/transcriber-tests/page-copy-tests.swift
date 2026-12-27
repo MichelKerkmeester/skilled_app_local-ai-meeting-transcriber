@@ -381,6 +381,8 @@ struct PageCopyTests {
         #expect(model.doesNotWrite("German or French") == "Does not write German or French")
         #expect([model.downloading(42), model.notConnected] == ["Downloading 42%", "Not connected"])
         #expect(model.useDefaultSubtitle(final: "Parakeet v3", live: "off") == "Parakeet v3, live text off")
+        #expect(model.finalModelFailed(.mistral)
+            == "\(MeetingFinalModel.mistral.label) could not load. The earlier model keeps writing.")
     }
 
     @Test("the cleanup preset manager deletes and names presets in plain words")
@@ -1236,13 +1238,17 @@ struct PageCopyTests {
     @Test("the Meetings dialogs ask their questions and toasts in plain words")
     func meetingsDialogWords() {
         let copy = MeetingsCopy.Alerts.self
-        #expect([copy.deleteFolderQuestion, copy.renameMeetingQuestion, copy.meetingTitlePlaceholder,
+        #expect([copy.renameMeetingQuestion, copy.meetingTitlePlaceholder,
                  copy.rename, copy.newFolderQuestion, copy.folderNamePlaceholder, copy.create,
                  copy.newFolderMessage]
-            == ["Delete folder?", "Rename meeting", "Meeting title", "Rename",
+            == ["Rename meeting", "Meeting title", "Rename",
                 "New folder", "Folder name", "Create",
                 "Create a new folder and move this meeting into it."])
-        #expect(copy.deleteFolderMessage("Team") == "Delete Team? Its meetings move to Unfiled. Subfolders are kept.")
+        #expect(copy.deleteFolderTitle("Team") == "Delete \"Team\"?")
+        #expect(copy.deleteFolderMessage(directMeetings: 2)
+            == "2 meetings in this folder will be moved to Unfiled. Subfolders will be kept.")
+        #expect(copy.deleteFolderMessage(directMeetings: 0)
+            == "This folder will be permanently removed. Subfolders will be kept.")
         #expect(copy.renamedToast("Standup") == "Renamed to Standup")
         #expect(copy.deletedToast("Standup") == "Deleted Standup")
     }

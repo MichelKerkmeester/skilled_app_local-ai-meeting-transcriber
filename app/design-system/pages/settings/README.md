@@ -54,6 +54,9 @@ Settings is a page of the main window that holds every preference and links to M
 - The page reopens on the last section under `settings.window.tab.v1`.
 - Privacy mode is off by default and stays local.
 - Menus, checkboxes and date fields use the app's own controls.
+- Pasted fields wear the one field face and draw the shared ring for click, Tab or Shift-Tab.
+- The paste shortcut closes on key caps. The template sheet actions stand in the sheet footer.
+- Confirmation and alert titles keep sentence case, as every settings title does.
 
 ## Keyboard and VoiceOver
 

@@ -102,7 +102,7 @@ struct DesignTokenExportTests {
             ("surfacePrimary", TranscriberTheme.surfacePrimary), ("surfaceSelected", TranscriberTheme.surfaceSelected),
             ("surfaceBorder", TranscriberTheme.surfaceBorder), ("borderStrong", TranscriberTheme.borderStrong),
             ("listHairline", TranscriberTheme.listHairline), ("listBorder", TranscriberTheme.listBorder),
-            ("listIron", TranscriberTheme.listIron), ("listAsh", TranscriberTheme.listAsh),
+            ("listIron", TranscriberTheme.listIron),
             ("textPrimary", TranscriberTheme.textPrimary), ("textSecondary", TranscriberTheme.textSecondary),
             ("textTertiary", TranscriberTheme.textTertiary), ("textPlaceholder", TranscriberTheme.textPlaceholder),
             ("textReading", TranscriberTheme.textReading), ("textRow", TranscriberTheme.textRow),
@@ -1152,10 +1152,9 @@ struct DesignTokenExportTests {
                 "sand carries its meaning")
         #expect(doc.contains("\"$description\": \"Agent activity on screen and an available update.\""),
                 "info carries its meaning")
-        #expect(doc.contains("\"$deprecated\": \"Use `textLabel` instead.\""), "listAsh names its replacement")
         #expect(doc.contains("\"$deprecated\": \"Use `surfaceMark` instead.\""), "listIron names its replacement")
         let deprecatedCount = doc.components(separatedBy: "\"$deprecated\"").count - 1
-        #expect(deprecatedCount == 2, "the export names 2 deprecated tokens, found \(deprecatedCount)")
+        #expect(deprecatedCount == 1, "the export names 1 deprecated token, found \(deprecatedCount)")
         #expect(doc.contains("\"pulse\": {"), "pulse is exported")
         #expect(doc.contains("\"$value\": \"repeating loop\""), "a repeating animation exports its kind")
         #expect(doc.contains("\"previewGrowth\": {"), "the preview growth is exported")
@@ -1210,7 +1209,7 @@ struct DesignTokenExportTests {
     @Test("every motion, easing and artwork token in the theme is exported")
     func everyMotionAndArtworkTokenIsExported() throws {
         let theme = try String(contentsOf: Self.themeURL, encoding: .utf8)
-        let marker = "// MARK: - 9. MOTION AND ARTWORK"
+        let marker = "// MARK: - 11. MOTION AND ARTWORK"
         let range = try #require(theme.range(of: marker), "the motion and artwork section is missing from the theme")
         let tail = String(theme[range.lowerBound...])
         let declared = Self.declaredNames(#"^\s*static let (\w+)(?:: TimeInterval)? = "#, in: tail)

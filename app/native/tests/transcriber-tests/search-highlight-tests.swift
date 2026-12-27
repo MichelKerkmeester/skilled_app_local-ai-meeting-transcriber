@@ -14,12 +14,26 @@ import Testing
 struct TranscriberSearchHighlightTests {
     // MARK: - Terms and ranges
 
-    @Test("Query terms keep two or more letters or digits, lowercase, deduplicate and lead with the longest")
+    @Test("Query terms keep one or more letters or digits, lowercase, deduplicate and lead with the longest")
     func queryTerms() {
-        #expect(TranscriberSearchHighlightLogic.terms(in: "Quillet  beta q") == ["quillet", "beta"])
+        #expect(TranscriberSearchHighlightLogic.terms(in: "Quillet  beta q") == ["quillet", "beta", "q"])
         #expect(TranscriberSearchHighlightLogic.terms(in: "   ") == [])
-        #expect(TranscriberSearchHighlightLogic.terms(in: "a 1 ab") == ["ab"])
+        #expect(TranscriberSearchHighlightLogic.terms(in: "a 1 ab") == ["ab", "1", "a"])
         #expect(TranscriberSearchHighlightLogic.terms(in: "Follow-up notes") == ["follow-up", "follow", "notes", "up"])
+        #expect(TranscriberSearchHighlightLogic.terms(in: "r") == ["r"])
+    }
+
+    @Test("A one-letter query tints that letter in a People name and address")
+    func oneLetterQueryTintsPeopleRow() {
+        let terms = TranscriberSearchHighlightLogic.terms(in: "r")
+        let name = "Renate Frost"
+        let nameRanges = TranscriberSearchHighlightLogic.ranges(in: name, terms: terms)
+        #expect(nameRanges.map { String(name[$0]) } == ["R", "r"])
+        let address = "renate@example.test"
+        let tinted = TranscriberSearchHighlightLogic.attributed(address, terms: terms)
+        let runs = tinted.runs.filter { $0.backgroundColor == TranscriberTheme.searchHighlight }
+        #expect(!runs.isEmpty)
+        #expect(runs.allSatisfy { String(tinted[$0.range].characters).lowercased() == "r" })
     }
 
     @Test("Every occurrence of every term becomes a range in text order")

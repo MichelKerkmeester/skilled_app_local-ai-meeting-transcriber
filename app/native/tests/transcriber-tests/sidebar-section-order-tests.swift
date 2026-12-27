@@ -223,12 +223,21 @@ struct SidebarSectionOrderTests {
     }
 
     @Test("Reference pictures cover Capture first, App first, a section mark and the rail")
-    func referencePictureStates() {
+    func referencePictureStates() throws {
         let names = Set(SidebarStateShots.screens().map(\.name))
         #expect(names.contains("23aa-sidebar-capture-first"))
         #expect(names.contains("23ab-sidebar-app-first"))
         #expect(names.contains("23ac-sidebar-section-drag"))
         #expect(names.contains("23ad-sidebar-capture-first-rail"))
+        // The drag picture folds the tree, so Capture and its mark stay in the frame.
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let shots = try String(contentsOf: root.appendingPathComponent(
+            "native/tests/transcriber-tests/sidebar-state-shots.swift"), encoding: .utf8)
+        let drag = try #require(shots.components(separatedBy: "23ac-sidebar-section-drag").last?
+            .components(separatedBy: "+ picture(").first)
+        #expect(drag.contains("isTreeFolded: true"))
     }
 
     private func savedOrder(_ sections: [SidebarSection]) -> String {

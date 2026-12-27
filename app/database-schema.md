@@ -687,7 +687,10 @@ ordinary question/answer turns and follow-ups that never edit another app.
 |---|---|
 | `meeting_video_clips` | Local video metadata: text `id`, kind, meeting FK with cascade, capture time, and JSON body containing media metadata/path. The video itself is a file. |
 | `meeting_video_cleanup` | Durable cleanup outbox (`id`, JSON body), intentionally independent of the meeting FK. Deletion triggers enqueue media metadata before the owning rows disappear, allowing deferred file cleanup. |
+| `meeting_recording_cleanup` | Durable cleanup outbox (`path`, `meeting_id`, `queued_at`) for recording files that a deleted meeting or discarded session does not name. It has no meeting foreign key. The row change and its pending paths commit in one transaction. The controller removes a file only when another meeting does not name it, clears the entry, and retries what stays at launch and on clear. |
 | `meeting_imports` | Created lazily by `DictationStore.importGranola`. Key `(provider, document_id)` deduplicates imports; meeting FK cascades. Stores workspace, owner email, and import time locally. It need not exist in a database that has never imported Granola records. |
+
+Meeting recordings commit their row change before their files go. A delete queues its recording paths in `meeting_recording_cleanup` inside the same transaction, then the controller removes each file and its waveform cache. A file another meeting still names stays queued until that meeting stops naming it. A failed removal stays queued for the next launch and for clearing meeting history, and the person sees a notice.
 
 Meeting videos are stored only in `meeting-recordings/videos/`, owned by
 `meeting_video_clips`.

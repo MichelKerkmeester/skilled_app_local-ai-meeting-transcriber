@@ -125,12 +125,12 @@ struct GlobalSearchRowTests {
             shape: .dateBelow, calendar: SearchFixture.calendar, locale: gb)
         #expect(narrow.accessories.isEmpty)
         #expect(narrow.subtitle == "09.10.2025 9:53 · to finance")
-        // At midnight a 24 hour region reads 00:00 and a 12 hour region reads 12 with AM.
+        // At midnight a 24 hour region reads 0:00 with no leading zero, as every list clock does.
         let midnight = Date(timeIntervalSince1970: 1_759_968_000)
         let atMidnightGB = GlobalSearchRowLogic.row(
             for: SearchFixture.result(.meeting, date: midnight),
             calendar: SearchFixture.calendar, locale: gb)
-        #expect(atMidnightGB.accessories.last == .column("09.10.2025 00:00", .dateTime))
+        #expect(atMidnightGB.accessories.last == .column("09.10.2025 0:00", .dateTime))
         let atMidnightUS = GlobalSearchRowLogic.row(
             for: SearchFixture.result(.meeting, date: midnight),
             calendar: SearchFixture.calendar, locale: Locale(identifier: "en_US"))
@@ -571,7 +571,7 @@ struct GlobalSearchActionTests {
         let meetingSpoken = meetingNode.text.joined(separator: " ")
         #expect(meetingSpoken.contains("Client projects"), "\(meetingSpoken)")
         #expect(meetingSpoken.contains("25m"), "\(meetingSpoken)")
-        #expect(meetingSpoken.contains(SearchCopy.Row.today), "\(meetingSpoken)")
+        #expect(meetingSpoken.contains("10.12.2026"), "\(meetingSpoken)")
     }
 
     @Test("Arrows and Return stay with the search field, and a suspended monitor stands aside")

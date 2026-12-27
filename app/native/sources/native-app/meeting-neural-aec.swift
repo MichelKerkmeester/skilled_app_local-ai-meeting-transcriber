@@ -232,7 +232,8 @@ final class MeetingNeuralAec {
 
     /// Process mic samples through the loaded AEC processor using the currently estimated far-end delay.
     /// The first callback anchors the mic stream in host sample frames; the system stream uses the same clock.
-    func processStreamingMic(_ micSamples: [Float], startFrame: Int? = nil) -> [Float] {
+    /// Without an expected reference, frames pass immediately with silence so live captions do not wait for call audio.
+    func processStreamingMic(_ micSamples: [Float], startFrame: Int? = nil, expectsReference: Bool = true) -> [Float] {
         // Always maintain history so trimHistoryBuffersIfNeeded() keeps the buffer bounded
         // regardless of whether the model is loaded. The delay estimator also benefits
         // from having data when the model finishes preloading.
@@ -265,7 +266,7 @@ final class MeetingNeuralAec {
             }
             pendingMicSamples.append(contentsOf: micSamples)
         }
-        return processQueuedFrames(processor: processor, flush: false)
+        return processQueuedFrames(processor: processor, flush: false, expectsReference: expectsReference)
     }
 
     /// Moves the microphone past a stretch it did not record. The caller has flushed the queue. The
@@ -294,19 +295,19 @@ final class MeetingNeuralAec {
     /// Flush remaining buffered mic samples (zero-padded to frame boundary).
     func flushStreamingMic() -> [Float] {
         guard let processor, !pendingMicSamples.isEmpty else { return [] }
-        return processQueuedFrames(processor: processor, flush: true)
+        return processQueuedFrames(processor: processor, flush: true, expectsReference: true)
     }
 
     private func referenceDelaySamples() -> Int {
         currentDelaySamples
     }
 
-    private func processQueuedFrames(processor: MeetingAecProcessor, flush: Bool) -> [Float] {
+    private func processQueuedFrames(processor: MeetingAecProcessor, flush: Bool, expectsReference: Bool) -> [Float] {
         var cleaned: [Float] = []
         cleaned.reserveCapacity(pendingMicSamples.count)
 
         while pendingMicSamples.count >= frameSize {
-            if !flush,
+            if !flush, expectsReference,
                !canProcessFrameStartingAt(pendingMicStartSample, processor: processor),
                pendingMicSamples.count <= maxReferenceWaitSamples {
                 break
@@ -315,10 +316,16 @@ final class MeetingNeuralAec {
             let micFrame = Array(pendingMicSamples.prefix(frameSize))
             pendingMicSamples.removeFirst(frameSize)
 
-            let systemFrame = systemFrame(forMicFrameStartingAt: pendingMicStartSample, processor: processor)
+            let referenceFrame: [Float]
+            if expectsReference {
+                referenceFrame = systemFrame(forMicFrameStartingAt: pendingMicStartSample, processor: processor)
+            } else {
+                missingReferenceFrames += 1
+                referenceFrame = [Float](repeating: 0, count: frameSize)
+            }
             autoreleasepool {
                 do {
-                    cleaned.append(contentsOf: try processor.processFrame(mic: micFrame, reference: systemFrame))
+                    cleaned.append(contentsOf: try processor.processFrame(mic: micFrame, reference: referenceFrame))
                 } catch {
                     lastProcessingError = "\(error)"
                     fputs("[meeting-aec] \(processor.name) processing failed: \(error); passing through raw frame\n", stderr)

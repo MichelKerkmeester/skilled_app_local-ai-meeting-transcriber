@@ -46,12 +46,13 @@ The one search highlight of the app. It marks every query match with one ink, we
 
 ### Matching
 
-- A query yields its words of two or more letters, lowercased, without duplicates, longest first.
+- A query yields its words of one or more letters or digits, lowercased, without duplicates, longest first.
 - A term marks every place it stands, also inside a longer word.
 - A joined word such as `follow-up` matches whole and across hyphen or apostrophe variants.
+- A one-letter part of a joined word, the `s` of `team's`, counts only inside that whole word.
 - Overlapping, touching or joiner-separated matches merge into one tinted run.
 - `wholeWords` keeps only matches that are whole words, so marks and counts agree.
-- Explicit term lists and explicit ranges can still mark a one-character match.
+- Explicit term lists and explicit ranges mark the same ranges.
 
 ### Font
 

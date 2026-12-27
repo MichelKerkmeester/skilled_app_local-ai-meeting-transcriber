@@ -9,6 +9,10 @@ import TranscriberCore
 import SQLite3
 @testable import TranscriberApp
 
+private final class MoveOutcomeBox: @unchecked Sendable {
+    var error: Error?
+}
+
 @Suite("DictationStore", .serialized)
 struct DictationStoreTests {
 
@@ -3143,6 +3147,42 @@ struct DictationStoreTests {
         #expect(try store.meeting(id: id)?.title == "Generated title")
     }
 
+    @Test("summary save refuses notes made for an older transcript")
+    func summarySaveRefusesOlderTranscript() throws {
+        let store = try makeStore()
+        let start = Date()
+        let id = try store.insertMeeting(
+            title: "Meeting", calendarEventID: nil, startTime: start,
+            endTime: start.addingTimeInterval(60), rawTranscript: "First words",
+            formattedNotes: "First notes", micAudioPath: nil, systemAudioPath: nil
+        )
+        try store.updateMeetingTranscript(id: id, rawTranscript: "Second words")
+        try store.updateMeetingNotes(id: id, formattedNotes: "Second notes")
+        #expect(throws: DictationStoreError.staleTranscript(id: id)) {
+            try store.updateMeetingSummary(
+                id: id, title: "Renamed", formattedNotes: "Old summary",
+                selectedTemplateID: "custom", selectedTemplateName: "Custom",
+                selectedTemplateKind: .custom, selectedTemplatePrompt: "Prompt",
+                replacingTranscriptIfUnchanged: "First words"
+            )
+        }
+        let stored = try #require(try store.meeting(id: id))
+        #expect(stored.rawTranscript == "Second words")
+        #expect(stored.formattedNotes == "Second notes")
+        #expect(stored.title == "Meeting")
+        #expect(stored.selectedTemplateID != "custom")
+        try store.updateMeetingSummary(
+            id: id, title: "Renamed", formattedNotes: "New summary",
+            selectedTemplateID: "custom", selectedTemplateName: "Custom",
+            selectedTemplateKind: .custom, selectedTemplatePrompt: "Prompt",
+            replacingTranscriptIfUnchanged: "Second words"
+        )
+        let updated = try #require(try store.meeting(id: id))
+        #expect(updated.formattedNotes == "New summary")
+        #expect(updated.title == "Renamed")
+        #expect(updated.selectedTemplateID == "custom")
+    }
+
     @Test("update meeting transcript and summary replaces empty transcription")
     func updateMeetingTranscriptAndSummary() throws {
         let store = try makeStore()
@@ -3524,6 +3564,30 @@ struct DictationStoreTests {
                 events: []
             )
         }
+    }
+
+    @Test("clearDictations rolls back trace and row clearing when the row update is refused")
+    func clearDictationsIsOneTransaction() throws {
+        let store = try makeStore()
+        let now = Date()
+        let dictationID = try store.insertDictation(text: "to keep", durationSeconds: 1.0, startedAt: now, endedAt: now)
+        try store.insertComputerUseTrace(
+            dictationID: dictationID,
+            finalStatus: "done",
+            finalMessage: "Kept trace",
+            events: [ComputerUseTraceEvent(kind: "finish", title: "Final output", body: "Kept trace")]
+        )
+        var db: OpaquePointer?
+        #expect(sqlite3_open(store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
+        defer { sqlite3_close(db) }
+        #expect(sqlite3_exec(db, "CREATE TRIGGER refuse_clear BEFORE UPDATE ON dictations BEGIN SELECT RAISE(FAIL,'disk full'); END", nil, nil, nil) == SQLITE_OK)
+        #expect(throws: (any Error).self) { try store.clearDictations() }
+        let kept = try #require(try store.dictation(id: dictationID))
+        #expect(kept.rawText == "to keep")
+        #expect(kept.computerUseTrace?.finalMessage == "Kept trace")
+        #expect(sqlite3_exec(db, "DROP TRIGGER refuse_clear", nil, nil, nil) == SQLITE_OK)
+        try store.clearDictations()
+        #expect(try store.dictation(id: dictationID) == nil)
     }
 
     @Test("clear meetings removes all records")
@@ -4073,29 +4137,85 @@ struct DictationStoreTests {
         #expect(folders.first(where: { $0.id == child })?.parentID == nil)
     }
 
-    @Test("moveFolder into own descendant is a no-op")
-    func moveFolderIntoDescendantNoOp() throws {
+    @Test("moveFolder refuses a folder inside its own branch")
+    func moveFolderIntoDescendantRefused() throws {
         let store = try makeStore()
 
         let parent = try store.createFolder(name: "Parent")
         let child = try store.createFolder(name: "Child", parentID: parent)
         let grandchild = try store.createFolder(name: "Grandchild", parentID: child)
 
-        try store.moveFolder(id: parent, toParent: grandchild)
+        do {
+            try store.moveFolder(id: parent, toParent: grandchild)
+            Issue.record("moving a folder into its own descendant should be refused")
+        } catch let error as FolderChangeError {
+            #expect(error == .cycle(folderID: parent, parentID: grandchild))
+        }
 
         let folders = try store.listFolders()
         #expect(folders.first(where: { $0.id == parent })?.parentID == nil)
     }
 
-    @Test("moveFolder into itself is a no-op")
-    func moveFolderIntoSelfNoOp() throws {
+    @Test("moveFolder refuses moving a folder into itself")
+    func moveFolderIntoSelfRefused() throws {
         let store = try makeStore()
 
         let folder = try store.createFolder(name: "Self")
-        try store.moveFolder(id: folder, toParent: folder)
+        do {
+            try store.moveFolder(id: folder, toParent: folder)
+            Issue.record("moving a folder into itself should be refused")
+        } catch let error as FolderChangeError {
+            #expect(error == .cycle(folderID: folder, parentID: folder))
+        }
 
         let folders = try store.listFolders()
         #expect(folders.first(where: { $0.id == folder })?.parentID == nil)
+    }
+
+    @Test("moveFolder checks the cycle inside the same write transaction")
+    func moveFolderCycleCheckAndWriteShareOneTransaction() throws {
+        let store = try makeStore()
+        let x = try store.createFolder(name: "X")
+        let y = try store.createFolder(name: "Y")
+        var db: OpaquePointer?
+        #expect(sqlite3_open(store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
+        defer { sqlite3_close(db) }
+        #expect(sqlite3_busy_timeout(db, 5_000) == SQLITE_OK)
+        #expect(sqlite3_exec(db, "BEGIN IMMEDIATE", nil, nil, nil) == SQLITE_OK)
+        #expect(sqlite3_exec(db, "UPDATE meeting_folders SET parent_id = \(x) WHERE id = \(y)", nil, nil, nil) == SQLITE_OK)
+        let done = DispatchSemaphore(value: 0)
+        let outcome = MoveOutcomeBox()
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                try store.moveFolder(id: x, toParent: y)
+            } catch {
+                outcome.error = error
+            }
+            done.signal()
+        }
+        Thread.sleep(forTimeInterval: 0.2)
+        #expect(sqlite3_exec(db, "COMMIT", nil, nil, nil) == SQLITE_OK)
+        #expect(done.wait(timeout: .now() + 10) == .success)
+        #expect((outcome.error as? FolderChangeError) == .cycle(folderID: x, parentID: y))
+        let folders = try store.listFolders()
+        #expect(folders.first(where: { $0.id == x })?.parentID == nil)
+        #expect(folders.first(where: { $0.id == y })?.parentID == x)
+    }
+
+    @Test("moveFolder keeps allowing a sibling with the same name beside another")
+    func moveFolderAllowsSameNamedSibling() throws {
+        let store = try makeStore()
+        let clients = try store.createFolder(name: "Clients")
+        let archive = try store.createFolder(name: "Archive")
+        let archiveNotes = try store.createFolder(name: "Notes", parentID: archive)
+        _ = try store.createFolder(name: "Notes", parentID: clients)
+
+        try store.moveFolder(id: archiveNotes, toParent: clients)
+
+        let folders = try store.listFolders()
+        let notes = folders.filter { $0.parentID == clients && $0.name == "Notes" }
+        #expect(notes.count == 2)
+        #expect(notes.map(\.id).contains(archiveNotes))
     }
 
     @Test("delete folder reparents children to grandparent")
@@ -4746,6 +4866,31 @@ struct DictationStoreTests {
         #expect(throws: DictationStoreError.self) {
             try store.deleteDictation(id: 99_999)
         }
+    }
+
+    @Test("deleteDictation rolls back its trace delete when the row update is refused")
+    func deleteDictationIsOneTransaction() throws {
+        let store = try makeStore()
+        let now = Date()
+        let dictationID = try store.insertDictation(
+            text: "switch to Chrome", durationSeconds: 1.0, source: "cua", startedAt: now, endedAt: now)
+        try store.insertComputerUseTrace(
+            dictationID: dictationID,
+            finalStatus: "done",
+            finalMessage: "Kept trace",
+            events: [ComputerUseTraceEvent(kind: "finish", title: "Final output", body: "Kept trace")]
+        )
+        var db: OpaquePointer?
+        #expect(sqlite3_open(store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
+        defer { sqlite3_close(db) }
+        #expect(sqlite3_exec(db, "CREATE TRIGGER refuse_delete BEFORE UPDATE ON dictations BEGIN SELECT RAISE(FAIL,'busy'); END", nil, nil, nil) == SQLITE_OK)
+        #expect(throws: (any Error).self) { try store.deleteDictation(id: dictationID) }
+        let kept = try #require(try store.dictation(id: dictationID))
+        #expect(kept.rawText == "switch to Chrome")
+        #expect(kept.computerUseTrace?.finalMessage == "Kept trace")
+        #expect(sqlite3_exec(db, "DROP TRIGGER refuse_delete", nil, nil, nil) == SQLITE_OK)
+        try store.deleteDictation(id: dictationID)
+        #expect(try store.dictation(id: dictationID) == nil)
     }
 
     @Test("searchDictations returns empty for non-matching query")

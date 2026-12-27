@@ -131,9 +131,11 @@ enum TranscriberCalendarHeatmapLogic {
     }
 
     /// The day number stays readable while another day is chosen: the step behind it fades, and the
-    /// number takes the secondary ink that reads on a faded step.
+    /// number takes an ink that reads on its faded step. The peak step stays the brightest
+    /// ground even faded, so its number takes the primary ink.
     static func ink(level: Int, isDimmed: Bool) -> Color {
-        isDimmed ? TranscriberTheme.textSecondary : ink(level: level)
+        guard isDimmed else { return ink(level: level) }
+        return level >= 4 ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary
     }
 
     /// The in-surface tooltip line for a day, such as "9 Dec · 1,320 words".

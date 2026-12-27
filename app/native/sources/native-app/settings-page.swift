@@ -903,6 +903,7 @@ struct SettingsPageView: View {
             // A shortcut that is being recorded takes every key and keeps its setup.
             askEnabled: !(sectionCapturesKeys || records),
             onActions: { panel.toggle() },
+            actionsOpen: panel.isOpen,
             onClose: records ? { section?.perform(.cancel) } : nil,
             closeLabel: SettingsCopy.Common.cancel,
             actionsShortcut: sectionCapturesKeys || records ? nil : MeetingsBottomEdge.actionsShortcut,

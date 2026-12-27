@@ -2,11 +2,19 @@
 // MODULE: App Fonts
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+//
+// Section Index:
+// 1. INTER FACES
+// ───────────────────────────────────────────────────────────────
+
 import AppKit
 import CoreText
 import Foundation
 import TranscriberCore
 
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 1. INTER FACES - Bundled Inter faces, weights and the font cache
+// ═══════════════════════════════════════════════════════════════
 /// Process-local, offline typography shared by SwiftUI, AppKit and text measurement.
 /// Swift's static initialization registers the resources exactly once, including in tests/CLI.
 enum AppFonts {

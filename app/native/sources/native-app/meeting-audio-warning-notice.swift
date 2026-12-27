@@ -56,8 +56,8 @@ struct MeetingAudioWarningNotice: View {
     var body: some View {
         if let message = MeetingAudioWarningRules.message(appState.activeMeetingAudioWarning, meetingID: meetingID) {
             TranscriberNotice(style: .warning, message: message)
-                // The recording bar's edges, which the notice stands under.
-                .transcriberPageGutter()
+                // The recording title's column, which the notice stands under.
+                .transcriberLiveNoticeColumn()
                 .padding(.top, isShort ? TranscriberTheme.spacing4 : TranscriberTheme.spacing8)
                 .padding(.bottom, isShort ? 0 : TranscriberTheme.spacing8)
         }

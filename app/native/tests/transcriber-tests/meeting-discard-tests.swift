@@ -177,6 +177,19 @@ struct MeetingConfirmationCardTests {
             == .discardLive(.keepManualNotes))
     }
 
+    @Test("The Stop glyph takes the recording coral, discard the destructive ink and processing the secondary ink")
+    func glyphTints() throws {
+        let warning = StopRecordingWarning(meetingTitle: "Fixture standup")
+        let stop = try content(TranscriberController.stopRecordingAlert(for: warning))
+        #expect(stop.glyphTint == TranscriberTheme.recording)
+        for kind in [MeetingDiscardSheet.Kind.live, .processing] {
+            let sheet = MeetingDiscardSheet(kind: kind, meetingTitle: "Fixture standup", hasWrittenNotes: false)
+            let card = try content(TranscriberController.discardAlert(for: sheet).alert)
+            #expect(card.glyphTint == (kind == .live
+                ? TranscriberTheme.destructiveText : TranscriberTheme.textSecondary))
+        }
+    }
+
     @Test("The live and processing discard cards offer the sheet's choices in its order")
     func discardCards() throws {
         for kind in [MeetingDiscardSheet.Kind.live, .processing] {

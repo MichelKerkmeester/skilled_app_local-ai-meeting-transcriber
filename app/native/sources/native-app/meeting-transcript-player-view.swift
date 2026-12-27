@@ -40,6 +40,8 @@ struct MeetingTranscriptPlayerView: View {
     private let onRead: (String, Bool) -> Void
     private let audioHold: () -> MeetingAudioHold?
     private let wordsColumn: CGFloat
+    private let laneRowLimit: Int
+    private let onLaneChrome: (CGFloat) -> Void
 
     @StateObject private var ownPlayback = MeetingPlaybackModel()
 
@@ -52,7 +54,11 @@ struct MeetingTranscriptPlayerView: View {
          preferences: MeetingPlaybackPreferences = MeetingPlaybackPreferences(),
          onRead: @escaping (String, Bool) -> Void = { _, _ in },
          audioHold: @escaping () -> MeetingAudioHold? = { nil },
-         wordsColumn: CGFloat = MeetingTranscriptPlayerMetrics.wordsColumn) {
+         wordsColumn: CGFloat = MeetingTranscriptPlayerMetrics.wordsColumn,
+         laneRowLimit: Int = MeetingSpeakerLaneMetrics.visibleRows,
+         onLaneChrome: @escaping (CGFloat) -> Void = { _ in }) {
+        self.laneRowLimit = laneRowLimit
+        self.onLaneChrome = onLaneChrome
         self.recordingPath = recordingPath
         self.sharedPlayback = playback
         self.lanes = lanes
@@ -74,7 +80,7 @@ struct MeetingTranscriptPlayerView: View {
             lanes: lanes, talkTimes: talkTimes, onlySpeakerLabel: onlySpeakerLabel,
             laneName: laneName, onPickSpeaker: onPickSpeaker, isMissing: isMissing,
             isActive: isActive, preferences: preferences, onRead: onRead, audioHold: audioHold,
-            wordsColumn: wordsColumn)
+            wordsColumn: wordsColumn, laneRowLimit: laneRowLimit, onLaneChrome: onLaneChrome)
     }
 }
 
@@ -92,7 +98,10 @@ private struct MeetingTranscriptPlayerContent: View {
     let onRead: (String, Bool) -> Void
     let audioHold: () -> MeetingAudioHold?
     let wordsColumn: CGFloat
+    let laneRowLimit: Int
+    let onLaneChrome: (CGFloat) -> Void
 
+    @State private var controlsHeight: CGFloat = 0
     @Environment(\.meetingPlayerRenderPreview) private var pinned: MeetingPlayerRenderPreview?
     @StateObject private var laneChoice = MeetingPlayerChoice()
     @StateObject private var silenceChoice = MeetingPlayerChoice()
@@ -134,20 +143,33 @@ private struct MeetingTranscriptPlayerContent: View {
         waveform?.duration ?? playback.duration
     }
 
+    private var showsLanes: Bool { lanesShown && !isUnavailable && !lanes.isEmpty }
+    /// At twice the zoom the open lanes leave the words little room, so the player closes up.
+    private var isTight: Bool { showsLanes && TranscriberTheme.zoom.factor >= MeetingPageLayout.tightZoomFactor }
+    private var partGap: CGFloat { isTight ? TranscriberTheme.spacing4 : TranscriberTheme.spacing8 }
+    private var edgePadding: CGFloat { isTight ? TranscriberTheme.spacing4 : TranscriberTheme.spacing12 }
+    /// What the player takes besides its lanes, zero while no lanes stand.
+    private var laneChrome: CGFloat {
+        showsLanes && controlsHeight > 0 ? controlsHeight + partGap + 2 * edgePadding : 0
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+        VStack(alignment: .leading, spacing: partGap) {
             controls
-            if lanesShown, !isUnavailable, !lanes.isEmpty {
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { controlsHeight = $0 }
+            if showsLanes {
                 MeetingSpeakerLanesView(
                     lanes: visibleLanes, duration: shownDuration, currentTime: shownCurrentTime,
                     talkTimes: talkTimes, onlySpeakerLabel: onlySpeakerLabel,
                     displayName: laneName,
                     onSeek: { playback.seek(toTime: $0) },
                     onPickSpeaker: onPickSpeaker,
-                    wordsColumn: wordsColumn)
+                    wordsColumn: wordsColumn,
+                    rowLimit: laneRowLimit)
             }
         }
-        .padding(.vertical, TranscriberTheme.spacing12)
+        .onChange(of: laneChrome, initial: true) { _, height in onLaneChrome(height) }
+        .padding(.vertical, edgePadding)
         .background(TranscriberTheme.backgroundBase)
         .overlay(alignment: .top) {
             Rectangle()
@@ -248,7 +270,7 @@ private struct MeetingTranscriptPlayerContent: View {
     /// Under the width of one line the choices take a second line under the wave, so no
     /// control is cut and the wave keeps its width.
     private var wrappedControls: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+        VStack(alignment: .leading, spacing: partGap) {
             HStack(spacing: TranscriberTheme.spacing8) {
                 transport
                 currentTimeText

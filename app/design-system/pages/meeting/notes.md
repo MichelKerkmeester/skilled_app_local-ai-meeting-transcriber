@@ -22,6 +22,11 @@ This guide explains how the notes of one meeting are edited, copied and regenera
 - The Mark this moment action adds the current time on a line below the notes.
 - Undo and Redo stand in the notes toolbar while the editor is open.
 
+### Dragging and empty notes
+
+- The lifted card of a drag stays whole inside the pane, also at its foot.
+- The hint of an empty note stands where typed words start and wraps inside the column.
+
 ### Saving
 
 - Edits save after a short pause and when the view leaves or the app quits.

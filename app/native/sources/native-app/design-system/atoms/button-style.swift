@@ -351,7 +351,8 @@ struct TranscriberButtonChrome: View {
                     .allowsHitTesting(false)
                 }
             }
-            .transcriberFocusRing(face, isFocused: showsFocus && !suppressesFocusRing)
+            // A suppressed ring stays off in every state, so a group ring never crosses a segment ring.
+            .transcriberFocusRing(face, isFocused: showsFocus, isSuppressed: suppressesFocusRing)
             .modifier(TranscriberPressCompression(isPressed: compresses && state == .pressed))
             // Outside the scale effect: the full unscaled shape stays clickable while pressed.
             .contentShape(TranscriberButtonHitShape(face: face, outset: m.rem(hitOutset),

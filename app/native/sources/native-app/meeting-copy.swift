@@ -6,6 +6,18 @@ import Foundation
 
 /// The words the meeting pages say, grouped by the part that speaks them.
 enum MeetingCopy {
+    /// One line for the floating recorder and the notch panel, which have no room for a whole warning.
+    enum ShortWarning {
+        static let lowDiskSpace = "Disk almost full"
+        static let recordingStopped = "Audio recording stopped"
+        static let recordingFull = "Audio recording is full"
+        static let callAudioLost = "Call audio is lost"
+        static let microphoneMissing = "No microphone audio"
+        static let microphoneSilent = "Microphone is silent"
+        static let callAudioSilent = "No call audio heard"
+        static let callAudioUnavailable = "Call audio not recorded"
+    }
+
     /// The words of a meeting that is starting, failing to start or missing its call side.
     enum Start {
         static let startingTitle = "Starting"
@@ -196,6 +208,10 @@ enum MeetingCopy {
             fallback == .off
                 ? "\(failed.label) stopped. The recording continues and text appears after each part."
                 : "Using \(fallback.label) instead of \(failed.label)"
+        }
+
+        static func finalModelFailed(_ failed: MeetingFinalModel) -> String {
+            "\(failed.label) could not load. The earlier model keeps writing."
         }
     }
 

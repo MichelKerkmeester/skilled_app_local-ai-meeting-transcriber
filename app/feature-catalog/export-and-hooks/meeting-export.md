@@ -25,6 +25,8 @@ The Export menu on a meeting writes its notes, transcript or full record to a Ma
 
 `MeetingExporter.export` builds the Markdown with `buildMarkdown` and opens a save panel named after the meeting. `suggestedFilename` keeps the alphanumeric parts of the title in lowercase and adds `-notes`, `-transcript` or nothing. For a note-only meeting or a Granola import the notes item exports the notes the meeting view displays, through `notesExportOverride`.
 
+A note-only meeting keeps its written notes in "Export full meeting as PDF" and "Export full meeting as Markdown" too. Automatic export includes those notes for a note-only meeting as well. A meeting with an AI summary keeps the existing export text, so newer My notes beside that summary are not added to the full export.
+
 ### Speaker names
 
 The meeting view passes the applied speaker names to the export. `buildMarkdown` runs the stored transcript through `SpeakerNameLayer.resolve`, so a label such as "Speaker 2" at the start of a line shows the applied name. A name that is empty or is only an address or a phone number is left out. The stored transcript keeps its numbered labels.
@@ -48,7 +50,7 @@ The header of the file holds the title, the date, the duration and the word coun
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-exporter.swift` | Handler | line 88: MeetingExporter builds the Markdown, resolves each transcript block through the applied speaker names, presents the save panel and writes the file |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2229: exportPage offers the current document and the full meeting as PDF and Markdown before the save panel opens |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2231: exportPage offers the current document and the full meeting as PDF and Markdown before the save panel opens |
 | `native/sources/native-app/meeting-export-branding.swift` | Shared | line 12: MeetingExportBranding adds the logo footer to Markdown and PDF output |
 
 ### Validation And Tests

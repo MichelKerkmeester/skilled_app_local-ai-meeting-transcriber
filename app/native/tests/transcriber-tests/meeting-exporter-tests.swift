@@ -156,6 +156,28 @@ struct MeetingExporterTests {
         #expect(md.contains("[00:00:05] You: Hello everyone"))
     }
 
+    @Test("Full and notes exports carry a note-only meeting's written notes")
+    func noteOnlyExportCarriesWrittenNotes() {
+        let notes = "# Weekly Standup\nMy manual notes"
+        let meeting = makeMeeting(formattedNotes: "", status: .noteOnly, manualNotes: notes)
+        for content: MeetingExportContent in [.fullMeeting, .notes] {
+            let md = MeetingExporter.buildMarkdown(meeting: meeting, content: content)
+            #expect(md.contains(notes))
+            #expect(!md.contains("*No structured notes available.*"))
+            #expect(md.contains("## Raw Transcript") == (content == .fullMeeting))
+        }
+    }
+
+    @Test("Full meeting with an AI summary keeps its export and leaves newer My notes out")
+    func fullMeetingWithSummaryStaysAsItWas() {
+        let summary = "## Key Points\n\n- AI summary point"
+        let meeting = makeMeeting(formattedNotes: summary, status: .completed, manualNotes: "Newer typed My notes")
+        let md = MeetingExporter.buildMarkdown(meeting: meeting, content: .fullMeeting)
+        #expect(md.contains(summary))
+        #expect(!md.contains("Newer typed My notes"))
+        #expect(!md.contains("*No structured notes available.*"))
+    }
+
     @Test("Notes export falls back to transcript when no structured notes")
     func notesFallbackToTranscript() {
         let meeting = makeMeeting(formattedNotes: "## Raw Transcript\nRecovered from live transcript checkpoints after the meeting did not finalize normally.")

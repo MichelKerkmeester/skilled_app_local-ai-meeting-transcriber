@@ -79,6 +79,13 @@ Templates manages summary templates and edits their instructions and output layo
 - Show as text and Show as document keep the same text and caret.
 - The Example never calls a model and reads the draft alone.
 
+### Bar and layout document
+
+- With no custom template the bar New template stands filled in one column and in two.
+- Fixed words of the layout take the secondary ink, known placeholder chips the primary ink and broken ones the destructive ink.
+- Each written layout line carries its number on its own middle. A blank line takes a number only where a full line pitch fits on both sides, and the trailing blank takes none.
+- The Output layout heading fades with the first row of its editor where that row cannot fit whole under it.
+
 ### Save and files
 
 - Save refuses an empty name or a template with no Instructions and no layout.

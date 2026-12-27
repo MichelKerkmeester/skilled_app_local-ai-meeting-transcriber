@@ -17,7 +17,7 @@ struct SizeLadderTests {
         #expect(TranscriberControlSize.allCases.map(\.height) == [22, 28, 36])
         #expect(TranscriberRowHeight.allCases.map(\.height) == [28, 32, 36, 44])
         #expect(TranscriberAvatarSize.allCases.map(\.side) == [18, 22, 24, 36])
-        #expect(TranscriberAvatarSize.allCases.map(\.initialsSize) == [8, 9, 9, 12])
+        #expect(TranscriberAvatarSize.allCases.map(\.initialsSize) == [8, 11, 11, 12])
         let fixed = TranscriberMetrics.fixed
         #expect([fixed.glyphMicro, fixed.glyphSmall, fixed.glyphMedium, fixed.glyphLarge, fixed.glyphDisplay]
             == [10, 14, 16, 20, 32])

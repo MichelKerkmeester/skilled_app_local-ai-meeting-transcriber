@@ -100,7 +100,7 @@ struct TranscriberTokenCatalogTests {
         for name in DesignTokenExportTests.declaredNames(#"^\s*static (?:let|var) (\w+)"#, in: metricsBody) {
             require(.chart, name, declaredBy: "TranscriberChartMetrics")
         }
-        let marker = "// MARK: - 9. MOTION AND ARTWORK"
+        let marker = "// MARK: - 11. MOTION AND ARTWORK"
         let tailStart = try #require(theme.range(of: marker))
         for name in DesignTokenExportTests.declaredNames(#"^\s*static let (\w+)(?:: TimeInterval)? = "#, in: String(theme[tailStart.lowerBound...])) {
             requireAny(name, declaredBy: "TranscriberTheme")
@@ -321,12 +321,10 @@ struct TranscriberTokenCatalogTests {
 
     @Test("the old label names forward to their new names at the same value")
     func aliasesForwardAtTheSameValue() throws {
-        #expect(TranscriberTheme.listAsh == TranscriberTheme.textLabel)
         #expect(TranscriberTheme.textLabelHex == TranscriberPalette.ashHex)
         #expect(TranscriberTheme.listIron == TranscriberTheme.surfaceMark)
         #expect(TranscriberTheme.surfaceMarkHex == TranscriberPalette.ironHex)
         let theme = try Self.source("theme.swift")
-        #expect(theme.contains(#"deprecated, renamed: "textLabel""#))
         #expect(theme.contains(#"deprecated, renamed: "surfaceMark""#))
     }
 

@@ -429,6 +429,81 @@ struct PersonDetailsMergeRemovalTests {
         #expect(merged.jobTitle == "Product lead")
     }
 
+    @Test("A merge moves a place and its time zone together, and undo takes both back")
+    func mergeMovesPlaceAndTimeZoneAsOnePair() throws {
+        let library = try DetailsLibrary()
+        let pair = try mergePair(library)
+        var source = PersonDetails()
+        source.location = "Berlin"
+        source.timeZoneIdentifier = "Europe/Berlin"
+        try library.store.savePersonDetails(personID: pair.source, details: source, today: library.now)
+
+        let preview = try library.store.personDetailsMergePreview(
+            targetID: pair.target, sourceID: pair.source, today: library.now)
+        #expect(preview.filledFields.map(\.label) == ["Location", "Time zone"])
+        #expect(preview.conflicts.isEmpty)
+
+        try library.store.mergeMeetingPeople(targetID: pair.target, sourceID: pair.source)
+        var merged = try library.store.personDetails(personID: pair.target)
+        #expect(merged.location == "Berlin")
+        #expect(merged.timeZoneIdentifier == "Europe/Berlin")
+
+        let mergeID = try #require(try library.store.meetingPeopleMergeHistory(limit: 1).first?.id)
+        try library.store.undoMeetingPeopleMerge(id: mergeID)
+        merged = try library.store.personDetails(personID: pair.target)
+        #expect(merged.location == nil)
+        #expect(merged.timeZoneIdentifier == nil)
+    }
+
+    @Test("A merge keeps its own place and time zone and names both conflicts in the preview")
+    func mergePlaceConflictNamesBothFields() throws {
+        let library = try DetailsLibrary()
+        let pair = try mergePair(library)
+        var target = PersonDetails()
+        target.location = "Munich"
+        target.timeZoneIdentifier = "Europe/Berlin"
+        try library.store.savePersonDetails(personID: pair.target, details: target, today: library.now)
+        var source = PersonDetails()
+        source.location = "Berlin"
+        source.timeZoneIdentifier = "Europe/Madrid"
+        try library.store.savePersonDetails(personID: pair.source, details: source, today: library.now)
+
+        let preview = try library.store.personDetailsMergePreview(
+            targetID: pair.target, sourceID: pair.source, today: library.now)
+        #expect(preview.filledFields.isEmpty)
+        #expect(preview.conflicts.map(\.field.label) == ["Location", "Time zone"])
+        #expect(preview.conflicts.map(\.keptValue) == ["Munich", "Europe/Berlin"])
+        #expect(preview.conflicts.map(\.notCarriedValue) == ["Berlin", "Europe/Madrid"])
+
+        try library.store.mergeMeetingPeople(targetID: pair.target, sourceID: pair.source)
+        let merged = try library.store.personDetails(personID: pair.target)
+        #expect(merged.location == "Munich")
+        #expect(merged.timeZoneIdentifier == "Europe/Berlin")
+    }
+
+    @Test("A merge with half a place copies neither half from the other person")
+    func mergeWithHalfPlaceCopiesNeither() throws {
+        let library = try DetailsLibrary()
+        let pair = try mergePair(library)
+        var target = PersonDetails()
+        target.timeZoneIdentifier = "Europe/Berlin"
+        try library.store.savePersonDetails(personID: pair.target, details: target, today: library.now)
+        var source = PersonDetails()
+        source.location = "Berlin"
+        source.timeZoneIdentifier = "Europe/Berlin"
+        try library.store.savePersonDetails(personID: pair.source, details: source, today: library.now)
+
+        let preview = try library.store.personDetailsMergePreview(
+            targetID: pair.target, sourceID: pair.source, today: library.now)
+        #expect(preview.filledFields.isEmpty)
+        #expect(preview.conflicts.isEmpty)
+
+        try library.store.mergeMeetingPeople(targetID: pair.target, sourceID: pair.source)
+        let merged = try library.store.personDetails(personID: pair.target)
+        #expect(merged.location == nil)
+        #expect(merged.timeZoneIdentifier == "Europe/Berlin")
+    }
+
     @Test("Undo leaves a filled value that was edited since the merge standing")
     func undoKeepsEditedValue() throws {
         let library = try DetailsLibrary()

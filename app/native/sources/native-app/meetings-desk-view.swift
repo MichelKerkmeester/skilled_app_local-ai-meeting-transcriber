@@ -85,6 +85,29 @@ struct MeetingsReadingItem: ViewModifier {
     }
 }
 
+/// The keyboard stop of a Desk row and a card. It lands on the row itself, so Tab reaches
+/// every row with full keyboard navigation on, the ring stands inside it, and a focused
+/// row selects its meeting. Hosts stand this modifier outside the equatable Desk shell, so
+/// the shell compares only what a row draws and a kept row builds no focus tree again.
+struct MeetingsReadingFocus: ViewModifier {
+    let row: FolderMeetingRow
+    let source: MeetingsReadingSource
+    let cornerRadius: CGFloat
+    @FocusState private var rowFocused: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .transcriberRowActivation(isSelected: source.markedID == row.id,
+                                      action: { source.open(row.id) })
+            .focused($rowFocused)
+            .transcriberFocusRing(RoundedRectangle(cornerRadius: cornerRadius),
+                                  isFocused: rowFocused, placement: .inside)
+            .onChange(of: rowFocused) { _, focused in
+                if focused { source.select(row.id) }
+            }
+    }
+}
+
 /// The marks of a meeting at the end of its row or card, without the time and length columns.
 struct MeetingsReadingMarks: View {
     let marks: [TranscriberListAccessory]
@@ -204,6 +227,8 @@ struct MeetingsDeskList: View {
                             .padding(.horizontal, -TranscriberTheme.spacing2)
                         ForEach(group.rows) { row in
                             deskRow(row, source: source).equatable().id(row.id)
+                                .modifier(MeetingsReadingFocus(row: row, source: source,
+                                                               cornerRadius: TranscriberTheme.cornerMedium))
                                 .onAppear { appeared.note(row.id) }
                                 .onDisappear { appeared.leave(row.id) }
                         }

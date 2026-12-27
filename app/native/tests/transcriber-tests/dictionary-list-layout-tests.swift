@@ -78,7 +78,7 @@ extension DictionaryBrowserTests {
     @Test("A search tints the same text in a word and its replacement that the filter matched")
     func searchHighlightFollowsTheFilter() {
         #expect(TranscriberSearchHighlightLogic.terms(in: "   ").isEmpty)
-        #expect(TranscriberSearchHighlightLogic.terms(in: " k ").isEmpty)
+        #expect(TranscriberSearchHighlightLogic.terms(in: " k ") == ["k"])
         var query = DictionaryQuery()
         query.search = " zoe "
         let word = CustomWord(word: "Zoë", replacement: "Zoey Park")

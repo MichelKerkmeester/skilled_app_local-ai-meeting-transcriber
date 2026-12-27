@@ -197,6 +197,28 @@ struct FolderSummaryTests {
         #expect(unfiled.newestMeetings.map(\.title) == ["One"])
     }
 
+    @Test("A kept summary follows a new time zone at the same minute")
+    @MainActor
+    func summaryFollowsTimeZone() {
+        let local = FolderMeetingRow(id: 1, title: "Local morning", startTime: "2026-12-17T01:30:00",
+                                     durationSeconds: 600, folderID: nil)
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        var west = Calendar(identifier: .gregorian)
+        west.timeZone = TimeZone(identifier: "America/Los_Angeles")!
+        let memory = FolderSummaryLogic.SummaryMemory()
+        let locale = Locale(identifier: "en_US_POSIX")
+        let first = memory.summaries(meetings: [local], folders: [], participants: [:],
+                                     now: FolderFixture.now, calendar: utc, locale: locale)
+        let utcStart = ISO8601DateFormatter().date(from: "2026-12-17T01:30:00Z")
+        #expect(first.library.newestDate == utcStart)
+        let second = memory.summaries(meetings: [local], folders: [], participants: [:],
+                                      now: FolderFixture.now, calendar: west, locale: locale)
+        let westStart = ISO8601DateFormatter().date(from: "2026-12-17T09:30:00Z")
+        #expect(second.library.newestDate == westStart)
+        #expect(first.library.newestDate != second.library.newestDate)
+    }
+
     @Test("All meetings has no folder id and is still not Unfiled, so its tile keeps a solid edge")
     func allMeetingsIsNotUnfiled() {
         let library = FolderSummaryLogic.librarySummary(meetings: [], now: FolderFixture.now)
@@ -812,6 +834,44 @@ struct PlaceMemoryTests {
         }
         #expect(memory.placesMade == 1)
         #expect(memory.sectionsMade == 1)
+    }
+
+    @Test("the date groups stay kept and renew with rows, sort, day, calendar or language")
+    func readingGroupsKeepAndRenew() {
+        let memory = FolderBrowserLogic.PlaceMemory()
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        let english = Locale(identifier: "en_US_POSIX")
+        let french = Locale(identifier: "fr_FR")
+        let rows = [
+            FolderMeetingRow(id: 1, title: "One", startTime: "2026-01-12T09:00:00Z", durationSeconds: 600, folderID: nil),
+            FolderMeetingRow(id: 2, title: "Two", startTime: "2026-02-10T09:00:00Z", durationSeconds: 600, folderID: nil),
+        ]
+        let now = ISO8601DateFormatter().date(from: "2026-03-15T12:00:00Z")!
+        func groups(_ rows: [FolderMeetingRow], sort: FolderSort, now: Date,
+                    calendar: Calendar, locale: Locale) -> [MeetingsReadingLayout.Group] {
+            memory.readingGroups(rows, by: .desk, sort: sort, now: now, calendar: calendar, locale: locale)
+        }
+        let first = groups(rows, sort: .default, now: now, calendar: utc, locale: english)
+        for _ in 0..<96 {
+            #expect(groups(rows, sort: .default, now: now, calendar: utc, locale: english) == first)
+        }
+        #expect(memory.readingGroupsMade == 1)
+        let extra = rows + [FolderMeetingRow(id: 3, title: "Three", startTime: "2026-02-11T09:00:00Z",
+                                             durationSeconds: 600, folderID: nil)]
+        _ = groups(extra, sort: .default, now: now, calendar: utc, locale: english)
+        #expect(memory.readingGroupsMade == 2)
+        _ = groups(rows, sort: FolderSort(key: .lastMeeting, ascending: true), now: now, calendar: utc, locale: english)
+        #expect(memory.readingGroupsMade == 3)
+        _ = groups(rows, sort: .default, now: now.addingTimeInterval(86_400 * 40), calendar: utc, locale: english)
+        #expect(memory.readingGroupsMade == 4)
+        var pacific = Calendar(identifier: .gregorian)
+        pacific.timeZone = TimeZone(identifier: "America/Los_Angeles")!
+        _ = groups(rows, sort: .default, now: now, calendar: pacific, locale: english)
+        #expect(memory.readingGroupsMade == 5)
+        let translated = groups(rows, sort: .default, now: now, calendar: utc, locale: french)
+        #expect(memory.readingGroupsMade == 6)
+        #expect(translated.map(\.title) != first.map(\.title))
     }
 
     @Test("a changed meeting, search, person, date filter, place or minute works it out again")

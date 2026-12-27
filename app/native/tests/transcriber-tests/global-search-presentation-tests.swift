@@ -41,6 +41,35 @@ struct GlobalSearchPresentationTests {
         #expect(model.results.count == 101 && !model.hasMore)
         #expect(Set(model.results.map(\.id)).count == 101)
     }
+    @Test("A live refresh keeps the pages already loaded and the chosen row")
+    @MainActor func refreshKeepsLoadedPages() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("people-refresh-\(UUID())")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let url = root.appendingPathComponent("transcriber.db")
+        let store = DictationStore(databaseURL: url)
+        try store.migrateIfNeeded()
+        let person = MeetingParticipantDraft(participantIdentifier: "contact:alice", displayName: "Alice")
+        for n in 0..<150 {
+            let date = Date().addingTimeInterval(Double(-n - 10))
+            let id = try store.insertMeeting(title: "Meeting", calendarEventID: nil, startTime: date,
+                endTime: date, rawTranscript: "", formattedNotes: "", micAudioPath: nil, systemAudioPath: nil)
+            try store.attachMeetingParticipant(meetingID: id, participant: person)
+        }
+        let worker = GlobalSearchWorker(databaseURL: url)
+        let model = GlobalSearchPresentation()
+        let request = GlobalSearchRequest(person: person)
+        await model.refresh(request, using: worker, debounce: false)
+        await model.loadMore(request, using: worker)
+        #expect(model.results.count == 150)
+        let chosen = try #require(model.results.last)
+        model.selection = chosen.id
+        let changed = try #require(Int64(model.results[0].sourceID))
+        try store.updateMeetingTitle(id: changed, title: "Harbour review")
+        await model.refresh(request, using: worker, debounce: false)
+        #expect(model.results.count == 150 && !model.hasMore)
+        #expect(model.selection == chosen.id)
+    }
     @Test("Sort by matches shows the page once, in order, and counts never move a listed row")
     @MainActor func countsDoNotReorder() async {
         let rows = ["1", "2", "3"].map {

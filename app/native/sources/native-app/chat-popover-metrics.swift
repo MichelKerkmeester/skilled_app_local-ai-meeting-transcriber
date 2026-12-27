@@ -2,14 +2,25 @@
 // MODULE: Chat Popover Metrics
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+//
+// Section Index:
+// 1. IMPORTS           2. CHAT LAYOUT       3. CHAT METRICS
+// 4. KEYS              5. IDENTIFIERS       6. STREAMING
+// 7. FIND              8. RENDER
+// ───────────────────────────────────────────────────────────────
+
 // The shared numbers of the chat panel and the separate chat window. Every length is a
 // multiple of the zoom factor, so both surfaces stay in step with the rest of the app.
-// MARK: - 1. IMPORTS
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 1. IMPORTS - Foundation, SwiftUI and the core module
+// ═══════════════════════════════════════════════════════════════
 import Foundation
 import SwiftUI
 import TranscriberCore
 
-// MARK: - 2. CHAT LAYOUT TOKENS
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 2. CHAT LAYOUT - Chat window widths and header heights
+// ═══════════════════════════════════════════════════════════════
 /// The chat window's layout lengths in unzoomed points. The window docks the inspector only when
 /// a 268 point history, the minimum reading column and a 300 point inspector fit side by side, so
 /// the conversation never shrinks below a readable measure. The two side columns themselves draw
@@ -26,7 +37,9 @@ enum TranscriberChatLayout {
     static let dockMinimumWidth: CGFloat = sidebarWidth + conversationMinimumWidth + inspectorWidth
 }
 
-// MARK: - 3. CHAT POPOVER METRICS
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 3. CHAT METRICS - Chat panel and window chrome sizes
+// ═══════════════════════════════════════════════════════════════
 /// The chrome of the chat panel and the chat window: one 44 point header, one 44 point
 /// composer row that grows to six lines, a right aligned question pill capped at 70 percent
 /// of the width and one remembered window frame.
@@ -63,7 +76,7 @@ struct ChatPopoverMetrics: Equatable {
     /// A length in points at the current scale.
     func rem(_ points: CGFloat) -> CGFloat { points * scale }
 
-    // Header
+    // HEADER  ───────────────────────────────────────────────────
     var headerHeight: CGFloat { rem(44) }
     var headerHorizontalPadding: CGFloat { rem(TranscriberStep.space12) }
     var headerVerticalPadding: CGFloat { rem(TranscriberStep.space6) }
@@ -74,7 +87,7 @@ struct ChatPopoverMetrics: Equatable {
     var subtitleLineSize: CGFloat { TranscriberStep.text11 }
     var titleSpacing: CGFloat { rem(TranscriberStep.space2) }
 
-    // Messages
+    // MESSAGES  ─────────────────────────────────────────────────
     var messageSpacing: CGFloat { rem(28) }
     /// The gap between the parts of one exchange on the Chat page: divider, question and
     /// answer stand one ladder step of 12 points apart, so a whole exchange fits the window
@@ -91,7 +104,7 @@ struct ChatPopoverMetrics: Equatable {
     /// The band at the foot of a streaming answer that fades out, about its newest line.
     var streamingFadeHeight: CGFloat { rem(28) }
 
-    // Composer
+    // COMPOSER  ─────────────────────────────────────────────────
     var composerRowHeight: CGFloat { rem(44) }
     var composerEditorHeight: CGFloat { rem(34) }
     var composerEditorRowHeight: CGFloat { rem(36) }
@@ -136,7 +149,7 @@ struct ChatPopoverMetrics: Equatable {
         return (button, placeholder, caret, button)
     }
 
-    // Chat settings inspector
+    // CHAT SETTINGS INSPECTOR  ──────────────────────────────────
     /// Below this window width the inspector overlays the conversation instead of docking, so
     /// the conversation keeps a readable column at the 520 point minimum.
     static let inspectorDockMinimumWidth: CGFloat = TranscriberChatLayout.dockMinimumWidth
@@ -251,7 +264,7 @@ struct ChatPopoverMetrics: Equatable {
         floats || collapsed ? 0 : 1
     }
 
-    // Window
+    // WINDOW  ───────────────────────────────────────────────────
     var historySearchHeight: CGFloat { rem(TranscriberChatLayout.historySearchHeight) }
     var historyFooterHeight: CGFloat { rem(TranscriberChatLayout.historyFooterHeight) }
     /// The history column in a window of `window` drawn points: the shared side column, which is
@@ -365,7 +378,9 @@ struct ChatPopoverMetrics: Equatable {
     }
 }
 
-// MARK: - 4. CHAT POPOVER KEYS
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 4. KEYS - Environment keys of the chat popover
+// ═══════════════════════════════════════════════════════════════
 /// The shortcuts of the chat surfaces. Find belongs to no menu item; the collision test
 /// proves it against the live main menu.
 enum ChatPopoverKeys {
@@ -379,7 +394,9 @@ enum ChatPopoverKeys {
     static let surfaceKeys: Set<TranscriberShortcut> = [find, modelPicker, chatSettings]
 }
 
-// MARK: - 5. CHAT POPOVER IDENTIFIERS
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 5. IDENTIFIERS - Identifiers of the chat pages and parts
+// ═══════════════════════════════════════════════════════════════
 /// The accessibility identifiers the chat surfaces keep, unchanged from the retired page.
 enum ChatPopoverIdentifiers {
     static let historyTasks = "chat.historyTasks"
@@ -398,7 +415,9 @@ enum ChatPopoverIdentifiers {
     static let kept = [historyTasks, skillSuggestions, search, scope, attachFiles, mentionSuggestions, send]
 }
 
-// MARK: - 6. CHAT POPOVER STREAMING
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 6. STREAMING - Streaming answers and their states
+// ═══════════════════════════════════════════════════════════════
 /// Pure rules of the streaming state, so the fade and the waiting copy are testable without a view.
 enum ChatPopoverStreaming {
     /// The leading fade runs only on a live stream and is removed when Reduce Motion is on.
@@ -412,7 +431,9 @@ enum ChatPopoverStreaming {
     }
 }
 
-// MARK: - 6b. CHAT NOTICE REPAIR
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 6.1. CHAT NOTICE - Notice repair in a streamed answer
+// ═══════════════════════════════════════════════════════════════
 /// The one step that repairs what the notice over the composer reports, so an error never only
 /// says what is wrong. Nil leaves the notice with its close button.
 enum ChatNoticeRepair: Equatable {
@@ -433,7 +454,9 @@ enum ChatNoticeRepair: Equatable {
     }
 }
 
-// MARK: - 6c. CHAT QUESTION GRID
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 6.2. CHAT QUESTION GRID - Question grid answers
+// ═══════════════════════════════════════════════════════════════
 /// The prepared questions of a new chat in equal widths: one row of four only in a wide column,
 /// else two rows of two, else one column. Every row is centred, so the grid shares the title's
 /// centre.
@@ -535,7 +558,9 @@ struct ChatTwoColumnLayout: Layout {
     }
 }
 
-// MARK: - 7. CHAT POPOVER FIND
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 7. FIND - Find bars and their fields
+// ═══════════════════════════════════════════════════════════════
 /// Find in chat searches the open conversation's turns, questions and answers alike, keeps a turn
 /// only when it holds every word of the query, and names the turn a hit scrolls to.
 enum ChatPopoverFind {
@@ -555,7 +580,9 @@ enum ChatPopoverFind {
     }
 }
 
-// MARK: - 8. CHAT RENDER ENVIRONMENT
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 8. RENDER - Render state in the environment
+// ═══════════════════════════════════════════════════════════════
 /// Whether the screenshot reference draws the floating panel opened on its conversation, so the
 /// expanded header, pill and answer have a picture. The app never sets it.
 private struct ChatPanelRenderExpandedKey: EnvironmentKey {
@@ -590,7 +617,9 @@ extension EnvironmentValues {
     }
 }
 
-// MARK: - 8b. CHAT PAGE PREVIEW
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 8.1. CHAT PAGE PREVIEW - Page preview states
+// ═══════════════════════════════════════════════════════════════
 /// Whether the screenshot reference draws the Chat page with invented turns, steps and meeting
 /// choices instead of the coordinator's own. The app never sets these.
 private struct ChatPagePreviewTurnsKey: EnvironmentKey {

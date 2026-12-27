@@ -25,7 +25,7 @@ The header holds `MarqueeTitleTextField` in both the wide and the compact layout
 
 Each change caches the text and schedules the save, so typing does not write on every key. Pressing Return saves at once. The "Stop" recording button saves a pending title before it stops the recording.
 
-A title wider than its column scrolls while the pointer rests on it. Reduce Motion keeps the title still. `updateMeetingTitle` writes the new name to the meeting and schedules a sync after the local change.
+A title wider than its column scrolls while the pointer rests on it. Reduce Motion keeps the title still. `updateMeetingTitle` writes the new name to the meeting and schedules a sync after the local change. The "Rename meeting" dialog of the Meetings list and the Folders page says "Renamed to" the title only when the store took it, and "Not saved" when it did not. A delete the app refuses shows its error and no "Deleted" line.
 
 ---
 
@@ -35,8 +35,8 @@ A title wider than its column scrolls while the pointer rests on it. Reduce Moti
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 5761: MarqueeTitleTextField shows and edits the title in the page header |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 5761: MarqueeTitleTextField shows and edits the title, in the header and in the compact header |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 5771: MarqueeTitleTextField shows and edits the title in the page header |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 5771: MarqueeTitleTextField shows and edits the title, in the header and in the compact header |
 | `native/sources/native-app/controller.swift` | Handler | `updateMeetingTitle` writes the new name while `cacheMeetingTitle` holds the pending text |
 
 ### Validation And Tests

@@ -21,6 +21,14 @@ enum MeetingMicHealthState: String, Codable, Equatable {
             return "Microphone audio is silent. This meeting transcript may miss your side. Check the microphone in System Settings."
         }
     }
+
+    var shortMessage: String? {
+        switch self {
+        case .healthy, .waitingForAudio: return nil
+        case .micCallbacksMissing: return MeetingCopy.ShortWarning.microphoneMissing
+        case .micAllZeroWhileSystemActive: return MeetingCopy.ShortWarning.microphoneSilent
+        }
+    }
 }
 
 struct MeetingMicHealthTransition: Codable, Equatable {

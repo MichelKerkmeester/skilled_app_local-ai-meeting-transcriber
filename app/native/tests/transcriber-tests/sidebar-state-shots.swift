@@ -81,7 +81,9 @@ enum SidebarStateShots {
         }
         + picture("23ac-sidebar-section-drag", "A section mid-drag: the pointer is in the lower half of Capture and the row-style mark stands below the whole section") { fixture in
             fixture.showFolderBrowser(.desk)
+            // The folded tree keeps Capture and the mark below it in the frame at 150 percent.
             fixture.sidebarRenderState = SidebarRenderState(
+                isTreeFolded: true,
                 sidebarOrder: savedOrder([.library, .capture, .app]),
                 sectionDrop: SidebarSectionDropRenderState(section: .capture, after: true)
             )

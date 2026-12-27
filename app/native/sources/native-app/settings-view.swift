@@ -4421,9 +4421,14 @@ struct PastableSecureField: NSViewRepresentable {
     var handle: SecureFieldHandle? = nil
     // A stored property, read when the parent builds this value, so Observation tracks the zoom there.
     var zoom: CGFloat = TranscriberTheme.zoom.factor
+    /// Hears the field editor begin and end, so the chrome around the field can draw
+    /// the shared focus ring. The native ring never draws beside it.
+    var onFocusChange: ((Bool) -> Void)? = nil
 
     func makeNSView(context: Context) -> EditableNSSecureTextField {
         let field = EditableNSSecureTextField()
+        field.focusRingType = .none
+        context.coordinator.onFocusChange = onFocusChange
         field.font = TranscriberTheme.nativeFont(size: TranscriberStep.text13, scale: zoom)
         field.setPlaceholder(placeholder)
         context.coordinator.appliedZoom = zoom
@@ -4448,6 +4453,7 @@ struct PastableSecureField: NSViewRepresentable {
         context.coordinator.onChange = onChange
         context.coordinator.onDraft = onDraft
         context.coordinator.onSubmit = onSubmit
+        context.coordinator.onFocusChange = onFocusChange
         handle?.field = nsView
         context.coordinator.synchronize(nsView, text: text)
     }
@@ -4461,7 +4467,7 @@ struct PastableSecureField: NSViewRepresentable {
 
     func makeCoordinator() -> PastableTextField.Coordinator {
         PastableTextField.Coordinator(text: text, commitsOnEndEditing: commitsOnEndEditing, showsFullValueOnHover: false,
-                                     onBeginEditing: nil, onChange: onChange)
+                                     onBeginEditing: nil, onChange: onChange, onFocusChange: onFocusChange)
     }
 
     static func dismantleNSView(_ nsView: EditableNSSecureTextField, coordinator: PastableTextField.Coordinator) {
@@ -4501,6 +4507,9 @@ struct PastableTextField: NSViewRepresentable {
     let onChange: (String) -> Void
     /// False where the host draws the field's box, so the two never stack.
     let drawsBezel: Bool
+    /// Hears the field editor begin and end, so the chrome around the field can draw
+    /// the shared focus ring. The native ring never draws beside it.
+    var onFocusChange: ((Bool) -> Void)?
     // A stored property, read when the parent builds this value, so Observation tracks the zoom there.
     var zoom: CGFloat = TranscriberTheme.zoom.factor
 
@@ -4511,7 +4520,8 @@ struct PastableTextField: NSViewRepresentable {
         commitsOnEndEditing: Bool = false,
         showsFullValueOnHover: Bool = false,
         onChange: @escaping (String) -> Void,
-        drawsBezel: Bool = true
+        drawsBezel: Bool = true,
+        onFocusChange: ((Bool) -> Void)? = nil
     ) {
         self.drawsBezel = drawsBezel
         self.text = text
@@ -4520,10 +4530,13 @@ struct PastableTextField: NSViewRepresentable {
         self.commitsOnEndEditing = commitsOnEndEditing
         self.showsFullValueOnHover = showsFullValueOnHover
         self.onChange = onChange
+        self.onFocusChange = onFocusChange
     }
 
     func makeNSView(context: Context) -> EditableNSTextField {
         let field = EditableNSTextField()
+        field.focusRingType = .none
+        context.coordinator.onFocusChange = onFocusChange
         field.font = TranscriberTheme.nativeFont(size: TranscriberStep.text13, scale: zoom)
         field.setPlaceholder(placeholder)
         context.coordinator.appliedZoom = zoom
@@ -4549,6 +4562,7 @@ struct PastableTextField: NSViewRepresentable {
         }
         context.coordinator.onBeginEditing = onBeginEditing
         context.coordinator.onChange = onChange
+        context.coordinator.onFocusChange = onFocusChange
         context.coordinator.synchronize(nsView, text: text)
     }
 
@@ -4561,7 +4575,7 @@ struct PastableTextField: NSViewRepresentable {
 
     func makeCoordinator() -> Coordinator {
         Coordinator(text: text, commitsOnEndEditing: commitsOnEndEditing, showsFullValueOnHover: showsFullValueOnHover,
-                    onBeginEditing: onBeginEditing, onChange: onChange)
+                    onBeginEditing: onBeginEditing, onChange: onChange, onFocusChange: onFocusChange)
     }
 
     static func dismantleNSView(_ nsView: EditableNSTextField, coordinator: Coordinator) {
@@ -4573,6 +4587,7 @@ struct PastableTextField: NSViewRepresentable {
 
     class Coordinator: NSObject, NSTextFieldDelegate {
         var onBeginEditing: (() -> Void)?
+        var onFocusChange: ((Bool) -> Void)?
         var onChange: (String) -> Void
         var onDraft: ((String) -> Void)?
         var onSubmit: (() -> Void)?
@@ -4587,16 +4602,19 @@ struct PastableTextField: NSViewRepresentable {
         private weak var editingField: NSTextField?
 
         init(text: String, commitsOnEndEditing: Bool, showsFullValueOnHover: Bool,
-             onBeginEditing: (() -> Void)?, onChange: @escaping (String) -> Void) {
+             onBeginEditing: (() -> Void)?, onChange: @escaping (String) -> Void,
+             onFocusChange: ((Bool) -> Void)? = nil) {
             self.configuredText = text
             self.commitsOnEndEditing = commitsOnEndEditing
             self.showsFullValueOnHover = showsFullValueOnHover
             self.onBeginEditing = onBeginEditing
             self.onChange = onChange
+            self.onFocusChange = onFocusChange
         }
 
         func controlTextDidBeginEditing(_ obj: Notification) {
             isEditing = true
+            onFocusChange?(true)
             editingStartText = configuredText
             if let field = obj.object as? NSTextField {
                 draftText = field.stringValue
@@ -4647,6 +4665,7 @@ struct PastableTextField: NSViewRepresentable {
         func finishEditing(_ field: NSTextField, deferCommit: Bool = false) {
             guard isEditing else { return }
             isEditing = false
+            onFocusChange?(false)
             NotificationCenter.default.removeObserver(self, name: NSWindow.willCloseNotification, object: nil)
             NotificationCenter.default.removeObserver(self, name: NSApplication.willTerminateNotification, object: nil)
             editingField = nil
@@ -4678,6 +4697,54 @@ struct PastableTextField: NSViewRepresentable {
             if field.stringValue != text { field.stringValue = text }
             if showsFullValueOnHover { field.toolTip = text.isEmpty ? nil : text }
         }
+    }
+}
+
+/// A pasted text field in the shared face, with its keyboard focus bridged from the
+/// field editor. SwiftUI focus and the editor's own begin and end both feed the one
+/// ring, so Tab, Shift-Tab and a click show it in the same place.
+private struct PastableTextFieldFocusChrome: View {
+    let field: PastableTextField
+    @FocusState private var isFocused: Bool
+    @State private var isEditing = false
+
+    var body: some View {
+        var field = field
+        field.onFocusChange = { isEditing = $0 }
+        return field
+            .focusable()
+            .focused($isFocused)
+            .settingsFieldChrome(isFocused: isFocused || isEditing)
+    }
+}
+
+/// A pasted secure field in the shared face, with the same bridged focus ring.
+private struct PastableSecureFieldFocusChrome: View {
+    let field: PastableSecureField
+    @FocusState private var isFocused: Bool
+    @State private var isEditing = false
+
+    var body: some View {
+        var field = field
+        field.onFocusChange = { isEditing = $0 }
+        return field
+            .focusable()
+            .focused($isFocused)
+            .settingsFieldChrome(isFocused: isFocused || isEditing)
+    }
+}
+
+extension PastableTextField {
+    /// The field in its shared face, ringed by the focus its editor reports.
+    func settingsFieldChrome() -> some View {
+        PastableTextFieldFocusChrome(field: self)
+    }
+}
+
+extension PastableSecureField {
+    /// The field in its shared face, ringed by the focus its editor reports.
+    func settingsFieldChrome() -> some View {
+        PastableSecureFieldFocusChrome(field: self)
     }
 }
 

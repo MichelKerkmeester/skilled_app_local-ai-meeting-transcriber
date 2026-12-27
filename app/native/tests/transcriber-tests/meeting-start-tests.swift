@@ -223,6 +223,33 @@ struct MeetingStartTests {
         #expect(track.count == start + 1_600)
     }
 
+    @Test("silence a tap gave before a slow microphone start does not shift the call file")
+    func tapZerosBeforeSlowMicrophoneAreTrimmed() async throws {
+        let clock = OSAllocatedUnfairLock(initialState: Int64(0))
+        let system = StartSystemAudio(.ready)
+        let capture = StartCapture(system: system, microphoneClock: { clock.withLock { $0 } })
+        system.access = .unknown
+        capture.producer.beforeStart = {
+            // Two seconds of tap zeros arrive before the microphone timeline begins.
+            system.hear([Int16](repeating: 0, count: 32_000))
+            clock.withLock { $0 += 32_000 }
+        }
+        try await capture.session.testingStartCapture()
+        for offset in stride(from: 0, to: 16_000, by: 8_000) {
+            try capture.producer.emit([Int](repeating: 4, count: 8_000), at: 32_000 + Int64(offset))
+        }
+        capture.producer.drainAcceptedAudio()
+        clock.withLock { $0 += 16_000 }
+        capture.session.testingPipelineBarrier()
+        system.hear([Int16](repeating: 900, count: 1_600))
+        capture.session.testingPipelineBarrier()
+        let urls = await capture.session.testingFinishCapture()
+        defer { StartCapture.remove(urls) }
+        let track = StartCapture.samples(try #require(capture.session.testingSystemTrack))
+        let firstSound = try #require(track.firstIndex { $0 != 0 })
+        #expect(abs(firstSound - 14_400) <= 4)
+    }
+
     @Test("a call side that joins by itself after the answer reaches the recording")
     func answeredAudioIsRecorded() async throws {
         let question = OSAllocatedUnfairLock(initialState: true)

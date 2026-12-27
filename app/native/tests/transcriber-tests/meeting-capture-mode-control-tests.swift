@@ -150,7 +150,7 @@ struct MeetingCaptureModeControlTests {
             ".transcriberFocusRing(RoundedRectangle(cornerRadius: trackRadius), isFocused: showsGroupFocusRing)"))
         let buttonSource = try String(contentsOf: designSystem
             .appendingPathComponent("atoms/button-style.swift"), encoding: .utf8)
-        #expect(buttonSource.contains("isFocused: showsFocus && !suppressesFocusRing"))
+        #expect(buttonSource.contains("isFocused: showsFocus, isSuppressed: suppressesFocusRing"))
     }
 
     @Test("an upcoming card shows its own choice, else the default against its link")

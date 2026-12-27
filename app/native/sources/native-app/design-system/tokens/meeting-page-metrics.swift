@@ -2,12 +2,22 @@
 // MODULE: Transcriber Meeting Page Metrics
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+//
+// Section Index:
+// 1. PAGE FRAME        2. HEADER            3. PLAYER CARD
+// 4. DOCUMENT FLOOR    5. TABS              6. NOTES SURFACE
+// 7. CONTEXT RAIL      8. TRANSCRIPT        9. RECORDING
+// 10. PROCESSING       11. LAYOUT CHOOSER   12. MOTION
+// ───────────────────────────────────────────────────────────────
+
 // The shared sizes of the meeting page and the components it places. Values are unzoomed points
 // and callers pass them through `rem()` so every length follows the window zoom.
 import SwiftUI
 
 struct MeetingPageMetrics {
-    // MARK: - Page frame
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 1. PAGE FRAME - Header, reading column and page heights
+    // ═══════════════════════════════════════════════════════════
 
     static let headerHeight: CGFloat = 80
     static let readingMaxWidth: CGFloat = 720
@@ -25,7 +35,9 @@ struct MeetingPageMetrics {
     static let pathBarHeight: CGFloat = 40
     static let actionBarHeight: CGFloat = 37
 
-    // MARK: - Header
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 2. HEADER - Meeting header sizes
+    // ═══════════════════════════════════════════════════════════
 
     static let headerTopPadding: CGFloat = 8
     static let headerBottomPadding: CGFloat = 16
@@ -63,7 +75,9 @@ struct MeetingPageMetrics {
     static let personCardAvatarFontSize: CGFloat = 12
     static let personCardNameSize: CGFloat = 15
 
-    // MARK: - Player card
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 3. PLAYER CARD - Recording player card sizes
+    // ═══════════════════════════════════════════════════════════
 
     static let playerCardCorner: CGFloat = 8
     static let playerCardPadding: CGFloat = 12
@@ -87,19 +101,25 @@ struct MeetingPageMetrics {
     /// Past the end of the title, before the scroll starts again.
     static let marqueeRunOut: CGFloat = 28
 
-    // MARK: - Document floor
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 4. DOCUMENT FLOOR - The floor under the document and its width
+    // ═══════════════════════════════════════════════════════════
 
     /// The least a finished page's document gets before the page scrolls as a whole: the find bar
     /// of the transcript or the first heading of the notes, and three lines under it.
     static let documentFloorHeight: CGFloat = 180
 
-    // MARK: - Tabs
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 5. TABS - Meeting tab sizes
+    // ═══════════════════════════════════════════════════════════
 
     static let tabRowHeight: CGFloat = 36
     static let tabRowGap: CGFloat = 20
     static let tabActionSize: CGFloat = 13
 
-    // MARK: - Notes reading surface
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 6. NOTES SURFACE - Notes reading surface sizes
+    // ═══════════════════════════════════════════════════════════
 
     static let notesContentPadding: CGFloat = 28
     static let notesNarrowPadding: CGFloat = 24
@@ -161,7 +181,9 @@ struct MeetingPageMetrics {
     static let timeLinkPaddingY: CGFloat = 3
     static let timeLinkPlainFontSize: CGFloat = 11
 
-    // MARK: - Context rail
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 7. CONTEXT RAIL - Right column widths
+    // ═══════════════════════════════════════════════════════════
 
     static let railPaddingHorizontal: CGFloat = 16
     static let railPaddingVertical: CGFloat = 12
@@ -203,7 +225,9 @@ struct MeetingPageMetrics {
     /// The least share of the whole meeting a talk bar draws, so a short turn still reads as a bar.
     static let detailsTalkBarMinimumFraction: CGFloat = 0.02
 
-    // MARK: - Transcript
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 8. TRANSCRIPT - Transcript speaker column and row sizes
+    // ═══════════════════════════════════════════════════════════
 
     static let transcriptFindBarHeight: CGFloat = 28
     /// Room for one row of names above the transcript on the shortest page.
@@ -242,7 +266,9 @@ struct MeetingPageMetrics {
     /// share its centre, and a wrapped second line hangs below it under the words.
     static let transcriptFirstLineHeight: CGFloat = 24
 
-    // MARK: - Recording
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 9. RECORDING - Recording bar and controls
+    // ═══════════════════════════════════════════════════════════
 
     static let recordingBarGap: CGFloat = 12
     static let recordingDotSize: CGFloat = 7
@@ -276,7 +302,9 @@ struct MeetingPageMetrics {
     static let liveRowGap: CGFloat = 6
     static let liveDotSize: CGFloat = 4
 
-    // MARK: - Processing
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 10. PROCESSING - Processing banner sizes
+    // ═══════════════════════════════════════════════════════════
 
     static let processingBannerCorner: CGFloat = 16
     static let processingBannerPaddingX: CGFloat = 24
@@ -292,7 +320,9 @@ struct MeetingPageMetrics {
     static let processingSpinnerSize: CGFloat = 20
     static let processingActionHeight: CGFloat = 28
 
-    // MARK: - Layout chooser and pane headers
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 11. LAYOUT CHOOSER - Layout chooser and pane header sizes
+    // ═══════════════════════════════════════════════════════════
 
     static let layoutSegmentWidth: CGFloat = 30
     static let layoutSegmentHeight: CGFloat = 20
@@ -304,7 +334,9 @@ struct MeetingPageMetrics {
     static let liveIndicatorSize: CGFloat = 12
     static let liveDotIndicatorSize: CGFloat = 7
 
-    // MARK: - Motion
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 12. MOTION - Meeting page motion durations
+    // ═══════════════════════════════════════════════════════════
 
     static let followScrollPlaceholder: CGFloat = 0
 }

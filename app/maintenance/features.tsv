@@ -22,6 +22,7 @@ agent-terminal	-	feature
 cli-speaker-assignment	-	feature
 cli-dictionary	-	feature
 cli-meeting-folders	-	feature
+cli-settings	-	feature
 main-window-zoom	-	feature
 two-channel-recording	-	feature
 automatic-full-pass	-	feature

@@ -113,6 +113,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 - It keeps Stop 12 points below the pill on a 40 by 36 target. Search and Start meeting share that target on the rail.
 - The rail follows the sidebar's groups in the same order, each under a 22 point rule that leaves with its first row.
 - Chat and Terminal sit in App. Only Settings is pinned.
+- The rail scrolls the selected row to its centre, Terminal included. The overlay opens its keyboard on the row of the page behind it, Terminal too.
 
 ### Audio warning
 
@@ -334,5 +335,5 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 - Use `DashboardSidebarCommand` for every place that shows or runs the sidebar toggle. Never write its key, glyphs or Show and Hide words a second time.
 - `DashboardSidebarPresentation` and `DashboardSidebarCommand` hold the model.
 - Use `.dragHandCursor(identifier:)` only on the folder grip and section headings. `FolderDragSession` and `SidebarDragSession` release the shared owner when their providers clear.
-- `SidebarRailLogic` holds the rail's scroll rules and centres the selected destination.
+- `SidebarRailLogic` holds the rail's scroll rules and centres the selected destination, Terminal included.
 - `SidebarCaptureLogic` holds the capture state rules and the Command-N ownership.

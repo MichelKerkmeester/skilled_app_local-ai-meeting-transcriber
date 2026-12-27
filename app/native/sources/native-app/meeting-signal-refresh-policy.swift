@@ -77,7 +77,7 @@ struct MeetingRecordingLifecycleSnapshot: Equatable {
         autoStopSource: MeetingAutoStopSource?,
         callEndGraceSeconds: TimeInterval = 3,
         callEndClassOverride: String = "",
-        callEndCountdownSeconds: Int = 10,
+        callEndCountdownSeconds: Int = 30,
         callEndSilenceThresholdSeconds: TimeInterval = 600,
         callEndMergeFloorSeconds: TimeInterval = 10,
         callEndSplitThresholdSeconds: TimeInterval = 60,

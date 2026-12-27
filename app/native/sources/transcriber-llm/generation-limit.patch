@@ -1,6 +1,6 @@
 --- a/Sources/LLM/LLM.swift
 +++ b/Sources/LLM/LLM.swift
-@@ -3,0 +4,9 @@
+@@ -3,0 +4,45 @@
 +
 +public enum CompletionStopReason: Sendable {
 +    case endOfSequence, tokenLimit, contextLimit, interrupted, inputRejected, busy
@@ -10,64 +10,152 @@
 +    public let text: String
 +    public let stopReason: CompletionStopReason
 +}
-@@ -5,0 +15 @@
 +
-@@ -70,0 +81,3 @@
++/// A stop request that another task can set while generation runs inside the actor.
++final class GenerationCancellation: @unchecked Sendable {
++    private let lock = NSLock()
++    private var stopped = false
++
++    func stop() {
++        lock.lock()
++        stopped = true
++        lock.unlock()
++    }
++
++    var isStopped: Bool {
++        lock.lock()
++        defer { lock.unlock() }
++        return stopped
++    }
++}
++
++final class ActiveGenerationCancellation: @unchecked Sendable {
++    private let lock = NSLock()
++    private var current: GenerationCancellation?
++
++    func install(_ cancellation: GenerationCancellation) {
++        lock.lock()
++        current = cancellation
++        lock.unlock()
++    }
++
++    func stopCurrent() {
++        lock.lock()
++        let cancellation = current
++        lock.unlock()
++        cancellation?.stop()
++    }
++}
+@@ -4,0 +50,27 @@
++/// Tracks one generation loop's budget, context room and cancellation state.
++struct LLMGenerationLoopState: Sendable {
++    let maxTokenCount: Int32
++    let generationBudget: Int
++    private(set) var generatedTokenCount = 0
++
++    init(maxTokenCount: Int32, maxNewTokens: Int?) {
++        self.maxTokenCount = maxTokenCount
++        self.generationBudget = maxNewTokens.map { max(0, $0) } ?? Int.max
++    }
++
++    func shouldContinue(predicting: Bool, currentTokenCount: Int32, cancellation: GenerationCancellation) -> Bool {
++        predicting && !cancellation.isStopped && currentTokenCount < maxTokenCount
++            && generatedTokenCount < generationBudget
++    }
++
++    mutating func recordGeneratedToken() {
++        generatedTokenCount += 1
++    }
++
++    func stopReason(currentTokenCount: Int32, cancelled: Bool) -> CompletionStopReason {
++        if cancelled { return .interrupted }
++        if generatedTokenCount >= generationBudget { return .tokenLimit }
++        return currentTokenCount >= maxTokenCount ? .contextLimit : .interrupted
++    }
++}
++
+@@ -5,0 +78 @@
++
+@@ -70,0 +144,3 @@
 +    private(set) var lastCompletionTokenCount = 0
 +    private(set) var lastCompletionStopReason: CompletionStopReason = .inputRejected
 +    private var predictionFailed = false
-@@ -252 +265,4 @@
+@@ -73,0 +150 @@
++    private nonisolated let activeGenerationStop = ActiveGenerationCancellation()
+@@ -252 +329,4 @@
 -        guard let sampler = sampler else { return endToken }
 +        guard let sampler = sampler else {
 +            predictionFailed = true
 +            return endToken
 +        }
-@@ -285,0 +302 @@
+@@ -285,0 +366 @@
 +            predictionFailed = true
-@@ -325,2 +342,2 @@
+@@ -293,2 +374,2 @@
+-    func stopGeneration() {
+-        shouldContinuePredicting = false
++    nonisolated func stopGeneration() {
++        activeGenerationStop.stopCurrent()
+@@ -325,2 +406,2 @@
 -    func generateResponseStream(from input: String, thinking: ThinkingMode = .none) -> AsyncStream<String> {
 -        generateResponseStreamWithThinking(from: input, thinking: thinking).response
 +    func generateResponseStream(from input: String, thinking: ThinkingMode = .none, maxNewTokens: Int? = nil) -> AsyncStream<String> {
 +        generateResponseStreamWithThinking(from: input, thinking: thinking, maxNewTokens: maxNewTokens).response
-@@ -333 +350 @@
+@@ -333 +414 @@
 -    func generateResponseStreamWithThinking(from input: String, thinking thinkingMode: ThinkingMode = .none) -> (thinking: AsyncStream<String>, response: AsyncStream<String>) {
 +    func generateResponseStreamWithThinking(from input: String, thinking thinkingMode: ThinkingMode = .none, maxNewTokens: Int? = nil) -> (thinking: AsyncStream<String>, response: AsyncStream<String>) {
-@@ -340,0 +358,3 @@
+@@ -338,0 +420,3 @@
++        let cancellation = GenerationCancellation()
++        activeGenerationStop.install(cancellation)
++        if Task.isCancelled { cancellation.stop() }
+@@ -340 +424,10 @@
+-        Task {
++        Task { [cancellation] in
 +            lastCompletionTokenCount = 0
 +            lastCompletionStopReason = .inputRejected
 +            predictionFailed = false
-@@ -405 +425,6 @@
++            if cancellation.isStopped {
++                lastCompletionStopReason = .interrupted
++                thinkingContinuation.finish()
++                responseContinuation.finish()
++                return
++            }
+@@ -405 +498,6 @@
 -            while shouldContinuePredicting && currentTokenCount < Int32(maxTokenCount) {
-+            var generatedTokenCount = 0
++            var loop = LLMGenerationLoopState(maxTokenCount: Int32(maxTokenCount), maxNewTokens: maxNewTokens)
 +            lastCompletionTokenCount = 0
-+            defer { lastCompletionTokenCount = generatedTokenCount }
-+            let generationBudget = maxNewTokens.map { max(0, $0) } ?? Int.max
-+            while shouldContinuePredicting && currentTokenCount < Int32(maxTokenCount)
-+                && generatedTokenCount < generationBudget {
-@@ -407,0 +433 @@
-+                generatedTokenCount += 1
-@@ -412,0 +439,6 @@
++            defer { lastCompletionTokenCount = loop.generatedTokenCount }
++            while loop.shouldContinue(predicting: shouldContinuePredicting,
++                                      currentTokenCount: currentTokenCount,
++                                      cancellation: cancellation) {
+@@ -407,0 +506 @@
++                loop.recordGeneratedToken()
+@@ -412,0 +512,6 @@
 +                    if predictionFailed {
 +                        lastCompletionStopReason = .interrupted
 +                        streamPendingText()
 +                        finishAllStreams()
 +                        return
 +                    }
-@@ -424,0 +457 @@
+@@ -424,0 +530 @@
 +                    lastCompletionStopReason = .endOfSequence
-@@ -441,0 +475,2 @@
-+            lastCompletionStopReason = generatedTokenCount >= generationBudget ? .tokenLimit
-+                : currentTokenCount >= Int32(maxTokenCount) ? .contextLimit : .interrupted
-@@ -1379 +1414 @@
+@@ -441,0 +548,4 @@
++            lastCompletionStopReason = loop.stopReason(
++                currentTokenCount: currentTokenCount,
++                cancelled: cancellation.isStopped
++            )
+@@ -1379 +1489 @@
 -                Task {
 +                initializationTask = Task {
-@@ -1571,0 +1607,2 @@
-+
+@@ -1565 +1675 @@
+-        Task { await core.stopGeneration() }
++        core.stopGeneration()
+@@ -1572,0 +1683,2 @@
 +    private var initializationTask: Task<Void, Never>?
-@@ -1573,0 +1611,2 @@
++
+@@ -1573,0 +1686,2 @@
 +        await initializationTask?.value
 +        initializationTask = nil
-@@ -1582,2 +1621,8 @@
+@@ -1582,2 +1696,8 @@
 -    public func getCompletion(from input: borrowing String) async -> String {
 -        guard isAvailable else { return "LLM is being used" }
 +    public func getCompletion(from input: borrowing String, maxNewTokens: Int? = nil) async -> String {
@@ -78,9 +166,30 @@
 +    public func getCompletionResult(from input: borrowing String, thinking: ThinkingMode = .none, maxNewTokens: Int? = nil) async -> CompletionResult {
 +
 +        guard isAvailable else { return CompletionResult(text: "LLM is being used", stopReason: .busy) }
-@@ -1590 +1635 @@
+@@ -1588,7 +1708,2 @@
+-        await resetContextIfHistoryIsEmpty()
+-        
 -        let response = await core.generateResponseStream(from: input)
-+        let response = await core.generateResponseStream(from: input, thinking: thinking, maxNewTokens: maxNewTokens)
-@@ -1597 +1642 @@
+-        var output = ""
+-        
+-        for await content in response {
+-            output += content
++        if Task.isCancelled {
++            return CompletionResult(text: "", stopReason: .interrupted)
+@@ -1595,0 +1711 @@
++        await resetContextIfHistoryIsEmpty()
+@@ -1597 +1713,13 @@
 -        return output
-+        return CompletionResult(text: output, stopReason: await core.lastCompletionStopReason)
++        let core = self.core
++        return await withTaskCancellationHandler(operation: {
++            let response = await core.generateResponseStream(from: input, thinking: thinking, maxNewTokens: maxNewTokens)
++            var output = ""
++            
++            for await content in response {
++                output += content
++            }
++            
++            return CompletionResult(text: output, stopReason: await core.lastCompletionStopReason)
++        }, onCancel: {
++            core.stopGeneration()
++        })

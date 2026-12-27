@@ -69,6 +69,24 @@ Every picture of the [People](../README.md) page, drawn from invented data.
 
 `12o-people-loading.png`
 
+## People leave
+
+![people leave](12p-people-leave.png)
+
+`12p-people-leave.png`
+
+## People note refused
+
+![people note refused](12q-people-note-refused.png)
+
+`12q-people-note-refused.png`
+
+## People cut
+
+![people cut](12r-people-cut.png)
+
+`12r-people-cut.png`
+
 ## People empty
 
 ![people empty](13-people-empty.png)

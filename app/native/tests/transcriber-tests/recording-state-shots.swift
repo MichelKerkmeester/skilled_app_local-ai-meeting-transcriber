@@ -14,6 +14,12 @@ enum RecordingStateShots {
 
     static func screens() -> [Shot] {
         [
+            Shot(name: "floating-transcript-states", state: "Floating live transcript running and paused, with its capture mode line and without one: the dot takes the recording colour, or amber while paused beside the amber word Paused", fitWidth: 800, view: { _ in
+                AnyView(VStack(spacing: 20) {
+                    HStack(spacing: 20) { floatingTranscript(mode: .call); floatingTranscript(mode: .call, isPaused: true) }
+                    HStack(spacing: 20) { floatingTranscript(mode: nil); floatingTranscript(mode: nil, isPaused: true) }
+                }.padding(20).background(TranscriberTheme.backgroundBase))
+            }, canvas: .actualSize),
             Shot(name: "07-meeting-recording-scrolled-back",
                  state: "The live transcript after the reader scrolled up in a long meeting: the newest lines stand below the pane and the header offers Resume following where Following live stands",
                  size: NSSize(width: 1_225, height: 790), prepare: { fixture in
@@ -98,6 +104,17 @@ enum RecordingStateShots {
         model.captureMode = MeetingCaptureModePresentation(mode: .call)
         model.timeline = { LiveTranscriptTimeline(meetingStart: start, recorded: recorded) }
         model.update(transcript: "", partialYou: "", partialOthers: "And the release note goes out")
+        return FloatingMeetingTranscriptPanelView(model: model, usesNotchBackground: false, onHoverChanged: { _ in },
+                                                  onOpenNotes: {}, onDismiss: {}, onTogglePause: {},
+                                                  onSetCaptureMode: { _ in })
+    }
+
+    private static func floatingTranscript(mode: MeetingCaptureMode?, isPaused: Bool = false) -> some View {
+        let model = FloatingMeetingTranscriptModel()
+        model.isPresented = true
+        model.isPaused = isPaused
+        model.captureMode = MeetingCaptureModePresentation(mode: mode)
+        model.update(transcript: "", partialYou: "", partialOthers: "")
         return FloatingMeetingTranscriptPanelView(model: model, usesNotchBackground: false, onHoverChanged: { _ in },
                                                   onOpenNotes: {}, onDismiss: {}, onTogglePause: {},
                                                   onSetCaptureMode: { _ in })

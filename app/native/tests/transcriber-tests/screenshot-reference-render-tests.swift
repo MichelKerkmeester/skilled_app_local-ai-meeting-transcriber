@@ -3513,6 +3513,25 @@ extension ScreenshotReferenceRenderTests.Shot {
 }
 
 // MARK: - 4. SCREENS
+/// The end offset of a flipped document. The document rests at the negative of its
+/// top inset, so a document that fits with both insets is never scrolled at all, and a
+/// taller one ends at its height plus the bottom inset less the clip, clamped no lower
+/// than the rest offset.
+enum ScreenCatalogEndScroll {
+    static func fits(documentHeight: CGFloat, topInset: CGFloat, bottomInset: CGFloat, clipHeight: CGFloat) -> Bool {
+        documentHeight + topInset + bottomInset <= clipHeight
+    }
+
+    static func cap(documentHeight: CGFloat, bottomInset: CGFloat, clipHeight: CGFloat) -> CGFloat {
+        documentHeight + bottomInset - clipHeight
+    }
+
+    static func clampedFlipped(originY: CGFloat, documentHeight: CGFloat, topInset: CGFloat,
+                               bottomInset: CGFloat, clipHeight: CGFloat) -> CGFloat {
+        min(max(originY, -topInset), cap(documentHeight: documentHeight, bottomInset: bottomInset, clipHeight: clipHeight))
+    }
+}
+
 @MainActor
 enum ScreenCatalog {
     static let window = NSSize(width: 1225, height: 800)
@@ -3541,6 +3560,37 @@ enum ScreenCatalog {
             fixture.peopleDetailsChangedWord = detailsChangedWord
         }
         shot.usesOwnFixture = true
+        return shot
+    }
+
+    /// One People picture on the drawing's month, with what `prepare` puts in the panel.
+    private static func peopleWords(_ name: String, _ state: String, size: NSSize = window,
+                                    zoom: TranscriberZoomStep? = nil,
+                                    prepare: @escaping (Fixture, [String: String]) -> Void = { _, _ in }) -> ScreenshotReferenceRenderTests.Shot {
+        var shot = page(name, state, size: size, zoom: zoom) { fixture in
+            let ids = fixture.seedPeopleShot(.month, quiet: false, detailsVariant: .drawing)
+            fixture.show(.people)
+            prepare(fixture, ids)
+        }
+        shot.usesOwnFixture = true
+        return shot
+    }
+
+    /// The question is set once the page stands, because a page that goes away withdraws it.
+    private static func peopleLeaveQuestion() -> ScreenshotReferenceRenderTests.Shot {
+        var other: String?
+        var shot = peopleWords("people-leave-question", "Jordan's changed details with the question asked before another person opens") { fixture, ids in
+            guard let jordan = ids["Jordan"] else { return }
+            var typed = PersonDetailsDraft()
+            typed.jobTitle = "Survey lead"
+            fixture.appState.peopleDrafts.details = typed
+            fixture.appState.peopleDrafts.detailsInitial = PersonDetailsDraft()
+            fixture.appState.peopleDrafts.detailsPersonID = jordan
+            other = ids.keys.sorted().first { $0 != "Jordan" }.flatMap { ids[$0] }
+        }
+        shot.afterLayout = { fixture, _ in
+            fixture.appState.peopleDrafts.pending = PeopleLeaveTarget(personID: other, selection: nil)
+        }
         return shot
     }
 
@@ -3821,7 +3871,9 @@ enum ScreenCatalog {
     /// pass can still leave the clip past the last real row. Each scroll therefore scrolls to
     /// max(0, document + room under it - clip), lays out, reads the height again and clamps once more, and
     /// repeats until the offset and the height stand still, so the clip never starts below the
-    /// last realized row and never rests past the end or below 0.
+    /// last realized row and never rests past the end or below 0. A flipped document rests at
+    /// the negative of its top inset, so a fitting one is left there and a taller one clamps
+    /// between that rest offset and its end.
     fileprivate static func scrollToEnd(_ window: NSWindow) {
         guard let content = window.contentView else { return }
         for _ in 0..<20 {
@@ -3832,24 +3884,48 @@ enum ScreenCatalog {
                 var lastOffset: CGFloat?
                 var lastHeight: CGFloat?
                 for _ in 0..<20 {
-                    let cap = max(0, document.frame.height + scroll.contentInsets.bottom - clip.bounds.height)
-                    let target = document.isFlipped ? cap : 0
-                    if clip.bounds.origin.y != target {
-                        clip.scroll(to: NSPoint(x: clip.bounds.origin.x, y: target))
-                        scroll.reflectScrolledClipView(clip)
-                        moved = true
-                    }
-                    content.layoutSubtreeIfNeeded()
-                    // Read the height again after the layout pass and clamp once more, so a
-                    // stack that realized shorter than it estimated cannot leave the clip past
-                    // its last row.
-                    let realized = max(0, document.frame.height + scroll.contentInsets.bottom - clip.bounds.height)
-                    let y = min(max(clip.bounds.origin.y, 0), realized)
-                    if y != clip.bounds.origin.y {
-                        clip.scroll(to: NSPoint(x: clip.bounds.origin.x, y: y))
-                        scroll.reflectScrolledClipView(clip)
+                    let topInset = scroll.contentInsets.top
+                    let bottomInset = scroll.contentInsets.bottom
+                    let fits = document.isFlipped && ScreenCatalogEndScroll.fits(
+                        documentHeight: document.frame.height, topInset: topInset,
+                        bottomInset: bottomInset, clipHeight: clip.bounds.height)
+                    if !fits {
+                        let cap = document.isFlipped
+                            ? ScreenCatalogEndScroll.cap(documentHeight: document.frame.height,
+                                                         bottomInset: bottomInset, clipHeight: clip.bounds.height)
+                            : max(0, document.frame.height + bottomInset - clip.bounds.height)
+                        let target = document.isFlipped ? cap : 0
+                        if clip.bounds.origin.y != target {
+                            clip.scroll(to: NSPoint(x: clip.bounds.origin.x, y: target))
+                            scroll.reflectScrolledClipView(clip)
+                            moved = true
+                        }
                         content.layoutSubtreeIfNeeded()
-                        moved = true
+                        // Read the height again after the layout pass and clamp once more, so a
+                        // stack that realized shorter than it estimated cannot leave the clip past
+                        // its last row. A flipped document clamps between its rest offset at
+                        // -topInset and its end, never at 0.
+                        let y: CGFloat
+                        if document.isFlipped {
+                            if ScreenCatalogEndScroll.fits(
+                                documentHeight: document.frame.height, topInset: topInset,
+                                bottomInset: bottomInset, clipHeight: clip.bounds.height) {
+                                y = -topInset
+                            } else {
+                                y = ScreenCatalogEndScroll.clampedFlipped(
+                                    originY: clip.bounds.origin.y, documentHeight: document.frame.height,
+                                    topInset: topInset, bottomInset: bottomInset, clipHeight: clip.bounds.height)
+                            }
+                        } else {
+                            let realized = max(0, document.frame.height + bottomInset - clip.bounds.height)
+                            y = min(max(clip.bounds.origin.y, 0), realized)
+                        }
+                        if y != clip.bounds.origin.y {
+                            clip.scroll(to: NSPoint(x: clip.bounds.origin.x, y: y))
+                            scroll.reflectScrolledClipView(clip)
+                            content.layoutSubtreeIfNeeded()
+                            moved = true
+                        }
                     }
                     let offset = clip.bounds.origin.y
                     let height = document.frame.height
@@ -5740,6 +5816,33 @@ enum ScreenCatalog {
             Self.peopleDrawing("people-sixty", "A person with 60 meetings on the Timeline tab", library: .sixtyMeetings, opens: "Jordan", tab: .timeline),
             Self.peopleDrawing("people-narrow", "A window too narrow for the panel beside the table, so it covers the page", size: NSSize(width: 720, height: 660), opens: "Jordan", tab: .card),
             Self.peopleDrawing("people-min", "The smallest window with the table", size: NSSize(width: 520, height: 760)),
+            Self.peopleLeaveQuestion(),
+            Self.peopleWords("people-note-refused", "Jordan's note that the library refused, kept in its field with the reason") { fixture, ids in
+                guard let jordan = ids["Jordan"] else { return }
+                fixture.appState.peopleDrafts.note = PersonNoteDraft(
+                    personID: jordan, stored: "", text: "Prefers a short agenda the day before.",
+                    failure: "The library could not be written.")
+            },
+            Self.peopleWords("people-cut-100", "A long table: it ends on a whole row with More below") { fixture, _ in
+                fixture.addPeopleBelowTheFold()
+            },
+            Self.peopleWords("people-cut-150", "A long table at 150 percent: it ends on a whole row with More below",
+                             zoom: .percent150) { fixture, _ in
+                fixture.addPeopleBelowTheFold()
+            },
+            Self.peopleWords("people-cut-200", "A table at 200 percent: it ends on a whole row with More below",
+                             zoom: .percent200),
+            page("dictionary-cut-100", "A long word list ends on a whole row with More below") { fixture in
+                fixture.addWordsBelowTheFold()
+                DictionaryBrowserState.shared.openState = .none
+                fixture.show(.dictionary)
+            },
+            page("dictionary-cut-150", "A long word list at 150 percent ends on a whole row with More below",
+                 zoom: .percent150) { fixture in
+                fixture.addWordsBelowTheFold()
+                DictionaryBrowserState.shared.openState = .none
+                fixture.show(.dictionary)
+            },
             page("12h-people-email-unsaved", "People with a valid email typed for the second person: the header naming the person and Email with Unsaved, one Cancel and the filled Save on Command-S") { fixture in
                 let people = fixture.seedPeopleShowMore()
                 fixture.show(.people)
@@ -6655,8 +6758,9 @@ enum ComponentCatalog {
             AnyView(VStack(alignment: .leading, spacing: rem(12)) {
                 TranscriberNotice(style: .info, message: "Update available: an improved version of this model.")
                 TranscriberNotice(style: .success, message: "The dictionary was saved.")
-                TranscriberNotice(style: .failure, message: "People could not be loaded.")
-                TranscriberNotice(style: .failure, title: "The summary failed", message: "Try again or choose another model.",
+                TranscriberNotice(style: .failure, message: "People could not be loaded.",
+                                  actionTitle: "Try again", action: {})
+                TranscriberNotice(style: .failure, title: "The summary failed", message: "The model did not return a summary.",
                                   actionTitle: "Try again", action: {},
                                   secondaryActionTitle: "Choose model", secondaryAction: {})
                 TranscriberNotice(style: .failure, title: MeetingStartCopy.failureTitle, message: "The microphone did not start in time.",
@@ -7277,6 +7381,7 @@ enum ComponentCatalog {
                     row("keyed") { TranscriberSegmentedControl(options: ["Notes", "Transcript"], selection: .constant("Notes"), accessibilityLabel: "Document", style: .keyed, title: { $0 },
                                                                shortcut: { $0 == "Notes" ? TranscriberShortcut(key: .character("1"), .command) : TranscriberShortcut("2", .command) }) }
                     row("full width") { TranscriberSegmentedControl(options: ["Left", "Centre", "Right"], selection: .constant("Left"), accessibilityLabel: "Template alignment", size: .compact, fillsWidth: true, title: { $0 }).frame(width: rem(320)) }
+                    row("focused") { TranscriberSegmentedControl(options: ["Notes", "Transcript"], selection: .constant("Notes"), accessibilityLabel: "View", title: { $0 }).environment(\.transcriberForcedInteractionState, .focused) }
                 })
             },
             badgeGallery,

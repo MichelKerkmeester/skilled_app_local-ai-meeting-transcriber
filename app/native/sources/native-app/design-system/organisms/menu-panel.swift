@@ -1586,6 +1586,10 @@ struct TranscriberPopUpButton: View {
     let selectedIndex: Int?
     /// What the closed control reads instead of the chosen row's title. Menu rows and VoiceOver keep the title.
     var closedTitle: String? = nil
+    /// A custom face for the closed control in place of the title text and its up-down
+    /// indicator, such as the key caps of a shortcut. Menu rows and VoiceOver keep the
+    /// chosen choice, and the face fills the control's row.
+    var closedFace: AnyView? = nil
     /// A fixed width in unzoomed points. Nil fits the widest choice.
     var width: CGFloat? = nil
     var isEnabled = true
@@ -1639,18 +1643,23 @@ struct TranscriberPopUpButton: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
             Button(action: open) {
                 HStack(spacing: TranscriberTheme.spacing6) {
-                    Text(closedTitle ?? closed.title)
-                        .font(TranscriberTheme.callout())
-                        .foregroundStyle(closed.dimsTitle || !looksEnabled ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-                        // A card menu of a fixed width cuts a long name in the middle, so both
-                        // ends of it stay readable. Other menus keep cutting at the tail.
-                        .truncationMode(effectiveWidth == nil ? .tail : .middle)
-                        .layoutPriority(1)
-                    Spacer(minLength: 0)
-                    TranscriberIcon(.caretUpDown, size: rem(TranscriberMenuTriggerLayout.popUpIndicatorSize))
-                        .foregroundStyle(looksEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
-                        .accessibilityHidden(true)
+                    if let closedFace {
+                        closedFace
+                            .opacity(looksEnabled ? 1 : TranscriberTheme.disabledGraphic)
+                    } else {
+                        Text(closedTitle ?? closed.title)
+                            .font(TranscriberTheme.callout())
+                            .foregroundStyle(closed.dimsTitle || !looksEnabled ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
+                            .lineLimit(1)
+                            // A card menu of a fixed width cuts a long name in the middle, so both
+                            // ends of it stay readable. Other menus keep cutting at the tail.
+                            .truncationMode(effectiveWidth == nil ? .tail : .middle)
+                            .layoutPriority(1)
+                        Spacer(minLength: 0)
+                        TranscriberIcon(.caretUpDown, size: rem(TranscriberMenuTriggerLayout.popUpIndicatorSize))
+                            .foregroundStyle(looksEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                            .accessibilityHidden(true)
+                    }
                 }
                 .padding(.leading, rem(TranscriberMenuTriggerLayout.popUpTitlePadding))
                 .padding(.trailing, rem(TranscriberMenuTriggerLayout.popUpIndicatorPadding))

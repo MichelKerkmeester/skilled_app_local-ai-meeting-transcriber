@@ -41,6 +41,8 @@ A failed start leaves no meeting with the status recording. `settleDeletedLiveMe
 
 Stopping sets the phase to `stopping`. The microphone and the system audio driver stop independently. `MeetingCaptureShutdown` applies a 12 second deadline through `stop`. When both drivers return, `onQuiesced` sets the phase to `stopped`. The stop continues when the drivers have returned or the deadline has passed, and the controller then transcribes the captured audio and persists the meeting.
 
+Before a driver stops, the lifecycle freezes the microphone stop drain range and flushes the echo canceller into the kept recording, so the last native buffer inside that range and the frames the canceller still holds are not cut. A late system tap whose file holds zeros from before the microphone clock began has only that proven leading silence trimmed at Stop, never speech, so call audio stays on the meeting clock.
+
 When the live system chunks leave speech uncovered, the stop compares them with the speech the detector finds in the whole system file and transcribes each uncovered region once more. The repair reads every region from its own range of the recording file and lets go of the whole-file read before any region transcribes, so a long meeting does not hold the whole recording in memory at its end. A region the file cannot give falls back to the whole-file read, so a failure never changes the text.
 
 ---
@@ -52,15 +54,15 @@ When the live system chunks leave speech uncovered, the stop compares them with 
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-capture-lifecycle.swift` | Shared | line 26: MeetingCaptureLifecycle owns the capture lifetime and orders the two drivers |
-| `native/sources/native-app/meeting-session.swift` | Shared | line 648: start prepares the audio pipeline and calls the lifecycle |
-| `native/sources/native-app/controller.swift` | Handler | line 10394: startMeetingRecording creates the live meeting and installs capture |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4871: recordingBar sends the "Stop" control of TranscriberRecordingBar to the controller |
+| `native/sources/native-app/meeting-session.swift` | Shared | line 655: start prepares the audio pipeline and calls the lifecycle |
+| `native/sources/native-app/controller.swift` | Handler | line 10524: startMeetingRecording creates the live meeting and installs capture |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4881: recordingBar sends the "Stop" control of TranscriberRecordingBar to the controller |
 | `native/sources/native-app/meeting-capture-status.swift` | Shared | line 42: MeetingPermissionQuestion finds an open macOS question, in the file that also holds the texts of a start |
 | `native/sources/native-app/meeting-start-notices.swift` | Component | line 8: MeetingStartFailureNotice offers the two ways on after a failed start |
 | `native/sources/native-app/design-system/molecules/starting-bar.swift` | Component | line 10: TranscriberStartingBar stands where the recording bar comes until sound is recorded |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 1932: settleDeletedLiveMeetings ends the recording status of empty deleted rows |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 1948: settleDeletedLiveMeetings ends the recording status of empty deleted rows |
 | `native/sources/native-app/meeting-capture-shutdown.swift` | Shared | line 10: MeetingCaptureShutdown runs both driver stops under one deadline |
-| `native/sources/native-app/meeting-session.swift` | Shared | line 2554: repairSystemSegmentsIfNeeded repairs uncovered system speech from the ranges of the recording |
+| `native/sources/native-app/meeting-session.swift` | Shared | line 2640: repairSystemSegmentsIfNeeded repairs uncovered system speech from the ranges of the recording |
 | `native/sources/native-app/system-repair-range-reader.swift` | Shared | line 19: SystemRepairRangeReader reads one range of a finished recording |
 
 ### Validation And Tests

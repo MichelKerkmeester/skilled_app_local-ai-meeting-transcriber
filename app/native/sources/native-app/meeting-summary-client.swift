@@ -286,8 +286,9 @@ enum MeetingSummaryClient {
     /// Keeps a time link of a generated note only where a transcript line starts at its
     /// seconds. A link to any other second would open the wrong lines as proof, so it drops
     /// and its sentence stands without it. A kept link reads with the clock label of its
-    /// seconds, whatever label the model wrote.
-    static func keepingValidSourceTimes(in notes: String, transcript: String) -> String {
+    /// seconds, whatever label the model wrote. A link that also stands in the person's own notes
+    /// is theirs and stays as it was written.
+    static func keepingValidSourceTimes(in notes: String, transcript: String, ownNotes: String? = nil) -> String {
         let starts = sourceTimeStarts(in: transcript)
         var result = ""
         result.reserveCapacity(notes.count)
@@ -307,7 +308,10 @@ enum MeetingSummaryClient {
                 continue
             }
             let before = String(notes[copied..<open])
-            if starts.contains(seconds) {
+            let link = notes[open...close]
+            if let ownNotes, ownNotes.contains(link) {
+                result += before + link
+            } else if starts.contains(seconds) {
                 let keptLabel = ContextRailModel.clockLabel(seconds: TimeInterval(seconds), padMinutes: true)
                 result += before + "[\(keptLabel)](#t=\(seconds))"
             } else {
@@ -394,6 +398,8 @@ enum MeetingSummaryClient {
         if capped.omittedCharacters > 0 {
             fputs("[summary] transcript capped: \(capped.omittedCharacters) characters omitted\n", stderr)
         }
+        // A link into the part the model did not get still opens the right line of the stored transcript.
+        let storedTranscript = transcript
         let transcript = capped.text
         let analytics = AnalyticsAttempt(.meeting_summary, model: .summary(config))
         defer { analytics.finish(Task.isCancelled ? .cancelled : .failed) }
@@ -418,7 +424,8 @@ enum MeetingSummaryClient {
             )
         }
         analytics.finish(.success)
-        return notesWithCapNotice(keepingValidSourceTimes(in: result, transcript: transcript),
+        return notesWithCapNotice(keepingValidSourceTimes(in: result, transcript: storedTranscript,
+                                                          ownNotes: manualNotesToRetain),
                                   omittedCharacters: capped.omittedCharacters)
     }
 

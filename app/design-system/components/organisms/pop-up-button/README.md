@@ -37,6 +37,7 @@ The closed value control that opens the Menu panel's List variant with the chose
 | Scroll indicator | A line under a long language list that names the rows on show | Yes |
 
 - The label has 10 points of leading padding and 8 points of trailing padding. It cuts at the tail, or in the middle at a fixed card width.
+- A closed face may stand in place of the label and indicator, such as a shortcut's key caps and caret. The open list, the chosen title and VoiceOver keep the chosen choice.
 - The closed control is 28 points high at `cornerMedium` on `surfacePrimary`, with a 1 point edge.
 - The edge is `surfaceBorder` at rest, `borderStrong` as a form field and `listBorder` while disabled.
 - The opened standard list fits between 220 and 330 points wide and is never narrower than the trigger as drawn.
@@ -99,6 +100,9 @@ The closed value control that opens the Menu panel's List variant with the chose
 ## Properties
 
 <!-- component-pages:properties:start -->
+<details>
+<summary><b>All 13 properties</b></summary>
+
 | Property | Type | Default | Meaning |
 |---|---|---|---|
 | `itemID` | `String` | - | The id of the item the part stands for. |
@@ -106,6 +110,7 @@ The closed value control that opens the Menu panel's List variant with the chose
 | `choices` | `[TranscriberAction]` | - | Every row the list shows, including a disabled first row for a custom current value. |
 | `selectedIndex` | `Int?` | - | The index of the chosen row in `choices`, which the closed control shows. |
 | `closedTitle` | `String?` | `nil` | What the closed control reads instead of the chosen row's title. Menu rows and VoiceOver keep the title. |
+| `closedFace` | `AnyView?` | `nil` | A custom face for the closed control in place of the title text and its up-down indicator, such as the key caps of a shortcut. Menu rows and VoiceOver keep the chosen choice, and the face fills the control's row. |
 | `width` | `CGFloat?` | `nil` | A fixed width in unzoomed points. Nil fits the widest choice. |
 | `isEnabled` | `Bool` | `true` | Whether the part can be used. |
 | `dividerBeforeIndex` | `Int?` | `nil` | The index of the first row of a second section, so a separator sits after the neutral row. |
@@ -113,13 +118,15 @@ The closed value control that opens the Menu panel's List variant with the chose
 | `opensBelow` | `Bool` | `false` | Opens the list under the control instead of over it, for one in a page header where the rows above the chosen one would cover the title and path. |
 | `isFormField` | `Bool` | `false` | Wears the edge of a form field, for a pop-up in one column with fields. |
 | `onSelect` | `(Int) -> Void` | - | Called when the reader chooses. |
+
+</details>
 <!-- component-pages:properties:end -->
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 22 tokens</b></summary>
+<summary><b>All 23 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -139,6 +146,7 @@ The closed value control that opens the Menu panel's List variant with the chose
 | `TranscriberListMetrics.actionPanelTwoLineRowHeight` | `46` | A row with a description line under its title, as a skill or a template lists. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
+| `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |

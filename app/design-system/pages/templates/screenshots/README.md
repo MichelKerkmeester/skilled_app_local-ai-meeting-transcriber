@@ -63,4 +63,28 @@ Every picture of the [Templates](../README.md) page, drawn from invented data.
 
 `57j-templates-1440.png`
 
+## Templates long layout
+
+![templates long layout](57za-templates-long-layout.png)
+
+`57za-templates-long-layout.png`
+
+## Templates three errors
+
+![templates three errors](57zb-templates-three-errors.png)
+
+`57zb-templates-three-errors.png`
+
+## Templates actions
+
+![templates actions](57zf-templates-actions.png)
+
+`57zf-templates-actions.png`
+
+## Templates rest short
+
+![templates rest short](57zi-templates-rest-short.png)
+
+`57zi-templates-rest-short.png`
+
 <!-- component-pages:folder-files:end -->

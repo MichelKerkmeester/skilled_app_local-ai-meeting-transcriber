@@ -10,6 +10,13 @@ import Foundation
 import Observation
 import TranscriberCore
 
+extension PerformanceCounters.Name {
+    /// The reading groups of the desk or card list were built again.
+    static let readingGroupsMade = PerformanceCounters.Name(rawValue: "readingGroupsMade")
+    /// A month heading of the reading groups was formatted.
+    static let readingMonthTitlesFormatted = PerformanceCounters.Name(rawValue: "readingMonthTitlesFormatted")
+}
+
 // MARK: - 1. GRID DIRECTION
 /// An arrow key on a grid of cards.
 enum TranscriberTileGridDirection: Equatable, Sendable {
@@ -55,14 +62,22 @@ enum MeetingsReadingLayout {
     }
 
     /// Newest group first, unless the list is sorted oldest first. The sort applies within each
-    /// group. A meeting whose start cannot be read stands in a last group of its own.
+    /// group. A meeting whose start cannot be read stands in a last group of its own. Month names
+    /// are formatted once per distinct month and read in the given locale and calendar.
     static func groups(_ rows: [FolderMeetingRow], by grouping: Grouping, sort: FolderSort, now: Date,
-                       calendar: Calendar = .current) -> [Group] {
+                       calendar: Calendar = .current, locale: Locale = .current,
+                       scope: String = "") -> [Group] {
+        PerformanceCounters.count(.readingGroupsMade, scope: scope)
         let week = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
         let previous = calendar.date(byAdding: .weekOfYear, value: -1, to: week) ?? week
+        var monthStyle = Date.FormatStyle().month(.wide)
+        monthStyle.locale = locale
+        monthStyle.timeZone = calendar.timeZone
+        var monthYearStyle = monthStyle.year()
+        var monthNames: [Date: String] = [:]
         var found: [String: (order: Date, group: Group)] = [:]
         for row in rows {
-            let date = MeetingBrowserLogic.parseDate(row.startTime)
+            let date = MeetingBrowserLogic.parseDate(row.startTime, timeZone: calendar.timeZone)
             let key: String
             let title: String
             let order: Date
@@ -75,8 +90,15 @@ enum MeetingsReadingLayout {
                     (key, title, order) = ("last-week", "Last week", previous)
                 } else {
                     let month = calendar.dateInterval(of: .month, for: date)?.start ?? date
-                    let name = calendar.isDate(date, equalTo: now, toGranularity: .year)
-                        ? date.formatted(.dateTime.month(.wide)) : date.formatted(.dateTime.month(.wide).year())
+                    let name: String
+                    if let kept = monthNames[month] {
+                        name = kept
+                    } else {
+                        PerformanceCounters.count(.readingMonthTitlesFormatted, scope: scope)
+                        name = calendar.isDate(date, equalTo: now, toGranularity: .year)
+                            ? date.formatted(monthStyle) : date.formatted(monthYearStyle)
+                        monthNames[month] = name
+                    }
                     (key, title, order) = ("month-\(Int(month.timeIntervalSince1970))", name, month)
                 }
             } else {
@@ -369,6 +391,9 @@ final class MeetingsCardFitCache: @unchecked Sendable {
         return fits.count
     }
 
+    /// The most exact-width fits one entry keeps, so live resize steps cannot grow it without bound.
+    private static let limit = 32
+
     func text(textWidth: CGFloat, font: NSFont, fit: () -> String) -> String {
         let key = "\(textWidth)|\(font.fontName)|\(font.pointSize)"
         lock.lock()
@@ -379,6 +404,7 @@ final class MeetingsCardFitCache: @unchecked Sendable {
         lock.unlock()
         let fitted = fit()
         lock.lock()
+        if fits.count >= Self.limit { fits.removeAll() }
         fits[key] = fitted
         lock.unlock()
         return fitted

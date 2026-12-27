@@ -49,14 +49,14 @@ An older one-channel recording still transcribes. `RecordingAudioWindowReader` w
 | `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 540: transcodeWAVToM4AAsync falls back to the preset export |
 | `native/sources/native-app/wav-writer.swift` | Shared | line 14: header writes the channel count into the format chunk |
 | `native/sources/native-app/wav-writer.swift` | Shared | line 42: repairIncrementalWAV keeps whole frames of the declared channels |
-| `native/sources/native-app/meeting-session.swift` | Handler | line 322: MeetingRecordingWriter opens the retained writer with two channels |
+| `native/sources/native-app/meeting-session.swift` | Handler | line 324: MeetingRecordingWriter opens the retained writer with two channels |
 | `native/sources/native-app/meeting-recording-transcriber.swift` | Shared | line 16: RecordingAudioWindowReader writes mono chunks from a stereo or mono file |
 | `native/sources/native-app/meeting-recording-transcriber.swift` | Shared | line 133: DiarizationPCMWindowReader averages or picks a channel before resampling |
 | `native/sources/native-app/models.swift` | Shared | line 2325: meetingRecordingFileFormat stores the choice and defaults to wav |
 | `native/sources/native-app/models.swift` | Shared | line 3170: resolvedMeetingRecordingFileFormat resolves the stored value |
-| `native/sources/native-app/settings-definitions.swift` | Handler | line 696: recording_format exposes the format menu |
+| `native/sources/native-app/settings-definitions.swift` | Handler | line 708: recording_format exposes the format menu |
 | `native/sources/native-app/settings-view.swift` | Handler | line 3798: settingsRow renders the "Recording format" menu |
-| `native/sources/native-app/controller.swift` | Handler | line 13097: persistTemporaryRecordingAsync receives the resolved format on the stop path |
+| `native/sources/native-app/controller.swift` | Handler | line 13269: persistTemporaryRecordingAsync receives the resolved format on the stop path |
 
 ### Validation And Tests
 

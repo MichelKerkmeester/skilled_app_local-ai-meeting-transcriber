@@ -86,7 +86,7 @@ Speech models leave memory after thirty minutes without use. The transcription c
 | `native/sources/native-app/model-speed-store.swift` | Shared | ModelSpeedStore keeps the measured run times per model on this Mac and ModelSpeedLogic works out when a speed shows |
 | `native/sources/native-app/model-accuracy-records.swift` | Shared | ModelAccuracyRecord holds one published figure with its source and ModelAccuracyLogic decides which records draw a bar |
 | `native/sources/native-app/model-availability-folders.swift` | Shared | line 12: ModelAvailabilityFolders holds the known model folders and the cheap look at their modification dates |
-| `native/sources/native-app/settings-page.swift` | Handler | line 1180: modelsSection draws ModelsView (line 1113) for the models tab that case .models (line 1091) routes to |
+| `native/sources/native-app/settings-page.swift` | Handler | line 1181: modelsSection draws ModelsView (line 1113) for the models tab that case .models (line 1091) routes to |
 
 ### Validation And Tests
 

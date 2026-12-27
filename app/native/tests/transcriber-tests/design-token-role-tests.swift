@@ -188,7 +188,7 @@ struct DesignTokenRoleTests {
     @Test("no motion or artwork token bypasses the mapping table")
     func everyDeclaredTokenHasARow() throws {
         let source = try String(contentsOf: Self.themeURL, encoding: .utf8)
-        let marker = "// MARK: - 9. MOTION AND ARTWORK"
+        let marker = "// MARK: - 11. MOTION AND ARTWORK"
         let range = try #require(source.range(of: marker), "the motion and artwork section is missing from the theme")
         let tail = String(source[range.lowerBound...])
         let declared = Self.declaredNames(#"^\s*static let (\w+)(?:: TimeInterval)? = "#, in: tail)

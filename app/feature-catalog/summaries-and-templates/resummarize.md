@@ -25,7 +25,7 @@ A user opens a saved meeting and presses Command-R for "Regenerate summary", or 
 
 The snapshot keeps the stored template ID, name, kind, prompt and optional skeleton. With a stored ID, a stored prompt or normalized stored skeleton preserves the snapshot. If the name is also missing, it falls back to the current exact template's name or "Saved template". Re-summarize sends and saves `selectedTemplateSkeleton` together with `selectedTemplatePrompt`. When the meeting has no stored snapshot, the app resolves the stored template ID against the current templates and falls back to the configured default template or Auto.
 
-The app checks the backend before it starts. When the backend is not configured, the completion receives `MeetingSummaryError.notConfigured` and the saved notes stay. `runMeetingResummary` keeps overlapping requests counted until the last one settles. When the title is empty or "Meeting" and the meeting has no calendar event, the app also asks for a title and saves it unless a rename is pending. A title reply that stopped before its end is not saved.
+The app checks the backend before it starts. When the backend is not configured, the completion receives `MeetingSummaryError.notConfigured` and the saved notes stay. Re-summarize snapshots the transcript it starts from and saves only while the meeting still holds that transcript. An answer for a changed transcript changes neither the notes nor the template fields or title, and the page says the meeting changed so the summary can be generated again. `runMeetingResummary` keeps overlapping requests counted until the last one settles. When the title is empty or "Meeting" and the meeting has no calendar event, the app also asks for a title and saves it unless a rename is pending. A title reply that stopped before its end is not saved.
 
 ---
 
@@ -35,7 +35,7 @@ The app checks the backend before it starts. When the backend is not configured,
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/controller.swift` | Handler | line 8204: resummarize resolves the template snapshot and regenerates the meeting notes |
+| `native/sources/native-app/controller.swift` | Handler | line 8268: resummarize resolves the template snapshot and regenerates the meeting notes |
 | `native/sources/native-app/speaker-name-summary-input.swift` | Shared | line 14: transcript of `SpeakerNameSummaryInput` reads a saved meeting's speaker names and names the transcript it sends |
 | `native/sources/native-app/meeting-summary-client.swift` | Shared | Builds the summary and title requests for the selected backend |
 | `native/sources/transcriber-core/meeting-templates.swift` | Shared | `MeetingTemplates.snapshot` builds the snapshot from the stored meeting values |

@@ -253,12 +253,20 @@ struct PersonPanelView: View {
     var detailsDraft: PersonDetailsDraft? = nil
     var detailsFocusField: PersonDetailsField? = nil
     var detailsFocusToken = 0
+    /// The open note field, owned by the host so its words outlive the panel. Nil while the
+    /// stored note reads at rest.
+    var noteDraft: PersonNoteDraft? = nil
+    /// Set while the host asks before it leaves this person with changed words.
+    var leavePrompt: String? = nil
+    var onKeepEditing: () -> Void = {}
+    var onDiscardChanges: () -> Void = {}
     var onBeginDetailsEdit: (PersonDetailsField?) -> Void = { _ in }
     var onAddDetailsField: () -> Void = {}
     var onDetailsDraftChange: (PersonDetailsDraft) -> Void = { _ in }
     var onSaveDetails: () -> Void = {}
     var onCancelDetails: () -> Void = {}
-    var onSaveNote: (String) -> Void = { _ in }
+    var onNoteChange: (PersonNoteDraft?) -> Void = { _ in }
+    var onSaveNote: () -> Void = {}
     let onClose: () -> Void
     let onEdit: () -> Void
     let onRetry: () -> Void
@@ -269,8 +277,6 @@ struct PersonPanelView: View {
     let onDelete: (PersonVoiceSample) -> Void
     let onForget: () -> Void
 
-    @State private var noteEditing = false
-    @State private var noteText = ""
     @FocusState private var noteFocused: Bool
     @FocusState private var detailsEditFocused: Bool
 
@@ -314,15 +320,14 @@ struct PersonPanelView: View {
                                   fontSize: TranscriberAvatarSize.card.initialsSize)
             },
             top: {
-                TranscriberUnderlineTabs(options: PersonPanelTab.allCases, selection: $tab,
-                                         accessibilityLabel: PeopleCopy.Panel.viewsOf(person.displayName), title: \.title)
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    if let leavePrompt { leaveQuestion(leavePrompt) }
+                    TranscriberUnderlineTabs(options: PersonPanelTab.allCases, selection: $tab,
+                                             accessibilityLabel: PeopleCopy.Panel.viewsOf(person.displayName), title: \.title)
+                }
             },
             content: { content },
             empty: { EmptyView() })
-        .onChange(of: person.personID) { _, _ in
-            noteEditing = false
-            noteText = ""
-        }
         .onChange(of: detailsEditing) { _, isEditing in
             // The keyboard returns to Edit, where the next press starts again. The button stands
             // only after this update, so the focus follows it.
@@ -342,6 +347,14 @@ struct PersonPanelView: View {
         case .timeline: timeline
         case .voice: voice
         }
+    }
+
+    /// Keep editing is the safe choice and stands first.
+    private func leaveQuestion(_ prompt: String) -> some View {
+        TranscriberNotice(style: .warning, title: PeopleCopy.Leave.title, message: prompt,
+                          actionTitle: PeopleCopy.Leave.keepEditing, action: onKeepEditing,
+                          secondaryActionTitle: PeopleCopy.Leave.discardChanges, secondaryAction: onDiscardChanges,
+                          secondaryIsDestructive: true, titleTakesInk: true)
     }
 
     private var detailsTab: some View {
@@ -399,27 +412,29 @@ struct PersonPanelView: View {
     @ViewBuilder
     private var noteSection: some View {
         let stored = data?.details.note
-        if noteEditing {
+        if let noteDraft {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                TextEditor(text: $noteText)
+                TextEditor(text: noteBinding(noteDraft))
                     .font(TranscriberTheme.caption())
                     .scrollContentBackground(.hidden)
                     .focused($noteFocused)
                     .frame(minHeight: rem(TranscriberRowHeight.twoLine.height * 2))
                     .transcriberTextArea(isFocused: noteFocused)
                     .accessibilityLabel(PeopleCopy.Panel.noteAbout(person.displayName))
+                if let failure = noteDraft.failure {
+                    PeopleErrorLine(message: failure)
+                }
                 HStack(spacing: TranscriberTheme.spacing8) {
-                    Button { cancelNote(stored) } label: { TranscriberButtonLabel(PeopleCopy.cancel) }
+                    Button { onNoteChange(nil) } label: { TranscriberButtonLabel(PeopleCopy.cancel) }
                         .buttonStyle(.transcriber(.secondary, size: .regular))
-                    Button { saveNote() } label: { TranscriberButtonLabel(PeopleCopy.save) }
+                    Button(action: onSaveNote) { TranscriberButtonLabel(PeopleCopy.save) }
                         .buttonStyle(.transcriber(.primary, size: .regular))
-                        .disabled(noteText == (stored ?? ""))
+                        .disabled(noteDraft.saving || noteDraft.text == (stored ?? ""))
                 }
             }
-            .onAppear {
-                noteText = stored ?? ""
-                DispatchQueue.main.async { noteFocused = true }
-            }
+            // The field is built again after another tab, so only the keyboard is set here
+            // and the typed words stay as the host holds them.
+            .onAppear { DispatchQueue.main.async { noteFocused = true } }
         } else {
             Button { beginNote(stored) } label: {
                 Text(stored ?? PeopleCopy.Panel.addANote)
@@ -437,19 +452,17 @@ struct PersonPanelView: View {
         }
     }
 
+    private func noteBinding(_ draft: PersonNoteDraft) -> Binding<String> {
+        Binding(get: { draft.text }, set: { text in
+            var next = draft
+            next.text = text
+            next.failure = nil
+            onNoteChange(next)
+        })
+    }
+
     private func beginNote(_ stored: String?) {
-        noteText = stored ?? ""
-        noteEditing = true
-    }
-
-    private func cancelNote(_ stored: String?) {
-        noteText = stored ?? ""
-        noteEditing = false
-    }
-
-    private func saveNote() {
-        onSaveNote(noteText)
-        noteEditing = false
+        onNoteChange(PersonNoteDraft(personID: person.personID, stored: stored ?? "", text: stored ?? ""))
     }
 
     private var emailLine: some View {

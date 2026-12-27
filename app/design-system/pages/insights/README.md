@@ -42,7 +42,7 @@ Insights tells the story of your meeting and dictation activity for a period.
 |---|---|
 | Under 900 points | One column, totals in two by two and cards stack. |
 | From 900 points | Two columns, and three from 1112 points of content. |
-| Under 480 points of page width | Model meters hide and the donut stacks above its legend. |
+| Under 480 points of page width | Ranked rows keep their meters and the name truncates, and the donut stacks above its legend. |
 | Under 420 points of detail width | The Cards button loses its title and the page bar wraps. |
 | Under 760 points | A ranking list and detail show one at a time with Back. |
 | When achievement tiles do not fit | Four columns wrap to two and then one. |
@@ -58,7 +58,7 @@ Insights tells the story of your meeting and dictation activity for a period.
 | First dictation | Your first dictation is in Notes with one bar. | [View](./screenshots/21d-insights-board-first-dictation.png) |
 | Pinned day | Pinned tooltip, other bars dim and Clear selection. | [View](./screenshots/21o-insights-selected.png) |
 | Period menu | Radio list of five periods with the current one checked. | [View](./screenshots/21l-insights-range.png) |
-| No cards | All cards are hidden with a Cards button. | - |
+| No cards | All cards are hidden with a Cards button, centred in the free height under the overview. | - |
 | Narrow | Compact totals and stacked cards in one column. | [View](./screenshots/21e-insights-board-narrow.png) |
 
 ## Rules

@@ -36,7 +36,7 @@ struct GranolaImportFooter: Equatable {
             return GranolaImportFooter(
                 showsPrivacyNote: !isBusy, showsProgress: isBusy, leading: nil,
                 trailing: [Item(action: .done, title: MeetingsCopy.GranolaImportCopy.done,
-                                isPrimary: true, key: .escape)])
+                                isPrimary: true, key: .returnKey)])
         }
         if recordCount > 0 {
             return GranolaImportFooter(
@@ -281,6 +281,16 @@ struct GranolaImportView: View {
             Spacer(minLength: TranscriberTheme.spacing8)
             ForEach(layout.trailing, id: \.title) { item in
                 footerButton(item)
+            }
+        }
+        // Return runs Done once the import has finished, and Escape closes the sheet too.
+        .background {
+            if report != nil {
+                Button(MeetingsCopy.GranolaImportCopy.done) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                    .opacity(0)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
         }
     }

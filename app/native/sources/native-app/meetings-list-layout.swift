@@ -1464,7 +1464,8 @@ enum FolderSummaryLogic {
         var datedRows: [Int64: [DatedFolderRow]] = [:]
         var unfiledRows: [DatedFolderRow] = []
         for meeting in meetings {
-            let dated = DatedFolderRow(row: meeting, date: MeetingBrowserLogic.parseDate(meeting.startTime))
+            let dated = DatedFolderRow(row: meeting,
+                                       date: MeetingBrowserLogic.parseDate(meeting.startTime, timeZone: calendar.timeZone))
             if let folderID = meeting.folderID, knownFolderIDs.contains(folderID) {
                 datedRows[folderID, default: []].append(dated)
             } else {
@@ -1573,10 +1574,13 @@ enum FolderSummaryLogic {
     static func librarySummary(
         meetings: [FolderMeetingRow],
         participants: [Int64: [String]] = [:],
-        now: Date
+        now: Date,
+        calendar: Calendar = .current
     ) -> FolderSummary {
         let window = DateInterval(start: now.addingTimeInterval(-Double(timelineDays) * 86_400), end: now)
-        let rows = meetings.map { DatedFolderRow(row: $0, date: MeetingBrowserLogic.parseDate($0.startTime)) }
+        let rows = meetings.map {
+            DatedFolderRow(row: $0, date: MeetingBrowserLogic.parseDate($0.startTime, timeZone: calendar.timeZone))
+        }
         var summary = makeSummary(id: nil, name: "All meetings", directCount: rows.count, all: rows, subfolderCount: 0,
                                   participants: participants, window: window)
         summary.isLibrary = true
@@ -1585,7 +1589,7 @@ enum FolderSummaryLogic {
 
     /// The last summaries and what they were made from. The typed search does not change them, so a
     /// letter in the search reads them here. Their window of days moves on with the clock, which a
-    /// minute is close enough for.
+    /// minute is close enough for, and a new calendar, time zone or locale reads them fresh.
     @MainActor
     final class SummaryMemory {
         private struct Key: Equatable {
@@ -1593,19 +1597,25 @@ enum FolderSummaryLogic {
             let folders: [MeetingFolder]
             let participants: [Int64: [String]]
             let minute: Int
+            let calendar: Calendar
+            let locale: Locale
         }
 
         private var key: Key?
         private var value: (folders: [FolderSummary], library: FolderSummary)?
 
         func summaries(meetings: [FolderMeetingRow], folders: [MeetingFolder], participants: [Int64: [String]],
-                       now: Date) -> (folders: [FolderSummary], library: FolderSummary) {
+                       now: Date, calendar: Calendar = .current, locale: Locale = .current)
+            -> (folders: [FolderSummary], library: FolderSummary) {
             let key = Key(meetings: meetings, folders: folders, participants: participants,
-                          minute: Int((now.timeIntervalSinceReferenceDate / 60).rounded(.down)))
+                          minute: Int((now.timeIntervalSinceReferenceDate / 60).rounded(.down)),
+                          calendar: calendar, locale: locale)
             if let value, key == self.key { return value }
             let made = (folders: FolderSummaryLogic.summaries(meetings: meetings, folders: folders,
-                                                              participants: participants, now: now),
-                        library: FolderSummaryLogic.librarySummary(meetings: meetings, participants: participants, now: now))
+                                                              participants: participants, now: now,
+                                                              calendar: calendar),
+                        library: FolderSummaryLogic.librarySummary(meetings: meetings, participants: participants,
+                                                                    now: now, calendar: calendar))
             self.key = key
             value = made
             return made
@@ -2365,13 +2375,23 @@ enum FolderBrowserLogic {
             let clock: Clock
         }
 
+        private struct ReadingGroupsKey: Equatable {
+            let rows: [FolderMeetingRow]
+            let grouping: MeetingsReadingLayout.Grouping
+            let sort: FolderSort
+            let clock: Clock
+        }
+
         private var key: Key?
         private var value: Place?
         /// One entry for each list on screen, so two lists do not work out each other's sections again.
         private var sectionValues: [(key: SectionKey, sections: [Section])] = []
+        private var readingGroupsKey: ReadingGroupsKey?
+        private var readingGroupsValue: [MeetingsReadingLayout.Group]?
         /// How often each part was worked out, for the test of a resize.
         private(set) var placesMade = 0
         private(set) var sectionsMade = 0
+        private(set) var readingGroupsMade = 0
 
         func place(_ key: Key, make: () -> Place) -> Place {
             if let value, key == self.key { return value }
@@ -2390,6 +2410,20 @@ enum FolderBrowserLogic {
             if sectionValues.count >= 8 { sectionValues.removeFirst() }
             sectionValues.append((key, made))
             sectionsMade += 1
+            return made
+        }
+
+        func readingGroups(_ rows: [FolderMeetingRow], by grouping: MeetingsReadingLayout.Grouping,
+                           sort: FolderSort, now: Date, calendar: Calendar = .current,
+                           locale: Locale = .current, scope: String = "") -> [MeetingsReadingLayout.Group] {
+            let key = ReadingGroupsKey(rows: rows, grouping: grouping, sort: sort,
+                                       clock: Clock(now: now, calendar: calendar, locale: locale))
+            if let readingGroupsValue, key == readingGroupsKey { return readingGroupsValue }
+            let made = MeetingsReadingLayout.groups(rows, by: grouping, sort: sort, now: now,
+                                                    calendar: calendar, locale: locale, scope: scope)
+            self.readingGroupsKey = key
+            readingGroupsValue = made
+            readingGroupsMade += 1
             return made
         }
     }

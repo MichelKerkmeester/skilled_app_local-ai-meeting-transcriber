@@ -684,6 +684,8 @@ struct MeetingDocumentInputs: Equatable {
     let pageContentHeight: CGFloat
     let pageViewportHeight: CGFloat
     let documentTop: CGFloat
+    /// The height the transcript with its open speaker lanes asks for under the tabs.
+    let transcriptNeed: CGFloat
     let speakerNames: MeetingSpeakerNamesModel?
     let droppedSpeakerNames: MeetingDroppedSpeakerNamesModel?
     let transcriptBuiltFor: Int64?
@@ -735,6 +737,7 @@ struct MeetingDocumentInputs: Equatable {
             && left.pageContentHeight == right.pageContentHeight
             && left.pageViewportHeight == right.pageViewportHeight
             && left.documentTop == right.documentTop
+            && left.transcriptNeed == right.transcriptNeed
             && left.speakerNames === right.speakerNames
             && left.droppedSpeakerNames === right.droppedSpeakerNames
             && left.transcriptBuiltFor == right.transcriptBuiltFor

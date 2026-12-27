@@ -43,6 +43,7 @@ One meeting shows its notes, transcript, player and people.
 | Under 480 points | The transcript uses a compact speaker column and lanes show faces only. |
 | Under 400 points of note width | The outline folds into an In this note menu. |
 | Under 1040 points | A refused capture mode moves from the bar to a warning notice. |
+| Live recording | The notices under the bar start on the title edge and end on the page gutter. |
 
 ## States
 

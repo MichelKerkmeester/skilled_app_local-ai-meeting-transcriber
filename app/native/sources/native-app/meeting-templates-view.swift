@@ -1163,9 +1163,9 @@ struct TemplatesPage: View {
                     : (isListPage && draft != nil ? nil : primaryAction?.title),
                 onPrimary: { if invitesFirstTemplate { beginNewTemplate() } else { runPrimary() } },
                 primaryShortcut: invitesFirstTemplate ? nil : .returnKey,
-                // In one column the invitation under the starters holds the one filled button.
-                primaryProminence: invitesFirstTemplate && !isListPage ? .filled : .quiet,
+                primaryProminence: invitesFirstTemplate ? .filled : .quiet,
                 onActions: { togglePanel() },
+                actionsOpen: panel.isOpen,
                 placement: .headerWithRule,
                 editSession: editSession,
                 onSave: { persistDraft() },
@@ -2453,7 +2453,11 @@ struct TemplatesPage: View {
         }
         let readable = TemplateLayoutText.canEditAsDocument(current.skeleton)
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+            // The heading stands with the first row of its editor: where that row cannot fit
+            // whole under it, the heading fades with it instead of standing over a cut well.
             layoutHeader(hasLayout: normalizedSkeleton != nil, readable: readable)
+                .modifier(SidebarWholeRow(room: TranscriberTheme.spacing12
+                    + rem(NotesEditorMetrics.documentTopGap) + TranscriberLineNumberedEditor.linePitch))
 
             if let first = diagnostics.first {
                 let notice = MeetingTemplatesPageLogic.validationNotice(
@@ -3866,7 +3870,7 @@ struct TemplateLayoutBox: View {
                 .overlay(alignment: .topLeading) {
                     if let session {
                         TemplateLayoutLineNumbers(session: session, errorLine: errorLine,
-                                                  width: numberWidth, topInset: rem(barRoom))
+                                                  width: numberWidth)
                             .offset(x: -(numberWidth + rem(NotesEditorMetrics.handleOffset)))
                     }
                 }
@@ -3918,9 +3922,10 @@ private struct TemplateLayoutFocusRing: View {
     }
 }
 
-/// Places the numbers of blank lines without moving the number of a written line. A written line
-/// keeps the frame its own text measured, and a blank line takes a number only when the gap has
-/// one full line pitch for every interval. The trailing empty line has no written text to stand beside.
+/// Places the numbers of blank lines between the numbers of written lines. A written line keeps
+/// the middle of its own frame, so its number stands beside its own words. A blank line takes a
+/// number only where a full line pitch fits between it and the number above and between it and
+/// the number below. The trailing empty line has no written text to stand beside.
 enum TemplateLayoutLineNumberLogic {
     struct Row: Identifiable, Equatable {
         let id: Int
@@ -3935,18 +3940,14 @@ enum TemplateLayoutLineNumberLogic {
                 && written.indices.contains(row.id - 1)
                 && written[row.id - 1].allSatisfy(\.isWhitespace)
             if isTrailingEmpty { continue }
-            if let last = numbered.last, row.id > last.id + 1 {
-                let intervals = row.id - last.id
-                let distance = row.middle - last.middle
-                if linePitch > 0, distance >= CGFloat(intervals) * linePitch {
-                    let step = distance / CGFloat(intervals)
-                    for line in (last.id + 1)..<row.id
-                    where line <= written.count && written[line - 1].allSatisfy(\.isWhitespace) {
-                        numbered.append(Row(id: line, middle: last.middle + step * CGFloat(line - last.id)))
-                    }
+            if let last = numbered.last, row.id > last.id + 1, linePitch > 0 {
+                for line in (last.id + 1)..<row.id
+                where line <= written.count && written[line - 1].allSatisfy(\.isWhitespace) {
+                    let middle = last.middle + linePitch * CGFloat(line - last.id)
+                    guard middle + linePitch <= row.middle else { break }
+                    numbered.append(Row(id: line, middle: middle))
                 }
             }
-            // Every written line keeps its own frame, including an error line.
             numbered.append(row)
         }
         return numbered
@@ -3955,23 +3956,35 @@ enum TemplateLayoutLineNumberLogic {
 
 /// The source line numbers of a layout drawn as a document, each beside the first row of its line,
 /// as the plain text editor numbers the same lines.
-private struct TemplateLayoutLineNumbers: View {
+struct TemplateLayoutLineNumbers: View {
     @ObservedObject var session: NotesBlockEditorSession
     let errorLine: Int?
     let width: CGFloat
-    /// The room the editor keeps above its text.
-    let topInset: CGFloat
 
-    private var rows: [TemplateLayoutLineNumberLogic.Row] {
+    var rows: [TemplateLayoutLineNumberLogic.Row] {
         let controller = session.controller
         let document = controller.document
         let sources = document.blocks.map { $0.serializedSource(lineEnding: document.lineEnding) }
         let starts = TranscriberLineNumberedEditorLogic.startLines(prefix: document.prefix, parts: sources,
                                                                    gaps: document.gaps)
         let shown = controller.textView.string as NSString
+        // The block frames stand in the space of the scroll view, shifted up by what it scrolled
+        // past. A frame read from the text stands in the text itself, so it takes the same shift
+        // here, and both stand where the words stand on screen. The room above the first line
+        // already stands inside that shift as the inset of the scroll view.
+        let scrolledPast = controller.textView.scrolledPast
         var found: [TemplateLayoutLineNumberLogic.Row] = []
         for (index, block) in document.blocks.enumerated() {
-            guard let first = controller.blockFirstLines[block.id]?.middle else { continue }
+            let first: CGFloat?
+            if controller.drawnBlockIDs.contains(block.id) {
+                first = controller.firstLineMiddle(block.id)
+            } else if let range = controller.displayRange(for: block.id), range.length > 0,
+                      let frame = controller.frame(of: NSRange(location: range.location, length: 1)) {
+                first = frame.midY - scrolledPast
+            } else {
+                first = controller.firstLineMiddle(block.id)
+            }
+            guard let first else { continue }
             found.append(TemplateLayoutLineNumberLogic.Row(id: starts[index], middle: first))
             // A block of several lines is numbered line by line while it shows each of them. A drawn
             // one, such as a table, has the number of its first line.
@@ -3987,7 +4000,8 @@ private struct TemplateLayoutLineNumbers: View {
             for (offset, line) in lines.enumerated() {
                 if offset > 0, !line.isEmpty,
                    let frame = controller.frame(of: NSRange(location: location, length: 1)) {
-                    found.append(TemplateLayoutLineNumberLogic.Row(id: starts[index] + offset, middle: frame.midY))
+                    found.append(TemplateLayoutLineNumberLogic.Row(id: starts[index] + offset,
+                                                                   middle: frame.midY - scrolledPast))
                 }
                 location += line.utf16.count + 1
             }
@@ -3998,7 +4012,7 @@ private struct TemplateLayoutLineNumbers: View {
             found: found,
             written: written,
             linePitch: TranscriberLineNumberedEditor.linePitch,
-            trailingEmptyLine: writtenText.hasSuffix("\n"))
+            trailingEmptyLine: written.last?.allSatisfy(\.isWhitespace) ?? false)
     }
 
     var body: some View {
@@ -4009,7 +4023,7 @@ private struct TemplateLayoutLineNumbers: View {
                 ForEach(rows) { row in
                     TranscriberLineNumber(line: row.id, width: width, isError: row.id == errorLine)
                         .frame(height: height)
-                        .offset(y: topInset + row.middle - height / 2)
+                        .offset(y: row.middle - height / 2)
                 }
             }
         }

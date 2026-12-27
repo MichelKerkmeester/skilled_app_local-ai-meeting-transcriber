@@ -182,6 +182,8 @@ enum ICloudBridgeCompanionDiscoveryState: Equatable {
 struct ActiveMeetingAudioWarning: Equatable {
     let meetingID: Int64
     let message: String
+    /// The same trouble in one line, for the surfaces outside the window.
+    var short: String? = nil
 }
 
 // MARK: - 14. APP STATE
@@ -245,6 +247,8 @@ final class AppState {
     /// A person the browser sent to the People page, and whether to start their rename there.
     /// People reads and clears it when it opens.
     var peopleDestination: (person: MeetingParticipantDraft, rename: Bool)?
+    /// The unsaved words of the People panel, kept while the page is away.
+    let peopleDrafts = PeopleDrafts()
     /// The template the Templates page opens on, taken once by the page.
     var templatesDestination: String?
     /// Participant display names by meeting id, for the folder summaries' people.

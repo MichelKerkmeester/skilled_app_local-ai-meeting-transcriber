@@ -23,6 +23,27 @@ struct MeetingStreamingPartialSessionTests {
         }
     }
 
+    @Test("a final live model text spares recorded-audio transcription")
+    func finalLiveTextSkipsBatch() async {
+        let engine = ManualAsynchronousPartialEngine(finalText: "Final live words.")
+        let partial = MeetingStreamingPartialSession(engine: engine, label: "You", backend: .nemotron35)
+        defer { partial.stop() }
+        await partial.connect()
+        let id = UUID()
+        partial.markSegmentBoundary(id: id)
+        #expect(await partial.finalizedSegmentText(id: id) == "Final live words.")
+        var recordedAudioCalls = 0
+        let timing = MeetingChunkTimingSnapshot(startSampleIndex: 0, sampleCount: 16_000)
+        let result = await MeetingSession.resolveChunkTranscript(timing: timing, finalizedText: {
+            await MeetingSession.streamingFinalText(session: partial, id: id)
+        }, recordedAudio: {
+            recordedAudioCalls += 1
+            return []
+        })
+        #expect(recordedAudioCalls == 0)
+        #expect(result.map(\.text) == ["Final live words."])
+    }
+
     @Test("unavailable streaming invokes recorded-audio transcription exactly once")
     func missingStreamingUsesBatchOnce() async {
         let timing = MeetingChunkTimingSnapshot(startSampleIndex: 0, sampleCount: 16_000)

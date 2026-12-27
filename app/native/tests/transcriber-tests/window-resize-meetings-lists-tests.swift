@@ -88,6 +88,8 @@ private func runWidthSteps(view: FolderBrowserViewMode) async throws {
     try #require(before.todayBand > 0, "the Today band is not counted in \(view.rawValue)")
     try #require(before.header > 0, "the path bar is not counted in \(view.rawValue)")
     try #require(before.overviews > 0, "the Today overview is not counted in \(view.rawValue)")
+    let groupsBefore = PerformanceCounters.value(.readingGroupsMade, scope: scope)
+    try #require(groupsBefore > 0, "the date groups are not counted in \(view.rawValue)")
 
     for step in 1...10 {
         fixture.setWidth(width - CGFloat(8 * step))
@@ -99,6 +101,8 @@ private func runWidthSteps(view: FolderBrowserViewMode) async throws {
     let after = try await fixture.quietCounts(scope: scope)
     #expect(after == before,
             "a width step inside one layout class ran a shell or the Today overview in \(view.rawValue): \(after) vs \(before)")
+    #expect(PerformanceCounters.value(.readingGroupsMade, scope: scope) == groupsBefore,
+            "a width step rebuilt the date groups in \(view.rawValue)")
 }
 
 // MARK: - Breakpoints and state changes

@@ -42,6 +42,7 @@ Distilled from `app/AGENTS.md` lines 229-283 before the app contract became a po
 - Keep live validation in the shared mutation executor. Publish controller config through `publishConfig()` so equal values do not invalidate the observation graph.
 - Tour scrolling must be cancellable and scoped to the active target and destination pane. Do not enqueue animated scrolling from repeated appearance callbacks.
 - Define persistent toggles and selection menus once in `settings-definitions.swift`. Use `toggle`, `menu`, `textMenu`, `presets` or `add` with stable option IDs, readback, availability checks and the existing controller setter.
+- Every definition has one row in `SettingsCatalog` in TranscriberCore with its id, label, section, config key, choices, default and access. `transcriber-cli settings` reads that table. A key, a path or a choice that deletes is never `settable` there. `SettingsCatalogTests` fails when a row and its definition differ.
 - Render them with `TranscriberSettingControl(controller:id:)` or the `settingsControl` helper in SettingsView. Settings surfaces share definitions through `transcriberSettingDefinitions`. Individual controls must not construct the full catalog on each render.
 - Derive model choices from the model catalog or enum so new models are discovered automatically.
 - Custom visual controls must use `setSettingFromUI` or `applySetting` for mutations. These share validation and save verification with voice commands.

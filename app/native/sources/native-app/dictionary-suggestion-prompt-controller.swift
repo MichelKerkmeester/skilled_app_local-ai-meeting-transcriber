@@ -401,7 +401,9 @@ struct DictionarySuggestionCard: View {
         .environment(\.transcriberZoomExempt, true)
     }
 
-    /// The old and the new word on one line. A long word ends in dots and the buttons stay put.
+    /// The old and the new word on one line. The replacement leads in primary semibold, as a
+    /// suggestion row draws it, and the observed word and arrow stay secondary. A long word
+    /// ends in dots and the buttons stay put.
     private var words: some View {
         HStack(spacing: TranscriberTheme.fixed.spacing6) {
             Text(observed)
@@ -410,6 +412,8 @@ struct DictionarySuggestionCard: View {
             TranscriberIcon(.arrowRight, size: TranscriberTheme.fixed.glyphSmall)
                 .accessibilityHidden(true)
             Text(replacement)
+                .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeMetrics.messageSize, weight: .semibold))
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .lineLimit(1)
                 .truncationMode(.tail)
         }

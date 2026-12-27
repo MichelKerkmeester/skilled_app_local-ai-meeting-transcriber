@@ -318,6 +318,72 @@ struct FloatingRecorderTests {
         #expect(surface.indicator.currentFrame == line)
     }
 
+    @Test("A warning about lost sound stands on the line until it clears, and a passing notice goes first")
+    func lostSound() throws {
+        let surface = makeSurface()
+        defer { surface.close() }
+        started(surface)
+        let line = surface.indicator.currentFrame
+        var notices = MeetingCaptureNotices()
+        notices.raise(.callAudioLost)
+        let audio = ActiveMeetingAudioWarning(meetingID: 7, message: try #require(notices.message(microphone: nil)),
+                                              short: notices.shortMessage(microphone: (nil, nil)))
+        let warning = MeetingRecorderWarning.current(audio: audio, status: MeetingCaptureStatus(), isPaused: false)
+        surface.indicator.setMeetingWarning(warning, config: surface.config)
+        let model = surface.indicator.recorderModel
+        #expect(model.notice == "Call audio is lost")
+        #expect(model.noticeDetail == MeetingCaptureNotice.callAudioLost.message)
+        #expect(surface.indicator.currentFrame == line)
+        surface.indicator.showWarning("Dictation wasn't pasted. Find it in Dictations.", duration: 60)
+        #expect(model.notice == "Dictation wasn't pasted. Find it in Dictations.")
+        #expect(model.noticeDetail == nil)
+        surface.indicator.hideLoading()
+        #expect(model.notice == "Call audio is lost")
+        for control: MeetingRecorderControl in [.pause, .stop, .mark, .note] { #expect(model.isEnabled(control)) }
+        notices.clear(.callAudioLost)
+        #expect(notices.shortMessage(microphone: (nil, nil)) == nil)
+        surface.indicator.setMeetingWarning(nil, config: surface.config)
+        #expect(model.notice == nil && model.noticeDetail == nil)
+    }
+
+    @Test("A call side that macOS refused or that gives no sound warns outside the window too")
+    func callSideNeverArrived() {
+        func warning(_ state: MeetingSystemAudioState) -> MeetingRecorderWarning? {
+            MeetingRecorderWarning.current(audio: nil, status: MeetingCaptureStatus(systemAudio: state), isPaused: false)
+        }
+        #expect(warning(.unavailable)?.short == "Call audio not recorded")
+        #expect(warning(.silent)?.short == "No call audio heard")
+        #expect(warning(.silent)?.full.hasPrefix("No system audio heard yet. ") == true)
+        for state: MeetingSystemAudioState in [.notUsed, .starting, .joined] { #expect(warning(state) == nil) }
+    }
+
+    @Test("The microphone's short line goes with its full words")
+    func microphoneWarningWords() {
+        var notices = MeetingCaptureNotices()
+        notices.raise(.lowDiskSpace)
+        let state = MeetingMicHealthState.micAllZeroWhileSystemActive
+        #expect(notices.shortMessage(microphone: (state.userMessage, state.shortMessage)) == "Microphone is silent")
+        #expect(notices.shortMessage(microphone: (nil, nil)) == "Disk almost full")
+    }
+
+    @Test("A note left open over a dictation takes typing again and keeps its draft")
+    func noteAfterDictation() throws {
+        let surface = makeSurface()
+        defer { surface.close() }
+        started(surface)
+        surface.indicator.setHovered(true)
+        let model = surface.indicator.recorderModel
+        model.perform(.note)
+        model.draft = "Ask Jordan about the"
+        surface.indicator.setDictationState(.recording, config: surface.config)
+        #expect(surface.panel == nil)
+        surface.indicator.setDictationState(.idle, config: surface.config)
+        let panel = try #require(surface.panel)
+        #expect(panel.canBecomeKey)
+        #expect(!panel.isKeyWindow)
+        #expect(model.isNoteOpen && model.draft == "Ask Jordan about the")
+    }
+
     @Test("A line dragged to a screen edge keeps its place through a notice, and a drag moves that place")
     func draggedPlaceAfterANotice() throws {
         let screen = try #require(NSScreen.main?.visibleFrame)

@@ -37,10 +37,10 @@ The shared button chrome behind `TranscriberButtonStyle` and `TranscriberIconBut
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/design-system/tokens/focus-modality.swift` | Shared | line 18: TranscriberFocusModalityLogic holds the focus ring rule, the responder roles and the keyboard focus keys |
-| `native/sources/native-app/design-system/tokens/focus-modality.swift` | Shared | line 89: TranscriberFocusModality observes the local pointer and keyboard event monitor |
+| `native/sources/native-app/design-system/tokens/focus-modality.swift` | Shared | line 29: TranscriberFocusModalityLogic holds the focus ring rule, the responder roles and the keyboard focus keys |
+| `native/sources/native-app/design-system/tokens/focus-modality.swift` | Shared | line 100: TranscriberFocusModality observes the local pointer and keyboard event monitor |
 | `native/sources/native-app/design-system/atoms/person-given-focus.swift` | Shared | line 135: transcriberPersonGivenFocus gates a part that takes the keyboard only when a person gives it |
-| `native/sources/native-app/design-system/tokens/focus-modality.swift` | Shared | line 189: transcriberTabButtonFocus binds a tab button to its row's focus state |
+| `native/sources/native-app/design-system/tokens/focus-modality.swift` | Shared | line 202: transcriberTabButtonFocus binds a tab button to its row's focus state |
 | `native/sources/native-app/app-delegate.swift` | Handler | line 39: TranscriberFocusModality installs the focus modality monitor at launch |
 | `native/sources/native-app/design-system/atoms/button-style.swift` | Shared | line 225: showsFocus gates the shared button ring on keyboard navigation |
 | `native/sources/native-app/design-system/atoms/screen-control-styles.swift` | Shared | line 160: TranscriberUnderlineTabButtonStyle routes each tab through its own focus chrome |

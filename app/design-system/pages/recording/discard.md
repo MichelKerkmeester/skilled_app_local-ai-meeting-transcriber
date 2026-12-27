@@ -29,7 +29,7 @@ The question this guide answers: how a live or processing recording is stopped w
 
 ## The sheet
 
-- The live sheet title is `Stop and discard?`, with the meeting name at the head of its message.
+- The live sheet title is `Stop and discard?`, with the meeting name at the head of its message. The header glyph takes the state ink: coral, destructive or secondary.
 - The processing sheet title is `Discard “<meeting>”?`.
 - Its buttons come in order: Cancel, `Stop and process instead`, then `Stop and discard` last with Command-Delete.
 - Cancel answers Return and Escape.

@@ -52,7 +52,7 @@ The speaker commands may also write while the app is open. The remove-person und
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/folders-command.swift` | Handler | line 628: FoldersCommand registers list, create, rename, move, reorder, file and delete |
+| `native/sources/transcriber-cli/folders-command.swift` | Handler | line 630: FoldersCommand registers list, create, rename, move, reorder, file and delete |
 | `native/sources/transcriber-cli/folders-command.swift` | Shared | line 153: FoldersCLI maps commands, payloads, errors, backups, notices and retry |
 | `native/sources/transcriber-core/folder-change-store.swift` | Shared | line 205: applyFolderChange checks and writes in one transaction |
 | `native/sources/transcriber-core/folder-change-store.swift` | Shared | line 237: changeFolderOrder validates siblings and writes the order inside the same transaction |

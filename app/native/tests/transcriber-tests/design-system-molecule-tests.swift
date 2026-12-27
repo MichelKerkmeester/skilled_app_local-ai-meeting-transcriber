@@ -435,6 +435,33 @@ struct DesignSystemMoleculeTests {
         #expect(inked == Array(first..<image.height), "the hairline does not lie at the foot")
     }
 
+    @Test("Tab reaches a recorded event card with no nested button and selects it",
+          .enabled("Keyboard navigation is off on this Mac") {
+              await MainActor.run { NSApplication.shared.isFullKeyboardAccessEnabled }
+          })
+    @MainActor
+    func tabReachesEventCard() async throws {
+        // The key loop walk stands in for Tab. On a card with gestures only the walk reaches
+        // nothing and the card is never selected.
+        final class Log { var selects = 0 }
+        let log = Log()
+        let card = TranscriberEventCard(title: "Zorvane quarterly planning",
+                                        meta: [TranscriberEventCardMetaPart(text: "25m")],
+                                        tone: .recorded,
+                                        onSelect: { log.selects += 1 })
+        let probe = RenderedViewProbe(card.frame(width: rem(320), height: rem(56)),
+                                      width: rem(360), height: rem(96))
+        defer { probe.close() }
+        await probe.settle(8)
+        for _ in 0..<6 where log.selects == 0 {
+            if let start = (probe.window.firstResponder as? NSView) ?? probe.window.contentView {
+                probe.window.selectKeyView(following: start)
+            }
+            await probe.settle(4)
+        }
+        #expect(log.selects > 0, "Tab never selected the event card")
+    }
+
     @Test("VoiceOver reads a page bar and a detail pane from the heading to the last action")
     @MainActor
     func pagePartReadingOrder() async throws {
@@ -646,6 +673,25 @@ struct DesignSystemMoleculeTests {
         #expect(!source.contains("guard isEnabled else { return TranscriberTheme.textTertiary }"))
     }
 
+    @Test("a segmented control rings the whole track, not each segment")
+    func segmentedControlRingsTheTrack() throws {
+        #expect(TranscriberSegmentedControlLogic.showsGroupFocusRing(isFocused: true, keyboardNavigation: true,
+                                                                      forcedInteraction: nil, isEnabled: true))
+        #expect(!TranscriberSegmentedControlLogic.showsGroupFocusRing(isFocused: true, keyboardNavigation: false,
+                                                                        forcedInteraction: nil, isEnabled: true))
+        #expect(TranscriberSegmentedControlLogic.showsGroupFocusRing(isFocused: false, keyboardNavigation: false,
+                                                                       forcedInteraction: .focused, isEnabled: true))
+        // Read before the check: with a forced state in the call, the check reports true for a rule
+        // that returned false.
+        let ringWhileForcedOff = TranscriberSegmentedControlLogic.showsGroupFocusRing(
+            isFocused: true, keyboardNavigation: true, forcedInteraction: .disabled, isEnabled: true)
+        #expect(!ringWhileForcedOff)
+        let source = try Self.source("native/sources/native-app/design-system/molecules/segmented-control.swift")
+        #expect(source.contains("suppressesFocusRing: showsGroupFocusRing"))
+        #expect(source.contains(".transcriberFocusRing(RoundedRectangle(cornerRadius: trackRadius), isFocused: showsGroupFocusRing)"))
+        #expect(source.contains(".transcriberFocusRing(RoundedRectangle(cornerRadius: m.cornerMedium), isFocused: showsGroupFocusRing)"))
+    }
+
     /// Guards the white label on a near-white plate: an unset choice that took the selected
     /// kind drew "Provider default" in light text on the primary fill.
     @Test("an unset segment wears the secondary face and keeps the selection outline")
@@ -790,13 +836,18 @@ struct DesignSystemMoleculeTests {
         #expect(!notice.contains("actionPanel("))
         #expect(notice.contains("HStack(alignment: .firstTextBaseline, spacing: m.spacing8)"))
         // A second way on and Dismiss stay reachable in the one layout.
-        #expect(notice.contains("button(secondaryActionTitle, action: secondaryAction)"))
+        #expect(notice.contains("button(secondaryActionTitle, kind: secondaryIsDestructive ? .destructive : .secondary,"))
         // The shared regular button at the 28 point height and 6 point corner.
         #expect(notice.contains("TranscriberButtonLabel(title, size: .regular)"))
-        #expect(notice.contains(".transcriber(.secondary, shape: .rounded(m.cornerSmall))"))
+        #expect(notice.contains(".transcriber(kind, shape: .rounded(m.cornerSmall))"))
         // A layout error names the fault in the tone's ink and says the way out in the primary one.
         #expect(notice.contains("titleTakesInk ? TranscriberTheme.textPrimary : tone?.ink"))
         #expect(notice.contains("ActivityNoticeCloseButton(help: dismissHelp ?? \"Dismiss\", action: onDismiss)"))
+        // The gallery's failure rows name the fault and offer the way out, in the tone's ink
+        // for the reason and the shared secondary button for the retry.
+        let gallery = try Self.source("native/tests/transcriber-tests/screenshot-reference-render-tests.swift")
+        #expect(gallery.contains("TranscriberNotice(style: .failure, message: \"People could not be loaded.\",\n                                  actionTitle: \"Try again\", action: {})"))
+        #expect(gallery.contains("message: \"The model did not return a summary.\""))
     }
 
     /// Guards chips that never said which of them owned the open panel.

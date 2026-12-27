@@ -105,6 +105,7 @@ struct TranscriberEventCard: View {
     var onActivate: () -> Void = {}
     @State private var isHovering = false
     @State private var actionFrame: CGRect = .zero
+    @FocusState private var cardFocused: Bool
 
     private static let hitSpace = "transcriber-event-card"
 
@@ -143,6 +144,13 @@ struct TranscriberEventCard: View {
     var body: some View {
         plate
         .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+        .transcriberRowActivation(isSelected: isSelected, action: onActivate)
+        .focused($cardFocused)
+        .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium),
+                              isFocused: cardFocused, placement: .outside)
+        .onChange(of: cardFocused) { _, focused in
+            if focused { onSelect() }
+        }
         .coordinateSpace(.named(Self.hitSpace))
         .onTapGesture(count: 2, perform: onActivate)
         // The gesture runs beside the button inside the card, so the place of the click decides.

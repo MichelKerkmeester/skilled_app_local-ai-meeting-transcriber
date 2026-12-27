@@ -3381,7 +3381,7 @@ Desired user-visible outcome: The imported meeting shows **Imported from Granola
 
 ---
 
-## 21. COMMAND LINE (`MUE-169..MUE-182`, `MUE-221..MUE-241`, `MUE-243`, `MUE-249`, `MUE-272`)
+## 21. COMMAND LINE (`MUE-169..MUE-182`, `MUE-221..MUE-241`, `MUE-243`, `MUE-249`, `MUE-272`, `MUE-274`)
 
 ### MUE-169 | Show the command spec
 
@@ -3958,6 +3958,22 @@ Desired user-visible outcome: List shows the tree, create, rename, move, reorder
 #### Test Execution
 > **Feature File:** [MUE-272](command-line/folders.md)
 > **Catalog:** [command-line/folders.md](../feature-catalog/command-line/folders.md)
+
+### MUE-274 | Read and change app settings from the command line
+
+#### Description
+Every settings command runs on an invented support folder. A changed-only list shows only differing rows, set waits for `--yes`, secrets print only as set, unsafe rows refuse with their place in Settings, the closed write keeps other keys and the file mode, and the open lane app applies a change through the relay and refuses a recording-sensitive one while it records.
+
+#### Scenario Contract
+Prompt: `I want to see and change plain app settings from the command line and see the change in the open app.`
+
+Needs: none
+
+Desired user-visible outcome: List groups rows by section with values and defaults, `--changed` keeps only differing rows, a set without `--yes` writes nothing, a set with `--yes` writes one key with a dated backup and reads it back, secrets and paths print only as set, deletion settings refuse, and the open app applies a relayed change without a restart.
+
+#### Test Execution
+> **Feature File:** [MUE-274](command-line/settings.md)
+> **Catalog:** [command-line/settings.md](../feature-catalog/command-line/settings.md)
 
 ### MUE-243 | Remove an unused person
 
@@ -4806,4 +4822,5 @@ Retired ids, never given to another scenario: `MUE-251` duplicate repair scenari
 | MUE-270 | Parakeet Live live caption model | Transcription models | [MUE-270](transcription-models/parakeet-live-backend.md) |
 | MUE-271 | Preview of the final model live caption backend | Transcription models | [MUE-271](transcription-models/final-model-preview.md) |
 | MUE-272 | Manage meeting folders from the command line | Command line | [MUE-272](command-line/folders.md) |
+| MUE-274 | Read and change app settings from the command line | Command line | [MUE-274](command-line/settings.md) |
 | MUE-273 | Calendar day | Meetings library | [MUE-273](meetings-library/calendar-day.md) |

@@ -53,6 +53,9 @@ People lists every stored voice and person and edits their details.
 | Editing name or email | Inline field well, error line and Save in the bar. | [View](./screenshots/12c-people-editing.png) |
 | Detail panel | Card tab with talk time, tasks and recent meetings. | - |
 | Details edit | Three framed groups with Save and Cancel. | - |
+| Leaving changed words | Leave this draft? above the panel tabs with Keep editing and Discard changes. | [View](./screenshots/12p-people-leave.png) |
+| Note not saved | The note field stays open with the typed words and the reason under it. | [View](./screenshots/12q-people-note-refused.png) |
+| Table cut by the window | The last row stands whole over More below. | [View](./screenshots/12r-people-cut.png) |
 | Unnamed voices | Needs a name group with the Play a sample hint. | [View](./screenshots/12f-people-voices.png) |
 | Merge | Merge confirmation with carried and not carried fields. | - |
 
@@ -73,6 +76,13 @@ People lists every stored voice and person and edits their details.
 - An empty name, taken name or invalid email is refused with a reason.
 - Typed details stay on this Mac and never leave in models or exports.
 - Details open with Edit and save with Save or Command-Return.
+
+### Unsaved words
+
+- Moving to another person or closing the panel asks before a changed Details form or note is lost.
+- Escape and Return answer the question with Keep editing.
+- Leaving the page keeps the changed words with their person and brings both back on return.
+- The form and the note are stored only by Save. A note field closes once the store has its words.
 
 ### Voice and merge
 

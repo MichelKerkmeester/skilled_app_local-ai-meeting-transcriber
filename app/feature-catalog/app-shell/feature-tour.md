@@ -42,7 +42,7 @@ The callout shows the step position, a "Skip" button, a "Back" button from the s
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/feature-tour-view.swift` | Handler | line 319: FeatureTourOverlay dims the page and places the step callout |
+| `native/sources/native-app/feature-tour-view.swift` | Handler | line 349: FeatureTourOverlay dims the page and places the step callout |
 | `native/sources/native-app/feature-tour.swift` | Shared | Declares `FeatureTour`, `FeatureTourStep`, `FeatureTourTarget`, the catalog and the presentation policy |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | Hosts the invitation and the overlay above the dashboard content |
 | `native/sources/native-app/controller.swift` | Handler | Offers, starts, advances and ends the tour |

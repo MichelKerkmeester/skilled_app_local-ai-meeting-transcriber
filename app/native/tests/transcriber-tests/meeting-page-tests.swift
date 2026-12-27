@@ -463,6 +463,26 @@ struct MeetingPageTests {
         #expect(MeetingPageLayout.paneNotesColumnWidth(pane: 700, inset: 0, factor: 1) == 700)
     }
 
+    @Test("A notice under the recording bar starts on the title edge and ends on the page gutter")
+    func liveNoticeColumn() throws {
+        for factor in [CGFloat(1), 1.5] {
+            for width in [CGFloat(620), 760, 1_225].map({ $0 * factor }) {
+                let leading = MeetingPageLayout.liveNoticeLeading(width: width, factor: factor)
+                let trailing = MeetingPageLayout.liveNoticeTrailing(width: width, factor: factor)
+                #expect(leading == MeetingPageLayout.recordingTextInset(width: width, factor: factor))
+                #expect(trailing == TranscriberFluidLength.pageGutter.points(width: width, factor: factor))
+                #expect(leading > trailing, "the notice starts left of the title edge at width \(width) factor \(factor)")
+            }
+        }
+        // All three live notices take the shared column instead of the page gutter on both sides.
+        for path in ["meeting-detail-view.swift", "meeting-audio-warning-notice.swift", "meeting-start-notices.swift"] {
+            let view = try Self.source(path)
+            #expect(view.contains("transcriberLiveNoticeColumn()"), "\(path) does not use the live notice column")
+        }
+        let start = try Self.source("meeting-start-notices.swift")
+        #expect(start.contains("struct MeetingSystemAudioNotice"))
+    }
+
     @Test("The model and folder chips wear the shared trigger face, with hover, open and ring")
     func headerChipsWearTriggerChrome() throws {
         let model = try Self.source("design-system/organisms/meeting-model-control.swift")

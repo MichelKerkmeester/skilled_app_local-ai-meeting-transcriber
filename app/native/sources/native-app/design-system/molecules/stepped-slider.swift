@@ -27,6 +27,12 @@ enum TranscriberSteppedSliderLogic {
         return Int((fraction * CGFloat(count - 1)).rounded())
     }
 
+    /// Whether a tick stands on the filled part of the track, from the first step to the
+    /// chosen one. Such a tick takes the quieter ink, so it stays visible on the fill.
+    static func tickOnFill(_ mark: Int, index: Int?) -> Bool {
+        index.map { mark <= $0 } == true
+    }
+
     /// Where a step sits along a track of `width`.
     static func offset(of index: Int, width: CGFloat, count: Int) -> CGFloat {
         guard count > 1 else { return 0 }
@@ -145,7 +151,7 @@ private enum TranscriberSteppedSliderMetrics {
 /// component: a 4 point `borderStrong` capsule inset by half the thumb, so the empty part shows
 /// on a raised panel too, a `textSecondary` fill from the first step to the thumb, a
 /// tick per step centred on the track and standing proud of it above and below, in
-/// `textSecondary` up to the thumb and `textTertiary` beyond it,
+/// `textTertiary` up to the thumb and `textSecondary` beyond it,
 /// and a 14 point `textPrimary` thumb with an `accentText` ring while the slider holds the
 /// keyboard. With no step chosen it draws a hollow thumb at the middle step. A drag or a click
 /// anywhere on it picks the nearest step. The parts follow React Aria's SliderTrack and
@@ -176,7 +182,7 @@ struct TranscriberSliderTrack: View {
                 }
                 ForEach(0..<max(count, 0), id: \.self) { mark in
                     Capsule()
-                        .fill(index.map { mark <= $0 } == true ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                        .fill(TranscriberSteppedSliderLogic.tickOnFill(mark, index: index) ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary)
                         .frame(width: tickWidth, height: tickHeight)
                         .offset(x: thumb / 2 + offset(mark, usable: usable) - tickWidth / 2)
                 }

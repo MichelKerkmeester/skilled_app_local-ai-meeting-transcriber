@@ -35,6 +35,8 @@ While a route transition is settling, the dispatch waits and retries. When the i
 
 While the meeting records and the microphone state carries a message, the live meeting page shows an amber notice directly under the recording bar. It takes its room from the notes and transcript panes, so Pause and Stop stay where they are. The text comes from `userMessage` on `MeetingMicHealthState`, for example "Microphone audio is silent. This meeting transcript may miss your side. Check the microphone in System Settings."
 
+Outside the window the floating recorder and the notch panel show one short line with the full words in its tooltip, for this warning, for a lost or missing call side and for a full disk. It leaves them when the trouble clears.
+
 On every other page the same words stand under the sidebar's recording row, and the collapsed sidebar shows a warning glyph there that carries the words in its tooltip.
 
 Under 600 points of width times the zoom, a window with a meeting still open draws no sidebar. Every page but the live meeting's own then shows the same amber notice at its head, and the page starts below it. That covers Dictionary or Settings reached by a menu or a key, and the page of another meeting.

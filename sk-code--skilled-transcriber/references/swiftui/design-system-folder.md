@@ -33,7 +33,7 @@ Open this with every change a person can see in the app, and with every new, ren
 | --- | --- |
 | How a part looks or behaves | Its README under `components/<layer>/<part>/`, and a new picture |
 | A new part | An entry in `components.json`, its README from the template, a gallery picture. Follow `recipes/add-a-part.md` |
-| A new token file or helper | A `README.md` in its folder under `components/<layer>/` |
+| A new token file or helper | A `README.md` in its folder under `components/<layer>/`. A token file also gets a row in `tokens/README.md`, its link there comes from `--apply` |
 | How a page looks or works | Its README under `pages/<page>/`, and new pictures of each changed state |
 | A new page | An entry in `pages/pages.json` with its code, words file and pictures, and its README |
 | A new Swift file or words file of a page | Its name in the `code` list of that page in `pages.json` |
@@ -70,3 +70,4 @@ python3 app/design-system/scripts/component-links.py --older
 - `--apply` files new pictures, repairs links and writes the generated blocks and the READMEs of the `code/` and `screenshots/` folders.
 - `--check` and the shape check must print `issues 0`. They fail on a folder without a README, a page without a picture, a picture or words file that no page shows, a link that leads nowhere and a text that is too long to scan.
 - The same two checks run on GitHub for every push that touches the app or this folder.
+- Token file comments follow section 6 of [`design-system.md`](design-system.md). A standard `component-pages.py` run fails a token file without a head box, a Section Index or boxed numbered sections.

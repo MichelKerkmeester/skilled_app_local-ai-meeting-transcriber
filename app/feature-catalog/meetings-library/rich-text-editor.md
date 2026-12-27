@@ -36,7 +36,7 @@ The Action items heading carries the count of done tasks, a meter and the **By o
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/notes-block-editor.swift` | Handler | line 3089: NotesBlockEditor is the single TextKit 2 notes block editor with its toolbar, selection bubble, panels and suggestion card |
+| `native/sources/native-app/notes-block-editor.swift` | Handler | line 3096: NotesBlockEditor is the single TextKit 2 notes block editor with its toolbar, selection bubble, panels and suggestion card |
 | `native/sources/native-app/notes-block-document.swift` | Handler | line 973: NotesBlockDocument parses and serializes the lossless Markdown blocks, task metadata and editor presentation |
 | `native/sources/native-app/notes-block-page.swift` | Handler | line 24: NotesBlockPage takes every typed edit and command into the notes without a view |
 | `native/sources/native-app/notes-block-interactions.swift` | Handler | line 9: NotesBlockInteractions holds pure block moves, drops, conversions, marks, links and slash commands |
@@ -48,7 +48,7 @@ The Action items heading carries the count of done tasks, a meter and the **By o
 | `native/sources/native-app/design-system/atoms/drag-hand-cursor.swift` | Shared | `TranscriberDragHandCursorModifier` and `DragHandCursorOwner` show an open hand over the grip and a closed hand during its own drag, while the plus keeps the arrow |
 | `native/sources/native-app/design-system/organisms/selection-bubble.swift` | Shared | line 84: TranscriberSelectionBubble and SelectionBubbleModel draw marks, Ask and writing skills |
 | `native/sources/native-app/design-system/molecules/page-actions.swift` | Shared | line 46: TranscriberPageActions draws the always-visible page action row |
-| `native/sources/native-app/design-system/tokens/notes-editor-metrics.swift` | Shared | line 9: NotesEditorMetrics holds the notes editor board geometry |
+| `native/sources/native-app/design-system/tokens/notes-editor-metrics.swift` | Shared | line 16: NotesEditorMetrics holds the notes editor board geometry |
 
 ### Validation And Tests
 

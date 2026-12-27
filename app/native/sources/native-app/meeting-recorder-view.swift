@@ -207,6 +207,8 @@ final class MeetingRecorderModel {
     var title = "Meeting"
     /// A notice or warning of the meeting, drawn where the sound is.
     var notice: String?
+    /// The full words of a warning whose notice is one short line. Nil for any other notice.
+    var noticeDetail: String?
     var isLoading = false
     private(set) var isNoteOpen = false
     var draft = ""
@@ -349,6 +351,7 @@ final class MeetingRecorderModel {
         isMarked = false
         focus = nil
         notice = nil
+        noticeDetail = nil
         isLoading = false
     }
 }
@@ -485,10 +488,11 @@ struct MeetingRecorderView: View {
                 }
                 Text(notice)
                     .font(m.captionMedium())
-                    .foregroundStyle(model.noteFailed ? TranscriberTheme.warningText : TranscriberTheme.textPrimary)
+                    .foregroundStyle(model.noteFailed || model.noticeDetail != nil
+                        ? TranscriberTheme.warningText : TranscriberTheme.textPrimary)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
-                    .help(notice)
+                    .help(model.noteFailed ? notice : model.noticeDetail ?? notice)
             }
             .frame(maxWidth: .infinity, minHeight: Layout.waveHeight, maxHeight: Layout.waveHeight, alignment: .leading)
         } else if model.isStarting {

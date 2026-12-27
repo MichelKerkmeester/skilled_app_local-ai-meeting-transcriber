@@ -782,10 +782,16 @@ private struct SplitHalfChrome: ViewModifier {
     @Environment(\.transcriberForcedInteractionState) private var forced
     /// An open menu holds its trigger in the pressed shade.
     @Environment(\.transcriberTriggerIsOpen) private var isOpen
+    /// The pointer is down on this half. A menu trigger half cannot see its own press, so the
+    /// press style of its button reports it here.
+    @Environment(\.transcriberTriggerIsPressed) private var triggerIsPressed
     @State private var isHovered = false
 
+    /// The pointer is down on this half, by its own button or by the trigger that wraps it.
+    private var physicalPressed: Bool { isPressed || triggerIsPressed }
+
     private var interaction: TranscriberInteraction {
-        TranscriberInteraction(isHovered: isHovered, isPressed: isPressed || isOpen, isFocused: showsFocus,
+        TranscriberInteraction(isHovered: isHovered, isPressed: physicalPressed || isOpen, isFocused: showsFocus,
                                isEnabled: isEnabled, forced: forced)
     }
 
@@ -804,7 +810,7 @@ private struct SplitHalfChrome: ViewModifier {
             .foregroundStyle(interaction.looksEnabled ? ink : TranscriberTheme.textTertiary)
             .background { shape.fill(shade) }
             .transcriberFocusRing(shape, isFocused: showsFocus)
-            .modifier(TranscriberPressCompression(isPressed: interaction.state == .pressed))
+            .modifier(TranscriberPressCompression(isPressed: physicalPressed))
             .contentShape(shape)
             .onHover { isHovered = $0 }
     }

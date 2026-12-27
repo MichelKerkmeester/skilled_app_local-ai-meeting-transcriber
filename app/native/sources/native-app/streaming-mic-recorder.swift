@@ -709,7 +709,8 @@ final class StreamingMicRecorder: StreamingDictationRecording, StreamingDictatio
     /// after meeting teardown. Distinct from cancel(), which permits reuse.
     func invalidateForTeardown() {
         teardownInvalidation.withLock { $0 = true }
-        bufferedCapture?.close()
+        // A frozen stop range still admits its final native buffer until stop() closes admission.
+        if nativeStopDrainRange?() == nil { bufferedCapture?.close() }
     }
 
     private var isPermanentlyInvalidated: Bool {

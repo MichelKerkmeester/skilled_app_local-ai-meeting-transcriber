@@ -94,14 +94,6 @@ struct PeopleView: View {
     @State private var sampleToDelete: PersonVoiceSample?
     @State private var mergeChoice: DuplicateMeetingPeople?
     @State private var confirmForgetAll = false
-    /// The Details form of the panel person while it is open, and the words it opened from.
-    @State private var detailsDraft: PersonDetailsDraft?
-    @State private var detailsInitialDraft: PersonDetailsDraft?
-    @State private var detailsDraftPersonID: String?
-    /// The stamp of the draft now open, so a save that ends for an earlier draft cannot
-    /// touch the draft of the person chosen after it.
-    @State private var detailsDraftGeneration = ModelDownloadGenerationState()
-    @State private var detailsSaving = false
     @State private var detailsFocusField: PersonDetailsField?
     @State private var detailsFocusToken = 0
     /// The merge previews of the pair being confirmed, keyed by the person each merge keeps.
@@ -114,6 +106,30 @@ struct PeopleView: View {
         self.controller = controller
         self.chrome = chrome ?? MeetingsListChrome()
         _model = State(initialValue: PeopleViewModel(controller: controller))
+    }
+
+    private var drafts: PeopleDrafts { appState.peopleDrafts }
+
+    /// The Details form of the panel person while it is open, and the words it opened from.
+    private var detailsDraft: PersonDetailsDraft? {
+        get { drafts.details }
+        nonmutating set { drafts.details = newValue }
+    }
+    private var detailsInitialDraft: PersonDetailsDraft? {
+        get { drafts.detailsInitial }
+        nonmutating set { drafts.detailsInitial = newValue }
+    }
+    private var detailsDraftPersonID: String? {
+        get { drafts.detailsPersonID }
+        nonmutating set { drafts.detailsPersonID = newValue }
+    }
+    private var detailsDraftGeneration: ModelDownloadGenerationState {
+        get { drafts.detailsGeneration }
+        nonmutating set { drafts.detailsGeneration = newValue }
+    }
+    private var detailsSaving: Bool {
+        get { drafts.detailsSaving }
+        nonmutating set { drafts.detailsSaving = newValue }
     }
 
     /// Everything the keyboard, the panel, the table and the bar read from one render.
@@ -158,7 +174,9 @@ struct PeopleView: View {
                 guard let destination, !Task.isCancelled,
                       let person = model.people.first(where: { $0.personID == destination.person.personID }) else { return }
                 await Task.yield()
-                list.selection = PeopleListLogic.personItemID(person.personID)
+                let itemID = PeopleListLogic.personItemID(person.personID)
+                guard movePanel(to: person.personID, selection: itemID) else { return }
+                list.selection = itemID
                 list.scrollTarget = list.selection
                 searchFocused = false
                 cellFocus = PeopleCell(row: person.personID, column: .name)
@@ -178,6 +196,7 @@ struct PeopleView: View {
             .onChange(of: list.selection) { _, selection in followPanel(selection) }
             .onChange(of: panel.personID) { _, id in
                 if detailsDraftPersonID != id { cancelDetails() }
+                if drafts.note?.personID != id { drafts.dropNote() }
             }
             .onChange(of: model.panel) { _, loaded in
                 if initialDetailsEdit, detailsDraft == nil,
@@ -280,12 +299,17 @@ struct PeopleView: View {
             detailsDraft: detailsDraft,
             detailsFocusField: detailsFocusField,
             detailsFocusToken: detailsFocusToken,
+            noteDraft: drafts.note?.personID == person.personID ? drafts.note : nil,
+            leavePrompt: drafts.pending.map { PeopleCopy.Leave.prompt(destination: destinationName($0)) },
+            onKeepEditing: { drafts.pending = nil },
+            onDiscardChanges: { discardAndLeave() },
             onBeginDetailsEdit: { beginDetailsEdit($0) },
             onAddDetailsField: { beginDetailsAddField() },
             onDetailsDraftChange: { detailsDraft = $0 },
             onSaveDetails: { saveDetails() },
             onCancelDetails: { cancelDetails() },
-            onSaveNote: { note in saveNote(note, personID: person.personID) },
+            onNoteChange: { note in if let note { drafts.note = note } else { drafts.dropNote() } },
+            onSaveNote: { saveNote() },
             onClose: { closePanel() },
             onEdit: { beginRename(person) },
             onRetry: { Task { await model.loadPanel(personID: person.personID) } },
@@ -299,19 +323,60 @@ struct PeopleView: View {
     }
 
     private func closePanel() {
+        guard movePanel(to: nil, selection: nil) else { return }
         panel.close()
         if cellFocus == nil { searchFocused = true }
+    }
+
+    /// Return on a person row, and Open or Close card.
+    private func togglePanel(_ personID: String) {
+        if panel.personID == personID {
+            closePanel()
+        } else if movePanel(to: personID, selection: PeopleListLogic.personItemID(personID)) {
+            panel.open(personID)
+        }
+    }
+
+    /// True when the panel may show `personID`, or close. Changed words of the person in the
+    /// panel hold it there, and the page asks first.
+    private func movePanel(to personID: String?, selection: String?) -> Bool {
+        guard panelPerson != nil, drafts.holdsBack(personID) else { return true }
+        drafts.pending = PeopleLeaveTarget(personID: personID, selection: selection)
+        AccessibilityNotification.Announcement(PeopleCopy.Leave.title).post()
+        return false
+    }
+
+    private func destinationName(_ target: PeopleLeaveTarget) -> String? {
+        guard let id = target.personID else { return nil }
+        return model.people.first { $0.personID == id }?.displayName
+    }
+
+    private func discardAndLeave() {
+        guard let target = drafts.pending else { return }
+        drafts.discardAll()
+        if let selection = target.selection { list.selection = selection }
+        if let id = target.personID { panel.open(id) } else { closePanel() }
+    }
+
+    /// Words kept from an earlier visit bring their person back into the panel.
+    private func restoreDrafts() {
+        guard let id = drafts.changedPersonID else { return }
+        panel.open(id)
+        panel.tab = drafts.isDetailsChanged ? .details : .card
+        list.selection = PeopleListLogic.personItemID(id)
     }
 
     /// An open panel goes with the selection, and closes on a voice nobody named. The id comes
     /// from the item name alone, so a selection made before the first read lands keeps its panel.
     private func followPanel(_ selection: String?) {
-        guard let selection else { return }
-        if selection.hasPrefix("person:") {
-            panel.follow(personID: String(selection.dropFirst("person:".count)))
-        } else {
-            panel.follow(personID: nil)
+        guard let selection, panel.isOpen else { return }
+        let personID = selection.hasPrefix("person:") ? String(selection.dropFirst("person:".count)) : nil
+        guard movePanel(to: personID, selection: selection) else {
+            // The chosen row stays with the person the panel still shows.
+            list.selection = drafts.changedPersonID.map(PeopleListLogic.personItemID)
+            return
         }
+        panel.follow(personID: personID)
     }
 
     /// A meeting changed, so the counts and the panel read again.
@@ -390,6 +455,15 @@ struct PeopleView: View {
                     return true
                 }
                 if !list.panel.isOpen && !chrome.chatPanelOpen && !TranscriberContextMenuCoordinator.isAnyOpen {
+                    // The question takes Escape and Return as Keep editing.
+                    if drafts.pending != nil, cellFocus == nil {
+                        switch command {
+                        case .escape, .activate:
+                            drafts.pending = nil
+                            return true
+                        default: break
+                        }
+                    }
                     // Escape in the Details form cancels it, unless a menu over the form takes
                     // the key first and closes itself.
                     if case .escape = command, isDetailsEditing {
@@ -421,7 +495,15 @@ struct PeopleView: View {
             .onChange(of: player.playingSampleID) { _, _ in redrawSamplePage(root: state.root) }
             .onChange(of: state.order) { previous, current in
                 // A person who left the list takes the panel with them.
-                if let id = panel.personID, !model.people.contains(where: { $0.personID == id }) { panel.close() }
+                if let id = panel.personID, model.hasLoaded, !model.people.contains(where: { $0.personID == id }) {
+                    // Nothing can be saved for a person who is gone, so their words are
+                    // dropped and the page says so.
+                    if drafts.changedPersonID == id {
+                        list.showToast(PeopleCopy.Leave.discarded(PeopleCopy.List.defaultPersonName))
+                        drafts.discardAll()
+                    }
+                    panel.close()
+                }
                 // A refresh keeps the chosen row and never chooses one.
                 list.selection = list.selection.flatMap {
                     TranscriberListSelection.reconciled($0, previousOrder: previous, newOrder: current)
@@ -470,6 +552,7 @@ struct PeopleView: View {
                 if let presetSearch { search = presetSearch }
                 if let initialSelection { list.selection = initialSelection }
                 applyInitialState()
+                restoreDrafts()
                 switch openPanelOnAppear {
                 case .actions: list.togglePanel(chrome: chrome)
                 case .chat: chrome.toggleChatPanel()
@@ -479,6 +562,7 @@ struct PeopleView: View {
             .onDisappear {
                 // A reference picture's edit is a drawing and never reaches the store.
                 if initialEdit == nil { submitEdit() }
+                drafts.dropUnchanged()
                 chrome.chatPanelOpen = false
                 list.panel.close()
                 player.stop()
@@ -630,7 +714,10 @@ struct PeopleView: View {
                 .padding(.horizontal, TranscriberTheme.spacing12)
                 .padding(.top, TranscriberTheme.spacing4)
                 .transcriberPinnedPageColumn(maxWidth: TranscriberPageGrid.wideColumn, gutter: 0)
-                tableRows(state, layout: layout, showsGroupHint: showsGroupHint)
+                // The words under the list start where the columns do, also on a centred page.
+                tableRows(state, layout: layout, showsGroupHint: showsGroupHint,
+                          cueInset: max(proxy.size.width - TranscriberTheme.pageWideMaxWidth, 0) / 2
+                              + TranscriberTheme.spacing20)
                 if PeopleTable.showsBarFootnote(layout) {
                     footnote
                 }
@@ -641,18 +728,23 @@ struct PeopleView: View {
     }
 
     private func tableRows(_ state: ListState, layout: TranscriberTableColumnLayout<PeopleSortKey>,
-                           showsGroupHint: Bool) -> some View {
+                           showsGroupHint: Bool, cueInset: CGFloat) -> some View {
         let chosen = ActivityListLogic.chosenRow(list.selection, order: state.order, query: search)
         return ScrollViewReader { scroller in
-            ScrollView {
+            SidebarFadingScroll(surface: TranscriberTheme.backgroundBase, cue: .words(leadingInset: cueInset),
+                                keepsSystemScroller: true, bottomInset: TranscriberTheme.spacing12) {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(state.sections) { section in
                         TranscriberTableGroupHeader(title: PeopleTable.groupTitle(section), count: section.items.count,
                                                note: section.id == "unnamed" && showsGroupHint
                                                 ? PeopleCopy.List.needsNameNote : nil,
                                                style: .plain)
+                            .modifier(SidebarWholeRow())
                         ForEach(section.items) { item in
                             tableRow(item, selected: chosen == item.id || isShown(item), layout: layout)
+                                .modifier(SidebarWholeRow(keepsDrawn: activeCell.map {
+                                    PeopleListLogic.personItemID($0.row) == item.id
+                                } ?? false))
                                 .id(item.id)
                         }
                         if section.id == "unnamed" && model.unnamedTruncated {
@@ -661,6 +753,7 @@ struct PeopleView: View {
                                 .foregroundStyle(TranscriberTheme.textTertiary)
                                 .padding(.horizontal, TranscriberTheme.spacing16)
                                 .padding(.vertical, TranscriberTheme.spacing8)
+                                .modifier(SidebarWholeRow())
                         }
                     }
                 }
@@ -750,11 +843,12 @@ struct PeopleView: View {
     /// A click selects the row and opens its person. A click on another row's plain parts leaves
     /// the name being edited, which then saves as leaving any cell does.
     private func click(_ id: String) {
-        list.selection = id
-        if let person = model.people.first(where: { PeopleListLogic.personItemID($0.personID) == id }) {
-            panel.open(person.personID)
-        } else {
-            panel.close()
+        let person = model.people.first(where: { PeopleListLogic.personItemID($0.personID) == id })
+        // A click back on the person in the panel answers the question with Keep editing.
+        if let person, person.personID == panel.personID { drafts.pending = nil }
+        if movePanel(to: person?.personID, selection: id) {
+            list.selection = id
+            if let person { panel.open(person.personID) } else { panel.close() }
         }
         DispatchQueue.main.async {
             if let current = cellFocus, PeopleListLogic.personItemID(current.row) != id {
@@ -1066,20 +1160,22 @@ struct PeopleView: View {
 
     /// Cancel and Escape: the stored words come back by dropping the draft.
     func cancelDetails() {
-        detailsDraft = nil
-        detailsInitialDraft = nil
-        detailsDraftPersonID = nil
-        if let token = detailsDraftGeneration.current {
-            detailsDraftGeneration.clear(token)
-        }
-        detailsSaving = false
+        drafts.dropDetails()
     }
 
     /// The Card note save: one field through the store, then the panel reads again.
-    func saveNote(_ note: String, personID: String) {
+    func saveNote() {
+        guard let open = drafts.note else { return }
+        let name = model.people.first { $0.personID == open.personID }?.displayName
         Task {
-            if let failure = await model.saveNote(personID: personID, note: note) {
-                list.showToast(failure)
+            let failure = await drafts.saveNote { await model.saveNote(personID: $0, note: $1) }
+            guard let failure else { return }
+            if drafts.note?.personID == open.personID {
+                AccessibilityNotification.Announcement(failure).post()
+            } else {
+                // The field of that person is gone, so the failure is said here or never.
+                list.showToast(PeopleCopy.List.noteNotSaved(name: name ?? PeopleCopy.List.defaultPersonName,
+                                                            reason: failure))
             }
         }
     }
@@ -1191,7 +1287,7 @@ struct PeopleView: View {
     private func runPrimary(_ item: PeopleListItem?) {
         switch item {
         case .person(let person):
-            panel.toggle(person.personID)
+            togglePanel(person.personID)
         case .voice(let voice):
             controller.showMeetingDocument(id: voice.meetingID)
         case nil:
@@ -1250,7 +1346,7 @@ struct PeopleView: View {
             var actions = [
                 TranscriberAction(id: "open-card", title: isShown ? PeopleCopy.List.closeCard : PeopleListLogic.openCardTitle,
                              symbol: "person.crop.rectangle", shortcut: PeopleShortcuts.primary) {
-                    panel.toggle(person.personID)
+                    togglePanel(person.personID)
                 },
                 TranscriberAction(id: "ask-person", title: PeopleListLogic.askTitle(person.displayName),
                              symbol: "bubble.left.and.text.bubble.right",

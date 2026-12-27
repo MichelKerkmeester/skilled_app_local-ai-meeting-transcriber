@@ -105,6 +105,11 @@ enum SettingsCopy {
 
         static let clearDictationsScope = "Deletes every saved dictation and failed recording on this Mac. Settings and dictionary words stay."
         static let clearMeetingsScope = "Deletes every saved meeting, note, transcript and retained recording on this Mac. People and the details typed about them are removed too. Calendars, dictionary words and settings stay."
+        static let clearDictationsLeftTitle = "Some dictation files are left"
+
+        static func clearDictationsLeftMessage(_ detail: String) -> String {
+            "Dictation history is cleared, but a saved recovery recording or kept sound could not be removed from the app's data folder. Clear dictation history once more to try again. \(detail)"
+        }
         static let clearDictationsConfirmation = "This permanently removes every saved dictation and failed recording. Settings and dictionary words stay. This cannot be undone."
         static let clearMeetingsConfirmation = "This permanently removes your meeting history, notes, transcripts and retained recordings. People and the details typed about them are removed too. Calendars, dictionary words and settings stay. This cannot be undone."
         static let restartExplanation = "Changed access in System Settings? Restart to apply changes."
@@ -223,7 +228,7 @@ enum SettingsCopy {
         static let chooseScriptPlaceholder = "Choose a script…"
         static let claudeCodeAccountDetail = "Uses the Claude Code sign-in on this Mac."
         static let claudeCodeAlertMessage = "The selected file isn't executable. Choose the installed Claude Code CLI."
-        static let claudeCodeAlertTitle = "Couldn't Use Claude Code"
+        static let claudeCodeAlertTitle = "Couldn't use Claude Code"
         static let claudeCodeModelDetail = "Uses your Claude Code model preference, or your account's default."
         static let clearDestinationFolder = "Clear destination folder"
         static let clearHookScript = "Clear hook script"
@@ -557,11 +562,11 @@ enum SettingsCopy {
         static let clearButton = "Clear…"
         static let clearDictationHistoryLabel = "Clear dictation history"
         static let clearDictationHistoryQuestion = "Clear dictation history?"
-        static let clearDictationsConfirm = "Clear Dictations"
+        static let clearDictationsConfirm = "Clear dictation history"
         static let clearHint = "Clear"
         static let clearMeetingHistoryLabel = "Clear meeting history"
         static let clearMeetingHistoryQuestion = "Clear meeting history?"
-        static let clearMeetingsConfirm = "Clear Meetings"
+        static let clearMeetingsConfirm = "Clear meeting history"
         static let goToSetting = "Go to setting"
         static let matchingSettings = "Matching settings"
         static let noMatchingSettingsDetail = "Try another word"

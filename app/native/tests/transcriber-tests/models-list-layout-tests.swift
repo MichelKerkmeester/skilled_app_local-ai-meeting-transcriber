@@ -249,6 +249,19 @@ struct ModelsListLayoutTests {
         #expect(view.contains("paneLine(summary, rowOnScreen: !detailsReplaceList)"))
     }
 
+    // Fails when a pane description slices under the More above fade again, instead of
+    // leaving whole with the pane header above it.
+    @Test("a pane description leaves whole under the fade, with its header")
+    func paneTextLeavesWhole() throws {
+        let sources = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app")
+        let list = try String(contentsOf: sources.appendingPathComponent("models-list-layout.swift"), encoding: .utf8)
+        let pane = try #require(list.components(separatedBy: "struct ModelsPaneText").last?
+            .components(separatedBy: "// MARK: - 9.").first)
+        #expect(pane.contains(".modifier(SidebarWholeRow())"))
+    }
+
     @Test("Precision fills its column as Language and Output do")
     func precisionTakesTheFieldColumn() throws {
         let sources = URL(fileURLWithPath: #filePath)

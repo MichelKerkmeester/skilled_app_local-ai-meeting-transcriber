@@ -48,6 +48,7 @@ One notice model for inline updates, errors, success and progress states, for an
 - `detail` is drawn only by `panel` and `progressBanner`.
 - `onDismiss` adds the close button only in `panel`, `bar` and `outcome`.
 - A second action adds a second way on a failure or warning panel, with both buttons under the text.
+- `secondaryIsDestructive` draws that second button as destructive, for a choice that loses typed words.
 - `titleTakesInk` applies only to `panel`: the title takes the tone ink and the message `textPrimary`.
 - There is one text size per presentation.
 
@@ -146,7 +147,7 @@ One notice model for inline updates, errors, success and progress states, for an
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 17 properties</b></summary>
+<summary><b>All 18 properties</b></summary>
 
 | Property | Type | Default | Meaning |
 |---|---|---|---|
@@ -163,6 +164,7 @@ One notice model for inline updates, errors, success and progress states, for an
 | `action` | `(() -> Void)?` | `nil` | Called when the action runs. |
 | `secondaryActionTitle` | `String?` | `nil` | A second way on, for a failure or warning panel. Both buttons then stand under the text. |
 | `secondaryAction` | `(() -> Void)?` | `nil` | Called when the secondary action runs. |
+| `secondaryIsDestructive` | `Bool` | `false` | True draws the second button as one that loses something. |
 | `dismissHelp` | `String?` | `nil` | The help words for the dismiss button. |
 | `onDismiss` | `(() -> Void)?` | `nil` | Called when the part is dismissed. |
 | `help` | `String?` | `nil` | The help words the part carries, when it stands. |

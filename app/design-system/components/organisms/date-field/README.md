@@ -35,7 +35,7 @@ A date entry control with its own calendar panel and a typed date entry.
 
 - The plain closed field stands 28 points high at the pop-up corner of 7 on `surfacePrimary`.
 - It draws a 1 point `surfaceBorder` edge while valid, `listBorder` while disabled and `destructiveText` while invalid, under the 7 percent top highlight.
-- The calendar button is a 24 point square with the quiet button's hover, press and focus ring.
+- The calendar button is a 24 point square with the quiet button's hover, press and focus ring. A gallery's forced focus draws no ring or plate on it, because the field owns the one ring.
 - The panel opens under the field on the Menu panel surface. It keeps to its window where it fits beside the field, else takes the screen.
 - The panel reads the person's locale calendar for month names, weekday symbols and first weekday.
 - The panel header holds the previous button, month title and next button.

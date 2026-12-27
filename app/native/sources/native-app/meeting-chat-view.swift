@@ -1149,7 +1149,9 @@ struct MeetingChatView: View {
     /// field edit the same draft with the same undo stack.
     private var chatEditor: some View {
         MeetingChatComposerEditor(catalog: catalog, text: $coordinator.composerDraft, selection: $composerSelection, zoom: TranscriberTheme.zoom.factor,
-                                  focusRequest: hasRequestedComposerFocus ? composerFocusRequest : nil, undoIdentity: coordinator.composerUndoIdentity, onFocus: { composerFocused = $0 }, onKey: handleComposerKey)
+                                  focusRequest: hasRequestedComposerFocus ? composerFocusRequest : nil,
+                                  isFoldedAway: isFoldedAway, isAnswering: coordinator.isBusy,
+                                  undoIdentity: coordinator.composerUndoIdentity, onFocus: { composerFocused = $0 }, onKey: handleComposerKey)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityLabel("Question about saved meetings. Type @ to attach a meeting or / to choose a skill.")
     }
@@ -2258,6 +2260,10 @@ private struct MeetingChatComposerEditor: NSViewRepresentable {
     // Read when the parent builds this value so a zoom change reaches updateNSView.
     var zoom: CGFloat = TranscriberTheme.zoom.factor
     var focusRequest: UUID?
+    /// True while the dashboard folds this composer away at height zero.
+    var isFoldedAway = false
+    /// True while an answer streams, which keeps Escape on the folded composer.
+    var isAnswering = false
     var undoIdentity: UUID
     let onFocus: (Bool) -> Void
     let onKey: (Key) -> Bool
@@ -2313,6 +2319,11 @@ private struct MeetingChatComposerEditor: NSViewRepresentable {
         editor.catalog = catalog
         editor.onKey = onKey
         editor.onFocus = onFocus
+        if isFoldedAway, !isAnswering {
+            // A folded idle composer leaves the keyboard with the page under it while its editor,
+            // draft, selection and undo stack stay mounted.
+            MeetingChatComposerFocus.relinquish(editor)
+        }
         guard !editor.hasMarkedText() else { return }
         // A zoom change restyles the existing text in place; the draft, selection and undo stack stay.
         if context.coordinator.appliedZoom != zoom {
@@ -2326,6 +2337,8 @@ private struct MeetingChatComposerEditor: NSViewRepresentable {
         let safe = NSRange(location: min(selection.location, length), length: min(selection.length, max(0, length - selection.location)))
         let visible = SkillTagPresentation(draft: text, catalog: catalog)?.displayRange(for: safe) ?? safe
         if editor.selectedRange() != visible { editor.setSelectedRange(visible) }
+        // A folded composer takes no focus request until it shows again.
+        guard !isFoldedAway else { return }
         // A nil request means no automatic focus, not a request to resign focus.
         // Pointer focus must survive the idle-to-editing layout change.
         if let focusRequest, context.coordinator.lastFocusRequest != focusRequest {

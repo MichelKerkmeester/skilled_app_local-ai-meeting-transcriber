@@ -309,7 +309,7 @@ struct MeetingDetectionEvaluationContext {
         callEndGraceSeconds: 3,
         callEndClassOverride: "",
         isPausedRecording: false,
-        callEndCountdownSeconds: 10,
+        callEndCountdownSeconds: 30,
         callEndSilenceThresholdSeconds: 600,
         callEndMergeFloorSeconds: 10,
         callEndSplitThresholdSeconds: 60

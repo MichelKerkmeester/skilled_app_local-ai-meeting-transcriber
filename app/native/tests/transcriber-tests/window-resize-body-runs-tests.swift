@@ -199,6 +199,62 @@ struct WindowResizeBodyRunsTests {
         try await fixture.expectSendMatchesFreshHost()
     }
 
+    @Test("no tour collects target frames or runs the root on width steps, and an active tour still follows a resize")
+    @MainActor
+    func featureTourTargetsCollectOnlyWhileActive() async throws {
+        let fixture = try ResizeBodyFixture()
+        defer { fixture.close() }
+        try fixture.prepare()
+        fixture.state.selectedTab = .settings
+        fixture.state.selectedSettingsPane = .dictation
+        fixture.hostDashboard(width: 980, chrome: MeetingsListChrome(), opensChat: false)
+        fixture.draw()
+        try await fixture.settle(800)
+        var lastRuns = -1
+        var quiet = 0
+        for _ in 0..<80 {
+            fixture.draw()
+            try await fixture.settle(50)
+            let runs = PerformanceCounters.value(.dashboardBodyRuns)
+            quiet = runs == lastRuns && !fixture.state.settingsAvailabilityScanInFlight ? quiet + 1 : 0
+            lastRuns = runs
+            if quiet >= 10 { break }
+        }
+        fixture.draw()
+        let runsBefore = PerformanceCounters.value(.dashboardBodyRuns)
+        let writesBefore = PerformanceCounters.value(.featureTourFrameWrites)
+        try #require(runsBefore > 0, "the dashboard root is not counted")
+        for step in 1...10 {
+            fixture.setWidth(980 - CGFloat(8 * step))
+            fixture.draw()
+            try await fixture.settle(16)
+        }
+        fixture.draw()
+        try await fixture.settle(200)
+        #expect(PerformanceCounters.value(.dashboardBodyRuns) == runsBefore,
+                "a width step without a tour ran the dashboard root")
+        #expect(PerformanceCounters.value(.featureTourFrameWrites) == writesBefore,
+                "a width step without a tour stored tour target frames")
+
+        let beforeTour = PerformanceCounters.value(.featureTourFrameWrites)
+        fixture.state.activeFeatureTour = FeatureTourCatalog.latest
+        fixture.state.featureTourStepIndex = 6
+        fixture.draw()
+        try await fixture.settle(300)
+        fixture.draw()
+        try await fixture.settle(200)
+        let collected = PerformanceCounters.value(.featureTourFrameWrites)
+        #expect(collected > beforeTour, "an active tour collected no target frames")
+        fixture.setWidth(740)
+        fixture.draw()
+        try await fixture.settle(300)
+        fixture.draw()
+        try await fixture.settle(200)
+        #expect(PerformanceCounters.value(.featureTourFrameWrites) > collected,
+                "an active tour did not receive target frames after a resize")
+        fixture.state.activeFeatureTour = nil
+    }
+
     @Test("folder navigation adds no root run for its bar")
     @MainActor
     func folderNavigationAddsNoRootRunForBar() async throws {

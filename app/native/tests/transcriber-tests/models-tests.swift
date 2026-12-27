@@ -1324,7 +1324,7 @@ struct AppConfigTests {
     func callEndSettingsRoundTrip() throws {
         let defaults = AppConfig()
         #expect(defaults.callEndGraceSeconds == 3)
-        #expect(defaults.callEndCountdownSeconds == 10)
+        #expect(defaults.callEndCountdownSeconds == 30)
         #expect(defaults.callEndClassOverride.isEmpty)
         #expect(defaults.callEndMergeFloorSeconds == 10)
         #expect(defaults.callEndSplitThresholdSeconds == 60)

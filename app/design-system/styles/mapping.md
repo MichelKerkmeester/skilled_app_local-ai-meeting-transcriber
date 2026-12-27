@@ -225,7 +225,7 @@ The interface is achromatic. Color marks meaning and nothing else: live and reco
 | Warm Sand | `#E8C9A0` | Skilled Transcriber extension | A meeting that is still to come: its time, its leading edge, a faint wash on its block and its ring in the month picker | Drop targets, links, selection, focus, any button |
 | Mist | `#E6E6E6` | Raycast | Primary fills, accent text, focus, the recording player's play button, played waveform and playhead | |
 | Iron | `#454647` | Raycast | Labels on Mist | |
-| Ash | `#9C9C9D` | Raycast | Detail pane labels (`listAsh`), the knob of the compact switch while off | |
+| Ash | `#9C9C9D` | Raycast | Detail pane labels (`textLabel`), the knob of the compact switch while off | |
 | Smoke | `#6A6B6C` | Raycast | A storage category tag | Text (it fails 4.5:1) |
 
 The storage usage bar on Settings is the one place that needs more than one category hue. It uses Info Blue, Success Green, Signal Amber and Coral for its first four categories and Mist, Ash and Smoke for the other three, so the bar stays mostly gray.

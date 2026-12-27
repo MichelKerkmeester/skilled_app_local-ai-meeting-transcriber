@@ -397,7 +397,7 @@ struct DictionaryView: View {
     }
 
     private func show(_ page: DictionaryPageView) {
-        leaveEdit()
+        guard leaveEdit() else { return }
         isPaneOpen = false
         marked = []
         browser.page = page
@@ -474,7 +474,7 @@ struct DictionaryView: View {
                 onAddForm: { addForm(to: group) },
                 onOpenSentence: openSentence,
                 onClose: coveringWidth == nil ? nil : {
-                    leaveEdit()
+                    guard leaveEdit() else { return }
                     isPaneOpen = false
                 })
         }
@@ -503,7 +503,8 @@ struct DictionaryView: View {
                         .padding(.horizontal, gutter - TranscriberTheme.spacing8)
                 }
                 ScrollViewReader { scroller in
-                    ScrollView {
+                    SidebarFadingScroll(surface: TranscriberTheme.backgroundBase, cue: .words(leadingInset: gutter),
+                                        keepsSystemScroller: true) {
                         LazyVStack(alignment: .leading, spacing: 0) {
                             if isAdding {
                                 newWordBlock(state, width: width - 2 * gutter)
@@ -517,6 +518,7 @@ struct DictionaryView: View {
                             } else {
                                 ForEach(state.shown) { group in
                                     wordRow(group, state: state, columns: columns)
+                                        .modifier(SidebarWholeRow())
                                         .id(group.id)
                                 }
                             }
@@ -760,7 +762,9 @@ struct DictionaryView: View {
         let flags = NSEvent.modifierFlags
         let next = DictionaryListLogic.clicked(id, command: flags.contains(.command), shift: flags.contains(.shift),
                                                marked: state.marked, anchor: anchor ?? state.selection, order: state.order)
-        if draft != nil && state.index.group(holding: editedEntry)?.id != id { leaveEdit() }
+        if draft != nil && state.index.group(holding: editedEntry)?.id != id {
+            guard leaveEdit() else { return }
+        }
         marked = next.marked
         anchor = next.anchor
         selection = id
@@ -779,8 +783,8 @@ struct DictionaryView: View {
     }
 
     private func startEditing(_ group: DictionaryGroup) {
+        guard leaveEdit() else { return }
         panel.close()
-        leaveEdit()
         marked = []
         isAdding = false
         browser.page = .words
@@ -827,12 +831,18 @@ struct DictionaryView: View {
         return true
     }
 
-    /// Leaving a word saves its edit, or drops an edit that cannot be saved.
-    private func leaveEdit() {
-        if draft != nil && !saveEdit() {
-            draft = nil
-            cellFocus = nil
-        }
+    /// Leaving a word saves its edit. An edit that cannot be saved stays open with its
+    /// draft, its caret and its reason, and the caller stops the move that would leave it.
+    @discardableResult
+    private func leaveEdit() -> Bool {
+        draft == nil || saveEdit()
+    }
+
+    /// The reason the open edit cannot be saved, if it cannot. An unchanged edit has none.
+    private func draftProblem() -> DictionaryGroupDraft.Problem? {
+        guard let draft, let group = model.index(of: appState.config.customWords).group(holding: editedEntry),
+              draft != DictionaryGroupDraft(editing: group) else { return nil }
+        return draft.problem(replacing: group, in: appState.config.customWords)
     }
 
     private func commitEdit() {
@@ -911,7 +921,7 @@ struct DictionaryView: View {
     }
 
     private func startAdding() {
-        leaveEdit()
+        guard leaveEdit() else { return }
         panel.close()
         marked = []
         browser.page = .words
@@ -1105,6 +1115,12 @@ struct DictionaryView: View {
     private func togglePanel() {
         if panel.isOpen {
             panel.close()
+            return
+        }
+        // A refused edit keeps its caret and its reason, so the panel does not open over
+        // it and the keyboard does not leave its cells.
+        if let problem = draftProblem() {
+            showToast(DictionaryPageCopy.problem(problem))
             return
         }
         cellFocus = nil

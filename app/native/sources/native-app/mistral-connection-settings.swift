@@ -405,8 +405,9 @@ private struct MistralLanguageChecklist: View {
 extension View {
     /// A native key, address or model field without its own bezel, in the one field face every
     /// field of a form wears, so the key, address and language fields read as one kind of control.
-    func settingsFieldChrome() -> some View {
-        frame(height: MistralSettingsMetrics.fieldContentHeight).transcriberFieldFace()
+    /// A pasted field passes its bridged focus here, so its ring is the shared one.
+    func settingsFieldChrome(isFocused: Bool? = nil) -> some View {
+        frame(height: MistralSettingsMetrics.fieldContentHeight).transcriberFieldFace(isFocused: isFocused)
     }
 
     /// The form's centred column, for a page part that stands beside a wider one.

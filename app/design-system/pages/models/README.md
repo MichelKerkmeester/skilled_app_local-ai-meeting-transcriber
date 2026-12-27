@@ -29,7 +29,7 @@ The Models page sets the model for each job and lists every model the app can us
 | Job cards | Meetings, Dictation, Summaries and Live captions |
 | Model list | Category chip, grouped rows and model pane |
 
-- The pane shows the model's facts, notices and actions.
+- The pane shows the model's facts, notices and actions. Its description leaves whole under the More above cue, with the pane header.
 - A narrow page moves the details under the list.
 - Each row names its maker and shows setting chips.
 

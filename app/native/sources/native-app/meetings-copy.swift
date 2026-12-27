@@ -77,7 +77,6 @@ enum MeetingsCopy {
 
     /// The dialogs of the Meetings and Folders pages, including their deletion words.
     enum Alerts {
-        static let deleteFolderQuestion = "Delete folder?"
         static let renameMeetingQuestion = "Rename meeting"
         static let meetingTitlePlaceholder = "Meeting title"
         static let rename = "Rename"
@@ -86,13 +85,47 @@ enum MeetingsCopy {
         static let create = "Create"
         static let newFolderMessage = "Create a new folder and move this meeting into it."
 
-        static func deleteFolderMessage(_ name: String) -> String {
-            "Delete \(name)? Its meetings move to Unfiled. Subfolders are kept."
+        static func deleteFolderTitle(_ name: String) -> String { "Delete \"\(name)\"?" }
+
+        static func deleteFolderMessage(directMeetings count: Int) -> String {
+            guard count > 0 else { return "This folder will be permanently removed. Subfolders will be kept." }
+            let noun = count == 1 ? "meeting" : "meetings"
+            return "\(count) \(noun) in this folder will be moved to Unfiled. Subfolders will be kept."
         }
+
+        static let renameRefusedToast = "Not saved"
 
         static func renamedToast(_ title: String) -> String { "Renamed to \(title)" }
 
+        static func renameToast(stored: Bool, title: String) -> String {
+            stored ? renamedToast(title) : renameRefusedToast
+        }
+
         static func deletedToast(_ title: String) -> String { "Deleted \(title)" }
+
+        static let filesLeftTitle = "Some meeting files are left"
+
+        static func recordingCleanupLeftMessage(_ detail: String) -> String {
+            "The meeting is deleted, but its recording could not be removed from the app's data folder. \(AppIdentity.displayName) tries again when it starts and when meeting history is cleared. \(detail)"
+        }
+
+        static let discardRowFailedMessage = "Processing was stopped, but the meeting could not be removed from Meetings. Its recording stays with it so you can delete it there."
+
+        static func discardRecordingLeftMessage(_ detail: String? = nil) -> String {
+            let suffix = detail.map { " \($0)" } ?? ""
+            return "Processing was stopped and the meeting was deleted, but its recording could not be removed. It will be tried again.\(suffix)"
+        }
+
+        static func discardRecordingKeptForOtherMessage(_ path: String) -> String {
+            "Processing was stopped. The recording at \(path) is still used by another meeting, so it was kept."
+        }
+
+        static let keepNotesRowFailedMessage = "Processing was stopped, but your written notes could not be kept in a note-only meeting. The meeting and its recording stay in Meetings so you can delete it there."
+
+        static func keepNotesRecordingLeftMessage(_ detail: String? = nil) -> String {
+            let suffix = detail.map { " \($0)" } ?? ""
+            return "Processing was stopped and your written notes were kept, but the recording could not be removed. It will be tried again.\(suffix)"
+        }
     }
 
     /// The bar of the reading views: its view switch, filter chip, search and menu.

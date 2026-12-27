@@ -336,7 +336,11 @@ struct ShortcutsView: View {
 
     private func tableScroll(_ state: TableState, width: CGFloat, compact: Bool) -> some View {
         ScrollViewReader { proxy in
-            ScrollView {
+            // The words of the cue start where the rows of the centred table start.
+            SidebarFadingScroll(surface: TranscriberTheme.backgroundBase,
+                                cue: .words(leadingInset: max(0, (width - SettingsPageMetrics.formWidth) / 2)
+                                            + TranscriberTheme.spacing10),
+                                keepsSystemScroller: true, cuesAbove: true) {
                 // A plain stack: the whole table is one block of rows, so a lazy stack saves
                 // nothing and leaves the page blank after a jump to its end.
                 VStack(alignment: .leading, spacing: 0) {
@@ -391,6 +395,8 @@ struct ShortcutsView: View {
                 TranscriberListSectionHeader(
                     title: section.area.rawValue, style: .prominent, showsDivider: index > 0
                 )
+                // A heading leaves whole with the row under it, as the Options heading does.
+                .modifier(SidebarWholeRow(room: rem(ShortcutsTableMetrics.rowHeight)))
                 if ShortcutsTableLogic.showsPageNumberNote(section) {
                     Text(ShortcutsTableLogic.pageNumberNote)
                         .font(TranscriberTheme.caption())
@@ -478,6 +484,7 @@ struct ShortcutsView: View {
             trailing: { trailing(entry, state: state, compact: compact) }
         )
         let itemSections = actionSections(entry, definitions: state.definitions).filter { $0.id == "shortcut" }
+        // Every row leaves whole under the cue band, so no row stands cut at the top.
         let menuLine = line.transcriberItemContextMenu(
             itemID: entry.id,
             title: entry.title,
@@ -486,6 +493,7 @@ struct ShortcutsView: View {
             onSelect: { list.selection = entry.id },
             onClose: { focusSearch() }
         )
+        .modifier(SidebarWholeRow())
         if assignment == .computerUse {
             menuLine
                 .id(FeatureTourTarget.computerUseShortcut.rawValue)
@@ -673,8 +681,14 @@ struct ShortcutsView: View {
         let delays = activationDelays.filter { optionMatches(ShortcutsCopy.Options.activationDelayPrefix + $0.title) }
         let showsReset = optionMatches(ShortcutsCopy.Options.resetTitle)
         let firstDelayIndex = (showsMode ? 1 : 0) + (showsHandsFree ? 1 : 0)
+        // The heading leaves with its first row under the cue band, so no heading stands
+        // alone over the rows it names.
+        let firstRowRoom = (showsMode || showsHandsFree || !delays.isEmpty)
+            ? rem(ShortcutsTableMetrics.optionRowHeight)
+            : rem(ShortcutsTableMetrics.rowHeight)
         return VStack(alignment: .leading, spacing: 0) {
             TranscriberListSectionHeader(title: ShortcutsCopy.Options.sectionTitle, style: .prominent, showsDivider: showsDivider)
+                .modifier(SidebarWholeRow(room: firstRowRoom))
             if showsMode {
                 optionRow(ShortcutsCopy.Options.recordingMode, detail: ShortcutsCopy.Options.dictationModeDetail) {
                     TranscriberSettingControl(controller: controller, id: "dictation_activation",
@@ -765,6 +779,7 @@ struct ShortcutsView: View {
         }
         .padding(.horizontal, ShortcutsViewMetrics.rowHorizontalInset)
         .frame(minHeight: rem(detail == nil ? ShortcutsTableMetrics.rowHeight : ShortcutsTableMetrics.optionRowHeight))
+        .modifier(SidebarWholeRow())
     }
 
     private func thresholdInput(value: Int, onChange: @escaping (Int) -> Void) -> some View {

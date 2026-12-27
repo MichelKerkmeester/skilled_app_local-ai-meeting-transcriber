@@ -57,6 +57,12 @@ Every picture of the [Dictionary](../README.md) page, drawn from invented data.
 
 `17h-dictionary-tags.png`
 
+## Dictionary cut
+
+![dictionary cut](17i-dictionary-cut.png)
+
+`17i-dictionary-cut.png`
+
 ## Dictionary empty
 
 ![dictionary empty](18-dictionary-empty.png)

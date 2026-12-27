@@ -2,11 +2,19 @@
 // MODULE: Skilled Transcriber Focus Modality
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+//
+// Section Index:
+// 1. INPUT             2. FOCUS LOGIC       3. TAB BUTTON FOCUS
+// ───────────────────────────────────────────────────────────────
+
 import AppKit
 import Foundation
 import Observation
 import SwiftUI
 
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 1. INPUT - Keyboard or pointer, as focus last moved
+// ═══════════════════════════════════════════════════════════════
 /// Which input last moved focus. The shared focus ring follows this value so a pointer press
 /// never leaves a control looking focused and keyboard navigation keeps its visible ring.
 enum TranscriberFocusInput: Equatable, Sendable {
@@ -14,6 +22,9 @@ enum TranscriberFocusInput: Equatable, Sendable {
     case pointer
 }
 
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 2. FOCUS LOGIC - Which responder takes focus and draws the ring
+// ═══════════════════════════════════════════════════════════════
 /// The pure rules behind the shared focus ring.
 enum TranscriberFocusModalityLogic {
     /// How the window's first responder treats a key event.
@@ -154,7 +165,9 @@ final class TranscriberFocusModality {
     }
 }
 
-// MARK: - TAB BUTTON FOCUS
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 3. TAB BUTTON FOCUS - Focus for tab buttons in a render host
+// ═══════════════════════════════════════════════════════════════
 private struct TranscriberTabButtonsTakeFocusKey: EnvironmentKey {
     static let defaultValue = false
 }

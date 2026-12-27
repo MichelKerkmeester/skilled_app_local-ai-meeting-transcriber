@@ -2080,8 +2080,8 @@ extension MeetingTemplatesPageTests {
             == [1, 3])
     }
 
-    @Test("Blank layout numbers yield when the gap is tight and written lines keep their frames")
-    func blankLayoutNumbersYield() {
+    @Test("Written layout numbers keep the middle of their own line")
+    func writtenLayoutNumbersKeepTheirOwnMiddle() {
         typealias Row = TemplateLayoutLineNumberLogic.Row
         let found = [Row(id: 1, middle: 10), Row(id: 2, middle: 15), Row(id: 4, middle: 50)]
         let rows = TemplateLayoutLineNumberLogic.rows(
@@ -2089,7 +2089,52 @@ extension MeetingTemplatesPageTests {
             written: ["A", "{{owner}}", "", "B"],
             linePitch: 20,
             trailingEmptyLine: false)
-        #expect(rows == found)
+        // The crowded second number keeps its own middle, five points under the first. The blank
+        // third line takes no number, since a full pitch fits over it but not under it.
+        #expect(rows == [Row(id: 1, middle: 10), Row(id: 2, middle: 15), Row(id: 4, middle: 50)])
+    }
+
+    @Test("Blank layout numbers inserted in a wide gap crowd neither neighbour")
+    func insertedBlankNumbersCrowdNeitherNeighbour() {
+        typealias Row = TemplateLayoutLineNumberLogic.Row
+        let found = [Row(id: 1, middle: 10), Row(id: 5, middle: 95)]
+        let rows = TemplateLayoutLineNumberLogic.rows(
+            found: found,
+            written: ["A", "", "", "", "B"],
+            linePitch: 20,
+            trailingEmptyLine: false)
+        #expect(rows.map(\.id) == [1, 2, 3, 4, 5])
+        for (placed, next) in zip(rows, rows.dropFirst()) {
+            #expect(next.middle - placed.middle >= 20)
+        }
+    }
+
+    @Test("A blank layout line in a tight gap takes no number")
+    func blankLayoutLineInATightGapTakesNoNumber() {
+        typealias Row = TemplateLayoutLineNumberLogic.Row
+        // The gap holds less than two pitches, as a heading over a paragraph does: a full pitch
+        // fits over the blank second line but not under it, so it takes no number, and the
+        // written third line keeps its own middle.
+        let found = [Row(id: 1, middle: 10), Row(id: 3, middle: 44)]
+        let rows = TemplateLayoutLineNumberLogic.rows(
+            found: found,
+            written: ["A", "", "B"],
+            linePitch: 20,
+            trailingEmptyLine: false)
+        #expect(rows == [Row(id: 1, middle: 10), Row(id: 3, middle: 44)])
+    }
+
+    @Test("A whitespace last layout line takes no number without a final newline")
+    func whitespaceLastLineTakesNoNumber() {
+        typealias Row = TemplateLayoutLineNumberLogic.Row
+        let found = [Row(id: 1, middle: 10), Row(id: 3, middle: 50), Row(id: 4, middle: 70)]
+        let rows = TemplateLayoutLineNumberLogic.rows(
+            found: found,
+            written: ["A", "", "B", "   "],
+            linePitch: 20,
+            trailingEmptyLine: true)
+        #expect(rows.map(\.id) == [1, 2, 3])
+        #expect(rows.map(\.middle) == [10, 30, 50])
     }
 
     @Test("Blank layout numbers share a gap only when every interval has a full line pitch")
@@ -2123,6 +2168,86 @@ extension MeetingTemplatesPageTests {
             trailingEmptyLine: true)
         #expect(withoutEmptyRow.map(\.id) == [1, 2, 3])
         #expect(withoutEmptyRow.map(\.middle) == [10, 30, 50])
+    }
+
+    // Guards each layout number against its own line in a hosted editor: a first line and a
+    // later line in its block read their middles from two spaces, and the room above the first
+    // line counts once in the space both stand in.
+    @Test("Each layout number stands on the middle of its own line in the hosted editor")
+    @MainActor
+    func layoutNumbersStandOnTheirLines() async throws {
+        let layout = SampleLibrary.structuredTemplate.skeleton ?? ""
+        let handle = NotesEditorHandle()
+        let probe = RenderedViewProbe(
+            TemplateLayoutBox(text: layout, documentID: "fixture-layout-numbers", handle: handle, menuArea: .zero)
+                .frame(maxHeight: .infinity, alignment: .top),
+            width: 1000, height: 800)
+        await probe.settle(12)
+        defer { probe.close() }
+        let session = try #require(handle.session)
+        let controller = session.controller
+        controller.textView.layoutSubtreeIfNeeded()
+        controller.measureBlockFrames()
+        let rows = TemplateLayoutLineNumbers(session: session, errorLine: nil, width: 20).rows
+        // The display place of each source line, walked block by block as the editor shows it.
+        let document = controller.document
+        let sources = document.blocks.map { $0.serializedSource(lineEnding: document.lineEnding) }
+        let starts = TranscriberLineNumberedEditorLogic.startLines(prefix: document.prefix, parts: sources,
+                                                                   gaps: document.gaps)
+        let shown = controller.textView.string as NSString
+        var place: [Int: Int] = [:]
+        for (index, block) in document.blocks.enumerated() {
+            guard let range = controller.displayRange(for: block.id), range.length > 0,
+                  NSMaxRange(range) <= shown.length else { continue }
+            let lines = shown.substring(with: range).trimmingCharacters(in: .newlines)
+                .split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+            var location = range.location
+            for (offset, line) in lines.enumerated() {
+                place[starts[index] + offset] = location
+                location += line.utf16.count + 1
+            }
+        }
+        let written = layout.components(separatedBy: "\n")
+        #expect(written.last?.isEmpty == true)
+        for row in rows where written.indices.contains(row.id - 1)
+            && !written[row.id - 1].allSatisfy(\.isWhitespace) {
+            let location = try #require(place[row.id], "no place for line \(row.id)")
+            let frame = try #require(controller.frame(of: NSRange(location: location, length: 1)),
+                                     "no frame for line \(row.id)")
+            let lineMiddle = controller.textView.convert(frame, to: controller.scrollView).midY
+            #expect(abs(row.middle - lineMiddle) <= 1, "line \(row.id) number \(row.middle) line \(lineMiddle)")
+        }
+        // Every written line carries a number, and the trailing empty line carries none.
+        for (index, line) in written.enumerated() where !line.allSatisfy(\.isWhitespace) {
+            #expect(rows.contains { $0.id == index + 1 }, "line \(index + 1) has no number")
+        }
+        #expect(!rows.contains { $0.id == written.count })
+    }
+
+    /// Guards against layout numbers read from the squeezed source lines of drawn blocks, a
+    /// bar New template that rests quiet beside the filled invitation, an Actions trigger that
+    /// keeps its resting face while its panel stands open, and a layout heading that stands
+    /// over a cut well in a short window.
+    @Test("The layout numbers, the bar and its heading use the repaired wiring")
+    func layoutPageWiringUsesTheRepairedRules() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let view = try String(contentsOf: root.appendingPathComponent("native/sources/native-app/meeting-templates-view.swift"),
+                              encoding: .utf8)
+        #expect(view.contains("controller.firstLineMiddle(block.id)"))
+        #expect(!view.contains("controller.blockFirstLines[block.id]"))
+        #expect(view.contains("frame.midY - scrolledPast"))
+        #expect(view.contains(".offset(y: row.middle - height / 2)"))
+        #expect(!view.contains("topInset + row.middle"))
+        #expect(view.contains("trailingEmptyLine: written.last?.allSatisfy(\\.isWhitespace) ?? false"))
+        #expect(view.contains("primaryProminence: invitesFirstTemplate ? .filled : .quiet"))
+        #expect(view.contains("actionsOpen: panel.isOpen"))
+        #expect(view.contains(".modifier(SidebarWholeRow(room: TranscriberTheme.spacing12"))
+        #expect(view.contains("rem(NotesEditorMetrics.documentTopGap) + TranscriberLineNumberedEditor.linePitch"))
+        let settings = try String(contentsOf: root.appendingPathComponent("native/sources/native-app/settings-page.swift"),
+                                  encoding: .utf8)
+        #expect(settings.contains("actionsOpen: panel.isOpen"))
     }
 
     @Test("The formatting bar of a layout stands over a selection from the second line on, and under the first")

@@ -329,6 +329,7 @@ final class FloatingIndicatorController: NSObject {
     private var meetingOverlapStatusView: MeetingOverlapStatusView?
     private var meetingOverlapTitleView: MeetingOverlapTitleView?
     private(set) var meetingFeedbackMessage: String?
+    private var meetingWarning: MeetingRecorderWarning?
     private var meetingFeedbackGeneration = 0
     private(set) var activityRevision = 0
     private var geometryRevision: UInt64 = 0
@@ -340,8 +341,9 @@ final class FloatingIndicatorController: NSObject {
     private var dictationPresentation: DictationState = .idle
     private var meetingPowerProvider: (() -> Float)?
     private var hasDictationOverlap: Bool { isMeetingRecording && dictationPresentation != .idle }
+    private var meetingStateLine: String { isMeetingRecordingPaused ? "Meeting paused" : "Meeting recording" }
     var overlapMeetingStatus: String? {
-        (hasDictationOverlap || meetingFeedbackMessage != nil) ? (isMeetingRecordingPaused ? "Meeting paused" : "Meeting recording") : nil
+        (hasDictationOverlap || meetingFeedbackMessage != nil) ? meetingStateLine : nil
     }
     private(set) var insertionStopReason: BufferedDictationInsertionStopReason?
     var cursorInsertionStopped: Bool { insertionStopReason != nil }
@@ -812,6 +814,7 @@ final class FloatingIndicatorController: NSObject {
             loadingSpinner?.isHidden = true
         }
         if !recording {
+            meetingWarning = nil
             isMeetingRecordingPaused = false
             hideMeetingTranscript(reset: true)
             notchIndicator.updateMeetingTranscript(transcript: "", partialYou: "", partialOthers: "")
@@ -880,6 +883,23 @@ final class FloatingIndicatorController: NSObject {
         // setState's existing restoration of an expanded meeting transcript.
         guard refreshPresentation else { return }
         setState(.recording, config: config)
+    }
+
+    /// Lost sound of the running meeting, nil when it is heard again. A passing notice goes first
+    /// and the warning returns after it.
+    func setMeetingWarning(_ warning: MeetingRecorderWarning?, config: AppConfig) {
+        guard warning != meetingWarning else { return }
+        meetingWarning = warning
+        if showsMeetingRecorder {
+            updateRecorderNotice()
+        } else if isMeetingRecording && !hasDictationOverlap {
+            setState(.recording, config: config)
+        }
+    }
+
+    private func updateRecorderNotice() {
+        recorderModel.notice = meetingFeedbackMessage ?? meetingWarning?.short
+        recorderModel.noticeDetail = meetingFeedbackMessage == nil ? meetingWarning?.full : nil
     }
 
     /// The live meeting's capture mode for both live transcript panels, the floating one and the notch's.
@@ -1206,8 +1226,11 @@ final class FloatingIndicatorController: NSObject {
             case .transcribing: title = instructionMode == .quill ? "Quill" : (instructionMode == .computerUse ? "Computer use" : transcribingTitle)
             }
             notchIndicator.meetingTranscriptEnabled = config.showMeetingTranscriptOnIndicatorHover
-            if notchIndicator.show(on: screen, title: meetingFeedbackMessage ?? title,
-                detail: cursorInsertionStopped ? insertionStoppedDetail : (overlapMeetingStatus ?? (state == .idle ? "Dictation · \(config.dictationHotkey.label)" : title)),
+            // A dictation's own title stands over its meeting, so the warning waits until it ends.
+            let warning = isMeetingRecording && !hasDictationOverlap ? meetingWarning : nil
+            let meetingStatus = overlapMeetingStatus ?? (warning == nil ? nil : meetingStateLine)
+            if notchIndicator.show(on: screen, title: meetingFeedbackMessage ?? warning?.short ?? title,
+                detail: cursorInsertionStopped ? insertionStoppedDetail : (meetingStatus ?? (state == .idle ? "Dictation · \(config.dictationHotkey.label)" : title)),
                 recording: state == .recording, paused: isMeetingRecordingPaused && !hasDictationOverlap,
                 meeting: isMeetingRecording && !hasDictationOverlap,
                 handsFree: isToggleDictation || isMeetingRecording,
@@ -1219,7 +1242,8 @@ final class FloatingIndicatorController: NSObject {
                     ? "Listening…" : (instructionTranscriptText == transcribingTitle ? "Working…" : transcribingTitle),
                 appName: instructionMode == .quill ? "Quill" : instructionAppName,
                 appIcon: instructionMode == .quill ? nil : instructionAppIcon, question: question,
-                toolResults: notchToolResults, meetingStatus: overlapMeetingStatus, cursorInsertionStopped: cursorInsertionStopped) {
+                toolResults: notchToolResults, meetingStatus: meetingStatus, cursorInsertionStopped: cursorInsertionStopped,
+                warningDetail: meetingFeedbackMessage == nil ? warning?.full : nil) {
                 prepareForNotchPresentation()
                 if state == .idle { powerProvider = nil }
                 else if isMeetingRecording && !hasDictationOverlap { powerProvider = meetingPowerProvider }
@@ -2036,10 +2060,13 @@ final class FloatingIndicatorController: NSObject {
             createRecorderPanel()
         }
         guard let panel else { return }
+        // A panel made again after a dictation starts without the keyboard while the note is still
+        // open. It only may take it, so the app that just got the dictation keeps it until a click.
+        (panel as? MeetingRecorderPanel)?.acceptsKeyboard = recorderModel.isNoteOpen
         recorderModel.isPaused = isMeetingRecordingPaused
         recorderModel.isStarting = starting
         recorderModel.title = meetingContext?()?.title ?? "Meeting"
-        recorderModel.notice = meetingFeedbackMessage
+        updateRecorderNotice()
         recorderModel.isLoading = isShowingLoading
         let meetingPower = meetingPowerProvider ?? powerProvider
         recorderModel.power = { meetingPower?() ?? -160 }

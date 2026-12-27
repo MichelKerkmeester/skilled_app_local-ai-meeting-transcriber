@@ -41,6 +41,7 @@ Each release gets one file named after its version, such as `v0.1.3.0.md`. The f
 | [`v0.1.15.0.md`](./v0.1.15.0.md) | Commands in the guide and catalog |
 | [`v0.1.16.0.md`](./v0.1.16.0.md) | Asked meeting folder management through `transcriber-cli folders`, with private backups, confirmed delete and an open-app relay |
 | [`v0.1.17.0.md`](./v0.1.17.0.md) | Safer meeting workflows and clear Daily folder choice |
+| [`v0.1.17.1.md`](./v0.1.17.1.md) | Settings from the command line, with guarded writes and refusals |
 
 ---
 

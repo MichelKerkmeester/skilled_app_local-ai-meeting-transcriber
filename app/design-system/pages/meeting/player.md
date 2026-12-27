@@ -54,6 +54,8 @@ This guide explains the recording player, its speed, silence skipping and lanes.
 - A press on a lane name chooses that speaker for rows and sound.
 - The player then says Playing only and the speaker name.
 - Above five speakers the lanes scroll inside the player.
+- On the transcript the lanes give way so that three rows stay above them. Fewer lanes then stand and the others scroll.
+- At twice the zoom the player with open lanes closes up its gaps.
 - Below 480 points a lane shows its face alone.
 
 ### Screen video

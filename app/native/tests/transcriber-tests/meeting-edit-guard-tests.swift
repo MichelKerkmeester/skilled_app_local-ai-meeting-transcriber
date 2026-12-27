@@ -250,6 +250,21 @@ struct MeetingEditGuardTests {
         #expect(probe.strings.contains("Supplier call"))
     }
 
+    @Test("A refused rename or delete claims no success")
+    func refusedChangeClaimsNothing() throws {
+        let library = try Library()
+        defer { library.close() }
+        let controller = library.controller
+        let id = try finishedMeeting(in: library)
+        library.refuse("title")
+        let stored = controller.updateMeetingTitle(id: id, title: "Supplier call")
+        #expect(!stored)
+        #expect(MeetingsCopy.Alerts.renameToast(stored: stored, title: "Supplier call") == "Not saved")
+        library.accept()
+        #expect(controller.updateMeetingTitle(id: id, title: "Supplier call"))
+        #expect(!controller.deleteMeeting(id: id + 1_000))
+    }
+
     @Test("A closed editor names what the meeting does")
     func closedEditorReason() {
         #expect(MeetingDetailView.closedEditorReason(for: .recording) == "this meeting records again")

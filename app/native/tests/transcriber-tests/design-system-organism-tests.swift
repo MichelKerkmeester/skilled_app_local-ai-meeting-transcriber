@@ -135,6 +135,16 @@ struct DesignSystemOrganismTests {
         #expect(card.contains("case raised, inset"))
     }
 
+    @Test("the split button chevron half shades and compresses while the pointer is down on it")
+    func splitChevronPressed() throws {
+        let chrome = try Self.source("native/sources/native-app/design-system/atoms/trigger-chrome.swift")
+        #expect(!chrome.contains("private struct TranscriberTriggerIsPressedKey"))
+        #expect(!chrome.contains("private extension EnvironmentValues"))
+        let overlay = try Self.source("native/sources/native-app/design-system/organisms/meeting-now-overlay.swift")
+        #expect(overlay.contains("@Environment(\\.transcriberTriggerIsPressed)"))
+        #expect(overlay.contains("TranscriberPressCompression(isPressed: physicalPressed)"))
+    }
+
     @Test("the action panel overlay is one shared view")
     func actionPanelOverlay() throws {
         let panel = try Self.source("native/sources/native-app/design-system/organisms/action-panel.swift")

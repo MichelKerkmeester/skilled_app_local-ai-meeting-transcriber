@@ -500,11 +500,13 @@ extension ActivityListModel {
         deleteTarget = nil
         switch entry {
         case .dictation(let record):
-            controller.deleteDictation(id: record.id)
-            showToast(DictationsCopy.Activity.dictationDeleted)
+            if controller.deleteDictation(id: record.id) {
+                showToast(DictationsCopy.Activity.dictationDeleted)
+            }
         case .cotypist(let record):
-            controller.deleteCotypistSession(id: record.id)
-            showToast(DictationsCopy.Activity.removedFromActivity)
+            if controller.deleteCotypistSession(id: record.id) {
+                showToast(DictationsCopy.Activity.removedFromActivity)
+            }
         case .quill(let record):
             controller.deleteQuillConversation(record)
             showToast(DictationsCopy.Activity.conversationDeleted)

@@ -20,8 +20,14 @@ The question this guide answers: what the hover card, the live transcript panel 
 - The title stays on one line, cut with dots and held in full as a tooltip.
 - The card opens upward or downward so Pause and Stop never move from their line place.
 
+### Lost sound
+
+- Lost sound reads as one short amber line, such as `Call audio is lost`. It leaves when the sound is heard again.
+- A passing notice goes first and the warning returns after it. The notch panel shows the same line.
+
 ### Note and menus
 
+- A note left open over a dictation keeps its text. It takes typing again at a click and never takes the keyboard by itself.
 - Note opens one field inside the card. Return adds its text with the mark's time prefix.
 - Escape closes the field. An empty field adds nothing.
 - A failed save keeps the typed text and says so where the sound stands.
@@ -33,9 +39,14 @@ The question this guide answers: what the hover card, the live transcript panel 
 
 - The panel is 360 by 320 points and sits under the card, above it where there is no room, or beside it.
 - Its header shows `Live transcript` to open the meeting, Pause or Resume, a chevron to hide the panel and Copy.
-- With a capture mode known, the header shows no dot and no `Live` word. Paused reads `Paused`.
+- With a capture mode known, the header shows no dot and no `Live` word. Paused reads `Paused` in amber.
+- The dot takes the recording colour while the meeting records and amber while it is paused. During a mode switch it is grey.
 - The capture mode row shows the dot with its mode label and detail. The model row sits under it.
 - The body lists captions in order and opens at the bottom. The panel stays open while the model menu is open.
+- The `Live transcript` title starts on the capture dot line. The body fades at its top edge, so a bubble rests whole under the model row.
+
+### Placement and setting
+
 - With the Wings notch style the notch hosts its own panel beside the island.
 - The `Show transcript on hover` setting hides the panel when off.
 

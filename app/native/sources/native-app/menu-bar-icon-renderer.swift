@@ -163,17 +163,19 @@ enum MenuBarIconRenderer {
 
         let inputPixels = inputData.assumingMemoryBound(to: UInt8.self)
         let pixelCount = width * height
-        var backgroundBrightness = 255
+        // The background is the commonest brightness in the crop. A stray dark
+        // speck at a bar edge cannot stand in for the ink behind the wave.
+        var brightnessCounts = [Int](repeating: 0, count: 256)
         var foregroundBrightness = 0
         for pixel in 0..<pixelCount {
             let offset = pixel * 4
-            // Transparent crop corners belong to no layer: ignoring them keeps the
-            // opaque dark background as the true minimum instead of zero.
+            // Transparent crop corners belong to no layer, so they count for neither side.
             guard inputPixels[offset + 3] > 0 else { continue }
             let brightness = max(Int(inputPixels[offset]), Int(inputPixels[offset + 1]), Int(inputPixels[offset + 2]))
-            backgroundBrightness = min(backgroundBrightness, brightness)
+            brightnessCounts[brightness] += 1
             foregroundBrightness = max(foregroundBrightness, brightness)
         }
+        let backgroundBrightness = brightnessCounts.enumerated().max { $0.element < $1.element }?.offset ?? 0
         guard foregroundBrightness > backgroundBrightness else { return nil }
 
         guard let outputContext = CGContext(

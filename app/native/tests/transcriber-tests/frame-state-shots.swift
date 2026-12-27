@@ -31,6 +31,7 @@ enum FrameStateShots {
                         bar(width) { longNameBar }
                         bar(width) { notesBar }
                         bar(width) { filledBar }
+                        bar(width) { actionsOpenBar }
                         bar(width) { footerBar }
                     }
                 })
@@ -174,6 +175,13 @@ enum FrameStateShots {
             title: "Settings", titleSymbol: .gearSix, primaryLabel: "Find",
             primaryShortcut: TranscriberShortcut("f", .command), primaryProminence: .filled,
             onAsk: {}, onActions: {}, placement: .headerWithRule)
+    }
+
+    private static var actionsOpenBar: some View {
+        TranscriberActionBar(
+            title: "Settings", titleSymbol: .gearSix, primaryLabel: "Find",
+            primaryShortcut: TranscriberShortcut("f", .command), primaryProminence: .filled,
+            onAsk: {}, onActions: {}, actionsOpen: true, placement: .headerWithRule)
     }
 
     private static var footerBar: some View {

@@ -66,4 +66,53 @@ struct LLMGenerationLimitTests {
         #expect(TranscriberCleanupV2Prompt.guardedOutput(limited.text, input: prompt,
             generationCompleted: limited.stopReason == .endOfSequence) == prompt)
     }
+
+    @Test func cancellationStopsTheLoopWithinOneStep() {
+        let cancellation = GenerationCancellation()
+        var loop = LLMGenerationLoopState(maxTokenCount: 4096, maxNewTokens: 1024)
+        #expect(loop.shouldContinue(predicting: true, currentTokenCount: 10, cancellation: cancellation))
+        loop.recordGeneratedToken()
+        cancellation.stop()
+        #expect(!loop.shouldContinue(predicting: true, currentTokenCount: 11, cancellation: cancellation))
+        #expect(loop.stopReason(currentTokenCount: 11, cancelled: true) == .interrupted)
+
+        let openCancellation = GenerationCancellation()
+        var zero = LLMGenerationLoopState(maxTokenCount: 4096, maxNewTokens: 0)
+        #expect(!zero.shouldContinue(predicting: true, currentTokenCount: 10, cancellation: openCancellation))
+        #expect(zero.stopReason(currentTokenCount: 10, cancelled: false) == .tokenLimit)
+
+        var capped = LLMGenerationLoopState(maxTokenCount: 4096, maxNewTokens: 2)
+        capped.recordGeneratedToken()
+        capped.recordGeneratedToken()
+        #expect(!capped.shouldContinue(predicting: true, currentTokenCount: 10, cancellation: openCancellation))
+        #expect(capped.stopReason(currentTokenCount: 10, cancelled: false) == .tokenLimit)
+
+        let context = LLMGenerationLoopState(maxTokenCount: 10, maxNewTokens: nil)
+        #expect(!context.shouldContinue(predicting: true, currentTokenCount: 10, cancellation: openCancellation))
+        #expect(context.stopReason(currentTokenCount: 10, cancelled: false) == .contextLimit)
+    }
+
+    @Test func cancellingACleanupRequestEndsPromptlyAndAdmitsTheNext() async throws {
+        guard ProcessInfo.processInfo.environment["TRANSCRIBER_V12_GOLDEN_ROOT"] != nil else { return }
+        let modelURL = PostProcessorOption.qwenV12.cacheDirectory.appendingPathComponent(ManagedCleanupModel.qwen.modelFilename)
+        try requireLastingModelHome(modelURL)
+        try ManagedCleanupModel.qwen.validate(modelURL: modelURL)
+        let bot = try #require(LLM(from: modelURL, stopSequence: "<|im_end|>", seed: 7,
+                                  topK: 1, topP: 1, temp: 0, repeatPenalty: 1,
+                                  historyLimit: 0, maxTokenCount: 4096))
+        let prompt = TranscriberCleanupV2Prompt.ggufRequest(
+            "Please send the full report tomorrow morning.",
+            appContext: "App: Mail\nDocument context: Reply body",
+            format: .transcriberTrainedV12Qwen)
+        let cancelled = Task { await bot.getCompletionResult(from: prompt, maxNewTokens: 1024) }
+        try await Task.sleep(for: .milliseconds(50))
+        cancelled.cancel()
+        let cancelledAt = Date()
+        let result = await cancelled.value
+        #expect(result.stopReason == .interrupted)
+        #expect(Date().timeIntervalSince(cancelledAt) < 5)
+        let next = await bot.getCompletionResult(from: prompt, maxNewTokens: 4)
+        #expect(next.stopReason == .tokenLimit)
+        #expect(!next.text.isEmpty)
+    }
 }

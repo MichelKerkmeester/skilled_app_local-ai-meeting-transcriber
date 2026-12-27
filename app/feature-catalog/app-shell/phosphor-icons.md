@@ -53,13 +53,13 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 | `native/sources/native-app/design-system/atoms/icon.swift` | Shared | line 141: TranscriberGlyphImage returns a template NSImage for literal and stored names |
 | `native/sources/native-app/glyph-translation.swift` | Shared | line 8: TranscriberGlyphDescriptor holds the translated name, weight and badge |
 | `native/sources/native-app/glyph-translation.swift` | Shared | line 24: TranscriberGlyphTranslation maps 255 SF names to their Phosphor descriptors |
-| `native/sources/native-app/design-system/tokens/theme.swift` | Shared | line 175: glyphMicro starts the five Phosphor glyph size roles |
-| `native/sources/native-app/design-system/tokens/theme.swift` | Shared | line 185: glyphWeightLine starts the three fixed glyph weights |
+| `native/sources/native-app/design-system/tokens/theme.swift` | Shared | line 184: glyphMicro starts the five Phosphor glyph size roles |
+| `native/sources/native-app/design-system/tokens/theme.swift` | Shared | line 194: glyphWeightLine starts the three fixed glyph weights |
 | `native/sources/native-app/design-system/molecules/empty-state.swift` | Shared | line 8: TranscriberEmptyState draws its symbol at the display glyph through the translator |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 1267: TranscriberActionRow routes TranscriberAction.symbol through TranscriberStoredIcon |
 | `native/sources/native-app/menu-bar-icon-renderer.swift` | Shared | line 9: MenuBarIconRenderer.make translates the stored menu bar choice to an 18 point template |
 | `native/sources/native-app/about-acknowledgements.swift` | Shared | line 38: AboutAcknowledgement lists Phosphor Icons with its MIT notice |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1097: TranscriberStoredIcon draws the sidebar row glyph for its icon string |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1098: TranscriberStoredIcon draws the sidebar row glyph for its icon string |
 
 ### Validation And Tests
 

@@ -106,6 +106,25 @@ struct ActionBarHeaderTests {
         #expect(!meeting.contains(".bottomTrailing"))
     }
 
+    /// Guards against the Actions trigger keeping its resting quiet face while the panel it
+    /// opens stands under it.
+    @Test("The Actions trigger wears the open face while its panel stands open")
+    func actionsTriggerWearsTheOpenFace() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let bar = try String(contentsOf: root.appendingPathComponent(
+            "native/sources/native-app/design-system/organisms/action-bar.swift"), encoding: .utf8)
+        #expect(bar.contains("var actionsOpen = false"))
+        #expect(bar.contains("showsOpenFace: actionsOpen"))
+        #expect(bar.contains("if showsOpenFace { ChatHeaderOpenFace() }"))
+        // A bar rests by default, so a page that never opens a panel keeps the quiet face.
+        let closed = TranscriberActionBar(title: "Settings", onAsk: {}, onActions: {})
+        #expect(!closed.actionsOpen)
+        let open = TranscriberActionBar(title: "Settings", onAsk: {}, onActions: {}, actionsOpen: true)
+        #expect(open.actionsOpen)
+    }
+
     @Test("An open draft reads Editing until it differs, then Unsaved, and Save waits for a clean, changed draft")
     func editSessionStates() {
         let clean = TranscriberEditSession.draft(context: "Otis Reed · Email", isDirty: false)

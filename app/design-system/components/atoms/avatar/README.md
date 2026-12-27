@@ -40,8 +40,8 @@ A person's initials in a neutral Iron circle at one of four size steps.
 | Step | Side | Initials | Use it for |
 |---|---|---|---|
 | `chip` | 18 points | 8 points | Inside a chip |
-| `row` | 22 points | 9 points | Beside a name in a row, the default |
-| `face` | 24 points | 9 points | A ringed stack, header, rail or transcript |
+| `row` | 22 points | 11 points | Beside a name in a row, the default |
+| `face` | 24 points | 11 points | A ringed stack, header, rail or transcript |
 | `card` | 36 points | 12 points | A person card |
 
 - The view scales `size` and `fontSize`, passed in unzoomed points, through `rem`.

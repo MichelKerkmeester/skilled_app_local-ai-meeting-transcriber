@@ -75,11 +75,11 @@ extension EnvironmentValues {
 
 // MARK: - 4. PRESS
 
-private struct TranscriberTriggerIsPressedKey: EnvironmentKey {
+struct TranscriberTriggerIsPressedKey: EnvironmentKey {
     static let defaultValue = false
 }
 
-private extension EnvironmentValues {
+extension EnvironmentValues {
     var transcriberTriggerIsPressed: Bool {
         get { self[TranscriberTriggerIsPressedKey.self] }
         set { self[TranscriberTriggerIsPressedKey.self] = newValue }

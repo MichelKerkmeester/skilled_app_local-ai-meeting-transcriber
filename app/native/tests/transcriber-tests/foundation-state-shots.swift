@@ -132,7 +132,7 @@ enum FoundationStateShots {
         FieldState(name: "focused", isFocused: true, forced: .focused),
         FieldState(name: "filled", value: "1.25"),
         FieldState(name: "invalid", value: "1.25x", isInvalid: true),
-        FieldState(name: "focused and invalid", value: "1.25x", isFocused: true, isInvalid: true, forced: .focused),
+        FieldState(name: "focused and invalid", value: "1.25x", isFocused: true, isInvalid: true, message: TranscriberFieldValidation.playbackSpeedInvalid, forced: .focused),
         FieldState(name: "disabled", value: "1.25", isEnabled: false, forced: .disabled),
         FieldState(name: "with its reason", value: "1.25x", isInvalid: true, message: TranscriberFieldValidation.playbackSpeedInvalid),
     ]

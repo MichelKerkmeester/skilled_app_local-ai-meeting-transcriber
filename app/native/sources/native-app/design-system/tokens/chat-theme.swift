@@ -2,8 +2,16 @@
 // MODULE: Chat Theme
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+//
+// Section Index:
+// 1. THEME VALUES      2. NAMED LENGTHS     3. ENVIRONMENT
+// ───────────────────────────────────────────────────────────────
+
 import SwiftUI
 
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 1. THEME VALUES - Colors, type and Markdown fonts of the chat theme
+// ═══════════════════════════════════════════════════════════════
 /// Shared visual tokens. Colors resolve in the current light/dark appearance.
 /// The host app retains control over typography and surrounding page layout.
 public struct TranscriberChatTheme {
@@ -71,6 +79,9 @@ public struct TranscriberChatTheme {
     }
 }
 
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 2. NAMED LENGTHS - Spacing, glyphs, corners and type on the host zoom
+// ═══════════════════════════════════════════════════════════════
 /// The named lengths and type of the chat parts, on the host's zoom. The parts read these, so a
 /// step is written once and follows the host as the rest of the chat does.
 extension TranscriberChatTheme {
@@ -98,6 +109,9 @@ extension TranscriberChatTheme {
     func callout(_ weight: Font.Weight = .regular) -> Font { font(size: 13, weight: weight) }
 }
 
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 3. ENVIRONMENT - The theme in the environment and the view override
+// ═══════════════════════════════════════════════════════════════
 private struct TranscriberChatThemeKey: EnvironmentKey {
     static let defaultValue = TranscriberChatTheme()
 }

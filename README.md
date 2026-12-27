@@ -161,7 +161,7 @@ Ask in your own words, or start a task with a command. They work in Claude Code 
 
 ### The CLI
 
-The CLI binary is `transcriber-cli` inside the app bundle. It reads meetings, notes, transcripts, speakers, dictations, folders and the dictionary as JSON, changes folders, speaker names and the dictionary, and transcribes audio files with any installed model. Read the [Skill](sk-cli--skilled-transcriber/SKILL.md), the [User Guide](sk-cli--skilled-transcriber/references/user-guide.md), the [CLI capabilities](sk-cli--skilled-transcriber/references/cli-capabilities.md) and the [system map](sk-cli--skilled-transcriber/references/system-map.md) for the full contract.
+The CLI binary is `transcriber-cli` inside the app bundle. It reads meetings, notes, transcripts, speakers, dictations, folders, the dictionary and the settings as JSON, changes folders, speaker names, the dictionary and plain settings, and transcribes audio files with any installed model. Read the [Skill](sk-cli--skilled-transcriber/SKILL.md), the [User Guide](sk-cli--skilled-transcriber/references/user-guide.md), the [CLI capabilities](sk-cli--skilled-transcriber/references/cli-capabilities.md) and the [system map](sk-cli--skilled-transcriber/references/system-map.md) for the full contract.
 
 ```bash
 export PATH="/Applications/Skilled Transcriber.app/Contents/MacOS:$PATH"
@@ -169,6 +169,9 @@ transcriber-cli info
 transcriber-cli meetings list --limit 10
 transcriber-cli meetings get 42
 transcriber-cli folders list
+transcriber-cli settings list --changed
+transcriber-cli settings get call_end_countdown_seconds
+transcriber-cli settings set call_end_countdown_seconds 15 --yes
 ```
 
 &nbsp;

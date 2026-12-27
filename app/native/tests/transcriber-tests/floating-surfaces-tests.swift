@@ -585,4 +585,19 @@ struct FloatingSurfacesTests {
             #expect(!text.contains("TranscriberShortcut(\"k\""), "\(file) adds a Command-K action of its own")
         }
     }
+
+    @Test("the Live transcript title starts on the capture line of the panel")
+    func liveTranscriptTitleAlignment() throws {
+        let text = try source("floating-meeting-transcript-panel.swift")
+        #expect(text.contains(".padding(.leading, TranscriberTheme.fixed.spacing2)"))
+        #expect(!text.contains(".padding(.leading, -TranscriberTheme.fixed.spacing6)"))
+    }
+
+    @Test("the floating transcript fades at its top edge over the panel background")
+    func transcriptTopFade() throws {
+        let text = try source("floating-meeting-transcript-panel.swift")
+        #expect(text.contains("LinearGradient(colors: [topFadeColor, Color.clear]"))
+        #expect(text.contains(".frame(height: TranscriberTheme.fixed.spacing24)"))
+        #expect(text.contains("usesNotchBackground ? TranscriberTheme.hardwareBlack : TranscriberTheme.backgroundRaised"))
+    }
 }

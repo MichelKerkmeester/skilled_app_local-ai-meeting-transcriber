@@ -30,6 +30,16 @@ struct PasteShortcutTests {
         #expect(!inherited.isEnabled && inherited.dimsTitle)
     }
 
+    // Fails when the chord's caps split a named key into letters, or let a wide chord
+    // run past the recorder's three columns.
+    @Test("the paste chord stands as recorder key caps")
+    func pasteChordParts() {
+        #expect(PasteShortcutControl.keyParts(for: "⌘V") == ["⌘", "V"])
+        #expect(PasteShortcutControl.keyParts(for: "⌃⌥⇧⌘Space") == ["⌃ ⌥ ⇧", "⌘", "Space"])
+        #expect(PasteShortcutControl.keyParts(for: "⌘F1") == ["⌘", "F1"])
+        #expect(PasteShortcutControl.keyParts(for: "⌥Page Up") == ["⌥", "Page Up"])
+    }
+
     @Test("A chosen value that cannot be picked again dims the closed pop-up title")
     func unavailableChosenValueDims() {
         let choices = [

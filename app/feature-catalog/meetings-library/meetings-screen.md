@@ -83,18 +83,18 @@ The entry All folders stands in the bar of Desk and Cards and in Actions. It ope
 | `native/sources/native-app/meetings-page-controls.swift` | View | the page bar, the chips and the view switch |
 | `native/tests/transcriber-tests/meetings-reading-layout-tests.swift` | Automated test | groups, note parts, card foot, grid moves and the guarded tick |
 | `native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 16: DesignReviewExperimentalTests covers the pristine Meetings pane and the compact rail decisions |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 3026: MeetingsEmptyLibraryLogic and MeetingsCompactRailLogic decide the pristine library and compact rail |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 367: MeetingsView builds the path header, the page actions, the search row, the rows, the detail pane and the action bar |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 3060: MeetingsEmptyLibraryLogic and MeetingsCompactRailLogic decide the pristine library and compact rail |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 370: MeetingsView builds the path header, the page actions, the search row, the rows, the detail pane and the action bar |
 | `native/sources/native-app/meetings-page-controls.swift` | View | line 55: MeetingsReadingBar draws the search field, the chips, the count, Filter and the view switch |
 | `native/sources/native-app/design-system/molecules/stats-line.swift` | Shared | line 85: TranscriberPrivacyControl binds the Privacy switch to `private_mode` |
-| `native/sources/native-app/activity-list-components.swift` | Shared | line 536: StatlineDateMenu draws the date menu at the end of the search row |
+| `native/sources/native-app/activity-list-components.swift` | Shared | line 538: StatlineDateMenu draws the date menu at the end of the search row |
 | `native/sources/native-app/meetings-list-layout.swift` | Handler | line 64: MeetingsListLogic orders the selection and builds each row's accessories |
 | `native/sources/native-app/meetings-list-layout.swift` | Handler | line 826: MeetingsDetailPane draws the pane that follows the selection |
 | `native/sources/native-app/meetings-list-layout.swift` | Shared | line 724: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 919: copySummary puts the text on the pasteboard and names it in the action bar |
-| `native/sources/native-app/meetings-desk-view.swift` | View | line 201: TranscriberListSectionHeader draws one section header per date group |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 1978: folderActionSections lists the view, sort and Use as defaults in the action panel |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 2385: sections groups the rows by day, or by week and month inside a folder |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 922: copySummary puts the text on the pasteboard and names it in the action bar |
+| `native/sources/native-app/meetings-desk-view.swift` | View | line 224: TranscriberListSectionHeader draws one section header per date group |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 1981: folderActionSections lists the view, sort and Use as defaults in the action panel |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 2405: sections groups the rows by day, or by week and month inside a folder |
 | `native/sources/native-app/design-system/molecules/list-row.swift` | Shared | line 377: TranscriberListRow draws the one-line row with its accessories and selection plate |
 | `native/sources/native-app/controller.swift` | Handler | `showMeetingsHome` sets the selected folder and the route, and `showMeetingDocument` sets the selected meeting and the route |
 

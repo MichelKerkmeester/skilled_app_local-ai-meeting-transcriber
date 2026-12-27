@@ -184,6 +184,9 @@ struct MeetingExporter {
                 parts.append(notesOverride)
             } else if meeting.usesImportedManualNotes {
                 parts.append(meeting.manualNotes)
+            } else if meeting.status == .noteOnly,
+                      !meeting.manualNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                parts.append(meeting.manualNotes)
             } else if meeting.source != .granolaImport, meeting.notesState == .structuredNotes, startsWithTranscript(meeting.formattedNotes) {
                 parts += notesTypedInTranscript(SpeakerNameLayer.resolve(transcript: meeting.formattedNotes, names: speakerNames),
                                                 transcript: transcript)
@@ -206,7 +209,12 @@ struct MeetingExporter {
                 parts.append(meeting.manualNotes)
                 parts.append("")
             }
-            if meeting.source == .granolaImport || meeting.notesState == .structuredNotes {
+            if meeting.source == .granolaImport {
+                parts.append(meeting.formattedNotes)
+            } else if meeting.status == .noteOnly,
+                      !meeting.manualNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                parts.append(meeting.manualNotes)
+            } else if meeting.notesState == .structuredNotes {
                 parts.append(meeting.formattedNotes)
             } else {
                 parts.append("*No structured notes available.*")

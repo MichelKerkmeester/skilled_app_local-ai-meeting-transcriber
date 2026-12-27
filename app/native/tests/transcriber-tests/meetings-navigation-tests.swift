@@ -133,6 +133,30 @@ struct MeetingsNavigationTests {
         }
     }
 
+    @Test("Deleting a folder from the sidebar moves the window only off a list of that folder")
+    func sidebarDeleteKeepsThePage() throws {
+        let store = try makeStore()
+        let controller = makeController(dictationStore: store)
+        let shown = try store.createFolder(name: "Harbour")
+        let other = try store.createFolder(name: "Orchard")
+
+        controller.appState.selectedTab = .people
+        controller.deleteFolderFromSidebar(id: other)
+        #expect(controller.appState.selectedTab == .people)
+
+        controller.showMeetingsHome(folderID: shown)
+        controller.appState.selectedTab = .dictionary
+        controller.deleteFolderFromSidebar(id: shown)
+        #expect(controller.appState.selectedTab == .dictionary)
+
+        let listed = try store.createFolder(name: "Lantern")
+        controller.showMeetingsHome(folderID: listed)
+        controller.deleteFolderFromSidebar(id: listed)
+        #expect(controller.appState.selectedTab == .meetings)
+        #expect(controller.appState.selectedFolderID == nil)
+        #expect(controller.appState.folderBrowserLocation == .all)
+    }
+
     private func makeController(
         dictationStore: DictationStore? = nil,
         configStore: ConfigStore? = nil
@@ -924,6 +948,252 @@ struct MeetingsNavigationTests {
         #expect(FileManager.default.fileExists(atPath: cacheURL.path))
     }
 
+    @Test("deleteMeeting leaves its recording in place when the row write is refused")
+    func deleteMeetingRowRefusalKeepsRecording() throws {
+        let store = try makeStore()
+        let supportDirectory = makeSupportDirectory()
+        defer { try? FileManager.default.removeItem(at: supportDirectory) }
+        try FileManager.default.createDirectory(at: supportDirectory, withIntermediateDirectories: true)
+        let recordingURL = supportDirectory.appendingPathComponent("refused.wav")
+        try Data("recording".utf8).write(to: recordingURL)
+        let meetingID = try insertMeeting(in: store, title: "Refused Delete", savedRecordingPath: recordingURL.path)
+        let controller = makeController(dictationStore: store,
+            configStore: makeTestConfigStore(supportDirectory: supportDirectory))
+        func run(_ sql: String) throws {
+            var db: OpaquePointer?
+            defer { sqlite3_close(db) }
+            try #require(sqlite3_open(store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
+            try #require(sqlite3_exec(db, sql, nil, nil, nil) == SQLITE_OK)
+        }
+
+        try run("CREATE TRIGGER refuse_meeting_delete BEFORE UPDATE ON meetings BEGIN SELECT RAISE(FAIL,'disk full'); END")
+        #expect(controller.deleteMeeting(id: meetingID) == false)
+        #expect(try store.meeting(id: meetingID)?.savedRecordingPath == recordingURL.path)
+        #expect(FileManager.default.fileExists(atPath: recordingURL.path))
+        #expect(try store.meetingRecordingCleanupEntries().isEmpty)
+
+        try run("DROP TRIGGER refuse_meeting_delete")
+        #expect(controller.deleteMeeting(id: meetingID))
+        #expect(try store.meeting(id: meetingID) == nil)
+        #expect(!FileManager.default.fileExists(atPath: recordingURL.path))
+    }
+
+    @Test("a recording file left by a delete is journaled and removed on the next launch")
+    func deleteMeetingFileFailureJournalsAndRetriesOnNextLaunch() throws {
+        let store = try makeStore()
+        let supportDirectory = makeSupportDirectory()
+        defer {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o700],
+                ofItemAtPath: supportDirectory.appendingPathComponent("meeting-recordings").path)
+            try? FileManager.default.removeItem(at: supportDirectory)
+        }
+        let folder = supportDirectory.appendingPathComponent("meeting-recordings", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let recordingURL = folder.appendingPathComponent("stuck.wav")
+        try Data("recording".utf8).write(to: recordingURL)
+        let meetingID = try insertMeeting(in: store, title: "Stuck Recording", savedRecordingPath: recordingURL.path)
+        let configStore = makeTestConfigStore(supportDirectory: supportDirectory)
+        let controller = makeController(dictationStore: store, configStore: configStore)
+
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder.path)
+        #expect(controller.deleteMeeting(id: meetingID))
+        #expect(try store.meeting(id: meetingID) == nil)
+        #expect(FileManager.default.fileExists(atPath: recordingURL.path))
+        #expect(try store.meetingRecordingCleanupEntries().map(\.path) == [recordingURL.path])
+
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
+        let nextLaunch = makeController(dictationStore: store, configStore: configStore)
+        nextLaunch.recoverRetainedMeetingRecordings()
+        #expect(!FileManager.default.fileExists(atPath: recordingURL.path))
+        #expect(try store.meetingRecordingCleanupEntries().isEmpty)
+    }
+
+    @Test("a shared recording stays through the first delete and goes with the last meeting")
+    func deleteMeetingSharedRecordingSurvivesUntilLastMeeting() throws {
+        let store = try makeStore()
+        let supportDirectory = makeSupportDirectory()
+        defer { try? FileManager.default.removeItem(at: supportDirectory) }
+        try FileManager.default.createDirectory(at: supportDirectory, withIntermediateDirectories: true)
+        let recordingURL = supportDirectory.appendingPathComponent("shared.wav")
+        try Data("recording".utf8).write(to: recordingURL)
+        let firstID = try insertMeeting(in: store, title: "Shared One", savedRecordingPath: recordingURL.path)
+        let secondID = try insertMeeting(in: store, title: "Shared Two", savedRecordingPath: recordingURL.path)
+        let controller = makeController(dictationStore: store,
+            configStore: makeTestConfigStore(supportDirectory: supportDirectory))
+
+        #expect(controller.deleteMeeting(id: firstID))
+        #expect(FileManager.default.fileExists(atPath: recordingURL.path))
+        #expect(try store.meetingRecordingCleanupEntries().map(\.path) == [recordingURL.path])
+        #expect(controller.deleteMeeting(id: secondID))
+        #expect(!FileManager.default.fileExists(atPath: recordingURL.path))
+        #expect(try store.meetingRecordingCleanupEntries().isEmpty)
+    }
+
+    @Test("a pending clean up never removes the recording its own meeting still names")
+    func cleanupKeepsARecordingItsMeetingNames() throws {
+        let store = try makeStore()
+        let supportDirectory = makeSupportDirectory()
+        defer { try? FileManager.default.removeItem(at: supportDirectory) }
+        try FileManager.default.createDirectory(at: supportDirectory, withIntermediateDirectories: true)
+        let recordingURL = supportDirectory.appendingPathComponent("named.wav")
+        try Data("recording".utf8).write(to: recordingURL)
+        let meetingID = try insertMeeting(in: store, title: "Still Here", savedRecordingPath: recordingURL.path)
+        let controller = makeController(dictationStore: store,
+            configStore: makeTestConfigStore(supportDirectory: supportDirectory))
+        try store.queueMeetingRecordingCleanup(meetingID: meetingID, paths: [recordingURL.path])
+
+        #expect(controller.drainPendingMeetingRecordingCleanup() == nil)
+        #expect(FileManager.default.fileExists(atPath: recordingURL.path))
+        #expect(try store.meetingRecordingCleanupEntries().isEmpty)
+    }
+
+    @Test("a discarded stop keeps its recording when the row delete is refused")
+    func discardKeepsRecordingWhenRowDeleteRefused() throws {
+        let store = try makeStore()
+        let supportDirectory = makeSupportDirectory()
+        defer { try? FileManager.default.removeItem(at: supportDirectory) }
+        try FileManager.default.createDirectory(at: supportDirectory, withIntermediateDirectories: true)
+        let recordingURL = supportDirectory.appendingPathComponent("discarded.wav")
+        try Data("recording".utf8).write(to: recordingURL)
+        let meetingID = try insertMeeting(in: store, title: "Discard Draft", savedRecordingPath: recordingURL.path)
+        let controller = makeController(dictationStore: store,
+            configStore: makeTestConfigStore(supportDirectory: supportDirectory))
+        var db: OpaquePointer?
+        defer { sqlite3_close(db) }
+        try #require(sqlite3_open(store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
+        try #require(sqlite3_exec(db, "CREATE TRIGGER refuse_discard_update BEFORE UPDATE ON meetings BEGIN SELECT RAISE(FAIL,'busy'); END", nil, nil, nil) == SQLITE_OK)
+
+        let message = controller.settleProcessingMeetingDiscard(
+            id: meetingID, earlyRecordingPath: recordingURL.path, screenSessionID: UUID())
+        #expect(message != nil)
+        #expect(FileManager.default.fileExists(atPath: recordingURL.path))
+        #expect(try store.meeting(id: meetingID) != nil)
+        #expect(try store.meetingRecordingCleanupEntries().isEmpty)
+    }
+
+    @Test("a failed dictation delete keeps the row, trace and kept sound")
+    func deleteDictationFailureKeepsEverything() throws {
+        let store = try makeStore()
+        let supportDirectory = makeSupportDirectory()
+        defer { try? FileManager.default.removeItem(at: supportDirectory) }
+        try FileManager.default.createDirectory(at: supportDirectory, withIntermediateDirectories: true)
+        let controller = makeController(dictationStore: store,
+            configStore: makeTestConfigStore(supportDirectory: supportDirectory))
+        let now = Date()
+        let dictationID = try store.insertDictation(
+            text: "synthetic change", durationSeconds: 1, source: "cua", startedAt: now, endedAt: now)
+        try store.insertComputerUseTrace(
+            dictationID: dictationID, finalStatus: "done", finalMessage: "Kept trace",
+            events: [ComputerUseTraceEvent(kind: "finish", title: "Final output", body: "Kept trace")])
+        let audioStore = controller.dictationAudioStore
+        try FileManager.default.createDirectory(at: audioStore.directory, withIntermediateDirectories: true)
+        let soundURL = audioStore.fileURL(for: dictationID)
+        try Data("kept sound".utf8).write(to: soundURL)
+        func run(_ sql: String) throws {
+            var db: OpaquePointer?
+            defer { sqlite3_close(db) }
+            try #require(sqlite3_open(store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
+            try #require(sqlite3_exec(db, sql, nil, nil, nil) == SQLITE_OK)
+        }
+        try run("CREATE TRIGGER refuse_dictation_delete BEFORE UPDATE ON dictations BEGIN SELECT RAISE(FAIL,'busy'); END")
+
+        #expect(controller.deleteDictation(id: dictationID) == false)
+        let kept = try #require(try store.dictation(id: dictationID))
+        #expect(kept.computerUseTrace?.finalMessage == "Kept trace")
+        #expect(FileManager.default.fileExists(atPath: soundURL.path))
+
+        try run("DROP TRIGGER refuse_dictation_delete")
+        #expect(controller.deleteDictation(id: dictationID))
+        #expect(try store.dictation(id: dictationID) == nil)
+        #expect(!FileManager.default.fileExists(atPath: soundURL.path))
+    }
+
+    @Test("failed dictation and Cotypist deletes show no success toast and keep their rows")
+    func failedActivityDeletesShowNoToast() throws {
+        let store = try makeStore()
+        let controller = makeController(dictationStore: store)
+        let now = Date()
+        let dictationID = try store.insertDictation(
+            text: "synthetic line", durationSeconds: 1, startedAt: now, endedAt: now)
+        let sessionID = try #require(try store.recordCotypistSuggestion(CotypistSuggestionEvent(
+            date: now, appBundleID: "com.synthetic.app", appName: "Synthetic", trigger: "boundary",
+            suggestionText: "synthetic suggestion", acceptedText: "synthetic suggestion",
+            outcome: .accepted, firstWordLogProb: nil, firstMs: nil, fullMs: nil,
+            contextSource: "test", model: "synthetic")))
+        let entries = try store.timelineEntries(limit: 10)
+        let dictationEntry = try #require(entries.first {
+            if case .dictation(let record) = $0 { return record.id == dictationID }
+            return false
+        })
+        let cotypistEntry = try #require(entries.first {
+            if case .cotypist(let record) = $0 { return record.id == sessionID }
+            return false
+        })
+        func run(_ sql: String) throws {
+            var db: OpaquePointer?
+            defer { sqlite3_close(db) }
+            try #require(sqlite3_open(store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
+            try #require(sqlite3_exec(db, sql, nil, nil, nil) == SQLITE_OK)
+        }
+        try run("""
+            CREATE TRIGGER refuse_dictation_delete BEFORE UPDATE ON dictations BEGIN SELECT RAISE(FAIL,'busy'); END;
+            CREATE TRIGGER refuse_cotypist_delete BEFORE DELETE ON cotypist_sessions BEGIN SELECT RAISE(FAIL,'busy'); END;
+            """)
+
+        let model = ActivityListModel()
+        model.deleteTarget = dictationEntry
+        model.confirmDelete(controller: controller)
+        #expect(model.toast == nil)
+        #expect(try store.dictation(id: dictationID) != nil)
+        model.deleteTarget = cotypistEntry
+        model.confirmDelete(controller: controller)
+        #expect(model.toast == nil)
+        #expect(try store.cotypistSession(id: sessionID) != nil)
+
+        try run("""
+            DROP TRIGGER refuse_dictation_delete;
+            DROP TRIGGER refuse_cotypist_delete;
+            """)
+        model.deleteTarget = dictationEntry
+        model.confirmDelete(controller: controller)
+        #expect(model.toast == DictationsCopy.Activity.dictationDeleted)
+        model.deleteTarget = cotypistEntry
+        model.confirmDelete(controller: controller)
+        #expect(model.toast == DictationsCopy.Activity.removedFromActivity)
+        #expect(try store.dictation(id: dictationID) == nil)
+        #expect(try store.cotypistSession(id: sessionID) == nil)
+    }
+
+    @Test("a failed folder move says so in a filing notice and leaves the folder in place")
+    func failedFolderMoveShowsNotice() throws {
+        let store = try makeStore()
+        let controller = makeController(dictationStore: store)
+        let first = try store.createFolder(name: "Clients")
+        let second = try store.createFolder(name: "Archive")
+        controller.syncAppState()
+        func run(_ sql: String) throws {
+            var db: OpaquePointer?
+            defer { sqlite3_close(db) }
+            try #require(sqlite3_open(store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
+            try #require(sqlite3_exec(db, sql, nil, nil, nil) == SQLITE_OK)
+        }
+        try run("CREATE TRIGGER refuse_folder_move BEFORE UPDATE ON meeting_folders BEGIN SELECT RAISE(FAIL,'busy'); END")
+
+        controller.moveFolder(id: second, toParent: first)
+        #expect(controller.appState.filingNotice?.failed == true)
+        #expect(controller.appState.filingNotice?.title == FoldersCopy.Filing.moveFailedTitle("Archive"))
+        #expect(try store.listFolders().first { $0.id == second }?.parentID == nil)
+        try run("DROP TRIGGER refuse_folder_move")
+
+        let child = try store.createFolder(name: "Child", parentID: first)
+        controller.syncAppState()
+        controller.moveFolder(id: first, toParent: child)
+        #expect(controller.appState.filingNotice?.failed == true)
+        #expect(controller.appState.filingNotice?.title == FoldersCopy.Filing.moveFailedTitle("Clients"))
+        let folders = try store.listFolders()
+        #expect(folders.first { $0.id == first }?.parentID == nil)
+    }
+
     @Test("orphan sweep removes waveform cache when source recording is gone")
     func orphanSweepRemovesCacheWhenSourceRecordingIsGone() throws {
         let supportDirectory = makeSupportDirectory()
@@ -1417,7 +1687,9 @@ struct MeetingsNavigationTests {
         controller.recoverRetainedMeetingRecordings()
         #expect(try store.meeting(id: id) == nil)
         #expect(!FileManager.default.fileExists(atPath: reference.path))
-        #expect(FileManager.default.fileExists(atPath: audio.path))
+        // The meeting listed both recordings, so both go with it.
+        #expect(!FileManager.default.fileExists(atPath: audio.path))
+        #expect(!FileManager.default.fileExists(atPath: newerAudio.path))
     }
 
     // Guards the question of a session that was followed by another one before the app started again.

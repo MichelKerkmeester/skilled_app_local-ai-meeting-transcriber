@@ -131,9 +131,21 @@ struct DemoScreen: View {
 }
 """
 
-SWIFT_CATALOG = """import SwiftUI
+SWIFT_CATALOG = """// ───────────────────────────────────────────────────────────────
+// MODULE: Demo Token Catalog
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+//
+// Section Index:
+// 1. DEMO ROWS
+// ───────────────────────────────────────────────────────────────
+
+import SwiftUI
 
 enum DemoTokenCatalog {
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 1. DEMO ROWS - Invented catalog rows for the checks
+    // ═══════════════════════════════════════════════════════════
     static let entries: [String] = [
         .init(name: "accentDemo", family: .primitive, value: .hex(TranscriberPalette.demoHex), meaning: "Primitive accent."),
         .init(name: "accentDemo", family: .color, value: .color(TranscriberTheme.accentDemo), meaning: "Role accent."),
@@ -525,6 +537,23 @@ class ParserUnitTests(unittest.TestCase):
         self.assertFalse(component_pages.contradicts(("56", ""), "56 px"))
         self.assertFalse(component_pages.contradicts(("Other.height", ""), "38 px"))
         self.assertFalse(component_pages.contradicts(None, "38 px"))
+
+    def test_token_style_names_a_file_without_the_head_box(self):
+        with tempfile.TemporaryDirectory() as holder:
+            sources = Path(holder)
+            folder = sources / "design-system" / "tokens"
+            folder.mkdir(parents=True)
+            rule = "// " + "─" * 63
+            heavy = "// " + "═" * 63
+            good = "\n".join([rule, "// MODULE: Demo", rule,
+                              "// SPDX-License-Identifier: Apache-2.0", "//", "// Section Index:",
+                              "// 1. DEMO", rule, "", heavy,
+                              "// MARK: - 1. DEMO - The demo values", heavy,
+                              "enum Demo { static let side: CGFloat = 12 }", ""])
+            (folder / "good.swift").write_text(good)
+            (folder / "bad.swift").write_text("enum Bad { static let side: CGFloat = 12 }\n")
+            problems = component_pages.token_style_problems(sources)
+            self.assertEqual(problems, ["token style bad.swift: head box with MODULE and SPDX lines is missing"])
 
 
 class TreeRunTests(unittest.TestCase):

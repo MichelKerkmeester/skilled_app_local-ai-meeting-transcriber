@@ -175,7 +175,9 @@ extension TranscriberController {
                     permissionGate: ((AppConfig) -> ShortcutPermissionGate?)? = nil,
                     unavailable: @escaping (Bool) -> String? = { _ in nil },
                     apply: ((Bool) throws -> Void)? = nil) {
-            add(id, label, [.init(id: "on", label: "On"), .init(id: "off", label: "Off")],
+            // The shared table owns the label, so Settings and the command line name one row once.
+            let sharedLabel = SettingsCatalog.entry(id: id)?.label ?? label
+            add(id, sharedLabel, [.init(id: "on", label: "On"), .init(id: "off", label: "Off")],
                 read: { $0[keyPath: key] ? "on" : "off" }, requestPermission: requestPermission,
                 permissionGate: permissionGate,
                 unavailable: { unavailable($0 == "on") }) { value in
@@ -186,7 +188,12 @@ extension TranscriberController {
         func menu<T: RawRepresentable>(_ id: String, _ label: String, _ options: [T],
                                       _ key: WritableKeyPath<AppConfig, T>, title: (T) -> String,
                                       unavailable: @escaping (String) -> String? = { _ in nil }) where T.RawValue == String {
-            add(id, label, options.map { Choice(id: $0.rawValue, label: title($0)) },
+            // The shared table owns label and choices when its ids match the options in order.
+            let shared = SettingsCatalog.entry(id: id)
+            let sharedChoices = shared?.choices
+            let useShared = sharedChoices?.map(\.id) == options.map(\.rawValue)
+            let sharedLabel = shared?.label ?? label
+            add(id, sharedLabel, useShared && sharedChoices != nil ? sharedChoices!.map { Choice(id: $0.id, label: $0.label) } : options.map { Choice(id: $0.rawValue, label: title($0)) },
                 read: { $0[keyPath: key].rawValue }, unavailable: unavailable) { value in
                 guard let option = options.first(where: { $0.rawValue == value }) else { return }
                 self.updateConfig { $0[keyPath: key] = option }
@@ -195,7 +202,12 @@ extension TranscriberController {
         func textMenu(_ id: String, _ label: String, _ choices: [Choice], _ key: WritableKeyPath<AppConfig, String>,
                       presentation: TranscriberSetting.Presentation = .automatic,
                       deletionWarning: String? = nil) {
-            add(id, label, choices, read: { $0[keyPath: key] }, presentation: presentation) { value in
+            // The shared table owns label and choices when it lists choices for this row.
+            let shared = SettingsCatalog.entry(id: id)
+            let sharedChoices = shared.flatMap { $0.choices.isEmpty ? nil : $0.choices.map { Choice(id: $0.id, label: $0.label) } }
+            let effectiveChoices = sharedChoices ?? choices
+            let effectiveLabel = shared?.label ?? label
+            add(id, effectiveLabel, effectiveChoices, read: { $0[keyPath: key] }, presentation: presentation) { value in
                 self.updateConfig { $0[keyPath: key] = value }
             }
             if let deletionWarning {
@@ -203,8 +215,8 @@ extension TranscriberController {
                     let current = config[keyPath: key]
                     guard current != value, value != "forever", let next = Int(value),
                           current == "forever" || Int(current) == nil || next < (Int(current) ?? 0) else { return nil }
-                    let choice = choices.first { $0.id == value }?.label ?? value
-                    return "Set “\(label)” to \(choice)? \(deletionWarning) This cannot be undone."
+                    let choice = effectiveChoices.first { $0.id == value }?.label ?? value
+                    return "Set “\(effectiveLabel)” to \(choice)? \(deletionWarning) This cannot be undone."
                 }
             }
         }
@@ -623,7 +635,7 @@ extension TranscriberController {
                 self.updateConfig { $0.callEndGraceSeconds = seconds }
             }
         add("call_end_countdown_seconds", "Countdown before stopping",
-            [5, 10, 15, 20].map { .init(id: String($0), label: "\($0) s") },
+            [5, 10, 15, 20, 30].map { .init(id: String($0), label: "\($0) s") },
             read: { String($0.callEndCountdownSeconds) }) { value in
                 guard let seconds = Int(value), seconds > 0 else { return }
                 self.updateConfig { $0.callEndCountdownSeconds = seconds }

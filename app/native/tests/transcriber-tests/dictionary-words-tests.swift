@@ -248,6 +248,16 @@ struct DictionaryWordsTests {
 @MainActor
 @Suite("Dictionary page actions", .serialized)
 struct DictionaryPageActionTests {
+    // VoiceOver skips the words of the cue, so a hosted page cannot be asked for them.
+    @Test("A list the window cuts ends on a whole row and says that more rows follow")
+    func longListShowsMoreBelow() throws {
+        let page = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/dictionary-view.swift"), encoding: .utf8)
+        #expect(page.contains("SidebarFadingScroll(surface: TranscriberTheme.backgroundBase, cue: .words(leadingInset: gutter),"))
+        #expect(page.contains("SidebarWholeRow("))
+    }
+
     /// Every action the page offered when it listed one row per entry.
     @Test("no action of the word, the marked words or the page has left Command-K")
     func actionIDs() throws {

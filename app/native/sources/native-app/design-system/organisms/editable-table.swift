@@ -177,6 +177,7 @@ struct TranscriberTableHeader<Key: Hashable>: View {
     let activeKey: Key?
     let ascending: Bool
     let onSort: (Key) -> Void
+    @FocusState private var focusedColumn: Key?
 
     var body: some View {
         HStack(spacing: spacing) {
@@ -219,6 +220,10 @@ struct TranscriberTableHeader<Key: Hashable>: View {
         if column.isSortable {
             Button { onSort(column.key) } label: { text }
                 .buttonStyle(.plain)
+                .focused($focusedColumn, equals: column.key)
+                .focusEffectDisabled()
+                .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium),
+                                      isFocused: focusedColumn == column.key, placement: .inside)
                 .help("Sort by \(column.title.lowercased())")
                 .accessibilityLabel("Sort by \(column.title)")
                 .accessibilityValue(TranscriberInlineTableLayout.headerAccessibilityValue(

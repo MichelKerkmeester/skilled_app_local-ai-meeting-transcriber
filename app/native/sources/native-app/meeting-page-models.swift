@@ -37,14 +37,15 @@ enum MeetingPageLayout {
     static let tightZoomFactor: CGFloat = 2
 
     /// Whether a finished page scrolls as a whole, because less than the floor is left under
-    /// `documentTop`, where its document starts. A page not measured yet holds still. A page
-    /// whose details stand below its notes also scrolls as a whole while a line from chat waits
-    /// in the note, so the pane below never covers the waiting cards.
+    /// `documentTop`, where its document starts, or less than the document itself asks for.
+    /// A page not measured yet holds still. A page whose details stand below its notes also
+    /// scrolls as a whole while a line from chat waits in the note, so the pane below never
+    /// covers the waiting cards.
     static func pageScrolls(viewport: CGFloat, documentTop: CGFloat, factor: CGFloat,
-                            stacksDetails: Bool, hasWaitingCards: Bool) -> Bool {
+                            stacksDetails: Bool, hasWaitingCards: Bool, documentNeed: CGFloat = 0) -> Bool {
         guard viewport > 0, documentTop > 0 else { return false }
         if stacksDetails, hasWaitingCards { return true }
-        return viewport - documentTop < MeetingPageMetrics.documentFloorHeight * factor
+        return viewport - documentTop < max(MeetingPageMetrics.documentFloorHeight * factor, documentNeed)
     }
 
     /// The narrowest page whose date line holds the folder beside the date and the length, with the
@@ -127,6 +128,17 @@ enum MeetingPageLayout {
     /// line of a note at every zoom. Title and first line keep their one edge.
     static func recordingTextInset(width: CGFloat, factor: CGFloat) -> CGFloat {
         max(headerHorizontalPadding(width: width, factor: factor), notesHandleMargin(factor: factor))
+    }
+
+    /// Where a notice under the recording bar starts: on the title's own edge, so the notice
+    /// column and the title, date and notes share one leading line. Scaled already.
+    static func liveNoticeLeading(width: CGFloat, factor: CGFloat) -> CGFloat {
+        recordingTextInset(width: width, factor: factor)
+    }
+
+    /// Where a notice under the recording bar ends: on the page gutter, as every other row ends.
+    static func liveNoticeTrailing(width: CGFloat, factor: CGFloat) -> CGFloat {
+        TranscriberFluidLength.pageGutter.points(width: width, factor: factor)
     }
 
     /// The room the whole block handle needs left of the text, scaled once. The notes of a running
@@ -1300,5 +1312,27 @@ extension EnvironmentValues {
     var meetingProofRender: MeetingProofRender? {
         get { self[MeetingProofRenderKey.self] }
         set { self[MeetingProofRenderKey.self] = newValue }
+    }
+}
+
+// MARK: - LIVE NOTICE COLUMN
+/// Places a notice under the recording bar on the title's leading edge and the page gutter at
+/// its trailing edge, read from the width the page publishes.
+private struct TranscriberLiveNoticeColumn: ViewModifier {
+    @Environment(\.transcriberPageWidth) private var pageWidth
+
+    func body(content: Content) -> some View {
+        let factor = TranscriberTheme.zoom.factor
+        content
+            .padding(.leading, MeetingPageLayout.liveNoticeLeading(width: pageWidth, factor: factor))
+            .padding(.trailing, MeetingPageLayout.liveNoticeTrailing(width: pageWidth, factor: factor))
+    }
+}
+
+extension View {
+    /// Keeps a live notice on the recording title's column. Put it on a notice under the
+    /// recording bar, in place of the page gutter on both sides.
+    func transcriberLiveNoticeColumn() -> some View {
+        modifier(TranscriberLiveNoticeColumn())
     }
 }

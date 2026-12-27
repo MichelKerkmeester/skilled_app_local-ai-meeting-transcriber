@@ -112,6 +112,16 @@ struct TranscriberConfirmationContent: Equatable {
     /// The processing dialog has two choices and puts them in one row.
     let sideBySide: Bool
 
+    /// The ink of the header glyph. Stopping a recording takes the coral of the recording bar,
+    /// discarding takes the destructive ink and processing stays quiet.
+    var glyphTint: Color {
+        switch glyph {
+        case .stop: return TranscriberTheme.recording
+        case .discard: return TranscriberTheme.destructiveText
+        case .processing: return TranscriberTheme.textSecondary
+        }
+    }
+
     /// The line or lines under the keep-notes checkbox, which say what happens either way.
     static func keepNotesOutcome(checked: Bool) -> [String] {
         checked
@@ -288,8 +298,7 @@ struct TranscriberConfirmationCard: View {
     private var header: some View {
         HStack(spacing: TranscriberTheme.spacing12) {
             TranscriberIcon(glyphName, size: TranscriberTheme.glyphLarge)
-                .foregroundStyle(content.glyph == .discard
-                    ? TranscriberTheme.destructiveText : TranscriberTheme.textSecondary)
+                .foregroundStyle(content.glyphTint)
                 .frame(width: rem(TranscriberConfirmationMetrics.glyphTile),
                        height: rem(TranscriberConfirmationMetrics.glyphTile))
                 .background(TranscriberTheme.surfacePrimary,

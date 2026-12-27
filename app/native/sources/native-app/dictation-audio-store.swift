@@ -102,6 +102,7 @@ struct DictationAudioStore: Sendable {
         keptFiles().reduce(0) { $0 + $1.size }
     }
 
+    /// Drops the kept sound file of one dictation after its history row is deleted.
     func delete(dictationID: Int64) {
         try? FileManager.default.removeItem(at: fileURL(for: dictationID))
     }
@@ -110,13 +111,15 @@ struct DictationAudioStore: Sendable {
     /// sound too, in flight or not, because the person asked for the whole shelf to go.
     func deleteAll() throws {
         try ensureDirectories()
+        var firstError: Error?
         for file in keptFiles() {
-            try? FileManager.default.removeItem(at: file.url)
+            do { try FileManager.default.removeItem(at: file.url) } catch { firstError = firstError ?? error }
         }
         for url in stagedFiles() {
-            try? FileManager.default.removeItem(at: url)
+            do { try FileManager.default.removeItem(at: url) } catch { firstError = firstError ?? error }
             StagedSoundRegistry.shared.unregister(url)
         }
+        if let firstError { throw firstError }
     }
 
     /// How long a staged file may stay registered in flight before a clean up treats it as

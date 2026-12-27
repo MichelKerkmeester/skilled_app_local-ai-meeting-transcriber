@@ -238,6 +238,13 @@ struct MeetingSpeakerLanesTests {
                 "play 28 and time 40 and speaker 84 and three gaps of 8 make the drawn start")
     }
 
+    @Test("The lanes give up rows to the transcript and never stand at none")
+    func lanesLeaveTheRowsRoom() {
+        #expect(MeetingSpeakerLanes.rowLimit(room: 400, rowHeight: 48) == 5)
+        #expect(MeetingSpeakerLanes.rowLimit(room: 100, rowHeight: 48) == 2)
+        #expect(MeetingSpeakerLanes.rowLimit(room: -30, rowHeight: 48) == 1)
+    }
+
     @Test("A lane press in the middle lands in the middle of the recording")
     func lanePressFraction() {
         #expect(MeetingSpeakerLanes.fraction(at: 50, duration: 100) == 0.5)

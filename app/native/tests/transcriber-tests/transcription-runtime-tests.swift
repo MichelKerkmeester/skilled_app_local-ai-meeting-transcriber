@@ -392,6 +392,13 @@ struct CohereTranscribeModelStoreTests {
 @Suite("CohereTranscribeUtils")
 struct CohereTranscribeUtilsTests {
 
+    @Test("Words said again after the overlap stay when they also stand earlier in the part before")
+    func seamKeepsWordsSaidTwice() {
+        let first = "I think we should go now and then buy some milk and eggs today"
+        let second = "I think we should sell the old car"
+        #expect(CohereTranscribeUtils.mergeOverlappingTranscripts([first, second]) == first + " " + second)
+    }
+
     @Test("single transcript returns unchanged")
     func singleTranscript() {
         let result = CohereTranscribeUtils.mergeOverlappingTranscripts(["Hello world"])
@@ -428,6 +435,51 @@ struct CohereTranscribeUtilsTests {
             "the model works well on device",
         ])
         #expect(result == "The Model Works well on device")
+    }
+
+    @Test("one substituted word in the overlap keeps the seam single")
+    func substitutedOverlapWord() {
+        let result = CohereTranscribeUtils.mergeOverlappingTranscripts([
+            "one two three four five six seven eight nine ten",
+            "one two three four fibe six seven eight nine ten eleven",
+        ])
+        #expect(result == "one two three four five six seven eight nine ten eleven")
+    }
+
+    @Test("the first three overlap words replaced still merge at the seam")
+    func firstThreeWordsSubstituted() {
+        let result = CohereTranscribeUtils.mergeOverlappingTranscripts([
+            "one two three four five six seven eight nine ten",
+            "uno duo tres four five six seven eight nine ten eleven",
+        ])
+        #expect(result == "one two three four five six seven eight nine ten eleven")
+    }
+
+    @Test("a repeated phrase anchors on the last occurrence at the seam")
+    func repeatedPhrase() {
+        let result = CohereTranscribeUtils.mergeOverlappingTranscripts([
+            "we said the plan the plan and then the plan",
+            "the plan and then the plan again",
+        ])
+        #expect(result == "we said the plan the plan and then the plan again")
+    }
+
+    @Test("numbers count as words at the seam")
+    func numbersCountAsWords() {
+        let result = CohereTranscribeUtils.mergeOverlappingTranscripts([
+            "Call 555 123 4567 now",
+            "555 123 4567 now please",
+        ])
+        #expect(result == "Call 555 123 4567 now please")
+    }
+
+    @Test("an unclear seam keeps both parts whole")
+    func unclearSeamKeepsBoth() {
+        let result = CohereTranscribeUtils.mergeOverlappingTranscripts([
+            "one two three",
+            "one two four",
+        ])
+        #expect(result == "one two three one two four")
     }
 
     @Test("cleanTranscript strips endoftext token")

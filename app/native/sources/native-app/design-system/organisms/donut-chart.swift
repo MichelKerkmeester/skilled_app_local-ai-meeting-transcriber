@@ -55,10 +55,17 @@ enum TranscriberDonutLogic {
     }
 
     /// Full opacity with no highlight or on the highlighted item, the chart's dimmed opacity
-    /// on every other slice and legend row.
+    /// on every other slice and legend dot. Legend words never dim, so they keep their
+    /// full contrast while a slice is highlighted.
     static func opacity(id: String, highlighted: String?) -> Double {
         guard let highlighted, highlighted != id else { return 1 }
         return TranscriberChartMetrics.dimmedOpacity
+    }
+
+    /// The ink of one legend row's name and count: primary on the highlighted row and at
+    /// rest, secondary on every other row, always at full opacity.
+    static func legendInk(id: String, highlighted: String?) -> Color {
+        highlighted == nil || highlighted == id ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary
     }
 }
 
@@ -84,7 +91,7 @@ extension EnvironmentValues {
 // MARK: - 4. DONUT CHART
 /// A donut with its legend, after bklit's pie chart. The slices sweep in clockwise on first
 /// show inside a fine tick ring. Hovering a slice or its legend row grows that slice, dims the
-/// other slices and legend rows, and names the slice in the centre. Reduce Motion shows the
+/// other slices and legend dots, and names the slice in the centre. Reduce Motion shows the
 /// slices at once and skips the growth.
 struct TranscriberDonutChart<Footer: View>: View {
     let slices: [TranscriberDonutSlice]
@@ -217,16 +224,17 @@ struct TranscriberDonutChart<Footer: View>: View {
                     Circle()
                         .fill(slice.color)
                         .frame(width: TranscriberChartMetrics.legendDotSize, height: TranscriberChartMetrics.legendDotSize)
+                        .opacity(TranscriberDonutLogic.opacity(id: slice.id, highlighted: highlighted))
                     Text(slice.label)
                         .font(TranscriberTheme.calloutMedium())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .foregroundStyle(TranscriberDonutLogic.legendInk(id: slice.id, highlighted: highlighted))
                         .lineLimit(1)
                         .truncationMode(.tail)
                     Spacer(minLength: TranscriberTheme.spacing8)
                     Text(slice.value.formatted())
                         .font(TranscriberTheme.calloutMedium())
                         .monospacedDigit()
-                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .foregroundStyle(TranscriberDonutLogic.legendInk(id: slice.id, highlighted: highlighted))
                     Text("\(TranscriberDonutLogic.percent(slice.value, of: total))%")
                         .font(TranscriberTheme.metadata())
                         .monospacedDigit()
@@ -236,7 +244,6 @@ struct TranscriberDonutChart<Footer: View>: View {
                 .frame(minHeight: rowHeight ?? TranscriberTheme.controlHeight,
                        maxHeight: stretchesRows ? .infinity : nil)
                 .contentShape(Rectangle())
-                .opacity(TranscriberDonutLogic.opacity(id: slice.id, highlighted: highlighted))
                 .animation(TranscriberChartMotion.crosshairAnimation(reduceMotion: reduceMotion), value: highlighted)
                 .onHover { inside in
                     if inside { hovered = slice.id } else if hovered == slice.id { hovered = nil }

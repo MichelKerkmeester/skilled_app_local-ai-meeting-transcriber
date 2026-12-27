@@ -25,7 +25,7 @@ The "People" side of the picker shows a "Search people…" field, the shared `Tr
 
 Choosing a person shows the name, the email address when the person has one, and the meetings that person attended. "Show more meetings" appends the next page. Choosing a meeting opens it through `showMeetingDocument`.
 
-The same view lists "Possible duplicates" pairs with a "Review" button. A merge asks "Merge these people?" and keeps the name the user picks. A "Merged people" disclosure lists the earlier merges with an "Undo" button. The merge moves the voice prints and the speaker names of the person it removes onto the person it keeps, so the name in a transcript follows the merge. The undo moves them back, except a row that was removed after the merge. A name that was cleared, rejected, withdrawn by the matcher, removed by an undo of a review or deleted with its meeting is not given back to the person it came from.
+The same view lists "Possible duplicates" pairs with a "Review" button. A merge asks "Merge these people?" and keeps the name the user picks. A "Merged people" disclosure lists the earlier merges with an "Undo" button. The merge moves the voice prints and the speaker names of the person it removes onto the person it keeps, so the name in a transcript follows the merge. The merge also moves a place and its time zone as one pair, and its preview names both halves, and undo takes both back. The undo moves them back, except a row that was removed after the merge. A name that was cleared, rejected, withdrawn by the matcher, removed by an undo of a review or deleted with its meeting is not given back to the person it came from.
 
 Each person row starts with a `PeopleMonogram`, a round badge that shows the initials of the name, so a long list has a shape to scan by. A search, a meeting load or a merge that fails writes a `PeopleErrorLine` under the list, a line with a warning triangle and the reason, so the failure never rests on color alone. The global search panel draws the person rows of its "People" scope as one-line rows with the initials of the name.
 
@@ -37,7 +37,7 @@ Each person row starts with a `PeopleMonogram`, a round badge that shows the ini
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meetings-view.swift` | Handler | line 2274: MeetingPeopleDirectory holds the search field, the person list and the merge review that the "Meetings view" picker switches to |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2277: MeetingPeopleDirectory holds the search field, the person list and the merge review that the "Meetings view" picker switches to |
 | `native/sources/native-app/global-search-worker.swift` | Shared | `duplicatePeople`, `mergePeople` and `undoPeopleMerge` behind the directory |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | `searchMeetingPeople`, `duplicateMeetingPeople`, `mergeMeetingPeople` and `undoMeetingPeopleMerge` |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1865: moveSpeakerRows moves the voice prints and the speaker names onto the kept person, copies the rejections and journals the rows for the undo |

@@ -17,10 +17,12 @@ enum TranscriberFocusRingPlacement: Equatable, Sendable {
 enum TranscriberFocusRingLogic {
     /// Whether the ring draws. A gallery's forced focus draws it, and real focus draws it after
     /// keyboard navigation. A boxed text field shows it for the pointer as well, because a click
-    /// there places the caret. A disabled control never draws it.
+    /// there places the caret. A disabled control never draws it, and a suppressed ring never
+    /// draws, not even for a gallery's forced focus, because a surrounding group owns the ring.
     static func shows(isFocused: Bool, keyboardNavigation: Bool, forced: Bool = false,
-                      isEnabled: Bool = true, showsForPointer: Bool = false) -> Bool {
-        guard isEnabled else { return false }
+                      isEnabled: Bool = true, showsForPointer: Bool = false,
+                      isSuppressed: Bool = false) -> Bool {
+        guard isEnabled, !isSuppressed else { return false }
         return TranscriberFocusModalityLogic.showsFocusRing(
             isFocused: isFocused, keyboardNavigation: keyboardNavigation || showsForPointer, forced: forced)
     }
@@ -52,6 +54,7 @@ private struct TranscriberFocusRingModifier<S: InsettableShape>: ViewModifier {
     let isFocused: Bool
     let placement: TranscriberFocusRingPlacement
     let showsForPointer: Bool
+    var isSuppressed = false
     @Environment(\.transcriberLooksEnabled) private var isEnabled
     @Environment(\.transcriberForcedInteractionState) private var forced
     @Environment(\.transcriberZoomExempt) private var exempt
@@ -62,7 +65,7 @@ private struct TranscriberFocusRingModifier<S: InsettableShape>: ViewModifier {
         TranscriberFocusRingLogic.shows(
             isFocused: isFocused, keyboardNavigation: modality.lastInput == .keyboard,
             forced: forced == .focused, isEnabled: isEnabled && forced != .disabled,
-            showsForPointer: showsForPointer)
+            showsForPointer: showsForPointer, isSuppressed: isSuppressed)
     }
 
     func body(content: Content) -> some View {
@@ -99,9 +102,11 @@ extension View {
         _ shape: S,
         isFocused: Bool,
         placement: TranscriberFocusRingPlacement = .outside,
-        showsForPointer: Bool = false
+        showsForPointer: Bool = false,
+        isSuppressed: Bool = false
     ) -> some View {
         modifier(TranscriberFocusRingModifier(shape: shape, isFocused: isFocused,
-                                              placement: placement, showsForPointer: showsForPointer))
+                                              placement: placement, showsForPointer: showsForPointer,
+                                              isSuppressed: isSuppressed))
     }
 }

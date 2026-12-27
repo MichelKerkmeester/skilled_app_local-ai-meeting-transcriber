@@ -722,6 +722,9 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         switch block.kind {
         case .heading:
             font = AppFonts.font(size: size, weight: .semibold)
+            // In a layout document the fixed words take the secondary ink, so only the
+            // placeholder chips beside them carry the primary ink.
+            if isLayoutDocument { ink = secondaryColor }
         case .quote, .callout:
             if presentation == .source {
                 font = AppFonts.font(size: size, italic: true)
@@ -743,7 +746,11 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         case .numberedList:
             if presentation == .rendered { ink = rowColor }
         case .paragraph, .bulletedList, .toggle:
-            if presentation == .rendered { ink = readingColor }
+            if isLayoutDocument {
+                ink = secondaryColor
+            } else if presentation == .rendered {
+                ink = readingColor
+            }
         case .opaque:
             ink = secondaryColor
         }
@@ -3507,14 +3514,15 @@ struct NotesBlockEditor: View {
                 NotesBlockEditorRepresentable(session: session, width: width)
                     .frame(width: width)
                 if session.controller.textView.string.isEmpty, session.slashBlockID == nil {
-                    // The hint stands where typed text starts. The room above the first line is
-                    // the top inset of the scroll view, and the text column starts one handle
-                    // margin in, so the hint takes the same frame instead of the pane corner.
+                    // The hint stands where typed text starts, at the left edge of the column and
+                    // one top gap down. It takes the column width, so a long hint wraps inside
+                    // the column instead of running past its right edge.
                     Text(layout?.emptyHint ?? NotesCopy.Editor.emptyHint)
                         .font(TranscriberTheme.reading())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
-                        .offset(x: handleMargin, y: rem(topGap))
+                        .frame(width: width, alignment: .leading)
+                        .offset(y: rem(topGap))
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
@@ -3658,7 +3666,7 @@ struct NotesBlockEditor: View {
                 }
                 if let dragID = session.dragPreviewBlockID, let block = blocks.first(where: { $0.id == dragID }) {
                     let toTheReader = dragFrames(geometry)
-                    dragLayer(block: block, number: numbers[dragID], blocks: blocks, frames: toTheReader, width: width)
+                    dragLayer(block: block, number: numbers[dragID], blocks: blocks, frames: toTheReader, width: width, paneHeight: height)
                 }
             }
             .frame(width: width, height: height, alignment: .topLeading)
@@ -3948,11 +3956,12 @@ struct NotesBlockEditor: View {
         .fixedSize()
     }
 
-    /// Markdown the editor does not edit in place, drawn as the rest of the app draws it.
+    /// Markdown the editor does not edit in place, drawn as the rest of the app draws it. In a
+    /// layout document its fixed words take the secondary ink, as the lines around them do.
     private func drawnMarkdown(_ markdown: String) -> some View {
         TranscriberMarkdownResponse(markdown, inlineContent: drawnPlaceholders)
             .font(TranscriberTheme.reading())
-            .foregroundStyle(TranscriberTheme.textReading)
+            .foregroundStyle(layout != nil ? TranscriberTheme.textSecondary : TranscriberTheme.textReading)
             .chatTheme(TranscriberTheme.metrics.chatElements)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -4060,12 +4069,14 @@ struct NotesBlockEditor: View {
 
     /// A block on its way to another place: its row fades, a line with a dot shows where it lands, and
     /// the lifted card hangs tilted just under that line, inside the text column, so the whole line
-    /// stays in sight. The card is painted on top of the rows below. In order and by owner look alike.
-    private func dragLayer(block: NotesBlock, number: Int?, blocks: [NotesBlock], frames: [UUID: CGRect], width: CGFloat) -> some View {
+    /// stays in sight. At the foot of the pane the card rises instead, so it is never sliced by the
+    /// pane edge. The card is painted on top of the rows below. In order and by owner look alike.
+    private func dragLayer(block: NotesBlock, number: Int?, blocks: [NotesBlock], frames: [UUID: CGRect], width: CGFloat, paneHeight: CGFloat) -> some View {
         let source = frames[block.id] ?? .zero
         let target = session.dragTargetBlockID.flatMap { frames[$0]?.maxY }
             ?? blocks.lazy.compactMap { frames[$0.id]?.minY }.first ?? source.maxY
-        let cardTop = target + rem(NotesEditorMetrics.dragPreviewDrop)
+        let cardTop = NotesEditorLayout.dragCardTop(target: target, paneHeight: paneHeight,
+                                                    showsAssignLabel: session.dragAssignName != nil)
         let inset = rem(NotesEditorMetrics.dragPreviewInset)
         return ZStack(alignment: .topLeading) {
             Rectangle()
@@ -4524,7 +4535,7 @@ struct NotesBlockEditor: View {
                                     blocks: orderedTaskBlocks, frames: groupedTaskFrames)
                     }
                     if let dragID = session.dragPreviewBlockID, let block = blocks.first(where: { $0.id == dragID }) {
-                        dragLayer(block: block, number: nil, blocks: orderedTaskBlocks, frames: groupedTaskFrames, width: width)
+                        dragLayer(block: block, number: nil, blocks: orderedTaskBlocks, frames: groupedTaskFrames, width: width, paneHeight: proxy.size.height)
                     }
                 }
                 .frame(width: width, height: proxy.size.height, alignment: .topLeading)

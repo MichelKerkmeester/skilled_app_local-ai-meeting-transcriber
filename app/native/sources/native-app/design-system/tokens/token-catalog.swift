@@ -2,6 +2,19 @@
 // MODULE: Transcriber Token Catalog
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+//
+// Section Index:
+// 1. PRIMITIVES        2. COLOR ROLES       3. OPACITY ROLES
+// 4. SPACING           5. RADII             6. SIZES
+// 7. LAYOUT            8. SETUP             9. CHAT
+// 10. MARKDOWN         11. SIZE LADDER      12. FLUID LENGTHS
+// 13. PAGE GRID        14. ELEVATION        15. OVERLAY MOTION
+// 16. EASING           17. ARTWORK          18. TYPE
+// 19. CHROME MOTION    20. CHART            21. STROKES
+// 22. LAYERS           23. WINDOW LEVELS    24. PLAIN STEPS
+// 25. PRINTED PAGE
+// ───────────────────────────────────────────────────────────────
+
 import SwiftUI
 
 /// The family of a token, named for the kind of value it carries.
@@ -45,7 +58,9 @@ struct TranscriberTokenEntry {
 enum TranscriberTokenCatalog {
     static let entries: [TranscriberTokenEntry] = [
 
-        // MARK: - 1. PRIMITIVES
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 1. PRIMITIVES - Raw palette values by family
+        // ═══════════════════════════════════════════════════════
         .init(name: "warmVoid", family: .primitive, value: .hex(TranscriberPalette.warmVoidHex), meaning: "The window behind the columns, and the recessed wells set into a page."),
         .init(name: "warmInk", family: .primitive, value: .hex(TranscriberPalette.warmInkHex), meaning: "The page, and the sidebar column beside it behind the list hairline."),
         .init(name: "warmObsidian", family: .primitive, value: .hex(TranscriberPalette.warmObsidianHex), meaning: "Raised surfaces: the action bar, panels, floating cards and input wells."),
@@ -79,7 +94,9 @@ enum TranscriberTokenCatalog {
         .init(name: "violet", family: .primitive, value: .hex(TranscriberPalette.violetHex), meaning: "Violet: the fifth categorical series."),
         .init(name: "rose", family: .primitive, value: .hex(TranscriberPalette.roseHex), meaning: "Rose: the seventh categorical series, apart from the first six hues."),
 
-        // MARK: - 2. COLOR ROLES
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 2. COLOR ROLES - Semantic color roles and their meanings
+        // ═══════════════════════════════════════════════════════
         .init(name: "backgroundDeep", family: .color, value: .color(TranscriberTheme.backgroundDeep), meaning: "The window behind the columns and the recessed wells set into a page."),
         .init(name: "backgroundBase", family: .color, value: .color(TranscriberTheme.backgroundBase), meaning: "The page and the sidebar column beside it."),
         .init(name: "backgroundRaised", family: .color, value: .color(TranscriberTheme.backgroundRaised), meaning: "Raised surfaces such as the action bar, panels, floating cards and input wells."),
@@ -91,7 +108,6 @@ enum TranscriberTokenCatalog {
         .init(name: "listHairline", family: .color, value: .color(TranscriberTheme.listHairline), meaning: "The rule under a search bar, between columns and above a list action bar."),
         .init(name: "listBorder", family: .color, value: .color(TranscriberTheme.listBorder), meaning: "The edge of a disabled control and the track of a part that is not a control."),
         .init(name: "listIron", family: .color, value: .color(TranscriberTheme.listIron), meaning: "Initials, a meeting icon square and a label on a Mist fill.", replacedBy: "surfaceMark"),
-        .init(name: "listAsh", family: .color, value: .color(TranscriberTheme.listAsh), meaning: "Labels in a detail pane and a keyboard list such as row times and section headers.", replacedBy: "textLabel"),
         .init(name: "textPrimary", family: .color, value: .color(TranscriberTheme.textPrimary), meaning: "Primary text on every surface."),
         .init(name: "textSecondary", family: .color, value: .color(TranscriberTheme.textSecondary), meaning: "Secondary text beside primary text."),
         .init(name: "textTertiary", family: .color, value: .color(TranscriberTheme.textTertiary), meaning: "Tertiary text such as metadata and placeholder words."),
@@ -149,7 +165,9 @@ enum TranscriberTokenCatalog {
         .init(name: "printFooterInk", family: .color, value: .color(TranscriberTheme.printFooterInk), meaning: "The grey ink of the exported-with label printed in the foot of a branded PDF page."),
         .init(name: "dictationDivider", family: .color, value: .color(TranscriberTheme.dictationDivider), meaning: "The rule between a dictation text and its computer use trace in an open row: the system divider colour at the medium plain strength."),
 
-        // MARK: - 3. OPACITY ROLES
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 3. OPACITY ROLES - Opacity steps and alpha roles
+        // ═══════════════════════════════════════════════════════
         .init(name: "surfaceBorderAlpha", family: .opacity, value: .number(Double(TranscriberTheme.surfaceBorderAlpha)), meaning: "White at this strength for the surface border."),
         .init(name: "borderStrongAlpha", family: .opacity, value: .number(Double(TranscriberTheme.borderStrongAlpha)), meaning: "The edge of a field or checkbox, which must read at 3:1 on page and card surfaces. `surfaceBorder` is for dividers and cards."),
         .init(name: "accentTintRest", family: .opacity, value: .number(Double(TranscriberTheme.accentTintRest)), meaning: "An accent tint at rest behind a control."),
@@ -206,7 +224,9 @@ enum TranscriberTokenCatalog {
         .init(name: "upcomingWash", family: .opacity, value: .number(TranscriberTheme.upcomingWash), meaning: "The wash a meeting still to come takes over its fill."),
         .init(name: "todayRowWash", family: .opacity, value: .number(TranscriberTheme.todayRowWash), meaning: "The wash a today row takes over the page under its day cell and lanes."),
 
-        // MARK: - 4. SPACING
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 4. SPACING - Spacing lengths at actual size
+        // ═══════════════════════════════════════════════════════
         .init(name: "spacing2", family: .spacing, value: .length(TranscriberMetrics.fixed.spacing2), meaning: "A gap or inset of 2 points on the shared spacing scale."),
         .init(name: "spacing3", family: .spacing, value: .length(TranscriberMetrics.fixed.spacing3), meaning: "A gap or inset of 3 points on the shared spacing scale."),
         .init(name: "spacing4", family: .spacing, value: .length(TranscriberMetrics.fixed.spacing4), meaning: "A gap or inset of 4 points on the shared spacing scale."),
@@ -222,7 +242,9 @@ enum TranscriberTokenCatalog {
         .init(name: "spacing24", family: .spacing, value: .length(TranscriberMetrics.fixed.spacing24), meaning: "A gap or inset of 24 points on the shared spacing scale."),
         .init(name: "spacing32", family: .spacing, value: .length(TranscriberMetrics.fixed.spacing32), meaning: "A gap or inset of 32 points on the shared spacing scale."),
 
-        // MARK: - 5. RADII
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 5. RADII - Corner radii in points
+        // ═══════════════════════════════════════════════════════
         .init(name: "cornerMicro", family: .radius, value: .length(TranscriberMetrics.fixed.cornerMicro), meaning: "The smallest corner for a dash or a key cap mark."),
         .init(name: "cornerTiny", family: .radius, value: .length(TranscriberMetrics.fixed.cornerTiny), meaning: "A tiny corner for a small mark."),
         .init(name: "cornerSmall", family: .radius, value: .length(TranscriberMetrics.fixed.cornerSmall), meaning: "The corner of a button, chip or badge."),
@@ -232,7 +254,9 @@ enum TranscriberTokenCatalog {
         .init(name: "cornerLarge", family: .radius, value: .length(TranscriberMetrics.fixed.cornerLarge), meaning: "The corner of a card."),
         .init(name: "cornerXL", family: .radius, value: .length(TranscriberMetrics.fixed.cornerXL), meaning: "The largest card corner."),
 
-        // MARK: - 6. SIZES
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 6. SIZES - Named sizes such as glyphs and controls
+        // ═══════════════════════════════════════════════════════
         .init(name: "controlHeight", family: .size, value: .length(TranscriberMetrics.fixed.controlHeight), meaning: "The height of a regular control."),
         .init(name: "compactControlHeight", family: .size, value: .length(TranscriberMetrics.fixed.compactControlHeight), meaning: "The height of a compact control."),
         .init(name: "largeControlHeight", family: .size, value: .length(TranscriberMetrics.fixed.largeControlHeight), meaning: "The height of a large control."),
@@ -246,7 +270,9 @@ enum TranscriberTokenCatalog {
         .init(name: "glyphDisplay", family: .size, value: .length(TranscriberMetrics.fixed.glyphDisplay), meaning: "A glyph in an empty state."),
         .init(name: "glyphAppIcon", family: .size, value: .length(TranscriberMetrics.fixed.glyphAppIcon), meaning: "The application icon of a dictation in a search result row, between the medium and large glyph steps."),
 
-        // MARK: - 7. LAYOUT
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 7. LAYOUT - Layout lengths for pages and panes
+        // ═══════════════════════════════════════════════════════
         .init(name: "pageTop", family: .layout, value: .length(TranscriberMetrics.fixed.pageTop), meaning: "Top padding for page content and the sidebar header."),
         .init(name: "pageInset", family: .layout, value: .length(TranscriberMetrics.fixed.pageInset), meaning: "The one side margin of cards and forms."),
         .init(name: "readingWidth", family: .layout, value: .length(TranscriberMetrics.fixed.readingWidth), meaning: "The width of comfortable long form text."),
@@ -256,7 +282,9 @@ enum TranscriberTokenCatalog {
         .init(name: "draftEditorMinimumHeight", family: .layout, value: .length(TranscriberMetrics.fixed.draftEditorMinimumHeight), meaning: "The least height of the editable answer draft editor."),
         .init(name: "draftSheetWidth", family: .layout, value: .length(TranscriberMetrics.fixed.draftSheetWidth), meaning: "The width of the answer draft sheet content."),
 
-        // MARK: - 8. SETUP
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 8. SETUP - Onboarding setup lengths
+        // ═══════════════════════════════════════════════════════
         .init(name: "setupContentWidth", family: .setup, value: .length(TranscriberMetrics.fixed.setupContentWidth), meaning: "The content width of the setup surface."),
         .init(name: "setupContentTopPadding", family: .setup, value: .length(TranscriberMetrics.fixed.setupContentTopPadding), meaning: "The content top padding of the setup surface."),
         .init(name: "setupCardVerticalPadding", family: .setup, value: .length(TranscriberMetrics.fixed.setupCardVerticalPadding), meaning: "The card vertical padding of the setup surface."),
@@ -274,7 +302,9 @@ enum TranscriberTokenCatalog {
         .init(name: "setupWaveformCorner", family: .setup, value: .length(TranscriberMetrics.fixed.setupWaveformCorner), meaning: "The waveform corner of the setup surface."),
         .init(name: "setupWaveformMinHeight", family: .setup, value: .length(TranscriberMetrics.fixed.setupWaveformMinHeight), meaning: "The waveform min height of the setup surface."),
 
-        // MARK: - 9. CHAT
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 9. CHAT - Chat theme lengths and type
+        // ═══════════════════════════════════════════════════════
         .init(name: "chatSidebarWidth", family: .chat, value: .length(TranscriberChatLayout.sidebarWidth), meaning: "The width of the chat sidebar column."),
         .init(name: "chatConversationMinimumWidth", family: .chat, value: .length(TranscriberChatLayout.conversationMinimumWidth), meaning: "The least width of the chat conversation column."),
         .init(name: "chatInspectorWidth", family: .chat, value: .length(TranscriberChatLayout.inspectorWidth), meaning: "The width of the chat inspector column."),
@@ -284,7 +314,9 @@ enum TranscriberTokenCatalog {
         .init(name: "chatComposerMinimumHeight", family: .chat, value: .length(TranscriberChatLayout.composerMinimumHeight), meaning: "The least height of the chat composer."),
         .init(name: "chatHeaderHeight", family: .chat, value: .length(TranscriberChatLayout.headerHeight), meaning: "The height of the chat header."),
 
-        // MARK: - 10. MARKDOWN
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 10. MARKDOWN - Markdown chat lengths and type
+        // ═══════════════════════════════════════════════════════
         .init(name: "markdownBlockSpacing", family: .markdown, value: .length(TranscriberMetrics.fixed.markdownBlockSpacing), meaning: "The space between rendered Markdown blocks."),
         .init(name: "markdownBlankHeight", family: .markdown, value: .length(TranscriberMetrics.fixed.markdownBlankHeight), meaning: "The height of a blank line in rendered Markdown."),
         .init(name: "markdownHeadingTop1", family: .markdown, value: .length(TranscriberMetrics.fixed.markdownHeadingTop1), meaning: "The space above a Markdown heading of level 1."),
@@ -294,7 +326,9 @@ enum TranscriberTokenCatalog {
         .init(name: "markdownHeadingTop5", family: .markdown, value: .length(TranscriberMetrics.fixed.markdownHeadingTop5), meaning: "The space above a Markdown heading of level 5."),
         .init(name: "markdownHeadingTop6", family: .markdown, value: .length(TranscriberMetrics.fixed.markdownHeadingTop6), meaning: "The space above a Markdown heading of level 6."),
 
-        // MARK: - 11. SIZE LADDER
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 11. SIZE LADDER - Row heights and avatar sizes
+        // ═══════════════════════════════════════════════════════
         .init(name: "rowHeightSidebar", family: .ladder, value: .length(TranscriberRowHeight.sidebar.height), meaning: "The row height sidebar size ladder step."),
         .init(name: "rowHeightMenu", family: .ladder, value: .length(TranscriberRowHeight.menu.height), meaning: "The row height menu size ladder step."),
         .init(name: "rowHeightList", family: .ladder, value: .length(TranscriberRowHeight.list.height), meaning: "The row height list size ladder step."),
@@ -304,7 +338,9 @@ enum TranscriberTokenCatalog {
         .init(name: "avatarFace", family: .ladder, value: .length(TranscriberAvatarSize.face.side), meaning: "The avatar face size ladder step."),
         .init(name: "avatarCard", family: .ladder, value: .length(TranscriberAvatarSize.card.side), meaning: "The avatar card size ladder step."),
 
-        // MARK: - 12. FLUID LENGTHS
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 12. FLUID LENGTHS - Page lengths that follow the container width
+        // ═══════════════════════════════════════════════════════
         .init(name: "pageGutter", family: .fluid, value: .fluid(TranscriberFluidLength.pageGutter), meaning: "The side margin of a page of cards or a form: 16 up to a page of 400, 24 from 600."),
         .init(name: "fluidCardGap", family: .fluid, value: .fluid(TranscriberFluidLength.fluidCardGap), meaning: "The gap between two cards: 12 up to a page of 444, 16 from 593."),
         .init(name: "columnGap", family: .fluid, value: .fluid(TranscriberFluidLength.columnGap), meaning: "The gap between two columns of a page: 16 up to a page of 533, 24 from 800."),
@@ -314,7 +350,9 @@ enum TranscriberTokenCatalog {
         .init(name: "exampleColumn", family: .fluid, value: .fluid(TranscriberFluidLength.exampleColumn), meaning: "The live example beside the Templates editor."),
         .init(name: "dayHours", family: .fluid, value: .fluid(TranscriberFluidLength.dayHours), meaning: "The hour column of a day page beside its cards: 320 points up to a page of about 744, then a share of the page to 440."),
 
-        // MARK: - 13. PAGE GRID
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 13. PAGE GRID - The lines every page lays out on
+        // ═══════════════════════════════════════════════════════
         .init(name: "barHeight", family: .grid, value: .length(TranscriberPageGrid.barHeight), meaning: "The page bar, always the first row, and the inset of its title."),
         .init(name: "barTitleInset", family: .grid, value: .length(TranscriberPageGrid.barTitleInset), meaning: "The inset of the page bar title."),
         .init(name: "pathRowHeight", family: .grid, value: .length(TranscriberPageGrid.pathRowHeight), meaning: "The path row, always the second row of a page that has a path."),
@@ -341,13 +379,17 @@ enum TranscriberTokenCatalog {
         .init(name: "narrowBreakpoint", family: .grid, value: .length(TranscriberPageGrid.narrowBreakpoint), meaning: "One column below this page width. Insights and Templates change at `twoColumnBreakpoint`."),
         .init(name: "twoColumnBreakpoint", family: .grid, value: .length(TranscriberPageGrid.twoColumnBreakpoint), meaning: "The page width where Insights and Templates change to two columns."),
 
-        // MARK: - 14. ELEVATION
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 14. ELEVATION - Depth steps of floating surfaces
+        // ═══════════════════════════════════════════════════════
         .init(name: "drag", family: .elevation, value: .elevation(TranscriberElevation.drag), meaning: "A card or row held by the pointer."),
         .init(name: "floating", family: .elevation, value: .elevation(TranscriberElevation.floating), meaning: "A bubble, a sheet inside the window or a side panel over its page."),
         .init(name: "overlay", family: .elevation, value: .elevation(TranscriberElevation.overlay), meaning: "A menu, panel or tour card in front of everything in the window."),
         .init(name: "spotlight", family: .elevation, value: .elevation(TranscriberElevation.spotlight), meaning: "The global search panel alone."),
 
-        // MARK: - 15. OVERLAY MOTION
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 15. OVERLAY MOTION - Motion of the overlay artwork
+        // ═══════════════════════════════════════════════════════
         .init(name: "popIn", family: .motion, value: .number(Double(TranscriberTheme.MotionTokens.popIn)), meaning: "Pop-up entrance duration, and the scale step when a pop-up opens."),
         .init(name: "popScale", family: .motion, value: .number(Double(TranscriberTheme.MotionTokens.popScale)), meaning: "The scale step when a pop up opens."),
         .init(name: "riseDuration", family: .motion, value: .number(Double(TranscriberTheme.MotionTokens.riseDuration)), meaning: "How long an overlay surface takes to rise into place."),
@@ -365,12 +407,16 @@ enum TranscriberTokenCatalog {
         .init(name: "urgencySweep", family: .motion, value: .number(Double(TranscriberTheme.MotionTokens.urgencySweep)), meaning: "The sweep that runs at the go moment."),
         .init(name: "settleAfterStart", family: .motion, value: .number(Double(TranscriberTheme.MotionTokens.settleAfterStart)), meaning: "The settle time after a meeting starts."),
 
-        // MARK: - 16. EASING
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 16. EASING - Easing curves by name
+        // ═══════════════════════════════════════════════════════
         .init(name: "standard", family: .easing, value: .easing(TranscriberTheme.EasingTokens.standard), meaning: "The standard easing curve of the overlay artwork."),
         .init(name: "soft", family: .easing, value: .easing(TranscriberTheme.EasingTokens.soft), meaning: "The soft easing curve of the overlay artwork."),
         .init(name: "linear", family: .easing, value: .easing(TranscriberTheme.EasingTokens.linear), meaning: "The linear easing curve of the overlay artwork."),
 
-        // MARK: - 17. ARTWORK
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 17. ARTWORK - Overlay artwork values
+        // ═══════════════════════════════════════════════════════
         .init(name: "glassTintOpacity", family: .artwork, value: .number(Double(TranscriberTheme.ArtworkTokens.glassTintOpacity)), meaning: "Tint, fill and border opacities of the glass overlay surface."),
         .init(name: "glassFillOpacity", family: .artwork, value: .number(Double(TranscriberTheme.ArtworkTokens.glassFillOpacity)), meaning: "The fill opacity of the glass overlay surface."),
         .init(name: "glassBorderOpacity", family: .artwork, value: .number(Double(TranscriberTheme.ArtworkTokens.glassBorderOpacity)), meaning: "The border opacity of the glass overlay surface."),
@@ -390,7 +436,9 @@ enum TranscriberTokenCatalog {
         .init(name: "shaderSlowFrameMs", family: .artwork, value: .number(Double(TranscriberTheme.ArtworkTokens.shaderSlowFrameMs)), meaning: "The frame time that moves a shader to a slower tier."),
         .init(name: "shaderCheapFrameMs", family: .artwork, value: .number(Double(TranscriberTheme.ArtworkTokens.shaderCheapFrameMs)), meaning: "The frame time that moves a shader to a cheaper tier."),
 
-        // MARK: - 18. TYPE
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 18. TYPE - Type roles, sizes and weights
+        // ═══════════════════════════════════════════════════════
         .init(name: "title1", family: .type, value: .textStyle(size: 24, weight: 500, design: "default"), meaning: "The title1 type role at 24 points with medium weight."),
         .init(name: "title2", family: .type, value: .textStyle(size: 20, weight: 500, design: "default"), meaning: "The title2 type role at 20 points with medium weight."),
         .init(name: "title2Semibold", family: .type, value: .textStyle(size: 20, weight: 600, design: "default"), meaning: "The title2Semibold type role at 20 points with semibold weight."),
@@ -414,7 +462,9 @@ enum TranscriberTokenCatalog {
         .init(name: "metadataRegular", family: .type, value: .textStyle(size: 11, weight: 400, design: "default"), meaning: "The metadataRegular type role at 11 points with regular weight."),
         .init(name: "fontFamily", family: .type, value: .string(AppFonts.family), meaning: "The font family every type role draws in."),
 
-        // MARK: - 19. CHROME MOTION
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 19. CHROME MOTION - Chrome durations and curves
+        // ═══════════════════════════════════════════════════════
         .init(name: "feedbackDuration", family: .chromeMotion, value: .duration(TranscriberMotion.feedbackDuration), meaning: "The feedback duration chrome motion value."),
         .init(name: "navigationDuration", family: .chromeMotion, value: .duration(TranscriberMotion.navigationDuration), meaning: "The navigation duration chrome motion value."),
         .init(name: "revealDuration", family: .chromeMotion, value: .duration(TranscriberMotion.revealDuration), meaning: "The reveal duration chrome motion value."),
@@ -427,7 +477,9 @@ enum TranscriberTokenCatalog {
         .init(name: "pulse", family: .chromeMotion, value: .animation(TranscriberMotion.pulse), meaning: "A loop that goes and returns, for a mark that draws attention without leaving its place."),
         .init(name: "spin", family: .chromeMotion, value: .animation(TranscriberMotion.spin), meaning: "A loop that turns without returning, for a mark that shows work still running."),
 
-        // MARK: - 20. CHART
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 20. CHART - Chart colors, sizes and motion
+        // ═══════════════════════════════════════════════════════
         .init(name: "reveal", family: .chart, value: .number(Double(TranscriberChartMotion.reveal)), meaning: "How long a chart takes to appear."),
         .init(name: "barStaggerWindow", family: .chart, value: .number(Double(TranscriberChartMotion.barStaggerWindow)), meaning: "The window over which chart bars start one after another."),
         .init(name: "heatmapSweep", family: .chart, value: .number(Double(TranscriberChartMotion.heatmapSweep)), meaning: "How long a sweep takes to cross heatmap columns."),
@@ -505,19 +557,25 @@ enum TranscriberTokenCatalog {
         .init(name: "achievementTileMinWidth", family: .chart, value: .number(Double(TranscriberChartMetrics.achievementTileMinWidth)), meaning: "The achievement tile min width of a chart."),
         .init(name: "tierPipSize", family: .chart, value: .number(Double(TranscriberChartMetrics.tierPipSize)), meaning: "The tier pip size of a chart."),
 
-        // MARK: - 21. STROKES
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 21. STROKES - Stroke widths and their roles
+        // ═══════════════════════════════════════════════════════
         .init(name: "strokeMedium", family: .stroke, value: .length(TranscriberMetrics.fixed.strokeMedium), meaning: "A stroke above the hairline for a rule over a fill."),
         .init(name: "strokeStrong", family: .stroke, value: .length(TranscriberMetrics.fixed.strokeStrong), meaning: "A two point stroke for a rule apart from every fill."),
         .init(name: "strokeCursorRing", family: .stroke, value: .length(TranscriberMetrics.fixed.strokeCursorRing), meaning: "The ring stroke of the computer use cursor."),
         .init(name: "strokeHairlineHalf", family: .stroke, value: .length(TranscriberMetrics.fixed.strokeHairlineHalf), meaning: "Half a hairline for the edge of a drawn notes table box. It never follows the zoom, like the hairline."),
 
-        // MARK: - 22. LAYERS
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 22. LAYERS - Stacking order of views
+        // ═══════════════════════════════════════════════════════
         .init(name: "raised", family: .layer, value: .layer(TranscriberLayer.raised), meaning: "A part raised over the row or card beside it."),
         .init(name: "cover", family: .layer, value: .layer(TranscriberLayer.cover), meaning: "A sheet or overlay covering the page under it."),
         .init(name: "panel", family: .layer, value: .layer(TranscriberLayer.panel), meaning: "A panel in front of the page and its scaffolding."),
         .init(name: "toast", family: .layer, value: .layer(TranscriberLayer.toast), meaning: "A tour invitation or notice in front of every panel."),
 
-        // MARK: - 23. WINDOW LEVELS
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 23. WINDOW LEVELS - Floating window levels
+        // ═══════════════════════════════════════════════════════
         .init(name: "floating", family: .windowLevel, value: .windowLevel(TranscriberWindowLevel.floating), meaning: "A floating panel or popover over the main window."),
         .init(name: "guide", family: .windowLevel, value: .windowLevel(TranscriberWindowLevel.guide), meaning: "A guide one step above a floating panel."),
         .init(name: "status", family: .windowLevel, value: .windowLevel(TranscriberWindowLevel.status), meaning: "A surface that stands with the menu bar surfaces."),
@@ -525,7 +583,9 @@ enum TranscriberTokenCatalog {
         .init(name: "veil", family: .windowLevel, value: .windowLevel(TranscriberWindowLevel.veil), meaning: "The veil over the main window for a full screen notice."),
         .init(name: "notice", family: .windowLevel, value: .windowLevel(TranscriberWindowLevel.notice), meaning: "A notice that stands over system windows."),
 
-        // MARK: - 24. PLAIN STEPS
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 24. PLAIN STEPS - Plain step values with no scaling
+        // ═══════════════════════════════════════════════════════
         .init(name: "space2", family: .step, value: .length(TranscriberStep.space2), meaning: "A plain gap step of 2 points."),
         .init(name: "space3", family: .step, value: .length(TranscriberStep.space3), meaning: "A plain gap step of 3 points."),
         .init(name: "space4", family: .step, value: .length(TranscriberStep.space4), meaning: "A plain gap step of 4 points."),
@@ -578,7 +638,9 @@ enum TranscriberTokenCatalog {
         .init(name: "opacityStrong", family: .step, value: .number(TranscriberStep.opacityStrong), meaning: "A strong plain opacity step."),
         .init(name: "opacityHeavy", family: .step, value: .number(TranscriberStep.opacityHeavy), meaning: "The heaviest plain opacity step."),
 
-        // MARK: - 25. PRINTED PAGE
+        // ═══════════════════════════════════════════════════════
+        // MARK: - 25. PRINTED PAGE - Printed page sizes in points
+        // ═══════════════════════════════════════════════════════
         .init(name: "pageWidth", family: .print, value: .length(ExportPageMetrics.pageWidth), meaning: "The width of a printed US Letter page."),
         .init(name: "pageHeight", family: .print, value: .length(ExportPageMetrics.pageHeight), meaning: "The height of a printed US Letter page."),
         .init(name: "margin", family: .print, value: .length(ExportPageMetrics.margin), meaning: "The margin on every side of the printed page."),

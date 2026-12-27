@@ -13,10 +13,17 @@ import UniformTypeIdentifiers
 enum SidebarRailLogic {
     static let scrollAnchor: UnitPoint = .center
 
-    /// The numbered destinations that scroll, in the order the rail draws them. Chat stands where
-    /// the App section stands, Terminal keeps its direct action and only Settings stays pinned.
+    /// The destinations that scroll, in the order the rail draws them. Chat stands where the App
+    /// section stands, Terminal follows Chat with no number or saved place and only Settings stays
+    /// pinned.
     static func scrollingTabs(from saved: String) -> [DashboardTab] {
-        SidebarOrder.numberedDisplayOrder(from: saved)
+        var tabs = SidebarOrder.numberedDisplayOrder(from: saved)
+        if let chat = tabs.firstIndex(of: .meetingChat) {
+            tabs.insert(.terminal, at: chat + 1)
+        } else {
+            tabs.append(.terminal)
+        }
+        return tabs
     }
 
     static func scrollTarget(selected: DashboardTab, in visible: [DashboardTab]) -> DashboardTab? {
@@ -438,7 +445,7 @@ struct SidebarView: View {
                             } else {
                                 ForEach(group.tabs, id: \.rawValue) { tab in
                                     collapsedItem(tab: tab, icon: tab.sidebarIcon, label: tab.sidebarLabel)
-                                        .id(tab.rawValue)
+                                        .id(SidebarRowKey.tab(tab))
                                 }
                             }
                         }
@@ -454,7 +461,7 @@ struct SidebarView: View {
                 // Centred, so the ring of a row the keyboard reaches never rests under a fade.
                 .onChange(of: focusedTab) { _, tab in
                     if let tab, focusModality.lastInput == .keyboard {
-                        proxy.scrollTo(tab.rawValue, anchor: SidebarRailLogic.scrollAnchor)
+                        proxy.scrollTo(SidebarRowKey.row(for: tab), anchor: SidebarRailLogic.scrollAnchor)
                     }
                 }
                 .modifier(SidebarTourScroll(row: tourRailRow, proxy: proxy))
@@ -478,9 +485,9 @@ struct SidebarView: View {
     }
 
     /// The rail draws its rows under their tab names.
-    private var tourRailRow: String? {
+    private var tourRailRow: SidebarRowKey? {
         guard case .tab(let tab) = SidebarRowKey.tourRow(appState.activeFeatureTourTarget) else { return nil }
-        return tab.rawValue
+        return SidebarRowKey.row(for: tab)
     }
 
     /// Scrolls the compact rail so the complete selected target, its glyph and its selected
@@ -488,7 +495,7 @@ struct SidebarView: View {
     private func scrollRail(_ proxy: ScrollViewProxy) {
         guard let target = SidebarRailLogic.scrollTarget(selected: appState.selectedTab,
                                                          in: SidebarRailLogic.scrollingTabs(from: savedSidebarOrder)) else { return }
-        proxy.scrollTo(target.rawValue, anchor: SidebarRailLogic.scrollAnchor)
+        proxy.scrollTo(SidebarRowKey.row(for: target), anchor: SidebarRailLogic.scrollAnchor)
     }
 
     private var sidebarToggleButton: some View {
@@ -584,7 +591,7 @@ struct SidebarView: View {
         }
         .onChange(of: appState.folders) { _, folders in reconcileFolderStates(folders) }
         .alert(
-            "Delete \"\(folderToDelete?.name ?? "")\"?",
+            MeetingsCopy.Alerts.deleteFolderTitle(folderToDelete?.name ?? ""),
             isPresented: $showDeleteConfirmation
         ) {
             Button("Cancel", role: .cancel) {
@@ -594,8 +601,7 @@ struct SidebarView: View {
                 if let folder = folderToDelete {
                     // The row's grip is a focus stop of its own, and it leaves with the row.
                     let hadFocus = (focusedFolder ?? focusedGrip) == folder.id
-                    controller.deleteFolder(id: folder.id)
-                    controller.showMeetingsHome(folderID: appState.selectedFolderID)
+                    controller.deleteFolderFromSidebar(id: folder.id)
                     // The row leaves the tree, so the keyboard moves to the row that held it.
                     if hadFocus {
                         if let parent = folder.parentID { focusedFolder = parent } else { focusedTab = .meetings }
@@ -604,14 +610,8 @@ struct SidebarView: View {
                 folderToDelete = nil
             }
         } message: {
-            let directCount = folderToDelete.map { folder in
-                appState.directMeetingCountsByFolder[folder.id] ?? 0
-            } ?? 0
-            if directCount > 0 {
-                Text("\(directCount) meeting\(directCount == 1 ? "" : "s") in this folder will be moved to Unfiled. Subfolders will be kept.")
-            } else {
-                Text("This folder will be permanently removed. Subfolders will be kept.")
-            }
+            Text(MeetingsCopy.Alerts.deleteFolderMessage(
+                directMeetings: folderToDelete.flatMap { appState.directMeetingCountsByFolder[$0.id] } ?? 0))
         }
     }
 
@@ -678,7 +678,8 @@ struct SidebarView: View {
         let isHeld = forcedFocus != nil || renamingFolderID != nil
             || SidebarRowKey.tourRow(appState.activeFeatureTourTarget) != nil
         return SidebarRowReveal(
-            focused: forcedFocus ?? (focusedFolder ?? focusedGrip).map(SidebarRowKey.folder) ?? focusedTab.map(SidebarRowKey.tab),
+            focused: forcedFocus ?? (focusedFolder ?? focusedGrip).map(SidebarRowKey.folder)
+                ?? focusedTab.map(SidebarRowKey.row(for:)),
             order: order,
             selectedTab: appState.selectedTab,
             selected: isHeld ? nil : SidebarFocusReveal.selectedRow(
@@ -1618,15 +1619,17 @@ struct SidebarView: View {
         if AgentTerminalScreenPolicy.sidebarItemVisible(privateMode: appState.privateMode) {
             sidebarItem(tab: .terminal, icon: DashboardTab.terminal.sidebarIcon, label: DashboardTab.terminal.sidebarLabel)
                 .id(SidebarRowKey.terminal)
+                .modifier(SidebarStandingReport(row: .terminal, standings: rowStandings))
         }
     }
 
     @ViewBuilder
     private var collapsedChatItems: some View {
         collapsedItem(tab: .meetingChat, icon: DashboardTab.meetingChat.sidebarIcon, label: DashboardTab.meetingChat.sidebarLabel)
-            .id(DashboardTab.meetingChat.rawValue)
+            .id(SidebarRowKey.tab(.meetingChat))
         if AgentTerminalScreenPolicy.sidebarItemVisible(privateMode: appState.privateMode) {
             collapsedItem(tab: .terminal, icon: DashboardTab.terminal.sidebarIcon, label: DashboardTab.terminal.sidebarLabel)
+                .id(SidebarRowKey.terminal)
         }
     }
 
@@ -2182,6 +2185,8 @@ enum SidebarMoreCue: Equatable {
 struct SidebarWholeRow: ViewModifier {
     /// What still has to fit under the row before it is drawn, such as the caption under a tile.
     var room: CGFloat = 0
+    /// True for the row being typed in, which stays drawn where its error line grows past the foot.
+    var keepsDrawn = false
     /// Read here alone, so a change of its answer never builds the rows again.
     @Environment(\.sidebarCuedReach) private var cuedReach
     @State private var startsUnderCue = false
@@ -2189,6 +2194,7 @@ struct SidebarWholeRow: ViewModifier {
 
     func body(content: Content) -> some View {
         let room = room
+        let keepsDrawn = keepsDrawn
         let cutOpacity = SidebarViewMetrics.cutRowOpacity
         let cueHeight = SidebarViewMetrics.scrollFadeHeight
         let topInset = cuedReach?.above == true ? cueHeight : 0
@@ -2201,7 +2207,7 @@ struct SidebarWholeRow: ViewModifier {
             let isWhole = window.map {
                 SidebarScrollFadeLogic.standsWhole(row: row, viewportHeight: $0.height, topInset: topInset)
             } ?? true
-            return effect.opacity(isWhole ? 1 : cutOpacity)
+            return effect.opacity(isWhole || keepsDrawn ? 1 : cutOpacity)
         }
         .onGeometryChange(for: Bool.self) { proxy in
             proxy.frame(in: .scrollView(axis: .vertical)).minY < cueHeight - 0.5
@@ -2440,11 +2446,16 @@ enum SidebarRowKey: Hashable {
     case folder(Int64)
     case terminal
 
+    /// The row key of a destination, with Terminal drawn under its own key.
+    static func row(for tab: DashboardTab) -> SidebarRowKey {
+        tab == .terminal ? .terminal : .tab(tab)
+    }
+
     /// The row a tour step rings, or nil for a step that points somewhere else.
     static func tourRow(_ target: FeatureTourTarget?) -> SidebarRowKey? {
         guard let target else { return nil }
         if target == .searchSidebar { return .search }
-        return DashboardTab.allCases.first { $0.sidebarFeatureTourTarget == target }.map(SidebarRowKey.tab)
+        return DashboardTab.allCases.first { $0.sidebarFeatureTourTarget == target }.map(SidebarRowKey.row(for:))
     }
 }
 
@@ -2479,7 +2490,8 @@ enum SidebarFocusReveal {
                 cursor = parents[id] ?? nil
             }
         }
-        return order.contains(.tab(tab)) ? .tab(tab) : nil
+        let row = SidebarRowKey.row(for: tab)
+        return order.contains(row) ? row : nil
     }
 
     /// Where the list scrolls so the selected row rests whole and clear of the fade, or nil while
@@ -2798,7 +2810,9 @@ enum SidebarOverlayFocus {
         if selectedTab == .meetings, let selectedFolderID, folders.contains(where: { $0.id == selectedFolderID }) {
             return .folder(selectedFolderID)
         }
-        return SidebarOrder.displayOrder(from: "").contains(selectedTab) || SidebarOrder.footer.contains(selectedTab)
+        return SidebarOrder.displayOrder(from: "").contains(selectedTab)
+            || SidebarOrder.footer.contains(selectedTab)
+            || selectedTab == .terminal
             ? .tab(selectedTab) : nil
     }
 }

@@ -12,6 +12,69 @@ public struct CompletionResult: Sendable {
     public let stopReason: CompletionStopReason
 }
 
+/// A stop request that another task can set while generation runs inside the actor.
+final class GenerationCancellation: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stopped = false
+
+    func stop() {
+        lock.lock()
+        stopped = true
+        lock.unlock()
+    }
+
+    var isStopped: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return stopped
+    }
+}
+
+final class ActiveGenerationCancellation: @unchecked Sendable {
+    private let lock = NSLock()
+    private var current: GenerationCancellation?
+
+    func install(_ cancellation: GenerationCancellation) {
+        lock.lock()
+        current = cancellation
+        lock.unlock()
+    }
+
+    func stopCurrent() {
+        lock.lock()
+        let cancellation = current
+        lock.unlock()
+        cancellation?.stop()
+    }
+}
+
+/// Tracks one generation loop's budget, context room and cancellation state.
+struct LLMGenerationLoopState: Sendable {
+    let maxTokenCount: Int32
+    let generationBudget: Int
+    private(set) var generatedTokenCount = 0
+
+    init(maxTokenCount: Int32, maxNewTokens: Int?) {
+        self.maxTokenCount = maxTokenCount
+        self.generationBudget = maxNewTokens.map { max(0, $0) } ?? Int.max
+    }
+
+    func shouldContinue(predicting: Bool, currentTokenCount: Int32, cancellation: GenerationCancellation) -> Bool {
+        predicting && !cancellation.isStopped && currentTokenCount < maxTokenCount
+            && generatedTokenCount < generationBudget
+    }
+
+    mutating func recordGeneratedToken() {
+        generatedTokenCount += 1
+    }
+
+    func stopReason(currentTokenCount: Int32, cancelled: Bool) -> CompletionStopReason {
+        if cancelled { return .interrupted }
+        if generatedTokenCount >= generationBudget { return .tokenLimit }
+        return currentTokenCount >= maxTokenCount ? .contextLimit : .interrupted
+    }
+}
+
 public enum ThinkingMode: Sendable {
 
     case none
@@ -85,6 +148,7 @@ public actor LLMCore {
     private var debugLastGeneratedTokens: [Token] = []
     
     private var sampler: UnsafeMutablePointer<llama_sampler>?
+    private nonisolated let activeGenerationStop = ActiveGenerationCancellation()
     
     func setParameters(seed: UInt32? = nil, topK: Int32? = nil, topP: Float? = nil, temp: Float? = nil, repeatPenalty: Float? = nil, repetitionLookback: Int32? = nil) {
         if let seed { self.seed = seed }
@@ -308,8 +372,8 @@ public actor LLMCore {
         return token
     }
     
-    func stopGeneration() {
-        shouldContinuePredicting = false
+    nonisolated func stopGeneration() {
+        activeGenerationStop.stopCurrent()
     }
     
     private func injectTokensIntoContext(_ tokens: [Token]) -> Bool {
@@ -354,11 +418,20 @@ public actor LLMCore {
         
         let thinkingStream = AsyncStream<String> { thinkingContinuation = $0 }
         let responseStream = AsyncStream<String> { responseContinuation = $0 }
+        let cancellation = GenerationCancellation()
+        activeGenerationStop.install(cancellation)
+        if Task.isCancelled { cancellation.stop() }
         
-        Task {
+        Task { [cancellation] in
             lastCompletionTokenCount = 0
             lastCompletionStopReason = .inputRejected
             predictionFailed = false
+            if cancellation.isStopped {
+                lastCompletionStopReason = .interrupted
+                thinkingContinuation.finish()
+                responseContinuation.finish()
+                return
+            }
             guard prepareContext(for: input) else {
                 thinkingContinuation.finish()
                 responseContinuation.finish()
@@ -423,15 +496,15 @@ public actor LLMCore {
                 pendingText.removeFirst(overflowLength)
             }
             
-            var generatedTokenCount = 0
+            var loop = LLMGenerationLoopState(maxTokenCount: Int32(maxTokenCount), maxNewTokens: maxNewTokens)
             lastCompletionTokenCount = 0
-            defer { lastCompletionTokenCount = generatedTokenCount }
-            let generationBudget = maxNewTokens.map { max(0, $0) } ?? Int.max
-            while shouldContinuePredicting && currentTokenCount < Int32(maxTokenCount)
-                && generatedTokenCount < generationBudget {
+            defer { lastCompletionTokenCount = loop.generatedTokenCount }
+            while loop.shouldContinue(predicting: shouldContinuePredicting,
+                                      currentTokenCount: currentTokenCount,
+                                      cancellation: cancellation) {
                 let excludedTokens = shouldGuaranteeOutput ? [endToken] : []
                 let token = predictNextToken(excluding: excludedTokens)
-                generatedTokenCount += 1
+                loop.recordGeneratedToken()
                 shouldGuaranteeOutput = false
                 
                 let reachedEndOfGeneration = token == endToken
@@ -473,8 +546,10 @@ public actor LLMCore {
                 streamOldestPendingTextIfNeeded()
             }
             
-            lastCompletionStopReason = generatedTokenCount >= generationBudget ? .tokenLimit
-                : currentTokenCount >= Int32(maxTokenCount) ? .contextLimit : .interrupted
+            lastCompletionStopReason = loop.stopReason(
+                currentTokenCount: currentTokenCount,
+                cancelled: cancellation.isStopped
+            )
             streamPendingText()
             finishAllStreams()
         }
@@ -1598,7 +1673,7 @@ open class LLM: ObservableObject {
     }
     
     public func stop() {
-        Task { await core.stopGeneration() }
+        core.stopGeneration()
     }
     
     public func reset() {
@@ -1631,16 +1706,24 @@ open class LLM: ObservableObject {
         isAvailable = false
         defer { isAvailable = true }
 
+        if Task.isCancelled {
+            return CompletionResult(text: "", stopReason: .interrupted)
+        }
         await resetContextIfHistoryIsEmpty()
         
-        let response = await core.generateResponseStream(from: input, thinking: thinking, maxNewTokens: maxNewTokens)
-        var output = ""
-        
-        for await content in response {
-            output += content
-        }
-        
-        return CompletionResult(text: output, stopReason: await core.lastCompletionStopReason)
+        let core = self.core
+        return await withTaskCancellationHandler(operation: {
+            let response = await core.generateResponseStream(from: input, thinking: thinking, maxNewTokens: maxNewTokens)
+            var output = ""
+            
+            for await content in response {
+                output += content
+            }
+            
+            return CompletionResult(text: output, stopReason: await core.lastCompletionStopReason)
+        }, onCancel: {
+            core.stopGeneration()
+        })
     }
     
     public func respond(to input: String, thinking: ThinkingMode = .none, with makeOutputFrom: @escaping (AsyncStream<String>) async -> String) async {

@@ -873,12 +873,18 @@ struct FloatingIndicatorPointerInteractionTests {
         #expect(presented.size != compact.size)
         try await Task.sleep(for: .milliseconds(400))
         let current = try #require(indicator.currentFrame)
-        let expandedPresentationCenter = CGPoint(x: compact.minX + 110, y: compact.minY + 18)
         if presentation == "notice" || presentation == "loading" {
             #expect(current.width > compact.width && current.width < 220)
-            let screen = try #require(NSScreen.main?.visibleFrame)
-            let expectedX = min(max(expandedPresentationCenter.x, screen.minX + current.width / 2), screen.maxX - current.width / 2)
-            let expectedY = min(max(expandedPresentationCenter.y, screen.minY + current.height / 2), screen.maxY - current.height / 2)
+            // The pill stands on its own screen, so its expected centre comes from
+            // that screen. The main screen can be another screen on a Mac with
+            // several displays, and the compact frame can stand off it.
+            let screen = try #require(
+                NSScreen.screens.map(\.visibleFrame)
+                    .first { $0.contains(CGPoint(x: presented.midX, y: presented.midY)) }
+                ?? NSScreen.main?.visibleFrame)
+            let expandedCenterOnScreen = CGPoint(x: screen.minX + 118, y: screen.minY + 26)
+            let expectedX = min(max(expandedCenterOnScreen.x, screen.minX + current.width / 2), screen.maxX - current.width / 2)
+            let expectedY = min(max(expandedCenterOnScreen.y, screen.minY + current.height / 2), screen.maxY - current.height / 2)
             #expect(abs(current.midX - expectedX) <= 1, "Current: \(current), compact: \(compact), screen: \(screen), expected: \(expectedX)")
             #expect(abs(current.midY - expectedY) <= 1, "Current: \(current), compact: \(compact), screen: \(screen), expected: \(expectedY)")
         } else {

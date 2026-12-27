@@ -2,13 +2,23 @@
 // MODULE: Transcriber Zoom
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// MARK: - 1. IMPORTS
+//
+// Section Index:
+// 1. IMPORTS           2. ZOOM STEP         3. FLUID SCALE
+// 4. ZOOM MODEL        5. ZOOMED WINDOW SIZES  6. SCROLL PLACE
+// ───────────────────────────────────────────────────────────────
+
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 1. IMPORTS - AppKit, Foundation, Observation and SwiftUI
+// ═══════════════════════════════════════════════════════════════
 import AppKit
 import Foundation
 import Observation
 import SwiftUI
 
-// MARK: - 2. ZOOM STEP
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 2. ZOOM STEP - The fixed zoom ladder in percent
+// ═══════════════════════════════════════════════════════════════
 /// The fixed zoom ladder of the main window, in percent.
 enum TranscriberZoomStep: Int, CaseIterable, Comparable {
     case percent67 = 67, percent75 = 75, percent80 = 80, percent90 = 90, percent100 = 100
@@ -25,7 +35,9 @@ enum TranscriberZoomStep: Int, CaseIterable, Comparable {
     static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
 }
 
-// MARK: - 3. FLUID SCALE
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 3. FLUID SCALE - The width scale a stylesheet would give the root
+// ═══════════════════════════════════════════════════════════════
 /// What the main window's width adds on top of the operator's zoom step, as a stylesheet lets its
 /// root font size follow the viewport so that every rem length grows or shrinks together. Widths are
 /// the window's content width in points on screen, and the curve is read in percent.
@@ -88,7 +100,9 @@ enum TranscriberFluidScale {
     }
 }
 
-// MARK: - 4. ZOOM MODEL
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 4. ZOOM MODEL - The zoom value, its step and its fluid factor
+// ═══════════════════════════════════════════════════════════════
 /// Local presentation only, like the sidebar order: kept in UserDefaults, never in config.json.
 /// Mutated on the main thread by the View menu and the main window. Not main-actor isolated, so the
 /// nonisolated theme functions can read it, the same as `TranscriberThemeAppearance`.
@@ -204,7 +218,9 @@ final class TranscriberZoom {
     }
 }
 
-// MARK: - 5. ZOOMED WINDOW SIZES
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 5. ZOOMED WINDOW SIZES - Window sizes at each zoom step
+// ═══════════════════════════════════════════════════════════════
 enum TranscriberZoomWindowSizing {
     /// A zoomed window may claim at most this share of the screen's visible frame, so a laptop
     /// screen at 200% still leaves room around the window.
@@ -281,7 +297,9 @@ extension NSWindow {
     }
 }
 
-// MARK: - 6. SCROLL PLACE
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 6. SCROLL PLACE - Scroll place kept through a zoom change
+// ═══════════════════════════════════════════════════════════════
 /// Where a list stands: how far its top is scrolled away, and the zoom that distance was read at.
 /// Every row of a list scales with the zoom, so the same distance scaled shows the same row.
 struct TranscriberZoomScrollPlace: Equatable {

@@ -110,7 +110,10 @@ struct StartCapture {
 
     init(system: StartSystemAudio, microphoneFails: Bool = false, mode: MeetingCaptureMode = .call,
          savePolicy: MeetingRecordingSavePolicy? = nil,
-         isQuestionOpen: @escaping @Sendable () -> Bool = { false }) {
+         isQuestionOpen: @escaping @Sendable () -> Bool = { false },
+         microphoneClock: @escaping () -> Int64 = {
+             MicrophoneCaptureAudio.frame(atHostTime: mach_absolute_time())
+         }) {
         self.system = system
         let microphone: StreamingDictationRecording = microphoneFails ? StartFailingMicrophone() : producer
         var config = AppConfig()
@@ -125,7 +128,8 @@ struct StartCapture {
                 StreamingMeetingMicRecorderAdapter(recorder: microphone, kind: .systemDefaultStreaming)),
             systemAudioCapture: system, captureMode: mode,
             aec: MeetingNeuralAec(preloadedProcessor: ContractAecProcessor()),
-            isPermissionQuestionOpen: isQuestionOpen)
+            isPermissionQuestionOpen: isQuestionOpen,
+            microphoneClock: microphoneClock)
     }
 
     /// Speaks into the microphone from `offset` frames after the capture was made.

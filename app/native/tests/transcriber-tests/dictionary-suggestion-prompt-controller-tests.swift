@@ -23,6 +23,22 @@ struct DictionarySuggestionPromptControllerTests {
         #expect(!DictionarySuggestionPromptController.shouldCompleteAutoDismissAfterFade(isPausedAtCompletion: true))
     }
 
+    @Test("The replacement word leads in primary semibold and the observed word stays secondary")
+    func replacementLeads() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let text = try String(contentsOf: root.appendingPathComponent(
+            "sources/native-app/dictionary-suggestion-prompt-controller.swift"), encoding: .utf8)
+        let words = try #require(text.range(of: "private var words"))
+        let body = String(text[words.lowerBound...])
+        let replacement = try #require(body.range(of: "Text(replacement)"))
+        let lead = String(body[replacement.lowerBound...])
+        #expect(lead.contains(".font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeMetrics.messageSize, weight: .semibold))"))
+        #expect(lead.contains(".foregroundStyle(TranscriberTheme.textPrimary)"))
+        let observed = try #require(body.range(of: "Text(observed)"))
+        #expect(String(body[observed.lowerBound..<replacement.lowerBound]).contains("textPrimary") == false)
+    }
+
     @Test("A long word cuts off on its line, so the card keeps its size and no button moves")
     @MainActor
     func longWordsKeepTheCardSize() {

@@ -72,6 +72,9 @@ enum PeopleCopy {
         static func detailsNotSaved(name: String, reason: String) -> String {
             "Details of \(name) were not saved. \(reason)"
         }
+        static func noteNotSaved(name: String, reason: String) -> String {
+            "The note about \(name) was not saved. \(reason)"
+        }
         static func detailsContext(_ name: String) -> String { "\(name) · Details" }
     }
 
@@ -144,6 +147,20 @@ enum PeopleCopy {
         static func calibrationSummary(samples: Int, meetings: Int) -> String {
             "From \(samples) confirmed samples in \(meetings) meetings. Each meeting is held out once and named from the others, so the rates show how each threshold would name a new meeting."
         }
+    }
+
+    /// The words of the question asked before changed words are left behind.
+    enum Leave {
+        static let title = "Leave this draft?"
+        static let keepEditing = "Keep editing"
+        static let discardChanges = "Discard changes"
+        static let discardToContinue = "Discard your changes to continue."
+
+        static func prompt(destination: String?) -> String {
+            guard let destination, !destination.isEmpty else { return discardToContinue }
+            return "Discard your changes to open \(destination)."
+        }
+        static func discarded(_ name: String) -> String { "Unsaved changes to \(name) were discarded" }
     }
 
     enum Panel {

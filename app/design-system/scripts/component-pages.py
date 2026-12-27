@@ -2588,7 +2588,72 @@ def run_dry_run(
 
 
 # ───────────────────────────────────────────────────────────────
-# 10. ENTRY POINT
+# 10. TOKEN FILE COMMENTS
+# ───────────────────────────────────────────────────────────────
+
+TOKEN_STYLE_RULE = "// " + "─" * 63
+TOKEN_STYLE_EXEMPT = {"fluid.swift"}
+TOKEN_STYLE_RELATED = ("zoom.swift", "app-fonts.swift", "chat-popover-metrics.swift", "recording-indicator-palette.swift")
+TOKEN_SECTION = re.compile(r"^(\s*)// MARK: - (\d+(?:\.\d+)?)\. ([A-Z][A-Z0-9 ]*?) - \S")
+TOKEN_INDEX_ENTRY = re.compile(r"(\d+)\.\s+([A-Z][A-Z0-9 ]*?)(?=\s+\d+\.\s|\s*$)")
+
+
+def token_style_files(sources_root: Path) -> list[Path]:
+    """Name the Swift files that define shared values and carry the token comment style."""
+    folder = sources_root / "design-system" / "tokens"
+    files = [path for path in sorted(folder.glob("*.swift")) if path.name not in TOKEN_STYLE_EXEMPT]
+    files += [sources_root / name for name in TOKEN_STYLE_RELATED if (sources_root / name).is_file()]
+    return files
+
+
+def token_style_problems(sources_root: Path) -> list[str]:
+    """Name each token file without a head box, a Section Index or boxed numbered sections.
+
+    A token file keeps its MODULE line between two rules and its SPDX line after
+    them. The Section Index closes the head box and names the numbered sections
+    in file order. Each numbered section, subsections included, stands in a
+    heavy box whose MARK line names the section and what it holds.
+    """
+    problems = []
+    for path in token_style_files(sources_root):
+        display = path.name
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        head_ok = (len(lines) > 3 and lines[0] == TOKEN_STYLE_RULE
+                   and lines[1].startswith("// MODULE: ") and lines[2] == TOKEN_STYLE_RULE
+                   and lines[3].startswith("// SPDX-License-Identifier:"))
+        if not head_ok:
+            problems.append(f"token style {display}: head box with MODULE and SPDX lines is missing")
+            continue
+        indexed: list[tuple[str, str]] = []
+        index_at = next((i for i, line in enumerate(lines[:14]) if line.strip() == "// Section Index:"), None)
+        if index_at is None:
+            problems.append(f"token style {display}: Section Index is missing")
+        else:
+            for line in lines[index_at + 1:]:
+                if line == TOKEN_STYLE_RULE:
+                    break
+                if line.startswith("//"):
+                    indexed += TOKEN_INDEX_ENTRY.findall(line[2:].strip())
+        sections: list[tuple[str, str]] = []
+        for number, line in enumerate(lines):
+            match = TOKEN_SECTION.match(line)
+            if not match:
+                continue
+            indent, section, name = match.group(1), match.group(2), match.group(3).strip()
+            sections.append((section, name))
+            heavy = f"{indent}// " + "═" * max(1, 63 - len(indent))
+            if number == 0 or lines[number - 1] != heavy or number + 1 >= len(lines) or lines[number + 1] != heavy:
+                problems.append(f"token style {display}: section {section}. {name} has no heavy box")
+        top = [(section, name) for section, name in sections if "." not in section]
+        if not top:
+            problems.append(f"token style {display}: no numbered sections")
+        elif index_at is not None and indexed != top:
+            problems.append(f"token style {display}: Section Index does not name the numbered sections in order")
+    return problems
+
+
+# ───────────────────────────────────────────────────────────────
+# 11. ENTRY POINT
 # ───────────────────────────────────────────────────────────────
 
 
@@ -2695,7 +2760,10 @@ def main(argv: list[str] | None = None) -> int:
         fit_blocks(root, targets)
     pages = run_apply(targets) if args.apply else run_check(targets)
     links = folders.main(["--root", str(root), mode]) if standard else 0
-    return max(links, pages)
+    style = token_style_problems(sources_root) if standard else []
+    for problem in style:
+        print(problem)
+    return max(links, pages, 1 if style else 0)
 
 
 if __name__ == "__main__":

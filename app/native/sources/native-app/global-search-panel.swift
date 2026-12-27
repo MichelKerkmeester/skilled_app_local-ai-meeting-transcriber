@@ -186,6 +186,9 @@ final class GlobalSearchPresentation {
         let token = UUID()
         generation = token
         let countsFirst = sort == .matches
+        // A live refresh of one person's meetings reads as far as the list already reaches, so a
+        // change in the library never shortens a list the user paged through.
+        let listedCount = !debounce && request.person != nil && listedRequest == request ? ranked.count : 0
         showingPeople = false; people = []; peopleMeetingCounts = [:]; hasMore = false; displayedRevision = nil
         error = nil
         if request.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && request.person == nil {
@@ -206,8 +209,23 @@ final class GlobalSearchPresentation {
         do {
             if debounce { try await Task.sleep(for: .milliseconds(200)) }
             try Task.checkCancellation()
+            func read() async throws -> (rows: [GlobalSearchResult], hasMore: Bool, unavailable: Set<GlobalSearchKind>) {
+                var response = try await search(request.query())
+                guard request.person != nil else { return (response.results, false, response.unavailableKinds) }
+                var rows = Array(response.results.prefix(100))
+                var more = response.results.count > 100
+                while more && rows.count < listedCount {
+                    try Task.checkCancellation()
+                    var query = request.query()
+                    query.offset = rows.count
+                    response = try await search(query)
+                    rows += response.results.prefix(100)
+                    more = response.results.count > 100
+                }
+                return (rows, more, response.unavailableKinds)
+            }
             var before = try await revision?()
-            var response = try await search(request.query())
+            var response = try await read()
             var after = try await revision?()
             // Index installation or a concurrent write can change the revision
             // during the initial read. Retry once before publishing a page.
@@ -215,14 +233,13 @@ final class GlobalSearchPresentation {
                 try Task.checkCancellation()
                 guard generation == token else { return }
                 before = after
-                response = try await search(request.query())
+                response = try await read()
                 after = try await revision?()
             }
-            let found = request.person == nil ? response.results : Array(response.results.prefix(100))
             try Task.checkCancellation()
             guard generation == token else { return }
             guard before == after else { throw GlobalSearchError.changedSources }
-            var page = GlobalSearchRowLogic.groupedByKind(found)
+            var page = GlobalSearchRowLogic.groupedByKind(response.rows)
             // Sorting by matches needs the counts, so that page waits for them and appears once,
             // already in order, rather than reordering under the user half a second later.
             if countsFirst, let filled = await summaries(of: page, text: request.text, summarize: summarize) {
@@ -234,8 +251,8 @@ final class GlobalSearchPresentation {
             listedRequest = request; answersEarlierQuery = false
             hasCompletedSearch = true
             displayedRevision = after
-            hasMore = request.person != nil && response.results.count > 100
-            unavailableKinds = response.unavailableKinds
+            hasMore = response.hasMore
+            unavailableKinds = response.unavailable
             // The order is ranked per query, so a row picked for the words before is not the best hit
             // for these. Only a live refresh keeps the choice.
             if debounce || !results.contains(where: { $0.id == selection }) { selection = results.first?.id }

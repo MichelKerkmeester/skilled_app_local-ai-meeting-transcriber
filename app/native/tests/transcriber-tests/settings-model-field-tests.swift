@@ -202,6 +202,23 @@ struct SettingsModelFieldTests {
         #expect(field.stringValue == "external-update")
     }
 
+    // Fails when a pasted field's editor stops reporting its focus, so the shared ring
+    // around the field never learns that the keyboard is inside it.
+    @Test("a pasted field reports its editing focus when it begins and ends")
+    func editingReportsFocus() {
+        var focus: [Bool] = []
+        let field = EditableNSTextField()
+        field.stringValue = "original"
+        let coordinator = PastableTextField(text: "original", placeholder: "model",
+                                            commitsOnEndEditing: true, onChange: { _ in },
+                                            drawsBezel: false,
+                                            onFocusChange: { focus.append($0) }).makeCoordinator()
+        coordinator.controlTextDidBeginEditing(Notification(name: NSControl.textDidBeginEditingNotification, object: field))
+        #expect(focus == [true])
+        coordinator.controlTextDidEndEditing(Notification(name: NSControl.textDidEndEditingNotification, object: field))
+        #expect(focus == [true, false])
+    }
+
     @Test("non-model fields retain immediate change callbacks")
     func otherFieldsKeepLiveUpdates() {
         var saved: [String] = []

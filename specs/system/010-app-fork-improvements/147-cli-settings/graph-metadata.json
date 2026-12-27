@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/147-cli-settings",
+  "spec_folder": "system/010-app-fork-improvements/147-cli-settings",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "cli settings",
+      "transcriber-cli settings",
+      "change app settings from the command line",
+      "cli settings plan",
+      "cli settings tasks",
+      "cli settings implementation summary"
+    ],
+    "key_topics": [
+      "cli",
+      "settings",
+      "transcriber-cli",
+      "change",
+      "app",
+      "command",
+      "line",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "session"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "app/native/sources/transcriber-core/settings-catalog.swift",
+      "app/native/sources/native-app/settings-definitions.swift",
+      "app/native/sources/native-app/settings-apply-relay.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/transcriber-cli/settings-command.swift",
+      "app/native/sources/transcriber-cli/cli.swift",
+      "app/native/tests/transcriber-tests/settings-catalog-tests.swift",
+      "app/native/tests/transcriber-tests/settings-command-tests.swift",
+      "specs/system/010-app-fork-improvements/147-cli-settings/spec.md"
+    ],
+    "entities": [],
+    "causal_summary": "A session can read meetings and folders but cannot read or change a setting",
+    "created_at": "2026-12-27T11:23:35Z",
+    "last_save_at": "2026-12-27T12:05:29.410Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:68ebf2e8d735fdfcd60c4b443e70086087fbc1ee09760070fc35dab23ffa6be3",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "df904ddfcff7046eadf05b530b7e0dd9c9c0893abf3433dbcd51f27d427d3906",
+      "plan.md": "fd4a139fc7b5056fa0c4f689705c80350de3dab6185aedd3bbb20387e04181ad",
+      "tasks.md": "3c71fac51f4854fb15286c21e340d4986ebb63031b3c2aed2f68383e031cd47e",
+      "implementation-summary.md": "c5f61f002c6bd4ee815b3915b03d872ae9f34dc8c317a7953187e96b72c094a3"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

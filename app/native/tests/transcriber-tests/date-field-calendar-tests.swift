@@ -348,6 +348,18 @@ struct DateFieldCalendarTests {
         #expect(switchAt < spacerAt)
     }
 
+    // Guards the one outside ring of the field: a second ring and plate on the nested
+    // calendar glyph under a gallery's forced focus would break it.
+    @Test("the calendar glyph takes no forced focus, the field keeps its ring")
+    func calendarGlyphTakesNoForcedFocus() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let source = try String(contentsOf: root.appendingPathComponent(
+            "native/sources/native-app/design-system/organisms/date-field.swift"), encoding: .utf8)
+        #expect(source.contains(".environment(\\.transcriberForcedInteractionState, forcedInteraction == .focused ? nil : forcedInteraction)"))
+    }
+
     // Fails when a dot keeps its own light ink on the light disc of the chosen day.
     @Test("both month marks stand out on the chosen day and keep their own ink elsewhere")
     func dotsStandOutOnTheChosenDay() throws {

@@ -1600,7 +1600,7 @@ The Meetings page shows the whole library, Unfiled or one folder in Desk, Cards 
 
 #### Current Reality
 
-Upstream feature that the fork feature `meetings-list-review` changed. The browser starts at `folderBrowserPage` in `meetings-view.swift`. Its rules start at `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift`, its views start at `FolderTile` in `meetings-folder-browser.swift` and `TranscriberPathBar` in `path-bar.swift`, and its people parts start at `TranscriberPersonTrigger` in `person-card.swift`.
+Upstream feature that the fork feature `meetings-list-review` changed. The browser starts at `folderBrowserPage` in `meetings-view.swift`. Its rules start at `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift`, its views start at `FolderTile` in `meetings-folder-browser.swift` and `TranscriberPathBar` in `path-bar.swift`, and its people parts start at `TranscriberPersonTrigger` in `person-card.swift`. Folder summaries follow a new time zone or calendar at once.
 
 #### Source Files
 
@@ -2292,7 +2292,7 @@ The Chat page in the main window, the separate non-modal chat window and the flo
 
 #### Current Reality
 
-Upstream feature redesigned as the shared chat surface. It starts at `MeetingChatView` in `meeting-chat-view.swift`, with the shared chrome in `chat-popover-chrome.swift` and the window in `chat-window-controller.swift`.
+Upstream feature redesigned as the shared chat surface. It starts at `MeetingChatView` in `meeting-chat-view.swift`, with the shared chrome in `chat-popover-chrome.swift` and the window in `chat-window-controller.swift`. Closing the floating panel returns the keyboard to the page and keeps the draft, its selection and undo.
 
 #### Source Files
 
@@ -3738,6 +3738,22 @@ See [`command-line/folders.md`](command-line/folders.md) for full implementation
 
 ---
 
+### Read and change app settings from the command line
+
+#### Description
+
+The settings commands list, read, change and reset plain app settings by section, through the running app relay or one key of `config.json`, and refuse secrets, paths and settings-only rows.
+
+#### Current Reality
+
+Added by the fork feature `cli-settings`. It starts at `SettingsCommand` in `settings-command.swift`. The pure data of each row stands in `SettingsCatalog` in TranscriberCore, and the app keeps each applier. `set` and `reset` write only with `--yes` and read the change back. Keys and paths show as set or not set. The open app applies a relayed change as a Settings click does.
+
+#### Source Files
+
+See [`command-line/settings.md`](command-line/settings.md) for full implementation and test file listings.
+
+---
+
 ### List dictations
 
 #### Description
@@ -3908,7 +3924,7 @@ The sidebar lists the app screens and the meeting folders and changes the screen
 
 #### Current Reality
 
-Upstream feature that the fork features `people-page` and `raycast-layout-search-sidebar` changed. It starts at `SidebarView` in `sidebar-view.swift`, and the sections, keys and row accessories start at `SidebarSection` in `sidebar-order.swift`.
+Upstream feature that the fork features `people-page` and `raycast-layout-search-sidebar` changed. It starts at `SidebarView` in `sidebar-view.swift`, and the sections, keys and row accessories start at `SidebarSection` in `sidebar-order.swift`. The compact rail scrolls the selected Terminal row into view, and the overlay opens on the row of the page behind it.
 
 #### Source Files
 
@@ -4480,6 +4496,7 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `cli-dictionary` | [Export the dictionary](command-line/dictionary-export.md) | fork-added |
 | `cli-dictionary` | [Try the dictionary on a text](command-line/dictionary-apply.md) | fork-added |
 | `cli-meeting-folders` | [Manage meeting folders from the command line](command-line/folders.md) | fork-added |
+| `cli-settings` | [Read and change app settings from the command line](command-line/settings.md) | fork-added |
 | `main-window-zoom` | [Main window zoom](app-shell/zoom.md) | fork-added |
 | `agent-terminal` | [Agent terminal](app-shell/agent-terminal.md) | fork-added |
 | `two-channel-recording` | [Recording file format](meeting-recording/recording-format.md) | fork-changed |

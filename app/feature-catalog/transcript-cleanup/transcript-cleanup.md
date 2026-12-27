@@ -33,6 +33,8 @@ When a cloud provider, a local server, S1-mini or Qwen Basic Cleanup stopped a r
 
 S1-mini and Qwen Basic Cleanup follow the same rule on this Mac. Prompt, dictation and reply share 4,096 tokens. `acceptedText` uses a reply only when the model reached its own end, also an empty S1-mini reply. A dictation that does not fit keeps its raw words.
 
+Cancelling a dictation stops local GGUF cleanup before the next token, reports the reply as interrupted and releases the cleanup gate, so the next request is admitted without waiting for the old budget. Finished replies, token budgets and stop words keep their behavior.
+
 Meeting transcripts do not go to the cleanup model. The recording path calls `cleanMeetingTranscript`, which removes engine artifacts and filler words.
 
 ### Settings
@@ -53,7 +55,7 @@ Meeting transcripts do not go to the cleanup model. The recording path calls `cl
 | `native/sources/native-app/transcription-runtime.swift` | Handler | line 1823: finalizeDictationTranscript runs cleanup for a dictation and keeps the raw words when cleanup returns nil |
 | `native/sources/native-app/qwen3-post-processor.swift` | Shared | line 60: Qwen3PostProcessorOutputCleaner strips model scaffolding and decides when the reply is unusable |
 | `native/sources/native-app/settings-view.swift` | Handler | line 1384: whenYouStopSettingsSection draws the switch and the cleanup rows in the "Dictation" pane |
-| `native/sources/native-app/controller.swift` | Handler | line 4203: setPostProcessorEnabled checks the model and stores the switch value |
+| `native/sources/native-app/controller.swift` | Handler | line 4213: setPostProcessorEnabled checks the model and stores the switch value |
 
 ### Validation And Tests
 
@@ -64,6 +66,7 @@ Meeting transcripts do not go to the cleanup model. The recording path calls `cl
 | `native/tests/transcriber-tests/chatgpt-codex-transport-tests.swift` | Automated test | Checks that a whole ChatGPT reply is used, also without its closing event, and that a cut, failed or ended stream is refused |
 | `native/tests/transcriber-tests/dictation-app-formatting-tests.swift` | Automated test | Checks that a cut cleanup shows its notice after the paste |
 | `native/tests/transcriber-tests/local-cleanup-stop-tests.swift` | Automated test | Checks that S1-mini and Qwen Basic Cleanup refuse a cut reply and an input that did not fit |
+| `native/tests/transcriber-tests/llm-generation-limit-tests.swift` | Automated test | Checks cleanup token budgets, stop reasons and that cancellation stops the local GGUF loop within one step |
 | `native/tests/transcriber-tests/cleanup-v2-tests.swift` | Automated test | Checks that `TranscriptCleanupClient.cleanOutput` pulls spaces before punctuation and leaves relative paths alone |
 
 ---

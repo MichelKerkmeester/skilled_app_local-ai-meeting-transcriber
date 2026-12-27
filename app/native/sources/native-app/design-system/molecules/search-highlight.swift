@@ -50,21 +50,24 @@ enum TranscriberSearchHighlightLogic {
     static let matchInk: Color = TranscriberTheme.textPrimary
     static let matchBackground: Color = TranscriberTheme.searchHighlight
 
-    /// The query's words of 2 or more letters, lowercased, without duplicates, longest first. A
-    /// joined word such as "follow-up" also counts whole, so the text's own "follow-up" tints as
-    /// one run, while its parts still find "follow up" written apart.
+    /// The query's words of one or more letters or digits, lowercased, without duplicates,
+    /// longest first, so a one-letter query tints its letter wherever it stands. A joined word
+    /// such as "follow-up" also counts whole, so the text's own "follow-up" tints as one run,
+    /// while its parts still find "follow up" written apart. A one-letter part of a joined
+    /// word counts only inside that whole word, so the s of "team's" tints no other s.
     static func terms(in query: String) -> [String] {
         var seen = Set<String>()
-        for word in query.split(whereSeparator: { !($0.isLetter || $0.isNumber) }) {
-            let term = word.lowercased()
-            guard term.count >= 2 else { continue }
-            seen.insert(term)
-        }
         for token in query.split(whereSeparator: \.isWhitespace) {
             let trimmed = token.drop { !($0.isLetter || $0.isNumber) }
             let whole = String(trimmed.reversed().drop { !($0.isLetter || $0.isNumber) }.reversed()).lowercased()
-            guard whole.contains(where: joiners.contains), whole.count >= 2 else { continue }
-            seen.insert(whole)
+            let parts = token.split(whereSeparator: { !($0.isLetter || $0.isNumber) })
+                .map { $0.lowercased() }
+            if whole.contains(where: joiners.contains) {
+                seen.insert(whole)
+                for part in parts where part.count >= 2 { seen.insert(part) }
+            } else {
+                for part in parts where !part.isEmpty { seen.insert(part) }
+            }
         }
         return seen.sorted { left, right in
             left.count == right.count ? left < right : left.count > right.count

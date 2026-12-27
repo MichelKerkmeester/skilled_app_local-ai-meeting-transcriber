@@ -2,10 +2,18 @@
 // MODULE: Transcriber Motion
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+//
+// Section Index:
+// 1. DURATIONS         2. REDUCE MOTION
+// ───────────────────────────────────────────────────────────────
+
 import AppKit
 import Observation
 import SwiftUI
 
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 1. DURATIONS - Chrome durations and easing curves
+// ═══════════════════════════════════════════════════════════════
 /// The motion of the app's chrome: short feedback that is removed entirely under Reduce Motion.
 /// Charts read `TranscriberChartMotion` and the overlay artwork `TranscriberTheme.MotionTokens`.
 /// Durations are seconds and never follow the zoom.
@@ -79,7 +87,9 @@ enum TranscriberMotion {
     }
 }
 
-// MARK: - REDUCE MOTION
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 2. REDUCE MOTION - Motion kept under Reduce Motion
+// ═══════════════════════════════════════════════════════════════
 private struct TranscriberReducedMotionKey: EnvironmentKey {
     static let defaultValue: Bool? = nil
 }

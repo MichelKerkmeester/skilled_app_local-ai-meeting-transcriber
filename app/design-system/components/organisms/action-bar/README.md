@@ -44,7 +44,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 | Hint | A standing key hint | Yes |
 | Page action | The page's own filled action | Yes |
 | Ask | Ask with its key cap | Yes |
-| Actions | Actions with its key cap | Yes |
+| Actions | Actions with its key cap, in the pressed face while its panel stands open | Yes |
 | Close | Close with Escape | Yes |
 | Draft status | Editing, Unsaved or Saving… and the error count | Yes |
 | Edit buttons | Cancel and Save | Yes |
@@ -127,6 +127,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 - Ask takes Command-J, Actions takes Command-K and Close takes Escape.
 - Each action is a quiet button in `captionMedium` with a `TranscriberShortcutHint`. Primary takes `textPrimary`, the rest `textSecondary` and disabled control text takes `textTertiary`.
 - Actions stand 8 points apart. One divider parts the page's own actions from the shared actions.
+- While a page panel stands open under Actions, the trigger takes the pressed wash and the strong edge of an open panel. A page passes its panel state in `actionsOpen`.
 - `primaryShortcut` chooses the primary key cap, or none.
 - A secondary action shows with its label alone when it has no shortcut, as Edit word does on Dictionary.
 - `askLabel` changes the words on Ask for a page that asks about one chosen thing. The screen answers the press itself.
@@ -192,7 +193,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 66 properties</b></summary>
+<summary><b>All 67 properties</b></summary>
 
 | Property | Type | Default | Meaning |
 |---|---|---|---|
@@ -234,6 +235,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 | `askLabel` | `String` | `"Ask"` | The words on Ask, for a page that asks about one chosen thing. |
 | `askEnabled` | `Bool` | `true` | False while the screen cannot open Chat, such as while it records a key. Ask stays in its place and dims, so the bar never shifts under the pointer. |
 | `onActions` | `() -> Void` | `{}` | Called when the Actions menu runs. |
+| `actionsOpen` | `Bool` | `false` | True while the page's Actions panel stands open, so the trigger wears the pressed face of an open panel instead of its resting quiet face. |
 | `showsActions` | `Bool` | `true` | False for the bar of a section inside a page whose own header carries the one Actions button. The section's direct actions stay on its bar and join the page's panel. |
 | `onClose` | `(() -> Void)?` | `nil` | A panel of its own names Escape last, "Close esc", as Raycast's window does. |
 | `closeLabel` | `String` | `"Close"` | The word before the Escape key cap, "Close" unless a screen names it otherwise. |

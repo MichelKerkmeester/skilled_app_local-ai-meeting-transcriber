@@ -153,4 +153,16 @@ Every picture of the [Recording](../README.md) page, drawn from invented data.
 
 `60-stop-warning.png`
 
+## Floating transcript states
+
+![floating transcript states](floating-transcript-states.png)
+
+`floating-transcript-states.png`
+
+## Recorder warning
+
+![recorder warning](recorder-warning.png)
+
+`recorder-warning.png`
+
 <!-- component-pages:folder-files:end -->

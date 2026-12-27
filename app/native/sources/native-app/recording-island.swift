@@ -140,6 +140,8 @@ struct RecordingIslandView: View {
     /// True while a panel hangs under the island, which then takes square bottom corners and no
     /// bottom line, so the two read as one black shape.
     var panelOpen = false
+    /// The full words of the warning whose short line is the title, for the tooltip.
+    var warningDetail: String? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -312,7 +314,7 @@ struct RecordingIslandView: View {
         // VoiceOver reads the time when it lands here and is told not to follow every second.
         .accessibilityValue(time.map { RecordingIslandCopy.spokenTime($0.seconds(at: now)) } ?? "")
         .accessibilityAddTraits(time == nil || paused ? [] : .updatesFrequently)
-        .help(meetingStatus == nil ? "Open \(AppIdentity.displayName) home" : title)
+        .help(warningDetail ?? (meetingStatus == nil ? "Open \(AppIdentity.displayName) home" : title))
     }
 
     /// The bars hold their slot while paused, so pausing never shifts the controls beside them.

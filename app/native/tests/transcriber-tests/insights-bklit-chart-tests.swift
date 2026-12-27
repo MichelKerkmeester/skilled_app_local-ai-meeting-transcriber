@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import Foundation
+import SwiftUI
 @testable import TranscriberCore
 @testable import TranscriberApp
 import Testing
@@ -459,11 +460,39 @@ struct InsightsBklitChartTests {
     }
 
     @Test("a dimmed day keeps a readable number on its faded step")
-    func dimmedDayKeepsItsNumber() {
-        for level in 0...4 {
+    func dimmedDayKeepsItsNumber() throws {
+        for level in 0...3 {
             #expect(TranscriberCalendarHeatmapLogic.ink(level: level, isDimmed: true) == TranscriberTheme.textSecondary)
+        }
+        // The peak step is the brightest ground, so its faded number takes the primary ink.
+        #expect(TranscriberCalendarHeatmapLogic.ink(level: 4, isDimmed: true) == TranscriberTheme.textPrimary)
+        for level in 0...4 {
             #expect(TranscriberCalendarHeatmapLogic.ink(level: level, isDimmed: false)
                 == TranscriberCalendarHeatmapLogic.ink(level: level))
+        }
+        // The faded step stands over the raised card at the dimmed opacity, so the number
+        // is measured on that blended ground and must reach 4.5 to 1 at every level.
+        func rgb(_ color: Color) throws -> (Double, Double, Double) {
+            let c = try #require(NSColor(color).usingColorSpace(.sRGB))
+            return (Double(c.redComponent), Double(c.greenComponent), Double(c.blueComponent))
+        }
+        func luminance(_ r: Double, _ g: Double, _ b: Double) -> Double {
+            func linear(_ v: Double) -> Double { v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
+            return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+        }
+        func contrast(_ a: (Double, Double, Double), _ b: (Double, Double, Double)) -> Double {
+            let pair = [luminance(a.0, a.1, a.2), luminance(b.0, b.1, b.2)].sorted()
+            return (pair[1] + 0.05) / (pair[0] + 0.05)
+        }
+        let ground = try rgb(TranscriberTheme.backgroundRaised)
+        for level in 0...4 {
+            let step = try rgb(TranscriberCalendarHeatmapLogic.color(level: level))
+            let alpha = TranscriberChartMetrics.dimmedOpacity
+            let blended = (step.0 * alpha + ground.0 * (1 - alpha),
+                           step.1 * alpha + ground.1 * (1 - alpha),
+                           step.2 * alpha + ground.2 * (1 - alpha))
+            let ink = try rgb(TranscriberCalendarHeatmapLogic.ink(level: level, isDimmed: true))
+            #expect(contrast(ink, blended) >= 4.5, "level \(level)")
         }
     }
 
@@ -1050,7 +1079,7 @@ struct InsightsBklitChartTests {
         #expect(InsightsPageLogic.quietPeriodNotice(quiet, range: .allTime) == nil)
     }
 
-    @Test("hovering a slice dims the other slices and legend rows and the slices tile the turn")
+    @Test("hovering a slice dims the other slices and legend dots and the slices tile the turn")
     func donutHighlight() {
         let spans = TranscriberDonutLogic.spans([9, 6, 4, 3, 2], gap: 0)
         #expect(spans.first?.start == 0)
@@ -1066,6 +1095,21 @@ struct InsightsBklitChartTests {
         let slices = InsightsPageLogic.meetingTypeSlices(InsightsPageLogic.meetingTypeRows(Self.wideSnapshot()))
         #expect(!slices.isEmpty)
         #expect(slices.first?.color == TranscriberTheme.chartCategory1)
+    }
+
+    // Fails when a highlighted slice dims its whole legend row again, so the names and
+    // counts fall under 4.5 to 1 while the rows stay there to be read and hovered.
+    @Test("a highlighted slice dims only its legend dot, never the legend words")
+    func donutLegendWordsStayFullStrength() throws {
+        let chart = try Self.source("design-system/organisms/donut-chart.swift")
+        let legend = try #require(chart.components(separatedBy: "private var legend").last)
+        // One dimming in the legend, on its dot. The row and its words take none.
+        #expect(legend.components(separatedBy: ".opacity(TranscriberDonutLogic.opacity").count == 2)
+        #expect(legend.contains("TranscriberDonutLogic.legendInk"))
+        #expect(legend.contains("TranscriberDonutLogic.opacity(id: slice.id, highlighted: highlighted)"))
+        #expect(TranscriberDonutLogic.legendInk(id: "a", highlighted: nil) == TranscriberTheme.textPrimary)
+        #expect(TranscriberDonutLogic.legendInk(id: "a", highlighted: "a") == TranscriberTheme.textPrimary)
+        #expect(TranscriberDonutLogic.legendInk(id: "b", highlighted: "a") == TranscriberTheme.textSecondary)
     }
 }
 

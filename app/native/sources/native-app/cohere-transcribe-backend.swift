@@ -11,10 +11,33 @@ import TranscriberCore
 // MARK: - 1. TESTABLE UTILITIES
 
 enum CohereTranscribeUtils {
-    /// Merge transcripts from overlapping audio chunks by deduplicating shared content.
-    /// Uses hash-based trigram matching: build a dictionary of word trigrams from the
-    /// tail of chunk N, then scan the head of chunk N+1 to find where the overlap ends.
-    /// Words before the anchor are preserved as unique content.
+    struct ChunkOutput: Sendable {
+        let text: String
+        let generatedTokenCount: Int
+        let encoderMs: Double
+        let prefillMs: Double
+        let decodeMs: Double
+        let melMs: Double
+    }
+
+    /// Keeps a cancelled run from starting the next chunk before the shared gate is released.
+    static func transcribeChunks(
+        sampleCount: Int,
+        maxSamples: Int,
+        overlapSamples: Int,
+        transcribe: (Range<Int>) async throws -> ChunkOutput
+    ) async throws -> (outputs: [ChunkOutput], chunkCount: Int) {
+        let ranges = chunkRanges(sampleCount: sampleCount, maxSamples: maxSamples, overlapSamples: overlapSamples)
+        var outputs: [ChunkOutput] = []
+        for range in ranges {
+            try Task.checkCancellation()
+            outputs.append(try await transcribe(range))
+        }
+        return (outputs, ranges.count)
+    }
+
+    /// Merges transcripts from overlapping chunks by aligning the tail of one with the head of the next.
+    /// A credible alignment drops only the next head prefix, and an unclear seam keeps both texts whole.
     static func mergeOverlappingTranscripts(_ transcripts: [String]) -> String {
         guard transcripts.count > 1 else {
             return transcripts.first ?? ""
@@ -22,8 +45,8 @@ enum CohereTranscribeUtils {
 
         var merged = transcripts[0]
         for i in 1..<transcripts.count {
-            let prevWords = merged.split(separator: " ").map(String.init)
-            let nextWords = transcripts[i].split(separator: " ").map(String.init)
+            let prevWords = merged.split(whereSeparator: \.isWhitespace).map(String.init)
+            let nextWords = transcripts[i].split(whereSeparator: \.isWhitespace).map(String.init)
             guard !prevWords.isEmpty, !nextWords.isEmpty else {
                 if !transcripts[i].isEmpty {
                     merged += " " + transcripts[i]
@@ -31,49 +54,74 @@ enum CohereTranscribeUtils {
                 continue
             }
 
-            let normalize: (String) -> String = { $0.lowercased().filter(\.isLetter) }
-
-            let tailSize = min(prevWords.count, 40)
-            let tail = prevWords.suffix(tailSize).map { normalize($0) }
-            var trigramIndex: [String: Int] = [:]
-            if tail.count >= 3 {
-                for j in 0...(tail.count - 3) {
-                    let key = "\(tail[j])|\(tail[j + 1])|\(tail[j + 2])"
-                    trigramIndex[key] = j
+            let normalize: (String) -> String = { $0.lowercased().filter { $0.isLetter || $0.isNumber } }
+            let tail = prevWords.suffix(min(prevWords.count, 40)).map { normalize($0) }
+            let head = nextWords.prefix(min(nextWords.count, 40)).map { normalize($0) }
+            let n = tail.count
+            let m = head.count
+            let unreachable = Int.min / 4
+            var score = Array(repeating: Array(repeating: unreachable, count: m + 1), count: n + 1)
+            var matches = Array(repeating: Array(repeating: 0, count: m + 1), count: n + 1)
+            for row in 0...n {
+                score[row][0] = 0
+            }
+            for column in 1...m {
+                score[0][column] = -column
+            }
+            for row in 1...n {
+                for column in 1...m {
+                    let equal = !tail[row - 1].isEmpty && tail[row - 1] == head[column - 1]
+                    var bestScore = score[row - 1][column - 1] + (equal ? 2 : -1)
+                    var bestMatches = matches[row - 1][column - 1] + (equal ? 1 : 0)
+                    let skipTailScore = score[row - 1][column] - 1
+                    if skipTailScore > bestScore
+                        || (skipTailScore == bestScore && matches[row - 1][column] > bestMatches) {
+                        bestScore = skipTailScore
+                        bestMatches = matches[row - 1][column]
+                    }
+                    let skipHeadScore = score[row][column - 1] - 1
+                    if skipHeadScore > bestScore
+                        || (skipHeadScore == bestScore && matches[row][column - 1] > bestMatches) {
+                        bestScore = skipHeadScore
+                        bestMatches = matches[row][column - 1]
+                    }
+                    score[row][column] = bestScore
+                    matches[row][column] = bestMatches
                 }
             }
 
-            let headSize = min(nextWords.count, 40)
-            let head = nextWords.prefix(headSize).map { normalize($0) }
-            var bestAnchorStart = -1
-            var bestRunEnd = 0
-
-            if head.count >= 3 {
-                for j in 0...(head.count - 3) {
-                    let key = "\(head[j])|\(head[j + 1])|\(head[j + 2])"
-                    if let tailPos = trigramIndex[key] {
-                        var run = 3
-                        var ti = tailPos + 3
-                        var hi = j + 3
-                        while ti < tail.count && hi < head.count && tail[ti] == head[hi] {
-                            run += 1
-                            ti += 1
-                            hi += 1
-                        }
-                        if bestAnchorStart < 0 {
-                            bestAnchorStart = j
-                            bestRunEnd = j + run
-                        }
+            var bestRow = 0
+            var bestEnd = 0
+            var bestScore = unreachable
+            var bestMatches = 0
+            // The overlap is the end of the part before. Words that also stand earlier in it were said
+            // twice, so a match that ends more than three words from that end drops nothing.
+            for row in max(1, n - 3)...n {
+                for column in 1...m where !tail[row - 1].isEmpty && tail[row - 1] == head[column - 1] {
+                    let cellScore = score[row][column]
+                    let cellMatches = matches[row][column]
+                    let better: Bool
+                    if cellScore != bestScore {
+                        better = cellScore > bestScore
+                    } else if cellMatches != bestMatches {
+                        better = cellMatches > bestMatches
+                    } else if row != bestRow {
+                        better = row > bestRow
+                    } else {
+                        better = column < bestEnd
+                    }
+                    if better {
+                        bestRow = row
+                        bestScore = cellScore
+                        bestMatches = cellMatches
+                        bestEnd = column
                     }
                 }
             }
-
-            if bestAnchorStart >= 0 {
-                let preAnchor = nextWords.prefix(bestAnchorStart).joined(separator: " ")
-                let postOverlap = nextWords.dropFirst(bestRunEnd).joined(separator: " ")
-                let newContent = [preAnchor, postOverlap].filter { !$0.isEmpty }.joined(separator: " ")
-                if !newContent.isEmpty {
-                    merged += " " + newContent
+            if bestEnd > 0 && bestScore > 0 && bestMatches >= 3 && bestMatches * 2 >= bestEnd {
+                let remainder = nextWords.dropFirst(bestEnd).joined(separator: " ")
+                if !remainder.isEmpty {
+                    merged += " " + remainder
                 }
             } else {
                 merged += " " + transcripts[i]
@@ -392,7 +440,7 @@ private struct CohereTimingBreakdown {
 //   - log(x + 2^-24) guard
 //   - Per-feature normalization with Bessel-corrected std (/ (N-1)) + dither in std
 
-private final class CohereMelSpectrogram {
+final class CohereMelSpectrogram {
     // Flat [nMels * nBins], loaded from librosa Slaney binary
     private let filterBank: [Float]
     // Hann window [winLength], loaded from torch-style binary
@@ -468,6 +516,9 @@ private final class CohereMelSpectrogram {
     func compute(audio: [Float]) -> (mel: [Float], realFrameCount: Int) {
         let count = audio.count
         let melLength = CohereTranscribeConfig.melLength
+        guard count > 0 else {
+            return (Array(repeating: 0, count: nMels * melLength), 0)
+        }
 
         // 1. Pre-emphasis: x[n] = x[n] - 0.97 * x[n-1]
         //    vDSP approach: shifted = audio[0..<count-1] * (-0.97), then add audio[1..<count]
@@ -961,6 +1012,10 @@ private final class CohereTranscribeManager {
         let start = CFAbsoluteTimeGetCurrent()
         let duration = Double(audioSamples.count) / Double(CohereTranscribeConfig.sampleRate)
         var profile = CohereProfilingSummary(audioDurationS: duration)
+        guard !audioSamples.isEmpty else {
+            profile.totalProcessingMs = (CFAbsoluteTimeGetCurrent() - start) * 1000
+            return ("", profile)
+        }
 
         let scheduleStart = CFAbsoluteTimeGetCurrent()
         let chunkRanges = CohereTranscribeUtils.chunkRanges(
@@ -971,12 +1026,11 @@ private final class CohereTranscribeManager {
         profile.chunkScheduleMs = (CFAbsoluteTimeGetCurrent() - scheduleStart) * 1000
         profile.chunkCount = chunkRanges.count
 
-        var transcripts: [String] = []
-        var aggregate = CohereTimingBreakdown()
-        var generatedTokenCount = 0
-        var totalMelMs: Double = 0
-
-        for chunkRange in chunkRanges {
+        let run = try await CohereTranscribeUtils.transcribeChunks(
+            sampleCount: audioSamples.count,
+            maxSamples: CohereTranscribeConfig.maxAudioSamples,
+            overlapSamples: CohereTranscribeConfig.chunkOverlapSamples
+        ) { chunkRange in
             // One chunk of copies at a time. A single chunk shares the input buffer, so a short
             // recording keeps the one copy it has always had.
             let chunkSamples = chunkRange.lowerBound == 0 && chunkRange.upperBound == audioSamples.count
@@ -984,19 +1038,35 @@ private final class CohereTranscribeManager {
                 : Array(audioSamples[chunkRange])
             let melStart = CFAbsoluteTimeGetCurrent()
             let (chunkMel, realFrameCount) = models.melExtractor.compute(audio: chunkSamples)
-            totalMelMs += (CFAbsoluteTimeGetCurrent() - melStart) * 1000
+            let melMs = (CFAbsoluteTimeGetCurrent() - melStart) * 1000
             let result = try transcribeChunk(
                 mel: chunkMel,
                 realMelFrames: realFrameCount,
                 language: language
             )
-            if !result.transcript.isEmpty {
-                transcripts.append(result.transcript)
+            return CohereTranscribeUtils.ChunkOutput(
+                text: result.transcript,
+                generatedTokenCount: result.generatedTokenCount,
+                encoderMs: result.timing.encoderMs,
+                prefillMs: result.timing.prefillMs,
+                decodeMs: result.timing.decodeMs,
+                melMs: melMs
+            )
+        }
+
+        var transcripts: [String] = []
+        var aggregate = CohereTimingBreakdown()
+        var generatedTokenCount = 0
+        var totalMelMs: Double = 0
+        for output in run.outputs {
+            if !output.text.isEmpty {
+                transcripts.append(output.text)
             }
-            generatedTokenCount += result.generatedTokenCount
-            aggregate.encoderMs += result.timing.encoderMs
-            aggregate.prefillMs += result.timing.prefillMs
-            aggregate.decodeMs += result.timing.decodeMs
+            generatedTokenCount += output.generatedTokenCount
+            aggregate.encoderMs += output.encoderMs
+            aggregate.prefillMs += output.prefillMs
+            aggregate.decodeMs += output.decodeMs
+            totalMelMs += output.melMs
         }
 
         let mergeStart = CFAbsoluteTimeGetCurrent()
@@ -1106,6 +1176,8 @@ private final class CohereTranscribeManager {
 
         var shouldStop = false
         for _ in 0..<maxNewTokens {
+            // CoreML prediction cannot be interrupted, so cancellation takes effect before the next token.
+            try Task.checkCancellation()
             if nextToken == CohereTranscribeConfig.eosTokenId { break }
             generatedIds.append(nextToken)
             guard currentPosition < CohereTranscribeConfig.maxSeqLen else { break }
@@ -1307,19 +1379,30 @@ actor CohereTranscribeTranscriber {
         wavURL: URL,
         language: CohereTranscribeLanguage = CohereTranscribeLanguage.defaultLanguage
     ) async throws -> (text: String, processingTime: Double, profile: CohereProfilingSummary) {
-        try await loadModels()
-        if let warmupTask {
-            CohereProfilingLog.write("[cohere] waiting for background warmup to finish before dictation...")
-            await warmupTask.value
-        }
-        guard let manager else { throw TranscriberError.notLoaded }
-        let start = CFAbsoluteTimeGetCurrent()
+        try Task.checkCancellation()
         let converter = AudioConverter()
         let resampleStart = CFAbsoluteTimeGetCurrent()
         let samples = try converter.resampleAudioFile(wavURL)
         let resampleMs = (CFAbsoluteTimeGetCurrent() - resampleStart) * 1000
+        guard !samples.isEmpty else {
+            let processingTime = resampleMs / 1000
+            var profile = CohereProfilingSummary(audioDurationS: 0)
+            profile.resampleMs = resampleMs
+            profile.totalProcessingMs = processingTime * 1000
+            CohereProfilingLog.write(profile.logDescription(prefix: "[cohere][dictation]"))
+            return ("", processingTime, profile)
+        }
+        try await loadModels()
+        try Task.checkCancellation()
+        if let warmupTask {
+            CohereProfilingLog.write("[cohere] waiting for background warmup to finish before dictation...")
+            await warmupTask.value
+        }
+        try Task.checkCancellation()
+        guard let manager else { throw TranscriberError.notLoaded }
+        let inferenceStart = CFAbsoluteTimeGetCurrent()
         let inference = try await manager.transcribe(audioSamples: samples, language: language)
-        let processingTime = CFAbsoluteTimeGetCurrent() - start
+        let processingTime = resampleMs / 1000 + (CFAbsoluteTimeGetCurrent() - inferenceStart)
         var profile = inference.profile
         profile.resampleMs = resampleMs
         profile.totalProcessingMs = processingTime * 1000

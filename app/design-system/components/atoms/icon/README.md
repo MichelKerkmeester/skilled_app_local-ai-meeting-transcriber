@@ -256,6 +256,7 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - Notch instruction preview file: `notch-instruction-preview.swift`
 - Notes ai suggestions file: `notes-ai-suggestions.swift`
 - Notes block editor file: `notes-block-editor.swift`
+- Paste shortcut control file: `paste-shortcut-control.swift`
 - People table file: `people-table.swift`
 - Recording confirmation file: `recording-confirmation.swift`
 - Recording island file: `recording-island.swift`

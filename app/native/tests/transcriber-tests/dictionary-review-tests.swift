@@ -366,6 +366,48 @@ struct DictionaryReviewAnswerTests {
         #expect(DictionaryReviewLogic.visible(controller.config.dictionarySuggestions,
                                               today: DictionaryReviewDay.string(for: Date())).isEmpty)
     }
+
+    // Fails when the last answer cannot be taken back again, so an accepted or dismissed
+    // suggestion, even the last one in an empty queue, is gone for good.
+    @Test("undoing an accept restores the suggestion, the words and today's count, once")
+    func undoAccept() async throws {
+        let controller = try makeController()
+        _ = await controller.reviewAcceptDictionarySuggestion(
+            id: SampleLibrary.fixedID(901), written: "Brennix", category: .company, fixMatches: false)
+        #expect(controller.canUndoLastReviewAnswer)
+        #expect(controller.undoLastReviewAnswer())
+        #expect(controller.config.dictionarySuggestions.map(\.id)
+            == [SampleLibrary.fixedID(901), SampleLibrary.fixedID(902)])
+        #expect(controller.config.customWords.map(\.word) == ["tell auto"])
+        #expect(controller.config.dictionaryReviewReviewedCount == 0)
+        #expect(controller.config.dictionaryReviewReviewedDay == "")
+        #expect(!controller.canUndoLastReviewAnswer)
+        #expect(!controller.undoLastReviewAnswer())
+    }
+
+    @Test("undoing a dismissal restores the suggestion and clears its dismissed key")
+    func undoDismiss() throws {
+        let controller = try makeController()
+        controller.reviewDismissDictionarySuggestion(id: SampleLibrary.fixedID(901))
+        #expect(controller.config.dismissedDictionarySuggestionKeys.contains("brannix->brennix"))
+        #expect(controller.undoLastReviewAnswer())
+        #expect(controller.config.dictionarySuggestions.map(\.id)
+            == [SampleLibrary.fixedID(901), SampleLibrary.fixedID(902)])
+        #expect(controller.config.dismissedDictionarySuggestionKeys.isEmpty)
+        #expect(controller.config.dictionaryReviewReviewedCount == 0)
+    }
+
+    @Test("putting a suggestion aside spends the undo of the answer before it")
+    func deferSpendsUndo() async throws {
+        let controller = try makeController()
+        _ = await controller.reviewAcceptDictionarySuggestion(
+            id: SampleLibrary.fixedID(901), written: "Brennix", category: nil, fixMatches: false)
+        #expect(controller.canUndoLastReviewAnswer)
+        controller.reviewDeferDictionarySuggestion(id: SampleLibrary.fixedID(902))
+        #expect(!controller.canUndoLastReviewAnswer)
+        #expect(!controller.undoLastReviewAnswer())
+        #expect(controller.config.customWords.map(\.word) == ["tell auto", "brannix"])
+    }
 }
 
 // MARK: Review view logic
@@ -493,6 +535,37 @@ struct DictionaryReviewViewTests {
         #expect(DictionaryReviewLayout.queueWidth(pageWidth: 924, factor: 1) == 300)
         #expect(DictionaryReviewLayout.queueWidth(pageWidth: 2000, factor: 1) == 344)
         #expect(DictionaryReviewLayout.queueWidth(pageWidth: 924, factor: 1.5) == 450)
+    }
+
+    // Fails when leaving an edit drops a refused draft again, so clicking another word, a
+    // pane cover close or a page switch throws away the spelling and its reason.
+    @Test("leaving an edit keeps a refused draft and stops the move that would leave it")
+    func refusedEditStaysOpen() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/dictionary-view.swift")
+        let source = try String(contentsOf: url, encoding: .utf8)
+        let leave = try #require(source.components(separatedBy: "private func leaveEdit").last?
+            .components(separatedBy: "private func commitEdit").first)
+        #expect(leave.contains("saveEdit()"))
+        #expect(!leave.contains("draft = nil"))
+        #expect(source.components(separatedBy: "guard leaveEdit()").count > 4,
+                "click, page switch, cover close and the panel stop on a refused edit")
+        // A draft whose spelling another word holds, or that is blank, is the refused kind.
+        let words = [
+            CustomWord(word: "brannix", replacement: nil),
+            CustomWord(word: "telodo", replacement: "Telodo"),
+        ]
+        let groups = DictionaryGroups.make(words)
+        let group = try #require(groups.first { $0.entries.contains { $0.word == "telodo" } })
+        var draft = DictionaryGroupDraft(editing: group)
+        draft.written = "brannix"
+        draft.forms[0].spelling = "brannix"
+        #expect(draft.problem(replacing: group, in: words) == .taken("brannix"))
+        draft.written = "  "
+        #expect(draft.problem(replacing: group, in: words) == .emptyWord)
     }
 
     @Test("the result words carry counts and no meeting text")

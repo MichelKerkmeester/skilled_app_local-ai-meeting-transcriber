@@ -44,6 +44,7 @@ The inline editable table of the Dictionary and People pages: sortable header, i
 
 - The header takes a `spacing` for its columns.
 - `hairlineInset` stops its hairline short of both ends, for a table whose rows gap wider and whose row lines stop short.
+- A sortable heading takes the shared focus ring inside its header, so Tab shows where the keyboard stands.
 
 ### Cells
 

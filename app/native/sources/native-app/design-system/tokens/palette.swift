@@ -2,14 +2,23 @@
 // MODULE: Transcriber Palette
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+//
+// Section Index:
+// 1. PRIMITIVES        2. COLOR HELPERS
+// ───────────────────────────────────────────────────────────────
+
 import AppKit
 import SwiftUI
 
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 1. PRIMITIVES - Raw hex values with no meaning attached
+// ═══════════════════════════════════════════════════════════════
 /// The primitive tier: raw values only, with no meaning attached. The semantic tier in
 /// `TranscriberTheme` names what each one is for, and a screen reads those roles, never this enum.
 /// One primitive can serve more than one role where the design uses one ink for two meanings,
 /// so a value lives here once instead of a role name beside a repeated number.
 enum TranscriberPalette {
+    // WARM SURFACES  ────────────────────────────────────────────
     // The warm surface ladder: Raycast's steps, tinted warm.
     /// The window behind the columns, and the recessed wells set into a page.
     static let warmVoidHex = 0x0B0908
@@ -26,7 +35,8 @@ enum TranscriberPalette {
     /// The rule under a search bar, between columns and above a list's action bar.
     static let warmListHairlineHex = 0x24201E
 
-    // Raycast's neutral grays.
+    // NEUTRAL GRAYS  ────────────────────────────────────────────
+    // Raycast's own steps.
     /// Slate: a disabled control edge and non-control tracks. An enabled edge takes surfaceBorder, a field or check box borderStrong.
     static let slateHex = 0x2F3031
     /// Iron: initials, a meeting's icon square and the label on a Mist fill.
@@ -46,6 +56,7 @@ enum TranscriberPalette {
     /// The darker half of the join call's split button.
     static let joinSecondaryHex = 0xCDCDCE
 
+    // RATIONED HUES  ────────────────────────────────────────────
     // The rationed hues. Each one marks a meaning and never a plain control.
     /// Coral Pulse: live state, recording and destructive marks.
     static let coralHex = 0xFF6363
@@ -66,6 +77,7 @@ enum TranscriberPalette {
     /// Resting grip gray: the mic capsule of the shortcut pill at rest.
     static let gripGrayHex = 0x696969
 
+    // CHART HUES  ───────────────────────────────────────────────
     // The chart hues. They widen the data palette so neighbouring series, slices and heat
     // steps stay distinct, and they appear inside charts and achievement badges only.
     /// Deep Teal: the quiet first step of the chart heat ramp.
@@ -95,7 +107,9 @@ enum TranscriberPalette {
     ]
 }
 
-// MARK: - COLOR HELPERS
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 2. COLOR HELPERS - Color, NSColor and CGColor made from a hex value
+// ═══════════════════════════════════════════════════════════════
 
 extension Color {
     init(hex: Int) {

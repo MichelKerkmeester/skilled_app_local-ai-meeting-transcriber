@@ -2,9 +2,17 @@
 // MODULE: Transcriber Elevation
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+//
+// Section Index:
+// 1. ELEVATION STEPS   2. SHADOW MODIFIERS
+// ───────────────────────────────────────────────────────────────
+
 import AppKit
 import SwiftUI
 
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 1. ELEVATION STEPS - Opacity, radius and rise of each depth step
+// ═══════════════════════════════════════════════════════════════
 /// How far a surface floats above the page. Black is the only shadow color, so two panels of one
 /// kind always sit at the same height. The numbers are plain points; the modifier scales them.
 /// Glows of the overlay artwork, the switch knob and the guides that imitate System Settings are
@@ -64,6 +72,9 @@ private struct TranscriberElevationModifier: ViewModifier {
     }
 }
 
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 2. SHADOW MODIFIERS - The shadow in SwiftUI views and AppKit layers
+// ═══════════════════════════════════════════════════════════════
 extension View {
     /// Floats a surface above the page. `nil` draws no shadow and keeps the view's identity, for
     /// a surface that floats only part of the time.

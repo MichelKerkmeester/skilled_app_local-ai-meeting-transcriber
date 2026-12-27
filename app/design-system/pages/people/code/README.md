@@ -4,6 +4,7 @@ The Swift files of the [People](../README.md) page. Each file here is a link to 
 
 <!-- component-pages:folder-files:start -->
 - [`people-copy.swift`](../../../../native/sources/native-app/people-copy.swift)
+- [`people-drafts.swift`](../../../../native/sources/native-app/people-drafts.swift)
 - [`people-list-layout.swift`](../../../../native/sources/native-app/people-list-layout.swift)
 - [`people-table-layout.swift`](../../../../native/sources/native-app/people-table-layout.swift)
 - [`people-table.swift`](../../../../native/sources/native-app/people-table.swift)

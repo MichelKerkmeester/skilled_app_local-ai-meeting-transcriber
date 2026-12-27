@@ -40,7 +40,7 @@ A person's row shows the initials in a 24 point circle, the name in semibold wit
 
 Clicking anywhere on a person's row or pressing Return opens the panel for that person beside the table. Choosing another row while the panel is open shows that person and keeps the chosen tab. Return on the row the panel already shows, Escape, or the close button in the panel head closes it. Escape closes the panel before it clears a search. While the panel is open the table hides the Email and Voice columns, since the panel shows both. When less than 400 points of the page would be left beside the panel, the panel covers the page and closing it brings the table back on the same row.
 
-In a narrow window the columns give way in turn: the contact bar first, then Source, Email, Last met and Meetings, so the name and the voice stay at every width, at 200 percent zoom as at the 520 point minimum window. The Meetings column also leaves whenever the Name column is narrower than an unnamed voice's meeting title, at any width. The column headings stay in place while the rows scroll under them. A search or scope that finds nothing, a failed read and the empty page show the shared empty state with its leading actions.
+In a narrow window the columns give way in turn: the contact bar first, then Source, Email, Last met and Meetings, so the name and the voice stay at every width, at 200 percent zoom as at the 520 point minimum window. The Meetings column also leaves whenever the Name column is narrower than an unnamed voice's meeting title, at any width. The column headings stay in place while the rows scroll under them, and a table the window cuts ends on a whole row over "More below". A search or scope that finds nothing, a failed read and the empty page show the shared empty state with its leading actions.
 
 ### The panel
 
@@ -58,7 +58,9 @@ The Details tab shows three groups. Work holds Job title, Company, Department an
 
 Edit turns the three groups into framed boxes with the fields in the same places and the words standing directly in their rows under hairlines. The focused row carries the fill of a chosen row and the shared focus ring, and a refused field carries its reason under its words. Text fields take free words. Department also offers the departments already typed. Since is chosen as a month and a year. Gender offers Woman, Man, Non-binary and Not set, and typed words stand too. Pronouns offer she/her, he/him, they/them and Not set, and typed words stand too. Languages are chosen from the language names of the system with several allowed. Beside Location an optional time zone can be picked. The age field takes a typed number or a birthday, with a calendar beside it. A birthday in the future and a number above 130 are refused under the field. Command-Return or Save writes every field in one transaction, and Escape or Cancel writes nothing. The action bar shows Save, Cancel and Actions while the form is open. Focus returns to Edit after Save or Cancel. Own fields carry labels the person chose, and a field without a label is not saved.
 
-The note stands on Card under Recent meetings. A click on it, or its Edit action, opens several lines for editing, and Save keeps the words. An empty note reads "Add a note". Only typed input writes a detail or a note. No model, contact import or calendar sync fills a field.
+The note stands on Card under Recent meetings. A click on it, or its Edit action, opens several lines for editing, and Save keeps the words. The field closes once the store has them. A refused save keeps the typed words and shows the reason under the field, and a look at another tab keeps them too.
+
+A changed Details form or note is never lost in silence. Choosing another person, with a click or the arrow keys, or closing the panel shows "Leave this draft?" above the panel tabs with "Keep editing" and "Discard changes". Escape and Return answer it with Keep editing. Leaving the page keeps the changed words with their person, and the next visit opens that person with them. Nothing is stored without Save. An empty note reads "Add a note". Only typed input writes a detail or a note. No model, contact import or calendar sync fills a field.
 
 Details are stored like your meetings, so a program that runs as you, such as an agent in the Terminal page, can read it. They never go into a model request, a chat tool, a summary prompt, a command line answer, a connector answer, an export, the global search index, a log line or a CloudKit record. Summaries keep receiving names alone. Details save while private mode is on, because a person types them on purpose. Before the tables are first created on a library that already holds people, a dated copy of the database is made in "Skilled Transcriber Backups".
 
@@ -84,7 +86,7 @@ The action bar heads the page, above the search bar, and reads "People" with the
 
 Command K opens the action panel. For a person it lists "Open card" or "Close card" with Return, "Ask about <first name>", "Rename" (Command R), "Edit email", "Play sample" (Space) and, with more than one sample, "Play a sample…" with every sample, "Merge with" (Command Shift M), "Open a meeting", "Delete a sample" and "Forget voice…" (Control X), the last two in coral. For an unnamed voice it lists "Name voice" with Return and "Play sample". Under them, for the screen, come "Ask about meetings" (Command J), "Review older meetings…", "Voice settings and calibration…" and "Forget all voices…". A right click on a row offers the same row actions. The keys are checked against the app menu, so none takes a key a menu item owns.
 
-"Merge with" lists the people who share a contact or an email address with the selected person and merges the two after the same "Merge these people?" confirmation as the people directory, keeping the name chosen there. The confirmation names each typed detail that the chosen person would not carry over. A merge keeps every value of the person that stays, fills its empty fields from the other person, adds own fields whose label it lacks and keeps both notes. The other person keeps its own row and details, and undo takes back a filled value only while it still stands unchanged. The kept person is then selected. It is dimmed when nobody shares one.
+"Merge with" lists the people who share a contact or an email address with the selected person and merges the two after the same "Merge these people?" confirmation as the people directory, keeping the name chosen there. The confirmation names each typed detail that the chosen person would not carry over, including a place and its time zone when both conflict. A place and its time zone move as one pair. When the kept person has neither, the merge fills both present values from the other person. When the kept person already has either half, the merge copies neither half from the other person. A merge keeps every value of the person that stays, fills its empty fields from the other person, adds own fields whose label it lacks and keeps both notes. The other person keeps its own row and details, and undo takes back a filled value only while it still stands unchanged, both halves of the place pair included. The kept person is then selected. It is dimmed when nobody shares one.
 
 ### Voice settings and calibration
 
@@ -107,13 +109,13 @@ The Meetings column also leaves whenever the Name column is narrower than an unn
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/people-view.swift` | Handler | line 50: PeopleView draws the page bar with its scope, the table, the panel beside or over it and the dialogs, and publishes the action bar |
-| `native/sources/native-app/people-view.swift` | Handler | line 548: tableColumn draws the header, the pinned and the named groups, the rows and the footnote under them |
-| `native/sources/native-app/people-view.swift` | Handler | line 847: submitEdit saves an edited name through the store or says why it cannot |
-| `native/sources/native-app/people-view.swift` | Handler | line 1094: play plays or stops the selected row's voice on Space or its play button |
-| `native/sources/native-app/people-view.swift` | Handler | line 212: content lays the table and the panel side by side, or the panel over the page |
-| `native/sources/native-app/people-view.swift` | Handler | line 1230: itemActions lists the panel actions of a person or an unnamed voice, which a right click offers too |
-| `native/sources/native-app/people-view.swift` | Handler | line 1506: settingsSheet holds the row that opens the switches in Settings, the review, the calibration and the voice data |
-| `native/sources/native-app/people-view.swift` | Handler | line 1617: lastReviewRow draws "Undo last review" once a review finished and shows the caption of an undo that failed |
+| `native/sources/native-app/people-view.swift` | Handler | line 632: tableColumn draws the header, the pinned and the named groups, the rows and the footnote under them |
+| `native/sources/native-app/people-view.swift` | Handler | line 941: submitEdit saves an edited name through the store or says why it cannot |
+| `native/sources/native-app/people-view.swift` | Handler | line 1190: play plays or stops the selected row's voice on Space or its play button |
+| `native/sources/native-app/people-view.swift` | Handler | line 231: content lays the table and the panel side by side, or the panel over the page |
+| `native/sources/native-app/people-view.swift` | Handler | line 1326: itemActions lists the panel actions of a person or an unnamed voice, which a right click offers too |
+| `native/sources/native-app/people-view.swift` | Handler | line 1602: settingsSheet holds the row that opens the switches in Settings, the review, the calibration and the voice data |
+| `native/sources/native-app/people-view.swift` | Handler | line 1713: lastReviewRow draws "Undo last review" once a review finished and shows the caption of an undo that failed |
 | `native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 16: DesignReviewExperimentalTests covers the empty People starting points, unnamed meeting route, hidden chips and keyboard focus contract |
 | `native/sources/native-app/people-table-layout.swift` | Shared | line 60: PeopleTable holds the columns and the order they give way in, the sort, the cell words and the keys |
 | `native/sources/native-app/people-table-layout.swift` | Shared | line 637: PeopleTableWidthMemory keeps the measured cells of the table between the steps of a window resize, keyed by the rows, the open edit, the day, the zoom and the font, so a step that changes none of them only shares the new width out |
@@ -125,10 +127,11 @@ The Meetings column also leaves whenever the Name column is narrower than an unn
 | `native/sources/native-app/person-card-view.swift` | Handler | line 238: PersonPanelView draws the panel head, the tabs and the Card, Timeline and Voice content |
 | `native/sources/native-app/person-details-view.swift` | Handler | line 295: PersonDetailsView draws the Details tab at rest and in its edit boxes, with the shared menus and calendar |
 | `native/sources/native-app/person-details-view.swift` | Handler | line 62: PersonDetailsDraft holds the words of the open form and the reasons a save was refused |
-| `native/sources/transcriber-core/person-details-store.swift` | Shared | line 662: savePersonDetails writes every typed field of one person in one transaction |
-| `native/sources/transcriber-core/person-details-store.swift` | Shared | line 469: migratePersonDetails makes the dated backup and then the two details tables |
+| `native/sources/transcriber-core/person-details-store.swift` | Shared | line 663: savePersonDetails writes every typed field of one person in one transaction |
+| `native/sources/transcriber-core/person-details-store.swift` | Shared | line 470: migratePersonDetails makes the dated backup and then the two details tables |
 | `native/sources/native-app/people-list-layout.swift` | Shared | line 69: PeopleListLogic builds the sections and filters them by search and scope |
 | `native/sources/native-app/people-list-layout.swift` | Shared | line 13: PeopleShortcuts names the keys the table answers itself |
+| `native/sources/native-app/people-drafts.swift` | Shared | line 33: PeopleDrafts keeps the unsaved Details form and note outside the page and decides when a move has to ask |
 | `native/sources/native-app/people-view-model.swift` | Shared | line 290: PeopleViewModel reads the people with their email, source, meeting and contact counts and the unnamed voices, reads the panel of one person off the main thread, finds the sample a row plays, and renames and merges |
 | `native/sources/native-app/design-system/organisms/editable-table.swift` | Shared | The shared header, sort chip, text cell, meter, plain and pinned group lines, disclosure triangle and folded-out row the table is built from |
 | `native/sources/native-app/design-system/organisms/detail-pane.swift` | Shared | The pane beside the table for the chosen person, with its head, sections and foot actions |
@@ -141,10 +144,10 @@ The Meetings column also leaves whenever the Name column is narrower than an unn
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1375: recentContact counts the meetings of the last 30 days and how many of them included each person |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1406: personTime reads the recorded length and the speaking seconds of one person in 30 days |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1483: setManualEmail stores, replaces or clears the hand-set email of a person |
-| `native/sources/native-app/people-view.swift` | Handler | line 858: store saves a typed email or keeps the field open with the format error |
+| `native/sources/native-app/people-view.swift` | Handler | line 952: store saves a typed email or keeps the field open with the format error |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1521: renamePerson stores a new name and refuses an empty, taken or Contacts name |
 | `native/sources/native-app/sidebar-order.swift` | Shared | line 29: SidebarOrder keeps the saved order that decides where "People" sits |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1463: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1464: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | Routes the "People" destination to `PeopleView` and draws its action bar |
 
 ### Validation And Tests
@@ -155,6 +158,7 @@ The Meetings column also leaves whenever the Name column is narrower than an unn
 | `native/tests/transcriber-tests/person-card-tests.swift` | Automated test | Checks the 30 day border, talk time and together, the open tasks with their owner rule, the timeline in pages of 20 and its line, the tick write, the panel state and cover rule, the columns a panel hides, the row words, that no action of the old page is missing and that Ask keeps typed words in a chat limited to one person |
 | `native/tests/transcriber-tests/people-list-layout-tests.swift` | Automated test | Checks the two sections, unnamed first, the scope, the search, the bar words, Return and the first selection, the keys against the app menu, the bottom edge, the meeting counts, the rename rules and the model's rename and merge |
 | `native/tests/transcriber-tests/action-bar-header-tests.swift` | Automated test | Checks that the action bar heads the page with the smaller title and that the panel drops from it |
+| `native/tests/transcriber-tests/people-drafts-tests.swift` | Automated test | Checks when leaving a person asks, what a page that goes away keeps and that a refused note save keeps the field and its words |
 | `native/tests/transcriber-tests/people-view-model-tests.swift` | Automated test | Checks the people list with its sample counts, an unnamed voice row, a forgotten voice, the calibration summary and that each switch writes the same config field as Settings |
 | `native/tests/transcriber-tests/people-sidebar-order-tests.swift` | Automated test | Checks that People sits between Templates and Chat in SidebarOrder.defaults, that an older saved order gains it at the end and that it moves like any other destination. |
 | `native/tests/transcriber-tests/speaker-people-page-tests.swift` | Automated test | Checks the failed first read, the sample read error that clears on a new selection, the 20 row limit on unnamed voices, a failed forget that keeps the selection, and a failed forget that keeps the calibration summary |

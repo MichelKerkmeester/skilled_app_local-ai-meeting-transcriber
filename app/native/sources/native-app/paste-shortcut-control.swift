@@ -142,11 +142,41 @@ struct PasteShortcutControl: View {
         return 0
     }
 
+    /// The chord as key caps: one cap per held modifier, then the key as one cap, joined
+    /// into the recorder columns when the chord runs wide.
+    static func keyParts(for chordLabel: String) -> [String] {
+        var parts: [String] = []
+        var remainder = chordLabel[...]
+        for glyph in ["⌃", "⌥", "⇧", "⌘"] where remainder.hasPrefix(glyph) {
+            parts.append(glyph)
+            remainder = remainder.dropFirst()
+        }
+        if !remainder.isEmpty { parts.append(String(remainder)) }
+        return ShortcutsTableLogic.keyColumns(parts)
+    }
+
+    /// The closed face: the chord's key caps and the caret that opens the choices, at
+    /// the recorder's height, as every editable shortcut in Shortcuts closes. The
+    /// choices, the recording and its cancel paths stay the pop-up's own.
+    private var closedFace: AnyView {
+        AnyView(
+            HStack(spacing: TranscriberTheme.spacing8) {
+                ShortcutKeyCaps(parts: Self.keyParts(for: appState.config.pasteShortcut.chordLabel),
+                                leadingAligned: true)
+                Spacer(minLength: TranscriberTheme.spacing8)
+                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(recorder.isRecording ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary)
+                    .accessibilityHidden(true)
+            }
+            .frame(height: rem(ShortcutsTableMetrics.recorderHeight))
+        )
+    }
+
     var body: some View {
         VStack(alignment: .trailing, spacing: TranscriberTheme.spacing6) {
             TranscriberPopUpButton(
                 itemID: "paste-shortcut", label: "Paste shortcut", choices: shortcutChoices,
-                selectedIndex: selectedShortcutIndex, isEnabled: !recorder.isRecording,
+                selectedIndex: selectedShortcutIndex, closedFace: closedFace, isEnabled: !recorder.isRecording,
                 onSelect: { index in
                     if index == 0 {
                         recorder.cancel()

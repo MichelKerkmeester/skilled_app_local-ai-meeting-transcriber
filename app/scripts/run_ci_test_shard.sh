@@ -233,6 +233,7 @@ case "${shard}" in
       AudioProcessAttributionCollectorTests
       CleanupPresetRowTests
       CohereChunkScheduleTests
+      CohereTranscribeCancellationTests
       CustomWordCorpusTests
       CustomWordMetadataTests
       DictionaryApplyReportTests
@@ -424,6 +425,8 @@ case "${shard}" in
       FloatingSurfacesTests
       FolderBrowserTests
       FoldersCommandTests
+      SettingsCatalogTests
+      SettingsCommandTests
       FolderMeetingRowsStoreTests
       FolderSectionsTests
       FolderDragRulesTests
@@ -558,6 +561,7 @@ case "${shard}" in
       OverlayThemeConformanceTests
       PageHistoryRoutingTests
       PathBarNavigationTests
+      PeopleDraftsTests
       PeopleFactsReadTests
       PeopleListLayoutTests
       PeopleSidebarOrderTests

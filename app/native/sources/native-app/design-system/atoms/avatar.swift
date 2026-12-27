@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import SwiftUI
 
-/// A person's initials in an Iron circle: 22 points with 9 point type in a row, larger in a
+/// A person's initials in an Iron circle: 22 points with 11 point type in a row, larger in a
 /// detail header. Both sizes are plain points, the view scales them itself and keeps actual size
 /// on a floating surface.
 struct TranscriberAvatar: View {

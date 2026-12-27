@@ -28,7 +28,7 @@ A user meets it in the date line of a live meeting, in the floating transcript, 
 
 ### During a meeting
 
-A new live model takes over from that moment without a gap in the recording. The final model applies to the whole recording when the meeting ends. When a hosted model is chosen, the line beside the control says that the whole recording goes to Mistral at the end. When recordings are not saved, the audio is kept only until that pass is done or closed. When the control and its line do not fit side by side, the whole line stands under the control. A narrow live page has the control in the date line of the meeting.
+A new live model takes over from that moment without a gap in the recording. Choosing a model on this Mac while a hosted live model runs stops that hosted connection at once, before the new model loads. A live model whose load fails falls back to a local model or off and shows the existing fallback note. A final model picked during the meeting takes over only after it loaded, so a failed load leaves the earlier model writing and shows a note that says why. The final model applies to the whole recording when the meeting ends. When a hosted model is chosen, the line beside the control says that the whole recording goes to Mistral at the end. When recordings are not saved, the audio is kept only until that pass is done or closed. When the control and its line do not fit side by side, the whole line stands under the control. A narrow live page has the control in the date line of the meeting.
 
 ### Before a meeting
 
@@ -56,12 +56,12 @@ The meeting header names the model or models that made the transcript, from the 
 | `native/sources/native-app/meeting-model-choice.swift` | Shared | line 145: MeetingModelChoices stores the choices made before a meeting |
 | `native/sources/native-app/meeting-model-controller.swift` | Handler | line 234: chooseLiveModelForActiveMeeting changes the live model of the running meeting |
 | `native/sources/native-app/meeting-model-controller.swift` | Handler | line 247: chooseFinalModelForActiveMeeting changes the final model of the running meeting |
-| `native/sources/native-app/meeting-model-controller.swift` | Handler | line 347: startFinalPass runs the final model over the finished recording |
-| `native/sources/native-app/meeting-session.swift` | Shared | line 614: setLiveModel swaps the live model without touching the recorder |
+| `native/sources/native-app/meeting-model-controller.swift` | Handler | line 405: startFinalPass runs the final model over the finished recording |
+| `native/sources/native-app/meeting-session.swift` | Shared | line 616: setLiveModel swaps the live model without touching the recorder |
 | `native/sources/native-app/meeting-model-surfaces.swift` | Handler | line 134: MeetingModelStrip is the line under the recording bar |
 | `native/sources/native-app/meeting-model-surfaces.swift` | Handler | line 217: FloatingMeetingModelRow is the row in the floating transcript |
 | `native/sources/native-app/meeting-model-surfaces.swift` | Handler | line 250: MeetingStartModelControl is the control before a meeting |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 6817: updateMeetingTranscriptionModel stores which model made the transcript |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 6978: updateMeetingTranscriptionModel stores which model made the transcript |
 
 ### Validation And Tests
 

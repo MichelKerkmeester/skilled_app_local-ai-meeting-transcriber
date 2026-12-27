@@ -368,6 +368,8 @@ struct MeetingTranscriptView: View {
     /// Told after each read of the recording whether it can be played.
     var onRecordingRead: (String, Bool) -> Void = { _, _ in }
     var audioHold: () -> MeetingAudioHold? = { nil }
+    /// Told the least height in which three rows and one speaker lane both stand, zero without lanes.
+    var onNeededHeight: (CGFloat) -> Void = { _ in }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.meetingPlayerRenderPreview) private var playerPreview
     @Environment(\.meetingTranscriptRenderFind) private var renderFind
@@ -392,6 +394,10 @@ struct MeetingTranscriptView: View {
     @State private var programmaticScrollUntil: Date = .distantPast
     @FocusState private var findFocused: Bool
     @State private var listHeight: CGFloat = 0
+    @State private var paneHeight: CGFloat = 0
+    @State private var findHeight: CGFloat = 0
+    /// What the player takes besides its speaker lanes, zero while none stand.
+    @State private var laneChrome: CGFloat = 0
     /// The row the page around the list was last asked to show.
     @State private var pageTarget: (id: Int, serial: Int, animated: Bool)?
 
@@ -417,8 +423,10 @@ struct MeetingTranscriptView: View {
         playbackIsActive: Bool = true,
         following: Binding<TranscriptFollowingState>? = nil,
         onRecordingRead: @escaping (String, Bool) -> Void = { _, _ in },
-        audioHold: @escaping () -> MeetingAudioHold? = { nil }
+        audioHold: @escaping () -> MeetingAudioHold? = { nil },
+        onNeededHeight: @escaping (CGFloat) -> Void = { _ in }
     ) {
+        self.onNeededHeight = onNeededHeight
         self.speakerSections = speakerSections
         self.onQuoteTurn = onQuoteTurn
         self.onAddToNotes = onAddToNotes
@@ -463,6 +471,7 @@ struct MeetingTranscriptView: View {
                             // Command F reaches the field on a page scrolled past it too.
                             if findFocusRequest > 0 { MeetingPageRevealer(serial: findFocusRequest) }
                         }
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { findHeight = $0 }
                 }
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
@@ -574,10 +583,16 @@ struct MeetingTranscriptView: View {
                         isActive: playbackIsActive,
                         onRead: onRecordingRead,
                         audioHold: audioHold,
-                        wordsColumn: wordsColumn)
+                        wordsColumn: wordsColumn,
+                        laneRowLimit: laneRowLimit,
+                        onLaneChrome: { laneChrome = $0 })
                     .id(recordingPath ?? "")
                 }
             }
+            // The pane takes the height it is offered, so what is measured does not follow the lanes.
+            .frame(minHeight: scrollsWithPage ? nil : 0, maxHeight: scrollsWithPage ? nil : .infinity, alignment: .top)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { paneHeight = $0 }
+            .onChange(of: neededHeight, initial: true) { _, height in onNeededHeight(height) }
             .onChange(of: findFocusRequest) { _, _ in findFocused = true }
             // A new query or a narrower speaker list renumbers the matches, so the page stands on
             // the first of them while the caret stays in the field. A render-only preset supplies
@@ -596,6 +611,24 @@ struct MeetingTranscriptView: View {
             // column once. A redraw with the same key measures nothing.
             .task(id: speakerColumnKeyNow) { measureSpeakerColumn() }
         }
+    }
+
+    // MARK: - Room for the rows
+
+    private var rowsFloor: CGFloat {
+        rem(MeetingPageMetrics.transcriptRowHeight) * CGFloat(MeetingSpeakerLanes.rowsKeptAboveLanes)
+    }
+
+    /// A page that scrolls as a whole has every row, so only a fixed pane limits the lanes.
+    private var laneRowLimit: Int {
+        guard !scrollsWithPage, paneHeight > 0, laneChrome > 0 else { return MeetingSpeakerLaneMetrics.visibleRows }
+        return MeetingSpeakerLanes.rowLimit(room: paneHeight - findHeight - laneChrome - rowsFloor,
+                                            rowHeight: rem(MeetingSpeakerLaneMetrics.rowHeight))
+    }
+
+    private var neededHeight: CGFloat {
+        guard showsTranscriptPlayer, laneChrome > 0 else { return 0 }
+        return findHeight + rowsFloor + laneChrome + rem(MeetingSpeakerLaneMetrics.rowHeight)
     }
 
     // MARK: - Turns

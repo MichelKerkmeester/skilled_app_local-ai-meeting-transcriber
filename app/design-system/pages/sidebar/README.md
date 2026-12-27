@@ -60,6 +60,7 @@ The sidebar lists the app screens and meeting folders and changes the screen whe
 - Below 760 points at actual size the window starts with the compact rail.
 - The overlay closes on an outside click, its close button, Escape, Control-Command-S, a chosen destination and the window growing past 760 points.
 - Opening the overlay moves focus inside it. Closing returns focus to the rail toggle unless a destination was chosen.
+- The compact rail scrolls the selected row to its centre, Terminal included.
 - The detail keeps its width while the overlay is open.
 - The regular collapse choice is remembered across a compact round trip.
 

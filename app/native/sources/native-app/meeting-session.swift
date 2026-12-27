@@ -94,6 +94,8 @@ final class MeetingChunkCollector {
         }
         tasksToCancel.forEach { $0.cancel() }
     }
+
+    var pendingCount: Int { lock.withLock { $0.pendingTasks.count } }
 }
 
 // MARK: - 3. MEETING SESSION RESULT
@@ -302,8 +304,8 @@ final class MeetingSession {
     /// Together they place a late call tap on the recording. A pause drops the host frame.
     private var microphoneFrameCount: Int64 = 0
     private var microphoneEndFrame: Int64?
-    /// Call time that passed before the tap opened. The system file starts that much later, so
-    /// Stop puts the silence in front of it and every later step reads one clock.
+    /// Call time that passed before the tap opened. A positive value puts silence in front of the
+    /// system file at Stop, a negative value trims that much leading silence, so every later step reads one clock.
     private var systemTrackLeadIn: TimeInterval = 0
     /// Silence the recorder wrote into its file before a late call side joined.
     private var systemTrackLateGap = 0
@@ -612,14 +614,19 @@ final class MeetingSession {
     /// Changes who writes live text. Before the start it only sets the pick. During a recording
     /// the new engines load first and then replace the old ones, and the recorder never notices.
     func setLiveModel(_ model: MeetingLiveModel, mistral: MistralRealtimeConfiguration?) {
-        let changed = liveModelState.withLock { state -> Bool in
+        let (changed, wasHosted) = liveModelState.withLock { state -> (Bool, Bool) in
             state.mistral = mistral
-            guard state.model != model else { return false }
+            let wasHosted = state.model.isHosted
+            guard state.model != model else { return (false, wasHosted) }
             state.model = model
             state.generation += 1
-            return true
+            return (true, wasHosted)
         }
         guard changed, isRecording else { return }
+        // No sound goes to a service after the person chose a model on this Mac.
+        if wasHosted && !model.isHosted {
+            stopStreamingPartials()
+        }
         // A model that writes saved text counts once its engines took over, not while they load.
         if !model.producesFinalTranscript { noteModelUsed(model) }
         installLivePartials()
@@ -846,7 +853,7 @@ final class MeetingSession {
             stopStreamingPartials()
             return
         }
-        guard backend.isDownloaded else {
+        guard liveBackendIsDownloaded(backend) else {
             fputs("[meeting-partials] \(backend.label) not downloaded; using committed live captions only\n", stderr)
             stopStreamingPartials()
             return
@@ -861,36 +868,60 @@ final class MeetingSession {
         Task { [weak self] in
             guard let self else { return }
             do {
-                let engines = try await MeetingLiveCaptionModelStore.makeEngines(
+                let engines = try await self.makeLiveEngines(
                     backend: backend,
-                    nemotronPromptId: self.config.resolvedNemotron35Language.promptId,
-                    appleSpeechLanguage: self.config.resolvedAppleSpeechLanguage,
-                    bufferedSessionFactory: { [transcriptionCoordinator = self.transcriptionCoordinator,
-                        whisperLanguage = self.config.resolvedWhisperLanguage,
-                        parakeetLanguage = self.config.resolvedParakeetLanguage,
-                        bodhanLanguage = self.config.resolvedBodhanLanguage,
-                        bodhanOutputMode = self.config.resolvedBodhanOutputMode] onUpdate, onFailure in
-                        try transcriptionCoordinator.makeBufferedTranscriptionSession(
-                            backend: selectedBackend,
-                            whisperLanguage: whisperLanguage,
-                            parakeetLanguage: parakeetLanguage,
-                            bodhanLanguage: bodhanLanguage, bodhanOutputMode: bodhanOutputMode,
-                            onUpdate: onUpdate,
-                            onFailure: onFailure,
-                            onDiagnostic: { event in
-                                fputs("[meeting-partials] buffered_\(event)\n", stderr)
-                            }
-                        )
-                    },
-                    mistral: mistral,
-                    mistralTransport: self.mistralTransport
+                    selectedBackend: selectedBackend,
+                    mistral: mistral
                 )
                 await self.adoptLiveEngines(engines, backend: backend, generation: generation)
             } catch {
                 fputs("[meeting-partials] \(backend.label) setup failed: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
-                self.fallBackFromHostedLiveModel(generation: generation, error: error)
+                self.liveModelLoadFailed(generation: generation, error: error)
             }
         }
+    }
+
+    private func makeLiveEngines(
+        backend: MeetingLiveCaptionBackend,
+        selectedBackend: BackendOption,
+        mistral: MistralRealtimeConfiguration?
+    ) async throws -> (mic: MeetingStreamingPartialEngine, system: MeetingStreamingPartialEngine) {
+        #if DEBUG
+        if let testingMakeLiveEngines {
+            return try await testingMakeLiveEngines(backend, mistral)
+        }
+        #endif
+        return try await MeetingLiveCaptionModelStore.makeEngines(
+            backend: backend,
+            nemotronPromptId: self.config.resolvedNemotron35Language.promptId,
+            appleSpeechLanguage: self.config.resolvedAppleSpeechLanguage,
+            bufferedSessionFactory: { [transcriptionCoordinator = self.transcriptionCoordinator,
+                whisperLanguage = self.config.resolvedWhisperLanguage,
+                parakeetLanguage = self.config.resolvedParakeetLanguage,
+                bodhanLanguage = self.config.resolvedBodhanLanguage,
+                bodhanOutputMode = self.config.resolvedBodhanOutputMode] onUpdate, onFailure in
+                try transcriptionCoordinator.makeBufferedTranscriptionSession(
+                    backend: selectedBackend,
+                    whisperLanguage: whisperLanguage,
+                    parakeetLanguage: parakeetLanguage,
+                    bodhanLanguage: bodhanLanguage, bodhanOutputMode: bodhanOutputMode,
+                    onUpdate: onUpdate,
+                    onFailure: onFailure,
+                    onDiagnostic: { event in
+                        fputs("[meeting-partials] buffered_\(event)\n", stderr)
+                    }
+                )
+            },
+            mistral: mistral,
+            mistralTransport: self.mistralTransport
+        )
+    }
+
+    private func liveBackendIsDownloaded(_ backend: MeetingLiveCaptionBackend) -> Bool {
+        #if DEBUG
+        if let testingLiveModelIsDownloaded { return testingLiveModelIsDownloaded(backend) }
+        #endif
+        return backend.isDownloaded
     }
 
     /// Hands both sources to freshly loaded engines, unless the meeting ended or another model
@@ -944,18 +975,45 @@ final class MeetingSession {
     /// A hosted live model that drops out hands over to a local one. The generation check makes
     /// the first of the two sources to fail do it, so the person is told once.
     private func fallBackFromHostedLiveModel(generation: Int, error: Error) {
-        let fallback = MeetingModelResolver.liveFallback(
-            parakeetDownloaded: MeetingLiveCaptionBackend.parakeetRealtimeEOU.isDownloaded,
-            finalModelSupportsPreview: currentBackend().supportsBufferedLiveTranscription && currentBackend().isDownloaded
-        )
+        failLiveModel(generation: generation, error: error, hostedOnly: true)
+    }
+
+    /// A pick whose engines could not load ends in a local model or off, with the same note.
+    private func liveModelLoadFailed(generation: Int, error: Error) {
+        failLiveModel(generation: generation, error: error, hostedOnly: false)
+    }
+
+    private func failLiveModel(generation: Int, error: Error, hostedOnly: Bool) {
+        guard isRecording else { return }
         let failed = liveModelState.withLock { state -> MeetingLiveModel? in
-            guard state.generation == generation, state.model.isHosted else { return nil }
-            defer { state.model = fallback; state.generation += 1 }
+            guard state.generation == generation else { return nil }
+            if hostedOnly && !state.model.isHosted { return nil }
             return state.model
         }
-        guard let failed, isRecording else { return }
+        guard let failed else { return }
+        let fallback = localLiveFallback(avoiding: failed)
+        let applied = liveModelState.withLock { state -> Bool in
+            guard state.generation == generation else { return false }
+            state.model = fallback
+            state.generation += 1
+            return true
+        }
+        guard applied else { return }
+        stopStreamingPartials()
         installLivePartials()
         onLiveModelFallback?(failed, fallback, error)
+    }
+
+    private func localLiveFallback(avoiding failed: MeetingLiveModel) -> MeetingLiveModel {
+        let parakeet = MeetingLiveModel.backend(.parakeetRealtimeEOU)
+        if failed != parakeet, liveBackendIsDownloaded(.parakeetRealtimeEOU) { return parakeet }
+        let preview = MeetingLiveModel.backend(.selectedModelBuffered)
+        let selected = currentBackend()
+        if failed != preview, liveBackendIsDownloaded(.selectedModelBuffered),
+           selected.supportsBufferedLiveTranscription, selected.isDownloaded {
+            return preview
+        }
+        return .off
     }
 
     private func micPartialSession() -> MeetingStreamingPartialSession? {
@@ -1006,8 +1064,8 @@ final class MeetingSession {
         return [SpeechSegment(start: start, end: max(end, start + 0.1), text: text)]
     }
 
-    private func appleStreamingText(session: MeetingStreamingPartialSession?, id: UUID) async -> String? {
-        guard let session, session.backend == .appleSpeech else { return nil }
+    static func streamingFinalText(session: MeetingStreamingPartialSession?, id: UUID) async -> String? {
+        guard let session, session.backend?.producesFinalTranscript == true else { return nil }
         return await session.finalizedSegmentText(id: id)
     }
 
@@ -1101,7 +1159,17 @@ final class MeetingSession {
         partialSessionsStorage.withLock { $0.mic = session }
     }
 
-    /// Seconds of silence that go in front of the call file at Stop.
+    var testingLiveModelIsDownloaded: ((MeetingLiveCaptionBackend) -> Bool)?
+    var testingMakeLiveEngines: ((MeetingLiveCaptionBackend, MistralRealtimeConfiguration?) async throws
+        -> (mic: MeetingStreamingPartialEngine, system: MeetingStreamingPartialEngine))?
+    var testingPendingMicChunkCount: Int { micChunkCollector.pendingCount }
+    var testingBackend: BackendOption { currentBackend() }
+
+    func testingRotateMicChunk() {
+        chunkRotationQueue.sync { rotateChunkOnQueue() }
+    }
+
+    /// Seconds of silence to put in front of the call file at Stop, or below zero for leading silence to trim.
     var testingSystemTrackLeadIn: TimeInterval { chunkRotationQueue.sync { systemTrackLeadIn } }
     /// The in-progress mic diarization track, while capture is running.
     var testingMicDiarizationFileURL: URL? { chunkRotationQueue.sync { micDiarizationRecorder?.currentFileURL } }
@@ -1223,6 +1291,8 @@ final class MeetingSession {
     /// Ends the capture because the app quits. The recording is closed and stays beside its reference, so
     /// the next launch finds it as it does after a crash. It does not wait for the audio device.
     func endKeepingRecording() async {
+        // Let accepted microphone blocks and the echo canceller reach the kept file before delivery closes.
+        chunkRotationQueue.sync { appendFlushedStreamingMicOnQueue() }
         captureLifecycle.finishMicrophoneDelivery()
         _ = captureLifecycle.requestStop()
         await Task.detached { [self] in discardPipeline(keepingRecording: true) }.value
@@ -1249,6 +1319,8 @@ final class MeetingSession {
         Task { await screenContextCollector.stopAndDrain() }
         let (rawRecorder, systemRecorder, micDiarizationRecorder) = chunkRotationQueue.sync {
             () -> (PCMChunkRecorder?, PCMChunkRecorder?, PCMChunkRecorder?) in
+            // The echo canceller holds the last partial frame; the kept writer must receive it before stop.
+            if keepingRecording { appendFlushedStreamingMicOnQueue() }
             chunkTimingTracker.discard()
             systemChunkTimingTracker.discard()
             let rawRecorder = rawMicChunkRecorder
@@ -1307,10 +1379,7 @@ final class MeetingSession {
         var micSegments: [SpeechSegment] = []
         var systemSegments: [SpeechSegment] = []
         let usesStreamingFinalTranscript = stoppedLiveModel.producesFinalTranscript
-
-        if !usesStreamingFinalTranscript {
-            stopPartialSessions()
-        }
+        defer { stopPartialSessions() }
         vadController?.stop()
         vadController = nil
         systemVadController?.stop()
@@ -1501,6 +1570,9 @@ final class MeetingSession {
                 return lhs.text < rhs.text
             }
             return lhs.start < rhs.start
+        }
+        if !usesStreamingFinalTranscript {
+            stopPartialSessions()
         }
 
         if let systemAudioURL,
@@ -1821,7 +1893,7 @@ final class MeetingSession {
             defer { try? FileManager.default.removeItem(at: rawChunkURL) }
             guard let self else { return [] }
             return await Self.resolveChunkTranscript(timing: chunkTiming, finalizedText: {
-                await self.appleStreamingText(session: partialSession, id: segmentID)
+                await Self.streamingFinalText(session: partialSession, id: segmentID)
             }, recordedAudio: {
                 await self.transcribeMicChunk(rawURL: rawChunkURL, chunkTiming: chunkTiming, isFinalChunk: false)
             })
@@ -1887,7 +1959,7 @@ final class MeetingSession {
             }
             guard let self else { return [] }
             return await Self.resolveChunkTranscript(timing: chunkTiming, finalizedText: {
-                await self.appleStreamingText(session: partialSession, id: segmentID)
+                await Self.streamingFinalText(session: partialSession, id: segmentID)
             }, recordedAudio: {
                 self.systemStreamingCoverageIsComplete.withLock { $0 = false }
                 do {
@@ -2199,7 +2271,12 @@ final class MeetingSession {
             self.screenMicSpans.append(start: audio.startFrame, count: rawSamples.count)
             self.microphoneFrameCount += Int64(rawSamples.count)
             self.microphoneEndFrame = audio.endFrame
-            let cleanedFloat = self.neuralAec.processStreamingMic(floatSamples, startFrame: Int(audio.startFrame))
+            // Only a recording in the room has no call to wait for. A call side that joins late still finds its
+            // first sound a place, because the microphone audio beside it is not written yet.
+            let expectsReference = self.captureTrace.withLock { $0.mode.usesSystemAudio }
+            let cleanedFloat = self.neuralAec.processStreamingMic(
+                floatSamples, startFrame: Int(audio.startFrame), expectsReference: expectsReference
+            )
             self.appendCleanedMicSamplesOnQueue(cleanedFloat)
         }
     }
@@ -2316,19 +2393,28 @@ final class MeetingSession {
         systemPartialSession()?.resetAfterSourceRestart()
     }
 
-    /// How much of the call the file misses at its front, which is put there as silence at Stop.
+    /// How much of the call the file misses at its front. A positive value is put there as silence at
+    /// Stop, a negative value trims that much leading silence.
     private func noteSystemTrackLeadInOnQueue(before offset: TimeInterval) {
         // The ledger already moves call audio past a stretch in the room, and the zeros the tap
         // gave before its first sound are in the file already, like the silence for a gap.
         let lateGap = Double(systemTrackLateGap) / Double(MeetingChunkTimingTracker.sampleRate)
-        systemTrackLeadIn = max(0, captureTrace.withLock { $0.callDuration(before: offset) } - captureLifecycle.unheardSystemAudio - lateGap)
+        systemTrackLeadIn = captureTrace.withLock { $0.callDuration(before: offset) } - captureLifecycle.unheardSystemAudio - lateGap
     }
 
     private func alignSystemTrack(_ url: URL) {
-        let leadIn = chunkRotationQueue.sync { systemTrackLeadIn }
-        guard leadIn > 0 else { return }
+        let (leadIn, writtenSilence) = chunkRotationQueue.sync {
+            (systemTrackLeadIn, captureLifecycle.unheardSystemAudio
+                + Double(systemTrackLateGap) / Double(MeetingChunkTimingTracker.sampleRate))
+        }
         do {
-            try WavWriter.prependSilence(seconds: leadIn, to: url)
+            if leadIn > 0 {
+                try WavWriter.prependSilence(seconds: leadIn, to: url)
+            } else if leadIn < 0 {
+                // Only silence the tap reported at the head may go, and the writer proves it is silent.
+                let trim = min(-leadIn, writtenSilence)
+                if trim > 0 { _ = try WavWriter.trimLeadingSilence(seconds: trim, from: url) }
+            }
         } catch {
             fputs("[meeting] could not align late system audio: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
         }

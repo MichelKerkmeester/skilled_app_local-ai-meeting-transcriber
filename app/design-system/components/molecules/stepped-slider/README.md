@@ -35,8 +35,8 @@ A slider that picks one of a small set of named steps, with an optional unset st
 | Unset state | A hollow `backgroundBase` thumb with a 2 point `borderStrong` ring | Yes |
 
 - With the heading shown, label and value stand in the form section header line.
-- Marks at or before the current index use `textSecondary`. Later marks use `textTertiary`.
-- All marks use `textTertiary` when the index is nil.
+- Marks at or before the current index use `textTertiary`, so each tick stands out on the filled part of the track. Later marks use `textSecondary`, so each tick stands out on the empty part.
+- All marks use `textSecondary` when the index is nil.
 - The first and last titles sit under the track in `metadata` ink.
 - A disabled reason shows under the track when the slider cannot move.
 - One width from the form column.

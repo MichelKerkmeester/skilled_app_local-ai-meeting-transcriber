@@ -389,13 +389,17 @@ struct FeatureTourTests {
 
     /// Fails when the wide row or the rail glyph stops publishing its frame, which leaves the
     /// Insights step without a spotlight, or when something on the page publishes it instead.
-    @Test("the Insights step finds its sidebar row on Meetings, wide and on the rail",
+    @Test("the Insights sidebar target finds its row while a tour stands, wide and on the rail",
           arguments: [CGFloat(1225), 740])
     @MainActor
     func insightsStepFindsItsRow(windowWidth: CGFloat) async throws {
         @MainActor final class Log { var frame: CGRect? }
         let log = Log()
-        let library = SampleLibrary.preview { library in library.controller.showMeetingsHome(folderID: nil) }
+        let library = SampleLibrary.preview { library in
+            library.controller.showMeetingsHome(folderID: nil)
+            library.controller.appState.activeFeatureTour = FeatureTourCatalog.latest
+            library.controller.appState.featureTourStepIndex = 0
+        }
         defer { try? FileManager.default.removeItem(at: library.support) }
         let size = NSSize(width: rem(windowWidth), height: rem(800))
         let onRail = DashboardWindowLayout.usesCompactSidebar(width: size.width)
@@ -414,6 +418,69 @@ struct FeatureTourTests {
         try await window.settle { isInColumn }
         #expect(library.controller.appState.selectedTab == .meetings)
         #expect(isInColumn, "Insights frame: \(String(describing: log.frame)), column: \(column)")
+    }
+
+    @Test("a tour collects its target when it starts and keeps it current across a resize")
+    @MainActor
+    func tourCollectsTargetOnStartAndResize() async throws {
+        @MainActor final class Log {
+            var frames: [FeatureTourTarget: CGRect] = [:]
+            var changed = 0
+        }
+        let log = Log()
+        let library = SampleLibrary.preview { $0.controller.showMeetingsHome(folderID: nil) }
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let state = library.controller.appState
+        let wideSize = NSSize(width: rem(1225), height: rem(800))
+        let window = OffscreenFocusWindow(NSHostingView(rootView:
+            DashboardRootView(appState: state, controller: library.controller)
+                .onPreferenceChange(FeatureTourTargetPreferenceKey.self) { frames in
+                    log.frames = frames
+                    log.changed += 1
+                }), size: wideSize)
+        defer { window.orderOut(nil) }
+        func pump(_ rounds: Int = 10) async throws {
+            for _ in 0..<rounds {
+                window.contentView?.needsLayout = true
+                window.layoutIfNeeded()
+                window.displayIfNeeded()
+                try await Task.sleep(for: .milliseconds(15))
+            }
+        }
+        try await pump(16)
+        #expect(log.frames[.meetingsSidebar] == nil, "an idle window collected tour target frames")
+        let changedBefore = log.changed
+        state.activeFeatureTour = FeatureTourCatalog.latest
+        state.featureTourStepIndex = try #require(
+            FeatureTourCatalog.latest.steps.firstIndex { $0.target == .meetingsSidebar })
+        var wideFrame: CGRect?
+        let wideColumn = CGRect(x: 0, y: 0, width: rem(196), height: wideSize.height)
+        try await window.settle {
+            if let frame = log.frames[.meetingsSidebar], frame.width > 0,
+               wideColumn.insetBy(dx: -1, dy: -1).contains(frame) {
+                wideFrame = frame
+                return true
+            }
+            return false
+        }
+        let firstFrame = try #require(wideFrame, "the started tour collected no sidebar target")
+        #expect(log.changed > changedBefore)
+        let narrowSize = NSSize(width: rem(740), height: rem(800))
+        window.setFrame(NSRect(origin: window.frame.origin, size: narrowSize), display: false)
+        let narrowColumn = CGRect(x: 0, y: 0, width: DashboardWindowLayout.inlineWidth(for: .rail),
+                                  height: narrowSize.height)
+        var narrowFrame: CGRect?
+        try await window.settle {
+            if let frame = log.frames[.meetingsSidebar], frame != firstFrame,
+               narrowColumn.insetBy(dx: -1, dy: -1).contains(frame) {
+                narrowFrame = frame
+                return true
+            }
+            return false
+        }
+        _ = try #require(narrowFrame, "the active tour did not receive the resized sidebar target")
+        state.activeFeatureTour = nil
+        try await pump()
     }
 
     @Test("settings targets follow their current settings sections")

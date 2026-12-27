@@ -1579,7 +1579,13 @@ struct TodayTimelineLayoutTests {
             contentsOf: root.appendingPathComponent(
                 "native/sources/native-app/design-system/molecules/pane-divider.swift"),
             encoding: .utf8)
-        #expect(source.contains(".onDisappear { if isFocused { onFocusChange?(false) } }"),
+        #expect(source.contains(".transcriberPersonGivenFocus(isFocused: isFocused, clearFocus: { isFocused = false }"),
+                "an edge takes its given focus from the shared gate")
+        let gate = try String(
+            contentsOf: root.appendingPathComponent(
+                "native/sources/native-app/design-system/atoms/person-given-focus.swift"),
+            encoding: .utf8)
+        #expect(gate.contains(".onDisappear { if isFocused { onFocusChange?(false) } }"),
                 "an edge that leaves while focused must hand the arrow keys back")
     }
 

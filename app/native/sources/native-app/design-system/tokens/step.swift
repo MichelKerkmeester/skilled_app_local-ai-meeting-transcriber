@@ -2,13 +2,22 @@
 // MODULE: Transcriber Step
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+//
+// Section Index:
+// 1. SPACE             2. CORNER            3. TEXT
+// 4. GLYPH             5. STROKE            6. OPACITY
+// 7. STROKE ROLES      8. LABEL AND WASH ROLES  9. PRINTED PAGE
+// ───────────────────────────────────────────────────────────────
+
 import SwiftUI
 
 /// Plain points with no meaning and no scaling. The theme scales a step once into a role,
 /// and a component metric reads a step as the plain length its caller scales. A step never
 /// reads the palette, and a length read from a step is never scaled twice.
 enum TranscriberStep {
-    // MARK: - 1. SPACE
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 1. SPACE - Plain lengths with no meaning and no scaling
+    // ═══════════════════════════════════════════════════════════
     static let space2: CGFloat = 2
     static let space3: CGFloat = 3
     static let space4: CGFloat = 4
@@ -24,7 +33,9 @@ enum TranscriberStep {
     static let space24: CGFloat = 24
     static let space32: CGFloat = 32
 
-    // MARK: - 2. CORNER
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 2. CORNER - Plain corner lengths before a role names them
+    // ═══════════════════════════════════════════════════════════
     static let corner1: CGFloat = 1
     static let corner2: CGFloat = 2
     static let corner4: CGFloat = 4
@@ -35,7 +46,9 @@ enum TranscriberStep {
     static let corner16: CGFloat = 16
     static let corner20: CGFloat = 20
 
-    // MARK: - 3. TEXT
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 3. TEXT - Plain text sizes before a role names them
+    // ═══════════════════════════════════════════════════════════
     static let text11: CGFloat = 11
     static let text12: CGFloat = 12
     static let text13: CGFloat = 13
@@ -47,7 +60,9 @@ enum TranscriberStep {
     static let text24: CGFloat = 24
     static let text32: CGFloat = 32
 
-    // MARK: - 4. GLYPH
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 4. GLYPH - Plain glyph sizes before a role names them
+    // ═══════════════════════════════════════════════════════════
     static let glyph10: CGFloat = 10
     static let glyph12: CGFloat = 12
     static let glyph14: CGFloat = 14
@@ -56,14 +71,18 @@ enum TranscriberStep {
     static let glyph20: CGFloat = 20
     static let glyph32: CGFloat = 32
 
-    // MARK: - 5. STROKE
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 5. STROKE - Plain stroke widths before a role names them
+    // ═══════════════════════════════════════════════════════════
     static let strokeHalf: CGFloat = 0.5
     static let strokeHairline: CGFloat = 1
     static let strokeMedium: CGFloat = 1.5
     static let strokeStrong: CGFloat = 2
     static let stroke3: CGFloat = 3
 
-    // MARK: - 6. OPACITY
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 6. OPACITY - Plain opacity steps before a role names them
+    // ═══════════════════════════════════════════════════════════
     static let opacityFaint: Double = 0.05
     static let opacitySubtle: Double = 0.10
     static let opacityLight: Double = 0.20
@@ -72,7 +91,9 @@ enum TranscriberStep {
     static let opacityHeavy: Double = 0.80
 }
 
-// MARK: - 7. STROKE ROLES
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 7. STROKE ROLES - Stroke roles in the metrics scale
+// ═══════════════════════════════════════════════════════════════
 extension TranscriberMetrics {
     /// A stroke of half a step above the hairline. It follows the zoom once.
     var strokeMedium: CGFloat { rem(TranscriberStep.strokeMedium) }
@@ -86,7 +107,9 @@ extension TranscriberMetrics {
     var strokeHairlineHalf: CGFloat { TranscriberStep.strokeHalf }
 }
 
-// MARK: - 8. LABEL AND WASH ROLES
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 8. LABEL AND WASH ROLES - Label and wash roles in the theme
+// ═══════════════════════════════════════════════════════════════
 extension TranscriberTheme {
     /// Raycast Ash for labels in a detail pane and a keyboard list. It stays lighter than the
     /// tertiary text step, so it keeps its contrast on a selected row.
@@ -104,7 +127,9 @@ extension TranscriberTheme {
     static let todayRowWash: Double = 0.03
 }
 
-// MARK: - 9. PRINTED PAGE
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 9. PRINTED PAGE - Exported page sizes
+// ═══════════════════════════════════════════════════════════════
 /// The lengths of the printed page. Paper keeps its own points at every zoom, so the exporter
 /// reads these lengths and never a screen step.
 enum ExportPageMetrics {

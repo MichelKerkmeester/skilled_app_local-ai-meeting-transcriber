@@ -218,6 +218,24 @@ struct PeopleTableTests {
         #expect(label.hasPrefix("Avery Quinn, name from Contacts, email avery@example.com, source Contacts, "))
         #expect(label.contains("meetings in the last 30 days, 3 meetings"))
     }
+
+    // Fails when a sortable heading takes keyboard focus with no ring of its own again, so
+    // Tab lands on a heading the reader cannot see.
+    @Test("a sortable heading shows the shared focus ring when it holds the keyboard")
+    func sortableHeadingShowsFocusRing() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/design-system/organisms/editable-table.swift")
+        let source = try String(contentsOf: url, encoding: .utf8)
+        let header = try #require(source.components(separatedBy: "struct TranscriberTableHeader").last?
+            .components(separatedBy: "// MARK: - 5. SORT CHIP").first)
+        #expect(header.contains("@FocusState"))
+        #expect(header.contains(".focused($focusedColumn, equals: column.key)"))
+        #expect(header.contains(".transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)"))
+        #expect(header.contains("placement: .inside"))
+    }
 }
 
 // MARK: - 2. STORE READ

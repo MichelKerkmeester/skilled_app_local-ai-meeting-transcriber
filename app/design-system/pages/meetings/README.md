@@ -106,7 +106,7 @@ The Meetings page browses the meeting library and opens one meeting.
 - `Shift-Command-C`: copies the summary or notes.
 - `Return` or double click: opens the selected meeting.
 - `Command-[` and `Command-]`: go back and forward in page history.
-- Arrow keys move the selection and letters select by title.
+- Arrow keys move the selection and letters select by title. Tab lands on a row or card, selects it and rings it.
 
 ### VoiceOver
 

@@ -244,6 +244,8 @@ GATE_TEST_FILTERS=(
   DictionaryApplyReportTests
   DictionaryExternalChangeTests
   FoldersCommandTests
+  SettingsCatalogTests
+  SettingsCommandTests
   DictionaryCLIReadTests
   DictionaryCLIWriteTests
   DictionaryCLIBinaryTests
@@ -416,6 +418,7 @@ GATE_TEST_FILTERS=(
   PersonDetailsDraftTests
   PersonDetailsViewTests
   PersonDetailsMergeWordsTests
+  PeopleDraftsTests
   PeopleFactsReadTests
   ActionBarHeaderTests
   PeopleStoreTests
@@ -534,6 +537,7 @@ GATE_TEST_FILTERS=(
   PinnedCleanupModelTests
   CohereTranscribeModelStoreTests
   CohereChunkScheduleTests
+  CohereTranscribeCancellationTests
 )
 
 # Fail closed on an empty filter.

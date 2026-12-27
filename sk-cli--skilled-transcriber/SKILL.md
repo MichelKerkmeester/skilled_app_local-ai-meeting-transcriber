@@ -2,7 +2,7 @@
 name: sk-cli-skilled-transcriber
 description: "Run Skilled Transcriber's meeting library: file meetings, write daily and weekly recaps, roll up action items, edit notes safely."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
-version: 0.1.17.0
+version: 0.1.17.1
 ---
 
 <!-- Keywords: Skilled Transcriber, meetings, meeting notes, transcript, recap, daily recap, weekly recap, action items, to-dos, decisions, file meetings, move meetings, folders, product strategy, daily, strategy person, meeting template, daily template, custom words, vocabulary, dictionary, transcriber-cli, re-transcribe, resummarize, re-summarize, regenerate summaries, batch resummarize, updated templates, recordings, biscotti import, transcription model, speaker names, improve transcript, reading copy, folder structure, export notes, meeting-notes, export tree -->
@@ -79,7 +79,7 @@ A recap is decision-first and short, with owners and the meeting each point came
 
 - Treat the live library as the source of truth. Read the folder tree before filing; the operator renames folders.
 - Apply the standing rules in `references/filing.md` in their order. Ask when a meeting sits on a rule's edge.
-- Folders and speakers may be written while the app is open with their command backups. `transcriber-cli meetings update-notes` may also run while the app is open after the original `formattedNotes` is saved and the operator has approved the edit. Every other write still waits for a closed app and a dated backup. Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move.
+- Folders, speakers and plain settings may be written while the app is open with their command backups. Plain settings go through `transcriber-cli settings` (§7A of `references/cli-capabilities.md`), which writes only with `--yes` on the operator's yes for that change and refuses secrets, paths, deletion, permission and download settings. `transcriber-cli meetings update-notes` may also run while the app is open after the original `formattedNotes` is saved and the operator has approved the edit. Every other write still waits for a closed app and a dated backup. Create, rename, move or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move.
 - Build recaps only from notes and transcripts. Say when a meeting has no notes.
 - Name a speaker only where the transcript ties the line to that person (`references/improving-meetings.md` §5), and save the summary before every `update-notes`.
 - Pass the exported dictionary from `sk-cli--skilled-transcriber/scripts/vocabulary.py export` to `transcribe --dictionary`, never `config.json`.

@@ -45,7 +45,7 @@ Each permission step can be skipped. A skipped step is not counted as done and i
 | `native/sources/native-app/onboarding-progress.swift` | Shared | line 18: OnboardingPermissionGate answers the per use case checks and line 72: resumeStep gates resuming past the shared view |
 | `native/sources/native-app/onboarding-view.swift` | Handler | line 28: OnboardingView draws the permission cards, requests access and polls the system state |
 | `native/sources/native-app/onboarding-setup-state.swift` | Shared | line 718: permissionRows builds the rows, status labels and waiting state for the chosen use case |
-| `native/sources/native-app/controller.swift` | Handler | line 7087: completeOnboarding persists the meeting start choice and prepares the window before a native prompt |
+| `native/sources/native-app/controller.swift` | Handler | line 7151: completeOnboarding persists the meeting start choice and prepares the window before a native prompt |
 
 ### Validation And Tests
 

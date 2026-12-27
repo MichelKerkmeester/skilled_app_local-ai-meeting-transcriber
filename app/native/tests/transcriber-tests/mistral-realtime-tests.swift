@@ -238,12 +238,22 @@ struct MistralRealtimeTests {
     }
 
     // MARK: SWITCHING DURING A MEETING
+    /// Microphone audio waits for the call beside it, so the call is heard first.
+    private func speak(_ producer: ContractProducer, beside system: ContractSystemAudio, from frame: Int64) throws {
+        system.onPCMSamples?([Int16](repeating: 1, count: 512))
+        for packet in 0..<10 {
+            try producer.emit(Array(repeating: 100, count: 512), at: frame + Int64(packet * 512))
+            producer.drainAcceptedAudio()
+        }
+    }
+
     private func meetingSession(config: AppConfig = AppConfig(), producer: ContractProducer = ContractProducer(useQueue: true),
-                                system: ContractSystemAudio = ContractSystemAudio()) -> MeetingSession {
+                                system: ContractSystemAudio = ContractSystemAudio(),
+                                coordinator: TranscriptionCoordinator = TranscriptionCoordinator()) -> MeetingSession {
         MeetingSession(title: "synthetic", calendarEventID: nil, backend: .parakeetEnglish,
             runtime: RuntimePaths(repoRoot: FileManager.default.temporaryDirectory, menuIcon: nil, appIcon: nil, bundlePath: nil),
             config: config, templateSnapshot: .init(id: "test", name: "test", kind: .custom, prompt: ""),
-            transcriptionCoordinator: TranscriptionCoordinator(),
+            transcriptionCoordinator: coordinator,
             meetingMicRecorder: RouteAwareMeetingMicRecorder(systemDefaultRecorder:
                 StreamingMeetingMicRecorderAdapter(recorder: producer, kind: .systemDefaultStreaming)),
             systemAudioCapture: system,
@@ -347,6 +357,107 @@ struct MistralRealtimeTests {
         #expect(await cut(live, in: session) == ["w8"])
     }
 
+    @Test("switching away from a hosted live model stops its socket at once and a failed load falls back")
+    func hostedSwitchStopsAtOnceAndFailedLoadFallsBack() async throws {
+        var config = AppConfig()
+        config.enableLiveStreamingPartials = false
+        config.enableScreenContext = false
+        let producer = ContractProducer(useQueue: true)
+        let system = ContractSystemAudio()
+        let session = meetingSession(config: config, producer: producer, system: system)
+        let transport = StubMistralSockets()
+        session.mistralTransport = transport
+        let fallbacks = OSAllocatedUnfairLock(initialState: [(MeetingLiveModel, MeetingLiveModel)]())
+        session.onLiveModelFallback = { failed, fallback, _ in
+            fallbacks.withLock { $0.append((failed, fallback)) }
+        }
+        try await session.testingStartCapture()
+        session.setLiveModel(.backend(.mistralRealtime), mistral: configuration)
+        #expect(await eventually { transport.sockets.count == 2 })
+        #expect(!transport.sockets.contains { $0.closed })
+
+        struct LoadFailure: Error {}
+        let started = AsyncStream<Void>.makeStream()
+        let release = AsyncStream<Void>.makeStream()
+        let fallbackMic = CountingPartialEngine()
+        let fallbackSystem = CountingPartialEngine()
+        session.testingLiveModelIsDownloaded = { $0 == .nemotron35 || $0 == .parakeetRealtimeEOU }
+        session.testingMakeLiveEngines = { backend, _ in
+            if backend == .nemotron35 {
+                started.continuation.yield(())
+                for await _ in release.stream { break }
+                throw LoadFailure()
+            }
+            if backend == .parakeetRealtimeEOU {
+                return (mic: fallbackMic, system: fallbackSystem)
+            }
+            throw LoadFailure()
+        }
+        var startedIterator = started.stream.makeAsyncIterator()
+        session.setLiveModel(.backend(.nemotron35), mistral: nil)
+        _ = await startedIterator.next()
+        // The old hosted engine is closed while the replacement is still loading.
+        #expect(await eventually { transport.sockets.allSatisfy(\.closed) })
+        let sentBefore = transport.sockets.map(\.sent.count)
+        try producer.emit(Array(repeating: 100, count: 512), at: 2_000)
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(transport.sockets.map(\.sent.count) == sentBefore)
+        #expect(transport.sockets.count == 2)
+
+        release.continuation.yield(())
+        release.continuation.finish()
+        #expect(await eventually { session.liveModel == .backend(.parakeetRealtimeEOU) })
+        #expect(await eventually { fallbacks.withLock { $0.count } == 1 })
+        #expect(fallbacks.withLock {
+            $0.first?.0 == .backend(.nemotron35) && $0.first?.1 == .backend(.parakeetRealtimeEOU)
+        })
+        try speak(producer, beside: system, from: 4_000)
+        #expect(await eventually { fallbackMic.processCalls > 0 })
+        session.stopStreamingPartials()
+        let urls = await session.testingFinishCapture()
+        for url in [urls.0, urls.1, urls.2, urls.3].compactMap({ $0 }) { try? FileManager.default.removeItem(at: url) }
+    }
+
+    @Test("the frozen live text of a waiting part is still there at Stop")
+    func stopKeepsFrozenPartialText() async throws {
+        var config = AppConfig()
+        config.enableLiveStreamingPartials = false
+        config.enableScreenContext = false
+        config.meetingSummaryBackend = MeetingSummaryBackendOption.customLLM.backend
+        config.customLLMURL = ""
+        config.customLLMModel = ""
+        config.meetingSummaryRetryCount = 0
+        config.writeMeetingSummaryAutomatically = false
+        let producer = ContractProducer(useQueue: true)
+        let system = ContractSystemAudio()
+        let coordinator = TranscriptionCoordinator()
+        let gate = StopChunkGate()
+        await coordinator.testingInstallASR(prepare: { _ in }, infer: { _, _ in
+            await gate.wait()
+            return .init(text: "", segments: [])
+        })
+        let session = meetingSession(config: config, producer: producer, system: system, coordinator: coordinator)
+        let engine = LiveTextInlineEngine(text: "frozen live words")
+        let partial = MeetingStreamingPartialSession(engine: engine, label: "You", backend: .parakeetRealtimeEOU)
+        await partial.connect()
+        try await session.testingStartCapture()
+        session.testingInstallMicPartial(partial)
+        try speak(producer, beside: system, from: 1_000)
+        #expect(await eventually { engine.processCalls > 0 })
+        session.testingPipelineBarrier()
+        session.testingRotateMicChunk()
+        #expect(session.testingPendingMicChunkCount == 1)
+        let result = try await session.stop(onRecordingReady: { _, _ in
+            await gate.release()
+            let deadline = ContinuousClock.now + .seconds(10)
+            while session.testingPendingMicChunkCount > 0, ContinuousClock.now < deadline {
+                try? await Task.sleep(for: .milliseconds(10))
+            }
+        })
+        #expect(result.rawTranscript.contains("frozen live words"))
+        #expect(await eventually { engine.shutdownCalls > 0 })
+    }
+
     @Test("switching the live model keeps the recording whole, and a drop falls back once")
     func switchDuringRecording() async throws {
         var config = AppConfig()
@@ -437,4 +548,55 @@ private actor SpokenPartialEngine: MeetingStreamingPartialEngine {
         if !words.isEmpty { handler?(words.removeFirst()) }
     }
     func shutdown() async {}
+}
+
+private final class CountingPartialEngine: MeetingStreamingPartialEngine, @unchecked Sendable {
+    private let calls = OSAllocatedUnfairLock(initialState: 0)
+    var processCalls: Int { calls.withLock { $0 } }
+    func setPartialHandler(_ handler: @escaping @Sendable (String) -> Void) async {}
+    func process(samples: [Float]) async throws { calls.withLock { $0 += 1 } }
+    func shutdown() async {}
+}
+
+private final class LiveTextInlineEngine: MeetingStreamingPartialEngine, @unchecked Sendable {
+    private struct State {
+        var handler: (@Sendable (String) -> Void)?
+        var processCalls = 0
+        var shutdownCalls = 0
+    }
+    private let text: String
+    private let state = OSAllocatedUnfairLock(initialState: State())
+
+    init(text: String) { self.text = text }
+
+    var processCalls: Int { state.withLock { $0.processCalls } }
+    var shutdownCalls: Int { state.withLock { $0.shutdownCalls } }
+
+    func setPartialHandler(_ handler: @escaping @Sendable (String) -> Void) async {
+        state.withLock { $0.handler = handler }
+    }
+
+    func process(samples: [Float]) async throws {
+        let handler = state.withLock { $0.handler }
+        handler?(text)
+        state.withLock { $0.processCalls += 1 }
+    }
+
+    func shutdown() async { state.withLock { $0.shutdownCalls += 1 } }
+}
+
+private actor StopChunkGate {
+    private var released = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    func wait() async {
+        if released { return }
+        await withCheckedContinuation { waiters.append($0) }
+    }
+
+    func release() {
+        released = true
+        for waiter in waiters { waiter.resume() }
+        waiters.removeAll()
+    }
 }

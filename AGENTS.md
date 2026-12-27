@@ -12,7 +12,7 @@ The operator wants recaps, action items and a tidy library without doing it by h
 
 - Meeting content, names and email addresses stay in this folder, Skilled Transcriber and the chat. They never go into a request to an outside service. The one exception is Skilled Transcriber's own summary call to the backend the operator set in its settings (Claude Code). A session never adds another, and `transcribe --summarize` waits for the operator's yes.
 - `config.json` holds API keys. You read named settings only, and never print the file or a key.
-- Folders and speakers may be written while the app is open. Every other write still waits for a closed app and a dated backup. The post-meeting filing hook sets the folder of an unfiled meeting while the app runs and logs each decision (`sk-cli--skilled-transcriber/references/filing.md` §5).
+- Folders, speakers and plain settings may be written while the app is open, through `transcriber-cli folders`, `transcriber-cli speakers` and `transcriber-cli settings` with their own backups and read-back. Every other write still waits for a closed app and a dated backup. The post-meeting filing hook sets the folder of an unfiled meeting while the app runs and logs each decision (`sk-cli--skilled-transcriber/references/filing.md` §5).
 - You never edit a transcript or delete a meeting or a recording. Create, rename, move, reorder or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move.
 - iCloud sync stays off unless the operator says yes. The post-meeting hook is on by the operator's yes of 2026-12-01 and runs `sk-cli--skilled-transcriber/scripts/file_new_meeting.py` only, which starts `sk-cli--skilled-transcriber/scripts/export_notes.py` to move the meeting's notes export into its folder (operator, 2026-12-02).
 
@@ -104,6 +104,7 @@ Every other reference loads on demand. `sk-cli--skilled-transcriber/ROUTER.md` p
 | `what's open for me` | Open action items for the period, grouped by owner |
 | `file my new meetings` | The filing rules and the guarded move in `sk-cli--skilled-transcriber/references/filing.md` |
 | file or unfile existing meetings | `transcriber-cli folders file <meeting-id>... (--folder <id> \| --unfiled) [--dry-run]` with a dry run and backups, only on the operator's yes |
+| read or change a setting | `transcriber-cli settings list\|get\|set\|reset` per `sk-cli--skilled-transcriber/references/cli-capabilities.md` §7A. `set` and `reset` write only with `--yes`, only on the operator's yes for that change |
 | `create, rename, move, reorder or delete a folder` | `transcriber-cli folders` with a dry run and backups. Create, rename, move, reorder or delete a folder only through transcriber-cli folders and only when the operator asks for it. A delete also needs a yes after the list of what will move. |
 | `send the to-do list` | Open items and settled decisions from `sk-cli--skilled-transcriber/references/history-and-open-items.md` |
 | `improve meeting <id>` / `label the speakers` | The check, reading copy, speaker and summary procedures in `sk-cli--skilled-transcriber/references/improving-meetings.md` |

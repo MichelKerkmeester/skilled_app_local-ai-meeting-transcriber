@@ -35,6 +35,12 @@ struct GranolaImportTests {
         #expect(GranolaImportFooter.resolve(recordCount: 3, hasReport: false, isBusy: false)
             .trailing.last?.title == copy.importRecords(3))
 
+        let finished = GranolaImportFooter.resolve(recordCount: 1, hasReport: true, isBusy: false)
+        #expect(finished.trailing.count == 1)
+        #expect(finished.trailing.first?.action == .done)
+        #expect(finished.trailing.first?.key == .returnKey)
+        #expect(finished.trailing.first { $0.key == .escape } == nil)
+
         #expect(GranolaImportFooter.resolve(recordCount: 128, hasReport: false, isBusy: true).leading == nil)
         #expect(copy.subtitle(recordCount: 12, hasReport: false)
             == "12 \(copy.meetingsWord) \(copy.foundPrompt)")

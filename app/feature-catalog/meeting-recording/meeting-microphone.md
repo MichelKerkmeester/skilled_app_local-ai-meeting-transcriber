@@ -27,6 +27,8 @@ With "Automatic" the recorder follows the system default input through `Streamin
 
 When the system default input moves during a live recording, the recorder prepares a replacement graph and promotes it after the new graph starts and produces audio. A replacement that produces no audio within the `handoffTimeout` of 5 seconds fails with "The selected microphone did not produce audio." and the current route keeps recording.
 
+On Stop the capture lifecycle freezes a native drain range before it invalidates the recorder. The automatic recorder keeps tap admission open while that frozen range exists, so the last native buffer captured inside it reaches the recorded file and a buffer outside it is refused. Native teardown closes admission once the engine stops. A route handoff and a reused recorder keep their existing admission rules.
+
 ---
 
 ## 3. SOURCE FILES
@@ -37,7 +39,7 @@ When the system default input moves during a live recording, the recorder prepar
 |---|---|---|
 | `native/sources/native-app/meeting-mic-recording.swift` | Shared | line 50: MeetingMicRecording declares the recorder contract the session uses |
 | `native/sources/native-app/meeting-mic-recording.swift` | Shared | line 209: RouteAwareMeetingMicRecorder builds the graph for the chosen input and swaps it on route changes |
-| `native/sources/native-app/controller.swift` | Handler | line 11023: installMeetingCapture creates the recorder and assigns the meeting input route |
+| `native/sources/native-app/controller.swift` | Handler | line 11153: installMeetingCapture creates the recorder and assigns the meeting input route |
 | `native/sources/native-app/settings-view.swift` | Handler | Renders the "Microphone" row in the "During a meeting" section of the Meetings settings pane with its "Automatic" choice |
 
 ### Validation And Tests

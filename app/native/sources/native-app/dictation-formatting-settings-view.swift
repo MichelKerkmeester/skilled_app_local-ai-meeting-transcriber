@@ -278,25 +278,28 @@ struct DictationFormattingTemplateSheet: View {
     @FocusState private var nameFocused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-            Text(DictationsCopy.Formatting.sheetTitle).font(TranscriberTheme.font(.title2))
-            Text(DictationsCopy.Formatting.sheetDetail)
-                .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary)
-            TextField("", text: $name)
-                .textFieldStyle(.plain)
-                .focused($nameFocused)
-                .transcriberField(DictationsCopy.Formatting.templateName, value: name, isFocused: nameFocused)
-            Text(rule.formatting.apply(to: DictationFormattingTemplate.previewText))
-                .font(TranscriberTheme.font(.callout))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(TranscriberTheme.spacing12)
-                .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-            if let errorMessage {
-                SettingsNote(errorMessage, tone: .error)
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
+                Text(DictationsCopy.Formatting.sheetTitle).font(TranscriberTheme.font(.title2))
+                Text(DictationsCopy.Formatting.sheetDetail)
+                    .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary)
+                TextField("", text: $name)
+                    .textFieldStyle(.plain)
+                    .focused($nameFocused)
+                    .transcriberField(DictationsCopy.Formatting.templateName, value: name, isFocused: nameFocused)
+                Text(rule.formatting.apply(to: DictationFormattingTemplate.previewText))
+                    .font(TranscriberTheme.font(.callout))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(TranscriberTheme.spacing12)
+                    .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+                if let errorMessage {
+                    SettingsNote(errorMessage, tone: .error)
+                }
             }
-            HStack {
-                Spacer()
-                Button { dismiss() } label: { TranscriberButtonLabel(DictationsCopy.cancel) }
+            .padding(TranscriberTheme.spacing24)
+            TranscriberSheetFooter(height: 50, horizontalPadding: TranscriberTheme.spacing24) {
+                Spacer(minLength: 0)
+                Button { dismiss() } label: { TranscriberSheetActionLabel(DictationsCopy.cancel) }
                     .buttonStyle(.transcriber(.quiet, size: .regular))
                     .keyboardShortcut(.cancelAction)
                 Button {
@@ -304,13 +307,12 @@ struct DictationFormattingTemplateSheet: View {
                         try controller.saveDictationFormattingTemplate(name: name, from: rule)
                         dismiss()
                     } catch { errorMessage = error.localizedDescription }
-                } label: { TranscriberButtonLabel(DictationsCopy.Formatting.saveTemplate) }
-                .buttonStyle(.transcriber(.primary, size: .regular))
-                .keyboardShortcut(.defaultAction)
-                .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                } label: { TranscriberSheetActionLabel(DictationsCopy.Formatting.saveTemplate) }
+                    .buttonStyle(.transcriber(.primary, size: .regular))
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }
-        .padding(TranscriberTheme.spacing24)
         .frame(width: DictationFormattingMetrics.templateSheetWidth)
         .background(TranscriberTheme.backgroundBase)
     }

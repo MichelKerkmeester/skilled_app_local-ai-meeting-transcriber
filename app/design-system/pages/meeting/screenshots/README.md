@@ -231,6 +231,12 @@ Every picture of the [Meeting](../README.md) page, drawn from invented data.
 
 `05p-meeting-transcript-speaker-picker.png`
 
+## Notes empty
+
+![notes empty](05s-notes-empty.png)
+
+`05s-notes-empty.png`
+
 ## Meeting player
 
 ![meeting player](06-meeting-player.png)

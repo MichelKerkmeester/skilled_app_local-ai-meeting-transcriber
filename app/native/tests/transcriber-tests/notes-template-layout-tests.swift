@@ -83,6 +83,35 @@ struct NotesTemplateLayoutTests {
         }
     }
 
+    /// Guards against fixed layout words carrying the same ink as the placeholder chips beside
+    /// them, so what is written and what the app fills cannot be told apart.
+    @Test("Fixed layout words take the secondary ink and chips keep theirs")
+    func fixedLayoutWordsTakeTheSecondaryInk() throws {
+        let layout = "# Fixed heading {{title}}\n\nFixed words {{summary}} and {{owner}} stay.\n"
+        let session = Self.layoutSession(layout)
+        let storage = try #require(session.controller.textView.textStorage)
+        func ink(_ word: String) throws -> NSColor {
+            let range = try #require((storage.string as NSString).range(of: word) as NSRange?)
+            return try #require(storage.attribute(.foregroundColor, at: range.location, effectiveRange: nil) as? NSColor)
+        }
+        #expect(try ink("Fixed heading") == NSColor(TranscriberTheme.textSecondary))
+        #expect(try ink("Fixed words") == NSColor(TranscriberTheme.textSecondary))
+        #expect(try ink("stay") == NSColor(TranscriberTheme.textSecondary))
+        #expect(try ink("{{owner}}") == NSColor(TranscriberTheme.destructiveText))
+        // The known chip hides its token characters under the chip face.
+        let chipRange = try #require((storage.string as NSString).range(of: "{{summary}}") as NSRange?)
+        let hidden = try #require(storage.attribute(.foregroundColor, at: chipRange.location,
+                                                    effectiveRange: nil) as? NSColor)
+        #expect(hidden.usingColorSpace(.sRGB)?.alphaComponent == 0)
+        // A plain note keeps the reading ink for its running words.
+        let plain = NotesBlockEditorSession(markdown: "Plain words here.\n", width: 640)
+        let plainStorage = try #require(plain.controller.textView.textStorage)
+        let plainRange = (plainStorage.string as NSString).range(of: "Plain words")
+        #expect(try #require(plainStorage.attribute(.foregroundColor, at: plainRange.location,
+                                                    effectiveRange: nil) as? NSColor)
+            == NSColor(TranscriberTheme.textReading))
+    }
+
     @Test("A text the editor would rewrite is not opened as a document")
     func unreadableTextStaysText() {
         #expect(!TemplateLayoutText.canEditAsDocument("Old line\rendings\r"))

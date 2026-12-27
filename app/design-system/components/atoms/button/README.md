@@ -110,6 +110,7 @@ The one filled, tinted, bordered or quiet action control of the app.
 
 - Native `Button` semantics: Space and Return activate and shortcuts keep working.
 - The system draws no focus. The style owns the 2 point ring after keyboard navigation, and a mouse click leaves none.
+- With `suppressesFocusRing`, no ring draws in any state, including a gallery's forced focus. A surrounding group draws the one ring.
 
 ### VoiceOver
 
@@ -261,7 +262,7 @@ The one filled, tinted, bordered or quiet action control of the app.
 - [Model uses](../../molecules/model-uses/README.md), through .transcriber(...)
 - [Notch instruction](../../organisms/notch-instruction/README.md), through .transcriber(...)
 - [Notes toolbar](../../organisms/notes-toolbar/README.md), through .transcriber(...)
-- [Notice](../../molecules/notice/README.md), through .transcriber(...)
+- [Notice](../../molecules/notice/README.md)
 - [Page actions](../../molecules/page-actions/README.md), through .transcriber(...)
 - [Page bar](../../molecules/page-bar/README.md), through .transcriber(...)
 - [Pane header](../../molecules/pane-header/README.md), through .transcriber(...)

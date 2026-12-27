@@ -491,6 +491,7 @@ struct SidebarShortcutTests {
         #expect(SidebarOverlayFocus.target(selectedTab: .meetings, selectedFolderID: nil, folders: folders) == .tab(.meetings))
         #expect(SidebarOverlayFocus.target(selectedTab: .insights, selectedFolderID: 2, folders: folders) == .tab(.insights))
         #expect(SidebarOverlayFocus.target(selectedTab: .settings, selectedFolderID: nil, folders: []) == .tab(.settings))
+        #expect(SidebarOverlayFocus.target(selectedTab: .terminal, selectedFolderID: nil, folders: []) == .tab(.terminal))
         #expect(SidebarOverlayFocus.target(selectedTab: .about, selectedFolderID: nil, folders: []) == nil)
     }
 
@@ -638,6 +639,8 @@ struct SidebarTreeAndRailTests {
         #expect(row(.meetings, 2, treeless) == .tab(.meetings))
         #expect(row(.meetings, nil, open) == .tab(.meetings))
         #expect(row(.insights, 2, open) == .tab(.insights))
+        #expect(row(.terminal, nil, [.top, .tab(.meetings), .terminal]) == .terminal)
+        #expect(row(.terminal, nil, open) == nil)
         #expect(row(.settings, nil, open) == nil)
     }
 
@@ -681,14 +684,19 @@ struct SidebarTreeAndRailTests {
         #expect(try standsInList(changed))
     }
 
-    @Test("The rail draws the groups of the full sidebar in order, with Chat after them and Settings pinned")
+    @Test("The rail draws the groups of the full sidebar in order, with Chat and Terminal after them and Settings pinned")
     func railFollowsTheSidebarGroups() {
         let saved = "dictionary,meetings,dictations"
         let tabs = SidebarRailLogic.scrollingTabs(from: saved)
-        #expect(tabs == SidebarOrder.sections(from: saved).flatMap(\.tabs) + [.meetingChat])
+        #expect(tabs == SidebarOrder.sections(from: saved).flatMap(\.tabs) + [.meetingChat, .terminal])
         #expect(tabs.first == .dictionary)
         #expect(!tabs.contains(.settings))
+        #expect(!SidebarOrder.defaults.contains(.terminal))
+        #expect(!SidebarOrder.numberedDisplayOrder(from: saved).contains(.terminal))
+        #expect(SidebarShortcuts.shortcut(for: .terminal, in: saved) == nil)
         #expect(SidebarRailLogic.scrollTarget(selected: .meetingChat, in: tabs) == .meetingChat)
+        #expect(SidebarRailLogic.scrollTarget(selected: .terminal, in: tabs) == .terminal)
+        #expect(SidebarRailLogic.scrollTarget(selected: .terminal, in: SidebarRailLogic.scrollingTabs(from: "")) == .terminal)
     }
 
     @Test("Meetings has the one speaking person glyph the full sidebar draws")
@@ -1007,6 +1015,28 @@ struct SidebarTreeAndRailTests {
         #expect(abs(meetings.midX - settings.midX) < 1)
         // A machine without a mouse shows no bar either way, so the rule itself is read too.
         #expect(try sourceOfSidebar().contains(".scrollIndicators(.never)\n                .onAppear { scrollRail(proxy) }"))
+    }
+
+    @Test("The compact rail scrolls the selected Terminal row into view")
+    @MainActor
+    func railScrollsToTerminal() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("sidebar-rail-terminal-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+        try store.migrateIfNeeded()
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store, configStore: makeTestConfigStore(supportDirectory: directory))
+        controller.appState.selectedTab = .terminal
+        let probe = RenderedViewProbe(SidebarView(appState: controller.appState, controller: controller, isCollapsed: true),
+                                      width: 68, height: 420)
+        defer { probe.close() }
+        await probe.settle(20, milliseconds: 25)
+        let scroll = try #require(probe.scrollViews.first)
+        let terminal = try #require(probe.node(label: DashboardTab.terminal.sidebarLabel))
+        let viewport = scroll.convert(scroll.bounds, to: nil)
+        #expect(viewport.contains(CGPoint(x: terminal.frame.midX, y: terminal.frame.midY)),
+                "Terminal frame: \(terminal.frame), viewport: \(viewport)")
     }
 
     /// Fails when the list centres a row that is too wide for it, as a deeply nested folder can be:

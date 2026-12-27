@@ -138,6 +138,18 @@ enum FloatingStateShots {
                     line { $0.notice = "Dictation wasn't pasted. Find it in Dictations." }
                 }
             },
+            recorderShot("recorder-warning", "Lost sound of the meeting as one amber line where the sound was, on the line and in the card. The full words stand in its tooltip") {
+                VStack(spacing: 16) {
+                    line { model in
+                        model.notice = MeetingCaptureNotice.callAudioLost.shortMessage
+                        model.noticeDetail = MeetingCaptureNotice.callAudioLost.message
+                    }
+                    card { model in
+                        model.notice = MeetingMicHealthState.micAllZeroWhileSystemActive.shortMessage
+                        model.noticeDetail = MeetingMicHealthState.micAllZeroWhileSystemActive.userMessage
+                    }
+                }
+            },
             recorderShot("recorder-starting", "A meeting that starts: the line says so, without moving bars and with Pause and Stop off") {
                 line { $0.isStarting = true }
             },
@@ -326,6 +338,11 @@ enum FloatingStateShots {
                        title: "Paused", elapsed: 252, paused: true)
             }
             row("notice") { island(bar.recordingIsland(in: screen, notice: notice, status: "Meeting recording"), title: notice, elapsed: 252, notice: true) }
+            row("warning, housing") {
+                let lost = MeetingCaptureNotice.callAudioLost.shortMessage
+                return island(housing.recordingIsland(in: screen, notice: lost, status: "Meeting recording"),
+                              title: lost, elapsed: 252, notice: true)
+            }
         }
     }
 

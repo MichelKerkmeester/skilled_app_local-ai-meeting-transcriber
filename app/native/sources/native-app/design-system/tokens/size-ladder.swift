@@ -2,12 +2,20 @@
 // MODULE: Transcriber Size Ladder
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+//
+// Section Index:
+// 1. ROW HEIGHTS       2. AVATAR SIZES
+// ───────────────────────────────────────────────────────────────
+
 // The closed ladder of the sizes that have a role, so one kind of element has one size on every
 // page. Values are in unzoomed points. A caller scales them once, through `rem(_:)` or its
 // `TranscriberMetrics`. Control heights are `TranscriberControlSize`, glyph sizes the `glyph`
 // roles of the theme, type the text roles, and gaps and corners the `spacing` and `corner` roles.
 import SwiftUI
 
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 1. ROW HEIGHTS - Row height for the rows a list draws
+// ═══════════════════════════════════════════════════════════════
 /// The height of one row of a list, by what the row holds. The rows of settings, notes, the
 /// Places column and onboarding keep heights of their own, which their surfaces name.
 enum TranscriberRowHeight: CaseIterable {
@@ -30,6 +38,9 @@ enum TranscriberRowHeight: CaseIterable {
     }
 }
 
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 2. AVATAR SIZES - Avatar sizes for chips, rows, faces and cards
+// ═══════════════════════════════════════════════════════════════
 /// The side of a person's face, by where it stands.
 enum TranscriberAvatarSize: CaseIterable {
     /// Inside a chip.
@@ -53,7 +64,7 @@ enum TranscriberAvatarSize: CaseIterable {
     var initialsSize: CGFloat {
         switch self {
         case .chip: return 8
-        case .row, .face: return 9
+        case .row, .face: return 11
         case .card: return 12
         }
     }

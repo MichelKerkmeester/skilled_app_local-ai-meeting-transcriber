@@ -471,8 +471,8 @@ struct FloatingMeetingTranscriptPanelView: View {
                     .padding(.horizontal, TranscriberTheme.fixed.spacing6)
             }
             .buttonStyle(.transcriber(.quiet, size: .compact))
-            // The words stay on the panel's left line while the hover plate has room around them.
-            .padding(.leading, -TranscriberTheme.fixed.spacing6)
+            // The words start on the panel's capture line, with the hover plate's room around them.
+            .padding(.leading, TranscriberTheme.fixed.spacing2)
             .help("Open meeting notes")
             Spacer(minLength: 0)
             status
@@ -528,7 +528,8 @@ struct FloatingMeetingTranscriptPanelView: View {
                 HStack(spacing: TranscriberTheme.fixed.spacing6) {
                     if capture.notice == nil {
                         Circle()
-                            .fill(capture.isSwitching || model.isPaused ? TranscriberTheme.textTertiary : TranscriberTheme.success)
+                            .fill(capture.isSwitching ? TranscriberTheme.textTertiary
+                                : TranscriberRecordingBarLogic.stateInk(isPaused: model.isPaused))
                             .frame(width: TranscriberTheme.fixed.rem(FloatingMeetingTranscriptLayout.captureDotSide),
                                    height: TranscriberTheme.fixed.rem(FloatingMeetingTranscriptLayout.captureDotSide))
                             .accessibilityHidden(true)
@@ -583,6 +584,18 @@ struct FloatingMeetingTranscriptPanelView: View {
             )
         }
         .defaultScrollAnchor(.bottom)
+        // A bubble that scrolls to the top rests whole under the fade instead of sliced by the model row.
+        .overlay(alignment: .top) {
+            LinearGradient(colors: [topFadeColor, Color.clear], startPoint: .top, endPoint: .bottom)
+                .frame(height: TranscriberTheme.fixed.spacing24)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// The panel's own background at the top of the transcript, which the fade blends into.
+    private var topFadeColor: Color {
+        usesNotchBackground ? TranscriberTheme.hardwareBlack : TranscriberTheme.backgroundRaised
     }
 
     private func copyTranscript() {
@@ -598,13 +611,13 @@ struct FloatingMeetingTranscriptPanelView: View {
         return HStack(spacing: TranscriberTheme.fixed.spacing4) {
             if model.captureMode.mode == nil {
                 Circle()
-                    .fill(model.isPaused ? TranscriberTheme.textTertiary : TranscriberTheme.success)
+                    .fill(TranscriberRecordingBarLogic.stateInk(isPaused: model.isPaused))
                     .frame(width: TranscriberTheme.fixed.spacing6, height: TranscriberTheme.fixed.spacing6)
             }
             if showsWord {
                 Text(word)
                     .font(TranscriberTheme.fixed.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(model.isPaused ? TranscriberTheme.warningText : TranscriberTheme.textSecondary)
                     .lineLimit(1)
             }
             if let notice = model.captureMode.notice {

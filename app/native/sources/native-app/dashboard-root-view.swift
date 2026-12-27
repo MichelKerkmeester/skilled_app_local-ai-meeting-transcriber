@@ -437,6 +437,8 @@ extension DashboardTab {
 extension PerformanceCounters.Name {
     /// The dashboard root body ran, describing the window again.
     static let dashboardBodyRuns = PerformanceCounters.Name(rawValue: "dashboardBodyRuns")
+    /// The dashboard root stored new feature-tour target frames.
+    static let featureTourFrameWrites = PerformanceCounters.Name(rawValue: "featureTourFrameWrites")
 }
 
 // MARK: - 7. DASHBOARD ROOT VIEW
@@ -471,6 +473,11 @@ struct DashboardRootView: View {
         self.controller = controller
         _sidebarPresentation = State(initialValue: sidebarPresentation)
         _meetingsChrome = State(initialValue: meetingsChrome)
+    }
+
+    /// Target frames are only needed while a tour or its invitation can show a spotlight.
+    private var collectsFeatureTourTargets: Bool {
+        appState.activeFeatureTour != nil || appState.pendingFeatureTourInvitation != nil
     }
 
     var sidebarView: SidebarView {
@@ -564,16 +571,22 @@ struct DashboardRootView: View {
         .tint(TranscriberTheme.accent)
         // The pages' Command-K panels read the window's sidebar model from here.
         .environment(sidebarPresentation)
+        .environment(\.featureTourCollectsTargets, collectsFeatureTourTargets)
         .frame(
             minWidth: DashboardWindowLayout.minimumContentWidth,
             minHeight: DashboardWindowLayout.minimumContentHeight
         )
         .onPreferenceChange(FeatureTourTargetPreferenceKey.self) { frames in
-            guard FeatureTourFrameTracking.hasMeaningfulChange(
-                from: featureTourTargetFrames,
-                to: frames
-            ) else { return }
+            guard collectsFeatureTourTargets,
+                  FeatureTourFrameTracking.hasMeaningfulChange(
+                    from: featureTourTargetFrames,
+                    to: frames
+                  ) else { return }
+            PerformanceCounters.count(.featureTourFrameWrites)
             featureTourTargetFrames = frames
+        }
+        .onChange(of: collectsFeatureTourTargets) { _, collects in
+            if !collects, !featureTourTargetFrames.isEmpty { featureTourTargetFrames = [:] }
         }
         .onPreferenceChange(WindowContentSizePreferenceKey.self) { size in
             guard presentingContentSize.size != size else { return }

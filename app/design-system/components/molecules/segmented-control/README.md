@@ -83,7 +83,7 @@ A row of mutually exclusive choices, such as view modes or a meeting start choic
 | Rest | The chosen segment takes its kind |
 | Hover | The shared button hover feedback shows on the pointer's segment |
 | Pressed | The shared button pressed feedback shows |
-| Focused | The shared focus ring shows only when keyboard navigation reaches a segment, never after a click |
+| Focused | One ring around the whole track while a segment shows focus, and none on the segments. Keyboard navigation only, never after a click |
 | Selected | Takes its kind. Adds the outline for `tinted`, an unset option or a disabled control |
 | Disabled | Text turns `textTertiary`. The chosen segment keeps its outline and draws no plate |
 

@@ -518,6 +518,60 @@ struct MeetingNotesPageTests {
         #expect(try restorable() == nil)
     }
 
+    /// A summary that answers after its transcript was edited keeps the newer transcript and notes.
+    @Test("A summary made from an older transcript never replaces newer notes")
+    func staleSummaryKeepsNewerText() async throws {
+        let library = try makeLibrary()
+        defer { library.tearDown() }
+        let controller = library.controller
+        let executable = library.directory.appendingPathComponent("claude")
+        let started = library.directory.appendingPathComponent("started")
+        let release = library.directory.appendingPathComponent("release")
+        try """
+        #!/bin/sh
+        cat > /dev/null
+        touch '\(started.path)'
+        while [ ! -e '\(release.path)' ]; do sleep 0.05; done
+        printf '%s' '{"type":"result","is_error":false,"result":"New summary"}'
+        """.write(to: executable, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: executable.path)
+        controller.updateConfig {
+            $0.meetingSummaryBackend = MeetingSummaryBackendOption.claudeCode.backend
+            $0.claudeCodeExecutablePath = executable.path
+            $0.meetingSummaryRetryCount = 0
+        }
+        let firstTranscript = "[00:00:01] Speaker 1: first line"
+        let secondTranscript = "[00:00:01] Speaker 1: corrected line"
+        let firstNotes = "First notes"
+        let secondNotes = "Corrected notes"
+        let id = try library.store.insertMeeting(
+            title: "Synthetic meeting", calendarEventID: nil, startTime: Date(), endTime: Date().addingTimeInterval(60),
+            rawTranscript: firstTranscript, formattedNotes: firstNotes, micAudioPath: nil, systemAudioPath: nil
+        )
+        library.controller.syncAppState()
+        let meeting = try #require(controller.meeting(id: id))
+        let task = Task {
+            await withCheckedContinuation { continuation in
+                controller.resummarize(meeting: meeting) { continuation.resume(returning: $0) }
+            }
+        }
+        #expect(await eventually { FileManager.default.fileExists(atPath: started.path) })
+        try library.store.updateMeetingTranscript(id: id, rawTranscript: secondTranscript)
+        try library.store.updateMeetingNotes(id: id, formattedNotes: secondNotes)
+        try Data().write(to: release)
+        let outcome = await task.value
+        guard case .failure(let error) = outcome else {
+            Issue.record("Expected the stale summary to be refused")
+            return
+        }
+        #expect(error is MeetingSummaryPersistenceError)
+        #expect(error.localizedDescription == MeetingSummaryPersistenceError.transcriptChanged.localizedDescription)
+        let stored = try #require(try library.store.meeting(id: id))
+        #expect(stored.rawTranscript == secondTranscript)
+        #expect(stored.formattedNotes == secondNotes)
+        #expect(stored.title == "Synthetic meeting")
+    }
+
     /// Each new summary once wrote over the single copy, also when it replaced a summary nobody touched.
     @Test("Restore brings back edited notes after two summaries in a row")
     func twoSummariesKeepTheEdit() async throws {

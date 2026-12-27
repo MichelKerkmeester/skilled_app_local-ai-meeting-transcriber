@@ -44,7 +44,7 @@ Command-K opens the Actions panel. It holds the word actions and the page action
 
 Arrows move the chosen row. Return opens the edit in the pane. Shift-Command-N adds a word. Command-K opens Actions. Escape leaves an edit before it clears the search. Tab reaches the chips, the pane and its forms. VoiceOver reads a row as its word, its category, its heard forms and its corrections. With Reduce Motion the pane appears without motion.
 
-The page follows the window width. Row height is two lines. Column widths come from measured cells. Heard as leaves the table first. Category leaves next. Corrections stays last. When less than 400 points stand beside the pane, the pane covers the list. The page holds from the smallest window to 1920 points wide. It holds at 100, 150 and 200 percent.
+The page follows the window width. Row height is two lines. Column widths come from measured cells. Heard as leaves the table first. Category leaves next. Corrections stays last. When less than 400 points stand beside the pane, the pane covers the list. A list the window cuts ends on a whole row over "More below". The page holds from the smallest window to 1920 points wide. It holds at 100, 150 and 200 percent.
 
 ---
 
@@ -65,9 +65,9 @@ The page follows the window width. Row height is two lines. Column widths come f
 | `native/sources/transcriber-core/dictionary-sentences.swift` | Shared | line 119: dictionarySentences reads the sentences of one word from the stored transcripts |
 | `native/sources/transcriber-core/custom-word-matcher.swift` | Shared | line 17: CustomWord carries its optional category |
 | `native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | line 16: CustomWordDictionaryCodec keeps the category in import and export |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 140: migrateIfNeeded runs the migration of the correction table in its chain |
-| `native/sources/native-app/controller.swift` | Handler | line 8783: DictionaryCorrectionWriter records the corrections of saved meetings and dictations |
-| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1050: DictionaryView takes the `dictionary` destination |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 146: migrateIfNeeded runs the migration of the correction table in its chain |
+| `native/sources/native-app/controller.swift` | Handler | line 8854: DictionaryCorrectionWriter records the corrections of saved meetings and dictations |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1063: DictionaryView takes the `dictionary` destination |
 | `native/sources/native-app/sidebar-order.swift` | Shared | line 783: Dictionary names the destination and gives it a sidebar icon |
 
 ### Validation And Tests

@@ -179,6 +179,19 @@ class ComponentLinksTests(unittest.TestCase):
         self.assertEqual(component_links.older_pictures(self.root),
                          ["app/design-system/components/atoms/badge/badges.png drawn 2026-01-01, code changed 2026-01-05"])
 
+    def test_the_export_folder_links_every_token_file(self) -> None:
+        sources = self.root / component_links.SWIFT_ROOT / "design-system/tokens"
+        sources.mkdir(parents=True, exist_ok=True)
+        (sources / "gap.swift").write_text("enum Gap {}")
+        entry = component_links.TOKENS / "gap.swift"
+        self.assertTrue(any(str(entry) in problem for problem in component_links.link_problems(self.root)))
+        component_links.apply_links(self.root)
+        self.assertTrue(component_links.points_at(self.root, entry, component_links.SWIFT_ROOT / "design-system/tokens/gap.swift"))
+        (sources / "gap.swift").unlink()
+        self.assertIn(f"unexpected {entry}", component_links.link_problems(self.root))
+        component_links.apply_links(self.root)
+        self.assertFalse((self.root / entry).is_symlink())
+
     def test_a_pattern_without_a_file_is_named(self) -> None:
         self.add_page("people", [], [])
         (self.root / component_links.PAGE_MANIFEST).write_text(

@@ -118,6 +118,17 @@ struct MeetingModeSwitchClockTests {
         #expect(samples.firstIndex(of: 9) == 3200 * 2 + 1)
     }
 
+    @Test("in person microphone audio reaches the recording at once")
+    func inPersonMicrophoneIsNotHeld() async throws {
+        let rig = Rig(mode: .inPerson)
+        try await rig.session.testingStartCapture()
+        try rig.microphone(3_200)
+        let micURL = try #require(rig.session.testingChunkFileURLs.first)
+        #expect(try Data(contentsOf: micURL).count > WavWriter.headerSize)
+        rig.session.discard()
+        await rig.session.testingWaitForDiscard()
+    }
+
     @Test("a pause never counts in the place of a switch", arguments: ["during the call", "in person"])
     func pauseAndSwitch(place: String) async throws {
         let rig = Rig(mode: .call)

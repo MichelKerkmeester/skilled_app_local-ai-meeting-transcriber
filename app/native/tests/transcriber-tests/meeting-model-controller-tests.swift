@@ -34,7 +34,8 @@ struct MeetingModelControllerTests {
     }
 
     private func fixture(connected: Bool = true, consent: Bool = true, stub: StubMistralHTTP = StubMistralHTTP([]),
-                         exporter: MeetingMarkdownAutoExporting = MeetingMarkdownAutoExporter()) throws -> Fixture {
+                         exporter: MeetingMarkdownAutoExporting = MeetingMarkdownAutoExporter(),
+                         downloadedBackends: [BackendOption] = [.parakeetMultilingual]) throws -> Fixture {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("meeting-models-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
@@ -51,7 +52,7 @@ struct MeetingModelControllerTests {
         let controller = TranscriberController(
             runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
             dictationStore: store, configStore: configStore, meetingMarkdownAutoExporter: exporter,
-            downloadedBackendOptions: { [.parakeetMultilingual] }
+            downloadedBackendOptions: { downloadedBackends }
         )
         controller.meetingModels.makesVoicePrints = false
         controller.meetingModels.makeClient = { MistralTranscriptionClient(apiKey: $0, transport: stub, sleep: { _ in }) }
@@ -262,6 +263,77 @@ struct MeetingModelControllerTests {
     }
 
     // MARK: FINAL PASS
+    @Test("a final model pick that fails to load keeps the earlier model writing and says why")
+    func failedFinalPickKeepsEarlierModel() async throws {
+        let f = try fixture(downloadedBackends: [.parakeetMultilingual, .whisperSmall])
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let c = f.controller
+        let id = try insertMeeting(f, recording: nil)
+        c.installMeetingCapture(id: id, title: "Synthetic", calendarEventID: nil, backend: .parakeetMultilingual,
+                                templateSnapshot: c.defaultMeetingTemplate())
+        let session = try #require(c.meetingCapture).session
+        c.meetingModels.recordingBackend = .parakeetMultilingual
+        c.appState.meetingModels.active = .init(meetingID: id, final: .local(.parakeetMultilingual), live: .off)
+        struct LoadFailure: Error {}
+        await c.transcriptionCoordinator.testingInstallASR(prepare: { backend in
+            if backend == .whisperSmall { throw LoadFailure() }
+        }, infer: { _, _ in .init(text: "", segments: []) })
+
+        c.chooseFinalModelForActiveMeeting(.local(.whisperSmall))
+        #expect(await eventually { c.appState.meetingModels.note(for: id) != nil })
+        #expect(c.meetingModels.recordingBackend == .parakeetMultilingual)
+        #expect(session.testingBackend == .parakeetMultilingual)
+        #expect(c.appState.meetingModels.active?.final == .local(.parakeetMultilingual))
+        #expect(c.meetingModels.during.finalID == nil)
+        #expect(c.appState.meetingModels.note(for: id) == MeetingCopy.Model.finalModelFailed(.local(.whisperSmall)))
+    }
+
+    @Test("a final model pick takes over only after it loaded")
+    func loadedFinalPickTakesOver() async throws {
+        let f = try fixture(downloadedBackends: [.parakeetMultilingual, .whisperSmall])
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let c = f.controller
+        let id = try insertMeeting(f, recording: nil)
+        c.installMeetingCapture(id: id, title: "Synthetic", calendarEventID: nil, backend: .parakeetMultilingual,
+                                templateSnapshot: c.defaultMeetingTemplate())
+        let session = try #require(c.meetingCapture).session
+        c.meetingModels.recordingBackend = .parakeetMultilingual
+        c.appState.meetingModels.active = .init(meetingID: id, final: .local(.parakeetMultilingual), live: .off)
+        await c.transcriptionCoordinator.testingInstallASR(prepare: { _ in }, infer: { _, _ in .init(text: "", segments: []) })
+
+        c.chooseFinalModelForActiveMeeting(.local(.whisperSmall))
+        #expect(await eventually { c.appState.meetingModels.active?.final == .local(.whisperSmall) })
+        #expect(c.meetingModels.recordingBackend == .whisperSmall)
+        #expect(session.testingBackend == .whisperSmall)
+        #expect(c.meetingModels.during.finalID == MeetingFinalModel.local(.whisperSmall).id)
+        #expect(c.appState.meetingModels.note(for: id) == nil)
+    }
+
+    @Test("a default change that fails to load keeps the running model and its note")
+    func failedDefaultChangeKeepsRunningModel() async throws {
+        let f = try fixture(downloadedBackends: [.parakeetMultilingual, .whisperSmall])
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let c = f.controller
+        let id = try insertMeeting(f, recording: nil)
+        c.installMeetingCapture(id: id, title: "Synthetic", calendarEventID: nil, backend: .parakeetMultilingual,
+                                templateSnapshot: c.defaultMeetingTemplate())
+        let session = try #require(c.meetingCapture).session
+        c.meetingModels.recordingBackend = .parakeetMultilingual
+        c.meetingModels.finalSource = .standard
+        c.appState.meetingModels.active = .init(meetingID: id, final: .local(.parakeetMultilingual), live: .off)
+        struct LoadFailure: Error {}
+        await c.transcriptionCoordinator.testingInstallASR(prepare: { backend in
+            if backend == .whisperSmall { throw LoadFailure() }
+        }, infer: { _, _ in .init(text: "", segments: []) })
+
+        c.updateActiveMeetingBackend(.whisperSmall)
+        #expect(await eventually { c.appState.meetingModels.note(for: id) != nil })
+        #expect(c.meetingModels.recordingBackend == .parakeetMultilingual)
+        #expect(session.testingBackend == .parakeetMultilingual)
+        #expect(c.appState.meetingModels.active?.final == .local(.parakeetMultilingual))
+        #expect(c.appState.meetingModels.note(for: id) == MeetingCopy.Model.finalModelFailed(.local(.whisperSmall)))
+    }
+
     @Test("the hosted final pass replaces the live text, names its model and drops the kept recording")
     func hostedPass() async throws {
         let stub = StubMistralHTTP(json: answer)

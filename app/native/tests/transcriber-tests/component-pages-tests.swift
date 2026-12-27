@@ -108,10 +108,16 @@ struct ComponentPagesTests {
         if fileManager.fileExists(atPath: sibling.path) {
             try fileManager.createSymbolicLink(at: staged, withDestinationURL: sibling)
         } else {
-            let recipes = staged.appendingPathComponent("recipes")
-            try fileManager.createDirectory(at: recipes, withIntermediateDirectories: true)
-            for name in ["change-words.md", "change-a-picture.md", "change-a-card.md"] {
-                try Data().write(to: recipes.appendingPathComponent(name))
+            // Every skill file a design system document links to gets a stand-in
+            // at the place the link names, so the shape check can judge the link.
+            for name in ["recipes/add-a-part.md", "recipes/change-a-token.md",
+                         "recipes/change-words.md", "recipes/change-a-picture.md",
+                         "recipes/change-a-card.md", "references/swiftui/design-system.md",
+                         "references/swiftui/design-system-folder.md"] {
+                let standIn = staged.appendingPathComponent(name)
+                try fileManager.createDirectory(
+                    at: standIn.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try Data().write(to: standIn)
             }
         }
         return stage

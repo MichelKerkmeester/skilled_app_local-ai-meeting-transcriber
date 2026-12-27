@@ -1866,7 +1866,7 @@ struct ComputerUseSettingsTests {
             dictationStore: store, configStore: configStore)
         let definitions = controller.settingsDefinitions()
         let defaults: [String: String] = [
-            "call_end_grace_seconds": "3", "call_end_countdown_seconds": "10", "call_end_class_override": "",
+            "call_end_grace_seconds": "3", "call_end_countdown_seconds": "30", "call_end_class_override": "",
             "call_end_merge_floor_seconds": "10", "call_end_split_threshold_seconds": "60",
             "call_end_silence_threshold_seconds": "600"
         ]
@@ -1874,6 +1874,7 @@ struct ComputerUseSettingsTests {
             let setting = try #require(definitions.first { $0.id == id })
             #expect(Set(setting.choices.map(\.id)).count == setting.choices.count)
             #expect(setting.read(controller.config) == expected)
+            #expect(setting.choices.contains { $0.id == expected }, "the default of \(id) is no choice in Settings")
         }
         try await controller.applySetting("call_end_grace_seconds", value: "5")
         try await controller.applySetting("call_end_countdown_seconds", value: "15")

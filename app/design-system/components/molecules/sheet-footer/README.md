@@ -89,6 +89,7 @@ The fixed footer bar at the bottom of a sheet, holding leading status and traili
 ### Screens
 
 - Diagnostic incident report screen: `diagnostic-incident-report-view.swift`
+- Dictation formatting settings screen: `dictation-formatting-settings-view.swift`
 - Granola import screen: `granola-import-view.swift`
 - Meeting participants screen: `meeting-participants-view.swift`
 - Meeting speaker assignment screen: `meeting-speaker-assignment-view.swift`

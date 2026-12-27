@@ -36,6 +36,7 @@ The shared keyboard focus ring of the app.
 
 - A gallery's forced focus draws the ring. Real focus draws it only after keyboard navigation.
 - A disabled control never draws the ring.
+- A ring a group suppresses never draws, not even for a gallery's forced focus, because the group owns the one ring.
 - The ring follows the last input, the forced state, the enabled state and the zoom.
 - The ring uses `focusRingWidth` for its stroke and `focusRingGap` for its gap.
 

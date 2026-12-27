@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -43,26 +44,44 @@ TOKEN = ["When to use it", "What it holds", "Rules", "Change it safely"]
 TOKEN_OPTIONAL = {"Rules", "Change it safely"}
 
 
+def home(path: Path) -> Path:
+    """Return the path a document stands at, following its link by name.
+
+    A staged tree stands behind a link of its own, so a resolved path can stand
+    outside the root it was asked about. Following the link by name keeps the
+    document inside the tree that holds it.
+    """
+    current = Path(os.path.normpath(os.path.abspath(path)))
+    for _ in range(40):
+        if not current.is_symlink():
+            return current
+        target = Path(os.readlink(current))
+        if not target.is_absolute():
+            target = current.parent / target
+        current = Path(os.path.normpath(target))
+    return current
+
+
 def documents(root: Path) -> dict[Path, str]:
     """Map every document to its form. A README that is reached by a link too is read once, where it stands."""
     found: dict[Path, str] = {}
     manifest = json.loads((root / DOCS / "components.json").read_text(encoding="utf-8"))
     for part in manifest["components"]:
         if part.get("page"):
-            found[(root / SWIFT / part["page"]).resolve()] = "part"
+            found[home(root / SWIFT / part["page"])] = "part"
     for path in (root / SWIFT / "design-system").rglob("README.md"):
-        found.setdefault(path.resolve(), "text")
+        found.setdefault(home(path), "text")
     for path in (root / DOCS / "components").rglob("*.md"):
-        if not path.is_symlink() and path not in found:
-            found[path] = "token" if path.name == "README.md" and len(path.relative_to(root / DOCS / "components").parts) == 3 else "text"
+        if not path.is_symlink() and home(path) not in found:
+            found[home(path)] = "token" if path.name == "README.md" and len(path.relative_to(root / DOCS / "components").parts) == 3 else "text"
     for path in (root / DOCS / "pages").rglob("*.md"):
         is_page = path.name == "README.md" and path.parent.parent == root / DOCS / "pages"
-        found[path] = "page" if is_page else "text"
+        found[home(path)] = "page" if is_page else "text"
     for path in (root / DOCS / "guides").rglob("*.md"):
-        found[path] = "text"
+        found[home(path)] = "text"
     for folder in ("assets", "scripts", "styles", "tokens"):
         for path in (root / DOCS / folder).rglob("README.md"):
-            found[path] = "text"
+            found[home(path)] = "text"
     return found
 
 
@@ -187,8 +206,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("paths", nargs="*", help="Documents to check")
     args = parser.parse_args(argv)
     root = Path(args.root).resolve() if args.root else Path(__file__).resolve().parents[3]
-    known = {path.resolve(): form for path, form in documents(root).items()}
-    chosen = [Path(path).resolve() for path in args.paths] or sorted([*known, root / DOCS / "README.md"])
+    known = {home(path): form for path, form in documents(root).items()}
+    chosen = [home(Path(path)) for path in args.paths] or sorted([*known, root / DOCS / "README.md"])
     faults = failed = 0
     for path in chosen:
         found = dead_links(path)

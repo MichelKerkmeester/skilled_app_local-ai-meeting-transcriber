@@ -960,6 +960,7 @@ struct TranscriberDateField: View {
     @State private var textRoom: CGFloat = 0
     @FocusState private var isFocused: Bool
     @Environment(\.transcriberLooksEnabled) private var looksEnabled
+    @Environment(\.transcriberForcedInteractionState) private var forcedInteraction
 
     private var calendar: Calendar { TranscriberCalendarLogic.localeCalendar(locale) }
 
@@ -1048,6 +1049,8 @@ struct TranscriberDateField: View {
             }
             // The field is the plate, so a disabled glyph draws no second box inside it.
             .buttonStyle(.transcriber(.quiet, disabledPlate: false))
+            // The field owns the one ring, so a gallery's forced focus stops at the glyph.
+            .environment(\.transcriberForcedInteractionState, forcedInteraction == .focused ? nil : forcedInteraction)
             .accessibilityLabel("Choose \(label ?? "date") from a calendar")
         }
         .padding(.leading, TranscriberDateFieldMetrics.fieldLeadingInset)

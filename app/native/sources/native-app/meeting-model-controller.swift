@@ -246,23 +246,49 @@ extension TranscriberController {
 
     func chooseFinalModelForActiveMeeting(_ model: MeetingFinalModel) {
         guard let capture = meetingCapture, availability(ofFinal: model).isReady else { return }
+        meetingModels.finalSelectionGeneration += 1
+        let generation = meetingModels.finalSelectionGeneration
+        guard case .local(let option) = model, option != meetingModels.recordingBackend else {
+            meetingModels.during.finalID = model.id
+            meetingModels.finalSource = .duringMeeting
+            appState.meetingModels.active?.final = model
+            appState.meetingModels.note = nil
+            rememberMeetingModels(meetingID: capture.id)
+            return
+        }
+        let previousFinalID = meetingModels.during.finalID
+        let previousFinalSource = meetingModels.finalSource
         meetingModels.during.finalID = model.id
         meetingModels.finalSource = .duringMeeting
-        appState.meetingModels.active?.final = model
-        appState.meetingModels.note = nil
-        rememberMeetingModels(meetingID: capture.id)
-        // A local pick also writes the rest of this meeting, so its text is there right away.
-        guard case .local(let option) = model, option != meetingModels.recordingBackend else { return }
         let coordinator = transcriptionCoordinator
         let language = config.resolvedAppleSpeechLanguage
         Task { [weak self] in
             // The model loads first. Until then the earlier one keeps writing.
-            await coordinator.preload(backend: option, enablePostProcessor: false, includeMeetingHelpers: false,
-                                      appleSpeechLanguage: language)
+            do {
+                try await coordinator.preloadRequired(
+                    backend: option,
+                    enablePostProcessor: false,
+                    includeMeetingHelpers: false,
+                    meetingHelperTrigger: .unspecified,
+                    appleSpeechLanguage: language
+                )
+            } catch {
+                guard let self, self.meetingCapture?.session === capture.session,
+                      self.meetingModels.finalSelectionGeneration == generation else { return }
+                if self.meetingModels.during.finalID == model.id {
+                    self.meetingModels.during.finalID = previousFinalID
+                    self.meetingModels.finalSource = previousFinalSource
+                }
+                self.noteMeetingModels(MeetingCopy.Model.finalModelFailed(model), meetingID: capture.id)
+                return
+            }
             guard let self, self.meetingCapture?.session === capture.session,
-                  self.meetingModels.during.finalID == model.id else { return }
+                  self.meetingModels.finalSelectionGeneration == generation else { return }
+            self.appState.meetingModels.active?.final = model
+            self.appState.meetingModels.note = nil
             self.meetingModels.recordingBackend = option
             capture.session.updateBackend(option)
+            self.rememberMeetingModels(meetingID: capture.id)
         }
     }
 
@@ -274,10 +300,42 @@ extension TranscriberController {
 
     /// Follows a new default through the running meeting when nothing was picked for it.
     func updateActiveMeetingBackend(_ option: BackendOption) {
-        guard let session = meetingCapture?.session, activeMeetingFollowsDefaultModel else { return }
-        meetingModels.recordingBackend = option
-        session.updateBackend(option)
-        appState.meetingModels.active?.final = defaultFinalModel
+        guard let capture = meetingCapture, activeMeetingFollowsDefaultModel else { return }
+        let session = capture.session
+        if meetingModels.recordingBackend == option {
+            appState.meetingModels.active?.final = defaultFinalModel
+            return
+        }
+        meetingModels.finalSelectionGeneration += 1
+        let generation = meetingModels.finalSelectionGeneration
+        let coordinator = transcriptionCoordinator
+        let language = config.resolvedAppleSpeechLanguage
+        Task { [weak self] in
+            do {
+                try await coordinator.preloadRequired(
+                    backend: option,
+                    enablePostProcessor: false,
+                    includeMeetingHelpers: false,
+                    meetingHelperTrigger: .unspecified,
+                    appleSpeechLanguage: language
+                )
+            } catch {
+                guard let self, self.meetingCapture?.session === session,
+                      self.activeMeetingFollowsDefaultModel,
+                      self.meetingModels.finalSelectionGeneration == generation else { return }
+                self.noteMeetingModels(
+                    MeetingCopy.Model.finalModelFailed(.local(option)),
+                    meetingID: capture.id
+                )
+                return
+            }
+            guard let self, self.meetingCapture?.session === session,
+                  self.activeMeetingFollowsDefaultModel,
+                  self.meetingModels.finalSelectionGeneration == generation else { return }
+            self.meetingModels.recordingBackend = option
+            session.updateBackend(option)
+            self.appState.meetingModels.active?.final = self.defaultFinalModel
+        }
     }
 
     /// Privacy mode, or a removed key, ends what is being sent right away.

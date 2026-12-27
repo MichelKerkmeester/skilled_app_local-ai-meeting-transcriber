@@ -61,8 +61,8 @@ The band is the first section of the keyboard selection: every card on the strip
 | `native/sources/native-app/design-system/molecules/event-card.swift` | Shared | line 88: TranscriberEventCard draws one event with its second line, its length bar and its trailing action |
 | `native/sources/native-app/design-system/molecules/pane-divider.swift` | Shared | line 95: TranscriberPaneDivider pulls a pane edge between named stops with a preview, arrows, VoiceOver steps and a double click return |
 | `native/sources/native-app/today-card-action.swift` | Handler | line 72: TodayCardActionLogic resolves the card action and hit routing, and line 165: StopRecordingWarning names the meeting and says the recording will be finalized before a stop |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 3277: todayBand draws the band, folded as its header alone |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 3484: handleTodayKey walks the band with the arrows and answers Command-T |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 3282: todayBand draws the band, folded as its header alone |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 3489: handleTodayKey walks the band with the arrows and answers Command-T |
 | `native/sources/native-app/today-finished-group.swift` | Handler | line 33: TodayFinishedGroupLogic splits finished meetings, caps the expanded rows and resolves the Command-T target |
 | `native/sources/native-app/meetings-list-layout.swift` | Handler | line 64: MeetingsListLogic orders strip cards, the finished disclosure, expanded finished rows and the list rows and resolves Command-T |
 | `native/sources/native-app/app-state.swift` | Shared | `todayBandEvents` holds the calendar events the band reads and `calendarAccessNotice` the row about calendar access |

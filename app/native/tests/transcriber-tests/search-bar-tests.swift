@@ -132,6 +132,28 @@ struct TranscriberSearchBarTests {
         #expect(tabs == 1)
     }
 
+    @Test("Typed words stand in the middle of a search field that is higher than one line")
+    func typedWordsStandInTheMiddle() throws {
+        struct Host: View {
+            @FocusState var focused: Bool
+            var body: some View {
+                PickerFieldBridge(text: .constant("quarterly"), isFocused: $focused, keys: TranscriberSearchFieldKeys())
+                    .frame(width: 200, height: 40)
+            }
+        }
+        let host = NSHostingView(rootView: Host())
+        host.frame = NSRect(x: 0, y: 0, width: 200, height: 40)
+        host.layoutSubtreeIfNeeded()
+        func field(in view: NSView) -> NSTextField? {
+            (view as? NSTextField) ?? view.subviews.lazy.compactMap(field).first
+        }
+        let native = try #require(field(in: host))
+        let frame = native.convert(native.bounds, to: host)
+        let line = TranscriberFieldStyle.singleLineHeight(for: TranscriberTextFont.body.nativeFont(scale: TranscriberTheme.zoom.factor))
+        #expect(abs(frame.height - line) <= 1, "the field is \(frame.height) high, one line is \(line)")
+        #expect(abs(frame.midY - host.bounds.midY) <= 1, "the field stands at \(frame.midY), the middle is \(host.bounds.midY)")
+    }
+
     // MARK: - Rows
 
     @Test("A global meeting result shows its count before its day and time, and an uncounted one shows none")

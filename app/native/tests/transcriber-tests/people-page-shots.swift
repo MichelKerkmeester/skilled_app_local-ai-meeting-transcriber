@@ -217,3 +217,27 @@ extension Fixture {
         return ids
     }
 }
+
+// MARK: - LONG LISTS
+extension Fixture {
+    /// Enough people that the table runs past the window. A hand-set address keeps each one listed.
+    func addPeopleBelowTheFold() {
+        guard let meetingID = try? store.recentMeetings(limit: 1).first?.id else { return }
+        for number in 1...14 {
+            let name = "Quill Tester \(number)"
+            try? store.attachMeetingParticipant(
+                meetingID: meetingID,
+                participant: MeetingParticipantDraft(participantIdentifier: "shot-\(number)", displayName: name, emailAddress: nil))
+            if let personID = try? store.searchMeetingPeople(query: name).first(where: { $0.displayName == name })?.personID {
+                try? store.setManualEmail(personID: personID, to: "tester\(number)@example.com")
+            }
+        }
+    }
+
+    /// Enough invented words that the list runs past the window.
+    func addWordsBelowTheFold() {
+        controller.updateConfig { config in
+            config.customWords += (1...24).map { CustomWord(word: "Quillet \($0)", replacement: nil) }
+        }
+    }
+}

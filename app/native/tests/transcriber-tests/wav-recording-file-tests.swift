@@ -188,6 +188,29 @@ struct WavRecordingFileTests {
         }
     }
 
+    @Test("trimming leading silence keeps every later sample")
+    func trimLeadingSilence() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).wav")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let samples = [Float](repeating: 0, count: 1_600) + [Float](repeating: 0.5, count: 400)
+        try WavWriter.writeWAV(samples: samples, to: url)
+        #expect(try WavWriter.trimLeadingSilence(seconds: 0.1, from: url))
+        let saved = try Data(contentsOf: url).dropFirst(WavWriter.headerSize)
+            .withUnsafeBytes { Array($0.bindMemory(to: Int16.self)) }
+        #expect(saved == [Int16](repeating: 16_383, count: 400))
+    }
+
+    @Test("trimming refuses a span that holds sound")
+    func trimRefusesSound() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).wav")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let samples = [Float(0.5)] + [Float](repeating: 0, count: 1_599) + [Float](repeating: 0.5, count: 400)
+        try WavWriter.writeWAV(samples: samples, to: url)
+        let before = try Data(contentsOf: url)
+        #expect(try !WavWriter.trimLeadingSilence(seconds: 0.1, from: url))
+        #expect(try Data(contentsOf: url) == before)
+    }
+
     private func pcm(_ samples: [Int16]) -> Data {
         samples.withUnsafeBufferPointer { Data(buffer: $0) }
     }

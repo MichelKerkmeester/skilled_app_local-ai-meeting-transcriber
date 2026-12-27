@@ -105,6 +105,15 @@ enum MeetingSpeakerLanes {
         }
     }
 
+    /// The transcript rows the lanes leave on screen, however many speakers there are.
+    static let rowsKeptAboveLanes = 3
+
+    /// How many lanes stand at once in the room left beside those rows, never fewer than one.
+    static func rowLimit(room: CGFloat, rowHeight: CGFloat) -> Int {
+        guard rowHeight > 0 else { return MeetingSpeakerLaneMetrics.visibleRows }
+        return min(MeetingSpeakerLaneMetrics.visibleRows, max(1, Int((room / rowHeight).rounded(.down))))
+    }
+
     /// The spans in order, merged where they overlap or touch. Touching spans merge because
     /// playback has no place to land between them.
     static func merged(_ spans: [MeetingPlaybackSpan]) -> [MeetingPlaybackSpan] {
@@ -224,6 +233,7 @@ struct MeetingSpeakerLanesView: View {
     let onSeek: (TimeInterval) -> Void
     let onPickSpeaker: (String) -> Void
     var wordsColumn: CGFloat = MeetingTranscriptPlayerMetrics.wordsColumn
+    var rowLimit = MeetingSpeakerLaneMetrics.visibleRows
 
     @FocusState private var focusedLabel: String?
 
@@ -233,7 +243,7 @@ struct MeetingSpeakerLanesView: View {
 
     var body: some View {
         let totalHeight = rem(MeetingSpeakerLaneMetrics.rowHeight)
-            * CGFloat(min(max(lanes.count, 1), MeetingSpeakerLaneMetrics.visibleRows))
+            * CGFloat(min(max(lanes.count, 1), rowLimit))
         return GeometryReader { proxy in
             let compact = proxy.size.width < rem(MeetingSpeakerLaneMetrics.compactWidth)
             let labelWidth = compact ? 0 : rem(MeetingSpeakerLaneMetrics.labelColumnWidth(wordsColumn: wordsColumn))
@@ -242,12 +252,18 @@ struct MeetingSpeakerLanesView: View {
             let rowHeight = rem(MeetingSpeakerLaneMetrics.rowHeight)
             let content = lanesContent(barsX: barsX, labelWidth: labelWidth, compact: compact,
                                        rowHeight: rowHeight, width: proxy.size.width)
-            if lanes.count > MeetingSpeakerLaneMetrics.visibleRows {
-                ScrollView(.vertical) {
-                    content
-                        .frame(height: rowHeight * CGFloat(lanes.count), alignment: .top)
+            if lanes.count > rowLimit {
+                ScrollViewReader { scroller in
+                    ScrollView(.vertical) {
+                        content
+                            .frame(height: rowHeight * CGFloat(lanes.count), alignment: .top)
+                    }
+                    // The arrow keys can move to a lane below the ones in view.
+                    .onChange(of: focusedLabel) { _, label in
+                        if let label { scroller.scrollTo(label) }
+                    }
                 }
-                .frame(height: rowHeight * CGFloat(MeetingSpeakerLaneMetrics.visibleRows))
+                .frame(height: rowHeight * CGFloat(rowLimit))
             } else {
                 content
                     .frame(height: rowHeight * CGFloat(max(lanes.count, 1)), alignment: .top)
@@ -335,6 +351,7 @@ struct MeetingSpeakerLanesView: View {
             .modifier(SidebarRowFeedback(isSelected: false))
         }
         .buttonStyle(.plain)
+        .id(lane.label)
         .focused($focusedLabel, equals: lane.label)
         .help(name)
         .accessibilityLabel(laneAccessibilityLabel(lane, name: name, isChosen: isChosen))

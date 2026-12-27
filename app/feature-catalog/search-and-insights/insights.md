@@ -94,14 +94,14 @@ The chart footer names its peak by what a bar holds: Busiest day, Busiest week w
 | `native/sources/native-app/design-system/atoms/drag-hand-cursor.swift` | Shared | line 29: DragHandCursorOwner coalesces pointer states and clears them, and line 183: TranscriberDragHandCursorModifier tracks hover without redrawing the cards |
 | `native/sources/native-app/insights-share-view.swift` | Handler | line 89: InsightsShareRenderer draws the local aggregate PNG and the file writer saves it |
 | `native/sources/native-app/controller.swift` | Handler | `insightsSnapshot` loads the data off the main actor and `closeInsights` returns to the origin tab |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 3862: insightsSnapshot builds the totals, meeting type usage, first dictation and word rankings, and insightsRankingSource reads the ranking meetings off the record cache |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 3878: insightsSnapshot builds the totals, meeting type usage, first dictation and word rankings, and insightsRankingSource reads the ranking meetings off the record cache |
 | `native/sources/transcriber-core/storage-models.swift` | Shared | line 1163: InsightsSnapshot, `InsightsTotals`, `InsightsFirstDictation`, `InsightsRange` and the ranking source types define the snapshot |
-| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 979: InsightsView renders the screen for the Insights tab and wires the Ask and Open Dictations routes |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 992: InsightsView renders the screen for the Insights tab and wires the Ask and Open Dictations routes |
 | `native/sources/native-app/insights-snapshot-loader.swift` | Handler | `InsightsSnapshotLoader.figures(range:now:calendar:)` answers with the saved figures of the last visit at once and streams newer ones behind them, driving the "Updating figures" header detail, wired in the loadFigures closure of dashboard-root-view.swift |
 | `native/sources/native-app/design-system/molecules/stat-strip.swift` | Design system | line 67: TranscriberStatStrip draws the period cells and the inline All time row |
 | `native/sources/native-app/design-system/organisms/bar-chart.swift` | Design system | line 324: TranscriberBarChart and `TranscriberBarChartLogic` draw Daily activity |
 | `native/sources/native-app/design-system/organisms/line-chart.swift` | Design system | line 137: TranscriberLineChart and `TranscriberLineChartLogic` draw the story chart and the ranking hours |
-| `native/sources/native-app/design-system/organisms/calendar-heatmap.swift` | Design system | line 257: TranscriberCalendarHeatmap and `TranscriberCalendarHeatmapLogic` draw Dictation streaks and Words per day |
+| `native/sources/native-app/design-system/organisms/calendar-heatmap.swift` | Design system | line 259: TranscriberCalendarHeatmap and `TranscriberCalendarHeatmapLogic` draw Dictation streaks and Words per day |
 | `native/sources/native-app/sidebar-order.swift` | Shared | The sidebar tab is labeled "Insights" |
 | `native/sources/native-app/design-system/molecules/stats-line.swift` | Design system | `TranscriberStatsLine` figures call `onSelect` to open a section |
 

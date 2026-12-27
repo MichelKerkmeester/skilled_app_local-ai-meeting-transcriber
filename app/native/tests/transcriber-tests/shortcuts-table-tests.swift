@@ -21,6 +21,29 @@ struct ShortcutsTableTests {
         try await expectShortcutsPageEndInSight()
     }
 
+    // Fails when the table scroll is a plain scroll view again, so the Options heading and
+    // its delay rows slice under the cue band at the top when the page rests at its end.
+    @Test("the table scroll fades whole rows under its cue, Options included")
+    func tableScrollFadesWholeRows() throws {
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/shortcuts-view.swift"), encoding: .utf8)
+        let scroll = try #require(view.components(separatedBy: "private func tableScroll").last?
+            .components(separatedBy: "private func tableBlock").first)
+        #expect(scroll.contains("SidebarFadingScroll(surface: TranscriberTheme.backgroundBase,"))
+        #expect(scroll.contains("keepsSystemScroller: true, cuesAbove: true)"))
+        #expect(scroll.contains("(width - SettingsPageMetrics.formWidth) / 2"))
+        #expect(!scroll.contains("            ScrollView {"))
+        let options = try #require(view.components(separatedBy: "private func optionsSection").last?
+            .components(separatedBy: "private struct ActivationDelay").first)
+        #expect(options.contains("SidebarWholeRow(room:"))
+        let row = try #require(view.components(separatedBy: "private func optionRow").last?
+            .components(separatedBy: "private func thresholdInput").first)
+        #expect(row.contains(".modifier(SidebarWholeRow())"))
+    }
+
     // MARK: Rows
 
     @Test("each key names the place it works in")

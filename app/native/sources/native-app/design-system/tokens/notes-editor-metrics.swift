@@ -2,12 +2,21 @@
 // MODULE: Transcriber Notes Editor Metrics
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+//
+// Section Index:
+// 1. DOCUMENT          2. PROSE RHYTHM      3. ACTION ITEMS
+// 4. HANDLES           5. PANELS            6. SELECTION
+// 7. PAGE ACTIONS      8. TRANSCRIPT CARDS
+// ───────────────────────────────────────────────────────────────
+
 // Every board size and rhythm of the always-editable notes block editor, in unzoomed points.
 // Callers pass lengths through `rem()` and read the semantic roles from `TranscriberTheme`.
 import SwiftUI
 
 struct NotesEditorMetrics {
-    // MARK: - Document and toolbar
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 1. DOCUMENT - Toolbar sizes
+    // ═══════════════════════════════════════════════════════════
 
     static let toolbarHeight: CGFloat = 32
     static let toolbarWidth: CGFloat = 760
@@ -49,7 +58,9 @@ struct NotesEditorMetrics {
     /// The due menu with its three short choices, a month of six weeks and Remove date.
     static let dueMenuHeight: CGFloat = 430
 
-    // MARK: - Prose rhythm
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 2. PROSE RHYTHM - Prose rhythm in the notes
+    // ═══════════════════════════════════════════════════════════
 
     static let bodySize: CGFloat = 16
     static let bodyLineHeight: CGFloat = 25
@@ -73,7 +84,9 @@ struct NotesEditorMetrics {
     /// With the number column it puts the words of a decision on the text line of the tasks.
     static let decisionTimeGap: CGFloat = 6
 
-    // MARK: - Action items and chips
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 3. ACTION ITEMS - Action items and chips
+    // ═══════════════════════════════════════════════════════════
 
     static let taskRowHeight: CGFloat = 40
     static let taskRowGap: CGFloat = 8
@@ -119,7 +132,9 @@ struct NotesEditorMetrics {
     static let groupAddRowFontSize: CGFloat = 13
     static let groupSpacing: CGFloat = 8
 
-    // MARK: - Handles and drag
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 4. HANDLES - Handles and drag
+    // ═══════════════════════════════════════════════════════════
 
     static let handleStripWidth: CGFloat = 46
     static let handleOffset: CGFloat = 49
@@ -150,7 +165,9 @@ struct NotesEditorMetrics {
     static let assignPillPaddingX: CGFloat = 8
     static let assignPillFontSize: CGFloat = 12
 
-    // MARK: - Panels
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 5. PANELS - Panels beside the notes
+    // ═══════════════════════════════════════════════════════════
 
     static let panelCorner: CGFloat = 12
     static let panelPadding: CGFloat = 6
@@ -174,7 +191,9 @@ struct NotesEditorMetrics {
     static let slashPadding: CGFloat = 6
     static let slashBadgeSize: CGFloat = 11
 
-    // MARK: - Selection bubble and suggestion card
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 6. SELECTION - Selection bubble and suggestion card
+    // ═══════════════════════════════════════════════════════════
 
     static let selectionBubbleWidth: CGFloat = 460
     static let selectionBubbleCorner: CGFloat = 12
@@ -203,7 +222,9 @@ struct NotesEditorMetrics {
     static let suggestionBodySize: CGFloat = 16
     static let suggestionTitleSize: CGFloat = 12
 
-    // MARK: - Page actions and action bars
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 7. PAGE ACTIONS - Page actions and action bars
+    // ═══════════════════════════════════════════════════════════
 
     static let pageActionsRowHeight: CGFloat = 48
     static let pageActionsPaddingX: CGFloat = 4
@@ -218,7 +239,9 @@ struct NotesEditorMetrics {
     static let savedStatusSize: CGFloat = 11
     static let savedStatusGlyphSize: CGFloat = 10
 
-    // MARK: - Transcript and meetings cards
+    // ═══════════════════════════════════════════════════════════
+    // MARK: - 8. TRANSCRIPT CARDS - Transcript and meetings cards
+    // ═══════════════════════════════════════════════════════════
 
     static let cardCorner: CGFloat = 12
     static let cardHeaderHeight: CGFloat = 48

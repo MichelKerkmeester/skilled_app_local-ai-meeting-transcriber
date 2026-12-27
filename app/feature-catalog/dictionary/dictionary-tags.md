@@ -37,13 +37,13 @@ Adding trims whitespace and drops duplicates that differ only by case. `normaliz
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/dictionary-view.swift` | Handler | line 1780: DictionaryTagsCell shows the tags or their count and the plus that opens the Tags panel |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 1796: DictionaryTagsCell shows the tags or their count and the plus that opens the Tags panel |
 | `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 229: DictionaryTagPickerPanel shows the tag picker panel that adds, removes and creates tags on one word |
 | `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 73: addTag writes a tag to the selected words through the controller |
 | `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 251: tagCounts spells each tag once and counts its words |
 | `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 273: canonicalTag reuses an existing tag spelling |
 | `native/sources/transcriber-core/custom-word-metadata.swift` | Shared | line 8: normalizedTags cleans and deduplicates tags |
-| `native/sources/native-app/dictionary-view.swift` | Handler | line 1573: DictionaryGroupRow draws a word row and hosts its tag editor for the tags of every form |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 1589: DictionaryGroupRow draws a word row and hosts its tag editor for the tags of every form |
 | `native/sources/native-app/dictionary-list-layout.swift` | Shared | line 889: DictionaryActionIDs keeps the ids of the panel's tag pages apart from any tag name |
 
 ### Validation And Tests

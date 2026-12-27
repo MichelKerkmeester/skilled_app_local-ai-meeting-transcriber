@@ -9,6 +9,8 @@ import CryptoKit
 public enum DictationStoreError: Error, LocalizedError, Equatable {
     case dictationNotFound(id: Int64)
     case meetingNotFound(id: Int64)
+    case cotypistSessionNotFound(id: Int64)
+    case meetingIsResumed(id: Int64)
     case invalidParticipantIdentifier
     case staleParticipantSuggestion
     case invalidPeopleMerge
@@ -45,6 +47,10 @@ public enum DictationStoreError: Error, LocalizedError, Equatable {
             return "Dictation \(id) no longer exists."
         case .meetingNotFound(let id):
             return "Meeting \(id) no longer exists."
+        case .cotypistSessionNotFound(let id):
+            return "Activity entry \(id) no longer exists."
+        case .meetingIsResumed(let id):
+            return "Meeting \(id) still holds its earlier recordings."
         case .invalidParticipantIdentifier:
             return "That meeting participant could not be identified."
         case .invalidPeopleMerge:
@@ -314,6 +320,14 @@ public final class DictationStore {
             removed_at TEXT NOT NULL,
             size_bytes INTEGER NOT NULL DEFAULT 0,
             PRIMARY KEY(meeting_id, path)
+        );
+
+        -- Recording files that a deleted meeting or a discarded session does not name. The
+        -- outbox has no meeting foreign key, so a pending file survives the row's purge.
+        CREATE TABLE IF NOT EXISTS meeting_recording_cleanup (
+            path TEXT PRIMARY KEY,
+            meeting_id INTEGER NOT NULL,
+            queued_at REAL NOT NULL
         );
         """
         try exec(createSQL, db: db)
@@ -953,8 +967,10 @@ public final class DictationStore {
         defer { sqlite3_close(db) }
         try exec("BEGIN IMMEDIATE TRANSACTION", db: db)
         do {
-            for sql in ["DELETE FROM cotypist_suggestions WHERE session_id = ?", "DELETE FROM cotypist_sessions WHERE id = ?"] {
-                try withStatement(sql, db: db, bind: { sqlite3_bind_int64($0, 1, id) })
+            try withStatement("DELETE FROM cotypist_suggestions WHERE session_id = ?", db: db, bind: { sqlite3_bind_int64($0, 1, id) })
+            try withStatement("DELETE FROM cotypist_sessions WHERE id = ?", db: db, bind: { sqlite3_bind_int64($0, 1, id) })
+            guard sqlite3_changes(db) > 0 else {
+                throw DictationStoreError.cotypistSessionNotFound(id: id)
             }
             try exec("COMMIT", db: db)
         } catch {
@@ -4872,42 +4888,51 @@ public final class DictationStore {
     public func deleteDictation(id: Int64) throws {
         let db = try openDatabase()
         defer { sqlite3_close(db) }
-        try deleteComputerUseTrace(dictationID: id, db: db)
-        let sql = """
-        UPDATE dictations
-        SET raw_text = '',
-            original_text = NULL,
-            app_context = '',
-            word_count = 0,
-            duration_seconds = 0,
-            deleted_at = ?,
-            updated_at = ?,
-            sync_dirty = 1
-        WHERE id = ? AND deleted_at IS NULL
-        """
-        var statement: OpaquePointer?
-        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
-            throw lastError(db)
-        }
-        defer { sqlite3_finalize(statement) }
-        let now = Date().timeIntervalSince1970
-        sqlite3_bind_double(statement, 1, now)
-        sqlite3_bind_double(statement, 2, now)
-        sqlite3_bind_int64(statement, 3, id)
-        guard try GlobalSearchIndex.stepSourceWrite(statement) == SQLITE_DONE else {
-            throw lastError(db)
-        }
-        guard sqlite3_changes(db) > 0 else {
-            throw DictationStoreError.dictationNotFound(id: id)
+        try exec("BEGIN IMMEDIATE", db: db)
+        do {
+            try deleteComputerUseTrace(dictationID: id, db: db)
+            let sql = """
+            UPDATE dictations
+            SET raw_text = '',
+                original_text = NULL,
+                app_context = '',
+                word_count = 0,
+                duration_seconds = 0,
+                deleted_at = ?,
+                updated_at = ?,
+                sync_dirty = 1
+            WHERE id = ? AND deleted_at IS NULL
+            """
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+                throw lastError(db)
+            }
+            defer { sqlite3_finalize(statement) }
+            let now = Date().timeIntervalSince1970
+            sqlite3_bind_double(statement, 1, now)
+            sqlite3_bind_double(statement, 2, now)
+            sqlite3_bind_int64(statement, 3, id)
+            guard try GlobalSearchIndex.stepSourceWrite(statement) == SQLITE_DONE else {
+                throw lastError(db)
+            }
+            guard sqlite3_changes(db) > 0 else {
+                throw DictationStoreError.dictationNotFound(id: id)
+            }
+            try exec("COMMIT", db: db)
+        } catch {
+            sqlite3_exec(db, "ROLLBACK", nil, nil, nil)
+            throw error
         }
     }
 
-    public func deleteMeeting(id: Int64) throws {
+    public func deleteMeeting(id: Int64, releasingRecordingPaths additionalRecordingPaths: [String] = []) throws {
         let db = try openDatabase()
         defer { sqlite3_close(db) }
         try exec("BEGIN IMMEDIATE", db: db)
 
         do {
+            let cleanupPaths = try meetingRecordingPathsForCleanup(meetingID: id, db: db) + additionalRecordingPaths
+            try queueRecordingCleanup(paths: cleanupPaths, meetingID: id, db: db)
             try deleteResumeSnapshot(meetingID: id, db: db)
             try deleteLiveTranscriptCheckpoints(meetingID: id, db: db)
             try deleteMeetingParticipants(meetingID: id, db: db)
@@ -4978,22 +5003,29 @@ public final class DictationStore {
     public func clearDictations() throws {
         let db = try openDatabase()
         defer { sqlite3_close(db) }
-        try exec("DELETE FROM computer_use_traces", db: db)
-        try exec(
-            """
-            UPDATE dictations
-            SET raw_text = '',
-                original_text = NULL,
-                app_context = '',
-                word_count = 0,
-                duration_seconds = 0,
-                deleted_at = strftime('%s','now'),
-                updated_at = strftime('%s','now'),
-                sync_dirty = 1
-            WHERE deleted_at IS NULL
-            """,
-            db: db
-        )
+        try exec("BEGIN IMMEDIATE", db: db)
+        do {
+            try exec("DELETE FROM computer_use_traces", db: db)
+            try exec(
+                """
+                UPDATE dictations
+                SET raw_text = '',
+                    original_text = NULL,
+                    app_context = '',
+                    word_count = 0,
+                    duration_seconds = 0,
+                    deleted_at = strftime('%s','now'),
+                    updated_at = strftime('%s','now'),
+                    sync_dirty = 1
+                WHERE deleted_at IS NULL
+                """,
+                db: db
+            )
+            try exec("COMMIT", db: db)
+        } catch {
+            sqlite3_exec(db, "ROLLBACK", nil, nil, nil)
+            throw error
+        }
     }
 
     /// Marks computer use traces left in "running" state as interrupted. This
@@ -6022,6 +6054,128 @@ public final class DictationStore {
         return records
     }
 
+    /// One recording file left behind by a deleted meeting or a discarded session, waiting for
+    /// removal. The meeting id is the row that named it, so another meeting's shared file is kept.
+    public struct MeetingRecordingCleanupEntry: Equatable, Sendable {
+        public let path: String
+        public let meetingID: Int64
+
+        public init(path: String, meetingID: Int64) {
+            self.path = path
+            self.meetingID = meetingID
+        }
+    }
+
+    /// Queues recording paths that a row does not name, so the next cleanup pass can remove them.
+    public func queueMeetingRecordingCleanup(meetingID: Int64, paths: [String]) throws {
+        let db = try openDatabase()
+        defer { sqlite3_close(db) }
+        try exec("BEGIN IMMEDIATE", db: db)
+        do {
+            try queueRecordingCleanup(paths: paths, meetingID: meetingID, db: db)
+            try exec("COMMIT", db: db)
+        } catch {
+            sqlite3_exec(db, "ROLLBACK", nil, nil, nil)
+            throw error
+        }
+    }
+
+    /// Every recording file whose removal is still pending, oldest first.
+    public func meetingRecordingCleanupEntries() throws -> [MeetingRecordingCleanupEntry] {
+        let db = try openForReading()
+        defer { closeAfterReading(db) }
+        var entries: [MeetingRecordingCleanupEntry] = []
+        try withStatement("SELECT path, meeting_id FROM meeting_recording_cleanup ORDER BY queued_at, path", db: db, bind: { _ in }) { statement in
+            entries.append(MeetingRecordingCleanupEntry(
+                path: self.stringColumn(statement, index: 0),
+                meetingID: sqlite3_column_int64(statement, 1)))
+        }
+        return entries
+    }
+
+    /// Clears one pending recording file after its removal or when its file is already gone.
+    public func removeMeetingRecordingCleanup(path: String) throws {
+        let db = try openDatabase()
+        defer { sqlite3_close(db) }
+        try withStatement("DELETE FROM meeting_recording_cleanup WHERE path = ?", db: db, bind: {
+            self.bindOptionalText(path, at: 1, statement: $0)
+        })
+    }
+
+    /// Turns a processed recording whose audio was discarded into a note-only meeting, clearing
+    /// its recording paths and queueing them in the same transaction.
+    public func convertMeetingToNoteOnlyAfterDiscard(id: Int64, releasingRecordingPaths additionalRecordingPaths: [String]) throws {
+        let db = try openDatabase()
+        defer { sqlite3_close(db) }
+        try exec("BEGIN IMMEDIATE", db: db)
+        do {
+            // A continued meeting holds earlier recordings, and those never go with the part that was discarded.
+            guard try resumeSnapshot(meetingID: id, db: db) == nil else {
+                throw DictationStoreError.meetingIsResumed(id: id)
+            }
+            guard let wordCount = try manualNoteWordCountIfNeeded(for: .noteOnly, id: id, db: db) else {
+                throw DictationStoreError.meetingNotFound(id: id)
+            }
+            let cleanupPaths = try meetingRecordingPathsForCleanup(meetingID: id, db: db) + additionalRecordingPaths
+            try queueRecordingCleanup(paths: cleanupPaths, meetingID: id, db: db)
+            let sql = """
+            UPDATE meetings
+            SET meeting_status = ?,
+                word_count = ?,
+                saved_recording_path = NULL,
+                updated_at = ?,
+                sync_dirty = 1
+            WHERE id = ? AND deleted_at IS NULL
+            """
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+                throw lastError(db)
+            }
+            defer { sqlite3_finalize(statement) }
+            SQLiteText.bind(MeetingStatus.noteOnly.rawValue, at: 1, in: statement)
+            sqlite3_bind_int(statement, 2, Int32(wordCount))
+            sqlite3_bind_double(statement, 3, Date().timeIntervalSince1970)
+            sqlite3_bind_int64(statement, 4, id)
+            guard try GlobalSearchIndex.stepSourceWrite(statement) == SQLITE_DONE else {
+                throw lastError(db)
+            }
+            guard sqlite3_changes(db) > 0 else {
+                throw DictationStoreError.meetingNotFound(id: id)
+            }
+            for table in ["meeting_session_recordings", "meeting_recording_text"] {
+                try withStatement("DELETE FROM \(table) WHERE meeting_id = ?", db: db,
+                                  bind: { sqlite3_bind_int64($0, 1, id) })
+            }
+            try exec("COMMIT", db: db)
+        } catch {
+            sqlite3_exec(db, "ROLLBACK", nil, nil, nil)
+            throw error
+        }
+    }
+
+    private func queueRecordingCleanup(paths: [String], meetingID: Int64, db: OpaquePointer?) throws {
+        let queuedAt = Date().timeIntervalSince1970
+        for raw in paths {
+            let path = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !path.isEmpty else { continue }
+            try withStatement("INSERT OR IGNORE INTO meeting_recording_cleanup (path, meeting_id, queued_at) VALUES (?, ?, ?)", db: db, bind: {
+                self.bindOptionalText(path, at: 1, statement: $0)
+                sqlite3_bind_int64($0, 2, meetingID)
+                sqlite3_bind_double($0, 3, queuedAt)
+            })
+        }
+    }
+
+    private func meetingRecordingPathsForCleanup(meetingID: Int64, db: OpaquePointer?) throws -> [String] {
+        var paths = try sessionRecordings(meetingID: meetingID, db: db)
+        if let saved = try savedRecordingPath(meetingID: meetingID, db: db),
+           !saved.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+           !paths.contains(saved) {
+            paths.append(saved)
+        }
+        return paths
+    }
+
     private func addSessionRecording(meetingID: Int64, path: String, db: OpaquePointer?) throws {
         try withStatement("INSERT OR IGNORE INTO meeting_session_recordings (meeting_id, path) VALUES (?, ?)", db: db, bind: {
             sqlite3_bind_int64($0, 1, meetingID)
@@ -6605,6 +6759,8 @@ public final class DictationStore {
         }
     }
 
+    /// `replacingTranscriptIfUnchanged` is the transcript the summary was made from. Notes made for
+    /// an older transcript never replace newer notes, and the call throws `staleTranscript`.
     public func updateMeetingSummary(
         id: Int64,
         title: String,
@@ -6614,14 +6770,15 @@ public final class DictationStore {
         selectedTemplateKind: MeetingTemplateKind,
         selectedTemplatePrompt: String,
         selectedTemplateSkeleton: String? = nil,
-        replacingTitleIfUnchanged expectedTitle: String? = nil
+        replacingTitleIfUnchanged expectedTitle: String? = nil,
+        replacingTranscriptIfUnchanged expectedTranscript: String? = nil
     ) throws {
         let db = try openDatabase()
         defer { sqlite3_close(db) }
         let sql = """
         UPDATE meetings
         SET title = CASE WHEN ? IS NULL OR title = ? THEN ? ELSE title END, formatted_notes = ?, selected_template_id = ?, selected_template_name = ?, selected_template_kind = ?, selected_template_prompt = ?, selected_template_skeleton = ?, updated_at = ?, sync_dirty = 1
-        WHERE id = ? AND deleted_at IS NULL
+        WHERE id = ? AND deleted_at IS NULL\(expectedTranscript == nil ? "" : " AND COALESCE(raw_transcript, '') = ?12")
         """
         var statement: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
@@ -6641,10 +6798,14 @@ public final class DictationStore {
         bindOptionalText(selectedTemplateSkeleton, at: 9, statement: statement)
         sqlite3_bind_double(statement, 10, Date().timeIntervalSince1970)
         sqlite3_bind_int64(statement, 11, id)
+        if let expectedTranscript { SQLiteText.bind(expectedTranscript, at: 12, in: statement) }
         guard try GlobalSearchIndex.stepSourceWrite(statement) == SQLITE_DONE else {
             throw lastError(db)
         }
         guard sqlite3_changes(db) > 0 else {
+            if expectedTranscript != nil, try meeting(id: id, db: db) != nil {
+                throw DictationStoreError.staleTranscript(id: id)
+            }
             throw DictationStoreError.meetingNotFound(id: id)
         }
     }
@@ -6995,25 +7156,33 @@ public final class DictationStore {
     public func moveFolder(id: Int64, toParent newParentID: Int64?) throws {
         let db = try openDatabase()
         defer { sqlite3_close(db) }
-        // Prevent moving a folder into itself or one of its own descendants.
-        if let newParentID {
-            let descendants = try descendantFolderIDs(of: id, db: db)
-            guard newParentID != id, !descendants.contains(newParentID) else { return }
-        }
-        let sql = "UPDATE meeting_folders SET parent_id = ? WHERE id = ?"
-        var statement: OpaquePointer?
-        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
-            throw lastError(db)
-        }
-        defer { sqlite3_finalize(statement) }
-        if let newParentID {
-            sqlite3_bind_int64(statement, 1, newParentID)
-        } else {
-            sqlite3_bind_null(statement, 1)
-        }
-        sqlite3_bind_int64(statement, 2, id)
-        guard try GlobalSearchIndex.stepSourceWrite(statement) == SQLITE_DONE else {
-            throw lastError(db)
+        try exec("BEGIN IMMEDIATE", db: db)
+        do {
+            if let newParentID {
+                let descendants = try descendantFolderIDs(of: id, db: db)
+                guard newParentID != id, !descendants.contains(newParentID) else {
+                    throw FolderChangeError.cycle(folderID: id, parentID: newParentID)
+                }
+            }
+            let sql = "UPDATE meeting_folders SET parent_id = ? WHERE id = ?"
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+                throw lastError(db)
+            }
+            defer { sqlite3_finalize(statement) }
+            if let newParentID {
+                sqlite3_bind_int64(statement, 1, newParentID)
+            } else {
+                sqlite3_bind_null(statement, 1)
+            }
+            sqlite3_bind_int64(statement, 2, id)
+            guard try GlobalSearchIndex.stepSourceWrite(statement) == SQLITE_DONE else {
+                throw lastError(db)
+            }
+            try exec("COMMIT", db: db)
+        } catch {
+            sqlite3_exec(db, "ROLLBACK", nil, nil, nil)
+            throw error
         }
     }
 

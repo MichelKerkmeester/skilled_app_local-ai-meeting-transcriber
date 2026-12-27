@@ -23,7 +23,7 @@ A user opens the active meeting and chooses Transcript in the path bar's layout 
 
 ### Turns and names
 
-While a meeting records, the controller appends each transcribed chunk to `liveMeetingTranscript` and each streaming tail to `liveMeetingPartialYou` or `liveMeetingPartialOthers`. In this fork the dictionary is applied to each committed line before it is appended. `LiveRecordingTranscriptPane` combines the saved transcript prefix with the incoming live text and uses `LiveTranscriptRows` to draw committed turns in chronological order. It then draws `partialOthers` and `partialYou` in rows below the committed turns.
+In person, cleaned microphone audio reaches the live transcript at once instead of waiting for call audio. While a meeting records, the controller appends each transcribed chunk to `liveMeetingTranscript` and each streaming tail to `liveMeetingPartialYou` or `liveMeetingPartialOthers`. In this fork the dictionary is applied to each committed line before it is appended. `LiveRecordingTranscriptPane` combines the saved transcript prefix with the incoming live text and uses `LiveTranscriptRows` to draw committed turns in chronological order. It then draws `partialOthers` and `partialYou` in rows below the committed turns.
 
 A remote caption whose voice matches a known person can show that name followed by "(provisional)" in place of "Others", while voice memory and the "Show live speaker names" setting are on. `LiveTranscriptRows` reads the display-only guess from `LiveProvisionalSpeakerNames`. Copy, checkpoints and the saved meeting keep "Others".
 
@@ -31,7 +31,7 @@ The live meeting page offers the people picker of the transcript tab only on lin
 
 ### Copy, layout and following
 
-The "Copy" button copies the committed transcript plus both partial tails and shows "Copied" for a moment. It is disabled when no committed or partial text exists. The "Live transcript model" row in the Meetings settings pane selects the streaming caption model. "Off" leaves only the committed captions. The model control in the date line under the meeting title changes the model of the running meeting from that moment.
+The "Copy" button copies the committed transcript plus both partial tails and shows "Copied" for a moment. It is disabled when no committed or partial text exists. The "Live transcript model" row in the Meetings settings pane selects the streaming caption model. "Off" leaves only the committed captions. The model control in the date line under the meeting title changes the model of the running meeting from that moment. A live model that writes final text spares the recorded-audio pass for each chunk, and the recorded sound stays the fallback when that text does not come. Stopping a meeting keeps the live sessions until the waiting parts have taken their frozen live text.
 
 While a meeting records, the path bar layout chooser selects My notes only, the live transcript only or both side by side. A page too narrow for two panes shows one at a time and the chooser reads Notes and Transcript. The pane follows the newest words and its header reads "Following live". A scroll up stops that and the header offers "Resume following", which jumps back to the newest line. While the meeting is paused the header reads Paused.
 

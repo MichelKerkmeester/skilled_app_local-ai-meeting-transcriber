@@ -44,6 +44,17 @@ enum TranscriberSegmentedControlLogic {
         segmentKind(isSelected: isSelected, isUnset: false, selectedKind: .tinted)
     }
 
+    /// Whether the whole track draws the focus ring while a segment shows focus, after the
+    /// shared focus rule. The segments then suppress their own rings.
+    static func showsGroupFocusRing(isFocused: Bool, keyboardNavigation: Bool,
+                                    forcedInteraction: TranscriberForcedInteractionState?,
+                                    isEnabled: Bool) -> Bool {
+        TranscriberFocusRingLogic.shows(
+            isFocused: isFocused, keyboardNavigation: keyboardNavigation,
+            forced: forcedInteraction == .focused,
+            isEnabled: isEnabled && forcedInteraction != .disabled)
+    }
+
     /// Whether a segment draws the selection outline. A tinted or unset selection always carries
     /// it, and a disabled control draws it for every kind because the disabled fill drops the
     /// selected shape, which would leave the chosen segment indistinguishable from the rest.
@@ -95,6 +106,7 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
     @Environment(\.transcriberForcedInteractionState) private var forcedInteraction
     @Environment(\.transcriberZoomExempt) private var exempt
     @FocusState private var focusedOption: Option?
+    @State private var focusModality = TranscriberFocusModality.shared
     /// Actual size under the notch preview and other exempt surfaces, and the main window zoom elsewhere.
     private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
@@ -156,6 +168,15 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
     }
     private var segmentPadding: CGFloat { size == .compact || size == .control(.compact) ? m.spacing8 : m.spacing12 }
 
+    /// One ring for the whole track while any segment shows focus, because a segment ring
+    /// cannot fit the 2 point track inset.
+    private var showsGroupFocusRing: Bool {
+        TranscriberSegmentedControlLogic.showsGroupFocusRing(
+            isFocused: focusedOption != nil,
+            keyboardNavigation: focusModality.lastInput == .keyboard,
+            forcedInteraction: forcedInteraction, isEnabled: isEnabled)
+    }
+
     var body: some View {
         switch style {
         case .`switch`: switchBody
@@ -184,6 +205,7 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
                 .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         }
+        .transcriberFocusRing(RoundedRectangle(cornerRadius: trackRadius), isFocused: showsGroupFocusRing)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilityLabel)
     }
@@ -222,7 +244,8 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
         // The track is the plate, so a disabled segment draws no second box inside it.
         .buttonStyle(.transcriber(kind, shape: .rounded(segmentRadius), disabledPlate: false,
                                   usesDefaultHeight: false,
-                                  verticalHitOutset: TranscriberHitFloor.verticalOutset(height: plainSegmentHeight)))
+                                  verticalHitOutset: TranscriberHitFloor.verticalOutset(height: plainSegmentHeight),
+                                  suppressesFocusRing: showsGroupFocusRing))
         .focused($focusedOption, equals: option)
         .segmentedControlKeys(option, selection: $selection, focused: $focusedOption, options: options)
         // An icon-only segment names itself on hover, as a macOS toolbar glyph button does.
@@ -254,6 +277,7 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
                 .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         }
+        .transcriberFocusRing(RoundedRectangle(cornerRadius: m.cornerMedium), isFocused: showsGroupFocusRing)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilityLabel)
     }
@@ -287,7 +311,8 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
         }
         .buttonStyle(.transcriber(kind, shape: .rounded(segmentRadius), disabledPlate: false,
                                   usesDefaultHeight: false,
-                                  verticalHitOutset: TranscriberHitFloor.verticalOutset(height: plainSegmentHeight)))
+                                  verticalHitOutset: TranscriberHitFloor.verticalOutset(height: plainSegmentHeight),
+                                  suppressesFocusRing: showsGroupFocusRing))
         .focused($focusedOption, equals: option)
         .segmentedControlKeys(option, selection: $selection, focused: $focusedOption, options: options)
         .help(key.map { "\(name) (\($0.label))" } ?? name)

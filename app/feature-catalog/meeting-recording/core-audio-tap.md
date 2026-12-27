@@ -33,7 +33,7 @@ The Core Audio tap backend records the system audio mix from a private aggregate
 
 The first meeting under a new app identity can open the macOS question for system audio. The start of the tap hangs while that question is open, and Core Audio gives up on it after 30 seconds, answered or not. The meeting records the microphone meanwhile. When the start ended before the answer, the meeting starts the tap again once the question is gone.
 
-A refusal does not have to come as an error. Public reports describe a refused tap that starts and gives only zeros. `access` therefore reads the answer macOS stored, through `TCCAccessPreflight` of the private TCC framework, and asks for nothing. It returns `unknown` where that call is missing or nobody answered yet.
+A refusal does not have to come as an error. Public reports describe a refused tap that starts and gives only zeros. `access` therefore reads the answer macOS stored, through `TCCAccessPreflight` of the private TCC framework, and asks for nothing. It returns `unknown` where that call is missing or nobody answered yet. When that unanswered tap writes zeros before the microphone starts, Stop trims only the proven leading silence from the system file so call audio lands on the meeting clock.
 
 ### Recovery
 

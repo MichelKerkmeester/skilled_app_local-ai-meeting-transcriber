@@ -201,6 +201,30 @@ struct MeetingCrashRecoveryTests {
         #expect(try frames(file.url) > 0)
     }
 
+    @Test("Quitting keeps the microphone audio the echo canceller still holds")
+    func quitFlushesBufferedMicrophoneAudio() async throws {
+        let library = try Library(policy: .always)
+        let id = try library.liveMeeting()
+        let file = try #require(library.controller().recoverableMeetingRecording(id: id, title: "Made up"))
+        let producer = ContractProducer(useQueue: false)
+        let session = session(producer, policy: .always, mode: .call)
+        session.recoverableRecording = file
+        try await session.testingStartCapture()
+        let total = 6 * 16_000
+        let start = MicrophoneCaptureAudio.frame(atHostTime: mach_absolute_time()) - Int64(total)
+        for offset in stride(from: 0, to: total, by: 1_024) {
+            let count = min(1_024, total - offset)
+            try producer.emit(Array(repeating: 4, count: count), at: start + Int64(offset))
+        }
+        producer.drainAcceptedAudio()
+        try await waitUntil {
+            session.testingPipelineBarrier()
+            return session.testingMicrophoneFrameCount == Int64(total)
+        }
+        await session.endKeepingRecording()
+        #expect(try frames(file.url) == Int64(total))
+    }
+
     @Test("The question before quitting names the audio only when it is kept")
     func quitQuestionNamesTheAudio() {
         #expect(TranscriberController.quitWhileRecordingText(keepsAudio: true).contains("audio recorded so far come back"))

@@ -344,6 +344,16 @@ enum NotesEditorLayout {
         max(columnWidth - m.rem(NotesEditorMetrics.dragPreviewInset), 0)
     }
 
+    /// Where the lifted card hangs under the drop line. Near the foot of the pane the card rises
+    /// instead, so its corners and the assign label under it stay inside the pane.
+    static func dragCardTop(target: CGFloat, paneHeight: CGFloat, showsAssignLabel: Bool,
+                            metrics m: TranscriberMetrics = .live) -> CGFloat {
+        let cardHeight = m.rem(NotesEditorMetrics.taskRowHeight + NotesEditorMetrics.dragPreviewPaddingY)
+        let labelHeight = showsAssignLabel ? m.rem(NotesEditorMetrics.assignPillHeight) + m.spacing4 : 0
+        let lowest = max(paneHeight - cardHeight - labelHeight - m.spacing8, 0)
+        return min(target + m.rem(NotesEditorMetrics.dragPreviewDrop), lowest)
+    }
+
     /// How far before the right edge of the column a line of running text ends.
     static func proseTail(columnWidth: CGFloat, metrics m: TranscriberMetrics = .live) -> CGFloat {
         max(columnWidth - m.rem(NotesEditorMetrics.proseWidth), 0)

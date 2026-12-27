@@ -15,7 +15,7 @@ version: 1.1.0.0
 
 Hovering the recording indicator during a meeting shows a compact live transcript panel under the hover card.
 
-A user sees it while a meeting records and uses its header to open the notes, switch between Live meeting and In person, pause or resume, hide the panel or copy the transcript. With a capture mode known the header shows no dot and no "Live" word, while "Paused" appears when paused. The capture mode row under the header shows the dot with the mode label and its detail. Only while no capture mode is known does the header show the dot with "Live" or "Paused".
+A user sees it while a meeting records and uses its header to open the notes, switch between Live meeting and In person, pause or resume, hide the panel or copy the transcript. With a capture mode known the header shows no dot and no "Live" word, while "Paused" appears in amber when paused. The capture mode row under the header shows the dot with the mode label and its detail. Only while no capture mode is known does the header show the dot with "Live" or "Paused". The dot takes the recording colour while the meeting records and amber while it is paused.
 
 ---
 
@@ -36,9 +36,9 @@ The panel uses a 360 by 320 point frame from `panelSize`. `FirstMouseHostingView
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/floating-meeting-transcript-panel.swift` | Handler | line 177: FloatingMeetingTranscriptPanelController hosts the panel and routes its clicks |
-| `native/sources/native-app/floating-indicator-controller.swift` | Handler | line 363: meetingTranscriptPanel shows the panel under the recorder card |
+| `native/sources/native-app/floating-indicator-controller.swift` | Handler | line 365: meetingTranscriptPanel shows the panel under the recorder card |
 | `native/sources/native-app/meeting-recorder-view.swift` | Shared | line 183: transcriptFrame places the panel under, above or beside the recorder |
-| `native/sources/native-app/notch-indicator-controller.swift` | Handler | line 283: meetingTranscript hosts the notch variant of the panel |
+| `native/sources/native-app/notch-indicator-controller.swift` | Handler | line 284: meetingTranscript hosts the notch variant of the panel |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Defines the `meeting_hover_transcript` toggle |
 
 ### Validation And Tests

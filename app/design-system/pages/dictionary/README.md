@@ -56,6 +56,7 @@ Dictionary lists custom words, heard forms and corrections and reviews suggestio
 | Tags open | Tags for the word with check marks and Add tag. | [View](./screenshots/17h-dictionary-tags.png) |
 | Nothing found | No words match the query or filters with a clear action. | - |
 | To review | Suggestions queue beside the sentence and decision. | - |
+| List cut by the window | The last row stands whole over More below. | [View](./screenshots/17i-dictionary-cut.png) |
 
 ## Rules
 
@@ -91,9 +92,14 @@ Dictionary lists custom words, heard forms and corrections and reviews suggestio
 - Suggestions need the Dictionary suggestions switch and Accessibility trust.
 - Near matches are a separate switch with no permission.
 - Review can add the word and fix saved transcripts, decline or put it off until tomorrow.
+- Undo takes back the last answer above the queue and over an empty queue. A transcript fix keeps its own Undo fix apart from it.
+- An edit that cannot be saved stays open with its draft and reason. Clicks away, page switches and the actions panel stop at it.
+### Fixed transcripts
+
 - A fixed transcript keeps a backup and Undo restores it while the text still matches.
 - A fix changes transcripts only, never summaries or notes.
 - The queue returns a postponed suggestion tomorrow and resets the daily reviewed count at midnight.
+- In the suggestion prompt the replacement word leads in primary semibold, with the observed word and arrow secondary.
 
 ## Keyboard and VoiceOver
 

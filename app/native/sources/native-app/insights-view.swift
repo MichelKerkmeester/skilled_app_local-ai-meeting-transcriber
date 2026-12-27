@@ -1090,9 +1090,8 @@ struct InsightsView: View {
 
     /// What the cards draw from, as this pass of the page sees it.
     private func cardsInputs(narrow: Bool, columns: Int, tight: Bool, detailHeight: CGFloat) -> InsightsCardsInputs {
-        // Only the first-use message stands in the free height. Any other page stays still while the
-        // window changes its height.
-        let isEmpty = snapshot.map { !InsightsPageLogic.hasActivity($0.lifetime) } ?? false
+        // An empty message stands in the free height under the overview row, so the height
+        // below travels with the inputs.
         let layout = layoutSession.layout
         let available = snapshot.map {
             availableCards($0, range: range, achievements: achievements, canExport: canExport)
@@ -1111,7 +1110,7 @@ struct InsightsView: View {
             layout: layout, focusedCard: focusedCard,
             draggedCard: dragSession.activeCard, dropTarget: dragSession.dropTarget,
             narrow: narrow, columns: columns, tight: tight, cardGap: cardGap,
-            freeHeight: isEmpty ? freeHeight(detailHeight) : 0,
+            freeHeight: freeHeight(detailHeight),
             modelTight: tight || InsightsPageLogic.isModelTight(pageWidth: viewportWidth),
             modelColumnWidth: snapshot.map { modelColumnWidth($0, cardContent: cardContentWidth(.models)) }
                 ?? InsightsPageMetrics.modelLabelWidth,
@@ -1132,7 +1131,7 @@ struct InsightsView: View {
     /// The gap between two cards, the same down the page and across a row. Already scaled by the zoom.
     private var cardGap: CGFloat { InsightsPageMetrics.cardGap }
 
-    /// The height under the overview row, where the first-use message sits centred.
+    /// The height under the overview row, where an empty message sits centred.
     private func freeHeight(_ detailHeight: CGFloat) -> CGFloat {
         max(InsightsPageMetrics.errorHeight,
             detailHeight - rem(TranscriberActionBar.height) - rem(TranscriberPageGrid.pageBarHeight)
@@ -1420,15 +1419,36 @@ struct InsightsView: View {
     }
 
     private func emptyCardState(_ inputs: InsightsCardsInputs) -> some View {
-        let title = inputs.layout.shown.isEmpty ? InsightsCopy.Page.allCardsHidden : InsightsCopy.Page.noCardsToShow
-        return TranscriberEmptyState(
-            symbol: "cards",
-            title: title,
-            detail: InsightsCopy.Page.useCardsDetail
-        ) {
+        InsightsEmptyCardState(inputs: inputs) {
             cardsButton(glyphOnly: false)
         }
-        .frame(maxWidth: .infinity, minHeight: InsightsPageMetrics.errorHeight)
+    }
+
+    /// The message for a page with no card to show: its glyph, title and Cards action centred
+    /// in the free height under the overview row. The page scrolls as one, so the block takes
+    /// its top from the shared placement rule at the page's free height.
+    private struct InsightsEmptyCardState<Action: View>: View {
+        let inputs: InsightsCardsInputs
+        @ViewBuilder let action: () -> Action
+        @State private var contentHeight: CGFloat = 0
+
+        var body: some View {
+            let title = inputs.layout.shown.isEmpty ? InsightsCopy.Page.allCardsHidden : InsightsCopy.Page.noCardsToShow
+            return TranscriberEmptyState(
+                symbol: "rectangle.on.rectangle",
+                title: title,
+                detail: InsightsCopy.Page.useCardsDetail
+            ) {
+                action()
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+            .padding(.top, TranscriberEmptyPlacementLogic.top(
+                content: contentHeight, height: inputs.freeHeight,
+                centre: TranscriberEmptyPlacementLogic.centre,
+                minimum: rem(TranscriberEmptyPlacementLogic.minimumTop),
+                floor: rem(TranscriberEmptyPlacementLogic.tightMargin)))
+            .frame(maxWidth: .infinity, minHeight: inputs.freeHeight, alignment: .top)
+        }
     }
 
     private func card(for section: InsightsSection) -> InsightsCard? {
@@ -2017,18 +2037,20 @@ struct InsightsView: View {
 
     private func rankedRow(_ row: InsightsBreakdownRow, icon iconName: String, color: Color, tight: Bool,
                            titleWidth: CGFloat?) -> some View {
-        // A row that only opens or closes the fold names no figures.
+        // A row that only opens or closes the fold names no figures. Every ranked row
+        // carries its meter between the name and the figures at every width, so the same
+        // row reads the same way in a tight card as in a wide one.
         let isClose = row.sessions == 0
-        // A tight card has no room for the meter, so the count and share stand for it.
-        let meter: [TranscriberListAccessory] = tight || isClose ? []
-            : [.tintedMeter(row.fraction, color: color, label: InsightsCopy.Breakdown.rankedMeterLabel(row.name, row.percentage))]
-        let accessories = isClose ? [] : meter + [.stat(InsightsPageLogic.countText(row.sessions)), .percent(row.percentage)]
+        let accessories: [TranscriberListAccessory] = isClose ? []
+            : [.tintedMeter(row.fraction, color: color, label: InsightsCopy.Breakdown.rankedMeterLabel(row.name, row.percentage)),
+               .stat(InsightsPageLogic.countText(row.sessions)), .percent(row.percentage)]
         return TranscriberListRow(
             icon: .symbol(iconName),
             title: row.name,
             subtitle: isClose ? nil : InsightsPageLogic.rankedSubtitle(row),
             subtitleBelowTitle: true,
-            titleColumnWidth: tight ? nil : titleWidth ?? InsightsPageMetrics.rowLabelWidth,
+            // The name truncates inside its column, so the meter keeps its room whole.
+            titleColumnWidth: isClose && tight ? nil : titleWidth ?? InsightsPageMetrics.rowLabelWidth,
             accessories: accessories,
             isSelected: false,
             accessibilityHint: InsightsCopy.Breakdown.rankedRowHint(sessions: row.sessions, percentage: row.percentage),
@@ -2799,7 +2821,7 @@ struct InsightsCardsInputs: Equatable {
     let tight: Bool
     /// The gap between two cards, which follows the window in whole steps.
     let cardGap: CGFloat
-    /// The height the first-use message centres in, 0 while there is activity to show.
+    /// The height under the overview row, where an empty message centres.
     let freeHeight: CGFloat
     let modelTight: Bool
     let modelColumnWidth: CGFloat
