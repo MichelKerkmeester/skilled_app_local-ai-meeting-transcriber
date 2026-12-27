@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 2303efdf3735dcf13d7d21c8e47903469508c4a8
+Head: d1c2d51a4d6f796dd9f8548ceb67e6a1b837627f
 tree: drawn at e757bf2e as committed for the earlier set, at ad90355a for the fifteen screens re-taken after the convention token fix, and at d08a30c3 for the six About pictures and the pairing sheet, and at f04ba73a and 251253b6 for the sidebar, Insights and achievement screens, and at e5ad959c for the capture, processing, pop-up and chart changes, at 162f0623 for the two live sidebar screens over Insights, at c2d5f1a2 for the Insights screens, built in the test host with the fixture harness
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom unless a picture names its own, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Skilled Transcriber.app is the old upstream-named build
