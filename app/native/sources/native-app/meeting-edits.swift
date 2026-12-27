@@ -61,12 +61,12 @@ struct SupersededMeetingEdit: Identifiable, Equatable, Codable {
 
     var title: String {
         switch kind {
-        case .transcript: return "Your edit of a transcript was not saved"
-        case .notes: return "Your edit of AI notes was not saved"
+        case .transcript: return MeetingCopy.Edits.transcriptNotSaved
+        case .notes: return MeetingCopy.Edits.notesNotSaved
         }
     }
 
-    static let message = "The meeting got newer text meanwhile, or its library could not be written. Copy your text if you want to put it in again."
+    static let message = MeetingCopy.Edits.message
 }
 
 // MARK: - 2. FILE
@@ -110,8 +110,8 @@ private struct SupersededMeetingEditAlert: ViewModifier {
         content
             .alert(shown?.title ?? "", isPresented: $isShown, presenting: shown) { edit in
                 // Escape takes the first button too, so the text is never dropped by accident.
-                Button("Copy my text", role: .cancel) { copy(edit.text) }
-                Button("Discard my text", role: .destructive) {}
+                Button(MeetingCopy.Edits.copyMyText, role: .cancel) { copy(edit.text) }
+                Button(MeetingCopy.Edits.discardMyText, role: .destructive) {}
             } message: { _ in
                 Text(SupersededMeetingEdit.message)
             }

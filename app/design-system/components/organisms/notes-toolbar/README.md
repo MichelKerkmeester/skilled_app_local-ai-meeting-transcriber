@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/notes-toolbar.md -->
 # Notes toolbar
 
 The one-row formatting bar that floats over selected text in the notes document.
@@ -10,7 +9,7 @@ The one-row formatting bar that floats over selected text in the notes document.
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberNotesToolbar` |
-| Code | [`notes-toolbar.swift`](notes-toolbar.swift) |
+| Code | [`notes-toolbar.swift`](../../../../native/sources/native-app/design-system/organisms/notes-toolbar.swift) |
 | Follows | Untitled UI Button Group and Radix Toolbar |
 
 ## When to use it

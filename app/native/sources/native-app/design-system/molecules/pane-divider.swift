@@ -116,6 +116,8 @@ struct TranscriberPaneDivider: View {
     @State private var dragStartY: CGFloat? = nil
     @State private var isHovering = false
     @FocusState private var isFocused: Bool
+    @State private var codeGaveFocus = false
+    @AccessibilityFocusState private var axFocused: Bool
 
     private var heldIndex: Int? { previewIndex ?? dragIndex }
     private var shownIndex: Int {
@@ -130,15 +132,17 @@ struct TranscriberPaneDivider: View {
             .contentShape(Rectangle())
             .gesture(dragGesture)
             .simultaneousGesture(doubleTap)
-            .focusable()
+            .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in codeGaveFocus = true })
+            .simultaneousGesture(TapGesture().onEnded {
+                codeGaveFocus = true
+                isFocused = true
+            })
+            .transcriberPersonGivenFocus(isFocused: isFocused, clearFocus: { isFocused = false }, axFocused: { axFocused },
+                                         codeGaveFocus: $codeGaveFocus, onFocusChange: onFocusChange)
             .focused($isFocused)
             .focusEffectDisabled()
             .onKeyPress(.upArrow) { step(by: -1) }
             .onKeyPress(.downArrow) { step(by: 1) }
-            .onChange(of: isFocused) { _, focused in onFocusChange?(focused) }
-            // A focused edge that leaves the page reports its focus loss here, so
-            // its host stops keeping the arrow keys for it.
-            .onDisappear { if isFocused { onFocusChange?(false) } }
             .onHover { hovering in
                 isHovering = hovering
                 if dragIndex == nil { (hovering ? NSCursor.resizeUpDown : NSCursor.arrow).set() }
@@ -149,6 +153,7 @@ struct TranscriberPaneDivider: View {
             .accessibilityValue(shownLabel)
             .accessibilityHint("Pull, or use the up and down arrows, to change the pane height")
             .accessibilityAddTraits(isFocused ? [.isButton, .isSelected] : .isButton)
+            .accessibilityFocused($axFocused)
             .accessibilityAdjustableAction { direction in
                 switch direction {
                 case .increment: commit(moved(by: -1))
@@ -240,6 +245,8 @@ struct TranscriberPaneDivider: View {
             .onChanged { value in
                 guard !stops.isEmpty else { return }
                 if dragStartY == nil {
+                    codeGaveFocus = true
+                    isFocused = true
                     dragStartY = dragLocationY(value)
                     dragStartOffset = stops[shownIndex].offset
                     NSCursor.resizeUpDown.set()
@@ -512,6 +519,8 @@ struct TranscriberPanelWidthDivider: View {
     @State private var isHovering = false
     @State private var cursorIdentifier = "panel-width-divider-\(UUID().uuidString)"
     @FocusState private var isFocused: Bool
+    @State private var codeGaveFocus = false
+    @AccessibilityFocusState private var axFocused: Bool
 
     private var isHeld: Bool { previewValue != nil || dragCandidate != nil }
     private var shownValue: CGFloat { previewValue ?? dragCandidate ?? value }
@@ -534,15 +543,17 @@ struct TranscriberPanelWidthDivider: View {
             .contentShape(Rectangle())
             .gesture(dragGesture)
             .simultaneousGesture(doubleTap)
-            .focusable()
+            .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in codeGaveFocus = true })
+            .simultaneousGesture(TapGesture().onEnded {
+                codeGaveFocus = true
+                isFocused = true
+            })
+            .transcriberPersonGivenFocus(isFocused: isFocused, clearFocus: { isFocused = false }, axFocused: { axFocused },
+                                         codeGaveFocus: $codeGaveFocus, onFocusChange: onFocusChange)
             .focused($isFocused)
             .focusEffectDisabled()
             .onKeyPress(.rightArrow) { step(rightArrow: true) }
             .onKeyPress(.leftArrow) { step(rightArrow: false) }
-            .onChange(of: isFocused) { _, focused in onFocusChange?(focused) }
-            // A focused edge that leaves the page reports its focus loss, so
-            // its host stops keeping the arrow keys for it.
-            .onDisappear { if isFocused { onFocusChange?(false) } }
             .onHover { hovering in
                 isHovering = hovering
                 DragHandCursorOwner.shared.setDividerHovered(hovering, for: cursorIdentifier)
@@ -554,6 +565,7 @@ struct TranscriberPanelWidthDivider: View {
             .accessibilityValue(TranscriberPanelWidthLogic.accessibilityValue(width: shownValue))
             .accessibilityHint("Pull, or use the left and right arrows, to change the width")
             .accessibilityAddTraits(isFocused ? [.isButton, .isSelected] : .isButton)
+            .accessibilityFocused($axFocused)
             .accessibilityAdjustableAction { direction in
                 switch direction {
                 case .increment: _ = stepWiden(by: 1)
@@ -626,6 +638,8 @@ struct TranscriberPanelWidthDivider: View {
             .onChanged { drag in
                 dragPointerY = drag.location.y
                 if dragStartValue == nil {
+                    codeGaveFocus = true
+                    isFocused = true
                     dragStartValue = shownValue
                     DragHandCursorOwner.shared.setDividerDragging(true, for: cursorIdentifier)
                 }

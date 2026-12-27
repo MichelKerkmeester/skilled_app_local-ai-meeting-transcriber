@@ -1,34 +1,61 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/tokens/README.md -->
-# Tokens
+# Chat theme
 
-Token values only. No drawn part lives in this folder, and no file here gets a page of its own: a token file is a list of values, and the catalog below is the one list of them in words. No value is written by hand a second time in this README.
+The colours, type and spacing that chat and Markdown parts read.
 
-## The three tiers
+| Fact | Value |
+|---|---|
+| Layer | Tokens |
+| Swift type | `TranscriberChatTheme` |
+| Code | [`chat-theme.swift`](../../../../native/sources/native-app/design-system/tokens/chat-theme.swift) |
 
-1. **Primitives.** `palette.swift` holds the raw values: the hex steps every colour role resolves to, written once.
-2. **Roles.** `theme.swift` names what each primitive is for. A screen or a part reads these semantic roles, never a raw value.
-3. **Metrics.** Each part keeps its local sizes in its own Metrics values beside its page, and the shared metric files below hold the sizes whole areas share, such as the meeting page and the notes editor.
+## When to use it
 
-`token-catalog.swift` is the one list beside the tiers: every named token with its family, its value and the part of the interface it is for. The generated blocks on the component pages read their token values and meanings from it and from its export for design tools at [`tokens.json`](../../../tokens/tokens.json). The canonical style reference is [`DESIGN.md`](../../../DESIGN.md).
+- Chat and Markdown parts read it from the environment, such as [Message](../../molecules/message/README.md) and [Markdown response](../../organisms/markdown-response/README.md).
+- A subtree takes its own colours, type and spacing through `chatTheme(_:)` without app dependencies.
+- The host keeps control of typography and the surrounding page layout.
 
-## Files without a page
+## What it holds
 
-Each file below is covered by the tiers and the catalog above. That is the reason it has no page beside it.
+### Theme values
 
-- `chat-theme.swift`: the chat and Markdown panel theme values.
-- `control-size.swift`: the compact, regular and large control heights.
-- `elevation.swift`: the panel and menu elevation steps.
-- `fluid.swift`: lengths that follow the window width in steps.
-- `focus-modality.swift`: whether the pointer or the keyboard last moved focus, and the logic that tracks it.
-- `forced-state.swift`: the forced interaction state for pictures and checks, and the interaction record the parts read.
-- `layer.swift`: drawing layers and window levels for floating surfaces.
-- `meeting-page-metrics.swift`: the meeting page sizes and column widths.
-- `motion.swift`: the shared animation durations and curves.
-- `notes-editor-metrics.swift`: the notes editor sizes.
-- `page-grid.swift`: the page grid lengths every page lays out with.
-- `palette.swift`: the raw primitive values of the first tier.
-- `size-ladder.swift`: the row height and avatar size ladders.
-- `status-tone.swift`: the status tones the badge and notice parts take.
-- `step.swift`: the step values and the export page metrics.
-- `theme.swift`: the semantic roles of the second tier, with the metrics and text styles they carry.
-- `token-catalog.swift`: the one list of named tokens, with family, value and meaning for each.
+| Name | Use it for |
+|---|---|
+| `surface` | The surface behind a block. |
+| `border` | The edge of a block. |
+| `accent` | The accent colour. |
+| `focus` | The focus colour. It defaults to `accent`. |
+| `muted` | The muted ink. |
+| `heading` | The first heading font when no font by level is set. |
+| `subheading` | The heading font for later levels when no font by level is set. |
+| `headingFont` | The font of a Markdown heading by level, one to six. |
+| `headingIsSecondary` | Whether a heading level takes the secondary ink. |
+| `textFont` | The text font by size and weight. |
+| `codeFont` | The monospaced font of code at a design size. |
+| `metric` | Maps a design size to the host's zoomed length. |
+| `headingSpacing` | The top padding of a Markdown heading by level. |
+| `blockSpacing` | The space between rendered Markdown blocks. |
+| `blankHeight` | The height of a blank line. |
+| `font(size:weight:)` | The text font shortcut. |
+
+### Named lengths and type
+
+| Name | Use it for |
+|---|---|
+| `spacing2`, `spacing4`, `spacing6`, `spacing8`, `spacing10`, `spacing12` | The chat spacing steps on the host zoom. |
+| `glyphSmall`, `glyphMedium`, `glyphDisplay` | Glyph sizes for the chat parts. |
+| `compactControlHeight` | The height of a compact chat control. |
+| `cornerTask`, `cornerTiny`, `cornerSmall`, `cornerMedium` | Chat corners from the task mark to a medium corner. |
+| `metadata`, `caption`, `callout` | Type shortcuts for those three roles. |
+
+## Rules
+
+- The default colours are SwiftUI dynamic colours and resolve in the current appearance.
+- The app passes a theme built from its own roles to chat parts, so chat follows the app zoom and colours.
+- The parts read these roles, so a step is written once and follows the host.
+
+## Change it safely
+
+1. Change a default or role in `chat-theme.swift`.
+2. Update the app's chat theme where it builds `chatElements` when that theme changes.
+3. Run `bash scripts/app.sh look <page>` on the Chat page or meeting notes and read the sheet.
+4. Run `bash scripts/app.sh check-design`.

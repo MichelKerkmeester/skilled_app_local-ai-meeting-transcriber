@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/sort-chip.md -->
 # Sort chip
 
 A compact chip that names the active sort and opens the shared Menu panel for sort key and direction.
@@ -10,7 +9,7 @@ A compact chip that names the active sort and opens the shared Menu panel for so
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `TranscriberSortChip` |
-| Code | [`sort-chip.swift`](sort-chip.swift) |
+| Code | [`sort-chip.swift`](../../../../native/sources/native-app/design-system/organisms/sort-chip.swift) |
 | Follows | Raycast's Dropdown chip, Untitled UI's Dropdown trigger and React Aria's Menu |
 
 ## When to use it

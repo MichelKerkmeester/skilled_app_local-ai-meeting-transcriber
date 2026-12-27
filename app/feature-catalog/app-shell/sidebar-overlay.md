@@ -56,7 +56,7 @@ The compact overlay keeps its raised 196 point surface, shadow, scrim and unchan
 | `native/sources/native-app/app-delegate.swift` | Handler | line 514: addSidebarItem adds the View menu Show Sidebar or Hide Sidebar item with Control-Command-S |
 | `native/sources/native-app/recent-history-window-controller.swift` | Handler | line 117: RecentHistoryWindowController owns the window's sidebar model |
 | `design-system/components.json` | Shared | Registers Sidebar, Sidebar overlay and Overlay dismiss layer |
-| `design-system/README.md` | Shared | The Responsive sidebar subsection, and the Sidebar, Sidebar overlay and Overlay dismiss layer pages beside their Swift files in `native/sources/native-app/design-system/organisms/` |
+| `design-system/pages/sidebar/README.md` | Shared | The Sidebar page, and the Sidebar, Sidebar overlay and Overlay dismiss layer pages beside their Swift files in `native/sources/native-app/design-system/organisms/` |
 | `design-system/design-system.html` | Shared | `#sidebar`, `#sidebar-overlay` and `#overlay-dismiss-layer` specimens |
 | `design-system/styles/mapping.md` | Shared | Compact overlay ledger row |
 

@@ -198,7 +198,7 @@ extension TranscriberController {
             Task { @MainActor [weak self, weak session] in
                 guard let self, let session, self.meetingCapture?.session === session else { return }
                 self.appState.meetingModels.active?.live = fallback
-                self.noteMeetingModels(MeetingModelCopy.liveFallback(from: failed, to: fallback), meetingID: meetingID)
+                self.noteMeetingModels(MeetingCopy.Model.liveFallback(from: failed, to: fallback), meetingID: meetingID)
             }
         }
         appState.meetingModels.active = .init(meetingID: meetingID, final: resolution.final, live: resolution.live)
@@ -296,7 +296,7 @@ extension TranscriberController {
         if active.final.isHosted {
             appState.meetingModels.active?.final = .local(meetingModels.recordingBackend ?? selectedMeetingTranscriptionBackend)
         }
-        noteMeetingModels(MeetingModelCopy.hostedStopped, meetingID: active.meetingID)
+        noteMeetingModels(MeetingCopy.Model.hostedStopped, meetingID: active.meetingID)
     }
 
     // MARK: - 7. MEETING END
@@ -534,7 +534,7 @@ extension TranscriberController {
         fputs("[transcriber-native] final pass skipped for meeting \(meetingID): the recording is incomplete\n", stderr)
         var progress = MeetingRetranscriptionProgress()
         progress.phase = .failed
-        progress.message = MeetingModelCopy.incompleteRecording(pass.model)
+        progress.message = MeetingCopy.Model.incompleteRecording(pass.model)
         appState.meetingRetranscriptions[meetingID] = progress
         discardTemporaryRecording(of: pass)
     }

@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/choice-chip.md -->
 # Choice chip
 
 One choice out of a row of filters or values, such as a dictionary word category.
@@ -10,7 +9,7 @@ One choice out of a row of filters or values, such as a dictionary word category
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberChoiceChip` |
-| Code | [`choice-chip.swift`](choice-chip.swift) |
+| Code | [`choice-chip.swift`](../../../../native/sources/native-app/design-system/molecules/choice-chip.swift) |
 | Follows | Untitled UI's Tags for a small rounded choice with its own chosen state |
 
 ## When to use it

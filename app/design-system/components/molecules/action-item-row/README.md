@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/action-item-row.md -->
 # Action item row
 
 One action item in the meeting notes reading surface, with a checkbox, owner and due columns and completed styling.
@@ -10,7 +9,7 @@ One action item in the meeting notes reading surface, with a checkbox, owner and
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberActionItemRow` |
-| Code | [`action-item-row.swift`](action-item-row.swift) |
+| Code | [`action-item-row.swift`](../../../../native/sources/native-app/design-system/molecules/action-item-row.swift) |
 | Follows | Untitled UI's checkbox and tag patterns |
 
 ## When to use it

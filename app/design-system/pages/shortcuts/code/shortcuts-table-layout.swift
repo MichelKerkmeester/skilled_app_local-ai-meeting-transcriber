@@ -1,0 +1,1 @@
+../../../../native/sources/native-app/shortcuts-table-layout.swift

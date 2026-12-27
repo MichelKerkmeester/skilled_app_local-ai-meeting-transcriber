@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/setup-steps.md -->
 # Setup steps
 
 The left Setup rail of the onboarding window and the first-start checklist row.
@@ -10,7 +9,7 @@ The left Setup rail of the onboarding window and the first-start checklist row.
 | Layer | Molecule |
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberSetupSteps` |
-| Code | [`setup-steps.swift`](setup-steps.swift) |
+| Code | [`setup-steps.swift`](../../../../native/sources/native-app/design-system/molecules/setup-steps.swift) |
 | Follows | Untitled UI React's vertical progress steps for the rail and Raycast's sidebar rhythm for the brand and footer |
 
 ## When to use it

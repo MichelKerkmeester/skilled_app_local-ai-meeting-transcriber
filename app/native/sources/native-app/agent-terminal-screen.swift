@@ -64,8 +64,8 @@ struct AgentTerminalScreen: View {
 
     private var elsewhereText: String {
         surface == "Chat window"
-            ? "The shell is shown on the Terminal page."
-            : "The shell is shown in the chat window."
+            ? TerminalCopy.Screen.shownOnTerminalPage
+            : TerminalCopy.Screen.shownInChatWindow
     }
 
     var body: some View {
@@ -171,8 +171,8 @@ struct AgentTerminalScreen: View {
             let result = try AgentTerminalFolderPreparer.prepare(folder: folder, skillFolder: skillFolder)
             notice = AgentTerminalNotice(
                 message: result.changed
-                    ? "Prepared the agent folder. Agents started there find the \(AppIdentity.displayName) skill."
-                    : "The agent folder was already prepared.",
+                    ? TerminalCopy.Setup.preparedNotice(AppIdentity.displayName)
+                    : TerminalCopy.Setup.alreadyPrepared,
                 isError: false
             )
         } catch {
@@ -181,13 +181,13 @@ struct AgentTerminalScreen: View {
     }
 
     private func chooseAgentFolder() {
-        chooseFolder(title: "Choose the agent folder", current: folder) { path in
+        chooseFolder(title: TerminalCopy.Setup.chooseAgentFolderTitle, current: folder) { path in
             controller.updateConfig { $0.agentTerminalFolder = path }
         }
     }
 
     private func chooseSkillFolder() {
-        chooseFolder(title: "Choose the \(AppIdentity.displayName) skill folder", current: skillFolder) { path in
+        chooseFolder(title: TerminalCopy.Setup.chooseSkillFolderTitle(AppIdentity.displayName), current: skillFolder) { path in
             controller.updateConfig { $0.agentTerminalSkillFolder = path }
         }
     }
@@ -195,7 +195,7 @@ struct AgentTerminalScreen: View {
     private func chooseFolder(title: String, current: String, onPick: @escaping (String) -> Void) {
         let panel = NSOpenPanel()
         panel.title = title
-        panel.prompt = "Choose"
+        panel.prompt = TerminalCopy.Setup.choosePrompt
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
@@ -313,11 +313,11 @@ struct AgentTerminalSetupView: View {
                 .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
                 .accessibilityHidden(true)
             VStack(spacing: gaps.headerText) {
-                Text("Agent terminal")
+                Text(TerminalCopy.Setup.title)
                     .font(TranscriberTheme.title2())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
-                Text("Run claude, opencode or pi from your agent folder.")
+                Text(TerminalCopy.Setup.subtitle)
                     .font(TranscriberTheme.body())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .multilineTextAlignment(.center)
@@ -332,24 +332,24 @@ struct AgentTerminalSetupView: View {
         VStack(alignment: .leading, spacing: 0) {
             setupRow(
                 symbol: "folder",
-                title: "Agent folder",
+                title: TerminalCopy.Setup.agentFolder,
                 detail: nil,
                 value: .path(agentFolder),
                 compact: compact
             ) {
                 // While nothing is chosen this is the screen's next step, so it carries the tint.
-                chooseButton(path: agentFolder, folderName: "agent folder", isNextStep: agentFolder.isEmpty, action: onChooseAgentFolder)
+                chooseButton(path: agentFolder, folderName: TerminalCopy.Setup.agentFolderName, isNextStep: agentFolder.isEmpty, action: onChooseAgentFolder)
             }
             .agentTerminalRestEdge()
             rowDivider
             setupRow(
                 symbol: "folder.badge.gearshape",
-                title: "Skill folder",
+                title: TerminalCopy.Setup.skillFolder,
                 detail: nil,
                 value: .path(skillFolder),
                 compact: compact
             ) {
-                chooseButton(path: skillFolder, folderName: "skill folder", isNextStep: false, action: onChooseSkillFolder)
+                chooseButton(path: skillFolder, folderName: TerminalCopy.Setup.skillFolderName, isNextStep: false, action: onChooseSkillFolder)
             }
             .agentTerminalRestEdge()
         }
@@ -371,10 +371,10 @@ struct AgentTerminalSetupView: View {
                 HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
                     rowIcon("link")
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-                        Text("Link your entire meeting library")
+                        Text(TerminalCopy.Setup.libraryTitle)
                             .font(TranscriberTheme.headline())
                             .foregroundStyle(TranscriberTheme.textPrimary)
-                        Text("This adds AGENTS.md and links the skill and all saved meetings. Agents in this folder can read every meeting.")
+                        Text(TerminalCopy.Setup.libraryDetail)
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -382,12 +382,12 @@ struct AgentTerminalSetupView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 Button(action: onPrepare) {
-                    TranscriberButtonLabel("Prepare folder")
+                    TranscriberButtonLabel(TerminalCopy.Setup.prepareFolder)
                 }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
                 .fixedSize()
                 .disabled(!canPrepare)
-                .accessibilityLabel("Link your entire meeting library and prepare the folder")
+                .accessibilityLabel(TerminalCopy.Setup.prepareFolderLabel)
                 .padding(.leading, compact ? Self.iconSize + TranscriberTheme.spacing12 : 0)
             }
             .padding(.horizontal, TranscriberTheme.spacing16)
@@ -465,7 +465,7 @@ struct AgentTerminalSetupView: View {
     @ViewBuilder
     private func pathLabel(_ path: String) -> some View {
         if path.isEmpty {
-            Text("Not chosen")
+            Text(TerminalCopy.Setup.notChosen)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
         } else {
@@ -483,11 +483,11 @@ struct AgentTerminalSetupView: View {
 
     private func chooseButton(path: String, folderName: String, isNextStep: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            TranscriberButtonLabel(path.isEmpty ? "Choose…" : "Change…")
+            TranscriberButtonLabel(path.isEmpty ? TerminalCopy.Setup.chooseEllipsis : TerminalCopy.Setup.changeEllipsis)
         }
         .buttonStyle(.transcriber(isNextStep ? .tinted : .secondary, size: .regular))
         .fixedSize()
-        .accessibilityLabel(path.isEmpty ? "Choose the \(folderName)" : "Change the \(folderName)")
+        .accessibilityLabel(path.isEmpty ? TerminalCopy.Setup.chooseFolderLabel(folderName) : TerminalCopy.Setup.changeFolderLabel(folderName))
     }
 
     // MARK: - 7. NOTICE
@@ -514,7 +514,7 @@ struct AgentTerminalSetupView: View {
     }
 
     private static func spokenNotice(_ notice: AgentTerminalNotice) -> String {
-        notice.isError ? "Error: \(notice.message)" : notice.message
+        notice.isError ? TerminalCopy.Screen.error(notice.message) : notice.message
     }
 
     // MARK: - 8. START
@@ -523,7 +523,7 @@ struct AgentTerminalSetupView: View {
             Button(action: onStart) {
                 HStack(spacing: TranscriberTheme.spacing6) {
                     TranscriberIcon(.play, size: TranscriberTheme.glyphSmall, weight: .state)
-                    Text("Start shell")
+                    Text(TerminalCopy.startShell)
                         .font(TranscriberControlSize.large.font())
                 }
                 .padding(.horizontal, TranscriberTheme.spacing24)
@@ -532,7 +532,7 @@ struct AgentTerminalSetupView: View {
             .buttonStyle(.transcriber(.primary, size: .large))
             .fixedSize()
             .disabled(!canStart)
-            .accessibilityLabel("Start shell in the agent folder")
+            .accessibilityLabel(TerminalCopy.Setup.startShellInAgentFolder)
             .agentTerminalRestEdge()
             Text(AgentTerminalScreenPolicy.startCaption)
                 .font(TranscriberTheme.caption())
@@ -556,7 +556,7 @@ struct AgentTerminalExitedBar: View {
             TranscriberIcon(.stopCircle, size: TranscriberTheme.glyphMedium)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
-            Text(code.map { "The shell ended with exit code \($0)." } ?? "The shell ended.")
+            Text(code.map { TerminalCopy.Screen.exitedWithCode($0) } ?? TerminalCopy.Screen.exited)
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -564,14 +564,14 @@ struct AgentTerminalExitedBar: View {
             Button(action: onRestart) {
                 HStack(spacing: TranscriberTheme.spacing6) {
                     TranscriberIcon(.arrowClockwise, size: TranscriberTheme.glyphSmall)
-                    Text("Restart")
+                    Text(TerminalCopy.Screen.restart)
                         .font(TranscriberTheme.captionMedium())
                 }
                 .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
             }
             .buttonStyle(.transcriber(.primary, size: .regular))
             .fixedSize()
-            .accessibilityLabel("Restart the agent terminal")
+            .accessibilityLabel(TerminalCopy.Screen.restartLabel)
         }
         .padding(.horizontal, TranscriberTheme.pageInset)
         .padding(.vertical, TranscriberTheme.spacing8)
@@ -627,7 +627,7 @@ struct AgentTerminalContentNoticeView: View {
 /// never turns the mode off by itself. The screen draws the same permanent notice above it that
 /// every other face carries.
 struct AgentTerminalDisabledView: View {
-    static let showSwitchTitle = "Show Privacy switch"
+    static let showSwitchTitle = TerminalCopy.Screen.showPrivacySwitch
 
     var stillRunning = false
     var onShowPrivacySwitch: () -> Void = {}
@@ -781,11 +781,11 @@ struct TerminalShellIdleView: View {
                 .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
                 .accessibilityHidden(true)
             VStack(spacing: TranscriberTheme.spacing4) {
-                Text("Shell")
+                Text(TerminalCopy.Screen.shellTitle)
                     .font(TranscriberTheme.title2())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
-                Text("Opens a plain login shell in your home folder. No agent folder is needed.")
+                Text(TerminalCopy.Screen.shellDetail)
                     .font(TranscriberTheme.body())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .multilineTextAlignment(.center)
@@ -797,12 +797,12 @@ struct TerminalShellIdleView: View {
                     .foregroundStyle(notice.isError ? TranscriberTheme.destructiveText : TranscriberTheme.successText)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel(notice.isError ? "Error: \(notice.message)" : notice.message)
+                    .accessibilityLabel(notice.isError ? TerminalCopy.Screen.error(notice.message) : notice.message)
             }
             Button(action: onStart) {
                 HStack(spacing: TranscriberTheme.spacing6) {
                     TranscriberIcon(.play, size: TranscriberTheme.glyphSmall, weight: .state)
-                    Text("Start shell")
+                    Text(TerminalCopy.startShell)
                         .font(TranscriberControlSize.large.font())
                 }
                 .padding(.horizontal, TranscriberTheme.spacing24)
@@ -810,8 +810,8 @@ struct TerminalShellIdleView: View {
             }
             .buttonStyle(.transcriber(.primary, size: .large))
             .fixedSize()
-            .accessibilityLabel("Start shell in the home folder")
-            Text("Opens a login shell in your home folder. You choose which agent to run, if any.")
+            .accessibilityLabel(TerminalCopy.Screen.shellStartLabel)
+            Text(TerminalCopy.Screen.shellFooter)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .multilineTextAlignment(.center)

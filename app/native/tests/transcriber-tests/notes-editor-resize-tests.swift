@@ -92,14 +92,14 @@ struct NotesEditorResizeTests {
         let scope = task.id.uuidString
         try #require(PerformanceCounters.value(.notesDecorationRuns, scope: scope) > 0)
 
-        let doneLabels = fixture.labels().filter { $0 == "Mark as not done" }.count
+        let doneLabels = fixture.labels().filter { $0 == NotesCopy.Editor.markNotDone }.count
         var runs = PerformanceCounters.value(.notesDecorationRuns, scope: scope)
-        #expect(fixture.pressLabel("Mark as done"), "the invented open task has no tick")
+        #expect(fixture.pressLabel(NotesCopy.Editor.markDone), "the invented open task has no tick")
         fixture.draw()
         try await fixture.settled()
         #expect(PerformanceCounters.value(.notesDecorationRuns, scope: scope) > runs)
-        #expect(fixture.labels().filter { $0 == "Mark as not done" }.count == doneLabels + 1)
-        #expect(!fixture.labels().contains("Mark as done"))
+        #expect(fixture.labels().filter { $0 == NotesCopy.Editor.markNotDone }.count == doneLabels + 1)
+        #expect(!fixture.labels().contains(NotesCopy.Editor.markDone))
         #expect(session.controller.accessibilityLabel(forBlockAt: index)?.contains("checked") == true)
 
         runs = PerformanceCounters.value(.notesDecorationRuns, scope: scope)
@@ -125,15 +125,15 @@ struct NotesEditorResizeTests {
         let zoom = TranscriberTheme.zoom
         let restingScale = zoom.scale
         defer { zoom.setScale(restingScale) }
-        let labelFrames = fixture.frames(label: "Mark as not done")
+        let labelFrames = fixture.frames(label: NotesCopy.Editor.markNotDone)
         runs = PerformanceCounters.value(.notesDecorationRuns, scope: scope)
         zoom.setScale(restingScale == 1 ? 1.25 : 1)
         fixture.draw()
         try await fixture.settled()
         #expect(PerformanceCounters.value(.notesDecorationRuns, scope: scope) > runs)
         // Zoom changes the drawing and its geometry, not the words VoiceOver reads.
-        #expect(fixture.labels().contains("Mark as not done"))
-        let zoomedFrames = fixture.frames(label: "Mark as not done")
+        #expect(fixture.labels().contains(NotesCopy.Editor.markNotDone))
+        let zoomedFrames = fixture.frames(label: NotesCopy.Editor.markNotDone)
         #expect(zoomedFrames.count == labelFrames.count)
         #expect(zip(labelFrames, zoomedFrames).contains { left, right in
             abs(left.width - right.width) > 0.5 || abs(left.height - right.height) > 0.5
@@ -179,7 +179,7 @@ struct NotesEditorResizeTests {
         defer { fixture.close() }
         fixture.draw()
         try await fixture.settled()
-        #expect(fixture.frames(label: "Mark as done").count == 1)
+        #expect(fixture.frames(label: NotesCopy.Editor.markDone).count == 1)
         #expect(!fixture.frames(label: "Owner, Avery Quinn").isEmpty)
         #expect(!fixture.frames(label: "Play from 05:00").isEmpty)
         #expect(!fixture.frames(label: "Play from 06:00").isEmpty)
@@ -196,7 +196,7 @@ struct NotesEditorResizeTests {
                                                                     label: "before toggle at \(width)")
         }
 
-        #expect(fixture.pressLabel("Mark as done"), "the invented open task has no tick")
+        #expect(fixture.pressLabel(NotesCopy.Editor.markDone), "the invented open task has no tick")
         fixture.draw()
         try await fixture.settled()
         let toggledWidths: [CGFloat] = [420, 520, 700, 900]
@@ -241,7 +241,7 @@ struct NotesEditorResizeTests {
         fresh.draw()
         try await fresh.settled()
         if togglesTask {
-            #expect(fresh.pressLabel("Mark as done"), "the fresh invented open task has no tick")
+            #expect(fresh.pressLabel(NotesCopy.Editor.markDone), "the fresh invented open task has no tick")
             fresh.draw()
             try await fresh.settled()
         }

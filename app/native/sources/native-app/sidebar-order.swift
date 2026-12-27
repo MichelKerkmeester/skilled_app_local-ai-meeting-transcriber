@@ -7,6 +7,23 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
+// MARK: - 1a. SIDEBAR WORDS
+/// The visible words of the sidebar reorder controls and the section drag.
+enum SidebarWords {
+    static let searchLabel = "Search all history"
+    static let moveSectionUp = "Move section up"
+    static let moveSectionDown = "Move section down"
+    static let firstSection = "First section"
+    static let lastSection = "Last section"
+    static let moveUp = "Move up"
+    static let moveDown = "Move down"
+    static let resetOrder = "Reset sidebar order"
+    static let rowReorderHint = "Drag to reorder within its section, or use the Move up and Move down actions."
+    static let sectionReorderHint = "Drag to move this section, or use Move section up and Move section down."
+
+    static func sectionLabel(_ title: String) -> String { "\(title) section" }
+}
+
 // MARK: - 2. SIDEBAR ORDER
 /// Local presentation only: stable IDs survive renamed labels and new destinations.
 enum SidebarOrder {
@@ -212,7 +229,7 @@ enum SidebarShortcuts {
         search(on: tab).map { "\(searchLabel) (\($0.label))" } ?? searchLabel
     }
 
-    static let searchLabel = "Search all history"
+    static let searchLabel = SidebarWords.searchLabel
 
     /// The Settings row's key, the app menu's Settings item.
     static let settings = TranscriberShortcut(",", .command)
@@ -403,14 +420,14 @@ enum SidebarSectionActions {
                             move: @escaping (SidebarSection, SidebarSection) -> Void) -> [TranscriberAction] {
         let neighbors = SidebarOrder.neighbors(of: section, in: saved)
         return [
-            TranscriberAction(id: "move-section-up", title: "Move section up", symbol: "arrow.up",
+            TranscriberAction(id: "move-section-up", title: SidebarWords.moveSectionUp, symbol: "arrow.up",
                               isEnabled: neighbors.above != nil,
-                              valueText: neighbors.above == nil ? "First section" : nil) {
+                              valueText: neighbors.above == nil ? SidebarWords.firstSection : nil) {
                 if let above = neighbors.above { move(section, above) }
             },
-            TranscriberAction(id: "move-section-down", title: "Move section down", symbol: "arrow.down",
+            TranscriberAction(id: "move-section-down", title: SidebarWords.moveSectionDown, symbol: "arrow.down",
                               isEnabled: neighbors.below != nil,
-                              valueText: neighbors.below == nil ? "Last section" : nil) {
+                              valueText: neighbors.below == nil ? SidebarWords.lastSection : nil) {
                 if let below = neighbors.below { move(section, below) }
             },
         ]
@@ -442,11 +459,11 @@ struct SidebarReorderModifier: ViewModifier {
                 title: label,
                 sections: [
                     TranscriberActionSection(id: "tab", title: label, actions: [
-                        TranscriberAction(id: "move-up", title: "Move up", symbol: "arrow.up",
+                        TranscriberAction(id: "move-up", title: SidebarWords.moveUp, symbol: "arrow.up",
                                      isEnabled: neighbors.above != nil) {
                             if let above = neighbors.above { move(tab, to: above) }
                         },
-                        TranscriberAction(id: "move-down", title: "Move down", symbol: "arrow.down",
+                        TranscriberAction(id: "move-down", title: SidebarWords.moveDown, symbol: "arrow.down",
                                      isEnabled: neighbors.below != nil) {
                             if let below = neighbors.below { move(tab, to: below) }
                         },
@@ -455,17 +472,17 @@ struct SidebarReorderModifier: ViewModifier {
                         SidebarSectionActions.menuActions(for: section, in: savedOrder, move: moveSection)
                     ),
                     TranscriberActionSection(id: "tab-reset", actions: [
-                        TranscriberAction(id: "reset-order", title: "Reset sidebar order", symbol: "arrow.counterclockwise") {
+                        TranscriberAction(id: "reset-order", title: SidebarWords.resetOrder, symbol: "arrow.counterclockwise") {
                             savedOrder = ""
                         },
                     ]),
                 ]
             )
-            .accessibilityHint("Drag to reorder within its section, or use the Move up and Move down actions.")
-            .accessibilityAction(named: "Move up") {
+            .accessibilityHint(SidebarWords.rowReorderHint)
+            .accessibilityAction(named: SidebarWords.moveUp) {
                 if let above = neighbors.above { move(tab, to: above) }
             }
-            .accessibilityAction(named: "Move down") {
+            .accessibilityAction(named: SidebarWords.moveDown) {
                 if let below = neighbors.below { move(tab, to: below) }
             }
     }
@@ -505,28 +522,28 @@ struct SidebarSectionReorderModifier: ViewModifier {
                         SidebarSectionActions.menuActions(for: section, in: savedOrder, move: moveSection)
                     ),
                     TranscriberActionSection(id: "section-reset", actions: [
-                        TranscriberAction(id: "reset-order", title: "Reset sidebar order", symbol: "arrow.counterclockwise") {
+                        TranscriberAction(id: "reset-order", title: SidebarWords.resetOrder, symbol: "arrow.counterclockwise") {
                             savedOrder = ""
                         },
                     ]),
                 ]
             )
-            .accessibilityLabel("\(section.title) section")
-            .accessibilityHint("Drag to move this section, or use Move section up and Move section down.")
+            .accessibilityLabel(SidebarWords.sectionLabel(section.title))
+            .accessibilityHint(SidebarWords.sectionReorderHint)
         if neighbors.above != nil, neighbors.below != nil {
             configured
-                .accessibilityAction(named: "Move section up") {
+                .accessibilityAction(named: SidebarWords.moveSectionUp) {
                     if let above = neighbors.above { moveSection(section, to: above) }
                 }
-                .accessibilityAction(named: "Move section down") {
+                .accessibilityAction(named: SidebarWords.moveSectionDown) {
                     if let below = neighbors.below { moveSection(section, to: below) }
                 }
         } else if neighbors.above != nil {
-            configured.accessibilityAction(named: "Move section up") {
+            configured.accessibilityAction(named: SidebarWords.moveSectionUp) {
                 if let above = neighbors.above { moveSection(section, to: above) }
             }
         } else if neighbors.below != nil {
-            configured.accessibilityAction(named: "Move section down") {
+            configured.accessibilityAction(named: SidebarWords.moveSectionDown) {
                 if let below = neighbors.below { moveSection(section, to: below) }
             }
         } else {

@@ -37,7 +37,7 @@ Use bundled Inter through the shared theme tokens and `AppFonts`; do not add cus
 ### Boundaries
 
 - **In scope:** application typography, the role scale, Settings hierarchy and page layout components.
-- **Out of scope:** the app's visual rules and longer design notes, which [`AGENTS.md`](../../../app/AGENTS.md) and [`design-system/README.md`](../../../app/design-system/README.md) own.
+- **Out of scope:** the app's visual rules and longer design notes, which [`AGENTS.md`](../../../app/AGENTS.md) and [`design-system/guides/visual-language.md`](../../../app/design-system/guides/visual-language.md) own.
 
 ### Key Sources
 

@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/skeleton-row.md -->
 # Skeleton row
 
 Loading rows that hold the place of list rows until their content arrives, so nothing jumps.
@@ -10,7 +9,7 @@ Loading rows that hold the place of list rows until their content arrives, so no
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberSkeletonRows` |
-| Code | [`skeleton-row.swift`](skeleton-row.swift) |
+| Code | [`skeleton-row.swift`](../../../../native/sources/native-app/design-system/molecules/skeleton-row.swift) |
 | Follows | Own design |
 
 ## When to use it

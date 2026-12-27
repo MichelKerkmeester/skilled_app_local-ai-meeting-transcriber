@@ -246,7 +246,7 @@ struct MeetingNotesOutlineTests {
 
         let title = try #require(probe.nodes.first { ($0.label ?? "").hasPrefix("Zorvane quarterly planning") },
                                  "no page title")
-        let heading = try textFrame(probe, label: "In this note")
+        let heading = try textFrame(probe, label: NotesCopy.Outline.title)
         let entry = try #require(probe.node(label: "Migration"), "no outline entry")
         #expect(abs(heading.minX - localFrame(probe, title).minX) <= 1,
                 "the outline heading stands at \(heading.minX), the title at \(localFrame(probe, title).minX)")
@@ -283,8 +283,8 @@ struct MeetingNotesOutlineTests {
         let proofProbe = RenderedViewProbe(proof, width: railWidth, height: 520)
         defer { proofProbe.close() }
         await proofProbe.settle()
-        let proofTitle = try textFrame(proofProbe, label: "Said at 00:31")
-        let play = try #require(proofProbe.node(label: "Play from 00:31"), "no Play button")
+        let proofTitle = try textFrame(proofProbe, label: NotesCopy.Outline.saidAt("00:31"))
+        let play = try #require(proofProbe.node(label: NotesCopy.Outline.playFrom("00:31")), "no Play button")
         let close = try #require(proofProbe.node(label: "Close"), "no Close button")
         let playFrame = localFrame(proofProbe, play)
         let closeFrame = localFrame(proofProbe, close)

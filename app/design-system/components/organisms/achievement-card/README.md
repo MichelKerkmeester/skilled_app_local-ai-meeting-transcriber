@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/achievement-card.md -->
 # Achievement card
 
 The card that celebrates a newly reached tier or shows one achievement in detail.
@@ -10,7 +9,7 @@ The card that celebrates a newly reached tier or shows one achievement in detail
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `AchievementCard` |
-| Code | [`achievement-card.swift`](achievement-card.swift) |
+| Code | [`achievement-card.swift`](../../../../native/sources/native-app/design-system/organisms/achievement-card.swift) |
 | Follows | Untitled UI Modals for the featured icon, centred title and two-button footer |
 
 ## When to use it

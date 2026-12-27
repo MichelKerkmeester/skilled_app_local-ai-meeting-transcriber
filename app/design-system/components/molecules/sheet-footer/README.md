@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/sheet-footer.md -->
 # Sheet footer
 
 The fixed footer bar at the bottom of a sheet, holding leading status and trailing actions.
@@ -10,7 +9,7 @@ The fixed footer bar at the bottom of a sheet, holding leading status and traili
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberSheetFooter` |
-| Code | [`sheet-footer.swift`](sheet-footer.swift) |
+| Code | [`sheet-footer.swift`](../../../../native/sources/native-app/design-system/molecules/sheet-footer.swift) |
 | Follows | The app's action bar and dialog footer pattern |
 
 ## When to use it

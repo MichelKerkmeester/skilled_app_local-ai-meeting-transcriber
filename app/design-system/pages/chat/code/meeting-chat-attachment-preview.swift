@@ -1,0 +1,1 @@
+../../../../native/sources/native-app/meeting-chat-attachment-preview.swift

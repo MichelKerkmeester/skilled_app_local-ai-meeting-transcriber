@@ -147,6 +147,7 @@ struct TranscriberLineChart: View {
     @State private var shown: [Double]?
     @State private var revealed = false
     @FocusState private var focused: Bool
+    @AccessibilityFocusState private var axFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var axis: TranscriberLineChartLogic.Axis {
@@ -198,7 +199,9 @@ struct TranscriberLineChart: View {
             }
         }
         .frame(height: height)
-        .focusable()
+        .accessibilityFocused($axFocused)
+        .transcriberPersonGivenFocus(isFocused: focused, clearFocus: { focused = false },
+                                     axFocused: { axFocused })
         .focused($focused)
         .onKeyPress(.leftArrow) { moveFocus(by: -1); return .handled }
         .onKeyPress(.rightArrow) { moveFocus(by: 1); return .handled }

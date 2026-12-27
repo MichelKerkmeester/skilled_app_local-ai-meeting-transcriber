@@ -12,15 +12,15 @@ struct MeetingStartFailureNotice: View {
     var body: some View {
         TranscriberNotice(
             style: .failure,
-            title: MeetingStartCopy.failureTitle,
+            title: MeetingCopy.Start.failureTitle,
             message: failure.cause,
-            detail: failure.canRetry ? failure.nextStep : MeetingStartCopy.releasing,
-            actionTitle: MeetingStartCopy.retryTitle,
+            detail: failure.canRetry ? failure.nextStep : MeetingCopy.Start.releasing,
+            actionTitle: MeetingCopy.Start.retryTitle,
             actionIsEnabled: failure.canRetry,
             action: { controller.retryMeetingStart() },
             // Without access the microphone alone fails as well, so that way leads to the permission.
             secondaryActionTitle: failure.needsMicrophonePermission
-                ? MeetingStartCopy.permissionsTitle : MeetingStartCopy.microphoneOnlyTitle,
+                ? MeetingCopy.Start.permissionsTitle : MeetingCopy.Start.microphoneOnlyTitle,
             secondaryAction: {
                 if failure.needsMicrophonePermission { controller.showPermissionsSettings() }
                 else { controller.retryMeetingStart(microphoneOnly: true) }
@@ -44,14 +44,14 @@ struct MeetingSystemAudioNotice: View {
     var isShort = false
 
     var body: some View {
-        if let note = MeetingStartCopy.systemAudioNote(status, isPaused: isPaused, microphoneIsHeard: microphoneIsHeard) {
+        if let note = MeetingCopy.Start.systemAudioNote(status, isPaused: isPaused, microphoneIsHeard: microphoneIsHeard) {
             TranscriberNotice(
                 style: status.systemAudio.canRetry ? .warning : .progress,
                 title: note.title,
                 message: note.message,
-                actionTitle: status.systemAudio.canRetry ? MeetingStartCopy.retryTitle : nil,
+                actionTitle: status.systemAudio.canRetry ? MeetingCopy.Start.retryTitle : nil,
                 action: { controller.retryMeetingSystemAudio() },
-                secondaryActionTitle: status.needsSystemAudioPermission ? MeetingStartCopy.permissionsTitle : nil,
+                secondaryActionTitle: status.needsSystemAudioPermission ? MeetingCopy.Start.permissionsTitle : nil,
                 secondaryAction: { controller.showPermissionsSettings() }
             )
             // The recording bar's edges, which the notice stands under.

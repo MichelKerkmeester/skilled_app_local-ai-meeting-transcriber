@@ -72,7 +72,7 @@ enum MeetingLiveModel: Equatable, Hashable, Sendable {
     /// The one name every list, control, note and page uses, short enough for a chip.
     var label: String {
         switch self {
-        case .off: return MeetingModelCopy.offTitle
+        case .off: return MeetingCopy.Model.offTitle
         case .backend(let backend): return backend.label
         }
     }

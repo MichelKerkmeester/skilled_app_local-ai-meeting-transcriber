@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/recording-indicator-style-picker.md -->
 # Recording indicator style picker
 
 The Settings picker that chooses the floating recording indicator style in three radio rows.
@@ -10,7 +9,7 @@ The Settings picker that chooses the floating recording indicator style in three
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `RecordingIndicatorStylePicker` |
-| Code | [`recording-indicator-picker.swift`](recording-indicator-picker.swift) |
+| Code | [`recording-indicator-picker.swift`](../../../../native/sources/native-app/design-system/organisms/recording-indicator-picker.swift) |
 | Follows | Untitled UI Toggles, React Aria ToggleButtonGroup and React Aria Dialog |
 
 ## When to use it

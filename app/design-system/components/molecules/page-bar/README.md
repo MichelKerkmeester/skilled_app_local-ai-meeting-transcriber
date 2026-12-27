@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/page-bar.md -->
 # Page bar
 
 The bar under a page's window title, with the page content at the left and controls at the right.
@@ -10,7 +9,7 @@ The bar under a page's window title, with the page content at the left and contr
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberPageBar` |
-| Code | [`page-bar.swift`](page-bar.swift) |
+| Code | [`page-bar.swift`](../../../../native/sources/native-app/design-system/molecules/page-bar.swift) |
 | Follows | Untitled UI Page headers for a title with supporting text beside its actions |
 
 ## When to use it

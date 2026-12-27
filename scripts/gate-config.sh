@@ -355,6 +355,8 @@ GATE_TEST_FILTERS=(
   PanelWidthStoreReaderTests
   PanelDividerCursorTests
   PanelDividerAccessibilityTests
+  PanelDividerKeyboardTests
+  PersonGivenFocusTests
   TodayInterruptedCardTests
   TodayTimelineLayoutTests
   UpcomingMeetingsWindowTests

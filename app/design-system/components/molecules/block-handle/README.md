@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/block-handle.md -->
 # Block handle
 
 The hover and keyboard-focus strip at the left of a notes block.
@@ -10,7 +9,7 @@ The hover and keyboard-focus strip at the left of a notes block.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberBlockHandle` |
-| Code | [`block-handle.swift`](block-handle.swift) |
+| Code | [`block-handle.swift`](../../../../native/sources/native-app/design-system/molecules/block-handle.swift) |
 | Follows | React Aria drag and drop |
 
 ## When to use it

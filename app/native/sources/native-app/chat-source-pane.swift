@@ -48,10 +48,10 @@ enum ChatPageSourceLogic {
         guard let seconds, seconds > 0 else { return nil }
         let minutes = Int((seconds / 60).rounded())
         guard minutes > 0 else { return nil }
-        if minutes < 60 { return "\(minutes) min" }
+        if minutes < 60 { return ChatCopy.SourcePane.minutes(minutes) }
         let hours = minutes / 60
         let rest = minutes % 60
-        return rest == 0 ? "\(hours) h" : "\(hours) h \(rest) min"
+        return rest == 0 ? ChatCopy.SourcePane.hours(hours) : ChatCopy.SourcePane.hoursMinutes(hours, rest)
     }
 
     /// The speaker a transcript excerpt names and the words after it. The stamp the passage
@@ -87,16 +87,16 @@ enum ChatPageSourceLogic {
     /// its spoken name is its title, date and place.
     static func spokenCard(group: MeetingChatSourceGroup, isSelected: Bool, timeLabel: String?) -> String {
         let numbers = group.passages.map(\.number).map(String.init).joined(separator: ", ")
-        var parts = ["Source \(numbers)", group.title, TranscriberDateFormatting.listDate(group.startDate)]
+        var parts = [ChatCopy.SourcePane.sourceNumbers(numbers), group.title, TranscriberDateFormatting.listDate(group.startDate)]
         if let timeLabel { parts.append(timeLabel) }
-        if isSelected { parts.append("selected") }
+        if isSelected { parts.append(ChatCopy.SourcePane.selected) }
         return parts.joined(separator: ", ")
     }
 
     static func spokenPendingCard(group: MeetingChatSourceGroup, timeLabel: String?) -> String {
         var parts = [group.title, TranscriberDateFormatting.listDate(group.startDate)]
         if let timeLabel { parts.append(timeLabel) }
-        parts.append("read")
+        parts.append(ChatCopy.SourcePane.read)
         return parts.joined(separator: ", ")
     }
 
@@ -212,7 +212,7 @@ struct ChatSourcePane: View {
         Group {
             if citations.isEmpty {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                    Text(pendingNote ?? "No sources yet.")
+                    Text(pendingNote ?? ChatCopy.SourcePane.noSources)
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -416,7 +416,7 @@ struct ChatSourcePane: View {
                 Spacer(minLength: 0)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel([number.map { "Source \($0)" }, citation.title].compactMap { $0 }.joined(separator: ", "))
+            .accessibilityLabel([number.map { ChatCopy.SourcePane.source($0) }, citation.title].compactMap { $0 }.joined(separator: ", "))
             // The date line starts at the title's edge, past the number plate beside it.
             Text(headerLine)
                 .font(TranscriberTheme.metadata())
@@ -459,33 +459,33 @@ struct ChatSourcePane: View {
             .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
                 .stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline).allowsHitTesting(false))
             if changed {
-                Text("This source changed since the answer was written.")
+                Text(ChatCopy.Common.sourceChanged)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.warningText)
             }
             if checked && !available {
-                Text("This source is no longer available.")
+                Text(ChatCopy.Common.sourceUnavailable)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
             HStack(spacing: TranscriberTheme.spacing8) {
                 if showsPlay, let place {
                     Button { play(citation: citation, record: record, place: place) } label: {
-                        TranscriberButtonLabel(isPlaying(citation) ? "Pause" : "Play", leading: isPlaying(citation) ? .pause : .play)
+                        TranscriberButtonLabel(isPlaying(citation) ? ChatCopy.SourcePane.pause : ChatCopy.SourcePane.play, leading: isPlaying(citation) ? .pause : .play)
                     }
                     .buttonStyle(.transcriber(.secondary, size: .regular))
                     .disabled(!available)
-                    .help(isPlaying(citation) ? "Pause the recording" : "Play the recording from this passage")
-                    .accessibilityLabel(isPlaying(citation) ? "Pause" : "Play")
-                    .accessibilityHint("Plays the recording from \(time ?? "this passage")")
+                    .help(isPlaying(citation) ? ChatCopy.SourcePane.pauseRecording : ChatCopy.SourcePane.playRecording)
+                    .accessibilityLabel(isPlaying(citation) ? ChatCopy.SourcePane.pause : ChatCopy.SourcePane.play)
+                    .accessibilityHint(ChatCopy.SourcePane.playHint(time))
                 }
                 Button { onOpen(citation) } label: {
-                    TranscriberButtonLabel("Open", leading: .arrowUpRight)
+                    TranscriberButtonLabel(ChatCopy.Common.open, leading: .arrowUpRight)
                 }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
                 .disabled(!available)
-                .help("Open in meeting")
-                .accessibilityLabel("Open in meeting")
+                .help(ChatCopy.Common.openInMeeting)
+                .accessibilityLabel(ChatCopy.Common.openInMeeting)
             }
         }
         .task(id: "\(citation.sourceKey)|\(coordinator.sourceMutationVersion)") {

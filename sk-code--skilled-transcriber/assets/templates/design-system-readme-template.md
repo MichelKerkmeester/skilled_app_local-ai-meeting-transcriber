@@ -43,13 +43,13 @@ Read `app/native/sources/native-app/design-system/atoms/badge.md` first. It is a
 
 | You describe | Form | Where the file stands |
 |---|---|---|
-| An atom, molecule or organism | Part (section 3) | Beside its Swift file, named by its slug |
+| An atom, molecule or organism | Part (section 3) | `app/design-system/components/<layer>/<part>/README.md` |
 | A token file or a helper without a page | Token or helper (section 4) | `app/design-system/components/<layer>/<file>/README.md` |
 | A page of the app | App page (section 5) | `app/design-system/pages/<page>/README.md` |
-| A layer, such as all atoms | Layer (section 6) | Beside its Swift files, as `README.md` |
+| A layer, such as all atoms | Layer (section 6) | `app/design-system/components/<layer>/README.md` |
 | A rule for the whole system | Guide (section 7) | `app/design-system/guides/<topic>.md` |
 
-A part has one text. `app/design-system/components/<layer>/<part>/README.md` is written from it by a script, so never edit that one. A document that has no Swift file beside it stands only under `app/design-system/`.
+Every README and picture stands under `app/design-system/` as a real file. The page beside a Swift file is a link to it, made by the script. GitHub shows no picture through a link, so name the real file in every link and picture.
 
 ---
 
@@ -62,7 +62,7 @@ Use the same headings in the same order. **Required** sections are always there.
 
 [One sentence: what it is for. At most 22 words.]
 
-![[Name] gallery](../../../../../assets/screenshots/components/dark/[gallery].png)
+![[Name] gallery](./[gallery].png)
 
 | Fact | Value |
 |---|---|

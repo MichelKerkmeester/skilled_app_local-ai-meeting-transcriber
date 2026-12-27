@@ -40,7 +40,7 @@ enum ChatColumnCloseFocus: Equatable {
 enum ChatBesideMeetingLayout {
     /// The two prompts an empty column offers over its composer. A press puts
     /// the words in the field and sends nothing.
-    static let emptyPrompts = ["Write a follow-up", "Open questions"]
+    static let emptyPrompts = ChatCopy.DockedColumn.emptyPrompts
 
     /// The column width for a page width: the side panel upper bound wherever the
     /// note beside it keeps its least width, and less only below that room, down
@@ -219,31 +219,31 @@ struct ChatDockedColumnView: View {
                 .allowsHitTesting(false)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Ask")
+        .accessibilityLabel(ChatCopy.DockedColumn.ask)
         .onAppear { focusSerial += 1 }
     }
 
     private var head: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
-            Text("Ask")
+            Text(ChatCopy.DockedColumn.ask)
                 .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: TranscriberTheme.spacing8)
             Button(action: onOpenInChat) {
-                TranscriberButtonLabel("Open in Chat", leading: .arrowUpRight)
+                TranscriberButtonLabel(ChatCopy.DockedColumn.openInChat, leading: .arrowUpRight)
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
-            .help("Open in Chat")
-            .accessibilityLabel("Open in Chat")
+            .help(ChatCopy.DockedColumn.openInChat)
+            .accessibilityLabel(ChatCopy.DockedColumn.openInChat)
             Button(action: onClose) {
                 TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                     .accessibilityHidden(true)
             }
             .buttonStyle(.transcriberIcon(size: .regular))
-            .help("Close Ask")
-            .accessibilityLabel("Close Ask")
+            .help(ChatCopy.DockedColumn.closeAsk)
+            .accessibilityLabel(ChatCopy.DockedColumn.closeAsk)
         }
         .padding(.horizontal, TranscriberTheme.spacing12)
         .padding(.vertical, TranscriberTheme.spacing2)
@@ -321,7 +321,7 @@ struct ChatDockedQuoteView: View {
                         .lineLimit(1)
                 }
                 if let timeLabel {
-                    Text("at \(timeLabel)")
+                    Text(ChatCopy.DockedColumn.at(timeLabel))
                         .font(TranscriberTheme.metadata())
                         .monospacedDigit()
                         .foregroundStyle(TranscriberTheme.textTertiary)
@@ -335,8 +335,8 @@ struct ChatDockedQuoteView: View {
                             .accessibilityHidden(true)
                     }
                     .buttonStyle(.transcriberIcon(size: .regular))
-                    .help(playback.isPlaying ? "Pause" : "Play from this passage")
-                    .accessibilityLabel(playback.isPlaying && loadedMeetingID == citation.meetingID ? "Pause" : "Play")
+                    .help(playback.isPlaying ? ChatCopy.DockedColumn.pause : ChatCopy.DockedColumn.playFromPassage)
+                    .accessibilityLabel(playback.isPlaying && loadedMeetingID == citation.meetingID ? ChatCopy.DockedColumn.pause : ChatCopy.DockedColumn.play)
                 }
             }
             Text(spoken.quote)
@@ -348,12 +348,12 @@ struct ChatDockedQuoteView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(spoken.name ?? citation.kind.label)\(timeLabel.map { ", \($0)" } ?? ""): \(spoken.quote)")
             if changed {
-                Text("This source changed since the answer was written.")
+                Text(ChatCopy.Common.sourceChanged)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.warningText)
             }
             if loadFailed {
-                Text("This recording could not be read.")
+                Text(ChatCopy.DockedColumn.recordingUnreadable)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.warningText)
             }

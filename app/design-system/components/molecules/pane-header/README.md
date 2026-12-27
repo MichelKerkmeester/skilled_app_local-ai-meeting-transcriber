@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/pane-header.md -->
 # Pane header
 
 The header row of a detail pane, a main-window page, a full-width library page or an onboarding view.
@@ -10,7 +9,7 @@ The header row of a detail pane, a main-window page, a full-width library page o
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberPaneHeader` |
-| Code | [`pane-header.swift`](pane-header.swift) |
+| Code | [`pane-header.swift`](../../../../native/sources/native-app/design-system/molecules/pane-header.swift) |
 | Follows | Untitled UI Page headers and breadcrumbs for slot order, keeping the app's `paneTitle` role |
 
 ## When to use it

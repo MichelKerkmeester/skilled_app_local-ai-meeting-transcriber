@@ -23,7 +23,7 @@ extension MeetingStatus {
 
     /// A meeting that is still starting records nothing, whatever its row says.
     func displayLabel(isStarting: Bool) -> String {
-        self == .recording && isStarting ? MeetingStartCopy.startingTitle : displayLabel
+        self == .recording && isStarting ? MeetingCopy.Start.startingTitle : displayLabel
     }
 
     var displayColor: Color {

@@ -234,6 +234,7 @@ struct TranscriberUnderlineTabs<Option: Hashable>: View {
     /// line, the underline lies at its foot and the bar draws the rule.
     var barHeight: CGFloat? = nil
     @FocusState private var isRowFocused: Bool
+    @AccessibilityFocusState private var axFocused: Bool
     @FocusState private var focusedTab: Option?
 
     var body: some View {
@@ -254,7 +255,9 @@ struct TranscriberUnderlineTabs<Option: Hashable>: View {
                 Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline).allowsHitTesting(false)
             }
         }
-        .focusable()
+        .accessibilityFocused($axFocused)
+        .transcriberPersonGivenFocus(isFocused: isRowFocused, clearFocus: { isRowFocused = false },
+                                     axFocused: { axFocused })
         .focused($isRowFocused)
         .focusEffectDisabled()
         .onKeyPress(.leftArrow) { move(.previous) }

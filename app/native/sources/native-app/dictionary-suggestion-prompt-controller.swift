@@ -334,7 +334,32 @@ private final class DictionarySuggestionCountdownStrip: NSView {
 /// call notice. It floats outside the window, so it keeps actual size at every zoom.
 struct DictionarySuggestionCard: View {
     static let width: CGFloat = 356
-    static let title = "Add correction?"
+    static let title = Words.title
+    static let addTitle = Words.add
+    static let ignoreTitle = Words.ignore
+
+    /// The words of the suggestion card, held in one private group beside the view.
+    private enum Words {
+        static let title = "Add correction?"
+        static let add = "Add"
+        static let ignore = "Ignore"
+
+        static func help(observed: String, replacement: String) -> String {
+            "\(observed) → \(replacement)"
+        }
+
+        static func accessibilityLabel(observed: String, replacement: String) -> String {
+            "\(observed) to \(replacement)"
+        }
+    }
+
+    static func help(observed: String, replacement: String) -> String {
+        Words.help(observed: observed, replacement: replacement)
+    }
+
+    static func accessibilityLabel(observed: String, replacement: String) -> String {
+        Words.accessibilityLabel(observed: observed, replacement: replacement)
+    }
 
     let observed: String
     let replacement: String
@@ -358,8 +383,8 @@ struct DictionarySuggestionCard: View {
             }
             HStack(spacing: TranscriberTheme.fixed.spacing8) {
                 Spacer(minLength: 0)
-                action("Add", kind: .primary, perform: onAdd)
-                action("Ignore", kind: .secondary, perform: onIgnore)
+                action(Self.addTitle, kind: .primary, perform: onAdd)
+                action(Self.ignoreTitle, kind: .secondary, perform: onIgnore)
             }
         }
         .padding(.horizontal, TranscriberCallNoticeMetrics.sideInset)
@@ -390,9 +415,9 @@ struct DictionarySuggestionCard: View {
         }
         .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeMetrics.messageSize))
         .foregroundStyle(TranscriberTheme.textSecondary)
-        .help("\(observed) → \(replacement)")
+        .help(Self.help(observed: observed, replacement: replacement))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(observed) to \(replacement)")
+        .accessibilityLabel(Self.accessibilityLabel(observed: observed, replacement: replacement))
     }
 
     private func action(_ title: String, kind: TranscriberButtonStyle.Kind, perform: @escaping () -> Void) -> some View {

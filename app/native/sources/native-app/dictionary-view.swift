@@ -1718,6 +1718,7 @@ struct DictionaryMatchCell: View {
     let onOpen: () -> Void
     let onTab: (Bool) -> Bool
     @State private var focusModality = TranscriberFocusModality.shared
+    @AccessibilityFocusState private var axFocused: Bool
 
     private var isFocused: Bool { focus.wrappedValue == focusValue }
     private var showsKeyboardFocus: Bool {
@@ -1758,7 +1759,9 @@ struct DictionaryMatchCell: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .transcriberInlineCell(isPresented
             ? .open : TranscriberInlineCellState(isFocused: showsKeyboardFocus, isRowHovered: isRowHovered))
-        .focusable()
+        .accessibilityFocused($axFocused)
+        .transcriberPersonGivenFocus(isFocused: isFocused, clearFocus: { focus.wrappedValue = nil },
+                                     axFocused: { axFocused })
         .focusEffectDisabled()
         .focused(focus, equals: focusValue)
         .onTapGesture { onOpen() }

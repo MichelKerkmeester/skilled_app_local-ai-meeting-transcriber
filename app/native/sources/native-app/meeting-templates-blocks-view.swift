@@ -996,6 +996,8 @@ struct TemplateBlocksPalette: View, Equatable {
             && lhs.state.hintKind == rhs.state.hintKind
     }
     @FocusState private var focusedKind: TemplateBlockKind?
+    @State private var codeGaveFocus = false
+    @AccessibilityFocusState private var axFocused: Bool
     @State private var hoveredKind: TemplateBlockKind?
 
     var body: some View {
@@ -1037,6 +1039,7 @@ struct TemplateBlocksPalette: View, Equatable {
         let source = isSource(kind)
         let hovered = !source && (hoveredKind == kind || state.hintKind == kind || focusedKind == kind)
         return Button {
+            codeGaveFocus = true
             onInsertAfterChosen(kind)
         } label: {
             HStack(spacing: TranscriberTheme.spacing8) {
@@ -1070,7 +1073,10 @@ struct TemplateBlocksPalette: View, Equatable {
         }
         .buttonStyle(.transcriber(.quiet, size: .regular))
         .disabled(isReadOnly)
-        .focusable()
+        .accessibilityFocused($axFocused)
+        .transcriberPersonGivenFocus(isFocused: focusedKind == kind,
+                                     clearFocus: { focusedKind = nil }, axFocused: { axFocused },
+                                     codeGaveFocus: $codeGaveFocus)
         .focused($focusedKind, equals: kind)
         .help(kind.hint)
         .accessibilityLabel("\(kind.title). \(kind.hint)")

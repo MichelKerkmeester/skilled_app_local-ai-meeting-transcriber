@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/selectable-card.md -->
 # Selectable card
 
 The look of a card that can be chosen, such as a use or a model in setup and Settings.
@@ -10,7 +9,7 @@ The look of a card that can be chosen, such as a use or a model in setup and Set
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberSelectableCardStyle` |
-| Code | [`selectable-card.swift`](selectable-card.swift) |
+| Code | [`selectable-card.swift`](../../../../native/sources/native-app/design-system/molecules/selectable-card.swift) |
 | Follows | Own design |
 
 ## When to use it

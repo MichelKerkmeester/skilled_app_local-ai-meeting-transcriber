@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../native/sources/native-app/design-system/molecules/README.md -->
 # Molecules
 
 Parts made of atoms that stand inside a page.

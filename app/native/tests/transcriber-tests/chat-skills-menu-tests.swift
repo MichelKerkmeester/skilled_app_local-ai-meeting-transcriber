@@ -375,7 +375,7 @@ struct ChatSkillsPanelTests {
         let view = try ChatSkillsTestSources.source("meeting-chat-view.swift")
         #expect(view.contains("ChatPopoverCopy.skillsLabel"))
         #expect(view.contains("TranscriberTextButton(ChatSkillsMenu.manageTitle)"))
-        #expect(ChatPopoverCopy.skillsLabel == "Skills (/)")
+        #expect(ChatCopy.ChatPopoverCopy.skillsLabel == "Skills (/)")
         let chrome = try ChatSkillsTestSources.source("chat-popover-chrome.swift")
         #expect(chrome.contains("ChatHeaderOpenFace()"))
     }

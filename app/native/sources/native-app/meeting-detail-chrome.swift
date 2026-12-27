@@ -288,13 +288,13 @@ enum MeetingDetailActionLogic {
     private static func dangerItems(_ state: MeetingDetailChromeState) -> [MeetingDetailActionItem] {
         var items: [MeetingDetailActionItem] = []
         if state.isLive {
-            items.append(MeetingDetailActionItem(id: .discardRecording, title: MeetingDiscardCopy.panelTitle,
-                                                 symbol: MeetingDiscardCopy.symbol, shortcut: MeetingDetailShortcuts.discard,
+            items.append(MeetingDetailActionItem(id: .discardRecording, title: MeetingCopy.Discard.panelTitle,
+                                                 symbol: MeetingCopy.Discard.symbol, shortcut: MeetingDetailShortcuts.discard,
                                                  isDestructive: true, isEnabled: state.isCapturing && !state.isPreparing,
                                                  shortcutIsMenuOwned: true))
         } else if state.status == .processing && state.canDiscardProcessing {
-            items.append(MeetingDetailActionItem(id: .discardProcessing, title: MeetingDiscardCopy.processingPanelTitle,
-                                                 symbol: MeetingDiscardCopy.symbol, shortcut: MeetingDetailShortcuts.discard,
+            items.append(MeetingDetailActionItem(id: .discardProcessing, title: MeetingCopy.Discard.processingPanelTitle,
+                                                 symbol: MeetingCopy.Discard.symbol, shortcut: MeetingDetailShortcuts.discard,
                                                  isDestructive: true, shortcutIsMenuOwned: true))
         }
         items.append(MeetingDetailActionItem(id: .delete, title: "Delete meeting…", symbol: "trash",

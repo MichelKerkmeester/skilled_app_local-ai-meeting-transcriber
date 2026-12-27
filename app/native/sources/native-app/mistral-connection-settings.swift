@@ -467,11 +467,11 @@ struct MistralConsentNotice: View {
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-                    Text(MeetingModelCopy.consentPageTitle)
+                    Text(MeetingCopy.Model.consentPageTitle)
                         .font(TranscriberTheme.captionSemibold())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(MeetingModelCopy.consentYesDetail)
+                    Text(MeetingCopy.Model.consentYesDetail)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -495,8 +495,8 @@ struct MistralConsentNotice: View {
 
     @ViewBuilder
     private var answers: some View {
-        answer(MeetingModelCopy.consentYesTitle, action: onConfirm)
-        answer(MeetingModelCopy.consentNoTitle, action: onCancel)
+        answer(MeetingCopy.Model.consentYesTitle, action: onConfirm)
+        answer(MeetingCopy.Model.consentNoTitle, action: onCancel)
     }
 
     private func answer(_ title: String, action: @escaping () -> Void) -> some View {

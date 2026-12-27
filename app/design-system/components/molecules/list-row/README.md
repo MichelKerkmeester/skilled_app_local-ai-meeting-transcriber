@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/list-row.md -->
 # List row
 
 The one-line keyboard list item, the taller setup row and the display-only row.
@@ -10,7 +9,7 @@ The one-line keyboard list item, the taller setup row and the display-only row.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberListRow` |
-| Code | [`list-row.swift`](list-row.swift) |
+| Code | [`list-row.swift`](../../../../native/sources/native-app/design-system/molecules/list-row.swift) |
 | Follows | Raycast's `List.Item` accessories model and Untitled UI's table row |
 
 ## When to use it

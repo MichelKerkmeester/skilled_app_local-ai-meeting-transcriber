@@ -1,6 +1,11 @@
 # Design system root
 
-One Swift file stands at the root today. Everything else lives in a tier folder: [atoms](atoms/README.md) for the smallest parts, [molecules](molecules/README.md) for parts made of atoms, [organisms](organisms/README.md) for the parts a page places whole, and [tokens](tokens/README.md) for every value they draw with.
+One Swift file stands at the root today. Everything else lives in a tier folder.
+
+- [Atoms](atoms/README.md): the smallest parts.
+- [Molecules](molecules/README.md): parts made of atoms.
+- [Organisms](organisms/README.md): the parts a page places whole.
+- [Tokens](tokens/README.md): every value they draw with.
 
 The system reference for the whole design system stands at [`app/design-system/README.md`](../../../../design-system/README.md). Each component page stands beside its Swift file in its tier folder and is listed by that folder README.
 

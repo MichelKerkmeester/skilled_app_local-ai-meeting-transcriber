@@ -389,6 +389,9 @@ struct DesignSystemMoleculeTests {
     @Test("an arrow key opens the next tab of a page bar, over one hairline")
     @MainActor
     func pageBarTabKeys() async throws {
+        // The key loop walk stands in for Tab, so it reports keyboard navigation first.
+        TranscriberFocusModality.shared.setInput(.keyboard)
+        defer { TranscriberFocusModality.shared.setInput(.pointer) }
         let model = PageBarTabModel()
         let bar = TranscriberPageBar(tabs: ["Notes", "Transcript"], selection: Binding { model.tab } set: { model.tab = $0 },
                                      accessibilityLabel: "Meeting", title: { $0 }) { EmptyView() }

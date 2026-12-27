@@ -226,6 +226,7 @@ struct TranscriberTagGroup: View {
     /// How many tags show before the overflow count, or nil to show them all.
     var visibleLimit: Int? = nil
     @FocusState private var focusedTagID: String?
+    @State private var codeGaveFocus = false
 
     /// The insert group, where each tag runs an insert and the closure is the last argument so a
     /// trailing closure keeps binding to the insert action.
@@ -335,7 +336,9 @@ struct TranscriberTagGroup: View {
         HStack(alignment: .center, spacing: TranscriberTheme.spacing4) {
             ForEach(Array(visible.shown.enumerated()), id: \.element.id) { index, tag in
                 TranscriberRemovableTag(tag: tag, isFocused: focusedTagID == tag.id)
-                    .focusable()
+                    .transcriberPersonGivenFocus(isFocused: focusedTagID == tag.id,
+                                                 clearFocus: { focusedTagID = nil },
+                                                 codeGaveFocus: $codeGaveFocus)
                     .focused($focusedTagID, equals: tag.id)
                     .onKeyPress(.leftArrow) {
                         moveFocus(from: index, by: -1, shown: visible.shown)
@@ -383,12 +386,14 @@ struct TranscriberTagGroup: View {
 
     private func moveFocus(from index: Int, by offset: Int, shown: [Tag]) {
         guard let next = TranscriberTagGroupLogic.steppedIndex(from: index, by: offset, count: shown.count) else { return }
+        codeGaveFocus = true
         focusedTagID = shown[next].id
     }
 
     private func removeTag(_ tag: Tag, at index: Int, shown: [Tag]) {
         let remaining = shown.filter { $0.id != tag.id }
         if let next = TranscriberTagGroupLogic.indexAfterRemoving(index, remaining: remaining.count) {
+            codeGaveFocus = true
             focusedTagID = remaining[next].id
         } else {
             focusedTagID = nil

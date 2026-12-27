@@ -61,7 +61,7 @@ struct InsightsRankingRowLabel: View {
                     name.frame(minWidth: 0, maxWidth: nameWidth, alignment: .leading)
                 }
             }
-            TranscriberProgressBar(fraction: row.fraction, tint: TranscriberTheme.chartCategory1, label: "\(row.name) meter")
+            TranscriberProgressBar(fraction: row.fraction, tint: TranscriberTheme.chartCategory1, label: InsightsCopy.Ranking.meterLabel(row.name))
                 .frame(minWidth: InsightsRankingMetrics.meterMinimum)
             Text(row.time)
                 .font(TranscriberTheme.captionSemibold())
@@ -104,19 +104,19 @@ struct InsightsRankingCard: View {
                         .lineLimit(1)
                     Spacer(minLength: TranscriberTheme.spacing8)
                     Button { open(nil) } label: {
-                        TranscriberButtonLabel("Open", trailing: .caretRight)
+                        TranscriberButtonLabel(InsightsCopy.Ranking.open, trailing: .caretRight)
                     }
                     .buttonStyle(.transcriber(.quiet))
                     .fixedSize()
-                    .help("Open the whole ranking")
-                    .accessibilityLabel("Open Who you meet with")
+                    .help(InsightsCopy.Ranking.openWholeRankingHelp)
+                    .accessibilityLabel(InsightsCopy.Ranking.openWhoYouMeetWithLabel)
                     .transcriberForcedFocus()
                 }
                 .frame(height: TranscriberTheme.controlHeight)
                 content
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .help("Time counts the meetings that list a person or carry their voice")
+            .help(InsightsCopy.Ranking.timeCountsHelp)
         }
     }
 
@@ -139,9 +139,9 @@ struct InsightsRankingCard: View {
                 }
             }
         } else if rows != nil {
-            message("No people in these meetings yet.", action: "Open People", run: openPeople)
+            message(InsightsCopy.Ranking.noPeople, action: InsightsCopy.Ranking.openPeople, run: openPeople)
         } else if failed {
-            message("Couldn't read who you met with.", action: "Try again", run: retry)
+            message(InsightsCopy.Ranking.couldNotRead, action: InsightsCopy.Ranking.tryAgain, run: retry)
         } else {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                 ForEach(0..<InsightsRanking.cardRows, id: \.self) { _ in
@@ -151,7 +151,7 @@ struct InsightsRankingCard: View {
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Reading who you met with")
+            .accessibilityLabel(InsightsCopy.Ranking.readingWhoYouMetWith)
         }
     }
 
@@ -231,8 +231,8 @@ struct InsightsRankingView<RangePicker: View>: View {
     }
 
     private var bar: some View {
-        TranscriberPageBar(back: showsDetail ? "Who you meet with" : "Insights",
-                           title: showsDetail ? chosen?.name ?? "" : "Who you meet with",
+        TranscriberPageBar(back: showsDetail ? InsightsCopy.Ranking.whoYouMeetWith : InsightsCopy.Ranking.insights,
+                           title: showsDetail ? chosen?.name ?? "" : InsightsCopy.Ranking.whoYouMeetWith,
                            onBack: {
                                if showsDetail { route.showsDetail = false } else { onBack() }
                            }) {
@@ -248,7 +248,7 @@ struct InsightsRankingView<RangePicker: View>: View {
                 selection: Binding(get: { route.segment }, set: {
                     route = InsightsRankingRoute(segment: $0)
                 }),
-                accessibilityLabel: "Ranked by",
+                accessibilityLabel: InsightsCopy.Ranking.rankedBy,
                 selectedKind: .tinted,
                 size: .control(.regular),
                 title: { $0.label },
@@ -265,20 +265,20 @@ struct InsightsRankingView<RangePicker: View>: View {
             Group {
                 if failed {
                     TranscriberNotice(style: .info, presentation: .outcome,
-                                      title: "Couldn't load the ranking",
-                                      message: "Your meetings are still on this Mac.",
-                                      glyph: .warning, actionTitle: "Try again", action: onRetry)
+                                      title: InsightsCopy.Ranking.couldNotLoad,
+                                      message: InsightsCopy.Ranking.meetingsStayOnThisMac,
+                                      glyph: .warning, actionTitle: InsightsCopy.Ranking.tryAgain, action: onRetry)
                 } else {
                     ProgressView()
                         .transcriberSpinner()
-                        .accessibilityLabel("Reading who you met with")
+                        .accessibilityLabel(InsightsCopy.Ranking.readingWhoYouMetWith)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if rows.isEmpty {
             TranscriberEmptyState(symbol: "person.2",
-                                  title: route.segment == .people ? "No people in these meetings yet." : "No meetings in this period.",
-                                  detail: "Choose a longer period or open People.") {
+                                  title: route.segment == .people ? InsightsCopy.Ranking.noPeople : InsightsCopy.Ranking.noMeetingsInPeriod,
+                                  detail: InsightsCopy.Ranking.chooseLongerPeriod) {
                 EmptyView()
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -310,7 +310,7 @@ struct InsightsRankingView<RangePicker: View>: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Ranking")
+        .accessibilityLabel(InsightsCopy.Ranking.ranking)
     }
 
     private func listRow(index: Int, row: InsightsRankingRow) -> some View {
@@ -387,16 +387,16 @@ struct InsightsRankingView<RangePicker: View>: View {
 
     static func button(for target: InsightsRankingTarget) -> (title: String, symbol: TranscriberPhosphorName) {
         switch target {
-        case .person: return ("Open in People", .users)
-        case .folder: return ("Open folder", .folderSimple)
-        case .template: return ("Open template", .fileText)
+        case .person: return (InsightsCopy.Ranking.openInPeople, .users)
+        case .folder: return (InsightsCopy.Ranking.openFolder, .folderSimple)
+        case .template: return (InsightsCopy.Ranking.openTemplate, .fileText)
         }
     }
 
     private func trio(_ figures: InsightsRankingDetail, tasksRead: Bool) -> some View {
-        var cells = [("Together", figures.row.time)]
-        if route.segment == .people { cells.append(("Talk time", figures.talkText)) }
-        cells.append(("Tasks closed", tasksRead ? figures.tasksText : "…"))
+        var cells = [(InsightsCopy.Ranking.together, figures.row.time)]
+        if route.segment == .people { cells.append((InsightsCopy.Ranking.talkTime, figures.talkText)) }
+        cells.append((InsightsCopy.Ranking.tasksClosed, tasksRead ? figures.tasksText : "…"))
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: TranscriberTheme.spacing12) {
                 ForEach(cells, id: \.0) { figureCard($0.0, $0.1) }
@@ -427,7 +427,7 @@ struct InsightsRankingView<RangePicker: View>: View {
 
     private func chartCard(_ figures: InsightsRankingDetail) -> some View {
         let monthly = range == .twelveMonths || range == .allTime
-        let title = monthly ? "Hours per month" : "Hours per week"
+        let title = monthly ? InsightsCopy.Ranking.hoursPerMonth : InsightsCopy.Ranking.hoursPerWeek
         return TranscriberCard(style: .raised, inset: InsightsPageMetrics.cardPadding) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 HStack(alignment: .firstTextBaseline) {
@@ -436,7 +436,7 @@ struct InsightsRankingView<RangePicker: View>: View {
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     Spacer()
                     if !monthly {
-                        Text("Week starting Monday")
+                        Text(InsightsCopy.Ranking.weekStartingMonday)
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textTertiary)
                     }
@@ -449,12 +449,12 @@ struct InsightsRankingView<RangePicker: View>: View {
 
     private func lastMeetings(_ figures: InsightsRankingDetail) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-            Text("Last meetings")
+            Text(InsightsCopy.Ranking.lastMeetings)
                 .font(TranscriberTheme.paneTitle())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             ForEach(figures.last) { meeting in
-                let folder = meeting.folderName ?? "Unfiled"
+                let folder = meeting.folderName ?? InsightsCopy.Ranking.unfiled
                 let date = InsightsRanking.dateText(meeting.date, now: now)
                 Button { onOpenMeeting(meeting.id) } label: {
                     HStack(spacing: TranscriberTheme.spacing8) {

@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../native/sources/native-app/design-system/organisms/README.md -->
 # Organisms
 
 The largest parts of the design system, placed whole on a page.

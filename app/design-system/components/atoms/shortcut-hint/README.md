@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/shortcut-hint.md -->
 # Shortcut hint
 
 A key cap naming one shortcut in tooltips, bar hints, menu rows and onboarding.
@@ -10,7 +9,7 @@ A key cap naming one shortcut in tooltips, bar hints, menu rows and onboarding.
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `TranscriberShortcutHint` |
-| Code | [`key-cap.swift`](key-cap.swift) |
+| Code | [`key-cap.swift`](../../../../native/sources/native-app/design-system/atoms/key-cap.swift) |
 | Follows | Untitled UI Dropdowns for the trailing shortcut addon plus React Aria Menu for reading the shortcut with its action |
 
 ## When to use it

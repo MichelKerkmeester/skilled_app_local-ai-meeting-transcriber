@@ -16,17 +16,17 @@ struct MeetingChatDraftView: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-            Label { Text("Edit draft") } icon: { TranscriberIcon(.notePencil, size: TranscriberTheme.glyphMedium) }.font(TranscriberTheme.title2())
-            Text("The original answer and its source references are preserved.").font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
+            Label { Text(ChatCopy.Draft.editDraft) } icon: { TranscriberIcon(.notePencil, size: TranscriberTheme.glyphMedium) }.font(TranscriberTheme.title2())
+            Text(ChatCopy.Draft.originalPreserved).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
             TextEditor(text: $text).font(TranscriberTheme.reading()).scrollContentBackground(.hidden)
                 .padding(TranscriberTheme.spacing12).frame(minHeight: TranscriberTheme.draftEditorMinimumHeight).background(TranscriberTheme.backgroundDeep, in: RoundedRectangle(cornerRadius: MeetingChatDraftMetrics.editorCorner))
-                .accessibilityLabel("Editable answer draft")
+                .accessibilityLabel(ChatCopy.Draft.editableAnswerDraft)
             HStack {
                 Spacer()
-                Button { dismiss() } label: { TranscriberButtonLabel("Cancel") }
+                Button { dismiss() } label: { TranscriberButtonLabel(ChatCopy.Common.cancel) }
                     .buttonStyle(.transcriber(.quiet, size: .regular)).keyboardShortcut(.cancelAction)
                 Button { onSave(text); dismiss() } label: {
-                    Text("Save draft").font(TranscriberTheme.captionSemibold()).padding(.horizontal, TranscriberTheme.spacing12).frame(minHeight: TranscriberTheme.controlHeight)
+                    Text(ChatCopy.Draft.saveDraft).font(TranscriberTheme.captionSemibold()).padding(.horizontal, TranscriberTheme.spacing12).frame(minHeight: TranscriberTheme.controlHeight)
                 }.buttonStyle(.transcriber(.primary)).keyboardShortcut("s", modifiers: .command)
             }
         }.padding(TranscriberTheme.spacing24).frame(width: TranscriberTheme.draftSheetWidth)

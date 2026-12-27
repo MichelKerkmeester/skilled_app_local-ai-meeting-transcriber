@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/button.md -->
 # Button
 
 The one filled, tinted, bordered or quiet action control of the app.
@@ -10,7 +9,7 @@ The one filled, tinted, bordered or quiet action control of the app.
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `TranscriberButtonStyle` |
-| Code | [`button-style.swift`](button-style.swift) |
+| Code | [`button-style.swift`](../../../../native/sources/native-app/design-system/atoms/button-style.swift) |
 | Follows | Untitled UI Button for its variant and size ladder plus React Aria Button for the native contract |
 
 ## When to use it

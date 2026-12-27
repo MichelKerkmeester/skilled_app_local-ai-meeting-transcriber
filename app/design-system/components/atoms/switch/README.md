@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/switch.md -->
 # Switch
 
 The one switch style of the app.
@@ -10,7 +9,7 @@ The one switch style of the app.
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `TranscriberSwitchStyle` |
-| Code | [`switch-style.swift`](switch-style.swift) |
+| Code | [`switch-style.swift`](../../../../native/sources/native-app/design-system/atoms/switch-style.swift) |
 | Follows | The platform switch contract through SwiftUI `ToggleStyle` and Raycast's switch treatment |
 
 ## When to use it

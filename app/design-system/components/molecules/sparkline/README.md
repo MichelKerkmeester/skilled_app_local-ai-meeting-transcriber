@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/sparkline.md -->
 # Sparkline
 
 A small trend curve beside a figure, with a tooltip for its samples.
@@ -10,7 +9,7 @@ A small trend curve beside a figure, with a tooltip for its samples.
 | Layer | Molecule |
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberSparkline` |
-| Code | [`sparkline.swift`](sparkline.swift) |
+| Code | [`sparkline.swift`](../../../../native/sources/native-app/design-system/molecules/sparkline.swift) |
 | Follows | [Untitled UI's charts](https://www.untitledui.com/react/components/charts) and bklit's sparkline |
 
 ## When to use it

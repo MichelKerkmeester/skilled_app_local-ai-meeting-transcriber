@@ -1,0 +1,1 @@
+../../../../native/sources/native-app/meeting-people-copy.swift

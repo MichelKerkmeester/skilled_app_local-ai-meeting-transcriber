@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/meeting-now-overlay.md -->
 # Meeting now overlay
 
 The full-display Meeting now veil for a due calendar meeting.
@@ -10,7 +9,7 @@ The full-display Meeting now veil for a due calendar meeting.
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `MeetingNowOverlay` |
-| Code | [`meeting-now-overlay.swift`](meeting-now-overlay.swift) |
+| Code | [`meeting-now-overlay.swift`](../../../../native/sources/native-app/design-system/organisms/meeting-now-overlay.swift) |
 | Follows | Untitled UI Modals and React Aria Dialog |
 
 ## When to use it

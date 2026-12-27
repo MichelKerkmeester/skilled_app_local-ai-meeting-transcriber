@@ -406,3 +406,10 @@ components	line-chart	dark	components/dark/line-chart.png	760	416	stable	Line ch
 components	choice-chip	dark	components/dark/choice-chip.png	420	62	stable	Choice chips: one chosen, one resting, one with a glyph after its words and one with a glyph alone
 components	event-card	dark	components/dark/event-card.png	760	252	stable	Event cards: recorded, upcoming with its Join action, chosen live with Stop and chosen recorded, each with its title, time and length bar
 components	pane-divider	dark	components/dark/pane-divider.png	760	178	stable	Pane divider at rest with its grip bar, and held with its line, pointer and stop plate naming 1 row
+components	tokens-control-size	dark	components/dark/tokens-control-size.png	900	98	stable	Control sizes compact, regular and large: a control plate at each token height with its glyph, side padding and label type, named by its token
+components	tokens-elevation	dark	components/dark/tokens-elevation.png	900	270	stable	Elevation steps drag, floating, overlay and spotlight: four raised cards on the selected surface, each named by its token
+components	tokens-palette	dark	components/dark/tokens-palette.png	900	532	stable	Palette primitive colours: the warm surface ladder, neutrals, rationed hues and chart hues, each swatch named by its token
+components	tokens-size-ladder	dark	components/dark/tokens-size-ladder.png	900	224	stable	Size ladder row heights sidebar, menu, list and twoLine, then avatar sizes chip, row, face and card with their initials, each named by its token
+components	tokens-status-tone	dark	components/dark/tokens-status-tone.png	900	204	stable	Status tones accent, success, info, warning, destructive and neutral: a labelled plate in each tone ink, fill and border, named by its token
+components	tokens-step	dark	components/dark/tokens-step.png	900	434	stable	Step spacing and corners: the spacing steps as bars and the corner steps as rounded swatches, each named by its token
+components	tokens-theme	dark	components/dark/tokens-theme.png	900	1066	stable	Theme colours and type: surface, text, accent, status and chart colours in named swatches, then every type role in its own font

@@ -8823,7 +8823,7 @@ public final class TranscriberController: NSObject {
                 }
                 let stoppedSending = Task.isCancelled && self.meetingModels.hostedRuns.contains(meeting.id) && !self.mistralPermission.isReady
                 self.appState.meetingRetranscriptions[meeting.id]?.phase = Task.isCancelled ? .cancelled : .failed
-                self.appState.meetingRetranscriptions[meeting.id]?.message = stoppedSending ? MeetingModelCopy.hostedPassStopped
+                self.appState.meetingRetranscriptions[meeting.id]?.message = stoppedSending ? MeetingCopy.Model.hostedPassStopped
                     : Task.isCancelled ? "Re-transcription cancelled" : error.localizedDescription
                 self.appState.meetingRetranscriptions[meeting.id]?.preview = ""
                 self.refreshLibrary()
@@ -10479,7 +10479,7 @@ public final class TranscriberController: NSObject {
                 backend: meetingBackend,
                 error: error
             )
-            presentErrorAlert(title: "Meeting failed to start", message: MeetingStartCopy.storeFailure(error))
+            presentErrorAlert(title: "Meeting failed to start", message: MeetingCopy.Start.storeFailure(error))
             return false
         }
         armMeetingAutoStop(
@@ -10663,7 +10663,7 @@ public final class TranscriberController: NSObject {
             priorTranscript = try dictationStore.prepareMeetingForResume(id: meetingID)
         } catch {
             fputs("[transcriber-native] failed to prepare meeting resume \(meetingID): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
-            presentErrorAlert(title: "Resume failed", message: MeetingStartCopy.storeFailure(error))
+            presentErrorAlert(title: "Resume failed", message: MeetingCopy.Start.storeFailure(error))
             return
         }
         pendingResumePriorTranscript[meetingID] = priorTranscript
@@ -11195,7 +11195,7 @@ public final class TranscriberController: NSObject {
         try Task.checkCancellation()
         let startStatus = meetingStartStatus
         guard await MeetingPermissionQuestion.answerMicrophone(onAsk: {
-            updateMeetingStartStatus(MeetingStartCopy.microphoneQuestion)
+            updateMeetingStartStatus(MeetingCopy.Start.microphoneQuestion)
         }) else { throw MeetingStartError.microphoneRefused }
         try checkMeetingStartStillCurrent(owner)
         updateMeetingStartStatus(startStatus)
@@ -13694,8 +13694,8 @@ public final class TranscriberController: NSObject {
         let isKept = meeting(id: meetingID) != nil
         retryFailedMeetingStart = retry
         appState.meetingStartFailure = MeetingStartFailure(meetingID: isKept ? meetingID : nil,
-                                                           cause: MeetingStartCopy.cause(of: error),
-                                                           nextStep: MeetingStartCopy.nextStep(of: error),
+                                                           cause: MeetingCopy.Start.cause(of: error),
+                                                           nextStep: MeetingCopy.Start.nextStep(of: error),
                                                            needsMicrophonePermission: error as? MeetingStartError == .microphoneRefused,
                                                            canRetry: meetingCapture == nil)
         if isKept {
@@ -13730,7 +13730,7 @@ public final class TranscriberController: NSObject {
               !capture.session.capturePhase.isEnding else { return }
         appState.meetingCaptureStatus = status
         guard capture.session.capturePhase == .preparing else { return }
-        updateMeetingStartStatus(MeetingStartCopy.startMessage(status))
+        updateMeetingStartStatus(MeetingCopy.Start.startMessage(status))
     }
 
     private func presentErrorAlert(title: String, message: String, aboveExistingSheet: Bool = false) {

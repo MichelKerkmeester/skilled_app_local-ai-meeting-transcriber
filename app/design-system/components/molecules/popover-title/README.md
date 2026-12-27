@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/popover-title.md -->
 # Popover title
 
 The title line of a popover or panel header, with an optional detail line.
@@ -10,7 +9,7 @@ The title line of a popover or panel header, with an optional detail line.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberPopoverTitle` |
-| Code | [`form-parts.swift`](form-parts.swift) |
+| Code | [`form-parts.swift`](../../../../native/sources/native-app/design-system/molecules/form-parts.swift) |
 | Follows | Untitled UI popover header and React Aria Popover, whose Dialog heading names it |
 
 ## When to use it

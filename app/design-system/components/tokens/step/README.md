@@ -1,34 +1,76 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/tokens/README.md -->
-# Tokens
+# Step values and printed page metrics
 
-Token values only. No drawn part lives in this folder, and no file here gets a page of its own: a token file is a list of values, and the catalog below is the one list of them in words. No value is written by hand a second time in this README.
+The plain step values and the lengths of the printed page.
 
-## The three tiers
+![Step spacing and corners](./tokens-step.png)
 
-1. **Primitives.** `palette.swift` holds the raw values: the hex steps every colour role resolves to, written once.
-2. **Roles.** `theme.swift` names what each primitive is for. A screen or a part reads these semantic roles, never a raw value.
-3. **Metrics.** Each part keeps its local sizes in its own Metrics values beside its page, and the shared metric files below hold the sizes whole areas share, such as the meeting page and the notes editor.
+| Fact | Value |
+|---|---|
+| Layer | Tokens |
+| Swift type | `TranscriberStep` |
+| Code | [`step.swift`](../../../../native/sources/native-app/design-system/tokens/step.swift) |
 
-`token-catalog.swift` is the one list beside the tiers: every named token with its family, its value and the part of the interface it is for. The generated blocks on the component pages read their token values and meanings from it and from its export for design tools at [`tokens.json`](../../../tokens/tokens.json). The canonical style reference is [`DESIGN.md`](../../../DESIGN.md).
+## When to use it
 
-## Files without a page
+- When a component metric needs a plain length that its caller scales once through `rem(_:)`.
+- When a screen needs a role, read the scaled roles of the [theme](../theme/README.md).
+- When the exporter lays out a printed meeting, read `ExportPageMetrics`.
 
-Each file below is covered by the tiers and the catalog above. That is the reason it has no page beside it.
+## What it holds
 
-- `chat-theme.swift`: the chat and Markdown panel theme values.
-- `control-size.swift`: the compact, regular and large control heights.
-- `elevation.swift`: the panel and menu elevation steps.
-- `fluid.swift`: lengths that follow the window width in steps.
-- `focus-modality.swift`: whether the pointer or the keyboard last moved focus, and the logic that tracks it.
-- `forced-state.swift`: the forced interaction state for pictures and checks, and the interaction record the parts read.
-- `layer.swift`: drawing layers and window levels for floating surfaces.
-- `meeting-page-metrics.swift`: the meeting page sizes and column widths.
-- `motion.swift`: the shared animation durations and curves.
-- `notes-editor-metrics.swift`: the notes editor sizes.
-- `page-grid.swift`: the page grid lengths every page lays out with.
-- `palette.swift`: the raw primitive values of the first tier.
-- `size-ladder.swift`: the row height and avatar size ladders.
-- `status-tone.swift`: the status tones the badge and notice parts take.
-- `step.swift`: the step values and the export page metrics.
-- `theme.swift`: the semantic roles of the second tier, with the metrics and text styles they carry.
-- `token-catalog.swift`: the one list of named tokens, with family, value and meaning for each.
+### Plain steps
+
+| Name | Use it for |
+|---|---|
+| `space2`, `space3`, `space4`, `space5`, `space6`, `space8`, `space9`, `space10`, `space12`, `space14`, `space16`, `space20`, `space24`, `space32` | The plain spacing steps behind the theme's `spacing` roles. |
+| `corner1`, `corner2`, `corner4`, `corner6`, `corner8`, `corner12`, `corner14`, `corner16`, `corner20` | The plain corner steps behind the theme's corner roles. |
+| `text11`, `text12`, `text13`, `text14`, `text15`, `text16`, `text18`, `text20`, `text24`, `text32` | The plain text size steps. |
+| `glyph10`, `glyph12`, `glyph14`, `glyph16`, `glyph18`, `glyph20`, `glyph32` | The plain glyph size steps. |
+| `strokeHalf`, `strokeHairline`, `strokeMedium`, `strokeStrong`, `stroke3` | The plain stroke width steps. |
+| `opacityFaint`, `opacitySubtle`, `opacityLight`, `opacityMedium`, `opacityStrong`, `opacityHeavy` | The plain opacity steps for fills, strokes and dimmed content. |
+
+### Stroke roles
+
+| Name | Use it for |
+|---|---|
+| `strokeMedium` | The stroke role above the hairline, scaled with the zoom. |
+| `strokeStrong` | The two point stroke role, scaled with the zoom. |
+| `strokeCursorRing` | The ring stroke of the computer use cursor, scaled with the zoom. |
+| `strokeHairlineHalf` | Half a hairline for a drawn notes table box. It never follows the zoom. |
+
+### Label and wash roles
+
+| Name | Use it for |
+|---|---|
+| `textLabelHex`, `textLabel` | Detail-pane labels and keyboard list labels, lighter than tertiary text. |
+| `surfaceMarkHex`, `surfaceMark` | Initials, an icon square and the label on a Mist fill. |
+| `liveWash` | The wash a meeting in progress takes over its fill. |
+| `upcomingWash` | The wash a meeting still to come takes over its fill. |
+| `todayRowWash` | The wash a today row takes over the page under its day cell and lanes. |
+
+### Printed page
+
+| Name | Use it for |
+|---|---|
+| `pageWidth` | The width of a printed US Letter page. |
+| `pageHeight` | The height of a printed US Letter page. |
+| `margin` | The margin on every side of the printed page. |
+| `ruleGapSize` | The type size of the empty line that stands for a horizontal rule. |
+| `bodySize` | The type size of the body words of a printed meeting. |
+| `heading1Size` | The type size of the first heading level of a printed meeting. |
+| `heading2Size` | The type size of the second heading level of a printed meeting. |
+| `heading3Size` | The type size of the third heading level of a printed meeting. |
+
+## Rules
+
+- A step never reads the palette. A length read from a step is never scaled twice.
+- The theme scales a step once into a role. A component metric reads a step as the plain length its caller scales.
+- Hairlines of one point or less stay fixed.
+- Paper keeps its own points at every zoom. The exporter reads `ExportPageMetrics` and never a screen step.
+
+## Change it safely
+
+1. Change the step or printed length in `step.swift`.
+2. Run the token export writer named in [DESIGN.md](../../../DESIGN.md) to rebuild `tokens.json` and the token tables.
+3. Run `bash scripts/app.sh look <page>` on a page that uses it and read the sheet.
+4. Run `bash scripts/app.sh check-design`.

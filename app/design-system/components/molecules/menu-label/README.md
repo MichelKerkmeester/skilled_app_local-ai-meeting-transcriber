@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/menu-label.md -->
 # Menu label
 
 The shared menu trigger label, with an optional trailing caret.
@@ -10,7 +9,7 @@ The shared menu trigger label, with an optional trailing caret.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberMenuLabel` |
-| Code | [`menu-label.swift`](menu-label.swift) |
+| Code | [`menu-label.swift`](../../../../native/sources/native-app/design-system/molecules/menu-label.swift) |
 | Follows | Untitled UI Dropdown trigger and React Aria MenuTrigger |
 
 ## When to use it

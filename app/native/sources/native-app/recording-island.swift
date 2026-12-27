@@ -232,13 +232,13 @@ struct RecordingIslandView: View {
     /// The trash glyph the app's menus give the same action, so the control never reads as Hide.
     private var discardButton: some View {
         Button(action: onCancel) {
-            TranscriberStoredIcon(symbol: MeetingDiscardCopy.symbol, size: TranscriberTheme.fixed.glyphSmall)
+            TranscriberStoredIcon(symbol: MeetingCopy.Discard.symbol, size: TranscriberTheme.fixed.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .frame(width: Layout.control, height: Layout.control)
                 .contentShape(Rectangle())
         }
-        .accessibilityLabel(MeetingDiscardCopy.accessibilityLabel)
-        .help(MeetingDiscardCopy.help)
+        .accessibilityLabel(MeetingCopy.Discard.accessibilityLabel)
+        .help(MeetingCopy.Discard.help)
     }
 
     /// A pause that no notice has taken over.

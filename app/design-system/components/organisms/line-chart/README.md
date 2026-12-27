@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/line-chart.md -->
 # Line chart
 
 The shared line chart for a measure over time, one dot per point.
@@ -10,7 +9,7 @@ The shared line chart for a measure over time, one dot per point.
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberLineChart` |
-| Code | [`line-chart.swift`](line-chart.swift) |
+| Code | [`line-chart.swift`](../../../../native/sources/native-app/design-system/organisms/line-chart.swift) |
 | Follows | bklit's chart chrome and motion |
 
 ## When to use it
@@ -69,6 +68,7 @@ The shared line chart for a measure over time, one dot per point.
 
 - The plot is one focusable element.
 - Left and Right arrows move the active point.
+- It takes the keyboard only from a person, by Tab or by pressing the plot. A window that opens or a view that leaves never gives it the keyboard.
 
 ### VoiceOver
 

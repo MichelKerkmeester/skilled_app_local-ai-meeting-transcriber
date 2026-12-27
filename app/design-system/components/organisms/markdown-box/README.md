@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/markdown-box.md -->
 # Markdown box
 
 A code block or a table on a raised surface with one hairline edge.
@@ -10,7 +9,7 @@ A code block or a table on a raised surface with one hairline edge.
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `TranscriberMarkdownBox` |
-| Code | [`markdown-layout.swift`](markdown-layout.swift) |
+| Code | [`markdown-layout.swift`](../../../../native/sources/native-app/design-system/organisms/markdown-layout.swift) |
 | Follows | Own design |
 
 ## When to use it

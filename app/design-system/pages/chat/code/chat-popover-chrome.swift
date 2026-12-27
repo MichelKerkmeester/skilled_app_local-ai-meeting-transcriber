@@ -1,0 +1,1 @@
+../../../../native/sources/native-app/chat-popover-chrome.swift

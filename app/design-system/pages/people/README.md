@@ -7,8 +7,8 @@ People lists every stored voice and person and edits their details.
 | Fact | Value |
 |---|---|
 | Opens from | Sidebar, Command-3 |
-| Main code | [`people-view.swift`](./code/people-view.swift) |
-| Words | [`people-list-layout.swift`](./code/people-list-layout.swift) |
+| Main code | [`people-view.swift`](../../../native/sources/native-app/people-view.swift) |
+| Words | [`people-copy.swift`](../../../native/sources/native-app/people-copy.swift) |
 
 ## What you can do
 

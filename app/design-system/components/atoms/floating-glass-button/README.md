@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/floating-glass-button.md -->
 # Floating glass button
 
 The limited native Liquid Glass treatment for a floating navigation control on macOS 26 and later.
@@ -10,7 +9,7 @@ The limited native Liquid Glass treatment for a floating navigation control on m
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `TranscriberFloatingGlassButtonStyle` |
-| Code | [`floating-glass-button-style.swift`](floating-glass-button-style.swift) |
+| Code | [`floating-glass-button-style.swift`](../../../../native/sources/native-app/design-system/atoms/floating-glass-button-style.swift) |
 | Follows | The platform glass affordance rather than a web reference |
 
 ## When to use it

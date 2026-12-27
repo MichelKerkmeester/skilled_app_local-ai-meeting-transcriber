@@ -10,6 +10,7 @@ and no picture is blank.
 Usage: python3 app/scripts/check_set.py app/assets/screenshots   (Pillow lives in the user site, so not -I)
 Exit 0 when every check holds, 1 otherwise.
 """
+import os
 import re
 import sys
 from pathlib import Path
@@ -41,6 +42,18 @@ def ragged_rows(text: str) -> list[str]:
     return found
 
 
+def filed_as(root: Path, folder: Path, target: str) -> str:
+    """Name a picture by its place in the library, also when the list names the original.
+
+    A picture of a design system page stands in that page's folder, and the library links to it.
+    """
+    here = Path(os.path.normpath(folder / target))
+    linked = folder / "dark" / here.name
+    if linked.is_symlink() and linked.resolve() == here.resolve():
+        here = linked
+    return os.path.relpath(here, root)
+
+
 def main() -> int:
     root = Path(sys.argv[1])
     pngs = {p.relative_to(root).as_posix() for p in root.rglob("*.png")}
@@ -49,8 +62,8 @@ def main() -> int:
     ragged = []
     for index in sorted(root.rglob("index.md")):
         ragged += [f"{index.relative_to(root)} {row}" for row in ragged_rows(index.read_text())]
-        for target in re.findall(r"\]\(\./([^)]+\.png)\)", index.read_text()):
-            rel = (index.parent.relative_to(root) / target).as_posix()
+        for target in re.findall(r"\]\(([^)]+\.png)\)", index.read_text()):
+            rel = filed_as(root, index.parent, target)
             linked.add(rel)
             if rel not in pngs:
                 missing.append(f"{index.relative_to(root)} -> {target}")
@@ -60,7 +73,7 @@ def main() -> int:
     for sheet in sorted(root.rglob("contact-sheet.html")):
         for src in re.findall(r'<img src="([^"]+)"', sheet.read_text()):
             sheet_count += 1
-            rel = (sheet.parent / src).resolve().relative_to(root.resolve()).as_posix()
+            rel = filed_as(root, sheet.parent, src)
             if rel not in pngs:
                 sheet_missing.append(src)
     blank = []

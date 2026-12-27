@@ -101,7 +101,7 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
         let metrics = ChatPopoverMetrics.live
         HStack(spacing: metrics.headerSpacing) {
             leading
-            ChatHeaderIconButton(help: "Start a new conversation", accessibilityLabel: ChatPopoverCopy.newChat, action: onNewChat) {
+            ChatHeaderIconButton(help: ChatCopy.ChatPopoverCopy.startConversationHelp, accessibilityLabel: ChatCopy.ChatPopoverCopy.newChat, action: onNewChat) {
                 TranscriberIcon(.notePencil, size: TranscriberTheme.glyphMedium)
             }
             .disabled(isBusy)
@@ -116,7 +116,7 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
             }
             .layoutPriority(1)
             Spacer(minLength: TranscriberTheme.spacing4)
-            ChatHeaderIconButton(help: "Find in chat (⇧⌘F)", accessibilityLabel: ChatPopoverCopy.searchLabel,
+            ChatHeaderIconButton(help: ChatCopy.ChatPopoverCopy.findHelp, accessibilityLabel: ChatCopy.ChatPopoverCopy.searchLabel,
                                  identifier: ChatPopoverIdentifiers.find, action: onSearch) {
                 TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphMedium)
             }
@@ -142,11 +142,11 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
 
     @ViewBuilder
     private var settingsControl: some View {
-        let button = ChatHeaderIconButton(help: ChatPopoverCopy.settingsHelp, accessibilityLabel: ChatPopoverCopy.settingsLabel,
+        let button = ChatHeaderIconButton(help: ChatCopy.ChatPopoverCopy.settingsHelp, accessibilityLabel: ChatCopy.ChatPopoverCopy.settingsLabel,
                                           filled: settingsOpen, action: onSettings) {
             TranscriberIcon(.slidersHorizontal, size: TranscriberTheme.glyphMedium)
         }
-        .accessibilityValue(settingsOpen ? "Open" : "Closed")
+        .accessibilityValue(settingsOpen ? ChatCopy.ChatPopoverCopy.settingsOpenState : ChatCopy.ChatPopoverCopy.settingsClosedState)
         if let settingsFocus {
             button.focused(settingsFocus)
         } else {
@@ -425,7 +425,7 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
         isBusy: Bool,
         canSend: Bool,
         showsPlaceholder: Bool,
-        placeholder: String = ChatPopoverCopy.placeholder,
+        placeholder: String = ChatCopy.ChatPopoverCopy.placeholder,
         drawsField: Bool = true,
         showsLeading: Bool = true,
         onSend: @escaping () -> Void,
@@ -463,8 +463,8 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
                     if showsPlaceholder {
                         ViewThatFits(in: .horizontal) {
                             Text(placeholder).fixedSize()
-                            Text(ChatPopoverCopy.placeholderShort).fixedSize()
-                            Text(ChatPopoverCopy.placeholderMinimal)
+                            Text(ChatCopy.ChatPopoverCopy.placeholderShort).fixedSize()
+                            Text(ChatCopy.ChatPopoverCopy.placeholderMinimal)
                         }
                         .font(TranscriberTheme.body())
                         .foregroundStyle(TranscriberTheme.textPlaceholder)
@@ -509,7 +509,7 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
                     TranscriberIcon(.stop, size: TranscriberTheme.glyphSmall, weight: .state)
                         .foregroundStyle(TranscriberTheme.onAccent)
                         .accessibilityHidden(true)
-                    Text(ChatPopoverCopy.stopTitle)
+                    Text(ChatCopy.ChatPopoverCopy.stopTitle)
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.onAccent)
                         .lineLimit(1)
@@ -519,8 +519,8 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
                 .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             }
             .buttonStyle(ChatComposerButtonStyle(fill: TranscriberTheme.accent))
-            .help(ChatPopoverCopy.stopHelp)
-            .accessibilityLabel(ChatPopoverCopy.stopLabel)
+            .help(ChatCopy.ChatPopoverCopy.stopHelp)
+            .accessibilityLabel(ChatCopy.ChatPopoverCopy.stopLabel)
         } else {
             Button(action: onSend) {
                 TranscriberIcon(.arrowUp, size: TranscriberTheme.glyphSmall)
@@ -529,9 +529,9 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
             }
             .buttonStyle(ChatComposerButtonStyle(fill: canSend ? TranscriberTheme.accent : TranscriberTheme.surfacePrimary))
             .disabled(!canSend)
-            .help(ChatPopoverCopy.sendHelp)
-            .accessibilityLabel(ChatPopoverCopy.sendLabel)
-            .accessibilityHint(ChatPopoverCopy.composerHint)
+            .help(ChatCopy.ChatPopoverCopy.sendHelp)
+            .accessibilityLabel(ChatCopy.ChatPopoverCopy.sendLabel)
+            .accessibilityHint(ChatCopy.ChatPopoverCopy.composerHint)
             .accessibilityIdentifier(ChatPopoverIdentifiers.send)
         }
     }
@@ -593,8 +593,8 @@ struct ChatHistorySidebar: View {
     var body: some View {
         let metrics = ChatPopoverMetrics.live
         VStack(spacing: 0) {
-            TranscriberSearchField(ChatPopoverCopy.searchChatsPlaceholder, text: $indexSearch, isFocused: $indexSearchFocused,
-                              accessibilityLabel: "Search chats",
+            TranscriberSearchField(ChatCopy.ChatPopoverCopy.searchChatsPlaceholder, text: $indexSearch, isFocused: $indexSearchFocused,
+                              accessibilityLabel: ChatCopy.ChatPopoverCopy.searchChatsLabel,
                               accessibilityIdentifier: ChatPopoverIdentifiers.search,
                               chrome: pageRows ? .search : .bare)
                 // The bare search field shows focus with its caret. The ring is for a picture's forced focus.
@@ -609,12 +609,12 @@ struct ChatHistorySidebar: View {
                 }
             if showsNewChatButton {
                 Button(action: startNewChat) {
-                    TranscriberButtonLabel(ChatPopoverCopy.newChat, leading: .plus)
+                    TranscriberButtonLabel(ChatCopy.ChatPopoverCopy.newChat, leading: .plus)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
-                .help("New chat (⇧⌘O)")
-                .accessibilityLabel(ChatPopoverCopy.newChat)
+                .help(ChatCopy.ChatPopoverCopy.newChatHelp)
+                .accessibilityLabel(ChatCopy.ChatPopoverCopy.newChat)
                 .padding(.horizontal, TranscriberTheme.spacing12)
                 .padding(.vertical, TranscriberTheme.spacing8)
                 .disabled(coordinator.isBusy)
@@ -623,14 +623,14 @@ struct ChatHistorySidebar: View {
             if showsActionBar { actionBar(state) }
         }
         .background(TranscriberTheme.backgroundBase)
-        .alert("Delete this chat?", isPresented: Binding(get: { deletingChat != nil }, set: { if !$0 { deletingChat = nil } })) {
-            Button("Delete", role: .destructive) { if let id = deletingChat { Task { await coordinator.deleteChat(id: id) } }; deletingChat = nil }
-            Button("Cancel", role: .cancel) { deletingChat = nil }
+        .alert(ChatCopy.ChatPopoverCopy.deleteChatQuestion, isPresented: Binding(get: { deletingChat != nil }, set: { if !$0 { deletingChat = nil } })) {
+            Button(ChatCopy.Common.delete, role: .destructive) { if let id = deletingChat { Task { await coordinator.deleteChat(id: id) } }; deletingChat = nil }
+            Button(ChatCopy.Common.cancel, role: .cancel) { deletingChat = nil }
         }
-        .alert("Rename chat", isPresented: Binding(get: { renamingChat != nil }, set: { if !$0 { renamingChat = nil } })) {
-            TextField("Chat title", text: $newTitle)
-            Button("Save") { if let id = renamingChat, !newTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { let title = newTitle; Task { await coordinator.renameChat(id: id, title: title) } }; renamingChat = nil }
-            Button("Cancel", role: .cancel) { renamingChat = nil }
+        .alert(ChatCopy.ChatPopoverCopy.renameChatTitle, isPresented: Binding(get: { renamingChat != nil }, set: { if !$0 { renamingChat = nil } })) {
+            TextField(ChatCopy.ChatPopoverCopy.chatTitleField, text: $newTitle)
+            Button(ChatCopy.Common.save) { if let id = renamingChat, !newTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { let title = newTitle; Task { await coordinator.renameChat(id: id, title: title) } }; renamingChat = nil }
+            Button(ChatCopy.Common.cancel, role: .cancel) { renamingChat = nil }
         }
         .onChange(of: state.order) { _, current in
             guard let selection = index.selection else { return }
@@ -671,15 +671,15 @@ struct ChatHistorySidebar: View {
             Group {
                 if coordinator.sessions.isEmpty {
                     // One plain line: the pane beside it draws the full empty state.
-                    Text(ChatPopoverCopy.sidebarEmptyLine)
+                    Text(ChatCopy.ChatPopoverCopy.sidebarEmptyLine)
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .padding(.horizontal, TranscriberTheme.spacing16)
                         .padding(.top, TranscriberTheme.spacing8)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 } else if state.sections.isEmpty {
-                    TranscriberEmptyState(symbol: "magnifyingglass", title: ChatPopoverCopy.noMatchTitle,
-                                     detail: ChatPopoverCopy.noMatchDetail)
+                    TranscriberEmptyState(symbol: "magnifyingglass", title: ChatCopy.ChatPopoverCopy.noMatchTitle,
+                                     detail: ChatCopy.ChatPopoverCopy.noMatchDetail)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     indexScroll(state)
@@ -742,7 +742,7 @@ struct ChatHistorySidebar: View {
             rowHeight: pageRows ? TranscriberRowHeight.menu.height : nil,
             titleWeight: pageRows ? .medium : .semibold,
             isSelected: selected,
-            accessibilityHint: "Open chat",
+            accessibilityHint: ChatCopy.ChatPopoverCopy.openChat,
             onRaisedSurface: true,
             onSelect: { index.selection = ChatIndexLogic.itemID(chat.id) },
             onActivate: {
@@ -784,11 +784,11 @@ struct ChatHistorySidebar: View {
     private func indexActions(_ chat: MeetingChatSession?) -> [TranscriberActionSection] {
         var sections: [TranscriberActionSection] = []
         if let chat { sections.append(contentsOf: chatActionSections(chat)) }
-        sections.append(TranscriberActionSection(id: "screen", title: "Chat", actions: [
-            TranscriberAction(id: "new-chat", title: "New chat", symbol: "square.and.pencil") {
+        sections.append(TranscriberActionSection(id: "screen", title: ChatCopy.ChatPopoverCopy.chat, actions: [
+            TranscriberAction(id: "new-chat", title: ChatCopy.ChatPopoverCopy.newChat, symbol: "square.and.pencil") {
                 startNewChat()
             },
-            TranscriberAction(id: "ask", title: "Ask about meetings", symbol: "bubble.left.and.text.bubble.right",
+            TranscriberAction(id: "ask", title: ChatCopy.ChatPopoverCopy.askAboutMeetings, symbol: "bubble.left.and.text.bubble.right",
                          shortcut: ChatIndexShortcuts.ask) {
                 index.panel.close()
                 onOpenChat()
@@ -803,16 +803,16 @@ struct ChatHistorySidebar: View {
         let idle = coordinator.pendingChatMutations[chat.id] == nil && !coordinator.isBusy
         return [
             TranscriberActionSection(id: "chat", title: chat.title, actions: [
-                TranscriberAction(id: "open", title: "Open chat", symbol: "bubble.left.and.bubble.right", shortcut: ChatIndexShortcuts.open,
+                TranscriberAction(id: "open", title: ChatCopy.ChatPopoverCopy.openChat, symbol: "bubble.left.and.bubble.right", shortcut: ChatIndexShortcuts.open,
                              isEnabled: idle) { openIndexChat(chat) },
-                TranscriberAction(id: "rename", title: "Rename…", symbol: "pencil", shortcut: ChatIndexShortcuts.rename, isEnabled: idle) {
+                TranscriberAction(id: "rename", title: ChatCopy.ChatPopoverCopy.renameChatAction, symbol: "pencil", shortcut: ChatIndexShortcuts.rename, isEnabled: idle) {
                     index.panel.close()
                     newTitle = chat.title
                     renamingChat = chat.id
                 },
             ]),
             TranscriberActionSection(id: "chat-delete", actions: [
-                TranscriberAction(id: "delete", title: "Delete chat…", symbol: "trash", shortcut: ChatIndexShortcuts.delete,
+                TranscriberAction(id: "delete", title: ChatCopy.ChatPopoverCopy.deleteChatAction, symbol: "trash", shortcut: ChatIndexShortcuts.delete,
                              role: .destructive, isEnabled: idle) {
                     index.panel.close()
                     deletingChat = chat.id
@@ -826,7 +826,7 @@ struct ChatHistorySidebar: View {
     /// and both stay in the action panel with their keys.
     private func actionBar(_ state: SidebarState) -> some View {
         TranscriberActionBar(
-            title: "Chat",
+            title: ChatCopy.ChatPopoverCopy.chat,
             detail: ChatIndexLogic.chatCount(state.order.count),
             titleSymbol: DashboardTab.meetingChat.barSymbol,
             toast: index.toast,
@@ -902,7 +902,7 @@ struct ChatScopeChipsView: View {
             .help(chip.title)
             .disabled(!canRemove)
             .accessibilityLabel(chip.spokenRemove)
-            .accessibilityHint("Widens the scope")
+            .accessibilityHint(ChatCopy.ChatPopoverCopy.widenScopeHint)
     }
 
     private var plusButton: some View {
@@ -917,8 +917,8 @@ struct ChatScopeChipsView: View {
         }
         .buttonStyle(.transcriberIcon(size: .regular))
         .disabled(!canRemove)
-        .help(ChatPopoverCopy.chooseMeetings)
-        .accessibilityLabel(ChatPopoverCopy.chooseMeetings)
+        .help(ChatCopy.ChatPopoverCopy.chooseMeetings)
+        .accessibilityLabel(ChatCopy.ChatPopoverCopy.chooseMeetings)
     }
 
     private var countSeparator: some View {
@@ -947,14 +947,14 @@ struct ChatScopeChipsView: View {
                 TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .accessibilityHidden(true)
-                Text(ChatPopoverCopy.canSearchAllMeetings)
+                Text(ChatCopy.ChatPopoverCopy.canSearchAllMeetings)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .lineLimit(1)
             }
             .fixedSize()
             .accessibilityElement(children: .combine)
-            .accessibilityLabel(ChatPopoverCopy.canSearchAllMeetings)
+            .accessibilityLabel(ChatCopy.ChatPopoverCopy.canSearchAllMeetings)
         }
     }
 }

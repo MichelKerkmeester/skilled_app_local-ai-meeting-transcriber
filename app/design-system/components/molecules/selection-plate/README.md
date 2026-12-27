@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/selection-plate.md -->
 # Selection plate
 
 The filled plate behind a selected or hovered keyboard list row.
@@ -10,7 +9,7 @@ The filled plate behind a selected or hovered keyboard list row.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberSelectionPlate` |
-| Code | [`list-row.swift`](list-row.swift) |
+| Code | [`list-row.swift`](../../../../native/sources/native-app/design-system/molecules/list-row.swift) |
 | Follows | Raycast's selected item plate |
 
 ## When to use it

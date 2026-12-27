@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/bar-chart.md -->
 # Bar chart
 
 The shared vertical bar chart for one measure over time.
@@ -10,7 +9,7 @@ The shared vertical bar chart for one measure over time.
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberBarChart` |
-| Code | [`bar-chart.swift`](bar-chart.swift) |
+| Code | [`bar-chart.swift`](../../../../native/sources/native-app/design-system/organisms/bar-chart.swift) |
 | Follows | Untitled UI Bar charts and bklit for chrome and motion |
 
 ## When to use it
@@ -82,6 +81,7 @@ The shared vertical bar chart for one measure over time.
 - The plot is one focusable adjustable element.
 - Left and Right arrows move the active bar on from the last one reached.
 - When `pinned` is bound, Return or Space pins the active bar and Escape clears the pin.
+- It takes the keyboard only from a person, by Tab or by pressing the plot. A window that opens or a view that leaves never gives it the keyboard.
 
 ### VoiceOver
 

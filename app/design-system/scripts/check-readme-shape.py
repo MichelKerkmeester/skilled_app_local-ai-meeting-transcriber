@@ -44,17 +44,16 @@ TOKEN_OPTIONAL = {"Rules", "Change it safely"}
 
 
 def documents(root: Path) -> dict[Path, str]:
-    """Map every document to its form. A link is read once, at its source."""
+    """Map every document to its form. A README that is reached by a link too is read once, where it stands."""
     found: dict[Path, str] = {}
     manifest = json.loads((root / DOCS / "components.json").read_text(encoding="utf-8"))
     for part in manifest["components"]:
         if part.get("page"):
-            found[root / SWIFT / part["page"]] = "part"
+            found[(root / SWIFT / part["page"]).resolve()] = "part"
     for path in (root / SWIFT / "design-system").rglob("README.md"):
-        found[path] = "text"
+        found.setdefault(path.resolve(), "text")
     for path in (root / DOCS / "components").rglob("*.md"):
-        written = path.read_text(encoding="utf-8").startswith("<!-- Written by component-links.py")
-        if not path.is_symlink() and not written:
+        if not path.is_symlink() and path not in found:
             found[path] = "token" if path.name == "README.md" and path.parent.parent.name != "components" else "text"
     for path in (root / DOCS / "pages").rglob("*.md"):
         is_page = path.name == "README.md" and path.parent.parent == root / DOCS / "pages"

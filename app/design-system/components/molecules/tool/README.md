@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/tool.md -->
 # Tool
 
 A native disclosure card for a real tool invocation.
@@ -10,7 +9,7 @@ A native disclosure card for a real tool invocation.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberTool` |
-| Code | [`tool.swift`](tool.swift) |
+| Code | [`tool.swift`](../../../../native/sources/native-app/design-system/molecules/tool.swift) |
 | Follows | Own design |
 
 ## When to use it

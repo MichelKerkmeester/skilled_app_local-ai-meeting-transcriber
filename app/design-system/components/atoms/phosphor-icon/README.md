@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/phosphor-icon.md -->
 # Phosphor icon
 
 A Phosphor glyph drawn directly as a SwiftUI vector at its final frame size.
@@ -10,7 +9,7 @@ A Phosphor glyph drawn directly as a SwiftUI vector at its final frame size.
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `TranscriberPhosphorIcon` |
-| Code | [`phosphor-icon.swift`](phosphor-icon.swift) |
+| Code | [`phosphor-icon.swift`](../../../../native/sources/native-app/design-system/atoms/phosphor-icon.swift) |
 | Follows | Own design, from the Phosphor Icons 2.1.1 subset |
 
 ## When to use it

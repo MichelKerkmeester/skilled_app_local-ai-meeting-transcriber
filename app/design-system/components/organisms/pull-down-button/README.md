@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/pull-down-button.md -->
 # Pull-down button
 
 A button with a trailing chevron that opens the Menu panel's List variant below itself.
@@ -10,7 +9,7 @@ A button with a trailing chevron that opens the Menu panel's List variant below 
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `TranscriberMenuButton` |
-| Code | [`item-context-menu.swift`](item-context-menu.swift) |
+| Code | [`item-context-menu.swift`](../../../../native/sources/native-app/design-system/organisms/item-context-menu.swift) |
 | Follows | Untitled UI Dropdown and React Aria MenuTrigger |
 
 ## When to use it

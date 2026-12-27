@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/badge.md -->
 # Badge
 
 A small label that names a status, a source or a tag beside the content it describes.
@@ -10,7 +9,7 @@ A small label that names a status, a source or a tag beside the content it descr
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `TranscriberBadge` |
-| Code | [`badge.swift`](badge.swift) |
+| Code | [`badge.swift`](../../../../native/sources/native-app/design-system/atoms/badge.swift) |
 | Follows | Untitled UI Badge, with one size and the app's own hues |
 
 ## When to use it

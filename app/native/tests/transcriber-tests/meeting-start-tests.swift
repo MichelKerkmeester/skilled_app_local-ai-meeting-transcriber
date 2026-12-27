@@ -45,7 +45,7 @@ struct MeetingStartTests {
         microphone.gate.signal()
         _ = await capture.stop()
         #expect(capture.phase == .stopped)
-        #expect(MeetingStartCopy.cause(of: MeetingCaptureLifecycle.StartError.timedOut) == "The microphone did not start in time.")
+        #expect(MeetingCopy.Start.cause(of: MeetingCaptureLifecycle.StartError.timedOut) == "The microphone did not start in time.")
     }
 
     @Test("a late call side joins, a refused one says so and can be asked again")
@@ -313,15 +313,15 @@ struct MeetingStartTests {
 
     @Test("the page never claims a source that is not there")
     func pageCopy() {
-        #expect(MeetingStartCopy.startMessage(.init()) == "Nothing is recorded yet.")
-        #expect(MeetingStartCopy.startMessage(.init(isQuestionOpen: true)).contains("Answer the macOS question"))
-        #expect(MeetingStartCopy.systemAudioNote(.init(systemAudio: .joined), isPaused: false) == nil)
-        #expect(MeetingStartCopy.systemAudioNote(.init(systemAudio: .notUsed), isPaused: false) == nil)
+        #expect(MeetingCopy.Start.startMessage(.init()) == "Nothing is recorded yet.")
+        #expect(MeetingCopy.Start.startMessage(.init(isQuestionOpen: true)).contains("Answer the macOS question"))
+        #expect(MeetingCopy.Start.systemAudioNote(.init(systemAudio: .joined), isPaused: false) == nil)
+        #expect(MeetingCopy.Start.systemAudioNote(.init(systemAudio: .notUsed), isPaused: false) == nil)
         for status in [MeetingCaptureStatus(systemAudio: .starting), .init(systemAudio: .starting, isQuestionOpen: true),
                        .init(systemAudio: .silent), .init(systemAudio: .unavailable),
                        .init(systemAudio: .unavailable, systemAudioAccess: .allowed)] {
-            #expect(MeetingStartCopy.systemAudioNote(status, isPaused: false)?.message.contains("Your microphone is recording.") == true)
-            let paused = MeetingStartCopy.systemAudioNote(status, isPaused: true)?.message
+            #expect(MeetingCopy.Start.systemAudioNote(status, isPaused: false)?.message.contains("Your microphone is recording.") == true)
+            let paused = MeetingCopy.Start.systemAudioNote(status, isPaused: true)?.message
             #expect(paused?.isEmpty == false)
             #expect(paused?.contains("recording") == false)
         }
@@ -338,14 +338,14 @@ struct MeetingStartTests {
         ] {
             let status = MeetingCaptureStatus(systemAudio: state, systemAudioAccess: access)
             #expect(status.needsSystemAudioPermission == isNamed)
-            #expect((MeetingStartCopy.systemAudioNote(status, isPaused: false)?.message.contains("permission") ?? false) == isNamed)
+            #expect((MeetingCopy.Start.systemAudioNote(status, isPaused: false)?.message.contains("permission") ?? false) == isNamed)
         }
     }
 
     @Test("a cause is one sentence")
     func oneSentence() {
         func cause(_ text: String) -> String {
-            MeetingStartCopy.cause(of: NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: text]))
+            MeetingCopy.Start.cause(of: NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: text]))
         }
         #expect(cause("The device is gone. Try another one.") == "The device is gone.")
         #expect(cause("No default audio input") == "No default audio input.")
@@ -355,36 +355,36 @@ struct MeetingStartTests {
                       NSError(domain: NSOSStatusErrorDomain, code: -50),
                       NSError(domain: "TranscriberAudioGraph", code: 1,
                               userInfo: [NSLocalizedDescriptionKey: "Install microphone tap failed: required condition is false"])] {
-            #expect(MeetingStartCopy.cause(of: MeetingCaptureLifecycle.StartError.readable(error)) == "The microphone could not start.")
+            #expect(MeetingCopy.Start.cause(of: MeetingCaptureLifecycle.StartError.readable(error)) == "The microphone could not start.")
         }
-        #expect(MeetingStartCopy.cause(of: NSError(domain: "synthetic", code: 3)) == "The recording could not start.")
+        #expect(MeetingCopy.Start.cause(of: NSError(domain: "synthetic", code: 3)) == "The recording could not start.")
         #expect(MeetingCaptureLifecycle.StartError.readable(CancellationError()) is CancellationError)
         // A missing file and damaged data keep their own words.
         for error in [CocoaError(.fileReadNoSuchFile) as Error, damagedData()] {
-            #expect(MeetingStartCopy.cause(of: error).contains("microphone") == false)
-            #expect(MeetingStartCopy.cause(of: error) != "The recording could not start.")
+            #expect(MeetingCopy.Start.cause(of: error).contains("microphone") == false)
+            #expect(MeetingCopy.Start.cause(of: error) != "The recording could not start.")
         }
         let model = NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: "The tokenizer is damaged. Download the model again."])
-        #expect(MeetingStartCopy.cause(of: model) == "The tokenizer is damaged.")
-        #expect(MeetingStartCopy.nextStep(of: model) == "Download the model again.")
-        #expect(MeetingStartCopy.nextStep(of: MeetingCaptureLifecycle.StartError.timedOut) == nil)
+        #expect(MeetingCopy.Start.cause(of: model) == "The tokenizer is damaged.")
+        #expect(MeetingCopy.Start.nextStep(of: model) == "Download the model again.")
+        #expect(MeetingCopy.Start.nextStep(of: MeetingCaptureLifecycle.StartError.timedOut) == nil)
         func damagedData() -> Error {
             do { _ = try JSONDecoder().decode([Int].self, from: Data("{".utf8)); return CancellationError() } catch { return error }
         }
-        #expect(MeetingStartCopy.cause(of: MeetingCaptureLifecycle.StartError.timedOut)
+        #expect(MeetingCopy.Start.cause(of: MeetingCaptureLifecycle.StartError.timedOut)
             == "The microphone did not start in time.")
     }
 
     @Test("a database failure gives a next step and no database words")
     func databaseFailure() {
         func message(_ code: Int) -> String {
-            MeetingStartCopy.storeFailure(NSError(domain: "TranscriberDB", code: code,
+            MeetingCopy.Start.storeFailure(NSError(domain: "TranscriberDB", code: code,
                                                   userInfo: [NSLocalizedDescriptionKey: "database or disk is full"]))
         }
         #expect(message(13).hasSuffix("Free some disk space and try again."))
         #expect(message(5).hasSuffix("Try again in a moment."))
         #expect(!message(13).contains("database"))
-        #expect(MeetingStartCopy.storeFailure(DictationStoreError.meetingNotFound(id: 4)) == "Meeting 4 no longer exists.")
+        #expect(MeetingCopy.Start.storeFailure(DictationStoreError.meetingNotFound(id: 4)) == "Meeting 4 no longer exists.")
     }
 
     // MARK: What a failed start leaves behind

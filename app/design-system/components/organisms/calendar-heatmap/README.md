@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/calendar-heatmap.md -->
 # Calendar heatmap
 
 A numbered calendar of daily counts with five steps, a tooltip and month paging.
@@ -10,7 +9,7 @@ A numbered calendar of daily counts with five steps, a tooltip and month paging.
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberCalendarHeatmap` |
-| Code | [`calendar-heatmap.swift`](calendar-heatmap.swift) |
+| Code | [`calendar-heatmap.swift`](../../../../native/sources/native-app/design-system/organisms/calendar-heatmap.swift) |
 | Follows | Untitled UI calendar grid and bklit heatmap for sweep, scale and dimming |
 
 ## When to use it
@@ -87,6 +86,7 @@ A numbered calendar of daily counts with five steps, a tooltip and month paging.
 
 - The grid is one focusable element. Left and Right move a day and Up and Down a week.
 - Its accessibility value reads the focused day's date and count.
+- It takes the keyboard only from a person, by Tab or by pressing the grid. A window that opens or a view that leaves never gives it the keyboard.
 
 ### VoiceOver
 

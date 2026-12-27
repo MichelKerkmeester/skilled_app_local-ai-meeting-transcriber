@@ -45,10 +45,10 @@ A plain Stop registers a `MeetingStopInFlight` with a `MeetingStopPhase` per mee
 | `native/sources/native-app/controller.swift` | Handler | line 11826: passMeetingStopPersistGate throws for a discarded stop in the same turn as the save |
 | `native/sources/native-app/controller.swift` | Handler | line 11941: discardMeetingRecording stops the capture and resolves the row |
 | `native/sources/native-app/controller.swift` | Handler | line 12213: resolveProcessingMeetingAfterDiscard removes the saved recording, the clips and the row |
-| `native/sources/native-app/meeting-discard.swift` | Shared | line 14: MeetingDiscardCopy holds the one name in each casing |
-| `native/sources/native-app/meeting-discard.swift` | Shared | line 41: MeetingDiscardSheet holds the titles, buttons and answers |
-| `native/sources/native-app/meeting-discard.swift` | Shared | line 116: MeetingStopPhase decides whether a processing stop can still be discarded |
-| `native/sources/native-app/meeting-discard.swift` | Shared | line 154: MeetingsMeetingActionLayout orders the Meetings panel sections |
+| `native/sources/native-app/meeting-copy.swift` | Shared | line 95: Discard holds the one name in each casing |
+| `native/sources/native-app/meeting-discard.swift` | Shared | line 14: MeetingDiscardSheet holds the titles, buttons and answers |
+| `native/sources/native-app/meeting-discard.swift` | Shared | line 89: MeetingStopPhase decides whether a processing stop can still be discarded |
+| `native/sources/native-app/meeting-discard.swift` | Shared | line 127: MeetingsMeetingActionLayout orders the Meetings panel sections |
 | `native/sources/native-app/meeting-session.swift` | Shared | line 1211: abandonStopIfRequested throws at each gate of a discarded stop |
 | `native/sources/native-app/meeting-session.swift` | Shared | line 1232: discard removes the temporary microphone and system audio files |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 807: meetingSections lists a meeting's actions in the shared order |

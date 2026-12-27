@@ -2,13 +2,13 @@
 
 Calendar shows recorded meetings and events by day, week and month.
 
-![Calendar](../../../assets/screenshots/components/dark/calendar.png)
+![Calendar](../../components/organisms/calendar/calendar.png)
 
 | Fact | Value |
 |---|---|
 | Opens from | Sidebar, Command-8 |
-| Main code | [`calendar-page-view.swift`](./code/calendar-page-view.swift) |
-| Words | [`calendar-page-model.swift`](./code/calendar-page-model.swift) |
+| Main code | [`calendar-page-view.swift`](../../../native/sources/native-app/calendar-page-view.swift) |
+| Words | [`calendar-copy.swift`](../../../native/sources/native-app/calendar-copy.swift) |
 
 ## What you can do
 

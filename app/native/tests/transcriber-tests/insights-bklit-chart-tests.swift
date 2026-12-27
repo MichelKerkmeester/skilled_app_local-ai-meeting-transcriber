@@ -773,8 +773,8 @@ struct InsightsBklitChartTests {
         for forbidden in ["Board acquisition plan", "classified transcript", "confidential notes", "secret dictated", "avery@example.com", "Avery Quinn"] {
             #expect(!text.contains(forbidden))
         }
-        #expect(text.contains("Words dictated"))
-        #expect(text.contains("Type 1"))
+        #expect(text.contains(InsightsCopy.Share.wordsDictated))
+        #expect(text.contains(InsightsCopy.Share.meetingTypeName(0)))
         #expect(!text.contains("Standup"))
         #expect(InsightsShareRenderer.size == CGSize(width: 1200, height: 630))
         let image = try #require(InsightsShareRenderer.render(snapshot: snapshot, rangeLabel: "30 days"))
@@ -824,10 +824,12 @@ struct InsightsBklitChartTests {
 
         let content = InsightsShareRenderer.content(snapshot: snapshot, rangeLabel: "30 days")
         let text = content.textLines.joined(separator: "\n")
-        #expect(content.meetingTypes.map(\.name) == ["Type 1", "Type 2"])
+        #expect(content.meetingTypes.map(\.name) == [InsightsCopy.Share.meetingTypeName(0),
+                                                      InsightsCopy.Share.meetingTypeName(1)])
         #expect(!text.contains("Avery Quinn"))
         #expect(!text.contains("Weekly planning"))
-        #expect(text.contains("Type 1") && text.contains("Type 2"))
+        #expect(text.contains(InsightsCopy.Share.meetingTypeName(0))
+            && text.contains(InsightsCopy.Share.meetingTypeName(1)))
         let image = try #require(InsightsShareRenderer.render(snapshot: snapshot, rangeLabel: "30 days"))
         #expect(image.size == InsightsShareRenderer.size)
         let share = try Self.source("insights-share-view.swift")

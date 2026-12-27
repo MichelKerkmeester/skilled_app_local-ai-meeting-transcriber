@@ -242,7 +242,7 @@ enum SettingsSearchIndex {
         ]),
         .init(heading: "Summaries", destination: .pane(.meetings), rows: [
             .init("Summary provider", setting: "summary_source"),
-            .init("Chat default model", detail: ChatDefaultSettingsCopy.description),
+            .init("Chat default model", detail: ChatCopy.ChatDefaultSettingsCopy.description),
             .init("Output token limit", detail: "No added limit lets the model finish naturally. Provider and model limits still apply.", setting: "summary_output_limit"),
             .init("Custom executable path", detail: "Override the detected Claude Code CLI"),
             .init("API format", setting: "custom_llm_format"),

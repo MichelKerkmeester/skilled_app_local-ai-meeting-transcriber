@@ -343,6 +343,7 @@ struct TranscriberBarChart: View {
     @State private var revealBars = false
     @State private var displayedDomain: TranscriberBarChartDomain?
     @FocusState private var isFocused: Bool
+    @AccessibilityFocusState private var axFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var values: [Double] { points.map(\.value) }
@@ -405,7 +406,9 @@ struct TranscriberBarChart: View {
             })
         }
         .frame(height: TranscriberBarChartMetrics.plotTop + plotHeight + TranscriberBarChartMetrics.xLabelArea)
-        .focusable()
+        .accessibilityFocused($axFocused)
+        .transcriberPersonGivenFocus(isFocused: isFocused, clearFocus: { isFocused = false },
+                                     axFocused: { axFocused })
         .focused($isFocused)
         .onKeyPress(.leftArrow) { moveFocus(by: -1); return .handled }
         .onKeyPress(.rightArrow) { moveFocus(by: 1); return .handled }

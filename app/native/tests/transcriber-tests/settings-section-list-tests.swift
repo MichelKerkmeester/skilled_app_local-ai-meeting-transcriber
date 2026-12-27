@@ -207,7 +207,7 @@ struct SettingsSectionListTests {
     @Test("the chat default hit reads as its row does")
     func chatDefaultSharesCopy() {
         let row = SettingsSearchIndex.entries.flatMap(\.rows).first { $0.title == "Chat default model" }
-        #expect(row?.detail == ChatDefaultSettingsCopy.description)
+        #expect(row?.detail == ChatCopy.ChatDefaultSettingsCopy.description)
     }
 
     @Test("the call-end rows share plain copy and the class override stays out of Settings")

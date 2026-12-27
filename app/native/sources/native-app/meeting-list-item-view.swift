@@ -77,7 +77,7 @@ struct MeetingListItemView: View {
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(2)
                     .transcriberRowActivation(isSelected: isSelected, action: onSelect)
-                    .accessibilityHint("Open meeting")
+                    .accessibilityHint(MeetingCopy.ListItem.openMeetingHint)
 
                 Spacer(minLength: TranscriberTheme.spacing4)
 
@@ -95,7 +95,7 @@ struct MeetingListItemView: View {
             HStack(spacing: TranscriberTheme.spacing4) {
                 if record.status != .completed {
                     statusBadge
-                    Text("\u{2022}")
+                    Text(MeetingCopy.ListItem.bullet)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                 }
@@ -110,7 +110,7 @@ struct MeetingListItemView: View {
 
                 // Current folder badge
                 if let name = currentFolderName {
-                    Text("\u{2022}")
+                    Text(MeetingCopy.ListItem.bullet)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                     HStack(spacing: MeetingListItemMetrics.folderBadgeSpacing) {
@@ -139,11 +139,11 @@ struct MeetingListItemView: View {
         .contentShape(Rectangle())
         .onTapGesture(perform: onSelect)
         .onHover { isHovering = $0 }
-        .alert(MeetingDeleteCopy.title, isPresented: $showDeleteConfirmation) {
-            Button(MeetingDeleteCopy.button, role: .destructive) { onDelete?() }
-            Button("Cancel", role: .cancel) {}
+        .alert(MeetingCopy.Delete.title, isPresented: $showDeleteConfirmation) {
+            Button(MeetingCopy.Delete.button, role: .destructive) { onDelete?() }
+            Button(MeetingCopy.Shared.cancel, role: .cancel) {}
         } message: {
-            Text(MeetingDeleteCopy.message(meetingTitle: record.title))
+            Text(MeetingCopy.Delete.message(meetingTitle: record.title))
         }
     }
 
@@ -156,13 +156,13 @@ struct MeetingListItemView: View {
                 if record.followUpToID != nil {
                     relationshipIcon(
                         "arrow.turn.down.right",
-                        help: "Follow-up meeting"
+                        help: MeetingCopy.ListItem.followUpMeetingHelp
                     )
                 }
                 if hasFollowUps {
                     relationshipIcon(
                         "arrow.triangle.branch",
-                        help: "Has follow-up meetings"
+                        help: MeetingCopy.ListItem.hasFollowUpMeetingsHelp
                     )
                 }
             }
@@ -190,10 +190,10 @@ struct MeetingListItemView: View {
     @ViewBuilder
     private var folderMenuButton: some View {
         TranscriberMenuTrigger(itemID: "meeting-row.folder.\(record.id)",
-                          title: "Move \(record.title) to folder",
+                          title: MeetingCopy.ListItem.moveToFolderTitle(record.title),
                           sections: folderRowSections(), keepsSectionTitles: true,
-                          placeholder: "Search folders…", emptyMessage: "No matching folders",
-                          help: "Move to folder", kind: .quiet) {
+                          placeholder: MeetingCopy.Shared.searchFoldersPlaceholder, emptyMessage: MeetingCopy.Shared.noMatchingFolders,
+                          help: MeetingCopy.ListItem.moveToFolderHelp, kind: .quiet) {
             TranscriberIcon((record.folderID != nil) ? .folderSimple : .folderSimplePlus, size: TranscriberTheme.glyphSmall, weight: (record.folderID != nil) ? .state : .line)
                 .foregroundStyle(
                     record.folderID != nil
@@ -203,17 +203,17 @@ struct MeetingListItemView: View {
                 .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
         }
         .fixedSize()
-        .alert("New Folder", isPresented: $showNewFolderPrompt) {
-            TextField("Folder name", text: $newFolderName)
-            Button("Create") {
+        .alert(MeetingCopy.Shared.newFolder, isPresented: $showNewFolderPrompt) {
+            TextField(MeetingCopy.Shared.newFolderName, text: $newFolderName)
+            Button(MeetingCopy.Shared.create) {
                 let trimmed = newFolderName.trimmingCharacters(in: .whitespacesAndNewlines)
                 if !trimmed.isEmpty {
                     onCreateFolderAndMove?(trimmed)
                 }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(MeetingCopy.Shared.cancel, role: .cancel) {}
         } message: {
-            Text("Create a new folder and move this meeting into it.")
+            Text(MeetingCopy.Shared.newFolderMessage)
         }
     }
 
@@ -240,8 +240,8 @@ struct MeetingListItemView: View {
         .buttonStyle(.transcriber(.quiet))
         .focused($isDeleteFocused)
         .opacity(isRevealed ? 1 : 0)
-        .help("Delete meeting")
-        .accessibilityLabel("Delete \(record.title)")
+        .help(MeetingCopy.ListItem.deleteMeetingHelp)
+        .accessibilityLabel(MeetingCopy.ListItem.deleteMeetingLabel(record.title))
     }
 
     // MARK: - 2. FORMATTING
@@ -257,10 +257,10 @@ struct MeetingListItemView: View {
             return AnyView(SyncOriginBadge(label: label, help: SyncOriginDisplay.help(forMeetingSource: record.source)))
         }
         if isImportedAudio {
-            return AnyView(sourceBadge(icon: "square.and.arrow.down", label: "Imported", help: "Imported audio"))
+            return AnyView(sourceBadge(icon: "square.and.arrow.down", label: MeetingCopy.ListItem.importedBadge, help: MeetingCopy.ListItem.importedAudioHelp))
         }
         if hasSavedRecording {
-            return AnyView(sourceBadge(icon: "waveform", label: "Recording", help: "Saved recording available"))
+            return AnyView(sourceBadge(icon: "waveform", label: MeetingCopy.ListItem.recordingBadge, help: MeetingCopy.ListItem.savedRecordingHelp))
         }
         return nil
     }
@@ -293,9 +293,9 @@ struct MeetingListItemView: View {
 
     private func formatMeta() -> String {
         let time = MeetingBrowserLogic.formatStartTime(record.startTime)
-        if record.source == .granolaImport { return "Created \(time)" }
+        if record.source == .granolaImport { return MeetingCopy.ListItem.createdAt(time) }
         let duration = formatDuration(record.durationSeconds)
-        return "\(time)  \u{2022}  \(duration)"
+        return MeetingCopy.ListItem.metaLine(time: time, duration: duration)
     }
 
     private func formatDuration(_ seconds: Double) -> String {

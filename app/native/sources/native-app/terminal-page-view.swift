@@ -189,13 +189,13 @@ struct TerminalPageView: View {
                 AgentTerminalScreenPolicy.disabledTitle + ". " + AgentTerminalScreenPolicy.disabledDetail
             ).post()
         }
-        .confirmationDialog("Close this running shell?", isPresented: $confirmCloseTab) {
-            Button("Close tab", role: .destructive) {
+        .confirmationDialog(TerminalCopy.Page.closeRunningTitle, isPresented: $confirmCloseTab) {
+            Button(TerminalCopy.Page.closeTab, role: .destructive) {
                 if let tab = selectedTab { store.closeTab(id: tab.id) }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(TerminalCopy.Page.cancel, role: .cancel) {}
         } message: {
-            Text("Its process ends when the tab closes.")
+            Text(TerminalCopy.Page.closeRunningMessage)
         }
     }
 
@@ -208,9 +208,9 @@ struct TerminalPageView: View {
     private var pageBar: some View {
         ZStack {
             TranscriberActionBar(
-                title: "Terminal",
+                title: TerminalCopy.Page.title,
                 titleSymbol: DashboardTab.terminal.barSymbol,
-                secondaryLabel: "New tab",
+                secondaryLabel: TerminalCopy.Page.newTab,
                 secondaryShortcut: Self.newTabShortcut,
                 secondaryEnabled: !appState.privateMode,
                 onSecondary: addTab,
@@ -223,7 +223,7 @@ struct TerminalPageView: View {
                     .frame(width: rem(TerminalPageLayoutLogic.actionsMenuRegionWidth),
                            height: rem(TranscriberActionBar.height))
                     .allowsHitTesting(false)
-                    .transcriberItemContextMenu(itemID: Self.actionsItemID, title: "Terminal",
+                    .transcriberItemContextMenu(itemID: Self.actionsItemID, title: TerminalCopy.Page.title,
                                                 sections: actionSections,
                                                 isEnabled: !appState.privateMode)
             }
@@ -249,18 +249,18 @@ struct TerminalPageView: View {
 
     private var actionSections: [TranscriberActionSection] {
         var sections: [TranscriberActionSection] = [
-            TranscriberActionSection(id: "terminal", title: "Terminal", actions: [
-                TranscriberAction(id: "new-tab", title: "New tab", symbol: "plus",
+            TranscriberActionSection(id: "terminal", title: TerminalCopy.Page.title, actions: [
+                TranscriberAction(id: "new-tab", title: TerminalCopy.Page.newTab, symbol: "plus",
                                   shortcut: Self.newTabShortcut) { addTab() },
-                TranscriberAction(id: "close-tab", title: "Close tab", symbol: "xmark",
+                TranscriberAction(id: "close-tab", title: TerminalCopy.Page.closeTab, symbol: "xmark",
                                   isEnabled: store.tabs.count > 1) { requestClose() },
             ]),
         ]
         if let item = selectedItem {
             sections.append(TranscriberActionSection(id: "meeting", title: item.title, actions: [
-                TranscriberAction(id: "insert-number", title: "Insert number", symbol: "number",
+                TranscriberAction(id: "insert-number", title: TerminalCopy.Page.insertNumber, symbol: "number",
                                   isEnabled: isSelectedSessionRunning) { insert(.number, item) },
-                TranscriberAction(id: "insert-title", title: "Insert title", symbol: "textformat",
+                TranscriberAction(id: "insert-title", title: TerminalCopy.Page.insertTitle, symbol: "textformat",
                                   isEnabled: isSelectedSessionRunning) { insert(.title, item) },
             ]))
         }
@@ -343,21 +343,21 @@ struct TerminalPageView: View {
         HStack(spacing: TranscriberTheme.spacing12) {
             if folded {
                 Button { listOverlayOpen.toggle() } label: {
-                    TranscriberButtonLabel("Meetings")
+                    TranscriberButtonLabel(TerminalCopy.Page.meetings)
                 }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
-                .help(listOverlayOpen ? "Hide the meeting list" : "Show the meeting list")
-                .accessibilityLabel("Meetings")
+                .help(listOverlayOpen ? TerminalCopy.Page.hideList : TerminalCopy.Page.showList)
+                .accessibilityLabel(TerminalCopy.Page.meetings)
                 .accessibilityAddTraits(listOverlayOpen ? [.isSelected] : [])
             }
             TranscriberUnderlineTabs(
                 options: store.tabs,
                 selection: Binding(get: { selectedTab ?? store.tabs[0] },
                                    set: { store.select(id: $0.id) }),
-                accessibilityLabel: "Terminal tabs",
+                accessibilityLabel: TerminalCopy.Page.tabsLabel,
                 title: { $0.kind.label },
                 accessibilityTitle: { tab in
-                    tab.kind.label + (tab.session.state == .running ? ", running" : ", not running")
+                    TerminalCopy.Page.tabAccessibilityTitle(tab.kind.label, running: tab.session.state == .running)
                 },
                 showsKeyCaps: false,
                 drawsRule: false,
@@ -369,15 +369,15 @@ struct TerminalPageView: View {
                     .frame(width: rem(TranscriberControlSize.regular.height), height: rem(TranscriberControlSize.regular.height))
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
-            .help("New tab (\(Self.newTabShortcut.label))")
-            .accessibilityLabel("New tab")
+            .help(TerminalCopy.Page.newTabHelp(Self.newTabShortcut.label))
+            .accessibilityLabel(TerminalCopy.Page.newTab)
         }
         .padding(.horizontal, TranscriberTheme.spacing20)
         .overlay(alignment: .bottom) {
             TranscriberDivider(tone: .list)
                 .allowsHitTesting(false)
         }
-        .transcriberItemContextMenu(itemID: "terminal.tabs", title: "Terminal",
+        .transcriberItemContextMenu(itemID: "terminal.tabs", title: TerminalCopy.Page.title,
                                     sections: actionSections)
     }
 

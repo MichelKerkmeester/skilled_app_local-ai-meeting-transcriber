@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/decision-row.md -->
 # Decision row
 
 A numbered decision in the meeting notes reading surface with an optional source time.
@@ -10,7 +9,7 @@ A numbered decision in the meeting notes reading surface with an optional source
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberDecisionRow` |
-| Code | [`decision-row.swift`](decision-row.swift) |
+| Code | [`decision-row.swift`](../../../../native/sources/native-app/design-system/molecules/decision-row.swift) |
 | Follows | Untitled UI list item and React Aria list keyboard patterns |
 
 ## When to use it

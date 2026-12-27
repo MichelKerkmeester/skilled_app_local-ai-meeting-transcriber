@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/divider.md -->
 # Divider
 
 The one hairline rule between sections, rows and columns.
@@ -10,7 +9,7 @@ The one hairline rule between sections, rows and columns.
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `TranscriberDivider` |
-| Code | [`divider.swift`](divider.swift) |
+| Code | [`divider.swift`](../../../../native/sources/native-app/design-system/atoms/divider.swift) |
 | Follows | Raycast hairline rule, one point of a semantic border role rather than a shadow |
 
 ## When to use it

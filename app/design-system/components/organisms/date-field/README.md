@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/date-field.md -->
 # Date field
 
 A date entry control with its own calendar panel and a typed date entry.
@@ -10,7 +9,7 @@ A date entry control with its own calendar panel and a typed date entry.
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberDateField` |
-| Code | [`date-field.swift`](date-field.swift) |
+| Code | [`date-field.swift`](../../../../native/sources/native-app/design-system/organisms/date-field.swift) |
 | Follows | Untitled UI Date picker and React Aria DateField |
 
 ## When to use it

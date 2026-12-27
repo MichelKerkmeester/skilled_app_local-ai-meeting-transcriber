@@ -37,7 +37,7 @@ Adding trims whitespace and drops duplicates that differ only by case. `normaliz
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/dictionary-view.swift` | Handler | line 1798: DictionaryTagsCell shows the tags or their count and the plus that opens the Tags panel |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 1801: DictionaryTagsCell shows the tags or their count and the plus that opens the Tags panel |
 | `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 229: DictionaryTagPickerPanel shows the tag picker panel that adds, removes and creates tags on one word |
 | `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 73: addTag writes a tag to the selected words through the controller |
 | `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 251: tagCounts spells each tag once and counts its words |

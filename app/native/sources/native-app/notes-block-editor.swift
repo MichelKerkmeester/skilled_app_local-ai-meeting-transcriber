@@ -135,8 +135,8 @@ enum NotesSavedStatus: Equatable, Sendable {
 
     var label: String {
         switch self {
-        case .saved: return "Saved on this Mac"
-        case .saving: return "Saving"
+        case .saved: return NotesCopy.Editor.saved
+        case .saving: return NotesCopy.Editor.saving
         }
     }
 }
@@ -546,7 +546,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         textView.isVerticallyResizable = true
         textView.isHorizontallyResizable = false
         textView.autoresizingMask = [.width]
-        textView.setAccessibilityLabel("Meeting notes")
+        textView.setAccessibilityLabel(NotesCopy.Editor.meetingNotes)
         textView.onUndo = { [weak self] in self?.undo() }
         textView.onRedo = { [weak self] in self?.redo() }
         textView.canUndo = { [weak self] in self?.canUndo ?? false }
@@ -2152,11 +2152,11 @@ enum NotesBlockDragLogic {
             if let nearest = tasks.min(by: { verticalDistance($0.1, pointerY) < verticalDistance($1.1, pointerY) }),
                nearest.0.task?.ownerSlug != draggedBlock.task?.ownerSlug {
                 assignSlug = nearest.0.task?.ownerSlug
-                assignName = assignSlug.map { NotesTaskMetadata.displayName(for: $0, people: people) } ?? "Unassigned"
+                assignName = assignSlug.map { NotesTaskMetadata.displayName(for: $0, people: people) } ?? NotesCopy.Editor.unassigned
                 changesOwner = true
             }
         }
-        let title = assignName.map { "Assign to \($0)" } ?? "Position \(targetIndex + 1)"
+        let title = assignName.map { NotesCopy.Editor.assignTo($0) } ?? NotesCopy.Editor.position(targetIndex + 1)
         let target = NotesBlockInteractions.MoveTarget(title: title, index: targetIndex,
                                                        ownerSlug: assignSlug, changesOwner: changesOwner)
         return NotesBlockDragResolution(previewBlockID: boundaryPreview[bestIndex],
@@ -2221,7 +2221,7 @@ final class NotesBlockEditorSession: ObservableObject {
     @Published var menu = TranscriberActionPanelState() {
         didSet { if oldValue.isOpen, !menu.isOpen, panel != nil { panel = nil } }
     }
-    static let turnIntoTitle = "Turn into"
+    static let turnIntoTitle = NotesCopy.Editor.turnInto
     /// Whether the notes hold the keyboard, so the block with the caret shows its handle.
     @Published private(set) var holdsKeyboard = false
     /// The action item whose words are typed in its row by owner.
@@ -2649,7 +2649,7 @@ final class NotesBlockEditorSession: ObservableObject {
             self?.panel = nil
         }
         let insert = TranscriberActionSection(id: "block.insert", actions: [
-            TranscriberAction(id: Self.insertBelowID, title: "Insert below", symbol: "plus") { perform(Self.insertBelowID) },
+            TranscriberAction(id: Self.insertBelowID, title: NotesCopy.Editor.insertBelow, symbol: "plus") { perform(Self.insertBelowID) },
         ])
         let rows = TranscriberBlockActionMenu.rootSections(moveTo: [moves], perform: perform)
         return (insertsBelow ? [insert] : []) + (layout == nil ? rows : TemplateLayoutText.blockMenu(rows))
@@ -2784,7 +2784,7 @@ final class NotesBlockEditorSession: ObservableObject {
         case TranscriberBlockActionMenu.copyLinkID:
             _ = controller.copyBlockLink(blockID: blockID)
             panel = nil
-            onMessage("Copied a link to this block")
+            onMessage(NotesCopy.Editor.copiedBlockLink)
         case TranscriberBlockActionMenu.deleteID:
             controller.deleteBlock(blockID: blockID)
             panel = nil
@@ -2855,7 +2855,7 @@ final class NotesBlockEditorSession: ObservableObject {
     }
 
     func displayName(for slug: String?) -> String {
-        guard let slug else { return "Unassigned" }
+        guard let slug else { return NotesCopy.Editor.unassigned }
         return NotesTaskMetadata.displayName(for: slug, people: people)
     }
 
@@ -3510,7 +3510,7 @@ struct NotesBlockEditor: View {
                     // The hint stands where typed text starts. The room above the first line is
                     // the top inset of the scroll view, and the text column starts one handle
                     // margin in, so the hint takes the same frame instead of the pane corner.
-                    Text(layout?.emptyHint ?? "Write a note, or type / for a list")
+                    Text(layout?.emptyHint ?? NotesCopy.Editor.emptyHint)
                         .font(TranscriberTheme.reading())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -3641,9 +3641,9 @@ struct NotesBlockEditor: View {
                     blockHandle(block, middle: geometry.firstLineMiddle(shown) ?? frame.midY, blocks: blocks, frames: frames)
                 }
                 if let top = geometry.addRowTop {
-                    Button { session.addTaskToList() } label: { addTaskLabel("Add action item") }
+                    Button { session.addTaskToList() } label: { addTaskLabel(NotesCopy.Editor.addActionItem) }
                         .buttonStyle(.transcriber(.quiet))
-                        .accessibilityLabel("Add action item")
+                        .accessibilityLabel(NotesCopy.Editor.addActionItem)
                         .accessibilityIdentifier("notes-add-task")
                         .offset(y: top)
                 }
@@ -3875,8 +3875,8 @@ struct NotesBlockEditor: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.transcriber(.quiet))
-        .help(isChecked ? "Mark as not done" : "Mark as done")
-        .accessibilityLabel(isChecked ? "Mark as not done" : "Mark as done")
+        .help(isChecked ? NotesCopy.Editor.markNotDone : NotesCopy.Editor.markDone)
+        .accessibilityLabel(isChecked ? NotesCopy.Editor.markNotDone : NotesCopy.Editor.markDone)
         .offset(x: -rem(NotesEditorMetrics.taskCheckboxTapSize - NotesEditorMetrics.taskCheckboxSize) / 2,
                 y: middle - rem(NotesEditorMetrics.taskCheckboxTapSize) / 2)
     }
@@ -3936,7 +3936,7 @@ struct NotesBlockEditor: View {
                     .frame(minHeight: rem(NotesEditorMetrics.handleGripWidth))
             }
             .buttonStyle(.transcriber(.quiet, size: .compact))
-            .help(isGrouped ? "Show the action items in the order of the note" : "Group the action items by owner")
+            .help(isGrouped ? NotesCopy.Editor.orderInNote : NotesCopy.Editor.orderByOwner)
             .accessibilityIdentifier("notes-task-order")
             Text(progress.label)
                 .font(TranscriberTheme.font(size: NotesEditorMetrics.completionCountSize, weight: .medium))
@@ -4096,7 +4096,7 @@ struct NotesBlockEditor: View {
     private func assignLabel(_ name: String) -> some View {
         HStack(spacing: TranscriberTheme.spacing4) {
             TranscriberStoredIcon(symbol: "arrow.turn.down.right", size: rem(NotesEditorMetrics.dueChipGlyphSize))
-            Text("Assign to \(name)")
+            Text(NotesCopy.Editor.assignTo(name))
                 .font(TranscriberTheme.font(size: NotesEditorMetrics.assignPillFontSize, weight: .medium))
                 .lineLimit(1)
         }
@@ -4320,7 +4320,7 @@ struct NotesBlockEditor: View {
                         query: .constant(""),
                         width: TranscriberBlockActionMenu.turnIntoPanelWidth,
                         queryLabel: NotesBlockEditorSession.turnIntoTitle,
-                        emptyMessage: "No matching types",
+                        emptyMessage: NotesCopy.Editor.noMatchingTypes,
                         showsFilterField: false,
                         onBack: { session.menu.back() },
                         maximumHeight: max(maximumHeight - step / rem(1), 0),
@@ -4365,8 +4365,8 @@ struct NotesBlockEditor: View {
                 query: $session.slashQuery,
                 placeholder: TranscriberSlashInserterModel.searchPlaceholder,
                 width: panelWidth,
-                queryLabel: "Search blocks",
-                emptyMessage: "No matching blocks",
+                queryLabel: NotesCopy.Editor.searchBlocks,
+                emptyMessage: NotesCopy.Editor.noMatchingBlocks,
                 focusesFilterField: !session.isSlashTyped,
                 columnSections: columns,
                 maximumHeight: maximumHeight,
@@ -4392,7 +4392,7 @@ struct NotesBlockEditor: View {
         }
         return TranscriberPageMenu(anchor: anchor, sections: sections, state: $session.menu,
                                    width: NotesEditorMetrics.formattingMenuWidth,
-                                   queryLabel: "Search formatting", keepsTriggerClear: true)
+                                   queryLabel: NotesCopy.Editor.searchFormatting, keepsTriggerClear: true)
     }
 
     private func blockTypeMenu(anchor: CGRect) -> some View {
@@ -4404,16 +4404,16 @@ struct NotesBlockEditor: View {
                 session.chooseBlockType(NotesBlockTypeTarget(type))
             }
         }
-        return TranscriberPageMenu(anchor: anchor, sections: [TranscriberActionSection(id: "block-type", title: "Block type", actions: actions, kind: .radio)],
+        return TranscriberPageMenu(anchor: anchor, sections: [TranscriberActionSection(id: "block-type", title: NotesCopy.Editor.blockType, actions: actions, kind: .radio)],
                                    state: $session.menu, width: NotesEditorMetrics.blockMenuWidth,
-                                   placeholder: "Search block types", queryLabel: "Block type", emptyMessage: "No matching types")
+                                   placeholder: NotesCopy.Editor.searchBlockTypes, queryLabel: NotesCopy.Editor.blockType, emptyMessage: NotesCopy.Editor.noMatchingTypes)
     }
 
     private func linkMenu(anchor: CGRect) -> some View {
         let valid = NotesLinkEntryLogic.validURL(session.linkURL) != nil
         let sections = [TranscriberActionSection(id: "link-entry", actions: [
-            TranscriberAction(id: "link-apply", title: "Apply link", symbol: "link", isEnabled: valid) { session.commitLinkEntry() },
-            TranscriberAction(id: "link-cancel", title: "Cancel", symbol: "xmark") { session.cancelLinkEntry() },
+            TranscriberAction(id: "link-apply", title: NotesCopy.Editor.applyLink, symbol: "link", isEnabled: valid) { session.commitLinkEntry() },
+            TranscriberAction(id: "link-cancel", title: NotesCopy.Editor.cancel, symbol: "xmark") { session.cancelLinkEntry() },
         ])]
         // Return on an address that is no address yet does nothing, so nobody loses what they typed.
         let selected = valid ? "link-apply" : (session.linkURL.isEmpty ? "link-cancel" : nil)
@@ -4442,7 +4442,7 @@ struct NotesBlockEditor: View {
                     onSubmit: { session.commitLinkEntry() },
                     onCancel: { session.cancelLinkEntry() }
                 )),
-                queryLabel: "Link URL",
+                queryLabel: NotesCopy.Editor.linkURL,
                 showsFilterField: false,
                 maximumHeight: maximumHeight,
                 onRun: { $0.perform() }
@@ -4452,7 +4452,7 @@ struct NotesBlockEditor: View {
 
     private func ownerMenu(blockID: UUID, anchor: CGRect) -> some View {
         let current = session.controller.taskMetadata(blockID: blockID)?.ownerSlug
-        let nobody = TranscriberAction(id: "owner-none", title: "Unassigned", symbol: "person", mark: current == nil ? .on : .none) {
+        let nobody = TranscriberAction(id: "owner-none", title: NotesCopy.Editor.unassigned, symbol: "person", mark: current == nil ? .on : .none) {
             session.setOwner(blockID: blockID, person: nil)
         }
         let people = session.ownerChoices.enumerated().map { index, person in
@@ -4461,15 +4461,15 @@ struct NotesBlockEditor: View {
                 session.setOwner(blockID: blockID, person: person)
             }
         }
-        return TranscriberPageMenu(anchor: anchor, sections: [TranscriberActionSection(id: "owners", title: "Owner", actions: [nobody] + people, kind: .radio)],
+        return TranscriberPageMenu(anchor: anchor, sections: [TranscriberActionSection(id: "owners", title: NotesCopy.Editor.owner, actions: [nobody] + people, kind: .radio)],
                                    state: $session.menu, width: NotesEditorMetrics.ownerMenuWidth,
-                                   placeholder: "Search people", queryLabel: "Owner", emptyMessage: "No matching people")
+                                   placeholder: NotesCopy.Editor.searchPeople, queryLabel: NotesCopy.Editor.owner, emptyMessage: NotesCopy.Editor.noMatchingPeople)
     }
 
     private func dueMenu(blockID: UUID, anchor: CGRect) -> some View {
         NotesDueMenu(anchor: anchor, dueDate: session.controller.taskMetadata(blockID: blockID)?.dueDate, reference: session.referenceDate,
-                     choices: [("Today", session.dueDate(daysFromNow: 0)), ("Tomorrow", session.dueDate(daysFromNow: 1)),
-                               ("Next week", session.dueDate(daysFromNow: 7))],
+                     choices: [(NotesCopy.Editor.today, session.dueDate(daysFromNow: 0)), (NotesCopy.Editor.tomorrow, session.dueDate(daysFromNow: 1)),
+                               (NotesCopy.Editor.nextWeek, session.dueDate(daysFromNow: 7))],
                      state: $session.menu,
                      onPick: { session.setDue(blockID: blockID, isoDate: $0) },
                      onClose: { session.closeMenus() })
@@ -4597,7 +4597,7 @@ struct NotesBlockEditor: View {
                 .frame(width: width, alignment: .topLeading)
                 .contentShape(Rectangle())
                 .onTapGesture { session.editInOrder(block.id) }
-                .accessibilityAction(named: "Edit in the note") { session.editInOrder(block.id) }
+                .accessibilityAction(named: NotesCopy.Editor.editInNote) { session.editInOrder(block.id) }
         }
     }
 
@@ -4638,7 +4638,7 @@ struct NotesBlockEditor: View {
                 .padding(.leading, rem(NotesEditorMetrics.taskTextInset))
                 .padding(.trailing, tail)
                 .overlay(alignment: .topLeading) {
-                    Text("•")
+                    Text(NotesCopy.Editor.bullet)
                         .font(TranscriberTheme.reading())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .opacity(block.kind == .toggle ? 0 : 1)
@@ -4704,7 +4704,7 @@ struct NotesBlockEditor: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet))
-            .accessibilityLabel("\(group.displayName), \(group.tasks.count) items")
+            .accessibilityLabel(NotesCopy.Editor.groupCount(name: group.displayName, count: group.tasks.count))
             if !collapsed {
                 ForEach(group.tasks) { task in
                     if let block = blocks.first(where: { $0.id == task.blockID }), let metadata = block.task {
@@ -4715,10 +4715,10 @@ struct NotesBlockEditor: View {
                 Button {
                     session.addTask(forGroup: group.slug)
                 } label: {
-                    addTaskLabel(group.slug == nil ? "Add action item" : "Add item for \(group.displayName.split(separator: " ").first.map(String.init) ?? group.displayName)")
+                    addTaskLabel(group.slug == nil ? NotesCopy.Editor.addActionItem : NotesCopy.Editor.addItemFor(group.displayName.split(separator: " ").first.map(String.init) ?? group.displayName))
                 }
                 .buttonStyle(.transcriber(.quiet))
-                .accessibilityLabel(group.slug == nil ? "Add action item" : "Add item for \(group.displayName)")
+                .accessibilityLabel(group.slug == nil ? NotesCopy.Editor.addActionItem : NotesCopy.Editor.addItemFor(group.displayName))
             }
         }
         .padding(.bottom, TranscriberTheme.spacing6)
@@ -4786,8 +4786,8 @@ struct NotesBlockEditor: View {
                                    value: [block.id: geometry.frame(in: .named("notesGrouped"))])
         })
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Task, \(metadata.isChecked ? "checked" : "unchecked"), \(block.renderedText)")
-        .accessibilityAction(named: "Edit") { session.editInGroup(block.id) }
+        .accessibilityLabel(NotesCopy.Editor.taskLabel(checked: metadata.isChecked, text: block.renderedText))
+        .accessibilityAction(named: NotesCopy.Editor.edit) { session.editInGroup(block.id) }
     }
 }
 
@@ -4965,7 +4965,7 @@ struct NotesListSign: View {
 
     static func label(_ mark: Mark) -> String {
         switch mark {
-        case .bullet: return "•"
+        case .bullet: return NotesCopy.Editor.bullet
         case .number(let value): return String(format: "%02d", value)
         }
     }
@@ -5105,10 +5105,10 @@ private struct NotesLinkEntryField: View {
         TextField("", text: $url)
             .textFieldStyle(.plain)
             .focused($isFocused)
-            .transcriberField("Paste or type a link", value: url, isFocused: isFocused,
+            .transcriberField(NotesCopy.Editor.linkPlaceholder, value: url, isFocused: isFocused,
                          isInvalid: !url.isEmpty && !isValid,
                          leadingSymbol: "link", font: TranscriberTheme.callout(),
-                         accessibilityLabel: "Link URL")
+                         accessibilityLabel: NotesCopy.Editor.linkURL)
             .padding(.horizontal, TranscriberTheme.spacing10)
             .frame(height: rem(TranscriberListMetrics.actionPanelSearchHeight))
             .onSubmit {
@@ -5191,7 +5191,7 @@ private struct NotesOwnerRowField: View {
                 continuesStep = false
             }
             .onChange(of: isFocused) { _, focused in if !focused { onLeave() } }
-            .accessibilityLabel("Action item")
+            .accessibilityLabel(NotesCopy.Editor.actionItem)
             .accessibilityIdentifier("notes-owner-row-field")
     }
 }
@@ -5239,7 +5239,7 @@ private struct NotesDueMenu: View {
 
     private var removal: TranscriberActionSection {
         TranscriberActionSection(id: "due-remove", actions: [
-            TranscriberAction(id: Self.removalActionID, title: "Remove date", symbol: "xmark") { onPick(nil) },
+            TranscriberAction(id: Self.removalActionID, title: NotesCopy.Editor.removeDate, symbol: "xmark") { onPick(nil) },
         ])
     }
 
@@ -5346,7 +5346,7 @@ private struct NotesDueMenu: View {
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel))
             .transcriberElevation(.overlay)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel("Due date")
+            .accessibilityLabel(NotesCopy.Editor.dueDate)
         }
         .onAppear { month.onSelect = { onPick(NotesBlockEditorSession.isoDay($0)) } }
     }

@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/drag-plate.md -->
 # Drag plate
 
 The held thing under the pointer while a meeting or folder is dragged.
@@ -10,7 +9,7 @@ The held thing under the pointer while a meeting or folder is dragged.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberDragPlate` |
-| Code | [`drag-feedback.swift`](drag-feedback.swift) |
+| Code | [`drag-feedback.swift`](../../../../native/sources/native-app/design-system/molecules/drag-feedback.swift) |
 | Follows | React Aria's useDrag drag preview: a small raised copy of what is held |
 
 ## When to use it

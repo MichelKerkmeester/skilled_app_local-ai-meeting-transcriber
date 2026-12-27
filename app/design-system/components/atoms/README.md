@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../native/sources/native-app/design-system/atoms/README.md -->
 # Atoms
 
 The smallest parts: glyphs, buttons, fields, switches and badges, one control at a time.
@@ -39,6 +38,7 @@ Each file below draws no part a designer places whole, or stands as a modifier o
 
 - `drag-hand-cursor.swift`: `DragHandCursorOwner` and the drag hand cursor modifier. It changes the pointer over drag grips and headings, draws no control and is listed in the manifest internals.
 - `focus-ring.swift`: `transcriberFocusRing`, the shared keyboard focus ring drawn by the part that takes focus. [Button](button/README.md), [Switch](switch/README.md) and the tab parts name it in their States.
+- `person-given-focus.swift`: `transcriberPersonGivenFocus`, the gate that lets a part take the keyboard only from a person. Pane edges, sliders, tab rows, tags and charts use it.
 - `phosphor-icon-image.swift`: `TranscriberPhosphorImage`, the drawing backend of [Icon](icon/README.md). Only `icon.swift` uses it.
 - `screen-control-styles.swift`: screen-local styles in one file with no one gallery picture, because the screen that places a style owns its drawing. The `ZoomedCheckboxStyle` in the same file has its own page at [Zoomed checkbox](zoomed-checkbox/README.md).
 - `spinner.swift`: `transcriberSpinner()`, the shared spinner a screen applies while work runs. It sizes the native `ProgressView` and draws nothing of its own.

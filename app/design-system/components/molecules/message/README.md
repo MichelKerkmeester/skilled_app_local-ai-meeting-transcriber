@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/message.md -->
 # Message
 
 A message layout with a restrained surface for the user and flat content for the assistant.
@@ -10,7 +9,7 @@ A message layout with a restrained surface for the user and flat content for the
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberMessage` |
-| Code | [`message.swift`](message.swift) |
+| Code | [`message.swift`](../../../../native/sources/native-app/design-system/molecules/message.swift) |
 | Follows | Own design |
 
 ## When to use it

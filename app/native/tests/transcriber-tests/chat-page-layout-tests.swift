@@ -144,7 +144,7 @@ struct ChatPageLayoutTests {
         #expect(ChatPageScopeLogic.countLabel(1) == "1 meeting")
         #expect(ChatPageScopeLogic.countLabel(6) == "6 meetings")
         #expect(ChatPageScopeLogic.matchingChoices(scope: .init(selection: .meetings([])), choices: choices).isEmpty)
-        #expect(ChatPageScopeLogic.cardSubline(choices[0]).contains("25 min"))
+        #expect(ChatPageScopeLogic.cardSubline(choices[0]).contains(ChatCopy.SourcePane.minutes(25)))
         #expect(ChatPageScopeLogic.cardSubline(choices[0]).contains(choices[0].title) == false)
     }
 
@@ -183,7 +183,7 @@ struct ChatPageLayoutTests {
             activity("Read history", "S1", .completed),
         ]
         let running = ChatPageStepLogic.steps(fromActivities: activities, coverage: nil, isPending: true)
-        #expect(running.map(\.title) == ["Searched meetings", "Read meetings", "Writing the answer"])
+        #expect(running.map(\.title) == [ChatCopy.AnswerParts.searchedMeetingsPlain, ChatCopy.AnswerParts.readMeetingsPlain, ChatCopy.AnswerParts.writingTitle])
         #expect(running.map(\.state) == [.done, .done, .running])
         #expect(running[0].detail?.contains("6 meetings matched") == true)
         let finished = ChatPageStepLogic.steps(fromActivities: activities, coverage: .init(eligibleMeetingCount: 6, evidenceMeetingCount: 3, isPartialRecap: false), isPending: false)
@@ -196,10 +196,10 @@ struct ChatPageLayoutTests {
         var turn = MeetingChatTurn(id: UUID(), sessionID: UUID(), ordinal: 0, question: "Q", scope: .init(),
                                    state: .completed, originalAnswer: "A", citations: [], provider: "p", model: "m")
         #expect(ChatPageStepLogic.steps(for: turn, activities: [], isActivityTurn: false).isEmpty)
-        turn.steps = [.init(title: "Searched meetings", detail: "6 meetings", state: .done)]
-        #expect(ChatPageStepLogic.steps(for: turn, activities: [], isActivityTurn: false).map(\.title) == ["Searched meetings"])
-        let spoken = ChatPageStepLogic.spoken(.init(title: "Writing the answer", state: .running))
-        #expect(spoken == "Writing the answer, running")
+        turn.steps = [.init(title: ChatCopy.AnswerParts.searchedMeetingsPlain, detail: "6 meetings", state: .done)]
+        #expect(ChatPageStepLogic.steps(for: turn, activities: [], isActivityTurn: false).map(\.title) == [ChatCopy.AnswerParts.searchedMeetingsPlain])
+        let spoken = ChatPageStepLogic.spoken(.init(title: ChatCopy.AnswerParts.writingTitle, state: .running))
+        #expect(spoken == "\(ChatCopy.AnswerParts.writingTitle), \(ChatCopy.AnswerParts.stateRunning)")
     }
 
     @Test("the newest finished answer carries the actions, older ones do not")
@@ -303,7 +303,7 @@ struct ChatPageLayoutTests {
         let groups = MeetingChatSourceGroup.grouped(citations)
         #expect(groups.map(\.id) == [1, 2])
         #expect(groups[0].passages.map(\.number) == [1, 2])
-        #expect(ChatPageSourceLogic.lengthLabel(seconds: 1500) == "25 min")
+        #expect(ChatPageSourceLogic.lengthLabel(seconds: 1500) == ChatCopy.SourcePane.minutes(25))
         #expect(ChatPageSourceLogic.lengthLabel(seconds: nil) == nil)
     }
 
@@ -347,7 +347,7 @@ struct ChatPageLayoutTests {
         let store = MeetingChatStore(databaseURL: url)
         let session = try store.createSession(scope: .init(), title: "Export path")
         let turn = try store.beginTurn(sessionID: session.id, question: "What did we decide?", scope: .init(), provider: "p", model: "m")
-        let steps = [MeetingChatStep(title: "Searched meetings", detail: "6 meetings", state: .done)]
+        let steps = [MeetingChatStep(title: ChatCopy.AnswerParts.searchedMeetingsPlain, detail: "6 meetings", state: .done)]
         #expect(try store.finishTurn(turnID: turn.id, answer: "Keep it.", citations: [], dependencies: [], attemptID: turn.attemptID, followUps: ["When?"], steps: steps))
         let saved = try #require(store.turns(sessionID: session.id).first)
         #expect(saved.followUps == ["When?"])
@@ -554,9 +554,9 @@ struct ChatPageLayoutTests {
             activity("Read history", "3 of the 6 talk about export", .completed),
         ]
         let steps = ChatPageStepLogic.steps(fromActivities: activities, coverage: coverage, isPending: true)
-        #expect(steps.map(\.title) == ["Searched 6 meetings", "Read 3 meetings", "Writing the answer"])
+        #expect(steps.map(\.title) == [ChatCopy.AnswerParts.searchedMeetings(6), ChatCopy.AnswerParts.readMeetings(3), ChatCopy.AnswerParts.writingTitle])
         let plain = ChatPageStepLogic.steps(fromActivities: activities, coverage: nil, isPending: false)
-        #expect(plain.map(\.title) == ["Searched meetings", "Read meetings"])
+        #expect(plain.map(\.title) == [ChatCopy.AnswerParts.searchedMeetingsPlain, ChatCopy.AnswerParts.readMeetingsPlain])
     }
 
     @Test("only the meetings a tool result newly reads join the read list, once")
@@ -583,7 +583,7 @@ struct ChatPageLayoutTests {
     func cardSublineToday() {
         let today = choice(1, "Zorvane quarterly planning", daysAgo: 0)
         #expect(ChatPageScopeLogic.cardSubline(today, now: day).hasPrefix("Today "))
-        #expect(ChatPageScopeLogic.cardSubline(today, now: day).contains("· 25 min"))
+        #expect(ChatPageScopeLogic.cardSubline(today, now: day).contains("· \(ChatCopy.SourcePane.minutes(25))"))
         let earlier = choice(2, "Vantor budget review", daysAgo: 1)
         #expect(ChatPageScopeLogic.cardSubline(earlier, now: day).hasPrefix(TranscriberDateFormatting.listDate(earlier.startDate)))
     }
@@ -678,18 +678,18 @@ struct ChatPageLayoutTests {
     @Test("the step list draws counted titles, green rings and the running step last")
     func stepListDrawn() throws {
         let steps = [
-            MeetingChatStep(title: "Searched 6 meetings", detail: "Client projects, last 30 days", state: .done),
-            MeetingChatStep(title: "Read 3 meetings", detail: "3 of the 6 talk about export", state: .done),
-            MeetingChatStep(title: "Writing the answer", state: .running),
+            MeetingChatStep(title: ChatCopy.AnswerParts.searchedMeetings(6), detail: "Client projects, last 30 days", state: .done),
+            MeetingChatStep(title: ChatCopy.AnswerParts.readMeetings(3), detail: "3 of the 6 talk about export", state: .done),
+            MeetingChatStep(title: ChatCopy.AnswerParts.writingTitle, state: .running),
         ]
         let host = ChatDrawnHost(AnyView(ChatStepListView(steps: steps, framed: true).background(Color.black)), width: 400, height: 240)
         defer { host.close() }
         host.draw()
         let labels = host.nodes.compactMap(\.label)
-        #expect(labels.contains { $0.contains("Searched 6 meetings, done") })
-        #expect(labels.contains { $0.contains("Read 3 meetings, done") })
-        #expect(labels.contains { $0.contains("Writing the answer, running") })
-        let frames = host.nodes.filter { ($0.label ?? "").contains("meetings, done") || ($0.label ?? "").contains("Writing the answer") }.map(\.frame)
+        #expect(labels.contains { $0.contains("\(ChatCopy.AnswerParts.searchedMeetings(6)), \(ChatCopy.AnswerParts.stateDone)") })
+        #expect(labels.contains { $0.contains("\(ChatCopy.AnswerParts.readMeetings(3)), \(ChatCopy.AnswerParts.stateDone)") })
+        #expect(labels.contains { $0.contains("\(ChatCopy.AnswerParts.writingTitle), \(ChatCopy.AnswerParts.stateRunning)") })
+        let frames = host.nodes.filter { ($0.label ?? "").contains("meetings, done") || ($0.label ?? "").contains(ChatCopy.AnswerParts.writingTitle) }.map(\.frame)
         #expect(frames.count >= 3)
         if frames.count >= 3 {
             let ordered = frames.sorted { $0.minY < $1.minY }
@@ -728,7 +728,7 @@ struct ChatPageLayoutTests {
         await probe.settle()
         func node(_ label: String) -> RenderedAccessibilityNode? { probe.node(label: label) }
         let first = try #require(node("Remove Client projects"))
-        let plus = try #require(node("Choose meetings…"))
+        let plus = try #require(node(ChatCopy.ChatPopoverCopy.chooseMeetings))
         // The count text carries its words as its value, so it is found by containing.
         let count = try #require(probe.node(containing: "6 meetings"), "scope labels: \(probe.strings)")
         #expect(abs(count.frame.midY - first.frame.midY) <= 2)
@@ -772,11 +772,11 @@ struct ChatPageLayoutTests {
         // The button is one accessibility element: its spoken name carries the word, and
         // no separate word element stands inside it. The plate is measured instead by
         // its frame against the width its contents take, and by its bright fill.
-        let button = try #require(host.nodes.first { ($0.label ?? "").contains("Stop answer") })
-        #expect(button.label == ChatPopoverCopy.stopLabel)
+        let button = try #require(host.nodes.first { ($0.label ?? "").contains(ChatCopy.ChatPopoverCopy.stopLabel) })
+        #expect(button.label == ChatCopy.ChatPopoverCopy.stopLabel)
         let factor = TranscriberTheme.zoom.factor
         let stopFont = NSFont.systemFont(ofSize: 12 * factor, weight: .medium)
-        let stopWidth = ("Stop" as NSString).size(withAttributes: [.font: stopFont]).width
+        let stopWidth = (ChatCopy.ChatPopoverCopy.stopTitle as NSString).size(withAttributes: [.font: stopFont]).width
         let contentWidth = TranscriberTheme.glyphSmall + TranscriberTheme.spacing6
             + stopWidth + 2 * TranscriberTheme.spacing8
         #expect(button.frame.width >= contentWidth - 1 && button.frame.width <= contentWidth + 4 * factor,
@@ -829,7 +829,7 @@ struct ChatPageLayoutTests {
         #expect(labels.contains { $0.contains("Fen-Karu launch retro") })
         #expect(labels.contains { $0.contains("Source numbers appear when the answer is ready.") },
                 "pending labels: \(labels)")
-        #expect(!labels.contains { $0.contains("Source 1") })
+        #expect(!labels.contains { $0.contains(ChatCopy.SourcePane.source(1)) })
         let cardFrames = probe.nodes.filter { ($0.label ?? "").contains(" quarterly planning") || ($0.label ?? "").contains("Labs onboarding") || ($0.label ?? "").contains("launch retro") }.map(\.frame)
         #expect(cardFrames.count >= 3)
     }

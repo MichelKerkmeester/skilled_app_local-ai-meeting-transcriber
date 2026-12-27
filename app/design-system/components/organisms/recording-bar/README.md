@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/recording-bar.md -->
 # Recording bar
 
 The live recording row of a meeting: state, timer, capture mode, wave and controls.
@@ -10,7 +9,7 @@ The live recording row of a meeting: state, timer, capture mode, wave and contro
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `TranscriberRecordingBar` |
-| Code | [`recording-bar.swift`](recording-bar.swift) |
+| Code | [`recording-bar.swift`](../../../../native/sources/native-app/design-system/organisms/recording-bar.swift) |
 | Follows | Untitled UI button and badge patterns |
 
 ## When to use it

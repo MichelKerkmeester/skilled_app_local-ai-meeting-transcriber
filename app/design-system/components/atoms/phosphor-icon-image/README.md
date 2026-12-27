@@ -1,44 +1,35 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/README.md -->
-# Atoms
+# Phosphor icon image
 
-The smallest parts: glyphs, buttons, fields, switches and badges, one control at a time.
+Template AppKit images of Phosphor glyphs for code-drawn surfaces.
 
-## What belongs here
+| Fact | Value |
+|---|---|
+| Layer | Atom helper |
+| Swift type | `TranscriberPhosphorImage` |
+| Code | [`phosphor-icon-image.swift`](../../../../native/sources/native-app/design-system/atoms/phosphor-icon-image.swift) |
 
-- An atom draws one thing and reads its values from tokens.
-- An atom never uses a molecule or an organism.
+## When to use it
 
-## Parts
+- For AppKit-drawn surfaces such as menu items, `NSButton` images and the notch, where SwiftUI vector glyphs cannot draw.
+- It is the drawing backend of [Icon](../icon/README.md), which is its only caller in the app.
+- Not for SwiftUI vector glyphs. Use [Phosphor icon](../phosphor-icon/README.md).
 
-<!-- component-pages:folder-list:start -->
-- [`button.md`](../button/README.md): Button (`TranscriberButtonStyle`) in `button-style.swift`.
-- [`floating-glass-button.md`](../floating-glass-button/README.md): Floating glass button (`TranscriberFloatingGlassButtonStyle`) in `floating-glass-button-style.swift`.
-- [`text-button.md`](../text-button/README.md): Text button (`TranscriberTextButton`) in `text-button.swift`.
-- [`badge.md`](../badge/README.md): Badge (`TranscriberBadge`) in `badge.swift`.
-- [`icon.md`](../icon/README.md): Icon (`TranscriberIcon`) in `icon.swift`.
-- [`stored-icon.md`](../stored-icon/README.md): Stored icon (`TranscriberStoredIcon`) in `icon.swift`.
-- [`key-cap.md`](../key-cap/README.md): Key cap (`TranscriberKeyCap`) in `key-cap.swift`.
-- [`shortcut-hint.md`](../shortcut-hint/README.md): Shortcut hint (`TranscriberShortcutHint`) in `key-cap.swift`.
-- [`avatar.md`](../avatar/README.md): Avatar (`TranscriberAvatar`) in `avatar.swift`.
-- [`switch.md`](../switch/README.md): Switch (`TranscriberSwitchStyle`) in `switch-style.swift`.
-- [`zoomed-checkbox.md`](../zoomed-checkbox/README.md): Zoomed checkbox (`ZoomedCheckboxStyle`) in `screen-control-styles.swift`.
-- [`icon-button.md`](../icon-button/README.md): Icon button (`TranscriberIconButtonStyle`) in `icon-button.swift`.
-- [`icon-label.md`](../icon-label/README.md): Icon label (`TranscriberIconLabelStyle`) in `icon-button.swift`.
-- [`field.md`](../field/README.md): Field (`TranscriberFieldStyle`) in `field-style.swift`.
-- [`divider.md`](../divider/README.md): Divider (`TranscriberDivider`) in `divider.swift`.
-- [`trigger-chrome.md`](../trigger-chrome/README.md): Trigger chrome (`TranscriberTriggerChrome`) in `trigger-chrome.swift`.
-- [`time-link.md`](../time-link/README.md): Time link (`TranscriberTimeLink`) in `time-link.swift`.
-- [`update-badge.md`](../update-badge/README.md): Update badge (`TranscriberUpdateBadge`) in `update-badge.swift`.
-- [`phosphor-icon.md`](../phosphor-icon/README.md): Phosphor icon (`TranscriberPhosphorIcon`) in `phosphor-icon.swift`.
-- [`shimmer.md`](../shimmer/README.md): Shimmer (`TranscriberShimmer`) in `shimmer.swift`.
-<!-- component-pages:folder-list:end -->
+## What it holds
 
-## Helpers without a page
+| Name | Use it for |
+|---|---|
+| `image(_:weight:size:badge:)` | A template image of one glyph at a size, with an optional badge at the lower trailing corner. |
+| `paths(_:weight:size:badge:)` | The paths of one glyph in a square or the main glyph with its gap cut out and its badge. |
+| `clearCache()` | Drops every cached image for tests that change the environment. |
 
-Each file below draws no part a designer places whole, or stands as a modifier of placed parts.
+## Rules
 
-- `drag-hand-cursor.swift`: `DragHandCursorOwner` and the drag hand cursor modifier. It changes the pointer over drag grips and headings, draws no control and is listed in the manifest internals.
-- `focus-ring.swift`: `transcriberFocusRing`, the shared keyboard focus ring drawn by the part that takes focus. [Button](../button/README.md), [Switch](../switch/README.md) and the tab parts name it in their States.
-- `phosphor-icon-image.swift`: `TranscriberPhosphorImage`, the drawing backend of [Icon](../icon/README.md). Only `icon.swift` uses it.
-- `screen-control-styles.swift`: screen-local styles in one file with no one gallery picture, because the screen that places a style owns its drawing. The `ZoomedCheckboxStyle` in the same file has its own page at [Zoomed checkbox](../zoomed-checkbox/README.md).
-- `spinner.swift`: `transcriberSpinner()`, the shared spinner a screen applies while work runs. It sizes the native `ProgressView` and draws nothing of its own.
+- One cached image per glyph, weight, badge and size. The image is redrawn as a vector at every backing scale.
+- The image is a template. It fills the mask with the palette's `voidBlack`, so only its alpha reaches the screen.
+- A badge cuts a gap out of the main glyph around the badge outline, so the two strokes never run together.
+
+## Change it safely
+
+1. Change the cache, sizing or badge paths in `phosphor-icon-image.swift`.
+2. Run `bash scripts/app.sh look <page>` on a page whose menu items or notch draw a glyph and read the sheet.
+3. Run `bash scripts/app.sh check-design`.

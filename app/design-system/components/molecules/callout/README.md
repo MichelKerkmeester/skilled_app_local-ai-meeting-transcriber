@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/callout.md -->
 # Callout
 
 An informational or suggestion callout inside a guided form, with optional actions.
@@ -10,7 +9,7 @@ An informational or suggestion callout inside a guided form, with optional actio
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberCallout` |
-| Code | [`form-parts.swift`](form-parts.swift) |
+| Code | [`form-parts.swift`](../../../../native/sources/native-app/design-system/molecules/form-parts.swift) |
 | Follows | Untitled UI's Alert boxes |
 
 ## When to use it

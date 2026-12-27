@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/search-field.md -->
 # Search field
 
 The bare search field behind a magnifying glass, with a clear button and Escape handling.
@@ -10,7 +9,7 @@ The bare search field behind a magnifying glass, with a clear button and Escape 
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberSearchField` |
-| Code | [`search-bar.swift`](search-bar.swift) |
+| Code | [`search-bar.swift`](../../../../native/sources/native-app/design-system/molecules/search-bar.swift) |
 | Follows | Raycast's search field |
 
 ## When to use it

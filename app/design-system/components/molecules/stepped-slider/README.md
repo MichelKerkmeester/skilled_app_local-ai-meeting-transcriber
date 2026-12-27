@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/stepped-slider.md -->
 # Stepped slider
 
 A slider that picks one of a small set of named steps, with an optional unset state.
@@ -10,7 +9,7 @@ A slider that picks one of a small set of named steps, with an optional unset st
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberSteppedSlider` |
-| Code | [`stepped-slider.swift`](stepped-slider.swift) |
+| Code | [`stepped-slider.swift`](../../../../native/sources/native-app/design-system/molecules/stepped-slider.swift) |
 | Follows | Untitled UI's Slider and React Aria's Slider marks |
 
 ## When to use it
@@ -68,6 +67,7 @@ A slider that picks one of a small set of named steps, with an optional unset st
 - Native slider semantics with the adjustable action.
 - Left and Down step back and Right and Up step forward. Home and End jump to the ends.
 - A drag or click anywhere picks the nearest step.
+- It takes the keyboard only from a person, by Tab or by pressing the track. A window that opens or a view that leaves never gives it the keyboard.
 
 ### VoiceOver
 

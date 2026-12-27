@@ -41,7 +41,7 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | The page beside the Swift file is the one text of a part. `app/design-system/components/` links to it, to the code and to the picture |
+| D1 | README and picture of a part stand in `app/design-system/` as real files. The places beside the code link to them, and only Swift code is a link there |
 | D2 | No Swift source moves. A real Markdown file may stand in the folder when no source has that text |
 | D3 | App pages stand in `app/design-system/pages/`, system rules in `app/design-system/guides/`, and the front README stays short |
 | D4 | One template in the code skill gives the form. `check-readme-shape.py` holds its limits |
@@ -84,5 +84,6 @@ and findings belong here.
 | Item | Note |
 |------|------|
 | Phase 033 | Its REQ-005 asked that the browsable folder is gone. The operator wants it back on 2026-12-27, so links stand there now and the old copies stay gone |
+| Amendment of D1 | 2026-12-27. GitHub showed none of the linked pictures, so the operator asked for the originals in the design system folder and links in the source places |
 | Handover | The operator asked for no session handover until this phase is planned, specced and started |
 <!-- /ANCHOR:log -->

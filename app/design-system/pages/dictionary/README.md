@@ -7,8 +7,8 @@ Dictionary lists custom words, heard forms and corrections and reviews suggestio
 | Fact | Value |
 |---|---|
 | Opens from | Sidebar, Command-4 |
-| Main code | [`dictionary-view.swift`](./code/dictionary-view.swift) |
-| Words | [`dictionary-list-layout.swift`](./code/dictionary-list-layout.swift) |
+| Main code | [`dictionary-view.swift`](../../../native/sources/native-app/dictionary-view.swift) |
+| Words | [`dictionary-copy.swift`](../../../native/sources/native-app/dictionary-copy.swift) |
 
 ## What you can do
 

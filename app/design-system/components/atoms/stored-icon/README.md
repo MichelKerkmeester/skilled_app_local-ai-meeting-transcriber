@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/stored-icon.md -->
 # Stored icon
 
 A Phosphor glyph for an SF Symbol name that comes from stored data.
@@ -10,7 +9,7 @@ A Phosphor glyph for an SF Symbol name that comes from stored data.
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `TranscriberStoredIcon` |
-| Code | [`icon.swift`](icon.swift) |
+| Code | [`icon.swift`](../../../../native/sources/native-app/design-system/atoms/icon.swift) |
 | Follows | The same references as [Icon](../icon/README.md) |
 
 ## When to use it

@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/side-panel.md -->
 # Side panel
 
 The side panel of the chat window: a titled trailing panel with a close button, a scrolling body and a footer.
@@ -10,7 +9,7 @@ The side panel of the chat window: a titled trailing panel with a close button, 
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `TranscriberSidePanel` |
-| Code | [`side-panel.swift`](side-panel.swift) |
+| Code | [`side-panel.swift`](../../../../native/sources/native-app/design-system/organisms/side-panel.swift) |
 | Follows | Untitled UI Drawers, Radix Dialog and React Aria Dialog |
 
 ## When to use it

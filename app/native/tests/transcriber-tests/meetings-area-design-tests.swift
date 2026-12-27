@@ -867,7 +867,7 @@ struct MeetingsAreaDesignTests {
     }
 
     @Test func askShellUsesChooseMeetings() {
-        #expect(ChatPopoverCopy.chooseMeetings == "Choose meetings…")
+        #expect(ChatCopy.ChatPopoverCopy.chooseMeetings == "Choose meetings…")
         #expect(ChatPopoverMetrics.scopeIsDefault(.meetings([])))
         #expect(!ChatPopoverMetrics.scopeIsDefault(.meetings([1])))
         #expect(!ChatPopoverMetrics.scopeIsDefault(.folder(5)))
@@ -1345,7 +1345,7 @@ extension MeetingsAreaDesignTests {
         defer { page.close() }
         await page.chooseFirstRow()
         page.controller.appState.isMeetingStarting = true
-        #expect(await page.reaches { page.shows(MeetingStartCopy.startingTitle) && page.count("Cancel") == 1 })
+        #expect(await page.reaches { page.shows(MeetingCopy.Start.startingTitle) && page.count("Cancel") == 1 })
     }
 }
 

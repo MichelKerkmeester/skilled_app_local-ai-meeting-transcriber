@@ -51,13 +51,19 @@ final class NewFeatureDiscovery {
 struct NewFeatureBadge: View {
     let feature: NewFeature
 
+    /// The badge's visible text and its spoken label.
+    enum Words {
+        static let badge = "New"
+        static let accessibilityLabel = "New feature"
+    }
+
     var body: some View {
         if NewFeatureDiscovery.shared.isNew(feature) {
             // The Raycast tag: metadata text on the neutral gray fill, never the accent blue.
-            TranscriberBadge(text: "New", tone: .neutral)
+            TranscriberBadge(text: Words.badge, tone: .neutral)
                 .fixedSize()
                 .allowsHitTesting(false)
-                .accessibilityLabel("New feature")
+                .accessibilityLabel(Words.accessibilityLabel)
         }
     }
 }

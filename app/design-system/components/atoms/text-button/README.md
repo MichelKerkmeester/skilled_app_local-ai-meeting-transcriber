@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/text-button.md -->
 # Text button
 
 A text-only secondary action beside a message.
@@ -10,7 +9,7 @@ A text-only secondary action beside a message.
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `TranscriberTextButton` |
-| Code | [`text-button.swift`](text-button.swift) |
+| Code | [`text-button.swift`](../../../../native/sources/native-app/design-system/atoms/text-button.swift) |
 | Follows | Untitled UI link style button and the app's quiet button |
 
 ## When to use it

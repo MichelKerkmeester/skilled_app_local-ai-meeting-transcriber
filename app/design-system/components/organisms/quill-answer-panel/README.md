@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/quill-answer-panel.md -->
 # Quill answer panel
 
 The hardware black answer surface under the notch with a scrolling answer and a fixed footer.
@@ -10,7 +9,7 @@ The hardware black answer surface under the notch with a scrolling answer and a 
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `QuillAssistantView` |
-| Code | [`quill-answer-panel.swift`](quill-answer-panel.swift) |
+| Code | [`quill-answer-panel.swift`](../../../../native/sources/native-app/design-system/organisms/quill-answer-panel.swift) |
 | Follows | Untitled UI Buttons, shadcn/ui Button and React Aria Dialog |
 
 ## When to use it

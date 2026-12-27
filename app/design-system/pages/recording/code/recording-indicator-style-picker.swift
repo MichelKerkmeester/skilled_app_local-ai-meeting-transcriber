@@ -1,0 +1,1 @@
+../../../../native/sources/native-app/recording-indicator-style-picker.swift

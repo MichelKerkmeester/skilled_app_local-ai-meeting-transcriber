@@ -1,0 +1,1 @@
+../../../../native/sources/native-app/notch-completion-outline.swift

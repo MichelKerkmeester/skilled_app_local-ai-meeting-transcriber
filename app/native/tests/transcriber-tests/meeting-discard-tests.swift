@@ -412,9 +412,9 @@ struct MeetingDiscardOrderTests {
 
     @Test("Every surface uses one name for discard, and no shortcut is listed twice")
     func oneName() {
-        #expect(MeetingDiscardCopy.panelTitle == "Stop and discard…")
-        #expect(MeetingDiscardCopy.menuTitle.lowercased() == "stop and discard recording…")
-        #expect(MeetingDiscardCopy.help == MeetingDiscardCopy.panelTitle)
+        #expect(MeetingCopy.Discard.panelTitle == "Stop and discard…")
+        #expect(MeetingCopy.Discard.menuTitle.lowercased() == "stop and discard recording…")
+        #expect(MeetingCopy.Discard.help == MeetingCopy.Discard.panelTitle)
         let entries = ShortcutsTableLogic.entries(config: AppConfig(), menu: AppDelegate().standardMenus().mainMenu)
         let discardRows = entries.filter { $0.binding == .fixed(MeetingsBottomEdge.discardShortcut) }
         #expect(discardRows.count == 1)

@@ -68,7 +68,7 @@ extension TranscriberController {
     func retranscriptionWarning(for meeting: MeetingRecord) -> String? {
         guard let path = meeting.savedRecordingPath,
               let file = try? AVAudioFile(forReading: URL(fileURLWithPath: path)) else { return nil }
-        return MeetingModelCopy.shortRecording(Double(file.length) / file.fileFormat.sampleRate, meeting: meeting.durationSeconds)
+        return MeetingCopy.Model.shortRecording(Double(file.length) / file.fileFormat.sampleRate, meeting: meeting.durationSeconds)
     }
 
     private var displayedDefaultFinal: MeetingFinalModel {
@@ -136,7 +136,7 @@ struct MeetingModelStrip: View {
     var note: String?
     var showsControl = true
 
-    static let chooseTitle = "Choose model"
+    static let chooseTitle = MeetingCopy.Model.chooseModel
 
     private var words: String? { note ?? menu.privacyLine }
 
@@ -173,9 +173,9 @@ struct MeetingModelStrip: View {
     /// The way on after a model was replaced. It opens the list of the control.
     private var chooseModel: some View {
         TranscriberMenuTrigger(itemID: "meeting.models.choose", title: Self.chooseTitle, sections: menu.sections,
-                               keepsSectionTitles: true, placeholder: "Search models…",
-                               width: MeetingModelControlMetrics.panelWidth, queryLabel: "Search models",
-                               emptyMessage: "No matching models", variant: .listWithField, kind: .secondary) {
+                               keepsSectionTitles: true, placeholder: MeetingCopy.Model.modelSearch.placeholder,
+                               width: MeetingModelControlMetrics.panelWidth, queryLabel: MeetingCopy.Model.modelSearch.label,
+                               emptyMessage: MeetingCopy.Model.modelSearch.emptyMessage, variant: .listWithField, kind: .secondary) {
             TranscriberButtonLabel(Self.chooseTitle, size: .regular)
         }
         .fixedSize()
@@ -256,7 +256,7 @@ struct MeetingStartModelControl: View {
         MeetingModelControl(itemID: "meetings.models.start", final: next.final, live: next.live,
                             sections: next.hasOwnChoice ? next.sections + standard.sections : standard.sections + next.sections,
                             size: size,
-                            prefix: next.hasOwnChoice ? "Next" : "Default")
+                            prefix: next.hasOwnChoice ? MeetingCopy.Model.nextPrefix : MeetingCopy.Model.defaultPrefix)
     }
 }
 
@@ -295,9 +295,9 @@ extension MeetingModelMenu {
     /// One line while audio leaves this Mac, and nothing for models that run here.
     var privacyLine: String? {
         switch (live.isHosted, final.isHosted) {
-        case (true, true): return "Mistral hears this meeting now and gets the whole recording at the end."
-        case (true, false): return MeetingModelCopy.hostedLiveEffect
-        case (false, true): return MeetingModelCopy.hostedFinalEffect
+        case (true, true): return MeetingCopy.Model.privacyBothHosted
+        case (true, false): return MeetingCopy.Model.hostedLiveEffect
+        case (false, true): return MeetingCopy.Model.hostedFinalEffect
         case (false, false): return nil
         }
     }

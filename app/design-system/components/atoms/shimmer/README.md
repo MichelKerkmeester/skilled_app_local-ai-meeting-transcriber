@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/shimmer.md -->
 # Shimmer
 
 A readable status label with a subtle highlight sweep.
@@ -10,7 +9,7 @@ A readable status label with a subtle highlight sweep.
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `TranscriberShimmer` |
-| Code | [`shimmer.swift`](shimmer.swift) |
+| Code | [`shimmer.swift`](../../../../native/sources/native-app/design-system/atoms/shimmer.swift) |
 | Follows | Own design |
 
 ## When to use it

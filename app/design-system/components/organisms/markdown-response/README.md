@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/markdown-response.md -->
 # Markdown response
 
 Native Markdown for answers with headings, lists, quotes, rules, code and aligned tables.
@@ -10,7 +9,7 @@ Native Markdown for answers with headings, lists, quotes, rules, code and aligne
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `TranscriberMarkdownResponse` |
-| Code | [`markdown-response.swift`](markdown-response.swift) |
+| Code | [`markdown-response.swift`](../../../../native/sources/native-app/design-system/organisms/markdown-response.swift) |
 | Follows | Own design |
 
 ## When to use it

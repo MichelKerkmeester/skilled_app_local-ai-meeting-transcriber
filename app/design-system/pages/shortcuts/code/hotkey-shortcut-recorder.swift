@@ -1,0 +1,1 @@
+../../../../native/sources/native-app/hotkey-shortcut-recorder.swift

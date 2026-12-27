@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/drop-outline.md -->
 # Drop outline
 
 The faint fill and accent outline of the one row that takes a drop.
@@ -10,7 +9,7 @@ The faint fill and accent outline of the one row that takes a drop.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberDropOutline` |
-| Code | [`drag-feedback.swift`](drag-feedback.swift) |
+| Code | [`drag-feedback.swift`](../../../../native/sources/native-app/design-system/molecules/drag-feedback.swift) |
 | Follows | Own design |
 
 ## When to use it

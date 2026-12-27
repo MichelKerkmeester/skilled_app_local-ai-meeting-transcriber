@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/model-picker-header.md -->
 # Model picker header
 
 The pinned line above the model picker results that keeps the model in use visible on every page and filter.
@@ -10,7 +9,7 @@ The pinned line above the model picker results that keeps the model in use visib
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberModelPickerHeader` |
-| Code | [`model-picker-header.swift`](model-picker-header.swift) |
+| Code | [`model-picker-header.swift`](../../../../native/sources/native-app/design-system/molecules/model-picker-header.swift) |
 | Follows | Pinned current-value header of a Menu panel picker |
 
 ## When to use it

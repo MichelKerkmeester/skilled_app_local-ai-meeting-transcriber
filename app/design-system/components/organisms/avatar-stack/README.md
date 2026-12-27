@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/avatar-stack.md -->
 # Avatar stack
 
 The faces of a meeting's people on its row, with a count when more follow.
@@ -10,7 +9,7 @@ The faces of a meeting's people on its row, with a count when more follow.
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `TranscriberAvatarStack` |
-| Code | [`person-card.swift`](person-card.swift) |
+| Code | [`person-card.swift`](../../../../native/sources/native-app/design-system/organisms/person-card.swift) |
 | Follows | Untitled UI avatar groups, shadcn/ui Avatar and React Aria label rules |
 
 ## When to use it

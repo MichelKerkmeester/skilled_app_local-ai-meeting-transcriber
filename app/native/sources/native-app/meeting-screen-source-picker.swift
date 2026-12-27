@@ -52,25 +52,25 @@ struct MeetingScreenSourcePicker: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-            Text("Choose what to record").font(TranscriberTheme.font(.title2))
-            Text("Screen and meeting audio are saved on this Mac.").foregroundStyle(TranscriberTheme.textSecondary)
+            Text(MeetingCopy.ScreenSource.title).font(TranscriberTheme.font(.title2))
+            Text(MeetingCopy.ScreenSource.detail).foregroundStyle(TranscriberTheme.textSecondary)
             // Keep the filter in a small track beside its name: the settled switch row is 28 high.
             HStack(spacing: TranscriberTheme.spacing8) {
-                Text("Source").accessibilityHidden(true)
+                Text(MeetingCopy.ScreenSource.sourceLabel).accessibilityHidden(true)
                 TranscriberSegmentedControl(
                     options: [false, true],
                     selection: $displays,
-                    accessibilityLabel: "Source",
+                    accessibilityLabel: MeetingCopy.ScreenSource.sourceLabel,
                     selectedKind: .tinted,
                     size: .control(.regular),
-                    title: { $0 ? "Entire displays" : "Windows" }
+                    title: { $0 ? MeetingCopy.ScreenSource.entireDisplays : MeetingCopy.ScreenSource.windows }
                 )
             }
             if visibleSources.isEmpty {
                 TranscriberEmptyState(
                     symbol: "macwindow",
-                    title: "No windows to record",
-                    detail: "Choose an entire display instead."
+                    title: MeetingCopy.ScreenSource.noWindowsTitle,
+                    detail: MeetingCopy.ScreenSource.noWindowsDetail
                 )
                 .transcriberEmptyPlacement()
             } else {
@@ -91,9 +91,9 @@ struct MeetingScreenSourcePicker: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { gridHeight = $0 }
             }
             TranscriberDivider(tone: .surface)
-            Toggle("Play ‘This meeting is being recorded’", isOn: $announce)
+            Toggle(MeetingCopy.ScreenSource.announceToggle, isOn: $announce)
                 .toggleStyle(ZoomedCheckboxStyle(showsLabel: true))
-            Text("Let participants know before recording. Playback on this Mac may not reach remote participants.")
+            Text(MeetingCopy.ScreenSource.announceDetail)
                 .font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
                 // The description starts where the label does, past the box and its gap.
                 .padding(.leading, MeetingScreenSourcePickerMetrics.checkLabelInset)
@@ -103,13 +103,13 @@ struct MeetingScreenSourcePicker: View {
 
             TranscriberSheetFooter(height: 60) {
                 Spacer(minLength: TranscriberTheme.spacing8)
-                Button { complete(nil, false) } label: { TranscriberSheetActionLabel("Cancel") }
+                Button { complete(nil, false) } label: { TranscriberSheetActionLabel(MeetingCopy.Shared.cancel) }
                     .buttonStyle(.transcriber(.secondary))
                     .keyboardShortcut(.cancelAction)
                 Button {
                     complete(sources.first { $0.id == selectedID }, announce)
                 } label: {
-                    TranscriberSheetActionLabel("Record screen")
+                    TranscriberSheetActionLabel(MeetingCopy.ScreenSource.recordScreen)
                 }
                 .keyboardShortcut(.defaultAction)
                 .disabled(selectedID == nil)
@@ -144,7 +144,7 @@ struct MeetingScreenSourcePicker: View {
             .padding(TranscriberTheme.spacing8)
         }
         .buttonStyle(TranscriberSelectableCardStyle(isSelected: selectedID == source.id))
-        .accessibilityLabel("\(source.title), \(source.subtitle)")
+        .accessibilityLabel(MeetingCopy.ScreenSource.sourceCardLabel(title: source.title, subtitle: source.subtitle))
         .accessibilityAddTraits(selectedID == source.id ? .isSelected : [])
     }
 
@@ -188,7 +188,7 @@ private struct MeetingScreenThumbnail: View {
     var body: some View {
         Group {
             if let shownImage { Image(nsImage: shownImage).resizable().scaledToFit() }
-            else if showsFailure { Label { Text("Preview unavailable") } icon: { TranscriberIcon(.cards, size: TranscriberTheme.glyphMedium) }.font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary) }
+            else if showsFailure { Label { Text(MeetingCopy.ScreenSource.previewUnavailable) } icon: { TranscriberIcon(.cards, size: TranscriberTheme.glyphMedium) }.font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary) }
             else { ProgressView().transcriberSpinner() }
         }
         .task(id: source.id) {

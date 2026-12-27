@@ -1,0 +1,1 @@
+../../../../native/sources/native-app/templates-copy.swift

@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/meeting-model-control.md -->
 # Meeting model control
 
 The small control that names the transcription models of a meeting and opens the list that changes them.
@@ -10,7 +9,7 @@ The small control that names the transcription models of a meeting and opens the
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `MeetingModelControl` |
-| Code | [`meeting-model-control.swift`](meeting-model-control.swift) |
+| Code | [`meeting-model-control.swift`](../../../../native/sources/native-app/design-system/organisms/meeting-model-control.swift) |
 | Follows | Untitled UI Select |
 
 ## When to use it

@@ -2597,13 +2597,25 @@ def resolve(value: str | None, default: Path) -> Path:
     return Path(value).resolve() if value else default
 
 
-def run_links(root: Path, mode: str) -> int:
-    """Run component-links.py on the same tree, so one command covers pages and links."""
+def load_links():
+    """Load component-links.py, which knows where each README and picture stands."""
     script = Path(__file__).resolve().with_name("component-links.py")
     spec = importlib.util.spec_from_file_location("component_links", script)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.main(["--root", str(root), mode])
+    return module
+
+
+def fit_blocks(root: Path, targets: list[Target]) -> None:
+    """Point the links of each block from the folder where its README really stands."""
+    links = load_links()
+    for target in targets:
+        if target.path.is_symlink():
+            page = target.path.relative_to(root)
+            target.blocks = {
+                kind: links.block_for_folder(root, body, page)
+                for kind, body in target.blocks.items()
+            }
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -2675,9 +2687,14 @@ def main(argv: list[str] | None = None) -> int:
     # The links folder belongs to the standard layout, so a run on other paths leaves it out.
     standard = not (args.pages_dir or args.components or args.sources or args.without_manifest_list)
     mode = "--apply" if args.apply else "--check"
+    if standard:
+        # A README that is not filed yet moves first, so its blocks are written for its folder.
+        folders = load_links()
+        if args.apply:
+            folders.apply_links(root)
+        fit_blocks(root, targets)
     pages = run_apply(targets) if args.apply else run_check(targets)
-    # The folders show the pages, so they follow after the generated blocks.
-    links = run_links(root, mode) if standard else 0
+    links = folders.main(["--root", str(root), mode]) if standard else 0
     return max(links, pages)
 
 

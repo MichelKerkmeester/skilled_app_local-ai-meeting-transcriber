@@ -68,7 +68,7 @@ The page follows the window width. Row height is two lines. Column widths come f
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 140: migrateIfNeeded runs the migration of the correction table in its chain |
 | `native/sources/native-app/controller.swift` | Handler | line 8783: DictionaryCorrectionWriter records the corrections of saved meetings and dictations |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1050: DictionaryView takes the `dictionary` destination |
-| `native/sources/native-app/sidebar-order.swift` | Shared | line 766: Dictionary names the destination and gives it a sidebar icon |
+| `native/sources/native-app/sidebar-order.swift` | Shared | line 783: Dictionary names the destination and gives it a sidebar icon |
 
 ### Validation And Tests
 

@@ -23,8 +23,8 @@ struct ActionCopyOrderTests {
         #expect(byID[.rename] == "Rename…")
         #expect(byID[.people] == "Edit people…")
         #expect(byID[.delete] == "Delete meeting…")
-        #expect(MeetingDiscardCopy.panelTitle == "Stop and discard…")
-        #expect(MeetingDiscardCopy.processingPanelTitle == "Discard and stop processing…")
+        #expect(MeetingCopy.Discard.panelTitle == "Stop and discard…")
+        #expect(MeetingCopy.Discard.processingPanelTitle == "Discard and stop processing…")
     }
 
     @Test("The Meetings list meeting actions keep Stop first, then Organize with Move to folder and Edit people")
@@ -58,7 +58,7 @@ struct ActionCopyOrderTests {
     @Test("The chat index keeps Delete chat… in its own last group and one name for rename and delete")
     func chatCopy() {
         // The action builders are private, so the copy is pinned through the shared strings the panel reads.
-        #expect(MeetingDiscardCopy.panelTitle == "Stop and discard…")
-        #expect(MeetingDiscardCopy.processingPanelTitle == "Discard and stop processing…")
+        #expect(MeetingCopy.Discard.panelTitle == "Stop and discard…")
+        #expect(MeetingCopy.Discard.processingPanelTitle == "Discard and stop processing…")
     }
 }

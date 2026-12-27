@@ -7,8 +7,8 @@ Insights tells the story of your meeting and dictation activity for a period.
 | Fact | Value |
 |---|---|
 | Opens from | Sidebar, Command-6 |
-| Main code | [`insights-view.swift`](./code/insights-view.swift) |
-| Words | [`insights-view.swift`](./code/insights-view.swift) |
+| Main code | [`insights-view.swift`](../../../native/sources/native-app/insights-view.swift) |
+| Words | [`insights-copy.swift`](../../../native/sources/native-app/insights-copy.swift) |
 
 ## What you can do
 

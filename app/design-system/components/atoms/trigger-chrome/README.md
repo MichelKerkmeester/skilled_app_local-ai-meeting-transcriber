@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/trigger-chrome.md -->
 # Trigger chrome
 
 The one look of a control that opens a list of choices.
@@ -10,7 +9,7 @@ The one look of a control that opens a list of choices.
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `TranscriberTriggerChrome` |
-| Code | [`trigger-chrome.swift`](trigger-chrome.swift) |
+| Code | [`trigger-chrome.swift`](../../../../native/sources/native-app/design-system/atoms/trigger-chrome.swift) |
 | Follows | Own design |
 
 ## When to use it

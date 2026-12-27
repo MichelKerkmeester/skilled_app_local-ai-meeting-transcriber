@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/stats-line.md -->
 # Stats line
 
 The shared figures line of the meetings area, with the Privacy switch and its explanation.
@@ -10,7 +9,7 @@ The shared figures line of the meetings area, with the Privacy switch and its ex
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberStatsLine` |
-| Code | [`stats-line.swift`](stats-line.swift) |
+| Code | [`stats-line.swift`](../../../../native/sources/native-app/design-system/molecules/stats-line.swift) |
 | Follows | The app's Notice and Switch references, keeping the activity feed's gray line |
 
 ## When to use it

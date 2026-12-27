@@ -226,7 +226,7 @@ struct MeetingPageScrollZoomTests {
             let root = try #require(editor.window?.contentView)
             let text = editor.convert(editor.bounds, to: root)
             let textBottom = root.isFlipped ? text.maxY : root.bounds.height - text.minY
-            let card = try #require(page.textFrame("From chat"), "no waiting card names its source")
+            let card = try #require(page.textFrame(ChatCopy.NoteSuggestion.fromChat), "no waiting card names its source")
             #expect(textBottom <= card.minY + 1, "the note ends at \(textBottom), the first card starts at \(card.minY)")
         }
         let pane = try #require(page.control("Details"), "the page has no details pane")

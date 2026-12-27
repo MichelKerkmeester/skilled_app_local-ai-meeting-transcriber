@@ -283,7 +283,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
     /// While a recording runs the item stops and discards it. After a plain Stop, until the
     /// meeting's notes are saved, the same item discards it and stops its processing.
     static func discardMenuTitle(isMeetingRecording: Bool) -> String {
-        isMeetingRecording ? MeetingDiscardCopy.menuTitle : MeetingDiscardCopy.processingMenuTitle
+        isMeetingRecording ? MeetingCopy.Discard.menuTitle : MeetingCopy.Discard.processingMenuTitle
     }
 
     static func discardCommandEnabled(isMeetingRecording: Bool, canDiscardProcessing: Bool) -> Bool {
@@ -446,7 +446,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         // it, which would draw it in Stop's own slot while Option is held.
         meetingMenu.addItem(.separator())
         let discardMeetingItem = NSMenuItem(
-            title: MeetingDiscardCopy.menuTitle,
+            title: MeetingCopy.Discard.menuTitle,
             action: #selector(AppDelegate.discardMeeting(_:)),
             keyEquivalent: "."
         )

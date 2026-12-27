@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/notch-instruction.md -->
 # Notch instruction
 
 The live instruction panel under the notch for working and review states.
@@ -10,7 +9,7 @@ The live instruction panel under the notch for working and review states.
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `NotchLiveInstructionView` |
-| Code | [`notch-instruction.swift`](notch-instruction.swift) |
+| Code | [`notch-instruction.swift`](../../../../native/sources/native-app/design-system/organisms/notch-instruction.swift) |
 | Follows | Untitled UI Alerts and React Aria Dialog |
 
 ## When to use it

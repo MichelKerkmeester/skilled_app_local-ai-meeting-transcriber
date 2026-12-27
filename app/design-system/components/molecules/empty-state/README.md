@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/empty-state.md -->
 # Empty state
 
 The one empty state of the main window, with a glyph, title, detail and optional action.
@@ -10,7 +9,7 @@ The one empty state of the main window, with a glyph, title, detail and optional
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberEmptyState` |
-| Code | [`empty-state.swift`](empty-state.swift) |
+| Code | [`empty-state.swift`](../../../../native/sources/native-app/design-system/molecules/empty-state.swift) |
 | Follows | Untitled UI's empty state slots and Raycast's list empty view |
 
 ## When to use it

@@ -51,7 +51,7 @@ The meeting header names the model or models that made the transcript, from the 
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/design-system/organisms/meeting-model-control.swift` | Handler | line 23: MeetingModelControl draws the chip and opens the list |
-| `native/sources/native-app/meeting-model-menu.swift` | Shared | line 144: MeetingModelMenu builds the one list for every place |
+| `native/sources/native-app/meeting-model-menu.swift` | Shared | line 88: MeetingModelMenu builds the one list for every place |
 | `native/sources/native-app/meeting-model-choice.swift` | Shared | line 323: MeetingModelResolver holds the order of precedence and the fallback note |
 | `native/sources/native-app/meeting-model-choice.swift` | Shared | line 145: MeetingModelChoices stores the choices made before a meeting |
 | `native/sources/native-app/meeting-model-controller.swift` | Handler | line 234: chooseLiveModelForActiveMeeting changes the live model of the running meeting |

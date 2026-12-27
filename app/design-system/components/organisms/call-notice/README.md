@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/call-notice.md -->
 # Call notice
 
 The floating card for the call countdown, Undo, signal loss and the meeting prompt.
@@ -10,7 +9,7 @@ The floating card for the call countdown, Undo, signal loss and the meeting prom
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberCallNotice` |
-| Code | [`call-notice.swift`](call-notice.swift) |
+| Code | [`call-notice.swift`](../../../../native/sources/native-app/design-system/organisms/call-notice.swift) |
 | Follows | Untitled UI Alerts, React Aria Dialog and Radix Alert Dialog for the advisory close |
 
 ## When to use it

@@ -1,34 +1,48 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/tokens/README.md -->
-# Tokens
+# Control sizes
 
-Token values only. No drawn part lives in this folder, and no file here gets a page of its own: a token file is a list of values, and the catalog below is the one list of them in words. No value is written by hand a second time in this README.
+The one size name and height every control shares.
 
-## The three tiers
+![Control sizes](./tokens-control-size.png)
 
-1. **Primitives.** `palette.swift` holds the raw values: the hex steps every colour role resolves to, written once.
-2. **Roles.** `theme.swift` names what each primitive is for. A screen or a part reads these semantic roles, never a raw value.
-3. **Metrics.** Each part keeps its local sizes in its own Metrics values beside its page, and the shared metric files below hold the sizes whole areas share, such as the meeting page and the notes editor.
+| Fact | Value |
+|---|---|
+| Layer | Tokens |
+| Swift type | `TranscriberControlSize` |
+| Code | [`control-size.swift`](../../../../native/sources/native-app/design-system/tokens/control-size.swift) |
 
-`token-catalog.swift` is the one list beside the tiers: every named token with its family, its value and the part of the interface it is for. The generated blocks on the component pages read their token values and meanings from it and from its export for design tools at [`tokens.json`](../../../tokens/tokens.json). The canonical style reference is [`DESIGN.md`](../../../DESIGN.md).
+## When to use it
 
-## Files without a page
+- Choose a size for buttons, icon buttons, segmented controls, menu labels, pop-ups and fields.
+- Controls of one size stand on one line at one height.
+- Not for a switch, which keeps the system control size. A key cap is not a control.
 
-Each file below is covered by the tiers and the catalog above. That is the reason it has no page beside it.
+## What it holds
 
-- `chat-theme.swift`: the chat and Markdown panel theme values.
-- `control-size.swift`: the compact, regular and large control heights.
-- `elevation.swift`: the panel and menu elevation steps.
-- `fluid.swift`: lengths that follow the window width in steps.
-- `focus-modality.swift`: whether the pointer or the keyboard last moved focus, and the logic that tracks it.
-- `forced-state.swift`: the forced interaction state for pictures and checks, and the interaction record the parts read.
-- `layer.swift`: drawing layers and window levels for floating surfaces.
-- `meeting-page-metrics.swift`: the meeting page sizes and column widths.
-- `motion.swift`: the shared animation durations and curves.
-- `notes-editor-metrics.swift`: the notes editor sizes.
-- `page-grid.swift`: the page grid lengths every page lays out with.
-- `palette.swift`: the raw primitive values of the first tier.
-- `size-ladder.swift`: the row height and avatar size ladders.
-- `status-tone.swift`: the status tones the badge and notice parts take.
-- `step.swift`: the step values and the export page metrics.
-- `theme.swift`: the semantic roles of the second tier, with the metrics and text styles they carry.
-- `token-catalog.swift`: the one list of named tokens, with family, value and meaning for each.
+### Sizes
+
+| Name | Use it for |
+|---|---|
+| `compact` | A dense panel or row. |
+| `regular` | A header, a search row or a standard control. |
+| `large` | A prominent control such as the setup name field. |
+
+### What each size carries
+
+| Name | Use it for |
+|---|---|
+| `height` | The control height in plain points. |
+| `glyph` | The glyph side for the control. |
+| `sidePadding` | The room between a text label and the edge of its control. |
+| `font` | The label type role: `calloutMedium` at large, `captionMedium` at the other sizes. |
+
+## Rules
+
+- The lengths are plain points and pass through `rem(_:)`. The font follows the zoom by itself.
+- One size name covers every control, so controls of one size line up.
+
+## Change it safely
+
+1. Change the height, glyph, side padding or font in `control-size.swift`.
+2. Run the token export writer named in [DESIGN.md](../../../DESIGN.md) to rebuild `tokens.json` and the token tables.
+3. Run `bash scripts/app.sh look <page>` on a page with the control and read the sheet.
+4. Run `bash scripts/app.sh check-design`.

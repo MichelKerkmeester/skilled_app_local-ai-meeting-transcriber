@@ -296,7 +296,7 @@ struct ChatModelPickerTests {
         let sonnetRow = try #require(rows.first { $0.id == "model:" + sonnet })
         #expect(opusRow.isChosen && opusRow.symbol == ChatModelCatalog.glyph(for: .anthropic))
         #expect(!sonnetRow.isChosen)
-        #expect(sonnetRow.badges.first?.text == "Default")
+        #expect(sonnetRow.badges.first?.text == ChatCopy.ModelCatalog.badgeDefault)
         #expect(rows.allSatisfy { $0.badges.count <= 2 })
         sonnetRow.perform()
         sonnetRow.alternate?.perform()
@@ -304,8 +304,8 @@ struct ChatModelPickerTests {
         #expect(log.defaults == [sonnet])
         let page = try #require(opusRow.detail?.sections)
         let creativity = try #require(page.first { $0.id == "creativity" })
-        #expect(creativity.actions.map(\.title) == ["Provider default", "None", "Low", "Medium", "High", "Maximum"])
-        #expect(creativity.actions.first { $0.isChosen }?.title == "Medium")
+        #expect(creativity.actions.map(\.title) == ["Provider default", ChatCopy.ModelCatalog.creativityNone, ChatCopy.ModelCatalog.creativityLow, ChatCopy.ModelCatalog.creativityMedium, ChatCopy.ModelCatalog.creativityHigh, ChatCopy.ModelCatalog.creativityMaximum])
+        #expect(creativity.actions.first { $0.isChosen }?.title == ChatCopy.ModelCatalog.creativityMedium)
         creativity.actions[1].perform()
         #expect(log.creativity == [ChatCreativity.none])
         #expect(page.last?.actions.first?.title == ChatModelPickerSections.makeDefaultTitle)
@@ -346,7 +346,7 @@ struct ChatModelPickerTests {
         let creativity = try #require(page.first { $0.id == "creativity" })
         #expect(creativity.actions.count == 1)
         #expect(creativity.actions[0].isEnabled == false)
-        #expect(creativity.actions[0].title == "Claude Code sets its own sampling.")
+        #expect(creativity.actions[0].title == ChatCopy.ModelCatalog.claudeCodeSampling)
     }
 
     @Test("The Menu panel runs Command-Return, opens a row's page on Right and comes back on Left")
@@ -479,24 +479,26 @@ struct ChatComposerRowTests {
 
     @Test("the Search saved meetings switch sits directly under Meeting context with its explanation")
     func settingsScopeSwitchSitsUnderMeeting() throws {
-        #expect(ChatPopoverCopy.searchSavedMeetings == "Search saved meetings")
-        #expect(ChatPopoverCopy.searchSavedMeetingsHelp == "This chat can search your entire meeting library, including unattached meetings.")
-        #expect(ChatPopoverCopy.canSearchAllMeetings == "Can search all meetings")
+        #expect(ChatCopy.ChatPopoverCopy.searchSavedMeetings == "Search saved meetings")
+        #expect(ChatCopy.ChatPopoverCopy.searchSavedMeetingsHelp == "This chat can search your entire meeting library, including unattached meetings.")
+        #expect(ChatCopy.ChatPopoverCopy.canSearchAllMeetings == "Can search all meetings")
         let inspector = try ChatSettingsTestSources.source("chat-settings-inspector.swift")
         let context = try #require(inspector.range(of: "contextBlock"))
         let search = try #require(inspector.range(of: "searchBlock"))
         let model = try #require(inspector.range(of: "modelBlock"))
         #expect(context.lowerBound < search.lowerBound && search.lowerBound < model.lowerBound)
-        #expect(inspector.contains("TranscriberFormSectionHeader(\"Meeting context\""))
-        #expect(inspector.contains("ChatPopoverCopy.searchSavedMeetings"))
-        #expect(inspector.contains("ChatPopoverCopy.searchSavedMeetingsHelp"))
+        #expect(inspector.contains("TranscriberFormSectionHeader(ChatCopy.Common.meetingContext)"))
+        let copy = try ChatSettingsTestSources.source("chat-copy.swift")
+        #expect(copy.contains("static let meetingContext = \"Meeting context\""))
+        #expect(inspector.contains("ChatCopy.ChatPopoverCopy.searchSavedMeetings"))
+        #expect(inspector.contains("ChatCopy.ChatPopoverCopy.searchSavedMeetingsHelp"))
         #expect(!inspector.contains("TranscriberFormSectionHeader(\"Tools\")"))
         #expect(!inspector.contains("Lets this chat search beyond the attached meetings."))
         let view = try ChatSettingsTestSources.source("meeting-chat-view.swift")
         #expect(view.contains("ChatPopoverCopy.canSearchAllMeetings"))
         #expect(view.contains("TranscriberIcon(.magnifyingGlass"))
         #expect(view.contains("requestConfig.chatSearchesLibrary"))
-        #expect(ChatPopoverCopy.inspectorNoWebSearch.contains("Meeting content goes only to the selected model"))
+        #expect(ChatCopy.ChatPopoverCopy.inspectorNoWebSearch.contains("Meeting content goes only to the selected model"))
     }
 
     @Test("at 720 points the settings overlay hides history, keeps 420 points of reading and restores state")
@@ -521,10 +523,10 @@ struct ChatComposerRowTests {
 
     @Test("the inspector names This chat live and Use for new chats for the future audience and persists exact values")
     func settingsActionNamesNewChats() throws {
-        #expect(ChatPopoverCopy.inspectorThisChatBadge == "This chat")
-        #expect(ChatPopoverCopy.saveDefaultLabel == "Use for new chats")
-        #expect(ChatPopoverCopy.inspectorSummaryNote == "Meeting summaries use the model chosen in Settings.")
-        #expect(ChatPopoverCopy.inspectorNoWebSearch == "Files are read when attached. Meeting content goes only to the selected model. Web search is off.")
+        #expect(ChatCopy.ChatPopoverCopy.inspectorThisChatBadge == "This chat")
+        #expect(ChatCopy.ChatPopoverCopy.saveDefaultLabel == "Use for new chats")
+        #expect(ChatCopy.ChatPopoverCopy.inspectorSummaryNote == "Meeting summaries use the model chosen in Settings.")
+        #expect(ChatCopy.ChatPopoverCopy.inspectorNoWebSearch == "Files are read when attached. Meeting content goes only to the selected model. Web search is off.")
         let session = MeetingChatSettings(backend: "anthropic", model: "claude-sonnet-5-5", reasoningEffort: "high",
                                           creativity: "high", instructions: "Brief answers", searchesLibrary: false)
         let saved = ChatRequestOverlay.defaultForNewChats(session: session, chatDefault: nil,
@@ -540,8 +542,8 @@ struct ChatComposerRowTests {
         #expect(effective.chatCreativity == .high)
         #expect(!effective.chatSearchesLibrary)
         let inspector = try ChatSettingsTestSources.source("chat-settings-inspector.swift")
-        #expect(inspector.contains("badge: ChatPopoverCopy.inspectorThisChatBadge"))
-        #expect(inspector.contains("ChatPopoverCopy.saveDefaultLabel"))
+        #expect(inspector.contains("badge: ChatCopy.ChatPopoverCopy.inspectorThisChatBadge"))
+        #expect(inspector.contains("ChatCopy.ChatPopoverCopy.saveDefaultLabel"))
         // Guards a button that looks ready while this chat holds nothing new chats lack.
         #expect(inspector.contains(".disabled(!canSaveDefault)"))
         let view = try ChatSettingsTestSources.source("meeting-chat-view.swift")

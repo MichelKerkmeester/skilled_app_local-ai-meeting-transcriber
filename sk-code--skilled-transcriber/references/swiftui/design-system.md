@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber Design System
 
-Open this before choosing a colour, radius, depth or type style in the app, and read the canonical style reference `app/design-system/DESIGN.md` first as `app/DESIGN.md` requires before changing a design token. The visual reference is `app/design-system/README.md` and `app/design-system/styles/mapping.md`.
+Open this before choosing a colour, radius, depth or type style in the app, and read the canonical style reference `app/design-system/DESIGN.md` first as `app/DESIGN.md` requires before changing a design token. The visual reference is `app/design-system/README.md`, its guides under `app/design-system/guides/` and `app/design-system/styles/mapping.md`.
 
 ---
 
@@ -31,7 +31,7 @@ State the engineering rules behind the app chrome Dark appearance and the separa
 
 ### Source
 
-Distilled from `app/AGENTS.md` before the app contract became a pointer, plus the `app/design-system/README.md` sections 'Style reference', 'Token tiers', 'Current visual language' and 'Fluid page lengths' and the `app/design-system/styles/mapping.md` sections 'Role map' and 'Raycast rule ledger'.
+Distilled from `app/AGENTS.md` before the app contract became a pointer, plus `app/design-system/guides/visual-language.md`, `app/design-system/guides/tokens.md` and `app/design-system/guides/sizes-and-zoom.md` and the `app/design-system/styles/mapping.md` sections 'Role map' and 'Raycast rule ledger'.
 
 ---
 

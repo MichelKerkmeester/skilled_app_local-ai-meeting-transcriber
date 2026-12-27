@@ -163,11 +163,7 @@ enum ChatNoteSuggestionLogic {
     /// What VoiceOver reads for the card: its origin, its waiting state and the
     /// line with its time.
     static func spoken(_ suggestion: MeetingChatSuggestion) -> String {
-        var parts = ["Suggestion from chat, pending review"]
-        if let kind = suggestion.kind, !kind.isEmpty { parts.append("\(kind):") }
-        parts.append(suggestion.text)
-        if let timestamp = suggestion.timestamp { parts.append("at \(timestamp)") }
-        return parts.joined(separator: " ")
+        ChatCopy.NoteSuggestion.spoken(kind: suggestion.kind, text: suggestion.text, timestamp: suggestion.timestamp)
     }
 
     /// The first line of the suggestion's text, clipped for a control's name.
@@ -180,12 +176,12 @@ enum ChatNoteSuggestionLogic {
 
     /// What VoiceOver reads on the keep control, naming the line it acts on.
     static func keepLabel(_ suggestion: MeetingChatSuggestion) -> String {
-        "Keep suggestion: \(preview(suggestion))"
+        ChatCopy.NoteSuggestion.keepLabel(preview(suggestion))
     }
 
     /// What VoiceOver reads on the discard control, naming the line it acts on.
     static func discardLabel(_ suggestion: MeetingChatSuggestion) -> String {
-        "Discard suggestion: \(preview(suggestion))"
+        ChatCopy.NoteSuggestion.discardLabel(preview(suggestion))
     }
 }
 
@@ -203,7 +199,7 @@ private struct ChatPendingReviewPill: View {
         HStack(spacing: TranscriberTheme.spacing6) {
             TranscriberIcon(.fileText, size: TranscriberTheme.glyphSmall)
                 .accessibilityHidden(true)
-            Text("Pending review")
+            Text(ChatCopy.NoteSuggestion.pendingReview)
                 .font(TranscriberTheme.metadata())
         }
         .foregroundStyle(TranscriberTheme.textPrimary)
@@ -211,7 +207,7 @@ private struct ChatPendingReviewPill: View {
         .padding(.vertical, TranscriberTheme.spacing4)
         .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Pending review")
+        .accessibilityLabel(ChatCopy.NoteSuggestion.pendingReview)
     }
 }
 
@@ -233,24 +229,24 @@ struct ChatIntoNoteButton: View {
         case .available:
             if meetings.count == 1, let meeting = meetings.first {
                 Button { onChoose(meeting.id) } label: {
-                    TranscriberButtonLabel("Into a note", leading: .fileText)
+                    TranscriberButtonLabel(ChatCopy.NoteSuggestion.intoANote, leading: .fileText)
                 }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
-                .help("Wait in the note for review: \(meeting.title)")
-                .accessibilityLabel("Into a note, \(meeting.title)")
+                .help(ChatCopy.NoteSuggestion.waitInNoteForReview(meeting.title))
+                .accessibilityLabel(ChatCopy.NoteSuggestion.intoANoteFor(meeting.title))
             } else if meetings.count > 1 {
-                TranscriberMenuTrigger(itemID: itemID, title: "Into a note", sections: [menuSection],
-                                       help: "Wait in a note for review", variant: .list, kind: .secondary) {
-                    TranscriberButtonLabel("Into a note", leading: .fileText, trailing: .caretDown)
+                TranscriberMenuTrigger(itemID: itemID, title: ChatCopy.NoteSuggestion.intoANote, sections: [menuSection],
+                                       help: ChatCopy.NoteSuggestion.waitInANote, variant: .list, kind: .secondary) {
+                    TranscriberButtonLabel(ChatCopy.NoteSuggestion.intoANote, leading: .fileText, trailing: .caretDown)
                 }
-                .accessibilityLabel("Into a note")
-                .accessibilityHint("Choose the meeting whose note waits with the line")
+                .accessibilityLabel(ChatCopy.NoteSuggestion.intoANote)
+                .accessibilityHint(ChatCopy.NoteSuggestion.chooseMeetingHint)
             }
         }
     }
 
     private var menuSection: TranscriberActionSection {
-        TranscriberActionSection(id: "into-note-meetings", title: "Into a note", actions: meetings.map { meeting in
+        TranscriberActionSection(id: "into-note-meetings", title: ChatCopy.NoteSuggestion.intoANote, actions: meetings.map { meeting in
             TranscriberAction(id: "into-note-\(meeting.id)", title: meeting.title, symbol: "waveform") {
                 onChoose(meeting.id)
             }
@@ -291,16 +287,16 @@ struct ChatNoteSuggestionCard: View {
             }
             HStack(spacing: TranscriberTheme.spacing8) {
                 Button(action: onKeep) {
-                    TranscriberButtonLabel("Keep", leading: .check)
+                    TranscriberButtonLabel(ChatCopy.NoteSuggestion.keep, leading: .check)
                 }
                 .buttonStyle(.transcriber(.primary, size: .regular))
-                .help("Add this line to My notes")
+                .help(ChatCopy.NoteSuggestion.addToMyNotesHelp)
                 .accessibilityLabel(ChatNoteSuggestionLogic.keepLabel(suggestion))
                 Button(action: onDiscard) {
-                    TranscriberButtonLabel("Discard", leading: .x)
+                    TranscriberButtonLabel(ChatCopy.NoteSuggestion.discard, leading: .x)
                 }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
-                .help("Remove this line without changing the notes")
+                .help(ChatCopy.NoteSuggestion.removeLineHelp)
                 .accessibilityLabel(ChatNoteSuggestionLogic.discardLabel(suggestion))
                 Spacer(minLength: 0)
             }
@@ -321,7 +317,7 @@ struct ChatNoteSuggestionCard: View {
         HStack(spacing: TranscriberTheme.spacing4) {
             TranscriberIcon(.sparkle, size: TranscriberTheme.glyphSmall)
                 .accessibilityHidden(true)
-            Text("From chat")
+            Text(ChatCopy.NoteSuggestion.fromChat)
                 .font(TranscriberTheme.metadata())
         }
         .foregroundStyle(TranscriberTheme.textSecondary)
@@ -395,6 +391,6 @@ struct ChatNoteSuggestionStack: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Suggestions from chat")
+        .accessibilityLabel(ChatCopy.NoteSuggestion.suggestionsFromChat)
     }
 }

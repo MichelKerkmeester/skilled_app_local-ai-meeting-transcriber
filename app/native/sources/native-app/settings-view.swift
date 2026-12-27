@@ -276,7 +276,7 @@ struct SettingsView: View {
 
     private var meetingLiveTranscriptDescription: String {
         let selected = appState.config.resolvedMeetingLiveCaptionBackend
-        if appState.config.enableLiveStreamingPartials, selected == .mistralRealtime { return MeetingModelCopy.hostedLiveEffect }
+        if appState.config.enableLiveStreamingPartials, selected == .mistralRealtime { return MeetingCopy.Model.hostedLiveEffect }
         guard appState.config.enableLiveStreamingPartials,
               downloadedMeetingLiveCaptionBackends.contains(selected) else {
             return SettingsCopy.Meetings.liveTranscriptCompletedOnly
@@ -1254,7 +1254,7 @@ struct SettingsView: View {
     private var finalTranscriptRows: some View {
             let finalTranscriptDescription = consentWaitingDescription(
                 for: "meeting_model",
-                fallback: appState.config.meetingFinalHostedModel.isEmpty ? nil : MeetingModelCopy.hostedFinalEffect)
+                fallback: appState.config.meetingFinalHostedModel.isEmpty ? nil : MeetingCopy.Model.hostedFinalEffect)
             settingsRow(SettingsCopy.Meetings.finalTranscript,
                         description: finalTranscriptDescription,
                         descriptionTone: finalTranscriptDescription == SettingsCopy.Mistral.consentWaiting ? .warning : .helper,
@@ -1819,17 +1819,17 @@ struct SettingsView: View {
             SettingsDivider()
             settingsRow(
                 SettingsCopy.Meetings.chatDefaultModel,
-                description: ChatDefaultSettingsCopy.description,
+                description: ChatCopy.ChatDefaultSettingsCopy.description,
                 controlWidth: meetingControlWidth
             ) {
                 HStack(spacing: TranscriberTheme.spacing8) {
-                    Text(ChatDefaultSettingsCopy.label(config: appState.config))
+                    Text(ChatCopy.ChatDefaultSettingsCopy.label(config: appState.config))
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .lineLimit(1)
                         .truncationMode(.tail)
                     if appState.config.chatDefault != nil {
-                        Button(ChatDefaultSettingsCopy.resetLabel) { controller.updateConfig { $0.chatDefault = nil } }
+                        Button(ChatCopy.ChatDefaultSettingsCopy.resetLabel) { controller.updateConfig { $0.chatDefault = nil } }
                             .buttonStyle(.transcriber(.quiet))
                     }
                 }

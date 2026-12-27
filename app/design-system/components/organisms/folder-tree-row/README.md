@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/folder-tree-row.md -->
 # Folder tree row
 
 One tree row of folders and meetings with table columns.
@@ -10,7 +9,7 @@ One tree row of folders and meetings with table columns.
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `TranscriberFolderTreeRow` |
-| Code | [`folder-tree-row.swift`](folder-tree-row.swift) |
+| Code | [`folder-tree-row.swift`](../../../../native/sources/native-app/design-system/organisms/folder-tree-row.swift) |
 | Follows | Own design |
 
 ## When to use it

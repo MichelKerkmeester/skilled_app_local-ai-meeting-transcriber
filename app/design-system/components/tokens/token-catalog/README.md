@@ -1,34 +1,73 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/tokens/README.md -->
-# Tokens
+# Token catalog
 
-Token values only. No drawn part lives in this folder, and no file here gets a page of its own: a token file is a list of values, and the catalog below is the one list of them in words. No value is written by hand a second time in this README.
+The one list of every named token with its family, value and meaning.
 
-## The three tiers
+| Fact | Value |
+|---|---|
+| Layer | Tokens |
+| Swift type | `TranscriberTokenCatalog` |
+| Code | [`token-catalog.swift`](../../../../native/sources/native-app/design-system/tokens/token-catalog.swift) |
 
-1. **Primitives.** `palette.swift` holds the raw values: the hex steps every colour role resolves to, written once.
-2. **Roles.** `theme.swift` names what each primitive is for. A screen or a part reads these semantic roles, never a raw value.
-3. **Metrics.** Each part keeps its local sizes in its own Metrics values beside its page, and the shared metric files below hold the sizes whole areas share, such as the meeting page and the notes editor.
+## When to use it
 
-`token-catalog.swift` is the one list beside the tiers: every named token with its family, its value and the part of the interface it is for. The generated blocks on the component pages read their token values and meanings from it and from its export for design tools at [`tokens.json`](../../../tokens/tokens.json). The canonical style reference is [`DESIGN.md`](../../../DESIGN.md).
+- To find a token's family, value, meaning, warning or replacement.
+- To add a token or mark one replaced. The export, the tests and the documents read this list.
 
-## Files without a page
+## What it holds
 
-Each file below is covered by the tiers and the catalog above. That is the reason it has no page beside it.
+### The families
 
-- `chat-theme.swift`: the chat and Markdown panel theme values.
-- `control-size.swift`: the compact, regular and large control heights.
-- `elevation.swift`: the panel and menu elevation steps.
-- `fluid.swift`: lengths that follow the window width in steps.
-- `focus-modality.swift`: whether the pointer or the keyboard last moved focus, and the logic that tracks it.
-- `forced-state.swift`: the forced interaction state for pictures and checks, and the interaction record the parts read.
-- `layer.swift`: drawing layers and window levels for floating surfaces.
-- `meeting-page-metrics.swift`: the meeting page sizes and column widths.
-- `motion.swift`: the shared animation durations and curves.
-- `notes-editor-metrics.swift`: the notes editor sizes.
-- `page-grid.swift`: the page grid lengths every page lays out with.
-- `palette.swift`: the raw primitive values of the first tier.
-- `size-ladder.swift`: the row height and avatar size ladders.
-- `status-tone.swift`: the status tones the badge and notice parts take.
-- `step.swift`: the step values and the export page metrics.
-- `theme.swift`: the semantic roles of the second tier, with the metrics and text styles they carry.
-- `token-catalog.swift`: the one list of named tokens, with family, value and meaning for each.
+| Name | Holds |
+|---|---|
+| `primitive` | Raw palette values of the first tier. |
+| `color` | Semantic colour roles of the second tier. |
+| `opacity` | Opacity strengths for borders, tints, scrims, marks and surfaces. |
+| `spacing` | Shared spacing scale roles. |
+| `radius` | Shared corner roles. |
+| `size` | Control heights, hairlines, focus ring and glyph sizes. |
+| `layout` | Page and reading widths. |
+| `setup` | Onboarding setup surface lengths. |
+| `chat` | Chat column widths and heights. |
+| `markdown` | Markdown block and heading rhythm. |
+| `ladder` | Row heights and avatar sizes. |
+| `fluid` | Responsive page lengths. |
+| `grid` | Page grid rows, edges, columns and breakpoints. |
+| `elevation` | Depth steps. |
+| `motion` | Overlay artwork motion timings and bounces. |
+| `easing` | Overlay artwork easing curves. |
+| `artwork` | Glass, glow and shader tokens for overlay artwork. |
+| `type` | Type roles and the font family. |
+| `chromeMotion` | Chrome durations, pressed scale and loops. |
+| `chart` | Chart motion roles and chart geometry. |
+| `stroke` | Stroke roles. |
+| `layer` | View stacking layers. |
+| `windowLevel` | Window levels. |
+| `step` | Plain spacing, corner, text, glyph, stroke and opacity steps. |
+| `print` | Printed page lengths. |
+
+### Each entry
+
+| Name | Use it for |
+|---|---|
+| `name` | The token name. |
+| `family` | The family the token belongs to. |
+| `value` | The value as the app resolves it. |
+| `meaning` | The part of the interface the token is for. |
+| `neverFor` | Where a token is wrong, when it has a warning. |
+| `replacedBy` | The token that replaces a deprecated token. |
+
+- `entry(family:name:)` returns the entry of one token in one family or nil.
+
+## Rules
+
+- Swift stays the source. The catalog is the one list where each token stands with its meaning beside it.
+- The export, the tests and the documents read this list. Never edit a generated file by hand.
+- `DESIGN.md` token tables, `tokens.json` and the `design-system.html` swatches are built from this catalog.
+- A deprecated token names its replacement. A token with `neverFor` warns where it is wrong.
+
+## Change it safely
+
+1. Add or change the entry in `token-catalog.swift` in the same commit as the token.
+2. Run the token export writer named in [DESIGN.md](../../../DESIGN.md) to rebuild `tokens.json`, the token tables and the swatches.
+3. Run `bash scripts/app.sh look <page>` on a page that uses the token and read the sheet.
+4. Run `bash scripts/app.sh check-design`.

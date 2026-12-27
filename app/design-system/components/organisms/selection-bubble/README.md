@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/selection-bubble.md -->
 # Selection bubble
 
 The bar over selected notes text in a column of 460 points or more.
@@ -10,7 +9,7 @@ The bar over selected notes text in a column of 460 points or more.
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberSelectionBubble` |
-| Code | [`selection-bubble.swift`](selection-bubble.swift) |
+| Code | [`selection-bubble.swift`](../../../../native/sources/native-app/design-system/organisms/selection-bubble.swift) |
 | Follows | Untitled UI Button Group and Radix Popover |
 
 ## When to use it

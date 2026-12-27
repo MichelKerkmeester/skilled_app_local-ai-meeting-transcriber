@@ -6704,6 +6704,491 @@ enum ComponentCatalog {
         }
     }
 
+    // MARK: - Token galleries
+
+    private struct TokenPaletteSwatch {
+        let name: String
+        let hex: Int
+    }
+
+    private struct TokenColorSwatch {
+        let name: String
+        let color: Color
+    }
+
+    private struct TokenTypeSample {
+        let name: String
+        let font: Font
+        let sample: String
+    }
+
+    private struct TokenNamedSize {
+        let name: String
+        let value: CGFloat
+    }
+
+    private struct TokenToneSample {
+        let tone: TranscriberStatusTone
+        let name: String
+        let ink: String
+        let fill: String
+    }
+
+    private struct TokenControlSample {
+        let size: TranscriberControlSize
+        let name: String
+    }
+
+    private struct TokenRowSample {
+        let height: TranscriberRowHeight
+        let name: String
+    }
+
+    private struct TokenFaceSample {
+        let size: TranscriberAvatarSize
+        let name: String
+    }
+
+    private static func tokenSwatchGrid(_ entries: [TokenPaletteSwatch]) -> some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: rem(112)), spacing: TranscriberTheme.spacing10, alignment: .leading)],
+                  alignment: .leading, spacing: TranscriberTheme.spacing10) {
+            ForEach(entries, id: \.name) { entry in
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                        .fill(Color(hex: entry.hex))
+                        .frame(width: rem(100), height: rem(36))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                                .strokeBorder(TranscriberTheme.surfaceBorder)
+                        }
+                    Text(entry.name)
+                        .font(TranscriberTheme.metadataMonospaced())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                }
+                .frame(width: rem(112), alignment: .leading)
+            }
+        }
+    }
+
+    private static func tokenPaletteSection(_ title: String, _ entries: [TokenPaletteSwatch]) -> some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+            Text(title)
+                .font(TranscriberTheme.sectionHeading())
+                .foregroundStyle(TranscriberTheme.textTertiary)
+            tokenSwatchGrid(entries)
+        }
+    }
+
+    private static var tokenPaletteGallery: ScreenshotReferenceRenderTests.Shot {
+        let surfaces: [TokenPaletteSwatch] = [
+            .init(name: "warmVoid", hex: TranscriberPalette.warmVoidHex),
+            .init(name: "warmInk", hex: TranscriberPalette.warmInkHex),
+            .init(name: "warmObsidian", hex: TranscriberPalette.warmObsidianHex),
+            .init(name: "warmHover", hex: TranscriberPalette.warmHoverHex),
+            .init(name: "warmGraphite", hex: TranscriberPalette.warmGraphiteHex),
+            .init(name: "warmSelected", hex: TranscriberPalette.warmSelectedHex),
+            .init(name: "warmListHairline", hex: TranscriberPalette.warmListHairlineHex),
+        ]
+        let neutrals: [TokenPaletteSwatch] = [
+            .init(name: "slate", hex: TranscriberPalette.slateHex),
+            .init(name: "iron", hex: TranscriberPalette.ironHex),
+            .init(name: "ash", hex: TranscriberPalette.ashHex),
+            .init(name: "smoke", hex: TranscriberPalette.smokeHex),
+            .init(name: "liftedSmoke", hex: TranscriberPalette.liftedSmokeHex),
+            .init(name: "white", hex: TranscriberPalette.whiteHex),
+            .init(name: "textSecondary", hex: TranscriberPalette.textSecondaryHex),
+            .init(name: "mist", hex: TranscriberPalette.mistHex),
+            .init(name: "joinSecondary", hex: TranscriberPalette.joinSecondaryHex),
+        ]
+        let hues: [TokenPaletteSwatch] = [
+            .init(name: "coral", hex: TranscriberPalette.coralHex),
+            .init(name: "amber", hex: TranscriberPalette.amberHex),
+            .init(name: "successGreen", hex: TranscriberPalette.successGreenHex),
+            .init(name: "infoBlue", hex: TranscriberPalette.infoBlueHex),
+            .init(name: "sand", hex: TranscriberPalette.sandHex),
+            .init(name: "claudeBrand", hex: TranscriberPalette.claudeBrandHex),
+            .init(name: "voidBlack", hex: TranscriberPalette.voidBlackHex),
+            .init(name: "warmDarkInk", hex: TranscriberPalette.warmDarkInkHex),
+            .init(name: "gripGray", hex: TranscriberPalette.gripGrayHex),
+        ]
+        let charts: [TokenPaletteSwatch] = [
+            .init(name: "deepTeal", hex: TranscriberPalette.deepTealHex),
+            .init(name: "midTeal", hex: TranscriberPalette.midTealHex),
+            .init(name: "meadow", hex: TranscriberPalette.meadowHex),
+            .init(name: "teal", hex: TranscriberPalette.tealHex),
+            .init(name: "lime", hex: TranscriberPalette.limeHex),
+            .init(name: "violet", hex: TranscriberPalette.violetHex),
+            .init(name: "rose", hex: TranscriberPalette.roseHex),
+        ]
+        return gallery("tokens-palette", "Palette primitive colours: the warm surface ladder, neutrals, rationed hues and chart hues, each swatch named by its token", width: 900) { _ in
+            AnyView(VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
+                tokenPaletteSection("Warm surface ladder", surfaces)
+                tokenPaletteSection("Neutrals", neutrals)
+                tokenPaletteSection("Rationed hues", hues)
+                tokenPaletteSection("Chart hues", charts)
+            })
+        }
+    }
+
+    private static func tokenThemeSwatchGrid(_ entries: [TokenColorSwatch]) -> some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: rem(112)), spacing: TranscriberTheme.spacing10, alignment: .leading)],
+                  alignment: .leading, spacing: TranscriberTheme.spacing10) {
+            ForEach(entries, id: \.name) { entry in
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                        .fill(entry.color)
+                        .frame(width: rem(100), height: rem(36))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                                .strokeBorder(TranscriberTheme.surfaceBorder)
+                        }
+                    Text(entry.name)
+                        .font(TranscriberTheme.metadataMonospaced())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                }
+                .frame(width: rem(112), alignment: .leading)
+            }
+        }
+    }
+
+    private static func tokenTypeGrid(_ entries: [TokenTypeSample]) -> some View {
+        LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)],
+                  alignment: .leading, spacing: TranscriberTheme.spacing12) {
+            ForEach(entries, id: \.name) { entry in
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                    Text(entry.name)
+                        .font(TranscriberTheme.metadataMonospaced())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                    Text(entry.sample)
+                        .font(entry.font)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    private static var tokenThemeGallery: ScreenshotReferenceRenderTests.Shot {
+        let colors: [TokenColorSwatch] = [
+            .init(name: "backgroundDeep", color: TranscriberTheme.backgroundDeep),
+            .init(name: "backgroundBase", color: TranscriberTheme.backgroundBase),
+            .init(name: "backgroundRaised", color: TranscriberTheme.backgroundRaised),
+            .init(name: "backgroundHover", color: TranscriberTheme.backgroundHover),
+            .init(name: "surfacePrimary", color: TranscriberTheme.surfacePrimary),
+            .init(name: "surfaceSelected", color: TranscriberTheme.surfaceSelected),
+            .init(name: "surfaceBorder", color: TranscriberTheme.surfaceBorder),
+            .init(name: "borderStrong", color: TranscriberTheme.borderStrong),
+            .init(name: "textPrimary", color: TranscriberTheme.textPrimary),
+            .init(name: "textSecondary", color: TranscriberTheme.textSecondary),
+            .init(name: "textTertiary", color: TranscriberTheme.textTertiary),
+            .init(name: "textReading", color: TranscriberTheme.textReading),
+            .init(name: "textRow", color: TranscriberTheme.textRow),
+            .init(name: "textPlaceholder", color: TranscriberTheme.textPlaceholder),
+            .init(name: "accent", color: TranscriberTheme.accent),
+            .init(name: "onAccent", color: TranscriberTheme.onAccent),
+            .init(name: "accentText", color: TranscriberTheme.accentText),
+            .init(name: "accentSubtle", color: TranscriberTheme.accentSubtle),
+            .init(name: "recording", color: TranscriberTheme.recording),
+            .init(name: "transcribing", color: TranscriberTheme.transcribing),
+            .init(name: "success", color: TranscriberTheme.success),
+            .init(name: "info", color: TranscriberTheme.info),
+            .init(name: "upcoming", color: TranscriberTheme.upcoming),
+            .init(name: "warningText", color: TranscriberTheme.warningText),
+            .init(name: "destructiveText", color: TranscriberTheme.destructiveText),
+            .init(name: "successText", color: TranscriberTheme.successText),
+            .init(name: "chartSequential1", color: TranscriberTheme.chartSequential1),
+            .init(name: "chartSequential2", color: TranscriberTheme.chartSequential2),
+            .init(name: "chartSequential3", color: TranscriberTheme.chartSequential3),
+            .init(name: "chartSequential4", color: TranscriberTheme.chartSequential4),
+            .init(name: "chartSequential5", color: TranscriberTheme.chartSequential5),
+            .init(name: "chartCategory1", color: TranscriberTheme.chartCategory1),
+            .init(name: "chartCategory2", color: TranscriberTheme.chartCategory2),
+            .init(name: "chartCategory3", color: TranscriberTheme.chartCategory3),
+            .init(name: "chartCategory4", color: TranscriberTheme.chartCategory4),
+            .init(name: "chartCategory5", color: TranscriberTheme.chartCategory5),
+            .init(name: "chartCategory6", color: TranscriberTheme.chartCategory6),
+            .init(name: "chartCategory7", color: TranscriberTheme.chartCategory7),
+        ]
+        let types: [TokenTypeSample] = [
+            .init(name: "title1", font: TranscriberTheme.title1(), sample: "Weekly product review"),
+            .init(name: "title2", font: TranscriberTheme.title2(), sample: "Weekly product review"),
+            .init(name: "title2Semibold", font: TranscriberTheme.title2Semibold(), sample: "Weekly product review"),
+            .init(name: "title3", font: TranscriberTheme.title3(), sample: "Weekly product review"),
+            .init(name: "title3Semibold", font: TranscriberTheme.title3Semibold(), sample: "Weekly product review"),
+            .init(name: "headline", font: TranscriberTheme.headline(), sample: "Weekly product review"),
+            .init(name: "reading", font: TranscriberTheme.reading(), sample: "The launch review settled the copy."),
+            .init(name: "body", font: TranscriberTheme.body(), sample: "Weekly product review"),
+            .init(name: "bodyMedium", font: TranscriberTheme.bodyMedium(), sample: "Weekly product review"),
+            .init(name: "callout", font: TranscriberTheme.callout(), sample: "Weekly product review"),
+            .init(name: "calloutMedium", font: TranscriberTheme.calloutMedium(), sample: "Weekly product review"),
+            .init(name: "calloutSemibold", font: TranscriberTheme.calloutSemibold(), sample: "Weekly product review"),
+            .init(name: "caption", font: TranscriberTheme.caption(), sample: "Weekly product review"),
+            .init(name: "captionMedium", font: TranscriberTheme.captionMedium(), sample: "Weekly product review"),
+            .init(name: "captionSemibold", font: TranscriberTheme.captionSemibold(), sample: "Weekly product review"),
+            .init(name: "sectionHeading", font: TranscriberTheme.sectionHeading(), sample: "Weekly product review"),
+            .init(name: "metadata", font: TranscriberTheme.metadata(), sample: "Weekly product review"),
+            .init(name: "metadataRegular", font: TranscriberTheme.metadataRegular(), sample: "Weekly product review"),
+            .init(name: "metadataMonospaced", font: TranscriberTheme.metadataMonospaced(), sample: "MBP-14"),
+            .init(name: "paneTitle", font: TranscriberTheme.paneTitle(), sample: "Weekly product review"),
+            .init(name: "inlineCode", font: TranscriberTheme.inlineCode(), sample: "let answer = parse(markdown)"),
+        ]
+        return gallery("tokens-theme", "Theme colours and type: surface, text, accent, status and chart colours in named swatches, then every type role in its own font", width: 900) { _ in
+            AnyView(VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    Text("Colours")
+                        .font(TranscriberTheme.sectionHeading())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                    tokenThemeSwatchGrid(colors)
+                }
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    Text("Type")
+                        .font(TranscriberTheme.sectionHeading())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                    tokenTypeGrid(types)
+                }
+            })
+        }
+    }
+
+    private static var tokenStepGallery: ScreenshotReferenceRenderTests.Shot {
+        let spacing: [TokenNamedSize] = [
+            .init(name: "space2", value: TranscriberStep.space2),
+            .init(name: "space3", value: TranscriberStep.space3),
+            .init(name: "space4", value: TranscriberStep.space4),
+            .init(name: "space5", value: TranscriberStep.space5),
+            .init(name: "space6", value: TranscriberStep.space6),
+            .init(name: "space8", value: TranscriberStep.space8),
+            .init(name: "space9", value: TranscriberStep.space9),
+            .init(name: "space10", value: TranscriberStep.space10),
+            .init(name: "space12", value: TranscriberStep.space12),
+            .init(name: "space14", value: TranscriberStep.space14),
+            .init(name: "space16", value: TranscriberStep.space16),
+            .init(name: "space20", value: TranscriberStep.space20),
+            .init(name: "space24", value: TranscriberStep.space24),
+            .init(name: "space32", value: TranscriberStep.space32),
+        ]
+        let corners: [TokenNamedSize] = [
+            .init(name: "corner1", value: TranscriberStep.corner1),
+            .init(name: "corner2", value: TranscriberStep.corner2),
+            .init(name: "corner4", value: TranscriberStep.corner4),
+            .init(name: "corner6", value: TranscriberStep.corner6),
+            .init(name: "corner8", value: TranscriberStep.corner8),
+            .init(name: "corner12", value: TranscriberStep.corner12),
+            .init(name: "corner14", value: TranscriberStep.corner14),
+            .init(name: "corner16", value: TranscriberStep.corner16),
+            .init(name: "corner20", value: TranscriberStep.corner20),
+        ]
+        let side = rem(TranscriberStep.space32 * 2)
+        return gallery("tokens-step", "Step spacing and corners: the spacing steps as bars and the corner steps as rounded swatches, each named by its token", width: 900) { _ in
+            AnyView(VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    Text("Spacing")
+                        .font(TranscriberTheme.sectionHeading())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                    LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)],
+                              alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                        ForEach(spacing, id: \.name) { entry in
+                            HStack(spacing: TranscriberTheme.spacing8) {
+                                Text(entry.name)
+                                    .font(TranscriberTheme.metadataMonospaced())
+                                    .foregroundStyle(TranscriberTheme.textSecondary)
+                                    .frame(width: rem(70), alignment: .leading)
+                                RoundedRectangle(cornerRadius: rem(TranscriberStep.corner2))
+                                    .fill(TranscriberTheme.accentText)
+                                    .frame(width: rem(entry.value), height: rem(TranscriberStep.space8))
+                            }
+                        }
+                    }
+                }
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    Text("Corners")
+                        .font(TranscriberTheme.sectionHeading())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: rem(88)), spacing: TranscriberTheme.spacing16, alignment: .leading)],
+                              alignment: .leading, spacing: TranscriberTheme.spacing16) {
+                        ForEach(corners, id: \.name) { entry in
+                            VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
+                                RoundedRectangle(cornerRadius: rem(entry.value))
+                                    .fill(TranscriberTheme.surfacePrimary)
+                                    .frame(width: side, height: side)
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: rem(entry.value))
+                                            .strokeBorder(TranscriberTheme.accentText, lineWidth: TranscriberTheme.hairline)
+                                    }
+                                Text(entry.name)
+                                    .font(TranscriberTheme.metadataMonospaced())
+                                    .foregroundStyle(TranscriberTheme.textSecondary)
+                            }
+                        }
+                    }
+                }
+            })
+        }
+    }
+
+    private static var tokenElevationGallery: ScreenshotReferenceRenderTests.Shot {
+        let levels: [(TranscriberElevation, String, String)] = [
+            (.drag, "drag", "A card or row held by the pointer."),
+            (.floating, "floating", "A bubble, sheet or side panel over its page."),
+            (.overlay, "overlay", "A menu, panel or tour card over the window."),
+            (.spotlight, "spotlight", "The global search panel alone."),
+        ]
+        return gallery("tokens-elevation", "Elevation steps drag, floating, overlay and spotlight: four raised cards on the selected surface, each named by its token", width: 900) { _ in
+            AnyView(LazyVGrid(columns: [GridItem(.flexible(), spacing: TranscriberTheme.spacing32, alignment: .leading),
+                                        GridItem(.flexible(), spacing: TranscriberTheme.spacing32, alignment: .leading)],
+                              alignment: .leading, spacing: TranscriberTheme.spacing32) {
+                ForEach(Array(levels.enumerated()), id: \.offset) { _, item in
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                        Text(item.1)
+                            .font(TranscriberTheme.bodyMedium())
+                            .foregroundStyle(TranscriberTheme.textPrimary)
+                        Text(item.2)
+                            .font(TranscriberTheme.metadata())
+                            .foregroundStyle(TranscriberTheme.textTertiary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(TranscriberTheme.spacing16)
+                    .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel)
+                            .strokeBorder(TranscriberTheme.surfaceBorder)
+                    }
+                    .transcriberElevation(item.0)
+                }
+            }
+            .padding(TranscriberTheme.spacing32)
+            .background(TranscriberTheme.surfaceSelected, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerLarge)))
+        }
+    }
+
+    private static var tokenStatusToneGallery: ScreenshotReferenceRenderTests.Shot {
+        let tones: [TokenToneSample] = [
+            .init(tone: .accent, name: "accent", ink: "accentText", fill: "accent"),
+            .init(tone: .success, name: "success", ink: "successText", fill: "success"),
+            .init(tone: .info, name: "info", ink: "info", fill: "info"),
+            .init(tone: .warning, name: "warning", ink: "warningText", fill: "transcribing"),
+            .init(tone: .destructive, name: "destructive", ink: "destructiveText", fill: "recording"),
+            .init(tone: .neutral, name: "neutral", ink: "textPrimary", fill: "surfacePrimary"),
+        ]
+        return gallery("tokens-status-tone", "Status tones accent, success, info, warning, destructive and neutral: a labelled plate in each tone ink, fill and border, named by its token", width: 900) { _ in
+            AnyView(LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading),
+                                        GridItem(.flexible(), alignment: .leading),
+                                        GridItem(.flexible(), alignment: .leading)],
+                              alignment: .leading, spacing: TranscriberTheme.spacing20) {
+                ForEach(tones, id: \.name) { sample in
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                        Text("Status")
+                            .font(TranscriberTheme.calloutMedium())
+                            .foregroundStyle(sample.tone.ink)
+                            .padding(.horizontal, TranscriberTheme.spacing12)
+                            .padding(.vertical, TranscriberTheme.spacing6)
+                            .background(sample.tone.fill, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                                    .strokeBorder(sample.tone.border)
+                            }
+                        Text(sample.name)
+                            .font(TranscriberTheme.metadataMonospaced())
+                            .foregroundStyle(TranscriberTheme.textPrimary)
+                        Text("\(sample.ink) on \(sample.fill)")
+                            .font(TranscriberTheme.metadata())
+                            .foregroundStyle(TranscriberTheme.textTertiary)
+                    }
+                }
+            })
+        }
+    }
+
+    private static var tokenControlSizeGallery: ScreenshotReferenceRenderTests.Shot {
+        let sizes: [TokenControlSample] = [
+            .init(size: .compact, name: "compact"),
+            .init(size: .regular, name: "regular"),
+            .init(size: .large, name: "large"),
+        ]
+        return gallery("tokens-control-size", "Control sizes compact, regular and large: a control plate at each token height with its glyph, side padding and label type, named by its token", width: 900) { _ in
+            AnyView(HStack(alignment: .top, spacing: TranscriberTheme.spacing32) {
+                ForEach(sizes, id: \.name) { sample in
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                        HStack(spacing: TranscriberTheme.spacing6) {
+                            Circle()
+                                .fill(TranscriberTheme.accentText)
+                                .frame(width: rem(sample.size.glyph), height: rem(sample.size.glyph))
+                            Text("Control")
+                                .font(sample.size.font())
+                                .foregroundStyle(TranscriberTheme.textPrimary)
+                        }
+                        .padding(.horizontal, rem(sample.size.sidePadding))
+                        .frame(height: rem(sample.size.height))
+                        .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                                .strokeBorder(TranscriberTheme.surfaceBorder)
+                        }
+                        Text(sample.name)
+                            .font(TranscriberTheme.metadataMonospaced())
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                    }
+                }
+            })
+        }
+    }
+
+    private static var tokenSizeLadderGallery: ScreenshotReferenceRenderTests.Shot {
+        let rows: [TokenRowSample] = [
+            .init(height: .sidebar, name: "sidebar"),
+            .init(height: .menu, name: "menu"),
+            .init(height: .list, name: "list"),
+            .init(height: .twoLine, name: "twoLine"),
+        ]
+        let faces: [TokenFaceSample] = [
+            .init(size: .chip, name: "chip"),
+            .init(size: .row, name: "row"),
+            .init(size: .face, name: "face"),
+            .init(size: .card, name: "card"),
+        ]
+        return gallery("tokens-size-ladder", "Size ladder row heights sidebar, menu, list and twoLine, then avatar sizes chip, row, face and card with their initials, each named by its token", width: 900) { _ in
+            AnyView(VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    Text("Row heights")
+                        .font(TranscriberTheme.sectionHeading())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                    HStack(alignment: .bottom, spacing: TranscriberTheme.spacing24) {
+                        ForEach(rows, id: \.name) { entry in
+                            VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
+                                RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                                    .fill(TranscriberTheme.surfacePrimary)
+                                    .frame(width: rem(TranscriberStep.space32 * 4), height: rem(entry.height.height))
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                                            .strokeBorder(TranscriberTheme.surfaceBorder)
+                                    }
+                                Text(entry.name)
+                                    .font(TranscriberTheme.metadataMonospaced())
+                                    .foregroundStyle(TranscriberTheme.textSecondary)
+                            }
+                        }
+                    }
+                }
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    Text("Avatar sizes")
+                        .font(TranscriberTheme.sectionHeading())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                    HStack(alignment: .bottom, spacing: TranscriberTheme.spacing24) {
+                        ForEach(faces, id: \.name) { entry in
+                            VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
+                                TranscriberAvatar(name: "Avery Quinn", size: entry.size.side, fontSize: entry.size.initialsSize)
+                                Text(entry.name)
+                                    .font(TranscriberTheme.metadataMonospaced())
+                                    .foregroundStyle(TranscriberTheme.textSecondary)
+                            }
+                        }
+                    }
+                }
+            })
+        }
+    }
+
     static func shots() -> [ScreenshotReferenceRenderTests.Shot] {
         let kinds: [(TranscriberButtonStyle.Kind, String)] = [
             (.primary, "primary"), (.secondary, "secondary"), (.raised, "raised"), (.tinted, "tinted"),
@@ -8470,6 +8955,13 @@ enum ComponentCatalog {
                     }
                 }.chatTheme(TranscriberTheme.metrics.chatElements))
             },
+            tokenPaletteGallery,
+            tokenThemeGallery,
+            tokenStepGallery,
+            tokenElevationGallery,
+            tokenStatusToneGallery,
+            tokenControlSizeGallery,
+            tokenSizeLadderGallery,
         ]
     }
 }

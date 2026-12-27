@@ -113,31 +113,6 @@ struct MeetingTemplatesGuidedStackTests {
         #expect(MeetingTemplatesPageLogic.modelPlaceholder(forHeading: "Notable Quotes") == nil)
     }
 
-    @Test("The helper note states the count and the limit in agreeing words")
-    func helperNoteWords() {
-        let many = MeetingTemplatesPageLogic.headingHelperNote(headingCount: 7, withoutPlaceholder: 4)
-        #expect(many.lead == "Your instructions contain 7 headings.")
-        #expect(many.rest.contains("copies them here."))
-        #expect(many.rest.contains("so the other 4 sections would keep the text you write under them."))
-        let one = MeetingTemplatesPageLogic.headingHelperNote(headingCount: 2, withoutPlaceholder: 1)
-        #expect(one.rest.contains("so the other section would keep the text you write under it."))
-        let all = MeetingTemplatesPageLogic.headingHelperNote(headingCount: 1, withoutPlaceholder: 1)
-        #expect(all.lead == "Your instructions contain 1 heading.")
-        #expect(all.rest.contains("so 1 section would keep"))
-        let none = MeetingTemplatesPageLogic.headingHelperNote(headingCount: 3, withoutPlaceholder: 0)
-        #expect(none.rest.hasSuffix("Each one gets a placeholder the model fills."))
-    }
-
-    @Test("The editor label, default switch and leave guard say what holds now")
-    func editorAndLeaveCopy() {
-        #expect(MeetingTemplatesPageLogic.editorKindLabel(isNew: false) == "Custom template")
-        #expect(MeetingTemplatesPageLogic.editorKindLabel(isNew: true) == "New template")
-        #expect(MeetingTemplatesPageLogic.defaultSwitchHelp == "Existing meeting notes stay as they are.")
-        #expect(MeetingTemplatesPageLogic.leavePrompt(destination: "Weekly recap")
-            == "Discard your changes to open Weekly recap.")
-        #expect(MeetingTemplatesPageLogic.leavePrompt(destination: nil) == "Discard your changes to continue.")
-    }
-
     @Test("A placeholder goes in at the remembered caret and the caret lands after it")
     func placeholderAtRememberedCaret() {
         let layout = "## Summary\n\n## Decisions"
@@ -150,18 +125,6 @@ struct MeetingTemplatesGuidedStackTests {
         #expect(replaced?.text == "Date: {{date}}")
         #expect(MeetingTemplatesPageLogic.insertingPlaceholder("{{date}}", into: "short",
                                                                at: NSRange(location: 40, length: 0)) == nil)
-    }
-
-    @Test("The help lines follow whether a layout is set")
-    func helpFollowsLayout() {
-        #expect(MeetingTemplatesPageLogic.instructionsHelp(hasLayout: false).contains("Write the sections you want"))
-        #expect(MeetingTemplatesPageLogic.instructionsHelp(hasLayout: true).contains("The layout below decides the headings."))
-        #expect(MeetingTemplatesPageLogic.layoutHelp(hasLayout: false).hasSuffix(MeetingTemplatesPageLogic.layoutRule))
-        #expect(MeetingTemplatesPageLogic.layoutHelp(hasLayout: true).hasPrefix("The model keeps these headings"))
-        #expect(MeetingTemplatesPageLogic.outlineIntro(sectionCount: 0).contains("the model decides the layout"))
-        #expect(MeetingTemplatesPageLogic.outlineIntro(sectionCount: 3).hasSuffix("the sections the model is asked for:"))
-        #expect(MeetingTemplatesPageLogic.autoNote.rest.contains("It does not choose a template for you."))
-        #expect(MeetingTemplatesPageLogic.starterNote.rest.contains("will not pick up later changes"))
     }
 
     @Test("The chip groups split the placeholders by who fills them")

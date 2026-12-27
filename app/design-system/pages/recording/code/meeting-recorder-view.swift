@@ -1,0 +1,1 @@
+../../../../native/sources/native-app/meeting-recorder-view.swift

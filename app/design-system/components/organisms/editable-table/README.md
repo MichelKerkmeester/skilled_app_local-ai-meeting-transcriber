@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/editable-table.md -->
 # Editable table
 
 The inline editable table of the Dictionary and People pages: sortable header, inline fields, meter, group headers and disclosure rows.
@@ -10,7 +9,7 @@ The inline editable table of the Dictionary and People pages: sortable header, i
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberEditableTable` |
-| Code | [`editable-table.swift`](editable-table.swift) |
+| Code | [`editable-table.swift`](../../../../native/sources/native-app/design-system/organisms/editable-table.swift) |
 | Follows | Untitled UI Tables and the WAI-ARIA grid pattern |
 
 ## When to use it

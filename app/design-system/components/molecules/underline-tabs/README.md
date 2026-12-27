@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/underline-tabs.md -->
 # Underline tabs
 
 The underlined tab row of a page header or pane.
@@ -10,7 +9,7 @@ The underlined tab row of a page header or pane.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberUnderlineTabs` |
-| Code | [`underline-tabs.swift`](underline-tabs.swift) |
+| Code | [`underline-tabs.swift`](../../../../native/sources/native-app/design-system/molecules/underline-tabs.swift) |
 | Follows | Untitled UI's Underline tabs and the WAI-ARIA tabs pattern |
 
 ## When to use it
@@ -80,6 +79,7 @@ The underlined tab row of a page header or pane.
 - Tab semantics with the button trait. Return or Space activates the tab.
 - Left and Right move between tabs and wrap at the ends. Home and End jump to the first and last.
 - The screen maps number shortcuts.
+- It takes the keyboard only from a person, by Tab or by pressing a tab. A window that opens or a view that leaves never gives it the keyboard.
 
 ### VoiceOver
 

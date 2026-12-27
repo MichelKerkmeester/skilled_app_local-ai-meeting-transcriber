@@ -57,7 +57,7 @@ The Meetings page is one keyboard-first browser. Desk lists the meetings beside 
 A finished meeting opens on its notes: a summary, decisions, action items, a Markdown editor and a generated summary you can regenerate with another model or template. Notes and Transcript are tabs over the document. An outline lists the headings of the note, and a pane at the side shows the people, their talk time and the player. Click a time in the notes to read the lines behind that sentence.
 
 <p align="center">
-  <img src="app/assets/screenshots/screens/dark/04-meeting-notes.png" alt="A finished meeting on its notes with summary, decisions, action items and Notes and Transcript tabs" width="900" />
+  <img src="app/design-system/pages/meeting/screenshots/04-meeting-notes.png" alt="A finished meeting on its notes with summary, decisions, action items and Notes and Transcript tabs" width="900" />
 </p>
 
 ### Transcript and player
@@ -65,7 +65,7 @@ A finished meeting opens on its notes: a summary, decisions, action items, a Mar
 The transcript of a finished meeting reads as one line per turn across the page: a play button, the time, a face, a first name and the words. Press play or the time to start at that line. Click a name to pick or add the person, and every turn of that voice follows. The find line steps through matches and can narrow the rows to one speaker. The player stays at the foot while the rows scroll, with the waveform, the speed and **Skip silence**. **Show lanes** opens a lane per speaker, where a press jumps to that moment and a press on a name plays only that speaker.
 
 <p align="center">
-  <img src="app/assets/screenshots/screens/dark/05-meeting-transcript.png" alt="A meeting transcript with one line per turn, a find line above it and the player at its foot" width="900" />
+  <img src="app/design-system/pages/meeting/screenshots/05-meeting-transcript.png" alt="A meeting transcript with one line per turn, a find line above it and the player at its foot" width="900" />
 </p>
 
 ### Live recording
@@ -93,7 +93,7 @@ Chat is a page with your chats, the conversation and its numbered sources, which
 Dictation works anywhere: hold the hotkey, double-tap for hands-free recording or press to toggle. Dictations collect in one searchable feed with their full text, grouped by day. Return copies the text and Command Return pastes it. Play lets you hear a dictation again, Improve proposes a better text and Into a note turns it into a note. The sound of a dictation stays on your Mac for 7 days, or as long as you choose. During dictation and live meetings a recording indicator shows that recording is live: the classic floating capsule by default, with Minimal and the Notch style around the camera notch as options in Settings. A meeting shows as one small line with its time, sound, Pause and Stop, and opens under the pointer to mark a moment or type a note.
 
 <p align="center">
-  <img src="app/assets/screenshots/screens/dark/15-dictations-feed.png" alt="The Dictations feed with the full text of each dictation under its day" width="900" />
+  <img src="app/design-system/pages/dictations/screenshots/15-dictations-feed.png" alt="The Dictations feed with the full text of each dictation under its day" width="900" />
 </p>
 
 ### Models
@@ -103,7 +103,7 @@ Models opens on the four jobs a model can do: Meetings, Dictation, Summaries and
 With your own Mistral key, the Voxtral 3.1 models can write dictation, live text and finished transcripts with speaker labels. They stay off until you choose one, and the first choice asks before any audio leaves your Mac. The live test with a real key is still open.
 
 <p align="center">
-  <img src="app/assets/screenshots/screens/dark/31-models-dictation.png" alt="The Models list with every model by category, their states and the model detail pane" width="900" />
+  <img src="app/design-system/pages/models/screenshots/31-models-dictation.png" alt="The Models list with every model by category, their states and the model detail pane" width="900" />
 </p>
 
 ### People and search

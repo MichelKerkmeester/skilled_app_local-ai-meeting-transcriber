@@ -824,7 +824,7 @@ struct NotesBlockEditorTests {
         #expect(try press("d", [.command]))
         #expect(session.controller.document.serialized().components(separatedBy: "Alpha.").count == 3)
         #expect(try press("l", [.command, .option]))
-        #expect(messages == ["Copied a link to this block"])
+        #expect(messages == [NotesCopy.Editor.copiedBlockLink])
         // Move to keeps no key here, because Shift-Command-M belongs to the page.
         #expect(try !press("m", [.command, .shift]))
     }
@@ -880,8 +880,8 @@ struct NotesBlockEditorTests {
 
     @Test("Local autosave shows Saving then Saved on this Mac after readback")
     func localAutosaveShowsSavedStatus() {
-        #expect(NotesSavedStatus.saving.label == "Saving")
-        #expect(NotesSavedStatus.saved.label == "Saved on this Mac")
+        #expect(NotesSavedStatus.saving.label == NotesCopy.Editor.saving)
+        #expect(NotesSavedStatus.saved.label == NotesCopy.Editor.saved)
         let session = NotesBlockEditorSession(markdown: "One.\n\nTwo.\n", width: 720)
         var published: [String] = []
         session.onMarkdownChange = { published.append($0) }
@@ -891,7 +891,7 @@ struct NotesBlockEditorTests {
         #expect(session.savedStatus == .saving)
         session.confirmSaved()
         #expect(session.savedStatus == .saved)
-        #expect(session.savedStatus.label == "Saved on this Mac")
+        #expect(session.savedStatus.label == NotesCopy.Editor.saved)
     }
 
     @Test("Toolbar commands drive block conversions and marks")
@@ -1301,7 +1301,7 @@ struct NotesBlockEditorTests {
         await model.request(skill: .improveWriting, selection: "clean", blockID: blockID,
                             range: NSRange(location: 29, length: 5), config: AppConfig())
         let proposal = try #require(model.proposal)
-        #expect(proposal.skillTitle == "Improve writing")
+        #expect(proposal.skillTitle == NotesCopy.Suggestions.improveWriting)
         #expect(proposal.proposedText == "clear")
         controller.acceptSuggestion(blockID: blockID, range: proposal.range, replacement: proposal.proposedText)
         #expect(controller.document.serialized() == "Check dictionary import on a clear Mac.\n")
@@ -1369,7 +1369,7 @@ struct NotesBlockEditorTests {
         for provider in [MeetingSummaryBackendOption.ollama, .lmStudio] {
             config.meetingSummaryBackend = provider.backend
             let label = NotesSuggestionProvider.label(config: config)
-            #expect(label == (isHere ? NotesSuggestionProvider.onThisMac : "Ask · \(provider.label)"))
+            #expect(label == (isHere ? NotesSuggestionProvider.onThisMac : NotesCopy.Suggestions.provider(provider.label)))
             #expect(ChatModelCatalog.badges(provider: provider, model: "test", contextTokens: nil, config: config).contains(.onThisMac) == isHere)
         }
     }
@@ -1378,10 +1378,10 @@ struct NotesBlockEditorTests {
     func suggestionUsesAskOnThisMacModel() async throws {
         var localConfig = AppConfig()
         localConfig.meetingSummaryBackend = MeetingSummaryBackendOption.gemmaMLX.backend
-        #expect(NotesSuggestionProvider.label(config: localConfig) == "Ask · On this Mac")
+        #expect(NotesSuggestionProvider.label(config: localConfig) == NotesCopy.Suggestions.onThisMac)
         var hostedConfig = AppConfig()
         hostedConfig.meetingSummaryBackend = MeetingSummaryBackendOption.chatGPT.backend
-        #expect(NotesSuggestionProvider.label(config: hostedConfig) == "Ask · ChatGPT")
+        #expect(NotesSuggestionProvider.label(config: hostedConfig) == NotesCopy.Suggestions.provider("ChatGPT"))
         #expect(!ChatModelCatalog.runsOnThisMac(.anthropic, config: hostedConfig))
         var captured: NotesSuggestionRequest?
         let model = NotesSuggestionModel { request, _ in
@@ -1392,10 +1392,10 @@ struct NotesBlockEditorTests {
                             context: "Decisions", blockID: UUID(), range: nil, config: localConfig)
         #expect(captured?.skill == .shorten)
         #expect(captured?.selection == "This is a long sentence that can be shorter.")
-        #expect(model.proposal?.providerLabel == "Ask · On this Mac")
-        #expect(model.proposal?.skillTitle == "Shorten")
-        #expect(NotesWritingSkill.improveWriting.title == "Improve writing")
-        #expect(NotesWritingSkill.blockImprove.title == "Improve writing")
+        #expect(model.proposal?.providerLabel == NotesCopy.Suggestions.onThisMac)
+        #expect(model.proposal?.skillTitle == NotesCopy.Suggestions.shorten)
+        #expect(NotesWritingSkill.improveWriting.title == NotesCopy.Suggestions.improveWriting)
+        #expect(NotesWritingSkill.blockImprove.title == NotesCopy.Suggestions.improveWriting)
         let failing = NotesSuggestionModel { _, _ in throw MeetingTextGenerationError.emptyResponse }
         await failing.request(skill: .proofread, selection: "x", config: localConfig)
         if case .failed(_, _, let message) = failing.state {
@@ -1414,8 +1414,8 @@ struct NotesBlockEditorTests {
         let generated = "## Summary\nNew summary.\n"
         let proposal = model.previewSummaryRegeneration(generatedNotes: generated, previousNotes: previous, config: config)
         #expect(proposal.isSummaryPreview)
-        #expect(proposal.skillTitle == "Regenerate summary")
-        #expect(proposal.providerLabel == "Ask · On this Mac")
+        #expect(proposal.skillTitle == NotesCopy.Suggestions.regenerateSummary)
+        #expect(proposal.providerLabel == NotesCopy.Suggestions.onThisMac)
         #expect(proposal.proposedText == generated)
         #expect(model.proposal?.previousNotes == previous)
         let accepted = try #require(model.acceptSummary())
@@ -2104,7 +2104,7 @@ struct NotesBlockEditorTests {
         let resolved = try #require(NotesBlockDragLogic.resolve(
             draggedBlockID: blocks[0].id, pointerY: 36, orderedBlocks: blocks,
             frames: frames, document: document, people: ["Avery Quinn"]))
-        #expect(resolved.assignName == "Unassigned")
+        #expect(resolved.assignName == NotesCopy.Editor.unassigned)
         #expect(resolved.moveTarget.ownerSlug == nil)
         #expect(resolved.moveTarget.changesOwner)
 
@@ -2219,7 +2219,7 @@ struct NotesBlockEditorTests {
         let session = NotesBlockEditorSession(markdown: "Alpha.\n", width: 720, config: localConfig)
         #expect(session.config == localConfig)
         session.previewSummary(generatedNotes: "## Summary\nNew summary.\n")
-        #expect(session.suggestionModel.proposal?.providerLabel == "Ask · On this Mac")
+        #expect(session.suggestionModel.proposal?.providerLabel == NotesCopy.Suggestions.onThisMac)
         #expect(session.suggestionModel.proposal?.isSummaryPreview == true)
         _ = NotesBlockEditor(markdown: "Alpha.\n", columnWidth: 720, hidesChapterLines: false, config: localConfig)
     }
@@ -2262,7 +2262,7 @@ struct NotesBlockEditorTests {
         }
         await model.retry()
         let proposal = try #require(model.proposal)
-        #expect(proposal.skillTitle == "Proofread")
+        #expect(proposal.skillTitle == NotesCopy.Suggestions.proofread)
         #expect(proposal.proposedText == "Corrected text.")
         #expect(proposal.blockID == blockID)
         #expect(proposal.range == range)

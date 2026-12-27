@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/disclosure.md -->
 # Disclosure
 
 Progressive disclosure for tool activity, provider summaries or sources, without inventing state.
@@ -10,7 +9,7 @@ Progressive disclosure for tool activity, provider summaries or sources, without
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberDisclosure` |
-| Code | [`disclosure.swift`](disclosure.swift) |
+| Code | [`disclosure.swift`](../../../../native/sources/native-app/design-system/molecules/disclosure.swift) |
 | Follows | Own design |
 
 ## When to use it

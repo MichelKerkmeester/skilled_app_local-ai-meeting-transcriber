@@ -20,11 +20,11 @@ enum NotesWritingSkill: String, CaseIterable, Equatable, Sendable {
 
     var title: String {
         switch self {
-        case .improveWriting: return "Improve writing"
-        case .proofread: return "Proofread"
-        case .shorten: return "Shorten"
-        case .blockImprove: return "Improve writing"
-        case .dictationImprove: return "Improve writing"
+        case .improveWriting: return NotesCopy.Suggestions.improveWriting
+        case .proofread: return NotesCopy.Suggestions.proofread
+        case .shorten: return NotesCopy.Suggestions.shorten
+        case .blockImprove: return NotesCopy.Suggestions.improveWriting
+        case .dictationImprove: return NotesCopy.Suggestions.improveWriting
         }
     }
 
@@ -62,38 +62,38 @@ struct NotesSuggestionRequest: Equatable, Sendable {
 // MARK: - 2. PROVIDER LABEL
 
 enum NotesSuggestionProvider {
-    static let onThisMac = "Ask · On this Mac"
+    static let onThisMac = NotesCopy.Suggestions.onThisMac
 
     /// The provider label from the existing Ask model catalog: a model on this Mac reads
     /// "Ask · On this Mac", every other one, also Ollama on another computer, "Ask · <provider>".
     static func label(config: AppConfig) -> String {
         let resolved = ChatRequestOverlay.config(base: config, session: nil)
         let provider = MeetingSummaryBackendOption.resolved(resolved.meetingSummaryBackend)
-        return ChatModelCatalog.runsOnThisMac(provider, config: resolved) ? onThisMac : "Ask · \(provider.label)"
+        return ChatModelCatalog.runsOnThisMac(provider, config: resolved) ? onThisMac : NotesCopy.Suggestions.provider(provider.label)
     }
 
     /// What the card says while the provider works. The provider stands beside it, so the words hold
     /// for a model on this Mac and for a hosted one.
-    static let pendingText = "Writing a suggestion"
-    static let failedTitle = "No suggestion this time"
+    static let pendingText = NotesCopy.Suggestions.pending
+    static let failedTitle = NotesCopy.Suggestions.failedTitle
 
     /// One plain sentence for a failure. The words of the system or of a provider never reach the card.
     static func plainReason(for error: Error) -> String {
         switch error {
-        case MeetingTextGenerationError.missingConnection: return "Choose a model for meeting AI in Settings first."
-        case MeetingTextGenerationError.invalidEndpoint: return "The address of the model in Settings is not right."
-        case MeetingTextGenerationError.lengthLimit: return "The text is too long for this model."
-        case MeetingTextGenerationError.stoppedEarly: return "The model stopped before the text was finished."
+        case MeetingTextGenerationError.missingConnection: return NotesCopy.Suggestions.missingConnection
+        case MeetingTextGenerationError.invalidEndpoint: return NotesCopy.Suggestions.invalidEndpoint
+        case MeetingTextGenerationError.lengthLimit: return NotesCopy.Suggestions.lengthLimit
+        case MeetingTextGenerationError.stoppedEarly: return NotesCopy.Suggestions.stoppedEarly
         case MeetingTextGenerationError.emptyResponse: return emptyReason
-        case MeetingTextGenerationError.failed: return "The model service refused the request. Check its connection in Settings."
+        case MeetingTextGenerationError.failed: return NotesCopy.Suggestions.refused
         case let error as URLError where [.notConnectedToInternet, .networkConnectionLost].contains(error.code):
-            return "This Mac is offline."
-        case let error as URLError where error.code == .timedOut: return "The model took too long to answer."
-        default: return "The model could not be reached. Your text did not change."
+            return NotesCopy.Suggestions.offline
+        case let error as URLError where error.code == .timedOut: return NotesCopy.Suggestions.timedOut
+        default: return NotesCopy.Suggestions.unreachable
         }
     }
 
-    static let emptyReason = "The model gave no text back."
+    static let emptyReason = NotesCopy.Suggestions.emptyReason
 }
 
 // MARK: - 3. SUGGESTION STATE AND MODEL
@@ -246,7 +246,7 @@ final class NotesSuggestionModel: ObservableObject {
     func previewSummaryRegeneration(generatedNotes: String, previousNotes: String, config: AppConfig) -> NotesSuggestionProposal {
         lastConfig = config
         let proposal = NotesSuggestionProposal(
-            skillTitle: "Regenerate summary",
+            skillTitle: NotesCopy.Suggestions.regenerateSummary,
             providerLabel: NotesSuggestionProvider.label(config: config),
             originalText: previousNotes,
             proposedText: generatedNotes,
@@ -338,19 +338,19 @@ struct NotesSuggestionCard: View {
             HStack(spacing: TranscriberTheme.spacing8) {
                 Spacer(minLength: 0)
                 Button(action: onDiscard) {
-                    TranscriberButtonLabel(isPending ? "Stop" : "Discard")
+                    TranscriberButtonLabel(isPending ? NotesCopy.Suggestions.stop : NotesCopy.Suggestions.discard)
                         .foregroundStyle(TranscriberTheme.textSecondary)
                 }
                 .buttonStyle(.transcriber(.quiet, size: .regular))
-                .help(isPending ? "Stop writing this suggestion" : "Close the suggestion and keep your text")
+                .help(isPending ? NotesCopy.Suggestions.stopWriting : NotesCopy.Suggestions.closeAndKeep)
                 if errorMessage != nil, let onRetry {
-                    Button(action: onRetry) { TranscriberButtonLabel("Try again") }
+                    Button(action: onRetry) { TranscriberButtonLabel(NotesCopy.Suggestions.tryAgain) }
                         .buttonStyle(.transcriber(.secondary, size: .regular))
-                        .help("Ask for the suggestion again")
+                        .help(NotesCopy.Suggestions.askAgain)
                 } else if proposedText != nil, !isPending {
-                    Button(action: onAccept) { TranscriberButtonLabel("Accept", leading: .check) }
+                    Button(action: onAccept) { TranscriberButtonLabel(NotesCopy.Suggestions.accept, leading: .check) }
                         .buttonStyle(.transcriber(.primary, size: .regular))
-                        .help("Put the suggestion in place of your text")
+                        .help(NotesCopy.Suggestions.acceptHelp)
                 }
             }
             .padding(.top, rem(NotesEditorMetrics.suggestionGap))
@@ -367,6 +367,6 @@ struct NotesSuggestionCard: View {
         }
         .transcriberElevation(.floating)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("\(skillTitle), \(providerLabel)")
+        .accessibilityLabel(NotesCopy.Suggestions.cardLabel(skill: skillTitle, provider: providerLabel))
     }
 }

@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/icon-button.md -->
 # Icon button
 
 A square icon-only control with a shared hit target and the shared button chrome.
@@ -10,7 +9,7 @@ A square icon-only control with a shared hit target and the shared button chrome
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `TranscriberIconButtonStyle` |
-| Code | [`icon-button.swift`](icon-button.swift) |
+| Code | [`icon-button.swift`](../../../../native/sources/native-app/design-system/atoms/icon-button.swift) |
 | Follows | Untitled UI icon-only button rule with its own accessible label plus React Aria Button for keyboard activation |
 
 ## When to use it

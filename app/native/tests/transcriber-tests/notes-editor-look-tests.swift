@@ -354,7 +354,10 @@ extension NotesBlockEditorTests {
             "sources/native-app/meeting-templates-view.swift"), encoding: .utf8)
         #expect(box.contains(".padding(.top, -rem(barRoom))"))
         let offset = try #require(after.range(of: ".offset(x: handleMargin, y: rem(topGap))"))
-        #expect(String(after[..<offset.lowerBound]).contains("Write a note, or type / for a list"))
+        #expect(String(after[..<offset.lowerBound]).contains("NotesCopy.Editor.emptyHint"))
+        let copy = try String(contentsOf: app.appendingPathComponent(
+            "sources/native-app/notes-copy.swift"), encoding: .utf8)
+        #expect(copy.contains("Write a note, or type / for a list"))
     }
 
     /// Guards against a rule that stands alone in the pane for a row that has scrolled out,
@@ -512,7 +515,7 @@ extension NotesBlockEditorTests {
     func failuresAreInPlainWords() {
         let raw = NSError(domain: "Provider", code: 7, userInfo: [NSLocalizedDescriptionKey: "HTTP 500 upstream"])
         #expect(!NotesSuggestionProvider.plainReason(for: raw).contains("HTTP"))
-        #expect(NotesSuggestionProvider.plainReason(for: URLError(.notConnectedToInternet)) == "This Mac is offline.")
+        #expect(NotesSuggestionProvider.plainReason(for: URLError(.notConnectedToInternet)) == NotesCopy.Suggestions.offline)
         #expect(NotesSuggestionProvider.plainReason(for: MeetingTextGenerationError.failed(500)) != NotesSuggestionProvider.plainReason(for: raw))
     }
 

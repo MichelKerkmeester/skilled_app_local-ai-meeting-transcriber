@@ -1,34 +1,40 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/tokens/README.md -->
-# Tokens
+# Status tones
 
-Token values only. No drawn part lives in this folder, and no file here gets a page of its own: a token file is a list of values, and the catalog below is the one list of them in words. No value is written by hand a second time in this README.
+The tones that a badge, notice or status note takes for a state.
 
-## The three tiers
+![Status tones](./tokens-status-tone.png)
 
-1. **Primitives.** `palette.swift` holds the raw values: the hex steps every colour role resolves to, written once.
-2. **Roles.** `theme.swift` names what each primitive is for. A screen or a part reads these semantic roles, never a raw value.
-3. **Metrics.** Each part keeps its local sizes in its own Metrics values beside its page, and the shared metric files below hold the sizes whole areas share, such as the meeting page and the notes editor.
+| Fact | Value |
+|---|---|
+| Layer | Tokens |
+| Swift type | `TranscriberStatusTone` |
+| Code | [`status-tone.swift`](../../../../native/sources/native-app/design-system/tokens/status-tone.swift) |
 
-`token-catalog.swift` is the one list beside the tiers: every named token with its family, its value and the part of the interface it is for. The generated blocks on the component pages read their token values and meanings from it and from its export for design tools at [`tokens.json`](../../../tokens/tokens.json). The canonical style reference is [`DESIGN.md`](../../../DESIGN.md).
+## When to use it
 
-## Files without a page
+- Pick a tone by the state that a badge, a notice or a status note reports.
+- Use `neutral` when a surface only names something. A hue there would read as a state.
+- Destructive buttons keep their own steps, not a status tone.
 
-Each file below is covered by the tiers and the catalog above. That is the reason it has no page beside it.
+## What it holds
 
-- `chat-theme.swift`: the chat and Markdown panel theme values.
-- `control-size.swift`: the compact, regular and large control heights.
-- `elevation.swift`: the panel and menu elevation steps.
-- `fluid.swift`: lengths that follow the window width in steps.
-- `focus-modality.swift`: whether the pointer or the keyboard last moved focus, and the logic that tracks it.
-- `forced-state.swift`: the forced interaction state for pictures and checks, and the interaction record the parts read.
-- `layer.swift`: drawing layers and window levels for floating surfaces.
-- `meeting-page-metrics.swift`: the meeting page sizes and column widths.
-- `motion.swift`: the shared animation durations and curves.
-- `notes-editor-metrics.swift`: the notes editor sizes.
-- `page-grid.swift`: the page grid lengths every page lays out with.
-- `palette.swift`: the raw primitive values of the first tier.
-- `size-ladder.swift`: the row height and avatar size ladders.
-- `status-tone.swift`: the status tones the badge and notice parts take.
-- `step.swift`: the step values and the export page metrics.
-- `theme.swift`: the semantic roles of the second tier, with the metrics and text styles they carry.
-- `token-catalog.swift`: the one list of named tokens, with family, value and meaning for each.
+| Tone | Ink | Fill | Use it for |
+|---|---|---|---|
+| `accent` | `accentText` | `accent` | The accent state. |
+| `success` | `successText` | `success` | Done, connected or installed. |
+| `info` | `info` | `info` | Agent activity. |
+| `warning` | `warningText` | `transcribing` | Work in progress or a warning. |
+| `destructive` | `destructiveText` | `recording` | An error or a destructive state. |
+| `neutral` | `textPrimary` | `surfacePrimary` | Plain naming with no state. |
+
+## Rules
+
+- Every hue takes `statusFill` behind its label and `statusBorder` around it. Every tone has the same strength, so an amber message never looks heavier than a red one.
+- `neutral` takes `surfacePrimary` at full strength and `surfaceBorder` for its edge.
+- A badge and a notice about one state read the same tone.
+
+## Change it safely
+
+1. Change the ink, fill or border mapping in `status-tone.swift`.
+2. Run `bash scripts/app.sh look <part>` on a badge or notice and read the sheet.
+3. Run `bash scripts/app.sh check-design`.

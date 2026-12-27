@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/scope-chip.md -->
 # Scope chip
 
 The label and chrome of a scope menu or pull-down trigger in a search bar.
@@ -10,7 +9,7 @@ The label and chrome of a scope menu or pull-down trigger in a search bar.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberScopeChipLabel` |
-| Code | [`scope-chip.swift`](scope-chip.swift) |
+| Code | [`scope-chip.swift`](../../../../native/sources/native-app/design-system/molecules/scope-chip.swift) |
 | Follows | Raycast dropdown chip and Untitled UI Dropdown trigger |
 
 ## When to use it

@@ -19,7 +19,7 @@ struct MeetingAudioCleanupConfirmationView: View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                    Text("Delete audio after \(retention.label.lowercased())?")
+                    Text(MeetingCopy.AudioCleanup.deleteTitle(retentionLabel: retention.label.lowercased()))
                         .font(TranscriberTheme.title2())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     Text(countsText)
@@ -31,18 +31,18 @@ struct MeetingAudioCleanupConfirmationView: View {
                 if !preview.couldNotReadLibrary && !preview.isEmpty {
                     TranscriberCard {
                         VStack(alignment: .leading, spacing: 0) {
-                            previewRow("Meetings", value: "\(preview.removalMeetingCount)")
+                            previewRow(MeetingCopy.AudioCleanup.meetings, value: "\(preview.removalMeetingCount)")
                             SettingsDivider()
-                            previewRow("Recordings", value: "\(preview.removalFileCount)")
+                            previewRow(MeetingCopy.AudioCleanup.recordings, value: "\(preview.removalFileCount)")
                             SettingsDivider()
-                            previewRow("Space freed", value: LocalStorageUsageView.sizeText(preview.removalBytes))
+                            previewRow(MeetingCopy.AudioCleanup.spaceFreed, value: LocalStorageUsageView.sizeText(preview.removalBytes))
                             if let oldest = preview.oldestEndedAt {
                                 SettingsDivider()
-                                previewRow("Oldest meeting", value: TranscriberDateFormatting.listDate(oldest))
+                                previewRow(MeetingCopy.AudioCleanup.oldestMeeting, value: TranscriberDateFormatting.listDate(oldest))
                             }
                         }
                     }
-                    Text("Those meetings can no longer be played, transcribed again, split, repaired from audio, or used for a voice sample. Their notes and transcripts stay. This cannot be undone.")
+                    Text(MeetingCopy.AudioCleanup.permanence)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -50,13 +50,13 @@ struct MeetingAudioCleanupConfirmationView: View {
 
                 if !preview.couldNotReadLibrary && (preview.unmarkedMeetingCount > 0 || includeUnmarked) {
                     Toggle(isOn: $includeUnmarked) {
-                        Text("Also delete audio of older meetings, whose transcripts the app cannot check for gaps (\(preview.unmarkedMeetingCount) meetings, \(LocalStorageUsageView.sizeText(preview.unmarkedBytes))).")
+                        Text(MeetingCopy.AudioCleanup.alsoDeleteLabel(count: preview.unmarkedMeetingCount, sizeText: LocalStorageUsageView.sizeText(preview.unmarkedBytes)))
                             .font(TranscriberTheme.callout())
                             .foregroundStyle(TranscriberTheme.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .toggleStyle(ZoomedCheckboxStyle(showsLabel: true))
-                    .accessibilityLabel("Also delete audio of older meetings, whose transcripts the app cannot check for gaps")
+                    .accessibilityLabel(MeetingCopy.AudioCleanup.alsoDeleteAccessibilityLabel)
                 }
             }
             .padding(TranscriberTheme.spacing24)
@@ -70,12 +70,12 @@ struct MeetingAudioCleanupConfirmationView: View {
 
     private var countsText: String {
         if preview.couldNotReadLibrary {
-            return "The meeting library could not be read, so no recordings are counted and nothing is turned on. Close this and try again."
+            return MeetingCopy.AudioCleanup.countsUnreadable
         }
         if preview.isEmpty {
-            return "No recordings are old enough to delete. Turning this on deletes recordings as they reach \(retention.label.lowercased())."
+            return MeetingCopy.AudioCleanup.countsEmpty(retentionLabel: retention.label.lowercased())
         }
-        return "The recordings counted below are deleted at once. Later each recording is deleted when it reaches \(retention.label.lowercased())."
+        return MeetingCopy.AudioCleanup.countsCounted(retentionLabel: retention.label.lowercased())
     }
 
     private var footer: some View {
@@ -83,17 +83,17 @@ struct MeetingAudioCleanupConfirmationView: View {
             Spacer(minLength: TranscriberTheme.spacing8)
             // An unreadable library offers no confirmation, because nothing was counted.
             if preview.couldNotReadLibrary {
-                Button(action: onCancel) { TranscriberSheetActionLabel("Cancel") }
+                Button(action: onCancel) { TranscriberSheetActionLabel(MeetingCopy.Shared.cancel) }
                     .keyboardShortcut(.cancelAction)
                     .keyboardShortcut(.defaultAction)
                     .buttonStyle(.transcriber(.secondary))
             } else {
-                Button(action: onCancel) { TranscriberSheetActionLabel("Cancel") }
+                Button(action: onCancel) { TranscriberSheetActionLabel(MeetingCopy.Shared.cancel) }
                     .keyboardShortcut(.cancelAction)
                     .keyboardShortcut(.defaultAction)
                     .buttonStyle(.transcriber(.secondary))
                 Button(action: onConfirm) {
-                    TranscriberSheetActionLabel(preview.isEmpty ? "Turn on" : "Turn on and delete")
+                    TranscriberSheetActionLabel(preview.isEmpty ? MeetingCopy.AudioCleanup.turnOn : MeetingCopy.AudioCleanup.turnOnAndDelete)
                 }
                 .buttonStyle(.transcriber(preview.isEmpty ? .primary : .destructive))
             }

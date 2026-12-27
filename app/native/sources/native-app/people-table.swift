@@ -70,7 +70,7 @@ private struct PeopleBlankCell: View {
 
 /// How often one person was in the last 30 days' meetings. The bar shows its words under the
 /// pointer and while it holds the keyboard.
-private struct PeopleContactCell: View {
+struct PeopleContactCell: View {
     let count: Int
     let total: Int
     var showsWords = false
@@ -85,7 +85,7 @@ private struct PeopleContactCell: View {
                                    minimumFill: count > 0)
                 .frame(height: rem(TranscriberInlineTableMetrics.cellHeight))
                 .contentShape(Rectangle())
-                .focusable()
+                .transcriberPersonGivenFocus(isFocused: isFocused, clearFocus: { isFocused = false })
                 .focused($isFocused)
                 .focusEffectDisabled()
                 .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall), isFocused: isFocused)

@@ -55,10 +55,10 @@ struct MeetingChatCitationView: View {
                 Text(shownExcerpt ?? citation.excerpt).font(TranscriberTheme.reading()).lineSpacing(rem(Self.excerptLineSpacing)).textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(TranscriberTheme.spacing12)
             }.frame(maxHeight: rem(Self.excerptMaximumHeight)).background(TranscriberTheme.backgroundDeep, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-            if changed { Text("This source changed since the answer was written.").font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.warningText) }
-            if checked && !available { Text("This source is no longer available.").font(TranscriberTheme.font(.caption)) }
+            if changed { Text(ChatCopy.Common.sourceChanged).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.warningText) }
+            if checked && !available { Text(ChatCopy.Common.sourceUnavailable).font(TranscriberTheme.font(.caption)) }
             Button(action: onOpen) {
-                Label { Text("Open in meeting") } icon: { TranscriberIcon(.arrowUpRight, size: TranscriberTheme.glyphSmall) }
+                Label { Text(ChatCopy.Common.openInMeeting) } icon: { TranscriberIcon(.arrowUpRight, size: TranscriberTheme.glyphSmall) }
                     .font(TranscriberTheme.captionMedium())
                     .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
             }.buttonStyle(.transcriber(.primary, size: .regular)).disabled(!available).accessibilityIdentifier("meeting-chat-open-source")
@@ -105,7 +105,7 @@ struct MeetingChatSourceGroup: Identifiable {
     }
     static func label(for citations: [MeetingChatCitation]) -> String {
         let meetings = Set(citations.map(\.meetingID)).count
-        return "\(meetings) meeting\(meetings == 1 ? "" : "s") · \(citations.count) passage\(citations.count == 1 ? "" : "s")"
+        return ChatCopy.Citation.meetingsAndPassages(meetings: meetings, passages: citations.count)
     }
 }
 
@@ -138,8 +138,8 @@ struct MeetingChatSourcesView: View {
                                 metadata: passage.citation.kind.label + (passage.citation.timestamp.map { " · \($0)" } ?? ""),
                                 preview: preview,
                                 action: { onSelect(passage.citation) })
-                                .help("Read passage \(passage.number) from \(group.title)")
-                                .accessibilityLabel("Passage \(passage.number), \(passage.citation.kind.label)\(passage.citation.timestamp.map { ", \($0)" } ?? ""): \(preview)")
+                                .help(ChatCopy.Citation.readPassage(number: passage.number, title: group.title))
+                                .accessibilityLabel(ChatCopy.Citation.passageLabel(number: passage.number, kind: passage.citation.kind.label, timestamp: passage.citation.timestamp, preview: preview))
                                 .accessibilityIdentifier("meeting-chat-passage-\(passage.citation.sourceKey)")
                         }
                     }

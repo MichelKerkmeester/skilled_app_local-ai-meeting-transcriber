@@ -749,7 +749,7 @@ final class FloatingIndicatorController: NSObject {
                                                      actions: actions, kind: .radio))
         }
         var discard = TranscriberAction(id: "recorder.discard", title: MeetingRecorderCopy.discardTitle,
-                                        symbol: MeetingDiscardCopy.symbol)
+                                        symbol: MeetingCopy.Discard.symbol)
         discard.role = .destructive
         discard.perform = { [weak self] in self?.handleOptionClick() }
         sections.append(TranscriberActionSection(id: "recorder.discard", actions: [discard]))
@@ -842,7 +842,7 @@ final class FloatingIndicatorController: NSObject {
     /// moving waveform that stands for sound.
     var meetingStartupPending = false
     private var showsStartupText: Bool { microphoneStartupPending || meetingStartupPending }
-    private var startupTitle: String { meetingStartupPending ? MeetingStartCopy.startingTitle : "Connecting" }
+    private var startupTitle: String { meetingStartupPending ? MeetingCopy.Start.startingTitle : "Connecting" }
 
     func setPreparingWaveformWaiting(config: AppConfig) {
         if showsStartupText {
@@ -2812,7 +2812,7 @@ final class FloatingIndicatorController: NSObject {
                 textLabel.font = AppFonts.font(size: IndicatorTextSize.metadata, weight: .regular)
                 textLabel.frame = NSRect(x: 8, y: 3, width: frameSize.width - 16, height: 16)
                 textLabel.toolTip = meetingStartupPending
-                    ? "The meeting is starting. \(MeetingStartCopy.startingMessage)"
+                    ? "The meeting is starting. \(MeetingCopy.Start.startingMessage)"
                     : "Microphone startup is still pending. Click or press Escape to cancel."
                 textLabel.setAccessibilityLabel(textLabel.toolTip)
             }

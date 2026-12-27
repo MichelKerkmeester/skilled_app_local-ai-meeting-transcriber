@@ -264,7 +264,7 @@ struct MeetingDetailActionPanelTests {
     func wholeNames() {
         #expect(MeetingTabAction.regenerate.title(hasTemplateChange: false) == "Regenerate summary")
         #expect(MeetingTabAction.regenerate.title(hasTemplateChange: true) == "Apply template")
-        #expect(TranscriberRecordingBarLogic.retryTitle == MeetingStartCopy.retryTitle)
+        #expect(TranscriberRecordingBarLogic.retryTitle == MeetingCopy.Start.retryTitle)
     }
 
     /// Regenerate replaced the notes of an import, and the panel brings the earlier notes back.

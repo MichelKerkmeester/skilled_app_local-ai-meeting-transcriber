@@ -1,34 +1,52 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/tokens/README.md -->
-# Tokens
+# Size ladder
 
-Token values only. No drawn part lives in this folder, and no file here gets a page of its own: a token file is a list of values, and the catalog below is the one list of them in words. No value is written by hand a second time in this README.
+The row heights and avatar sizes that have a role.
 
-## The three tiers
+![Size ladder](./tokens-size-ladder.png)
 
-1. **Primitives.** `palette.swift` holds the raw values: the hex steps every colour role resolves to, written once.
-2. **Roles.** `theme.swift` names what each primitive is for. A screen or a part reads these semantic roles, never a raw value.
-3. **Metrics.** Each part keeps its local sizes in its own Metrics values beside its page, and the shared metric files below hold the sizes whole areas share, such as the meeting page and the notes editor.
+| Fact | Value |
+|---|---|
+| Layer | Tokens |
+| Swift type | `TranscriberRowHeight`, `TranscriberAvatarSize` |
+| Code | [`size-ladder.swift`](../../../../native/sources/native-app/design-system/tokens/size-ladder.swift) |
 
-`token-catalog.swift` is the one list beside the tiers: every named token with its family, its value and the part of the interface it is for. The generated blocks on the component pages read their token values and meanings from it and from its export for design tools at [`tokens.json`](../../../tokens/tokens.json). The canonical style reference is [`DESIGN.md`](../../../DESIGN.md).
+## When to use it
 
-## Files without a page
+- Choose the row height for a sidebar, menu, list or two-line row.
+- Choose the face size for a chip, a row, a stack, a page header or a person card.
+- Other kinds keep their own ladders: control heights in [Control sizes](../control-size/README.md), glyph and type roles in the [theme](../theme/README.md).
 
-Each file below is covered by the tiers and the catalog above. That is the reason it has no page beside it.
+## What it holds
 
-- `chat-theme.swift`: the chat and Markdown panel theme values.
-- `control-size.swift`: the compact, regular and large control heights.
-- `elevation.swift`: the panel and menu elevation steps.
-- `fluid.swift`: lengths that follow the window width in steps.
-- `focus-modality.swift`: whether the pointer or the keyboard last moved focus, and the logic that tracks it.
-- `forced-state.swift`: the forced interaction state for pictures and checks, and the interaction record the parts read.
-- `layer.swift`: drawing layers and window levels for floating surfaces.
-- `meeting-page-metrics.swift`: the meeting page sizes and column widths.
-- `motion.swift`: the shared animation durations and curves.
-- `notes-editor-metrics.swift`: the notes editor sizes.
-- `page-grid.swift`: the page grid lengths every page lays out with.
-- `palette.swift`: the raw primitive values of the first tier.
-- `size-ladder.swift`: the row height and avatar size ladders.
-- `status-tone.swift`: the status tones the badge and notice parts take.
-- `step.swift`: the step values and the export page metrics.
-- `theme.swift`: the semantic roles of the second tier, with the metrics and text styles they carry.
-- `token-catalog.swift`: the one list of named tokens, with family, value and meaning for each.
+### Row heights
+
+| Name | Use it for |
+|---|---|
+| `sidebar` | A row of the sidebar. |
+| `menu` | A one line row of a menu or a picker. |
+| `list` | A one line row of a list or a table. |
+| `twoLine` | A row with a second line or a stack of faces. |
+
+### Avatar sizes
+
+| Name | Use it for |
+|---|---|
+| `chip` | Inside a chip. |
+| `row` | Beside a name in a row. |
+| `face` | In a stack with its ring, a page header, a rail or a transcript. |
+| `card` | On the card of one person. |
+
+- Each avatar size carries the face side and its initials size.
+
+## Rules
+
+- Values are unzoomed points. A caller scales them once through `rem(_:)` or its `TranscriberMetrics`.
+- The rows of settings, notes, the Places column and onboarding keep heights their surfaces name.
+- One kind of element has one size on every page.
+
+## Change it safely
+
+1. Change the height or face side in `size-ladder.swift`.
+2. Run the token export writer named in [DESIGN.md](../../../DESIGN.md) to rebuild `tokens.json` and the token tables.
+3. Run `bash scripts/app.sh look <page>` on a page that shows it and read the sheet.
+4. Run `bash scripts/app.sh check-design`.

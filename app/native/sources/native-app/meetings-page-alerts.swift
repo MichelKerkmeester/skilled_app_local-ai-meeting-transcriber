@@ -41,16 +41,16 @@ extension MeetingsView {
             }
             Button("Cancel", role: .cancel) { renameTarget = nil }
         }
-        .alert(MeetingDeleteCopy.title, isPresented: Binding(get: { deleteTarget != nil }, set: { if !$0 { deleteTarget = nil } }),
+        .alert(MeetingCopy.Delete.title, isPresented: Binding(get: { deleteTarget != nil }, set: { if !$0 { deleteTarget = nil } }),
                presenting: deleteTarget) { meeting in
-            Button(MeetingDeleteCopy.button, role: .destructive) {
+            Button(MeetingCopy.Delete.button, role: .destructive) {
                 controller.deleteMeeting(id: meeting.id)
                 showToast("Deleted \(meeting.title)")
                 deleteTarget = nil
             }
             Button("Cancel", role: .cancel) { deleteTarget = nil }
         } message: { meeting in
-            Text(MeetingDeleteCopy.message(meetingTitle: meeting.title))
+            Text(MeetingCopy.Delete.message(meetingTitle: meeting.title))
         }
         .alert("New folder", isPresented: Binding(get: { newFolderTarget != nil }, set: { if !$0 { newFolderTarget = nil } })) {
             TextField("Folder name", text: $newFolderName)

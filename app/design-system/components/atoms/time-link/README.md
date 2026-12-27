@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/time-link.md -->
 # Time link
 
 The source-time control of the meeting page.
@@ -10,7 +9,7 @@ The source-time control of the meeting page.
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `TranscriberTimeLink` |
-| Code | [`time-link.swift`](time-link.swift) |
+| Code | [`time-link.swift`](../../../../native/sources/native-app/design-system/atoms/time-link.swift) |
 | Follows | Untitled UI button reference on the app's neutral surface roles |
 
 ## When to use it

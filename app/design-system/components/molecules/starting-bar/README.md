@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/starting-bar.md -->
 # Starting bar
 
 The state row of a meeting that is asked for and records nothing yet.
@@ -10,7 +9,7 @@ The state row of a meeting that is asked for and records nothing yet.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberStartingBar` |
-| Code | [`starting-bar.swift`](starting-bar.swift) |
+| Code | [`starting-bar.swift`](../../../../native/sources/native-app/design-system/molecules/starting-bar.swift) |
 | Follows | Own design |
 
 ## When to use it

@@ -168,6 +168,7 @@ struct TranscriberToolbarTabs<ID: Hashable>: View {
     /// Lets a row that is wider than its place scroll and keep the open tab in sight.
     var scrolls = false
     @FocusState private var isRowFocused: Bool
+    @AccessibilityFocusState private var axFocused: Bool
     @FocusState private var focusedTab: ID?
     @State private var placeWidth: CGFloat = 0
     @State private var labelWidths: [ID: CGFloat] = [:]
@@ -223,7 +224,9 @@ struct TranscriberToolbarTabs<ID: Hashable>: View {
                 row
             }
         }
-        .focusable()
+        .accessibilityFocused($axFocused)
+        .transcriberPersonGivenFocus(isFocused: isRowFocused, clearFocus: { isRowFocused = false },
+                                     axFocused: { axFocused })
         .focused($isRowFocused)
         .focusEffectDisabled()
         .onKeyPress(.leftArrow) { move(.previous) }

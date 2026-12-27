@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/form-section-header.md -->
 # Form section header
 
 The heading of a guided form section, with optional tag, caption, note, help line and trailing view.
@@ -10,7 +9,7 @@ The heading of a guided form section, with optional tag, caption, note, help lin
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberFormSectionHeader` |
-| Code | [`form-parts.swift`](form-parts.swift) |
+| Code | [`form-parts.swift`](../../../../native/sources/native-app/design-system/molecules/form-parts.swift) |
 | Follows | Untitled UI's form section headers |
 
 ## When to use it

@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/sidebar.md -->
 # Sidebar
 
 The dashboard's navigation column: brand, search, capture control, destinations, folder tree and Settings foot.
@@ -10,7 +9,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `SidebarView` |
-| Code | [`sidebar-view.swift`](sidebar-view.swift) |
+| Code | [`sidebar-view.swift`](../../../../native/sources/native-app/design-system/organisms/sidebar-view.swift) |
 | Follows | Own design |
 
 ## When to use it

@@ -137,9 +137,9 @@ struct SidebarSectionOrderTests {
         let actions = SidebarSectionActions.menuActions(for: .library, in: saved) { source, target in
             saved = SidebarOrder.moving(source, to: target, in: saved)
         }
-        #expect(actions.map(\.title) == ["Move section up", "Move section down"])
+        #expect(actions.map(\.title) == [SidebarWords.moveSectionUp, SidebarWords.moveSectionDown])
         #expect(!actions[0].isEnabled && actions[1].isEnabled)
-        #expect(actions[0].valueText == "First section")
+        #expect(actions[0].valueText == SidebarWords.firstSection)
         actions[0].perform()
         #expect(saved.isEmpty)
         actions[1].perform()
@@ -147,7 +147,7 @@ struct SidebarSectionOrderTests {
 
         let last = SidebarSectionActions.menuActions(for: .app, in: "") { _, _ in }
         #expect(last[0].isEnabled && !last[1].isEnabled)
-        #expect(last[1].valueText == "Last section")
+        #expect(last[1].valueText == SidebarWords.lastSection)
     }
 
     @Test("Reset restores both rows and sections through the empty value")
@@ -193,12 +193,16 @@ struct SidebarSectionOrderTests {
     @Test("Headings and movable rows expose section moves with motion and VoiceOver")
     func menusAndAccessibility() throws {
         let order = try readAppFile("native/sources/native-app/sidebar-order.swift")
-        #expect(order.contains("title: \"Move section up\""))
-        #expect(order.contains("title: \"Move section down\""))
-        #expect(order.contains("title: \"Reset sidebar order\""))
-        #expect(order.contains(".accessibilityAction(named: \"Move section up\")"))
-        #expect(order.contains(".accessibilityAction(named: \"Move section down\")"))
-        #expect(order.contains(".accessibilityHint(\"Drag to move this section"))
+        #expect(order.contains("title: SidebarWords.moveSectionUp"))
+        #expect(order.contains("title: SidebarWords.moveSectionDown"))
+        #expect(order.contains("title: SidebarWords.resetOrder"))
+        #expect(order.contains(".accessibilityAction(named: SidebarWords.moveSectionUp)"))
+        #expect(order.contains(".accessibilityAction(named: SidebarWords.moveSectionDown)"))
+        #expect(order.contains(".accessibilityHint(SidebarWords.sectionReorderHint)"))
+        #expect(order.contains("static let moveSectionUp = \"Move section up\""))
+        #expect(order.contains("static let moveSectionDown = \"Move section down\""))
+        #expect(order.contains("static let resetOrder = \"Reset sidebar order\""))
+        #expect(order.contains("static let sectionReorderHint = \"Drag to move this section"))
         #expect(order.contains("TranscriberMotion.animation(TranscriberMotion.navigation, reduceMotion: reduceMotion)"))
         #expect(order.contains("SidebarSectionActions.menuActions(for: section, in: savedOrder, move: moveSection)"))
     }

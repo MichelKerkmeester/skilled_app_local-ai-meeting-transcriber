@@ -13,7 +13,7 @@ import Testing
 @MainActor
 @Suite("Live meeting notices", .serialized)
 struct MeetingLiveNoticesTests {
-    private static let refused = MeetingStartCopy.systemAudioNote(.init(systemAudio: .unavailable), isPaused: false)!
+    private static let refused = MeetingCopy.Start.systemAudioNote(.init(systemAudio: .unavailable), isPaused: false)!
 
     private func frame(_ node: RenderedAccessibilityNode) -> CGRect? {
         (node.node.value(forKey: "accessibilityFrame") as? NSValue)?.rectValue
@@ -52,7 +52,7 @@ struct MeetingLiveNoticesTests {
         let probe = fixture.probe()
         defer { probe.close() }
         await probe.settle(12)
-        #expect(probe.count(of: MeetingStartCopy.startingTitle) >= 1)
+        #expect(probe.count(of: MeetingCopy.Start.startingTitle) >= 1)
         #expect(probe.count(of: AudioWarningFixture.silent) == 0)
         #expect(probe.count(of: "Following live") == 0)
         #expect(!probe.nodes.contains { $0.role == "AXButton" && $0.text.contains(TranscriberRecordingBarLogic.stopTitle) })
@@ -61,7 +61,7 @@ struct MeetingLiveNoticesTests {
     @Test("the system audio note leaves the microphone out while that is not heard")
     func noteWithoutMicrophone() {
         for state in [MeetingSystemAudioState.starting, .silent, .unavailable] {
-            let note = MeetingStartCopy.systemAudioNote(.init(systemAudio: state), isPaused: false, microphoneIsHeard: false)
+            let note = MeetingCopy.Start.systemAudioNote(.init(systemAudio: state), isPaused: false, microphoneIsHeard: false)
             #expect(note?.message.contains("microphone") == false)
             #expect(note?.message.isEmpty == false)
         }

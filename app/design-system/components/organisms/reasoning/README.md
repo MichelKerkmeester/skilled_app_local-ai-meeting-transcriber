@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/reasoning.md -->
 # Reasoning
 
 A disclosure that shows only the provider-visible reasoning summary the host supplies.
@@ -10,7 +9,7 @@ A disclosure that shows only the provider-visible reasoning summary the host sup
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `TranscriberReasoning` |
-| Code | [`reasoning.swift`](reasoning.swift) |
+| Code | [`reasoning.swift`](../../../../native/sources/native-app/design-system/organisms/reasoning.swift) |
 | Follows | Own design |
 
 ## When to use it

@@ -8,10 +8,10 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades"
-    last_updated_at: "2026-12-27T07:28:00Z"
+    last_updated_at: "2026-12-27T07:48:00Z"
     last_updated_by: "main-session"
-    recent_action: "Joined the words of speakers and players, the component pages and nine page folders"
-    next_safe_action: "Join fix-r, fix-s, fix-t and the running lanes, then run every suite"
+    recent_action: "Joined the focus gate, the chat words and the last design system pages"
+    next_safe_action: "Join fix-s, fix-t and the running lanes, then run every suite"
     blockers: []
     key_files: []
     session_dedup:
@@ -145,12 +145,12 @@ and findings belong here.
 | 021 | In Progress | Joined on 2026-12-26 as b1b4e9f46 after run 021/stack1. A waiting card no longer lies over the last tasks of a note, pictures fit. The full test, review and answer are open |
 | 003 | In Progress | Joined on 2026-12-27 as fb823101b. The axis ends one hour after the last meeting, every card stands whole and 16 tests pass. The full test, review and answer are open |
 | 016 | In Progress | Joined with packet 144 on 2026-12-27 as 92afbb4f0. The pull edges of Desk, Timeline and Folders followed in d699183fc. The full test, review and answer are open |
-| Joined repairs | In Progress | Repairs a to q are joined. Chat and Terminal speed (fix-l) came in with c09e8b2e8. On the joined version every measured step passes but opening the Terminal page, 554 of 340, which fix-t repairs. A pull edge that takes the keyboard by itself (fix-r) and the find field height after a zoom step (fix-s) are being finished. Every suite runs again after them |
-| 032 | In Progress | The start line is joined (b74c74202). All value lanes of step 4 are joined. The missing roles are joined (08a9c0858), and the floating surfaces prove their colours under Increase Contrast (5cedcdc11). The old colour names and both blue countdown strips are gone (5b6c2b168). Eight last files follow after fix-r |
+| Joined repairs | In Progress | Repairs a to q are joined. Chat and Terminal speed (fix-l) came in with c09e8b2e8. On the joined version every measured step passes but opening the Terminal page, 554 of 340, which fix-t repairs. A part takes the keyboard only from a person since 36aadcc61 (fix-r). The find field height after a zoom step (fix-s) is being finished. Every suite runs again after them |
+| 032 | In Progress | The start line is joined (b74c74202). All value lanes of step 4 are joined. The missing roles are joined (08a9c0858), and the floating surfaces prove their colours under Increase Contrast (5cedcdc11). The old colour names and both blue countdown strips are gone (5b6c2b168). The eight last files are being built (032j) |
 | 033 | In Progress | All pages stand beside their Swift files, joined in e3cec99cd. The full test, review and a try of three pages by the operator are open |
-| 034 | In Progress | The commands, the start page, six recipes and the design route are joined (fe1f5f680). The words of status, people, folders, the dictionary, calendar, dictation, search, shortcuts, models, first start, settings, about, speakers and players stand in copy files. Five lanes run and two follow |
+| 034 | In Progress | The commands, the start page, six recipes and the design route are joined (fe1f5f680). The words of status, people, folders, the dictionary, calendar, dictation, search, shortcuts, models, first start, settings, about, speakers, players, the meeting pages and chat stand in copy files. Five lanes run, and one for the last held files follows |
 | 035 | Pending | Planned on 2026-12-26. It waits for build-034 and lands before the one full test |
-| 036 | In Progress | Browsable design system with scannable READMEs. All pages of atoms, molecules and organisms and nine page folders are joined (7520e8569). The tokens page and ten page folders are being written, the front page and guides follow, then the tests |
+| 036 | In Progress | Browsable design system with scannable READMEs. All pages of atoms, molecules and organisms and nine page folders are joined (7520e8569), and every token file is described (4ed3efbdd). All 19 page folders, the front page and twelve guides are joined (558804ebc). The tests and the catalog entries that describe older pages are being written, then a review |
 
 ### Deviations and findings
 

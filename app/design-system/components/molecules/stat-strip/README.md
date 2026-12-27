@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/stat-strip.md -->
 # Stat strip
 
 One raised card of totals: equal cells, or a span name above its figures.
@@ -10,7 +9,7 @@ One raised card of totals: equal cells, or a span name above its figures.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberStatStrip` |
-| Code | [`stat-strip.swift`](stat-strip.swift) |
+| Code | [`stat-strip.swift`](../../../../native/sources/native-app/design-system/molecules/stat-strip.swift) |
 | Follows | Untitled UI's metric cards for label, value, caption and trend rhythm |
 
 ## When to use it

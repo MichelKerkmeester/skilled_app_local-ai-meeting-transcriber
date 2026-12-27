@@ -1,44 +1,46 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/README.md -->
-# Atoms
+# Focus ring
 
-The smallest parts: glyphs, buttons, fields, switches and badges, one control at a time.
+The shared keyboard focus ring of the app.
 
-## What belongs here
+| Fact | Value |
+|---|---|
+| Layer | Atom helper |
+| Swift type | `TranscriberFocusRingPlacement` |
+| Code | [`focus-ring.swift`](../../../../native/sources/native-app/design-system/atoms/focus-ring.swift) |
 
-- An atom draws one thing and reads its values from tokens.
-- An atom never uses a molecule or an organism.
+## When to use it
 
-## Parts
+- Put the shared ring on a focusable control after its fill and border. No other file strokes `accentText` around a control.
+- Use the outside ring by default.
+- Use the inside ring for a full-width row, a table cell or a field. The outside ring would be cut by a neighbour or the scroll edge.
+- A [Search field](../../molecules/search-field/README.md) does not use it. Its caret is enough.
 
-<!-- component-pages:folder-list:start -->
-- [`button.md`](../button/README.md): Button (`TranscriberButtonStyle`) in `button-style.swift`.
-- [`floating-glass-button.md`](../floating-glass-button/README.md): Floating glass button (`TranscriberFloatingGlassButtonStyle`) in `floating-glass-button-style.swift`.
-- [`text-button.md`](../text-button/README.md): Text button (`TranscriberTextButton`) in `text-button.swift`.
-- [`badge.md`](../badge/README.md): Badge (`TranscriberBadge`) in `badge.swift`.
-- [`icon.md`](../icon/README.md): Icon (`TranscriberIcon`) in `icon.swift`.
-- [`stored-icon.md`](../stored-icon/README.md): Stored icon (`TranscriberStoredIcon`) in `icon.swift`.
-- [`key-cap.md`](../key-cap/README.md): Key cap (`TranscriberKeyCap`) in `key-cap.swift`.
-- [`shortcut-hint.md`](../shortcut-hint/README.md): Shortcut hint (`TranscriberShortcutHint`) in `key-cap.swift`.
-- [`avatar.md`](../avatar/README.md): Avatar (`TranscriberAvatar`) in `avatar.swift`.
-- [`switch.md`](../switch/README.md): Switch (`TranscriberSwitchStyle`) in `switch-style.swift`.
-- [`zoomed-checkbox.md`](../zoomed-checkbox/README.md): Zoomed checkbox (`ZoomedCheckboxStyle`) in `screen-control-styles.swift`.
-- [`icon-button.md`](../icon-button/README.md): Icon button (`TranscriberIconButtonStyle`) in `icon-button.swift`.
-- [`icon-label.md`](../icon-label/README.md): Icon label (`TranscriberIconLabelStyle`) in `icon-button.swift`.
-- [`field.md`](../field/README.md): Field (`TranscriberFieldStyle`) in `field-style.swift`.
-- [`divider.md`](../divider/README.md): Divider (`TranscriberDivider`) in `divider.swift`.
-- [`trigger-chrome.md`](../trigger-chrome/README.md): Trigger chrome (`TranscriberTriggerChrome`) in `trigger-chrome.swift`.
-- [`time-link.md`](../time-link/README.md): Time link (`TranscriberTimeLink`) in `time-link.swift`.
-- [`update-badge.md`](../update-badge/README.md): Update badge (`TranscriberUpdateBadge`) in `update-badge.swift`.
-- [`phosphor-icon.md`](../phosphor-icon/README.md): Phosphor icon (`TranscriberPhosphorIcon`) in `phosphor-icon.swift`.
-- [`shimmer.md`](../shimmer/README.md): Shimmer (`TranscriberShimmer`) in `shimmer.swift`.
-<!-- component-pages:folder-list:end -->
+## What it holds
 
-## Helpers without a page
+### Placements
 
-Each file below draws no part a designer places whole, or stands as a modifier of placed parts.
+| Name | Use it for |
+|---|---|
+| `outside` | Clears the control by a dark `backgroundBase` gap and strokes `accentText` outside it. |
+| `inside` | Strokes `accentText` inside the shape, for a row, table cell or field. |
 
-- `drag-hand-cursor.swift`: `DragHandCursorOwner` and the drag hand cursor modifier. It changes the pointer over drag grips and headings, draws no control and is listed in the manifest internals.
-- `focus-ring.swift`: `transcriberFocusRing`, the shared keyboard focus ring drawn by the part that takes focus. [Button](../button/README.md), [Switch](../switch/README.md) and the tab parts name it in their States.
-- `phosphor-icon-image.swift`: `TranscriberPhosphorImage`, the drawing backend of [Icon](../icon/README.md). Only `icon.swift` uses it.
-- `screen-control-styles.swift`: screen-local styles in one file with no one gallery picture, because the screen that places a style owns its drawing. The `ZoomedCheckboxStyle` in the same file has its own page at [Zoomed checkbox](../zoomed-checkbox/README.md).
-- `spinner.swift`: `transcriberSpinner()`, the shared spinner a screen applies while work runs. It sizes the native `ProgressView` and draws nothing of its own.
+### The rule
+
+| Name | Use it for |
+|---|---|
+| `TranscriberKeyboardFocus` | The focus value a style reads for its fill or border change. |
+| `showsForPointer` | Shows the ring for the pointer on a boxed text field because a click places the caret. |
+| `TranscriberFocusRingLogic` | Decides whether the ring draws. |
+
+## Rules
+
+- A gallery's forced focus draws the ring. Real focus draws it only after keyboard navigation.
+- A disabled control never draws the ring.
+- The ring follows the last input, the forced state, the enabled state and the zoom.
+- The ring uses `focusRingWidth` for its stroke and `focusRingGap` for its gap.
+
+## Change it safely
+
+1. Change the placement or rule in `focus-ring.swift`.
+2. Run `bash scripts/app.sh look <part>` on a focusable part and read the sheet.
+3. Run `bash scripts/app.sh check-design`.

@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/action-panel.md -->
 # Action panel
 
 The Command-K panel of a list screen: a searchable, grouped command list on the Menu panel surface.
@@ -10,7 +9,7 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberActionPanel` |
-| Code | [`action-panel.swift`](action-panel.swift) |
+| Code | [`action-panel.swift`](../../../../native/sources/native-app/design-system/organisms/action-panel.swift) |
 | Follows | Raycast ActionPanel and React Aria's Menu collection model |
 
 ## When to use it

@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/toolbar-tabs.md -->
 # Toolbar tabs
 
 The icon-over-label tab row with optional badges.
@@ -10,7 +9,7 @@ The icon-over-label tab row with optional badges.
 | Layer | Molecule |
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberToolbarTabs` |
-| Code | [`toolbar-tabs.swift`](toolbar-tabs.swift) |
+| Code | [`toolbar-tabs.swift`](../../../../native/sources/native-app/design-system/molecules/toolbar-tabs.swift) |
 | Follows | The macOS settings toolbar and the WAI-ARIA tabs pattern |
 
 ## When to use it
@@ -95,6 +94,7 @@ The icon-over-label tab row with optional badges.
 ### Keyboard
 
 - Tab semantics. Left and Right move with wrapping and Home and End jump to the ends.
+- It takes the keyboard only from a person, by Tab or by pressing a tab. A window that opens or a view that leaves never gives it the keyboard.
 
 ### VoiceOver
 

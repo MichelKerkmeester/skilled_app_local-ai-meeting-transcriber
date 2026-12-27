@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/menu-trigger.md -->
 # Menu trigger
 
 The anchored Menu panel trigger around any custom label, such as a scope chip or an icon.
@@ -10,7 +9,7 @@ The anchored Menu panel trigger around any custom label, such as a scope chip or
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberMenuTrigger` |
-| Code | [`item-context-menu.swift`](item-context-menu.swift) |
+| Code | [`item-context-menu.swift`](../../../../native/sources/native-app/design-system/organisms/item-context-menu.swift) |
 | Follows | Untitled UI Dropdown trigger and React Aria MenuTrigger |
 
 ## When to use it

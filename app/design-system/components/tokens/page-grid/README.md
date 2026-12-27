@@ -1,34 +1,75 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/tokens/README.md -->
-# Tokens
+# Page grid
 
-Token values only. No drawn part lives in this folder, and no file here gets a page of its own: a token file is a list of values, and the catalog below is the one list of them in words. No value is written by hand a second time in this README.
+The lines every page of the main window stands on.
 
-## The three tiers
+| Fact | Value |
+|---|---|
+| Layer | Tokens |
+| Swift type | `TranscriberPageGrid` |
+| Code | [`page-grid.swift`](../../../../native/sources/native-app/design-system/tokens/page-grid.swift) |
 
-1. **Primitives.** `palette.swift` holds the raw values: the hex steps every colour role resolves to, written once.
-2. **Roles.** `theme.swift` names what each primitive is for. A screen or a part reads these semantic roles, never a raw value.
-3. **Metrics.** Each part keeps its local sizes in its own Metrics values beside its page, and the shared metric files below hold the sizes whole areas share, such as the meeting page and the notes editor.
+## When to use it
 
-`token-catalog.swift` is the one list beside the tiers: every named token with its family, its value and the part of the interface it is for. The generated blocks on the component pages read their token values and meanings from it and from its export for design tools at [`tokens.json`](../../../tokens/tokens.json). The canonical style reference is [`DESIGN.md`](../../../DESIGN.md).
+- To place a page bar, path row, search row, actions row or content column.
+- To compare a pane with a breakpoint.
+- To align a page on the same edges as the pages beside it.
 
-## Files without a page
+## What it holds
 
-Each file below is covered by the tiers and the catalog above. That is the reason it has no page beside it.
+### Rows under the window title
 
-- `chat-theme.swift`: the chat and Markdown panel theme values.
-- `control-size.swift`: the compact, regular and large control heights.
-- `elevation.swift`: the panel and menu elevation steps.
-- `fluid.swift`: lengths that follow the window width in steps.
-- `focus-modality.swift`: whether the pointer or the keyboard last moved focus, and the logic that tracks it.
-- `forced-state.swift`: the forced interaction state for pictures and checks, and the interaction record the parts read.
-- `layer.swift`: drawing layers and window levels for floating surfaces.
-- `meeting-page-metrics.swift`: the meeting page sizes and column widths.
-- `motion.swift`: the shared animation durations and curves.
-- `notes-editor-metrics.swift`: the notes editor sizes.
-- `page-grid.swift`: the page grid lengths every page lays out with.
-- `palette.swift`: the raw primitive values of the first tier.
-- `size-ladder.swift`: the row height and avatar size ladders.
-- `status-tone.swift`: the status tones the badge and notice parts take.
-- `step.swift`: the step values and the export page metrics.
-- `theme.swift`: the semantic roles of the second tier, with the metrics and text styles they carry.
-- `token-catalog.swift`: the one list of named tokens, with family, value and meaning for each.
+| Name | Use it for |
+|---|---|
+| `barHeight` | The page bar, always the first row. |
+| `barTitleInset` | The inset of the page bar title. |
+| `pathRowHeight` | The path row, always the second row of a page that has a path. |
+| `actionsRowHeight` | The actions row height. |
+| `searchRowHeight` | The search row height. |
+| `pageBarInset` | The room over and under a large control in the page bar. |
+| `pageBarHeight` | The page bar height with that inset over and under a large control. |
+
+### Edges and gaps
+
+| Name | Use it for |
+|---|---|
+| `gutter` | The side margin of cards and forms at every window width. |
+| `listPlateInset` | The closer edge of a list page's plates. |
+| `listTextInset` | The inset of the text of a list page. |
+| `sideListInset` | The inset of the plates of a side list column, as Settings and Templates draw it. |
+| `contentTop` | The first content under the bar on a page of cards and the gap between two cards. |
+| `cardGap` | The gap between two cards on the page grid. |
+
+### Columns
+
+| Name | Use it for |
+|---|---|
+| `readingColumn` | The reading column width of a meeting page. |
+| `readingText` | The widest reading text of a meeting page. |
+| `formColumn` | The form column width. |
+| `wideColumn` | The widest list, table or chart page, centred beyond it. |
+| `mainListMinimum` | The least a main list keeps while other panes stand beside it. |
+| `previewCompact` | The compact preview pane width. |
+| `preview` | The regular preview pane width. |
+| `previewMaximum` | The widest the preview pane grows. |
+| `previewGrowthStart` | The page width where the preview pane starts to grow. |
+| `previewGrowth` | The share the preview pane takes beyond that start. |
+
+### Breakpoints
+
+| Name | Use it for |
+|---|---|
+| `narrowBreakpoint` | One column below this page width. |
+| `twoColumnBreakpoint` | The page width where Insights and Templates change to two columns. |
+
+## Rules
+
+- Values are plain points. Pass them through `rem(_:)`, except in a pure layout function with its own zoom factor.
+- A breakpoint is compared in unzoomed points. The `isBelow` check multiplies it by the zoom factor, so a narrow pane stays narrow at 150 percent.
+- The edge of a page's content does not move from page to page.
+
+## Change it safely
+
+1. Change the row, edge, column or breakpoint in `page-grid.swift`.
+2. Run the token export writer named in [DESIGN.md](../../../DESIGN.md) to rebuild `tokens.json` and the token tables.
+3. Run `bash scripts/app.sh look <page>` on a page that shows it and read the sheet.
+4. Run `bash scripts/app.sh check-design`.

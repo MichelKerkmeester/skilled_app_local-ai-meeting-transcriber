@@ -1045,10 +1045,10 @@ struct SettingsPageRenderedTests {
                                       width: 1225, height: 800)
         defer { probe.close() }
         await probe.settle(12)
-        #expect(!probe.strings.contains(MeetingModelCopy.consentPageTitle))
+        #expect(!probe.strings.contains(MeetingCopy.Model.consentPageTitle))
         library.controller.appState.meetingModels.consentSettingID = "dictation_provider"
         await probe.settle(12)
-        #expect(probe.strings.contains(MeetingModelCopy.consentPageTitle))
+        #expect(probe.strings.contains(MeetingCopy.Model.consentPageTitle))
     }
 
     enum FindRoute: CaseIterable { case header, panelRow, panelReturn, key, keyOverPanel }
@@ -1533,7 +1533,7 @@ struct SettingsPageRenderedTests {
                                           width: isCollapsed ? 68 : 196, height: 800)
             defer { probe.close() }
             await probe.settle()
-            let help = try node("Search all history", in: probe).help ?? ""
+            let help = try node(SidebarWords.searchLabel, in: probe).help ?? ""
             #expect(help.contains("⌘F") == namesKey, "\(tab): \(help)")
         }
     }

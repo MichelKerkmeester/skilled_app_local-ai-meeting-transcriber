@@ -65,6 +65,21 @@ enum TranscriberFocusModalityLogic {
     static func showsFocusRing(isFocused: Bool, keyboardNavigation: Bool, forced: Bool = false) -> Bool {
         forced || (isFocused && keyboardNavigation)
     }
+
+    /// Whether an event arms a Tab arrival, ends one, or says neither. A Tab or Shift-Tab
+    /// press arms it. Any other key press and any pointer press ends it, so typing after a
+    /// Tab and a shortcut page change no longer read as a Tab arrival.
+    static func tabArrival(for eventType: NSEvent.EventType, keyCode: UInt16? = nil) -> Bool? {
+        switch eventType {
+        case .keyDown:
+            guard let keyCode else { return nil }
+            return keyCode == tabKeyCode
+        case .leftMouseDown, .rightMouseDown, .otherMouseDown:
+            return false
+        default:
+            return nil
+        }
+    }
 }
 
 /// The app-wide input modality for custom focus rings. One local event monitor records whether
@@ -76,6 +91,9 @@ final class TranscriberFocusModality {
 
     /// Starts in pointer so opening a window never draws a keyboard ring before any navigation.
     private(set) var lastInput: TranscriberFocusInput = .pointer
+    /// True only while the last monitored press was Tab or Shift-Tab. A control that counts
+    /// a Tab arrival as given by a person reads this value, never the wider keyboard input.
+    private(set) var lastKeyWasTab = false
     @ObservationIgnored private var monitor: Any?
 
     init() {}
@@ -105,6 +123,9 @@ final class TranscriberFocusModality {
     func apply(_ event: NSEvent, responder: TranscriberFocusModalityLogic.Responder) {
         // Reading keyCode from a mouse event raises in AppKit, so only key events carry that value.
         let keyCode: UInt16? = event.type == .keyDown ? event.keyCode : nil
+        if let tabArrival = TranscriberFocusModalityLogic.tabArrival(for: event.type, keyCode: keyCode) {
+            lastKeyWasTab = tabArrival
+        }
         guard let input = TranscriberFocusModalityLogic.input(for: event.type, keyCode: keyCode, responder: responder) else { return }
         lastInput = input
     }
@@ -125,9 +146,11 @@ final class TranscriberFocusModality {
         responder(for: event.window?.firstResponder ?? NSApp?.keyWindow?.firstResponder)
     }
 
-    /// Sets the input modality directly, for a test or a render host.
+    /// Sets the input modality directly, for a test or a render host. A keyboard set stands
+    /// in for a Tab arrival, as a key loop walk in a test does.
     func setInput(_ input: TranscriberFocusInput) {
         lastInput = input
+        lastKeyWasTab = input == .keyboard
     }
 }
 

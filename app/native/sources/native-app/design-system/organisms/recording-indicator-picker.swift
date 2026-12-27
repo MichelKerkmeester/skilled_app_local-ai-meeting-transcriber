@@ -288,7 +288,7 @@ struct RecordingIndicatorPreview: View {
 
     private var recordingCapsule: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
-            TranscriberStoredIcon(symbol: MeetingDiscardCopy.symbol, size: TranscriberTheme.glyphSmall)
+            TranscriberStoredIcon(symbol: MeetingCopy.Discard.symbol, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textPrimary)
             bars(TranscriberTheme.recording)
             TranscriberIcon(.stop, size: TranscriberTheme.glyphSmall, weight: .state)

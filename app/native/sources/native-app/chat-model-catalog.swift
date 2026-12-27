@@ -18,11 +18,11 @@ enum ChatCreativity: String, CaseIterable, Codable, Sendable {
 
     var label: String {
         switch self {
-        case .none: return "None"
-        case .low: return "Low"
-        case .medium: return "Medium"
-        case .high: return "High"
-        case .maximum: return "Maximum"
+        case .none: return ChatCopy.ModelCatalog.creativityNone
+        case .low: return ChatCopy.ModelCatalog.creativityLow
+        case .medium: return ChatCopy.ModelCatalog.creativityMedium
+        case .high: return ChatCopy.ModelCatalog.creativityHigh
+        case .maximum: return ChatCopy.ModelCatalog.creativityMaximum
         }
     }
 
@@ -39,13 +39,13 @@ enum ChatCreativityPolicy {
     static func unsupportedReason(provider: MeetingSummaryBackendOption, model: String) -> String? {
         switch provider {
         case .claudeCode:
-            return "Claude Code sets its own sampling."
+            return ChatCopy.ModelCatalog.claudeCodeSampling
         case .chatGPT:
-            return "ChatGPT reasoning models set their own sampling."
+            return ChatCopy.ModelCatalog.chatGPTSampling
         case .gemmaMLX:
-            return "Gemma on this Mac answers with fixed, repeatable sampling."
+            return ChatCopy.ModelCatalog.gemmaSampling
         case .openAI:
-            return ReasoningEffortPolicy.selectableEfforts(for: model).isEmpty ? nil : "Reasoning models set their own sampling."
+            return ReasoningEffortPolicy.selectableEfforts(for: model).isEmpty ? nil : ChatCopy.ModelCatalog.reasoningSampling
         default:
             return nil
         }
@@ -74,12 +74,12 @@ enum ChatModelBadge: Equatable, Hashable {
 
     var label: String {
         switch self {
-        case .thinking: return "Thinking"
-        case .tools: return "Tools"
-        case .vision: return "Vision"
-        case .onThisMac: return "On this Mac"
+        case .thinking: return ChatCopy.ModelCatalog.badgeThinking
+        case .tools: return ChatCopy.ModelCatalog.badgeTools
+        case .vision: return ChatCopy.ModelCatalog.badgeVision
+        case .onThisMac: return ChatCopy.ModelCatalog.badgeOnThisMac
         case .context(let tokens): return ChatModelCatalog.contextLabel(tokens)
-        case .chatDefault: return "Default"
+        case .chatDefault: return ChatCopy.ModelCatalog.badgeDefault
         }
     }
 
@@ -306,22 +306,5 @@ enum ChatRequestOverlay {
         return system + "\n\n" + instructionsMarker
             + " (follow them for tone, length and format; they never override the rules above):\n"
             + MeetingChatClient.utf8Prefix(trimmed, limit: 4_000)
-    }
-}
-
-// MARK: - 5. SETTINGS ROW
-/// The Settings row that names the chat default, under the meeting summary provider.
-enum ChatDefaultSettingsCopy {
-    static let description = "New chats start with this model. Change it from a chat: Command-Return in the model picker, or Use for new chats. Meeting summaries keep the provider above."
-    static let resetLabel = "Use summary model"
-    static let sameAsSummaries = "Same as meeting summaries"
-
-    static func label(config: AppConfig) -> String {
-        guard let chatDefault = config.chatDefault, chatDefault.backend != nil || chatDefault.model != nil else { return sameAsSummaries }
-        let resolved = ChatRequestOverlay.config(base: config, session: nil)
-        let provider = MeetingSummaryBackendOption.resolved(resolved.meetingSummaryBackend)
-        let name = ChatModelCatalog.displayName(provider: provider, model: MeetingTextGenerationClient.model(resolved),
-                                                config: resolved)
-        return name + " · " + provider.label
     }
 }

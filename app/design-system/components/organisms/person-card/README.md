@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/person-card.md -->
 # Person card
 
 A hover card for one person: who they are, what they share with the library and three ways on.
@@ -10,7 +9,7 @@ A hover card for one person: who they are, what they share with the library and 
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberPersonCard` |
-| Code | [`person-card.swift`](person-card.swift) |
+| Code | [`person-card.swift`](../../../../native/sources/native-app/design-system/organisms/person-card.swift) |
 | Follows | shadcn/ui HoverCard, Radix HoverCard, Untitled UI avatars and React Aria Popover |
 
 ## When to use it

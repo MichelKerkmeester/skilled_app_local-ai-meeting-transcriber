@@ -10,11 +10,11 @@ enum MeetingPreviewText {
             .split(whereSeparator: \.isWhitespace)
             .joined(separator: " ")
 
-        guard !compact.isEmpty else { return "No notes yet" }
+        guard !compact.isEmpty else { return MeetingCopy.Preview.noNotesYet }
         guard compact.count > limit else { return compact }
 
-        let prefixCount = max(0, limit - 3)
-        return String(compact.prefix(prefixCount)) + "..."
+        let prefixCount = max(0, limit - MeetingCopy.Preview.ellipsis.count)
+        return String(compact.prefix(prefixCount)) + MeetingCopy.Preview.ellipsis
     }
 
     static func plainText(from markdown: String) -> String {

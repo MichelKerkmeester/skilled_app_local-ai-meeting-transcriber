@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/transcript-turn.md -->
 # Transcript turn
 
 One speaker turn of a saved or live transcript.
@@ -10,7 +9,7 @@ One speaker turn of a saved or live transcript.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberTranscriptTurn` |
-| Code | [`transcript-turn.swift`](transcript-turn.swift) |
+| Code | [`transcript-turn.swift`](../../../../native/sources/native-app/design-system/molecules/transcript-turn.swift) |
 | Follows | Untitled UI's avatar and list patterns and React Aria's list semantics |
 
 ## When to use it

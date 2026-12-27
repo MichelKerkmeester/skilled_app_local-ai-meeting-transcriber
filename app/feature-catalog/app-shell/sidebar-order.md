@@ -40,7 +40,7 @@ Heading menus and the menus of movable rows offer "Move section up", "Move secti
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/sidebar-order.swift` | Shared | line 12: SidebarOrder stores the saved order and computes moves and insertions |
+| `native/sources/native-app/sidebar-order.swift` | Shared | line 29: SidebarOrder stores the saved order and computes moves and insertions |
 | `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | Reads the saved order and applies the drag and context menu modifiers |
 | `native/sources/native-app/app-state.swift` | Shared | Declares the `DashboardTab` ids that the order stores |
 | `native/sources/native-app/design-system/atoms/drag-hand-cursor.swift` | Shared | `TranscriberDragHandCursorModifier` and `DragHandCursorOwner` show and clear the section heading pointer |

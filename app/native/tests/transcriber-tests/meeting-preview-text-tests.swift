@@ -40,6 +40,6 @@ struct MeetingPreviewTextTests {
         ```
         """)
 
-        #expect(preview == "No notes yet")
+        #expect(preview == MeetingCopy.Preview.noNotesYet)
     }
 }

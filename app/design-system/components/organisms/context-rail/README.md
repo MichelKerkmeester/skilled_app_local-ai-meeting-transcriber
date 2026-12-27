@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/context-rail.md -->
 # Context rail
 
 The right rail of a finished meeting page for people, chapters and related meetings.
@@ -10,7 +9,7 @@ The right rail of a finished meeting page for people, chapters and related meeti
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberContextRail` |
-| Code | [`context-rail.swift`](context-rail.swift) |
+| Code | [`context-rail.swift`](../../../../native/sources/native-app/design-system/organisms/context-rail.swift) |
 | Follows | React Aria list and grid semantics and Untitled UI list rows |
 
 ## When to use it

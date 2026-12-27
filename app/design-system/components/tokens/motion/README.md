@@ -1,34 +1,57 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/tokens/README.md -->
-# Tokens
+# Motion
 
-Token values only. No drawn part lives in this folder, and no file here gets a page of its own: a token file is a list of values, and the catalog below is the one list of them in words. No value is written by hand a second time in this README.
+The durations and curves of the app's chrome motion.
 
-## The three tiers
+| Fact | Value |
+|---|---|
+| Layer | Tokens |
+| Swift type | `TranscriberMotion` |
+| Code | [`motion.swift`](../../../../native/sources/native-app/design-system/tokens/motion.swift) |
 
-1. **Primitives.** `palette.swift` holds the raw values: the hex steps every colour role resolves to, written once.
-2. **Roles.** `theme.swift` names what each primitive is for. A screen or a part reads these semantic roles, never a raw value.
-3. **Metrics.** Each part keeps its local sizes in its own Metrics values beside its page, and the shared metric files below hold the sizes whole areas share, such as the meeting page and the notes editor.
+## When to use it
 
-`token-catalog.swift` is the one list beside the tiers: every named token with its family, its value and the part of the interface it is for. The generated blocks on the component pages read their token values and meanings from it and from its export for design tools at [`tokens.json`](../../../tokens/tokens.json). The canonical style reference is [`DESIGN.md`](../../../DESIGN.md).
+- For short feedback such as hover, press, selection and reveal in app chrome.
+- Charts read `TranscriberChartMotion` in the [theme](../theme/README.md) and overlay artwork reads its motion tokens there.
 
-## Files without a page
+## What it holds
 
-Each file below is covered by the tiers and the catalog above. That is the reason it has no page beside it.
+### Durations
 
-- `chat-theme.swift`: the chat and Markdown panel theme values.
-- `control-size.swift`: the compact, regular and large control heights.
-- `elevation.swift`: the panel and menu elevation steps.
-- `fluid.swift`: lengths that follow the window width in steps.
-- `focus-modality.swift`: whether the pointer or the keyboard last moved focus, and the logic that tracks it.
-- `forced-state.swift`: the forced interaction state for pictures and checks, and the interaction record the parts read.
-- `layer.swift`: drawing layers and window levels for floating surfaces.
-- `meeting-page-metrics.swift`: the meeting page sizes and column widths.
-- `motion.swift`: the shared animation durations and curves.
-- `notes-editor-metrics.swift`: the notes editor sizes.
-- `page-grid.swift`: the page grid lengths every page lays out with.
-- `palette.swift`: the raw primitive values of the first tier.
-- `size-ladder.swift`: the row height and avatar size ladders.
-- `status-tone.swift`: the status tones the badge and notice parts take.
-- `step.swift`: the step values and the export page metrics.
-- `theme.swift`: the semantic roles of the second tier, with the metrics and text styles they carry.
-- `token-catalog.swift`: the one list of named tokens, with family, value and meaning for each.
+| Name | Use it for |
+|---|---|
+| `feedbackDuration` | A colour that answers the pointer or a switch knob that moves. |
+| `navigationDuration` | A selection or a page that changes place. |
+| `revealDuration` | A part of a page or panel that appears or leaves. |
+| `pressInDuration` | Press compression settling. |
+| `pressReleaseDuration` | Press release settling. The action never waits for it. |
+| `hoverDuration` | A row or result that answers the pointer moving over it. |
+| `completionSweepDuration` | The sweep that draws the completion outline around the notch. |
+| `edgeGlowDuration` | The settle of the notch edge glow after an edge event. |
+
+### Animations
+
+| Name | Use it for |
+|---|---|
+| `feedback` | Ease out over `feedbackDuration`. |
+| `navigation` | Ease in and out over `navigationDuration`. |
+| `reveal` | Ease out over `revealDuration`. |
+| `pressIn` | Ease out over `pressInDuration`. |
+| `pressRelease` | Ease out over `pressReleaseDuration`. |
+| `pressedScale` | Visual scale of a pressed control. Layout and hit regions keep their full size. |
+| `pulse` | A loop that goes and returns, for a mark that draws attention in its place. |
+| `spin` | A loop that turns without returning, for a mark that shows work still running. |
+
+## Rules
+
+- Durations are seconds and never follow the zoom.
+- Reduce Motion removes every animation and keeps the instant state change. `animation(_:reduceMotion:)` returns nil.
+- Pressed colours appear immediately. Leaving the pressed state fades back.
+- The action never waits for a press animation. Layout and hit regions keep their full size.
+- A render host can force the shared setting or set `transcriberReducedMotion` for one part alone.
+
+## Change it safely
+
+1. Change the duration or curve in `motion.swift`.
+2. Run the token export writer named in [DESIGN.md](../../../DESIGN.md) to rebuild `tokens.json` and the token tables.
+3. Run `bash scripts/app.sh look <page>` on a part that moves and read the sheet.
+4. Run `bash scripts/app.sh check-design`.

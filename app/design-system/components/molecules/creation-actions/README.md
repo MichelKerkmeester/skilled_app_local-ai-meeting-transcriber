@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/creation-actions.md -->
 # Creation actions
 
 The two starting points an empty library offers to produce a transcript.
@@ -10,7 +9,7 @@ The two starting points an empty library offers to produce a transcript.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberCreationActions` |
-| Code | [`creation-actions.swift`](creation-actions.swift) |
+| Code | [`creation-actions.swift`](../../../../native/sources/native-app/design-system/molecules/creation-actions.swift) |
 | Follows | Untitled UI's Button leading-icon slot and Badge shortcut convention for a paired creation action in the app's own Inter hierarchy |
 
 ## When to use it

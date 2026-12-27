@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/settings-form-skeleton.md -->
 # Settings form skeleton
 
 The loading placeholder of a Settings pane: the shape of its first two groups while the first model availability scan runs.
@@ -10,7 +9,7 @@ The loading placeholder of a Settings pane: the shape of its first two groups wh
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `SettingsFormSkeleton` |
-| Code | [`setting-row.swift`](setting-row.swift) |
+| Code | [`setting-row.swift`](../../../../native/sources/native-app/design-system/organisms/setting-row.swift) |
 | Follows | Untitled UI Loading indicators and shadcn/ui Skeleton |
 
 ## When to use it

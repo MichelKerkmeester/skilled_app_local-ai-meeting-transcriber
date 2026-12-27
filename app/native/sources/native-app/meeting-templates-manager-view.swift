@@ -37,7 +37,7 @@ extension SkillEditorDraft {
         defer { try? handle.close() }
         let data = try handle.read(upToCount: 65_537) ?? Data()
         guard data.count <= 65_536, let text = String(data: data, encoding: .utf8) else {
-            throw NSError(domain: "Skills", code: 1, userInfo: [NSLocalizedDescriptionKey: "Choose a UTF-8 Markdown file under 64 KB."])
+            throw NSError(domain: "Skills", code: 1, userInfo: [NSLocalizedDescriptionKey: TemplatesCopy.Manager.chooseMarkdownFile])
         }
         let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
         self.init(name: url.deletingPathExtension().lastPathComponent, prompt: text)
@@ -52,7 +52,7 @@ extension SkillEditorDraft {
             prompt = lines.dropFirst(end + 1).joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
         }
         origin = .imported
-        importNote = "Imports the instructions only. Scripts, supporting files and external tools aren’t available in \(AppIdentity.displayName)."
+        importNote = TemplatesCopy.Manager.importNote(AppIdentity.displayName)
     }
 }
 
@@ -64,9 +64,9 @@ enum MeetingTemplatesManagerLogic {
         case importTemplates, exportTemplates, newTemplate
     }
 
-    static let title = "Meeting templates"
-    static let emptyTitle = "Create your first template"
-    static let emptyDetail = "Reuse instructions in Chat and meeting summaries, like “List decisions and next steps.”"
+    static let title = TemplatesCopy.Manager.title
+    static let emptyTitle = TemplatesCopy.Manager.emptyTitle
+    static let emptyDetail = TemplatesCopy.Manager.emptyDetail
     static let emptySymbol = "doc.on.doc"
 
     /// The empty state's drawn order, left to right: Import secondary then New template primary.
@@ -168,29 +168,29 @@ struct MeetingTemplatesManagerView: View {
             TranscriberItemContextMenuPresenter()
         }
         .alert(
-            "Templates",
+            TemplatesCopy.templates,
             isPresented: Binding(
                 get: { transferMessage != nil },
                 set: { if !$0 { transferMessage = nil } }
             )
         ) {
-            Button("OK", role: .cancel) {
+            Button(TemplatesCopy.ok, role: .cancel) {
                 transferMessage = nil
             }
         } message: {
             Text(transferMessage ?? "")
         }
         .alert(
-            "Delete \"\(templateToDelete?.name ?? "")\"?",
+            TemplatesCopy.deleteTitle(templateToDelete?.name ?? ""),
             isPresented: Binding(
                 get: { templateToDelete != nil },
                 set: { if !$0 { templateToDelete = nil } }
             )
         ) {
-            Button("Cancel", role: .cancel) {
+            Button(TemplatesCopy.cancel, role: .cancel) {
                 templateToDelete = nil
             }
-            Button("Delete", role: .destructive) {
+            Button(TemplatesCopy.delete, role: .destructive) {
                 guard let template = templateToDelete else { return }
                 controller.deleteCustomMeetingTemplate(id: template.id)
                 if editingTemplateID == template.id {
@@ -199,7 +199,7 @@ struct MeetingTemplatesManagerView: View {
                 templateToDelete = nil
             }
         } message: {
-            Text("This template will be permanently removed. Existing meetings will keep their saved template snapshot.")
+            Text(TemplatesCopy.deleteMessage)
         }
     }
 
@@ -234,7 +234,7 @@ struct MeetingTemplatesManagerView: View {
                 .foregroundStyle(TranscriberTheme.textPrimary)
             Spacer()
             if isEditingTemplateInProgress {
-                actionButton("Cancel", systemImage: "xmark") {
+                actionButton(TemplatesCopy.cancel, systemImage: "xmark") {
                     resetTemplateEditor()
                 }
                 .keyboardShortcut(.cancelAction)
@@ -242,26 +242,26 @@ struct MeetingTemplatesManagerView: View {
                 ForEach(MeetingTemplatesManagerLogic.headerActions(hasCustomTemplates: hasCustomTemplates), id: \.self) { action in
                     switch action {
                     case .importTemplates:
-                        actionButton("Import", systemImage: "square.and.arrow.down") {
+                        actionButton(TemplatesCopy.importAction, systemImage: "square.and.arrow.down") {
                             importTemplates()
                         }
                     case .exportTemplates:
-                        actionButton("Export", systemImage: "square.and.arrow.up") {
+                        actionButton(TemplatesCopy.exportAction, systemImage: "square.and.arrow.up") {
                             exportTemplates()
                         }
                     case .newTemplate:
-                        actionButton("New template", systemImage: "plus", kind: .primary) {
+                        actionButton(TemplatesCopy.newTemplate, systemImage: "plus", kind: .primary) {
                             beginCreatingTemplate()
                         }
                     }
                 }
             }
-            actionButton("Done") {
+            actionButton(TemplatesCopy.done) {
                 onClose()
             }
             .disabled(isEditingTemplateInProgress)
             .keyboardShortcut(.cancelAction)
-            .help(isEditingTemplateInProgress ? "Finish or cancel template editing before closing." : "Close template manager")
+            .help(isEditingTemplateInProgress ? TemplatesCopy.Manager.closeEditingHelp : TemplatesCopy.Manager.closeManagerHelp)
         }
         .padding(.horizontal, TranscriberTheme.spacing24)
         .frame(height: rem(MeetingTemplatesManagerMetrics.headerHeight))
@@ -274,15 +274,15 @@ struct MeetingTemplatesManagerView: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                    Text(draft.editID == nil ? "New skill" : "Edit skill")
+                    Text(draft.editID == nil ? TemplatesCopy.Manager.newSkill : TemplatesCopy.Manager.editSkill)
                         .font(TranscriberTheme.title2())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                    Text(draft.importNote ?? "Available in Chat and meeting summaries.")
+                    Text(draft.importNote ?? TemplatesCopy.Manager.availableInChat)
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                 }
                 Spacer()
-                actionButton("Cancel", systemImage: "xmark", action: onClose)
+                actionButton(TemplatesCopy.cancel, systemImage: "xmark", action: onClose)
             }
             ScrollView {
                 customTemplateEditor
@@ -336,13 +336,13 @@ struct MeetingTemplatesManagerView: View {
         switch action {
         case .importTemplates:
             Button { importTemplates() } label: {
-                actionLabel("Import…", systemImage: "square.and.arrow.down")
+                actionLabel(TemplatesCopy.importEllipsis, systemImage: "square.and.arrow.down")
             }
             .buttonStyle(.transcriber(.secondary))
             .accessibilitySortPriority(0)
         case .newTemplate:
             Button { beginCreatingTemplate() } label: {
-                actionLabel("New template", systemImage: "plus")
+                actionLabel(TemplatesCopy.newTemplate, systemImage: "plus")
             }
             .buttonStyle(.transcriber(.primary))
             .accessibilitySortPriority(1)
@@ -370,10 +370,10 @@ struct MeetingTemplatesManagerView: View {
                 }
                 Spacer()
                 HStack(spacing: TranscriberTheme.spacing8) {
-                    actionButton("Edit", systemImage: "pencil") {
+                    actionButton(TemplatesCopy.edit, systemImage: "pencil") {
                         beginEditingTemplate(template)
                     }
-                    actionButton("Delete", systemImage: "trash", role: .destructive) {
+                    actionButton(TemplatesCopy.delete, systemImage: "trash", role: .destructive) {
                         templateToDelete = template
                     }
                 }
@@ -396,12 +396,12 @@ struct MeetingTemplatesManagerView: View {
     private func templateMenuSections(_ template: CustomMeetingTemplate) -> [TranscriberActionSection] {
         [
             TranscriberActionSection(id: "template", title: template.name, actions: [
-                TranscriberAction(id: "edit", title: "Edit", symbol: "pencil") {
+                TranscriberAction(id: "edit", title: TemplatesCopy.edit, symbol: "pencil") {
                     beginEditingTemplate(template)
                 },
             ]),
             TranscriberActionSection(id: "template-delete", actions: [
-                TranscriberAction(id: "delete", title: "Delete…", symbol: "trash", role: .destructive) {
+                TranscriberAction(id: "delete", title: TemplatesCopy.deleteEllipsis, symbol: "trash", role: .destructive) {
                     templateToDelete = template
                 },
             ]),
@@ -411,27 +411,27 @@ struct MeetingTemplatesManagerView: View {
     @ViewBuilder
     private var customTemplateEditor: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-            if initialDraft == nil { Text(isCreatingTemplate ? "New template" : "Edit template")
+            if initialDraft == nil { Text(isCreatingTemplate ? TemplatesCopy.newTemplate : TemplatesCopy.editTemplate)
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textPrimary)
 
             }
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
-                Text("Name")
+                Text(TemplatesCopy.Manager.name)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                 TextField("", text: $draftTemplateName)
                     .textFieldStyle(.plain)
                     .focused($nameFocused)
-                    .transcriberField("Customer follow-up", value: draftTemplateName, isFocused: nameFocused,
-                                  isInvalid: showNameValidationError, accessibilityLabel: "Template name")
+                    .transcriberField(TemplatesCopy.Manager.namePlaceholder, value: draftTemplateName, isFocused: nameFocused,
+                                  isInvalid: showNameValidationError, accessibilityLabel: TemplatesCopy.templateName)
                     .onChange(of: draftTemplateName) { _, newValue in
                         if !newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             showNameValidationError = false
                         }
                     }
                 if showNameValidationError {
-                    Text("Enter a template name.")
+                    Text(TemplatesCopy.nameRequired)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.destructiveText)
                 }
@@ -439,18 +439,18 @@ struct MeetingTemplatesManagerView: View {
 
             if initialDraft != nil {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
-                    Text("Description")
+                    Text(TemplatesCopy.Manager.description)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                     TextField("", text: $draftTemplateSummary)
                         .textFieldStyle(.plain)
                         .focused($summaryFocused)
-                        .transcriberField("One line that says what it does", value: draftTemplateSummary, isFocused: summaryFocused,
-                                     accessibilityLabel: "Skill description")
+                        .transcriberField(TemplatesCopy.Manager.skillDescriptionPlaceholder, value: draftTemplateSummary, isFocused: summaryFocused,
+                                     accessibilityLabel: TemplatesCopy.Manager.skillDescriptionLabel)
                 }
             }
 
-            DisclosureGroup("Icon") {
+            DisclosureGroup(TemplatesCopy.icon) {
                 customIconPicker
                     .padding(.top, TranscriberTheme.spacing6)
             }
@@ -459,7 +459,7 @@ struct MeetingTemplatesManagerView: View {
             .foregroundStyle(TranscriberTheme.textSecondary)
 
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
-                Text("Prompt")
+                Text(TemplatesCopy.Manager.prompt)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                 TextEditor(text: $draftTemplatePrompt)
@@ -472,14 +472,14 @@ struct MeetingTemplatesManagerView: View {
                     .padding(TranscriberTheme.spacing12)
                     .transcriberTextArea(isFocused: promptFocused, isInvalid: showPromptValidationError,
                                          fill: TranscriberTheme.backgroundRaised)
-                    .accessibilityLabel("Prompt")
+                    .accessibilityLabel(TemplatesCopy.Manager.prompt)
                     .onChange(of: draftTemplatePrompt) { _, newValue in
                         if !newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             showPromptValidationError = false
                         }
                     }
                 if showPromptValidationError {
-                    Text("Enter the prompt instructions for this template.")
+                    Text(TemplatesCopy.Manager.promptRequired)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.destructiveText)
                 }
@@ -488,7 +488,7 @@ struct MeetingTemplatesManagerView: View {
             HStack {
                 Spacer()
                 actionButton(
-                    initialDraft != nil ? "Save" : (isCreatingTemplate ? "Create template" : "Save changes"),
+                    initialDraft != nil ? TemplatesCopy.save : (isCreatingTemplate ? TemplatesCopy.Manager.createTemplate : TemplatesCopy.Manager.saveChanges),
                     systemImage: isCreatingTemplate ? "plus.circle" : "checkmark.circle"
                 ) {
                     saveTemplateEditor()
@@ -616,14 +616,14 @@ struct MeetingTemplatesManagerView: View {
     }
 
     private var selectedIconLabel: String {
-        MeetingTemplates.customIconOptions.first(where: { $0.symbolName == draftTemplateIcon })?.label ?? "Custom"
+        MeetingTemplates.customIconOptions.first(where: { $0.symbolName == draftTemplateIcon })?.label ?? TemplatesCopy.custom
     }
 
     private func importTemplates() {
         let panel = NSOpenPanel()
-        panel.title = "Import \(AppIdentity.displayName) Templates"
-        panel.message = "Choose a JSON template file"
-        panel.prompt = "Import"
+        panel.title = TemplatesCopy.importTemplatesTitle(AppIdentity.displayName)
+        panel.message = TemplatesCopy.chooseJSONTemplateFile
+        panel.prompt = TemplatesCopy.importAction
         panel.allowedContentTypes = [.json]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
@@ -638,8 +638,8 @@ struct MeetingTemplatesManagerView: View {
 
     private func exportTemplates() {
         let panel = NSSavePanel()
-        panel.title = "Export \(AppIdentity.displayName) Templates"
-        panel.prompt = "Export"
+        panel.title = TemplatesCopy.exportTemplatesTitle(AppIdentity.displayName)
+        panel.prompt = TemplatesCopy.exportAction
         panel.nameFieldStringValue = "transcriber-templates.json"
         panel.allowedContentTypes = [.json]
         panel.canCreateDirectories = true

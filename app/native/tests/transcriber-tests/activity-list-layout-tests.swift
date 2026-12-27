@@ -161,12 +161,12 @@ struct ActivityRowTests {
 
     @Test("The question before a meeting is deleted names it, on every surface that asks")
     @MainActor func meetingDeleteQuestion() throws {
-        #expect(MeetingDeleteCopy.message(meetingTitle: "Budget review").contains("delete \u{201C}Budget review\u{201D}?"))
-        #expect(MeetingDeleteCopy.message(meetingTitle: " ").contains("this untitled meeting"))
+        #expect(MeetingCopy.Delete.message(meetingTitle: "Budget review").contains("delete \u{201C}Budget review\u{201D}?"))
+        #expect(MeetingCopy.Delete.message(meetingTitle: " ").contains("this untitled meeting"))
         #expect(ActivityActionLogic.deleteConfirmation(for: ActivityFixture.meeting()).message.contains("\u{201C}Budget review\u{201D}"))
         for file in ["meetings-page-alerts", "meeting-detail-view", "meeting-list-item-view"] {
             let source = try MeetingsAreaDesignTests.source("app/native/sources/native-app/\(file).swift")
-            #expect(source.contains("MeetingDeleteCopy.message(meetingTitle:"), "\(file)")
+            #expect(source.contains("MeetingCopy.Delete.message(meetingTitle:"), "\(file)")
             #expect(!source.contains("want to delete this meeting"), "\(file)")
         }
     }
@@ -772,7 +772,7 @@ extension ActivityActionTests {
         #expect(model.proposal == nil)
         await model.request(skill: .dictationImprove, selection: "send the notes", config: AppConfig())
         #expect(model.proposal?.proposedText == "Improved: send the notes")
-        #expect(model.proposal?.skillTitle == "Improve writing")
+        #expect(model.proposal?.skillTitle == NotesCopy.Suggestions.improveWriting)
         #expect(model.accept()?.proposedText == "Improved: send the notes")
         #expect(model.proposal == nil)
     }

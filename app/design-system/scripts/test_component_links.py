@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -32,6 +33,7 @@ class ComponentLinksTests(unittest.TestCase):
             self.source / "atoms/badge.swift": "badge code",
             self.source / "atoms/spinner.swift": "helper code",
             self.root / component_links.PICTURES / "badges.png": "picture",
+            self.links / "atoms/spinner/README.md": "helper words",
         }.items():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
@@ -41,70 +43,104 @@ class ComponentLinksTests(unittest.TestCase):
         manifest.write_text(json.dumps({"components": [part]}))
         component_links.apply_links(self.root)
 
-    def test_part_folder_shows_page_code_and_picture(self) -> None:
+    def test_readme_and_picture_stand_in_the_folder_and_code_is_a_link(self) -> None:
         folder = self.links / "atoms/badge"
         self.assertEqual({p.name for p in folder.iterdir()}, {"README.md", "badge.swift", "badges.png"})
-        links = [folder / "badge.swift", folder / "badges.png"]
-        self.assertEqual([p.read_text() for p in links], ["badge code", "picture"])
-        self.assertTrue(all(p.is_symlink() and not p.readlink().is_absolute() for p in links))
-        first, text = (folder / "README.md").read_text().split("\n", 1)
-        self.assertIn("atoms/badge.md", first)
-        self.assertEqual(text, "![b](badges.png) [s](../README.md#top) [w](https://x.test)")
+        originals = {folder / "README.md": self.source / "atoms/badge.md",
+                     folder / "badges.png": self.root / component_links.PICTURES / "badges.png"}
+        for original, source in originals.items():
+            self.assertFalse(original.is_symlink())
+            self.assertTrue(source.is_symlink() and not source.readlink().is_absolute())
+            self.assertEqual(source.resolve(), original)
+        self.assertTrue((folder / "badge.swift").is_symlink())
+        self.assertEqual((folder / "badge.swift").read_text(), "badge code")
+        self.assertEqual((folder / "README.md").read_text(), "![b](badges.png) [s](../README.md#top) [w](https://x.test)")
         self.assertEqual(component_links.link_problems(self.root), [])
-
-    def test_helper_shows_code_with_layer_readme(self) -> None:
-        self.assertEqual((self.links / "atoms/spinner/README.md").read_text().split("\n")[1], "atoms")
+        self.assertEqual(component_links.apply_links(self.root), 0)
 
     def test_check_names_missing_broken_and_unexpected_entries(self) -> None:
         (self.links / "atoms/badge/README.md").unlink()
+        (self.links / "atoms/spinner/README.md").unlink()
         (self.source / "atoms/badge.swift").unlink()
         (self.links / "atoms/note.txt").write_text("mine")
         problems = " ".join(component_links.link_problems(self.root))
-        for word in ("missing README", "missing source", "unexpected"):
+        for word in ("missing original", "missing README", "missing source", "unexpected"):
             self.assertIn(word, problems)
 
-    def test_a_hand_edit_or_a_changed_source_makes_a_written_readme_stale(self) -> None:
-        readme = self.links / "atoms/badge/README.md"
-        readme.write_text(readme.read_text() + "edited here")
-        self.assertIn("stale README", " ".join(component_links.link_problems(self.root)))
+    def test_a_document_that_shows_a_linked_picture_is_named_and_repaired(self) -> None:
+        guide = self.root / "app/design-system/guides/colour.md"
+        guide.parent.mkdir()
+        guide.write_text('![b](../../assets/screenshots/components/dark/badges.png) <img src="../components/atoms/badge/badges.png">')
+        self.assertIn("reaches a file through a link", " ".join(component_links.link_problems(self.root)))
         component_links.apply_links(self.root)
-        (self.source / "atoms/badge.md").write_text("new words")
-        self.assertIn("stale README", " ".join(component_links.link_problems(self.root)))
-        component_links.apply_links(self.root)
-        self.assertTrue(readme.read_text().endswith("new words"))
+        self.assertEqual(guide.read_text(), '![b](../components/atoms/badge/badges.png) <img src="../components/atoms/badge/badges.png">')
         self.assertEqual(component_links.link_problems(self.root), [])
 
-    def test_a_real_document_may_stand_in_place_of_the_link(self) -> None:
-        readme = self.links / "atoms/badge/README.md"
-        readme.unlink()
-        readme.write_text("own words")
-        (self.links / "atoms/badge/examples.md").write_text("more")
+    def test_a_new_picture_in_the_library_takes_the_place_of_the_old_one(self) -> None:
+        picture = self.root / component_links.PICTURES / "badges.png"
+        picture.unlink()
+        picture.write_text("drawn again")
+        self.assertIn("picture not filed yet", " ".join(component_links.link_problems(self.root)))
         component_links.apply_links(self.root)
-        self.assertEqual(readme.read_text(), "own words")
-        self.assertEqual(component_links.link_problems(self.root), [])
+        self.assertTrue(picture.is_symlink())
+        self.assertEqual((self.links / "atoms/badge/badges.png").read_text(), "drawn again")
 
-    def test_page_folder_links_code_and_pictures_and_needs_a_readme(self) -> None:
-        picture = self.root / component_links.SCREENS / "01-people-list.png"
-        picture.parent.mkdir(parents=True)
-        picture.write_text("list")
+    def test_two_readmes_of_one_part_are_named_and_neither_is_lost(self) -> None:
+        source = self.source / "atoms/badge.md"
+        source.unlink()
+        source.write_text("words of a second person")
+        component_links.apply_links(self.root)
+        self.assertEqual(source.read_text(), "words of a second person")
+        self.assertIn("[w](https://x.test)", (self.links / "atoms/badge/README.md").read_text())
+        self.assertIn("two READMEs", " ".join(component_links.link_problems(self.root)))
+
+    def test_a_generated_block_gets_the_links_of_its_folder(self) -> None:
+        page = component_links.SWIFT_ROOT / "design-system/atoms/badge.md"
+        block = component_links.block_for_folder(self.root, "[code](badge.swift) [layer](README.md)", page)
+        self.assertEqual(block, "[code](../../../../native/sources/native-app/design-system/atoms/badge.swift) [layer](../README.md)")
+
+    def add_page(self, folder: str, pictures: list[str], pages: list[dict]) -> None:
+        for name in pictures:
+            picture = self.root / component_links.SCREENS / name
+            picture.parent.mkdir(parents=True, exist_ok=True)
+            if not picture.exists():
+                picture.write_text(name)
+        pages.append({"folder": folder, "code": ["people-*.swift"], "screenshots": pictures})
+        (self.root / component_links.PAGES / folder).mkdir(parents=True, exist_ok=True)
+        (self.root / component_links.PAGE_MANIFEST).write_text(json.dumps({"pages": pages}))
+
+    def test_a_picture_of_two_pages_stands_once_and_returns_when_no_page_asks(self) -> None:
         (self.root / component_links.SWIFT_ROOT / "people-view.swift").write_text("code")
-        page = {"folder": "people", "code": ["people-*.swift"], "screenshots": ["*-people-*.png", "gone-*.png"]}
-        folder = self.root / component_links.PAGES / "people"
-        folder.mkdir(parents=True)
-        (self.root / component_links.PAGE_MANIFEST).write_text(json.dumps({"pages": [page]}))
+        pages: list[dict] = []
+        self.add_page("people", ["01-list.png"], pages)
+        self.add_page("folders", ["01-list.png"], pages)
         component_links.apply_links(self.root)
-        self.assertEqual((folder / "code/people-view.swift").read_text(), "code")
-        self.assertEqual((folder / "screenshots/01-people-list.png").read_text(), "list")
-        problems = " ".join(component_links.link_problems(self.root))
-        self.assertIn("missing page", problems)
-        self.assertIn("gone-*.png", problems)
+        first, second = (self.root / component_links.PAGES / name / "screenshots/01-list.png" for name in ("people", "folders"))
+        self.assertEqual((first.is_symlink(), second.is_symlink(), second.resolve()), (False, True, first))
+        self.assertEqual((first.parents[1] / "code/people-view.swift").read_text(), "code")
+        self.assertIn("missing page", " ".join(component_links.link_problems(self.root)))
+        for page in pages:
+            page["screenshots"] = []
+        (self.root / component_links.PAGE_MANIFEST).write_text(json.dumps({"pages": pages}))
+        component_links.apply_links(self.root)
+        library = self.root / component_links.SCREENS / "01-list.png"
+        self.assertEqual((library.is_symlink(), library.read_text(), first.exists()), (False, "01-list.png", False))
+
+    def test_a_pattern_without_a_file_is_named(self) -> None:
+        self.add_page("people", [], [])
+        (self.root / component_links.PAGE_MANIFEST).write_text(
+            json.dumps({"pages": [{"folder": "people", "code": [], "screenshots": ["gone-*.png"]}]}))
+        self.assertIn("gone-*.png", " ".join(component_links.link_problems(self.root)))
 
     def test_apply_repairs_links_and_keeps_real_files(self) -> None:
         (self.source / "atoms/spinner.swift").unlink()
+        (self.links / "atoms/badge/badge.swift").unlink()
         note = self.links / "atoms/note.md"
         note.write_text("mine")
         component_links.apply_links(self.root)
-        self.assertFalse((self.links / "atoms/spinner").exists())
+        self.assertFalse(os.path.lexists(self.links / "atoms/spinner/spinner.swift"))
+        self.assertEqual((self.links / "atoms/spinner/README.md").read_text(), "helper words")
+        self.assertEqual((self.links / "atoms/badge/badge.swift").read_text(), "badge code")
         self.assertEqual(note.read_text(), "mine")
 
 

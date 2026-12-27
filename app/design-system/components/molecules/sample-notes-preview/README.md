@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/sample-notes-preview.md -->
 # Sample notes preview
 
 A reading-type sample card naming an invented meeting, its date, people and sections.
@@ -10,7 +9,7 @@ A reading-type sample card naming an invented meeting, its date, people and sect
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberSampleNotesPreview` |
-| Code | [`sample-notes-preview.swift`](sample-notes-preview.swift) |
+| Code | [`sample-notes-preview.swift`](../../../../native/sources/native-app/design-system/molecules/sample-notes-preview.swift) |
 | Follows | Untitled UI card and list patterns on the app's tokens |
 
 ## When to use it

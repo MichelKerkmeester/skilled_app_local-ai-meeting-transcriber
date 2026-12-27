@@ -347,7 +347,7 @@ struct MeetingModelControllerTests {
                          meetingID: id, awaitingRetentionDecision: false)
         // Without a saved recording an automatic pass was never due, so there is nothing to say.
         let isDue = isRequired || isSaved
-        #expect(c.appState.meetingRetranscriptions[id]?.message == (isDue ? MeetingModelCopy.incompleteRecording(.mistral) : nil))
+        #expect(c.appState.meetingRetranscriptions[id]?.message == (isDue ? MeetingCopy.Model.incompleteRecording(.mistral) : nil))
         #expect(c.appState.meetingRetranscriptions[id]?.isRunning != true)
         #expect(c.appState.meetingModels.retryModelIDs.isEmpty, "a second try reads the same recording")
         #expect(c.meetingModels.waitingPasses.isEmpty && c.meetingModels.lastPasses.isEmpty && stub.sent.isEmpty)
@@ -397,20 +397,20 @@ struct MeetingModelControllerTests {
         c.appState.meetingModels.active = .init(meetingID: id, final: .mistral, live: .off)
 
         c.stopMeetingRecording()
-        #expect(await eventually { c.appState.meetingRetranscriptions[id]?.message == MeetingModelCopy.incompleteRecording(.mistral) })
+        #expect(await eventually { c.appState.meetingRetranscriptions[id]?.message == MeetingCopy.Model.incompleteRecording(.mistral) })
         #expect(try f.store.meeting(id: id)?.rawTranscript.contains("Synthetic speech.") == true)
         #expect(stub.sent.isEmpty && c.meetingModels.lastPasses.isEmpty)
     }
 
     @Test("Re-transcribe warns when the recording is shorter than the meeting")
     func shortRecordingWarning() throws {
-        #expect(MeetingModelCopy.shortRecording(3_600, meeting: 3_610) == nil)
-        #expect(MeetingModelCopy.shortRecording(0, meeting: 3_600) == nil)
-        let warning = try #require(MeetingModelCopy.shortRecording(1_200, meeting: 3_600))
+        #expect(MeetingCopy.Model.shortRecording(3_600, meeting: 3_610) == nil)
+        #expect(MeetingCopy.Model.shortRecording(0, meeting: 3_600) == nil)
+        let warning = try #require(MeetingCopy.Model.shortRecording(1_200, meeting: 3_600))
         #expect(warning.contains("20:00") && warning.contains("1:00:00"))
         // An older meeting of an hour with twenty minutes of pause has a complete recording. The line
         // may not state a loss as a fact there.
-        let paused = try #require(MeetingModelCopy.shortRecording(2_400, meeting: 3_600))
+        let paused = try #require(MeetingCopy.Model.shortRecording(2_400, meeting: 3_600))
         #expect(paused == "The recording is 40:00 long and the meeting 1:00:00. "
             + "Unless the difference is paused time, text from the part without a recording will be lost.")
 
@@ -1219,7 +1219,7 @@ struct MeetingModelControllerTests {
         } else {
             c.removeMistralConnection()
         }
-        #expect(await eventually { c.appState.meetingRetranscriptions[id]?.message == MeetingModelCopy.hostedPassStopped })
+        #expect(await eventually { c.appState.meetingRetranscriptions[id]?.message == MeetingCopy.Model.hostedPassStopped })
         #expect(stub.sent.count == 1, "the second side is never sent")
         #expect(try f.store.meeting(id: id)?.rawTranscript == "Live words")
         #expect(await eventually { c.meetingModels.hostedRuns.isEmpty })

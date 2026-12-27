@@ -1,0 +1,1 @@
+../../../../native/sources/native-app/chat-docked-column.swift

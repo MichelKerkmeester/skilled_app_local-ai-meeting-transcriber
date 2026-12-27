@@ -54,6 +54,8 @@ struct TranscriberSteppedSlider<Value: Hashable>: View {
     /// False in a form row, whose own label and value stand beside the track.
     var showsHeading = true
     @FocusState private var focused: Bool
+    @State private var codeGaveFocus = false
+    @AccessibilityFocusState private var axFocused: Bool
 
     private var index: Int? { selection.flatMap { value in steps.firstIndex { $0.value == value } } }
     private var valueTitle: String { index.map { steps[$0].title } ?? unsetTitle }
@@ -70,6 +72,7 @@ struct TranscriberSteppedSlider<Value: Hashable>: View {
                 .accessibilityHidden(true)
             }
             TranscriberSliderTrack(count: steps.count, index: index, isFocused: focused, isEnabled: isEnabled) { picked in
+                codeGaveFocus = true
                 focused = true
                 if picked != index { selection = steps[picked].value }
             }
@@ -92,7 +95,9 @@ struct TranscriberSteppedSlider<Value: Hashable>: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .focusable(isEnabled)
+        .transcriberPersonGivenFocus(isFocused: focused, clearFocus: { focused = false },
+                                     axFocused: { axFocused },
+                                     codeGaveFocus: $codeGaveFocus, isEnabled: isEnabled)
         .focused($focused)
         .onKeyPress(.leftArrow) { step(by: -1) }
         .onKeyPress(.rightArrow) { step(by: 1) }
@@ -102,6 +107,7 @@ struct TranscriberSteppedSlider<Value: Hashable>: View {
         .onKeyPress(.end) { jump(to: steps.count - 1) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
+        .accessibilityFocused($axFocused)
         .accessibilityValue(isEnabled ? valueTitle : "Off. " + (disabledReason ?? ""))
         .accessibilityAdjustableAction { direction in
             switch direction {

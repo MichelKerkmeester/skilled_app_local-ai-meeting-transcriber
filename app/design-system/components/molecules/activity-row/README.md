@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/activity-row.md -->
 # Activity row
 
 A row that shows an explicit execution state supplied by the host.
@@ -10,7 +9,7 @@ A row that shows an explicit execution state supplied by the host.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberActivityRow` |
-| Code | [`activity-row.swift`](activity-row.swift) |
+| Code | [`activity-row.swift`](../../../../native/sources/native-app/design-system/molecules/activity-row.swift) |
 | Follows | Own design |
 
 ## When to use it

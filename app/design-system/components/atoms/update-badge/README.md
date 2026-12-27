@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/update-badge.md -->
 # Update badge
 
 The one update badge of the app, beside the Settings row.
@@ -10,7 +9,7 @@ The one update badge of the app, beside the Settings row.
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `TranscriberUpdateBadge` |
-| Code | [`update-badge.swift`](update-badge.swift) |
+| Code | [`update-badge.swift`](../../../../native/sources/native-app/design-system/atoms/update-badge.swift) |
 | Follows | The sidebar footer badge, with no glyph so the Settings label keeps one line |
 
 ## When to use it

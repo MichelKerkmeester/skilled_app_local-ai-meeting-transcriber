@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/notice.md -->
 # Notice
 
 One notice model for inline updates, errors, success and progress states, for an action-bar invitation and for a toast.
@@ -10,7 +9,7 @@ One notice model for inline updates, errors, success and progress states, for an
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberNotice` |
-| Code | [`notice.swift`](notice.swift) |
+| Code | [`notice.swift`](../../../../native/sources/native-app/design-system/molecules/notice.swift) |
 | Follows | Untitled UI Alert and Toast primitives, in the app's own surface roles |
 
 ## When to use it

@@ -7,8 +7,8 @@ Dictations lists every dictation as a feed and recovers failed recordings.
 | Fact | Value |
 |---|---|
 | Opens from | Sidebar, Command-5 |
-| Main code | [`dictations-view.swift`](./code/dictations-view.swift) |
-| Words | [`activity-list-layout.swift`](./code/activity-list-layout.swift) |
+| Main code | [`dictations-view.swift`](../../../native/sources/native-app/dictations-view.swift) |
+| Words | [`dictations-copy.swift`](../../../native/sources/native-app/dictations-copy.swift) |
 
 ## What you can do
 

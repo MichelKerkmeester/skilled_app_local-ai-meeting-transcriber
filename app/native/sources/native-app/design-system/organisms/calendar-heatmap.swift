@@ -281,6 +281,7 @@ struct TranscriberCalendarHeatmap: View {
     @State private var cursor = TranscriberChartCursor<Date>()
     @State private var storedPageIndex = 0
     @FocusState private var focused: Bool
+    @AccessibilityFocusState private var axFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var resolvedWidth: CGFloat {
@@ -356,7 +357,9 @@ struct TranscriberCalendarHeatmap: View {
         }
         .frame(width: resolvedWidth, alignment: .leading)
         .contentShape(Rectangle())
-        .focusable()
+        .accessibilityFocused($axFocused)
+        .transcriberPersonGivenFocus(isFocused: focused, clearFocus: { focused = false },
+                                     axFocused: { axFocused })
         .focused($focused)
         .onKeyPress(.leftArrow) { moveFocus(by: -1); return .handled }
         .onKeyPress(.rightArrow) { moveFocus(by: 1); return .handled }

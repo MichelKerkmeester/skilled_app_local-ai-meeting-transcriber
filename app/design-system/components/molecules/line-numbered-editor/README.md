@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/line-numbered-editor.md -->
 # Line-numbered editor
 
 The one line-numbered text editor of the app, with a gutter, a monospaced text view and an optional error line band.
@@ -10,7 +9,7 @@ The one line-numbered text editor of the app, with a gutter, a monospaced text v
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberLineNumberedEditor` |
-| Code | [`line-numbered-editor.swift`](line-numbered-editor.swift) |
+| Code | [`line-numbered-editor.swift`](../../../../native/sources/native-app/design-system/molecules/line-numbered-editor.swift) |
 | Follows | Untitled UI's code input and React Aria TextField patterns on the app's own tokens |
 
 ## When to use it

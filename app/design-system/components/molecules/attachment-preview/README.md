@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/attachment-preview.md -->
 # Attachment preview
 
 A host-supplied transient file preview that never reads files.
@@ -10,7 +9,7 @@ A host-supplied transient file preview that never reads files.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberAttachmentPreview` |
-| Code | [`attachment-preview.swift`](attachment-preview.swift) |
+| Code | [`attachment-preview.swift`](../../../../native/sources/native-app/design-system/molecules/attachment-preview.swift) |
 | Follows | Own design |
 
 ## When to use it

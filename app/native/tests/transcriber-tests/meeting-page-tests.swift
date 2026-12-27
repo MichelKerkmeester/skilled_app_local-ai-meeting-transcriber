@@ -546,7 +546,7 @@ struct MeetingPageTests {
         #expect(processing.contains(".padding(.vertical, rem(TranscriberEmptyPlacementLogic.tightMargin))"))
         #expect(processing.contains(".hidden()"))
         let recovery = try Self.slice(view, from: "private func recordingRecovery", to: "private func startRetranscription")
-        let title = try #require(recovery.range(of: "\"Transcription failed\""))
+        let title = try #require(recovery.range(of: "MeetingCopy.Detail.transcriptionFailedTitle"))
         let player = try #require(recovery.range(of: "MeetingPlayerCard"))
         #expect(String(recovery[title.lowerBound..<player.lowerBound]).contains(".padding(.top, playerTopMargin)"))
     }
@@ -1864,8 +1864,8 @@ extension MeetingPageTests {
         #expect(height(bar(isShort: true), width: 900) <= 37)
         // Two lines, 78 before.
         #expect(height(bar(), width: 300) <= 63)
-        #expect(height(TranscriberStartingBar(message: MeetingStartCopy.startingMessage) {}, width: 900) <= 45)
-        #expect(height(TranscriberStartingBar(message: MeetingStartCopy.startingMessage, isShort: true) {}, width: 900) <= 37)
+        #expect(height(TranscriberStartingBar(message: MeetingCopy.Start.startingMessage) {}, width: 900) <= 45)
+        #expect(height(TranscriberStartingBar(message: MeetingCopy.Start.startingMessage, isShort: true) {}, width: 900) <= 37)
     }
 
     @Test("The bar keeps the mode, Mark, Pause and Stop at every width", arguments: [520, 620, 780, 930, 1_225])
@@ -1913,7 +1913,7 @@ extension MeetingPageTests {
         defer { page.close() }
         let inset = MeetingPageLayout.titleLeadingInset(status: .failed, width: CGFloat(width), railWidth: 0,
                                                         factor: TranscriberTheme.zoom.factor)
-        let retry = try #require(page.frame(MeetingStartCopy.retryTitle))
+        let retry = try #require(page.frame(MeetingCopy.Start.retryTitle))
         let dismiss = try #require(page.frame("Dismiss"))
         // Inside the notice stand its side padding, and on the left also the warning glyph.
         let glyphRoom = TranscriberTheme.spacing16 + TranscriberTheme.glyphSmall + TranscriberTheme.spacing8
@@ -2198,9 +2198,9 @@ extension MeetingPageTests {
         defer { page.close() }
         await page.settle(20)
         try await page.scrollToEnd()
-        let add = try #require(page.frame("Add action item"))
+        let add = try #require(page.frame(NotesCopy.Editor.addActionItem))
         let gap = rem(NotesEditorMetrics.documentBottomGap)
-        #expect(add.maxY <= height - gap + 1, "Add action item ends at \(add.maxY) of \(height)")
+        #expect(add.maxY <= height - gap + 1, "\(NotesCopy.Editor.addActionItem) ends at \(add.maxY) of \(height)")
     }
 
     // Fails when the heading over the groups takes line spacing that nothing stands before, or drops

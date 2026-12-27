@@ -17,10 +17,10 @@ struct MeetingSplitConfirmationView: View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                Text("Split recording?")
+                Text(MeetingCopy.Split.title)
                     .font(TranscriberTheme.title2())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                Text("This splits “\(plan.title)” into \(plan.segmentCount == 1 ? "1 meeting" : "\(plan.segmentCount) meetings") at its long silences. The original audio is kept, and you can undo after the split.")
+                Text(MeetingCopy.Split.message(title: plan.title, segmentCount: plan.segmentCount))
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -28,14 +28,14 @@ struct MeetingSplitConfirmationView: View {
 
             TranscriberCard {
                 VStack(alignment: .leading, spacing: 0) {
-                    previewRow("Meetings after split", value: "\(plan.segmentCount)")
+                    previewRow(MeetingCopy.Split.meetingsAfterSplit, value: "\(plan.segmentCount)")
                     SettingsDivider()
                     // The cuts read in the same clock as the transcript lines they fall between.
-                    previewRow("Cuts", value: plan.cuts.map { ContextRailModel.clockLabel(seconds: $0) }.joined(separator: ", "))
+                    previewRow(MeetingCopy.Split.cuts, value: plan.cuts.map { ContextRailModel.clockLabel(seconds: $0) }.joined(separator: ", "))
                     SettingsDivider()
                     previewRow(
-                        "Transcript lines",
-                        value: "\(plan.keptLineCount) stay, \(plan.movedLineCount) move to later meetings"
+                        MeetingCopy.Split.transcriptLines,
+                        value: MeetingCopy.Split.transcriptLinesValue(kept: plan.keptLineCount, moved: plan.movedLineCount)
                     )
                 }
             }
@@ -56,14 +56,14 @@ struct MeetingSplitConfirmationView: View {
             if isApplying {
                 ProgressView()
                     .transcriberSpinner()
-                Text("Splitting…")
+                Text(MeetingCopy.Split.splitting)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
 
             Spacer(minLength: TranscriberTheme.spacing8)
 
-            Button(action: onCancel) { TranscriberSheetActionLabel("Cancel") }
+            Button(action: onCancel) { TranscriberSheetActionLabel(MeetingCopy.Shared.cancel) }
                 .keyboardShortcut(.cancelAction)
                 .buttonStyle(.transcriber(.secondary))
                 .disabled(isApplying)
@@ -71,7 +71,7 @@ struct MeetingSplitConfirmationView: View {
             Button {
                 Task { await confirm() }
             } label: {
-                TranscriberSheetActionLabel(isApplying ? "Splitting…" : "Split into \(plan.segmentCount)")
+                TranscriberSheetActionLabel(isApplying ? MeetingCopy.Split.splitting : MeetingCopy.Split.splitInto(plan.segmentCount))
             }
             .keyboardShortcut(.defaultAction)
             .buttonStyle(.transcriber(.primary))

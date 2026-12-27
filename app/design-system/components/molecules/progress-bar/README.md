@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/progress-bar.md -->
 # Progress bar
 
 A determinate progress bar for work with a known fraction done.
@@ -10,7 +9,7 @@ A determinate progress bar for work with a known fraction done.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberProgressBar` |
-| Code | [`progress-bar.swift`](progress-bar.swift) |
+| Code | [`progress-bar.swift`](../../../../native/sources/native-app/design-system/molecules/progress-bar.swift) |
 | Follows | Own design |
 
 ## When to use it

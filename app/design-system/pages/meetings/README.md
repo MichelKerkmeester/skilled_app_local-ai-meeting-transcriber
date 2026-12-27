@@ -7,8 +7,8 @@ The Meetings page browses the meeting library and opens one meeting.
 | Fact | Value |
 |---|---|
 | Opens from | Sidebar, Command-1 |
-| Main code | [`meetings-view.swift`](./code/meetings-view.swift) |
-| Words | [`meetings-list-layout.swift`](./code/meetings-list-layout.swift) |
+| Main code | [`meetings-view.swift`](../../../native/sources/native-app/meetings-view.swift) |
+| Words | [`meetings-list-layout.swift`](../../../native/sources/native-app/meetings-list-layout.swift) |
 
 ## What you can do
 

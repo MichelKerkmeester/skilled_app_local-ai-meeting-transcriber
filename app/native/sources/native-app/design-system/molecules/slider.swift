@@ -51,6 +51,8 @@ struct TranscriberSlider<Value: Hashable>: View {
     /// so a page never keeps waiting on a control it no longer shows.
     private let onFocusChange: ((Bool) -> Void)?
     @FocusState private var isFocused: Bool
+    @State private var codeGaveFocus = false
+    @AccessibilityFocusState private var axFocused: Bool
 
     init(
         values: [Value],
@@ -87,10 +89,13 @@ struct TranscriberSlider<Value: Hashable>: View {
                 .frame(width: rem(TranscriberSliderMetrics.lowDotSide), height: rem(TranscriberSliderMetrics.lowDotSide))
                 .accessibilityHidden(true)
             TranscriberSliderTrack(count: values.count, index: index, isFocused: isFocused) { picked in
+                codeGaveFocus = true
+                isFocused = true
                 if values[picked] != selection.wrappedValue { selection.wrappedValue = values[picked] }
             }
             .frame(width: rem(trackWidth), height: TranscriberTheme.compactControlHeight)
-            .focusable()
+            .transcriberPersonGivenFocus(isFocused: isFocused, clearFocus: { isFocused = false }, axFocused: { axFocused },
+                                         codeGaveFocus: $codeGaveFocus, onFocusChange: onFocusChange)
             .focused($isFocused)
             .onKeyPress(.leftArrow) { step(-1, values: values, selection: selection) }
             .onKeyPress(.downArrow) { step(-1, values: values, selection: selection) }
@@ -98,8 +103,6 @@ struct TranscriberSlider<Value: Hashable>: View {
             .onKeyPress(.upArrow) { step(1, values: values, selection: selection) }
             .onKeyPress(.home) { jump(to: 0, values: values, selection: selection) }
             .onKeyPress(.end) { jump(to: values.count - 1, values: values, selection: selection) }
-            .onChange(of: isFocused) { _, focused in onFocusChange?(focused) }
-            .onDisappear { onFocusChange?(false) }
             Circle()
                 .fill(TranscriberTheme.textTertiary)
                 .frame(width: rem(TranscriberSliderMetrics.highDotSide), height: rem(TranscriberSliderMetrics.highDotSide))
@@ -107,6 +110,7 @@ struct TranscriberSlider<Value: Hashable>: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(label))
+        .accessibilityFocused($axFocused)
         .accessibilityValue(Text(stepsValueLabel(selection.wrappedValue)))
         .accessibilityAdjustableAction { direction in
             switch direction {
@@ -143,32 +147,37 @@ struct TranscriberSlider<Value: Hashable>: View {
             TranscriberRangeSliderTrack(fraction: fraction,
                                         marks: marks.map { mark in span > 0 ? (mark.value - bounds.lowerBound) / span : 0 },
                                         isFocused: isFocused) { picked in
+                codeGaveFocus = true
+                isFocused = true
                 setRangeValue(bounds.lowerBound + picked * span, in: bounds, value: value, step: step)
             }
             .frame(width: rem(trackWidth), height: TranscriberTheme.compactControlHeight)
-            .focusable()
-            .focused($isFocused)
-            .onKeyPress(.leftArrow) { stepRange(-step, in: bounds, value: value, step: step) }
-            .onKeyPress(.downArrow) { stepRange(-step, in: bounds, value: value, step: step) }
-            .onKeyPress(.rightArrow) { stepRange(step, in: bounds, value: value, step: step) }
-            .onKeyPress(.upArrow) { stepRange(step, in: bounds, value: value, step: step) }
-            .onKeyPress(.home) {
-                setRangeValue(bounds.lowerBound, in: bounds, value: value, step: step)
-                return .handled
-            }
-            .onKeyPress(.end) {
-                setRangeValue(bounds.upperBound, in: bounds, value: value, step: step)
-                return .handled
-            }
-            .onChange(of: isFocused) { _, focused in onFocusChange?(focused) }
-            .onDisappear { onFocusChange?(false) }
             Circle()
                 .fill(TranscriberTheme.textTertiary)
                 .frame(width: rem(TranscriberSliderMetrics.highDotSide), height: rem(TranscriberSliderMetrics.highDotSide))
                 .accessibilityHidden(true)
         }
+        // The whole slider holds the focus place, as the stepped slider does, so a value
+        // change on the track never strands the keys it took by press.
+        .transcriberPersonGivenFocus(isFocused: isFocused, clearFocus: { isFocused = false },
+                                     axFocused: { axFocused },
+                                     codeGaveFocus: $codeGaveFocus, onFocusChange: onFocusChange)
+        .focused($isFocused)
+        .onKeyPress(.leftArrow) { stepRange(-step, in: bounds, value: value, step: step) }
+        .onKeyPress(.downArrow) { stepRange(-step, in: bounds, value: value, step: step) }
+        .onKeyPress(.rightArrow) { stepRange(step, in: bounds, value: value, step: step) }
+        .onKeyPress(.upArrow) { stepRange(step, in: bounds, value: value, step: step) }
+        .onKeyPress(.home) {
+            setRangeValue(bounds.lowerBound, in: bounds, value: value, step: step)
+            return .handled
+        }
+        .onKeyPress(.end) {
+            setRangeValue(bounds.upperBound, in: bounds, value: value, step: step)
+            return .handled
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(label))
+        .accessibilityFocused($axFocused)
         .accessibilityValue(Text(rangeValueLabel(clamped)))
         .accessibilityAdjustableAction { direction in
             switch direction {

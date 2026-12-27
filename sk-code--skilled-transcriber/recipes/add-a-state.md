@@ -18,7 +18,7 @@ For a new state on a shared part, such as loading on a button.
 
 1. Open the part file. For a button, search `TranscriberControlState` in `app/native/sources/native-app/design-system/atoms/button-style.swift`. That search finds the state list.
 2. Search `TranscriberForcedInteractionState` in `app/native/sources/native-app/design-system/tokens/forced-state.swift`. The forced state helper draws states that a pointer cannot reach in a picture.
-3. Open the part page beside the Swift file. The button page stands at `app/native/sources/native-app/design-system/atoms/button.md`. Read its States part.
+3. Open the part page beside the Swift file. The button page stands at `app/design-system/components/atoms/button/README.md`. Read its States part.
 4. Search `"gallery"` in `app/design-system/components.json`. The manifest entry names the gallery picture of the part.
 5. Search the part name in `app/assets/screenshots/manifest.tsv`. Note the picture names of the part.
 

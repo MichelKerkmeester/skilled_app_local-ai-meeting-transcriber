@@ -147,7 +147,7 @@ struct ModelsJobsTests {
         var config = fixtureConfig()
         config.enableLiveStreamingPartials = false
         let snapshot = ModelsJobSnapshot.from(config: config)
-        #expect(snapshot.liveLabel == MeetingModelCopy.offTitle)
+        #expect(snapshot.liveLabel == MeetingCopy.Model.offTitle)
         let entries = [
             entry("Apple Speech", kind: .liveBackend(BackendOption.appleSpeechAnalyzer.model),
                   category: .streaming, option: .appleSpeechAnalyzer),
@@ -155,7 +155,7 @@ struct ModelsJobsTests {
         ]
         let rows = ModelsJobsLogic.rows(entries: entries, job: .liveCaptions, snapshot: snapshot,
                                         summaryOptions: [], config: fixtureConfig())
-        #expect(rows.map(\.title) == [MeetingModelCopy.offTitle, "Apple Speech", "Parakeet Live"])
+        #expect(rows.map(\.title) == [MeetingCopy.Model.offTitle, "Apple Speech", "Parakeet Live"])
         #expect(rows.first.map { ModelsJobsLogic.isInUse($0, job: .liveCaptions, snapshot: snapshot) } == true)
     }
 

@@ -8,63 +8,7 @@
 import Foundation
 import TranscriberCore
 
-// MARK: - 2. COPY
-enum MeetingModelCopy {
-    /// How a page of models asks, as every other model search does.
-    static let modelSearch = TranscriberPageSearch(placeholder: "Search models…", label: "Search models",
-                                                   emptyMessage: "No matching models")
-    static let liveTitle = "Live text"
-    static let finalTitle = "Final transcript"
-    static let liveEffect = "Changes right away, without a gap in the recording."
-    static let liveShows = "Shows while the meeting runs."
-    static let finalEffect = "Applies to the whole recording at the end."
-    static let hostedFinalEffect = "The whole recording goes to Mistral at the end."
-    static let hostedLiveEffect = "Audio goes to Mistral while the meeting runs."
-    static let liveNote = "No speaker labels"
-    static let offTitle = "Off"
-    static let offEffect = "Text appears after each part of the conversation."
-    static let sendsAudio = "Sends audio"
-    static let makeDefaultTitle = "Make this the default"
-    static let useDefaultTitle = "Use the default"
-    static let hostedStopped = "Mistral is off for this meeting. A model on this Mac continues."
-    static let hostedPassStopped = "Sending to Mistral stopped. The transcript stays as it was."
-
-    static let consentPageTitle = "Send audio to Mistral?"
-    static let consentYesTitle = "Send audio to Mistral"
-    static let consentYesDetail = "The audio leaves this Mac. You are asked once."
-    static let consentNoTitle = "Keep audio on this Mac"
-    static let consentNoDetail = "Nothing is sent and the model stays as it is."
-
-    /// The first words of the question before a second pass, which name the model it will use.
-    static func rerunIntro(_ model: MeetingFinalModel) -> String {
-        model.isHosted ? "Sends the whole recording to Mistral for \(model.label)." : "Uses \(model.label) on this Mac."
-    }
-
-    static func incompleteRecording(_ model: MeetingFinalModel) -> String {
-        "The recording is incomplete, so \(model.label) did not run. The transcript from the meeting stays."
-    }
-
-    /// What a second pass would lose when the recording is shorter than the meeting: the disk was
-    /// full, or it holds only the last session. Less than half a minute is the rounding of a file.
-    /// Older meetings count their pauses in the stored length and are complete, and nothing stored
-    /// tells the two apart, so the line leaves that open.
-    static func shortRecording(_ recorded: TimeInterval, meeting: TimeInterval) -> String? {
-        guard recorded > 0, meeting - recorded >= 30 else { return nil }
-        let lengths = [recorded, meeting].map {
-            TranscriberDateFormatting.elapsedClock(from: Date(timeIntervalSinceReferenceDate: 0),
-                                                   to: Date(timeIntervalSinceReferenceDate: $0))
-        }
-        return "The recording is \(lengths[0]) long and the meeting \(lengths[1]). Unless the difference is paused time, text from the part without a recording will be lost."
-    }
-
-    static func liveFallback(from failed: MeetingLiveModel, to fallback: MeetingLiveModel) -> String {
-        fallback == .off
-            ? "\(failed.label) stopped. The recording continues and text appears after each part."
-            : "Using \(fallback.label) instead of \(failed.label)"
-    }
-}
-
-// MARK: - 3. LANGUAGE SUPPORT
+// MARK: - 2. LANGUAGE SUPPORT
 /// Which languages a model is known to write. Nil means the catalog makes no claim, and then
 /// the list makes none either.
 enum MeetingModelLanguages {
@@ -89,10 +33,10 @@ enum MeetingModelLanguages {
     /// "English only", or the named languages the model does not write.
     static func limit(supported: Set<String>?, wanted: [String]) -> String? {
         guard let supported else { return nil }
-        if supported == english { return "English only" }
+        if supported == english { return MeetingCopy.Model.englishOnly }
         let missing = wanted.filter { !supported.contains($0) }
         guard !missing.isEmpty else { return nil }
-        return "Does not write " + missing.map(name).joined(separator: " or ")
+        return MeetingCopy.Model.doesNotWrite(missing.map(name).joined(separator: " or "))
     }
 
     static func name(_ code: String) -> String {
@@ -100,7 +44,7 @@ enum MeetingModelLanguages {
     }
 }
 
-// MARK: - 4. OPTION
+// MARK: - 3. OPTION
 /// One model in a list, with why it cannot run yet and what it cannot do.
 struct MeetingModelOption<Model: Equatable>: Equatable {
     let model: Model
@@ -114,12 +58,12 @@ struct MeetingModelOption<Model: Equatable>: Equatable {
     var downloadShare: Double? = nil
 
     var subtitle: String? {
-        if let downloadShare { return "Downloading \(Int(downloadShare * 100))%" }
+        if let downloadShare { return MeetingCopy.Model.downloading(Int(downloadShare * 100)) }
         let state: String? = switch availability {
         case .notDownloaded:
             [availability.reason, size.map(ModelsDownloadLogic.sizeText)].compactMap { $0 }.joined(separator: ", ")
         // A model row already leads with the company, so the line does not name it again.
-        case .notConnected: "Not connected"
+        case .notConnected: MeetingCopy.Model.notConnected
         default: availability.reason
         }
         let parts = [state, limit].compactMap { $0 }
@@ -130,14 +74,14 @@ struct MeetingModelOption<Model: Equatable>: Equatable {
     var fixTitle: String? {
         guard downloadShare == nil else { return nil }
         switch availability {
-        case .notDownloaded: return "Download"
-        case .notConnected: return "Connect"
+        case .notDownloaded: return MeetingCopy.Model.downloadAction
+        case .notConnected: return MeetingCopy.Model.connectAction
         case .ready, .blocked: return nil
         }
     }
 }
 
-// MARK: - 5. MENU
+// MARK: - 4. MENU
 /// Everything a model choice shows and does, as plain values, so each surface hands over its
 /// own picks and gets the same list.
 @MainActor
@@ -150,10 +94,10 @@ struct MeetingModelMenu {
 
         var title: String {
             switch self {
-            case .activeMeeting: return "This meeting"
-            case .upcomingEvent: return "This event"
-            case .nextMeeting: return "Only the next meeting you start"
-            case .standard: return "Default for new meetings"
+            case .activeMeeting: return MeetingCopy.Model.scopeActiveMeeting
+            case .upcomingEvent: return MeetingCopy.Model.scopeUpcomingEvent
+            case .nextMeeting: return MeetingCopy.Model.scopeNextMeeting
+            case .standard: return MeetingCopy.Model.scopeStandard
             }
         }
 
@@ -192,13 +136,13 @@ struct MeetingModelMenu {
     var sections: [TranscriberActionSection] {
         var sections = [TranscriberActionSection(id: "\(prefix)-models", title: scope.title, actions: [
             // The finished text is what stays, so the list opens on it.
-            TranscriberAction(id: "\(prefix)-final", title: MeetingModelCopy.finalTitle, symbol: "doc.text",
+            TranscriberAction(id: "\(prefix)-final", title: MeetingCopy.Model.finalTitle, symbol: "doc.text",
                               children: finalSections(prefix: "\(prefix)-final", onPick: onFinal),
                               filtersPage: false,
                               subtitle: ModelMaker.line(final.maker, final.isHosted
-                                  ? MeetingModelCopy.hostedFinalEffect : MeetingModelCopy.finalEffect),
+                                  ? MeetingCopy.Model.hostedFinalEffect : MeetingCopy.Model.finalEffect),
                               valueText: final.label),
-            TranscriberAction(id: "\(prefix)-live", title: MeetingModelCopy.liveTitle, symbol: "captions.bubble",
+            TranscriberAction(id: "\(prefix)-live", title: MeetingCopy.Model.liveTitle, symbol: "captions.bubble",
                               children: liveSections, filtersPage: false,
                               subtitle: ModelMaker.line(live.maker, liveEffect),
                               valueText: live.label),
@@ -206,16 +150,16 @@ struct MeetingModelMenu {
         guard scope != .standard else { return sections }
         var actions: [TranscriberAction] = []
         if final != defaultFinal || live != defaultLive {
-            actions.append(TranscriberAction(id: "\(prefix)-make-default", title: MeetingModelCopy.makeDefaultTitle,
+            actions.append(TranscriberAction(id: "\(prefix)-make-default", title: MeetingCopy.Model.makeDefaultTitle,
                                              symbol: "checkmark.circle",
-                                             subtitle: "New meetings start with these two models.", perform: onMakeDefault))
+                                             subtitle: MeetingCopy.Model.makeDefaultSubtitle, perform: onMakeDefault))
         }
         if hasOwnChoice, scope != .activeMeeting {
             // Off is a plain word inside the sentence. A model name keeps its capitals.
-            let live = defaultLive.label == MeetingModelCopy.offTitle ? defaultLive.label.lowercased() : defaultLive.label
-            actions.append(TranscriberAction(id: "\(prefix)-use-default", title: MeetingModelCopy.useDefaultTitle,
+            let live = defaultLive.label == MeetingCopy.Model.offTitle ? defaultLive.label.lowercased() : defaultLive.label
+            actions.append(TranscriberAction(id: "\(prefix)-use-default", title: MeetingCopy.Model.useDefaultTitle,
                                              symbol: "arrow.uturn.backward",
-                                             subtitle: "\(defaultFinal.label), live text \(live)",
+                                             subtitle: MeetingCopy.Model.useDefaultSubtitle(final: defaultFinal.label, live: live),
                                              perform: onUseDefault))
         }
         if !actions.isEmpty { sections.append(TranscriberActionSection(id: "\(prefix)-default", actions: actions)) }
@@ -223,13 +167,13 @@ struct MeetingModelMenu {
     }
 
     private var liveEffect: String {
-        if live.isHosted { return MeetingModelCopy.hostedLiveEffect }
-        if scope == .activeMeeting { return MeetingModelCopy.liveEffect }
-        return live == .off ? MeetingModelCopy.offEffect : MeetingModelCopy.liveShows
+        if live.isHosted { return MeetingCopy.Model.hostedLiveEffect }
+        if scope == .activeMeeting { return MeetingCopy.Model.liveEffect }
+        return live == .off ? MeetingCopy.Model.offEffect : MeetingCopy.Model.liveShows
     }
 
     var liveSections: [TranscriberActionSection] {
-        [TranscriberActionSection(id: "\(prefix)-live-models", title: MeetingModelCopy.liveTitle, actions: liveOptions.map { option in
+        [TranscriberActionSection(id: "\(prefix)-live-models", title: MeetingCopy.Model.liveTitle, actions: liveOptions.map { option in
             row(option, prefix: "\(prefix)-live", maker: option.model.maker,
                 isChosen: option.model == live, onPick: { onLive(option.model) }) {
                 guard case .backend(let backend) = option.model else { return }
@@ -238,7 +182,7 @@ struct MeetingModelMenu {
                 default: onDownloadLive()
                 }
             }
-        }, note: MeetingModelCopy.liveNote, kind: .radio, pageSearch: MeetingModelCopy.modelSearch)]
+        }, note: MeetingCopy.Model.liveNote, kind: .radio, pageSearch: MeetingCopy.Model.modelSearch)]
     }
 
     /// The final models, ready ones first. Re-transcribe shows the same list on its own.
@@ -261,11 +205,11 @@ struct MeetingModelMenu {
                 return action
             }
         }
-        var sections = [TranscriberActionSection(id: "\(prefix)-ready", title: MeetingModelCopy.finalTitle,
+        var sections = [TranscriberActionSection(id: "\(prefix)-ready", title: MeetingCopy.Model.finalTitle,
                                                  actions: rows(ready), kind: .radio,
-                                                 pageSearch: MeetingModelCopy.modelSearch)]
+                                                 pageSearch: MeetingCopy.Model.modelSearch)]
         if !others.isEmpty {
-            sections.append(TranscriberActionSection(id: "\(prefix)-more", title: "Not downloaded", actions: rows(others)))
+            sections.append(TranscriberActionSection(id: "\(prefix)-more", title: MeetingCopy.Model.notDownloadedSection, actions: rows(others)))
         }
         return sections
     }
@@ -281,7 +225,7 @@ struct MeetingModelMenu {
         // The step the whole row runs wears the outlined button, not a bare word.
         action.valueIsStep = option.fixTitle != nil
         if option.isHosted {
-            action.badges = [TranscriberActionBadge(text: MeetingModelCopy.sendsAudio, symbol: "arrow.up.right")]
+            action.badges = [TranscriberActionBadge(text: MeetingCopy.Model.sendsAudio, symbol: "arrow.up.right")]
         }
         switch option.availability {
         case .ready:
@@ -303,16 +247,16 @@ struct MeetingModelMenu {
     }
 
     static func consentSections(prefix: String, onYes: @escaping () -> Void) -> [TranscriberActionSection] {
-        [TranscriberActionSection(id: "\(prefix)-consent", title: MeetingModelCopy.consentPageTitle, actions: [
-            TranscriberAction(id: "\(prefix)-consent-yes", title: MeetingModelCopy.consentYesTitle, symbol: "cloud",
-                              subtitle: MeetingModelCopy.consentYesDetail, perform: onYes),
-            TranscriberAction(id: "\(prefix)-consent-no", title: MeetingModelCopy.consentNoTitle, symbol: "cpu",
-                              subtitle: MeetingModelCopy.consentNoDetail),
-        ], pageSearch: MeetingModelCopy.modelSearch)]
+        [TranscriberActionSection(id: "\(prefix)-consent", title: MeetingCopy.Model.consentPageTitle, actions: [
+            TranscriberAction(id: "\(prefix)-consent-yes", title: MeetingCopy.Model.consentYesTitle, symbol: "cloud",
+                              subtitle: MeetingCopy.Model.consentYesDetail, perform: onYes),
+            TranscriberAction(id: "\(prefix)-consent-no", title: MeetingCopy.Model.consentNoTitle, symbol: "cpu",
+                              subtitle: MeetingCopy.Model.consentNoDetail),
+        ], pageSearch: MeetingCopy.Model.modelSearch)]
     }
 }
 
-// MARK: - 6. OPTION LISTS
+// MARK: - 5. OPTION LISTS
 /// Builds the lists from what the app already knows about files and the connection. Nothing
 /// here reads the disk, so a menu opens at once.
 enum MeetingModelCatalog {
@@ -346,8 +290,8 @@ enum MeetingModelCatalog {
         languages: [String]
     ) -> [MeetingModelOption<MeetingLiveModel>] {
         let off = MeetingModelOption<MeetingLiveModel>(
-            model: .off, id: MeetingLiveModel.offID, title: MeetingModelCopy.offTitle, isHosted: false,
-            availability: .ready, limit: MeetingModelCopy.offEffect
+            model: .off, id: MeetingLiveModel.offID, title: MeetingCopy.Model.offTitle, isHosted: false,
+            availability: .ready, limit: MeetingCopy.Model.offEffect
         )
         return [off] + MeetingLiveCaptionBackend.allCases.compactMap { backend in
             let model = MeetingLiveModel.backend(backend)
@@ -356,7 +300,7 @@ enum MeetingModelCatalog {
             switch backend {
             case .mistralRealtime: availability = mistral
             case .selectedModelBuffered:
-                availability = finalModelHasPreview ? .ready : .blocked("The final model on this Mac has no preview")
+                availability = finalModelHasPreview ? .ready : .blocked(MeetingCopy.Model.noPreviewBlocked)
             // The system owns this one, so a Mac without it has nothing to download.
             case .appleSpeech:
                 guard availableIDs.contains(backend.rawValue) else { return nil }

@@ -265,6 +265,9 @@ def build_tree(root: Path, with_tokens: bool = True) -> None:
     if with_tokens:
         (docs / "tokens/tokens.json").write_text(json.dumps(TOKENS, indent=1))
     (docs / "README.md").write_text(list_with_wrong_block("manifest-list"))
+    for helper in ("tokens/token-catalog", "atoms/other-metrics", "atoms/caller"):
+        (docs / "components" / helper).mkdir(parents=True)
+        (docs / "components" / helper / "README.md").write_text("helper")
     pictures = root / "app/assets/screenshots/components/dark"
     pictures.mkdir(parents=True)
     for part in COMPONENTS["components"]:

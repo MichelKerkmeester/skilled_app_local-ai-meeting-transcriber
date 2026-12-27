@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/panel-button.md -->
 # Panel button
 
 The trigger that opens a Menu panel from a chip, a filter or a bar action.
@@ -10,7 +9,7 @@ The trigger that opens a Menu panel from a chip, a filter or a bar action.
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `TranscriberPanelButton` |
-| Code | [`item-context-menu.swift`](item-context-menu.swift) |
+| Code | [`item-context-menu.swift`](../../../../native/sources/native-app/design-system/organisms/item-context-menu.swift) |
 | Follows | Untitled UI Dropdowns and React Aria MenuTrigger |
 
 ## When to use it

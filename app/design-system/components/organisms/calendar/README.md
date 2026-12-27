@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/calendar.md -->
 # Calendar
 
 The month calendar panel of a date field and the month picker under a date title.
@@ -10,7 +9,7 @@ The month calendar panel of a date field and the month picker under a date title
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberCalendarPanelView` |
-| Code | [`date-field.swift`](date-field.swift) |
+| Code | [`date-field.swift`](../../../../native/sources/native-app/design-system/organisms/date-field.swift) |
 | Follows | Untitled UI Calendar and React Aria Calendar |
 
 ## When to use it

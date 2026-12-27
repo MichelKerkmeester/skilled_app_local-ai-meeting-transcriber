@@ -7,8 +7,8 @@ Templates manages summary templates and edits their instructions and output layo
 | Fact | Value |
 |---|---|
 | Opens from | Sidebar, Command-2 |
-| Main code | [`meeting-templates-view.swift`](./code/meeting-templates-view.swift) |
-| Words | [`meeting-templates-view.swift`](./code/meeting-templates-view.swift) |
+| Main code | [`meeting-templates-view.swift`](../../../native/sources/native-app/meeting-templates-view.swift) |
+| Words | [`templates-copy.swift`](../../../native/sources/native-app/templates-copy.swift) |
 
 ## What you can do
 

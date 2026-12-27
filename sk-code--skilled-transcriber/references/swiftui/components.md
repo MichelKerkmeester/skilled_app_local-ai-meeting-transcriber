@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber Components
 
-Open this when building or changing a view, row, menu or shared component. Start from the recipe that matches the change in `sk-code--skilled-transcriber/recipes/` and the part page beside its Swift file. Read `app/design-system/DESIGN.md` when you pick a token. The visual reference stays in `app/design-system/README.md`.
+Open this when building or changing a view, row, menu or shared component. Start from the recipe that matches the change in `sk-code--skilled-transcriber/recipes/` and the part page beside its Swift file. Read `app/design-system/DESIGN.md` when you pick a token. The visual reference stays in `app/design-system/README.md` and its guides under `app/design-system/guides/`.
 
 ---
 
@@ -31,7 +31,7 @@ Summarise the app component tiers and the native UI rules: the shared rows and c
 
 ### Source
 
-Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a pointer, `app/design-system/README.md` component sections, `specs/system/010-app-fork-improvements/061-component-library/spec.md` and `app/design-system/styles/mapping.md` section 8.
+Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a pointer, `app/design-system/components/` folder READMEs and the guides under `app/design-system/guides/`, `specs/system/010-app-fork-improvements/061-component-library/spec.md` and `app/design-system/styles/mapping.md` section 8.
 
 ---
 
@@ -39,7 +39,7 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 
 - The component library files shared components as atoms, molecules and organisms under `app/native/sources/native-app/design-system/`, with shared non-component helpers outside those folders. The manifest in `app/design-system/components.json` classifies each component as tier 1 or tier 2. Tier 1 is a single configurable component whose enums are its variants. Tier 2 is a collection or overlay: a tested behaviour model plus a data-driven Root with named slots. The theme's own three tiers are separate: `TranscriberPalette` primitives, `TranscriberTheme` roles and each component's `Tokens` or `Metrics` enum. Reuse `TranscriberPaneHeader`, `TranscriberPathBar`, `TranscriberActionBar`, `TranscriberListSectionHeader`, `TranscriberBadge`, `TranscriberEmptyState`, `TranscriberCallout`, `TranscriberTagGroup`, `TranscriberSidePanel`, `TranscriberPageBar`, `TranscriberDetailPane` with `TranscriberDetailSection`, `TranscriberSwitchStyle` and the shared inline-table components before adding a new view. The list names examples, not every shared type the app already uses. The manifest in `app/design-system/components.json` is the canonical set to check first.
 - Read the component page beside its Swift file before using it. The manifest in `app/design-system/components.json` names the page field for each component. The folder README of its tier lists it. The page describes anatomy, variants, sizes, states and usage rules, with its generated properties, tokens and where it is used.
-- `app/design-system/components/` shows every part in one folder with its README, Swift code and picture, and `app/design-system/pages/` does the same for every app page. Code and pictures there are relative links, so edit the source and never replace a link by a copy. A Markdown file that exists only there is a real file, such as the README of a page. The two commands below also repair and check these links.
+- `app/design-system/components/` holds one folder per part with its README, its picture and its Swift code, and `app/design-system/pages/` does the same for every app page. The README and the picture are the real files there. The page beside the Swift file and the picture in `app/assets/screenshots/` are links to them. The Swift code is the other way round and stays in `app/native/`. GitHub shows no picture through a link, so a README names the real file. The two commands below file new pictures, repair links and check both.
 - Every README of the design system follows `sk-code--skilled-transcriber/assets/templates/design-system-readme-template.md`. Run `python3 app/design-system/scripts/check-readme-shape.py` after a change of its words, and keep the printed `issues 0` for the files you touched.
 - A changed part changes its page in the same commit, with a changelog entry. The generated blocks between the component-pages markers are never edited by hand. Run `python3 app/design-system/scripts/component-pages.py --apply` from the repository root, then the same command with `--check`, and keep the printed `issues 0`.
 - Each component keeps its local sizes in a `Tokens` or `Metrics` enum. A screen reads `TranscriberTheme` roles and component enums, never raw values.
@@ -88,6 +88,7 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 - `TranscriberPanelWidthDivider` is the one vertical edge that pulls freely between named limits. It reads its pointer in global space, previews through `onPreview` and commits on release. A shared width behind several growing columns names their count in `growingCount`.
 - `TranscriberPanelWidthStore` keeps the chosen widths in unzoomed points. It reads each number once and moves every reader at a write, so a drag step writes nothing.
 - A page with a key monitor leaves the side arrows to a focused edge through `onFocusChange`. The resize pointer comes from `DragHandCursorOwner`, never from a view beside a hand handle.
+- A focusable part that answers arrow keys, Delete or Return uses `transcriberPersonGivenFocus`, so it takes the keyboard only by Tab, by press or by assistive focus. Code that moves the focus on purpose sets `codeGaveFocus` first.
 - The edge of the meeting rail stands over the page and the rail does not, so menus of the note still draw over the rail. `MeetingPageLayout.railRoom` caps a pulled rail, so the note keeps its least width beside it and beside an open chat.
 - `TimelineStripLogic` holds the pure hour axis, lanes, bars and overflow and knows nothing of the Today band. `TodayTimelineLayout` adapts the day to it.
 - A hidden meeting carries no second list of actions. `TodayOverflowLogic` builds the "+N" panel from the card menus of the host.

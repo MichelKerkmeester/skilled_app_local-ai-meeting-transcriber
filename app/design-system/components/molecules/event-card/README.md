@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/event-card.md -->
 # Event card
 
 One meeting or event on a timeline, with its length bar and one trailing action.
@@ -10,7 +9,7 @@ One meeting or event on a timeline, with its length bar and one trailing action.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberEventCard` |
-| Code | [`event-card.swift`](event-card.swift) |
+| Code | [`event-card.swift`](../../../../native/sources/native-app/design-system/molecules/event-card.swift) |
 | Follows | Own design |
 
 ## When to use it

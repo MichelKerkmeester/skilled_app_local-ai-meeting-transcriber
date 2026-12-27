@@ -1,34 +1,64 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/tokens/README.md -->
-# Tokens
+# Forced interaction state
 
-Token values only. No drawn part lives in this folder, and no file here gets a page of its own: a token file is a list of values, and the catalog below is the one list of them in words. No value is written by hand a second time in this README.
+The fixed interaction state that pictures and the debug screen request.
 
-## The three tiers
+| Fact | Value |
+|---|---|
+| Layer | Tokens |
+| Swift type | `TranscriberForcedInteractionState` |
+| Code | [`forced-state.swift`](../../../../native/sources/native-app/design-system/tokens/forced-state.swift) |
 
-1. **Primitives.** `palette.swift` holds the raw values: the hex steps every colour role resolves to, written once.
-2. **Roles.** `theme.swift` names what each primitive is for. A screen or a part reads these semantic roles, never a raw value.
-3. **Metrics.** Each part keeps its local sizes in its own Metrics values beside its page, and the shared metric files below hold the sizes whole areas share, such as the meeting page and the notes editor.
+## When to use it
 
-`token-catalog.swift` is the one list beside the tiers: every named token with its family, its value and the part of the interface it is for. The generated blocks on the component pages read their token values and meanings from it and from its export for design tools at [`tokens.json`](../../../tokens/tokens.json). The canonical style reference is [`DESIGN.md`](../../../DESIGN.md).
+- The render galleries and the debug Components screen set a fixed state that cannot hover or press a view.
+- A component style reads the interaction record instead of private hover and press state.
+- A real screen never sets a state. It passes a picture state that the design system alone reads.
 
-## Files without a page
+## What it holds
 
-Each file below is covered by the tiers and the catalog above. That is the reason it has no page beside it.
+### Fixed states
 
-- `chat-theme.swift`: the chat and Markdown panel theme values.
-- `control-size.swift`: the compact, regular and large control heights.
-- `elevation.swift`: the panel and menu elevation steps.
-- `fluid.swift`: lengths that follow the window width in steps.
-- `focus-modality.swift`: whether the pointer or the keyboard last moved focus, and the logic that tracks it.
-- `forced-state.swift`: the forced interaction state for pictures and checks, and the interaction record the parts read.
-- `layer.swift`: drawing layers and window levels for floating surfaces.
-- `meeting-page-metrics.swift`: the meeting page sizes and column widths.
-- `motion.swift`: the shared animation durations and curves.
-- `notes-editor-metrics.swift`: the notes editor sizes.
-- `page-grid.swift`: the page grid lengths every page lays out with.
-- `palette.swift`: the raw primitive values of the first tier.
-- `size-ladder.swift`: the row height and avatar size ladders.
-- `status-tone.swift`: the status tones the badge and notice parts take.
-- `step.swift`: the step values and the export page metrics.
-- `theme.swift`: the semantic roles of the second tier, with the metrics and text styles they carry.
-- `token-catalog.swift`: the one list of named tokens, with family, value and meaning for each.
+| Name | Use it for |
+|---|---|
+| `rest` | The control at rest. |
+| `hover` | The control under the pointer. |
+| `pressed` | The control pressed. |
+| `focused` | The control with keyboard focus. |
+| `disabled` | The control disabled. |
+| `selected` | The control selected. |
+
+- `nil` follows the pointer and the keyboard.
+
+### The interaction record
+
+| Name | Use it for |
+|---|---|
+| `isHovered` | The pointer is over the control. |
+| `isPressed` | The pointer pressed the control. |
+| `isFocused` | Focus that shows after the focus rule. |
+| `isEnabled` | The control is enabled. |
+| `forced` | The state a picture asks for or nil. |
+| `looksEnabled` | False when disabled or drawn disabled. |
+| `showsHover` | Whether the control draws its hover. |
+| `showsPressed` | Whether the control draws its press. |
+| `showsFocus` | Whether the control draws its focus. |
+| `state` | The one button face state: hover, focus and forced selection share a face. |
+| `overlayOpacity` | The strength of the neutral wash over a fill that keeps its colour. |
+
+### Increase Contrast
+
+| Name | Use it for |
+|---|---|
+| `TranscriberContrastSetting` | The macOS Increase Contrast setting the theme reads. It follows the system unless a render host forces it. |
+
+## Rules
+
+- A forced state only replaces an input. It never adds a look the app itself does not show.
+- `transcriberCoveredByPanel` keeps the page out of the keyboard while a modal panel covers it. The scrim alone dims it while controls keep their look.
+- `transcriberLooksEnabled` dims the same words and key caps a real disabled control dims.
+
+## Change it safely
+
+1. Change the state list or interaction rules in `forced-state.swift`.
+2. Run `bash scripts/app.sh look <part>` on a part with forced states and read the sheet.
+3. Run `bash scripts/app.sh check-design`.

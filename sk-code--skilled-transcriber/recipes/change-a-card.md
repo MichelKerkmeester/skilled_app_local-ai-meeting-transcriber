@@ -17,7 +17,7 @@ For the layout of one card or part on one page. A designer does not do this alon
 ## Find
 
 1. Search `TranscriberCard` in `app/native/sources/native-app/design-system/organisms/card.swift`. A card takes values and small closures. It names no controller.
-2. Open its page beside the Swift file at `app/native/sources/native-app/design-system/organisms/card.md`. Read the Anatomy and States parts.
+2. Open its page beside the Swift file at `app/design-system/components/organisms/card/README.md`. Read the Anatomy and States parts.
 3. Search `TranscriberPageBar` in `app/native/sources/native-app`. The page bar stands once on a page, under the window title.
 4. Search `struct TodayCard` in `app/native/sources/native-app/meetings-today-overview.swift` for a page card that stands in its page file.
 5. Search `TranscriberDetailPane` in `app/native/sources/native-app` when the card stands beside a list.

@@ -67,7 +67,7 @@ enum SettingsCopy {
 
         static func useDetail(_ status: MistralUseStatus) -> String {
             // Off is a plain word inside the sentence. A model name keeps its capitals.
-            let current = status.current == MeetingModelCopy.offTitle ? status.current.lowercased() : status.current
+            let current = status.current == MeetingCopy.Model.offTitle ? status.current.lowercased() : status.current
             return status.isOn ? "Now \(current). \(sendsAudio)."
                 : "Now \(current). Switch on for \(useModel(status.use))."
         }

@@ -48,7 +48,7 @@ A hosted live model that drops out hands live text to a local one through `Meeti
 | `native/sources/native-app/models.swift` | Shared | line 1087: selectedModelBuffered declares the backend with the raw value selected_model_buffered, line 1097: its label is "Preview of the final model" |
 | `native/sources/native-app/models.swift` | Shared | line 371: supportsBufferedLiveTranscription names the Parakeet, Whisper and Bodhan families that can preview |
 | `native/sources/native-app/models.swift` | Shared | line 1087: selectedModelBuffered returns a nil maker, because the preview is a way to show text and not a model |
-| `native/sources/native-app/meeting-model-menu.swift` | Shared | line 359: finalModelHasPreview blocks the row with "The final model on this Mac has no preview" |
+| `native/sources/native-app/meeting-model-menu.swift` | Shared | line 303: finalModelHasPreview blocks the row with the no-preview reason from MeetingCopy.Model |
 | `native/sources/native-app/meeting-model-surfaces.swift` | Shared | line 101: finalModelHasPreview asks for buffered support and a downloaded final model |
 | `native/sources/native-app/meeting-streaming-partial-session.swift` | Shared | line 80: selectedModelBuffered builds the buffered engines from the final model's session factory |
 | `native/sources/native-app/meeting-model-choice.swift` | Shared | line 406: selectedModelBuffered takes over live text when a hosted model drops out and the final model supports the preview |

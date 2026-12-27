@@ -756,9 +756,10 @@ struct MeetingAudioCleanupTests {
         #expect(!confirmPart.contains(".keyboardShortcut(.defaultAction)"))
         #expect(source.contains(".toggleStyle(ZoomedCheckboxStyle(showsLabel: true))"))
         #expect(!source.contains(".toggleStyle(.checkbox)"))
-        #expect(source.contains("are deleted at once"))
-        #expect(source.contains("when it reaches"))
-        #expect(!source.contains("This turns on deleting"))
+        let copy = try cleanupSource("meeting-copy.swift")
+        #expect(copy.contains("are deleted at once"))
+        #expect(copy.contains("when it reaches"))
+        #expect(!copy.contains("This turns on deleting"))
         #expect(source.contains("MeetingAudioCleanupDialogMetrics.footerHeight"))
     }
 
@@ -955,7 +956,9 @@ struct MeetingAudioCleanupTests {
         let controller = try cleanupSource("controller.swift")
         #expect(controller.contains("func setMeetingKeepAudio(id: Int64, keep: Bool) -> Bool"))
         let detail = try cleanupSource("meeting-detail-view.swift")
-        #expect(detail.contains("The keep choice could not be saved. Try again."))
+        #expect(detail.contains("MeetingCopy.Detail.keepChoiceCouldNotBeSaved"))
+        let copy = try cleanupSource("meeting-copy.swift")
+        #expect(copy.contains("The keep choice could not be saved. Try again."))
     }
 
     @Test("An unreadable library counts as unreadable, never as nothing to delete")
@@ -982,7 +985,8 @@ struct MeetingAudioCleanupTests {
         #expect(controller.contains("guard let countedPaths else { return }"))
         let dialog = try cleanupSource("meeting-audio-cleanup-dialog.swift")
         #expect(dialog.contains("couldNotReadLibrary"))
-        #expect(dialog.contains("could not be read, so no recordings are counted"))
+        let copy = try cleanupSource("meeting-copy.swift")
+        #expect(copy.contains("could not be read, so no recordings are counted"))
         let footer = dialog.components(separatedBy: "private var footer").last ?? ""
         #expect(footer.contains("if preview.couldNotReadLibrary"))
     }

@@ -80,6 +80,7 @@ On 2026-12-27 the operator wrote:
 - "So that root readme can have more md's in its subfolders that source in app doesnt have"
 - "Also the readme's should be better written, create and markdown template in our sk code, for components, atom, molecule descriptions and write it more like sk create changelog's asset or reference template. Currently its a shit ton of text and long paragraphs but it should be better structured in sections, subsections, shorter paragraphs, bulleted lists, etc to make more easily scannable and readable"
 - "When specced / plannen run the phase implementation with deepseek 1214 flash 'high'"
+- Later that morning: "Btw a lot of screenshots etc are broken when viewing from github remote in design systems folder in app root. Maybe we should have original screenshots live there and not be symlinked from sources." and "Maybe only code should be symlinked to app/design system. And the readme's screenshots etc get symlinked from app/ design system to related source locations"
 
 ### Problem Statement
 
@@ -133,13 +134,13 @@ links 412 issues 0
 ```text
 app/design-system/
   README.md                       short front page
-  components/<layer>/README.md    link to the layer README
-  components/<layer>/<part>/      README.md written from the page, <code>.swift and <picture>.png as links
-  components/tokens/<file>/       README.md of its own, code as link, picture as link
+  components/<layer>/README.md    the layer README, linked from beside the code
+  components/<layer>/<part>/      README.md and <picture>.png as real files, <code>.swift as a link
+  components/tokens/<file>/       README.md and picture as real files, code as a link
   pages/pages.json                the files of each page as patterns
   pages/<page>/README.md          a document of its own, with more documents beside it
   pages/<page>/code/              links
-  pages/<page>/screenshots/       links
+  pages/<page>/screenshots/       real files, linked from the picture library
   guides/<topic>.md               rules for the whole system
 ```
 
@@ -184,9 +185,10 @@ A real Markdown file may stand anywhere in these folders. The scripts never chan
 ### Decisions of the planner
 
 - The four layers stand under `components/`, since that is the folder the operator missed.
-- The page beside the Swift file stays the one text of a part. The folder links to it, so two copies cannot drift.
+- The README and the picture of a part stand in its folder as real files. The page beside the Swift file and the picture library link to them, so each stands once.
 - A token file has no page beside its code, so its README stands only in the folder.
-- The README of a part folder is a real file that the link script writes from the page beside the Swift file, so its picture and links work from the folder. The operator chose "README as real file (Recommended)" on 2026-12-27, after 887 of 1,007 links proved dead through the linked README. Code and pictures stay links, and a hand edit or an old copy fails the check.
+- GitHub shows no picture that is reached through a link: 144 pictures and 238 links of these READMEs did not open there. So the operator turned the direction round on 2026-12-27, and only code is a link here. It replaces the answer "README as real file (Recommended)" of the same morning, where a script wrote a copy.
+- A README names the real file in each link and picture. The check fails when one leads through a link.
 
 ### Files to Change
 
@@ -230,11 +232,11 @@ REQ ids run in one sequence across the P0 and P1 tables.
 
 | ID | Requirement | Check that can be run |
 |---|---|---|
-| REQ-001 | `app/design-system/components/` holds `atoms/`, `molecules/`, `organisms/` and `tokens/` with one folder per part, token file and helper. Each folder shows its README, its Swift code and its picture. Code and pictures are relative links, the README is written from the page beside the Swift file, and no Swift source moves. | `python3 app/design-system/scripts/component-links.py` prints `issues 0`, and `git log --diff-filter=RD --name-only` over the phase names no Swift file |
+| REQ-001 | `app/design-system/components/` holds `atoms/`, `molecules/`, `organisms/` and `tokens/` with one folder per part, token file and helper. Each folder shows its README, its Swift code and its picture. README and picture are real files, the code is a relative link, the source places link back, and no Swift source moves. | `python3 app/design-system/scripts/component-links.py` prints `issues 0`, and `git log --diff-filter=RD --name-only` over the phase names no Swift file |
 | REQ-002 | The code skill holds one README template with five forms (part, token or helper, app page, layer and guide), the section guide, the writing limits, what to keep and leave out, and the check. The Badge page is the filled model. | `python3 app/design-system/scripts/test_check_readme_shape.py` prints `OK`, and `python3 app/design-system/scripts/check-readme-shape.py app/native/sources/native-app/design-system/atoms/badge.md` prints `issues 0` |
 | REQ-003 | Each of the 120 part pages follows the part form. Every rule, size, token role, key and spoken word of the old page that the code still has stands in the new one. A dropped fact is listed with its reason: wrong today, shown by a generated table on the same page, or history. | `python3 app/design-system/scripts/check-readme-shape.py` prints `issues 0`, and each lane report holds the fact list of its pages with a place or a reason for every row |
 | REQ-004 | Each token file and each helper without a page has its own README in the links folder, in the token form. A token file whose values can be seen has a picture. No README copies a token value. | `python3 app/design-system/scripts/check-readme-shape.py` prints `issues 0`, no README under `app/design-system/components/tokens/` is a link, and a search for a hex value in them prints no match |
-| REQ-005 | `app/design-system/pages/` holds one folder for each of the 19 app pages of this spec, with a README of its own, its Swift files under `code/` and its pictures under `screenshots/`. `pages.json` names the files as patterns. | `python3 app/design-system/scripts/component-links.py` prints `issues 0`, and `ls app/design-system/pages` prints the 19 folders and `pages.json` |
+| REQ-005 | `app/design-system/pages/` holds one folder for each of the 19 app pages of this spec, with a README of its own, its Swift files under `code/` as links and its pictures under `screenshots/` as real files. A picture of two pages stands once. `pages.json` names the files as patterns. | `python3 app/design-system/scripts/component-links.py` prints `issues 0`, and `ls app/design-system/pages` prints the 19 folders and `pages.json` |
 | REQ-006 | `app/design-system/README.md` becomes one short front page that links the layers, the pages, the guides, `DESIGN.md` and `START.md`. Its rules move to `app/design-system/guides/` and to the page folders by the list of this spec, and no rule that holds today is lost. | `wc -w app/design-system/README.md` prints less than 900 without its generated list, `python3 app/design-system/scripts/check-readme-shape.py` prints `issues 0`, and the lane reports hold one row per old section |
 | REQ-007 | The check is part of the build: a Swift suite runs `check-readme-shape.py` and `component-links.py` on the tree and fails with their lines. The catalog suite asks for the new sections and no longer for the old bold labels. | `--filter ComponentPages` and `--filter DesignSystemCatalogTests` print `issues 0`, and one planted long paragraph and one broken link each turn the suite red by name |
 
@@ -272,7 +274,8 @@ REQ ids run in one sequence across the P0 and P1 tables.
 | Risk | A writer invents a value or a behaviour | High | Every size, role and key is read in the Swift file. The reviewer checks two documents of each lane |
 | Risk | A running lane edits a page this phase rewrites | Medium | The new page wins, and the changed fact is carried over by hand at the join. The join helper keeps both sides of a Markdown file, so its result is compared |
 | Risk | Links break when pictures get new names | Medium | `pages.json` holds patterns, and the check names a pattern that finds nothing |
-| Risk | A link inside a linked README does not open in an editor that reads the path of the link | Low | The README of a folder is written with links that start there, and the check counts dead ones |
+| Risk | The page beside a Swift file is a link, so an editor that opens it there reads its links from the wrong folder | Low | The folder in the design system is the place to read, and the front page and the template say so |
+| Risk | A picture run replaces a link in the library by a file | Low | The check names it, and `--apply` files the newer picture |
 | Dependency | The code lanes of 032 and 034 | Medium | They change Swift files, so the generated blocks are written again after each join |
 <!-- /ANCHOR:risks -->
 
@@ -301,8 +304,8 @@ REQ ids run in one sequence across the P0 and P1 tables.
 
 - Two parts share one Swift file: each folder links the same file.
 - A part without an axis has no Variants section. A part that never changes says so in one bullet.
-- A real README stands where a link was wanted: it wins, and `--apply` leaves it alone.
-- A page picture is renamed or removed: `--apply` removes the old link, and a pattern without a file is a fault.
+- Two different READMEs of one part stand after a merge: both are named and none is overwritten.
+- A page picture is renamed or removed: `--apply` puts the picture back in the library, and a pattern without a file is a fault.
 <!-- /ANCHOR:edge-cases -->
 
 ---

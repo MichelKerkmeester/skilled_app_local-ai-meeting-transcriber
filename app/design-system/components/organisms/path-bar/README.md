@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/path-bar.md -->
 # Path bar
 
 The one header row of a browsing page: back and forward, the full path, a quiet figure and page controls.
@@ -10,7 +9,7 @@ The one header row of a browsing page: back and forward, the full path, a quiet 
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `TranscriberPathBar` |
-| Code | [`path-bar.swift`](path-bar.swift) |
+| Code | [`path-bar.swift`](../../../../native/sources/native-app/design-system/organisms/path-bar.swift) |
 | Follows | Untitled UI breadcrumbs and React Aria Breadcrumbs, with the folder list in a Menu panel |
 
 ## When to use it

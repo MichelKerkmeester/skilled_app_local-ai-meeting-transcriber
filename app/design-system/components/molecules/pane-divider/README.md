@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/pane-divider.md -->
 # Pane divider
 
 The lower edge of a pane and the vertical edge between two panels, each pulled to named stops or limits.
@@ -10,7 +9,7 @@ The lower edge of a pane and the vertical edge between two panels, each pulled t
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberPaneDivider` |
-| Code | [`pane-divider.swift`](pane-divider.swift) |
+| Code | [`pane-divider.swift`](../../../../native/sources/native-app/design-system/molecules/pane-divider.swift) |
 | Follows | Own design |
 
 ## When to use it
@@ -104,6 +103,7 @@ The lower edge of a pane and the vertical edge between two panels, each pulled t
 - The tooltip names the double click return: the first stop horizontally and the standard width vertically.
 - An edge that leaves the page while focused reports the focus loss through `onFocusChange`.
 - The resize pointer comes from the one cursor owner the hand pointers use.
+- It takes the keyboard only from a person, by Tab or by pressing the edge. A window that opens or a view that leaves never gives it the keyboard.
 
 ### VoiceOver
 

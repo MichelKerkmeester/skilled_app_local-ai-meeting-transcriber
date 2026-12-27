@@ -2,13 +2,13 @@
 
 Folders shows folders and meetings in one tree and files them by drag.
 
-![Folders](../../../assets/screenshots/components/dark/folder-tree-row.png)
+![Folders](../../components/organisms/folder-tree-row/folder-tree-row.png)
 
 | Fact | Value |
 |---|---|
 | Opens from | Sidebar folder row, All folders in Meetings |
-| Main code | [`folders-page.swift`](./code/folders-page.swift) |
-| Words | [`folders-page.swift`](./code/folders-page.swift) |
+| Main code | [`folders-page.swift`](../../../native/sources/native-app/folders-page.swift) |
+| Words | [`folders-copy.swift`](../../../native/sources/native-app/folders-copy.swift) |
 
 ## What you can do
 

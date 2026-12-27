@@ -62,7 +62,7 @@ struct MeetingModelChoiceTests {
             #expect(both.contains(name))
         }
         #expect(!both.contains("Transcribe") && !both.contains("Captions"))
-        #expect(MeetingModelCopy.rerunIntro(parakeet).contains(parakeet.label), "the question names the model that runs")
+        #expect(MeetingCopy.Model.rerunIntro(parakeet).contains(parakeet.label), "the question names the model that runs")
     }
 
     // MARK: STORED CHOICES
@@ -289,13 +289,13 @@ struct MeetingModelMenuTests {
         let rows = actions(menu(final: .mistral).sections)
         #expect(rows.map(\.title) == ["Final transcript", "Live text", "Make this the default"])
         #expect(rows[1].valueText == "Off")
-        #expect(rows[1].subtitle == MeetingModelCopy.liveEffect, "Off is no model, so it names no company")
-        #expect(rows[0].subtitle == "Mistral AI · " + MeetingModelCopy.hostedFinalEffect)
+        #expect(rows[1].subtitle == MeetingCopy.Model.liveEffect, "Off is no model, so it names no company")
+        #expect(rows[0].subtitle == "Mistral AI · " + MeetingCopy.Model.hostedFinalEffect)
         let running = actions(menu(live: .backend(.parakeetRealtimeEOU)).sections)
-        #expect(running.prefix(2).map(\.subtitle) == ["NVIDIA · " + MeetingModelCopy.finalEffect,
-                                            "NVIDIA · " + MeetingModelCopy.liveEffect])
+        #expect(running.prefix(2).map(\.subtitle) == ["NVIDIA · " + MeetingCopy.Model.finalEffect,
+                                            "NVIDIA · " + MeetingCopy.Model.liveEffect])
         #expect(actions(menu().sections).map(\.title) == ["Final transcript", "Live text"], "nothing to save as default")
-        #expect(actions(menu(.upcomingEvent, final: .mistral, own: true).sections).map(\.title).last == MeetingModelCopy.useDefaultTitle)
+        #expect(actions(menu(.upcomingEvent, final: .mistral, own: true).sections).map(\.title).last == MeetingCopy.Model.useDefaultTitle)
         #expect(actions(menu(.standard, final: .mistral).sections).count == 2)
     }
 
@@ -331,7 +331,7 @@ struct MeetingModelMenuTests {
         #expect(hosted.valueIsStep)
         #expect(hosted.subtitle == "Mistral AI · Not connected", "the company is named once")
         #expect(MeetingModelAvailability.notConnected.reason == "Mistral is not connected")
-        #expect(hosted.badges.first?.text == MeetingModelCopy.sendsAudio)
+        #expect(hosted.badges.first?.text == MeetingCopy.Model.sendsAudio)
         hosted.perform()
         #expect(connected == 1 && picked.isEmpty)
         let ready = try #require(rows.first { $0.title == BackendOption.parakeetMultilingual.label })
@@ -350,7 +350,7 @@ struct MeetingModelMenuTests {
             try #require(actions(menu.finalSections(prefix: "t", onPick: menu.onFinal)).first { $0.title == MeetingFinalModel.mistral.label })
         }
         let question = actions(try #require(try hosted(sut).children))
-        #expect(question.map(\.title) == [MeetingModelCopy.consentYesTitle, MeetingModelCopy.consentNoTitle])
+        #expect(question.map(\.title) == [MeetingCopy.Model.consentYesTitle, MeetingCopy.Model.consentNoTitle])
         question[1].perform()
         #expect(agreed == 0 && picked.isEmpty)
         question[0].perform()
@@ -369,7 +369,7 @@ struct MeetingModelMenuTests {
         let hosted = try #require(rows.first { $0.title == MeetingFinalModel.mistral.label })
         #expect(!hosted.isEnabled)
         #expect(hosted.subtitle?.contains("Privacy mode") == true && hosted.subtitle?.contains("Urdu") == true)
-        #expect(menu().liveSections[0].note == MeetingModelCopy.liveNote)
+        #expect(menu().liveSections[0].note == MeetingCopy.Model.liveNote)
     }
 
     @Test("Use the default says off as a plain word and keeps the capitals of a model name")
@@ -391,9 +391,9 @@ struct MeetingModelMenuTests {
         #expect(search.placeholder == "Search models…")
         #expect(search.label == "Search models")
         #expect(search.emptyMessage == "No matching models")
-        #expect(menu().liveSections.first?.pageSearch == MeetingModelCopy.modelSearch)
+        #expect(menu().liveSections.first?.pageSearch == MeetingCopy.Model.modelSearch)
         #expect(MeetingModelMenu.consentSections(prefix: "retranscribe-mistral") {}.first?.pageSearch
-                == MeetingModelCopy.modelSearch)
+                == MeetingCopy.Model.modelSearch)
     }
 
     @Test("a page of models starts at the current one, so Return keeps it")

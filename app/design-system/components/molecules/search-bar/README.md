@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/search-bar.md -->
 # Search bar
 
 The top search line of a list screen, with a bare field, optional count and trailing accessory.
@@ -10,7 +9,7 @@ The top search line of a list screen, with a bare field, optional count and trai
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberSearchBar` |
-| Code | [`search-bar.swift`](search-bar.swift) |
+| Code | [`search-bar.swift`](../../../../native/sources/native-app/design-system/molecules/search-bar.swift) |
 | Follows | Raycast search bar |
 
 ## When to use it

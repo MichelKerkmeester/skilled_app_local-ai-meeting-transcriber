@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/list-screen.md -->
 # List screen
 
 The shell of a keyboard list screen: a search bar slot, the list content and an optional footer.
@@ -10,7 +9,7 @@ The shell of a keyboard list screen: a search bar slot, the list content and an 
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `TranscriberListScreen` |
-| Code | [`list-screen.swift`](list-screen.swift) |
+| Code | [`list-screen.swift`](../../../../native/sources/native-app/design-system/organisms/list-screen.swift) |
 | Follows | Raycast's List screen composition |
 
 ## When to use it

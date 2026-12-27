@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/search-highlight.md -->
 # Search highlight
 
 The one search highlight of the app. It marks every query match with one ink, weight and background.
@@ -10,7 +9,7 @@ The one search highlight of the app. It marks every query match with one ink, we
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberSearchHighlight` |
-| Code | [`search-highlight.swift`](search-highlight.swift) |
+| Code | [`search-highlight.swift`](../../../../native/sources/native-app/design-system/molecules/search-highlight.swift) |
 | Follows | Untitled UI's text highlight treatment and Raycast's search result tint, in the app's neutral palette |
 
 ## When to use it

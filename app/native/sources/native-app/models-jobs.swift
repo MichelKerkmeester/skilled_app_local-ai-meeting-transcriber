@@ -163,7 +163,7 @@ enum ModelsJobRow: Identifiable, Equatable {
     var title: String {
         switch self {
         case .entry(let entry): return entry.title
-        case .off: return MeetingModelCopy.offTitle
+        case .off: return MeetingCopy.Model.offTitle
         case .summary(let provider, let modelText):
             if provider == .gemmaMLX,
                let model = Gemma4LiteRTModel.generalPurpose.first(where: { $0.nativeChatModelID == modelText }) {

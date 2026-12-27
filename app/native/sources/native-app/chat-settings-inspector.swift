@@ -55,9 +55,9 @@ struct ChatSettingsInspector: View {
     private var selectedPickerID: String? { ChatModelPickerSections.rowID(modelKey: pickerContext.currentKey) }
 
     var body: some View {
-        TranscriberSidePanel(title: ChatPopoverCopy.inspectorTitle,
-                        closeLabel: ChatPopoverCopy.inspectorCloseLabel,
-                        badge: ChatPopoverCopy.inspectorThisChatBadge,
+        TranscriberSidePanel(title: ChatCopy.ChatPopoverCopy.inspectorTitle,
+                        closeLabel: ChatCopy.ChatPopoverCopy.inspectorCloseLabel,
+                        badge: ChatCopy.ChatPopoverCopy.inspectorThisChatBadge,
                         keyCap: "esc",
                         docks: docks,
                         onClose: onClose) {
@@ -88,19 +88,19 @@ struct ChatSettingsInspector: View {
     // MARK: - 3. PARTS
     private var contextBlock: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            TranscriberFormSectionHeader("Meeting context")
+            TranscriberFormSectionHeader(ChatCopy.Common.meetingContext)
             Button(action: onChooseScope) { TranscriberMenuFieldLabel(glyph: scopeGlyph, text: scopeLabel) }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier(ChatPopoverIdentifiers.scope)
-                .accessibilityLabel("Meeting context, " + scopeLabel)
-                .accessibilityHint("Opens the meeting chooser")
+                .accessibilityLabel(ChatCopy.Common.meetingContextLabel(scopeLabel))
+                .accessibilityHint(ChatCopy.Inspector.chooseScopeHint)
         }
     }
 
     private var searchBlock: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
             HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
-                Text(ChatPopoverCopy.searchSavedMeetings)
+                Text(ChatCopy.ChatPopoverCopy.searchSavedMeetings)
                     .font(TranscriberTheme.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 Spacer(minLength: TranscriberTheme.spacing8)
@@ -110,9 +110,9 @@ struct ChatSettingsInspector: View {
                 ))
                 .labelsHidden()
                 .toggleStyle(.transcriberSwitch)
-                .accessibilityLabel(ChatPopoverCopy.searchSavedMeetings)
+                .accessibilityLabel(ChatCopy.ChatPopoverCopy.searchSavedMeetings)
             }
-            Text(ChatPopoverCopy.searchSavedMeetingsHelp)
+            Text(ChatCopy.ChatPopoverCopy.searchSavedMeetingsHelp)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -121,8 +121,8 @@ struct ChatSettingsInspector: View {
 
     private var modelBlock: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            TranscriberFormSectionHeader("Model")
-            TranscriberMenuTrigger(itemID: "chat.inspector.model." + surfaceID, title: "Model for this chat, " + modelText,
+            TranscriberFormSectionHeader(ChatCopy.Inspector.modelHeader)
+            TranscriberMenuTrigger(itemID: "chat.inspector.model." + surfaceID, title: ChatCopy.ChatPopoverCopy.modelForThisChat(modelText),
                               sections: pickerSections, keepsSectionTitles: true,
                               placeholder: ChatModelPickerSections.placeholder, footer: ChatModelPickerSections.footer,
                               width: TranscriberListMetrics.pickerPanelWidth, notice: nil, selectedID: selectedPickerID,
@@ -130,18 +130,18 @@ struct ChatSettingsInspector: View {
                               onOpen: { onPickerOpenChange(true) }, onClose: { onPickerOpenChange(false) }) {
                 TranscriberMenuFieldLabel(glyph: modelGlyph, text: modelText)
             }
-            Text(ChatPopoverCopy.inspectorSummaryNote)
+            Text(ChatCopy.ChatPopoverCopy.inspectorSummaryNote)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-                .accessibilityLabel(ChatPopoverCopy.inspectorSummaryNote)
+                .accessibilityLabel(ChatCopy.ChatPopoverCopy.inspectorSummaryNote)
         }
     }
 
     private var thinkingBlock: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            TranscriberFormSectionHeader("Thinking", help: "How long the model reasons before it answers.")
-            TranscriberMenuTrigger(itemID: "chat.inspector.thinking." + surfaceID, title: "Thinking level, " + (effort?.label ?? "Default"),
+            TranscriberFormSectionHeader(ChatCopy.Inspector.thinkingHeader, help: ChatCopy.Inspector.thinkingHelp)
+            TranscriberMenuTrigger(itemID: "chat.inspector.thinking." + surfaceID, title: ChatCopy.Inspector.thinkingLevel(effort?.label ?? ChatCopy.Inspector.defaultLevel),
                               sections: [TranscriberActionSection(id: "thinking", actions: efforts.map { level in
                                   TranscriberAction(id: level.rawValue, title: level.label,
                                                symbol: "brain", isChosen: level == effort) {
@@ -149,14 +149,14 @@ struct ChatSettingsInspector: View {
                                   }
                               })],
                               onOpen: { onPickerOpenChange(true) }, onClose: { onPickerOpenChange(false) }) {
-                TranscriberMenuFieldLabel(glyph: "brain", text: effort?.label ?? "Default")
+                TranscriberMenuFieldLabel(glyph: "brain", text: effort?.label ?? ChatCopy.Inspector.defaultLevel)
             }
         }
     }
 
     private var creativityBlock: some View {
         let providerDefault = ChatModelPickerSections.providerDefaultTitle
-        let customTitle = "Custom"
+        let customTitle = ChatCopy.Inspector.custom
         let mode = Binding<String>(
             get: { requestConfig.chatCreativity == nil ? providerDefault : customTitle },
             set: { next in
@@ -168,11 +168,11 @@ struct ChatSettingsInspector: View {
             }
         )
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            TranscriberFormSectionHeader("Creativity")
+            TranscriberFormSectionHeader(ChatCopy.Inspector.creativityHeader)
             TranscriberSegmentedControl(
                 options: [providerDefault, customTitle],
                 selection: mode,
-                accessibilityLabel: "Creativity",
+                accessibilityLabel: ChatCopy.Inspector.creativityHeader,
                 selectedKind: .primary,
                 title: { $0 },
                 unset: { $0 == providerDefault }
@@ -181,7 +181,7 @@ struct ChatSettingsInspector: View {
             // Provider default is a real unset value, so the slider appears only once Custom is chosen.
             if requestConfig.chatCreativity != nil {
                 TranscriberSteppedSlider(
-                    label: "Custom creativity",
+                    label: ChatCopy.Inspector.customCreativity,
                     steps: ChatCreativity.allCases.map { .init(value: $0, title: $0.label) },
                     selection: Binding(
                         get: { requestConfig.chatCreativity },
@@ -202,10 +202,10 @@ struct ChatSettingsInspector: View {
 
     private var instructionsBlock: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            TranscriberFormSectionHeader("Instructions", help: ChatPopoverCopy.inspectorInstructionsHelp, note: "Optional")
+            TranscriberFormSectionHeader(ChatCopy.Inspector.instructionsHeader, help: ChatCopy.ChatPopoverCopy.inspectorInstructionsHelp, note: ChatCopy.Inspector.optionalNote)
             ZStack(alignment: .topLeading) {
                 if instructions.isEmpty {
-                    Text(ChatPopoverCopy.inspectorInstructionsPlaceholder)
+                    Text(ChatCopy.ChatPopoverCopy.inspectorInstructionsPlaceholder)
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textPlaceholder)
                         .padding(TranscriberTheme.spacing6)
@@ -219,7 +219,7 @@ struct ChatSettingsInspector: View {
                     .scrollContentBackground(.hidden)
                     .focused($instructionsFocused)
                     .padding(TranscriberTheme.spacing6)
-                    .accessibilityLabel("Instructions for this chat")
+                    .accessibilityLabel(ChatCopy.Inspector.instructionsLabel)
                     .onChange(of: instructionsFocused) { _, focused in if !focused { commitInstructions() } }
             }
             .frame(height: rem(Self.instructionsHeight))
@@ -234,7 +234,7 @@ struct ChatSettingsInspector: View {
     }
 
     private var privacyBlock: some View {
-        TranscriberCallout(Text(ChatPopoverCopy.inspectorNoWebSearch))
+        TranscriberCallout(Text(ChatCopy.ChatPopoverCopy.inspectorNoWebSearch))
     }
 
     private var footer: some View {
@@ -244,22 +244,22 @@ struct ChatSettingsInspector: View {
                 loadedInstructions = instructions
                 onChange(nil)
             } label: {
-                TranscriberButtonLabel(ChatPopoverCopy.resetLabel)
+                TranscriberButtonLabel(ChatCopy.ChatPopoverCopy.resetLabel)
             }
             .buttonStyle(.transcriber(.quiet, size: .regular))
             .disabled(settings == nil && instructions == loadedInstructions)
-            .help("Follow the chat default again")
+            .help(ChatCopy.Inspector.followDefaultHelp)
             Spacer(minLength: 0)
             Button {
                 commitInstructions()
                 onSaveDefault(settingsWithInstructions)
             } label: {
-                TranscriberButtonLabel(ChatPopoverCopy.saveDefaultLabel)
+                TranscriberButtonLabel(ChatCopy.ChatPopoverCopy.saveDefaultLabel)
             }
             // Bordered and dim until this chat differs from the default, then filled, as Save is.
             .buttonStyle(.transcriber(canSaveDefault ? .primary : .secondary, size: .regular))
             .disabled(!canSaveDefault)
-            .help("New chats start with these settings")
+            .help(ChatCopy.Inspector.saveDefaultHelp)
         }
     }
 
@@ -338,12 +338,12 @@ struct ChatSettingsTabContent: View {
 
     private var scopeLabel: String {
         switch coordinator.scope.selection {
-        case .all: return "All saved meetings"
-        case .folder(let id): return "\(appState.folders.first { $0.id == id }?.name ?? "Folder") · This folder only"
+        case .all: return ChatCopy.ScopePicker.allSavedMeetings
+        case .folder(let id): return ChatCopy.ScopePicker.folderOnly(appState.folders.first { $0.id == id }?.name ?? ChatCopy.ScopePicker.folder)
         case .meetings(let ids):
-            if ids.isEmpty { return coordinator.scopeForRecentMeetingRequest.selection == .all ? "Saved history" : "Choose meetings" }
+            if ids.isEmpty { return coordinator.scopeForRecentMeetingRequest.selection == .all ? ChatCopy.ScopePicker.savedHistory : ChatCopy.ScopePicker.chooseMeetings }
             if ids.count == 1, let source = coordinator.sourceChoices.first(where: { $0.id == ids[0] }) { return source.title }
-            return "\(ids.count) selected meeting\(ids.count == 1 ? "" : "s")"
+            return ChatCopy.ScopePicker.selectedMeetings(ids.count)
         }
     }
 

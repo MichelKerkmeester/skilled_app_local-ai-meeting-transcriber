@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/source-passage.md -->
 # Source passage
 
 A passage within a source group, with its citation number, metadata, preview and open action.
@@ -10,7 +9,7 @@ A passage within a source group, with its citation number, metadata, preview and
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberSourcePassage` |
-| Code | [`source-passage.swift`](source-passage.swift) |
+| Code | [`source-passage.swift`](../../../../native/sources/native-app/design-system/molecules/source-passage.swift) |
 | Follows | Own design |
 
 ## When to use it

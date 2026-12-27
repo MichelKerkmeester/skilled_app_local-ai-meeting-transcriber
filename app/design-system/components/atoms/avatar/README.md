@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/avatar.md -->
 # Avatar
 
 A person's initials in a neutral Iron circle at one of four size steps.
@@ -10,7 +9,7 @@ A person's initials in a neutral Iron circle at one of four size steps.
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `TranscriberAvatar` |
-| Code | [`avatar.swift`](avatar.swift) |
+| Code | [`avatar.swift`](../../../../native/sources/native-app/design-system/atoms/avatar.swift) |
 | Follows | Untitled UI Avatar fallback, with the app's single Iron fill |
 
 ## When to use it

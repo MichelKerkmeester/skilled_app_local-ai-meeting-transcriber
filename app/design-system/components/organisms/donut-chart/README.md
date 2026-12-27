@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/donut-chart.md -->
 # Donut chart
 
 A donut of shares with its legend and a centre figure.
@@ -10,7 +9,7 @@ A donut of shares with its legend and a centre figure.
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberDonutChart` |
-| Code | [`donut-chart.swift`](donut-chart.swift) |
+| Code | [`donut-chart.swift`](../../../../native/sources/native-app/design-system/organisms/donut-chart.swift) |
 | Follows | Untitled UI Pie charts and bklit for the sweep, tick ring and growth |
 
 ## When to use it

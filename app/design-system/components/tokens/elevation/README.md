@@ -1,34 +1,43 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/tokens/README.md -->
-# Tokens
+# Elevation
 
-Token values only. No drawn part lives in this folder, and no file here gets a page of its own: a token file is a list of values, and the catalog below is the one list of them in words. No value is written by hand a second time in this README.
+The depth steps that float a surface above the page.
 
-## The three tiers
+![Elevation steps](./tokens-elevation.png)
 
-1. **Primitives.** `palette.swift` holds the raw values: the hex steps every colour role resolves to, written once.
-2. **Roles.** `theme.swift` names what each primitive is for. A screen or a part reads these semantic roles, never a raw value.
-3. **Metrics.** Each part keeps its local sizes in its own Metrics values beside its page, and the shared metric files below hold the sizes whole areas share, such as the meeting page and the notes editor.
+| Fact | Value |
+|---|---|
+| Layer | Tokens |
+| Swift type | `TranscriberElevation` |
+| Code | [`elevation.swift`](../../../../native/sources/native-app/design-system/tokens/elevation.swift) |
 
-`token-catalog.swift` is the one list beside the tiers: every named token with its family, its value and the part of the interface it is for. The generated blocks on the component pages read their token values and meanings from it and from its export for design tools at [`tokens.json`](../../../tokens/tokens.json). The canonical style reference is [`DESIGN.md`](../../../DESIGN.md).
+## When to use it
 
-## Files without a page
+- For a surface that floats above the page, choose the step that names its kind.
+- For a surface that floats only part of the time, pass `nil` to draw no shadow and keep the view's identity.
+- Never for glows of overlay artwork, the switch knob or guides that imitate System Settings. Those have their own drawings.
 
-Each file below is covered by the tiers and the catalog above. That is the reason it has no page beside it.
+## What it holds
 
-- `chat-theme.swift`: the chat and Markdown panel theme values.
-- `control-size.swift`: the compact, regular and large control heights.
-- `elevation.swift`: the panel and menu elevation steps.
-- `fluid.swift`: lengths that follow the window width in steps.
-- `focus-modality.swift`: whether the pointer or the keyboard last moved focus, and the logic that tracks it.
-- `forced-state.swift`: the forced interaction state for pictures and checks, and the interaction record the parts read.
-- `layer.swift`: drawing layers and window levels for floating surfaces.
-- `meeting-page-metrics.swift`: the meeting page sizes and column widths.
-- `motion.swift`: the shared animation durations and curves.
-- `notes-editor-metrics.swift`: the notes editor sizes.
-- `page-grid.swift`: the page grid lengths every page lays out with.
-- `palette.swift`: the raw primitive values of the first tier.
-- `size-ladder.swift`: the row height and avatar size ladders.
-- `status-tone.swift`: the status tones the badge and notice parts take.
-- `step.swift`: the step values and the export page metrics.
-- `theme.swift`: the semantic roles of the second tier, with the metrics and text styles they carry.
-- `token-catalog.swift`: the one list of named tokens, with family, value and meaning for each.
+| Name | Use it for |
+|---|---|
+| `drag` | A card or row held by the pointer. |
+| `floating` | A bubble, a sheet inside the window or a side panel over its page. |
+| `overlay` | A menu, a panel or a tour card in front of everything in the window. |
+| `spotlight` | The global search panel alone. |
+
+- Each step carries `opacity`, `radius` and `y`, its vertical offset. The colour is the theme's `shadow`.
+
+## Rules
+
+- Black is the only shadow colour, so two panels of one kind sit at the same height.
+- The values are plain points. The modifier scales them once with the zoom.
+- One shadow call for every case keeps the view's identity, focus and scroll offset when a surface starts or stops floating.
+- The shadow groups the surface's outline, so its children do not cast their own shadows.
+- A `CALayer` takes the same shadow through `transcriberElevation(_:metrics:)`. A layer that keeps actual size passes fixed metrics.
+
+## Change it safely
+
+1. Change the opacity, radius or offset of the step in `elevation.swift`.
+2. Run the token export writer named in [DESIGN.md](../../../DESIGN.md) to rebuild `tokens.json` and the token tables.
+3. Run `bash scripts/app.sh look <page>` on a page that shows the surface and read the sheet.
+4. Run `bash scripts/app.sh check-design`.

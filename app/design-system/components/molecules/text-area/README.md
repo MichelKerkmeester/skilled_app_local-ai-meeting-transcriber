@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/text-area.md -->
 # Text area
 
 The well of a multi-line field and of read-only text shown in its place.
@@ -10,7 +9,7 @@ The well of a multi-line field and of read-only text shown in its place.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberTextAreaChrome` |
-| Code | [`form-parts.swift`](form-parts.swift) |
+| Code | [`form-parts.swift`](../../../../native/sources/native-app/design-system/molecules/form-parts.swift) |
 | Follows | Untitled UI's Textareas for the label, hint and well states |
 
 ## When to use it

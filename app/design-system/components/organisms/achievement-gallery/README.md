@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/achievement-gallery.md -->
 # Achievement gallery
 
 The Achievements section of Insights, with one tile per track and its badge.
@@ -10,7 +9,7 @@ The Achievements section of Insights, with one tile per track and its badge.
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `AchievementGallery` |
-| Code | [`achievement-card.swift`](achievement-card.swift) |
+| Code | [`achievement-card.swift`](../../../../native/sources/native-app/design-system/organisms/achievement-card.swift) |
 | Follows | Untitled UI metric cards for the icon, title and line in an even grid |
 
 ## When to use it

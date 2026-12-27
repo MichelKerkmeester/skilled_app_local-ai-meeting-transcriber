@@ -1,34 +1,52 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/tokens/README.md -->
-# Tokens
+# Focus modality
 
-Token values only. No drawn part lives in this folder, and no file here gets a page of its own: a token file is a list of values, and the catalog below is the one list of them in words. No value is written by hand a second time in this README.
+Whether the pointer or the keyboard last moved focus.
 
-## The three tiers
+| Fact | Value |
+|---|---|
+| Layer | Tokens |
+| Swift type | `TranscriberFocusModality` |
+| Code | [`focus-modality.swift`](../../../../native/sources/native-app/design-system/tokens/focus-modality.swift) |
 
-1. **Primitives.** `palette.swift` holds the raw values: the hex steps every colour role resolves to, written once.
-2. **Roles.** `theme.swift` names what each primitive is for. A screen or a part reads these semantic roles, never a raw value.
-3. **Metrics.** Each part keeps its local sizes in its own Metrics values beside its page, and the shared metric files below hold the sizes whole areas share, such as the meeting page and the notes editor.
+## When to use it
 
-`token-catalog.swift` is the one list beside the tiers: every named token with its family, its value and the part of the interface it is for. The generated blocks on the component pages read their token values and meanings from it and from its export for design tools at [`tokens.json`](../../../tokens/tokens.json). The canonical style reference is [`DESIGN.md`](../../../DESIGN.md).
+- The shared [focus ring](../../atoms/focus-ring/README.md) reads it to show a ring only after keyboard navigation.
+- Never build a second ring in a part. Use the shared focus ring.
 
-## Files without a page
+## What it holds
 
-Each file below is covered by the tiers and the catalog above. That is the reason it has no page beside it.
+### Inputs
 
-- `chat-theme.swift`: the chat and Markdown panel theme values.
-- `control-size.swift`: the compact, regular and large control heights.
-- `elevation.swift`: the panel and menu elevation steps.
-- `fluid.swift`: lengths that follow the window width in steps.
-- `focus-modality.swift`: whether the pointer or the keyboard last moved focus, and the logic that tracks it.
-- `forced-state.swift`: the forced interaction state for pictures and checks, and the interaction record the parts read.
-- `layer.swift`: drawing layers and window levels for floating surfaces.
-- `meeting-page-metrics.swift`: the meeting page sizes and column widths.
-- `motion.swift`: the shared animation durations and curves.
-- `notes-editor-metrics.swift`: the notes editor sizes.
-- `page-grid.swift`: the page grid lengths every page lays out with.
-- `palette.swift`: the raw primitive values of the first tier.
-- `size-ladder.swift`: the row height and avatar size ladders.
-- `status-tone.swift`: the status tones the badge and notice parts take.
-- `step.swift`: the step values and the export page metrics.
-- `theme.swift`: the semantic roles of the second tier, with the metrics and text styles they carry.
-- `token-catalog.swift`: the one list of named tokens, with family, value and meaning for each.
+| Name | Use it for |
+|---|---|
+| `keyboard` | The keyboard moved focus. |
+| `pointer` | The pointer moved focus. This is the starting input, so a new window shows no ring before navigation. |
+
+### The rules
+
+| Name | Use it for |
+|---|---|
+| `keyboardKeyCodes` | The keys that move or activate focus under full keyboard access and Tab navigation. |
+| `tabKeyCode` | The Tab key that moves focus out of a field editor. |
+| `Responder` | How a key target treats keys: control, field editor or text editor. |
+| `showsFocusRing` | Whether a control draws the shared ring. Forced gallery focus draws it. |
+
+### Tab focus
+
+| Name | Use it for |
+|---|---|
+| `transcriberTabButtonsTakeFocus` | A render host only setting that lets a real tab take focus on any machine. |
+| `transcriberTabButtonFocus` | Binds one tab button to its row's focus state so the row draws one ring. |
+
+## Rules
+
+- One local event monitor records whether the last focus movement came from the pointer or the keyboard.
+- Typing in a text field or editor is not focus navigation and leaves the modality untouched. Tab leaving either editor still arms keyboard focus for the next control.
+- A pointer press clears every stuck ring at once because only controls reading the value re-run.
+- The app starts in pointer so opening a window never draws a keyboard ring before any navigation.
+
+## Change it safely
+
+1. Change the input rule or monitor in `focus-modality.swift`.
+2. Run `bash scripts/app.sh look <page>` on a page with focusable controls and read the sheet.
+3. Run `bash scripts/app.sh check-design`.

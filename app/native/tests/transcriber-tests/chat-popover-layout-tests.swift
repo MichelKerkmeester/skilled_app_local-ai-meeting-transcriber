@@ -116,12 +116,12 @@ struct ChatPopoverLayoutTests {
 
     @Test("plus menu holds every action and the composer asks a question")
     func plusMenuAndPlaceholder() {
-        #expect(ChatPopoverCopy.placeholder == "Ask a question…")
-        #expect(ChatPopoverCopy.emptyChatsTitle == "What would you like to know?")
-        #expect(ChatPopoverCopy.emptyChatsDetail == "Use @ to add a meeting or / to choose a skill.")
-        #expect(ChatPopoverCopy.plusMenuTitles == ["Attach files…", "Choose meetings…", "@ Attach a meeting…", "Prepare a question…", "Skills…"])
+        #expect(ChatCopy.ChatPopoverCopy.placeholder == "Ask a question…")
+        #expect(ChatCopy.ChatPopoverCopy.emptyChatsTitle == "What would you like to know?")
+        #expect(ChatCopy.ChatPopoverCopy.emptyChatsDetail == "Use @ to add a meeting or / to choose a skill.")
+        #expect(ChatCopy.ChatPopoverCopy.plusMenuTitles == ["Attach files…", "Choose meetings…", "@ Attach a meeting…", "Prepare a question…", "Skills…"])
         let view = (try? ChatPopoverTestSources.source("meeting-chat-view.swift")) ?? ""
-        for title in ChatPopoverCopy.plusMenuTitles {
+        for title in ChatCopy.ChatPopoverCopy.plusMenuTitles {
             #expect(view.contains(title), "plus menu is missing \(title)")
         }
         #expect(!view.contains("Saved history…"))
@@ -170,8 +170,8 @@ struct ChatPopoverLayoutTests {
         #expect(ChatPopoverStreaming.usesWaitingPhrases(phase: "Preparing answer"))
         #expect(!ChatPopoverStreaming.usesWaitingPhrases(phase: "Searching meetings"))
         #expect(!ChatPopoverStreaming.usesWaitingPhrases(phase: "Finding meeting context"))
-        #expect(ChatPopoverMetrics.pendingPhase("", turnIsFinding: true) == "Finding meeting context")
-        #expect(ChatPopoverMetrics.pendingPhase("", turnIsFinding: false) == "Writing answer")
+        #expect(ChatPopoverMetrics.pendingPhase("", turnIsFinding: true) == ChatCopy.ChatPopoverCopy.findingMeetingContext)
+        #expect(ChatPopoverMetrics.pendingPhase("", turnIsFinding: false) == ChatCopy.ChatPopoverCopy.writingAnswer)
         #expect(ChatPopoverMetrics.pendingPhase("Reading meeting", turnIsFinding: false) == "Reading meeting")
         let chrome = (try? ChatPopoverTestSources.source("chat-popover-chrome.swift")) ?? ""
         #expect(chrome.contains("shouldFade(isStreaming: isStreaming, reduceMotion: reduceMotion)"))
@@ -235,13 +235,13 @@ struct ChatPopoverLayoutTests {
         #expect(combined.contains("Question about saved meetings. Type @ to attach a meeting or / to choose a skill."))
         #expect(combined.contains("accessibilityAddTraits(.isHeader)"))
         // VoiceOver reads key names as words; the tooltips keep the key caps.
-        #expect(ChatPopoverCopy.sendLabel == "Send question, Command Return")
-        #expect(ChatPopoverCopy.stopLabel == "Stop answer, Escape")
-        #expect(!ChatPopoverCopy.sendLabel.contains("⌘"))
-        #expect(ChatPopoverCopy.sendHelp.contains("⌘↵"))
-        #expect(ChatPopoverCopy.sendHelp.contains("↵"))
-        #expect(ChatPopoverCopy.composerHint == ChatPopoverCopy.sendKeyDescription)
-        #expect(ChatPopoverCopy.sendHelp.contains(ChatPopoverCopy.sendKeyDescription))
+        #expect(ChatCopy.ChatPopoverCopy.sendLabel == "Send question, Command Return")
+        #expect(ChatCopy.ChatPopoverCopy.stopLabel == "Stop answer, Escape")
+        #expect(!ChatCopy.ChatPopoverCopy.sendLabel.contains("⌘"))
+        #expect(ChatCopy.ChatPopoverCopy.sendHelp.contains("⌘↵"))
+        #expect(ChatCopy.ChatPopoverCopy.sendHelp.contains("↵"))
+        #expect(ChatCopy.ChatPopoverCopy.composerHint == ChatCopy.ChatPopoverCopy.sendKeyDescription)
+        #expect(ChatCopy.ChatPopoverCopy.sendHelp.contains(ChatCopy.ChatPopoverCopy.sendKeyDescription))
     }
 
     @Test("a fresh draft clears the history selection and deleting the active chat returns to a clean draft")
@@ -302,16 +302,16 @@ struct ChatPopoverLayoutTests {
 
     @Test("an empty library and a search with no matches show different copy")
     func historyEmptyLibraryDiffersFromNoMatch() {
-        #expect(ChatPopoverCopy.sidebarEmptyLine == "No chats yet")
-        #expect(ChatPopoverCopy.noMatchTitle == "No matching chats")
-        #expect(ChatPopoverCopy.noMatchDetail == "Try another search")
-        #expect(ChatPopoverCopy.emptyChatsTitle == "What would you like to know?")
-        #expect(!ChatPopoverCopy.sidebarEmptyLine.contains("What would"))
+        #expect(ChatCopy.ChatPopoverCopy.sidebarEmptyLine == "No chats yet")
+        #expect(ChatCopy.ChatPopoverCopy.noMatchTitle == "No matching chats")
+        #expect(ChatCopy.ChatPopoverCopy.noMatchDetail == "Try another search")
+        #expect(ChatCopy.ChatPopoverCopy.emptyChatsTitle == "What would you like to know?")
+        #expect(!ChatCopy.ChatPopoverCopy.sidebarEmptyLine.contains("What would"))
         let chrome = try? ChatPopoverTestSources.source("chat-popover-chrome.swift")
         #expect(chrome?.contains("coordinator.sessions.isEmpty") == true)
         #expect(chrome?.contains("state.sections.isEmpty") == true)
-        #expect(chrome?.contains("ChatPopoverCopy.sidebarEmptyLine") == true)
-        #expect(chrome?.contains("ChatPopoverCopy.noMatchTitle") == true)
+        #expect(chrome?.contains("ChatCopy.ChatPopoverCopy.sidebarEmptyLine") == true)
+        #expect(chrome?.contains("ChatCopy.ChatPopoverCopy.noMatchTitle") == true)
         let view = try? ChatPopoverTestSources.source("meeting-chat-view.swift")
         #expect(view?.contains("ChatPopoverCopy.emptyChatsTitle") == true)
         #expect(view?.contains("ChatPopoverCopy.emptyChatsDetail") == true)
@@ -327,17 +327,17 @@ struct ChatPopoverLayoutTests {
         #expect(model.escapeAction(isAnswering: true) == .closeInspector)
         model.inspectorIsOpen = false
         #expect(model.escapeAction(isAnswering: true) == .stopAnswer)
-        #expect(ChatPopoverCopy.stopTitle == "Stop")
+        #expect(ChatCopy.ChatPopoverCopy.stopTitle == "Stop")
         let view = (try? ChatPopoverTestSources.source("meeting-chat-view.swift")) ?? ""
         #expect(view.contains("if isFinding { closeFind(); return true }"))
         #expect(view.contains("case .stopAnswer: coordinator.stop(); focusComposer(); return true"))
         let chrome = (try? ChatPopoverTestSources.source("chat-popover-chrome.swift")) ?? ""
-        #expect(chrome.contains("Text(ChatPopoverCopy.stopTitle)"))
+        #expect(chrome.contains("Text(ChatCopy.ChatPopoverCopy.stopTitle)"))
     }
 
     @Test("dimmed controls read as unavailable while an answer streams")
     func dimmedControlsReadUnavailable() {
-        #expect(ChatPopoverMetrics.dimmedControlHint(isStreaming: true) == "Unavailable while an answer streams")
+        #expect(ChatPopoverMetrics.dimmedControlHint(isStreaming: true) == ChatCopy.ChatPopoverCopy.unavailableWhileStreaming)
         #expect(ChatPopoverMetrics.dimmedControlHint(isStreaming: false) == nil)
         let view = (try? ChatPopoverTestSources.source("meeting-chat-view.swift")) ?? ""
         #expect(view.contains("ChatPopoverMetrics.dimmedControlHint(isStreaming: coordinator.isBusy)"))
@@ -354,7 +354,7 @@ struct ChatPopoverLayoutTests {
         #expect(!ChatPopoverMetrics(scale: 1.5).emptyStateShowsGlyph(availableHeight: 303))
         #expect(ChatPopoverMetrics(scale: 1.5).emptyStateShowsGlyph(availableHeight: 330))
         #expect(ChatPopoverMetrics.fixed.composerHeight(lines: 1) == 44)
-        #expect(ChatPopoverCopy.composerHint == ChatPopoverCopy.sendKeyDescription)
+        #expect(ChatCopy.ChatPopoverCopy.composerHint == ChatCopy.ChatPopoverCopy.sendKeyDescription)
         let view = (try? ChatPopoverTestSources.source("meeting-chat-view.swift")) ?? ""
         #expect(view.contains("metrics.emptyStateShowsGlyph(availableHeight: surfaceHeight)"))
         let empty = (try? ChatPopoverTestSources.source("design-system/molecules/empty-state.swift")) ?? ""
@@ -467,7 +467,7 @@ struct ChatPopoverLayoutTests {
     @Test("a chat error leads to its repair")
     @MainActor
     func errorsLeadToTheirRepair() throws {
-        #expect(ChatNoticeRepair.repair(for: ChatPopoverCopy.connectProvider) == .openSettings)
+        #expect(ChatNoticeRepair.repair(for: ChatCopy.ChatPopoverCopy.connectProvider) == .openSettings)
         #expect(ChatNoticeRepair.repair(for: MeetingChatScopePolicy.invalidDatesMessage) == .chooseMeetings)
         #expect(ChatNoticeRepair.repair(for: "Something else happened.") == nil)
         #expect(ChatNoticeRepair.repair(for: MeetingChatCoordinator.emptyScopeMessage) == .chooseMeetings)
@@ -851,8 +851,9 @@ struct ChatPopoverNavigationTests {
     func sidebarListsSameSessionsAndActions() throws {
         let chrome = try ChatPopoverTestSources.source("chat-popover-chrome.swift")
         let metrics = try ChatPopoverTestSources.source("chat-popover-metrics.swift")
+        let copy = try ChatPopoverTestSources.source("chat-copy.swift")
         let window = try ChatPopoverTestSources.source("chat-window-controller.swift")
-        let sidebarSources = chrome + "\n" + metrics
+        let sidebarSources = chrome + "\n" + metrics + "\n" + copy
         #expect(window.contains("ChatHistorySidebar("))
         for needle in [
             "ChatIndexLogic.sections", "ChatIndexLogic.metaLine", "ChatIndexLogic.effectiveSelection",
@@ -862,7 +863,7 @@ struct ChatPopoverNavigationTests {
             #expect(sidebarSources.contains(needle), "sidebar is missing \(needle)")
         }
         #expect(!metrics.contains("sidebarTitle = \"Recent\""))
-        #expect(!chrome.contains("Text(ChatPopoverCopy.sidebarTitle)"))
+        #expect(!chrome.contains("Text(ChatCopy.ChatPopoverCopy.sidebarTitle)"))
         let now = Date(timeIntervalSince1970: 1_760_000_000)
         let session = MeetingChatSession(id: UUID(), title: "Lantern check-in", scope: .init(),
                                          createdAt: now, updatedAt: now, contextStartOrdinal: 0)

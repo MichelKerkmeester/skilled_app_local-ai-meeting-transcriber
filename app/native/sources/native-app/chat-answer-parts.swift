@@ -15,15 +15,12 @@ import TranscriberCore
 /// plus the writing step while an answer streams. Counts come from the tool results stored
 /// on the activities and from the turn's coverage, never from a guess.
 enum ChatPageStepLogic {
-    /// The writing step's title while an answer streams.
-    static let writingTitle = "Writing the answer"
-
     static func steps(fromActivities activities: [MeetingChatActivity], coverage: MeetingChatCoverage?, isPending: Bool) -> [MeetingChatStep] {
         var steps = activities.map { activity in
             MeetingChatStep(title: stepTitle(of: activity, coverage: coverage), detail: stepDetail(of: activity, coverage: coverage), state: stepState(of: activity.state))
         }
         if isPending, steps.last?.state != .running {
-            steps.append(.init(title: writingTitle, state: .running))
+            steps.append(.init(title: ChatCopy.AnswerParts.writingTitle, state: .running))
         }
         return steps
     }
@@ -42,11 +39,11 @@ enum ChatPageStepLogic {
     static func stepTitle(of activity: MeetingChatActivity, coverage: MeetingChatCoverage?) -> String {
         switch activity.title {
         case "Search history":
-            if let count = coverage?.eligibleMeetingCount, count > 0 { return "Searched \(count) meetings" }
-            return "Searched meetings"
+            if let count = coverage?.eligibleMeetingCount, count > 0 { return ChatCopy.AnswerParts.searchedMeetings(count) }
+            return ChatCopy.AnswerParts.searchedMeetingsPlain
         case "Read history":
-            if let count = coverage?.evidenceMeetingCount, count > 0 { return "Read \(count) meetings" }
-            return "Read meetings"
+            if let count = coverage?.evidenceMeetingCount, count > 0 { return ChatCopy.AnswerParts.readMeetings(count) }
+            return ChatCopy.AnswerParts.readMeetingsPlain
         default: return activity.title
         }
     }
@@ -73,7 +70,7 @@ enum ChatPageStepLogic {
         let joined = parts.joined(separator: " · ")
         if joined.isEmpty {
             if let coverage, coverage.evidenceMeetingCount > 0 {
-                return "\(coverage.evidenceMeetingCount) of \(coverage.eligibleMeetingCount) meetings used"
+                return ChatCopy.AnswerParts.meetingsUsed(evidence: coverage.evidenceMeetingCount, eligible: coverage.eligibleMeetingCount)
             }
             return nil
         }
@@ -92,9 +89,9 @@ enum ChatPageStepLogic {
     static func spoken(_ step: MeetingChatStep) -> String {
         let state: String
         switch step.state {
-        case .done: state = "done"
-        case .running: state = "running"
-        case .failed: state = "failed"
+        case .done: state = ChatCopy.AnswerParts.stateDone
+        case .running: state = ChatCopy.AnswerParts.stateRunning
+        case .failed: state = ChatCopy.AnswerParts.stateFailed
         }
         var parts = [step.title, state]
         if let detail = step.detail, !detail.isEmpty { parts.append(detail) }
@@ -239,24 +236,24 @@ struct ChatAnswerActionsView: View {
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
             Button(action: onCopy) {
-                TranscriberButtonLabel("Copy", leading: .copy)
+                TranscriberButtonLabel(ChatCopy.AnswerParts.copy, leading: .copy)
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
-            .help("Copy answer")
-            .accessibilityLabel("Copy answer")
+            .help(ChatCopy.AnswerParts.copyAnswer)
+            .accessibilityLabel(ChatCopy.AnswerParts.copyAnswer)
             Button(action: retry) {
-                TranscriberButtonLabel(ChatPopoverCopy.tryAgain, leading: .arrowClockwise)
+                TranscriberButtonLabel(ChatCopy.ChatPopoverCopy.tryAgain, leading: .arrowClockwise)
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
             .disabled(!isEnabled)
-            .help(ChatPopoverCopy.tryAgain)
-            .accessibilityLabel(ChatPopoverCopy.tryAgain)
+            .help(ChatCopy.ChatPopoverCopy.tryAgain)
+            .accessibilityLabel(ChatCopy.ChatPopoverCopy.tryAgain)
         }
-        .alert("Try again?", isPresented: $confirmingRetry) {
-            Button(ChatPopoverCopy.tryAgain) { onRetry() }
-            Button("Cancel", role: .cancel) { }
+        .alert(ChatCopy.AnswerParts.tryAgainQuestion, isPresented: $confirmingRetry) {
+            Button(ChatCopy.ChatPopoverCopy.tryAgain) { onRetry() }
+            Button(ChatCopy.Common.cancel, role: .cancel) { }
         } message: {
-            Text("Trying again replaces this answer and its edited draft.")
+            Text(ChatCopy.AnswerParts.retryReplacementMessage)
         }
     }
 
@@ -293,7 +290,7 @@ struct ChatFollowUpsView: View {
                     .buttonStyle(.transcriber(.secondary, size: .regular))
                     .help(question)
                     .accessibilityLabel(question)
-                    .accessibilityHint("Puts this question in the field")
+                    .accessibilityHint(ChatCopy.AnswerParts.followUpHint)
                 }
             }
         }

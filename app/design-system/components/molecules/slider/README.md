@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/slider.md -->
 # Slider
 
 A slider with a track, fill, marks and thumb, in a step form and a continuous range form.
@@ -10,7 +9,7 @@ A slider with a track, fill, marks and thumb, in a step form and a continuous ra
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberSlider` |
-| Code | [`slider.swift`](slider.swift) |
+| Code | [`slider.swift`](../../../../native/sources/native-app/design-system/molecules/slider.swift) |
 | Follows | React Aria's Slider and Untitled UI's Slider, with Mantine's Slider for preset marks |
 
 ## When to use it
@@ -63,6 +62,7 @@ A slider with a track, fill, marks and thumb, in a step form and a continuous ra
 - Left and Down step down and Right and Up step up. Home and End jump to the ends.
 - A drag or click anywhere on the track picks the nearest step or value.
 - No shortcut of its own, because Command-Plus and Command-Minus zoom the window.
+- It takes the keyboard only from a person, by Tab or by pressing the track. A window that opens or a view that leaves never gives it the keyboard.
 
 ### VoiceOver
 

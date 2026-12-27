@@ -165,9 +165,9 @@ struct MeetingChatSourceGroupingTests {
 
     @Test func disclosureDistinguishesMeetingCountFromPassageCount() {
         let citations = (1...8).map { citation("S\($0)", meeting: 7, excerpt: "Passage \($0)") }
-        #expect(MeetingChatSourceGroup.label(for: citations) == "1 meeting · 8 passages")
-        #expect(MeetingChatSourceGroup.label(for: Array(citations.prefix(1))) == "1 meeting · 1 passage")
-        #expect(MeetingChatSourceGroup.label(for: citations + [citation("S9", meeting: 8, excerpt: "Other")]) == "2 meetings · 9 passages")
+        #expect(MeetingChatSourceGroup.label(for: citations) == ChatCopy.Citation.meetingsAndPassages(meetings: 1, passages: 8))
+        #expect(MeetingChatSourceGroup.label(for: Array(citations.prefix(1))) == ChatCopy.Citation.meetingsAndPassages(meetings: 1, passages: 1))
+        #expect(MeetingChatSourceGroup.label(for: citations + [citation("S9", meeting: 8, excerpt: "Other")]) == ChatCopy.Citation.meetingsAndPassages(meetings: 2, passages: 9))
     }
 
     @Test func previewCollapsesWhitespaceWithoutChangingCitationExcerpt() {

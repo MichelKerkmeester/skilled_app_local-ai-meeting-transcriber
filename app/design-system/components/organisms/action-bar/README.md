@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/action-bar.md -->
 # Action bar
 
 The header row of a page, the foot of a panel or the onboarding footer.
@@ -10,7 +9,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `TranscriberActionBar` |
-| Code | [`action-bar.swift`](action-bar.swift) |
+| Code | [`action-bar.swift`](../../../../native/sources/native-app/design-system/organisms/action-bar.swift) |
 | Follows | Raycast's ActionBar with the app's one action panel and Untitled UI's button group |
 
 ## When to use it

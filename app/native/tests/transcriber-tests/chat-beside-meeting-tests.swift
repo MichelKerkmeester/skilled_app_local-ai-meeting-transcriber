@@ -233,7 +233,7 @@ struct ChatBesideMeetingTests {
         let turn = plainTurn(answer: "Two partners lose their weekly file. [[S1]]",
                              citations: [citation(meetingID: 7, revision: "r")], kind: "Risk")
         let suggestion = try #require(ChatNoteSuggestionLogic.suggestion(for: turn, meetingID: 7))
-        #expect(ChatNoteSuggestionLogic.spoken(suggestion).contains("Suggestion from chat, pending review"))
+        #expect(ChatNoteSuggestionLogic.spoken(suggestion).contains(ChatCopy.NoteSuggestion.spokenOrigin))
         #expect(ChatNoteSuggestionLogic.spoken(suggestion).contains("Risk:"))
         #expect(ChatNoteSuggestionLogic.spoken(suggestion).contains("06:52"))
         #expect(ChatNoteSuggestionLogic.keepLabel(suggestion).contains("Two partners lose their weekly file."))
@@ -318,7 +318,7 @@ struct ChatBesideMeetingTests {
 
     @Test("An empty column offers the two standing prompts")
     func emptyPrompts() {
-        #expect(ChatBesideMeetingLayout.emptyPrompts == ["Write a follow-up", "Open questions"])
+        #expect(ChatBesideMeetingLayout.emptyPrompts == [ChatCopy.DockedColumn.followUpPrompt, ChatCopy.DockedColumn.openQuestionsPrompt])
         #expect(ChatPageStepLogic.followUpsShown(ChatBesideMeetingLayout.emptyPrompts).count == 2)
     }
 

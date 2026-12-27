@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/folder-tile.md -->
 # Folder tile
 
 The timeline tile of a folder, at three tiers with rest, hover and selected states.
@@ -10,7 +9,7 @@ The timeline tile of a folder, at three tiers with rest, hover and selected stat
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `FolderTile` |
-| Code | [`meetings-folder-browser.swift`](meetings-folder-browser.swift) |
+| Code | [`meetings-folder-browser.swift`](../../../../native/sources/native-app/design-system/organisms/meetings-folder-browser.swift) |
 | Follows | Finder icon view and Untitled UI's file tiles |
 
 ## When to use it

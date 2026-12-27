@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/field.md -->
 # Field
 
 The native text field chrome for boxed, bare and search fields, with a matching editor.
@@ -10,7 +9,7 @@ The native text field chrome for boxed, bare and search fields, with a matching 
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `TranscriberFieldStyle` |
-| Code | [`field-style.swift`](field-style.swift) |
+| Code | [`field-style.swift`](../../../../native/sources/native-app/design-system/atoms/field-style.swift) |
 | Follows | Untitled UI Inputs for label and helper rhythm plus React Aria TextField for the native input |
 
 ## When to use it

@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/model-uses.md -->
 # Model uses
 
 One list of every feature that shares a downloaded model file, with each state in words.
@@ -10,7 +9,7 @@ One list of every feature that shares a downloaded model file, with each state i
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberModelUseList` |
-| Code | [`model-use-list.swift`](model-use-list.swift) |
+| Code | [`model-use-list.swift`](../../../../native/sources/native-app/design-system/molecules/model-use-list.swift) |
 | Follows | Models inspector shared download card |
 
 ## When to use it

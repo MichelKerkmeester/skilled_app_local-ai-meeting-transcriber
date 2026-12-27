@@ -544,7 +544,7 @@ enum ActivityActionLogic {
         case .quill:
             return ("Delete Quill conversation", "Delete", "Every question and answer of this conversation will be deleted.")
         case .meeting(let record):
-            return (MeetingDeleteCopy.title, MeetingDeleteCopy.button, MeetingDeleteCopy.message(meetingTitle: record.title))
+            return (MeetingCopy.Delete.title, MeetingCopy.Delete.button, MeetingCopy.Delete.message(meetingTitle: record.title))
         }
     }
 }

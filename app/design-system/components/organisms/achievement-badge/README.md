@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/achievement-badge.md -->
 # Achievement badge
 
 The round badge of one achievement track, with a glyph and a progress ring.
@@ -10,7 +9,7 @@ The round badge of one achievement track, with a glyph and a progress ring.
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `AchievementBadge` |
-| Code | [`achievement-card.swift`](achievement-card.swift) |
+| Code | [`achievement-card.swift`](../../../../native/sources/native-app/design-system/organisms/achievement-card.swift) |
 | Follows | Untitled UI Progress circles for the ring and Featured icons for the glyph |
 
 ## When to use it

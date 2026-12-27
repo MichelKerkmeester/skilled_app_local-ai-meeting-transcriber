@@ -682,6 +682,8 @@ case "${shard}" in
       PanelWidthStoreReaderTests
       PanelDividerCursorTests
       PanelDividerAccessibilityTests
+      PanelDividerKeyboardTests
+      PersonGivenFocusTests
       TodayInterruptedCardTests
       TodayTimelineLayoutTests
       TranscriberActionPanelStateTests

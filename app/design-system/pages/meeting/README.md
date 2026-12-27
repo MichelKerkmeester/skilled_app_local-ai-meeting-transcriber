@@ -7,8 +7,8 @@ One meeting shows its notes, transcript, player and people.
 | Fact | Value |
 |---|---|
 | Opens from | Meetings list, Return |
-| Main code | [`meeting-detail-view.swift`](./code/meeting-detail-view.swift) |
-| Words | [`meeting-detail-view.swift`](./code/meeting-detail-view.swift) |
+| Main code | [`meeting-detail-view.swift`](../../../native/sources/native-app/meeting-detail-view.swift) |
+| Words | [`meeting-copy.swift`](../../../native/sources/native-app/meeting-copy.swift), [`meeting-people-copy.swift`](../../../native/sources/native-app/meeting-people-copy.swift), [`meeting-player-copy.swift`](../../../native/sources/native-app/meeting-player-copy.swift), [`notes-copy.swift`](../../../native/sources/native-app/notes-copy.swift) |
 
 ## What you can do
 

@@ -1392,7 +1392,7 @@ struct MeetingsShortPageTests {
         #expect(session(isStarting: false) == nil)
         #expect(session(isImporting: true) == nil)
         let starting = MeetingsStateLabel.of(meetings[1], liveMeetingID: session(), isStarting: true)
-        #expect(starting?.text == MeetingStartCopy.startingTitle && starting?.tone == .neutral)
+        #expect(starting?.text == MeetingCopy.Start.startingTitle && starting?.tone == .neutral)
         #expect(MeetingsStateLabel.of(meetings[0], liveMeetingID: session(), isStarting: true)?.text == "Interrupted")
     }
 

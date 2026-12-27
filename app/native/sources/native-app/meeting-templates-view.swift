@@ -149,7 +149,7 @@ enum MeetingTemplatesPageLogic {
         let caption = TemplatesViewMetrics.barCaptionSize
         var line = rem(TranscriberPageGrid.barTitleInset) + TranscriberTheme.spacing12
             + TranscriberTheme.glyphMedium + gap
-            + width("Templates", size: TranscriberTextFont.callout.size, weight: .semibold)
+            + width(TemplatesCopy.templates, size: TranscriberTextFont.callout.size, weight: .semibold)
         line += gap + TranscriberTheme.hairline + gap + width(context, size: caption)
         if let status = session.statusLabel {
             line += gap + width(status, size: caption)
@@ -256,7 +256,7 @@ enum MeetingTemplatesPageLogic {
         return stored == baseline
     }
 
-    static let keptDraftConflictMessage = "The stored template changed or was removed. The kept text is open as a new unsaved template."
+    static let keptDraftConflictMessage = TemplatesCopy.Page.keptDraftConflict
 
     static func destinationIndex(from index: Int, direction: MoveDirection, count: Int) -> Int? {
         guard count > 1, index >= 0, index < count else { return nil }
@@ -322,8 +322,8 @@ enum MeetingTemplatesPageLogic {
         return targets
     }
 
-    static let nameErrorMessage = "Enter a template name."
-    static let contentErrorMessage = "Write instructions or an output layout for this template."
+    static let nameErrorMessage = TemplatesCopy.nameRequired
+    static let contentErrorMessage = TemplatesCopy.Page.contentError
 
     static func defaultTemplateIDAfterDelete(deletedID: String, currentDefaultID: String) -> String {
         deletedID == currentDefaultID ? MeetingTemplates.autoID : currentDefaultID
@@ -455,23 +455,7 @@ enum MeetingTemplatesPageLogic {
     /// The heading helper's note: how many headings it found, which three sections the model
     /// can fill and how many headings would keep only the text written under them.
     static func headingHelperNote(headingCount: Int, withoutPlaceholder: Int) -> (lead: String, rest: String) {
-        let lead = "Your instructions contain \(headingCount) \(headingCount == 1 ? "heading" : "headings")."
-        let copies = "Create layout from headings copies \(headingCount == 1 ? "it" : "them") here."
-        let limit: String
-        if withoutPlaceholder == 0 {
-            limit = "Each one gets a placeholder the model fills."
-        } else {
-            // Beside headings that do get one, the rest are "the other" ones, and a single one needs
-            // no number.
-            let sections: String
-            if withoutPlaceholder == headingCount {
-                sections = withoutPlaceholder == 1 ? "1 section" : "\(withoutPlaceholder) sections"
-            } else {
-                sections = withoutPlaceholder == 1 ? "the other section" : "the other \(withoutPlaceholder) sections"
-            }
-            limit = "Only a heading that names a summary, actions or decisions gets a placeholder the model fills, so \(sections) would keep the text you write under \(withoutPlaceholder == 1 ? "it" : "them"). Keep instructions only if you want the model to write every section."
-        }
-        return (lead, "\(copies) \(limit)")
+        TemplatesCopy.Page.headingHelperNote(headingCount: headingCount, withoutPlaceholder: withoutPlaceholder)
     }
 
     /// The three sections the model fills when a layout is made from the instructions.
@@ -494,7 +478,7 @@ enum MeetingTemplatesPageLogic {
 
     /// The sample result's no-model notice: the sample meeting comes from this Mac and runs without a
     /// model.
-    static let previewSampleNotice = "This preview uses a sample on this Mac. It runs without a model."
+    static let previewSampleNotice = TemplatesCopy.Page.previewSampleNotice
 
     /// The fallback when the caret of the skeleton editor is out of reach: the token goes on a
     /// line of its own at the end, never glued to the last heading.
@@ -527,9 +511,7 @@ enum MeetingTemplatesPageLogic {
     /// The line under the skeleton editor that counts the placeholder errors, with the verb
     /// agreeing with the count.
     static func validationSummary(errorCount: Int) -> String {
-        errorCount == 1
-            ? "1 placeholder error blocks saving."
-            : "\(errorCount) placeholder errors block saving."
+        TemplatesCopy.Page.validationSummary(errorCount: errorCount)
     }
 
     // MARK: Validation repair and sample result
@@ -551,8 +533,8 @@ enum MeetingTemplatesPageLogic {
 
     /// The error notice shown above the layout editor: it names the unknown placeholder and
     /// offers the one-click Remove line repair.
-    static let removeLineTitle = "Remove line"
-    static let goToErrorTitle = "Go to error"
+    static let removeLineTitle = TemplatesCopy.Page.removeLineTitle
+    static let goToErrorTitle = TemplatesCopy.Page.goToErrorTitle
 
     struct ValidationNotice: Equatable {
         let title: String
@@ -565,25 +547,25 @@ enum MeetingTemplatesPageLogic {
     static func validationNotice(for diagnostic: MeetingTemplateSkeletonDiagnostic, line: Int? = nil,
                                  errorCount: Int = 1) -> ValidationNotice {
         let title: String
-        var message = "Remove the line or use Insert placeholder."
+        var message = TemplatesCopy.Page.validationDefaultMessage
         var showsLine = true
         switch diagnostic.code {
         case .unknownPlaceholder:
-            title = "Unknown placeholder \(diagnostic.token ?? "")"
+            title = TemplatesCopy.Page.unknownPlaceholder(diagnostic.token ?? "")
         case .malformedPlaceholder:
-            title = "Malformed placeholder"
+            title = TemplatesCopy.Page.malformedPlaceholder
             message = diagnostic.message
         case .unclosedPlaceholder:
-            title = "Unclosed placeholder"
+            title = TemplatesCopy.Page.unclosedPlaceholder
             message = diagnostic.message
         case .tooLong:
-            title = "Output layout is too long"
+            title = TemplatesCopy.Page.outputLayoutTooLong
             message = diagnostic.message
             showsLine = false
         }
         var parts = [title]
-        if showsLine, let line { parts.append("Line \(line)") }
-        if errorCount > 1 { parts.append("1 of \(errorCount)") }
+        if showsLine, let line { parts.append(TemplatesCopy.Page.lineNumber(line)) }
+        if errorCount > 1 { parts.append(TemplatesCopy.Page.errorPosition(errorCount)) }
         return ValidationNotice(title: parts.joined(separator: " · "), message: message,
                                 actionTitle: removeLineTitle)
     }
@@ -626,7 +608,7 @@ enum MeetingTemplatesPageLogic {
     }
 
     /// What the sample result says in place of the sections while the layout is invalid.
-    static let brokenLayoutNote = "Fix the layout to see its preview."
+    static let brokenLayoutNote = TemplatesCopy.Page.brokenLayoutNote
 
     /// Whether a delayed handoff to the plain text layout editor may still run. It may reach that
     /// editor only while the editor is the one shown for the same draft, never a kept copy that a
@@ -796,9 +778,7 @@ enum MeetingTemplatesPageLogic {
     /// The secondary line a template list row shows below its name, instead of badges that
     /// squeeze the title.
     static func listMetadata(isDefault: Bool, hasLayout: Bool, isStarter: Bool) -> String? {
-        if isDefault { return "Default for new meetings" }
-        guard !isStarter else { return nil }
-        return hasLayout ? "Custom layout" : "Instructions only"
+        TemplatesCopy.Page.listMetadata(isDefault: isDefault, hasLayout: hasLayout, isStarter: isStarter)
     }
 
     /// The row focus returns to after Back in the narrow layout: the still-selected row, or
@@ -816,10 +796,10 @@ enum MeetingTemplatesPageLogic {
 
         var title: String {
             switch self {
-            case .save: return "Save"
-            case .edit: return "Edit template"
-            case .duplicate: return "Duplicate to edit"
-            case .goToError: return "Go to error"
+            case .save: return TemplatesCopy.save
+            case .edit: return TemplatesCopy.editTemplate
+            case .duplicate: return TemplatesCopy.Page.duplicateToEdit
+            case .goToError: return TemplatesCopy.Page.goToErrorTitle
             }
         }
     }
@@ -845,46 +825,42 @@ enum MeetingTemplatesPageLogic {
     }
 
     /// The Starters heading, which says once that the rows under it cannot be edited.
-    static let startersHeading = "Starters · Read only"
+    static let startersHeading = TemplatesCopy.Page.startersHeading
 
     /// What the Auto starter is for, since its name suggests it picks a template.
     static let autoNote = (
-        lead: "Auto is the general fallback.",
-        rest: "It is used when a meeting has no template and no default is set, and when the default template is deleted. It does not choose a template for you."
+        lead: TemplatesCopy.Page.autoLead,
+        rest: TemplatesCopy.Page.autoRest
     )
 
     /// What every starter's detail says about editing it.
     static let starterNote = (
-        lead: "Starters are read-only.",
-        rest: "Duplicate one to change it. Your copy appears under Custom and will not pick up later changes to the starter."
+        lead: TemplatesCopy.Page.starterLead,
+        rest: TemplatesCopy.Page.starterRest
     )
 
     /// The rule between the two text blocks, as the summary call applies it.
-    static let layoutRule = "When a layout is set the model must follow it, and your instructions guide the content. Leave it empty and your instructions decide the layout."
+    static let layoutRule = TemplatesCopy.Page.layoutRule
 
 
     /// The help line of the Instructions block, which depends on whether a layout decides the headings.
     static func instructionsHelp(hasLayout: Bool) -> String {
-        hasLayout
-            ? "Sent with every summary, before the layout. Describe focus and tone. The layout below decides the headings."
-            : "Sent with every summary. Write the sections you want, what goes in each and the tone. Placeholders such as {{title}} are not filled here."
+        TemplatesCopy.Page.instructionsHelp(hasLayout: hasLayout)
     }
 
     /// The help line of the Output layout block.
     static func layoutHelp(hasLayout: Bool) -> String {
-        hasLayout
-            ? "The model keeps these headings in this order and replaces each placeholder. Any other line is kept as you wrote it."
-            : "The exact headings and order of the notes. " + layoutRule
+        TemplatesCopy.Page.layoutHelp(hasLayout: hasLayout)
     }
 
-    static let emptyLayoutHint = "Empty. This template uses the layout written in its instructions. Type / to add a block."
+    static let emptyLayoutHint = TemplatesCopy.Page.emptyLayoutHint
     /// Under a layout that the document editor cannot hold without changing it.
-    static let textOnlyNote = "This layout is edited as plain text, so nothing in it changes by itself."
-    static let showAsTextTitle = "Show as text"
-    static let showAsDocumentTitle = "Show as document"
-    static let sampleResultTitle = "Sample result"
-    static let layoutFootnote = "Leave the layout blank to use only your instructions."
-    static let noPlaceholdersNote = "This layout has no placeholders."
+    static let textOnlyNote = TemplatesCopy.Page.textOnlyNote
+    static let showAsTextTitle = TemplatesCopy.Page.showAsTextTitle
+    static let showAsDocumentTitle = TemplatesCopy.Page.showAsDocumentTitle
+    static let sampleResultTitle = TemplatesCopy.Page.sampleResultTitle
+    static let layoutFootnote = TemplatesCopy.Page.layoutFootnote
+    static let noPlaceholdersNote = TemplatesCopy.Page.noPlaceholdersNote
 
     /// The one line under the layout editor. An empty layout has none, since the well says it.
     static func layoutCaption(_ layout: String?) -> String? {
@@ -894,22 +870,22 @@ enum MeetingTemplatesPageLogic {
 
     static let untitledName = "Untitled template"
 
-    static func importTitle(isImporting: Bool) -> String { isImporting ? "Importing…" : "Import…" }
+    static func importTitle(isImporting: Bool) -> String { TemplatesCopy.Page.importTitle(isImporting: isImporting) }
 
-    static let defaultSwitchTitle = "Use for new meetings"
+    static let defaultSwitchTitle = TemplatesCopy.Page.defaultSwitchTitle
     /// The line under the default switch. The switch is part of the draft, so it takes effect on
     /// Save and only for meetings made after that.
-    static let defaultSwitchHelp = "Existing meeting notes stay as they are."
+    static let defaultSwitchHelp = TemplatesCopy.Page.defaultSwitchHelp
 
     /// The label above the editor that names what kind of template is open.
     static func editorKindLabel(isNew: Bool) -> String {
-        isNew ? "New template" : "Custom template"
+        TemplatesCopy.Page.editorKindLabel(isNew: isNew)
     }
 
     /// The read-only starter notice, which separates copying a starter from making it the default.
     static let starterNotice = (
-        title: "Read-only starter",
-        message: "Duplicate to customize a copy. Set as default uses this version for future meetings."
+        title: TemplatesCopy.Page.starterNoticeTitle,
+        message: TemplatesCopy.Page.starterNoticeMessage
     )
 
     /// The notice of an open starter. Auto says what it is for in the same form.
@@ -918,20 +894,17 @@ enum MeetingTemplatesPageLogic {
     }
 
     /// The empty detail when the operator has no custom template yet.
-    static let firstTemplate = (title: "Create your first template",
-                                detail: "Start with a blank template or copy a starter.")
+    static let firstTemplate = (title: TemplatesCopy.Page.firstTemplateTitle,
+                                detail: TemplatesCopy.Page.firstTemplateDetail)
 
     /// The inline guard shown when a dirty draft would be left, naming where the operator was going.
     static func leavePrompt(destination: String?) -> String {
-        guard let destination, !destination.isEmpty else { return "Discard your changes to continue." }
-        return "Discard your changes to open \(destination)."
+        TemplatesCopy.Page.leavePrompt(destination: destination)
     }
 
     /// The sample result's intro for a template with no layout: the output depends on the meeting.
     static func outlineIntro(sectionCount: Int) -> String {
-        sectionCount == 0
-            ? "With instructions only, the exact output depends on the meeting. Your instructions name no sections, so the model decides the layout."
-            : "With instructions only, the exact output depends on the meeting. These are the sections the model is asked for:"
+        TemplatesCopy.Page.outlineIntro(sectionCount: sectionCount)
     }
 }
 
@@ -1180,13 +1153,13 @@ struct TemplatesPage: View {
             // The page has no header of its own, so the action bar is its header and draws the
             // rule. An open draft turns its item actions into the one Cancel and Save pair.
             TranscriberActionBar(
-                title: "Templates",
+                title: TemplatesCopy.templates,
                 context: draft == nil ? starters.first(where: { $0.id == selection })?.title : nil,
                 titleSymbol: DashboardTab.templates.barSymbol,
-                secondaryLabel: invitesFirstTemplate ? nil : "New template",
+                secondaryLabel: invitesFirstTemplate ? nil : TemplatesCopy.newTemplate,
                 secondaryShortcut: invitesFirstTemplate ? nil : TemplatesShortcuts.newTemplate,
                 onSecondary: { beginNewTemplate() },
-                primaryLabel: invitesFirstTemplate ? "New template"
+                primaryLabel: invitesFirstTemplate ? TemplatesCopy.newTemplate
                     : (isListPage && draft != nil ? nil : primaryAction?.title),
                 onPrimary: { if invitesFirstTemplate { beginNewTemplate() } else { runPrimary() } },
                 primaryShortcut: invitesFirstTemplate ? nil : .returnKey,
@@ -1262,20 +1235,20 @@ struct TemplatesPage: View {
             keepDraftOnTheWayOut(waitsForWrite: true)
         }
         .alert(
-            "Delete \"\(templateToDelete?.name ?? "")\"?",
+            TemplatesCopy.deleteTitle(templateToDelete?.name ?? ""),
             isPresented: Binding(
                 get: { templateToDelete != nil },
                 set: { if !$0 { templateToDelete = nil } }
             )
         ) {
-            Button("Cancel", role: .cancel) {
+            Button(TemplatesCopy.cancel, role: .cancel) {
                 templateToDelete = nil
             }
-            Button("Delete", role: .destructive) {
+            Button(TemplatesCopy.delete, role: .destructive) {
                 confirmDelete()
             }
         } message: {
-            Text("This template will be permanently removed. Existing meetings will keep their saved template snapshot.")
+            Text(TemplatesCopy.deleteMessage)
         }
     }
 
@@ -1305,12 +1278,12 @@ struct TemplatesPage: View {
         case .select(let id):
             return customTemplates.first { $0.id == id }?.name ?? starters.first { $0.id == id }?.title
         case .newDraft:
-            return "a new template"
+            return TemplatesCopy.Page.destinationNewTemplate
         case .duplicate(let id):
             let name = customTemplates.first { $0.id == id }?.name ?? starters.first { $0.id == id }?.title
-            return name.map { "a copy of \($0)" }
+            return name.map { TemplatesCopy.Page.destinationCopy($0) }
         case .backToList:
-            return "the template list"
+            return TemplatesCopy.Page.destinationTemplateList
         }
     }
 
@@ -1325,7 +1298,7 @@ struct TemplatesPage: View {
                 .alignmentGuide(.firstTextBaseline) { $0[.bottom] - TranscriberTheme.spacing3 }
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-                Text("Leave this draft?")
+                Text(TemplatesCopy.Page.leaveDraftTitle)
                     .font(TranscriberTheme.calloutSemibold())
                     .foregroundStyle(TranscriberTheme.warningText)
                 Text(MeetingTemplatesPageLogic.leavePrompt(destination: destinationName(action)))
@@ -1347,7 +1320,7 @@ struct TemplatesPage: View {
             Rectangle().fill(TranscriberTheme.warningBorder).frame(height: TranscriberTheme.hairline)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Leave this draft?")
+        .accessibilityLabel(TemplatesCopy.Page.leaveDraftTitle)
         .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
     }
 
@@ -1363,9 +1336,9 @@ struct TemplatesPage: View {
 
     @ViewBuilder
     private var leaveChoices: some View {
-        Button { keepEditing() } label: { TranscriberButtonLabel("Keep editing") }
+        Button { keepEditing() } label: { TranscriberButtonLabel(TemplatesCopy.Page.keepEditing) }
             .buttonStyle(.transcriber(.secondary, size: .regular))
-        Button { discardAndLeave() } label: { TranscriberButtonLabel("Discard changes") }
+        Button { discardAndLeave() } label: { TranscriberButtonLabel(TemplatesCopy.Page.discardChanges) }
             .buttonStyle(.transcriber(.destructive, size: .regular))
     }
 
@@ -1392,7 +1365,7 @@ struct TemplatesPage: View {
                 }
                 if renderState == nil, let movedNotice = draftKeeper.movedNotice {
                     TranscriberNotice(style: .info, presentation: .panel, message: movedNotice,
-                                      dismissHelp: "Dismiss kept draft message",
+                                      dismissHelp: TemplatesCopy.Page.dismissKeptDraft,
                                       onDismiss: { draftKeeper.dismissMovedNotice() })
                         .padding(.horizontal, gutter)
                         .padding(.top, TranscriberTheme.spacing16)
@@ -1428,8 +1401,8 @@ struct TemplatesPage: View {
                             .padding(.top, TranscriberTheme.spacing12)
                     }
                     if let backup = removedBlockBackup {
-                        TranscriberNotice(style: .info, presentation: .panel, message: "Block removed.",
-                                          actionTitle: "Undo",
+                        TranscriberNotice(style: .info, presentation: .panel, message: TemplatesCopy.Page.rowBlockRemoved,
+                                          actionTitle: TemplatesCopy.Page.undo,
                                           action: { restoreRemovedBlock(backup) })
                             .padding(.horizontal, TranscriberTheme.spacing20)
                             .padding(.top, TranscriberTheme.spacing12)
@@ -1450,7 +1423,7 @@ struct TemplatesPage: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 } else {
                     TranscriberPageBar(search: {
-                        nameMenuTrigger(title: "Select a template")
+                        nameMenuTrigger(title: TemplatesCopy.Page.selectTemplate)
                     }, controls: {
                         newTemplateBarButton
                     })
@@ -1591,19 +1564,19 @@ struct TemplatesPage: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.transcriberIcon(size: .regular))
-                    .help(blocksState.showsFoldedExample ? "Show the editor" : "Show the example")
-                    .accessibilityLabel("Example")
-                    .accessibilityValue(blocksState.showsFoldedExample ? "Shown" : "Hidden")
+                    .help(blocksState.showsFoldedExample ? TemplatesCopy.Page.showEditorHelp : TemplatesCopy.Page.showExampleHelp)
+                    .accessibilityLabel(TemplatesCopy.Page.example)
+                    .accessibilityValue(blocksState.showsFoldedExample ? TemplatesCopy.Page.shown : TemplatesCopy.Page.hidden)
                 } else {
                     Button {
                         blocksState.showsFoldedExample.toggle()
                     } label: {
-                        TranscriberButtonLabel("Example")
+                        TranscriberButtonLabel(TemplatesCopy.Page.example)
                     }
                     .buttonStyle(.transcriber(.secondary, size: .regular))
-                    .help(blocksState.showsFoldedExample ? "Show the editor" : "Show the example")
-                    .accessibilityLabel("Example")
-                    .accessibilityValue(blocksState.showsFoldedExample ? "Shown" : "Hidden")
+                    .help(blocksState.showsFoldedExample ? TemplatesCopy.Page.showEditorHelp : TemplatesCopy.Page.showExampleHelp)
+                    .accessibilityLabel(TemplatesCopy.Page.example)
+                    .accessibilityValue(blocksState.showsFoldedExample ? TemplatesCopy.Page.shown : TemplatesCopy.Page.hidden)
                 }
             }
             TranscriberSegmentedControl(
@@ -1615,7 +1588,7 @@ struct TemplatesPage: View {
                         takeComposedText()
                         blocksMode = mode
                     }),
-                accessibilityLabel: "Template editor",
+                accessibilityLabel: TemplatesCopy.Page.templateEditor,
                 selectedKind: .tinted,
                 title: { $0.title },
                 symbol: { $0.symbol }
@@ -1653,7 +1626,7 @@ struct TemplatesPage: View {
                     .onChange(of: nameFocused) { _, focused in
                         if !focused { editingName = false }
                     }
-                    .accessibilityLabel("Template name")
+                    .accessibilityLabel(TemplatesCopy.templateName)
             } else {
                 Button {
                     editingName = true
@@ -1668,8 +1641,8 @@ struct TemplatesPage: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.transcriber(.quiet, size: .compact, usesDefaultHeight: false))
-                .accessibilityLabel("Template name, \(displayName)")
-                .accessibilityHint("Click to edit the name")
+                .accessibilityLabel(TemplatesCopy.Page.templateNameLabel(displayName))
+                .accessibilityHint(TemplatesCopy.Page.editNameHint)
             }
         } else {
             Text(displayName)
@@ -1686,7 +1659,7 @@ struct TemplatesPage: View {
     private func nameMenuTrigger(title: String) -> some View {
         TranscriberMenuTrigger(
             itemID: "template-name-menu",
-            title: "Templates",
+            title: TemplatesCopy.templates,
             sections: nameMenuSections(),
             kind: .quiet
         ) {
@@ -1697,7 +1670,7 @@ struct TemplatesPage: View {
                 .contentShape(Rectangle())
         }
         .help(title)
-        .accessibilityLabel("Choose a template")
+        .accessibilityLabel(TemplatesCopy.Page.chooseTemplate)
     }
 
     /// The name menu: the own templates and the starters with the default mark, then the ways to
@@ -1705,15 +1678,15 @@ struct TemplatesPage: View {
     private func nameMenuSections() -> [TranscriberActionSection] {
         var sections: [TranscriberActionSection] = []
         if !customTemplates.isEmpty {
-            sections.append(TranscriberActionSection(id: "custom", title: "Your templates", actions:
+            sections.append(TranscriberActionSection(id: "custom", title: TemplatesCopy.Page.yourTemplates, actions:
                 customTemplates.map { template in
                     TranscriberAction(
                         id: "open-\(template.id)", title: template.name,
                         symbol: MeetingTemplates.normalizedCustomIcon(named: template.icon),
                         isChosen: currentTemplateID == template.id,
                         badges: template.id == defaultID
-                            ? [TranscriberActionBadge(text: "Default")] : [],
-                        subtitle: template.id == defaultID ? "Default for new meetings" : nil) {
+                            ? [TranscriberActionBadge(text: TemplatesCopy.Page.defaultBadge)] : [],
+                        subtitle: template.id == defaultID ? TemplatesCopy.Page.defaultForNewMeetings : nil) {
                         requestSelection(template.id)
                     }
                 }))
@@ -1723,8 +1696,8 @@ struct TemplatesPage: View {
                 id: "open-\(definition.id)", title: definition.title, symbol: definition.icon,
                 isChosen: currentTemplateID == definition.id,
                 badges: definition.id == defaultID
-                    ? [TranscriberActionBadge(text: "Default")] : [],
-                subtitle: definition.id == defaultID ? "Default for new meetings" : nil) {
+                    ? [TranscriberActionBadge(text: TemplatesCopy.Page.defaultBadge)] : [],
+                subtitle: definition.id == defaultID ? TemplatesCopy.Page.defaultForNewMeetings : nil) {
                 if isNewDraft {
                     startDraft(from: definition)
                 } else {
@@ -1732,22 +1705,22 @@ struct TemplatesPage: View {
                 }
             }
         }
-        sections.append(TranscriberActionSection(id: "starters", title: "Starters", actions: starterActions))
+        sections.append(TranscriberActionSection(id: "starters", title: TemplatesCopy.Page.starters, actions: starterActions))
         var actions: [TranscriberAction] = [
-            TranscriberAction(id: "new", title: "New template", symbol: "plus",
+            TranscriberAction(id: "new", title: TemplatesCopy.newTemplate, symbol: "plus",
                               shortcut: TemplatesShortcuts.newTemplate) { beginNewTemplate() },
-            TranscriberAction(id: "duplicate", title: "Duplicate", symbol: "plus.square.on.square",
+            TranscriberAction(id: "duplicate", title: TemplatesCopy.duplicate, symbol: "plus.square.on.square",
                               shortcut: TemplatesShortcuts.duplicate,
                               isEnabled: currentTemplateID != nil) {
                 if let currentTemplateID { requestDuplicate(currentTemplateID) }
             },
-            TranscriberAction(id: "change-icon", title: "Change icon", symbol: "person.crop.circle",
+            TranscriberAction(id: "change-icon", title: TemplatesCopy.Page.changeIcon, symbol: "person.crop.circle",
                               isEnabled: draft != nil) { showIconPicker = true },
-            TranscriberAction(id: "move-up", title: "Move up", symbol: "arrow.up",
+            TranscriberAction(id: "move-up", title: TemplatesCopy.Page.moveUp, symbol: "arrow.up",
                               isEnabled: canMoveCurrentTemplate(.up)) {
                 if let currentTemplateID { moveTemplate(id: currentTemplateID, direction: .up) }
             },
-            TranscriberAction(id: "move-down", title: "Move down", symbol: "arrow.down",
+            TranscriberAction(id: "move-down", title: TemplatesCopy.Page.moveDown, symbol: "arrow.down",
                               isEnabled: canMoveCurrentTemplate(.down)) {
                 if let currentTemplateID { moveTemplate(id: currentTemplateID, direction: .down) }
             },
@@ -1756,13 +1729,13 @@ struct TemplatesPage: View {
             // A new draft begins from any template in the library, as the form under the name
             // does: the starters first, then the person's own templates.
             actions.append(TranscriberAction(
-                id: "start-from", title: "Start from a starter", symbol: "plus",
+                id: "start-from", title: TemplatesCopy.Page.startFromStarter, symbol: "plus",
                 children: startFromSections()))
         }
         sections.append(TranscriberActionSection(id: "template-actions", actions: actions))
         if let id = draft?.id, let template = customTemplates.first(where: { $0.id == id }) {
             sections.append(TranscriberActionSection(id: "template-delete", actions: [
-                TranscriberAction(id: "delete", title: "Delete…", symbol: "trash",
+                TranscriberAction(id: "delete", title: TemplatesCopy.deleteEllipsis, symbol: "trash",
                                   role: .destructive, isEnabled: !isDirty) {
                     templateToDelete = template
                 },
@@ -1839,8 +1812,8 @@ struct TemplatesPage: View {
         }
         .buttonStyle(.transcriberIcon(size: .regular, tone: .secondary))
         .disabled(currentTemplateID == nil)
-        .help("Duplicate")
-        .accessibilityLabel("Duplicate")
+        .help(TemplatesCopy.duplicate)
+        .accessibilityLabel(TemplatesCopy.duplicate)
     }
 
     private var newTemplateBarButton: some View {
@@ -1853,8 +1826,8 @@ struct TemplatesPage: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.transcriberIcon(size: .regular, tone: .secondary))
-        .help("New template")
-        .accessibilityLabel("New template")
+        .help(TemplatesCopy.newTemplate)
+        .accessibilityLabel(TemplatesCopy.newTemplate)
     }
 
     // MARK: Workspace and text column
@@ -1988,7 +1961,7 @@ struct TemplatesPage: View {
                         instructionTailView(current)
                     } else if let starter = selectedDefinition {
                         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-                            TranscriberFormSectionHeader("Instructions")
+                            TranscriberFormSectionHeader(TemplatesCopy.Page.instructions)
                             starterInstructions(starter.promptBody)
                         }
                         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
@@ -1997,8 +1970,8 @@ struct TemplatesPage: View {
                                 starterLayout(skeleton, id: starter.id)
                             } else {
                                 TranscriberFormSectionHeader(
-                                    "Output layout",
-                                    help: "None. \(starter.title) uses the layout written in its instructions.")
+                                    TemplatesCopy.Page.outputLayout,
+                                    help: TemplatesCopy.Page.noLayoutHelp(starter.title))
                             }
                         }
                         .zIndex(TranscriberLayer.raised.zIndex)
@@ -2074,7 +2047,7 @@ struct TemplatesPage: View {
                 TemplatePanelLayout.exampleMaximum(pageWidth: width, blocks: 0, factor: factor), factor: factor),
             standard: TemplatePanelLayout.drawnWidth(TemplatePanelLayout.standardExample(pageUnzoomed: page), factor: factor),
             side: .trailing,
-            label: "Example panel width",
+            label: TemplatesCopy.Page.examplePanelWidth,
             previewValue: examplePanelPreview == nil ? nil
                 : TemplatePanelLayout.drawnWidth(fit.example, factor: factor),
             heldLabel: { shown in
@@ -2116,11 +2089,11 @@ struct TemplatesPage: View {
         var sections: [TranscriberActionSection] = []
         if draft == nil, let starter = starters.first(where: { $0.id == selection }) {
             var actions = [
-                TranscriberAction(id: "duplicate", title: "Duplicate to edit", symbol: "plus.square.on.square",
+                TranscriberAction(id: "duplicate", title: TemplatesCopy.Page.duplicateToEdit, symbol: "plus.square.on.square",
                              shortcut: TemplatesShortcuts.duplicate) { requestDuplicate(starter.id) },
             ]
             if defaultID != starter.id {
-                actions.append(TranscriberAction(id: "set-default", title: "Set as default", symbol: "star") {
+                actions.append(TranscriberAction(id: "set-default", title: TemplatesCopy.Page.setAsDefault, symbol: "star") {
                     controller.updateDefaultMeetingTemplate(id: starter.id)
                 })
             }
@@ -2129,44 +2102,44 @@ struct TemplatesPage: View {
             let index = customTemplates.firstIndex(where: { $0.id == id })
             var actions: [TranscriberAction] = []
             if isDirty {
-                actions.append(TranscriberAction(id: "save", title: "Save", symbol: "checkmark", shortcut: TemplatesShortcuts.save, isEnabled: canCommit) { persistDraft() })
+                actions.append(TranscriberAction(id: "save", title: TemplatesCopy.save, symbol: "checkmark", shortcut: TemplatesShortcuts.save, isEnabled: canCommit) { persistDraft() })
             }
             if defaultID != id {
-                actions.append(TranscriberAction(id: "set-default", title: "Set as default", symbol: "star") {
+                actions.append(TranscriberAction(id: "set-default", title: TemplatesCopy.Page.setAsDefault, symbol: "star") {
                     controller.updateDefaultMeetingTemplate(id: id)
                 })
             }
-            actions.append(TranscriberAction(id: "duplicate", title: "Duplicate", symbol: "plus.square.on.square",
+            actions.append(TranscriberAction(id: "duplicate", title: TemplatesCopy.duplicate, symbol: "plus.square.on.square",
                                         shortcut: TemplatesShortcuts.duplicate) { requestDuplicate(id) })
-            actions.append(TranscriberAction(id: "move-up", title: "Move up", symbol: "arrow.up",
+            actions.append(TranscriberAction(id: "move-up", title: TemplatesCopy.Page.moveUp, symbol: "arrow.up",
                                         isEnabled: !isDirty && index != 0) {
                 moveTemplate(id: id, direction: .up)
             })
-            actions.append(TranscriberAction(id: "move-down", title: "Move down", symbol: "arrow.down",
+            actions.append(TranscriberAction(id: "move-down", title: TemplatesCopy.Page.moveDown, symbol: "arrow.down",
                                         isEnabled: !isDirty && index != customTemplates.count - 1) {
                 moveTemplate(id: id, direction: .down)
             })
             sections.append(TranscriberActionSection(id: "template", title: template.name, actions: actions))
             sections.append(TranscriberActionSection(id: "template-delete", actions: [
-                TranscriberAction(id: "delete", title: "Delete…", symbol: "trash",
+                TranscriberAction(id: "delete", title: TemplatesCopy.deleteEllipsis, symbol: "trash",
                              shortcut: TemplatesShortcuts.delete, role: .destructive,
                              isEnabled: !isDirty) {
                     templateToDelete = template
                 },
             ]))
         } else if isNewDraft {
-            sections.append(TranscriberActionSection(id: "draft", title: "New template", actions: [
-                TranscriberAction(id: "save", title: "Save", symbol: "checkmark", shortcut: TemplatesShortcuts.save, isEnabled: canCommit) { persistDraft() },
-                TranscriberAction(id: "cancel", title: "Cancel", symbol: "xmark") { _ = cancelOrLeave() },
+            sections.append(TranscriberActionSection(id: "draft", title: TemplatesCopy.newTemplate, actions: [
+                TranscriberAction(id: "save", title: TemplatesCopy.save, symbol: "checkmark", shortcut: TemplatesShortcuts.save, isEnabled: canCommit) { persistDraft() },
+                TranscriberAction(id: "cancel", title: TemplatesCopy.cancel, symbol: "xmark") { _ = cancelOrLeave() },
             ]))
         }
-        sections.append(TranscriberActionSection(id: "page", title: "Templates", actions: [
+        sections.append(TranscriberActionSection(id: "page", title: TemplatesCopy.templates, actions: [
             MeetingsActivityActions.ask(scope: .meetings) { controller.showMeetingChatWindow() },
-            TranscriberAction(id: "new", title: "New template", symbol: "plus",
+            TranscriberAction(id: "new", title: TemplatesCopy.newTemplate, symbol: "plus",
                          shortcut: TemplatesShortcuts.newTemplate) { beginNewTemplate() },
-            TranscriberAction(id: "import", title: isImporting ? "Importing…" : "Import templates…", symbol: "square.and.arrow.down",
+            TranscriberAction(id: "import", title: isImporting ? TemplatesCopy.importing : TemplatesCopy.Page.importTemplatesAction, symbol: "square.and.arrow.down",
                          shortcut: TemplatesShortcuts.importFile, isEnabled: !isImporting) { importTemplates() },
-            TranscriberAction(id: "export", title: "Export templates…", symbol: "square.and.arrow.up",
+            TranscriberAction(id: "export", title: TemplatesCopy.Page.exportTemplatesAction, symbol: "square.and.arrow.up",
                          shortcut: TemplatesShortcuts.exportFile,
                          isEnabled: !customTemplates.isEmpty) { exportTemplates() },
         ]))
@@ -2211,7 +2184,7 @@ struct TemplatesPage: View {
     /// went wrong and quiet otherwise.
     private func bannerView(_ banner: TemplatesBannerMessage) -> some View {
         TranscriberNotice(style: banner.isError ? .failure : .info, presentation: .panel,
-                          message: banner.message, dismissHelp: "Dismiss message",
+                          message: banner.message, dismissHelp: TemplatesCopy.Page.dismissMessage,
                           onDismiss: { self.banner = nil })
     }
 
@@ -2224,7 +2197,7 @@ struct TemplatesPage: View {
         Button { requestBack() } label: {
             HStack(spacing: TranscriberTheme.spacing4) {
                 TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphSmall)
-                Text("Templates")
+                Text(TemplatesCopy.templates)
                     .lineLimit(1)
                     .fixedSize()
             }
@@ -2234,7 +2207,7 @@ struct TemplatesPage: View {
             .padding(.horizontal, TranscriberTheme.spacing4)
         }
         .buttonStyle(.transcriber(.quiet, size: .regular))
-        .accessibilityLabel("Back to templates")
+        .accessibilityLabel(TemplatesCopy.Page.backToTemplates)
     }
 
     /// Leaving the narrow detail with unsaved changes asks before discarding them.
@@ -2271,14 +2244,14 @@ struct TemplatesPage: View {
                     detail: MeetingTemplatesPageLogic.firstTemplate.detail,
                     showsGlyph: showsGlyph
                 ) {
-                    Button { beginNewTemplate() } label: { TranscriberButtonLabel("New template") }
+                    Button { beginNewTemplate() } label: { TranscriberButtonLabel(TemplatesCopy.newTemplate) }
                         .buttonStyle(.transcriber(.primary, size: .regular))
                 }
             } else {
                 TranscriberEmptyState(
                     symbol: "doc.text",
-                    title: "Select a template or create one",
-                    detail: "Choose a starter or custom template in the list, or create a new template."
+                    title: TemplatesCopy.Page.noSelectionTitle,
+                    detail: TemplatesCopy.Page.noSelectionDetail
                 )
             }
         }
@@ -2287,7 +2260,7 @@ struct TemplatesPage: View {
     @ViewBuilder
     private func starterLayout(_ skeleton: String, id: String) -> some View {
         let readable = TemplateLayoutText.canEditAsDocument(skeleton)
-        let title = TranscriberFormSectionHeader("Output layout", note: "Optional")
+        let title = TranscriberFormSectionHeader(TemplatesCopy.Page.outputLayout, note: TemplatesCopy.Page.optional)
         ViewThatFits(in: .horizontal) {
             HStack(spacing: TranscriberTheme.spacing8) {
                 title
@@ -2304,7 +2277,7 @@ struct TemplatesPage: View {
         }
         if showsRawLayout || !readable {
             TranscriberLineNumberedEditor(text: .constant(skeleton), isEditable: false,
-                                          accessibilityLabel: "Output layout",
+                                          accessibilityLabel: TemplatesCopy.Page.outputLayout,
                                           placeholderInks: MeetingTemplatesPageLogic.placeholderInks)
         } else {
             TemplateLayoutBox(text: skeleton, documentID: "starter-\(id)", isReadOnly: true,
@@ -2342,14 +2315,14 @@ struct TemplatesPage: View {
     /// The rows of the Start from a starter menu: the starters, then the custom templates.
     private func startFromSections() -> [TranscriberActionSection] {
         var sections = [
-            TranscriberActionSection(id: "starters", title: "Starters", actions: starters.map { definition in
+            TranscriberActionSection(id: "starters", title: TemplatesCopy.Page.starters, actions: starters.map { definition in
                 TranscriberAction(id: "start-\(definition.id)", title: definition.title, symbol: definition.icon) {
                     startDraft(from: definition)
                 }
             }),
         ]
         if !customTemplates.isEmpty {
-            sections.append(TranscriberActionSection(id: "custom", title: "Custom", actions: customTemplates.map { template in
+            sections.append(TranscriberActionSection(id: "custom", title: TemplatesCopy.custom, actions: customTemplates.map { template in
                 TranscriberAction(id: "start-\(template.id)", title: template.name,
                              symbol: MeetingTemplates.normalizedCustomIcon(named: template.icon)) {
                     startDraft(from: MeetingTemplates.customDefinition(from: template))
@@ -2379,13 +2352,13 @@ struct TemplatesPage: View {
                                              parent: iconAnchor.window,
                                              onDismiss: { showIconPicker = false }) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                TranscriberPopoverTitle(title: "Icon", detail: selectedIconLabel(draftBinding.wrappedValue.icon))
+                TranscriberPopoverTitle(title: TemplatesCopy.icon, detail: selectedIconLabel(draftBinding.wrappedValue.icon))
                 iconPicker(draftBinding.icon)
             }
             .padding(TranscriberTheme.spacing12)
             .frame(width: rem(TemplatesViewMetrics.iconPanelWidth))
             .accessibilityElement(children: .contain)
-            .accessibilityLabel("Icon picker")
+            .accessibilityLabel(TemplatesCopy.Page.iconPicker)
         }
     }
 
@@ -2398,7 +2371,7 @@ struct TemplatesPage: View {
         let trimmedPrompt = current.prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         let headingCount = MeetingTemplatesPageLogic.promptHeadings(current.prompt).count
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-            TranscriberFormSectionHeader("Instructions")
+            TranscriberFormSectionHeader(TemplatesCopy.Page.instructions)
                 .help(MeetingTemplatesPageLogic.instructionsHelp(hasLayout: normalizedSkeleton != nil))
             TextEditor(text: draftBinding.prompt)
                 .font(TranscriberTheme.body())
@@ -2414,13 +2387,13 @@ struct TemplatesPage: View {
                     isInvalid: showContentError && trimmedPrompt.isEmpty && normalizedSkeleton == nil,
                     fill: TranscriberTheme.backgroundRaised
                 )
-                .accessibilityLabel("Instructions")
+                .accessibilityLabel(TemplatesCopy.Page.instructions)
                 .background {
                     TemplatesPromptEditorAnchor(handle: promptEditorHandle)
                         .accessibilityHidden(true)
                 }
             if trimmedPrompt.isEmpty && normalizedSkeleton != nil {
-                Text("No instructions. The output layout is sent alone.")
+                Text(TemplatesCopy.Page.noInstructions)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
@@ -2454,13 +2427,13 @@ struct TemplatesPage: View {
                 MeetingTemplatesPageLogic.skeletonFromPromptHeadings(draft?.prompt ?? "") ?? skeleton
             }
         } label: {
-            TranscriberButtonLabel("Create layout from headings")
+            TranscriberButtonLabel(TemplatesCopy.Page.createLayoutFromHeadings)
         }
         .buttonStyle(.transcriber(.secondary, size: .regular))
         Button {
             keepsInstructionsOnly = true
         } label: {
-            TranscriberButtonLabel("Keep instructions only")
+            TranscriberButtonLabel(TemplatesCopy.Page.keepInstructionsOnly)
         }
         .buttonStyle(.transcriber(.quiet, size: .regular))
     }
@@ -2541,17 +2514,17 @@ struct TemplatesPage: View {
     /// The section title with the text view as a quiet second choice and Insert placeholder. Where
     /// one line cannot hold them the buttons stand under the title and keep the wells' right edge.
     private func layoutHeader(hasLayout: Bool, readable: Bool) -> some View {
-        let title = TranscriberFormSectionHeader("Output layout", note: "Optional")
+        let title = TranscriberFormSectionHeader(TemplatesCopy.Page.outputLayout, note: TemplatesCopy.Page.optional)
             .help(MeetingTemplatesPageLogic.layoutHelp(hasLayout: hasLayout))
         let insert = TranscriberMenuTrigger(
             itemID: "template-placeholder",
-            title: "Insert placeholder",
+            title: TemplatesCopy.Page.insertPlaceholder,
             sections: [TemplateLayoutText.placeholderSection(id: "placeholders", idPrefix: "") { insertPlaceholder($0) }],
             onOpen: { captureEditorSelection() },
             kind: .secondary,
             alignsTrailing: true
         ) {
-            TranscriberButtonLabel("Insert placeholder", leading: .plus, trailing: .caretDown)
+            TranscriberButtonLabel(TemplatesCopy.Page.insertPlaceholder, leading: .plus, trailing: .caretDown)
                 .frame(minHeight: rem(TranscriberControlSize.regular.height))
         }
         .fixedSize()
@@ -2669,7 +2642,7 @@ struct TemplatesPage: View {
             minHeight: rem(hasLayout ? TemplatesViewMetrics.rawLayoutMinHeight
                            : TemplatesViewMetrics.rawEmptyLayoutMinHeight),
             placeholder: MeetingTemplatesPageLogic.emptyLayoutHint,
-            accessibilityLabel: "Output layout",
+            accessibilityLabel: TemplatesCopy.Page.outputLayout,
             focusRequest: skeletonFocusRequest,
             documentID: draftDocumentID.uuidString,
             placeholderInks: MeetingTemplatesPageLogic.placeholderInks
@@ -2705,7 +2678,7 @@ struct TemplatesPage: View {
             skeleton: MeetingTemplatesPageLogic.normalizedSkeletonText(current.skeleton),
             fixture: fixture
         )
-        return DisclosureGroup("What is sent to the model", isExpanded: $showInstructionTail) {
+        return DisclosureGroup(TemplatesCopy.Page.whatIsSent, isExpanded: $showInstructionTail) {
             Text(tailText)
                 .font(TranscriberTheme.font(size: TemplatesViewMetrics.templateCodeSize, design: .monospaced))
                 .foregroundStyle(TranscriberTheme.textSecondary)
@@ -2755,14 +2728,14 @@ struct TemplatesPage: View {
     }
 
     private func selectedIconLabel(_ icon: String) -> String {
-        MeetingTemplates.customIconOptions.first(where: { $0.symbolName == icon })?.label ?? "Custom"
+        MeetingTemplates.customIconOptions.first(where: { $0.symbolName == icon })?.label ?? TemplatesCopy.custom
     }
 
     private func kindLabel(_ kind: MeetingTemplateKind) -> String {
         switch kind {
-        case .auto: return "Auto"
-        case .builtin: return "Built-in"
-        case .custom: return "Custom"
+        case .auto: return TemplatesCopy.Page.autoKind
+        case .builtin: return TemplatesCopy.Page.builtInKind
+        case .custom: return TemplatesCopy.custom
         }
     }
 
@@ -3094,7 +3067,7 @@ struct TemplatesPage: View {
         showNameError = check.nameError
         showContentError = check.contentError
         guard check.canSave else {
-            AccessibilityNotification.Announcement("Cannot save the template yet.").post()
+            AccessibilityNotification.Announcement(TemplatesCopy.Page.cannotSaveYet).post()
             return
         }
         let trimmedName = current.name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -3116,7 +3089,7 @@ struct TemplatesPage: View {
                 makeDefault: draftDefault
             )
             guard saved else {
-                saveError = "Could not save the template to config.json."
+                saveError = TemplatesCopy.Page.saveFailed
                 return
             }
             savedID = id
@@ -3128,7 +3101,7 @@ struct TemplatesPage: View {
                 skeleton: check.normalizedSkeleton,
                 makeDefault: draftDefault
             ) else {
-                saveError = "Could not save the template to config.json."
+                saveError = TemplatesCopy.Page.saveFailed
                 return
             }
             savedID = newID
@@ -3165,7 +3138,7 @@ struct TemplatesPage: View {
         showNameError = false
         showContentError = false
         nameFocused = false
-        AccessibilityNotification.Announcement("Template saved.").post()
+        AccessibilityNotification.Announcement(TemplatesCopy.Page.templateSaved).post()
     }
 
     /// Keeps edited text when its stored template changed, without binding Save to the old id.
@@ -3445,7 +3418,7 @@ struct TemplatesPage: View {
                 let fallback = MeetingTemplatesPageLogic.utf16SelectionRange(for: first.range, in: current.skeleton)
                 layoutHandle.session?.controller.selectFirstBrokenPlaceholder(fallback: fallback)
             }
-            AccessibilityNotification.Announcement("Line \(info.line)").post()
+            AccessibilityNotification.Announcement(TemplatesCopy.Page.lineNumber(info.line)).post()
         }
     }
 
@@ -3568,9 +3541,9 @@ struct TemplatesPage: View {
     private func importTemplates() {
         takeComposedText()
         let panel = NSOpenPanel()
-        panel.title = "Import \(AppIdentity.displayName) Templates"
-        panel.message = "Choose a JSON template file"
-        panel.prompt = "Import"
+        panel.title = TemplatesCopy.importTemplatesTitle(AppIdentity.displayName)
+        panel.message = TemplatesCopy.chooseJSONTemplateFile
+        panel.prompt = TemplatesCopy.importAction
         panel.allowedContentTypes = [.json]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
@@ -3584,15 +3557,15 @@ struct TemplatesPage: View {
             }
             if task == nil {
                 isImporting = false
-                banner = TemplatesBannerMessage(message: "An import is already running.", isError: true)
+                banner = TemplatesBannerMessage(message: TemplatesCopy.Page.importAlreadyRunning, isError: true)
             }
         }
     }
 
     private func exportTemplates() {
         let panel = NSSavePanel()
-        panel.title = "Export \(AppIdentity.displayName) Templates"
-        panel.prompt = "Export"
+        panel.title = TemplatesCopy.exportTemplatesTitle(AppIdentity.displayName)
+        panel.prompt = TemplatesCopy.exportAction
         panel.nameFieldStringValue = "transcriber-templates.json"
         panel.allowedContentTypes = [.json]
         panel.canCreateDirectories = true
@@ -4334,10 +4307,10 @@ final class TemplatesDraftKeeper {
     var movedNotice: String? {
         guard let last = movedFiles.last else { return nil }
         guard movedFiles.count > 1 else {
-            return "The kept template draft could not be read. It was moved to \(last.path)."
+            return TemplatesCopy.DraftKeeper.movedOne(last.path)
         }
         let earlier = movedFiles.dropLast().map(\.path).joined(separator: ", ")
-        return "Kept template drafts could not be read. They were moved to \(earlier) and \(last.path)."
+        return TemplatesCopy.DraftKeeper.movedMany(earlier: earlier, last: last.path)
     }
 
     func dismissMovedNotice() {
@@ -4472,13 +4445,13 @@ final class TemplatesDraftKeeper {
 
     private func message(for error: Error, clearing: Bool) -> String {
         if let failure = error as? ReadFailure {
-            let blocked = "The kept template draft could not be read or moved aside. It remains at \(failure.file.path)."
+            let blocked = TemplatesCopy.DraftKeeper.blocked(failure.file.path)
             return clearing ? blocked : blocked
-                + " The current draft could not be written and stays in memory only. The app will try again with the next change."
+                + TemplatesCopy.DraftKeeper.blockedCurrentSuffix
         }
         return clearing
-            ? "The kept template draft could not be removed. The app will try again with the next change."
-            : "The unsaved template draft could not be written. It stays in memory and the app will try again with the next change."
+            ? TemplatesCopy.DraftKeeper.removalFailed
+            : TemplatesCopy.DraftKeeper.writeFailed
     }
 
     private func log(_ error: Error) {

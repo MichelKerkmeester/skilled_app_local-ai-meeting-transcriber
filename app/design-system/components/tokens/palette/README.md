@@ -1,34 +1,84 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/tokens/README.md -->
-# Tokens
+# Primitive colours
 
-Token values only. No drawn part lives in this folder, and no file here gets a page of its own: a token file is a list of values, and the catalog below is the one list of them in words. No value is written by hand a second time in this README.
+The raw primitive colours of the first tier, with no meaning attached.
 
-## The three tiers
+![Palette swatches](./tokens-palette.png)
 
-1. **Primitives.** `palette.swift` holds the raw values: the hex steps every colour role resolves to, written once.
-2. **Roles.** `theme.swift` names what each primitive is for. A screen or a part reads these semantic roles, never a raw value.
-3. **Metrics.** Each part keeps its local sizes in its own Metrics values beside its page, and the shared metric files below hold the sizes whole areas share, such as the meeting page and the notes editor.
+| Fact | Value |
+|---|---|
+| Layer | Tokens |
+| Swift type | `TranscriberPalette` |
+| Code | [`palette.swift`](../../../../native/sources/native-app/design-system/tokens/palette.swift) |
 
-`token-catalog.swift` is the one list beside the tiers: every named token with its family, its value and the part of the interface it is for. The generated blocks on the component pages read their token values and meanings from it and from its export for design tools at [`tokens.json`](../../../tokens/tokens.json). The canonical style reference is [`DESIGN.md`](../../../DESIGN.md).
+## When to use it
 
-## Files without a page
+- To find the raw value behind a semantic role.
+- To add a colour that more than one role shares.
+- Never from a screen. Read the [colours of the theme](../theme/README.md) instead.
 
-Each file below is covered by the tiers and the catalog above. That is the reason it has no page beside it.
+## What it holds
 
-- `chat-theme.swift`: the chat and Markdown panel theme values.
-- `control-size.swift`: the compact, regular and large control heights.
-- `elevation.swift`: the panel and menu elevation steps.
-- `fluid.swift`: lengths that follow the window width in steps.
-- `focus-modality.swift`: whether the pointer or the keyboard last moved focus, and the logic that tracks it.
-- `forced-state.swift`: the forced interaction state for pictures and checks, and the interaction record the parts read.
-- `layer.swift`: drawing layers and window levels for floating surfaces.
-- `meeting-page-metrics.swift`: the meeting page sizes and column widths.
-- `motion.swift`: the shared animation durations and curves.
-- `notes-editor-metrics.swift`: the notes editor sizes.
-- `page-grid.swift`: the page grid lengths every page lays out with.
-- `palette.swift`: the raw primitive values of the first tier.
-- `size-ladder.swift`: the row height and avatar size ladders.
-- `status-tone.swift`: the status tones the badge and notice parts take.
-- `step.swift`: the step values and the export page metrics.
-- `theme.swift`: the semantic roles of the second tier, with the metrics and text styles they carry.
-- `token-catalog.swift`: the one list of named tokens, with family, value and meaning for each.
+### The warm surface ladder
+
+| Name | Use it for |
+|---|---|
+| `warmVoid` | The window behind the columns and the recessed wells set into a page. |
+| `warmInk` | The page and the sidebar column beside it behind the list hairline. |
+| `warmObsidian` | Raised surfaces: the action bar, panels, floating cards and input wells. |
+| `warmHover` | A hovered row. |
+| `warmGraphite` | The chip, badge and secondary button fill. |
+| `warmSelected` | The selected row's plate. |
+| `warmListHairline` | The rule under a search bar, between columns and above a list action bar. |
+
+### Neutrals
+
+| Name | Use it for |
+|---|---|
+| `slate` | A disabled control edge and the track of a part that is not a control. |
+| `iron` | Initials, a meeting's icon square and the label on a Mist fill. |
+| `ash` | Detail-pane labels and a compact switch's off knob. |
+| `smoke` | The storage usage bar's other-data category tag. |
+| `liftedSmoke` | Smoke lifted to the lowest gray that keeps contrast on every surface. |
+| `white` | The primary text step. |
+| `textSecondary` | The secondary text step, above the lifted Smoke. |
+| `mist` | A neutral action fill, link, focus and accent text. |
+| `joinSecondary` | The darker half of the join call's split button. |
+
+### Rationed hues
+
+| Name | Use it for |
+|---|---|
+| `coral` | Live state, recording and destructive marks. |
+| `amber` | Transcribing, processing and warnings. |
+| `successGreen` | Done, connected, installed and a switch that is on. |
+| `infoBlue` | Agent activity on screen and an available update. |
+| `sand` | A meeting that is still to come. |
+| `claudeBrand` | The Claude brand coral of the Claude Code sign-in mark. |
+| `voidBlack` | Dark ink on a coral or green fill and the camera housing black. |
+| `warmDarkInk` | The words and glyph on an amber or green notice fill. |
+| `gripGray` | The resting grip gray of the shortcut pill mic capsule. |
+
+### Chart hues
+
+| Name | Use it for |
+|---|---|
+| `deepTeal` | The quiet first step of the chart heat ramp. |
+| `midTeal` | The middle step of the chart heat ramp. |
+| `meadow` | The busy step of the chart heat ramp, under its Lime peak. |
+| `teal` | The sixth categorical series. |
+| `lime` | The peak step of the chart heat ramp. |
+| `violet` | The fifth categorical series. |
+| `rose` | The seventh categorical series, apart from the first six hues. |
+
+## Rules
+
+- Raw values only. A primitive carries no meaning.
+- A value lives here once, even when one primitive serves more than one role.
+- A screen reads a role of the [theme](../theme/README.md), never a primitive.
+- AppKit and CoreGraphics take the same primitive through the colour helpers in the file.
+
+## Change it safely
+
+1. Change the primitive here, in one place. Do not edit a role instead.
+2. Run the token export writer named in [DESIGN.md](../../../DESIGN.md) to rebuild `tokens.json` and the token tables.
+3. Run `bash scripts/app.sh look <page>` on a page that shows the colour and read the sheet.

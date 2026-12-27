@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/segmented-control.md -->
 # Segmented control
 
 A row of mutually exclusive choices, such as view modes or a meeting start choice.
@@ -10,7 +9,7 @@ A row of mutually exclusive choices, such as view modes or a meeting start choic
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberSegmentedControl` |
-| Code | [`segmented-control.swift`](segmented-control.swift) |
+| Code | [`segmented-control.swift`](../../../../native/sources/native-app/design-system/molecules/segmented-control.swift) |
 | Follows | Untitled UI's Button group, React Aria's ToggleButtonGroup, Ark UI's Segment Group and Mantine's SegmentedControl |
 
 ## When to use it

@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/icon-label.md -->
 # Icon label
 
 A glyph and a title set as one label from a shared control size.
@@ -10,7 +9,7 @@ A glyph and a title set as one label from a shared control size.
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `TranscriberIconLabelStyle` |
-| Code | [`icon-button.swift`](icon-button.swift) |
+| Code | [`icon-button.swift`](../../../../native/sources/native-app/design-system/atoms/icon-button.swift) |
 | Follows | Untitled UI `iconLeading` slot pattern and the SwiftUI `LabelStyle` contract |
 
 ## When to use it

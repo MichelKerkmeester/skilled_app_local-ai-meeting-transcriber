@@ -29,11 +29,11 @@ struct MeetingLinks: Equatable {
 
     /// The count is worth its room once the thread holds more than the two meetings the links name.
     var countText: String? {
-        threadCount > 2 ? "\(threadCount) meetings in this thread" : nil
+        threadCount > 2 ? MeetingCopy.Links.threadCount(threadCount) : nil
     }
 
-    static func successorsTitle(_ count: Int) -> String { "Follow-ups · \(count)" }
-    static func relatedTitle(_ count: Int) -> String { "Related · \(count)" }
+    static func successorsTitle(_ count: Int) -> String { MeetingCopy.Links.followUpsTitle(count) }
+    static func relatedTitle(_ count: Int) -> String { MeetingCopy.Links.relatedTitle(count) }
 }
 
 extension MeetingLinks {
@@ -60,7 +60,7 @@ enum MeetingRelatedMenu {
         if model.relatedCount > first {
             let all = model.relatedGroups(limit: model.relatedCount).map { section($0, prefix: "all") }
             sections.append(TranscriberActionSection(id: "related-more", actions: [
-                TranscriberAction(id: "related-more", title: "Show more", symbol: "ellipsis", children: all),
+                TranscriberAction(id: "related-more", title: MeetingCopy.Links.showMore, symbol: "ellipsis", children: all),
             ]))
         }
         return sections
@@ -85,7 +85,7 @@ struct MeetingLinksLine: View {
             row(showsThreadCount: false)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Linked meetings")
+        .accessibilityLabel(MeetingCopy.Links.linkedMeetings)
     }
 
     private func row(showsThreadCount: Bool) -> some View {
@@ -101,13 +101,13 @@ struct MeetingLinksLine: View {
     private var thread: some View {
         if links.predecessor != nil || (!isLive && !links.successors.isEmpty) {
             HStack(spacing: TranscriberTheme.spacing12) {
-                if let predecessor = links.predecessor { link("Follow-up to", predecessor) }
+                if let predecessor = links.predecessor { link(MeetingCopy.Links.followUpTo, predecessor) }
                 if !isLive {
                     if links.successors.count == 1, let next = links.successors.first {
-                        link("Followed by", next)
+                        link(MeetingCopy.Links.followedBy, next)
                     } else if links.successors.count > 1 {
                         menu(id: "meeting.links.successors", title: MeetingLinks.successorsTitle(links.successors.count),
-                             help: "Show the follow-ups", sections: [
+                             help: MeetingCopy.Links.showFollowUps, sections: [
                                 TranscriberActionSection(id: "successors", actions: links.successors.map { next in
                                     TranscriberAction(id: "successor-\(next.id)", title: next.title,
                                                       symbol: "arrow.turn.down.right") {
@@ -134,7 +134,7 @@ struct MeetingLinksLine: View {
                 }
                 if let related, related.relatedCount > 0 {
                     menu(id: "meeting.links.related", title: MeetingLinks.relatedTitle(related.relatedCount),
-                         help: "Show related meetings",
+                         help: MeetingCopy.Links.showRelatedMeetings,
                          sections: MeetingRelatedMenu.sections(model: related, open: onOpenRelated), searches: true)
                 }
             }
@@ -158,15 +158,15 @@ struct MeetingLinksLine: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.transcriber(.quiet, size: .compact))
-        .help((["Open \(target.title)"] + (isLive ? [] : [links.countText].compactMap { $0 })).joined(separator: ". "))
-        .accessibilityLabel("\(words) \(target.title)")
+        .help(MeetingCopy.Links.openHelp(title: target.title, countText: isLive ? nil : links.countText))
+        .accessibilityLabel(MeetingCopy.Links.linkLabel(words: words, title: target.title))
     }
 
     private func menu(id: String, title: String, help: String, sections: [TranscriberActionSection],
                       searches: Bool) -> some View {
         TranscriberMenuTrigger(itemID: id, title: title, sections: sections, keepsSectionTitles: true,
-                               placeholder: "Search meetings…", queryLabel: "Search meetings",
-                               emptyMessage: "No matching meetings", help: help,
+                               placeholder: MeetingCopy.Links.searchMeetingsPlaceholder, queryLabel: MeetingCopy.Links.searchMeetingsLabel,
+                               emptyMessage: MeetingCopy.Links.noMatchingMeetings, help: help,
                                variant: searches ? .listWithField : .list, kind: .quiet) {
             HStack(spacing: TranscriberTheme.spacing4) {
                 Text(title)

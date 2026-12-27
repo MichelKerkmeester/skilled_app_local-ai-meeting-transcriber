@@ -94,7 +94,7 @@ extension ChatComposerRowTests {
         let chat = try await ChatComposerProbe(draft: "@")
         defer { chat.close() }
         let coordinator = chat.controller.meetingChatCoordinator
-        let listSend = try #require(chat.probe.node(label: ChatPopoverCopy.sendLabel))
+        let listSend = try #require(chat.probe.node(label: ChatCopy.ChatPopoverCopy.sendLabel))
         #expect(!listSend.isEnabled)
         let editor = try #require(chat.editor)
         let commandReturn = try #require(NSEvent.keyEvent(
@@ -107,7 +107,7 @@ extension ChatComposerRowTests {
         #expect(coordinator.scope.selection == .meetings([chat.meetingID]))
         #expect(coordinator.turns.isEmpty)
         #expect(coordinator.composerDraft.isEmpty)
-        #expect(chat.probe.node(label: ChatPopoverCopy.sendLabel) != nil)
+        #expect(chat.probe.node(label: ChatCopy.ChatPopoverCopy.sendLabel) != nil)
 
         // A disabled button cannot be pressed, so the guard inside send itself is read from source.
         let view = try String(contentsOf: URL(fileURLWithPath: #filePath)
@@ -122,7 +122,7 @@ extension ChatComposerRowTests {
     func unmatchedMentionKeepsSend() async throws {
         let chat = try await ChatComposerProbe(draft: "@zeppelin")
         defer { chat.close() }
-        let send = try #require(chat.probe.node(label: ChatPopoverCopy.sendLabel))
+        let send = try #require(chat.probe.node(label: ChatCopy.ChatPopoverCopy.sendLabel))
         #expect(send.isEnabled)
     }
 }

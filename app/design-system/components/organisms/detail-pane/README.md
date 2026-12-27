@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/detail-pane.md -->
 # Detail pane
 
 The pane at the trailing side of a page for the chosen item and its actions.
@@ -10,7 +9,7 @@ The pane at the trailing side of a page for the chosen item and its actions.
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `TranscriberDetailPane` |
-| Code | [`detail-pane.swift`](detail-pane.swift) |
+| Code | [`detail-pane.swift`](../../../../native/sources/native-app/design-system/organisms/detail-pane.swift) |
 | Follows | Untitled UI Slideout menus for the heading, content and action footer, without their overlay |
 
 ## When to use it

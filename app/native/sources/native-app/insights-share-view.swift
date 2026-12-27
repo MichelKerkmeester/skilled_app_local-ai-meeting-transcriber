@@ -40,26 +40,26 @@ struct InsightsShareContent: Equatable {
     static func make(snapshot: InsightsSnapshot, rangeLabel: String) -> InsightsShareContent {
         let selected = snapshot.selected
         let stats = [
-            Stat(label: "Words dictated", value: selected.dictationWords.formatted(),
-                 caption: selected.dictationSessions == 1 ? "1 session" : "\(selected.dictationSessions.formatted()) sessions"),
-            Stat(label: "Words transcribed", value: selected.meetingWords.formatted(),
-                 caption: selected.meetings == 0 ? "No meetings yet" : "In meetings"),
-            Stat(label: "Meetings", value: selected.meetings.formatted(),
+            Stat(label: InsightsCopy.Share.wordsDictated, value: selected.dictationWords.formatted(),
+                 caption: InsightsCopy.Share.dictationSessionCaption(selected.dictationSessions)),
+            Stat(label: InsightsCopy.Share.wordsTranscribed, value: selected.meetingWords.formatted(),
+                 caption: selected.meetings == 0 ? InsightsCopy.Share.noMeetingsYet : InsightsCopy.Share.inMeetings),
+            Stat(label: InsightsCopy.Share.meetings, value: selected.meetings.formatted(),
                  caption: TranscriberDateFormatting.durationText(selected.meetingDurationSeconds)),
-            Stat(label: "Dictation pace", value: "\(Int(selected.averageWPM.rounded()))",
-                 caption: "Words per minute"),
+            Stat(label: InsightsCopy.Share.dictationPace, value: "\(Int(selected.averageWPM.rounded()))",
+                 caption: InsightsCopy.Share.wordsPerMinute),
         ]
         let streaks = [
-            Stat(label: "Current streak", value: TranscriberDateFormatting.dayCount(snapshot.currentStreakDays), caption: ""),
-            Stat(label: "All-time best", value: TranscriberDateFormatting.dayCount(snapshot.longestStreakDays), caption: ""),
+            Stat(label: InsightsCopy.Share.currentStreak, value: TranscriberDateFormatting.dayCount(snapshot.currentStreakDays), caption: ""),
+            Stat(label: InsightsCopy.Share.allTimeBest, value: TranscriberDateFormatting.dayCount(snapshot.longestStreakDays), caption: ""),
         ]
         let apps = snapshot.appUsage.prefix(5).map { row in
-            BreakdownRow(name: row.name, detail: "\(row.sessions.formatted()) sessions")
+            BreakdownRow(name: row.name, detail: InsightsCopy.Share.sessions(row.sessions))
         }
         // Template names are user-edited free text and can hold a person's name, so the exported
         // card ranks meeting types anonymously and never writes the names.
         let types = snapshot.meetingTypeUsage.prefix(5).enumerated().map { index, row in
-            BreakdownRow(name: "Type \(index + 1)", detail: "\(row.sessions.formatted()) meetings")
+            BreakdownRow(name: InsightsCopy.Share.meetingTypeName(index), detail: InsightsCopy.Share.meetingsCount(row.sessions))
         }
         return InsightsShareContent(rangeLabel: rangeLabel, stats: stats, streaks: streaks, apps: Array(apps), meetingTypes: Array(types))
     }
@@ -120,7 +120,7 @@ enum InsightsShareRenderer {
             dictationWords: [],
             meetingWords: []
         )
-        let card = InsightsShareContent.make(snapshot: snapshot, rangeLabel: "YOUR RANGE")
+        let card = InsightsShareContent.make(snapshot: snapshot, rangeLabel: InsightsCopy.Share.templateRangeLabel)
         let renderer = ImageRenderer(
             content: InsightsShareCard(content: card, showsNumbers: false)
                 .frame(width: size.width, height: size.height)
@@ -168,8 +168,8 @@ private struct InsightsShareCard: View {
             statsRow
             HStack(alignment: .top, spacing: InsightsShareMetrics.cellGap) {
                 streaksCard
-                breakdownCard(title: "Dictations by app", rows: content.apps, empty: "No dictations in this period")
-                breakdownCard(title: "Meetings by type", rows: content.meetingTypes, empty: "No completed meetings")
+                breakdownCard(title: InsightsCopy.Share.dictationsByApp, rows: content.apps, empty: InsightsCopy.Share.noDictationsInPeriod)
+                breakdownCard(title: InsightsCopy.Share.meetingsByType, rows: content.meetingTypes, empty: InsightsCopy.Share.noCompletedMeetings)
             }
             Spacer(minLength: 0)
             footer
@@ -187,7 +187,7 @@ private struct InsightsShareCard: View {
                     .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.eyebrowSize, weight: .semibold))
                     .tracking(1.6)
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                Text("Activity summary")
+                Text(InsightsCopy.Share.activitySummary)
                     .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.titleSize, weight: .semibold))
                     .foregroundStyle(TranscriberTheme.textPrimary)
             }
@@ -239,7 +239,7 @@ private struct InsightsShareCard: View {
 
     private var streaksCard: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing12) {
-            Text("Dictation streaks")
+            Text(InsightsCopy.Share.dictationStreaks)
                 .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.labelSize, weight: .semibold))
                 .foregroundStyle(TranscriberTheme.textPrimary)
             ForEach(Array(content.streaks.enumerated()), id: \.offset) { _, stat in
@@ -300,7 +300,7 @@ private struct InsightsShareCard: View {
 
     private var footer: some View {
         HStack {
-            Text("Private by design. Made on this Mac.")
+            Text(InsightsCopy.Share.privateByDesign)
                 .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.footerSize, weight: .medium))
                 .foregroundStyle(TranscriberTheme.textSecondary)
             Spacer()

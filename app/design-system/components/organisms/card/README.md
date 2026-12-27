@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/card.md -->
 # Card
 
 The card chrome of the main window: a rounded surface with a hairline edge.
@@ -10,7 +9,7 @@ The card chrome of the main window: a rounded surface with a hairline edge.
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `TranscriberCard` |
-| Code | [`card.swift`](card.swift) |
+| Code | [`card.swift`](../../../../native/sources/native-app/design-system/organisms/card.swift) |
 | Follows | Untitled UI Card and shadcn/ui Card surface, in the Raycast warm ladder |
 
 ## When to use it

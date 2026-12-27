@@ -18,7 +18,7 @@ struct TranscriberStartingBar: View {
             ProgressView()
                 .transcriberSpinner()
                 .accessibilityHidden(true)
-            Text(MeetingStartCopy.startingTitle)
+            Text(MeetingCopy.Start.startingTitle)
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.recordingLabelSize, weight: .semibold))
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .lineLimit(1)

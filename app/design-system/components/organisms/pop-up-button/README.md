@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/pop-up-button.md -->
 # Pop-up button
 
 The closed value control that opens the Menu panel's List variant with the chosen row highlighted.
@@ -10,7 +9,7 @@ The closed value control that opens the Menu panel's List variant with the chose
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `TranscriberPopUpButton` |
-| Code | [`menu-panel.swift`](menu-panel.swift) |
+| Code | [`menu-panel.swift`](../../../../native/sources/native-app/design-system/organisms/menu-panel.swift) |
 | Follows | Untitled UI Select, React Aria Select and Base UI Select |
 
 ## When to use it

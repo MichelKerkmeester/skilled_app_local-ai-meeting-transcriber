@@ -250,6 +250,182 @@ struct WindowResizeBodyRunsTests {
         #expect(backRuns <= 1, "returning to the list ran the root body \(backRuns) times")
         try await fixture.expectWindowMatchesFreshHost()
     }
+
+    @Test("no pull edge takes the keyboard by itself across the dashboard pages")
+    @MainActor
+    func dashboardEdgesDoNotTakeKeyboardByThemselves() async throws {
+        TranscriberFocusModality.shared.setInput(.pointer)
+        let fixture = try ResizeBodyFixture()
+        defer { fixture.close() }
+        try fixture.prepare()
+
+        // The side arrows must move no stored width while nobody gave an edge the keyboard.
+        // Every stored width goes back when the check ends.
+        let store = TranscriberPanelWidthStore.live
+        let priorWidths = TranscriberPanelWidthID.all.map {
+            (panel: $0, width: store.storedWidth(panel: $0))
+        }
+        defer {
+            for entry in priorWidths {
+                if let width = entry.width {
+                    store.setWidth(width, panel: entry.panel)
+                } else {
+                    store.clear(panel: entry.panel)
+                }
+            }
+        }
+        for entry in priorWidths { store.clear(panel: entry.panel) }
+
+        // The same width class as the width steps check, wide enough for the full sidebar.
+        let columnFloor = ChatPopoverMetrics.live.messageColumnMaximumWidth
+            + DashboardWindowLayout.inlineWidth(for: .inline) + TranscriberTheme.hairline
+        let width = (columnFloor + 10 * 8 + 40).rounded(.up)
+        let chrome = MeetingsListChrome()
+        fixture.hostDashboard(width: width, chrome: chrome, opensChat: false)
+        fixture.state.meetingsNavigationState = .browser
+        fixture.state.selectedTab = .dictations
+        fixture.draw()
+        try await fixture.settle(1_000)
+        fixture.draw()
+        try await fixture.settle(200)
+
+        func storedWidths() -> [String: CGFloat?] {
+            Dictionary(uniqueKeysWithValues: TranscriberPanelWidthID.all.map {
+                ($0, store.storedWidth(panel: $0))
+            })
+        }
+
+        func edgeLabels() -> [String] {
+            HostedNode.all(fixture.host).compactMap { node in
+                guard let label = node.label, label.hasSuffix("width") else { return nil }
+                return node.isFocused ? "\(label) focused" : label
+            }
+        }
+
+        func takeNoEdge(_ place: String) async throws {
+            fixture.draw()
+            #expect(!edgeLabels().contains { $0.hasSuffix(" focused") },
+                    "a pull edge held the keyboard \(place): \(edgeLabels()), first responder \(String(describing: fixture.window.firstResponder))")
+            #expect(!chrome.panelResizeFocused,
+                    "a pull edge reported the keyboard \(place) through the dashboard chrome")
+            let before = storedWidths()
+            fixture.sendKey(keyCode: 124, characters: "\u{F703}")
+            try await fixture.settle(200)
+            fixture.sendKey(keyCode: 123, characters: "\u{F702}")
+            try await fixture.settle(200)
+            #expect(storedWidths() == before,
+                    "the side arrows changed a stored width \(place): \(before) to \(storedWidths())")
+        }
+
+        try await takeNoEdge("when the dashboard opened")
+        // Each page change takes the page that stood under the keyboard away with it. The
+        // People page carries focusable cells of its own, so leaving it is the sharpest step.
+        for tab in [DashboardTab.people, .meetings, .templates, .calendar] {
+            fixture.state.selectedTab = tab
+            fixture.draw()
+            try await fixture.settle(500)
+            fixture.draw()
+            try await fixture.settle(300)
+            try await takeNoEdge("on \(tab.rawValue)")
+        }
+    }
+
+    @Test("a page change after typing, a shortcut, or a letter following Tab gives no edge the keyboard")
+    @MainActor
+    func dashboardNoEdgeAfterKeyboardTurns() async throws {
+        TranscriberFocusModality.shared.setInput(.pointer)
+        defer { TranscriberFocusModality.shared.setInput(.pointer) }
+        let fixture = try ResizeBodyFixture()
+        defer { fixture.close() }
+        try fixture.prepare()
+        let store = TranscriberPanelWidthStore.live
+        let priorWidths = TranscriberPanelWidthID.all.map {
+            (panel: $0, width: store.storedWidth(panel: $0))
+        }
+        defer {
+            for entry in priorWidths {
+                if let width = entry.width {
+                    store.setWidth(width, panel: entry.panel)
+                } else {
+                    store.clear(panel: entry.panel)
+                }
+            }
+        }
+        for entry in priorWidths { store.clear(panel: entry.panel) }
+        let columnFloor = ChatPopoverMetrics.live.messageColumnMaximumWidth
+            + DashboardWindowLayout.inlineWidth(for: .inline) + TranscriberTheme.hairline
+        let width = (columnFloor + 10 * 8 + 40).rounded(.up)
+        let chrome = MeetingsListChrome()
+        fixture.hostDashboard(width: width, chrome: chrome, opensChat: false)
+        fixture.state.meetingsNavigationState = .browser
+        fixture.state.selectedTab = .dictations
+        fixture.draw()
+        try await fixture.settle(1_000)
+        fixture.draw()
+        try await fixture.settle(200)
+
+        func storedWidths() -> [String: CGFloat?] {
+            Dictionary(uniqueKeysWithValues: TranscriberPanelWidthID.all.map {
+                ($0, store.storedWidth(panel: $0))
+            })
+        }
+
+        func edgeLabels() -> [String] {
+            HostedNode.all(fixture.host).compactMap { node in
+                guard let label = node.label, label.hasSuffix("width") else { return nil }
+                return node.isFocused ? "\(label) focused" : label
+            }
+        }
+
+        func syntheticKey(_ keyCode: UInt16, _ characters: String, _ modifiers: NSEvent.ModifierFlags,
+                          _ responder: TranscriberFocusModalityLogic.Responder) throws {
+            let event = try #require(NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: modifiers,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: 0,
+                context: nil, characters: characters, charactersIgnoringModifiers: characters,
+                isARepeat: false, keyCode: keyCode))
+            TranscriberFocusModality.shared.apply(event, responder: responder)
+        }
+
+        // Tab stands earlier in each walk. The People search field then holds the keyboard,
+        // one more key lands, and the page changes under it as a shortcut or a field leaving
+        // takes the page away. No edge may take the keyboard or an arrow in any turn.
+        let turns: [(String, UInt16, String, NSEvent.ModifierFlags, TranscriberFocusModalityLogic.Responder, DashboardTab)] = [
+            ("typing in a field", 0, "a", [], .fieldEditor, .meetings),
+            ("a Command shortcut", 18, "1", [.command], .control, .templates),
+            ("a letter after Tab", 0, "a", [], .control, .calendar),
+        ]
+        for (name, keyCode, characters, modifiers, responder, tab) in turns {
+            fixture.state.selectedTab = .people
+            fixture.draw()
+            try await fixture.settle(500)
+            fixture.draw()
+            try await fixture.settle(300)
+            fixture.window.makeFirstResponder(fixture.host)
+            if let searchField = HostedNode.all(fixture.host).first(where: { $0.identifier == "people.search" }) {
+                RenderedAccessibilityNode(node: searchField.node).focus()
+            }
+            try await fixture.settle(300)
+            TranscriberFocusModality.shared.setInput(.keyboard)
+            try syntheticKey(keyCode, characters, modifiers, responder)
+            fixture.state.selectedTab = tab
+            fixture.draw()
+            try await fixture.settle(500)
+            fixture.draw()
+            try await fixture.settle(300)
+            #expect(!edgeLabels().contains { $0.hasSuffix(" focused") },
+                    "a pull edge held the keyboard after \(name) on \(tab.rawValue): \(edgeLabels())")
+            #expect(!chrome.panelResizeFocused,
+                    "a pull edge reported the keyboard after \(name) on \(tab.rawValue)")
+            let before = storedWidths()
+            fixture.sendKey(keyCode: 124, characters: "\u{F703}")
+            try await fixture.settle(200)
+            fixture.sendKey(keyCode: 123, characters: "\u{F702}")
+            try await fixture.settle(200)
+            #expect(storedWidths() == before,
+                    "the side arrows changed a stored width after \(name) on \(tab.rawValue): \(before) to \(storedWidths())")
+        }
+    }
 }
 
 // MARK: - The fixture
@@ -267,6 +443,13 @@ private struct HostedNode {
 
     var identifier: String? { object("accessibilityIdentifier") as? String }
     var label: String? { object("accessibilityLabel") as? String }
+
+    /// Whether the element holds the keyboard focus.
+    var isFocused: Bool {
+        let selector = NSSelectorFromString("isAccessibilityFocused")
+        guard node.responds(to: selector) else { return false }
+        return unsafeBitCast(node.method(for: selector), to: (@convention(c) (AnyObject, Selector) -> Bool).self)(node, selector)
+    }
     var children: [Any] { object("accessibilityChildren") as? [Any] ?? [] }
 
     /// The element's frame in screen coordinates.
@@ -401,6 +584,16 @@ private final class ResizeBodyFixture {
         host.layoutSubtreeIfNeeded()
         window.displayIfNeeded()
         CATransaction.flush()
+    }
+
+    /// Sends one key press through the hosted window as the keyboard sends it.
+    func sendKey(keyCode: UInt16, characters: String) {
+        guard let event = NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+            context: nil, characters: characters, charactersIgnoringModifiers: characters,
+            isARepeat: false, keyCode: keyCode) else { return }
+        window.sendEvent(event)
     }
 
     func settle(_ milliseconds: Int = 60) async throws {
@@ -544,8 +737,6 @@ private final class ResizeBodyFixture {
         var nodesEqual = false
         var bitmapEqual = false
         while true {
-            clearKeyboardFocus()
-            fresh.clearKeyboardFocus()
             draw()
             fresh.draw()
             let columnWidth = DashboardWindowLayout.inlineWidth(for: presentation.style)

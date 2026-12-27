@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/context-menu.md -->
 # Context menu
 
 The right-click context menu of a row or region, drawn by the Menu panel at the pointer.
@@ -10,7 +9,7 @@ The right-click context menu of a row or region, drawn by the Menu panel at the 
 | Layer | Organism |
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberItemContextMenuPresenter` |
-| Code | [`item-context-menu.swift`](item-context-menu.swift) |
+| Code | [`item-context-menu.swift`](../../../../native/sources/native-app/design-system/organisms/item-context-menu.swift) |
 | Follows | React Aria context menu trigger, Untitled UI Dropdowns, Base UI and Radix Context Menu |
 
 ## When to use it

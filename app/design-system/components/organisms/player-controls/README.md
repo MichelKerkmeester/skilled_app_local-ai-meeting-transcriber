@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/player-controls.md -->
 # Player controls
 
 The transport row of the recording player: skip back, the filled play or pause circle and skip forward.
@@ -10,7 +9,7 @@ The transport row of the recording player: skip back, the filled play or pause c
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `TranscriberPlayerControls` |
-| Code | [`player-controls.swift`](player-controls.swift) |
+| Code | [`player-controls.swift`](../../../../native/sources/native-app/design-system/organisms/player-controls.swift) |
 | Follows | Untitled UI's media control group and the app's primary button treatment |
 
 ## When to use it

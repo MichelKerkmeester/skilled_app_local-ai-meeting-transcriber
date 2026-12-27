@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/capture-mode-switch.md -->
 # Capture mode switch
 
 The one control that picks how a meeting listens, Live meeting or In person.
@@ -10,7 +9,7 @@ The one control that picks how a meeting listens, Live meeting or In person.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `MeetingCaptureModeSwitch` |
-| Code | [`capture-mode-switch.swift`](capture-mode-switch.swift) |
+| Code | [`capture-mode-switch.swift`](../../../../native/sources/native-app/design-system/molecules/capture-mode-switch.swift) |
 | Follows | React Aria ToggleButtonGroup and Ark UI Segment Group |
 
 ## When to use it

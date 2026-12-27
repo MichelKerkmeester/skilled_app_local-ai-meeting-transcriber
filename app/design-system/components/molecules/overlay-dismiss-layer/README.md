@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/overlay-dismiss-layer.md -->
 # Overlay dismiss layer
 
 An invisible layer behind an overlay that closes it on an outside click or Escape.
@@ -10,7 +9,7 @@ An invisible layer behind an overlay that closes it on an outside click or Escap
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberOverlayDismissLayer` |
-| Code | [`overlay-dismiss-layer.swift`](overlay-dismiss-layer.swift) |
+| Code | [`overlay-dismiss-layer.swift`](../../../../native/sources/native-app/design-system/molecules/overlay-dismiss-layer.swift) |
 | Follows | Radix DismissableLayer |
 
 ## When to use it

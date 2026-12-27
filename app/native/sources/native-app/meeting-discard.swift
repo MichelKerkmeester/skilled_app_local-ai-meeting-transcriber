@@ -8,34 +8,7 @@
 // values so a test can pin them without a running recording.
 import AppKit
 
-// MARK: - 1. NAMES
-/// One name for discarding a live recording, in the casing each surface uses: sentence case in
-/// the app's own panels, title case in the native menus.
-enum MeetingDiscardCopy {
-    static let panelTitle = "Stop and discard…"
-    static let processingPanelTitle = "Discard and stop processing…"
-    static let menuTitle = "Stop and Discard Recording…"
-    static let processingMenuTitle = "Discard and Stop Processing…"
-    static let symbol = "xmark.bin"
-    /// What the notch, the floating pill and the meeting page header button say on hover.
-    static let help = "Stop and discard…"
-    static let accessibilityLabel = "Stop and discard"
-}
-
-/// The question before a saved meeting is deleted. It names the meeting on every surface, so a
-/// delete aimed at another row than the one meant shows before anything is lost.
-enum MeetingDeleteCopy {
-    static let title = "Delete Meeting"
-    static let button = "Delete"
-
-    static func message(meetingTitle: String) -> String {
-        let name = meetingTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        let subject = name.isEmpty ? "this untitled meeting" : "\u{201C}\(name)\u{201D}"
-        return "Are you sure you want to delete \(subject)? Saved notes, transcript, and any retained recording will be removed."
-    }
-}
-
-// MARK: - 2. CONFIRMATION SHEET
+// MARK: - 1. CONFIRMATION SHEET
 /// The sheet every discard path opens. Cancel answers Return, so a stray Return never discards.
 /// The destructive button comes last and needs Command-Delete, the key the Stop warning uses.
 struct MeetingDiscardSheet: Equatable {
@@ -51,23 +24,23 @@ struct MeetingDiscardSheet: Equatable {
     /// The person typed notes during the meeting, so the sheet offers to keep them.
     var hasWrittenNotes = false
 
-    static let cancelTitle = "Cancel"
-    static let processInsteadTitle = "Stop and process instead"
-    static let discardTitle = "Stop and discard"
-    static let processingDiscardTitle = "Discard and stop processing"
-    static let keepNotesTitle = "Keep my written notes as a note-only meeting"
-    static let liveTitle = "Stop and discard?"
-    static let liveMessage = "Audio and the live transcript will be deleted permanently. We\u{2019}ll skip the summary, notes export and meeting hook."
-    static let processingMessage = "Processing will stop before notes are saved. Audio and transcript will be deleted permanently."
-    static let uncheckedNotesExplanation = "Unchecked, your written notes will also be deleted."
-    static let checkedNotesOutcome = "Your written notes will stay in Meetings."
-    static let checkedAudioOutcome = "Audio and the live transcript will still be deleted."
-    static let footerHint = "Return and Escape cancel. Command Delete activates the coral action in the current sheet."
+    static let cancelTitle = MeetingCopy.DiscardSheet.cancel
+    static let processInsteadTitle = MeetingCopy.DiscardSheet.processInstead
+    static let discardTitle = MeetingCopy.DiscardSheet.discard
+    static let processingDiscardTitle = MeetingCopy.DiscardSheet.processingDiscard
+    static let keepNotesTitle = MeetingCopy.DiscardSheet.keepNotes
+    static let liveTitle = MeetingCopy.DiscardSheet.liveTitle
+    static let liveMessage = MeetingCopy.DiscardSheet.liveMessage
+    static let processingMessage = MeetingCopy.DiscardSheet.processingMessage
+    static let uncheckedNotesExplanation = MeetingCopy.DiscardSheet.uncheckedNotes
+    static let checkedNotesOutcome = MeetingCopy.DiscardSheet.checkedNotes
+    static let checkedAudioOutcome = MeetingCopy.DiscardSheet.checkedAudio
+    static let footerHint = MeetingCopy.DiscardSheet.footerHint
 
     var title: String {
         switch kind {
         case .live: return Self.liveTitle
-        case .processing: return "Discard \u{201C}\(meetingTitle)\u{201D}?"
+        case .processing: return MeetingCopy.DiscardSheet.processingTitle(meetingTitle)
         }
     }
 
@@ -109,7 +82,7 @@ enum MeetingDiscardAnswer: Equatable {
     case discard
 }
 
-// MARK: - 3. STOP PHASE
+// MARK: - 2. STOP PHASE
 /// Where a confirmed Stop is on its way to a saved meeting. A discard can land only while the
 /// stop is processing. The persist gate and a discard request both run on the main actor, so a
 /// discard can never fall between the gate's check and the save.
@@ -147,7 +120,7 @@ enum MeetingStopPhase: Equatable {
     }
 }
 
-// MARK: - 4. MEETINGS PANEL ORDER
+// MARK: - 3. MEETINGS PANEL ORDER
 /// The order of one meeting's actions in the Meetings panel and its context menu: go to the
 /// meeting, the recording with Stop first, organize, and the destructive rows last and apart,
 /// so a slip from Stop lands on Pause or a separator and never on discard.
@@ -177,9 +150,9 @@ enum MeetingsMeetingActionLayout {
 
     static func title(of sectionID: String) -> String? {
         switch sectionID {
-        case "recording": return "Recording"
-        case "organize": return "Organize"
-        case "delete": return "Delete"
+        case "recording": return MeetingCopy.Discard.recordingSection
+        case "organize": return MeetingCopy.Discard.organizeSection
+        case "delete": return MeetingCopy.Discard.deleteSection
         default: return nil
         }
     }

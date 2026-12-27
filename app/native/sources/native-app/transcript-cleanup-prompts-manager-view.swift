@@ -12,19 +12,19 @@ enum CleanupPresetRowAction: Equatable, Hashable {
 }
 
 enum TranscriptCleanupPromptsManagerLogic {
-    static let title = "Manage cleanup presets"
-    static let detail = "Create reusable prompts for local and cloud dictation cleanup."
-    static let emptyGuidance = "Duplicate a built-in preset or start blank. New preset opens a prompt you can write from scratch."
+    static let title = MeetingCopy.CleanupPrompts.title
+    static let detail = MeetingCopy.CleanupPrompts.detail
+    static let emptyGuidance = MeetingCopy.CleanupPrompts.emptyGuidance
 
     /// A list shows this much of each prompt until it is asked for more.
     static let clippedLineCount = 3
-    static let showFullPrompt = "Show full prompt"
-    static let showLess = "Show less"
+    static let showFullPrompt = MeetingCopy.CleanupPrompts.showFullPrompt
+    static let showLess = MeetingCopy.CleanupPrompts.showLess
 
     /// The errors the form shows, pinned here so a picture passes the same words the app sets.
-    static let nameRequiredError = "Enter a preset name."
-    static let nameTakenError = "Use a unique preset name."
-    static let promptRequiredError = "Enter cleanup instructions for this preset."
+    static let nameRequiredError = MeetingCopy.CleanupPrompts.nameRequiredError
+    static let nameTakenError = MeetingCopy.CleanupPrompts.nameTakenError
+    static let promptRequiredError = MeetingCopy.CleanupPrompts.promptRequiredError
 
     /// Drops blank lines so the collapsed preview spends all its lines on words.
     static func collapsedPreview(_ prompt: String) -> String {
@@ -36,17 +36,17 @@ enum TranscriptCleanupPromptsManagerLogic {
 
     /// The sheet names the form while it is open, so the name stands once.
     static func heading(creating: Bool, editing: Bool) -> String {
-        if creating { return "New preset" }
-        return editing ? "Edit preset" : title
+        if creating { return MeetingCopy.CleanupPrompts.newPreset }
+        return editing ? MeetingCopy.CleanupPrompts.editPreset : title
     }
 
     /// The sentence under the heading. Editing a preset changes it rather than creating one.
     static func detail(editing: Bool) -> String {
-        editing ? "Change the name or the prompt of this preset." : detail
+        editing ? MeetingCopy.CleanupPrompts.editDetail : detail
     }
 
     static func saveTitle(creating: Bool) -> String {
-        creating ? "Create preset" : "Save changes"
+        creating ? MeetingCopy.CleanupPrompts.createPreset : MeetingCopy.CleanupPrompts.saveChanges
     }
 
     /// Whether the form's main button may act. A preset needs a free name and a prompt, and an
@@ -172,7 +172,7 @@ struct TranscriptCleanupPromptsManagerView: View {
         .background {
             // Escape closes the list. In the form, Escape belongs to Cancel.
             if !isEditingPromptInProgress {
-                Button("Close", action: onClose)
+                Button(MeetingCopy.CleanupPrompts.close, action: onClose)
                     .keyboardShortcut(.cancelAction)
                     .opacity(0)
                     .allowsHitTesting(false)
@@ -180,16 +180,16 @@ struct TranscriptCleanupPromptsManagerView: View {
             }
         }
         .alert(
-            "Delete \"\(promptToDelete?.name ?? "")\"?",
+            MeetingCopy.CleanupPrompts.deletePresetTitle(promptToDelete?.name ?? ""),
             isPresented: Binding(
                 get: { promptToDelete != nil },
                 set: { if !$0 { promptToDelete = nil } }
             )
         ) {
-            Button("Cancel", role: .cancel) {
+            Button(MeetingCopy.Shared.cancel, role: .cancel) {
                 promptToDelete = nil
             }
-            Button("Delete", role: .destructive) {
+            Button(MeetingCopy.CleanupPrompts.delete, role: .destructive) {
                 guard let preset = promptToDelete else { return }
                 controller.deleteTranscriptCleanupPrompt(id: preset.id)
                 if editingPromptID == preset.id {
@@ -198,7 +198,7 @@ struct TranscriptCleanupPromptsManagerView: View {
                 promptToDelete = nil
             }
         } message: {
-            Text("This prompt preset will be permanently removed. Existing dictations are not affected.")
+            Text(MeetingCopy.CleanupPrompts.deletePresetMessage)
         }
     }
 
@@ -225,7 +225,7 @@ struct TranscriptCleanupPromptsManagerView: View {
             Spacer()
 
             if !isEditingPromptInProgress {
-                actionButton("New preset", systemImage: "plus") {
+                actionButton(MeetingCopy.CleanupPrompts.newPreset, systemImage: "plus") {
                     beginCreatingPrompt()
                 }
             }
@@ -234,7 +234,7 @@ struct TranscriptCleanupPromptsManagerView: View {
 
     private var presetLists: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-            presetSection(title: "Built-in presets") {
+            presetSection(title: MeetingCopy.CleanupPrompts.builtInPresets) {
                 VStack(spacing: TranscriberTheme.spacing8) {
                     ForEach(builtInPresets) { preset in
                         builtInPresetRow(preset)
@@ -242,7 +242,7 @@ struct TranscriptCleanupPromptsManagerView: View {
                 }
             }
 
-            presetSection(title: "Custom presets") {
+            presetSection(title: MeetingCopy.CleanupPrompts.customPresets) {
                 if customPresets.isEmpty {
                     emptyState
                 } else {
@@ -261,7 +261,7 @@ struct TranscriptCleanupPromptsManagerView: View {
         TranscriberSheetFooter(height: 60) {
             Spacer(minLength: TranscriberTheme.spacing8)
             if isEditingPromptInProgress {
-                Button { resetPromptEditor() } label: { TranscriberSheetActionLabel("Cancel") }
+                Button { resetPromptEditor() } label: { TranscriberSheetActionLabel(MeetingCopy.Shared.cancel) }
                     .buttonStyle(.transcriber(.secondary))
                     .keyboardShortcut(.cancelAction)
                 Button { savePromptEditor() } label: {
@@ -272,10 +272,10 @@ struct TranscriptCleanupPromptsManagerView: View {
                 .keyboardShortcut(promptFocused ? nil : .defaultAction)
                 .disabled(!canSaveDraft)
             } else {
-                Button { onClose() } label: { TranscriberSheetActionLabel("Done") }
+                Button { onClose() } label: { TranscriberSheetActionLabel(MeetingCopy.Shared.done) }
                     .buttonStyle(.transcriber(.primary))
                     .keyboardShortcut(.defaultAction)
-                    .help("Close prompt manager")
+                    .help(MeetingCopy.CleanupPrompts.closeHelp)
             }
         }
     }
@@ -310,11 +310,11 @@ struct TranscriptCleanupPromptsManagerView: View {
             ForEach(TranscriptCleanupPromptsManagerLogic.actions(builtIn: true, isActive: isActive), id: \.self) { action in
                 switch action {
                 case .duplicate:
-                    actionButton("Duplicate", systemImage: "doc.on.doc") {
+                    actionButton(MeetingCopy.CleanupPrompts.duplicate, systemImage: "doc.on.doc") {
                         beginDuplicatingPrompt(name: preset.name, prompt: preset.prompt)
                     }
                 case .use:
-                    actionButton("Use", systemImage: "checkmark") {
+                    actionButton(MeetingCopy.CleanupPrompts.use, systemImage: "checkmark") {
                         controller.selectTranscriptCleanupPrompt(id: preset.id)
                     }
                 case .edit, .delete:
@@ -335,15 +335,15 @@ struct TranscriptCleanupPromptsManagerView: View {
             ForEach(TranscriptCleanupPromptsManagerLogic.actions(builtIn: false, isActive: isActive), id: \.self) { action in
                 switch action {
                 case .use:
-                    actionButton("Use", systemImage: "checkmark") {
+                    actionButton(MeetingCopy.CleanupPrompts.use, systemImage: "checkmark") {
                         controller.selectTranscriptCleanupPrompt(id: preset.id)
                     }
                 case .edit:
-                    actionButton("Edit", systemImage: "pencil") {
+                    actionButton(MeetingCopy.CleanupPrompts.edit, systemImage: "pencil") {
                         beginEditingPrompt(preset)
                     }
                 case .delete:
-                    actionButton("Delete", systemImage: "trash", role: .destructive) {
+                    actionButton(MeetingCopy.CleanupPrompts.delete, systemImage: "trash", role: .destructive) {
                         promptToDelete = preset
                     }
                 case .duplicate:
@@ -369,7 +369,7 @@ struct TranscriptCleanupPromptsManagerView: View {
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     if isActive {
-                        Text("Active")
+                        Text(MeetingCopy.CleanupPrompts.active)
                             .font(TranscriberTheme.sectionHeading())
                             .foregroundStyle(TranscriberTheme.accentText)
                             .padding(.horizontal, TranscriberTheme.spacing6)
@@ -397,15 +397,15 @@ struct TranscriptCleanupPromptsManagerView: View {
     private var promptEditor: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
-                Text("Name")
+                Text(MeetingCopy.CleanupPrompts.nameLabel)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                 TextField("", text: $draftPromptName)
                     .textFieldStyle(.plain)
                     .focused($nameFocused)
                     .onAppear { nameFocused = true }
-                    .transcriberField("Context-aware cleanup", value: draftPromptName, isFocused: nameFocused || forcesNameFocus,
-                                  isInvalid: shownNameError != nil, accessibilityLabel: "Prompt name")
+                    .transcriberField(MeetingCopy.CleanupPrompts.presetNamePlaceholder, value: draftPromptName, isFocused: nameFocused || forcesNameFocus,
+                                  isInvalid: shownNameError != nil, accessibilityLabel: MeetingCopy.CleanupPrompts.promptNameLabel)
                     .onChange(of: draftPromptName) { oldValue, newValue in
                         if TranscriptCleanupPromptsManagerLogic.wasEmptied(from: oldValue, to: newValue) {
                             nameValidationMessage = TranscriptCleanupPromptsManagerLogic.nameRequiredError
@@ -421,7 +421,7 @@ struct TranscriptCleanupPromptsManagerView: View {
             }
 
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
-                Text("Prompt")
+                Text(MeetingCopy.CleanupPrompts.promptLabel)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                 TextEditor(text: $draftPrompt)

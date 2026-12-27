@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/zoomed-checkbox.md -->
 # Zoomed checkbox
 
 The square check box of the app, which follows the zoom.
@@ -10,7 +9,7 @@ The square check box of the app, which follows the zoom.
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `ZoomedCheckboxStyle` |
-| Code | [`screen-control-styles.swift`](screen-control-styles.swift) |
+| Code | [`screen-control-styles.swift`](../../../../native/sources/native-app/design-system/atoms/screen-control-styles.swift) |
 | Follows | Own design |
 
 ## When to use it

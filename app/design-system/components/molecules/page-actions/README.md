@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/page-actions.md -->
 # Page actions
 
 The always-visible page action row with an optional title and trailing labelled buttons.
@@ -10,7 +9,7 @@ The always-visible page action row with an optional title and trailing labelled 
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberPageActions` |
-| Code | [`page-actions.swift`](page-actions.swift) |
+| Code | [`page-actions.swift`](../../../../native/sources/native-app/design-system/molecules/page-actions.swift) |
 | Follows | Untitled UI button groups and the Actions board |
 
 ## When to use it

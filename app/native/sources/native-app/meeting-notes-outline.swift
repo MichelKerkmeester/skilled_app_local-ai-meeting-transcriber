@@ -19,7 +19,7 @@ struct MeetingNotesOutlinePane: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-            Text("In this note")
+            Text(NotesCopy.Outline.title)
                 .font(TranscriberTheme.captionSemibold())
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .lineLimit(1)
@@ -44,7 +44,7 @@ struct MeetingNotesOutlinePane: View {
                 .allowsHitTesting(false)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("In this note")
+        .accessibilityLabel(NotesCopy.Outline.title)
     }
 
     @ViewBuilder
@@ -109,10 +109,10 @@ struct MeetingNotesProofPane: View {
         // The dot joins its two facts without a break beside it, so a wrapped subtitle
         // never starts its second line with the dot alone.
         TranscriberDetailPane(
-            title: "Said at \(timeLabel)",
+            title: NotesCopy.Outline.saidAt(timeLabel),
             facts: subtitle.replacingOccurrences(of: " · ", with: "\u{00A0}·\u{00A0}"),
             storedWidth: storedWidth,
-            actions: [TranscriberDetailPaneAction(title: "Open the whole transcript", symbol: .list, run: onOpenTranscript)],
+            actions: [TranscriberDetailPaneAction(title: NotesCopy.Outline.openWholeTranscript, symbol: .list, run: onOpenTranscript)],
             onClose: onClose,
             headAccessory: canPlay ? AnyView(playButton) : nil,
             leading: { EmptyView() },
@@ -124,11 +124,11 @@ struct MeetingNotesProofPane: View {
 
     private var playButton: some View {
         Button(action: onPlay) {
-            TranscriberButtonLabel("Play", leading: .play)
+            TranscriberButtonLabel(NotesCopy.Outline.play, leading: .play)
         }
         .buttonStyle(.transcriber(.secondary, size: .regular))
-        .help("Play from \(timeLabel)")
-        .accessibilityLabel("Play from \(timeLabel)")
+        .help(NotesCopy.Outline.playFrom(timeLabel))
+        .accessibilityLabel(NotesCopy.Outline.playFrom(timeLabel))
     }
 
     private var turns: some View {
@@ -138,7 +138,7 @@ struct MeetingNotesProofPane: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Lines said around \(timeLabel)")
+        .accessibilityLabel(NotesCopy.Outline.linesAround(timeLabel))
     }
 
     private func turnRow(_ line: MeetingProofLine) -> some View {
@@ -175,7 +175,7 @@ struct MeetingNotesProofPane: View {
                     in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
         .padding(.horizontal, isSelected ? -TranscriberTheme.spacing8 : 0)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(line.speaker)\(line.timeLabel.map { ", \($0)" } ?? ""): \(line.text)")
+        .accessibilityLabel(NotesCopy.Outline.turnLabel(speaker: line.speaker, time: line.timeLabel, text: line.text))
         .accessibilityAddTraits(isSelected ? [.isStaticText, .isSelected] : .isStaticText)
     }
 }

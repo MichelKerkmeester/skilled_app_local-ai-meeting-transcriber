@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/setting-control.md -->
 # Setting control
 
 The rendered control for one persistent setting definition in Settings and related rows.
@@ -10,7 +9,7 @@ The rendered control for one persistent setting definition in Settings and relat
 | Layer | Organism |
 | Kind | Single part |
 | Swift type | `TranscriberSettingControl` |
-| Code | [`setting-control.swift`](setting-control.swift) |
+| Code | [`setting-control.swift`](../../../../native/sources/native-app/design-system/organisms/setting-control.swift) |
 | Follows | The app's setting definition contract, Untitled UI Inputs and Untitled UI Toggles |
 
 ## When to use it

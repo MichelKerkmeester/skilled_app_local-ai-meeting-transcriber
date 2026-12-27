@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/attachment.md -->
 # Attachment
 
 A compact removable context attachment, with removal semantics owned by the host.
@@ -10,7 +9,7 @@ A compact removable context attachment, with removal semantics owned by the host
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberAttachment` |
-| Code | [`attachment.swift`](attachment.swift) |
+| Code | [`attachment.swift`](../../../../native/sources/native-app/design-system/molecules/attachment.swift) |
 | Follows | Own design |
 
 ## When to use it

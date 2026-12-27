@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/molecules/section-header.md -->
 # List section header
 
 Section heading for a keyboard list in a quiet or prominent form.
@@ -10,7 +9,7 @@ Section heading for a keyboard list in a quiet or prominent form.
 | Layer | Molecule |
 | Kind | Single part |
 | Swift type | `TranscriberListSectionHeader` |
-| Code | [`section-header.swift`](section-header.swift) |
+| Code | [`section-header.swift`](../../../../native/sources/native-app/design-system/molecules/section-header.swift) |
 | Follows | Raycast's `List.Section` header, Untitled UI's sidebar section subheadings and shadcn/ui's Sidebar group label |
 
 ## When to use it

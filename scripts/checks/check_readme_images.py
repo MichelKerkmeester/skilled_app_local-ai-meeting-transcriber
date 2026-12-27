@@ -95,6 +95,14 @@ def _normalize(root: Path, document: Path, ref: str) -> str:
         return os.path.relpath(str(resolved), str(root)).replace(os.sep, "/")
 
 
+def _library_name(root: Path, relative: str) -> str:
+    """Name a picture by its place in the library when the library links to it."""
+    linked = root / _LIBRARY_PREFIX / Path(relative).name
+    if linked.is_symlink() and linked.resolve() == (root / relative).resolve():
+        return _LIBRARY_PREFIX + linked.name
+    return relative
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Check README images against the screenshot library.")
     parser.add_argument("--root", default=".", help="Repository root folder.")
@@ -129,6 +137,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if not (root / relative).is_file():
                 missing.append(relative)
                 continue
+            relative = _library_name(root, relative)
             if not relative.startswith(_LIBRARY_PREFIX) or not relative.endswith(".png"):
                 unlisted.append(relative)
                 continue
@@ -137,7 +146,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 unlisted.append(relative)
                 continue
             row = rows.get(shot)
-            if not row or f"./dark/{shot}.png" not in row[-1]:
+            if not row or not re.search(rf"[/(]{re.escape(shot)}\.png\)", row[-1]):
                 unlisted.append(relative)
                 continue
             if len(row) >= 4 and row[3].strip().lower() == "moving":

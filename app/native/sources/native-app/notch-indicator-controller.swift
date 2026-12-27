@@ -907,14 +907,14 @@ private struct NotchIndicatorView: View {
             HStack(spacing: TranscriberTheme.fixed.spacing4) {
                 if active && meeting {
                     Button(action: onCancel) {
-                        TranscriberStoredIcon(symbol: MeetingDiscardCopy.symbol, size: TranscriberTheme.fixed.glyphSmall)
+                        TranscriberStoredIcon(symbol: MeetingCopy.Discard.symbol, size: TranscriberTheme.fixed.glyphSmall)
                             .foregroundStyle(TranscriberTheme.textSecondary)
                             .frame(width: TranscriberTheme.fixed.compactControlHeight,
                                    height: TranscriberTheme.fixed.compactControlHeight)
                             .contentShape(Rectangle())
                     }
-                    .accessibilityLabel(MeetingDiscardCopy.accessibilityLabel)
-                    .help(MeetingDiscardCopy.help)
+                    .accessibilityLabel(MeetingCopy.Discard.accessibilityLabel)
+                    .help(MeetingCopy.Discard.help)
                 }
                 Button(action: onOpenHome) {
                     HStack(spacing: TranscriberTheme.fixed.spacing6) {
@@ -1015,8 +1015,8 @@ private struct NotchIndicatorView: View {
                             }
                             .contentShape(Circle())
                     }
-                    .accessibilityLabel((outcome != nil || isStatus) ? "Dismiss result" : (meeting ? MeetingDiscardCopy.accessibilityLabel : (meetingStatus == nil ? "Cancel activity" : "Cancel dictation")))
-                    .help((outcome != nil || isStatus) ? "Dismiss result" : (meeting ? MeetingDiscardCopy.help : (meetingStatus == nil ? "Cancel · Esc" : "Cancel dictation")))
+                    .accessibilityLabel((outcome != nil || isStatus) ? "Dismiss result" : (meeting ? MeetingCopy.Discard.accessibilityLabel : (meetingStatus == nil ? "Cancel activity" : "Cancel dictation")))
+                    .help((outcome != nil || isStatus) ? "Dismiss result" : (meeting ? MeetingCopy.Discard.help : (meetingStatus == nil ? "Cancel · Esc" : "Cancel dictation")))
                 }
             }
             .padding(.horizontal, TranscriberTheme.fixed.spacing4)

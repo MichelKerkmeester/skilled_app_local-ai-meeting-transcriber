@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/key-cap.md -->
 # Key cap
 
 A drawn key that names a keyboard shortcut in three styles.
@@ -10,7 +9,7 @@ A drawn key that names a keyboard shortcut in three styles.
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `TranscriberKeyCap` |
-| Code | [`key-cap.swift`](key-cap.swift) |
+| Code | [`key-cap.swift`](../../../../native/sources/native-app/design-system/atoms/key-cap.swift) |
 | Follows | Raycast key cap and the Untitled UI keyboard shortcut convention |
 
 ## When to use it

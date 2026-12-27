@@ -1,4 +1,3 @@
-<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/atoms/icon.md -->
 # Icon
 
 A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
@@ -10,7 +9,7 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 | Layer | Atom |
 | Kind | Single part |
 | Swift type | `TranscriberIcon` |
-| Code | [`icon.swift`](icon.swift) |
+| Code | [`icon.swift`](../../../../native/sources/native-app/design-system/atoms/icon.swift) |
 | Follows | Untitled UI Button leading-icon slot plus Radix Accessible Icon for the accessibility split |
 
 ## When to use it

@@ -106,6 +106,17 @@ class CheckReadmeImagesTest(unittest.TestCase):
         self.assertIn("readme_images=2 missing=0 unlisted=0 moving=0 stale=0", output)
         self.assertIn("RESULT: PASS", output)
 
+    def test_a_picture_the_library_links_to_counts_as_listed(self) -> None:
+        moved = "app/design-system/pages/meetings/screenshots/01-meetings-list.png"
+        (self.root / moved).parent.mkdir(parents=True)
+        (self.root / IMAGE_ONE).rename(self.root / moved)
+        (self.root / IMAGE_ONE).symlink_to(Path("../../../../design-system/pages/meetings/screenshots/01-meetings-list.png"))
+        text = self.index.read_text(encoding="utf-8").replace("./dark/01-", "../../../design-system/pages/meetings/screenshots/01-")
+        write_file(self.index, text)
+        write_file(self.readme, f"![Hero]({moved})\n")
+        code, output = run_checker(self.root)
+        self.assertEqual(code, 0, output)
+
     def test_missing_image_fails(self) -> None:
         write_file(self.readme, f"![Missing]({PREFIX}done-check-missing.png)\n")
         code, output = run_checker(self.root)
