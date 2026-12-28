@@ -77,9 +77,10 @@ struct TranscriberPersonLink {
 }
 
 // MARK: - 3. AVATAR STACK
-/// Up to three overlapping initials avatars and a +N count. The faces are one view with one hover
-/// and one click area that finds the person by position, so a long list builds no button, card or
-/// anchor per face, and the card still belongs to the face under the pointer. The decorative reading variant
+/// Up to three overlapping initials avatars and a +N count. The faces draw as one group in every
+/// row, and one click area over them finds the person by position while the pointer or the
+/// keyboard stop is there, so a long list builds no button, card or anchor per face, and the card
+/// still belongs to the face under the pointer. The decorative reading variant
 /// is the shared `TranscriberDecorativeAvatarStack` part on the same metrics. Under width pressure
 /// the stack collapses through `ViewThatFits` to the count alone, so the faces yield before a
 /// row title truncates. The lone count is a button, so every person stays reachable.
@@ -89,6 +90,9 @@ struct TranscriberAvatarStack: View {
     /// The faces every row of one list shows, so the form does not change from row to row. Nil
     /// lets this row decide from its own room.
     var faces: Int? = nil
+    /// Whether this row's faces carry their control without a pointer or the keyboard stop,
+    /// because the row is the one the person key acts on.
+    var controlActive = false
 
     /// The faces of a list by its width in unzoomed points: three from 480, two from 400, and
     /// nil below, where each row collapses to its count under pressure.
@@ -117,7 +121,8 @@ struct TranscriberAvatarStack: View {
         HStack(spacing: -rem(TranscriberBrowserMetrics.overlap)) {
             if !links.isEmpty {
                 TranscriberAvatarFaces(links: Array(links.prefix(shown)),
-                                       triggerID: Self.triggerID(meetingID: meetingID, index: 0))
+                                       triggerID: Self.triggerID(meetingID: meetingID, index: 0),
+                                       controlActive: controlActive)
             }
             let extra = Self.overflow(links.count, shown: shown)
             if extra > 0 {
@@ -203,37 +208,57 @@ enum TranscriberAvatarStackLogic {
     }
 }
 
-/// The shown faces of one stack as a single control. It draws initials and rings, and builds a
-/// person's card only when the pointer rests on a face or the row's person key asks for it.
+/// The shown faces of one stack: the initials and rings draw in every row, and the button that
+/// answers a press stands over them only while the pointer rests on a face, the keyboard stop
+/// stands on the faces, or a card the faces opened is up. A person's card builds only from the
+/// hover, the person key or a press, never for a row at rest.
 struct TranscriberAvatarFaces: View {
     let links: [TranscriberPersonLink]
     let triggerID: String
+    /// Whether the row asks for the control without a pointer or the keyboard stop, because
+    /// the row is the one the person key acts on.
+    let controlActive: Bool
     @State private var anchor = TranscriberMenuAnchorModel()
     @State private var hovered: Int?
     @State private var presented: Int?
+    @State private var pointerOver = false
     @FocusState private var isFocused: Bool
 
     private var face: CGFloat { rem(TranscriberBrowserMetrics.avatar) }
     private var overlap: CGFloat { rem(TranscriberBrowserMetrics.overlap) }
+    /// Whether the press control stands: on the row the person key acts on, under the pointer,
+    /// on the keyboard stop, or while a card from these faces is open. A row at rest builds
+    /// its faces only, with no button, anchor or hover tracking for its people.
+    private var showsControl: Bool { controlActive || pointerOver || isFocused || presented != nil }
 
     var body: some View {
-        transcriberPersonHitArea(Button(action: activate) { faces })
+        faces
+            .focusable(true)
             .focused($isFocused)
             .transcriberFocusRing(TranscriberControlShape.capsule, isFocused: isFocused)
-            .background(TranscriberMenuAnchorReader(model: anchor, triggerItemID: triggerID, onOpen: { present(0) }))
-            .onContinuousHover { phase in
-                switch phase {
-                case .active(let point):
-                    hovered = TranscriberAvatarStackLogic.face(at: point.x, face: face, overlap: overlap, count: links.count)
-                case .ended:
-                    hovered = nil
+            // The anchor stands with the control, so the person key finds this stack on the
+            // row it acts on, and a hover or a focus mounts the anchor before a card opens.
+            .background {
+                if showsControl {
+                    TranscriberMenuAnchorReader(model: anchor, triggerItemID: triggerID, onOpen: { present(0) })
                 }
             }
-            .task(id: hovered) {
-                guard let index = hovered else { return }
-                try? await Task.sleep(for: TranscriberBrowserMetrics.hoverDelay)
-                // Another open panel keeps its place: a hover never steals focus from a menu in use.
-                if !Task.isCancelled && !TranscriberMenuPanelHost.shared.isOpen { present(index) }
+            .overlay {
+                if showsControl {
+                    transcriberPersonHitArea(Button(action: activate) {
+                        Color.clear.contentShape(Rectangle())
+                    })
+                }
+            }
+            .onHover { hovering in
+                pointerOver = hovering
+                if !hovering { hovered = nil }
+            }
+            .modifier(FacesHoverWork(isActive: showsControl, face: face, overlap: overlap,
+                                     count: links.count, hovered: $hovered, present: present))
+            .onKeyPress(keys: [.return, .space]) { _ in
+                activate()
+                return .handled
             }
             // VoiceOver reads one button per person, as when each face was its own control.
             .accessibilityRepresentation { spokenFaces }
@@ -290,7 +315,24 @@ struct TranscriberAvatarFaces: View {
     }
 
     private func present(_ index: Int) {
-        guard links.indices.contains(index), let window = anchor.window else { return }
+        present(index, retry: true)
+    }
+
+    private func present(_ index: Int, retry: Bool) {
+        guard links.indices.contains(index) else { return }
+        guard let window = anchor.window else {
+            // The anchor stands only while the control stands, so a card asked for from a
+            // resting row, as VoiceOver asks, mounts the control first and presents next pass.
+            guard retry else { return }
+            presented = index
+            Task { @MainActor in
+                for _ in 0..<20 where anchor.window == nil {
+                    try? await Task.sleep(for: .milliseconds(16))
+                }
+                present(index, retry: false)
+            }
+            return
+        }
         let link = links[index]
         let request = TranscriberMenuPanelRequest(title: link.person.displayName, sections: link.actions,
                                              variant: .list, width: TranscriberBrowserMetrics.card,
@@ -299,6 +341,40 @@ struct TranscriberAvatarFaces: View {
         TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: trigger), parent: window)
         // After the call: presenting first closes the open panel, whose close clears this mark.
         presented = index
+    }
+}
+
+/// The hover over the faces: which face the pointer rests on, and its card after the shared
+/// hover delay. It stands only while the faces carry their control, so a resting row tracks
+/// no pointer for its people.
+private struct FacesHoverWork: ViewModifier {
+    let isActive: Bool
+    let face: CGFloat
+    let overlap: CGFloat
+    let count: Int
+    @Binding var hovered: Int?
+    let present: (Int) -> Void
+
+    func body(content: Content) -> some View {
+        if isActive {
+            content
+                .onContinuousHover { phase in
+                    switch phase {
+                    case .active(let point):
+                        hovered = TranscriberAvatarStackLogic.face(at: point.x, face: face, overlap: overlap, count: count)
+                    case .ended:
+                        hovered = nil
+                    }
+                }
+                .task(id: hovered) {
+                    guard let index = hovered else { return }
+                    try? await Task.sleep(for: TranscriberBrowserMetrics.hoverDelay)
+                    // Another open panel keeps its place: a hover never steals focus from a menu in use.
+                    if !Task.isCancelled && !TranscriberMenuPanelHost.shared.isOpen { present(index) }
+                }
+        } else {
+            content
+        }
     }
 }
 

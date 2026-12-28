@@ -1341,7 +1341,7 @@ struct TranscriberMenuAnchorReader: NSViewRepresentable {
         view.triggerItemID = triggerItemID
         view.onOpen = onOpen
         model.attach(view)
-        view.report()
+        view.refresh()
     }
 
     static func dismantleNSView(_ view: AnchorView, coordinator: ()) {
@@ -1368,13 +1368,42 @@ struct TranscriberMenuAnchorReader: NSViewRepresentable {
             report()
         }
 
+        private var reportedFrame: CGRect?
+        private var reportedWindowID: ObjectIdentifier?
+
+        /// Reports in full after an update, whose open closure may be a new one for the same
+        /// frame, so the registry takes the closure of now.
+        func refresh() {
+            reportedFrame = nil
+            reportedWindowID = nil
+            report()
+        }
+
         func report() {
             guard let window, let model else {
                 tearDown()
+                reportedFrame = nil
+                reportedWindowID = nil
                 return
             }
-            let inWindow = convert(bounds, to: nil)
-            model.update(frame: window.convertToScreen(inWindow), window: window)
+            let windowID = ObjectIdentifier(window)
+            // Registered for this window already: a layout pass only refreshes the fallback
+            // frame, because the registry holds this trigger and the live frame is read from
+            // this view when a panel opens. Walking the registry again here costs every
+            // layout pass of every row. An update goes through refresh() instead, which
+            // reports in full so a new open closure reaches the registry.
+            if reportedWindowID == windowID, registrationID != nil {
+                model.update(frame: window.convertToScreen(convert(bounds, to: nil)), window: window)
+                return
+            }
+            let frame = window.convertToScreen(convert(bounds, to: nil))
+            // A layout pass that moves nothing reports the same frame to the same window, and
+            // the registry already holds this trigger for that window, so a repeat report
+            // walks the registry for nothing. One changed frame or window reports in full.
+            guard reportedFrame != frame || reportedWindowID != windowID else { return }
+            reportedFrame = frame
+            reportedWindowID = windowID
+            model.update(frame: frame, window: window)
             syncRegistration(in: window)
         }
 

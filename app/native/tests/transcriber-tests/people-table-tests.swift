@@ -534,6 +534,27 @@ extension PeopleTableTests {
         #expect(TranscriberAvatarStack.triggerID(meetingID: 7, index: 0) == "avatar-7-0")
     }
 
+    @Test("The faces draw in every row, and their button stands only under the pointer or the keyboard")
+    func facesControlStandsOnlyWhenAsked() throws {
+        func source(_ path: String) throws -> String {
+            let url = URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .deletingLastPathComponent()
+                .appendingPathComponent(path)
+            return try String(contentsOf: url, encoding: .utf8)
+        }
+        let card = try source("sources/native-app/design-system/organisms/person-card.swift")
+        // The button over the faces mounts only while the pointer, the keyboard stop or an
+        // open card asks for it, so a row at rest builds no button for its people.
+        #expect(card.contains("if showsControl"))
+        #expect(card.contains("pointerOver || isFocused || presented != nil"))
+        // VoiceOver still reads one button per person, and Return or Space on the faces
+        // still opens the only face or asks which of several.
+        #expect(card.contains(".accessibilityRepresentation { spokenFaces }"))
+        #expect(card.contains(".onKeyPress(keys: [.return, .space])"))
+    }
+
     // MARK: - The address in a narrow table
 
     @Test("A hidden Email column gives the field its own line, and a Contacts person is told what it does")

@@ -123,11 +123,11 @@ A hover card for one person: who they are, what they share with the library and 
 | `TranscriberBrowserMetrics.overlap` | `4` | How far browser avatars overlap. |
 | `TranscriberBrowserMetrics.avatar` | `TranscriberAvatarSize.face.side` | The size of a browser avatar face. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
-| `TranscriberBrowserMetrics.hoverDelay` | `.milliseconds(500)` | Long enough that a pointer crossing a row does not open a card, short enough to feel direct. Radix HoverCard opens at 700 ms, which is slow for a dense list. |
 | `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
 | `TranscriberBrowserMetrics.card` | `300` | The width of the browser person card. |
+| `TranscriberBrowserMetrics.hoverDelay` | `.milliseconds(500)` | Long enough that a pointer crossing a row does not open a card, short enough to feel direct. Radix HoverCard opens at 700 ms, which is slow for a dense list. |
 | `focusRingWidth` | `2 px` | The width of the shared keyboard focus ring. |
 | `TranscriberBrowserMetrics.chip` | `20` | The height of a browser chip. |
 

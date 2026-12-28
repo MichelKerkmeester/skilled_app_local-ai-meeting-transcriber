@@ -33,7 +33,9 @@ The faces of a meeting's people on its row, with a count when more follow.
 
 - The stack shows up to three faces (`avatarLimit`), drawn 4 points over each other at one 24 point size.
 - Each face has a 1 point `backgroundBase` edge.
-- The faces are one control that finds the person by pointer position.
+- The faces draw as one group.
+- The button over them stands only while the pointer rests on a face or the keyboard stop stands on the faces.
+- It finds the person by pointer position.
 - The overflow count appears when more people follow, from `TranscriberAvatarStack.overflow(_:)`.
 - On a meeting row the stack sits between the folder chip and the time.
 
@@ -79,6 +81,7 @@ The faces of a meeting's people on its row, with a count when more follow.
 | `links` | `[TranscriberPersonLink]` | - | The people links behind the faces. |
 | `meetingID` | `Int64` | - | The meeting the faces belong to. |
 | `faces` | `Int?` | `nil` | The faces every row of one list shows, so the form does not change from row to row. Nil lets this row decide from its own room. |
+| `controlActive` | `Bool` | `false` | Whether this row's faces carry their control without a pointer or the keyboard stop, because the row is the one the person key acts on. |
 <!-- component-pages:properties:end -->
 
 ## Tokens
@@ -105,11 +108,11 @@ The faces of a meeting's people on its row, with a count when more follow.
 | `TranscriberBrowserMetrics.overlap` | `4` | How far browser avatars overlap. |
 | `TranscriberBrowserMetrics.avatar` | `TranscriberAvatarSize.face.side` | The size of a browser avatar face. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
-| `TranscriberBrowserMetrics.hoverDelay` | `.milliseconds(500)` | Long enough that a pointer crossing a row does not open a card, short enough to feel direct. Radix HoverCard opens at 700 ms, which is slow for a dense list. |
 | `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
 | `TranscriberBrowserMetrics.card` | `300` | The width of the browser person card. |
+| `TranscriberBrowserMetrics.hoverDelay` | `.milliseconds(500)` | Long enough that a pointer crossing a row does not open a card, short enough to feel direct. Radix HoverCard opens at 700 ms, which is slow for a dense list. |
 | `focusRingWidth` | `2 px` | The width of the shared keyboard focus ring. |
 | `TranscriberBrowserMetrics.chip` | `20` | The height of a browser chip. |
 

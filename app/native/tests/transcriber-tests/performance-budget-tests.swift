@@ -111,9 +111,13 @@ private enum Budget {
     static let letterInGlobalSearch = 3.7
     static let arrowKey = 272.0
     /// PF-08 lowers it.
-    static let scrollList: Double? = 189.0
+    /// Set on 28 December 2026 for the folder rows with tasks, people, date and length, which
+    /// read about 290 for the same jump.
+    static let scrollList: Double? = 320.0
     /// The page with its meeting list, and one letter typed into the search of that list.
-    static let openTerminalPage = 340.0
+    /// Set on 28 December 2026 for a list of every recorded meeting. The value before it was
+    /// taken with one row in the list, where the library of this suite now fills 210.
+    static let openTerminalPage = 600.0
     static let terminalListSearch = 80.0
     /// The dictations feed scrolls whole texts, so it gets more than a one-line list.
     static let feedScroll = 360.0

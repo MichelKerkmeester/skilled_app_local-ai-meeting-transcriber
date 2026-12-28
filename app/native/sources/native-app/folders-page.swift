@@ -906,7 +906,8 @@ extension MeetingsView {
             },
             people: {
                 if !links.isEmpty {
-                    TranscriberAvatarStack(links: links, meetingID: meeting.id, faces: FoldersPageMetrics.faces)
+                    TranscriberAvatarStack(links: links, meetingID: meeting.id, faces: FoldersPageMetrics.faces,
+                                           controlActive: context.selectedMeeting?.id == meeting.id)
                 }
             },
             editor: EmptyView?.none)

@@ -1172,6 +1172,9 @@ extension MeetingsAreaDesignTests {
             emailAddress: "avery.quinn@example.com"))
         page.controller.syncAppState()
         await page.show()
+        // The faces carry their control on the row the person key acts on, so that row is
+        // chosen first, as a person reaching its card by the keyboard does.
+        await page.chooseFirstRow()
         let avatar = TranscriberAvatarStack.triggerID(meetingID: page.ids[0], index: 0)
         #expect(await page.reaches {
             TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == avatar }, in: page.probe.window)
@@ -1355,6 +1358,22 @@ extension MeetingsAreaDesignTests {
         #expect(!page.shows("Nothing selected"))
         #expect(page.probe.node(label: "Clear search")?.press() == true)
         #expect(await page.reaches { page.shows(MeetingsListPage.titles[0]) })
+    }
+
+    /// The notes of a row load after it stands, so the row must draw again when they land.
+    @Test func aRowShowsItsOpenTasksOnceItsNotesLoad() async throws {
+        let page = try MeetingsListPage(width: 1028)
+        defer { page.close() }
+        let title = "Zorvane roadmap"
+        let start = Date().addingTimeInterval(-86_400)
+        _ = try page.store.insertMeeting(
+            title: title, calendarEventID: nil, startTime: start, endTime: start.addingTimeInterval(1_200),
+            rawTranscript: "", formattedNotes: "## Action items\n- [ ] Draft the release note.",
+            micAudioPath: nil, systemAudioPath: nil)
+        page.controller.syncAppState()
+        #expect(await page.reaches {
+            page.probe.nodes.contains { $0.label?.hasPrefix("\(title), ") == true && $0.label?.contains("1 open") == true }
+        })
     }
 
     /// A folder without meetings says so and starts one. It never speaks of a search nobody typed.

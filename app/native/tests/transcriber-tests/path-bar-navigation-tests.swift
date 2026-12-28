@@ -766,6 +766,9 @@ struct PathBarNavigationTests {
         #expect(await page.reaches { page.treeLists(Self.older) })
         let chip = MeetingsCopy.Controls.removeFilter(Self.guest)
         let avatar = TranscriberAvatarStack.triggerID(meetingID: page.olderID, index: 0)
+        // The faces carry their control on the row the person key acts on, so that row is
+        // the selection first, as a person reaching its card by the keyboard does.
+        try await page.search(Self.older)
         #expect(await page.reaches {
             TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == avatar }, in: page.window)
         })

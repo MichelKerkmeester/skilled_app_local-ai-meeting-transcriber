@@ -49,7 +49,7 @@ The status item no longer owns an `NSMenu`. `StatusBarController` opens the Menu
 | `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 633: TranscriberMenuPanelModel holds the live state of one hosted panel |
 | `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 889: TranscriberMenuPanelWindow is the borderless non-activating floating host window |
 | `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 913: TranscriberMenuPanelHost presents and closes the one floating Menu panel |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 1591: TranscriberPopUpButton is the closed pop-up control showing its current value |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 1620: TranscriberPopUpButton is the closed pop-up control showing its current value |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 9: TranscriberActionMark and TranscriberActionGroupKind extend the row and section model |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 836: TranscriberActionPanel draws the panel with back row, mark column and value text |
 | `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 27: TranscriberCalendarLogic holds the locale calendar, grid and typed date rules |
