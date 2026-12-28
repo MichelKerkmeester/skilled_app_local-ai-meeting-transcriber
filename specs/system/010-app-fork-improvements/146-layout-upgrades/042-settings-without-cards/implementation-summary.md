@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/042-settings-without-cards"
-    last_updated_at: "2026-12-27T16:30:00Z"
+    last_updated_at: "2026-12-28T07:00:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Built the flat form and drew every state"
-    next_safe_action: "Independent reviewer pair, operator answer and try, then the joined test run"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Operator answer and try stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "layout-set-builder"
       parent_session_id: null
-    completion_pct: 85
+    completion_pct: 91
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 042-settings-without-cards |
-| **Completed** | Built and drawn. Reviewer, operator answer and joined test run open |
+| **Completed** | Built and joined. The operator answer and try stay open |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -118,6 +118,14 @@ Differences from the drawings, each with its source:
 | The first shortcut row carries its selection plate | The fixture selection state. The drawing shows no selection |
 | The setup disclosure labels stand at caption medium | Only Advanced call-end timing is a row, so only it takes the row name style. The setup details keep their quiet label by design |
 | Menu widths follow the longest name in their group | The shared menu width rule. The drawing draws one width for every menu |
+
+Paperwork pass on 2026-12-28 against the current tree and the joined runs joined-36 (10,046 tests at 24a7e1c93) and joined-34 (at d994873de).
+
+- SettingsFormStyleTests passed in joined-36 (tests-65.log rc=0), app/native/tests/transcriber-tests/settings-section-list-tests.swift:416.
+- Budget boxes stay open. PerformanceBudgetTests stands in neither joined run.
+- Boxes that need a person stay open. They name the operator try, the drawing review, a keyboard try, a VoiceOver pass or a real device, as the row says.
+- Strict validation ran in this pass with the strict validate script. Its result stands in the phase commit.
+
 <!-- /ANCHOR:verification -->
 
 ---

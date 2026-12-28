@@ -1548,6 +1548,31 @@ extension MeetingTemplatesPageTests {
         return (probe, editors(in: probe.window.contentView))
     }
 
+    /// The Templates page with one stored custom template open in Blocks mode.
+    @MainActor
+    private func blocksPageProbe(_ library: SampleLibrary, templateID: String,
+                                 chosenBlockIndex: Int? = nil) async throws -> RenderedViewProbe<some View> {
+        let template = try #require(library.controller.appState.config.customMeetingTemplates.first { $0.id == templateID })
+        var state = TemplatesPageRenderState(selection: templateID, draft: MeetingTemplatesPageLogic.Draft(template: template))
+        state.blocksMode = .blocks
+        state.chosenBlockIndex = chosenBlockIndex
+        let probe = RenderedViewProbe(
+            TemplatesPage(appState: library.controller.appState, controller: library.controller)
+                .environment(\.templatesPageRenderState, state),
+            width: 1225, height: 900
+        )
+        await probe.settle(12)
+        return probe
+    }
+
+    private func keyEvent(_ type: NSEvent.EventType, characters: String, keyCode: UInt16,
+                          in window: NSWindow) throws -> NSEvent {
+        try #require(NSEvent.keyEvent(
+            with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: window.windowNumber, context: nil, characters: characters,
+            charactersIgnoringModifiers: characters, isARepeat: false, keyCode: keyCode))
+    }
+
     /// Opens the template at `name` by pressing its row in the standing list. The caret
     /// beside the name stands only where the list folds away.
     @MainActor
@@ -1886,6 +1911,145 @@ extension MeetingTemplatesPageTests {
         #expect(MeetingTemplatesPageLogic.focusAfterBack(selectedID: "gone", order: ["custom-1", "custom-2"]) == "custom-1")
         #expect(MeetingTemplatesPageLogic.focusAfterBack(selectedID: nil, order: ["custom-1"]) == "custom-1")
         #expect(MeetingTemplatesPageLogic.focusAfterBack(selectedID: nil, order: []) == nil)
+    }
+
+    @Test("The leave guard stands once under the bar")
+    @MainActor
+    func leaveGuardStandsOnce() async throws {
+        let library = templateLibrary()
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let probe = try await guardedProbe(library)
+        defer { probe.close() }
+        let titles = probe.nodes.filter {
+            $0.role == NSAccessibility.Role.staticText.rawValue
+                && ($0.label ?? $0.value ?? "").contains(TemplatesCopy.Page.leaveDraftTitle)
+        }
+        #expect(titles.count == 1)
+    }
+
+    @Test("A clean open draft follows its template when the stored copy changes")
+    @MainActor
+    func cleanDraftFollowsStoredTemplateChange() async throws {
+        let library = templateLibrary()
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let probe = try await blocksPageProbe(library, templateID: SampleLibrary.structuredTemplateID)
+        defer { probe.close() }
+        let old = try #require(editors(in: probe.window.contentView).first { $0.accessibilityLabel() == "Instructions" })
+        #expect(old.string.contains(SampleLibrary.structuredTemplate.prompt))
+        #expect(library.controller.updateCustomMeetingTemplate(
+            id: SampleLibrary.structuredTemplateID, name: SampleLibrary.structuredTemplate.name,
+            prompt: "Fresh words from the updated template.", icon: SampleLibrary.structuredTemplate.icon))
+        await probe.settle(16)
+        let updated = try #require(editors(in: probe.window.contentView).first { $0.accessibilityLabel() == "Instructions" })
+        #expect(updated.string.contains("Fresh words from the updated template."))
+    }
+
+    @Test("Undo of a removed block keeps the words typed after the removal")
+    @MainActor
+    func undoRemovedBlockKeepsTypedWords() async throws {
+        let template = CustomMeetingTemplate(
+            id: "fixture-two-block-prompt",
+            name: "Two block prompt",
+            prompt: "Write a short update.\n\n## Summary\nWrite the overview.\n\n## Next steps\n- [ ] List each task.",
+            icon: "doc.text.fill")
+        let library = SampleLibrary.preview { library in
+            library.controller.updateConfig {
+                $0.customMeetingTemplates = [template]
+                $0.defaultMeetingTemplateID = template.id
+            }
+        }
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let probe = try await blocksPageProbe(library, templateID: template.id, chosenBlockIndex: 0)
+        defer { probe.close() }
+        let remove = try #require(probe.nodes.first {
+            $0.role == NSAccessibility.Role.button.rawValue && $0.label == "Remove block"
+        })
+        #expect(remove.press())
+        await probe.settle(12)
+        let instructions = try #require(editors(in: probe.window.contentView).first { $0.accessibilityLabel() == "Instructions" })
+        #expect(probe.window.makeFirstResponder(instructions))
+        instructions.setSelectedRange(NSRange(location: (instructions.string as NSString).length, length: 0))
+        instructions.insertText(" Added later.", replacementRange: instructions.selectedRange())
+        await probe.settle(12)
+        let undo = try #require(probe.nodes.first {
+            $0.role == NSAccessibility.Role.button.rawValue && $0.label == TemplatesCopy.Page.undo
+        })
+        #expect(undo.press())
+        await probe.settle(12)
+        let after = try #require(editors(in: probe.window.contentView).first { $0.accessibilityLabel() == "Instructions" })
+        #expect(after.string.contains("Added later."))
+        #expect(probe.nodes.contains { ($0.label ?? "").hasPrefix("Summary, ") })
+        #expect(probe.nodes.contains { ($0.label ?? "").hasPrefix("Next steps, ") })
+    }
+
+    @Test("Each gap between blocks offers an Add a block here button")
+    @MainActor
+    func insertBetweenBlocksIsAccessible() async throws {
+        let library = templateLibrary()
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let probe = try await blocksPageProbe(library, templateID: SampleLibrary.structuredTemplateID)
+        defer { probe.close() }
+        let buttons = probe.nodes.filter {
+            $0.role == NSAccessibility.Role.button.rawValue && $0.label == "Add a block here"
+        }
+        #expect(buttons.count == 2)
+    }
+
+    @Test("An insert control between blocks opens its menu from the keyboard")
+    @MainActor
+    func insertBetweenBlocksOpensFromKeyboard() async throws {
+        let library = templateLibrary()
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let probe = try await blocksPageProbe(library, templateID: SampleLibrary.structuredTemplateID)
+        defer {
+            probe.close()
+            TranscriberMenuPanelHost.shared.close(notify: false)
+        }
+        let button = try #require(probe.node(label: "Add a block here"))
+        #expect(button.role == NSAccessibility.Role.button.rawValue)
+        probe.window.makeFirstResponder(probe.window.contentView)
+        button.focus()
+        await probe.settle(8, milliseconds: 25)
+        #expect(probe.node(label: "Add a block here")?.isFocused == true)
+        for type in [NSEvent.EventType.keyDown, .keyUp] {
+            probe.window.sendEvent(try keyEvent(type, characters: "\r", keyCode: 36, in: probe.window))
+        }
+        await probe.settle(12)
+        #expect(TranscriberMenuPanelHost.shared.window != nil)
+    }
+
+    @Test("Top of the note opens its editor with Return")
+    @MainActor
+    func topOfNoteOpensFromKeyboard() async throws {
+        let library = templateLibrary()
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let probe = try await blocksPageProbe(library, templateID: SampleLibrary.structuredTemplateID)
+        defer { probe.close() }
+        let control = try #require(probe.node(label: "Top of the note"))
+        probe.window.makeFirstResponder(probe.window.contentView)
+        control.focus()
+        await probe.settle(8, milliseconds: 25)
+        #expect(probe.node(label: "Top of the note")?.isFocused == true)
+        for type in [NSEvent.EventType.keyDown, .keyUp] {
+            probe.window.sendEvent(try keyEvent(type, characters: "\r", keyCode: 36, in: probe.window))
+        }
+        await probe.settle(12, milliseconds: 25)
+        let editor = try #require(editors(in: probe.window.contentView).first { $0.accessibilityLabel() == "Top of the note" })
+        #expect(probe.window.firstResponder === editor)
+    }
+
+    @Test("Top of the note opens its editor from the VoiceOver action")
+    @MainActor
+    func topOfNoteOpensFromVoiceOver() async throws {
+        let library = templateLibrary()
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let probe = try await blocksPageProbe(library, templateID: SampleLibrary.structuredTemplateID)
+        defer { probe.close() }
+        let control = try #require(probe.node(label: "Top of the note"))
+        #expect(control.press())
+        await probe.settle(12, milliseconds: 25)
+        let editor = try #require(editors(in: probe.window.contentView).first { $0.accessibilityLabel() == "Top of the note" })
+        #expect(probe.window.firstResponder === editor)
     }
 
     @Test("A wide leave guard stands its buttons on the first line of its text")

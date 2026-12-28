@@ -1848,7 +1848,10 @@ public final class DictationStore {
 
         let sql = """
             SELECT id, title, start_time, duration_seconds, folder_id,
-                   mic_audio_path, system_audio_path, saved_recording_path FROM meetings
+                   mic_audio_path, system_audio_path, saved_recording_path,
+                   calendar_event_id, calendar_source, calendar_id,
+                   calendar_series_id, calendar_occurrence_start,
+                   meeting_status, source, meeting_pauses FROM meetings
             WHERE deleted_at IS NULL\(originCondition)
             ORDER BY julianday(start_time) DESC, id DESC
             """
@@ -1867,6 +1870,23 @@ public final class DictationStore {
         }
         var rows: [FolderMeetingRow] = []
         while sqlite3_step(statement) == SQLITE_ROW {
+            let calendarEventID: String? = sqlite3_column_type(statement, 8) == SQLITE_NULL
+                ? nil : stringColumn(statement, index: 8)
+            let calendarSource = optionalStringColumn(statement, index: 9)
+                .flatMap(CalendarOccurrenceReference.Provider.init(rawValue:))
+            let occurrenceStart: Date? = sqlite3_column_type(statement, 12) == SQLITE_NULL
+                ? nil : Date(timeIntervalSince1970: sqlite3_column_double(statement, 12))
+            let occurrence: CalendarOccurrenceReference?
+            if let calendarSource, let calendarEventID, let occurrenceStart {
+                occurrence = CalendarOccurrenceReference(
+                    provider: calendarSource,
+                    calendarID: optionalStringColumn(statement, index: 10),
+                    eventID: calendarEventID,
+                    seriesID: optionalStringColumn(statement, index: 11),
+                    originalStartTime: occurrenceStart)
+            } else {
+                occurrence = nil
+            }
             rows.append(FolderMeetingRow(
                 id: sqlite3_column_int64(statement, 0),
                 title: stringColumn(statement, index: 1),
@@ -1878,7 +1898,12 @@ public final class DictationStore {
                           !stringColumn(statement, index: Int32(index)).isEmpty else { return false }
                     // A saved recording the clean up removes counts as not held audio.
                     return index != 7 || !removedSavedPaths.contains(stringColumn(statement, index: Int32(index)))
-                }
+                },
+                calendarEventID: calendarEventID,
+                calendarOccurrence: occurrence,
+                status: MeetingStatus(rawValue: stringColumn(statement, index: 13)) ?? .completed,
+                source: MeetingSource(rawValue: stringColumn(statement, index: 14)) ?? .meeting,
+                pauses: MeetingPauses.decode(optionalStringColumn(statement, index: 15))
             ))
         }
         return rows

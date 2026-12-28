@@ -43,6 +43,8 @@ contextType: "implementation"
 
 **Scope Boundary**: debug-only preview support in `app/native`: one shared invented library in the app target, the screenshot render tests rebased on it, `#Preview` blocks for the pages the redesign wave rebuilt, one gate leg that builds the Debug preview code with `xcodebuild`, one `.gitignore` line and one user guide section.
 
+**On hold:** all Xcode work comes at the very end, after Calendar. The operator said on 28 December 2026: "delay all xcode stuff til lvery end so it uses less ramn / cpu". The implemented seven previews and preview build leg stay closed as built on 2026-12-18; the operator canvas check stays deferred to the operator and any further Xcode work waits. Where the preview work stopped: the seven page previews and preview build leg closed in the p096 lane, the canvas check is Deferred to the operator (AC-009, T029), and the related tpl previews stand built on branch `layout-tpl` waiting for 035, then the two lines of QUEUE-xcode-last (set and tpl samples) (`live/xcode-last.md` item 3). Nobody opens Xcode, runs xcodebuild or writes #Preview or sample files before its turn.
+
 It does **not** change app behavior, release builds, any page's layout, the screenshot PNGs, the build scripts' release path or any other packet. It reads no live library, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`.
 
 **Origin**: an uncommitted Onlook worktree session on 2026-12-17 built a first version. Its findings, what applies to `b57d455b` and what the wave breaks are in `research/analysis.md`. This phase reuses its approach, not its files.

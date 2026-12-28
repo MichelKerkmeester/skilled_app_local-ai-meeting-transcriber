@@ -17,6 +17,7 @@
       "folders in one list tasks",
       "folders in one list acceptance criteria",
       "folders in one list goal",
+      "folders in one list decision record",
       "folders in one list implementation summary"
     ],
     "key_topics": [
@@ -29,9 +30,9 @@
       "acceptance",
       "criteria",
       "goal",
-      "implementation",
-      "summary",
-      "today"
+      "decision",
+      "record",
+      "implementation"
     ],
     "importance_tier": "normal",
     "status": "planned",
@@ -41,26 +42,26 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       "app/native/sources/native-app/folders-page.swift",
       "app/native/sources/native-app/meetings-list-layout.swift",
       "app/native/sources/native-app/meetings-view.swift",
-      "app/native/sources/native-app/meetings-page-shells.swift",
       "app/native/sources/native-app/app-state.swift",
       "app/native/sources/native-app/controller.swift",
       "app/native/sources/native-app/design-system/organisms/meetings-folder-browser.swift",
       "app/native/sources/native-app/design-system/molecules/browser-metrics.swift",
       "app/native/sources/native-app/design-system/organisms/sidebar-view.swift",
-      "app/design-system/components/folder-tile/README.md",
       "app/design-system/components.json",
       "app/design-system/README.md",
       "app/design-system/DESIGN.md",
-      "app/design-system/components/avatar-stack/README.md"
+      "app/feature-catalog/meetings-library/folder-browser.md",
+      "app/feature-catalog/meetings-library/meetings-screen.md"
     ],
     "entities": [],
     "causal_summary": "Today a person sees folders in three views",
     "created_at": "2026-12-26T06:51:57Z",
-    "last_save_at": "2026-12-26T20:17:21.500Z",
+    "last_save_at": "2026-12-28T09:03:35.406Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -69,15 +70,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:66db27139759000591ff6c26e6d5b17194c5691afac0c1eff669e045137642a1",
+    "source_fingerprint": "sha256:d29424711fd85aaa0fb58bced6111a6bf18e903f54c198d2a26912ab33031f93",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "61685fabf7ce0438078a28832c39fda3f7d43af948ddc18a77d4b557ca61221b",
+      "spec.md": "8c9e55349365538de7ec471578ba8036560b8d7402d8a34a97c9a3e247bede0b",
       "plan.md": "bd0549db5ead724c017ace2021d5fad98937dc11b36ad3a9ad01ff7cc461e282",
-      "tasks.md": "7a970210771705003e3ac325ee53b528659473b7f0c62b466dc6069e0db95f07",
-      "implementation-summary.md": "0374a177834b4a578e27685644a01af051fd9c5e3d6a16443caca2992ec91d93"
+      "tasks.md": "e55549cdc366f7acdb0ee921b6f01eae46b380c27b220b154e2b4e6b5bb3c048",
+      "decision-record.md": "a5e66b01c042a9d24af419ace561aa5029db7ffc68ff2f3b16e877eea713cb49",
+      "implementation-summary.md": "39bcf4cd1d9c7fa30924e691e9e12cf76b7ba4a0daa5e1ce9ad7da6683390cfb"
     },
     "last_active_child_id": null,
     "last_active_at": null

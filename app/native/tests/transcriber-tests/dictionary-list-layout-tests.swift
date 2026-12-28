@@ -228,17 +228,18 @@ extension DictionaryBrowserTests {
         #expect(changed.committed(original: copy, now: Self.base)?.word == "quillets")
     }
 
-    @Test("A click on a marked row's check box toggles that word and keeps the other marks")
+    @Test("A click on a row's check box toggles that word and keeps the other marks")
     func checkBoxClickKeepsTheOtherMarks() {
         let order = [Self.id(1), Self.id(2), Self.id(3)]
         let marks = Set(order)
-        func hits(_ x: CGFloat, marks shown: Bool = true) -> Bool {
-            DictionaryListLogic.clickHitsMark(x: x, showsMarks: shown, inset: 10, boxWidth: 22, spacing: 10)
+        func hits(_ x: CGFloat) -> Bool {
+            DictionaryListLogic.clickHitsMark(x: x, inset: 10, boxWidth: 22, spacing: 10)
         }
         #expect(hits(12) && hits(31) && hits(36))
         #expect(!hits(38) && !hits(140) && !hits(-1))
-        #expect(!hits(12, marks: false))
-        // The box once also ran the row's plain click, which keeps no marks at all.
+        // The box press changes that word alone, where the plain row click keeps no marks at all.
+        #expect(DictionaryListLogic.togglingMark(Self.id(2), in: marks) == [Self.id(1), Self.id(3)])
+        #expect(DictionaryListLogic.togglingMark(Self.id(2), in: []) == [Self.id(2)])
         #expect(DictionaryListLogic.clicked(Self.id(2), command: false, shift: false, marked: marks,
                                             anchor: Self.id(1), order: order).marked.isEmpty)
         #expect(DictionaryListLogic.clicked(Self.id(2), command: true, shift: false, marked: marks,
@@ -247,9 +248,164 @@ extension DictionaryBrowserTests {
 
     @Test("A click in the box of a list with nothing marked marks that word alone")
     func firstMarkNeedsNoModifier() {
-        // The rows draw their box at rest, so the row reads a click there as the box's.
-        #expect(DictionaryListLogic.clickHitsMark(x: 12, showsMarks: true, inset: 10, boxWidth: 22, spacing: 10))
-        #expect(!DictionaryListLogic.clickHitsMark(x: 60, showsMarks: true, inset: 10, boxWidth: 22, spacing: 10))
+        // Every row draws its box at rest, so the row reads a click there as the box's.
+        #expect(DictionaryListLogic.clickHitsMark(x: 12, inset: 10, boxWidth: 22, spacing: 10))
+        #expect(!DictionaryListLogic.clickHitsMark(x: 60, inset: 10, boxWidth: 22, spacing: 10))
+    }
+
+    @Test("The header check box shows none, some and every shown word marked, and moves the shown words only")
+    func headerMarkStatesWithHiddenWords() {
+        let shown = [Self.id(1), Self.id(2), Self.id(3)]
+        // A filter hides the fourth word, which keeps its mark through every press below.
+        let hidden = Self.id(4)
+        #expect(DictionaryListLogic.headerMark(shown: shown, marked: []) == .off)
+        #expect(DictionaryListLogic.headerMark(shown: shown, marked: [hidden]) == .off)
+        #expect(DictionaryListLogic.headerMark(shown: shown, marked: [hidden, Self.id(1)]) == .mixed)
+        #expect(DictionaryListLogic.headerMark(shown: shown, marked: Set(shown)) == .on)
+        #expect(DictionaryListLogic.headerMark(shown: [], marked: [hidden]) == .off)
+        let markedAll = DictionaryListLogic.headerMarkToggling(shown: shown, marked: [hidden, Self.id(1)])
+        #expect(markedAll == [hidden, Self.id(1), Self.id(2), Self.id(3)])
+        #expect(DictionaryListLogic.headerMarkToggling(shown: shown, marked: markedAll) == [hidden])
+        #expect(DictionaryListLogic.headerMarkToggling(shown: shown, marked: []) == Set(shown))
+    }
+
+    /// Invented words for the hosted page tests: six single-form words as the drawing lists them.
+    private static let frameWords: [CustomWord] = [
+        CustomWord(id: id(41), word: "Silparth", replacement: nil, addedAt: base.addingTimeInterval(500),
+                   category: .term),
+        CustomWord(id: id(42), word: "fenkaru", replacement: "Fen-Karu", addedAt: base.addingTimeInterval(400)),
+        CustomWord(id: id(43), word: "Telodo", replacement: nil, addedAt: base.addingTimeInterval(300),
+                   category: .product),
+        CustomWord(id: id(44), word: "brenix labs", replacement: "Brennix Labs",
+                   addedAt: base.addingTimeInterval(200), tags: ["Client projects"], category: .company),
+        CustomWord(id: id(45), word: "quillet", replacement: "Quillet", addedAt: base.addingTimeInterval(100),
+                   tags: ["Hiring"], category: .person),
+        CustomWord(id: id(46), word: "Zorvane", replacement: nil, addedAt: base, tags: ["Client projects"],
+                   category: .company),
+    ]
+
+    @Test("the search field, header box and rows share one left edge with and without the pane at both zooms")
+    @MainActor
+    func sharedLeftEdgeInEveryState() async throws {
+        defer {
+            TranscriberTheme.zoom.set(.percent100)
+            DictionaryBrowserState.shared.reset()
+        }
+        let library = SampleLibrary.preview { $0.controller.updateConfig { $0.customWords = Self.frameWords } }
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        var searchOffset: CGFloat?
+        for zoom in [TranscriberZoomStep.percent100, .percent150] {
+            TranscriberTheme.zoom.set(zoom)
+            let factor = TranscriberTheme.zoom.factor
+            for paneOpen in [false, true] {
+                DictionaryBrowserState.shared.reset()
+                DictionaryBrowserState.shared.openState = paneOpen ? .selected(Self.id(44)) : .none
+                // Narrow enough that a gutter taken from the list beside the pane would fall
+                // below the page gutter, so the boxes keep the search edge here too.
+                let probe = RenderedViewProbe(
+                    DictionaryView(appState: library.controller.appState, controller: library.controller),
+                    width: 800 * factor, height: 800 * factor)
+                await probe.settle()
+                let search = try #require(probe.nodes.first { $0.identifier == "dictionary.search" },
+                                          "no search field at \(zoom) pane \(paneOpen)")
+                let headerBox = try #require(probe.node(label: DictionaryPageCopy.Browser.shownWordsMarked),
+                                             "no header box at \(zoom) pane \(paneOpen)")
+                let row = try #require(probe.nodes.first { ($0.label ?? "").hasPrefix("Fen-Karu,") },
+                                       "no Fen-Karu row at \(zoom) pane \(paneOpen)")
+                let wordHeader = try #require(
+                    probe.node(label: DictionaryPageCopy.Page.sortBy(DictionaryGroupSortKey.word.title)),
+                    "no Word heading at \(zoom) pane \(paneOpen)")
+                // The search field chrome may stand in from the row edge, but by the same much in
+                // every state: a pane that moves the boxes off the search row breaks it here.
+                let offset = (headerBox.frame.minX - search.frame.minX) / factor
+                if let searchOffset {
+                    #expect(abs(offset - searchOffset) <= 1,
+                            "the boxes stand \(offset) from the search field at \(zoom) with the pane \(paneOpen), \(searchOffset) elsewhere")
+                } else {
+                    searchOffset = offset
+                }
+                #expect(abs((row.frame.minX - headerBox.frame.minX) + rem(8)) <= 2,
+                        "the row plate stands off the header box at \(zoom) pane \(paneOpen)")
+                #expect(abs((wordHeader.frame.minX - headerBox.frame.minX) - rem(32)) <= 2,
+                        "Word stands \(wordHeader.frame.minX - headerBox.frame.minX) from the box at \(zoom) pane \(paneOpen)")
+                probe.close()
+            }
+        }
+    }
+
+    @Test("the smallest window at 150 percent fits whole with a word marked, and the marked bar folds into Actions")
+    @MainActor
+    func smallestWindowFitsWithMarkedWords() async throws {
+        defer {
+            TranscriberTheme.zoom.set(.percent100)
+            DictionaryBrowserState.shared.reset()
+        }
+        let library = SampleLibrary.preview { $0.controller.updateConfig { $0.customWords = Self.frameWords } }
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        TranscriberTheme.zoom.set(.percent150)
+        DictionaryBrowserState.shared.reset()
+        DictionaryBrowserState.shared.openState = .markedClosed([Self.id(44)])
+        // The page width the 520 point window leaves at 150 percent, beside its rail.
+        let probe = RenderedViewProbe(
+            DictionaryView(appState: library.controller.appState, controller: library.controller),
+            width: 412, height: 760)
+        await probe.settle(16)
+        defer { probe.close() }
+        let window = probe.window.frame
+        let search = try #require(probe.nodes.first { $0.identifier == "dictionary.search" }, "no search field")
+        #expect(search.frame.maxX <= window.maxX + 2, "the search field runs past the window: \(search.frame)")
+        let corrections = try #require(
+            probe.node(label: DictionaryPageCopy.Page.sortBy(DictionaryGroupSortKey.corrections.title)),
+            "no Corrections heading")
+        #expect(corrections.frame.maxX <= window.maxX + 2,
+                "the Corrections heading runs past the window: \(corrections.frame)")
+        let row = try #require(probe.nodes.first { ($0.label ?? "").hasPrefix("Fen-Karu,") }, "no Fen-Karu row")
+        #expect(row.frame.maxX <= window.maxX + 2, "a row runs past the window: \(row.frame)")
+        let actions = try #require(probe.nodes.first { ($0.label ?? "").hasPrefix("Actions") }, "no Actions button")
+        #expect(actions.frame.maxX <= window.maxX + 2, "Actions runs past the window: \(actions.frame)")
+        #expect(!probe.nodes.contains { ($0.label ?? "").contains("Delete") },
+                "the marked bar kept its actions on the bar past the window edge")
+        // At a wide width the same marked bar keeps its actions on the bar.
+        DictionaryBrowserState.shared.reset()
+        DictionaryBrowserState.shared.openState = .markedClosed([Self.id(44)])
+        let wide = RenderedViewProbe(
+            DictionaryView(appState: library.controller.appState, controller: library.controller),
+            width: 900 * TranscriberTheme.zoom.factor, height: 760)
+        await wide.settle(16)
+        defer { wide.close() }
+        #expect(wide.nodes.contains { ($0.label ?? "").contains("Delete") },
+                "the marked bar lost its actions at a wide width")
+        #expect(wide.nodes.first { ($0.label ?? "").hasPrefix("Fen-Karu,") } != nil)
+    }
+
+    @Test("the table draws its tag chips as flat badges while the side panel keeps its removable chip")
+    func tableTagsDrawAsBadges() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let page = try String(contentsOf: root.appendingPathComponent("sources/native-app/dictionary-view.swift"),
+                              encoding: .utf8)
+        let start = try #require(page.range(of: "private func rowTagsCell"))
+        let end = page.range(of: "private func presentTagsPanel", range: start.upperBound..<page.endIndex)
+        let cell = String(page[start.lowerBound..<(end?.lowerBound ?? page.endIndex)])
+        #expect(cell.contains("TranscriberBadge(text: tag)"))
+        #expect(!cell.contains("TranscriberRemovableTag"))
+        let detail = try String(contentsOf: root
+            .appendingPathComponent("sources/native-app/dictionary-word-detail-view.swift"), encoding: .utf8)
+        #expect(detail.contains("TranscriberRemovableTag"))
+    }
+
+    @Test("Whole tag chips stand to the column width and the rest behind their count")
+    func fittedTagChips() {
+        func fitted(_ widths: [CGFloat], _ column: CGFloat) -> Int {
+            DictionaryListLogic.fittedTagCount(chipWidths: widths, columnWidth: column,
+                                               overflowWidth: 20, spacing: 4)
+        }
+        #expect(fitted([40, 40, 40], 200) == 3)
+        #expect(fitted([40, 40, 40], 100) == 1)
+        #expect(fitted([40, 40, 40], 64) == 1)
+        #expect(fitted([40, 40, 40], 63) == 0)
+        #expect(fitted([], 100) == 0)
+        #expect(fitted([300], 100) == 0)
     }
 
     @Test("A new or renamed word may not repeat a stored one, whatever its capitals")

@@ -28,7 +28,7 @@ enum PermissionGuideDragDirection: Equatable {
     }
 
     var instruction: String {
-        self == .up ? "Drag this row up into this list" : "Drag this row down into this list"
+        self == .up ? SetupGuideCopy.Accessibility.dragUpInstruction : SetupGuideCopy.Accessibility.dragDownInstruction
     }
 }
 
@@ -116,15 +116,6 @@ enum AccessibilityPermissionGuideDropPolicy {
     }
 }
 
-// MARK: - 6. ACCESSIBILITY PERMISSION GUIDE COPY
-enum AccessibilityPermissionGuideCopy {
-    static func attemptedDropTitle(appName: String) -> String {
-        "Turn \(appName) on"
-    }
-
-    static let attemptedDropDetail = "If it appears above, turn on its switch"
-}
-
 // MARK: - 7. ACCESSIBILITY PERMISSION GUIDE RETRY POLICY
 enum AccessibilityPermissionGuideRetryPolicy {
     static let permissionCheckInterval: TimeInterval = 0.5
@@ -181,8 +172,8 @@ enum PermissionDragGuidePermission: Equatable {
     func instruction(direction: PermissionGuideDragDirection) -> String {
         guard self == .screenRecording else { return direction.instruction }
         return direction == .up
-            ? "Turn on the app above, or drag this row up if missing"
-            : "Turn on the app below, or drag this row down if missing"
+            ? SetupGuideCopy.Accessibility.screenRecordingUpInstruction
+            : SetupGuideCopy.Accessibility.screenRecordingDownInstruction
     }
 
     func endsOnReturn(hasPresentedGuide: Bool, frontmostBundleID: String?, transcriberBundleID: String?) -> Bool {
@@ -624,10 +615,10 @@ struct CompactAccessibilityPermissionGuideView: View {
                         .foregroundStyle(TranscriberTheme.accent)
 
                     VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing2) {
-                        Text(AccessibilityPermissionGuideCopy.attemptedDropTitle(appName: appName))
+                        Text(SetupGuideCopy.Accessibility.attemptedDropTitle(appName: appName))
                             .font(TranscriberTheme.fixed.font(size: AccessibilityPermissionGuideMetrics.bodySize, weight: .semibold))
                             .foregroundStyle(TranscriberTheme.textPrimary)
-                        Text(AccessibilityPermissionGuideCopy.attemptedDropDetail)
+                        Text(SetupGuideCopy.Accessibility.attemptedDropDetail)
                             .font(TranscriberTheme.fixed.captionMedium())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                     }

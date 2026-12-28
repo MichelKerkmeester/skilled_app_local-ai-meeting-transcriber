@@ -80,7 +80,7 @@ extension IconGeometryTests {
         XCTAssertEqual(manifest.package, "@phosphor-icons/core")
         XCTAssertEqual(manifest.version, "2.1.1")
         XCTAssertEqual(manifest.license, "MIT")
-        XCTAssertEqual(manifest.files.count, 600)
+        XCTAssertEqual(manifest.files.count, 603)
         for (path, expected) in manifest.files {
             let url = root.appendingPathComponent("../design-system/assets/icons/phosphor/\(path)")
             let bytes = try Data(contentsOf: url)

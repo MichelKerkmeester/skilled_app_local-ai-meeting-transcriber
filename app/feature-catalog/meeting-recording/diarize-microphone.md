@@ -40,7 +40,7 @@ An In person capture resolves `MeetingMicDiarizationResolution` with microphone 
 | `native/sources/native-app/models.swift` | Shared | line 2330: diarizeMicrophoneAudio holds the setting and is decoded from `diarize_microphone_audio` |
 | `native/sources/native-app/settings-definitions.swift` | Handler | line 149: settingsDefinitions declares the "Identify in-room speakers" toggle |
 | `native/sources/native-app/meeting-session.swift` | Handler | line 201: MeetingMicDiarizationResolution turns microphone diarization on for an In person capture without changing the stored toggle |
-| `native/sources/native-app/meeting-session.swift` | Handler | line 2168: setupMicDiarizationRecorderIfNeeded opens the whole-meeting microphone track |
+| `native/sources/native-app/meeting-session.swift` | Handler | line 2169: setupMicDiarizationRecorderIfNeeded opens the whole-meeting microphone track |
 | `native/sources/native-app/meeting-session.swift` | Handler | line 1547: diarizeRecordedAudioWithPrints returns the local speaker prints the session keeps as `micSpeakerPrints` |
 | `native/sources/native-app/transcription-runtime.swift` | Shared | line 1998: diarizeRecordedAudio runs the diarizer over a recorded file and returns the speaker segments, and diarizeRecordedAudioWithPrints also returns one voice print per speaker |
 | `native/sources/native-app/meeting-recording-transcriber.swift` | Shared | line 147: RecordedAudioDiarizationSession feeds the diarizer one audio window at a time |

@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Seven steps stand on one page and each can be done, skipped and opened again, and the `SetupChecklist` suite reports 0 issues
-- [ ] Opening, browsing and closing setup leaves the config as it was, in a comparing test with 0 issues
-- [ ] A setup interrupted in the present version resumes with its steps, and the `OnboardingProgress` suite reports 0 issues
-- [ ] The permission flow works as today, and the `Onboarding` and `AccessibilityPermissionGuide` suites report 0 issues
+- [x] Seven steps stand on one page and each can be done, skipped and opened again, and the `SetupChecklist` suite reports 0 issues Proof: SetupChecklistTests passed in joined-36 (tests-75.log rc=0), app/native/tests/transcriber-tests/setup-checklist-tests.swift:11.
+- [x] Opening, browsing and closing setup leaves the config as it was, in a comparing test with 0 issues Proof: SetupChecklistTests passed in joined-36 (tests-75.log rc=0), app/native/tests/transcriber-tests/setup-checklist-tests.swift:11.
+- [x] A setup interrupted in the present version resumes with its steps, and the `OnboardingProgress` suite reports 0 issues Proof: OnboardingProgressTests passed in joined-36 (tests-107.log rc=0), app/native/tests/transcriber-tests/onboarding-progress-tests.swift:10.
+- [x] The permission flow works as today, and the `Onboarding` and `AccessibilityPermissionGuide` suites report 0 issues Proof: SetupChecklistTests passed in joined-36 (tests-75.log rc=0), app/native/tests/transcriber-tests/setup-checklist-tests.swift:11.
 - [ ] `DesignSystemManifestTests`, `DesignSystemCatalogTests` and `PerformanceBudgetTests` report 0 issues, and `sk-code--skilled-transcriber/` names each new shared part or the phase record says why none changed
 - [ ] `python3 scripts/drawing-check.py check 027` from the packet folder prints `RESULT: PASSED`, with a reviewer who did not build the page and the operator's answer
 - [ ] `bash scripts/verify.sh 027` from the packet folder prints `RESULT: PASSED`

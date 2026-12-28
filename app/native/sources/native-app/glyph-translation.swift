@@ -68,6 +68,7 @@ enum TranscriberGlyphTranslation {
         "bubble.left.fill": TranscriberGlyphDescriptor(name: .chatTeardrop, weight: .state),
         "building.2.fill": TranscriberGlyphDescriptor(name: .buildings, weight: .state),
         "calendar": TranscriberGlyphDescriptor(name: .calendarBlank, weight: .line),
+        "calendar.badge.minus": TranscriberGlyphDescriptor(name: .calendarMinus, weight: .line),
         "camera.viewfinder": TranscriberGlyphDescriptor(name: .scan, weight: .line),
         "character.book.closed": TranscriberGlyphDescriptor(name: .bookBookmark, weight: .line),
         "character.bubble": TranscriberGlyphDescriptor(name: .chatText, weight: .line),

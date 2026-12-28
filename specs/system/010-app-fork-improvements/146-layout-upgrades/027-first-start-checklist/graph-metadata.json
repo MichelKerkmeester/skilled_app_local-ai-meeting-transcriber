@@ -43,24 +43,24 @@
       "goal.md",
       "implementation-summary.md",
       "app/native/sources/native-app/onboarding-view.swift",
+      "app/native/sources/native-app/design-system/molecules/setup-steps.swift",
       "app/native/sources/native-app/onboarding-flow.swift",
       "app/native/sources/native-app/onboarding-progress.swift",
       "app/native/sources/native-app/onboarding-setup-state.swift",
       "app/native/sources/native-app/onboarding-window-controller.swift",
       "app/native/sources/native-app/controller.swift",
-      "app/native/sources/native-app/design-system/molecules/setup-steps.swift",
       "app/native/sources/native-app/settings-view.swift",
       "app/native/sources/native-app/settings-section-list.swift",
+      "app/native/tests/transcriber-tests/setup-checklist-tests.swift",
       "app/native/tests/transcriber-tests/onboarding-flow-tests.swift",
       "app/native/tests/transcriber-tests/onboarding-progress-tests.swift",
       "app/native/tests/transcriber-tests/onboarding-redesign-tests.swift",
-      "app/design-system/README.md",
-      "app/feature-catalog/app-shell/onboarding.md"
+      "app/design-system/README.md"
     ],
     "entities": [],
     "causal_summary": "Setup is a row of screens with a side rail",
     "created_at": "2026-12-26T06:52:14Z",
-    "last_save_at": "2026-12-26T08:18:42.505Z",
+    "last_save_at": "2026-12-28T05:56:43.777Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:25ad5aaad0417c4f4812660bc1cc52f79d03bd1f3d22db3c71ce35f491b2c734",
+    "source_fingerprint": "sha256:3fe9884d4c6906189cb8635ac8623cc87934a2e0d476a428223bb34ec683fb60",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6808cac8df0cf94442c0ded84a1692594eae4ec75fd5d57c735b9ac8e3cb72f1",
+      "spec.md": "1bd5543b409850e832b760c841aeb07a37825b9872f3b09dfb5a1b8aa531bf77",
       "plan.md": "a3294cfa078685bc2e92fbdf54483a25038f820563c6911c525b2088385e85eb",
-      "tasks.md": "7e15d5c922bab48be8ed5e29eff3c6485e57d81256c22c9362e2bad59f0d0772",
-      "implementation-summary.md": "f630392b4dcb9beede9af370c46301b4933a5ad270b541e874ce289847a286a4"
+      "tasks.md": "2511b7997d3e575acf2e7a56490e997544f165f99b5ee40dbd6e6a693f59c3af",
+      "implementation-summary.md": "e7b0ff87885f2b1888f110e59ba643b54679888b6bdc071e3821d695a3d1b5ed"
     },
     "last_active_child_id": null,
     "last_active_at": null

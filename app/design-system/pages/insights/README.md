@@ -58,6 +58,7 @@ Insights tells the story of your meeting and dictation activity for a period.
 | First dictation | Your first dictation is in Notes with one bar. | [View](./screenshots/21d-insights-board-first-dictation.png) |
 | Pinned day | Pinned tooltip, other bars dim and Clear selection. | [View](./screenshots/21o-insights-selected.png) |
 | Period menu | Radio list of five periods with the current one checked. | [View](./screenshots/21l-insights-range.png) |
+| Cards panel | The panel over the page with the count, the history actions, the close cross, the search and the card groups with their switches. | [View](./screenshots/insights-cards-panel.png) |
 | No cards | All cards are hidden with a Cards button, centred in the free height under the overview. | - |
 | Narrow | Compact totals and stacked cards in one column. | [View](./screenshots/21e-insights-board-narrow.png) |
 

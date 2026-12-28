@@ -58,7 +58,7 @@
     "entities": [],
     "causal_summary": "The People page is a table with fold-out meetings and no place that shows one person",
     "created_at": "2026-12-26T06:52:00Z",
-    "last_save_at": "2026-12-26T16:35:31.243Z",
+    "last_save_at": "2026-12-28T05:57:56.437Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -69,13 +69,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e8bfcc2ddc887102164b1449b1b106032e4763fa79ece0b9b148ecd6ca656156",
+    "source_fingerprint": "sha256:2a6de69ccc2b0bec59d7fb95de159d8e2bceb8d81e382bebd76c1061e31331c1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c91406cc6179582b3e69c3c7eb3dfc78990753613c05c8255a2549bb52286dc0",
+      "spec.md": "3c3b51110b9d4022db7e42e07e30005f11b8a92976b6ff2b2374dace9003a925",
       "plan.md": "0fea433eeb274b3c08684ee6dc55644eaff008ae272859c041f5b73d5bc549c1",
-      "tasks.md": "10b6766dfb4eeb95f8ff52d6b2a98e9c69f84405e949e69ca71c3c580b811201",
-      "implementation-summary.md": "4186a22aee09d62a81e1b3afb0ea95e21ce673f6509aeb9124cd49bd6bc05f4a"
+      "tasks.md": "b55682388b91f5c1555d320b0d39965cd8c20cbf9ef7623c2b5b7542be4350f0",
+      "implementation-summary.md": "82ced79d38fa7cec1c55b15af4770a9444f7ad656196c200a991c169069896f0"
     },
     "last_active_child_id": null,
     "last_active_at": null

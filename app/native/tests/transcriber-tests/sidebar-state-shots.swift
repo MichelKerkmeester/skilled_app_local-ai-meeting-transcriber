@@ -94,6 +94,10 @@ enum SidebarStateShots {
             fixture.showToday()
             fixture.sidebarRenderState = SidebarRenderState(sidebarOrder: savedOrder([.capture, .library, .app]))
         }
+        + picture("23af-sidebar-folded-start", "The side nav on a first start with nested folders: the Meetings row is open and shows the top folders, and every folder that holds folders is closed with the selected folder's name held inside its top parent") { fixture in
+            fixture.showFolderBrowser(folder: "Workshops")
+            _ = seedDeepTree(fixture)
+        }
     }
 
     static func components() -> [Shot] { [] }

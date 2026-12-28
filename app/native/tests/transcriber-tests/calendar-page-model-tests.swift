@@ -2,6 +2,7 @@
 // MODULE: Calendar Page Model Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AppKit
 import Foundation
 import SwiftUI
 import Testing
@@ -1406,7 +1407,7 @@ struct CalendarPageModelTests {
                                 size: TranscriberStep.text12, weight: .semibold) == nil)
     }
 
-    @Test("A row shows its action beside the whole title where both fit, and keeps the title room where they do not")
+    @Test("A row shows its action beside the whole title where both fit, and the title takes the whole row where they do not")
     func rowLayoutKeepsTheTitleRoom() {
         typealias Layout = TranscriberEventCardLineLayout
         let title = "Alpha beta gamma"
@@ -1426,18 +1427,19 @@ struct CalendarPageModelTests {
         #expect(fitted.showsTime)
         #expect(fitted.showsActionAtRest)
         #expect(fitted.shownTitle == title)
-        let narrowWidth = fittedWidth - 10
+        let narrowWidth = fittedWidth - Layout.rowActionGap - action - 10
         let narrow = layout(narrowWidth)
         #expect(narrow.showsTime)
         #expect(!narrow.showsActionAtRest)
-        // The room already keeps the action's place, so the title cut to it stands the same
-        // with no pointer and under the pointer.
+        // At rest the title takes the whole row. The action joins it only where the
+        // whole title and the action fit together; elsewhere it lies over the row
+        // end under the pointer, so the title never moves.
         #expect(narrow.titleRoom == whole - 10)
         #expect(narrow.shownTitle != title)
         #expect(narrow.shownTitle?.hasSuffix("…") == true)
         #expect(Layout.rowTitle(title, availableWidth: narrow.titleRoom,
                                 size: TranscriberStep.text12, weight: .semibold) == narrow.shownTitle)
-        #expect(!narrow.actionOverlays)
+        #expect(narrow.actionOverlays)
         // Where the kept room would take even the first letter, the title takes the whole
         // room and the action lies over the row end instead.
         let fragment = Layout.textWidth("A…", size: TranscriberStep.text12, weight: .semibold)
@@ -1503,6 +1505,83 @@ struct CalendarPageModelTests {
         let page = try readSource("native/sources/native-app/calendar-page-view.swift")
         #expect(page.contains("covers: true"))
         #expect(page.contains("onChooseMeeting"))
+    }
+
+    @Test("The page bar segment control closes the pane and clears the chosen block")
+    func segmentControlClearsChosenBlock() async throws {
+        func localDate(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+            Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
+        }
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("calendar-segment-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DictationStore(databaseURL: root.appendingPathComponent("test.db"))
+        try store.migrateIfNeeded()
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: root, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store, configStore: makeTestConfigStore(supportDirectory: root))
+        let appState = controller.appState
+        appState.calendarPageDay = localDate(10, 0)
+        let recorded = MeetingRecord(id: 101, title: "Zorvane quarterly planning",
+                                     startTime: ISO8601DateFormatter().string(from: localDate(10, 9, 53)),
+                                     durationSeconds: 25 * 60, rawTranscript: "", formattedNotes: "",
+                                     wordCount: 0, folderID: nil, calendarEventID: nil, calendarOccurrence: nil,
+                                     micAudioPath: nil, systemAudioPath: nil, status: .completed)
+        let event = UnifiedCalendarEvent(
+            id: "quillet-10", title: "Quillet weekly sync",
+            startDate: localDate(10, 14, 30), endDate: localDate(10, 14, 30).addingTimeInterval(30 * 60),
+            isAllDay: false, source: .googleCalendar, calendarID: "work",
+            calendarOccurrence: occurrence("quillet-weekly", "quillet-10"),
+            meetingURL: URL(string: "https://meet.example.com/fixture"), attendees: [])
+        let input = CalendarPageRenderInput(now: localDate(10, 13, 35), recorded: [recorded], events: [event],
+                                            chosenBlockID: .meeting(101), opensPane: true)
+        let view = AnyView(CalendarPageView(appState: appState, controller: controller)
+            .environment(\.calendarPageNow, localDate(10, 13, 35))
+            .environment(\.calendarPageRenderInput, input))
+        let probe = RenderedViewProbe(view, width: rem(924), height: rem(640))
+        defer { probe.close() }
+        await probe.settle()
+        let week = try #require(probe.nodes.first { $0.label == "Week" && $0.role == NSAccessibility.Role.button.rawValue },
+                                "no Week segment in \(probe.strings)")
+        #expect(week.press())
+        await probe.settle()
+        #expect(!probe.nodes.contains { node in
+            (node.label ?? "").contains(" to ") && node.isSelected
+        })
+        #expect(probe.node(containing: CalendarCopy.Page.openMeeting) == nil)
+        #expect(probe.node(containing: "Join only") != nil)
+    }
+
+    @Test("Month dots read again after a reload or a calendar selection change")
+    func monthDotsReloadAfterSourceChange() {
+        var cache = CalendarMonthDotsCache()
+        var pulls = 0
+        func load(_ key: CalendarMonthDotsCache.Key, build: () -> CalendarMonthDots) -> CalendarMonthDots {
+            if let kept = cache.dots(for: key) { return kept }
+            pulls += 1
+            let dots = build()
+            cache.store(dots, for: key)
+            return dots
+        }
+        let month = date(1, 0)
+        let firstKey = CalendarMonthDotsCache.Key(month: month, revision: 0, disabledCalendarIDs: [])
+        let first = load(firstKey) { CalendarMonthDots(recorded: [date(4, 0)], upcoming: [date(14, 0)]) }
+        #expect(pulls == 1)
+        #expect(load(firstKey) { CalendarMonthDots(recorded: [], upcoming: []) } == first)
+        #expect(pulls == 1)
+
+        let reloadedKey = CalendarMonthDotsCache.Key(month: month, revision: 1, disabledCalendarIDs: [])
+        let rebuilt = CalendarMonthDots(recorded: [date(4, 0), date(10, 0)], upcoming: [date(14, 0)])
+        let afterReload = load(reloadedKey) { rebuilt }
+        #expect(pulls == 2)
+        #expect(afterReload == rebuilt)
+
+        let otherCalendars = CalendarMonthDotsCache.Key(month: month, revision: 1, disabledCalendarIDs: ["work"])
+        let hidden = CalendarMonthDots(recorded: [date(4, 0), date(10, 0)], upcoming: [])
+        let afterCalendarChange = load(otherCalendars) { hidden }
+        #expect(pulls == 3)
+        #expect(afterCalendarChange == hidden)
     }
 
     private func readSource(_ relativePath: String) throws -> String {

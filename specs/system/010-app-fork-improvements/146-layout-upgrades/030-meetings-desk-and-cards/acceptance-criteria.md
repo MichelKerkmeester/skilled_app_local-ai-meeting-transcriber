@@ -49,24 +49,24 @@ _memory:
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |---|---|---|---|---|---|---|
-| AC-001 | REQ-001 | Given any place and any view, When another view is picked and the app restarts, Then it opens there and the three old views work as before until phase 008 removes them | `F FolderBrowserTests` prints `issues 0` | Unmet | - | - |
-| AC-002 | REQ-002 | Given a stored view name the app does not know, When the store is read, Then nothing else is lost | `F FolderBrowserTests` prints `issues 0` | Unmet | - | - |
-| AC-003 | REQ-003 | Given a typed search, When the list narrows, Then count, rows and match counts agree | `F MeetingsShortPageTests` and behaviour tests print `issues 0` | Unmet | - | - |
-| AC-004 | REQ-004 | Given meetings over three months, When Desk is drawn, Then groups, sums and counts are exact | Layout tests print `issues 0`, picture | Unmet | - | - |
-| AC-005 | REQ-005 | Given notes of each kind, When a meeting is chosen, Then nothing the preview shows today is missing | Behaviour tests print `issues 0`, pictures | Unmet | - | - |
-| AC-006 | REQ-006 | Given an open item, When ticked, Then the meeting page shows it done. Given notes changed meanwhile, Then nothing is overwritten | Tests with a store of their own print `issues 0` | Unmet | - | - |
-| AC-007 | REQ-007 | Given meetings with open, done and no items, When drawn, Then each foot is right | Layout tests print `issues 0`, picture | Unmet | - | - |
-| AC-008 | REQ-008 | Given a chosen card, When Return is pressed, Then the meeting opens | Behaviour tests print `issues 0` | Unmet | - | - |
-| AC-009 | REQ-009 | Given each function, When used in Desk and in Cards, Then it does what it did | `F FolderBrowserTests`, `F TranscriberActionPanelTests` and behaviour tests print `issues 0` | Unmet | - | - |
-| AC-010 | REQ-010 | Given widths 520 to 1920 and three zoom steps, When drawn, Then every meeting and control is reachable | Width tests print `issues 0`, pictures with `@scale90` and at 150 and 200 percent | Unmet | - | - |
-| AC-011 | REQ-011 | Given a large invented library, When Desk and Cards are scrolled and searched, Then steps stay within the budget | `PerformanceBudgetTests` prints `issues 0`, with the numbers before and after | Unmet | - | - |
-| AC-012 | REQ-012 | Given keyboard or VoiceOver use, When walked, Then every meeting and item is reached | Accessibility tests print `issues 0` | Unmet | - | - |
-| AC-013 | REQ-013 | Given Reduce Motion on, When the view changes, Then it switches at once | Motion test prints `issues 0` | Unmet | - | - |
-| AC-014 | REQ-014 | Given each case, When drawn, Then nothing overlaps | Pictures and behaviour tests | Unmet | - | - |
-| AC-015 | REQ-015 | Given the picture run, When it draws, Then each state has a picture | `ScreenshotReferenceRenderTests` with `TRANSCRIBER_SCREENSHOT_RENDER=1` prints `issues 0` | Unmet | - | - |
-| AC-016 | REQ-016 | Given the documents, When the checkers run, Then they pass | All checkers of `scripts/checks/` print `violations=0` | Unmet | - | - |
-| AC-017 | REQ-017 | Given the built page and its approved drawings, When a reviewer who did not build it judges each pair, Then every difference is repaired or accepted with a reason and the operator has answered | `python3 ../scripts/drawing-check.py check 030` | Unmet | - | - |
-| AC-018 | REQ-018 | Given the finished phase, When the design system and the code skill are read, Then they describe the app as built | `F DesignSystemManifestTests`, `F DesignSystemCatalogTests` and the phase record | Unmet | - | - |
+| AC-001 | REQ-001 | Given any place and any view, When another view is picked and the app restarts, Then it opens there and the three old views work as before until phase 008 removes them | `F FolderBrowserTests` prints `issues 0` | Superseded | ADR-001, superseded by 037-meetings-one-view | - |
+| AC-002 | REQ-002 | Given a stored view name the app does not know, When the store is read, Then nothing else is lost | `F FolderBrowserTests` prints `issues 0` Proof: FolderBrowserTests passed in joined-36 (tests-72.log rc=0), app/native/tests/transcriber-tests/meetings-folder-browser-tests.swift:239. | Met | - | 63c78e13eafebbc89a595c192b58ecd5539912a8:a0d0161b037a |
+| AC-003 | REQ-003 | Given a typed search, When the list narrows, Then count, rows and match counts agree | `F MeetingsShortPageTests` and behaviour tests print `issues 0` Proof: MeetingsShortPageTests passed in joined-36 (tests-55.log rc=0), app/native/tests/transcriber-tests/meetings-list-layout-tests.swift:1394. | Met | - | 63c78e13eafebbc89a595c192b58ecd5539912a8:c817a887ce36 |
+| AC-004 | REQ-004 | Given meetings over three months, When Desk is drawn, Then groups, sums and counts are exact | Layout tests print `issues 0`, picture | Superseded | ADR-001, superseded by 037-meetings-one-view | - |
+| AC-005 | REQ-005 | Given notes of each kind, When a meeting is chosen, Then nothing the preview shows today is missing | Behaviour tests print `issues 0`, pictures | Superseded | ADR-001, superseded by 037-meetings-one-view | - |
+| AC-006 | REQ-006 | Given an open item, When ticked, Then the meeting page shows it done. Given notes changed meanwhile, Then nothing is overwritten | Tests with a store of their own print `issues 0` Proof: test "A tick saves against the text that was read and never over newer notes" (app/native/tests/transcriber-tests/meetings-reading-layout-tests.swift:145) passed in joined-36. | Met | - | 63c78e13eafebbc89a595c192b58ecd5539912a8:083d199f2a2e |
+| AC-007 | REQ-007 | Given meetings with open, done and no items, When drawn, Then each foot is right | Layout tests print `issues 0`, picture | Superseded | ADR-001, superseded by 037-meetings-one-view | - |
+| AC-008 | REQ-008 | Given a chosen card, When Return is pressed, Then the meeting opens | Behaviour tests print `issues 0` | Superseded | ADR-001, superseded by 037-meetings-one-view | - |
+| AC-009 | REQ-009 | Given each function, When used in Desk and in Cards, Then it does what it did | `F FolderBrowserTests`, `F TranscriberActionPanelTests` and behaviour tests print `issues 0` | Superseded | ADR-001, superseded by 037-meetings-one-view | - |
+| AC-010 | REQ-010 | Given widths 520 to 1920 and three zoom steps, When drawn, Then every meeting and control is reachable | Width tests print `issues 0`, pictures with `@scale90` and at 150 and 200 percent | Superseded | ADR-001, superseded by 037-meetings-one-view | - |
+| AC-011 | REQ-011 | Given a large invented library, When Desk and Cards are scrolled and searched, Then steps stay within the budget | `PerformanceBudgetTests` prints `issues 0`, with the numbers before and after | Superseded | ADR-001, superseded by 037-meetings-one-view | - |
+| AC-012 | REQ-012 | Given keyboard or VoiceOver use, When walked, Then every meeting and item is reached | Accessibility tests print `issues 0` | Superseded | ADR-001, superseded by 037-meetings-one-view | - |
+| AC-013 | REQ-013 | Given Reduce Motion on, When the view changes, Then it switches at once | Motion test prints `issues 0` | Superseded | ADR-001, superseded by 037-meetings-one-view | - |
+| AC-014 | REQ-014 | Given each case, When drawn, Then nothing overlaps | Pictures and behaviour tests | Superseded | ADR-001, superseded by 037-meetings-one-view | - |
+| AC-015 | REQ-015 | Given the picture run, When it draws, Then each state has a picture | `ScreenshotReferenceRenderTests` with `TRANSCRIBER_SCREENSHOT_RENDER=1` prints `issues 0` | Superseded | ADR-001, superseded by 037-meetings-one-view | - |
+| AC-016 | REQ-016 | Given the documents, When the checkers run, Then they pass | All checkers of `scripts/checks/` print `violations=0` Proof: convention_check.py, check_catalog_anchors.py and check_playbook_scenarios.py each print violations=0 (run 2026-12-28). | Met | - | 63c78e13eafebbc89a595c192b58ecd5539912a8:b23a52f3155a |
+| AC-017 | REQ-017 | Given the built page and its approved drawings, When a reviewer who did not build it judges each pair, Then every difference is repaired or accepted with a reason and the operator has answered | `python3 ../scripts/drawing-check.py check 030` | Superseded | ADR-001, superseded by 037-meetings-one-view | - |
+| AC-018 | REQ-018 | Given the finished phase, When the design system and the code skill are read, Then they describe the app as built | `F DesignSystemManifestTests`, `F DesignSystemCatalogTests` and the phase record | Superseded | ADR-001, superseded by 037-meetings-one-view | - |
 <!-- /ANCHOR:criteria -->
 
 ---
@@ -75,6 +75,5 @@ _memory:
 ## 3. CLOSURE STATEMENT
 
 **Closeable:** No
-
-Desk and Cards are built and drawn on this branch. The first repair round merged the joined pages and the finished stack, aligned both views with the drawings and read the rows' notes in batches off the main thread. No test ran, because the operator chose to build first and test the joined version once. Every criterion therefore stays open. Pictures are in the lane folder `live/030/repair-1/`. The drawing review and the answer of the operator are open.
+4 of 18 criteria Met and 14 Superseded. Still Unmet: none. Each Unmet row names its missing run or its person in its Verification cell. Strict validation ran in the paperwork pass of 2026-12-28.
 <!-- /ANCHOR:closure -->

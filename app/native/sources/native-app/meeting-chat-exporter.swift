@@ -50,10 +50,9 @@ enum MeetingChatExporter {
         withoutDividerLines(markdown(turn: turn, session: session, useEditedDraft: useEditedDraft, databaseURL: databaseURL))
             .replacingOccurrences(of: "**", with: "")
     }
-    /// The text without the lines that only divide it.
+    /// The text without the lines that only divide it outside code blocks.
     private static func withoutDividerLines(_ text: String) -> String {
-        text.components(separatedBy: "\n").filter { !NotesDividerLine.isDividerLine($0) }
-            .joined(separator: "\n")
+        NotesDividerLine.removingDividerLines(text)
     }
     @MainActor static func save(markdown: String, destination: URL?, pdf: Bool) throws {
         guard let destination else { return }

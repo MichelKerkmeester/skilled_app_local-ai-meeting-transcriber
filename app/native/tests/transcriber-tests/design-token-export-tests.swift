@@ -109,7 +109,7 @@ struct DesignTokenExportTests {
             ("textSelection", TranscriberTheme.textSelection),
             ("defaultAccent", TranscriberTheme.defaultAccent), ("accent", TranscriberTheme.accent),
             ("toggleAccent", TranscriberTheme.toggleAccent), ("onAccent", TranscriberTheme.onAccent),
-            ("accentText", TranscriberTheme.accentText), ("accentStateShade", TranscriberTheme.accentStateShade),
+            ("accentText", TranscriberTheme.accentText),
             ("accentSubtle", TranscriberTheme.accentSubtle), ("searchHighlight", TranscriberTheme.searchHighlight),
             ("scrim", TranscriberTheme.scrim),
             ("topHighlight", TranscriberTheme.topHighlight),

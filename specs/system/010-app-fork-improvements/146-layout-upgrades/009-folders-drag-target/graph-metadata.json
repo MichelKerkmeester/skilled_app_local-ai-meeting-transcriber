@@ -44,7 +44,6 @@
       "implementation-summary.md",
       "app/native/sources/native-app/meetings-view.swift",
       "app/native/sources/native-app/design-system/organisms/sidebar-view.swift",
-      "app/native/sources/native-app/meetings-row-shell.swift",
       "app/native/sources/native-app/design-system/atoms/drag-hand-cursor.swift",
       "app/native/tests/transcriber-tests/meetings-folder-browser-tests.swift",
       "app/native/tests/transcriber-tests/drag-hand-cursor-tests.swift",
@@ -57,7 +56,7 @@
     "entities": [],
     "causal_summary": "On the Meetings page a meeting row and a folder row start a drag, but no row of the page lights up as the target, nothing says what a drop will do, a closed folder does not open under a held drag and the pointer stays as macOS draws it",
     "created_at": "2026-12-26T06:51:58Z",
-    "last_save_at": "2026-12-26T21:16:29.887Z",
+    "last_save_at": "2026-12-28T10:45:03.913Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -68,13 +67,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9af905849e63ec1ac92c63e4560ff48298f32ba038f78ee41248af20c11c5372",
+    "source_fingerprint": "sha256:845887b0a958237e5746d7e6d9953d634bae034f94a0a213e354b52eb4a819d8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "181b4122e2fa8146c91a290b83982de6669f850225d8482ae6560bfe6a21e3e2",
+      "spec.md": "1dfc00f4ffef54ae8bd7d0fdab791295b964297638d6189c67801d4ee751a3d4",
       "plan.md": "e17817510c4e032df674f8e7f6625c977dbb86dad0b3df0656eb337a3b75defd",
-      "tasks.md": "7f7874b62205b02203359f7d1d4036c7e26f8f70ec20191dfceda7efe1fa9f03",
-      "implementation-summary.md": "bf3208d304cde7d09f4cccb34b1be0be8ca83553bbae53613968965f36c66f74"
+      "tasks.md": "9718c8ade100bb03ba7e5a3df1647175efaba2f71d1f94c648d946ff9b1d6297",
+      "implementation-summary.md": "79dcdb45b0413828c44e5d8d1efe2e30e681b9aad008c6a4db2e85be5575a9f7"
     },
     "last_active_child_id": null,
     "last_active_at": null

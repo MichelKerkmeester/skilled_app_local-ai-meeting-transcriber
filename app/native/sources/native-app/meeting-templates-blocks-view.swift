@@ -60,7 +60,6 @@ enum TemplateBlocksMetrics {
     /// The room between one example section and the next.
     static let exampleSectionGap: CGFloat = TranscriberStep.space20
     static let moveDuration = 0.18
-    static let dimmedOpacity = 0.55
     static let dragSourceOpacity = 0.5
 }
 
@@ -200,11 +199,7 @@ enum TemplateBlocksLogic {
         case "summary": return TemplateBlockDocument.displayBody(TemplateBlockKind.summary.guidanceLine)
         case "action_items": return TemplateBlockDocument.displayBody(TemplateBlockKind.actionItems.guidanceLine)
         case "decisions": return TemplateBlockDocument.displayBody(TemplateBlockKind.decisions.guidanceLine)
-        default:
-            if let byHeading = TemplateBlockKind.kind(forHeading: heading) {
-                return TemplateBlockDocument.displayBody(byHeading.guidanceLine)
-            }
-            return line
+        default: return line
         }
     }
 
@@ -741,7 +736,7 @@ struct TemplateBlocksWorkspace: View {
     /// Runs on a double click or the Reset width action, where the host forgets the width.
     var onResetBlocksWidth: () -> Void = {}
     var onResetExampleWidth: () -> Void = {}
-    var onRemoveBlock: (String, Bool) -> Void
+    var onRemoveBlock: (String, Int, Bool) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var cardFrames: [Int: CGRect] = [:]
@@ -878,7 +873,7 @@ struct TemplateBlocksWorkspace: View {
                 dragGhost
                     .position(x: state.dragOrigin.x + state.dragTranslation.width - workspaceOrigin.x,
                               y: state.dragOrigin.y + state.dragTranslation.height - workspaceOrigin.y)
-                    .zIndex(4)
+                    .zIndex(TranscriberLayer.raised.zIndex)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -1055,7 +1050,15 @@ private struct TemplateBlockTextEditor: NSViewRepresentable {
         context.coordinator.reportTrailingBreaks(in: editor)
         (scroll as? TemplateBlockEditorScrollView)?.fitText()
         if isFocused, editor.window?.firstResponder !== editor {
-            editor.window?.makeFirstResponder(editor)
+            if let window = editor.window {
+                window.makeFirstResponder(editor)
+            } else {
+                DispatchQueue.main.async { [weak editor, weak coordinator = context.coordinator] in
+                    guard let editor, coordinator?.parent.isFocused == true,
+                          editor.window?.firstResponder !== editor else { return }
+                    editor.window?.makeFirstResponder(editor)
+                }
+            }
         }
     }
 
@@ -1239,7 +1242,7 @@ struct TemplateBlockCardsColumn: View {
     var state: TemplateBlocksWorkspaceState
     @Binding var cardFrames: [Int: CGRect]
     @Binding var editorFrame: CGRect
-    var onRemoveBlock: (String, Bool) -> Void
+    var onRemoveBlock: (String, Int, Bool) -> Void
     var onInsertAfterChosen: (String) -> Void
     var onInsertAt: (Int, String) -> Void = { _, _ in }
     var onDragChanged: (Int, CGSize) -> Void
@@ -1248,6 +1251,8 @@ struct TemplateBlockCardsColumn: View {
     var pictureTopHovered = false
     @FocusState private var focusedCard: Int?
     @FocusState private var gripFocus: Int?
+    @FocusState private var insertFocus: Int?
+    @FocusState private var topControlFocused: Bool
     @FocusState private var wholeNoteFocused: Bool
     @State private var wholeNoteHovered = false
     @State private var hoveredInsertIndex: Int?
@@ -1475,41 +1480,27 @@ struct TemplateBlockCardsColumn: View {
                                         onTrailingBreaksChange: { topCardTrailingBreaks = $0 },
                                         accessibilityLabel: "Top of the note")
                     .frame(height: TemplateBlocksLogic.editorBodyHeight(text: TemplateBlocksLogic.withoutTrailingBreaks(lead), width: topCardBodyWidth, trailingBreaks: topCardTrailingBreaks))
+            } else if isReadOnly {
+                topRestingContent(chips: chips, literals: literals)
+                    .textSelection(.enabled)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel("Top of the note")
             } else {
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
-                    if let title = chips.first(where: { $0 == .title }) {
-                        topChip(title)
-                    }
-                    let rest = chips.filter { $0 != .title }
-                    if !rest.isEmpty {
-                        HStack(spacing: TranscriberTheme.spacing6) {
-                            ForEach(Array(rest.enumerated()), id: \.offset) { position, chip in
-                                if position > 0 {
-                                    Text("·")
-                                        .font(TranscriberTheme.caption())
-                                        .foregroundStyle(TranscriberTheme.textTertiary)
-                                }
-                                topChip(chip)
-                            }
-                        }
-                    }
-                    ForEach(Array(literals.enumerated()), id: \.offset) { _, line in
-                        Text(line)
-                            .font(TranscriberTheme.callout())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
+                Button(action: openTopEditor) {
+                    topRestingContent(chips: chips, literals: literals)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    guard !isReadOnly else { return }
-                    topEditing = true
-                    topFocused = true
+                .transcriberTriggerPress()
+                .focusable()
+                .focused($topControlFocused)
+                .onKeyPress(keys: [.return, .space]) { _ in
+                    openTopEditor()
+                    return .handled
                 }
+                .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall),
+                                      isFocused: topControlFocused)
                 .onHover { topHovered = $0 }
-                .textSelection(.enabled)
+                .accessibilityLabel("Top of the note")
+                .accessibilityHint("Opens the top of the note as text")
             }
         }
         .padding(.leading, rem(TemplateBlocksMetrics.textEdge))
@@ -1521,10 +1512,42 @@ struct TemplateBlockCardsColumn: View {
                 .frame(height: TranscriberTheme.hairline)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Top of the note")
-        .accessibilityAddTraits(isReadOnly ? [] : [.isButton])
-        .accessibilityHint(isReadOnly ? "" : "Opens the top of the note as text")
+    }
+
+    private func topRestingContent(chips: [MeetingTemplatePlaceholder], literals: [String]) -> some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
+            if let title = chips.first(where: { $0 == .title }) {
+                topChip(title)
+            }
+            let rest = chips.filter { $0 != .title }
+            if !rest.isEmpty {
+                HStack(spacing: TranscriberTheme.spacing6) {
+                    ForEach(Array(rest.enumerated()), id: \.offset) { position, chip in
+                        if position > 0 {
+                            Text("·")
+                                .font(TranscriberTheme.caption())
+                                .foregroundStyle(TranscriberTheme.textTertiary)
+                        }
+                        topChip(chip)
+                    }
+                }
+            }
+            ForEach(Array(literals.enumerated()), id: \.offset) { _, line in
+                Text(line)
+                    .font(TranscriberTheme.callout())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
+    private func openTopEditor() {
+        guard !isReadOnly else { return }
+        topEditing = true
+        topFocused = true
     }
 
     private func topChip(_ placeholder: MeetingTemplatePlaceholder) -> some View {
@@ -1986,13 +2009,13 @@ struct TemplateBlockCardsColumn: View {
     private func removeBlock(_ index: Int) {
         let current = document
         guard current.blocks.indices.contains(index) else { return }
-        let previous = source
+        let removed = current.blocks[index].text(in: current.source)
         withAnimation(TranscriberMotion.animation(.easeOut(duration: TemplateBlocksMetrics.moveDuration), reduceMotion: reduceMotion)) {
             source = current.removingBlock(at: index)
         }
         let remaining = current.blocks.count - 1
         state.chosenBlockIndex = remaining > 0 ? min(index, remaining - 1) : nil
-        onRemoveBlock(previous, hasLayout)
+        onRemoveBlock(removed, index, hasLayout)
     }
 
     // MARK: Drop slot and add menu
@@ -2027,7 +2050,9 @@ struct TemplateBlockCardsColumn: View {
     /// The plus between two blocks. It stands on a hairline and opens the same menu of
     /// kinds as Add a block, with an icon, the name and one line on what the kind writes.
     private func insertRow(before index: Int) -> some View {
-        let shown = hoveredInsertIndex == index || state.openInsertIndex == index
+        let hovered = hoveredInsertIndex == index || state.openInsertIndex == index
+        let focused = insertFocus == index
+        let shown = hovered || focused
         return ZStack {
             HStack(spacing: TranscriberTheme.spacing8) {
                 Rectangle()
@@ -2050,10 +2075,20 @@ struct TemplateBlockCardsColumn: View {
                     .padding(.horizontal, TranscriberTheme.spacing6)
                     .background(TranscriberTheme.backgroundBase)
                     .contentShape(Rectangle())
+                    .opacity(shown ? 1 : 0)
             }
-            .opacity(shown ? 1 : 0)
             .allowsHitTesting(shown)
-            .accessibilityHidden(!shown)
+            .focusable()
+            .focused($insertFocus, equals: index)
+            .onKeyPress(keys: [.return, .space]) { _ in
+                let itemID = "template-block-insert-\(index)"
+                let registry = TranscriberMenuTriggerRegistry.shared
+                if !registry.open(matching: { $0 == itemID }, in: NSApp.keyWindow) {
+                    registry.open(matching: { $0 == itemID })
+                }
+                return .handled
+            }
+            .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall), isFocused: focused)
             .accessibilityLabel("Add a block here")
         }
         .frame(height: TranscriberTheme.spacing16)
@@ -2130,6 +2165,7 @@ struct TemplateBlockExamplePanel: View, Equatable {
             && lhs.choice == rhs.choice
             && lhs.savedMeetings == rhs.savedMeetings
             && lhs.overrideMeeting == rhs.overrideMeeting
+            && lhs.chosenMeeting == rhs.chosenMeeting
             && lhs.chosenBlockIndex == rhs.chosenBlockIndex
     }
 

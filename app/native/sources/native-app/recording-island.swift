@@ -57,7 +57,7 @@ enum RecordingIslandLayout {
     /// a short notice has to fit as well. Without a notice, a pause needs room for its word and clock.
     static func labelWidth(notice: String?, floating: Bool, status: String? = nil, pause: Pause? = nil) -> CGFloat {
         guard let notice else { return pause.map(pausedLabelWidth) ?? labelWidth }
-        let second = RecordingIslandCopy.status(status, title: notice, floating: floating)
+        let second = FloatingCopy.Island.status(status, title: notice, floating: floating)
         let font = TranscriberTheme.nativeFont(size: second == nil ? lineSize : titleSize, weight: .semibold, scale: 1)
         var text = (notice as NSString).size(withAttributes: [.font: font]).width
         if let second {
@@ -247,7 +247,7 @@ struct RecordingIslandView: View {
     private var showsPause: Bool { paused && meetingStatus == nil }
 
     private var status: String? {
-        RecordingIslandCopy.status(meetingStatus, title: title, floating: floating)
+        FloatingCopy.Island.status(meetingStatus, title: title, floating: floating)
     }
 
     /// The time stands in the label slot while the meeting records without a notice. It ticks in
@@ -312,7 +312,7 @@ struct RecordingIslandView: View {
         }
         .accessibilityLabel("\(title). \(meetingStatus.map { $0 + ". " } ?? "")Open \(AppIdentity.displayName) home")
         // VoiceOver reads the time when it lands here and is told not to follow every second.
-        .accessibilityValue(time.map { RecordingIslandCopy.spokenTime($0.seconds(at: now)) } ?? "")
+        .accessibilityValue(time.map { FloatingCopy.Island.spokenTime($0.seconds(at: now)) } ?? "")
         .accessibilityAddTraits(time == nil || paused ? [] : .updatesFrequently)
         .help(warningDetail ?? (meetingStatus == nil ? "Open \(AppIdentity.displayName) home" : title))
     }
@@ -340,8 +340,8 @@ struct RecordingIslandView: View {
                 .frame(width: Layout.control, height: Layout.control)
                 .contentShape(Rectangle())
         }
-        .accessibilityLabel(paused ? "Resume meeting" : "Pause meeting")
-        .help(paused ? "Resume meeting" : "Pause meeting")
+        .accessibilityLabel(paused ? FloatingCopy.Shared.resumeMeeting : FloatingCopy.Shared.pauseMeeting)
+        .help(paused ? FloatingCopy.Shared.resumeMeeting : FloatingCopy.Shared.pauseMeeting)
     }
 
     /// Stop is a coral glyph on the shared secondary plate everywhere but the recording bar, so
@@ -355,24 +355,8 @@ struct RecordingIslandView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.transcriber(.secondary, size: .compact, shape: .rounded(TranscriberTheme.fixed.cornerSmall)))
-        .accessibilityLabel("Stop meeting recording")
-        .help("Stop and save meeting")
+        .accessibilityLabel(FloatingCopy.Shared.stopMeetingRecording)
+        .help(FloatingCopy.Shared.stopAndSaveMeeting)
     }
 }
 
-// MARK: - 4. COPY
-enum RecordingIslandCopy {
-    /// The second label line, which names the meeting while the title shows a short notice. The
-    /// title already says Meeting or Paused by itself, and the floating capsule is only as tall
-    /// as one line with air around it, so neither draws a second one.
-    static func status(_ meetingStatus: String?, title: String, floating: Bool) -> String? {
-        guard !floating, let meetingStatus else { return nil }
-        return meetingStatus == title ? nil : meetingStatus
-    }
-
-    /// The recorded time in words, such as "4 minutes, 12 seconds".
-    static func spokenTime(_ seconds: TimeInterval) -> String {
-        Duration.seconds(max(0, seconds.rounded(.down)))
-            .formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide))
-    }
-}

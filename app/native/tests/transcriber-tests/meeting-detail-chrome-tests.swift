@@ -658,13 +658,15 @@ struct MeetingsListGapTests {
         #expect(scope(.all, person: true) == .hidden)
     }
 
-    @Test("A row with a saved recording carries a gray recording symbol")
+    @Test("A row with a saved recording carries no recording symbol")
     func savedRecordingAccessory() {
         let start = Date(timeIntervalSince1970: 1_765_447_200)
         let saved = DetailFixture.meeting(1, start: start, savedRecordingPath: "/tmp/synthetic.wav")
         let accessories = MeetingsListLogic.accessories(for: saved, folderName: nil,
                                                         locale: Locale(identifier: "en_GB"), timeZone: TimeZone(identifier: "UTC")!)
-        #expect(accessories == [.symbol("speaker.wave.2", label: "Saved recording"), .text("11.12.2025 10:00"), .text("30m")])
+        #expect(accessories == [.spoken("Saved recording"), .text("11.12.2025 10:00"), .text("30m")])
+        #expect(MeetingsReadingMarks.spoken(accessories).contains("Saved recording"))
+        #expect(!MeetingsReadingMarks.drawn(accessories).contains(.spoken("Saved recording")))
         let blank = DetailFixture.meeting(2, start: start, savedRecordingPath: "  ")
         #expect(!MeetingsListLogic.hasSavedRecording(blank))
     }

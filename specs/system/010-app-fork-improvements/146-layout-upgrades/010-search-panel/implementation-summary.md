@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/010-search-panel"
-    last_updated_at: "2026-12-26T08:00:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "layout-builder"
-    recent_action: "Built the phase and ran its suites, budget and pictures"
-    next_safe_action: "Operator tries the panel in the next installed version"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "VoiceOver try and operator answer stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "layout-010"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -141,6 +141,10 @@ anchors moved back onto their lines after the code shifts.
 <!-- /ANCHOR:verification -->
 
 ---
+
+Paperwork pass, 2026-12-28: the six GlobalSearch suites passed in joined-36 (tests-93.log to tests-100.log). PerformanceBudgetTests failed in joined-36-speed on other pages, so CHK-020 stays open. `drawing-check.py check 010` printed no check yet, RESULT: FAILED. The VoiceOver try and the operator answer stay open.
+
+Strict validation, paperwork pass 2026-12-28: `validate.sh --strict --quiet` prints RESULT: PASSED after repair-derived.
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations

@@ -39,7 +39,7 @@ A square icon-only control with a shared hit target and the shared button chrome
 | `quiet` | No resting chrome, the default | A plain icon action |
 | `raised` | `backgroundRaised` fill with edge depth and a border | A raised icon action |
 | `secondary` | `surfacePrimary` fill with a border, flat | A neutral icon action |
-| `primary` | `accent` fill with lifted depth | The one primary icon action |
+| `primary` | `surfaceSelected` fill with edge depth and the strong edge | The one primary icon action |
 
 ### Shape
 
@@ -62,8 +62,8 @@ A square icon-only control with a shared hit target and the shared button chrome
 | State | What changes |
 |---|---|
 | Rest | The fill, border and depth of the tone |
-| Hover | Quiet adds a neutral fill and every tone shades with `stateOverlayHover` |
-| Pressed | The fill shades with `stateOverlayPressed`. Raised and primary compress to 98 percent |
+| Hover | Quiet adds a neutral fill and every tone takes `stateOverlayHover` |
+| Pressed | The fill takes `stateOverlayPressed`. Raised and primary compress to 98 percent |
 | Focused | `transcriberFocusRing` draws after keyboard navigation, so a mouse click leaves none |
 | Disabled | The ink dims to `textTertiary`. `disabledPlate: false` draws the bare glyph with no fill and no edge |
 
@@ -96,11 +96,12 @@ A square icon-only control with a shared hit target and the shared button chrome
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `stateOverlayPressed` | `0.11` | A neutral overlay over a filled face while pressed. |
 | `stateOverlayHover` | `0.06` | Shared neutral hover and pressed feedback steps for button fills, so every kind moves by the same two amounts. |
-| `onAccent` | `#454647` | Text and glyphs drawn on an `accent` fill: Iron, or white when white contrasts more. |
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
-| `accent` | `#E6E6E6` | Fills for primary actions and selection. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
-| `accentStateShade` | `#454647` | Hover and pressed shading over an accent fill. |
+| `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
+| `hairline` | `1 px` | A one point rule at every zoom. |
 <!-- component-pages:tokens:end -->
 
 ## Where it is used

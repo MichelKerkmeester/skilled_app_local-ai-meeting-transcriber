@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/019-insights-fluid-layout"
-    last_updated_at: "2026-12-26T20:30:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Built the fluid columns, drew both drawings and seven widths"
-    next_safe_action: "Run the suites on the joined version, then review and operator answer"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Named pictures, width sweep rerun, budget rerun and drawing review stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-019-insights-fluid-layout"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 75
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 019-insights-fluid-layout |
-| **Completed** | Built and drawn, suites and review open |
+| **Completed** | Built and drawn. Open: the named width and scale pictures (AC-003, AC-004, AC-005, AC-008, T001, T002, T007), the budget rerun (AC-011) and the drawing review with operator answer (AC-013, T011) |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -90,6 +90,10 @@ Built on the finished phase 018 branch in five commits: the named entrance scale
 <!-- /ANCHOR:verification -->
 
 ---
+
+Paperwork pass, 2026-12-28: InsightsLayoutTests, InsightsCardLayoutTests and InsightsBklitChartTests passed in joined-36. WindowResizePageWidthsTests failed in joined-36-speed on the Insights card width test (window-resize-page-widths-tests.swift:87 in that run), so the width sweep T007 stays open. The named pictures for 520, 1000, 1920 and the two scales do not stand in app/design-system/pages/insights/screenshots/ under the names AC-003 to AC-008 ask for. `drawing-check.py check 019 build` fails: no live picture for insights-4 and insights-5 in the last round, no reviewer session for the last round, and the app changed after the run commit.
+
+Strict validation, paperwork pass 2026-12-28: `validate.sh --strict --quiet` prints RESULT: PASSED after repair-derived.
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations

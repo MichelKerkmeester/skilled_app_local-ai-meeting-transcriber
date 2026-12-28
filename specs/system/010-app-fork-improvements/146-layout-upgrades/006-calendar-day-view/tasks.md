@@ -162,10 +162,10 @@ contextType: "implementation"
 | Category | Total | Verified |
 |----------|-------|----------|
 | P0 Items | 7 | 7/7 |
-| P1 Items | 4 | 3/4 |
+| P1 Items | 4 | 4/4 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-26, lane runs round3 and round4 (see implementation-summary.md)
+**Verification Date**: 2026-12-28, paperwork pass against joined-36 (see implementation-summary.md)
 <!-- /ANCHOR:summary -->
 
 ---

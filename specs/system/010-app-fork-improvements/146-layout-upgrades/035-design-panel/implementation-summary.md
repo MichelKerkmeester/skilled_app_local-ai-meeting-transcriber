@@ -38,6 +38,7 @@ _memory:
 | **Spec Folder** | 035-design-panel |
 | **Completed** | Not completed, planned only |
 | **Level** | 2 |
+| **Xcode hold** | On hold until the end, after Calendar. The operator said on 28 December 2026: "delay all xcode stuff til lvery end so it uses less ramn / cpu". Where it stopped: worktree `layout-035` at `6cc1f9c1d`, four packet files uncommitted (copy in `live/035/at-xcode-pause.patch`), conversation `ses_d44566b55ffeX7dLMjvU3XW4AA` of ds-2. Left: round 2c, final tests 2, perf 2 and the freeRem baseline fault (35 raw sizes in component-samples and design-panel files). Nobody opens Xcode, runs xcodebuild or writes #Preview or sample files before its turn |
 <!-- /ANCHOR:metadata -->
 
 ---

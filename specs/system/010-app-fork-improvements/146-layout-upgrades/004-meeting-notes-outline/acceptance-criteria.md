@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/004-meeting-notes-outline"
-    last_updated_at: "2026-12-26T06:55:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Meet, waive or supersede the open criteria"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "VoiceOver pass and drawing review stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-004-meeting-notes-outline"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 85
     open_questions: []
     answered_questions: []
 ---
@@ -74,5 +74,5 @@ _memory:
 
 **Closeable:** No
 
-Built and drawn. Repair 2 restored playing a chapter from the outline, quieted the times in the text, marked the whole sentence of an open time, took the lowest bar steps and repaired the shot fixture. Repair 3 put the outline heading, entries and page title on one left line with the drawn hairline beside the text, gave the note column its inset on both sides, set the faces, names, talk bars and times of the details pane and the turns of the proof pane on the lines of their headings, and stood Play at the trailing end of the proof title. Its tests are compiled and did not run. AC-010 waits for one pass with VoiceOver by hand, and AC-015 waits for a reviewer who did not build the page and for the answer of the operator on the live comparison.
+Paperwork pass, 2026-12-28: MeetingNotesOutlineTests passed in joined-36 tests-105.log, MeetingNotesPageTests in tests-106.log and MeetingPageTests in tests-114.log. AC-010 still waits for one pass with VoiceOver by hand. AC-015 still waits for a reviewer who did not build the page and for the answer of the operator. `drawing-check.py check 004` printed no check yet, RESULT: FAILED. CHK-020 in tasks.md stays open because PerformanceBudgetTests failed in joined-36-speed.
 <!-- /ANCHOR:closure -->

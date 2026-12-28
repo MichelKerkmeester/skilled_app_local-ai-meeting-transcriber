@@ -8,10 +8,10 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/015-templates-block-editor"
-    last_updated_at: "2026-12-26T12:00:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "layout-015-builder"
-    recent_action: "Built the block editor, the example panel, tests and pictures, pending the drawing judge"
-    next_safe_action: "Judge the drawing pairs, then close or repair"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Drawing judge and operator answer stay open"
     blockers: []
     key_files: []
     session_dedup:
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 015-templates-block-editor |
-| **Completed** | Built on branch layout-015, pending the drawing judge and the operator answer |
+| **Completed** | Built. Open: the drawing judge and the operator answer (AC-018, T013), and CHK-020 after the budget suite failed in joined-36-speed |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -102,6 +102,10 @@ Built on branch `layout-015` from the approved drawings `templates-1`, `template
 <!-- /ANCHOR:verification -->
 
 ---
+
+Paperwork pass, 2026-12-28: TemplateBlockEditorTests, TemplateBlockDocumentTests and MeetingTemplatesPageTests passed in joined-36. The page was rebuilt by 043-templates-list-and-command-line (list at the left, blocks as a note, palette view removed). PerformanceBudgetTests failed in joined-36-speed on the list scroll and Terminal steps, so CHK-020 stays open. `drawing-check.py check 015` printed no check yet, RESULT: FAILED.
+
+Strict validation, paperwork pass 2026-12-28: `validate.sh --strict --quiet` prints RESULT: PASSED after repair-derived.
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations

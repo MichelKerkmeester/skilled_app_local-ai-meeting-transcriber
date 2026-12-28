@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/149-ui-quality-loop",
+  "spec_folder": "system/010-app-fork-improvements/149-ui-quality-loop",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [
+    "system/010-app-fork-improvements/149-ui-quality-loop/001-menus-pointer-tooltip",
+    "system/010-app-fork-improvements/149-ui-quality-loop/002-meetings-week-and-ready-rows",
+    "system/010-app-fork-improvements/149-ui-quality-loop/003-people-and-dictionary-feedback",
+    "system/010-app-fork-improvements/149-ui-quality-loop/004-whole-rows",
+    "system/010-app-fork-improvements/149-ui-quality-loop/005-notes-bubble-and-colours",
+    "system/010-app-fork-improvements/149-ui-quality-loop/006-finder",
+    "system/010-app-fork-improvements/149-ui-quality-loop/007-sweep",
+    "system/010-app-fork-improvements/149-ui-quality-loop/008-rules-and-docs",
+    "system/010-app-fork-improvements/149-ui-quality-loop/009-hide-recording-window",
+    "system/010-app-fork-improvements/149-ui-quality-loop/010-veil-every-monitor"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "ui quality loop",
+      "whole app interface loop",
+      "seven interface rules loop",
+      "ui quality loop goal",
+      "ui quality loop operator decisions",
+      "ui quality loop decision record"
+    ],
+    "key_topics": [
+      "quality",
+      "loop",
+      "whole",
+      "app",
+      "interface",
+      "seven",
+      "rules",
+      "goal",
+      "operator",
+      "decisions",
+      "decision",
+      "record"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      "decision-record.md",
+      "loop.md",
+      "scripts/verify_item.py",
+      "007-sweep/loop.md",
+      "app/design-system/DESIGN.md",
+      "scripts/finder-heldout.json",
+      "007-sweep/goal.md"
+    ],
+    "entities": [],
+    "causal_summary": "On 28 December the operator sent about twenty remarks on the installed app, and said the app feels slow in general, that sketchy parts should be based on Untitled UI, and that memory leaks must be looked for",
+    "created_at": "2026-12-28T12:24:43Z",
+    "last_save_at": "2026-12-28T16:29:45.776Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md",
+      "decision-record.md"
+    ],
+    "source_fingerprint": "sha256:7356fdafdb3ecd5f19e373d5490d8b7f3431e18679d1843f325ae142a0ec0272",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "21c85334fea3709af3cce196335cf4f5bea174699456f7a653ecab0f7eff0f7e",
+      "decision-record.md": "f65449599982df59b545e0d0fd0123f6d8b626921dd60ded95a18b7a234c9f66"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

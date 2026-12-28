@@ -199,6 +199,50 @@ enum FolderPanelLogic {
         min(max(slotWidth * (1 - 2 * TranscriberChartMetrics.barSlotInset), 0), maximum)
     }
 
+    /// The cache key of one folder panel read. It holds every value the stats
+    /// read: the subtree rows, the folders, the people, the coming events and
+    /// their series meetings, the person filter, the reading revision, the
+    /// library announcements and the day. Any change of them reads a new key.
+    static func statsKey(root: Int64?, subtree: [FolderMeetingRow],
+                         folders: [MeetingFolder],
+                         peopleByMeeting: [Int64: [String]],
+                         upcoming: [UnifiedCalendarEvent],
+                         seriesMeetings: [MeetingRecord],
+                         knownAs: [String: Set<String>],
+                         personFilterID: String?,
+                         readingRevision: Int, libraryAnnouncements: Int,
+                         day: Date, calendar: Calendar = .current) -> String {
+        PerformanceCounters.count(.folderStatsKeyBuild)
+        let rows = subtree.map {
+            "\($0.id)|\($0.title)|\($0.startTime)|\($0.durationSeconds)|\($0.folderID ?? -1)"
+        }
+        let folderWords = folders.map {
+            "\($0.id)|\($0.name)|\($0.parentID ?? -1)"
+        }
+        let people = subtree.map { row in
+            "\(row.id):\((peopleByMeeting[row.id] ?? []).joined(separator: ","))"
+        }
+        let events = upcoming.map {
+            "\($0.id)|\($0.title)|\($0.startDate.timeIntervalSinceReferenceDate)"
+                + "|\($0.resolvedCalendarOccurrence.identityKey)"
+        }
+        let series = seriesMeetings.map {
+            "\($0.id)|\($0.folderID ?? -1)|\($0.calendarEventID ?? "")"
+                + "|\($0.calendarOccurrence?.identityKey ?? "")|\($0.startTime)"
+        }
+        let known = knownAs.keys.sorted().flatMap { key -> [String] in
+            (knownAs[key] ?? []).sorted().map { "\(key)=\($0)" }
+        }
+        let dayStart = calendar.startOfDay(for: day).timeIntervalSinceReferenceDate
+        let parts = [String(root ?? -1), rows.joined(separator: ","),
+                     folderWords.joined(separator: ","), people.joined(separator: ","),
+                     events.joined(separator: ","), series.joined(separator: ","),
+                     known.joined(separator: ","), personFilterID ?? "-",
+                     String(readingRevision), String(libraryAnnouncements),
+                     String(dayStart)]
+        return parts.joined(separator: "\u{1F}")
+    }
+
     /// The open tasks of the given meetings, with the meeting each stands in. The note
     /// lines carry the due date where the writer set one, as `YYYY-MM-DD` after the task.
     static func tasks(meetings: [FolderMeetingRow], notesByMeeting: [Int64: String],

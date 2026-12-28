@@ -940,8 +940,9 @@ struct TranscriberMenuButton: View {
         }
         .fixedSize()
         .transcriberMenuAnchor(anchorModel, itemID: itemID, onOpen: open)
-        // Down opens a pull-down, as on the native control.
+        // Down, Return and Space open a pull-down, as on the native control.
         .onKeyPress(.downArrow) { open(); return .handled }
+        .onKeyPress(keys: [.return, .space]) { _ in open(); return .handled }
         .accessibilityLabel(title)
         .accessibilityHint("Opens a menu")
         .onAppear { anchorModel.update(frame: anchorModel.screenFrame, window: anchorModel.window) }
@@ -1020,8 +1021,9 @@ struct TranscriberMenuTrigger<Label: View>: View {
     var body: some View {
         TranscriberTriggerButton(face: face, kind: kind, isOpen: isOpen, action: open, label: label)
         .transcriberMenuAnchor(anchorModel, itemID: itemID, onOpen: open)
-        // Down opens a pull-down, as on the native control.
+        // Down, Return and Space open a pull-down, as on the native control.
         .onKeyPress(.downArrow) { open(); return .handled }
+        .onKeyPress(keys: [.return, .space]) { _ in open(); return .handled }
         .help(help ?? title)
         .accessibilityLabel(title)
         .accessibilityHint(spokenHint)

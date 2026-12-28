@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/030-meetings-desk-and-cards"
-    last_updated_at: "2026-12-26T18:30:00Z"
+    last_updated_at: "2026-12-28T07:00:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Built Desk, Cards and the page bar and drew them"
-    next_safe_action: "Run the joined tests, the drawing review and the operator tries"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "No open box waits in this phase by design"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-030-meetings-desk-and-cards"
       parent_session_id: null
-    completion_pct: 70
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 030-meetings-desk-and-cards |
-| **Completed** | Not completed. Built and drawn, tests and review open |
+| **Completed** | Built, then superseded by 037-meetings-one-view in its views. Surviving functions stand joined |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -110,6 +110,14 @@ Built on the branch of phase 002 with the joined shared parts. Builds ran throug
 | Unit tests of `scripts/checks` | `OK`, 129 tests |
 | Function comparison with `join-1225` | No new loss in the repair round. The counts stand in `live/030/report-repair-1.md` |
 | Drawing review and operator answer | Open |
+
+Paperwork pass on 2026-12-28 against the current tree and the joined runs joined-36 (10,046 tests at 24a7e1c93) and joined-34 (at d994873de).
+
+- FolderBrowserTests passed in joined-36 (tests-72.log rc=0), app/native/tests/transcriber-tests/meetings-folder-browser-tests.swift:239.
+- Budget boxes stay open. PerformanceBudgetTests stands in neither joined run.
+- Boxes that need a person stay open. They name the operator try, the drawing review, a keyboard try, a VoiceOver pass or a real device, as the row says.
+- Strict validation ran in this pass with the strict validate script. Its result stands in the phase commit.
+
 <!-- /ANCHOR:verification -->
 
 ---

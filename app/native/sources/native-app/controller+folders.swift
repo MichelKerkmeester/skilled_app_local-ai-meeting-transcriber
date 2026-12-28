@@ -32,6 +32,7 @@ extension TranscriberController {
         )
         let pages = appState.pageVisits.all
         gone.formUnion(pages.compactMap(\.location.folderID).filter { !remaining.contains($0) })
+        appState.foldersPage.reconcile(folderIDs: remaining, meetingIDs: nil)
         guard !gone.isEmpty else { return }
         appState.pageVisits.keep { $0.surviving(goneMeetings: [], goneFolders: gone) }
         appState.filingNotice = nil

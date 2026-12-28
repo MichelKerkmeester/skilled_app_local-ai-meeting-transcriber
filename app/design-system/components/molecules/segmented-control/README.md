@@ -65,7 +65,7 @@ A row of mutually exclusive choices, such as view modes or a meeting start choic
 
 | Value | Looks like | Use it for |
 |---|---|---|
-| `primary` | Primary button kind with `onAccent` ink | A switch that is the page's own choice |
+| `primary` | Primary button kind with `textPrimary` ink | A switch that is the page's own choice |
 | `tinted` | `tinted` plate, `accentText` ink and selection outline | A filter below a page's primary action |
 | `recording`, `secondary`, `raised`, `destructive`, `destructiveTinted`, `quiet` | That button kind | Not set by current screens |
 
@@ -152,7 +152,7 @@ A row of mutually exclusive choices, such as view modes or a meeting start choic
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
-| `onAccent` | `#454647` | Text and glyphs drawn on an `accent` fill: Iron, or white when white contrasts more. |
+| `onAccent` | `#454647` | Text and glyphs drawn on an `accent` mark: Iron, or white when white contrasts more. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |

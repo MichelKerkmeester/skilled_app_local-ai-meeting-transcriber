@@ -39,24 +39,24 @@ A plain Stop registers a `MeetingStopInFlight` with a `MeetingStopPhase` per mee
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/controller.swift` | Handler | line 11876: discardMeetingWithConfirmation opens the live discard sheet |
-| `native/sources/native-app/controller.swift` | Handler | line 11961: discardProcessingMeetingWithConfirmation opens the sheet for a stop still processing |
-| `native/sources/native-app/controller.swift` | Handler | line 12009: discardAlert builds the sheet with Cancel on Return and the destructive button last |
-| `native/sources/native-app/controller.swift` | Handler | line 11995: passMeetingStopPersistGate throws for a discarded stop in the same turn as the save |
-| `native/sources/native-app/controller.swift` | Handler | line 12110: discardMeetingRecording stops the capture and resolves the row |
-| `native/sources/native-app/controller.swift` | Handler | line 12409: resolveProcessingMeetingAfterDiscard removes the saved recording, the clips and the row |
+| `native/sources/native-app/controller.swift` | Handler | line 1245: discardMeetingWithConfirmation opens the live discard sheet |
+| `native/sources/native-app/controller.swift` | Handler | line 11974: discardProcessingMeetingWithConfirmation opens the sheet for a stop still processing |
+| `native/sources/native-app/controller.swift` | Handler | line 12022: discardAlert builds the sheet with Cancel on Return and the destructive button last |
+| `native/sources/native-app/controller.swift` | Handler | line 12008: passMeetingStopPersistGate throws for a discarded stop in the same turn as the save |
+| `native/sources/native-app/controller.swift` | Handler | line 12123: discardMeetingRecording stops the capture and resolves the row |
+| `native/sources/native-app/controller.swift` | Handler | line 12422: resolveProcessingMeetingAfterDiscard removes the saved recording, the clips and the row |
 | `native/sources/native-app/meeting-copy.swift` | Shared | line 107: Discard holds the one name in each casing |
 | `native/sources/native-app/meeting-discard.swift` | Shared | line 14: MeetingDiscardSheet holds the titles, buttons and answers |
 | `native/sources/native-app/meeting-discard.swift` | Shared | line 89: MeetingStopPhase decides whether a processing stop can still be discarded |
 | `native/sources/native-app/meeting-discard.swift` | Shared | line 127: MeetingsMeetingActionLayout orders the Meetings panel sections |
 | `native/sources/native-app/meeting-session.swift` | Shared | line 1279: abandonStopIfRequested throws at each gate of a discarded stop |
 | `native/sources/native-app/meeting-session.swift` | Shared | line 1302: discard removes the temporary microphone and system audio files |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 807: meetingSections lists a meeting's actions in the shared order |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 882: meetingSections lists a meeting's actions in the shared order |
 | `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 288: dangerItems puts Stop and discard first in the meeting page's Delete group |
 | `native/sources/native-app/status-bar-controller.swift` | Handler | line 524: StatusBarRecordingRow orders the status menu's recording rows |
 | `native/sources/native-app/app-delegate.swift` | Handler | line 293: discardMeeting routes the Meeting menu item to a live or a processing discard |
 | `native/sources/native-app/meeting-monitor.swift` | Shared | line 146: resumeAfterDiscard keeps the detection prompt quiet for the rest of the call |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 5573: restoreResumedMeetingIfNeeded restores a resumed meeting from its snapshot |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 5598: restoreResumedMeetingIfNeeded restores a resumed meeting from its snapshot |
 
 ### Validation And Tests
 

@@ -12,38 +12,6 @@ import TranscriberCore
 import Observation
 import SwiftUI
 
-// MARK: - 2. LIVE TRANSCRIPT COPY CONTENT
-enum LiveTranscriptCopyContent {
-    /// Whether the text holds anything a copy keeps. It stops at the first visible scalar instead
-    /// of trimming and copying a long transcript just to learn that it is not empty.
-    static func hasVisibleText(_ text: String) -> Bool {
-        text.unicodeScalars.contains { !CharacterSet.whitespacesAndNewlines.contains($0) }
-    }
-
-    /// Whether a copy would be empty, checked without building the copied text.
-    static func isEmpty(transcript: String, partialYou: String, partialOthers: String) -> Bool {
-        !hasVisibleText(transcript) && !hasVisibleText(partialYou) && !hasVisibleText(partialOthers)
-    }
-
-    static func text(transcript: String, partialYou: String, partialOthers: String, scope: String = "") -> String {
-        PerformanceCounters.count(.liveCopyTextBuilds, scope: scope)
-        var sections: [String] = []
-        let committed = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !committed.isEmpty {
-            sections.append(committed)
-        }
-        let others = partialOthers.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !others.isEmpty {
-            sections.append("Others: \(others)")
-        }
-        let you = partialYou.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !you.isEmpty {
-            sections.append("You: \(you)")
-        }
-        return sections.joined(separator: "\n")
-    }
-}
-
 // MARK: - 3. LIVE TRANSCRIPT BUBBLE
 /// Where the running meeting stands, so a bubble shows its place in the recording in the clock form
 /// every transcript uses. Without it a bubble keeps the stamp its line was stored with.
@@ -106,11 +74,11 @@ struct LiveTranscriptBubble: View {
             VStack(alignment: .leading, spacing: m.spacing2) {
                 if let speaker {
                     HStack(spacing: m.spacing4) {
-                        Text((provisionalName.map(LiveTranscriptRows.guessTitle) ?? speaker) + (timestamp.map { "  \($0)" } ?? ""))
+                        Text((provisionalName.map(LiveTranscriptCopy.View.provisionalTitle) ?? speaker) + (timestamp.map { "  \($0)" } ?? ""))
                             .font(m.metadata())
                             .monospacedDigit()
                             .foregroundStyle(TranscriberTheme.textTertiary)
-                            .help(provisionalName == nil ? "" : LiveTranscriptRows.guessHelp)
+                            .help(provisionalName == nil ? "" : LiveTranscriptCopy.View.liveGuessHelp)
                         if isPartial {
                             TranscriberIcon(.waveform, size: m.glyphSmall)
                                 .foregroundStyle(TranscriberTheme.destructiveText)
@@ -132,7 +100,7 @@ struct LiveTranscriptBubble: View {
                 itemID: bubbleItemID,
                 title: menuTitle,
                 sections: [TranscriberActionSection(id: "bubble", title: menuTitle, actions: [
-                    TranscriberAction(id: "copy", title: "Copy", symbol: "doc.on.doc") {
+                    TranscriberAction(id: "copy", title: LiveTranscriptCopy.Shared.copy, symbol: "doc.on.doc") {
                         let trimmed = lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
                         guard !trimmed.isEmpty else { return }
                         NSPasteboard.general.clearContents()
@@ -151,7 +119,7 @@ struct LiveTranscriptBubble: View {
     /// draws it. A no-break space keeps the dots from wrapping alone.
     private func words(_ line: String, isLast: Bool) -> Text {
         guard isPartial, isLast else { return Text(line) }
-        let dots = Text("\u{2022}\u{2022}\u{2022}")
+        let dots = Text(LiveTranscriptCopy.View.partialDots)
             .fontWeight(.semibold)
             .foregroundStyle(TranscriberTheme.destructiveText)
         return Text("\(Text(line))\u{00A0}\(dots)")
@@ -224,11 +192,8 @@ enum LiveTranscriptRows {
     struct Speaker: Equatable {
         let name: String
         let isGuess: Bool
-        var title: String { isGuess ? LiveTranscriptRows.guessTitle(name) : name }
+        var title: String { isGuess ? LiveTranscriptCopy.View.provisionalTitle(name) : name }
     }
-
-    nonisolated static let guessHelp = "Live guess. The saved transcript is named after the meeting ends."
-    nonisolated static func guessTitle(_ name: String) -> String { "\(name) (provisional)" }
 
     /// Holds the last transcript with its rows. Once the kept transcript is empty or ends with a
     /// line break, an appended transcript parses only its new lines and adds them to the kept turns,
@@ -419,7 +384,7 @@ struct LiveTranscriptFeedView: View {
     var body: some View {
         LazyVStack(alignment: .leading, spacing: m.spacing6) {
             if messages.isEmpty && trimmedPartialYou.isEmpty && trimmedPartialOthers.isEmpty {
-                Text("Waiting for speech…")
+                Text(LiveTranscriptCopy.View.waitingForSpeech)
                     .font(m.body())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -500,7 +465,7 @@ struct LiveTranscriptView: View {
     }
 
     private var copyText: String {
-        LiveTranscriptCopyContent.text(
+        LiveTranscriptCopy.Content.text(
             transcript: transcript,
             partialYou: partialYou,
             partialOthers: partialOthers
@@ -548,7 +513,7 @@ struct LiveTranscriptView: View {
                             refreshPresentation()
                             proxy.scrollTo(topID, anchor: .top)
                         } label: {
-                            Label { Text("New messages") } icon: { TranscriberIcon(.arrowUp, size: m.glyphMedium) }
+                            Label { Text(LiveTranscriptCopy.View.newMessages) } icon: { TranscriberIcon(.arrowUp, size: m.glyphMedium) }
                                 .font(m.callout())
                                 .padding(.horizontal, m.spacing12)
                                 .frame(minHeight: m.controlHeight)
@@ -562,7 +527,7 @@ struct LiveTranscriptView: View {
             Button(action: copyTranscript) {
                 HStack(spacing: m.spacing6) {
                     TranscriberIcon((didCopy) ? .check : .copy, size: m.glyphSmall)
-                    Text(didCopy ? "Copied" : "Copy")
+                    Text(didCopy ? LiveTranscriptCopy.Shared.copied : LiveTranscriptCopy.Shared.copy)
                         .font(m.captionSemibold())
                 }
                 .foregroundStyle(didCopy ? TranscriberTheme.successText : TranscriberTheme.textPrimary)
@@ -576,7 +541,7 @@ struct LiveTranscriptView: View {
                 }
             }
             .buttonStyle(.plain)
-            .disabled(LiveTranscriptCopyContent.isEmpty(
+            .disabled(LiveTranscriptCopy.Content.isEmpty(
                 transcript: transcript, partialYou: partialYou, partialOthers: partialOthers
             ))
             .padding(.top, m.spacing8)
@@ -688,15 +653,17 @@ final class LiveProvisionalSpeakerNames {
     static let shared = LiveProvisionalSpeakerNames()
 
     private(set) var namesByLine: [String: String] = [:]
+    private var keysByChunk: [UUID: [String]] = [:]
+    private var ownerByKey: [String: UUID] = [:]
 
     static func key(timestamp: String?, text: String) -> String {
         "\(timestamp ?? "")\u{1F}\(text)"
     }
 
-    /// Keys each segment the way the live views parse its line, so a name finds its row whichever of
-    /// the two arrives first.
-    func record(segments: [SpeechSegment], meetingStart: Date, pauses: [MeetingPause] = [], customWords: [CustomWord], name: String) {
+    private func lineKeys(segments: [SpeechSegment], meetingStart: Date, pauses: [MeetingPause],
+                          customWords: [CustomWord]) -> [String] {
         let calendar = Calendar(identifier: .gregorian)
+        var keys: [String] = []
         for segment in segments {
             let text = segment.text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !text.isEmpty else { continue }
@@ -704,7 +671,39 @@ final class LiveProvisionalSpeakerNames {
             let timestamp = String(format: "%02d:%02d:%02d", components.hour ?? 0, components.minute ?? 0, components.second ?? 0)
             let line = MeetingVocabulary.liveLine(timestampLabel: timestamp, speaker: "Others", text: text, customWords: customWords)
             for message in TranscriptChatMessage.messages(from: line) {
-                namesByLine[Self.key(timestamp: message.timestamp, text: message.text)] = name
+                keys.append(Self.key(timestamp: message.timestamp, text: message.text))
+            }
+        }
+        return keys
+    }
+
+    /// Keys each segment the way the live views parse its line, so a name finds its row whichever of
+    /// the two arrives first.
+    func record(segments: [SpeechSegment], meetingStart: Date, pauses: [MeetingPause] = [], customWords: [CustomWord], name: String) {
+        for key in lineKeys(segments: segments, meetingStart: meetingStart, pauses: pauses, customWords: customWords) {
+            namesByLine[key] = name
+            ownerByKey.removeValue(forKey: key)
+        }
+    }
+
+    /// Remembers the line keys of one chunk before its name is known.
+    func register(chunkID: UUID, segments: [SpeechSegment], meetingStart: Date,
+                  pauses: [MeetingPause] = [], customWords: [CustomWord]) {
+        keysByChunk[chunkID] = lineKeys(segments: segments, meetingStart: meetingStart,
+                                        pauses: pauses, customWords: customWords)
+    }
+
+    /// Sets or clears the name of one chunk's lines. A name not set by a chunk stays untouched.
+    func apply(chunkID: UUID, name: String?) {
+        guard let keys = keysByChunk[chunkID] else { return }
+        for key in keys {
+            if ownerByKey[key] == nil, namesByLine[key] != nil { continue }
+            if let name {
+                namesByLine[key] = name
+                ownerByKey[key] = chunkID
+            } else if ownerByKey[key] == chunkID {
+                namesByLine.removeValue(forKey: key)
+                ownerByKey.removeValue(forKey: key)
             }
         }
     }
@@ -715,8 +714,10 @@ final class LiveProvisionalSpeakerNames {
     }
 
     func clear() {
-        guard !namesByLine.isEmpty else { return }
+        guard !namesByLine.isEmpty || !keysByChunk.isEmpty || !ownerByKey.isEmpty else { return }
         namesByLine = [:]
+        keysByChunk = [:]
+        ownerByKey = [:]
     }
 }
 

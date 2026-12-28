@@ -53,12 +53,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Desk and Cards are picked per place and kept after a restart, and `FolderBrowserTests` reports 0 issues
-- [ ] Desk shows the chosen meeting beside the list with summary, decisions and action items, in behaviour tests with 0 issues
-- [ ] Ticking a task saves it and the counts on row and card follow, and a refused save says so, in tests with their own store and 0 issues
-- [ ] Search, filter, menus and every function of the present views work, and `MeetingsShortPageTests` and `TranscriberActionPanelTests` report 0 issues
+- [ ] Desk and Cards are picked per place and kept after a restart, and `FolderBrowserTests` reports 0 issues Superseded by 037-meetings-one-view.
+- [ ] Desk shows the chosen meeting beside the list with summary, decisions and action items, in behaviour tests with 0 issues Superseded by 037-meetings-one-view.
+- [ ] Ticking a task saves it and the counts on row and card follow, and a refused save says so, in tests with their own store and 0 issues Superseded by 037-meetings-one-view.
+- [x] Search, filter, menus and every function of the present views work, and `MeetingsShortPageTests` and `TranscriberActionPanelTests` report 0 issues Proof: MeetingsShortPageTests passed in joined-36 (tests-55.log rc=0), app/native/tests/transcriber-tests/meetings-list-layout-tests.swift:1394; TranscriberActionPanelTests passed in joined-36 (tests-65.log rc=0), app/native/tests/transcriber-tests/meetings-list-layout-tests.swift:427.
 - [ ] `DesignSystemManifestTests`, `DesignSystemCatalogTests` and `PerformanceBudgetTests` report 0 issues, and `sk-code--skilled-transcriber/` names each new shared part or the phase record says why none changed
-- [ ] `python3 scripts/drawing-check.py check 030` from the packet folder prints `RESULT: PASSED`, with a reviewer who did not build the page and the operator's answer
+- [ ] `python3 scripts/drawing-check.py check 030` from the packet folder prints `RESULT: PASSED`, with a reviewer who did not build the page and the operator's answer Superseded by 037-meetings-one-view.
 - [ ] `bash scripts/verify.sh 030` from the packet folder prints `RESULT: PASSED`
 <!-- /ANCHOR:completion -->
 

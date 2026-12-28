@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/149-ui-quality-loop/010-veil-every-monitor",
+  "spec_folder": "system/010-app-fork-improvements/149-ui-quality-loop/010-veil-every-monitor",
+  "parent_id": "system/010-app-fork-improvements/149-ui-quality-loop",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "veil every monitor",
+      "full screen reminder all monitors",
+      "meeting reminder every display",
+      "veil every monitor plan",
+      "veil every monitor tasks",
+      "veil every monitor acceptance criteria",
+      "veil every monitor closure gate",
+      "veil every monitor implementation summary"
+    ],
+    "key_topics": [
+      "veil",
+      "every",
+      "monitor",
+      "full",
+      "screen",
+      "reminder",
+      "monitors",
+      "meeting",
+      "display",
+      "plan",
+      "tasks",
+      "acceptance"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/design-system/organisms/meeting-now-overlay.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/native-app/veil-keyboard.swift",
+      "app/native/sources/native-app/dashboard-root-view.swift",
+      "app/native/tests/transcriber-tests/meeting-now-overlay-tests.swift",
+      "app/design-system/components/organisms/meeting-now-overlay/README.md",
+      "app/design-system/components/tokens/layer/README.md",
+      "app/feature-catalog/meeting-detection/meeting-now-overlay.md",
+      "app/manual-testing-playbook/meeting-detection/meeting-now-overlay.md",
+      "app/native/sources/native-app/settings-copy.swift"
+    ],
+    "entities": [],
+    "causal_summary": "`MeetingDisplayPanel.activeDisplay` in `design-system/organisms/meeting-now-overlay.swift` picks the display under the pointer and `presentMeetingNowOverlay` in `controller.swift` makes one `meetingNowPanel`",
+    "created_at": "2026-12-28T12:54:37Z",
+    "last_save_at": "2026-12-28T13:02:39.502Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:09a66abf7d2fe3e0892f1ed3544cf40f88a10fc390e325dd169d82bfc193e9fa",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "91a9e1fa28e05fd4bd8aea7a939e7a514c754c3025009c4124d5ddd61de44206",
+      "plan.md": "7343d4ae002cfe23e32b1380905e8b04c590b2171e1c9e29477847b3d69f3ccf",
+      "tasks.md": "2d5a84ff1a9873ca6e1ce40f81f262d758a3752fcd86a64729b0bf3d0851956c",
+      "implementation-summary.md": "444ea6974dbe68f3b288724a535f77afd92250cb7adc00b70243fe5e9f64204d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

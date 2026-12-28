@@ -55,7 +55,7 @@ The floating card for the call countdown, Undo, signal loss and the meeting prom
 - The prompt time reads like "now · 1:40 PM to 2:00 PM". State words are "now", "in 2 min" or "started 3 min ago".
 - The prompt button says "Join Google Meet" for a plain join, or the armed action such as "Join & transcribe". A chevron opens the other ways and Record as.
 - The inactivity form asks "Is the meeting still happening?" over "Recording · no speech for a while". It offers Stop recording and Keep recording.
-- Keep recording draws last at the right in every notice that has it. It is the countdown's filled safe default.
+- Keep recording draws last at the right in every notice that has it. It is the countdown's primary safe default.
 
 ## States
 

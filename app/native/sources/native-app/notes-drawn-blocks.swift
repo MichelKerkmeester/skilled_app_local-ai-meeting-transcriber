@@ -94,7 +94,7 @@ struct NotesDrawnBlockView: View, Equatable {
             NotesDrawnTableFollower(table: table, inlineContent: placeholders, counterScope: counterScope,
                                     onNaturalWidth: onNaturalWidth)
                 .font(TranscriberTheme.reading())
-                .foregroundStyle(TranscriberTheme.textReading)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .chatTheme(TranscriberTheme.metrics.chatElements)
         } else if let rows = input.nestedRows {
             VStack(alignment: .leading, spacing: 0) {
@@ -108,7 +108,7 @@ struct NotesDrawnBlockView: View, Equatable {
             TranscriberMarkdownResponse(input.sourceLines, inlineContent: placeholders)
                 .font(TranscriberTheme.reading())
                 .foregroundStyle(wordInk)
-                .chatTheme(TranscriberTheme.metrics.chatElements)
+                .chatTheme(noteElements)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.leading, isIndented ? rem(NotesEditorMetrics.taskTextInset) : 0)
         }
@@ -124,7 +124,16 @@ struct NotesDrawnBlockView: View, Equatable {
 
     /// In a layout document the fixed words take the secondary ink, as the lines around them do.
     private var wordInk: Color {
-        input.chippedPlaceholders ? TranscriberTheme.textSecondary : TranscriberTheme.textReading
+        input.chippedPlaceholders ? TranscriberTheme.textSecondary : TranscriberTheme.textRow
+    }
+
+    /// The deeper headings of a note stand no larger than the headings above them and take the ink
+    /// of the words, so they never read as the heading of a bigger section or as text to skip.
+    private var noteElements: TranscriberChatTheme {
+        var theme = TranscriberTheme.metrics.chatElements
+        theme.headingFont = { _ in TranscriberTheme.font(size: NotesEditorMetrics.minorHeadingSize, weight: .semibold) }
+        theme.headingIsSecondary = { _ in false }
+        return theme
     }
 
     /// In a template layout a drawn block shows its placeholders as chips. Notes draw as they are.
@@ -145,7 +154,7 @@ struct NotesDrawnBlockView: View, Equatable {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 NotesListSign(mark: .bullet)
                 words
-                    .foregroundStyle(TranscriberTheme.textReading)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }

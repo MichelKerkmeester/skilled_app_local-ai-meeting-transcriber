@@ -70,7 +70,7 @@ Preconditions:
 
 - Step 1: there is no greeting under **Transcriber**. Small gray headers in sentence case group the 28 point rows: **Library** over **Meetings**, **Templates**, **People** and **Dictionary**, **Capture** over **Dictations** and **Insights** with no **Timeline** row, and **App** over **Chat** and **Terminal**, with the **Settings** row at the foot behind a hairline. **Meetings**, **Dictations** and **Dictionary** show gray counts, and the **New** tags are gray, not blue.
 - Step 2: the Dictations screen fills the right side and the row stays highlighted.
-- Step 3: the Meetings screen shows the whole library, the **Meetings** row is highlighted with its count, and the folders sit indented under it.
+- Step 3: the Meetings screen shows the whole library, the **Meetings** row is highlighted with its count, and the folders sit indented under it. Folders that hold folders start closed and opened folders are remembered between starts.
 - Step 4: the indented rows fold away and the chevron points right.
 - Step 5: the folder rows come back.
 - Step 6: the sidebar narrows to a rail of icons where **Transcriber** and **Search** are gone.

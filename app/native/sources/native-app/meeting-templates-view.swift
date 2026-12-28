@@ -1000,6 +1000,12 @@ struct TemplatesPage: View {
         case backToList
     }
 
+    private struct RemovedBlock {
+        let text: String
+        let index: Int
+        let fromSkeleton: Bool
+    }
+
     @State private var selection: String?
     @State private var draft: MeetingTemplatesPageLogic.Draft?
     /// The stored template this draft began from, which Save checks before replacing it.
@@ -1062,8 +1068,8 @@ struct TemplatesPage: View {
     @State private var exampleOverride: TemplateBlockExampleMeeting?
     /// True while the name in the page bar edits as a field instead of reading as text.
     @State private var editingName = false
-    /// The stored string a removed block came from, held for its Undo.
-    @State private var removedBlockBackup: (previous: String, fromSkeleton: Bool)?
+    /// The removed block and its place, held for its Undo.
+    @State private var removedBlockBackup: RemovedBlock?
     /// True while the layout shows as the text it is stored as.
     @State private var showsRawLayout = false
     /// The draft whose layout was switched between its two editors. Both stay, so each keeps its
@@ -1258,8 +1264,9 @@ struct TemplatesPage: View {
                 draftKeeper.clearWithoutWaiting(beside: databaseURL)
             }
         }
-        .onChange(of: appState.config.customMeetingTemplates.map(\.id)) { previous, current in
-            reconcileSelection(previousCustomIDs: previous, currentCustomIDs: current)
+        .onChange(of: appState.config.customMeetingTemplates) { previous, current in
+            reconcileSelection(previousCustomIDs: previous.map(\.id), currentCustomIDs: current.map(\.id))
+            refreshCleanDraft(from: current)
         }
         .onAppear {
             keeperReady = false
@@ -1444,10 +1451,6 @@ struct TemplatesPage: View {
                         .padding(.horizontal, gutter)
                         .padding(.top, TranscriberTheme.spacing16)
                 }
-                if let pendingAction {
-                    leaveBanner(pendingAction)
-                        .padding(.horizontal, gutter)
-                }
                 if hasOpenTemplate {
                     blocksPageBar(width: innerWidth)
                     if showNameError || saveError != nil {
@@ -1589,12 +1592,20 @@ struct TemplatesPage: View {
         }
     }
 
-    private func restoreRemovedBlock(_ backup: (previous: String, fromSkeleton: Bool)) {
-        if backup.fromSkeleton {
-            draft?.skeleton = backup.previous
-        } else {
-            draft?.prompt = backup.previous
+    private func restoreRemovedBlock(_ backup: RemovedBlock) {
+        guard var current = draft else {
+            removedBlockBackup = nil
+            return
         }
+        let source = backup.fromSkeleton ? current.skeleton : current.prompt
+        let restored = TemplateBlockDocument(source: source)
+            .insertingBlock(backup.text, at: backup.index)
+        if backup.fromSkeleton {
+            current.skeleton = restored
+        } else {
+            current.prompt = restored
+        }
+        draft = current
         removedBlockBackup = nil
     }
 
@@ -1981,8 +1992,8 @@ struct TemplatesPage: View {
                 onCommitExampleWidth: commitExamplePanelWidth,
                 onResetBlocksWidth: resetBlocksPanelWidth,
                 onResetExampleWidth: resetExamplePanelWidth,
-                onRemoveBlock: { previous, fromSkeleton in
-                    removedBlockBackup = (previous: previous, fromSkeleton: fromSkeleton)
+                onRemoveBlock: { text, index, fromSkeleton in
+                    removedBlockBackup = RemovedBlock(text: text, index: index, fromSkeleton: fromSkeleton)
                 }
             )
         } else if let starter = selectedDefinition {
@@ -2010,7 +2021,7 @@ struct TemplatesPage: View {
                 onCommitExampleWidth: commitExamplePanelWidth,
                 onResetBlocksWidth: resetBlocksPanelWidth,
                 onResetExampleWidth: resetExamplePanelWidth,
-                onRemoveBlock: { _, _ in }
+                onRemoveBlock: { _, _, _ in }
             )
         }
     }
@@ -3097,8 +3108,8 @@ struct TemplatesPage: View {
         keptDraftOffer = renderState.keptDraft
         confirmingDiscardDraft = renderState.confirmsKeptDraftDiscard
         hoveredLibraryRowID = renderState.hoveredLibraryRowID
-        if renderState.showsBlockRemovedUndo, let current = draft {
-            removedBlockBackup = (previous: current.skeleton, fromSkeleton: true)
+        if renderState.showsBlockRemovedUndo {
+            removedBlockBackup = RemovedBlock(text: "", index: 0, fromSkeleton: true)
         }
         panelHeldY = renderState.previewHeldY
         if let dragCardIndex = renderState.dragCardIndex {
@@ -3612,6 +3623,18 @@ struct TemplatesPage: View {
             starterIDs: starters.map(\.id)
         ) ?? MeetingTemplates.autoID
         applySelection(next)
+    }
+
+    /// A clean draft follows the stored template when another surface changes it. A dirty draft
+    /// keeps its words and its conflict guard on Save.
+    private func refreshCleanDraft(from templates: [CustomMeetingTemplate]) {
+        guard !isDirty, let current = draft, let id = current.id,
+              let stored = templates.first(where: { $0.id == id }),
+              stored != storedTemplate else { return }
+        draft = MeetingTemplatesPageLogic.Draft(template: stored)
+        storedTemplate = stored
+        draftDefault = nil
+        removedBlockBackup = nil
     }
 
     private func handleKey(

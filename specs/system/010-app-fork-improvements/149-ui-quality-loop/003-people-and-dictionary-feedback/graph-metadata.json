@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/149-ui-quality-loop/003-people-and-dictionary-feedback",
+  "spec_folder": "system/010-app-fork-improvements/149-ui-quality-loop/003-people-and-dictionary-feedback",
+  "parent_id": "system/010-app-fork-improvements/149-ui-quality-loop",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "people dictionary feedback",
+      "one click on add",
+      "people-and-dictionary-feedback plan",
+      "people-and-dictionary-feedback tasks",
+      "people-and-dictionary-feedback acceptance criteria",
+      "people-and-dictionary-feedback closure gate",
+      "people dictionary feedback operator decisions",
+      "people dictionary feedback decision record",
+      "people-and-dictionary-feedback implementation summary"
+    ],
+    "key_topics": [
+      "people",
+      "dictionary",
+      "feedback",
+      "one",
+      "click",
+      "people-and-dictionary-feedback",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "closure",
+      "gate"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "app/changelog/v0.1.1.0.md",
+      "app/native/sources/native-app/person-details-view.swift",
+      "app/native/sources/native-app/people-view.swift",
+      "app/native/sources/native-app/dictionary-view.swift",
+      "app/native/sources/native-app/design-system/atoms/field-style.swift"
+    ],
+    "entities": [],
+    "causal_summary": "A click on Add opens an inline field but the focus is lost to `pendingFocusField` order, so a second click is needed",
+    "created_at": "2026-12-28T12:24:46Z",
+    "last_save_at": "2026-12-28T16:29:45.955Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:0e420b6d06f8bef0c4f18ae86e036aed6e8e10f42d9988168efb2219d5681d5f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0ba10d78e0481c2c9cbed57445b86481f9d6668b1cda5ed8f81996ec3820f909",
+      "plan.md": "548465306d45b0e649434ec357747e12e5ea2eaaa8c81a424e4317ea107fbd8d",
+      "tasks.md": "85c914196a498ac25ec3a76f247ade7a669994c6d87f964858337f92d13e15e8",
+      "decision-record.md": "6ee0f4a0919257c4e3d78e676e0ed3040409f95cad90de46c0ff93d5c3d9cec3",
+      "implementation-summary.md": "1fef835a87c883b52b341a28f7076d89f3132c905e71a7f841474bcf0429bb99"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

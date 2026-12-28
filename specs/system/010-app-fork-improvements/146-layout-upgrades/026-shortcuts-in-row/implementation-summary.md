@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/026-shortcuts-in-row"
-    last_updated_at: "2026-12-26T19:45:00Z"
+    last_updated_at: "2026-12-28T07:00:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Built the two-line shortcut rows and drew every state"
-    next_safe_action: "Independent reviewer pair, operator answer and try, then the joined test run"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Operator try and drawing review stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "layout-026-builder"
       parent_session_id: null
-    completion_pct: 85
+    completion_pct: 69
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 026-shortcuts-in-row |
-| **Completed** | Built and drawn. Reviewer, operator answer and joined test run open |
+| **Completed** | Built and joined. The operator try, the drawing review and the budget box stay open |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -104,6 +104,16 @@ Repair round one stands at commit `d0933840e`. Rows of a group stand apart by th
 | Pictures looked at against shortcuts-1, repair round one | The drawn picture at 1120 by 660, the smallest window, 1000 and 1920 points and 150 and 200 percent, plus clash, off, changed, free-empty, search and recording. Hairlines pitch at 45 points between rows of a group at 1120 points. The group names and row titles stand at 398 points and Fixed ends at the column edge |
 | Independent reviewer and operator answer | Open. drawing-check stays open by design |
 | Strict packet validation | Not run in this phase |
+
+Paperwork pass on 2026-12-28 against the current tree and the joined runs joined-36 (10,046 tests at 24a7e1c93) and joined-34 (at d994873de).
+
+Proof round on 2026-12-28: ShortcutsScrollZoomTests passed alone in joined-insights-zoom1 with TRANSCRIBER_ZOOM_GLOBAL_TESTS=1, 1 test with 0 issues. ShortcutsRowsTests, ShortcutsTableTests and DesignSystemConventionTests passed in joined-insights-proof3, 520 tests with 0 issues. convention_check.py prints violations=0.
+
+- ShortcutsRowsTests passed in joined-36 (tests-79.log rc=0), app/native/tests/transcriber-tests/shortcuts-rows-tests.swift:14.
+- Budget boxes stay open. PerformanceBudgetTests stands in neither joined run.
+- Boxes that need a person stay open. They name the operator try, the drawing review, a keyboard try, a VoiceOver pass or a real device, as the row says.
+- Strict validation ran in this pass with the strict validate script. Its result stands in the phase commit.
+
 <!-- /ANCHOR:verification -->
 
 ---

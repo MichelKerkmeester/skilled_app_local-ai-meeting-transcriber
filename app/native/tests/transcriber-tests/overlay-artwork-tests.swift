@@ -309,7 +309,9 @@ struct OverlayArtworkTests {
         let moment = OverlayMoment(start: start, now: artworkFixedNow, urgency: urgency)
         #expect(moment.phase == .final)
         #expect(moment.clock == "0:42")
-        #expect(OverlaySpelledCountdown.text(for: moment) == "In forty-two seconds")
+        #expect(OverlaySpelledCountdown.text(for: moment)
+            == FloatingCopy.Overlay.Spelled.inTime(
+                FloatingCopy.Overlay.Spelled.phrase(42, FloatingCopy.Overlay.Spelled.second)))
 
         #expect(OverlayUrgency.forOverlay(start: start, reactive: true, reduceMotion: true) == nil)
         #expect(OverlayUrgency.forOverlay(start: start, reactive: false, reduceMotion: false) == nil)

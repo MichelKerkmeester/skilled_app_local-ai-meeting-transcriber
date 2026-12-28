@@ -378,7 +378,7 @@ struct SetupChecklistTests {
 
     @Test("the shared Command-K sections carry Set up again only when the page hands over what runs it")
     func panelSectionsCarrySetupAgain() throws {
-        let presentation = DashboardSidebarPresentation()
+        let presentation = makeSidebarPresentation()
         var ran = false
         let sections = DashboardSidebarCommand.panelSections(presentation, setUpAgain: { ran = true })
         let action = sections.flatMap(\.actions).first { $0.title == SetupChecklistLogic.reopenActionTitle }

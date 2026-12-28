@@ -449,12 +449,15 @@ struct TranscriberCalendarPanelView: View {
             } label: {
                 Text("\(day)")
                     .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(cell.isSelected ? TranscriberTheme.onAccent
+                    .foregroundStyle(cell.isSelected ? TranscriberTheme.textPrimary
                                      : (cell.isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary))
                     .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                     .background {
                         if cell.isSelected {
-                            Circle().fill(TranscriberTheme.accent)
+                            Circle().fill(TranscriberTheme.surfaceSelected)
+                                .overlay {
+                                    Circle().strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
+                                }
                         } else if cell.isToday {
                             // token-exempt(focusRing): the today outline marks the current day and rings no focus
                             Circle().strokeBorder(TranscriberTheme.accentText, lineWidth: TranscriberTheme.hairline)
@@ -635,15 +638,18 @@ struct TranscriberMonthPickerView: View {
                     }
                     .frame(height: rem(TranscriberDateFieldMetrics.dotSide))
                 }
-                // The chosen day stands on the light accent fill, so its number takes the dark
-                // ink over that fill and reads at a glance. A neighbouring month day rests dim.
-                .foregroundStyle(isSelected ? TranscriberTheme.backgroundBase
+                // The chosen day stands on the selected surface disc with the strong edge, so its
+                // number takes the primary ink and reads at a glance. A neighbouring month day rests dim.
+                .foregroundStyle(isSelected ? TranscriberTheme.textPrimary
                                  : (cell.isOutsideMonth ? TranscriberTheme.textTertiary
                                     : (cell.isToday ? TranscriberTheme.accentText : TranscriberTheme.textPrimary)))
                 .frame(width: TranscriberDateFieldMetrics.monthPickerDayWidth, height: TranscriberDateFieldMetrics.monthPickerRowHeight)
                 .background {
                     if isSelected {
-                        Circle().fill(TranscriberTheme.accent)
+                        Circle().fill(TranscriberTheme.surfaceSelected)
+                            .overlay {
+                                Circle().strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
+                            }
                     } else if isFocus {
                         Circle().fill(TranscriberTheme.backgroundHover)
                     }
@@ -661,9 +667,9 @@ struct TranscriberMonthPickerView: View {
         }
     }
 
-    /// The chosen day is a light disc, where every mark needs the dark ink of its number to show.
+    /// Every mark keeps its own ink on the chosen day disc and on the page, since both are dark.
     static func dotInk(_ ink: Color, onChosenDay: Bool) -> Color {
-        onChosenDay ? TranscriberTheme.backgroundBase : ink
+        ink
     }
 
     private func dot(_ color: Color) -> some View {

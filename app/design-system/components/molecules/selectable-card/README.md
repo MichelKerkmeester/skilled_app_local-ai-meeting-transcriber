@@ -72,10 +72,10 @@ The look of a card that can be chosen, such as a use or a model in setup and Set
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
-| `accent` | `#E6E6E6` | Fills for primary actions and selection. |
+| `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 <!-- component-pages:tokens:end -->
 

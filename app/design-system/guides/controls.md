@@ -18,7 +18,7 @@ How the app's shared controls draw their face and answer pointer and keyboard in
 
 | Kind | Face | Label ink |
 |---|---|---|
-| `primary` | `accent` fill | `onAccent` |
+| `primary` | `surfaceSelected` fill with a `borderStrong` edge | `textPrimary` |
 | `recording` | `recordingFill` fill | `onRecordingFill` |
 | `secondary` | `surfacePrimary` fill with a `surfaceBorder` edge | `textPrimary` |
 | `raised` | `backgroundRaised` fill with a `surfaceBorder` edge | `textPrimary` |
@@ -67,8 +67,8 @@ Resting depth is restrained and physical, built from solid 1pt shape edges (`Tra
 
 | Depth | Kinds | Treatment |
 |---|---|---|
-| Lifted | `.primary`, `.recording` | A black lower lip (26%, 40% with Increase Contrast) and a 1pt inset rim (10%, 20% with Increase Contrast) in the hover shade. |
-| Edge | `.secondary`, `.raised` | A 1pt white highlight along the top edge (10%, 16% with Increase Contrast). No lip. |
+| Lifted | `.recording` | A black lower lip (26%, 40% with Increase Contrast) and a 1pt inset rim (10%, 20% with Increase Contrast) in the hover shade. |
+| Edge | `.primary`, `.secondary`, `.raised` | A 1pt white highlight along the top edge (10%, 16% with Increase Contrast). No lip. |
 | Rim | `.tinted` | A quieter accent rim (14%, 26% with Increase Contrast). No lip. |
 | Flat | `.quiet`, `.destructive`, `.destructiveTinted`, `compresses: false`, pressed and disabled | Existing fills and borders. A quiet control reserves its ring for keyboard focus. |
 

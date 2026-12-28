@@ -104,7 +104,7 @@ The always-visible page action row with an optional title and trailing labelled 
 | `NotesEditorMetrics.pageActionGlyphSize` | `14` | The size of a page action glyph. |
 | `NotesEditorMetrics.pageActionFontSize` | `12` | The font size of a page action label. |
 | `NotesEditorMetrics.dueChipGlyphSize` | `10` | The size of a due chip glyph. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `NotesEditorMetrics.pageActionCorner` | `6` | The corner radius of a page action button. |
 

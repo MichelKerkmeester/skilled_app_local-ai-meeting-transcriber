@@ -96,7 +96,7 @@ The timeline tile of a folder, at three tiers with rest, hover and selected stat
 |---|---|---|
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `opacitySubtle` | `0.1` | A subtle plain opacity step. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
@@ -115,7 +115,7 @@ The timeline tile of a folder, at three tiers with rest, hover and selected stat
 | `FolderBrowserViewMetrics.tileDash` | `rem(4)` | The dash length of an empty or Unfiled tile's dashed edge. |
 | `FolderBrowserViewMetrics.tileDashGap` | `rem(TranscriberStep.space3)` | The gap in an empty or Unfiled tile's dashed edge. |
 | `FolderBrowserViewMetrics.tileShortestBar` | `rem(2)` | The shortest bar a folder tile timeline draws. |
-| `accent` | `#E6E6E6` | Fills for primary actions and selection. |
+| `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 | `opacityMedium` | `0.4` | A medium plain opacity step. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 | `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |

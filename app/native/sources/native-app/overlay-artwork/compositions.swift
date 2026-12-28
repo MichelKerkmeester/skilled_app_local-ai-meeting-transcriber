@@ -63,7 +63,7 @@ struct OverlayArtworkContext {
     let onSnooze: () -> Void
     var titleFocus: AccessibilityFocusState<Bool>.Binding? = nil
 
-    var heading: String { candidate.phase == .before ? "Starting soon" : "Meeting now" }
+    var heading: String { candidate.phase == .before ? FloatingCopy.Overlay.headingStartingSoon : FloatingCopy.Overlay.headingMeetingNow }
     var title: String { candidate.event.title }
     var timeRange: String {
         MeetingNowLogic.timeRangeLabel(startDate: candidate.event.startDate, endDate: candidate.event.endDate)
@@ -71,7 +71,7 @@ struct OverlayArtworkContext {
     var peopleLine: String? { candidate.peopleLine }
     var otherMeetingCount: Int { candidate.otherMeetingCount }
     var hasLink: Bool { candidate.event.meetingURL != nil }
-    var hint: String { hasLink ? "Return to join · Esc to dismiss" : "Esc to dismiss" }
+    var hint: String { hasLink ? FloatingCopy.Overlay.hintReturnToJoin : FloatingCopy.Overlay.hintEscToDismiss }
     var startDate: Date { candidate.event.startDate }
     var endDate: Date { candidate.event.endDate }
 }
@@ -161,7 +161,7 @@ struct OverlayPeopleBlock: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if context.otherMeetingCount > 0 {
-                    Text(context.otherMeetingCount == 1 ? "1 other meeting now" : "\(context.otherMeetingCount) other meetings now")
+                    Text(FloatingCopy.Overlay.otherMeetings(context.otherMeetingCount))
                         .font(TranscriberTheme.fixed.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .multilineTextAlignment(textAlignment)
@@ -187,7 +187,7 @@ struct OverlayDetailLines: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if context.otherMeetingCount > 0 {
-                Text(context.otherMeetingCount == 1 ? "1 other meeting now" : "\(context.otherMeetingCount) other meetings now")
+                Text(FloatingCopy.Overlay.otherMeetings(context.otherMeetingCount))
                     .font(TranscriberTheme.fixed.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .multilineTextAlignment(alignment)
@@ -228,7 +228,7 @@ struct OverlayHintLine: View {
     }
 }
 
-/// One accent split action, capture switch, Snooze and Dismiss. The row picks the widest layout
+/// One primary split action, capture switch, Snooze and Dismiss. The row picks the widest layout
 /// that fits: one line, the primary action above the rest, then every control on its own row.
 @MainActor
 struct OverlayActionRow: View {
@@ -264,7 +264,7 @@ struct OverlayActionRow: View {
     private var captureControl: some View {
         if let captureMode = context.captureMode, context.showsCaptureModeSwitch {
             HStack(alignment: .center, spacing: TranscriberTheme.fixed.spacing6) {
-                Text("Capture")
+                Text(FloatingCopy.Overlay.capture)
                     .font(TranscriberTheme.fixed.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .accessibilityHidden(true)
@@ -293,38 +293,42 @@ struct OverlayActionRow: View {
                 .frame(minHeight: TranscriberTheme.fixed.controlHeight)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.transcriber(.primary, shape: .rounded(0)))
+            .buttonStyle(.transcriber(.primary, shape: .rounded(0), bordered: false))
             .accessibilityLabel(context.primaryAction.buttonLabel)
             if !context.alternatives.isEmpty {
                 Rectangle()
-                    .fill(TranscriberTheme.onAccent.opacity(TranscriberTheme.opacityLight))
+                    .fill(TranscriberTheme.textPrimary.opacity(TranscriberTheme.opacityLight))
                     .frame(width: TranscriberTheme.fixed.hairline, height: TranscriberTheme.fixed.controlHeight)
                     .accessibilityHidden(true)
-                TranscriberMenuTrigger(itemID: "meeting-now.alternatives", title: "More meeting actions",
+                TranscriberMenuTrigger(itemID: "meeting-now.alternatives", title: FloatingCopy.Overlay.moreMeetingActions,
                                   sections: [TranscriberActionSection(id: "join-alternatives", actions: context.alternatives.map { action in
                                       TranscriberAction(id: "alternative-\(action.buttonLabel)", title: action.buttonLabel,
                                                    symbol: action.symbolName) { context.onAction(action) }
                                   })],
-                                  keepsSectionTitles: true, help: "More meeting actions", variant: .list) {
-                    TranscriberTheme.fixed.menuLabelSymbol("chevron.down", ink: TranscriberTheme.onAccent)
-                        .foregroundStyle(TranscriberTheme.onAccent)
+                                  keepsSectionTitles: true, help: FloatingCopy.Overlay.moreMeetingActions, variant: .list) {
+                    TranscriberTheme.fixed.menuLabelSymbol("chevron.down", ink: TranscriberTheme.textPrimary)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
                         .padding(.horizontal, TranscriberTheme.fixed.spacing8)
                         .frame(minHeight: TranscriberTheme.fixed.controlHeight)
-                        .background(TranscriberTheme.accent)
+                        .background(TranscriberTheme.surfaceSelected)
                         .contentShape(Rectangle())
                 }
                 .fixedSize(horizontal: true, vertical: false)
-                .accessibilityLabel("More meeting actions")
+                .accessibilityLabel(FloatingCopy.Overlay.moreMeetingActions)
             }
         }
-        .background(TranscriberTheme.accent)
+        .background(TranscriberTheme.surfaceSelected)
+        .overlay {
+            RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerMedium)
+                .strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.fixed.hairline)
+        }
         .fixedSize()
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerMedium))
     }
 
     private var snoozeButton: some View {
         Button(action: context.onSnooze) {
-            Text("Snooze 1 min")
+            Text(FloatingCopy.Overlay.snoozeOneMinute)
                 .font(TranscriberTheme.fixed.callout())
                 .padding(.horizontal, TranscriberTheme.fixed.spacing12)
                 .frame(minHeight: TranscriberTheme.fixed.controlHeight)
@@ -332,13 +336,13 @@ struct OverlayActionRow: View {
         }
         .buttonStyle(.transcriber(.secondary, shape: .rounded(TranscriberTheme.fixed.cornerMedium)))
         .fixedSize()
-        .accessibilityLabel("Snooze for 1 minute")
+        .accessibilityLabel(FloatingCopy.Overlay.snoozeForOneMinute)
     }
 
     private func dismissButton(leadingAligned: Bool) -> some View {
         Button(action: context.onDismiss) {
             HStack(spacing: TranscriberTheme.fixed.spacing6) {
-                Text("Dismiss")
+                Text(FloatingCopy.Shared.dismiss)
                     .font(TranscriberTheme.fixed.callout())
                 TranscriberShortcutHint(shortcut: .escape)
             }
@@ -350,7 +354,7 @@ struct OverlayActionRow: View {
         .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.fixed.cornerMedium)))
         .foregroundStyle(TranscriberTheme.textSecondary)
         .fixedSize()
-        .accessibilityLabel("Dismiss")
+        .accessibilityLabel(FloatingCopy.Shared.dismiss)
     }
 }
 
@@ -508,26 +512,26 @@ struct ShellOverlayComposition: View {
     var body: some View {
         TranscriberCard(style: .raised, inset: TranscriberTheme.fixed.spacing32) {
             VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing12) {
-                Text("Last login: this session on transcriber-tty1")
+                Text(FloatingCopy.Overlay.shellLastLogin)
                     .font(OverlayCompositionMetrics.shellLine)
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                Text("$ transcriber next")
+                Text(FloatingCopy.Overlay.shellNextCommand)
                     .font(OverlayCompositionMetrics.shellHeading)
                     .foregroundStyle(TranscriberTheme.accentText)
-                Text("  loading calendar ............ ok")
+                Text(FloatingCopy.Overlay.shellLoadingCalendar)
                     .font(OverlayCompositionMetrics.shellLine)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                 OverlayTitleText(context: context, lineLimit: 2, titleFocus: context.titleFocus)
                     .padding(.vertical, TranscriberTheme.fixed.spacing16)
                 VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing4) {
-                    field("when", context.timeRange)
-                    if let people = context.peopleLine { field("with", people) }
-                    if let platform = context.platformName { field("on", platform) }
+                    field(FloatingCopy.Overlay.shellWhen, context.timeRange)
+                    if let people = context.peopleLine { field(FloatingCopy.Overlay.shellWith, people) }
+                    if let platform = context.platformName { field(FloatingCopy.Overlay.shellOn, platform) }
                 }
                 OverlayLiveOverlay(context: context) { moment, _ in
                     VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing8) {
                         HStack(spacing: TranscriberTheme.fixed.spacing12) {
-                            Text(moment.phase == .go ? "connecting" : moment.phase == .late ? "T+\(moment.clock.dropFirst())" : "T-\(moment.clock)")
+                            Text(moment.phase == .go ? FloatingCopy.Overlay.shellConnecting : moment.phase == .late ? "T+\(moment.clock.dropFirst())" : "T-\(moment.clock)")
                                 .font(OverlayCompositionMetrics.shellCountdown)
                                 .monospacedDigit()
                                 .foregroundStyle(moment.phase == .late ? TranscriberTheme.textSecondary : TranscriberTheme.accentText)
@@ -538,7 +542,7 @@ struct ShellOverlayComposition: View {
                 .padding(.top, TranscriberTheme.fixed.spacing8)
                 OverlayActionRow(context: context)
                 if context.showsHints {
-                    Text("# " + context.hint.lowercased())
+                    Text(FloatingCopy.Overlay.shellHintPrefix + context.hint.lowercased())
                         .font(OverlayCompositionMetrics.shellLine)
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .padding(.top, TranscriberTheme.fixed.spacing4)
@@ -597,9 +601,9 @@ struct EditorialOverlayComposition: View {
                 .padding(.top, TranscriberTheme.fixed.spacing32)
             HStack(alignment: .bottom, spacing: TranscriberTheme.fixed.spacing32) {
                 VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing12) {
-                    fact("Time", context.timeRange)
-                    if let people = context.peopleLine { fact("Guests", people) }
-                    if let platform = context.platformName { fact("Calendar", platform) }
+                    fact(FloatingCopy.Overlay.editorialTime, context.timeRange)
+                    if let people = context.peopleLine { fact(FloatingCopy.Overlay.editorialGuests, people) }
+                    if let platform = context.platformName { fact(FloatingCopy.Overlay.editorialCalendar, platform) }
                 }
                 Spacer(minLength: TranscriberTheme.fixed.spacing16)
                 OverlayActionRow(context: context)
@@ -618,7 +622,7 @@ struct EditorialOverlayComposition: View {
             HStack {
                 Text(context.startDate.formatted(.dateTime.weekday(.wide).day().month(.wide)))
                 Spacer()
-                Text("The next meeting")
+                Text(FloatingCopy.Overlay.editorialNextMeeting)
             }
             .font(TranscriberTheme.fixed.captionMedium())
             .textCase(.uppercase)
@@ -653,7 +657,7 @@ struct HorizonOverlayComposition: View {
 
     var body: some View {
         VStack(spacing: TranscriberTheme.fixed.spacing16) {
-            Text("◆  up next  ◆")
+            Text(FloatingCopy.Overlay.horizonUpNext)
                 .font(TranscriberTheme.fixed.captionMedium())
                 .textCase(.uppercase)
                 .tracking(OverlayCompositionMetrics.trackingWider)
@@ -716,7 +720,7 @@ struct SkyOverlayComposition: View {
             VStack(alignment: .trailing, spacing: TranscriberTheme.fixed.spacing8) {
                 OverlayLiveOverlay(context: context) { moment, _ in
                     VStack(alignment: .trailing, spacing: TranscriberTheme.fixed.spacing8) {
-                        Text(moment.phase == .go ? "now" : moment.clock)
+                        Text(moment.phase == .go ? FloatingCopy.Overlay.now : moment.clock)
                             .font(TranscriberTheme.fixed.title2())
                             .monospacedDigit()
                             .foregroundStyle(TranscriberTheme.textPrimary)
@@ -724,7 +728,7 @@ struct SkyOverlayComposition: View {
                             fraction: min(max(moment.remaining / TranscriberTheme.MotionTokens.urgencyWindow, 0), 1),
                             width: OverlayCompositionMetrics.progressWidth
                         )
-                        Text(moment.remaining > 0 ? "until start" : "since start")
+                        Text(moment.remaining > 0 ? FloatingCopy.Overlay.untilStart : FloatingCopy.Overlay.sinceStart)
                             .font(TranscriberTheme.fixed.caption())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                     }
@@ -775,7 +779,7 @@ struct OverlayBreathRing: View {
         .scaleEffect(scale)
         .overlay {
             VStack(spacing: TranscriberTheme.fixed.spacing4) {
-                Text(moment.phase == .go ? "now" : moment.clock)
+                Text(moment.phase == .go ? FloatingCopy.Overlay.now : moment.clock)
                     .font(OverlayCompositionMetrics.breathNumber)
                     .monospacedDigit()
                     .foregroundStyle(TranscriberTheme.textPrimary)
@@ -802,11 +806,11 @@ struct OverlayBreathRing: View {
 
     private var label: String {
         switch moment.phase {
-        case .go: return "begin"
-        case .late: return "underway"
+        case .go: return FloatingCopy.Overlay.breathBegin
+        case .late: return FloatingCopy.Overlay.breathUnderway
         default:
-            if moment.phase == .final, moment.remaining < 10 { return "arrive" }
-            return moment.pulse > 0.5 ? "breathe in" : "breathe out"
+            if moment.phase == .final, moment.remaining < 10 { return FloatingCopy.Overlay.breathArrive }
+            return moment.pulse > 0.5 ? FloatingCopy.Overlay.breathIn : FloatingCopy.Overlay.breathOut
         }
     }
 }
@@ -824,11 +828,11 @@ struct MissionOverlayComposition: View {
                 .allowsHitTesting(false)
 
             VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing6) {
-                Text("TRANSCRIBER CONTROL")
+                Text(FloatingCopy.Overlay.missionControl)
                     .font(OverlayCompositionMetrics.telemetryLabel)
                     .tracking(OverlayCompositionMetrics.trackingWide)
                     .foregroundStyle(TranscriberTheme.accentText)
-                readout("WINDOW", context.timeRange)
+                readout(FloatingCopy.Overlay.readoutWindow, context.timeRange)
             }
             .padding(.horizontal, OverlayArtworkMetrics.wideInset)
             .padding(.vertical, OverlayArtworkMetrics.bottomClearance)
@@ -836,7 +840,7 @@ struct MissionOverlayComposition: View {
 
             OverlayLiveOverlay(context: context) { moment, _ in
                 VStack(alignment: .trailing, spacing: TranscriberTheme.fixed.spacing4) {
-                    Text(moment.remaining > 0 ? "T-MINUS" : "T-PLUS")
+                    Text(moment.remaining > 0 ? FloatingCopy.Overlay.tMinus : FloatingCopy.Overlay.tPlus)
                         .font(OverlayCompositionMetrics.telemetryLabel)
                         .tracking(OverlayCompositionMetrics.trackingWide)
                         .foregroundStyle(TranscriberTheme.textSecondary)
@@ -855,11 +859,11 @@ struct MissionOverlayComposition: View {
             .padding(.vertical, OverlayArtworkMetrics.bottomClearance)
 
             VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing6) {
-                readout("WINDOW", context.timeRange)
+                readout(FloatingCopy.Overlay.readoutWindow, context.timeRange)
                 if let people = context.peopleLine {
-                    readout("CREW", people.replacingOccurrences(of: " people", with: ""))
+                    readout(FloatingCopy.Overlay.readoutCrew, people.replacingOccurrences(of: " people", with: ""))
                 }
-                if let platform = context.platformName { readout("CHANNEL", platform) }
+                if let platform = context.platformName { readout(FloatingCopy.Overlay.readoutChannel, platform) }
             }
             .padding(.horizontal, OverlayArtworkMetrics.wideInset)
             .padding(.vertical, OverlayArtworkMetrics.bottomClearance)
@@ -938,7 +942,7 @@ struct NowPlayingOverlayComposition: View {
                         art
                         VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing8) {
                             OverlayLiveOverlay(context: context) { moment, _ in
-                                Text(moment.phase == .go || moment.phase == .late ? "Now playing" : "Up next")
+                                Text(moment.phase == .go || moment.phase == .late ? FloatingCopy.Overlay.nowPlaying : FloatingCopy.Overlay.upNext)
                                     .font(TranscriberTheme.fixed.sectionHeading())
                                     .textCase(.uppercase)
                                     .tracking(OverlayCompositionMetrics.trackingWide)
@@ -955,9 +959,9 @@ struct NowPlayingOverlayComposition: View {
                                 Text(OverlayMissionFormatting.elapsed(moment))
                                 Spacer()
                                 if moment.remaining > 0 {
-                                    Text("-" + moment.clock)
+                                    Text(FloatingCopy.Overlay.clockMinusPrefix + moment.clock)
                                 } else {
-                                    Text("LIVE")
+                                    Text(FloatingCopy.Overlay.liveBadge)
                                         .font(TranscriberTheme.fixed.metadata())
                                         .tracking(OverlayCompositionMetrics.trackingWide)
                                         .padding(.horizontal, TranscriberTheme.fixed.spacing8)
@@ -1009,7 +1013,7 @@ struct PosterOverlayComposition: View {
     var body: some View {
         ZStack {
             OverlayLiveOverlay(context: context) { moment, _ in
-                Text(moment.phase == .go ? "now" : moment.clock)
+                Text(moment.phase == .go ? FloatingCopy.Overlay.now : moment.clock)
                     .font(OverlayCompositionMetrics.posterNumber)
                     .monospacedDigit()
                     .lineLimit(1)
@@ -1043,9 +1047,9 @@ struct PosterOverlayComposition: View {
                 }
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: TranscriberTheme.fixed.spacing12) {
-                    fact("When", context.timeRange)
-                    if let people = context.peopleLine { fact("Who", people) }
-                    if let platform = context.platformName { fact("Where", platform) }
+                    fact(FloatingCopy.Overlay.posterWhen, context.timeRange)
+                    if let people = context.peopleLine { fact(FloatingCopy.Overlay.posterWho, people) }
+                    if let platform = context.platformName { fact(FloatingCopy.Overlay.posterWhere, platform) }
                     OverlayHintLine(context: context).padding(.top, TranscriberTheme.fixed.spacing8)
                 }
             }
@@ -1079,7 +1083,7 @@ struct InvitationOverlayComposition: View {
         TranscriberCard(style: .raised, inset: TranscriberTheme.fixed.spacing32) {
             VStack(spacing: TranscriberTheme.fixed.spacing16) {
                 ornament
-                Text("You are expected at")
+                Text(FloatingCopy.Overlay.expectedAt)
                     .font(TranscriberTheme.fixed.captionMedium())
                     .textCase(.uppercase)
                     .tracking(OverlayCompositionMetrics.trackingWider)
@@ -1116,7 +1120,7 @@ struct InvitationOverlayComposition: View {
             Rectangle()
                 .fill(TranscriberTheme.surfaceBorder)
                 .frame(width: OverlayCompositionMetrics.ornamentRule, height: TranscriberTheme.fixed.hairline)
-            Text("◆")
+            Text(FloatingCopy.Overlay.ornament)
                 .font(TranscriberTheme.fixed.body())
                 .foregroundStyle(TranscriberTheme.accentText)
             Rectangle()
@@ -1145,7 +1149,7 @@ struct ObservatoryOverlayComposition: View {
             .allowsHitTesting(false)
 
             VStack(spacing: TranscriberTheme.fixed.spacing20) {
-                Text("Next observation")
+                Text(FloatingCopy.Overlay.nextObservation)
                     .font(TranscriberTheme.fixed.captionMedium())
                     .textCase(.uppercase)
                     .tracking(OverlayCompositionMetrics.trackingWider)
@@ -1342,15 +1346,15 @@ enum OverlayGridAnchor: String, Codable, CaseIterable {
 
     var label: String {
         switch self {
-        case .topLeading: return "Top left"
-        case .top: return "Top"
-        case .topTrailing: return "Top right"
-        case .leading: return "Left"
-        case .center: return "Centre"
-        case .trailing: return "Right"
-        case .bottomLeading: return "Bottom left"
-        case .bottom: return "Bottom"
-        case .bottomTrailing: return "Bottom right"
+        case .topLeading: return FloatingCopy.Overlay.Grid.topLeft
+        case .top: return FloatingCopy.Overlay.Grid.top
+        case .topTrailing: return FloatingCopy.Overlay.Grid.topRight
+        case .leading: return FloatingCopy.Overlay.Grid.left
+        case .center: return FloatingCopy.Overlay.Grid.centre
+        case .trailing: return FloatingCopy.Overlay.Grid.right
+        case .bottomLeading: return FloatingCopy.Overlay.Grid.bottomLeft
+        case .bottom: return FloatingCopy.Overlay.Grid.bottom
+        case .bottomTrailing: return FloatingCopy.Overlay.Grid.bottomRight
         }
     }
 }
@@ -1384,9 +1388,9 @@ enum OverlayTextAlignment: String, Codable, CaseIterable {
 
     var label: String {
         switch self {
-        case .leading: return "Left"
-        case .trailing: return "Right"
-        case .center: return "Centre"
+        case .leading: return FloatingCopy.Overlay.Grid.left
+        case .trailing: return FloatingCopy.Overlay.Grid.right
+        case .center: return FloatingCopy.Overlay.Grid.centre
         }
     }
 }
@@ -1399,12 +1403,12 @@ enum OverlayCardPart: String, Codable, CaseIterable {
 
     var label: String {
         switch self {
-        case .countdown: return "Countdown"
-        case .title: return "Title"
-        case .details: return "Time and details"
-        case .buttons: return "Buttons"
-        case .stillOn: return "Still-on line"
-        case .hints: return "Keyboard hints"
+        case .countdown: return FloatingCopy.Overlay.Parts.countdown
+        case .title: return FloatingCopy.Overlay.Parts.title
+        case .details: return FloatingCopy.Overlay.Parts.timeAndDetails
+        case .buttons: return FloatingCopy.Overlay.Parts.buttons
+        case .stillOn: return FloatingCopy.Overlay.Parts.stillOn
+        case .hints: return FloatingCopy.Overlay.Parts.keyboardHints
         }
     }
 }
@@ -1525,38 +1529,11 @@ struct OverlayGridPlaceLayout: Layout {
 
 enum OverlaySpelledCountdown {
     static func text(for moment: OverlayMoment) -> String {
-        switch moment.phase {
-        case .go:
-            return "Starting now"
-        case .late:
-            let minutes = Int(-moment.remaining / 60)
-            return minutes < 1 ? "Began moments ago" : "Began \(phrase(minutes, "minute")) ago"
-        case .final:
-            return "In \(phrase(max(1, Int(moment.remaining.rounded(.up))), "second"))"
-        case .calm, .approach:
-            if moment.remaining < 3600 {
-                return "In \(phrase(max(1, Int((moment.remaining / 60).rounded(.up))), "minute"))"
-            }
-            return "Later"
-        }
-    }
-
-    private static func phrase(_ value: Int, _ unit: String) -> String {
-        "\(word(value)) \(unit)\(value == 1 ? "" : "s")"
+        FloatingCopy.Overlay.Spelled.text(for: moment)
     }
 
     static func word(_ value: Int) -> String {
-        let ones = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
-                    "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen",
-                    "seventeen", "eighteen", "nineteen"]
-        let tens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
-        if value >= 0, value < 20 { return ones[value] }
-        if value < 100 {
-            let ten = value / 10
-            let one = value % 10
-            return one == 0 ? tens[ten] : "\(tens[ten])-\(ones[one])"
-        }
-        return "\(value)"
+        FloatingCopy.Overlay.Spelled.word(value)
     }
 }
 
@@ -1577,25 +1554,25 @@ enum OverlayMomentProgress {
 enum OverlayMomentStatus {
     static func caption(for moment: OverlayMoment) -> String {
         switch moment.phase {
-        case .go: return "Starting"
-        case .late: return "Underway"
-        default: return "Up next"
+        case .go: return FloatingCopy.Overlay.MomentStatus.captionStarting
+        case .late: return FloatingCopy.Overlay.MomentStatus.captionUnderway
+        default: return FloatingCopy.Overlay.MomentStatus.captionUpNext
         }
     }
 
     static func poster(for moment: OverlayMoment) -> String {
         switch moment.phase {
-        case .go: return "Happening now"
-        case .late: return "Started \(moment.clock.dropFirst()) ago"
-        default: return "Next up · in \(moment.clock)"
+        case .go: return FloatingCopy.Overlay.MomentStatus.posterHappeningNow
+        case .late: return FloatingCopy.Overlay.MomentStatus.posterStarted(String(moment.clock.dropFirst()))
+        default: return FloatingCopy.Overlay.MomentStatus.posterNext(moment.clock)
         }
     }
 
     static func scroll(for moment: OverlayMoment) -> String {
         switch moment.phase {
-        case .go: return "Now"
-        case .late: return "Begun \(moment.clock.dropFirst()) ago"
-        default: return "in \(moment.clock)"
+        case .go: return FloatingCopy.Overlay.MomentStatus.scrollNow
+        case .late: return FloatingCopy.Overlay.MomentStatus.scrollBegun(String(moment.clock.dropFirst()))
+        default: return FloatingCopy.Overlay.MomentStatus.scrollIn(moment.clock)
         }
     }
 }
@@ -1617,11 +1594,11 @@ enum OverlayMissionFormatting {
 
     static func status(_ moment: OverlayMoment) -> String {
         switch moment.phase {
-        case .calm: return "STANDBY"
-        case .approach: return "GO FOR LAUNCH"
-        case .final: return moment.remaining < 10 ? "IGNITION SEQUENCE" : "FINAL COUNT"
-        case .go: return "LIFTOFF"
-        case .late: return "IN FLIGHT"
+        case .calm: return FloatingCopy.Overlay.Mission.standby
+        case .approach: return FloatingCopy.Overlay.Mission.goForLaunch
+        case .final: return moment.remaining < 10 ? FloatingCopy.Overlay.Mission.ignitionSequence : FloatingCopy.Overlay.Mission.finalCount
+        case .go: return FloatingCopy.Overlay.Mission.liftoff
+        case .late: return FloatingCopy.Overlay.Mission.inFlight
         }
     }
 

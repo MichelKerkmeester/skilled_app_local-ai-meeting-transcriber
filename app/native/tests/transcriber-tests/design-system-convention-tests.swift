@@ -280,7 +280,7 @@ struct DesignSystemConventionTests {
         AllowlistEntry(rule: "plain", file: "claude-logo-shape.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "design-system/molecules/choice-chip.swift", reason: "chromeless hit area on a custom capsule chip that draws its own hover fill, chosen fill and focus ring"),
         AllowlistEntry(rule: "plain", file: "dictionary-browser-views.swift", reason: "chromeless hit areas on the tag remove button and the tag add row that draw their own glyph and text"),
-        AllowlistEntry(rule: "plain", file: "dictionary-view.swift", reason: "chromeless hit area on the column sort header that draws its own label and direction mark"),
+        AllowlistEntry(rule: "plain", file: "dictionary-view.swift", reason: "chromeless hit areas on the column sort header and the header check box that draw their own label, direction mark and check box face"),
         AllowlistEntry(rule: "plain", file: "dictionary-word-detail-view.swift", reason: "chromeless hit area on the word property rows that draw their own hover plate"),
         AllowlistEntry(rule: "plain", file: "dictionary-review-view.swift", reason: "chromeless hit area on a custom queue row that draws its own selection and hover plate and focus ring"),
         AllowlistEntry(rule: "plain", file: "insights-card-editing.swift", reason: "chromeless hit areas on the panel close cross and the card rows that draw their own glyph and hover plate"),

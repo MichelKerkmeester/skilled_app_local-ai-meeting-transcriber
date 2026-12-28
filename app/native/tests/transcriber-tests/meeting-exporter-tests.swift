@@ -88,6 +88,34 @@ struct MeetingExporterTests {
 
     // MARK: - Markdown composition
 
+    @Test("Divider marks inside fenced and indented code stay text in PDF and HTML")
+    func dividerMarksInsideCodeStayText() {
+        let fencedPDF = MeetingExporter.buildAttributedString(from: "```\n***\n```\n")
+        #expect(fencedPDF.string.contains("***"))
+        var fencedAttachments = 0
+        fencedPDF.enumerateAttribute(.attachment, in: NSRange(location: 0, length: fencedPDF.length)) { value, _, _ in
+            if value != nil { fencedAttachments += 1 }
+        }
+        #expect(fencedAttachments == 0)
+        let fencedHTML = MeetingExporter.markdownToHTML("```\n***\n```\n")
+        #expect(fencedHTML.contains(">***</p>"))
+        #expect(!fencedHTML.contains("<hr"))
+
+        let indentedPDF = MeetingExporter.buildAttributedString(from: "    ___ \n")
+        #expect(indentedPDF.string.contains("___"))
+        var indentedAttachments = 0
+        indentedPDF.enumerateAttribute(.attachment, in: NSRange(location: 0, length: indentedPDF.length)) { value, _, _ in
+            if value != nil { indentedAttachments += 1 }
+        }
+        #expect(indentedAttachments == 0)
+        let indentedHTML = MeetingExporter.markdownToHTML("    ___ \n")
+        #expect(indentedHTML.contains("___"))
+        #expect(!indentedHTML.contains("<hr"))
+
+        let outsideHTML = MeetingExporter.markdownToHTML("***\n")
+        #expect(outsideHTML.contains("<hr"))
+    }
+
     @Test("metadataHeader includes title, date, duration, words, template")
     func metadataHeaderIncludesFields() {
         let meeting = makeMeeting()

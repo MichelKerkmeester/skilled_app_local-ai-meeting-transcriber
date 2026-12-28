@@ -451,11 +451,15 @@ struct MeetingChatView: View {
             if surfaceHeight != size.height { surfaceHeight = size.height }
             if surfaceWidth != size.width { surfaceWidth = size.width }
         }
-        .transcriberKeyMonitor(isActive: showsHeader || showInspector || usesPageChrome, editorShortcuts: ChatPopoverKeys.surfaceKeys) { command, _ in
+        .transcriberKeyMonitor(isActive: showsHeader || showInspector || usesPageChrome, editorShortcuts: ChatPopoverKeys.surfaceKeys) { command, focus in
             if inspectorResizeFocused, command == .shortcut(.leftArrow) || command == .shortcut(.rightArrow) {
                 return false
             }
             if TranscriberContextMenuCoordinator.isAnyOpen { return false }
+            if command == .escape, showScopeChooser, focus == .none {
+                showScopeChooser = false
+                return true
+            }
             if command == .escape, MeetingChatComposerKeys.passesEscapeThroughWhileFolded(isFoldedAway: isFoldedAway, isAnswering: coordinator.isBusy) { return false }
             // Find closes before the inspector or a running answer inside the panel.
             if command == .escape, isFinding { closeFind(); return true }
@@ -549,7 +553,7 @@ struct MeetingChatView: View {
         .sheet(isPresented: $showSkillsManager, onDismiss: restoreFocusAfterSkillsManager) {
             ChatSkillsManagerView(appState: appState, controller: controller, onClose: { showSkillsManager = false })
         }
-        .sheet(isPresented: $showScope) { MeetingChatScopePicker(scope: coordinator.scope, folders: appState.folders, meetings: coordinator.sourceChoices) { scope in Task { await coordinator.setScope(scope) } } }
+        .sheet(isPresented: $showScope) { MeetingChatScopePicker(scope: coordinator.scope, folders: appState.folders, meetings: coordinator.sourceChoices) { scope in applyStartScope(scope) } }
         .popover(item: $citation) { source in
             MeetingChatCitationView(citation: source, coordinator: coordinator) {
                 guard let sessionID = coordinator.selectedSessionID else { return }
@@ -1117,7 +1121,7 @@ struct MeetingChatView: View {
             }
         } else {
             TranscriberMenuTrigger(itemID: "chat.history." + surfaceID, title: ChatPopoverCopy.historyLabel,
-                              sections: historySections, keepsSectionTitles: true,
+                              sections: [], sectionsProvider: { historySections }, keepsSectionTitles: true,
                               placeholder: ChatPopoverCopy.searchChatsPlaceholder, width: Self.historyMenuWidth,
                               help: ChatPopoverCopy.historyLabel, variant: .listWithField) {
                 TranscriberIcon(.clock, size: TranscriberTheme.glyphMedium)
@@ -1139,7 +1143,7 @@ struct MeetingChatView: View {
             .padding(.horizontal, TranscriberTheme.spacing8)
         )
         return TranscriberMenuTrigger(itemID: "chat.skills." + surfaceID, title: ChatPopoverCopy.skillsLabel,
-                          sections: skillsMenuSections, keepsSectionTitles: true,
+                          sections: [], sectionsProvider: { skillsMenuSections }, keepsSectionTitles: true,
                           placeholder: ChatSkillsMenu.placeholder, footer: nil, footerActions: skillsFooter,
                           width: TranscriberListMetrics.describedPanelWidth,
                           notice: skillsTip, queryLabel: ChatSkillsMenu.queryLabel,
@@ -1520,7 +1524,7 @@ struct MeetingChatView: View {
             .padding(.horizontal, TranscriberTheme.spacing8)
         )
         return TranscriberMenuTrigger(itemID: "chat.shortcuts.page", title: ChatPopoverCopy.skillsLabel,
-                          sections: skillsMenuSections, keepsSectionTitles: true,
+                          sections: [], sectionsProvider: { skillsMenuSections }, keepsSectionTitles: true,
                           placeholder: ChatSkillsMenu.placeholder, footer: nil, footerActions: skillsFooter,
                           width: TranscriberListMetrics.describedPanelWidth,
                           notice: skillsTip, queryLabel: ChatSkillsMenu.queryLabel,
@@ -1694,7 +1698,7 @@ struct MeetingChatView: View {
         // A real 24 point button, as Send is, that opens the app's Menu panel: a borderless
         // SwiftUI Menu drew only its small glyph, bottom aligned and lower than Send.
         TranscriberMenuTrigger(itemID: "chat.plus." + surfaceID, title: ChatPopoverCopy.plusMenuLabel,
-                          sections: plusMenuSections, help: ChatPopoverCopy.plusMenuLabel,
+                          sections: [], sectionsProvider: { plusMenuSections }, help: ChatPopoverCopy.plusMenuLabel,
                           onOpen: { menuOpen = true }, onClose: { menuOpen = false }) {
             ChatComposerPlusLabel(size: metrics.plusButtonSize)
         }
@@ -2570,7 +2574,7 @@ private struct MeetingChatComposerEditor: NSViewRepresentable {
     }
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSScrollView, context: Context) -> CGSize? {
         let width = max(100 * zoom, proposal.width ?? 400 * zoom)
-        return CGSize(width: width, height: MeetingChatComposerLayout.height(for: text, width: width, catalog: catalog, zoom: zoom))
+        return CGSize(width: width, height: context.coordinator.height(for: text, width: width, catalog: catalog, zoom: zoom))
     }
 
     func updateNSView(_ scroll: NSScrollView, context: Context) {
@@ -2615,6 +2619,19 @@ private struct MeetingChatComposerEditor: NSViewRepresentable {
         var appliedZoom: CGFloat = 1
         var undoIdentity: UUID
         weak var editor: NSTextView?
+        /// The last height measured for the draft, so a layout pass that proposes the same width
+        /// reads the height instead of measuring the text again.
+        private var measuredHeight: (text: String, width: CGFloat, zoom: CGFloat, catalog: [TranscriberHistoryTask], value: CGFloat)?
+
+        func height(for text: String, width: CGFloat, catalog: [TranscriberHistoryTask], zoom: CGFloat) -> CGFloat {
+            if let measured = measuredHeight, measured.text == text, measured.width == width,
+               measured.zoom == zoom, measured.catalog == catalog {
+                return measured.value
+            }
+            let value = MeetingChatComposerLayout.height(for: text, width: width, catalog: catalog, zoom: zoom)
+            measuredHeight = (text, width, zoom, catalog, value)
+            return value
+        }
         init(_ parent: MeetingChatComposerEditor) {
             self.parent = parent
             lastFocusRequest = nil

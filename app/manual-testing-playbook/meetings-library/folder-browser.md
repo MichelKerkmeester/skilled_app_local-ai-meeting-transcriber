@@ -120,6 +120,8 @@ Use an invented library with a meeting that has a summary, a decision and two ac
 6. Drag a meeting onto a folder and a folder onto a sibling. Watch the closed hand, the faint row, the plate, the lit folder, the line and the bar words. Rest on a closed folder, rest at the foot of the list and press Escape in one more drag.
 7. Narrow the window. The panel leaves first and then the columns.
 8. Scope a folder in the sidebar and go back with the Meetings back button in the bar at the top.
+9. Press the columns button in the week head. Only the busy days stand and share the width. Press it again. All seven days stand as before.
+10. Press Timeline in the week head. The week folds to its head, and the button reads Timeline with a closed eye. Press it again. The week stands again.
 
 ## 4. SOURCE FILES
 

@@ -935,8 +935,11 @@ final class Fixture {
     private var reviewClearedRecordingID: Int64?
     /// Set while a shot replaced the recording meeting's manual notes, put back by reset.
     private var replacedRecordingManualNotes = false
+    /// The sidebar preferences of this fixture, cleared by reset so no choice reaches the next picture.
+    private let sidebarSuite: String
+    private let sidebarDefaults: UserDefaults
     /// The sidebar model a picture draws from. Reset replaces it so no compact state leaks.
-    var sidebarPresentation = DashboardSidebarPresentation()
+    var sidebarPresentation: DashboardSidebarPresentation
     /// The Calendars settings a picture pins, put back by reset with the sample accounts.
     var calendarRender: SettingsCalendarRenderState?
     /// The overlay theme a picture draws with; nil uses the stored selection.
@@ -988,6 +991,11 @@ final class Fixture {
         self.recordingMeetingID = library.recordingMeetingID
         self.processingMeetingID = library.processingMeetingID
         self.recordingPath = library.recordingPath
+        let suite = "transcriber-screenshot-sidebar-\(UUID().uuidString)"
+        sidebarSuite = suite
+        sidebarDefaults = UserDefaults(suiteName: suite)!
+        sidebarDefaults.removePersistentDomain(forName: suite)
+        sidebarPresentation = DashboardSidebarPresentation(store: sidebarDefaults)
         controller.globalSearchRecents = Self.recentsStore()
     }
 
@@ -1310,7 +1318,8 @@ final class Fixture {
         }
         appState.folderDrag.end(.viewGone)
         appState.filingNotice = nil
-        sidebarPresentation = DashboardSidebarPresentation()
+        sidebarDefaults.removePersistentDomain(forName: sidebarSuite)
+        sidebarPresentation = DashboardSidebarPresentation(store: sidebarDefaults)
         if calendarRender != nil {
             calendarRender = nil
             controller.calendarAccountStore = CalendarAccountStore(defaults: nil, initialAccounts: SampleLibrary.calendarAccounts)
@@ -3705,6 +3714,34 @@ enum ScreenCatalog {
         return shot
     }
 
+    private static func peopleList(_ name: String, width: CGFloat) -> ScreenshotReferenceRenderTests.Shot {
+        peopleWords(name, "The People table with no panel at \(Int(width)) wide, ending on the page bar's edge",
+                    size: NSSize(width: width, height: 700))
+    }
+
+    /// One press on the Job title row of a person with nothing typed, made in the hosted window.
+    private static func openedDetailsRow(_ name: String, _ state: String,
+                                         zoom: TranscriberZoomStep? = nil) -> ScreenshotReferenceRenderTests.Shot {
+        var shot = page(name, state, size: NSSize(width: 1440, height: 900), zoom: zoom) { fixture in
+            let ids = fixture.seedPeopleShot(.month, detailsVariant: .empty)
+            fixture.show(.people)
+            fixture.peoplePanel = .details
+            fixture.peopleSelection = ids["Jordan"].map(PeopleListLogic.personItemID)
+        }
+        shot.usesOwnFixture = true
+        return shot.opening { _, window in
+            guard let content = window.contentView else { return }
+            NSApp.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+            content.layoutSubtreeIfNeeded()
+            let label = PeopleCopy.DetailsTab.said(PeopleCopy.DetailsTab.jobTitle, nil)
+            guard let row = RenderedAccessibilityNode.all(content).first(where: { $0.label == label }) else {
+                Issue.record("no \(label) row to click")
+                return
+            }
+            #expect(row.press(), "the Job title row takes no press")
+        }
+    }
+
     /// One picture of the People page in a drawn panel state: Jordan of the panel drawing
     /// library, the panel at the width the drawing pulls it to, and a Timeline jump or search
     /// where the picture names one.
@@ -3713,8 +3750,9 @@ enum ScreenCatalog {
                                     query: String? = nil, addedField: Bool = false,
                                     size: NSSize? = nil, hoveredCustom: Bool = false,
                                     removedAsk: Bool = false, removedUndo: Bool = false,
-                                    monthPickerOpen: Bool = false) -> ScreenshotReferenceRenderTests.Shot {
-        var shot = page(name, state, size: size ?? window) { fixture in
+                                    monthPickerOpen: Bool = false,
+                                    zoom: TranscriberZoomStep? = nil) -> ScreenshotReferenceRenderTests.Shot {
+        var shot = page(name, state, size: size ?? window, zoom: zoom) { fixture in
             let ids = fixture.seedPeopleShot(.panelDrawing, detailsVariant: .panelDrawing)
             setPanelWidths([TranscriberPanelWidthID.peoplePanel: panelWidth])
             fixture.show(.people)
@@ -3819,10 +3857,12 @@ enum ScreenCatalog {
     /// A page with a drag under way. Nothing moves the real pointer: the drag starts in the drawn
     /// window and is placed over the frame of the row it names once the rows stand.
     private static func dragPage(_ name: String, _ state: String, size: NSSize = window,
+                                 zoom: TranscriberZoomStep? = nil,
+                                 pointerY: ((CGRect) -> CGFloat)? = nil,
                                  over: @escaping (Fixture) -> FolderDropSpot,
                                  held: @escaping (Fixture) -> (FolderDragSession.Source, String),
                                  prepare: @escaping (Fixture) -> Void) -> ScreenshotReferenceRenderTests.Shot {
-        var shot = page(name, state, size: size, prepare: prepare)
+        var shot = page(name, state, size: size, zoom: zoom, prepare: prepare)
         shot.afterLayout = { fixture, window in
             let session = fixture.appState.folderDrag
             // A resting drag opens a closed folder, which the picture must not wait for.
@@ -3839,7 +3879,8 @@ enum ScreenCatalog {
                     return
                 }
                 // Past the name of the row, so the plate hangs over its free middle.
-                session.move(to: CGPoint(x: frame.minX + min(rem(336), frame.width * 0.8), y: frame.minY + 2))
+                session.move(to: CGPoint(x: frame.minX + min(rem(336), frame.width * 0.8),
+                                         y: pointerY.map { $0(frame) } ?? (frame.minY + 2)))
             }
         }
         return shot
@@ -4465,6 +4506,14 @@ enum ScreenCatalog {
             },
             dragPage("31e-folders-drag", "A meeting dragged over Halvik on the Meetings page: the folder row lit with Drop here to move, the Halvik launch standup plate under the pointer, and Drop to move with Cancel in the bar",
                      over: { FolderDropSpot(surface: .page, folderID: $0.folderID("Halvik")) },
+                     held: { ($0.drawingHeld("Halvik launch standup"), "Halvik launch standup") }) { $0.showDrawingDrag() },
+            dragPage("31e-folders-drag-150", "A meeting dragged over Halvik at 150 percent zoom: the folder row lit with Drop here to move, the Halvik launch standup plate under the pointer, and Drop to move with Cancel in the bar",
+                     zoom: .percent150,
+                     over: { FolderDropSpot(surface: .page, folderID: $0.folderID("Halvik")) },
+                     held: { ($0.drawingHeld("Halvik launch standup"), "Halvik launch standup") }) { $0.showDrawingDrag() },
+            dragPage("31e-folders-drag-200", "A meeting dragged over Brennix Labs at 200 percent zoom: the folder row lit with Drop here to move, the Halvik launch standup plate under the pointer, and Drop to move with Cancel in the bar",
+                     zoom: .percent200,
+                     over: { FolderDropSpot(surface: .page, folderID: $0.folderID("Brennix Labs")) },
                      held: { ($0.drawingHeld("Halvik launch standup"), "Halvik launch standup") }) { $0.showDrawingDrag() },
             dragPage("31f-folders-drag-order", "Workshops dragged over Client projects on the Meetings page: the Workshops plate under the pointer, the line above Client projects showing where it lands, and Drop to move with Cancel in the bar",
                      over: { FolderDropSpot(surface: .page, folderID: $0.folderID("Client projects")) },
@@ -5203,6 +5252,7 @@ enum ScreenCatalog {
                      over: { FolderDropSpot(surface: .sidebar, folderID: $0.appState.folders.first { $0.parentID != nil }?.id) },
                      held: { (.folder($0.appState.folders.first?.id ?? 0), $0.appState.folders.first?.name ?? "") }) { fixture in
                 fixture.showFolderBrowser()
+                fixture.sidebarRenderState = SidebarRenderState()
             },
             page("23l-sidebar-moved", "A completed meeting move answers with a card under the search rows that offers Undo") { fixture in
                 fixture.showFolderBrowser()
@@ -5912,6 +5962,7 @@ enum ScreenCatalog {
             Self.drawnPeople("drawn-people-5", "Jordan's Timeline last year with the search Zorvane marked in its hits", tab: .timeline, panelWidth: 456, period: .lastYear, query: "Zorvane"),
             Self.drawnPeople("r1440-people-1", "Jordan open on the Card tab at 1440 by 900, Edit at the head beside the cross", tab: .card, panelWidth: 356, size: NSSize(width: 1440, height: 900)),
             Self.drawnPeople("r1440-people-2", "Jordan's Details at 1440 by 900 with the Slack name row hovered and its trash", tab: .details, panelWidth: 400, size: NSSize(width: 1440, height: 900), hoveredCustom: true),
+            Self.drawnPeople("r1440-people-2-150", "Jordan's Details at 1440 by 900 at 150 percent zoom with the Slack name row hovered and its trash", tab: .details, panelWidth: 400, size: NSSize(width: 1440, height: 900), hoveredCustom: true, zoom: .percent150),
             Self.drawnPeople("r1440-people-3", "A new own field in the Work group in place at 1440 by 900, Field name and Value with Cancel and Save under it", tab: .details, panelWidth: 400, addedField: true, size: NSSize(width: 1440, height: 900)),
             Self.drawnPeople("r1440-people-4", "Jordan's Timeline in weeks at 1440 by 900 with This month marked", tab: .timeline, panelWidth: 456, period: .thisMonth, size: NSSize(width: 1440, height: 900)),
             Self.drawnPeople("r1440-people-5", "Jordan's Timeline last year at 1440 by 900 with the search Zorvane marked in its hits", tab: .timeline, panelWidth: 456, period: .lastYear, query: "Zorvane", size: NSSize(width: 1440, height: 900)),
@@ -5922,6 +5973,12 @@ enum ScreenCatalog {
             Self.drawnPeople("r1440-people-voice", "Jordan's Voice tab beside the table at 1440 by 900", tab: .voice, panelWidth: 400, size: NSSize(width: 1440, height: 900)),
             Self.drawnPeople("r1920-people-1", "Jordan open on the Card tab beside the table at 1920 wide", tab: .card, panelWidth: 400, size: NSSize(width: 1920, height: 900)),
             Self.drawnPeople("r1920-people-2", "Jordan's Details beside the table at 1920 wide", tab: .details, panelWidth: 400, size: NSSize(width: 1920, height: 900)),
+            Self.drawnPeople("r2560-people-1", "Jordan open on the Card tab beside the table at 2560 wide", tab: .card, panelWidth: 400, size: NSSize(width: 2560, height: 900)),
+            Self.peopleList("r1440-people-list", width: 1440),
+            Self.peopleList("r1920-people-list", width: 1920),
+            Self.peopleList("r2560-people-list", width: 2560),
+            Self.openedDetailsRow("people-details-open", "Job title of a person with nothing typed, opened with one click"),
+            Self.openedDetailsRow("people-details-open-150", "Job title opened with one click at 150 percent zoom", zoom: .percent150),
             Self.drawnPeople("r520-people-2", "Jordan's Details covering the smallest window", tab: .details, panelWidth: 400, size: NSSize(width: 520, height: 760)),
             Self.peopleDrawing("people-details-edit", "Jordan's details in the whole plain form", opens: "Jordan", tab: .details, detailsEdit: true),
             Self.peopleDrawing("people-details-empty", "Jordan's details with nothing typed yet", opens: "Jordan", tab: .details, detailsVariant: .empty),
@@ -7045,6 +7102,7 @@ private struct GallerySidebarOverlay: View {
                 SidebarView(appState: fixture.appState, controller: fixture.controller,
                             isOverlay: true, onToggleCollapsed: {},
                             surface: TranscriberTheme.backgroundRaised)
+                    .environment(fixture.sidebarPresentation)
             }
         }
         .frame(width: rem(600), height: rem(720))
@@ -8293,7 +8351,9 @@ enum ComponentCatalog {
             },
             gallery("sidebar", "Sidebar with Meetings selected and its folder open", width: 300) { fixture in
                 fixture.show(.meetings)
-                return AnyView(SidebarView(appState: fixture.appState, controller: fixture.controller).frame(height: rem(720)))
+                return AnyView(SidebarView(appState: fixture.appState, controller: fixture.controller)
+                    .environment(fixture.sidebarPresentation)
+                    .frame(height: rem(720)))
             },
             gallery("player", "Recording player with a synthetic recording", width: 760) { fixture in
                 AnyView(MeetingRecordingPlayerView(recordingPath: fixture.recordingPath))
@@ -9128,7 +9188,7 @@ enum ComponentCatalog {
                     }
                 })
             },
-            gallery("zoomed-checkbox", "Zoomed check boxes: on and off with labels, the box alone, and disabled", width: 420) { _ in
+            gallery("zoomed-checkbox", "Zoomed check boxes: on and off with labels, the box alone in on, off and mixed, and disabled", width: 420) { _ in
                 AnyView(VStack(alignment: .leading, spacing: rem(10)) {
                     row("on") { Toggle("Sounds good", isOn: .constant(true)).toggleStyle(ZoomedCheckboxStyle(showsLabel: true)) }
                     row("off") { Toggle("Sounds good", isOn: .constant(false)).toggleStyle(ZoomedCheckboxStyle(showsLabel: true)) }
@@ -9136,6 +9196,7 @@ enum ComponentCatalog {
                         HStack(spacing: rem(8)) {
                             ZoomedCheckboxStyle.Face(isOn: true)
                             ZoomedCheckboxStyle.Face(isOn: false)
+                            ZoomedCheckboxStyle.Face(isOn: false, isMixed: true)
                         }
                     }
                     row("disabled") {

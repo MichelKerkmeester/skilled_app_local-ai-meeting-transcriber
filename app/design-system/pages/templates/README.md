@@ -29,7 +29,7 @@ Templates manages summary templates and edits their instructions and output layo
 | Template list | New template, the offered unsaved draft, Yours and Built in, each row with its block count and the Default badge | [Pane divider](../../components/molecules/pane-divider/README.md) |
 | Page bar | Template name, its lock on a starter, the Made with AI mark, default switch, Blocks or Text switch and Duplicate | [Page bar](../../components/molecules/page-bar/README.md) |
 | Blocks column | Lead words as Instructions, the head of the note, then one unboxed block per heading with its actions on hover | [Block handle](../../components/molecules/block-handle/README.md) |
-| Insert rows | A plus on a hairline between blocks with the menu of kinds | [Action panel](../../components/organisms/action-panel/README.md) |
+| Insert rows | A plus on a hairline between blocks with the menu of kinds, reachable by keyboard | [Action panel](../../components/organisms/action-panel/README.md) |
 | Example panel | Sample meeting notes under the current draft | [Sample notes preview](../../components/molecules/sample-notes-preview/README.md) |
 | Text mode | Instructions and Output layout document with placeholder chips | [Markdown block](../../components/organisms/markdown-block/README.md) |
 | Icon picker | Floating panel of template icons | [Card](../../components/organisms/card/README.md) |
@@ -87,14 +87,14 @@ Templates manages summary templates and edits their instructions and output layo
 - The page opens on the default template. A kept draft is offered in the list and opens only on Continue.
 - The icon picker stands in Actions, the default switch and Duplicate in the page bar.
 - Blocks stand without a plate at rest, one per heading, with codes in Text alone.
-- The plus between blocks and Add a block open one menu of kinds.
-- Remove offers Undo and drag reorders by the grip.
+- The plus between blocks and Add a block open one menu of kinds. The plus and the head of the note take focus and open with Return or Space.
+- Remove offers Undo, which puts the block back at its place and keeps edits made since. Drag reorders by the grip.
 - Show as text and Show as document keep the same text and caret.
 - The Example never calls a model and reads the draft alone.
 
 ### Bar and layout document
 
-- With no custom template the bar New template stands filled in one column and in two.
+- With no custom template the bar New template stands as the primary button in one column and in two.
 - Fixed words of the layout take the secondary ink, known placeholder chips the primary ink and broken ones the destructive ink.
 - Each written layout line carries its number on its own middle. A blank line takes a number only where a full line pitch fits on both sides, and the trailing blank takes none.
 - The Output layout heading fades with the first row of its editor where that row cannot fit whole under it.
@@ -102,7 +102,7 @@ Templates manages summary templates and edits their instructions and output layo
 ### Save and files
 
 - Save refuses an empty name or a template with no Instructions and no layout.
-- A changed stored template opens as a new unsaved draft with a notice.
+- A clean open template follows a stored change at once. A changed draft keeps its words and opens as a new unsaved draft with a notice.
 - Duplicate names the copy with a growing number and never makes it default.
 - Deleting the default resets the default to Auto.
 - Export writes a transcriber-templates version 2 JSON file.
@@ -128,6 +128,8 @@ Templates manages summary templates and edits their instructions and output layo
 - Each template row reads its name, its block count and whether it is the default.
 - A block reads its title, format and place among the blocks.
 - Moving a block announces its new place in the list.
+- The plus between blocks reads Add a block here and opens its menu.
+- The head of the note reads Top of the note and opens its editor.
 - A divider reads its panel name, width and adjustable hint.
 
 ## Change this page

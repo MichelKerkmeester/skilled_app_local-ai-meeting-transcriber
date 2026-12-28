@@ -45,9 +45,9 @@ enum NotchOutcome: Equatable {
     }
     var title: String {
         switch self {
-        case .success: return "Done"
-        case .needsInput: return "Needs input"
-        case .failure: return "Failed"
+        case .success: return FloatingCopy.Shared.done
+        case .needsInput: return FloatingCopy.Notch.needsInput
+        case .failure: return FloatingCopy.Notch.failed
         }
     }
     var duration: TimeInterval? {
@@ -249,7 +249,7 @@ final class NotchIndicatorController {
 
     private var panel: NSPanel?
     private var geometry: NotchIndicatorGeometry?
-    private var title = "Ready"
+    private var title = FloatingCopy.Notch.ready
     private var detail = ""
     private var recording = false
     private(set) var cursorInsertionStopped = false
@@ -569,10 +569,10 @@ final class NotchIndicatorController {
         let title: String
         let color: NSColor
         switch kind {
-        case .loading: title = "Working"; color = NSColor.transcriberHex(TranscriberTheme.defaultAccentHex)
-        case .warning: title = "Notice"; color = NSColor.transcriberHex(TranscriberTheme.warningTextHex)
-        case .success: title = "Done"; color = NSColor.transcriberHex(TranscriberTheme.successTextHex)
-        case .cursor: title = "Computer use"; color = NSColor.transcriberHex(TranscriberTheme.infoHex)
+        case .loading: title = FloatingCopy.Notch.working; color = NSColor.transcriberHex(TranscriberTheme.defaultAccentHex)
+        case .warning: title = FloatingCopy.Notch.notice; color = NSColor.transcriberHex(TranscriberTheme.warningTextHex)
+        case .success: title = FloatingCopy.Shared.done; color = NSColor.transcriberHex(TranscriberTheme.successTextHex)
+        case .cursor: title = FloatingCopy.Shared.computerUse; color = NSColor.transcriberHex(TranscriberTheme.infoHex)
         }
         guard show(on: screen, title: title, detail: message, recording: false,
                    paused: false, meeting: false, handsFree: false, active: true,
@@ -617,7 +617,7 @@ final class NotchIndicatorController {
     @discardableResult
     func showQuillAnswer(_ answer: String, question: String? = nil, on screen: NSScreen, onDismiss: @escaping () -> Void,
                          onNewConversation: @escaping () -> Void = {}, onFollowUp: @escaping () -> Void) -> Bool {
-        guard show(on: screen, title: "Quill", detail: "Response", recording: false, paused: false,
+        guard show(on: screen, title: FloatingCopy.Shared.quill, detail: FloatingCopy.Notch.quillResponse, recording: false, paused: false,
             meeting: false, handsFree: false, active: true, icon: QuillIcon.image(), accent: .white,
             instruction: answer, renderImmediately: false) else { return false }
         quillAnswer = answer
@@ -929,7 +929,7 @@ private struct NotchIndicatorView: View {
                             Text(title).font(TranscriberTheme.fixed.font(size: RecordingIslandLayout.titleSize, weight: .semibold))
                                 .foregroundStyle(cursorInsertionStopped ? TranscriberTheme.warningText : TranscriberTheme.textPrimary)
                             if cursorInsertionStopped {
-                                Text("Still recording").font(TranscriberTheme.fixed.font(size: RecordingIslandLayout.statusSize))
+                                Text(FloatingCopy.Notch.stillRecording).font(TranscriberTheme.fixed.font(size: RecordingIslandLayout.statusSize))
                             } else if let meetingStatus {
                                 Text(meetingStatus)
                                     .font(TranscriberTheme.fixed.font(size: RecordingIslandLayout.statusSize))
@@ -950,7 +950,7 @@ private struct NotchIndicatorView: View {
                         TranscriberIcon(expanded ? .caretUp : .caretDown, size: TranscriberTheme.fixed.glyphSmall)
                             .frame(width: TranscriberTheme.fixed.compactControlHeight,
                                    height: TranscriberTheme.fixed.compactControlHeight)
-                    }.accessibilityLabel(expanded ? "Collapse instruction" : "Expand instruction")
+                    }.accessibilityLabel(expanded ? FloatingCopy.Shared.collapseInstruction : FloatingCopy.Shared.expandInstruction)
                 }
             }
             .padding(.horizontal, TranscriberTheme.fixed.spacing8)
@@ -988,8 +988,8 @@ private struct NotchIndicatorView: View {
                                    height: TranscriberTheme.fixed.compactControlHeight)
                             .contentShape(Rectangle())
                     }
-                    .accessibilityLabel(paused ? "Resume meeting" : "Pause meeting")
-                    .help(paused ? "Resume meeting" : "Pause meeting")
+                    .accessibilityLabel(paused ? FloatingCopy.Shared.resumeMeeting : FloatingCopy.Shared.pauseMeeting)
+                    .help(paused ? FloatingCopy.Shared.resumeMeeting : FloatingCopy.Shared.pauseMeeting)
                     Button(action: onStopMeeting) {
                         TranscriberIcon(.stop, size: TranscriberTheme.fixed.glyphSmall, weight: .state)
                             .foregroundStyle(Color(nsColor: accent))
@@ -997,15 +997,15 @@ private struct NotchIndicatorView: View {
                                    height: TranscriberTheme.fixed.compactControlHeight)
                             .contentShape(Rectangle())
                     }
-                    .accessibilityLabel("Stop meeting recording")
-                    .help("Stop and save meeting")
+                    .accessibilityLabel(FloatingCopy.Shared.stopMeetingRecording)
+                    .help(FloatingCopy.Shared.stopAndSaveMeeting)
                 } else if active {
                     if recording && handsFree {
                         Button(action: onStopRecording) {
                             TranscriberIcon(.stop, size: TranscriberTheme.fixed.glyphSmall, weight: .state)
                                 .frame(width: TranscriberTheme.fixed.compactControlHeight,
                                    height: TranscriberTheme.fixed.compactControlHeight)
-                        }.accessibilityLabel(meetingStatus == nil ? "Finish instruction recording" : "Finish dictation")
+                        }.accessibilityLabel(meetingStatus == nil ? FloatingCopy.Notch.finishInstructionRecording : FloatingCopy.Shared.finishDictation)
                     }
                     Button(action: onCancel) {
                         TranscriberIcon(.x, size: TranscriberTheme.fixed.glyphSmall)
@@ -1020,8 +1020,8 @@ private struct NotchIndicatorView: View {
                             }
                             .contentShape(Circle())
                     }
-                    .accessibilityLabel((outcome != nil || isStatus) ? "Dismiss result" : (meeting ? MeetingCopy.Discard.accessibilityLabel : (meetingStatus == nil ? "Cancel activity" : "Cancel dictation")))
-                    .help((outcome != nil || isStatus) ? "Dismiss result" : (meeting ? MeetingCopy.Discard.help : (meetingStatus == nil ? "Cancel · Esc" : "Cancel dictation")))
+                    .accessibilityLabel((outcome != nil || isStatus) ? FloatingCopy.Notch.dismissResult : (meeting ? MeetingCopy.Discard.accessibilityLabel : (meetingStatus == nil ? FloatingCopy.Notch.cancelActivity : FloatingCopy.Shared.cancelDictation)))
+                    .help((outcome != nil || isStatus) ? FloatingCopy.Notch.dismissResult : (meeting ? MeetingCopy.Discard.help : (meetingStatus == nil ? FloatingCopy.Notch.cancelEsc : FloatingCopy.Shared.cancelDictation)))
                 }
             }
             .padding(.horizontal, TranscriberTheme.fixed.spacing4)

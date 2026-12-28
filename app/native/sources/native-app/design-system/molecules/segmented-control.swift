@@ -31,7 +31,7 @@ enum TranscriberSegmentedControlLogic {
     }
 
     /// The face of a segment. An unset selection, such as Provider default, wears the secondary
-    /// face, so its light label stays readable where the selected kind would draw a pale plate.
+    /// face, so it reads apart from a chosen value on the selected kind.
     static func segmentKind(isSelected: Bool, isUnset: Bool,
                             selectedKind: TranscriberButtonStyle.Kind) -> TranscriberButtonStyle.Kind {
         guard isSelected else { return .quiet }
@@ -260,7 +260,9 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
         // Both selected and unselected labels share one disabled ink so the chosen one never dims.
         guard isControlEnabled else { return TranscriberTheme.textTertiary }
         if isUnset { return TranscriberTheme.textPrimary }
-        return selectedKind == .tinted ? TranscriberTheme.accentText : TranscriberTheme.onAccent
+        if selectedKind == .tinted { return TranscriberTheme.accentText }
+        if selectedKind == .primary { return TranscriberTheme.textPrimary }
+        return TranscriberTheme.onAccent
     }
 
     // MARK: - 3b. KEYED STYLE
@@ -270,6 +272,8 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
                 keyedSegment(option)
             }
         }
+        // The names and key caps set the width, so a tight bar shortens its title and never a name here.
+        .fixedSize()
         .padding(trackInset)
         .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: m.cornerMedium))
         .overlay {

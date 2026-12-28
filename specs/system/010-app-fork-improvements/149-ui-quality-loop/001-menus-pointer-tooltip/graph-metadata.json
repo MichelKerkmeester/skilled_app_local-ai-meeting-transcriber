@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/149-ui-quality-loop/001-menus-pointer-tooltip",
+  "spec_folder": "system/010-app-fork-improvements/149-ui-quality-loop/001-menus-pointer-tooltip",
+  "parent_id": "system/010-app-fork-improvements/149-ui-quality-loop",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "menus pointer tooltip",
+      "dropdown width and pointer",
+      "menus-pointer-tooltip plan",
+      "menus-pointer-tooltip tasks",
+      "menus-pointer-tooltip acceptance criteria",
+      "menus-pointer-tooltip closure gate",
+      "menus pointer tooltip operator decisions",
+      "menus pointer tooltip decision record",
+      "menus-pointer-tooltip implementation summary"
+    ],
+    "key_topics": [
+      "menus",
+      "pointer",
+      "tooltip",
+      "dropdown",
+      "width",
+      "menus-pointer-tooltip",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "closure",
+      "gate"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "app/changelog/v0.1.1.0.md",
+      "app/native/sources/native-app/design-system/organisms/menu-panel.swift",
+      "app/native/sources/native-app/global-search-panel.swift"
+    ],
+    "entities": [],
+    "causal_summary": "Every dropdown guesses its width from a letter count and a 220 point floor, so the Filter menu on Meetings is about twice as wide as its longest row",
+    "created_at": "2026-12-28T12:24:43Z",
+    "last_save_at": "2026-12-28T16:29:46.002Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:0b3c8642e75b03904fd85c21f7d17c3dec7d8e38bf8e332fff02a500aa806b78",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "711b4225b687a6c7394c3226fc9c4e1effa1902ae730aa1dc56ebbe1309adca1",
+      "plan.md": "c643751f48288631acaafb1d372f1d4f2017844842027c6190a1af2bc5461f37",
+      "tasks.md": "293dc1765648dde0532f25454f8cb0de8d0fe347681492a0b9709b47271caac8",
+      "decision-record.md": "1c26491e5e0770f90a7a3dec013a54f58197d5d42e5c3118a103526f5589d66d",
+      "implementation-summary.md": "08ae555844f6e7783566d25b66345e5ba32b2aeb371f4db75b2c8e1639da4215"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

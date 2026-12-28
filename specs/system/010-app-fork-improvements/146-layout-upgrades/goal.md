@@ -8,10 +8,10 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades"
-    last_updated_at: "2026-12-27T07:48:00Z"
-    last_updated_by: "main-session"
-    recent_action: "Joined the focus gate, the chat words and the last design system pages"
-    next_safe_action: "Join fix-s, fix-t and the running lanes, then run every suite"
+    last_updated_at: "2026-12-28T10:30:00Z"
+    last_updated_by: "papa-paperwork"
+    recent_action: "Named the workers since 28 December and added phases 037 to 043"
+    next_safe_action: "Read the decision records and the phase goals"
     blockers: []
     key_files: []
     session_dedup:
@@ -41,13 +41,13 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | The go for all 36 phases stands since 2026-12-26. Installs, pushes and deletions follow their own rules |
+| D1 | The go for all 43 phases stands since 2026-12-26. Installs, pushes and deletions follow their own rules |
 | D2 | Loop: graph. Round cap: at most 5 rounds per phase. No-progress exit: two rounds on one open difference go to the operator |
 | D3 | Each phase runs the drawing loop in `spec.md`. The builder never judges |
 | D4 | The size ladder and tokens of the app win over a drawn number |
 | D5 | A phase updates the design system and code skill in its own commits |
 | D6 | A function leaves only when the operator named it |
-| D7 | Muse Ember max and DeepSeek flash high build side by side in own worktrees. One Sonnet medium reviews at a time. The main session joins one at a time |
+| D7 | Sonnet 5.6 medium does all design work, one at a time. DeepSeek v1214 flash high builds the logic in own worktrees. The main session joins one at a time. Changed on 2026-12-28 by the owner: "Put all design work on sonnet 56 medium, use muse max for deprecation of cotypist and other one use deepseek flash high on logic work" |
 | D8 | A phase has two stages. `build` is joined, tested and judged. `close` adds the operator's answer |
 | D9 | A phase may start on the branch of the phase it waits for, and is joined after it |
 | D10 | At most eight page builds at once, two while the operator works. Speed tests run alone |
@@ -99,6 +99,13 @@ Frozen choices. Changing one is an amendment.
 | 034 | 034-designer-quick-steps/goal.md |
 | 035 | 035-design-panel/goal.md |
 | 036 | 036-design-system-library/goal.md |
+| 037 | 037-meetings-one-view/goal.md |
+| 038 | 038-calendar-full-height/goal.md |
+| 039 | 039-people-and-dictionary-panels/goal.md |
+| 040 | 040-insights-cards-and-terminal/goal.md |
+| 041 | 041-chat-start-page/goal.md |
+| 042 | 042-settings-without-cards/goal.md |
+| 043 | 043-templates-list-and-command-line/goal.md |
 
 **Precedence.** Decisions above outrank child detail.
 <!-- /ANCHOR:binding -->
@@ -150,9 +157,16 @@ and findings belong here.
 | Joined repairs | In Progress | Repairs a to q are joined. Chat and Terminal speed (fix-l) came in with c09e8b2e8. On the joined version every measured step passes but opening the Terminal page, 554 of 340, which fix-t repairs. A part takes the keyboard only from a person since 36aadcc61 (fix-r). The find field height after a zoom step (fix-s) is being finished. Every suite runs again after them |
 | 032 | In Progress | The start line is joined (b74c74202). All value lanes of step 4 are joined. The missing roles are joined (08a9c0858), and the floating surfaces prove their colours under Increase Contrast (5cedcdc11). The old colour names and both blue countdown strips are gone (5b6c2b168). The eight last files are being built (032j) |
 | 033 | In Progress | All pages stand beside their Swift files, joined in e3cec99cd. The full test, review and a try of three pages by the operator are open |
-| 034 | In Progress | The commands, the start page, six recipes and the design route are joined (fe1f5f680). The words of status, people, folders, the dictionary, calendar, dictation, search, shortcuts, models, first start, settings, about, speakers, players, the meeting pages and chat stand in copy files. Five lanes run, and one for the last held files follows |
-| 035 | Pending | Planned on 2026-12-26. It waits for build-034 and lands before the one full test |
-| 036 | In Progress | Browsable design system with scannable READMEs. All pages of atoms, molecules and organisms and nine page folders are joined (7520e8569), and every token file is described (4ed3efbdd). All 19 page folders, the front page and twelve guides are joined (558804ebc). The tests and the catalog entries that describe older pages are being written, then a review |
+| 034 | In Progress | The commands, the start page, six recipes and the design route are joined (fe1f5f680). Steps 0 to 3 stand and steps 4 and 5 stay open by order. The full test, review and operator answer are open |
+| 035 | In Progress | On branch layout-035 the try store, live panel, Save, Type and Words tabs and part samples stand. The branch is not joined; the V7 trial, review and operator answer are open |
+| 036 | In Progress | The design system library is built and joined: components, 19 page folders, token files, guides and scannable READMEs stand. The suites passed in joined-36. The independent reviewer and operator read stay open |
+| 037 | In Progress | Built and joined. The one Meetings page, week timeline, side panel, shared transparent close button and removal of Desk, Cards and Timeline stand. The suites passed in joined-36; the drawing review and operator answer stay open |
+| 038 | In Progress | Built and joined. Full-height day and week, equal columns, folder colour line blocks, number-only month today and closed pane stand. The suites passed in joined-36; the keyboard pass, drawing review and operator try stay open |
+| 039 | In Progress | Built and joined. The pulled People and Dictionary panels, own fields per person, week Timeline and speed repair stand. The suites passed in joined-36; the operator tries stay open |
+| 040 | In Progress | Built and joined. The Cards right panel and the Terminal row with its Privacy face stand, and the speed limits are raised to 600 and 320. The suites passed in joined-36; the panel pictures, drawing review and operator try stay open |
+| 041 | In Progress | Built and joined. The Chat start page and in-window scope chooser stand. The suites passed in joined-36; the operator try stays open |
+| 042 | In Progress | Built and joined. Every settings page draws as one flat form with gray capital headings and hover plates. The suites passed in joined-36; the VoiceOver criterion, operator answer and try stay open |
+| 043 | In Progress | Built and joined. The standing Templates list, note blocks and templates command line with Made with AI stand. The suites passed in joined-36; the operator try stays open |
 
 ### Deviations and findings
 
@@ -171,4 +185,7 @@ and findings belong here.
 | Phases 034 and 035 | Added on 2026-12-26. 034 designer quick steps by "Yes, after the joins (Recommended)", with approval "Designer alone, in range (Recommended)" and language "English only (Recommended)". 035 design panel by "Everything at once", V1 to V7 in order with no stop after V3 and the V7 stop rule kept. Their documents stand in `034-designer-quick-steps/` and `035-design-panel/`; 034 waits for build-033, 035 waits for build-034 because its try file and word tabs build on them |
 | New D11 | 2026-12-27, the operator: "Add to loop, goal, state that we keepnroot readme, screenshots, design system, skill and related updated. Also commands need to slign with sk create command". The root README is rewritten after the example of the Skilled README |
 | Phase 036 | Added on 2026-12-27 by the words of the operator, quoted in its spec. It brings `app/design-system/components/` back as links, so REQ-005 of 033 now asks that no copy stands there |
+| Workers since 2026-12-28 | First DeepSeek v1214 flash max and then high, with Sonnet 5.6 medium as reviewer. Later one Sonnet 5.6 medium leads one Muse Ember 1.1 max and DeepSeek v1214 flash high does the clear lanes. Since the afternoon as D7 says |
+| Phases 037 to 043 | Opened on 2026-12-27 for every page group after the operator answered "For everything" about drawings. Their decisions stand in the phase records and the parent decision record |
+| Feedback of 28 December | The operator's feedback of 28 December and the seven interface rules continue in packet `149-ui-quality-loop`; this packet keeps its pinned loop and closes separately |
 <!-- /ANCHOR:log -->

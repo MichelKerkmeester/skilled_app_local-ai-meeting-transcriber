@@ -360,7 +360,7 @@ struct DateFieldCalendarTests {
         #expect(source.contains(".environment(\\.transcriberForcedInteractionState, forcedInteraction == .focused ? nil : forcedInteraction)"))
     }
 
-    // Fails when a dot keeps its own light ink on the light disc of the chosen day.
+    // Fails when a dot loses its own ink on the dark disc of the chosen day.
     @Test("both month marks stand out on the chosen day and keep their own ink elsewhere")
     func dotsStandOutOnTheChosenDay() throws {
         func luminance(_ color: Color) throws -> Double {
@@ -376,7 +376,7 @@ struct DateFieldCalendarTests {
         }
         for ink in [TranscriberTheme.upcoming, TranscriberTheme.textSecondary] {
             let chosen = TranscriberMonthPickerView.dotInk(ink, onChosenDay: true)
-            #expect(try contrast(chosen, TranscriberTheme.accent) >= 3)
+            #expect(try contrast(chosen, TranscriberTheme.surfaceSelected) >= 3)
             #expect(TranscriberMonthPickerView.dotInk(ink, onChosenDay: false) == ink)
         }
         // The middle of the ring stays open and wide enough to see.

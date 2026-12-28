@@ -69,8 +69,9 @@ struct MeetingsReadingArea: View {
     private var facts: String {
         let start = MeetingBrowserLogic.parseDate(meeting.startTime)
             .map { TranscriberDateFormatting.listDateTime($0) }
-        return MeetingsReadingLayout.factsLine(
-            [start, MeetingsReadingLayout.lengthLabel(meeting.durationSeconds), folderName])
+        return MeetingsReadingLayout.factsLine([
+            start, MeetingsReadingLayout.lengthLabel(meeting.durationSeconds), folderName,
+            MeetingsListLogic.hasSavedRecording(meeting) ? "Recording saved" : nil])
     }
 
     private var factsText: some View {
@@ -124,19 +125,12 @@ struct MeetingsReadingArea: View {
                 .buttonStyle(.transcriber(.secondary, size: .regular))
                 .accessibilityIdentifier("folders.openMeeting")
             }
-            if !links.isEmpty {
-                HStack(spacing: TranscriberTheme.spacing12) {
-                    faces
-                    Spacer(minLength: 0)
-                    copyButton
-                }
-            } else {
-                HStack(spacing: TranscriberTheme.spacing12) {
-                    Spacer(minLength: 0)
-                    copyButton
-                }
+            HStack(spacing: TranscriberTheme.spacing12) {
+                faces
+                Spacer(minLength: 0)
+                copyButton
             }
-            if !marks.isEmpty {
+            if !MeetingsReadingMarks.drawn(marks).isEmpty {
                 HStack(spacing: TranscriberTheme.spacing6) { MeetingsReadingMarks(marks: marks) }
             }
         }
@@ -172,7 +166,7 @@ struct MeetingsReadingArea: View {
                     }
                 }
             }
-            if !marks.isEmpty {
+            if !MeetingsReadingMarks.drawn(marks).isEmpty {
                 HStack(spacing: TranscriberTheme.spacing6) { MeetingsReadingMarks(marks: marks) }
             }
             }
@@ -241,8 +235,19 @@ struct MeetingsReadingMarks: View {
                 TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall, label: label)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .help(label)
+            case .spoken:
+                EmptyView()
             default: EmptyView()
             }
+        }
+    }
+
+    /// The marks that draw. A spoken fact draws nothing, so a line of only
+    /// spoken facts stands not at all.
+    static func drawn(_ marks: [TranscriberListAccessory]) -> [TranscriberListAccessory] {
+        marks.filter {
+            if case .spoken = $0 { return false }
+            return true
         }
     }
 
@@ -251,6 +256,7 @@ struct MeetingsReadingMarks: View {
             switch $0 {
             case .tag(let text, _): return text
             case .symbol(_, let label): return label
+            case .spoken(let label): return label
             default: return nil
             }
         }

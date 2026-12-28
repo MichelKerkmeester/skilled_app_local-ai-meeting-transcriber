@@ -60,7 +60,7 @@
     "entities": [],
     "causal_summary": "The Meetings pane is one long list of eight headings named after features",
     "created_at": "2026-12-26T06:52:10Z",
-    "last_save_at": "2026-12-26T16:04:54.644Z",
+    "last_save_at": "2026-12-28T06:02:41.367Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4b2d6c89e41bd0709aeaeac8a34b282f69c3c1b00a4eee5ebb5f2069d156f293",
+    "source_fingerprint": "sha256:9e2e91c08daa08a3b78134ca4c26e83c3cb727cd4aefe4c9b1392a1552600f39",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "1cae7e6d4601b9a9685ff36821378ee9fa453996f0e766045a8de67dc0582bc6",
+      "spec.md": "bc8f7ef9b63d35ed8de637ff316cb7849d8c20445848df066f04a4b4da54d3b9",
       "plan.md": "eb7bf2a9200ee07f502094fa9d99d430a4c582dccbd5da081cbf63a52acca619",
-      "tasks.md": "9fad27b19347e64a21db75370631d1e1dd397e5a26606b91cfb366e8bce672e5",
-      "implementation-summary.md": "f9574bc88f363ed4cf3414db15d2037070530979b87131709810fae0583ba963"
+      "tasks.md": "b608a7ba54ea3f59dd35cf54c10d178d1edef0afb81dbbd093c5eab0a13cc968",
+      "implementation-summary.md": "6f49802e054982340820f3d70c56c6247f1cc05681e18f20f06958cf1f99d688"
     },
     "last_active_child_id": null,
     "last_active_at": null

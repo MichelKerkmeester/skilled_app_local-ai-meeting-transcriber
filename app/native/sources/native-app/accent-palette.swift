@@ -51,8 +51,6 @@ struct TranscriberAccentPalette {
         let onFill: Int
         /// Same-hue shade with at least 6:1 on neutral surfaces and accent tints.
         let text: Int
-        /// Overlay for hover/pressed fills that increases contrast with `onFill`.
-        let stateShade: Int
     }
 
     static let minimumTextContrast = 6.0
@@ -64,7 +62,6 @@ struct TranscriberAccentPalette {
     let fill: Color
     let onFill: Color
     let text: Color
-    let stateShade: Color
     let badgeFill: Color
 
     init(fill: Int) {
@@ -73,7 +70,6 @@ struct TranscriberAccentPalette {
         self.fill = Color(hex: values.fill)
         onFill = Color(hex: values.onFill)
         text = Color(hex: values.text)
-        stateShade = Color(hex: values.stateShade)
         badgeFill = Color(hex: Self.badgeFillHex(values.fill))
     }
 
@@ -90,9 +86,7 @@ struct TranscriberAccentPalette {
         let white = TranscriberTheme.textPrimaryHex
         let ink = TranscriberTheme.onAccentHex
         let onFill = TranscriberContrast.ratio(white, fill) >= TranscriberContrast.ratio(ink, fill) ? white : ink
-        // Darken under white labels; lighten under dark ones, except near-white fills.
-        let stateShade = onFill == white || TranscriberContrast.luminance(fill) > 0.6 ? ink : white
-        return Values(fill: fill, onFill: onFill, text: accentText(for: fill), stateShade: stateShade)
+        return Values(fill: fill, onFill: onFill, text: accentText(for: fill))
     }
 
     /// Every opaque background accent text must remain legible on, including the tinted

@@ -41,6 +41,9 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "app/native/sources/native-app/terminal-page-view.swift",
+      "app/native/sources/native-app/terminal-meeting-list.swift",
+      "app/native/sources/native-app/terminal-drop-text.swift",
       "app/native/sources/native-app/agent-terminal-view.swift",
       "app/native/sources/native-app/agent-terminal-screen.swift",
       "app/native/sources/native-app/agent-terminal-start-policy.swift",
@@ -48,17 +51,15 @@
       "app/native/sources/native-app/dashboard-root-view.swift",
       "app/native/sources/native-app/design-system/organisms/sidebar-view.swift",
       "app/native/sources/native-app/app-state.swift",
+      "app/native/tests/transcriber-tests/terminal-meeting-files-tests.swift",
       "app/native/tests/transcriber-tests/agent-terminal-guardrail-tests.swift",
       "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
-      "app/native/tests/transcriber-tests/performance-budget-tests.swift",
-      "app/design-system/README.md",
-      "app/changelog/v0.1.1.0.md",
-      "sk-code--skilled-transcriber/SKILL.md"
+      "app/native/tests/transcriber-tests/performance-budget-tests.swift"
     ],
     "entities": [],
     "causal_summary": "Terminal is a face of the floating chat window",
     "created_at": "2026-12-26T06:52:09Z",
-    "last_save_at": "2026-12-26T08:18:40.277Z",
+    "last_save_at": "2026-12-28T05:55:22.115Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -69,13 +70,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3449549996b137f7e67439802e3bf2746de1293a221123dd9518047bc80a5503",
+    "source_fingerprint": "sha256:aee847717c04cac07148af6f7a24713b0057f37ba47e839d8ad0760fd80c9489",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "cda8149b9c69a0a016a0572f9366365d0287c82e8cf9facafe949b872acb744d",
+      "spec.md": "73641ef5b75f6eda4f1c9518bc1967eb3beacfff734a228a811016d6cf6eff6d",
       "plan.md": "0d082ee63bc649a8e578e1710a425c702372977a862f1f79122d205ebb0ee27c",
-      "tasks.md": "ebfa2951a621f61cec46c0faa53b41a0db0e0c37db3a7feeceeb4fae7189cb0c",
-      "implementation-summary.md": "337ae41fc02239f4b905c8a41a8b896df8247e149f506e80b6ab1d1a53b33d1e"
+      "tasks.md": "cf98422108f9d29b50584acdc4fcec20b657a49244f4d8b0eb6d6afa4f805854",
+      "implementation-summary.md": "57e54c44107bc87a75806d3a231bcc2bda199f2130080ff0e40b47443799dc17"
     },
     "last_active_child_id": null,
     "last_active_at": null

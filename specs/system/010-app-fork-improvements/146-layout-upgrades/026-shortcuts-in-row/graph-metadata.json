@@ -34,7 +34,7 @@
       "action"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -46,6 +46,7 @@
       "app/native/sources/native-app/shortcuts-table-layout.swift",
       "app/native/sources/native-app/settings-page.swift",
       "app/native/sources/native-app/design-system/atoms/key-cap.swift",
+      "app/native/tests/transcriber-tests/shortcuts-rows-tests.swift",
       "app/native/tests/transcriber-tests/shortcuts-table-tests.swift",
       "app/native/tests/transcriber-tests/settings-state-shots.swift",
       "app/design-system/README.md",
@@ -56,7 +57,7 @@
     "entities": [],
     "causal_summary": "The table has an action column, one key cap, a scope column and an availability column with a switch",
     "created_at": "2026-12-26T06:52:13Z",
-    "last_save_at": "2026-12-26T08:18:42.449Z",
+    "last_save_at": "2026-12-28T12:18:09.312Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -67,13 +68,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7b57422df5ec2b75bb7afa7fd7c250638115d6ca05957a85f8efc251924219d6",
+    "source_fingerprint": "sha256:d71b0202027e03a7177545c7cc40784f73aadc31a3ec48bf076d317e64b4a23c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ac575f25a444af4c256ed02fc721f081c10113e07796252b27bb42b648e4996a",
-      "plan.md": "cdb3a21517063a956c7f3519cdb6e5190be8ee85eeff90c7122078842a7d5966",
-      "tasks.md": "6acc2173016be5051a9cba13a7d403c4ea8911f8c642034a9addb024d4e37e40",
-      "implementation-summary.md": "e3dd761d0130940f807c92d77f8cb5fb0fc4c24c0cba1b066bbe88f1fdf065f7"
+      "spec.md": "f0839e6b8414f0ee3de2a2998878a0bffcd90c4c9107357b912b02cfeae97754",
+      "plan.md": "8a5202c9c163e6841087897d531019b3fd57c6d9d5be06235d7263c138197716",
+      "tasks.md": "a1cdd5a75b199a7f053a7b549300991f27b682e88b5de67731cac8e3d6120c40",
+      "implementation-summary.md": "a0b91851824f5461a23976172de6da85e9d6f837f4846f81cca5762aa9d4b215"
     },
     "last_active_child_id": null,
     "last_active_at": null

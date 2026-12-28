@@ -82,10 +82,12 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Build | Pending | Starts when `verify.sh 034 build` passes |
+| Xcode hold | On hold | All Xcode work comes at the very end, after Calendar. The operator said on 28 December 2026: "delay all xcode stuff til lvery end so it uses less ramn / cpu". Where 035 stopped: worktree `layout-035` at `6cc1f9c1d`, four packet files uncommitted (copy in `live/035/at-xcode-pause.patch`), conversation `ses_d44566b55ffeX7dLMjvU3XW4AA` of ds-2. Left: round 2c, final tests 2, perf 2, the freeRem baseline fault (35 raw sizes in component-samples and design-panel files). Nobody opens Xcode, runs xcodebuild or writes #Preview or sample files before its turn |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
 | Counted on `892d967e6` | 113 manifest components, 21 sample rows on the Components screen, 7 preview files, 201 `static let` lines in `theme.swift`, no try store and no design panel (see `spec.md` Measured Behavior) |
+| Xcode hold | On hold since 28 December 2026, after Calendar: "delay all xcode stuff til lvery end so it uses less ramn / cpu". 035 stopped at `layout-035` `6cc1f9c1d`, four packet files uncommitted in `live/035/at-xcode-pause.patch`, conversation of ds-2; left round 2c, final tests 2, perf 2 and the freeRem baseline fault of 35 raw sizes in component-samples and design-panel files |
 <!-- /ANCHOR:log -->

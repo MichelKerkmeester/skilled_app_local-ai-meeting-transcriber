@@ -98,7 +98,7 @@ The hardware black answer surface under the notch with a scrolling answer and a 
 <!-- component-pages:tokens:start -->
 | Role | Value | Meaning |
 |---|---|---|
-| `accent` | `#E6E6E6` | Fills for primary actions and selection. |
+| `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 | `hardwareBlack` | `#000000` | The camera housing black the notch surfaces continue. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |

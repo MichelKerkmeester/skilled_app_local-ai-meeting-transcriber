@@ -20,6 +20,8 @@ The native text field chrome for boxed, bare and search fields, with a matching 
 - The onboarding name field, with `.transcriberField` and `SetupMetrics`.
 - Multiline text areas, with `.transcriberEditor`.
 - An AppKit-backed picker field, with `.transcriberPickerField`, which keeps the shared focus ring and clear button.
+- A native field with a choice or calendar button inside its edge, with `.transcriberPickerField` and `trailingAccessory`.
+- `transcriberMoveCursorToEnd` puts the cursor after the words of a field that took the keyboard from code.
 
 ### Use something else
 

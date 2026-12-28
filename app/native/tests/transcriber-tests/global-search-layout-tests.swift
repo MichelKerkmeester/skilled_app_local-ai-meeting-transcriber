@@ -649,11 +649,11 @@ struct GlobalSearchLayoutTests {
         func dashboard(_ sidebar: DashboardSidebarPresentation) -> DashboardRootView {
             DashboardRootView(appState: controller.appState, controller: controller, sidebarPresentation: sidebar)
         }
-        let wideX = await fieldLeading(dashboard(DashboardSidebarPresentation()))
-        let narrow = DashboardSidebarPresentation()
+        let wideX = await fieldLeading(dashboard(makeSidebarPresentation()))
+        let narrow = makeSidebarPresentation()
         narrow.toggle()
         let narrowX = await fieldLeading(dashboard(narrow))
-        let hidden = DashboardSidebarPresentation()
+        let hidden = makeSidebarPresentation()
         hidden.update(isHidden: true)
         // The dashboard hides its sidebar in a narrow window alone, so this form stands by itself.
         let hiddenX = await fieldLeading(GlobalSearchOverlay(controller: controller, appState: controller.appState,

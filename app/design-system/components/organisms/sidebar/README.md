@@ -85,6 +85,8 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 
 ### Folded selection
 
+- The Meetings folder tree starts with every folder that holds folders closed. A new folder or one that gains its first subfolder later also starts closed.
+- The opened folders are remembered between starts under `dashboard.sidebar.openFolders.v1`.
 - A folded folder that holds the selected one rests on the quiet `backgroundHover` plate.
 - It shows a 10 point `caretRight` in `accentText` between its name and count, with `spacing2` (2 points) clear on both sides.
 - The Meetings row takes the same plate while the whole tree is folded.
@@ -270,7 +272,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `controlHeight` | `28 px` | The height of a regular control. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
 | `transcribing` | `#FFC531` | Transcriber extension amber: transcribing and processing. |
@@ -303,7 +305,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
-| `accent` | `#E6E6E6` | Fills for primary actions and selection. |
+| `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 | `SidebarViewMetrics.heldSelectionGlyph` | `TranscriberTheme.glyphMicro` | The size of the held-selection glyph in a folded folder row. |
 | `SidebarViewMetrics.heldSelectionWidth` | `rem(10)` | The width of the held-selection caret slot in a folded folder row. |
 | `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |

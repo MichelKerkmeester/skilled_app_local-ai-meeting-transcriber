@@ -132,7 +132,7 @@ final class FloatingMeetingTranscriptModel {
     }
 
     func copyToPasteboard() {
-        let text = LiveTranscriptCopyContent.text(
+        let text = LiveTranscriptCopy.Content.text(
             transcript: presentation.transcript,
             partialYou: presentation.partialYou,
             partialOthers: presentation.partialOthers
@@ -465,7 +465,7 @@ struct FloatingMeetingTranscriptPanelView: View {
     private var header: some View {
         HStack(spacing: TranscriberTheme.fixed.spacing8) {
             Button(action: onOpenNotes) {
-                Text("Live transcript")
+                Text(LiveTranscriptCopy.Shared.liveTranscriptTitle)
                     .font(TranscriberTheme.fixed.callout().weight(.semibold))
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .padding(.horizontal, TranscriberTheme.fixed.spacing6)
@@ -473,7 +473,7 @@ struct FloatingMeetingTranscriptPanelView: View {
             .buttonStyle(.transcriber(.quiet, size: .compact))
             // The words start on the panel's capture line, with the hover plate's room around them.
             .padding(.leading, TranscriberTheme.fixed.spacing2)
-            .help("Open meeting notes")
+            .help(LiveTranscriptCopy.Shared.openMeetingNotes)
             Spacer(minLength: 0)
             status
             if let mode = model.captureMode.mode {
@@ -488,8 +488,8 @@ struct FloatingMeetingTranscriptPanelView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet, size: .compact))
-            .accessibilityLabel(model.isPaused ? "Resume meeting" : "Pause meeting")
-            .help(model.isPaused ? "Resume meeting" : "Pause meeting")
+            .accessibilityLabel(model.isPaused ? LiveTranscriptCopy.Shared.resumeMeeting : LiveTranscriptCopy.Shared.pauseMeeting)
+            .help(model.isPaused ? LiveTranscriptCopy.Shared.resumeMeeting : LiveTranscriptCopy.Shared.pauseMeeting)
             Button(action: onDismiss) {
                 TranscriberIcon(.caretDown, size: TranscriberTheme.fixed.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textSecondary)
@@ -497,8 +497,8 @@ struct FloatingMeetingTranscriptPanelView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet, size: .compact))
-            .accessibilityLabel("Hide live transcript")
-            .help("Hide live transcript")
+            .accessibilityLabel(LiveTranscriptCopy.Panel.hideLiveTranscript)
+            .help(LiveTranscriptCopy.Panel.hideLiveTranscript)
             Button(action: copyTranscript) {
                 TranscriberIcon((model.didCopy) ? .check : .copy, size: TranscriberTheme.fixed.glyphSmall)
                     .foregroundStyle(model.didCopy ? TranscriberTheme.success : TranscriberTheme.textSecondary)
@@ -506,13 +506,13 @@ struct FloatingMeetingTranscriptPanelView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet, size: .compact))
-            .accessibilityLabel(model.didCopy ? "Copied" : "Copy transcript")
-            .disabled(LiveTranscriptCopyContent.isEmpty(
+            .accessibilityLabel(model.didCopy ? LiveTranscriptCopy.Shared.copied : LiveTranscriptCopy.Shared.copyTranscript)
+            .disabled(LiveTranscriptCopy.Content.isEmpty(
                 transcript: model.presentation.transcript,
                 partialYou: model.presentation.partialYou,
                 partialOthers: model.presentation.partialOthers
             ))
-            .help("Copy transcript")
+            .help(LiveTranscriptCopy.Shared.copyTranscript)
         }
         .padding(.horizontal, TranscriberTheme.fixed.spacing16)
         .frame(height: FloatingMeetingTranscriptLayout.headerHeight)
@@ -607,7 +607,7 @@ struct FloatingMeetingTranscriptPanelView: View {
     /// seconds, and the control reads the old mode back.
     private var status: some View {
         let showsWord = model.isPaused || model.captureMode.mode == nil
-        let word = model.isPaused ? "Paused" : "Live"
+        let word = model.isPaused ? LiveTranscriptCopy.Shared.paused : LiveTranscriptCopy.Shared.live
         return HStack(spacing: TranscriberTheme.fixed.spacing4) {
             if model.captureMode.mode == nil {
                 Circle()
@@ -632,7 +632,7 @@ struct FloatingMeetingTranscriptPanelView: View {
     }
 
     private var statusLabel: String {
-        let word = model.isPaused ? "Paused" : "Live"
+        let word = model.isPaused ? LiveTranscriptCopy.Shared.paused : LiveTranscriptCopy.Shared.live
         var parts = [word]
         if let mode = model.captureMode.mode { parts.append(mode.label) }
         if let notice = model.captureMode.notice { parts.append(notice) }

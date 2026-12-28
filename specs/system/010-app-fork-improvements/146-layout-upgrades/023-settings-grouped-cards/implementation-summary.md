@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/023-settings-grouped-cards"
-    last_updated_at: "2026-12-26T09:00:00Z"
+    last_updated_at: "2026-12-28T07:00:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Wrote the packet from the approved drawing and the code"
-    next_safe_action: "Answer the open questions, then build after phase 001"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Operator try, drawing review, keyboard try and VoiceOver pass stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-023-settings-grouped-cards"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 80
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 023-settings-grouped-cards |
-| **Completed** | Not completed, planned only |
+| **Completed** | Built and joined. The operator try, the drawing review and the VoiceOver pass stay open |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -134,6 +134,14 @@ Frame tests for the hairline clearance, the card padding and the shared title ed
 | Drawing check | `drawing-check.py check 023` prints 2 faults. The reviewer is not named and the operator has not answered. Both stay open for the main session and the operator. |
 | Strict validation of this packet | `validate.sh --strict` prints `RESULT: PASSED` after the derived metadata repair. |
 | Operator tries in the running app | Open. The keyboard tries, one VoiceOver pass and the answer on the live comparison are the operator steps that remain. |
+
+Paperwork pass on 2026-12-28 against the current tree and the joined runs joined-36 (10,046 tests at 24a7e1c93) and joined-34 (at d994873de).
+
+- SettingsGroupedCardsTests passed in joined-36 (tests-66.log rc=0), app/native/tests/transcriber-tests/settings-grouped-cards-tests.swift:23.
+- Budget boxes stay open. PerformanceBudgetTests stands in neither joined run.
+- Boxes that need a person stay open. They name the operator try, the drawing review, a keyboard try, a VoiceOver pass or a real device, as the row says.
+- Strict validation ran in this pass with the strict validate script. Its result stands in the phase commit.
+
 <!-- /ANCHOR:verification -->
 
 ---

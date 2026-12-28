@@ -59,8 +59,8 @@ contextType: "implementation"
 - [x] T010 Draw the pictures at 100, 150 and 200 percent and at the least window (`app/native/tests/transcriber-tests/today-state-shots.swift`). Verify: every state has a picture and matches the drawing.
 - [x] T011 Update catalog, playbook, design system and changelog (`app/feature-catalog/meetings-library/today-overview.md`). Verify: all checkers print `violations=0`.
 - [x] T012 Validate this packet (`spec.md`). Verify: `validate.sh --strict --quiet` prints `RESULT: PASSED`.
-- [ ] T013 Ask the operator to pull the edge in the next installed version (`implementation-summary.md`). Verify: the answer is quoted there.
-- [ ] T014 Run the drawing loop of the parent spec for `meetings-1`, `meetings-2`, `meetings-3`, `meetings-5` until no difference is open (`../scripts/drawing-check.py`). Verify: `python3 ../scripts/drawing-check.py check 002` prints `RESULT: PASSED`.
+- [ ] T013 Ask the operator to pull the edge in the next installed version (`implementation-summary.md`). Verify: the answer is quoted there. Superseded by 037-meetings-one-view.
+- [ ] T014 Run the drawing loop of the parent spec for `meetings-1`, `meetings-2`, `meetings-3`, `meetings-5` until no difference is open (`../scripts/drawing-check.py`). Verify: `python3 ../scripts/drawing-check.py check 002` prints `RESULT: PASSED`. Superseded by 037-meetings-one-view.
 - [x] T015 Bring the design system and the code skill up to date (`sk-code--skilled-transcriber/SKILL.md`). Verify: the manifest and catalogue tests print `issues 0`.
 <!-- /ANCHOR:phase-3 -->
 
@@ -69,9 +69,9 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [ ] All tasks marked `[x]` T013 and T014 are superseded by 037-meetings-one-view.
+- [x] No `[B]` blocked tasks remaining Proof: no [B] task line stands in tasks.md, only the notation row at line 24.
+- [ ] Manual verification passed Superseded by 037-meetings-one-view: the pull edge T013 asked for is gone with the day strip.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -102,9 +102,9 @@ contextType: "implementation"
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] Requirements documented in spec.md
-- [ ] CHK-002 [P0] Technical approach defined in plan.md
-- [ ] CHK-003 [P1] Each band test is mapped to a function
+- [x] CHK-001 [P0] Requirements documented in spec.md Proof: spec.md:200, the REQ-001 row of the requirements table
+- [x] CHK-002 [P0] Technical approach defined in plan.md Proof: plan.md:17, technical approach in the summary and following sections
+- [x] CHK-003 [P1] Each band test is mapped to a function Proof: implementation-summary.md:96, the Band Test Map table built for T001
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -112,9 +112,9 @@ contextType: "implementation"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `python3 -I scripts/checks/convention_check.py app` prints `violations=0`
-- [ ] CHK-011 [P0] The compile log holds no error
-- [ ] CHK-012 [P1] Comments explain the durable why and name no packet or task
+- [x] CHK-010 [P0] `python3 -I scripts/checks/convention_check.py app` prints `violations=0` Proof: python3 -I scripts/checks/convention_check.py app prints violations=0 (run 2026-12-28)
+- [x] CHK-011 [P0] The compile log holds no error Proof: joined-36 out.txt compiled every shard, only the People table test failed (runs/joined/joined-36/out.txt)
+- [x] CHK-012 [P1] Comments explain the durable why and name no packet or task Proof: convention_check.py run 2026-12-28 prints comment-issue-id=0 and violations=0
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -123,8 +123,8 @@ contextType: "implementation"
 ## Testing Checklist
 
 - [ ] CHK-020 [P0] The band, list layout, resize and performance suites print `issues 0`
-- [ ] CHK-021 [P0] Tests use a store of their own, never the settings of the app
-- [ ] CHK-022 [P1] The edge cases of `spec.md` are tested
+- [x] CHK-021 [P0] Tests use a store of their own, never the settings of the app Proof: today-band-tests.swift:59 builds its root under temporaryDirectory, TodayBandCalendarTests passed in joined-36 tests-62.log
+- [x] CHK-022 [P1] The edge cases of `spec.md` are tested Proof: MeetingsWeekTests.dayCountsOnTheWeek, interruptedKeepsSavedLength, recordingBeforeMidnight, earlyAndLateMeetings, noteWithoutRecordedSecond, manyAtOneTime and columnsKeepRoom passed in runs/joined/joined-mtg-proof2. The interrupted test found and repaired the live block fault in MeetingsWeekLogic.events
 <!-- /ANCHOR:testing -->
 
 ---
@@ -132,7 +132,7 @@ contextType: "implementation"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No meeting title or person is written to a log
+- [x] CHK-030 [P0] No meeting title or person is written to a log Proof: LogContentTests passed in joined-36 tests-19.log
 <!-- /ANCHOR:security -->
 
 ---
@@ -140,7 +140,7 @@ contextType: "implementation"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Changelog, feature catalog, playbook and design system describe the change as built
+- [x] CHK-040 [P1] Changelog, feature catalog, playbook and design system describe the change as built Proof: app/feature-catalog/meetings-library/today-overview.md and its playbook stand, check_catalog_anchors.py and check_playbook_scenarios.py print violations=0 (run 2026-12-28), app/changelog/v0.1.0.0.md:157 names the Today band
 <!-- /ANCHOR:docs -->
 
 ---
@@ -148,7 +148,7 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Logs and trial pictures live outside the tracked tree
+- [x] CHK-050 [P1] Logs and trial pictures live outside the tracked tree Proof: git ls-files | grep -c "\.log$" prints 0 (run 2026-12-28), trial pictures stand under the lane live folders, not in git
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -158,9 +158,9 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |---|---|---|
-| P0 Items | 7 | 7/7 |
-| P1 Items | 5 | 4/5 |
+| P0 Items | 7 | 6/7 |
+| P1 Items | 5 | 5/5 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-26, lane runs `build5` and `joined-1`. The operator pull and the drawing review stay open
+**Verification Date**: 2026-12-28, proof pass after runs/joined/joined-mtg-proof2. CHK-020 stays open (see implementation-summary.md).
 <!-- /ANCHOR:summary -->

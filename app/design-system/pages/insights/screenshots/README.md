@@ -105,6 +105,54 @@ Every picture of the [Insights](../README.md) page, drawn from invented data.
 
 `21p-insights-narrow-full.png`
 
+## Insights cards panel 150
+
+![insights cards panel 150](insights-cards-panel-150.png)
+
+`insights-cards-panel-150.png`
+
+## Insights cards panel header hover
+
+![insights cards panel header hover](insights-cards-panel-header-hover.png)
+
+`insights-cards-panel-header-hover.png`
+
+## Insights cards panel no match
+
+![insights cards panel no match](insights-cards-panel-no-match.png)
+
+`insights-cards-panel-no-match.png`
+
+## Insights cards panel small
+
+![insights cards panel small](insights-cards-panel-small.png)
+
+`insights-cards-panel-small.png`
+
+## Insights cards panel wide
+
+![insights cards panel wide](insights-cards-panel-wide.png)
+
+`insights-cards-panel-wide.png`
+
+## Insights cards panel window
+
+![insights cards panel window](insights-cards-panel-window.png)
+
+`insights-cards-panel-window.png`
+
+## Insights cards panel
+
+![insights cards panel](insights-cards-panel.png)
+
+`insights-cards-panel.png`
+
+## Insights cards search
+
+![insights cards search](insights-cards-search.png)
+
+`insights-cards-search.png`
+
 ## Readme insights
 
 ![readme insights](readme-insights.png)

@@ -315,10 +315,16 @@ struct ChatSourcePane: View {
                         Text("\(passage.number)")
                             .font(TranscriberTheme.captionMedium())
                             .monospacedDigit()
-                            .foregroundStyle(passage.citation.sourceKey == selected?.sourceKey ? TranscriberTheme.onAccent : TranscriberTheme.textSecondary)
+                            .foregroundStyle(passage.citation.sourceKey == selected?.sourceKey ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
                             .frame(minWidth: TranscriberTheme.spacing20, minHeight: TranscriberTheme.spacing20)
-                            .background(passage.citation.sourceKey == selected?.sourceKey ? TranscriberTheme.accent : TranscriberTheme.surfacePrimary,
+                            .background(passage.citation.sourceKey == selected?.sourceKey ? TranscriberTheme.surfaceSelected : TranscriberTheme.surfacePrimary,
                                         in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                            .overlay {
+                                if passage.citation.sourceKey == selected?.sourceKey {
+                                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                                        .strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
+                                }
+                            }
                             .accessibilityHidden(true)
                     }
                 }
@@ -402,9 +408,13 @@ struct ChatSourcePane: View {
                     Text("\(number)")
                         .font(TranscriberTheme.captionMedium())
                         .monospacedDigit()
-                        .foregroundStyle(TranscriberTheme.onAccent)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
                         .frame(minWidth: TranscriberTheme.spacing20, minHeight: TranscriberTheme.spacing20)
-                        .background(TranscriberTheme.accent, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                        .background(TranscriberTheme.surfaceSelected, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                                .strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
+                        }
                         .accessibilityHidden(true)
                 }
                 Text(citation.title)

@@ -1362,7 +1362,7 @@ struct MeetingDetailView: View {
 
     private func activeCopyText(for meeting: MeetingRecord) -> String {
         if showsOnlyLiveTranscript(meeting) {
-            return LiveTranscriptCopyContent.text(
+            return LiveTranscriptCopy.Content.text(
                 transcript: MeetingResumePolicy.combinedResumeTranscript(prior: meeting.rawTranscript, new: appState.liveMeetingTranscript),
                 partialYou: appState.liveMeetingPartialYou, partialOthers: appState.liveMeetingPartialOthers)
         }

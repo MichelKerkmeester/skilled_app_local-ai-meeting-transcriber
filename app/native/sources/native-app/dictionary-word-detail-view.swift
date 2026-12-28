@@ -36,6 +36,8 @@ struct DictionaryWordDetailView: View {
     /// Opens the edit with the keyboard in one field, for a press on its row. Nil keeps the
     /// plain edit, which puts the keyboard in the word.
     var onEditField: ((DictionaryCell) -> Void)? = nil
+    /// The choice row a press asked for, which opens its list once the edit stands.
+    @State private var arrival: DictionaryPaneChoice?
     /// The property row a picture holds hovered.
     var pictureHoveredCell: DictionaryCell? = nil
 
@@ -120,11 +122,11 @@ struct DictionaryWordDetailView: View {
         TranscriberDetailSection(title: DictionaryPageCopy.WordDetail.details, quietHeading: true) {
             VStack(alignment: .leading, spacing: 0) {
                 propertyRow(label: DictionaryPageCopy.WordDetail.category,
-                            value: group.category?.title, cell: Self.writtenCell)
+                            value: group.category?.title, cell: Self.writtenCell, opens: .category)
                 propertyRow(label: DictionaryPageCopy.WordDetail.tags,
                             value: entry.flatMap { $0.tags.isEmpty ? nil : $0.tags.joined(separator: ", ") },
                             tags: entry?.tags ?? [],
-                            cell: entry.map { DictionaryCell(row: $0.id, column: .tags) })
+                            cell: entry.map { DictionaryCell(row: $0.id, column: .tags) }, opens: .tags)
             }
         }
         groupDivider
@@ -139,7 +141,8 @@ struct DictionaryWordDetailView: View {
                                     DictionaryListLogic.percentLabel($0.matchingThreshold)
                                         + " " + DictionaryListLogic.bandChip(for: $0.matchingThreshold)
                                 },
-                                cell: entry.map { DictionaryCell(row: $0.id, column: .threshold) })
+                                cell: entry.map { DictionaryCell(row: $0.id, column: .threshold) },
+                                opens: .match)
                 }
                 // With several heard forms the chips choose which one the rows stand on, and
                 // the add chip adds another. One form needs neither.
@@ -191,8 +194,10 @@ struct DictionaryWordDetailView: View {
     /// opens the edit on that field. The row bleeds a step into the pane padding on each side,
     /// so its plate covers the panel width.
     private func propertyRow(label: String, value: String?, tags: [String] = [], cell: DictionaryCell?,
-                             addWhenEmpty: (() -> Void)? = nil) -> some View {
+                             addWhenEmpty: (() -> Void)? = nil,
+                             opens: DictionaryPaneChoice? = nil) -> some View {
         Button {
+            arrival = opens
             if value == nil, let addWhenEmpty {
                 addWhenEmpty()
             } else if let cell, let onEditField {
@@ -336,11 +341,13 @@ struct DictionaryWordDetailView: View {
             VStack(alignment: .leading, spacing: 0) {
                 editRow(label: DictionaryPageCopy.WordDetail.category) {
                     categoryField
+                        .onAppear { openArrivingCategory() }
                 }
                 if let form = shownDraftForm {
                     editRow(label: DictionaryPageCopy.WordDetail.tags) {
                         DictionaryTagsFieldEditor(
-                            form: binding(form), focus: focus, allTags: allTags)
+                            form: binding(form), focus: focus, allTags: allTags,
+                            opensAtOnce: arrival == .tags, onOpened: { arrival = nil })
                     }
                 }
             }
@@ -376,7 +383,8 @@ struct DictionaryWordDetailView: View {
                         }
                         editRow(label: DictionaryPageCopy.WordDetail.match) {
                             DictionaryMatchFieldEditor(
-                                form: binding(form), focus: focus, onSubmit: onSave)
+                                form: binding(form), focus: focus, onSubmit: onSave,
+                                opensAtOnce: arrival == .match, onOpened: { arrival = nil })
                         }
                     }
                 }
@@ -425,6 +433,15 @@ struct DictionaryWordDetailView: View {
         .frame(minHeight: DictionaryWordRowMetrics.rowHeight)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, -TranscriberTheme.spacing12)
+    }
+
+    /// Opens the category menu the press asked for, once its trigger stands in the window.
+    private func openArrivingCategory() {
+        guard arrival == .category else { return }
+        arrival = nil
+        DispatchQueue.main.async {
+            TranscriberMenuTriggerRegistry.shared.open { $0 == "dictionary-pane-category" }
+        }
     }
 
     /// The category as a field beside its label, opening the shared menu panel.
@@ -477,11 +494,16 @@ struct DictionaryWordDetailView: View {
 }
 
 // MARK: - 3. FORM FIELDS
+/// A row of the pane whose press asks for a list rather than a cursor.
+private enum DictionaryPaneChoice { case category, tags, match }
+
 /// The Match field of one heard form in the edit, beside its label.
 private struct DictionaryMatchFieldEditor: View {
     @Binding var form: DictionaryGroupDraft.Form
     let focus: FocusState<DictionaryCell?>.Binding
     var onSubmit: () -> Void = {}
+    var opensAtOnce = false
+    var onOpened: () -> Void = {}
     @State private var isMatchPresented = false
 
     var body: some View {
@@ -496,6 +518,11 @@ private struct DictionaryMatchFieldEditor: View {
             onSet: { form.threshold = DictionaryMatchDraft.clamp($0) },
             onOpen: { isMatchPresented = true },
             onTab: { _ in false })
+            .onAppear {
+                guard opensAtOnce else { return }
+                onOpened()
+                DispatchQueue.main.async { isMatchPresented = true }
+            }
     }
 }
 
@@ -504,6 +531,8 @@ private struct DictionaryTagsFieldEditor: View {
     @Binding var form: DictionaryGroupDraft.Form
     let focus: FocusState<DictionaryCell?>.Binding
     let allTags: [String]
+    var opensAtOnce = false
+    var onOpened: () -> Void = {}
     @State private var isAddingTag = false
     @State private var anchor = TranscriberMenuAnchorModel()
 
@@ -527,5 +556,10 @@ private struct DictionaryTagsFieldEditor: View {
                               onAdd: { form.tags = CustomWord.normalizedTags(form.tags + [$0]) },
                               onRemove: { tag in form.tags.removeAll { $0 == tag } })
         .focused(focus, equals: DictionaryCell(row: form.id, column: .tags))
+        .onAppear {
+            guard opensAtOnce else { return }
+            onOpened()
+            DispatchQueue.main.async { isAddingTag = true }
+        }
     }
 }

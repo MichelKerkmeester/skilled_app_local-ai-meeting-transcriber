@@ -192,7 +192,7 @@ enum MeetingsListLogic {
         }
         if showsFolder, let folderName { accessories.append(.folder(folderName)) }
         if hasSavedRecording(meeting) {
-            accessories.append(.symbol("speaker.wave.2", label: "Saved recording"))
+            accessories.append(.spoken("Saved recording"))
         }
         if showsMatchCount, let count = TranscriberMatchCount.accessory(matchCount) { accessories.append(count) }
         let start = MeetingBrowserLogic.parseDate(meeting.startTime)
@@ -1834,6 +1834,14 @@ enum MeetingsFolderBrowserMemory {
         var next = store
         next.foldersSort = sort
         return next
+    }
+
+    /// The sort of a first use of the one page. A store from before the one
+    /// page keeps its stored default sort. A fresh library starts by name.
+    static func firstUseSort(store: FolderBrowserStore, storedText: String) -> FolderSort {
+        if let foldersSort = store.foldersSort { return foldersSort }
+        guard !storedText.isEmpty else { return FolderSort(key: .name, ascending: true) }
+        return store.defaults.sort
     }
 
     /// "Use as defaults": the current place's settings become the default for every folder and

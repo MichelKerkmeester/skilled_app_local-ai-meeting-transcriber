@@ -41,6 +41,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "app/native/sources/native-app/meeting-recorder-view.swift",
       "app/native/sources/native-app/floating-indicator-controller.swift",
       "app/native/sources/native-app/notch-indicator-controller.swift",
       "app/native/sources/native-app/floating-meeting-transcript-panel.swift",
@@ -48,17 +49,17 @@
       "app/native/sources/native-app/models.swift",
       "app/native/sources/native-app/settings-definitions.swift",
       "app/native/sources/native-app/meeting-detail-view.swift",
+      "app/native/tests/transcriber-tests/floating-recorder-tests.swift",
       "app/native/tests/transcriber-tests/notch-indicator-tests.swift",
       "app/native/tests/transcriber-tests/floating-state-shots.swift",
       "app/native/tests/transcriber-tests/performance-budget-tests.swift",
       "app/design-system/README.md",
-      "app/changelog/v0.1.1.0.md",
-      "sk-code--skilled-transcriber/SKILL.md"
+      "app/changelog/v0.1.1.0.md"
     ],
     "entities": [],
     "causal_summary": "The floating pill of a meeting is 76 by 22 points with discard, sound and stop",
     "created_at": "2026-12-26T06:52:16Z",
-    "last_save_at": "2026-12-26T08:18:42.448Z",
+    "last_save_at": "2026-12-28T06:01:03.100Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -69,13 +70,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:dea233ae09fb01f7d9fc3d17e31d681a7922066a52088cb676f5b06483898c02",
+    "source_fingerprint": "sha256:c27c1f21025745b77a71bccab5cdc362ae3846527851b886ca12944394a14430",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "bd5dad61e975af86590b25c8603b3bb4c94bc377cfc06543e35f99d462bfb0f3",
+      "spec.md": "63a46cb9f14b64f036240d52469b5573e7dadf8a47cf38b5ae8322f4c3aa127d",
       "plan.md": "16a0dda836fcf728f14fede59c623e82e6aa2ad65f8943e39d12d63fe676ff51",
-      "tasks.md": "fc299c7a88d50f439d3b09384dc06efaa69d98146439ad156efe7a8c034319b6",
-      "implementation-summary.md": "0412eb35d4bd215be8bd0c379cd2dec86d04aee8e4aef8dba37c445f4f545ddb"
+      "tasks.md": "7386a61c4e3fc56ea7c538d001d232531661ecff7f25db27cd35d1726033cd67",
+      "implementation-summary.md": "e725499ca16c5c50e3a43a79fb775043b6766a6d06c51cd871d6d4c3dee5b521"
     },
     "last_active_child_id": null,
     "last_active_at": null

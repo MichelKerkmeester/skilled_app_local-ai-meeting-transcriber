@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/002-meetings-day-timeline"
-    last_updated_at: "2026-12-26T08:30:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Wrote the packet from the drawing and the code"
-    next_safe_action: "Wait for the go-ahead of the operator to build"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "CHK-020 and CHK-022 stay open, see limitations"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-002-meetings-day-timeline"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 002-meetings-day-timeline |
-| **Completed** | Not completed, planned only |
+| **Completed** | Built. The day strip is superseded by 037-meetings-one-view. Open: CHK-020 in tasks.md |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -87,6 +87,7 @@ Built on branch `layout-002` in five commits, then a test fix commit. Lane runs 
 | Filtered suites, run `build5` | 187 tests in 13 suites. One suite failed with 4 issues in the click test and one with 1 issue in the capped order count. Both expects were corrected in `1cc231f31` and await the joined run |
 | Performance budget, run `build5` against `runs/002/base` | Passed with 0 failures. Instructions: go to Meetings 1039 to 1032, open a folder 930 to 927, subfolder 1063 to 1065, back to the list 1028 to 1032, middle meeting 679 to 682, longest meeting 759 to 761, list search letter 90 to 91, arrow key 182 to 183, scroll 600 points 193 to 193. No step slower than before beyond noise |
 | Window resize suites, run `build5` | Passed, 3 tests |
+| Week timeline edge cases, proof run `runs/joined/joined-mtg-proof2` | 52 suites, 887 tests, 0 issues in the Folder, Meetings, Calendar, Week, Drag, DesignSystem and Convention suites. The interrupted recording test found the live block fault, repaired in `MeetingsWeekLogic.events` |
 | Checkers | `violations=0` for convention, catalog anchors and playbook scenarios. The readme images checker reports one stale index finding that stands before this phase |
 <!-- /ANCHOR:verification -->
 
@@ -134,12 +135,38 @@ The 62 tests in `today-band-tests.swift` sit in `TodayBandCalendarTests` (8), `T
 
 ---
 
+<!-- ANCHOR:edge-case-map -->
+## Edge Case Map on the Week Timeline
+
+The day strip is superseded by the week timeline of 037-meetings-one-view. Its edge cases now stand on `MeetingsWeekLogic` and `MeetingsWeekTests`.
+
+| Edge case | Test |
+|---|---|
+| No meeting today, one meeting and nine meetings | `MeetingsWeekTests.dayCountsOnTheWeek` |
+| A recording that started before midnight begins at the left edge of the day | `MeetingsWeekTests.recordingBeforeMidnight` in the day it started, plus `TodayOverviewTests.liveAcrossMidnight` |
+| A meeting before 8 or after 18 widens the hours | `MeetingsWeekTests.earlyAndLateMeetings` |
+| A note with no recorded second has a card and no bar | `MeetingsWeekTests.noteWithoutRecordedSecond` |
+| An interrupted recording keeps its saved length and a dimmed Stop | `MeetingsWeekTests.interruptedKeepsSavedLength` |
+| The zoom changes or the window narrows while the edge is held | `MeetingsWeekTests.columnsKeepRoom` |
+| Three or more meetings at one time | `MeetingsWeekTests.manyAtOneTime` and `MeetingsWeekTests.dayOverflow` |
+<!-- /ANCHOR:edge-case-map -->
+
+The interrupted test found a fault in the week timeline. A recent recording that was not the running capture was drawn live. `MeetingsWeekLogic.events` now marks a card live only when its meeting owns `recordingID`, and an interrupted recording keeps its saved length as a recorded block.
+
+---
+
+Paperwork pass, 2026-12-28: TodayBandCalendarTests passed in joined-36 tests-62.log, TodayOverviewTests in tests-63.log, TranscriberListSelectionTests in tests-78.log and MeetingsShortPageTests in tests-55.log. TodayBandPageTests, TodayInterruptedCardTests and TodayTimelineLayoutTests no longer stand in the tree, and meetings_today_rows no longer stands in models.swift. The pull edge and the Desk drawings are superseded by 037-meetings-one-view. `drawing-check.py check 002` printed no check yet, RESULT: FAILED. PerformanceBudgetTests failed in joined-36-speed on the list scroll and Terminal steps.
+
+Proof pass, 2026-12-28: the proof suite run in `runs/joined/joined-mtg-proof2` passed for the Folder, Meetings, Calendar, Week, Drag, DesignSystem and Convention suites. The week timeline edge case tests close CHK-022. CHK-020 stays open.
+
+Strict validation, paperwork pass 2026-12-28: `validate.sh --strict --quiet` prints RESULT: PASSED after repair-derived.
+
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
 1. The drawing does not show overlaps beyond two, the live card, a calendar notice or a narrow window. The build draws overlaps behind "+N" controls.
 2. The least hour width is 72 points. At the 520 point window the day scrolls sideways with arrows and fades.
 3. The operator has not yet pulled the edge in the running app, and no reviewer who did not build the page has judged the picture pairs. `drawing-check.json` stands with empty rounds, and every difference that should stay stands in `proposed.json` beside the report at `~/transcriber-recovery/lanes/d129/layout/live/002/proposed.json`.
-4. The zoom extension band tests share the opt in gate of `TranscriberZoomGlobalTests`, which the lane does not set, so they wait for the joined run.
+4. The zoom extension band tests share the opt in gate of `TranscriberZoomGlobalTests` (Process-wide zoom, zoom-global-tests.swift:20), which the joined runs do not set, so they did not run in joined-36 either.
 5. An hour label beside the time of now leaves when the two would stand closer than the least gap. The time of now always stands, with clear room beside its line.
 <!-- /ANCHOR:limitations -->

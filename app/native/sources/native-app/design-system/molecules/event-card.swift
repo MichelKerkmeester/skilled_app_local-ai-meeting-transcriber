@@ -87,8 +87,9 @@ enum TranscriberEventCardMetrics {
 
 /// The form an event card takes. The card form stands on a timeline strip with its length bar.
 /// The grid form stands in a calendar grid at the height of its time, and the row form stands
-/// on one line with its title and one action. The title's room is decided with the action's
-/// room kept in it, so the action coming under the pointer never moves the title.
+/// on one line with its title and one action. The action stands at rest only beside the
+/// whole title. Elsewhere it lies over the row end under the pointer, so the title takes
+/// the whole row at rest and never moves.
 enum TranscriberEventCardForm: Equatable {
     case card, grid, row
 }
@@ -135,7 +136,7 @@ enum TranscriberEventCardLineLayout {
     static let rowActionGap: CGFloat = TranscriberStep.space4
 
     /// How a row stands: whether its time stands, whether its action stands without a
-    /// pointer, whether the action lies over the end of the row instead of keeping its room,
+    /// pointer, whether the action lies over the end of the row under the pointer,
     /// the room its title takes and the title that stands in that room. The title's room is
     /// the same with and without a pointer, so a title never changes length when a pointer
     /// enters the row.
@@ -149,11 +150,8 @@ enum TranscriberEventCardLineLayout {
 
     /// The layout of a row in the width given, in unzoomed points. The action stands at rest
     /// only beside the whole title. Where the whole title does not fit with it, the title
-    /// keeps its room and the action waits for the pointer, standing in the room kept for it
-    /// at the row end. Where even the first letter of the title fits only without that room,
-    /// the title takes the whole room and the action lies over the end of the row under the
-    /// pointer. A width of zero stands for no measure yet, so the time, the whole title and
-    /// the action all stand.
+    /// takes the whole row and the action lies over its end under the pointer. A width of
+    /// zero stands for no measure yet, so the time, the whole title and the action all stand.
     static func rowLayout(title: String, startText: String?, actionLabel: String?,
                           showsGlyph: Bool, availableWidth: CGFloat,
                           titleSize: CGFloat, titleWeight: NSFont.Weight) -> RowLayout {
@@ -179,7 +177,7 @@ enum TranscriberEventCardLineLayout {
         let roomWithAction = max(innerWidth - shownTimeWidth - gapAfterTime - reserve, 0)
         let wholeTitleWidth = textWidth(title, size: titleSize, weight: titleWeight)
         let overlays = actionLabel != nil && innerWidth > 0
-            && wholeTitleWidth > roomWithAction && fragmentWidth > roomWithAction
+            && wholeTitleWidth > roomWithAction
         let titleRoom = overlays
             ? max(innerWidth - shownTimeWidth - gapAfterTime, 0) : roomWithAction
         let showsActionAtRest = actionLabel != nil
@@ -366,7 +364,7 @@ struct TranscriberEventCard: View {
     var form: TranscriberEventCardForm = .card
     /// How a grid block arranges its text, stacked in a narrow column or split wide.
     var arrangement: TranscriberEventCardArrangement = .stacked
-    /// The colour of the line at the leading edge of a line form, such as a folder colour.
+    /// The colour of the line at the leading edge of a form, such as a folder colour.
     var lineColor: Color? = nil
     /// The whole time range, such as "14:00 to 14:45". It stands whole or gives way to the start.
     var timeRangeText: String? = nil
@@ -445,6 +443,16 @@ struct TranscriberEventCard: View {
         .padding(.vertical, TranscriberTheme.spacing4)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(faceWithTint)
+        .overlay(alignment: .leading) {
+            // A card that carries a line colour keeps it at its leading edge,
+            // as the line forms do, so the colour never stands alone here.
+            if let lineColor {
+                Rectangle()
+                    .fill(lineColor)
+                    .frame(width: rem(TranscriberEventCardMetrics.lineWidth))
+                    .accessibilityHidden(true)
+            }
+        }
         .overlay(alignment: .bottomLeading) { lengthBar }
         // The bar is clipped with the face, so its square leading corner follows the
         // card's round corner instead of standing out at the lower left.
@@ -505,6 +513,10 @@ struct TranscriberEventCard: View {
             if action == nil || !actionFrame.contains(value.location) { onSelect() }
         })
         .onHover { isHovering = $0 }
+        .onChange(of: isHovering) { _, hovering in
+            // A hidden action takes no clicks, so its last frame never stands.
+            if !hovering { actionFrame = .zero }
+        }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel ?? title)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
@@ -984,8 +996,8 @@ struct TranscriberEventCard: View {
     }
 
     private func rowContent() -> some View {
-        // The room is decided once, with the action's room kept in it, so the pointer brings
-        // the action without moving or shortening the title.
+        // The room is decided once, so the pointer brings the action without
+        // moving or shortening the title.
         let layout = TranscriberEventCardLineLayout.rowLayout(
             title: title, startText: startText, actionLabel: action?.label,
             showsGlyph: action?.symbol != nil, availableWidth: availableWidth,
@@ -1015,10 +1027,11 @@ struct TranscriberEventCard: View {
         .padding(.vertical, TranscriberTheme.spacing2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .trailing) {
-            // In a row too narrow to keep the action's room and the title's first letter, the
-            // title keeps the whole room and the action lies over the row end under the pointer.
+            // Where the whole title and the action do not stand together, the
+            // action lies over the row end under the pointer, on the row's plate.
             if layout.actionOverlays, showsHover, let action {
                 actionButton(action)
+                    .background(lineFace)
                     .padding(.trailing, rem(TranscriberEventCardLineLayout.rowTrailingInset))
             }
         }

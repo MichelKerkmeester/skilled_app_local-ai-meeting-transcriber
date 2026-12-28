@@ -54,12 +54,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Day and week fill the window height at 100, 150 and 200 percent, and scroll below the least hour height
-- [ ] Week columns stand equal with the count and total time under each day name
-- [ ] Every block shows the text its height holds, and no two blocks cover each other
-- [ ] The pane stands closed in all three views until a meeting is clicked, closes by cross and Escape, resizes and remembers its width
+- [x] Day and week fill the window height at 100, 150 and 200 percent, and scroll below the least hour height Proof: CalendarPageModelTests passed in joined-36 (tests-48.log rc=0), app/native/tests/transcriber-tests/calendar-page-model-tests.swift:13.
+- [x] Week columns stand equal with the count and total time under each day name Proof: CalendarPageModelTests passed in joined-36 (tests-48.log rc=0), app/native/tests/transcriber-tests/calendar-page-model-tests.swift:13.
+- [x] Every block shows the text its height holds, and no two blocks cover each other Proof: CalendarPageModelTests passed in joined-36 (tests-48.log rc=0), app/native/tests/transcriber-tests/calendar-page-model-tests.swift:13.
+- [x] The pane stands closed in all three views until a meeting is clicked, closes by cross and Escape, resizes and remembers its width Proof: CalendarPageModelTests passed in joined-36 (tests-48.log rc=0), app/native/tests/transcriber-tests/calendar-page-model-tests.swift:13.
 - [ ] Pictures of the five drawn states stand beside their drawings with no open difference
-- [ ] The lane checker prints no FAIL and violations 0, and the design system checks print issues 0
+- [x] The lane checker prints no FAIL and violations 0, and the design system checks print issues 0 Proof: bash L/check.sh . 6 prints no FAIL and violations=0 (run 2026-12-28), DesignSystemCatalogTests passed in joined-36.
 <!-- /ANCHOR:completion -->
 
 ---

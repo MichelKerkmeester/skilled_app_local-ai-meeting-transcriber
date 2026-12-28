@@ -823,6 +823,9 @@ private struct InsightsRankingKey: Equatable {
 
 // MARK: - 6. Insights VIEW
 struct InsightsView: View {
+    /// The cards a loading page draws as skeletons.
+    private static let loadingCards: Set<InsightsCard> = [.periodTotals, .dailyActivity, .ranking, .streak, .wordScale, .apps, .meetingTypes]
+
     let initialSection: InsightsSection
     /// One badge per achievement track, and the badge whose detail card is open.
     let achievements: [Achievement]
@@ -1116,13 +1119,17 @@ struct InsightsView: View {
 
     /// What the cards draw from, as this pass of the page sees it.
     private func cardsInputs(narrow: Bool, columns: Int, tight: Bool, detailHeight: CGFloat) -> InsightsCardsInputs {
-        // An empty message stands in the free height under the overview row, so the height
-        // below travels with the inputs.
         let layout = layoutSession.layout
         let available = snapshot.map {
             availableCards($0, range: range, achievements: achievements, canExport: canExport)
         } ?? []
         let rows = layout.packedRows(available: available, columns: columns)
+        // Only a message that stands in the free height reads the height, so the height
+        // travels with the inputs only on those passes. A height step leaves the cards
+        // standing while they show figures, and still centres a message on an empty page.
+        let standsInFreeHeight = snapshot.map {
+            !InsightsPageLogic.hasActivity($0.lifetime) || (rows.isEmpty && !available.isEmpty)
+        } ?? layout.packedRows(available: Self.loadingCards, columns: columns).isEmpty
         let rankingRows = rankingSource.map { rankingMemo.rows(source: $0, segment: .people) }
         let contentWidth = viewportWidth.map { InsightsPageLogic.column(detailWidth: $0).content }
         func cardContentWidth(_ card: InsightsCard) -> CGFloat? {
@@ -1136,7 +1143,7 @@ struct InsightsView: View {
             layout: layout, focusedCard: focusedCard,
             draggedCard: dragSession.activeCard, dropTarget: dragSession.dropTarget,
             narrow: narrow, columns: columns, tight: tight, cardGap: cardGap,
-            freeHeight: freeHeight(detailHeight),
+            freeHeight: standsInFreeHeight ? freeHeight(detailHeight) : 0,
             modelTight: tight || InsightsPageLogic.isModelTight(pageWidth: viewportWidth),
             modelColumnWidth: snapshot.map { modelColumnWidth($0, cardContent: cardContentWidth(.models)) }
                 ?? InsightsPageMetrics.modelLabelWidth,
@@ -1557,7 +1564,7 @@ struct InsightsView: View {
         if hidden {
             if focusedCard == card { focusedCard = nil }
             showToast(InsightsCopy.CardEditing.hiddenCard(card.title), actionLabel: InsightsCopy.CardEditing.undo) {
-                layoutSession.undo()
+                layoutSession.commit(layoutSession.layout.showing(card))
             }
         }
     }
@@ -2278,7 +2285,7 @@ struct InsightsView: View {
     @ViewBuilder
     private func loadingState(inputs: InsightsCardsInputs) -> some View {
         let shape = InsightsPageLogic.placeholder(range: inputs.range, now: clock())
-        let available: Set<InsightsCard> = [.periodTotals, .dailyActivity, .ranking, .streak, .wordScale, .apps, .meetingTypes]
+        let available = Self.loadingCards
         let visible = inputs.layout.shown.filter { available.contains($0) }
         let rows = inputs.layout.packedRows(available: available, columns: inputs.columns)
         if rows.isEmpty {
@@ -2512,6 +2519,10 @@ struct InsightsView: View {
     private func handleKey(_ command: TranscriberListCommand, focus: TranscriberKeyRouting.Focus) -> Bool {
         if command == .escape, dragSession.isActive {
             dragSession.finish(keep: false)
+            return true
+        }
+        if command == .escape, cardsPanelOpen, focus == .none {
+            setCardsPanel(open: false)
             return true
         }
         let root = actionRoot

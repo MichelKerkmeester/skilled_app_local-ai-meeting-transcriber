@@ -1081,7 +1081,7 @@ enum MeetingNotesOutline {
             }
             guard !inFence, !trimmed.isEmpty else { continue }
             if let chapter = chapterEntry(inLine: trimmed) {
-                found.append(MeetingOutlineEntry(title: chapter.title, line: index, seconds: chapter.seconds))
+                found.append(MeetingOutlineEntry(title: plainWords(chapter.title), line: index, seconds: chapter.seconds))
                 continue
             }
             guard trimmed.hasPrefix("#") else { continue }
@@ -1104,13 +1104,18 @@ enum MeetingNotesOutline {
         return chapter
     }
 
-    /// The words of a heading line without its marks.
+    /// The words of a heading line as the note draws them, without its heading marks and without
+    /// the signs of bold, italic, code or a link. Closing marks stand apart from the last word, so
+    /// a name such as C# keeps its own sign.
     static func headingTitle(in line: String) -> String {
         var title = line.trimmingCharacters(in: .whitespaces)
         while title.hasPrefix("#") { title = String(title.dropFirst()) }
-        title = title.trimmingCharacters(in: .whitespaces)
-        while title.hasSuffix("#") { title = String(title.dropLast()) }
-        return title.trimmingCharacters(in: .whitespaces)
+        title = title.replacingOccurrences(of: #"(^|\s)#+\s*$"#, with: "", options: .regularExpression)
+        return plainWords(title)
+    }
+
+    private static func plainWords(_ text: String) -> String {
+        NotesInlineParser.parse(text).plainText.trimmingCharacters(in: .whitespaces)
     }
 
     /// The entry of the section at a markdown line: the last entry that starts at or before it,

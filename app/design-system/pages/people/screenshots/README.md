@@ -93,11 +93,23 @@ Every picture of the [People](../README.md) page, drawn from invented data.
 
 `context-menu-people.png`
 
+## People details open
+
+![people details open](people-details-open.png)
+
+`people-details-open.png`
+
 ## R1440 people 1
 
 ![r1440 people 1](r1440-people-1.png)
 
 `r1440-people-1.png`
+
+## R1440 people 2 150
+
+![r1440 people 2 150](r1440-people-2-150.png)
+
+`r1440-people-2-150.png`
 
 ## R1440 people 2
 
@@ -122,6 +134,12 @@ Every picture of the [People](../README.md) page, drawn from invented data.
 ![r1440 people picker](r1440-people-picker.png)
 
 `r1440-people-picker.png`
+
+## R520 people 2
+
+![r520 people 2](r520-people-2.png)
+
+`r520-people-2.png`
 
 ## Readme people
 

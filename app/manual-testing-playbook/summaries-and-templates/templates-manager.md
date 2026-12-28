@@ -49,13 +49,13 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the action bar reads **Templates**. With no custom template the page shows **Create your first template** with a filled **New template**, and the action bar shows the same filled button. The page bar holds the **Select a template** caret menu and a New template button.
+- Step 1: the action bar reads **Templates**. With no custom template the page shows **Create your first template** with a primary **New template**, and the action bar shows the same primary button. The page bar holds the **Select a template** caret menu and a New template button.
 - Step 2: the action bar reads **Templates** with **Auto** as its context. The page shows the lock and **Read-only** beside the Auto name, the **Instructions** heading over the prompt, and the **Output layout** help "None. Auto uses the layout written in its instructions.". The workspace is read only and the cards show plain, with no grips. The **Use for new meetings** switch is on while Auto is the default.
 - Step 3: the action bar shows one **Cancel** with Escape and a disabled **Save** with Command-S. The page bar holds the name **Untitled template**, the caret menu, **0 blocks**, the **Use for new meetings** switch, the **Blocks** and **Text** switch, Duplicate and New template. The blocks workspace shows the Instructions box, the cards and the Example. Escape before anything is typed closes the draft, as **Cancel** does. Click **New template** again to go on.
 - Step 4: the page bar reads `Orchard recap` over the workspace.
 - Step 5: the Instructions box holds the two heading lines.
 - Step 6: a callout reads "Your instructions contain 2 headings." and names that the other section would keep the text you write under it, with **Create layout from headings** and **Keep instructions only**. The Example lists `Lantern Budget` and `Path Decision` as the sections the model is asked for. After the click the cards show the title, date and attendees lines and both headings at their own levels, and the callout disappears.
-- Step 7: a **Summary** chip lands on the new line under **Lantern Budget**, at the cursor, not at the end of the layout. Command-Z removes it. The action bar reads **Templates** with a warning dot and **Unsaved**, and **Save** is filled.
+- Step 7: a **Summary** chip lands on the new line under **Lantern Budget**, at the cursor, not at the end of the layout. Command-Z removes it. The action bar reads **Templates** with a warning dot and **Unsaved**, and **Save** is the primary button.
 - Step 8: the Example shows invented lines for `Customer call` and then `Planning session` without saving. Switching to **Blocks** and back to **Text** shows the same stored words, and the text view shows `## Lantern Budget` with `{{summary}}` under it.
 - Step 9: the caret menu lists `Orchard recap` under **Your templates** and **Unsaved** leaves the action bar.
 - Step 10: the second template keeps the automatic unique name `Orchard recap Copy` and shows the same layout and instructions.

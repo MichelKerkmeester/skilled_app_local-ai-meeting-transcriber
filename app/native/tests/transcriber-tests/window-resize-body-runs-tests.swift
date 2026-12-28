@@ -690,7 +690,7 @@ private struct SidebarResizeHarness: View {
 /// Hosts the resize harness outside every screen and never orders its window in.
 @MainActor
 private final class SidebarResizeFixture {
-    let presentation = DashboardSidebarPresentation()
+    let presentation = makeSidebarPresentation()
     let counterScope = "sidebar-resize-\(UUID().uuidString)"
     private(set) var host: NSHostingView<AnyView>!
     private(set) var window: NSWindow!
@@ -820,7 +820,7 @@ private final class ResizeBodyFixture {
     private(set) var host: NSHostingView<AnyView>!
     private(set) var meetingID: Int64 = 0
     /// The sidebar model of the hosted dashboard, held here so a check can fold it to the rail.
-    let presentation = DashboardSidebarPresentation()
+    let presentation = makeSidebarPresentation()
     private var contentHeight: CGFloat = 800
     private var previousDefaults: [String: Any]?
     private var previousEnhanced: Any?
@@ -1174,7 +1174,7 @@ private final class FreshHost {
     private let enhancedAttribute = NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface")
 
     init(fixture: ResizeBodyFixture, foldedToRail: Bool) {
-        presentation = DashboardSidebarPresentation()
+        presentation = makeSidebarPresentation()
         // In the regular mode the toggle remembers the collapsed choice, so the fresh host draws
         // the rail from its first layout.
         if foldedToRail { presentation.toggle() }

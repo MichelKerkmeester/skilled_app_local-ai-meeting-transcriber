@@ -200,7 +200,7 @@ private func expectLivePageStaysInItsPanes(_ window: MeetingPageWindowCase, paus
 
     if sideBySide {
         let notes = try #require(page.text("My notes"))
-        let live = try #require(page.text("Live transcript"))
+        let live = try #require(page.text(LiveTranscriptCopy.Shared.liveTranscriptTitle))
         // The notes header reads as one element, hairline included, so the top edges are compared.
         #expect(abs(notes.minY - live.minY) <= 1, "the two headers sit on different lines")
         #expect(live.minX >= notesPane)
@@ -224,10 +224,11 @@ private func expectHeaderHairlinesSpanTheirPanes(_ window: MeetingPageWindowCase
     func pixel(_ x: CGFloat, _ row: Int) -> NSColor? { bitmap.colorAt(x: Int(x * scale), y: row) }
     let width = page.size.width
     let middle = (width - 1) / 2
-    let label = try #require(page.text("Live transcript"))
+    let label = try #require(page.text(LiveTranscriptCopy.Shared.liveTranscriptTitle))
     let first = Int((label.maxY + 2 * factor) * scale)
     let last = Int((label.minY + MeetingPageMetrics.paneHeaderHeight * factor) * scale)
-    for (title, leading, trailing) in [("My notes", CGFloat(4), middle - 6), ("Live transcript", middle + 6, width - 4)] {
+    for (title, leading, trailing) in [("My notes", CGFloat(4), middle - 6),
+                                       (LiveTranscriptCopy.Shared.liveTranscriptTitle, middle + 6, width - 4)] {
         let fill = pixel(leading, first)
         let row = (first...last).first { pixel(leading, $0) != fill }
         let line = try #require(row, "no hairline under \(title)")

@@ -61,7 +61,7 @@
     "entities": [],
     "causal_summary": "The recording player stands above the tabs and scrolls away from the words",
     "created_at": "2026-12-26T06:51:55Z",
-    "last_save_at": "2026-12-26T20:24:48.401Z",
+    "last_save_at": "2026-12-28T05:55:06.826Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -72,13 +72,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a872ad0a8ccf4e9de2cfd4a3b38af40d85a3c99dc33a73dfaac95c38d9538b2a",
+    "source_fingerprint": "sha256:6119414614b96561503fdc27c4d6e35a631ea1d416716a165d28a5835c675f41",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b2ec7cd2884a50e5db9d0d84863bb68b2368d685e8356df6aa98ab3688b0ffd9",
+      "spec.md": "55695b2c5863b9d21c928b36a8b530204d6c9a88ca86434b5fc8de3590c04f9f",
       "plan.md": "9f508ac793c4a8273eee699693a9401307f2584ef88fcaaedb3f0fd8fd219d1d",
-      "tasks.md": "76a3acac5ab39438a352c925e68d65548e398e2567a7025607fb7de179f05a2c",
-      "implementation-summary.md": "63502e71541d0b3562d50c998a4513f9f5b92d47a3bfb1dcd1a1f3df5d9acd91"
+      "tasks.md": "8793f3093e08ba5e2c843b0afb852094492c9f3b15e60f683cfc9dab99568156",
+      "implementation-summary.md": "0b010e25f66b368d35389238ed34b99d577138522df99137ae168418ff050797"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -69,7 +69,7 @@ contextType: "implementation"
 ## Completion Criteria
 
 - [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
+- [x] No `[B]` blocked tasks remaining Proof: no [B] task line stands in tasks.md, only the notation row at line 24.
 - [ ] Manual verification passed
 <!-- /ANCHOR:completion -->
 
@@ -160,7 +160,7 @@ contextType: "implementation"
 | P1 Items | 4 | 4/4 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-26, lane run r6 on the uncommitted tree and run r7 on the committed tree, and repair round lane run repairfinal2 on commit 39471b96a, which built and drew 18 pictures at issues 0 and ran no suites under Code First. T014 and T015 stay open for the operator and the independent reviewer.
+**Verification Date**: 2026-12-28, paperwork pass against joined-36. T014, T015 and manual verification stay open
 <!-- /ANCHOR:summary -->
 
 ---

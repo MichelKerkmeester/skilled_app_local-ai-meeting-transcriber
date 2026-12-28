@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/025-models-compare"
-    last_updated_at: "2026-12-26T19:30:00Z"
+    last_updated_at: "2026-12-28T07:00:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Built the comparison page, run, alignment and clip"
-    next_safe_action: "Main session runs the suites on the joined version and names the reviewer"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Operator try and drawing review stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "layout-025"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 79
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 025-models-compare |
-| **Completed** | In progress. Built and drawn in code. Tests did not run in this phase |
+| **Completed** | Built and joined. The operator try, the drawing review and the budget box stay open |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -105,6 +105,14 @@ The tests feed made up texts through handed in transcribers and a made up clock.
 | Document checkers | `python3 scripts/checks/convention_check.py app` printed violations=0. `python3 -I scripts/checks/check_playbook_scenarios.py --playbook app/manual-testing-playbook --catalog app/feature-catalog` printed violations=0. The catalog anchor checker counts 74 violations of line drift outside this page, none in it |
 | Packet strict validation | `validate.sh <packet> --strict` printed RESULT: PASSED |
 | Operator tries in the running app | Open. The operator answer and the tries stand open |
+
+Paperwork pass on 2026-12-28 against the current tree and the joined runs joined-36 (10,046 tests at 24a7e1c93) and joined-34 (at d994873de).
+
+- ModelsCompareTests passed in joined-36 (tests-80.log rc=0), app/native/tests/transcriber-tests/models-compare-tests.swift:16.
+- Budget boxes stay open. PerformanceBudgetTests stands in neither joined run.
+- Boxes that need a person stay open. They name the operator try, the drawing review, a keyboard try, a VoiceOver pass or a real device, as the row says.
+- Strict validation ran in this pass with the strict validate script. Its result stands in the phase commit.
+
 <!-- /ANCHOR:verification -->
 
 ---

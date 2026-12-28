@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/038-calendar-full-height"
-    last_updated_at: "2026-12-27T16:00:00Z"
+    last_updated_at: "2026-12-28T07:00:00Z"
     last_updated_by: "layout-cal"
-    recent_action: "Built the phase and drew its pictures"
-    next_safe_action: "Join, run the full tests once, and let the operator try the page"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Operator try and drawing review stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "layout-cal"
       parent_session_id: null
-    completion_pct: 70
+    completion_pct: 93
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 038-calendar-full-height |
-| **Completed** | Not completed. The build and the pictures stand. The joined test run and the operator tries stand open |
+| **Completed** | Built and joined. The operator try and the drawing review stay open |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -95,6 +95,14 @@ The lane runs build and draw only, by the code first rule. The tests of this pha
 | Pictures | Drawn from invented fixtures and looked at beside the drawings. Round pictures stand under `live/cal` |
 | Convention checker | `violations=0` on the lane checker run of this phase |
 | Strict validation of this packet | `RESULT: PASSED` with one warning, the measured behaviour citation since repaired |
+
+Paperwork pass on 2026-12-28 against the current tree and the joined runs joined-36 (10,046 tests at 24a7e1c93) and joined-34 (at d994873de).
+
+- CalendarPageModelTests passed in joined-36 (tests-48.log rc=0), app/native/tests/transcriber-tests/calendar-page-model-tests.swift:13.
+- Budget boxes stay open. PerformanceBudgetTests stands in neither joined run.
+- Boxes that need a person stay open. They name the operator try, the drawing review, a keyboard try, a VoiceOver pass or a real device, as the row says.
+- Strict validation ran in this pass with the strict validate script. Its result stands in the phase commit.
+
 <!-- /ANCHOR:verification -->
 
 ---

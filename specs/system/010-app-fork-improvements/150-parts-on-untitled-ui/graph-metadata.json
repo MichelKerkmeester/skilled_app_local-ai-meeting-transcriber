@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/150-parts-on-untitled-ui",
+  "spec_folder": "system/010-app-fork-improvements/150-parts-on-untitled-ui",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "parts on untitled ui",
+      "shared parts rebuild",
+      "parts on untitled ui plan",
+      "parts on untitled ui tasks",
+      "parts on untitled ui acceptance criteria",
+      "shared parts closure gate",
+      "parts on untitled ui operator decisions",
+      "parts on untitled ui decision record",
+      "parts on untitled ui implementation summary"
+    ],
+    "key_topics": [
+      "parts",
+      "untitled",
+      "shared",
+      "rebuild",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "closure",
+      "gate",
+      "operator",
+      "decisions"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "app/design-system/DESIGN.md",
+      "app/native/sources/native-app/design-system/atoms/button-style.swift",
+      "app/native/sources/native-app/design-system/molecules/segmented-control.swift",
+      "app/native/sources/native-app/design-system/organisms/action-panel.swift"
+    ],
+    "entities": [],
+    "causal_summary": "Our shared parts carry mixed shapes, corners, heights, inks and seven controls that do the same job",
+    "created_at": "2026-12-28T12:25:01Z",
+    "last_save_at": "2026-12-28T16:29:46.011Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:a18b90e844cb541ddda013554ad0a135c696b78bd84e12db79245c7ad555aa7f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "bae083fe443e10112a86a6b9099c1ebe81ac41ddd95078ad0e751374944e30f1",
+      "plan.md": "65ed8aabbad17de390f439a20dcf21bd5039e8551cbd60b47a992bb359d4d29e",
+      "tasks.md": "1d14281213995308117deb38d9f8e67c3dcf08d071c658c52ad2918b1925b5ea",
+      "decision-record.md": "a33b5cc9794f08d8fd995dac216af92f30f8540b317d4ba196adf34ba8724ac3",
+      "implementation-summary.md": "d3bd4dcea913a0bb6bee3724df0698a8f0aa1573a98937ff5877b1a5baac0195"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

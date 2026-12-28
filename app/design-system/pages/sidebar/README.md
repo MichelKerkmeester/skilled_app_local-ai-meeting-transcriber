@@ -52,8 +52,16 @@ The sidebar lists the app screens and meeting folders and changes the screen whe
 | Update waiting | An `Update` or `Ready` capsule on the Settings row |
 | Selected row | The selected fill and primary ink |
 | Folded parent | A quiet plate and chevron naming the open folder inside |
+| Closed folders | Every folder that holds folders starts closed and the opened ones are remembered between starts |
 
 ## Rules
+
+### Folder tree
+
+- Folders in the Meetings tree start closed, also a new folder and one that gains its first subfolder later.
+- The folders a person opened are remembered between starts under `dashboard.sidebar.openFolders.v1`.
+- New subfolder and a move into a folder open that folder. A meeting held over a closed folder opens it and closes it again.
+- A folder opened from another page does not open the tree and the closed parent shows the selected folder's name.
 
 ### Breakpoint and overlay
 

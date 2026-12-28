@@ -51,7 +51,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the Insights row sits in Capture with its chart glyph, label and numbered shortcut, and the stat strip figure opens the same page. The header bar reads **All stats stay on this Mac.** with **Ask** and **Actions** on the right. The **Overview** page bar carries the date range, the period picker, **Copy summary**, **Cards** and the filled **Save image**. **Refresh** and **Copy image** stand in Actions.
+- Step 2: the Insights row sits in Capture with its chart glyph, label and numbered shortcut, and the stat strip figure opens the same page. The header bar reads **All stats stay on this Mac.** with **Ask** and **Actions** on the right. The **Overview** page bar carries the date range, the period picker, **Copy summary**, **Cards** and the primary **Save image**. **Refresh** and **Copy image** stand in Actions.
 - Step 3: the period picker offers **7 days**, **30 days**, **90 days**, **12 months** and **All time** with **30 days** selected.
 - Step 3: the story headline says how recorded meeting time changed against the period before, its line names the recorded time in this period and the earlier period with its dates, and the weekly chart carries both. **Fold** leaves the two lines only and reads **Unfold**, and the choice stays after a relaunch.
 - Step 4: **Overview** shows the date range in numbers and four totals without icons: **Words dictated** with its dictation count, **Meeting words** with **Transcribed**, **Meetings** with the recorded duration and **Dictation pace** with words per minute, each with a weekly line in green or blue.

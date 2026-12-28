@@ -275,6 +275,90 @@ enum MeetingsStateShots {
                 seedDrawingMeetings(fixture)
                 chooseDrawingMeeting(fixture, "Zorvane quarterly planning")
             },
+            own("meetings-week-hide-on", "Meetings with empty days hidden: Monday to Friday stand and share the width", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                fixture.weekRender = MeetingsWeekRenderState(hideEmptyDays: true)
+            },
+            own("meetings-week-three-days", "Meetings with empty days hidden in the next week: Monday, Tuesday and Wednesday stand", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                fixture.weekRender = MeetingsWeekRenderState(
+                    weekStart: Calendar.current.date(
+                        from: DateComponents(year: 2026, month: 12, day: 14)),
+                    hideEmptyDays: true)
+            },
+            own("meetings-week-one-day", "Meetings with one busy day hidden to it: the block stands as a capped card", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                let start = Calendar.current.date(
+                    from: DateComponents(year: 2026, month: 12, day: 16, hour: 10)) ?? now
+                fixture.appState.upcomingCalendarEvents = [
+                    UnifiedCalendarEvent(
+                        id: "only-sync", title: "Only sync", startDate: start,
+                        endDate: start.addingTimeInterval(1_800), isAllDay: false,
+                        source: .eventKit,
+                        meetingURL: URL(string: "https://meet.example.com/abc-defg-hij"))
+                ]
+                fixture.weekRender = MeetingsWeekRenderState(
+                    weekStart: Calendar.current.date(
+                        from: DateComponents(year: 2026, month: 12, day: 14)),
+                    hideEmptyDays: true)
+            },
+            own("meetings-week-none-hide-on", "Meetings with empty days hidden in an empty week: all seven days stand", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                fixture.weekRender = MeetingsWeekRenderState(
+                    weekStart: Calendar.current.date(
+                        from: DateComponents(year: 2026, month: 12, day: 21)),
+                    hideEmptyDays: true)
+            },
+            own("meetings-week-hide-on-150", "Meetings at 150 percent with empty days hidden", size: NSSize(width: 1440, height: 900), zoom: .percent150) { fixture in
+                seedDrawingMeetings(fixture)
+                fixture.weekRender = MeetingsWeekRenderState(hideEmptyDays: true)
+            },
+            own("meetings-week-hide-on-small", "Meetings in the smallest wide window with empty days hidden", size: NSSize(width: 957, height: 790)) { fixture in
+                seedDrawingMeetings(fixture)
+                fixture.weekRender = MeetingsWeekRenderState(hideEmptyDays: true)
+            },
+            own("meetings-week-hide-on-panel", "Meetings with empty days hidden and a meeting panel open", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                fixture.weekRender = MeetingsWeekRenderState(hideEmptyDays: true)
+                chooseDrawingMeeting(fixture, "Zorvane quarterly planning")
+            },
+            own("meetings-week-folded-new", "Meetings with the week folded: the header title left, Calendar and Timeline right", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                fixture.controller.updateConfig { $0.meetingsTodayFolded = true }
+            },
+            own("meetings-week-long-title-hover", "Meetings: a long coming title under the pointer with Join over its end", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                let start = Calendar.current.date(
+                    from: DateComponents(year: 2026, month: 12, day: 11, hour: 16, minute: 30)) ?? now
+                fixture.appState.upcomingCalendarEvents.append(UnifiedCalendarEvent(
+                    id: "long-title", title: "Regional partner launch alignment discussion",
+                    startDate: start, endDate: start.addingTimeInterval(1_800),
+                    isAllDay: false, source: .eventKit,
+                    meetingURL: URL(string: "https://meet.example.com/abc-defg-hij")))
+                fixture.weekRender = MeetingsWeekRenderState(hoveredCard: .event("long-title"))
+            },
+            own("meetings-privacy-list", "Meetings with Privacy on: its note stands inside the list over the top folder", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                fixture.appState.privateMode = true
+            },
+            own("meetings-privacy-scrolled", "Meetings with Privacy on, the list scrolled: the note has scrolled away with the rows") { fixture in
+                seedDrawingMeetings(fixture)
+                fixture.appState.privateMode = true
+            }.opening { _, window in scrollListDown(in: window) },
+            own("meetings-panel-recording", "Meetings: a chosen meeting with a saved recording, its fact line says Recording saved", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                let start = Calendar.current.date(
+                    from: DateComponents(year: 2026, month: 12, day: 9, hour: 10)) ?? now
+                _ = try? fixture.store.insertMeeting(
+                    title: "Recorded planning", calendarEventID: nil, startTime: start,
+                    endTime: start.addingTimeInterval(1_800), rawTranscript: "",
+                    formattedNotes: "## Summary\nThe recorded plan stands.\n\n## Action items\n- [ ] Send the plan",
+                    micAudioPath: nil, systemAudioPath: nil,
+                    savedRecordingPath: "synthetic-recording.m4a",
+                    folderID: fixture.appState.folders.first { $0.name == "Client projects" }?.id)
+                fixture.controller.syncAppState()
+                chooseDrawingMeeting(fixture, "Recorded planning")
+            },
         ]
     }
 
@@ -724,6 +808,22 @@ enum MeetingsStateShots {
             return
         }
         NSApp.sendEvent(event)
+    }
+
+    /// Scrolls the widest long list in the window down by some rows.
+    private static func scrollListDown(in window: NSWindow) {
+        func scrolls(_ view: NSView) -> [NSScrollView] {
+            ((view as? NSScrollView).map { [$0] } ?? []) + view.subviews.flatMap(scrolls)
+        }
+        guard let content = window.contentView,
+              let list = scrolls(content)
+                .filter({ ($0.documentView?.frame.height ?? 0) > $0.contentView.bounds.height + 200 })
+                .max(by: { $0.frame.width < $1.frame.width }) else {
+            Issue.record("the window has no long list to scroll")
+            return
+        }
+        list.contentView.scroll(to: NSPoint(x: 0, y: 360))
+        list.reflectScrolledClipView(list.contentView)
     }
 
     /// Opens the Filter menu and picks Last week from its Date range page, once each panel is up.

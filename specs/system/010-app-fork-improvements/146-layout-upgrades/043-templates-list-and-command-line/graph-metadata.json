@@ -17,6 +17,8 @@
       "templates list and command line tasks",
       "templates list and command line acceptance criteria",
       "templates list and command line goal",
+      "templates list and command line operator decisions",
+      "templates list and command line decision record",
       "templates list and command line implementation summary"
     ],
     "key_topics": [
@@ -30,8 +32,8 @@
       "acceptance",
       "criteria",
       "goal",
-      "implementation",
-      "summary"
+      "operator",
+      "decisions"
     ],
     "importance_tier": "normal",
     "status": "in_progress",
@@ -41,6 +43,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       "sk-cli--skilled-transcriber/references/templates-and-vocabulary.md",
       "app/native/sources/native-app/meeting-templates-view.swift",
@@ -59,7 +62,7 @@
     "entities": [],
     "causal_summary": "The page hides its list behind the caret beside the name, so the templates stand out of sight",
     "created_at": "2026-12-26T06:52:04Z",
-    "last_save_at": "2026-12-27T18:05:05.205Z",
+    "last_save_at": "2026-12-28T09:16:13.114Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -68,15 +71,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:bfc04b72fd18493c22e620c57050d46e1c8dd502aa7227585ad88b6b012bec25",
+    "source_fingerprint": "sha256:e460acc2d5cac97c21265a196eb522bd7f1008a9d7cb25b3296debeaef48fe58",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "22a575877d7c50731568b2df1472a6e67ce23e1169b31f925202ebd6be22eb03",
       "plan.md": "aaabf1b8cec508b5770295a4453ecfaeaf283d3f1fe5abdf9b628aa1e0675453",
-      "tasks.md": "c776893dbbfacd32d9c031c42612f8f251c25a13346ce9587bd092979adb55e5",
-      "implementation-summary.md": "54ba2b7bf99a26fc60c75b200c5555b1ce10b8092327dbf85007b70205a9e763"
+      "tasks.md": "0b09ba71d3d0d4f0f8cbf4170a11320863c6b26007b6308ec1edf2b9fc497b0b",
+      "decision-record.md": "a8b0e03b68018e71b44baa22486c23298257b4b08eb540078e3491725eeb9377",
+      "implementation-summary.md": "94aa00eea6efdc215511a080aae7a4f1bd2b48ac4476dfc531cf8779c883ea16"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -7,6 +7,7 @@ import Foundation
 import SwiftUI
 import Testing
 @testable import TranscriberApp
+import TranscriberCore
 
 @Suite("Responsive sidebar")
 struct ResponsiveSidebarTests {
@@ -31,7 +32,7 @@ struct ResponsiveSidebarTests {
 
     @Test("the model follows the window width across the breakpoint")
     func modelFollowsWindowWidth() {
-        let presentation = DashboardSidebarPresentation()
+        let presentation = makeSidebarPresentation()
         presentation.update(width: 860, factor: 1)
         #expect(presentation.mode == .regular)
         #expect(presentation.style == .inline)
@@ -49,7 +50,7 @@ struct ResponsiveSidebarTests {
             for isWideCollapsed in [false, true] {
                 for isOverlayOpen in [false, true] {
                     for isCompact in [false, true] {
-                        let presentation = DashboardSidebarPresentation(
+                        let presentation = makeSidebarPresentation(
                             mode: mode,
                             isWideCollapsed: isWideCollapsed,
                             isOverlayOpen: isOverlayOpen
@@ -62,13 +63,13 @@ struct ResponsiveSidebarTests {
                 }
             }
         }
-        let presentation = DashboardSidebarPresentation()
+        let presentation = makeSidebarPresentation()
         #expect(presentation.drawnStyle(isCompact: nil) == presentation.style)
     }
 
     @Test("the compact sidebar starts as the rail whatever the wide choice is")
     func compactStartsWithRail() {
-        let expanded = DashboardSidebarPresentation()
+        let expanded = makeSidebarPresentation()
         expanded.update(isCompact: true)
         #expect(expanded.mode == .compact)
         #expect(expanded.style == .rail)
@@ -77,7 +78,7 @@ struct ResponsiveSidebarTests {
         #expect(!expanded.isOverlayOpen)
         #expect(!expanded.isWideCollapsed)
 
-        let collapsed = DashboardSidebarPresentation()
+        let collapsed = makeSidebarPresentation()
         collapsed.toggle()
         #expect(collapsed.isWideCollapsed)
         #expect(collapsed.style == .rail)
@@ -91,7 +92,7 @@ struct ResponsiveSidebarTests {
 
     @Test("opening the overlay shows the full sidebar above the detail")
     func overlayOpens() {
-        let presentation = DashboardSidebarPresentation()
+        let presentation = makeSidebarPresentation()
         presentation.update(isCompact: true)
         presentation.openOverlay()
         #expect(presentation.isOverlayOpen)
@@ -100,7 +101,7 @@ struct ResponsiveSidebarTests {
         #expect(!presentation.isCollapsed)
 
         // The rail button runs the same toggle as the wide toggle and opens the overlay here.
-        let toggled = DashboardSidebarPresentation()
+        let toggled = makeSidebarPresentation()
         toggled.update(isCompact: true)
         toggled.toggle()
         #expect(toggled.isOverlayOpen)
@@ -110,7 +111,7 @@ struct ResponsiveSidebarTests {
 
     @Test("opening the overlay is ignored in regular mode")
     func overlayNeedsCompactMode() {
-        let presentation = DashboardSidebarPresentation()
+        let presentation = makeSidebarPresentation()
         presentation.openOverlay()
         #expect(!presentation.isOverlayOpen)
         #expect(presentation.style == .inline)
@@ -122,7 +123,7 @@ struct ResponsiveSidebarTests {
 
     @Test("an outside interaction closes the overlay")
     func outsideInteractionClosesOverlay() {
-        let presentation = DashboardSidebarPresentation()
+        let presentation = makeSidebarPresentation()
         presentation.update(isCompact: true)
         presentation.openOverlay()
         presentation.outsideInteraction()
@@ -133,7 +134,7 @@ struct ResponsiveSidebarTests {
 
     @Test("the collapse button closes the overlay")
     func collapseButtonClosesOverlay() {
-        let presentation = DashboardSidebarPresentation()
+        let presentation = makeSidebarPresentation()
         presentation.update(isCompact: true)
         presentation.toggle()
         #expect(presentation.isOverlayOpen)
@@ -145,7 +146,7 @@ struct ResponsiveSidebarTests {
 
     @Test("Escape closes the overlay")
     func escapeClosesOverlay() {
-        let presentation = DashboardSidebarPresentation()
+        let presentation = makeSidebarPresentation()
         presentation.update(isCompact: true)
         presentation.openOverlay()
         presentation.escapePressed()
@@ -156,7 +157,7 @@ struct ResponsiveSidebarTests {
 
     @Test("choosing a destination closes the overlay")
     func destinationChoiceClosesOverlay() {
-        let presentation = DashboardSidebarPresentation()
+        let presentation = makeSidebarPresentation()
         presentation.update(isCompact: true)
         presentation.openOverlay()
         presentation.destinationChosen()
@@ -167,7 +168,7 @@ struct ResponsiveSidebarTests {
 
     @Test("only an overlay closed without a choice gives the keyboard back to the toggle")
     func focusReturnsUnlessADestinationWasChosen() {
-        let presentation = DashboardSidebarPresentation()
+        let presentation = makeSidebarPresentation()
         presentation.update(isCompact: true)
         for close in [presentation.closeOverlay, presentation.escapePressed, presentation.outsideInteraction, presentation.toggle] {
             presentation.openOverlay()
@@ -231,7 +232,7 @@ struct ResponsiveSidebarTests {
                     .onChange(of: suspended) { _, suspended in log.pageSuspended = suspended }
             }
         }
-        let presentation = DashboardSidebarPresentation()
+        let presentation = makeSidebarPresentation()
         presentation.update(isCompact: true)
         let log = Log()
         let window = OffscreenFocusWindow(NSHostingView(rootView:
@@ -333,8 +334,9 @@ struct ResponsiveSidebarTests {
     /// when folds live in the column, which is drawn anew with each change of form.
     @Test("the model asks for the keyboard before it opens and keeps the folds through every form")
     func openingHookAndFolds() {
-        let presentation = DashboardSidebarPresentation()
-        presentation.foldedFolderIDs = [7]
+        let folders = [MeetingFolder(id: 7, name: "Invented folder", parentID: nil, createdAt: "")]
+        let presentation = makeSidebarPresentation()
+        presentation.setOpenFolderIDs([7], in: folders)
         presentation.showsMeetingFolders = false
         var openAtHook: [Bool] = []
         presentation.overlayWillOpen = { openAtHook.append(presentation.isOverlayOpen) }
@@ -346,8 +348,101 @@ struct ResponsiveSidebarTests {
         presentation.escapePressed()
         presentation.update(isCompact: false)
         #expect(openAtHook == [false])
-        #expect(presentation.foldedFolderIDs == [7])
+        #expect(presentation.openFolderIDs == [7])
         #expect(!presentation.showsMeetingFolders)
+    }
+
+    @Test("folders start closed with nested folders at two depths")
+    @MainActor
+    func foldersStartClosed() {
+        let folders = [
+            MeetingFolder(id: 1, name: "Daily", parentID: nil, createdAt: ""),
+            MeetingFolder(id: 2, name: "Morning", parentID: 1, createdAt: ""),
+            MeetingFolder(id: 3, name: "Standup", parentID: 2, createdAt: ""),
+            MeetingFolder(id: 4, name: "Product", parentID: nil, createdAt: ""),
+            MeetingFolder(id: 5, name: "Design", parentID: 4, createdAt: ""),
+        ]
+        let tree = FolderTreeMemo().tree(folders: folders, opened: [])
+        #expect(tree.collapsedFolderIDs == [1, 2, 4])
+        #expect(tree.visibleFolders.map(\.id) == [1, 4])
+    }
+
+    @Test("opening one folder is remembered in the store and the others stay closed")
+    @MainActor
+    func openedFolderIsRemembered() {
+        let store = makeSidebarStore()
+        let folders = [
+            MeetingFolder(id: 1, name: "Daily", parentID: nil, createdAt: ""),
+            MeetingFolder(id: 2, name: "Morning", parentID: 1, createdAt: ""),
+            MeetingFolder(id: 3, name: "Product", parentID: nil, createdAt: ""),
+            MeetingFolder(id: 4, name: "Design", parentID: 3, createdAt: ""),
+        ]
+        let first = DashboardSidebarPresentation(store: store)
+        #expect(first.openFolderIDs.isEmpty)
+        first.openFolder(1, in: folders)
+        #expect(first.openFolderIDs == [1])
+        #expect(SidebarOpenFolders.preferenceKey != SidebarOrder.preferenceKey)
+        let second = DashboardSidebarPresentation(store: store)
+        #expect(second.openFolderIDs == [1])
+        let tree = FolderTreeMemo().tree(folders: folders, opened: second.openFolderIDs)
+        #expect(tree.collapsedFolderIDs == [3])
+        #expect(tree.visibleFolders.map(\.id) == [1, 2, 3])
+    }
+
+    @Test("a new parent and a folder that gains its first subfolder start closed")
+    @MainActor
+    func newParentStartsClosed() {
+        let store = makeSidebarStore()
+        let presentation = DashboardSidebarPresentation(store: store)
+        let folders = [
+            MeetingFolder(id: 1, name: "Daily", parentID: nil, createdAt: ""),
+            MeetingFolder(id: 2, name: "Product", parentID: nil, createdAt: ""),
+        ]
+        presentation.openFolder(1, in: folders)
+        let before = FolderTreeMemo().tree(folders: folders, opened: presentation.openFolderIDs)
+        #expect(before.collapsedFolderIDs.isEmpty)
+        let later = folders + [
+            MeetingFolder(id: 3, name: "Design", parentID: 2, createdAt: ""),
+            MeetingFolder(id: 4, name: "New parent", parentID: nil, createdAt: ""),
+            MeetingFolder(id: 5, name: "Child", parentID: 4, createdAt: ""),
+        ]
+        let after = FolderTreeMemo().tree(folders: later, opened: presentation.openFolderIDs)
+        #expect(after.collapsedFolderIDs == [2, 4])
+        #expect(after.visibleFolders.map(\.id) == [1, 2, 4])
+    }
+
+    @Test("a removed folder leaves the store at the next write")
+    func removedFolderLeavesStoreAtNextWrite() {
+        let store = makeSidebarStore()
+        var folders = [
+            MeetingFolder(id: 1, name: "Daily", parentID: nil, createdAt: ""),
+            MeetingFolder(id: 2, name: "Morning", parentID: 1, createdAt: ""),
+            MeetingFolder(id: 3, name: "Product", parentID: nil, createdAt: ""),
+        ]
+        let presentation = DashboardSidebarPresentation(store: store)
+        presentation.openFolder(1, in: folders)
+        presentation.openFolder(2, in: folders)
+        #expect(SidebarOpenFolders.ids(from: store.string(forKey: SidebarOpenFolders.preferenceKey) ?? "")
+            == [1, 2])
+        folders.removeAll { $0.id == 2 }
+        presentation.reconcileOpenFolders(with: folders)
+        #expect(presentation.openFolderIDs == [1])
+        #expect(SidebarOpenFolders.ids(from: store.string(forKey: SidebarOpenFolders.preferenceKey) ?? "")
+            == [1, 2])
+        presentation.openFolder(3, in: folders)
+        #expect(presentation.openFolderIDs == [1, 3])
+        #expect(SidebarOpenFolders.ids(from: store.string(forKey: SidebarOpenFolders.preferenceKey) ?? "")
+            == [1, 3])
+    }
+
+    @Test("an empty folder list at start keeps the stored opened folders")
+    func emptyListAtStartKeepsStore() {
+        let store = makeSidebarStore()
+        store.set("1,2", forKey: SidebarOpenFolders.preferenceKey)
+        let presentation = DashboardSidebarPresentation(store: store)
+        presentation.reconcileOpenFolders(with: [])
+        #expect(presentation.openFolderIDs == [1, 2])
+        #expect(store.string(forKey: SidebarOpenFolders.preferenceKey) == "1,2")
     }
 
     @Test("closing the overlay leaves the text field of the page alone")
@@ -357,7 +452,7 @@ struct ResponsiveSidebarTests {
             @State private var text = "Weekly planning"
             var body: some View { TextField("Meeting Title", text: $text) }
         }
-        let presentation = DashboardSidebarPresentation()
+        let presentation = makeSidebarPresentation()
         presentation.update(isCompact: true)
         let window = OffscreenFocusWindow(NSHostingView(rootView:
             DashboardContentLayout(presentation: presentation, usesCompactQuickNotes: false) { style, focus in
@@ -382,7 +477,7 @@ struct ResponsiveSidebarTests {
 
     @Test("the window growing past the breakpoint closes the overlay")
     func leavingCompactClosesOverlay() {
-        let presentation = DashboardSidebarPresentation()
+        let presentation = makeSidebarPresentation()
         presentation.update(isCompact: true)
         presentation.openOverlay()
         presentation.update(isCompact: false)
@@ -394,7 +489,7 @@ struct ResponsiveSidebarTests {
 
     @Test("the wide collapse choice survives a compact round trip")
     func wideModeMemoryAcrossCompactRoundTrip() {
-        let collapsed = DashboardSidebarPresentation()
+        let collapsed = makeSidebarPresentation()
         collapsed.toggle()
         #expect(collapsed.isWideCollapsed)
         collapsed.update(isCompact: true)
@@ -408,7 +503,7 @@ struct ResponsiveSidebarTests {
         #expect(collapsed.isWideCollapsed)
         #expect(!collapsed.isOverlayOpen)
 
-        let expanded = DashboardSidebarPresentation()
+        let expanded = makeSidebarPresentation()
         expanded.update(isCompact: true)
         expanded.openOverlay()
         expanded.destinationChosen()
@@ -420,7 +515,7 @@ struct ResponsiveSidebarTests {
 
     @Test("opening the overlay never changes the remembered wide choice")
     func overlayNeverChangesWideChoice() {
-        let collapsed = DashboardSidebarPresentation()
+        let collapsed = makeSidebarPresentation()
         collapsed.toggle()
         collapsed.update(isCompact: true)
         collapsed.openOverlay()
@@ -529,7 +624,7 @@ struct SidebarToggleShortcutTests {
 
     @Test("the shortcut toggles the wide sidebar between expanded and the rail")
     func toggleInRegularMode() {
-        let presentation = DashboardSidebarPresentation()
+        let presentation = makeSidebarPresentation()
         #expect(presentation.isShown)
         DashboardSidebarCommand.perform(presentation)
         #expect(presentation.style == .rail)
@@ -542,7 +637,7 @@ struct SidebarToggleShortcutTests {
 
     @Test("the shortcut opens and closes the compact overlay and leaves the wide choice alone")
     func toggleInCompactMode() {
-        let presentation = DashboardSidebarPresentation()
+        let presentation = makeSidebarPresentation()
         presentation.update(isCompact: true)
         #expect(!presentation.isShown)
         DashboardSidebarCommand.perform(presentation)
@@ -555,7 +650,7 @@ struct SidebarToggleShortcutTests {
 
     @Test("a sidebar the layout hides cannot be toggled and closes its overlay")
     func hiddenSidebarIgnoresTheToggle() {
-        let presentation = DashboardSidebarPresentation()
+        let presentation = makeSidebarPresentation()
         presentation.update(isCompact: true)
         presentation.toggle()
         #expect(presentation.isOverlayOpen)
@@ -575,7 +670,7 @@ struct SidebarToggleShortcutTests {
     @Test("the panel row shows the key cap, leaves the key to the menu and toggles")
     func panelRow() throws {
         #expect(DashboardSidebarCommand.panelSections(nil).isEmpty)
-        let presentation = DashboardSidebarPresentation()
+        let presentation = makeSidebarPresentation()
         let action = try #require(DashboardSidebarCommand.panelAction(presentation))
         #expect(action.id == DashboardSidebarCommand.panelActionID)
         #expect(action.title == "Hide sidebar")

@@ -49,7 +49,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the player at the foot of the transcript shows **Back 15 seconds**, a filled light gray play button with a dark icon and **Forward 15 seconds** as one group, a waveform in gray, the current time in white and the full length in gray. On the notes the Recording block of the details pane holds the same player.
+- Step 1: the player at the foot of the transcript shows **Back 15 seconds**, a dark play button with a light icon and the strong edge, and **Forward 15 seconds** as one group, a waveform in gray, the current time in white and the full length in gray. On the notes the Recording block of the details pane holds the same player.
 - Step 2: the button shows a pause icon, the waveform fills light gray, brighter than the rest, from the left and the readout counts up.
 - Step 3: the readout stops changing and the button shows a play icon again.
 - Step 4: while hovering, a thin line follows the pointer, the bars up to it brighten and a small tag shows the time there; after the drag the readout jumps to a later time and the bright part of the waveform ends where you dragged.

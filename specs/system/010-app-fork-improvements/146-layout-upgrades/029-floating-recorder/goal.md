@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] The line shows dot, time, sound bars, Pause and Stop, and one press pauses or stops, and `FloatingRecorderTests` reports 0 issues
-- [ ] Under the pointer the card adds Open, Mark and Note, with Pause and Stop at the same place on screen, in `FloatingRecorderTests` with 0 issues
-- [ ] Mark and Note write to My notes once and lose no text typed elsewhere, and `MeetingMarkMomentTests` reports 0 issues
-- [ ] Every function of the recorder of today works, and `NotchIndicatorTests` reports 0 issues
+- [x] The line shows dot, time, sound bars, Pause and Stop, and one press pauses or stops, and `FloatingRecorderTests` reports 0 issues Proof: FloatingRecorderTests passed in joined-36 (tests-68.log rc=0), app/native/tests/transcriber-tests/floating-recorder-tests.swift:14.
+- [x] Under the pointer the card adds Open, Mark and Note, with Pause and Stop at the same place on screen, in `FloatingRecorderTests` with 0 issues Proof: FloatingRecorderTests passed in joined-36 (tests-68.log rc=0), app/native/tests/transcriber-tests/floating-recorder-tests.swift:14.
+- [x] Mark and Note write to My notes once and lose no text typed elsewhere, and `MeetingMarkMomentTests` reports 0 issues Proof: MeetingMarkMomentTests passed in joined-36 (tests-88.log rc=0), app/native/tests/transcriber-tests/meeting-mark-moment-tests.swift:10.
+- [x] Every function of the recorder of today works, and `NotchIndicatorTests` reports 0 issues Proof: NotchIndicatorTests passed in joined-36 (tests-97.log rc=0), app/native/tests/transcriber-tests/notch-indicator-tests.swift:12.
 - [ ] `DesignSystemManifestTests`, `DesignSystemCatalogTests` and `PerformanceBudgetTests` report 0 issues, and `sk-code--skilled-transcriber/` names each new shared part or the phase record says why none changed
 - [ ] `python3 scripts/drawing-check.py check 029` from the packet folder prints `RESULT: PASSED`, with a reviewer who did not build the page and the operator's answer
 - [ ] `bash scripts/verify.sh 029` from the packet folder prints `RESULT: PASSED`

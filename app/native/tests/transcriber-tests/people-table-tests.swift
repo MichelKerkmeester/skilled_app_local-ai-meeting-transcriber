@@ -889,7 +889,7 @@ private struct DrawingTableProbe: View {
                               activeKey: .lastMet, ascending: false) { _ in }
                 .padding(.horizontal, TranscriberTheme.spacing12)
                 .padding(.top, TranscriberTheme.spacing4)
-                .transcriberPinnedPageColumn(maxWidth: TranscriberPageGrid.wideColumn, gutter: 0)
+                .transcriberPinnedPageColumn(maxWidth: .infinity, gutter: 0)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     TranscriberTableGroupHeader(title: "Needs a name", count: 1, style: .plain)
@@ -901,7 +901,6 @@ private struct DrawingTableProbe: View {
                                    onPlay: {}, onSubmit: {}, onTab: { _, _ in false })
                 }
                 .padding(.horizontal, TranscriberTheme.spacing12)
-                .transcriberPageColumn()
             }
             .contentMargins(.horizontal, 0, for: .scrollContent)
         }

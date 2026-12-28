@@ -136,155 +136,10 @@
       "app/xcode/project.yml",
       "app/CONTRIBUTING.md"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "sample-library.swift",
-        "kind": "file",
-        "path": "app/native/sources/native-app/sample-library.swift",
-        "source": "derived"
-      },
-      {
-        "name": "screenshot-reference-render-tests.swift",
-        "kind": "file",
-        "path": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "gate.sh",
-        "kind": "script",
-        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
-        "source": "derived"
-      },
-      {
-        "name": "v0.1.1.0.md",
-        "kind": "doc",
-        "path": "app/changelog/v0.1.1.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "Package.swift",
-        "kind": "file",
-        "path": "app/native/Package.swift",
-        "source": "derived"
-      },
-      {
-        "name": "project.yml",
-        "kind": "config",
-        "path": "app/xcode/project.yml",
-        "source": "derived"
-      },
-      {
-        "name": "CONTRIBUTING.md",
-        "kind": "doc",
-        "path": "app/CONTRIBUTING.md",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Application Support",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Swift Testing",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Move",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "The Onlook",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "The app target has no `#Preview` blocks, so Xcode's canvas has nothing to draw",
     "created_at": "2026-12-17T12:00:00.000Z",
-    "last_save_at": "2026-12-21T23:51:12.843Z",
+    "last_save_at": "2026-12-28T13:05:45.663Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -295,13 +150,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:1d6f7864e18cb702dc14feaf3e362735dd7b5d767746dc9cd1af96902847a24e",
+    "source_fingerprint": "sha256:e0d56af2c360f12ba573fa06d56eb0b6a654ae32611e14338d1c447e0a0d1cca",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9f9cc4ba6eed423d864f137ac4fc4c3890a8a9e012beb6af6ab8012fa91f50bd",
+      "spec.md": "5e4b11c45149293fa27e3cb11a58e68b56d7ecede21a5d3e786a911e94403b16",
       "plan.md": "3db500f09f61643fa4d96cac478109ed7b37b04aed7287f393615a38f29137e7",
-      "tasks.md": "37229c9026e60ef3b90bf93e6b85ca65305ddf00f132ab40c112ddb5b5b2bc9c",
-      "implementation-summary.md": "62a48d3f137cfe09d62255fd8a2aeedf8585d520c1c0d7f2a2504488d22681e7"
+      "tasks.md": "a451a59063536ca03bd719650e52f07ab4f3569422b469a7d6bafc36c51a7126",
+      "implementation-summary.md": "8436f146b9cf9c505f59c6f620a3dcbab6757d7c3b0ebfcdf26e67a3f86ac926"
     },
     "last_active_child_id": null,
     "last_active_at": null

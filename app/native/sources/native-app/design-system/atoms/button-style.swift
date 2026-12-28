@@ -14,7 +14,8 @@ import SwiftUI
 /// unchanged.
 struct TranscriberButtonStyle: ButtonStyle {
     enum Kind {
-        /// Accent fill with `onAccent` content.
+        /// The selected surface fill with `textPrimary` content and the strong edge, so the main
+        /// action stands apart from a secondary one on a dark face.
         case primary
         /// `recordingFill` with dark ink, for labelled stop/record actions: the one control that
         /// carries a hue, because it is the live state. Success is a status, never a button fill.
@@ -41,7 +42,7 @@ struct TranscriberButtonStyle: ButtonStyle {
     var size: Size? = nil
     /// Nil takes the 6 point button corner, at actual size on a zoom exempt surface.
     var shape: TranscriberControlShape? = nil
-    /// Defaults to bordered for secondary, raised and destructive kinds.
+    /// Defaults to bordered for primary, secondary, raised and destructive kinds.
     var bordered: Bool?
     /// Full-width list rows stay flat, without resting depth, and rely on the pressed fill alone.
     var compresses = true
@@ -62,6 +63,9 @@ struct TranscriberButtonStyle: ButtonStyle {
     /// True leaves the focus ring to a group that draws one ring for the whole control, so
     /// neighbouring segments never draw rings that cross at their divider.
     var suppressesFocusRing = false
+    /// The sides where a button without fill or edge stands on a line with its content. Its
+    /// padding, hover fill and click area hang over that edge by the side padding of its size.
+    var hangs: Edge.Set = []
 
     /// How far the hit area reaches past the drawn control on each side, in plain points. A named
     /// size drawn under the hit floor reaches it without being asked.
@@ -77,7 +81,7 @@ struct TranscriberButtonStyle: ButtonStyle {
             kind: Self.resolvedKind(kind, role: configuration.role),
             size: size,
             shape: shape,
-            bordered: bordered ?? (kind == .secondary || kind == .raised || kind == .destructive || kind == .destructiveTinted),
+            bordered: bordered ?? (kind == .primary || kind == .secondary || kind == .raised || kind == .destructive || kind == .destructiveTinted),
             compresses: compresses,
             disabledPlate: disabledPlate,
             hitOutset: Self.hitOutset(size: size, extendsHitArea: extendsHitArea),
@@ -85,6 +89,7 @@ struct TranscriberButtonStyle: ButtonStyle {
             verticalHitOutset: verticalHitOutset,
             suppressesFocusRing: suppressesFocusRing
         )
+        .padding(hangs, -TranscriberMetrics.live.rem((size ?? .regular).sidePadding))
     }
 
     /// A `Button(role: .destructive)` takes the destructive treatment unless the caller already
@@ -121,13 +126,14 @@ extension ButtonStyle where Self == TranscriberButtonStyle {
         extendsHitArea: Bool = false,
         usesDefaultHeight: Bool = true,
         verticalHitOutset: CGFloat = 0,
-        suppressesFocusRing: Bool = false
+        suppressesFocusRing: Bool = false,
+        hangs: Edge.Set = []
     ) -> TranscriberButtonStyle {
         TranscriberButtonStyle(kind: kind, size: size, shape: shape, bordered: bordered, compresses: compresses,
                                disabledPlate: disabledPlate, extendsHitArea: extendsHitArea,
                                usesDefaultHeight: usesDefaultHeight,
                                verticalHitOutset: verticalHitOutset,
-                               suppressesFocusRing: suppressesFocusRing)
+                               suppressesFocusRing: suppressesFocusRing, hangs: hangs)
     }
 }
 /// The size of the button style, handed to the label so a compact button takes compact type and
@@ -270,8 +276,8 @@ struct TranscriberButtonChrome: View {
     private var depth: TranscriberControlDepth {
         guard compresses else { return .none }
         switch kind {
-        case .primary, .recording: return .lifted
-        case .secondary, .raised: return .edge
+        case .recording: return .lifted
+        case .primary, .secondary, .raised: return .edge
         case .tinted: return .rim
         case .destructive, .destructiveTinted, .quiet: return .none
         }
@@ -345,7 +351,8 @@ struct TranscriberButtonChrome: View {
                         .allowsHitTesting(false)
                 } else if bordered && isStyleEnabled {
                     face.strokeBorder(
-                        kind == .destructiveTinted ? TranscriberTheme.recording.opacity(TranscriberTheme.opacityLight) : TranscriberTheme.surfaceBorder,
+                        kind == .primary ? TranscriberTheme.borderStrong
+                            : kind == .destructiveTinted ? TranscriberTheme.recording.opacity(TranscriberTheme.opacityLight) : TranscriberTheme.surfaceBorder,
                         lineWidth: TranscriberTheme.hairline
                     )
                     .allowsHitTesting(false)
@@ -378,7 +385,7 @@ struct TranscriberButtonChrome: View {
     private var foreground: Color {
         guard isStyleEnabled else { return TranscriberTheme.textTertiary }
         switch kind {
-        case .primary: return TranscriberTheme.onAccent
+        case .primary: return TranscriberTheme.textPrimary
         case .recording: return TranscriberTheme.onRecordingFill
         case .secondary, .raised, .quiet: return TranscriberTheme.textPrimary
         case .tinted: return TranscriberTheme.accentText
@@ -411,7 +418,6 @@ struct TranscriberButtonChrome: View {
     private var rimColor: Color {
         let opacity = isRaised ? TranscriberControlDepth.rimOpacity(depth, increasedContrast: colorSchemeContrast == .increased) : 0
         switch kind {
-        case .primary: return TranscriberTheme.accentStateShade.opacity(opacity)
         case .recording: return TranscriberTheme.shadow.opacity(opacity)
         default: return TranscriberTheme.accent.opacity(opacity)
         }
@@ -424,7 +430,7 @@ struct TranscriberButtonChrome: View {
         if !isStyleEnabled || state == .disabled { return TranscriberTheme.surfacePrimary }
         switch (kind, paintState) {
         case (.primary, _):
-            return TranscriberTheme.accent
+            return TranscriberTheme.surfaceSelected
         case (.recording, _):
             return TranscriberTheme.recordingFill
         case (.secondary, _):
@@ -448,16 +454,17 @@ struct TranscriberButtonChrome: View {
         }
     }
 
-    /// Neutral feedback steps; accent fills shade away from their label instead.
+    /// Neutral feedback steps. A dark face lightens under the pointer and while pressed. The
+    /// recording face shades away from its dark label instead.
     private var stateOverlay: Color {
         switch (kind, paintState) {
-        case (.primary, .pressed), (.recording, .pressed):
+        case (.recording, .pressed):
             return TranscriberTheme.shadow.opacity(TranscriberTheme.stateOverlayPressed)
-        case (.primary, .highlighted), (.recording, .highlighted):
+        case (.recording, .highlighted):
             return TranscriberTheme.shadow.opacity(TranscriberTheme.stateOverlayHover)
-        case (.secondary, .pressed), (.raised, .pressed), (.quiet, .pressed):
+        case (.primary, .pressed), (.secondary, .pressed), (.raised, .pressed), (.quiet, .pressed):
             return TranscriberTheme.textPrimary.opacity(TranscriberTheme.stateOverlayPressed)
-        case (.secondary, .highlighted), (.raised, .highlighted), (.quiet, .highlighted):
+        case (.primary, .highlighted), (.secondary, .highlighted), (.raised, .highlighted), (.quiet, .highlighted):
             return TranscriberTheme.textPrimary.opacity(TranscriberTheme.stateOverlayHover)
         default:
             return .clear

@@ -60,7 +60,7 @@
     "entities": [],
     "causal_summary": "Insights has one or two columns only",
     "created_at": "2026-12-26T06:52:06Z",
-    "last_save_at": "2026-12-26T19:40:28.857Z",
+    "last_save_at": "2026-12-28T05:58:54.015Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:586596c039c9a044911ae5922cd1fcdba76fc4a0e354916579a37ea8149ff7fc",
+    "source_fingerprint": "sha256:1c4beefac77ad8bfd52b422cc318f288ee0c2c1cbe349cf7a1df3a4442b1668c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9047d40753f0c62e42d6bc0875587f23dce546a8a309fb98a813bfc08bfcb7d1",
+      "spec.md": "55f788b502d850480a0e1ea704b2e13cc814604dae576076f992a9f7e078da5b",
       "plan.md": "eb29aef4f9e9ed35c60b44616d8f1e0e60ff33f97fe5656d5c5ca903e711f1d5",
-      "tasks.md": "67eca74f29355c9ed20dd55bc86492d603b267434d82b177b518c6add3ef25ca",
-      "implementation-summary.md": "9eb553e38c0e142529d960783450884610fef8c25b4da66f21a10cd170f8701c"
+      "tasks.md": "20e7e0cd3be4ee8f5f94f4f8dc4aba79847678e4330318b82a1232042ab2746e",
+      "implementation-summary.md": "aa502e0273ff9403e709620676c89fdd6a1a588fbd08cc33bc23b11456d2f016"
     },
     "last_active_child_id": null,
     "last_active_at": null

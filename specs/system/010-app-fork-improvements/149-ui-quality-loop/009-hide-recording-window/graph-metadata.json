@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/149-ui-quality-loop/009-hide-recording-window",
+  "spec_folder": "system/010-app-fork-improvements/149-ui-quality-loop/009-hide-recording-window",
+  "parent_id": "system/010-app-fork-improvements/149-ui-quality-loop",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "hide recording window",
+      "floating recorder dot",
+      "hide-recording-window plan",
+      "hide-recording-window tasks",
+      "hide-recording-window acceptance criteria",
+      "hide-recording-window closure gate",
+      "hide-recording-window implementation summary"
+    ],
+    "key_topics": [
+      "hide",
+      "recording",
+      "window",
+      "floating",
+      "recorder",
+      "dot",
+      "hide-recording-window",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "closure"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/floating-indicator-controller.swift",
+      "app/native/sources/native-app/meeting-recorder-view.swift",
+      "app/native/sources/native-app/notch-indicator-controller.swift",
+      "app/native/sources/native-app/floating-meeting-transcript-panel.swift",
+      "app/native/sources/native-app/settings-definitions.swift",
+      "app/native/sources/native-app/status-bar-controller.swift"
+    ],
+    "entities": [],
+    "causal_summary": "Nothing hides the floating recorder during a meeting: `showfloatingindicator` (Keep visible when idle) only counts at rest and `floating-indicator-controller.swift` shows the recorder for every meeting",
+    "created_at": "2026-12-28T12:24:54Z",
+    "last_save_at": "2026-12-28T13:02:39.516Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:2bebf5bfd7e977ac71b01a5fe08ea6adea0e82e0ccf9d99dc7d5692b78508616",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a00373be55a55bc6da86db7333b40f5366561b0e76568ca849a2ccffe54c904a",
+      "plan.md": "333e95a01fa677bc934656e56e2116ca498b276f51bb7ed3e56305a723df097e",
+      "tasks.md": "d53d5e6053dd9f829edcf3f734f54bfc51eaa8fe52f50ddd6c3611e5adb2be32",
+      "implementation-summary.md": "4f19a5d21c03c3ecd39446cd042a640c208600ade5a584fac06a17abff8c5e03"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

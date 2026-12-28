@@ -14,6 +14,7 @@ enum AgentTerminalFolderPreparer {
         case skillNotFound(String)
         case folderInsideSkill(String)
         case notAFolder(String)
+        case notAFile(String)
         case linkedOutside(String)
 
         var errorDescription: String? {
@@ -24,6 +25,8 @@ enum AgentTerminalFolderPreparer {
                 "The agent folder \(path) lies inside the skill folder. Choose a folder outside it."
             case .notAFolder(let path):
                 "\(path) is a file, not a folder."
+            case .notAFile(let path):
+                "\(path) is a folder, not a file."
             case .linkedOutside(let path):
                 "\(path) is a link, so the setup would write outside the agent folder. Remove the link or choose another folder."
             }
@@ -139,6 +142,15 @@ enum AgentTerminalFolderPreparer {
             for part in [runtime, runtime + "/skills"] {
                 let url = agent.appendingPathComponent(part)
                 if isLink(url, fileManager) { throw Failure.linkedOutside(url.path) }
+                if exists(url, fileManager), !isFolder(url, fileManager) {
+                    throw Failure.notAFolder(url.path)
+                }
+            }
+        }
+        for guide in ["AGENTS.md", "CLAUDE.md"] {
+            let url = agent.appendingPathComponent(guide)
+            if exists(url, fileManager), !isLink(url, fileManager), !isRegularFile(url, fileManager) {
+                throw Failure.notAFile(url.path)
             }
         }
 
@@ -176,6 +188,16 @@ enum AgentTerminalFolderPreparer {
     private static func isLink(_ url: URL, _ fileManager: FileManager) -> Bool {
         let type = (try? fileManager.attributesOfItem(atPath: url.path))?[.type] as? FileAttributeType
         return type == .typeSymbolicLink
+    }
+
+    private static func isFolder(_ url: URL, _ fileManager: FileManager) -> Bool {
+        let type = (try? fileManager.attributesOfItem(atPath: url.path))?[.type] as? FileAttributeType
+        return type == .typeDirectory
+    }
+
+    private static func isRegularFile(_ url: URL, _ fileManager: FileManager) -> Bool {
+        let type = (try? fileManager.attributesOfItem(atPath: url.path))?[.type] as? FileAttributeType
+        return type == .typeRegular
     }
 
     /// Compares the paths as written and with their links resolved, because a folder that

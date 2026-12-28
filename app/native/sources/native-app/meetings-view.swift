@@ -59,10 +59,27 @@ enum MeetingBrowserLogic {
         now: Date = Date(),
         calendar: Calendar = .current
     ) -> [MeetingBrowserFilter] {
-        var filters: [MeetingBrowserFilter] = [.all]
-        let oldestDate = meetings.compactMap { parseDate($0.startTime) }.min()
+        filters(oldest: meetings.compactMap { parseDate($0.startTime) }.min(),
+                now: now, calendar: calendar)
+    }
 
-        guard let oldest = oldestDate else { return filters }
+    /// The date choices the full folders list offers, from its oldest meeting.
+    static func availableFilters(
+        for rows: [FolderMeetingRow],
+        now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> [MeetingBrowserFilter] {
+        filters(oldest: rows.compactMap { parseDate($0.startTime) }.min(),
+                now: now, calendar: calendar)
+    }
+
+    private static func filters(
+        oldest: Date?,
+        now: Date,
+        calendar: Calendar
+    ) -> [MeetingBrowserFilter] {
+        var filters: [MeetingBrowserFilter] = [.all]
+        guard let oldest else { return filters }
         let daysSinceOldest = calendar.dateComponents([.day], from: oldest, to: now).day ?? 0
 
         if daysSinceOldest >= 1 { filters.append(.last2Days) }
@@ -474,9 +491,14 @@ struct MeetingsView: View {
     /// The week the person picked on the strip, or nil while it stands on the week the
     /// opening rule chooses.
     @State var weekStartOverride: Date?
-    /// The folder panel facts already computed, by the folder they were computed for.
-    @State var folderStatsCache: [String: FolderPanelStats] = [:]
+    /// Whether the week strip hides its days without meetings. The choice is
+    /// remembered, and it changes no content of the page.
+    @AppStorage("meetings.week.hideEmptyDays") var hideEmptyDays = false
+    /// The folder panel facts already computed. Only the newest read stands.
+    @State var folderStatsEntry: FolderStatsEntry?
     @State var folderStatsLoading: Set<String> = []
+    /// The kept content of the Folders page, rebuilt only on a real change.
+    @State var foldersContentBox = FoldersContentCacheBox()
 
     /// Everything the keyboard, the action panel and the action bar read from one render.
     var scopedMeetings: [MeetingRecord] {
@@ -594,17 +616,69 @@ struct MeetingsView: View {
 
     var matchCountRequest: MatchCountRequest { matchCountRequest(for: titleQuery) }
 
+    /// The meetings the Folders page shows: the full folders list narrowed by
+    /// the person filter and the date range. The scope narrowing stands apart,
+    /// so the page facts keep the meetings of every folder.
+    func foldersFilteredMeetings(now: Date) -> [FolderMeetingRow] {
+        foldersFilteredMeetings(now: now, personID: personFilter?.personID,
+                                filter: selectedFilter)
+    }
+
+    /// The full folders list narrowed by one person and one date range.
+    func foldersFilteredMeetings(now: Date, personID: String?,
+                                 filter: MeetingBrowserFilter) -> [FolderMeetingRow] {
+        let filtered = FolderBrowserLogic.filtered(
+            appState.folderBrowserMeetings, people: appState.browserPeople,
+            personID: personID)
+        let threshold = MeetingBrowserLogic.threshold(
+            for: filter, now: now, calendar: .current)
+        guard let threshold else { return filtered }
+        return filtered.filter { row in
+            (MeetingBrowserLogic.parseDate(row.startTime) ?? .distantPast) >= threshold
+        }
+    }
+
+    /// The meetings of one scope: all of them, the unfiled ones, or the ones
+    /// at and under the scoped folder.
+    func foldersScopedMeetings(_ meetings: [FolderMeetingRow],
+                               scope: FoldersScope) -> [FolderMeetingRow] {
+        switch scope {
+        case .all:
+            return meetings
+        case .unfiled:
+            let inside = FolderPanelLogic.subtreeIDs(of: nil, in: appState.folders)
+            let known = Set(appState.folders.map(\.id))
+            return meetings.filter {
+                inside.contains($0.folderID.flatMap { known.contains($0) ? $0 : nil })
+            }
+        case .folder(let scopeID):
+            let inside = FolderPanelLogic.subtreeIDs(of: scopeID, in: appState.folders)
+            let known = Set(appState.folders.map(\.id))
+            return meetings.filter {
+                inside.contains($0.folderID.flatMap { known.contains($0) ? $0 : nil })
+            }
+        }
+    }
+
     func matchCountRequest(for words: String) -> MatchCountRequest {
         let query = words.trimmingCharacters(in: .whitespacesAndNewlines)
+        let scope = appState.foldersPage.scope
+        let person = personFilter?.personID ?? "-"
         guard !query.isEmpty else {
-            return MatchCountRequest(query: query, key: "|\(selectedFilter)|\(selectedSort)|", ids: [])
+            let key = "|\(selectedFilter)|\(person)|\(scope)|"
+            return MatchCountRequest(query: query, key: key, ids: [])
         }
-        let ids = MeetingBrowserLogic.matchingMeetingIDs(
-            from: scopedMeetings, filter: selectedFilter, sort: selectedSort, titleQuery: words
-        )
-        .prefix(GlobalSearchIndex.maximumSummaryCount)
-        .map { "meeting:\($0)" }
-        let key = ([query, String(describing: selectedFilter), String(describing: selectedSort)] + ids)
+        let now = fixedNow ?? TodayOverviewMemory.minuteStart(Date())
+        let meetings = foldersScopedMeetings(
+            foldersFilteredMeetings(now: now), scope: scope)
+        let ids = meetings
+            .filter {
+                $0.title.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+            }
+            .prefix(GlobalSearchIndex.maximumSummaryCount)
+            .map { "meeting:\($0.id)" }
+        let key = ([query, String(describing: selectedFilter), person,
+                    String(describing: scope)] + ids)
             .joined(separator: "|")
         return MatchCountRequest(query: query, key: key, ids: ids)
     }
@@ -677,6 +751,7 @@ struct MeetingsView: View {
             TranscriberAction(id: "scope-all", title: "All meetings", symbol: "calendar",
                          mark: (showsMeetings && location == .all) ? .on : .off) {
                 foldersQuery = ""
+                personFilter = nil
                 appState.meetingsActivity = .meetings
                 controller.showMeetingsHome(folderID: nil)
             },
@@ -1207,7 +1282,7 @@ struct MeetingsView: View {
     // MARK: - 8. EMPTY STATE
 
     var availableFilters: [MeetingBrowserFilter] {
-        MeetingBrowserLogic.availableFilters(for: scopedMeetings)
+        MeetingBrowserLogic.availableFilters(for: appState.folderBrowserMeetings)
     }
 
     /// The place the folders page shows, all folders or the one it is scoped to.

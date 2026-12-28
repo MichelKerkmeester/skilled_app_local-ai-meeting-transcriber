@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/014-dictionary-review"
-    last_updated_at: "2026-12-26T08:00:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Built the review view, evidence search, checked fix and near matches"
-    next_safe_action: "Independent drawing review, operator try, joined test run"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Permission evidence, budget rerun, drawing review and operator answer stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "layout-014"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 80
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 014-dictionary-review |
-| **Completed** | Built and drawn under Code First. Suites written and compiled, not run in the phase lane |
+| **Completed** | Built and drawn. Open: AC-006 permission evidence, the budget rerun, the drawing review and the operator answer |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -108,6 +108,10 @@ Every store test uses a synthetic database and support folder of its own. No tes
 <!-- /ANCHOR:verification -->
 
 ---
+
+Paperwork pass, 2026-12-28: the four dictionary review suites passed in joined-36. No test covers the near match through a saved transcript with no Accessibility permission, so AC-006 stays open. PerformanceBudgetTests failed in joined-36-speed, so T009 stays open. `drawing-check.py check 014` printed no check yet, RESULT: FAILED.
+
+Strict validation, paperwork pass 2026-12-28: `validate.sh --strict --quiet` prints RESULT: PASSED after repair-derived.
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations

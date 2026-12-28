@@ -49,10 +49,13 @@ enum DictionaryPageCopy {
         return day(date)
     }
 
-    static func rowLabel(word: String, category: CustomWordCategory?, heard: [String], count: Int) -> String {
-        [word, category?.title ?? noCategory,
-         heard.isEmpty ? "no heard forms" : "heard as \(heard.joined(separator: ", "))",
-         corrections(count)].joined(separator: ", ")
+    static func rowLabel(word: String, category: CustomWordCategory?, heard: [String],
+                         tags: [String] = [], count: Int) -> String {
+        var parts = [word, category?.title ?? noCategory,
+                     heard.isEmpty ? "no heard forms" : "heard as \(heard.joined(separator: ", "))"]
+        if !tags.isEmpty { parts.append(Table.tags(tags.joined(separator: ", "))) }
+        parts.append(corrections(count))
+        return parts.joined(separator: ", ")
     }
 
     static func deleteTitle(words count: Int) -> String { DictionaryBrowser.deleteTitle(count: count) }
@@ -137,6 +140,7 @@ enum DictionaryPageCopy {
         static func writtenAs(_ replacement: String) -> String { "written as \(replacement)" }
         static func match(_ percent: String, _ band: String) -> String { "match \(percent), \(band)" }
         static func tags(_ joined: String) -> String { "tags \(joined)" }
+        static func moreTags(_ count: Int) -> String { "+\(count)" }
         static func added(_ day: String) -> String { "added \(day)" }
     }
 
@@ -145,6 +149,10 @@ enum DictionaryPageCopy {
         static let toReview = "To review"
         static let selected = "Selected"
         static let notSelected = "Not selected"
+        static let partlySelected = "Partly selected"
+        static let selectShownWords = "Select all shown words"
+        static let clearShownMarks = "Clear marks of shown words"
+        static let shownWordsMarked = "Shown words marked"
         static let newTag = "New tag"
         static let existingTags = "Existing tags"
         static let onThisWord = "On this word"

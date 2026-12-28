@@ -56,7 +56,7 @@ The month calendar panel of a date field and the month picker under a date title
 |---|---|
 | Rest | A day of the month reads `textPrimary`. |
 | Today | A 1 point `accentText` ring outlines the day when it is not selected. |
-| Selected | The day is a filled `accent` circle with `onAccent` text. |
+| Selected | The day is a `surfaceSelected` circle with the strong edge and `textPrimary` text. |
 | Disabled | A day outside the allowed range reads `textTertiary` and takes no action. |
 
 - In the panel the days of other months stay blank.
@@ -99,7 +99,7 @@ The month calendar panel of a date field and the month picker under a date title
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 51 tokens</b></summary>
+<summary><b>All 50 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -120,10 +120,10 @@ The month calendar panel of a date field and the month picker under a date title
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `TranscriberDateFieldMetrics.panelWidth` | `rem(252)` | The width of the calendar panel. |
 | `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
-| `onAccent` | `#454647` | Text and glyphs drawn on an `accent` fill: Iron, or white when white contrasts more. |
-| `accent` | `#E6E6E6` | Fills for primary actions and selection. |
-| `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
+| `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
+| `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `TranscriberDateFieldMetrics.panelCorner` | `rem(TranscriberStep.corner12)` | The corner radius of the calendar panel. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
@@ -140,7 +140,6 @@ The month calendar panel of a date field and the month picker under a date title
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
 | `upcoming` | `#E8C9A0` | A meeting that is still to come. |
 | `TranscriberDateFieldMetrics.dotSide` | `3` | The side of a month picker day dot. |
-| `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
 | `TranscriberDateFieldMetrics.ringSide` | `5` | The open ring stands a little larger than the dot, so its middle stays open at every zoom. |
 | `TranscriberDateFieldMetrics.ringWidth` | `1` | The width of the month picker upcoming-day ring. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |

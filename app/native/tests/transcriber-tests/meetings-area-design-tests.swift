@@ -586,10 +586,10 @@ struct MeetingsAreaDesignTests {
         #expect(MeetingsListLogic.isTightRow(listWidth: 598, factor: 1.5))
         #expect(!MeetingsListLogic.isTightRow(listWidth: 600, factor: 1.5))
 
-        let row = MeetingsListLogic.tightRow([.tag("Interrupted", .warning), .symbol("speaker.wave.2", label: "Saved recording"),
+        let row = MeetingsListLogic.tightRow([.tag("Interrupted", .warning), .spoken("Saved recording"),
                                               .column("28.10.2026 9:53", .dateTime), .column("52m", .length)],
                                              subtitle: "Workshops · 2 matches")
-        #expect(row.accessories == [.symbol("speaker.wave.2", label: "Saved recording"), .column("28.10.2026 9:53", .dateTime),
+        #expect(row.accessories == [.spoken("Saved recording"), .column("28.10.2026 9:53", .dateTime),
                                     .column("52m", .length)])
         #expect(row.badge == TranscriberRowBadge(text: "Interrupted", tone: .warning))
         #expect(row.subtitle == "Workshops · 2 matches")
@@ -858,7 +858,7 @@ struct MeetingsAreaDesignTests {
     }
 
     @Test func overlayReturnsFocusAndBlocksDimmedCommands() {
-        let sidebar = DashboardSidebarPresentation()
+        let sidebar = makeSidebarPresentation()
         sidebar.update(isCompact: true)
         #expect(sidebar.style == .rail)
         sidebar.toggle()
@@ -866,7 +866,7 @@ struct MeetingsAreaDesignTests {
         sidebar.closeOverlay()
         #expect(sidebar.style == .rail)
         #expect(sidebar.mode == .compact)
-        let wide = DashboardSidebarPresentation()
+        let wide = makeSidebarPresentation()
         wide.update(isCompact: false)
         #expect(wide.style == .inline)
     }
@@ -1492,5 +1492,345 @@ extension TranscriberZoomGlobalTests {
         let panel = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
         #expect(RenderedAccessibilityNode.all(panel).contains { $0.label == "Date range" })
         TranscriberMenuPanelHost.shared.close(notify: false)
+    }
+}
+
+// MARK: - REVIEW REPAIRS
+extension MeetingsAreaDesignTests {
+    private func probeEvent() -> UnifiedCalendarEvent {
+        let start = Date().addingTimeInterval(3_600)
+        return UnifiedCalendarEvent(
+            id: "probe-sync", title: "Probe sync", startDate: start,
+            endDate: start.addingTimeInterval(1_800), isAllDay: false,
+            source: .eventKit, meetingURL: nil)
+    }
+
+    @Test("A chosen coming event shows its event actions in the panel")
+    func comingEventActions() async throws {
+        let page = try MeetingsListPage(width: 1440)
+        defer { page.close() }
+        page.controller.updateConfig { $0.calendarMeetingLinksOnly = false }
+        let event = probeEvent()
+        page.controller.appState.upcomingCalendarEvents = [event]
+        page.controller.appState.foldersPage.chosenWeekEvent = event.id
+        page.controller.appState.foldersPage.panelOpen = true
+        await page.probe.settle(12)
+        page.chrome.actionsRequest += 1
+        #expect(await page.reaches { page.shows("Add to meetings") })
+        // The hide row can stand below the panel fold. Scroll the panel down.
+        for scroll in page.probe.scrollViews where scroll.frame.width < 400 {
+            let maxY = max(0, scroll.documentView?.frame.height ?? 0)
+                - scroll.contentView.bounds.height
+            scroll.contentView.scroll(to: NSPoint(x: 0, y: maxY))
+            scroll.reflectScrolledClipView(scroll.contentView)
+        }
+        await page.probe.settle(12)
+        #expect(await page.reaches { page.shows("Hide from Today") })
+        #expect(page.controller.appState.foldersPage.chosen == nil)
+    }
+
+    @Test("Choosing a coming block drops the chosen meeting row")
+    func choosingComingBlockClearsRow() async throws {
+        let page = try MeetingsListPage(width: 1440)
+        defer { page.close() }
+        await page.chooseFirstRow()
+        page.controller.updateConfig { $0.calendarMeetingLinksOnly = false }
+        let event = probeEvent()
+        page.controller.appState.upcomingCalendarEvents = [event]
+        await page.probe.settle(12)
+        await page.show()
+        var pressed = false
+        for node in page.probe.nodes where (node.label ?? "").contains("Probe sync") {
+            if node.press() {
+                pressed = true
+                break
+            }
+            node.focus()
+            await page.probe.settle(4)
+            if page.controller.appState.foldersPage.chosenWeekEvent == event.id {
+                pressed = true
+                break
+            }
+        }
+        await page.probe.settle(12)
+        #expect(pressed)
+        #expect(page.controller.appState.foldersPage.chosenWeekEvent == event.id)
+        #expect(page.controller.appState.foldersPage.chosen == nil)
+    }
+
+    @Test("Command-T selects the next coming meeting")
+    func commandTSelectsNextComing() async throws {
+        let page = try MeetingsListPage(width: 1440)
+        defer { page.close() }
+        page.controller.updateConfig { $0.calendarMeetingLinksOnly = false }
+        let event = probeEvent()
+        page.controller.appState.upcomingCalendarEvents = [event]
+        await page.probe.settle(12)
+        let used = await page.key(.shortcut(MeetingsBottomEdge.todayShortcut))
+        #expect(used)
+        #expect(page.controller.appState.foldersPage.chosenWeekEvent == event.id)
+    }
+
+    @Test("Match counts and date choices read the full folders list")
+    func foldersListCountsAndFilters() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("meetings-counts-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: root, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: DictationStore(databaseURL: root.appendingPathComponent("t.db")),
+            configStore: makeTestConfigStore(supportDirectory: root))
+        let state = controller.appState
+        let old = Date().addingTimeInterval(-400 * 86_400)
+        var rows: [FolderMeetingRow] = []
+        for index in 0..<250 {
+            let id = Int64(1_000 + index)
+            let title = index == 0 ? "Lantern old check" : "Lantern filler \(index)"
+            rows.append(FolderMeetingRow(
+                id: id, title: title, startTime: Self.iso(old),
+                durationSeconds: 600, folderID: nil))
+        }
+        state.folderBrowserMeetings = rows
+        state.meetingRows = []
+        let personA = MeetingParticipantDraft(
+            participantIdentifier: "probe:a", displayName: "Avery Quinn",
+            personID: "person-a")
+        let personB = MeetingParticipantDraft(
+            participantIdentifier: "probe:b", displayName: "Jordan Vale",
+            personID: "person-b")
+        state.browserPeople = [1_000: [personA], 1_001: [personB]]
+        let view = MeetingsView(appState: state, controller: controller)
+        #expect(view.availableFilters.contains(.last3Months))
+        #expect(view.matchCountRequest(for: "Lantern").ids.contains("meeting:1000"))
+        let filtered = view.foldersFilteredMeetings(
+            now: Date(), personID: "person-b", filter: .all)
+        #expect(filtered.map(\.id) == [1_001])
+    }
+
+    @Test("The page wiring for the clock, actions, notices and week head")
+    func reviewWiringStandsInTheSources() throws {
+        func segment(_ text: String, _ from: String, _ to: String) -> String {
+            guard let start = text.range(of: from),
+                  let end = text.range(of: to, range: start.upperBound..<text.endIndex)
+            else { return "" }
+            return String(text[start.lowerBound..<end.lowerBound])
+        }
+        let page = try Self.source(
+            "app/native/sources/native-app/folders-page.swift")
+        #expect(page.contains("TimelineView(.periodic(from: .now, by: 1))"))
+        #expect(page.contains("timeline.date"))
+        let actions = segment(page, "foldersActionSections", "foldersPanelOverlay")
+        #expect(actions.contains("eventSections(event)"))
+        #expect(actions.contains("MeetingsActivityActions.dateRange"))
+        #expect(actions.contains("createFolder(parent: context.scope.folderID)"))
+        #expect(actions.contains("MeetingsCopy.Week.hideEmptyDays") && actions.contains("MeetingsCopy.Week.showAllDays"))
+        #expect(actions.contains("week-fold"))
+        let list = segment(page, "func foldersList", "func foldersEmptyState")
+        #expect(list.contains("TranscriberPrivacyNote"))
+        #expect(list.contains("No meetings coming"))
+        let tools = segment(page, "foldersToolsRow", "foldersScopeFacts")
+        #expect(!tools.contains("TranscriberPrivacyNote"))
+        let week = try Self.source(
+            "app/native/sources/native-app/meetings-week-view.swift")
+        #expect(week.contains("Hide timeline"))
+        #expect(week.contains("Show timeline"))
+        #expect(week.contains("eyeSlash"))
+        #expect(week.contains("MeetingsCopy.Week.hideEmptyDays"))
+        let scopeSource = try Self.source(
+            "app/native/sources/native-app/meetings-view.swift")
+        guard let at = scopeSource.range(of: "\"scope-all\"") else {
+            Issue.record("no scope-all action")
+            return
+        }
+        let after = String(scopeSource[at.lowerBound...].prefix(400))
+        #expect(after.contains("personFilter = nil"))
+    }
+
+    @Test("The content input changes for every real change and no other")
+    func contentInputFreshness() {
+        let folder = MeetingFolder(id: 1, name: "Client projects", parentID: nil, createdAt: "")
+        let row = FolderMeetingRow(
+            id: 7, title: "Weekly sync", startTime: "2026-12-10T10:00:00",
+            durationSeconds: 600, folderID: 1)
+        let event = UnifiedCalendarEvent(
+            id: "probe", title: "Probe", startDate: Date(timeIntervalSince1970: 1_797_000_000),
+            endDate: Date(timeIntervalSince1970: 1_797_001_800), isAllDay: false,
+            source: .eventKit)
+        var base = FoldersContentInput()
+        base.folders = [folder]
+        base.folderBrowserMeetings = [row]
+        base.recordingID = 7
+        base.state.open = [1]
+        #expect(base == base)
+        var changed: [FoldersContentInput] = []
+        var copy = base
+        copy.folderBrowserMeetings.append(FolderMeetingRow(
+            id: 8, title: "New sync", startTime: "2026-12-11T10:00:00",
+            durationSeconds: 600, folderID: 1))
+        changed.append(copy)
+        copy = base
+        copy.folderBrowserMeetings[0] = FolderMeetingRow(
+            id: 7, title: "Renamed sync", startTime: "2026-12-10T10:00:00",
+            durationSeconds: 600, folderID: 1)
+        changed.append(copy)
+        copy = base
+        copy.folderBrowserMeetings[0] = FolderMeetingRow(
+            id: 7, title: "Weekly sync", startTime: "2026-12-10T10:00:00",
+            durationSeconds: 600, folderID: nil)
+        changed.append(copy)
+        copy = base
+        copy.folderBrowserMeetings = []
+        changed.append(copy)
+        copy = base
+        copy.folders = [MeetingFolder(id: 1, name: "Renamed folder", parentID: nil, createdAt: "")]
+        changed.append(copy)
+        copy = base
+        copy.folders = []
+        changed.append(copy)
+        copy = base
+        copy.selectedFilter = .lastWeek
+        changed.append(copy)
+        copy = base
+        copy.query = "w"
+        changed.append(copy)
+        copy = base
+        copy.todayBandEvents = [event]
+        changed.append(copy)
+        copy = base
+        copy.nowMinute = copy.nowMinute.addingTimeInterval(86_400)
+        changed.append(copy)
+        copy = base
+        copy.recordingID = nil
+        changed.append(copy)
+        copy = base
+        copy.recordingID = 9
+        changed.append(copy)
+        copy = base
+        copy.personFilterID = "person-a"
+        changed.append(copy)
+        copy = base
+        copy.readingRevision = 1
+        changed.append(copy)
+        for input in changed {
+            #expect(input != base)
+        }
+    }
+
+    @Test("The content box builds once per input over twenty width steps")
+    func contentBoxBuildsOncePerInput() {
+        let box = FoldersContentCacheBox()
+        let input = FoldersContentInput()
+        var builds = 0
+        for _ in 0..<20 {
+            _ = box.content(for: input) {
+                builds += 1
+                return FoldersContent()
+            }
+        }
+        #expect(builds == 1)
+        var changed = input
+        changed.query = "x"
+        _ = box.content(for: changed) {
+            builds += 1
+            return FoldersContent()
+        }
+        #expect(builds == 2)
+        _ = box.content(for: changed) {
+            builds += 1
+            return FoldersContent()
+        }
+        #expect(builds == 2)
+    }
+
+    @Test("The Timeline eye ends where the New folder button ends")
+    func timelineEyeEndsAtNewFolderEdge() async throws {
+        for (width, folded) in [(1440.0, false), (1440.0, true),
+                                (957.0, false), (957.0, true)] {
+            let page = try MeetingsListPage(width: width)
+            if folded {
+                page.controller.updateConfig { $0.meetingsTodayFolded = true }
+            }
+            await page.probe.settle(16)
+            let timeline = page.probe.nodes.first {
+                ($0.label ?? "").hasPrefix("Timeline,")
+            }
+            let newFolder = page.probe.nodes.first { $0.label == "New folder" }
+            let timelineFrame = try #require(timeline?.frame)
+            let folderFrame = try #require(newFolder?.frame)
+            // The face and its hover fill hang over the edge by the side padding,
+            // so the content of the button ends on the edge itself.
+            let contentEnd = timelineFrame.maxX
+                - TranscriberMetrics.live.rem(TranscriberControlSize.compact.sidePadding)
+            #expect(abs(contentEnd - folderFrame.maxX) <= 1.5,
+                    "width \(width) folded \(folded): \(contentEnd) vs \(folderFrame.maxX)")
+            page.close()
+        }
+    }
+
+    @Test("The dates stay long while the words of the head still fit beside them")
+    func weekDatesStayLongWhileTheyFit() async throws {
+        var widths: [CGFloat] = []
+        for pageWidth in [1440.0, 761.0] {
+            let page = try MeetingsListPage(width: pageWidth)
+            await page.probe.settle(16)
+            let title = page.probe.nodes.first {
+                ($0.label ?? "").hasSuffix("Choose a week")
+            }
+            widths.append(try #require(title?.frame).width)
+            page.close()
+        }
+        #expect(abs(widths[0] - widths[1]) <= 0.5, "title widths \(widths)")
+    }
+
+    @Test("A width step builds no folder panel key")
+    func widthStepsBuildNoPanelKey() async throws {
+        var folderID: Int64 = 0
+        let page = try MeetingsListPage(width: 1440) { controller in
+            folderID = (try? controller.dictationStore.createFolder(name: "Probe folder")) ?? 0
+        }
+        defer { page.close() }
+        page.controller.appState.foldersPage.choose(.folder(folderID))
+        page.controller.appState.foldersPage.panelOpen = true
+        await page.probe.settle(20)
+        let before = PerformanceCounters.value(.folderStatsKeyBuild)
+        for step in 1...10 {
+            page.probe.window.setContentSize(NSSize(width: 1440 - step * 12, height: 760))
+            await page.probe.settle(3)
+        }
+        // A minute may turn during the steps and rebuild the content once.
+        let built = PerformanceCounters.value(.folderStatsKeyBuild) - before
+        #expect(built <= 1, "panel keys built over ten width steps: \(built)")
+    }
+
+    @Test("An unchanged sync builds no page content")
+    func unchangedSyncBuildsNoContent() async throws {
+        let page = try MeetingsListPage(width: 1440)
+        defer { page.close() }
+        await page.probe.settle(20)
+        let before = PerformanceCounters.value(.foldersContentBuild)
+        page.controller.syncAppState()
+        await page.probe.settle(20)
+        page.controller.syncAppState()
+        await page.probe.settle(20)
+        let built = PerformanceCounters.value(.foldersContentBuild) - before
+        #expect(built == 0, "content builds on unchanged syncs: \(built)")
+    }
+
+    @Test("The live clock counts every second on its own")
+    func liveClockTicks() async throws {
+        let start = Date().addingTimeInterval(-64)
+        let recorded = MeetingRecordedTime(startedAt: start)
+        let probe = RenderedViewProbe(
+            FoldersLiveClock(recorded: recorded, start: start, isPaused: false),
+            width: 90, height: 30)
+        defer { probe.close() }
+        await probe.settle(12)
+        let first = probe.strings.first { $0.contains(":") }
+        try await Task.sleep(for: .milliseconds(1_300))
+        await probe.settle(12)
+        let second = probe.strings.first { $0.contains(":") }
+        #expect(first != nil)
+        #expect(second != nil && second != first)
     }
 }

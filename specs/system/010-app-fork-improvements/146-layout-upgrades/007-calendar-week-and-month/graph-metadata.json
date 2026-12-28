@@ -60,7 +60,7 @@
     "entities": [],
     "causal_summary": "The app has no week or month view",
     "created_at": "2026-12-26T06:51:57Z",
-    "last_save_at": "2026-12-26T19:47:33.799Z",
+    "last_save_at": "2026-12-28T05:56:31.566Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:23c5b4029555c8ba7006ec959393145f25cfe70dfc1f1cffa57851547e2c529f",
+    "source_fingerprint": "sha256:1b0130514d86705ba683af7d4f542ab36395187ab884c8c0edbf8010bae47ad1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c4fab791fe3e0a016aaa27024a19d2b916bd064d51b88694712732b52d51b82f",
+      "spec.md": "4f0993ccb9682c638533a08a1fa1f47045e4aa05d1c7489183c13c5caae5b9e8",
       "plan.md": "f8c5f4e3c06946175c2076127232b1bb94fefea4358d6e685efedf0ea32c175e",
-      "tasks.md": "60665e7840410a84519a9259aae0d72795fde709e5e174985ba61117b1263b01",
-      "implementation-summary.md": "d7d07057c2b04d3ca8d79e955c25cd48710484d08fa3c3eaf4e52525937843fb"
+      "tasks.md": "693d4f1ba4ca749ec6a6372c969e3f400d577d9bdc53b806ef0901bd9e1e6c8b",
+      "implementation-summary.md": "f6194bb0ec95b6d9434742b2e818faf18df418a78804b6bdecefdccde9a71254"
     },
     "last_active_child_id": null,
     "last_active_at": null

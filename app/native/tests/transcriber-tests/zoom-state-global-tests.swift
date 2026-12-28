@@ -243,7 +243,7 @@ extension TranscriberZoomGlobalTests {
     /// A titled window like the main window, at the size the operator constraint names.
     func dashboardWindow(_ fixture: ZoomDashboardFixture, width: CGFloat = 1225) -> NSWindow {
         _ = NSApplication.shared
-        let host = NSHostingView(rootView: DashboardRootView(appState: fixture.controller.appState, controller: fixture.controller))
+        let host = NSHostingView(rootView: DashboardRootView(appState: fixture.controller.appState, controller: fixture.controller, sidebarPresentation: makeSidebarPresentation()))
         // The test sets the window size itself; the hosting view must not resize it.
         host.sizingOptions = []
         let window = NSWindow(
@@ -783,7 +783,7 @@ extension TranscriberZoomGlobalTests {
     func pageWindow(_ fixture: ZoomDashboardFixture) -> (NSWindow, NSView) {
         _ = NSApplication.shared
         let size = NSSize(width: 1225, height: 800)
-        let host = NSHostingView(rootView: DashboardRootView(appState: fixture.controller.appState, controller: fixture.controller)
+        let host = NSHostingView(rootView: DashboardRootView(appState: fixture.controller.appState, controller: fixture.controller, sidebarPresentation: makeSidebarPresentation())
             .frame(width: size.width, height: size.height, alignment: .topLeading))
         host.frame = NSRect(origin: .zero, size: size)
         let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)

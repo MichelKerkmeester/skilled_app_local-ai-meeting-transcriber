@@ -360,13 +360,14 @@ struct MeetingExporter {
     static func buildAttributedString(from markdown: String) -> NSAttributedString {
         let result = NSMutableAttributedString()
         let lines = MeetingExportBranding.removingFooter(from: markdown).components(separatedBy: .newlines)
+        let codeMask = NotesDividerLine.codeLineMask(lines)
 
-        for line in lines {
+        for (index, line) in lines.enumerated() {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
 
             if trimmed.isEmpty {
                 result.append(NSAttributedString(string: "\n", attributes: [.font: bodyFont]))
-            } else if NotesDividerLine.isDividerLine(line) {
+            } else if !codeMask[index], NotesDividerLine.isDividerLine(line) {
                 result.append(ruleLine())
             } else if trimmed.hasPrefix("### ") {
                 let text = String(trimmed.dropFirst(4))
@@ -472,13 +473,14 @@ struct MeetingExporter {
         var htmlLines: [String] = []
         let hasBranding = markdown.hasSuffix(MeetingExportBranding.markdownFooter)
         let lines = MeetingExportBranding.removingFooter(from: markdown).components(separatedBy: .newlines)
+        let codeMask = NotesDividerLine.codeLineMask(lines)
 
-        for line in lines {
+        for (index, line) in lines.enumerated() {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
 
             if trimmed.isEmpty {
                 htmlLines.append("<br>")
-            } else if NotesDividerLine.isDividerLine(line) {
+            } else if !codeMask[index], NotesDividerLine.isDividerLine(line) {
                 htmlLines.append("<hr style='border:none;border-top:1px solid #ccc;margin:12px 0;'>")
             } else if trimmed.hasPrefix("### ") {
                 htmlLines.append("<h3>\(escapeHTML(String(trimmed.dropFirst(4))))</h3>")

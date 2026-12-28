@@ -1,0 +1,1 @@
+../../../../native/sources/native-app/live-transcript-copy.swift

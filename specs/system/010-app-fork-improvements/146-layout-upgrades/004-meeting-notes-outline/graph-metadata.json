@@ -50,17 +50,18 @@
       "app/native/sources/native-app/notes-block-editor.swift",
       "app/native/sources/native-app/meeting-summary-client.swift",
       "app/native/sources/native-app/design-system/tokens/meeting-page-metrics.swift",
+      "app/native/sources/native-app/meeting-notes-outline.swift",
+      "app/native/tests/transcriber-tests/meeting-notes-outline-tests.swift",
       "app/native/tests/transcriber-tests/meeting-summary-client-tests.swift",
       "app/native/tests/transcriber-tests/meeting-page-state-shots.swift",
       "app/feature-catalog/meetings-library/meeting-detail.md",
       "app/native/tests/transcriber-tests/performance-budget-tests.swift",
-      "app/native/tests/transcriber-tests/window-resize-meeting-page-tests.swift",
-      "sk-code--skilled-transcriber/SKILL.md"
+      "app/native/tests/transcriber-tests/window-resize-meeting-page-tests.swift"
     ],
     "entities": [],
     "causal_summary": "A finished meeting shows its recording player above the tabs and a right rail with people and chapters",
     "created_at": "2026-12-26T06:51:54Z",
-    "last_save_at": "2026-12-26T08:18:33.708Z",
+    "last_save_at": "2026-12-28T05:55:03.146Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,13 +72,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:88a6dc73e1e614c411412a1dbb3c8fba117aa61e3393a67788ae7abdff95eb95",
+    "source_fingerprint": "sha256:1dc5cc069e29cec99ab636b037bcfd03f3487b3eef661afa0e6a69ff1af48217",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "37001f653ed5a44fe09873644ec27af2dca7d1bfd7e41419f0f390738d47189d",
+      "spec.md": "e6d73d50d9388f1a8d25bcee8094b8d03554a39cb882319a238f501e6d185aea",
       "plan.md": "36b66cbfdd421a8e2086de6d20d68d970e8b6baaf463a253eae759a6aaf3cc71",
-      "tasks.md": "005ccf9508946079b18eb441c86fb7d5eab0b7e298be86841d94cb20a52222e2",
-      "implementation-summary.md": "ab168909d48fff6e2355e43c285409be6e05eb89deda4f5b0395c9024087703d"
+      "tasks.md": "6515a9826c1174211db4ef9d426d4358961cf65a539098f728427a586de91143",
+      "implementation-summary.md": "ed7049d96de6d65fc10702ce266888eda0ab11d3d1b27ceac5748bd9d98e79a8"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/149-ui-quality-loop/005-notes-bubble-and-colours",
+  "description": "Phase 5: notes-bubble-and-colours",
+  "keywords": [
+    "phase",
+    "notes-bubble-and-colours"
+  ],
+  "lastUpdated": "2026-12-28T12:24:50.103Z",
+  "specId": "005",
+  "folderSlug": "notes-bubble-and-colours",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "149-ui-quality-loop"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

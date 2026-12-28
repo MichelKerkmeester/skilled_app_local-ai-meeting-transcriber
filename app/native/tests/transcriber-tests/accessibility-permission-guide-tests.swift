@@ -65,8 +65,8 @@ struct AccessibilityPermissionGuideTests {
 
     @Test("an accepted drop attempt does not claim that TranscriberDevB was added")
     func attemptedDropCopyIsNonDefinitive() {
-        #expect(AccessibilityPermissionGuideCopy.attemptedDropTitle(appName: "TranscriberDevB") == "Turn TranscriberDevB on")
-        #expect(AccessibilityPermissionGuideCopy.attemptedDropDetail == "If it appears above, turn on its switch")
+        #expect(SetupGuideCopy.Accessibility.attemptedDropTitle(appName: "TranscriberDevB") == "Turn TranscriberDevB on")
+        #expect(SetupGuideCopy.Accessibility.attemptedDropDetail == "If it appears above, turn on its switch")
     }
 
     @Test("restores the drag source after an ungranted drop attempt")
@@ -257,8 +257,8 @@ struct AccessibilityPermissionGuideTests {
     @Test("screen recording guidance handles existing rows and ends before restart recovery")
     func screenRecordingGuideRecovery() {
         let permission = PermissionDragGuidePermission.screenRecording
-        #expect(permission.instruction(direction: .up).contains("if missing"))
-        #expect(permission.instruction(direction: .down).contains("below"))
+        #expect(permission.instruction(direction: .up) == SetupGuideCopy.Accessibility.screenRecordingUpInstruction)
+        #expect(permission.instruction(direction: .down) == SetupGuideCopy.Accessibility.screenRecordingDownInstruction)
         #expect(!permission.endsOnReturn(hasPresentedGuide: false, frontmostBundleID: "Skilled Transcriber", transcriberBundleID: "Skilled Transcriber"))
         #expect(!permission.endsOnReturn(hasPresentedGuide: true, frontmostBundleID: "settings", transcriberBundleID: "Skilled Transcriber"))
         #expect(permission.endsOnReturn(hasPresentedGuide: true, frontmostBundleID: "Skilled Transcriber", transcriberBundleID: "Skilled Transcriber"))

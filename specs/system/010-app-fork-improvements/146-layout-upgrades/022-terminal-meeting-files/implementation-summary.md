@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/022-terminal-meeting-files"
-    last_updated_at: "2026-12-26T08:00:00Z"
+    last_updated_at: "2026-12-28T07:00:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Wrote the packet from the approved drawing and the code"
-    next_safe_action: "Build after the phases named in the plan"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Operator try and drawing review stay open. The budget box waits for a budget run"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-022-terminal-meeting-files"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 022-terminal-meeting-files |
-| **Completed** | Not completed, planned only |
+| **Completed** | Built and joined. The operator try, the drawing review and the budget box stay open |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -112,6 +112,14 @@ Differences from the drawing `terminal-1`, each with its source:
 | Sidebar counts and width are the fixture library and the real sidebar, not the mockup chrome | The picture is drawn through the real dashboard |
 
 The operator answer and the tries in the running app are still open. Nobody external has judged the picture pairs yet, so the drawing check does not pass in this phase.
+
+Paperwork pass on 2026-12-28 against the current tree and the joined runs joined-36 (10,046 tests at 24a7e1c93) and joined-34 (at d994873de).
+
+- TerminalMeetingFilesTests passed in joined-36 (tests-60.log rc=0), app/native/tests/transcriber-tests/terminal-meeting-files-tests.swift:16.
+- Budget boxes stay open. PerformanceBudgetTests stands in neither joined run.
+- Boxes that need a person stay open. They name the operator try, the drawing review, a keyboard try, a VoiceOver pass or a real device, as the row says.
+- Strict validation ran in this pass with the strict validate script. Its result stands in the phase commit.
+
 <!-- /ANCHOR:verification -->
 
 ---

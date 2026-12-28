@@ -43,24 +43,24 @@
       "goal.md",
       "implementation-summary.md",
       "app/native/sources/native-app/dictations-view.swift",
+      "app/native/sources/native-app/dictation-audio-store.swift",
+      "app/native/sources/native-app/dictation-audio-player.swift",
       "app/native/sources/native-app/dictation-recording-cleanup.swift",
       "app/native/sources/native-app/streaming-dictation-controller.swift",
       "app/native/sources/native-app/models.swift",
       "app/native/sources/native-app/settings-view.swift",
+      "app/native/sources/native-app/dictation-feed-row.swift",
       "app/native/sources/native-app/activity-list-layout.swift",
       "app/native/sources/native-app/controller.swift",
       "app/native/sources/transcriber-core/storage-models.swift",
       "app/native/sources/transcriber-core/dictation-store.swift",
       "app/native/tests/transcriber-tests/activity-list-layout-tests.swift",
-      "app/native/tests/transcriber-tests/dictation-store-tests.swift",
-      "app/feature-catalog/dictation/dictations-history.md",
-      "app/manual-testing-playbook/dictation/dictations-history.md",
-      "app/native/tests/transcriber-tests/dictations-state-shots.swift"
+      "app/native/tests/transcriber-tests/dictation-store-tests.swift"
     ],
     "entities": [],
     "causal_summary": "A dictation is one cut line and the whole text shows only after Command Y",
     "created_at": "2026-12-26T06:52:05Z",
-    "last_save_at": "2026-12-26T08:18:37.959Z",
+    "last_save_at": "2026-12-28T05:58:46.756Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d9edd91688693fe3f17f82b81cb9a4afdf4696e3b81a1822584ee3fbf6315917",
+    "source_fingerprint": "sha256:67083ded318bca04ca9a32e2e848da135605111ca4db083e6d8dc6c6563c9c36",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "eecafea00c8e505c3cc0fd9659878785bfd2da52181a19a96208f5663c3ffed4",
+      "spec.md": "996daa40021af791c86cab1b4aaaaba174076e5a9e634de80a97254a850896a7",
       "plan.md": "7c1449bc1eedc6c447102efa1abcee7ba4bd022bfae8db36422435cc22b01f63",
-      "tasks.md": "9e7e6acbe15c99f2345dd1c662460dfb6f3c51a061ff54457d57c217a41d7aa1",
-      "implementation-summary.md": "4f1366fc75a7293401f0f4fe26a5817a5b51891d12dcd3bfde4b7566db368e60"
+      "tasks.md": "26140bf2930be9efa7eb6148d044ab71c5890afb1371054d92f2dd0ab0418387",
+      "implementation-summary.md": "210c0dcdb54d3a72c2b8aa45e627e153c517fb08bf9a81bda925c1cfa1390205"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -98,3 +98,26 @@ _memory:
 - [x] T029 Draw every People and Dictionary state at 100 and 150 percent, in the smallest window and wide, into live/ppl/round-4 and look at each beside its drawing
 - [x] T030 Run the suites of order-3 on the final code, including the migration test on a copy of an old library
 <!-- /ANCHOR:phase-6 -->
+
+---
+
+<!-- ANCHOR:phase-7 -->
+## Phase 7: Fifth round, the Dictionary table
+
+- [x] T031 Add the Tags column between Heard as and Corrections with whole chips and an overflow count, and sort by Tags
+- [x] T032 Give every row its check box at all times, with a box press that marks that word alone and opens no pane
+- [x] T033 Give the header one check box in its three states over the shown words only, with the dash in the shared check box
+- [x] T034 Drop the columns in the order Tags, Heard as and Category as the table narrows or the pane stands beside it
+- [x] T035 Guard the column plan, the header box, the box press and a tag added in the pane, run the suites, and draw every Dictionary state at 100 and 150 percent into live/ppl/round-5
+<!-- /ANCHOR:phase-7 -->
+
+---
+
+<!-- ANCHOR:phase-8 -->
+## Phase 8: Sixth round, the table fits the drawing
+
+- [x] T036 Share the spare width 1.2 to 1 to 1.2 to 1 with Corrections fixed and least widths first, and let Tags leave only when one chip and its count no longer fit
+- [x] T037 Draw the table tag chips as the flat neutral badge, read No category in the cell, and stand Word 32 points from the box edge
+- [x] T038 Hold one left edge for the boxes, the header and the search row in every state and zoom, fold a marked bar that does not fit into Actions, and give the overflow count its hover face
+- [x] T039 Guard the shares, the Tags floor, the shared edge and the smallest window by frames, draw every Dictionary state into live/ppl/round-6, and run the suites
+<!-- /ANCHOR:phase-8 -->

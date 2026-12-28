@@ -655,7 +655,7 @@ struct DictationsView: View {
             HStack(spacing: TranscriberTheme.spacing6) {
                 TranscriberIcon((isRecording) ? .stop : .microphone, size: TranscriberTheme.glyphSmall, weight: .state)
                     // Filled red belongs to the recording bar; here the glyph alone carries the hue.
-                    .foregroundStyle(isRecording ? TranscriberTheme.recordingFill : TranscriberTheme.onAccent)
+                    .foregroundStyle(isRecording ? TranscriberTheme.recordingFill : TranscriberTheme.textPrimary)
                 Text(isRecording ? DictationsCopy.VoiceNote.stop : DictationsCopy.VoiceNote.record)
                     .font(TranscriberTheme.captionSemibold())
             }

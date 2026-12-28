@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/016-templates-resizable-panels"
-    last_updated_at: "2026-12-26T12:00:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Wrote the phase from the approved drawing and the code"
-    next_safe_action: "Start the setup tasks"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Pulled-edge picture, cursor try, budget rerun and drawing review stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-016-templates-resizable-panels"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 80
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 016-templates-resizable-panels |
-| **Completed** | Built and drawn, tests not run on this commit, operator try open |
+| **Completed** | Built and drawn. Open: the pulled-edge picture in the design system (AC-006), the cursor try (AC-007), the budget rerun (AC-009, T006) and the drawing review with operator answer (AC-011, T010) |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -94,6 +94,10 @@ The phase was built on the joined pages with the block editor of phase 015 and t
 <!-- /ANCHOR:verification -->
 
 ---
+
+Paperwork pass, 2026-12-28: TemplatePanelWidthTests passed in joined-36 tests-57.log. The picture templates-panels-pulling does not stand in app/design-system/pages/templates/screenshots/, so AC-006 stays open. PerformanceBudgetTests failed in joined-36-speed, so T006 stays open. `drawing-check.py check 016` printed no check yet, RESULT: FAILED.
+
+Strict validation, paperwork pass 2026-12-28: `validate.sh --strict --quiet` prints RESULT: PASSED after repair-derived.
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations

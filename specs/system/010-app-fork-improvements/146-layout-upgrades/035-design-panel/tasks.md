@@ -9,6 +9,8 @@ contextType: "implementation"
 <!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
 # Tasks: The design panel: try a value, save it, see every part
 
+**On hold:** all Xcode work comes at the very end, after Calendar. The operator said on 28 December 2026: "delay all xcode stuff til lvery end so it uses less ramn / cpu". Where 035 stopped: `layout-035` at `6cc1f9c1d`, four packet files uncommitted (`live/035/at-xcode-pause.patch`), conversation `ses_d44566b55ffeX7dLMjvU3XW4AA` of ds-2; left round 2c, final tests 2, perf 2 and the freeRem baseline fault (35 raw sizes in component-samples and design-panel files). Nobody opens Xcode, runs xcodebuild or writes #Preview or sample files before its turn.
+
 <!-- SPECKIT_LEVEL: 2 -->
 
 ---

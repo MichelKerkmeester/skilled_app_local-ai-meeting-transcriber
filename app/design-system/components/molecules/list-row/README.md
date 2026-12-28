@@ -259,7 +259,7 @@ The one-line keyboard list item, the taller setup row and the display-only row.
 | `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
 | `TranscriberListMetrics.dropLineHeight` | `2` | The line that shows where a dragged row would land. |
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |

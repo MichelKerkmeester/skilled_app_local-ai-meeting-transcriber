@@ -287,24 +287,24 @@ enum BufferedDictationInsertionStopReason: Equatable {
 
     var title: String {
         switch self {
-        case .cursorOwnershipLost: "Cursor updates stopped · Still recording"
-        case .transcriptionFailed: "Live transcription stopped · Still recording"
+        case .cursorOwnershipLost: FloatingCopy.Indicator.cursorOwnershipLostTitle
+        case .transcriptionFailed: FloatingCopy.Indicator.transcriptionFailedTitle
         }
     }
 
     var compactTitle: String {
         switch self {
-        case .cursorOwnershipLost: "Cursor stopped"
-        case .transcriptionFailed: "Live text stopped"
+        case .cursorOwnershipLost: FloatingCopy.Indicator.cursorOwnershipLostCompact
+        case .transcriptionFailed: FloatingCopy.Indicator.transcriptionFailedCompact
         }
     }
 
     var detail: String {
         switch self {
         case .cursorOwnershipLost:
-            "Cursor updates stopped. Still recording. The final dictation will be saved in history."
+            FloatingCopy.Indicator.cursorOwnershipLostDetail
         case .transcriptionFailed:
-            "Live transcription stopped. Still recording. Audio and the available transcript will be saved for recovery when you stop."
+            FloatingCopy.Indicator.transcriptionFailedDetail
         }
     }
 }
@@ -341,7 +341,7 @@ final class FloatingIndicatorController: NSObject {
     private var dictationPresentation: DictationState = .idle
     private var meetingPowerProvider: (() -> Float)?
     private var hasDictationOverlap: Bool { isMeetingRecording && dictationPresentation != .idle }
-    private var meetingStateLine: String { isMeetingRecordingPaused ? "Meeting paused" : "Meeting recording" }
+    private var meetingStateLine: String { isMeetingRecordingPaused ? FloatingCopy.Indicator.meetingPausedStatus : FloatingCopy.Indicator.meetingRecordingStatus }
     var overlapMeetingStatus: String? {
         (hasDictationOverlap || meetingFeedbackMessage != nil) ? meetingStateLine : nil
     }
@@ -434,7 +434,7 @@ final class FloatingIndicatorController: NSObject {
     private var meetingCaptureMode = MeetingCaptureModePresentation()
     private var dictationStopButtons: (cancel: NSButton?, finish: NSButton?)
     private var computerUseStopButton: NSButton?
-    private var transcribingTitle = "Transcribing"
+    private var transcribingTitle = FloatingCopy.Indicator.transcribingTitle
     private var instructionTranscriptText: String?
     private var instructionTranscriptShowsProgress = false
     private var loadingSpinner: NSProgressIndicator?
@@ -548,7 +548,7 @@ final class FloatingIndicatorController: NSObject {
             instructionAppName = ""
             instructionAppBundleID = ""
             instructionAppIcon = nil
-            transcribingTitle = "Transcribing"
+            transcribingTitle = FloatingCopy.Indicator.transcribingTitle
             instructionTranscriptText = nil
             instructionTranscriptShowsProgress = false
             hideInstructionProgress()
@@ -568,7 +568,7 @@ final class FloatingIndicatorController: NSObject {
         guard state == .idle, config.indicatorAnchor == .notch, let screen = NSScreen.main else { return false }
         notchIndicator.onReview = { [weak self] in self?.onReviewComputerUse?() }
         let icon = mode == .quill ? QuillIcon.image() :
-            TranscriberGlyphImage.image(.cursor, size: IndicatorGlyphSize.mark, accessibilityDescription: "Computer use")
+            TranscriberGlyphImage.image(.cursor, size: IndicatorGlyphSize.mark, accessibilityDescription: FloatingCopy.Shared.computerUse)
         let shown = notchIndicator.showOutcome(on: screen, outcome: outcome, instruction: instruction,
                                                message: message, icon: icon)
         if shown { prepareForNotchPresentation() }
@@ -616,8 +616,8 @@ final class FloatingIndicatorController: NSObject {
         let button = computerUseStopButton ?? NSButton(title: "✕", target: self, action: #selector(stopComputerUse))
         button.isBordered = false
         button.contentTintColor = .white
-        button.toolTip = "Stop computer use"
-        button.setAccessibilityLabel("Stop computer use")
+        button.toolTip = FloatingCopy.Indicator.stopComputerUseHelp
+        button.setAccessibilityLabel(FloatingCopy.Indicator.stopComputerUseHelp)
         button.frame = NSRect(x: 5, y: (size.height - 28) / 2, width: 28, height: 28)
         if button.superview == nil { contentView.addSubview(button) }
         computerUseStopButton = button
@@ -713,7 +713,7 @@ final class FloatingIndicatorController: NSObject {
         guard showsMeetingRecorder else { return handleOptionClick() }
         let sections = recorderMenuSections()
         guard !sections.isEmpty else { return }
-        var request = TranscriberMenuPanelRequest(title: MeetingRecorderCopy.lineLabel, sections: sections,
+        var request = TranscriberMenuPanelRequest(title: LiveTranscriptCopy.Recorder.lineLabel, sections: sections,
                                                   variant: .context)
         request.staysActualSize = true
         // The app in front keeps the keyboard.
@@ -750,7 +750,7 @@ final class FloatingIndicatorController: NSObject {
                                                      title: TranscriberRecordingBarLogic.captureModeTitle,
                                                      actions: actions, kind: .radio))
         }
-        var discard = TranscriberAction(id: "recorder.discard", title: MeetingRecorderCopy.discardTitle,
+        var discard = TranscriberAction(id: "recorder.discard", title: LiveTranscriptCopy.Recorder.discardTitle,
                                         symbol: MeetingCopy.Discard.symbol)
         discard.role = .destructive
         discard.perform = { [weak self] in self?.handleOptionClick() }
@@ -845,7 +845,7 @@ final class FloatingIndicatorController: NSObject {
     /// moving waveform that stands for sound.
     var meetingStartupPending = false
     private var showsStartupText: Bool { microphoneStartupPending || meetingStartupPending }
-    private var startupTitle: String { meetingStartupPending ? MeetingCopy.Start.startingTitle : "Connecting" }
+    private var startupTitle: String { meetingStartupPending ? MeetingCopy.Start.startingTitle : FloatingCopy.Indicator.connectingTitle }
 
     func setPreparingWaveformWaiting(config: AppConfig) {
         if showsStartupText {
@@ -1065,7 +1065,7 @@ final class FloatingIndicatorController: NSObject {
         notchInstruction = Self.normalizedInstructionTranscript(transcript)
         showInstructionTranscript(
             transcript,
-            fallbackTitle: "Starting CUA",
+            fallbackTitle: FloatingCopy.Indicator.computerUseFallbackTitle,
             showsProgress: false,
             config: config
         )
@@ -1077,7 +1077,7 @@ final class FloatingIndicatorController: NSObject {
         notchInstruction = Self.normalizedInstructionTranscript(instruction)
         showInstructionTranscript(
             instruction,
-            fallbackTitle: "Working…",
+            fallbackTitle: FloatingCopy.Shared.workingStatus,
             showsProgress: true,
             config: config
         )
@@ -1188,7 +1188,7 @@ final class FloatingIndicatorController: NSObject {
             hideShortcutPillChrome()
         }
         if state != .transcribing {
-            transcribingTitle = "Transcribing"
+            transcribingTitle = FloatingCopy.Indicator.transcribingTitle
             instructionTranscriptText = nil
             instructionTranscriptShowsProgress = false
             hideInstructionProgress()
@@ -1220,10 +1220,10 @@ final class FloatingIndicatorController: NSObject {
            let screen = NSScreen.main {
             let title: String
             switch state {
-            case .idle: title = "Transcriber"
-            case .preparing: title = showsStartupText ? startupTitle : (hasDictationOverlap ? "Preparing dictation" : "Preparing")
-            case .recording: title = insertionStopReason?.compactTitle ?? (hasDictationOverlap ? "Dictating" : (isMeetingRecordingPaused ? "Paused" : (isMeetingRecording ? "Meeting" : "Listening")))
-            case .transcribing: title = instructionMode == .quill ? "Quill" : (instructionMode == .computerUse ? "Computer use" : transcribingTitle)
+            case .idle: title = FloatingCopy.Indicator.transcriberTitle
+            case .preparing: title = showsStartupText ? startupTitle : (hasDictationOverlap ? FloatingCopy.Indicator.preparingDictationTitle : FloatingCopy.Indicator.preparingTitle)
+            case .recording: title = insertionStopReason?.compactTitle ?? (hasDictationOverlap ? FloatingCopy.Indicator.dictatingTitle : (isMeetingRecordingPaused ? FloatingCopy.Shared.paused : (isMeetingRecording ? FloatingCopy.Shared.meeting : FloatingCopy.Indicator.listeningTitle)))
+            case .transcribing: title = instructionMode == .quill ? FloatingCopy.Shared.quill : (instructionMode == .computerUse ? FloatingCopy.Shared.computerUse : transcribingTitle)
             }
             notchIndicator.meetingTranscriptEnabled = config.showMeetingTranscriptOnIndicatorHover
             // A dictation's own title stands over its meeting, so the warning waits until it ends.
@@ -1236,11 +1236,11 @@ final class FloatingIndicatorController: NSObject {
                 handsFree: isToggleDictation || isMeetingRecording,
                 active: state != .idle,
                 icon: instructionMode == .quill ? QuillIcon.image() :
-                    (instructionMode == .computerUse ? TranscriberGlyphImage.image(.cursor, size: IndicatorGlyphSize.mark, accessibilityDescription: "Computer use") : Self.idleIndicatorIcon(config: config)),
+                    (instructionMode == .computerUse ? TranscriberGlyphImage.image(.cursor, size: IndicatorGlyphSize.mark, accessibilityDescription: FloatingCopy.Shared.computerUse) : Self.idleIndicatorIcon(config: config)),
                 accent: RecordingIndicatorPalette.accent,
                 instruction: notchInstruction, instructionStatus: instructionMode == .quill && state == .recording
-                    ? "Listening…" : (instructionTranscriptText == transcribingTitle ? "Working…" : transcribingTitle),
-                appName: instructionMode == .quill ? "Quill" : instructionAppName,
+                    ? FloatingCopy.Shared.listeningStatus : (instructionTranscriptText == transcribingTitle ? FloatingCopy.Shared.workingStatus : transcribingTitle),
+                appName: instructionMode == .quill ? FloatingCopy.Shared.quill : instructionAppName,
                 appIcon: instructionMode == .quill ? nil : instructionAppIcon, question: question,
                 toolResults: notchToolResults, meetingStatus: meetingStatus, cursorInsertionStopped: cursorInsertionStopped,
                 warningDetail: meetingFeedbackMessage == nil ? warning?.full : nil) {
@@ -1476,7 +1476,7 @@ final class FloatingIndicatorController: NSObject {
         // requires a separate panel; switching this one would hide Stop.
         guard state == .idle, !isComputerUseCancellationAvailable, notchIndicator.quillAnswer == nil else { return }
         computerUseCursorPoint = quartzPoint
-        if showNotchStatus(.cursor, message: rawLabel ?? "Computer use") { return }
+        if showNotchStatus(.cursor, message: rawLabel ?? FloatingCopy.Shared.computerUse) { return }
         notchIndicator.hide()
         hideShortcutPillChrome()
         let config = feedbackConfiguration()
@@ -2065,7 +2065,7 @@ final class FloatingIndicatorController: NSObject {
         (panel as? MeetingRecorderPanel)?.acceptsKeyboard = recorderModel.isNoteOpen
         recorderModel.isPaused = isMeetingRecordingPaused
         recorderModel.isStarting = starting
-        recorderModel.title = meetingContext?()?.title ?? "Meeting"
+        recorderModel.title = meetingContext?()?.title ?? FloatingCopy.Shared.meeting
         updateRecorderNotice()
         recorderModel.isLoading = isShowingLoading
         let meetingPower = meetingPowerProvider ?? powerProvider
@@ -2216,7 +2216,7 @@ final class FloatingIndicatorController: NSObject {
     private func expandRecorder() {
         guard showsMeetingRecorder, let line = recorderLineFrame, let visible = recorderVisibleFrame else { return }
         if !recorderModel.isExpanded {
-            recorderModel.title = meetingContext?()?.title ?? "Meeting"
+            recorderModel.title = meetingContext?()?.title ?? FloatingCopy.Shared.meeting
             recorderModel.opensUpward = MeetingRecorderPlacement.opensUpward(line: line, visibleFrame: visible)
             recorderModel.isExpanded = true
             applyRecorderFrame()
@@ -2322,15 +2322,15 @@ final class FloatingIndicatorController: NSObject {
             if button.superview == nil { contentView.addSubview(button) }
             return button
         }
-        dictationStopButtons.cancel = configure(dictationStopButtons.cancel, symbol: "xmark", label: "Cancel dictation",
+        dictationStopButtons.cancel = configure(dictationStopButtons.cancel, symbol: "xmark", label: FloatingCopy.Shared.cancelDictation,
             x: size.width - 30, action: #selector(cancelDictationFromPill))
         dictationStopButtons.finish = configure(dictationStopButtons.finish, symbol: "stop.fill",
-            label: "Finish dictation", x: size.width - 58, action: #selector(finishDictationFromPill))
+            label: FloatingCopy.Shared.finishDictation, x: size.width - 58, action: #selector(finishDictationFromPill))
         dictationStopButtons.finish?.isHidden = state != .recording
     }
 
     static func dictationOverlapText(state: DictationState, insertionStopReason: BufferedDictationInsertionStopReason?) -> NSAttributedString {
-        let title = state == .preparing ? "Preparing" : (state == .recording ? (insertionStopReason?.compactTitle ?? "Dictating") : "Transcribing")
+        let title = state == .preparing ? FloatingCopy.Indicator.preparingTitle : (state == .recording ? (insertionStopReason?.compactTitle ?? FloatingCopy.Indicator.dictatingTitle) : FloatingCopy.Indicator.transcribingTitle)
         return NSAttributedString(string: title, attributes: [
             .font: AppFonts.font(size: IndicatorTextSize.metadata, weight: .semibold),
             .foregroundColor: insertionStopReason == nil ? TranscriberTheme.appKitWhite : NSColor.transcriberHex(TranscriberTheme.warningTextHex),
@@ -2839,8 +2839,8 @@ final class FloatingIndicatorController: NSObject {
                 textLabel.font = AppFonts.font(size: IndicatorTextSize.metadata, weight: .regular)
                 textLabel.frame = NSRect(x: 8, y: 3, width: frameSize.width - 16, height: 16)
                 textLabel.toolTip = meetingStartupPending
-                    ? "The meeting is starting. \(MeetingCopy.Start.startingMessage)"
-                    : "Microphone startup is still pending. Click or press Escape to cancel."
+                    ? FloatingCopy.Indicator.meetingStartingTooltip(MeetingCopy.Start.startingMessage)
+                    : FloatingCopy.Indicator.microphoneStartupTooltip
                 textLabel.setAccessibilityLabel(textLabel.toolTip)
             }
         }
@@ -2997,7 +2997,7 @@ final class FloatingIndicatorController: NSObject {
         let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !trimmed.isEmpty else { return "" }
         if trimmed.count <= 24 { return trimmed }
-        return String(trimmed.prefix(21)) + "..."
+        return String(trimmed.prefix(21)) + "…"
     }
 
     private static func computerUseCursorSize(label: String) -> NSSize {

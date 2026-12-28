@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import Foundation
+import HeadlessPresentationTestSupport
 import SwiftUI
 import Testing
 @testable import TranscriberCore
@@ -58,13 +59,14 @@ struct InsightsCardLayoutTests {
     private func page(store: InsightsLayoutStore, pasteboard: NSPasteboard,
                       restingCardHover: InsightsCard? = nil,
                       restingDrag: InsightsDragRestingState? = nil,
-                      counterScope: String = "") -> InsightsView {
+                      counterScope: String = "",
+                      onBack: @escaping () -> Void = {}) -> InsightsView {
         let snapshot = snapshot()
         return InsightsView(
             initialSection: .words,
             loadSnapshot: { _ in snapshot },
             loadCuriosity: { _, _ in nil },
-            onBack: {},
+            onBack: onBack,
             restingCardHover: restingCardHover,
             restingDrag: restingDrag,
             clock: { Self.now },
@@ -518,6 +520,84 @@ struct InsightsCardLayoutTests {
         #expect(!isolated.store.load().hidden.contains(.words))
     }
 
+    @Test("the close cross closes the Cards panel")
+    func cardsPanelCrossCloses() async throws {
+        let isolated = try isolatedStore()
+        defer { isolated.defaults.removePersistentDomain(forName: isolated.suite) }
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        let probe = RenderedViewProbe(page(store: isolated.store, pasteboard: pasteboard),
+                                      width: 1120 * TranscriberTheme.zoom.factor,
+                                      height: 1200 * TranscriberTheme.zoom.factor)
+        defer { probe.close() }
+        await probe.settle(16)
+        try await openCardsPanel(probe)
+        let close = try #require(probe.nodes.first { $0.identifier == "insights.cards.close" }, "no close cross in \(probe.strings)")
+        #expect(close.press())
+        await probe.settle(24, milliseconds: 25)
+        #expect(!cardsPanelIsOpen(probe), "the close cross left the Cards panel open")
+    }
+
+    @Test("Escape closes the Cards panel")
+    func cardsPanelEscapeCloses() async throws {
+        let isolated = try isolatedStore()
+        defer { isolated.defaults.removePersistentDomain(forName: isolated.suite) }
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        let probe = RenderedViewProbe(page(store: isolated.store, pasteboard: pasteboard),
+                                      width: 1120 * TranscriberTheme.zoom.factor,
+                                      height: 1200 * TranscriberTheme.zoom.factor)
+        defer { probe.close() }
+        await probe.settle(16)
+        TranscriberHeadlessPresentationOrderInTransparent(probe.window)
+        try await openCardsPanel(probe)
+        let escape = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: probe.window.windowNumber,
+            context: nil, characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}",
+            isARepeat: false, keyCode: 53))
+        NSApp.sendEvent(escape)
+        await probe.settle(4, milliseconds: 25)
+        if cardsPanelIsOpen(probe) { probe.window.sendEvent(escape) }
+        await probe.settle(24, milliseconds: 25)
+        #expect(!cardsPanelIsOpen(probe), "Escape left the Cards panel open")
+    }
+
+    @Test("a click beside the Cards panel closes it")
+    func cardsPanelBesideClickCloses() async throws {
+        let isolated = try isolatedStore()
+        defer { isolated.defaults.removePersistentDomain(forName: isolated.suite) }
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        let probe = RenderedViewProbe(page(store: isolated.store, pasteboard: pasteboard),
+                                      width: 1120 * TranscriberTheme.zoom.factor,
+                                      height: 1200 * TranscriberTheme.zoom.factor)
+        defer { probe.close() }
+        await probe.settle(16)
+        TranscriberHeadlessPresentationOrderInTransparent(probe.window)
+        try await openCardsPanel(probe)
+        let point = NSPoint(x: 40, y: probe.window.contentView?.bounds.midY ?? 300)
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            probe.window.sendEvent(try #require(NSEvent.mouseEvent(
+                with: type, location: point, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: probe.window.windowNumber,
+                context: nil, eventNumber: 0, clickCount: 1, pressure: 1)))
+        }
+        await probe.settle(24, milliseconds: 25)
+        #expect(!cardsPanelIsOpen(probe), "a click beside the Cards panel left it open")
+    }
+
+    private func openCardsPanel<Content: View>(_ probe: RenderedViewProbe<Content>) async throws {
+        let cards = try #require(probe.node(label: InsightsCopy.CardEditing.cards), "no Cards button in \(probe.strings)")
+        #expect(cards.press())
+        await probe.settle(16)
+        #expect(cardsPanelIsOpen(probe), "the Cards panel did not open")
+    }
+
+    private func cardsPanelIsOpen<Content: View>(_ probe: RenderedViewProbe<Content>) -> Bool {
+        probe.nodes.contains { $0.identifier == "insights-card-panel-\(InsightsCard.words.rawValue)" }
+    }
+
     @Test("arrow keys move a focused card without taking chart keys")
     func arrowKeysMoveFocusedCard() async throws {
         let isolated = try isolatedStore()
@@ -603,6 +683,98 @@ struct InsightsCardLayoutTests {
         #expect(PerformanceCounters.value(.insightsCardRuns, scope: scope) == before)
     }
 
+    private func editableFields(in probe: RenderedViewProbe<some View>) -> [NSTextField] {
+        func all(_ view: NSView) -> [NSTextField] {
+            ((view as? NSTextField).map { $0.isEditable ? [$0] : [] } ?? []) + view.subviews.flatMap(all)
+        }
+        guard let root = probe.window.contentView else { return [] }
+        return all(root)
+    }
+
+    @Test("Undo in the hidden-card toast shows that card and keeps a later move")
+    func hideToastUndoRestoresThatCardOnly() async throws {
+        let isolated = try isolatedStore()
+        defer { isolated.defaults.removePersistentDomain(forName: isolated.suite) }
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        let previousToastSeconds = InsightsPageMetrics.toastSeconds
+        InsightsPageMetrics.toastSeconds = 30
+        defer { InsightsPageMetrics.toastSeconds = previousToastSeconds }
+        let probe = RenderedViewProbe(page(store: isolated.store, pasteboard: pasteboard),
+                                      width: 1200 * TranscriberTheme.zoom.factor,
+                                      height: 2400 * TranscriberTheme.zoom.factor)
+        defer { probe.close() }
+        await probe.settle(16)
+
+        let hidden = InsightsCard.apps
+        let moved = InsightsCard.meetingTypes
+        try #require(probe.node(label: InsightsCopy.CardEditing.reorderLabel(hidden.title))).focus()
+        await probe.settle()
+        #expect(try #require(probe.node(label: InsightsCopy.CardEditing.hideLabel(hidden.title))).press())
+        await probe.settle()
+        #expect(isolated.store.load().hidden.contains(hidden))
+        let before = try #require(isolated.store.load().order.firstIndex(of: moved))
+        try #require(probe.node(label: InsightsCopy.CardEditing.reorderLabel(moved.title))).focus()
+        await probe.settle()
+        for type in [NSEvent.EventType.keyDown, .keyUp] {
+            let event = try #require(NSEvent.keyEvent(
+                with: type, location: .zero, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: probe.window.windowNumber,
+                context: nil, characters: "\u{F701}", charactersIgnoringModifiers: "\u{F701}",
+                isARepeat: false, keyCode: 125))
+            probe.window.sendEvent(event)
+        }
+        await probe.settle()
+        let after = try #require(isolated.store.load().order.firstIndex(of: moved))
+        #expect(after != before)
+        let undo = try #require(probe.node(label: InsightsCopy.CardEditing.undo), "no toast Undo in \(probe.strings)")
+        #expect(undo.press())
+        await probe.settle()
+        let settled = isolated.store.load()
+        #expect(!settled.hidden.contains(hidden))
+        #expect(settled.order.firstIndex(of: moved) == after)
+    }
+
+    @Test("Escape closes the Cards panel from a row instead of leaving the page")
+    func escapeClosesCardsPanelFromRow() async throws {
+        let isolated = try isolatedStore()
+        defer { isolated.defaults.removePersistentDomain(forName: isolated.suite) }
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        var backs = 0
+        let probe = RenderedViewProbe(
+            page(store: isolated.store, pasteboard: pasteboard, onBack: { backs += 1 }),
+            width: 1200 * TranscriberTheme.zoom.factor,
+            height: 2400 * TranscriberTheme.zoom.factor)
+        defer { probe.close() }
+        await probe.settle(16)
+        #expect(try #require(probe.node(label: InsightsCopy.CardEditing.cards)).press())
+        await probe.settle()
+        let search = try #require(editableFields(in: probe).first, "no Cards search field")
+        #expect(probe.window.makeFirstResponder(search))
+        await probe.settle(4)
+        let row = try #require(probe.nodes.first { $0.identifier == "insights-card-panel-\(InsightsCard.words.rawValue)" })
+        #expect(row.press())
+        await probe.settle()
+        #expect(probe.nodes.contains { $0.identifier == "insights.cards.panel" })
+        let sink = FocusSinkView(frame: .zero)
+        probe.window.contentView?.addSubview(sink)
+        #expect(probe.window.makeFirstResponder(sink))
+        await probe.settle(4)
+        #expect(TranscriberKeyRouting.focus(of: probe.window.firstResponder) == .none)
+        for type in [NSEvent.EventType.keyDown, .keyUp] {
+            let event = try #require(NSEvent.keyEvent(
+                with: type, location: .zero, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: probe.window.windowNumber,
+                context: nil, characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}",
+                isARepeat: false, keyCode: 53))
+            NSApp.sendEvent(event)
+        }
+        await probe.settle()
+        #expect(backs == 0)
+        #expect(!probe.nodes.contains { $0.identifier == "insights.cards.panel" })
+    }
+
     @Test("all hidden cards leave one message with the Cards action")
     func allHiddenLeavesMessageAndCardsAction() async throws {
         let isolated = try isolatedStore(InsightsCardLayout(hidden: Set(InsightsCard.allCases)))
@@ -654,4 +826,9 @@ struct InsightsCardLayoutTests {
         #expect(!empty.contains("symbol: \"cards\""))
         #expect(!empty.contains("InsightsPageMetrics.errorHeight"))
     }
+}
+
+@MainActor
+private final class FocusSinkView: NSView {
+    override var acceptsFirstResponder: Bool { true }
 }

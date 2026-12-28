@@ -204,6 +204,8 @@ enum TranscriberListAccessory: Hashable {
     case column(String, TranscriberListColumn = .date)
     /// A small gray symbol, read to VoiceOver by its label.
     case symbol(String, label: String)
+    /// A fact VoiceOver reads in words. It draws nothing and takes no room.
+    case spoken(String)
     case shortcut(TranscriberShortcut)
     /// A 6 point status dot where a chip has no room, read to VoiceOver by its label.
     case dot(TranscriberBadgeTone, label: String)
@@ -561,6 +563,15 @@ struct TranscriberListRow: View {
                 rowStack(lines, showsFolder: true)
             }
         }
+        .overlay(alignment: .trailing) {
+            if !spokenLabels.isEmpty {
+                HStack(spacing: 0) {
+                    ForEach(spokenLabels, id: \.self) { label in
+                        spokenAccessory(label)
+                    }
+                }
+            }
+        }
         .padding(.horizontal, rem(horizontalInset))
         .padding(.vertical, lines.belowForm == .meta ? TranscriberTheme.spacing4 : 0)
         .frame(maxWidth: .infinity,
@@ -699,11 +710,31 @@ struct TranscriberListRow: View {
     }
 
     /// What stands before the faces. Beside faces a time and a length stand after them.
+    /// A spoken fact stands in no stack. It rides over the row end instead.
     private func trailingAccessories(showsFolder: Bool) -> [TranscriberListAccessory] {
         accessories.filter { accessory in
+            if case .spoken = accessory { return false }
             if accessory.isMeter || (accessory.isFolder && !showsFolder) { return false }
             return avatars == nil || !accessory.isTrailingFigure
         }
+    }
+
+    /// The spoken facts of the row, in words.
+    private var spokenLabels: [String] {
+        accessories.compactMap {
+            if case .spoken(let label) = $0 { return label }
+            return nil
+        }
+    }
+
+    /// A spoken fact: a hairline that draws nothing, takes no room in an
+    /// overlay and is read to VoiceOver by its label.
+    private func spokenAccessory(_ label: String) -> some View {
+        Color.clear
+            .frame(width: TranscriberTheme.hairline, height: TranscriberTheme.hairline)
+            .accessibilityElement()
+            .accessibilityLabel(label)
+            .allowsHitTesting(false)
     }
 
     private func caretButton(_ caret: TranscriberRowCaret) -> some View {
@@ -1000,6 +1031,8 @@ struct TranscriberListRow: View {
             TranscriberStoredIcon(symbol: name, size: TranscriberTheme.glyphSmall, label: label)
                 .foregroundStyle(ink(TranscriberTheme.textLabel))
                 .help(label)
+        case .spoken(let label):
+            spokenAccessory(label)
         case .shortcut(let shortcut):
             TranscriberShortcutHint(shortcut: shortcut)
                 .opacity(shapeOpacity)

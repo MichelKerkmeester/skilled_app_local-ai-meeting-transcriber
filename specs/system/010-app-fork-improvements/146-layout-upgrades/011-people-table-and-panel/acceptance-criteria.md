@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/011-people-table-and-panel"
-    last_updated_at: "2026-12-26T08:00:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "scaffold"
-    recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Meet, waive or supersede the open criteria"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Operator answer stays open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-011-people-table-and-panel"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -76,7 +76,7 @@ _memory:
 
 **Closeable:** No
 
-AC-017 stays open until the operator answers on the live comparison and tries the page in the running app. Every other criterion is Met.
+Paperwork pass, 2026-12-28: PersonPanelTests passed in joined-36 tests-28.log, PersonPanelFactsTests in tests-27.log and PeopleViewModelTests in tests-16.log. PeopleTableTests failed in joined-36 tests-15.log on the faces test and changed after that run (e5e4deaf1), so CHK-020 and CHK-022 in tasks.md stay open. AC-017 stays open until the operator answers on the live comparison and tries the page in the running app. `drawing-check.py check 011` printed no check yet, RESULT: FAILED. Every other criterion stays Met on its earlier evidence.
 <!-- /ANCHOR:closure -->
 
 ---

@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] A drag inserts the meeting number and an Option-drag the quoted title, and `TerminalMeetingFilesTests` reports 0 issues
-- [ ] Control characters become spaces and a title with quotes, `$` or backticks reaches the shell as one word, in the character and quoting tables of `TerminalMeetingFilesTests` with 0 issues
-- [ ] Shell and Agent are tabs that each keep their own process, and the `AgentTerminal` suites report 0 issues
-- [ ] The list folds behind a button before the terminal falls under 420 points, in a width test with 0 issues
+- [x] A drag inserts the meeting number and an Option-drag the quoted title, and `TerminalMeetingFilesTests` reports 0 issues Proof: TerminalMeetingFilesTests passed in joined-36 (tests-60.log rc=0), app/native/tests/transcriber-tests/terminal-meeting-files-tests.swift:16.
+- [x] Control characters become spaces and a title with quotes, `$` or backticks reaches the shell as one word, in the character and quoting tables of `TerminalMeetingFilesTests` with 0 issues Proof: TerminalMeetingFilesTests passed in joined-36 (tests-60.log rc=0), app/native/tests/transcriber-tests/terminal-meeting-files-tests.swift:16.
+- [x] Shell and Agent are tabs that each keep their own process, and the `AgentTerminal` suites report 0 issues Proof: AgentTerminalFolderPreparerTests, AgentTerminalGuardrailTests and AgentTerminalLaunchPlanTests passed in joined-36.
+- [x] The list folds behind a button before the terminal falls under 420 points, in a width test with 0 issues Proof: TerminalMeetingFilesTests passed in joined-36 (tests-60.log rc=0), app/native/tests/transcriber-tests/terminal-meeting-files-tests.swift:16.
 - [ ] `DesignSystemManifestTests`, `DesignSystemCatalogTests` and `PerformanceBudgetTests` report 0 issues, and `sk-code--skilled-transcriber/` names each new shared part or the phase record says why none changed
 - [ ] `python3 scripts/drawing-check.py check 022` from the packet folder prints `RESULT: PASSED`, with a reviewer who did not build the page and the operator's answer
 - [ ] `bash scripts/verify.sh 022` from the packet folder prints `RESULT: PASSED`

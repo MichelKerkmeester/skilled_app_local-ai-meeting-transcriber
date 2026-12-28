@@ -50,6 +50,9 @@ final class PeopleDrafts {
     /// Holds the removal question in the form for a picture.
     var detailsPictureAsk = false
     var note: PersonNoteDraft?
+    /// The name or email being edited in the table, kept here so its words and reason outlive
+    /// the page.
+    var inlineFlow = PeopleEditFlow()
     /// Set while the page asks before it leaves the person.
     var pending: PeopleLeaveTarget?
 
@@ -124,6 +127,21 @@ final class PeopleDrafts {
             note?.stored = open.text
         }
         return failure
+    }
+
+    /// Closes the Details form when the saved words are still the form's words. Words typed
+    /// while the save ran stay open over the saved words.
+    func detailsDidSave(_ saved: PersonDetailsDraft) {
+        guard let current = details else {
+            detailsSaving = false
+            return
+        }
+        if current.hasSameWords(as: saved) {
+            dropDetails()
+        } else {
+            detailsInitial = saved
+            detailsSaving = false
+        }
     }
 
     private func withdrawQuestion() {

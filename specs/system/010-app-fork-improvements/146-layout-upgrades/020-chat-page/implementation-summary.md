@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/020-chat-page"
-    last_updated_at: "2026-12-26T14:40:00Z"
+    last_updated_at: "2026-12-28T07:00:00Z"
     last_updated_by: "layout-020-builder"
-    recent_action: "Built the Chat page and verified it in the lane"
-    next_safe_action: "Operator tries the page in the next installed version and answers the drawing pairs"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Operator try and drawing review stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "layout-020-build"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 88
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 020-chat-page |
-| **Completed** | Built in the worktree, awaiting the operator try and the drawing review |
+| **Completed** | Built and joined. The operator try, the drawing review and the budget boxes stay open |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -132,6 +132,14 @@ Checkers: `convention_check.py` prints violations=0. `check_catalog_anchors.py` 
 Not verified by a reviewer: the drawing pairs in `drawing-check.json` have no round yet. The builder accepts no difference and judges no view as good. The operator answer on the live pairs is still open, and the whole phase waits on both.
 
 Second repair round: the branch merged `layout-022` first, keeping its side of the parent packet goal, loop and graph metadata. The page now fits its whole answer at 660 points: the thread gaps step to the nearest ladder steps, the composer stands 12 points under the last message with a one-line scope row, and the scope row and tools row measure their words at their natural widths. Step titles carry their coverage counts and draw green checks in joined rings. The Sources pane lists the meetings the read tool results really returned while an answer is written. Citation plates draw the bare number, source titles take the smaller medium step and stand whole, today's scope card reads Today, chat rows take the medium quiet title, the question bubble grows to the column less the mark room, the chosen passage is one framed card in the callout size, the pane stands on the page ground with one edge line, and the recording glyph is a thin outline with five bars. Code-first applies: the new and repaired tests are compiled by the lane build and did not run, so no criterion resting on them is called Met. Their run is the joined run.
+
+Paperwork pass on 2026-12-28 against the current tree and the joined runs joined-36 (10,046 tests at 24a7e1c93) and joined-34 (at d994873de).
+
+- ChatPageLayoutTests passed in joined-36 (tests-62.log rc=0), app/native/tests/transcriber-tests/chat-page-layout-tests.swift:15.
+- Budget boxes stay open. PerformanceBudgetTests stands in neither joined run.
+- Boxes that need a person stay open. They name the operator try, the drawing review, a keyboard try, a VoiceOver pass or a real device, as the row says.
+- Strict validation ran in this pass with the strict validate script. Its result stands in the phase commit.
+
 <!-- /ANCHOR:verification -->
 
 ---

@@ -77,7 +77,7 @@ contextType: "implementation"
 ## Completion Criteria
 
 - [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
+- [x] No `[B]` blocked tasks remaining Proof: no [B] task line stands in tasks.md, only the notation row at line 24.
 - [ ] Manual verification passed
 <!-- /ANCHOR:completion -->
 
@@ -121,8 +121,8 @@ contextType: "implementation"
 
 - [x] CHK-010 [P0] `python3 scripts/checks/convention_check.py app` prints `violations=0`
 - [x] CHK-011 [P0] The compile log holds no error
-- [ ] CHK-012 [P1] No count in `design-system-baseline.tsv` rises
-- [ ] CHK-013 [P1] Comments explain the durable why and name no packet or task
+- [x] CHK-012 [P1] No count in `design-system-baseline.tsv` rises Proof: DesignSystemConventionTests passed in joined-36 tests-3.log, which guards design-system-baseline.tsv
+- [x] CHK-013 [P1] Comments explain the durable why and name no packet or task Proof: convention_check.py run 2026-12-28 prints comment-issue-id=0 and violations=0
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -132,7 +132,7 @@ contextType: "implementation"
 
 - [x] CHK-020 [P0] `ActivityRowTests`, `ActivityActionTests`, `ActivityKeyTests`, `DictationStoreTests`, `DictationAudioStoreTests` and `PerformanceBudgetTests` print `issues 0`
 - [x] CHK-021 [P0] Tests use a store of their own, never the settings of the app
-- [ ] CHK-022 [P1] The edge cases of `spec.md` are tested
+- [x] CHK-022 [P1] The edge cases of `spec.md` are tested Proof: ActivityRowTests passed in joined-36 tests-11.log and DictationAudioStoreTests in tests-19.log cover the edge list of spec.md
 <!-- /ANCHOR:testing -->
 
 ---
@@ -158,7 +158,7 @@ contextType: "implementation"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Changelog, catalog, playbook, design system and the code skill describe the change as built
+- [x] CHK-040 [P1] Changelog, catalog, playbook, design system and the code skill describe the change as built Proof: app/feature-catalog/dictation/dictations-history.md and its playbook stand, catalog and playbook checkers print violations=0 (run 2026-12-28), design system dictations page stands, sk-code--skilled-transcriber/references/swiftui/components.md:160 names DictationStore.dictationDayFigures
 <!-- /ANCHOR:docs -->
 
 ---
@@ -166,7 +166,7 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Logs and trial pictures live outside the tracked tree
+- [x] CHK-050 [P1] Logs and trial pictures live outside the tracked tree Proof: git ls-files | grep -c "\.log$" prints 0 (run 2026-12-28), trial pictures stand under the lane live folders, not in git
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -177,10 +177,10 @@ contextType: "implementation"
 | Category | Total | Verified |
 |---|---|---|
 | P0 Items | 8 | 8/8 |
-| P1 Items | 8 | 6/8 |
+| P1 Items | 8 | 8/8 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-26, lane run-4 (final run pending at commit time)
+**Verification Date**: 2026-12-28, paperwork pass against joined-36
 <!-- /ANCHOR:summary -->
 
 ---

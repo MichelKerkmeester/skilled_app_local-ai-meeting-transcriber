@@ -39,12 +39,12 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Build the evidence search and near match report (`app/native/sources/transcriber-core/dictionary-suggestion-evidence.swift`). Verify: evidence tests print `issues 0`.
-- [ ] T003 Add suggestion source and Later (`app/native/sources/native-app/models.swift`). Verify: config tests print `issues 0`.
-- [ ] T004 Build the checked rewrite with copies and undo (`app/native/sources/transcriber-core/dictation-store.swift`). Verify: rewrite tests print `issues 0`.
-- [ ] T005 Wire accept, dismiss, later, the near match switch and its pass (`app/native/sources/native-app/controller.swift`). Verify: action tests print `issues 0`.
-- [ ] T006 Build the review view (`app/native/sources/native-app/dictionary-review-view.swift`). Verify: view tests print `issues 0`.
-- [ ] T007 Add the view switch, bar and keys (`app/native/sources/native-app/dictionary-view.swift`). Verify: key tests print `issues 0`.
+- [x] T002 Build the evidence search and near match report (`app/native/sources/transcriber-core/dictionary-suggestion-evidence.swift`). Verify: evidence tests print `issues 0`. Proof: DictionaryReviewTests passed in joined-36 tests-49.log, evidence tests at dictionary-review-tests.swift:21 and :41
+- [x] T003 Add suggestion source and Later (`app/native/sources/native-app/models.swift`). Verify: config tests print `issues 0`. Proof: DictionarySuggestionConfigTests passed in joined-36 tests-51.log, test at dictionary-correction-detector-tests.swift:601
+- [x] T004 Build the checked rewrite with copies and undo (`app/native/sources/transcriber-core/dictation-store.swift`). Verify: rewrite tests print `issues 0`. Proof: DictionaryReviewTests passed in joined-36 tests-49.log, rewrite test at dictionary-review-tests.swift:142
+- [x] T005 Wire accept, dismiss, later, the near match switch and its pass (`app/native/sources/native-app/controller.swift`). Verify: action tests print `issues 0`. Proof: DictionaryReviewAnswerTests passed in joined-36 tests-48.log
+- [x] T006 Build the review view (`app/native/sources/native-app/dictionary-review-view.swift`). Verify: view tests print `issues 0`. Proof: DictionaryReviewViewTests passed in joined-36 tests-50.log, dictionary-review-tests.swift:416
+- [x] T007 Add the view switch, bar and keys (`app/native/sources/native-app/dictionary-view.swift`). Verify: key tests print `issues 0`. Proof: DictionaryReviewViewTests passed in joined-36 tests-50.log, keys test at dictionary-review-tests.swift:452
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -52,14 +52,14 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T008 Sweep widths and zoom steps (`app/native/tests/transcriber-tests`). Verify: layout tests print `issues 0`.
+- [x] T008 Sweep widths and zoom steps (`app/native/tests/transcriber-tests`). Verify: layout tests print `issues 0`. Proof: DictionaryReviewViewTests passed in joined-36 tests-50.log, narrow test at dictionary-review-tests.swift:533
 - [ ] T009 Measure the budget (`app/native/tests/transcriber-tests/performance-budget-tests.swift`). Verify: no figure is worse.
 - [x] T010 Write the pictures (`app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift`). Verify: the named states exist.
-- [ ] T011 Update documents and changelog (`app/`). Verify: all checkers print `violations=0`.
+- [x] T011 Update documents and changelog (`app/`). Verify: all checkers print `violations=0`. Proof: convention, catalog anchor and playbook checkers print violations=0 (run 2026-12-28), app/feature-catalog/dictionary/dictionary-suggestions.md stands, app/changelog/v0.1.1.0.md:2454
 - [x] T012 Validate this packet (`spec.md`). Verify: `validate.sh --strict --quiet` prints `RESULT: PASSED`.
 - [ ] T013 Ask the operator to try it in the next installed version (`implementation-summary.md`). Verify: the answer is quoted there.
 - [ ] T014 Run the drawing loop of the parent spec for `dictionary-2` until no difference is open (`../scripts/drawing-check.py`). Verify: `python3 ../scripts/drawing-check.py check 014` prints `RESULT: PASSED`.
-- [ ] T015 Bring the design system and the code skill up to date (`sk-code--skilled-transcriber/SKILL.md`). Verify: the manifest and catalogue tests print `issues 0`.
+- [x] T015 Bring the design system and the code skill up to date (`sk-code--skilled-transcriber/SKILL.md`). Verify: the manifest and catalogue tests print `issues 0`. Proof: DesignSystemManifestTests passed in joined-36 tests-4.log, DesignSystemCatalogTests passed in joined-36 tests-1.log
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -68,7 +68,7 @@ contextType: "implementation"
 ## Completion Criteria
 
 - [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
+- [x] No `[B]` blocked tasks remaining Proof: no [B] task line stands in tasks.md, only the notation row at line 24.
 - [ ] Manual verification passed
 <!-- /ANCHOR:completion -->
 
@@ -100,8 +100,8 @@ contextType: "implementation"
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] Requirements documented in spec.md
-- [ ] CHK-002 [P0] Technical approach defined in plan.md
+- [x] CHK-001 [P0] Requirements documented in spec.md Proof: spec.md:181, requirements table
+- [x] CHK-002 [P0] Technical approach defined in plan.md Proof: plan.md:17, technical approach
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -109,9 +109,9 @@ contextType: "implementation"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `scripts/checks/convention_check.py app` prints `violations=0`
-- [ ] CHK-011 [P0] The compile log holds no error
-- [ ] CHK-012 [P1] Comments explain the durable why and name no packet or task
+- [x] CHK-010 [P0] `scripts/checks/convention_check.py app` prints `violations=0` Proof: python3 -I scripts/checks/convention_check.py app prints violations=0 (run 2026-12-28)
+- [x] CHK-011 [P0] The compile log holds no error Proof: joined-36 out.txt compiled every shard, only the People table test failed (runs/joined/joined-36/out.txt)
+- [x] CHK-012 [P1] Comments explain the durable why and name no packet or task Proof: convention_check.py run 2026-12-28 prints comment-issue-id=0 and violations=0
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -120,8 +120,8 @@ contextType: "implementation"
 ## Testing Checklist
 
 - [ ] CHK-020 [P0] The suites named in `plan.md` print `issues 0`
-- [ ] CHK-021 [P0] Tests use a store of their own, never the library of the app
-- [ ] CHK-022 [P1] Narrow windows, zoom steps, empty, long and many are tested
+- [x] CHK-021 [P0] Tests use a store of their own, never the library of the app Proof: dictionary-review-tests.swift:129 builds its fix copies under temporaryDirectory, DictionaryReviewTests passed in joined-36 tests-49.log
+- [x] CHK-022 [P1] Narrow windows, zoom steps, empty, long and many are tested Proof: dictionary-review-tests.swift:533 narrow page, :503 later day and :142 four matches passed in joined-36 tests-49.log and tests-50.log
 <!-- /ANCHOR:testing -->
 
 ---
@@ -129,7 +129,7 @@ contextType: "implementation"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No name, detail, word or sentence of a library is written to a log
+- [x] CHK-030 [P0] No name, detail, word or sentence of a library is written to a log Proof: LogContentTests passed in joined-36 tests-19.log
 <!-- /ANCHOR:security -->
 
 ---
@@ -137,7 +137,7 @@ contextType: "implementation"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Changelog, catalog, playbook and design system describe the change as built
+- [x] CHK-040 [P1] Changelog, catalog, playbook and design system describe the change as built Proof: app/feature-catalog/dictionary/dictionary-suggestions.md and its playbook stand, catalog and playbook checkers print violations=0 (run 2026-12-28), app/changelog/v0.1.1.0.md:2454, design system dictionary page stands
 <!-- /ANCHOR:docs -->
 
 ---
@@ -145,7 +145,7 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Logs and trial pictures live outside the tracked tree
+- [x] CHK-050 [P1] Logs and trial pictures live outside the tracked tree Proof: git ls-files | grep -c "\.log$" prints 0 (run 2026-12-28), trial pictures stand under the lane live folders, not in git
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -155,11 +155,11 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |---|---|---|
-| P0 Items | 7 | 0/7 |
-| P1 Items | 4 | 0/4 |
+| P0 Items | 7 | 6/7 |
+| P1 Items | 4 | 4/4 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-26, lane runs r1 and r2 built the app and drew the pictures at issues 0 and ran no suites under Code First. The suites of the changed files are written and compiled, and the joined run proves them. T013 and T014 stay open for the operator and the independent reviewer.
+**Verification Date**: 2026-12-28, paperwork pass against joined-36. CHK-020 stays open (plan names the performance suite, which failed in joined-36-speed)
 <!-- /ANCHOR:summary -->
 
 ---

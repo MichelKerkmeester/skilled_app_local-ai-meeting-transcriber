@@ -27,6 +27,20 @@ struct MeetingsWeekDay: Equatable, Identifiable {
     var id: Date { day }
 }
 
+extension FolderMeetingRow {
+    /// The full record a light row stands for, with no notes or transcript.
+    /// A reader that matches meetings to calendar events reads this record,
+    /// so a meeting past the loaded records keeps its identity and status.
+    var asRecord: MeetingRecord {
+        MeetingRecord(id: id, title: title, startTime: startTime,
+                      durationSeconds: durationSeconds, rawTranscript: "",
+                      formattedNotes: "", wordCount: 0, folderID: folderID,
+                      calendarEventID: calendarEventID,
+                      calendarOccurrence: calendarOccurrence,
+                      status: status, source: source, pauses: pauses)
+    }
+}
+
 enum MeetingsWeekLogic {
     /// How many blocks a day shows before the "+N" row.
     static let shownPerDay = 3
@@ -92,16 +106,29 @@ enum MeetingsWeekLogic {
         return "\(formatter.string(from: first)) to \(tail)"
     }
 
-    /// Whether the week range takes its short form at a page width in unzoomed points. At
-    /// 800 points and wider the full words stand beside the week name and its controls.
-    static func usesShortRange(pageWidth: CGFloat) -> Bool {
-        pageWidth < 800
-    }
-
     /// The width one day column holds for its blocks, in unzoomed points, at a page width in
     /// unzoomed points. The strip pads the page by 12 at both sides and each column by 4.
     static func columnWidth(pageWidth: CGFloat) -> CGFloat {
-        max((pageWidth - 24) / 7 - 8, 0)
+        columnWidth(pageWidth: pageWidth, shownCount: 7)
+    }
+
+    /// The width one shown day column holds, in unzoomed points, when `shownCount`
+    /// days share the page width evenly.
+    static func columnWidth(pageWidth: CGFloat, shownCount: Int) -> CGFloat {
+        max((pageWidth - 24) / CGFloat(max(shownCount, 1)) - 8, 0)
+    }
+
+    /// The days that stand while empty days are hidden: only days with a block.
+    /// A week without any meeting keeps all seven days.
+    static func visibleDays(_ days: [MeetingsWeekDay], hidesEmpty: Bool) -> [MeetingsWeekDay] {
+        guard hidesEmpty else { return days }
+        let busy = days.filter { !$0.shown.isEmpty || $0.overflow > 0 }
+        return busy.isEmpty ? days : busy
+    }
+
+    /// How many days the empty-days choice hides in this week.
+    static func hiddenDayCount(_ days: [MeetingsWeekDay], hidesEmpty: Bool) -> Int {
+        max(0, days.count - visibleDays(days, hidesEmpty: hidesEmpty).count)
     }
 
     /// The month grid under the week label: the weeks that hold the month, Monday first,
@@ -130,12 +157,13 @@ enum MeetingsWeekLogic {
                        knownAs names: [String: Set<String>] = [:], now: Date,
                        calendar: Calendar = .current) -> [TodayCard] {
         var cards: [TodayCard] = []
-        var stored: [MeetingRecord] = meetings
+        var stored: [MeetingRecord] = []
         for meeting in meetings {
             guard let start = MeetingBrowserLogic.parseDate(meeting.startTime) else { continue }
             stored.append(meeting)
             if meeting.status == .recording, start <= now,
-               now.timeIntervalSince(start) < TodayOverviewLogic.liveHorizon {
+               now.timeIntervalSince(start) < TodayOverviewLogic.liveHorizon,
+               meeting.id == recordingID {
                 cards.append(TodayCard(id: .meeting(meeting.id), kind: .live, title: meeting.title,
                                        start: start, end: max(now, start),
                                        storedLength: max(0, meeting.durationSeconds)))
@@ -152,19 +180,21 @@ enum MeetingsWeekLogic {
         let recordedIDs = Set(meetings.map(\.id))
         for row in lightRows where !recordedIDs.contains(row.id) {
             guard let start = MeetingBrowserLogic.parseDate(row.startTime) else { continue }
-            let record = MeetingRecord(id: row.id, title: row.title, startTime: row.startTime,
-                                       durationSeconds: row.durationSeconds, rawTranscript: "",
-                                       formattedNotes: "", wordCount: 0, folderID: row.folderID,
-                                       calendarEventID: nil, status: .completed)
-            stored.append(record)
-            if row.id == recordingID, start <= now {
+            stored.append(row.asRecord)
+            if row.status == .recording, start <= now,
+               now.timeIntervalSince(start) < TodayOverviewLogic.liveHorizon,
+               row.id == recordingID {
                 cards.append(TodayCard(id: .meeting(row.id), kind: .live, title: row.title,
                                        start: start, end: max(now, start),
                                        storedLength: max(0, row.durationSeconds)))
             } else {
-                cards.append(TodayCard(id: .meeting(row.id), kind: .recorded(.completed),
-                                       title: row.title, start: start,
-                                       end: start.addingTimeInterval(max(0, row.durationSeconds))))
+                cards.append(TodayCard(
+                    id: .meeting(row.id), kind: .recorded(row.status),
+                    title: row.title, start: start,
+                    end: start.addingTimeInterval(max(0, row.durationSeconds)),
+                    clockEnd: row.pauses.clockEnd(
+                        recorded: max(0, row.durationSeconds), from: start),
+                    isAudioImport: row.source == .audioImport))
             }
         }
         let allNames = names.values.reduce(into: Set(upcoming.map(CalendarAnswers.key))) { $0.formUnion($1) }
@@ -210,5 +240,12 @@ enum MeetingsWeekLogic {
     /// The day starts that hold a block, for the opening week choice.
     static func busyDays(_ events: [TodayCard], calendar: Calendar = .current) -> Set<Date> {
         Set(events.map { calendar.startOfDay(for: $0.start) })
+    }
+
+    /// The first coming block: an upcoming block that has not ended. A block
+    /// that already started counts, because its join still stands.
+    static func nextComingCard(_ cards: [TodayCard], now: Date) -> TodayCard? {
+        cards.filter { $0.kind == .upcoming && $0.end > now }
+            .min { $0.start < $1.start }
     }
 }

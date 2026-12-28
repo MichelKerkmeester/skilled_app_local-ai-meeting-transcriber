@@ -263,7 +263,7 @@ enum ChatSearchStateShots {
             fixture.appState.globalSearchPresented = true
         }, view: { fixture in
             AnyView(GlobalSearchOverlay(controller: fixture.controller, appState: fixture.appState,
-                                        sidebar: DashboardSidebarPresentation())
+                                        sidebar: makeSidebarPresentation())
                 .environment(\.globalSearchPresetSearch, "lantern")
                 .environment(\.globalSearchRenderState, render)
                 .environment(\.meetingsTodayNow, SampleLibrary.base)

@@ -361,6 +361,34 @@ final class CalendarSnapshotCache {
     }
 }
 
+/// The dots a date picker draws for one month: the days with a recorded meeting and the
+/// days with a coming event.
+struct CalendarMonthDots: Equatable {
+    let recorded: Set<Date>
+    let upcoming: Set<Date>
+}
+
+/// The month dots the Calendar page keeps while its picker opens and closes. A key names
+/// the month and the page state that decides its dots, so a changed key reads the month again.
+struct CalendarMonthDotsCache {
+    struct Key: Hashable {
+        let month: Date
+        let revision: Int
+        let disabledCalendarIDs: Set<String>
+    }
+
+    private var entries: [Date: (key: Key, dots: CalendarMonthDots)] = [:]
+
+    func dots(for key: Key) -> CalendarMonthDots? {
+        guard let entry = entries[key.month], entry.key == key else { return nil }
+        return entry.dots
+    }
+
+    mutating func store(_ dots: CalendarMonthDots, for key: Key) {
+        entries[key.month] = (key, dots)
+    }
+}
+
 // MARK: - 2. LAYOUT RULES
 /// How the page shares its width and height: the timeline takes the room the window
 /// leaves, and below the narrow breakpoint the meeting pane stands over the grid.
@@ -833,7 +861,9 @@ enum CalendarPageModel {
     static func summary(of notes: String) -> String? {
         var inSummary = false
         var collected: [String] = []
-        for rawLine in notes.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n") {
+        let lines = notes.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        let codeMask = NotesDividerLine.codeLineMask(lines)
+        for (index, rawLine) in lines.enumerated() {
             let line = rawLine.trimmingCharacters(in: .whitespaces)
             if line.hasPrefix("#") {
                 if inSummary { break }
@@ -841,7 +871,8 @@ enum CalendarPageModel {
                 inSummary = heading == "summary"
                 continue
             }
-            guard inSummary, !line.isEmpty, !NotesDividerLine.isDividerLine(line),
+            guard inSummary, !line.isEmpty,
+                  codeMask[index] || !NotesDividerLine.isDividerLine(line),
                   !line.hasPrefix("-"), !line.hasPrefix(">") else { continue }
             collected.append(line)
             if line.hasSuffix(".") || line.hasSuffix("!") || line.hasSuffix("?") { break }

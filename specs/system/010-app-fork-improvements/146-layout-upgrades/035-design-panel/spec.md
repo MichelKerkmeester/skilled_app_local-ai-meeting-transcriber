@@ -37,6 +37,8 @@ contextType: "implementation"
 
 This is **Phase 35** of the Build the approved page layouts specification.
 
+**On hold:** all Xcode, #Preview, sample and design panel work waits until the very end, after Calendar. The operator said on 28 December 2026: "delay all xcode stuff til lvery end so it uses less ramn / cpu". Where this phase stopped: worktree `layout-035` at `6cc1f9c1d`, four packet files uncommitted (`live/035/at-xcode-pause.patch`), conversation `ses_d44566b55ffeX7dLMjvU3XW4AA` of ds-2; left round 2c, final tests 2, perf 2 and the freeRem baseline fault of 35 raw sizes in component-samples and design-panel files.
+
 **Scope Boundary**: A Debug-only design panel and the try mechanism under it, the samples of the parts and the trial of a design module. Release builds draw exactly as before and read no try file. No page changes its layout, behaviour or default picture.
 
 **Dependencies**:

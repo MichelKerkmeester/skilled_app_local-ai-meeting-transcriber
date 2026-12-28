@@ -86,6 +86,41 @@ struct MeetingNotesOutlineTests {
         #expect(document.blockIndex(atLine: first.line) == headingIndexes.first)
     }
 
+    /// Guards against stars and other signs of the stored text in the list beside the note.
+    @Test("An entry shows the words of its heading and none of its marks", arguments: [
+        ("#### **OpenAI subscription**", "OpenAI subscription"),
+        ("## The *new* `gateway` ~~plan~~", "The new gateway plan"),
+        ("### [Release notes](https://example.com) ##", "Release notes"),
+        ("## Moving to C#", "Moving to C#"),
+        ("03:45 **Friday rollout**", "Friday rollout"),
+    ])
+    func entriesShowPlainWords(line: String, words: String) {
+        #expect(MeetingNotesOutline.entries(in: line).map(\.title) == [words])
+    }
+
+    /// Guards against an entry that does nothing: headings of the fourth level and deeper stay as
+    /// source in the editor and were no target of the list.
+    @MainActor
+    @Test("Every entry finds its heading in the note, at any level and with marks in it")
+    func everyEntryScrolls() throws {
+        let filler = (0..<30).map { "Paragraph \($0) of an invented note.\n\n" }.joined()
+        let markdown = "## Summary\n\n\(filler)#### **Release and testing**\n\n\(filler)###### Low *level*\n\n\(filler)"
+        let entries = MeetingNotesOutline.entries(in: markdown)
+        let document = NotesBlockDocument(source: markdown)
+        #expect(entries.map(\.title) == ["Summary", "Release and testing", "Low level"])
+        #expect(document.blocks.compactMap(\.outlineTitle) == entries.map(\.title))
+
+        let controller = NotesBlockEditorSession(markdown: markdown, width: 640).controller
+        controller.scrollView.frame = NSRect(x: 0, y: 0, width: 640, height: 300)
+        var places: [CGFloat] = []
+        for entry in entries {
+            controller.scrollToOutlineEntry(title: entry.title, isChapter: false, line: entry.line)
+            places.append(controller.scrollView.contentView.bounds.minY)
+        }
+        #expect(places[1] > places[0] + 300, "the fourth level heading comes to the top")
+        #expect(places[2] > places[1] + 300, "the sixth level heading comes to the top")
+    }
+
     @Test("The section of a pressed time is the section its link stands in")
     func sectionOfTime() {
         let entries = MeetingNotesOutline.entries(in: notes)

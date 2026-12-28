@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/040-insights-cards-and-terminal"
-    last_updated_at: "2026-12-27T00:00:00Z"
+    last_updated_at: "2026-12-28T07:00:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Built the panel and the Terminal row and drew them"
-    next_safe_action: "Run the joined tests and the drawing review and the operator try"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Drawing review and operator try stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "layout-insights"
       parent_session_id: null
-    completion_pct: 70
+    completion_pct: 57
     open_questions: []
     answered_questions: []
 ---
@@ -32,7 +32,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 040-insights-cards-and-terminal |
-| **Completed** | Not completed. Built and drawn and tests open |
+| **Completed** | Built and joined. The panel pictures, the drawing review and the operator try stay open |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -79,6 +79,16 @@ The speed lane plan cache for the card flow layout and its layout report guard s
 | `convention_check.py app` | violations 0 |
 | Catalog anchors and playbook scenarios | violations 0 |
 | Design system scripts | component-pages check and readme shape print issues 0 |
+
+Paperwork pass on 2026-12-28 against the current tree and the joined runs joined-36 (10,046 tests at 24a7e1c93) and joined-34 (at d994873de).
+
+Proof round on 2026-12-28: the eight Cards panel pictures stand in app/design-system/pages/insights/screenshots, drawn by run insights/proof1 and opened. The close cross, Escape and beside-click tests passed in joined-insights-proof3.
+
+- InsightsCardLayoutTests passed in joined-36 (tests-118.log rc=0), app/native/tests/transcriber-tests/insights-card-layout-tests.swift:14.
+- Budget boxes stay open. PerformanceBudgetTests stands in neither joined run.
+- Boxes that need a person stay open. They name the operator try, the drawing review, a keyboard try, a VoiceOver pass or a real device, as the row says.
+- Strict validation ran in this pass with the strict validate script. Its result stands in the phase commit.
+
 <!-- /ANCHOR:verification -->
 
 ---

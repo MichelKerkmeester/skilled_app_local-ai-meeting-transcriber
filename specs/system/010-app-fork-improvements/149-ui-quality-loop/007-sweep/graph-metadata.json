@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/149-ui-quality-loop/007-sweep",
+  "spec_folder": "system/010-app-fork-improvements/149-ui-quality-loop/007-sweep",
+  "parent_id": "system/010-app-fork-improvements/149-ui-quality-loop",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "ui sweep",
+      "app area sweep loop",
+      "sweep plan",
+      "sweep tasks",
+      "sweep acceptance criteria",
+      "sweep closure gate",
+      "ui sweep goal",
+      "whole app sweep loop",
+      "sweep implementation summary"
+    ],
+    "key_topics": [
+      "sweep",
+      "app",
+      "area",
+      "loop",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "closure",
+      "gate",
+      "goal",
+      "whole"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scripts/sweep-proof.py",
+      "specs/system/010-app-fork-improvements/149-ui-quality-loop/007-sweep/goal.md",
+      "specs/system/010-app-fork-improvements/149-ui-quality-loop/007-sweep/scripts/sweep-proof.py"
+    ],
+    "entities": [],
+    "causal_summary": "The seven rules broke across many pages; a findings list alone repairs nothing, and local repairs in one area can break a neighbour or speed",
+    "created_at": "2026-12-28T12:24:51Z",
+    "last_save_at": "2026-12-28T13:10:26.746Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:c241c27cf02a81a11090baa2d43915d383f08485545b553cfba7f14d0f9bfb94",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a12922493902dc8c4e252d374d9c033b38468a525d867e6f7aae659fb5b42148",
+      "plan.md": "0e3089c588d69f25dabac1b34a293bc94256c9df4a1c8ab62a5f115af36c1d1f",
+      "tasks.md": "abfebdc4ef5525c115d2d748a356ad20187bf9a0041645b34d7e22e4626ff89d",
+      "implementation-summary.md": "8018be039d272742e182b1510e1d7ea4f956ca3532b57937a6ea842a54c623fb"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

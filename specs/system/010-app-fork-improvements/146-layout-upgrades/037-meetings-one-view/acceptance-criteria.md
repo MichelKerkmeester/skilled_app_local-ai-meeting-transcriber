@@ -58,7 +58,7 @@ _memory:
 | AC-010 | REQ-017 | Given the finished phase, When the checkers run, Then no FAIL stands and violations=0 | `bash check.sh . 6` | Met | - | - |
 | AC-011 | REQ-018 | Given no meeting in the library, When the one page opens unscoped, Then the welcome stands under the week with Start meeting and Import audio and no search row or column heads stand. Given one meeting, Then the tree stands | `FoldersOnePageTreeTests`, `MeetingsAreaDesignTests`, the joined run and meetings-12 | Met | - | - |
 | AC-012 | REQ-019 | Given no calendar access, When the week stands unfolded, Then one quiet line under it names the missing access with the Calendar page action. Given the access unknown, given or a folded week, Then no line stands | `MeetingsWeekTests`, `TodayBandCalendarTests`, `MeetingsAreaDesignTests`, the joined run and meetings-13 | Met | - | - |
-| AC-013 | REQ-020 | Given a folder panel, When it opens, Then its next meeting reads the coming calendar events of the folder and its week bars stand as chart bars. Given a week block, When the pointer enters, Then its title keeps its length and Join stands beside the whole title where both fit. Given a chosen folder that can move, When the panel stands, Then Move stands in the bar | `FolderPanelFactsTests`, `CalendarPageModelTests`, `FolderMenuTests`, `MeetingsAreaDesignTests`, the joined run of the sixth round (49 suites, 837 tests) and meetings-1, meetings-2, meetings-3, meetings-5 and meetings-8 | Met | - | - |
+| AC-013 | REQ-020 | Given a folder panel, When it opens, Then its next meeting reads the coming calendar events of the folder and its week bars stand as chart bars. Given a week block, When the pointer enters, Then its title keeps its length, takes the whole row at rest, and Join stands beside the whole title where both fit or lies over the row end where they do not. Given a chosen folder that can move, When the panel stands, Then Move stands in the bar | `FolderPanelFactsTests`, `CalendarPageModelTests`, `FolderMenuTests`, `MeetingsAreaDesignTests`, the joined runs of the sixth round and of the seventh round (61 suites), and meetings-1, meetings-2, meetings-3, meetings-5 and meetings-8 | Met | - | - |
 <!-- /ANCHOR:criteria -->
 
 ---
@@ -67,6 +67,5 @@ _memory:
 ## 3. CLOSURE STATEMENT
 
 **Closeable:** No
-
-The drawing review by a reviewer who did not build it and the answer of the operator in the running app are open. The joined run of the fifth round ran on this branch (49 suites, 831 tests) and every suite of this page passed. Its 3 issues stand in `DesignSystemConventionTests` over free lengths in the two Templates files, which this phase did not change and the templates lane owns. The joined run of the sixth round ran on this branch (49 suites, 837 tests) and passed whole. Criteria that rest on tests ran in those joined runs, except the ones marked on picture and compilation evidence in the earlier rounds.
+13 of 13 criteria Met and 0 Superseded. Still Unmet: none. The drawing review by a reviewer who did not build the page and the operator answer in the running app stay open in goal.md. Strict validation ran in the paperwork pass of 2026-12-28.
 <!-- /ANCHOR:closure -->

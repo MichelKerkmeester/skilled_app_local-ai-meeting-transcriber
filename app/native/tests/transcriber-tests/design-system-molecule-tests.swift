@@ -775,6 +775,27 @@ struct DesignSystemMoleculeTests {
                 "the chosen plate covers \(bright) of \(total) pixels in near white, as the accent plate did")
     }
 
+    @Test("a tight bar never cuts a name in the keyed control")
+    @MainActor
+    func keyedNamesKeepTheirWidth() async throws {
+        func widths(bar: CGFloat) async throws -> [CGFloat] {
+            let control = TranscriberSegmentedControl(
+                options: ["Day", "Week", "Month"], selection: .constant("Week"), accessibilityLabel: "View",
+                size: .control(.regular), style: .keyed, title: { $0 },
+                shortcut: { TranscriberShortcut(String($0.prefix(1)).lowercased(), []) })
+            let probe = RenderedViewProbe(HStack(spacing: 0) {
+                Text("A long title that gives way before the control does").lineLimit(1)
+                control
+            }.frame(width: bar), width: bar, height: 60)
+            defer { probe.close() }
+            await probe.settle()
+            return try ["Day", "Week", "Month"].map { name in try #require(probe.node(label: name)).frame.width }
+        }
+        let roomy = try await widths(bar: 900)
+        let tight = try await widths(bar: 240)
+        #expect(zip(roomy, tight).allSatisfy { abs($0 - $1) <= 0.5 }, "\(roomy) in a wide bar, \(tight) in a tight one")
+    }
+
     @Test("a section head with zero inset starts its title and facts on the row edges")
     @MainActor
     func sectionHeadZeroInset() throws {

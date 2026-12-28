@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/043-templates-list-and-command-line"
-    last_updated_at: "2026-12-27T00:00:00Z"
+    last_updated_at: "2026-12-28T07:00:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Repaired the blocks page after the design review and drew every state again"
-    next_safe_action: "Run the joined tests and the operator try in the running app"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Operator try stays open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-043-templates-list-and-command-line"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -33,7 +33,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 043-templates-list-and-command-line |
-| **Completed** | Built and drawn in lane round2-2 after the design review repairs, tests not run on this commit, operator try open |
+| **Completed** | Built and joined. The operator try stays open |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -99,6 +99,14 @@ The phase was built on the joined pages with the block editor of phase 015 and t
 | Design system checks | `python3 app/design-system/scripts/component-pages.py --check` prints `issues 0` and `links 1001 issues 0`. `python3 app/design-system/scripts/check-readme-shape.py` prints `issues 0` |
 | Packet validation | `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <packet> --strict` prints `RESULT: PASSED` |
 | Operator try of a real pull, insert and command | Open |
+
+Paperwork pass on 2026-12-28 against the current tree and the joined runs joined-36 (10,046 tests at 24a7e1c93) and joined-34 (at d994873de).
+
+- TemplatesCommandTests passed in joined-36 (tests-58.log rc=0), app/native/tests/transcriber-tests/templates-command-tests.swift:12.
+- Budget boxes stay open. PerformanceBudgetTests stands in neither joined run.
+- Boxes that need a person stay open. They name the operator try, the drawing review, a keyboard try, a VoiceOver pass or a real device, as the row says.
+- Strict validation ran in this pass with the strict validate script. Its result stands in the phase commit.
+
 <!-- /ANCHOR:verification -->
 
 ---

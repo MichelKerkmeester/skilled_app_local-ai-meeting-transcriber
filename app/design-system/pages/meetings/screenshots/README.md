@@ -405,6 +405,78 @@ Every picture of the [Meetings](../README.md) page, drawn from invented data.
 
 `meetings-9.png`
 
+## Meetings panel recording
+
+![meetings panel recording](meetings-panel-recording.png)
+
+`meetings-panel-recording.png`
+
+## Meetings privacy list
+
+![meetings privacy list](meetings-privacy-list.png)
+
+`meetings-privacy-list.png`
+
+## Meetings privacy scrolled
+
+![meetings privacy scrolled](meetings-privacy-scrolled.png)
+
+`meetings-privacy-scrolled.png`
+
+## Meetings week folded new
+
+![meetings week folded new](meetings-week-folded-new.png)
+
+`meetings-week-folded-new.png`
+
+## Meetings week hide on 150
+
+![meetings week hide on 150](meetings-week-hide-on-150.png)
+
+`meetings-week-hide-on-150.png`
+
+## Meetings week hide on panel
+
+![meetings week hide on panel](meetings-week-hide-on-panel.png)
+
+`meetings-week-hide-on-panel.png`
+
+## Meetings week hide on small
+
+![meetings week hide on small](meetings-week-hide-on-small.png)
+
+`meetings-week-hide-on-small.png`
+
+## Meetings week hide on
+
+![meetings week hide on](meetings-week-hide-on.png)
+
+`meetings-week-hide-on.png`
+
+## Meetings week long title hover
+
+![meetings week long title hover](meetings-week-long-title-hover.png)
+
+`meetings-week-long-title-hover.png`
+
+## Meetings week none hide on
+
+![meetings week none hide on](meetings-week-none-hide-on.png)
+
+`meetings-week-none-hide-on.png`
+
+## Meetings week one day
+
+![meetings week one day](meetings-week-one-day.png)
+
+`meetings-week-one-day.png`
+
+## Meetings week three days
+
+![meetings week three days](meetings-week-three-days.png)
+
+`meetings-week-three-days.png`
+
 ## Readme meetings
 
 ![readme meetings](readme-meetings.png)

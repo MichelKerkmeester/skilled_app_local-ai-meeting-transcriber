@@ -5,6 +5,7 @@
 import AppKit
 import Observation
 import SwiftUI
+import TranscriberCore
 
 // MARK: - 1. STYLE AND MODE
 /// How the sidebar is drawn in the dashboard layout.
@@ -60,22 +61,72 @@ final class DashboardSidebarPresentation {
     /// Tells style readers that an action changed the form. A mode catch-up that keeps the same
     /// form leaves this unchanged, so those readers do no new work.
     private var styleRevision = 0
-    /// Folders the person folded in the sidebar's tree, and whether the tree itself is open. They
-    /// live here because the column is drawn anew each time the window changes its form.
-    var foldedFolderIDs: Set<Int64> = []
+    /// Folders the person opened in the sidebar's tree. Empty at first, so a folder nobody opened
+    /// starts closed, also a new folder or one that gains its first subfolder later. The store
+    /// keeps the choice between starts.
+    private(set) var openFolderIDs: Set<Int64>
+    /// Whether the tree itself is open. It starts open and stays open between starts.
     var showsMeetingFolders = true
+    private let store: UserDefaults
     /// Runs right before the overlay opens, while the page still holds the keyboard.
     @ObservationIgnored var overlayWillOpen: () -> Void = {}
 
-    /// Starts from a given state. Tests use this to check every input to the drawing rule.
+    /// Starts from a given state. Tests and reference pictures pass a store of their own, so they
+    /// never read or write the operator's preferences.
     init(
         mode: DashboardSidebarMode = .regular,
         isWideCollapsed: Bool = false,
-        isOverlayOpen: Bool = false
+        isOverlayOpen: Bool = false,
+        store: UserDefaults
     ) {
         self.mode = mode
         self.isWideCollapsed = isWideCollapsed
         self.isOverlayOpen = isOverlayOpen
+        self.store = store
+        self.openFolderIDs = SidebarOpenFolders.ids(
+            from: store.string(forKey: SidebarOpenFolders.preferenceKey) ?? "")
+    }
+
+    /// Opens or closes one folder and stores the opened set.
+    func setFolder(_ folderID: Int64, isOpen: Bool, in folders: [MeetingFolder]) {
+        var next = openFolderIDs
+        if isOpen {
+            next.insert(folderID)
+        } else {
+            next.remove(folderID)
+        }
+        setOpenFolderIDs(next, in: folders)
+    }
+
+    func openFolder(_ folderID: Int64, in folders: [MeetingFolder]) {
+        setFolder(folderID, isOpen: true, in: folders)
+    }
+
+    func closeFolder(_ folderID: Int64, in folders: [MeetingFolder]) {
+        setFolder(folderID, isOpen: false, in: folders)
+    }
+
+    /// Replaces the opened set and stores it. Ids of folders that are gone leave the stored value
+    /// at this write. An empty folder list keeps every id, since the folders may not have loaded.
+    func setOpenFolderIDs(_ ids: Set<Int64>, in folders: [MeetingFolder]) {
+        let next = Self.remaining(ids, in: folders)
+        openFolderIDs = next
+        store.set(SidebarOpenFolders.storedValue(next), forKey: SidebarOpenFolders.preferenceKey)
+    }
+
+    /// Drops the open ids of folders that are gone from the open set alone. The stored value keeps
+    /// them until the next write. An empty folder list changes nothing.
+    func reconcileOpenFolders(with folders: [MeetingFolder]) {
+        guard !folders.isEmpty else { return }
+        let next = Self.remaining(openFolderIDs, in: folders)
+        guard next != openFolderIDs else { return }
+        openFolderIDs = next
+    }
+
+    private static func remaining(_ ids: Set<Int64>, in folders: [MeetingFolder]) -> Set<Int64> {
+        guard !folders.isEmpty else { return ids }
+        let known = Set(folders.map(\.id))
+        return ids.filter { known.contains($0) }
     }
 
     /// How the layout draws the sidebar now.
@@ -224,6 +275,21 @@ final class DashboardSidebarPresentation {
             if returnsFocusToToggle { returnsFocusToToggle = false }
             if isOverlayOpen { isOverlayOpen = false }
         }
+    }
+}
+
+// MARK: - 3a. OPEN FOLDERS
+/// The folders opened in the sidebar's tree, stored as comma separated ids under their own
+/// preference key like the sidebar order.
+enum SidebarOpenFolders {
+    static let preferenceKey = "dashboard.sidebar.openFolders.v1"
+
+    static func ids(from stored: String) -> Set<Int64> {
+        Set(stored.split(separator: ",").compactMap { Int64($0) })
+    }
+
+    static func storedValue(_ ids: Set<Int64>) -> String {
+        ids.sorted().map(String.init).joined(separator: ",")
     }
 }
 

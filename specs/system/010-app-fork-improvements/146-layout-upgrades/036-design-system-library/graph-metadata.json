@@ -19,6 +19,8 @@
       "design system library tasks",
       "design system library acceptance criteria",
       "design system library goal",
+      "design system library operator decisions",
+      "design system library decision record",
       "design system library implementation summary"
     ],
     "key_topics": [
@@ -31,9 +33,9 @@
       "acceptance",
       "criteria",
       "goal",
-      "implementation",
-      "summary",
-      "pages"
+      "operator",
+      "decisions",
+      "decision"
     ],
     "importance_tier": "normal",
     "status": "in_progress",
@@ -43,6 +45,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       "app/design-system/README.md",
       "app/native/tests/transcriber-tests/component-pages-tests.swift",
@@ -56,13 +59,12 @@
       "app/native/sources/native-app/design-system/molecules/list-row.md",
       "app/native/sources/native-app/design-system/molecules/notice.md",
       "app/native/sources/native-app/design-system/organisms/action-bar.md",
-      "app/native/sources/native-app/design-system/organisms/menu-trigger.md",
-      "app/design-system/components/tokens/theme/README.md"
+      "app/native/sources/native-app/design-system/organisms/menu-trigger.md"
     ],
     "entities": [],
     "causal_summary": "The pages of the parts stand between Swift files, so nobody can look through the design system by eye",
     "created_at": "2026-12-26T21:40:00Z",
-    "last_save_at": "2026-12-27T06:05:27.677Z",
+    "last_save_at": "2026-12-28T09:08:54.862Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,15 +73,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:029621a2746a182751861012c9ada2fc026db510938757dca9ad52e96b9dee85",
+    "source_fingerprint": "sha256:42b39b0d6e5de68ef3a7012cad8be7392672da8af9a3eeb33a02d54e7fdefd14",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "81bf290cb385cf22c555cb19e4052720283533c8c46f9e5164f6009a5f51bafc",
+      "spec.md": "c299e551f63ba24259aed1694d4324c011561a8ccde71fd6a6a882c5d7ace067",
       "plan.md": "fe33c8396029bd27990a1059d0a1b776a7b47ea17eccf9470b44a4090f0b7710",
-      "tasks.md": "19d51baec32d25ff5e74200813863398ce972873374062cdfb16603de884d28c",
-      "implementation-summary.md": "2c5d258a017084348db988f3732534d6c6801caf4775d493ae9270e44398026d"
+      "tasks.md": "a721f72d0e2f3079218ae40726b431fe5cd831b6823bde1e2a522b4b20e349ea",
+      "decision-record.md": "c072c57ad9a1ffaa066f45ff5af5ffe13cdeb2804c9751ce8586020e1aa6748d",
+      "implementation-summary.md": "f938a3de41d74910f408e0d552df30b78ff2970686686a8b72370e491f9cb036"
     },
     "last_active_child_id": null,
     "last_active_at": null

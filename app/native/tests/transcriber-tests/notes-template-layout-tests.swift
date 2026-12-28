@@ -103,13 +103,13 @@ struct NotesTemplateLayoutTests {
         let hidden = try #require(storage.attribute(.foregroundColor, at: chipRange.location,
                                                     effectiveRange: nil) as? NSColor)
         #expect(hidden.usingColorSpace(.sRGB)?.alphaComponent == 0)
-        // A plain note keeps the reading ink for its running words.
+        // A plain note keeps the off white ink of rows for its running words.
         let plain = NotesBlockEditorSession(markdown: "Plain words here.\n", width: 640)
         let plainStorage = try #require(plain.controller.textView.textStorage)
         let plainRange = (plainStorage.string as NSString).range(of: "Plain words")
         #expect(try #require(plainStorage.attribute(.foregroundColor, at: plainRange.location,
                                                     effectiveRange: nil) as? NSColor)
-            == NSColor(TranscriberTheme.textReading))
+            == NSColor(TranscriberTheme.textRow))
     }
 
     @Test("A text the editor would rewrite is not opened as a document")

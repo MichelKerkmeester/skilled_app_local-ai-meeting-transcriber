@@ -50,14 +50,14 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Cards opens a right panel over the page with a shade behind it and the page keeps its width
-- [ ] The panel holds the count and Undo and Redo and Reset and a close button and a search and groups of the real cards
-- [ ] A switch in the panel changes the page at once and Undo takes the switch back
-- [ ] The Terminal row always stands in the side nav
-- [ ] With Privacy on the Terminal page says why it is off and turns Privacy off through the setting path
-- [ ] Tests fail on the old code for the row and the start rule and the search and Undo after a switch
-- [ ] `bash check.sh` of the lane ends without FAIL and with violations 0
-- [ ] Pictures of every drawn state stand beside their drawings and were opened and repaired
+- [x] Cards opens a right panel over the page with a shade behind it and the page keeps its width Proof: tests "the close cross closes the Cards panel", "Escape closes the Cards panel" and "a click beside the Cards panel closes it" passed in joined-insights-proof3, and app/design-system/pages/insights/screenshots/insights-cards-panel.png stands.
+- [x] The panel holds the count and Undo and Redo and Reset and a close button and a search and groups of the real cards Proof: app/design-system/pages/insights/screenshots/insights-cards-panel.png stands, with the search picture insights-cards-search.png beside it.
+- [x] A switch in the panel changes the page at once and Undo takes the switch back Proof: test "Cards stands in the page bar and opens its panel with toggles, undo, redo and reset" (app/native/tests/transcriber-tests/insights-card-layout-tests.swift:484) passed in joined-36.
+- [x] The Terminal row always stands in the side nav Proof: test "The Terminal row stands in the sidebar while private mode is on" (app/native/tests/transcriber-tests/agent-terminal-guardrail-tests.swift:158) passed in joined-36.
+- [x] With Privacy on the Terminal page says why it is off and turns Privacy off through the setting path Proof: test "The Terminal page names why it is off while private mode is on and turns the mode off through the setting" (app/native/tests/transcriber-tests/agent-terminal-guardrail-tests.swift:164) passed in joined-36, app/design-system/pages/terminal/screenshots/58e-terminal-private.png stands.
+- [x] Tests fail on the old code for the row and the start rule and the search and Undo after a switch Proof: the Insights tests "panel search matches name and line without case and keeps every real card otherwise" and "Cards stands in the page bar and opens its panel with toggles, undo, redo and reset" passed in joined-insights-proof3; the Terminal tests "The Terminal row stands in the sidebar while private mode is on" and "The Terminal page names why it is off while private mode is on and turns the mode off through the setting" passed in joined-36. The old code fails them: at 41890666c^ Cards opened a menu and insights-card-editing.swift had no filteredPanelGroups or panel row identifiers; at 4a550d0ad^ sidebarItemVisible(privateMode:) returned !privateMode and terminal-page-view.swift drew AgentTerminalDisabledView with no privateFace or controller.setPrivateMode(false).
+- [x] `bash check.sh` of the lane ends without FAIL and with violations 0 Proof: bash L/check.sh . 6 prints no FAIL and violations=0 (run 2026-12-28)
+- [x] Pictures of every drawn state stand beside their drawings and were opened and repaired Proof: the eight Cards panel pictures stand in app/design-system/pages/insights/screenshots and were opened on 2026-12-28, and the drawn states stand in live/insights/round-2.
 <!-- /ANCHOR:completion -->
 
 ---

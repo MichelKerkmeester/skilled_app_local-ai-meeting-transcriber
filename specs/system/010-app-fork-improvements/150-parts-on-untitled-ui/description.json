@@ -1,0 +1,20 @@
+{
+  "specFolder": "system/010-app-fork-improvements/150-parts-on-untitled-ui",
+  "description": "Rebuild the shared parts on Untitled UI",
+  "keywords": [
+    "rebuild",
+    "shared",
+    "parts",
+    "untitled"
+  ],
+  "lastUpdated": "2026-12-28T12:25:01.155Z",
+  "specId": "150",
+  "folderSlug": "parts-on-untitled-ui",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

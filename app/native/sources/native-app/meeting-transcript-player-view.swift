@@ -42,6 +42,8 @@ struct MeetingTranscriptPlayerView: View {
     private let wordsColumn: CGFloat
     private let laneRowLimit: Int
     private let onLaneChrome: (CGFloat) -> Void
+    private let waveformLoader: @Sendable (URL) async throws -> RecordingWaveformData
+    private let silenceLoader: @Sendable (URL) async throws -> [MeetingSilenceGap]
 
     @StateObject private var ownPlayback = MeetingPlaybackModel()
 
@@ -56,7 +58,13 @@ struct MeetingTranscriptPlayerView: View {
          audioHold: @escaping () -> MeetingAudioHold? = { nil },
          wordsColumn: CGFloat = MeetingTranscriptPlayerMetrics.wordsColumn,
          laneRowLimit: Int = MeetingSpeakerLaneMetrics.visibleRows,
-         onLaneChrome: @escaping (CGFloat) -> Void = { _ in }) {
+         onLaneChrome: @escaping (CGFloat) -> Void = { _ in },
+         waveformLoader: @escaping @Sendable (URL) async throws -> RecordingWaveformData = {
+             try await RecordingWaveformCache.shared.waveform(for: $0)
+         },
+         silenceLoader: @escaping @Sendable (URL) async throws -> [MeetingSilenceGap] = {
+             try await MeetingSilencePlaybackCache.shared.gaps(for: $0)
+         }) {
         self.laneRowLimit = laneRowLimit
         self.onLaneChrome = onLaneChrome
         self.recordingPath = recordingPath
@@ -72,6 +80,8 @@ struct MeetingTranscriptPlayerView: View {
         self.onRead = onRead
         self.audioHold = audioHold
         self.wordsColumn = wordsColumn
+        self.waveformLoader = waveformLoader
+        self.silenceLoader = silenceLoader
     }
 
     var body: some View {
@@ -80,7 +90,8 @@ struct MeetingTranscriptPlayerView: View {
             lanes: lanes, talkTimes: talkTimes, onlySpeakerLabel: onlySpeakerLabel,
             laneName: laneName, onPickSpeaker: onPickSpeaker, isMissing: isMissing,
             isActive: isActive, preferences: preferences, onRead: onRead, audioHold: audioHold,
-            wordsColumn: wordsColumn, laneRowLimit: laneRowLimit, onLaneChrome: onLaneChrome)
+            wordsColumn: wordsColumn, laneRowLimit: laneRowLimit, onLaneChrome: onLaneChrome,
+            waveformLoader: waveformLoader, silenceLoader: silenceLoader)
     }
 }
 
@@ -100,6 +111,8 @@ private struct MeetingTranscriptPlayerContent: View {
     let wordsColumn: CGFloat
     let laneRowLimit: Int
     let onLaneChrome: (CGFloat) -> Void
+    let waveformLoader: @Sendable (URL) async throws -> RecordingWaveformData
+    let silenceLoader: @Sendable (URL) async throws -> [MeetingSilenceGap]
 
     @State private var controlsHeight: CGFloat = 0
     @Environment(\.meetingPlayerRenderPreview) private var pinned: MeetingPlayerRenderPreview?
@@ -466,10 +479,11 @@ private struct MeetingTranscriptPlayerContent: View {
 
     @MainActor
     private func loadRecording() async {
-        let url = URL(fileURLWithPath: recordingPath)
+        let expectedPath = recordingPath
+        let url = URL(fileURLWithPath: expectedPath)
         // A shared playback already loaded with this file keeps its place and speed, so the
         // foot player only reads the wave and the quiet runs.
-        let alreadyLoaded = playback.isLoaded && playback.loadedPath == recordingPath
+        let alreadyLoaded = playback.isLoaded && playback.loadedPath == expectedPath
         // Taken before the first read and kept to the last, so the clean up never removes a
         // file that the wave or the quiet runs are still read from.
         let hold = audioHold()
@@ -478,19 +492,23 @@ private struct MeetingTranscriptPlayerContent: View {
         loadFailed = false
 
         do {
-            let loadedWaveform = try await Task.detached(priority: .utility) {
-                try await RecordingWaveformCache.shared.waveform(for: url)
+            let loadedWaveform = try await Task.detached(priority: .utility) { [waveformLoader] in
+                try await waveformLoader(url)
             }.value
+            guard !Task.isCancelled, recordingPath == expectedPath else { return }
             if !alreadyLoaded { try playback.load(url: url, hold: hold) }
+            guard !Task.isCancelled, recordingPath == expectedPath else { return }
             waveform = loadedWaveform
-            onRead(recordingPath, true)
-            silenceGaps = (try? await Task.detached(priority: .utility) {
-                try await MeetingSilencePlaybackCache.shared.gaps(for: url)
+            onRead(expectedPath, true)
+            let gaps = (try? await Task.detached(priority: .utility) { [silenceLoader] in
+                try await silenceLoader(url)
             }.value) ?? []
+            guard !Task.isCancelled, recordingPath == expectedPath else { return }
+            silenceGaps = gaps
         } catch {
+            guard !Task.isCancelled, recordingPath == expectedPath else { return }
             loadFailed = true
-            // A read given up for another recording says nothing about this one.
-            if !Task.isCancelled { onRead(recordingPath, false) }
+            onRead(expectedPath, false)
         }
     }
 

@@ -59,7 +59,7 @@
     "entities": [],
     "causal_summary": "On a meeting page Ask opens a floating panel over the lower corner of the notes, and other entries open the separate window",
     "created_at": "2026-12-26T06:52:08Z",
-    "last_save_at": "2026-12-26T22:27:23.398Z",
+    "last_save_at": "2026-12-28T05:55:17.600Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -70,13 +70,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9d077e3416f8a5385e543d074681f86c72fde83dc724385f75cbe5af8aa3ae8a",
+    "source_fingerprint": "sha256:f97f959e2ec15e681f6ae074bc114121b3a4ebeea021d3a12434484a9f069432",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "d24de1376e54d001c6da79c12badf505fe8c34b2a833560dae023816eb5a310d",
       "plan.md": "603ca6dd1add8fe02b4f74e5468d0307def5d9ec50d2f9d4d2beb1b877bc113c",
-      "tasks.md": "161cfdd6c245ea0ffb025934cb65c68c05b3078f782d042fdb209bb801da1827",
-      "implementation-summary.md": "03db7a1ca72ad3adf189f9306e145b2c344eff831c59d1f57a7b797d2ce0936a"
+      "tasks.md": "1ff48ece49bf379d22ab8225769021af5181ed075c173eef8bbd5b498d7c35f4",
+      "implementation-summary.md": "e6d5dcf1397150c9d0e5ada302f2a8f353a91a96fcf96638c792591c2794a2fb"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -59,7 +59,7 @@ contextType: "implementation"
 - [ ] T012 Measure performance again (`app/native/tests/transcriber-tests/performance-budget-tests.swift`). Verify: no number is above the one from setup beyond its noise.
 - [x] T013 Add the pictures and look at each (`app/native/tests/transcriber-tests/onboarding-redesign-tests.swift`). Verify: one picture per listed state in the lane runs and the live round folder. [VERIFIED_AT:487d70f726d823e2a57e57e078bf91ace3e6038a:f56b635d162a]
 - [x] T014 Update documents and changelog (`app/changelog/`). Verify: all checkers print violations=0. The changelog text itself stands in the lane handover for the main session to join, as the brief requires. [VERIFIED_AT:487d70f726d823e2a57e57e078bf91ace3e6038a:fda1f661a812]
-- [ ] T015 Validate this packet (`spec.md`). Verify: `validate.sh --strict --quiet` prints `RESULT: PASSED`.
+- [x] T015 Validate this packet (`spec.md`). Verify: `validate.sh --strict --quiet` prints `RESULT: PASSED`. Proof: validate.sh --strict prints RESULT: PASSED for this phase (run 2026-12-28). [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:1214f8650b6b]
 - [ ] T016 Ask the operator to try the installed version (`implementation-summary.md`). Verify: the answer is quoted there.
 - [x] T017 Run the drawing loop of the parent spec for `onboarding-1`, `onboarding-3` until no difference is open (`../scripts/drawing-check.py`). Verify: round 1 sheets are drawn and judged in drawing-check.json. The reviewer who is not the builder and the operator answer stay open, so the check prints RESULT: FAILED with those two faults only. [VERIFIED_AT:487d70f726d823e2a57e57e078bf91ace3e6038a:c11b62130dff]
 - [x] T018 Bring the design system and the code skill up to date (`sk-code--skilled-transcriber/SKILL.md`). Verify: the design system entry, page, picture and index stand in the branch. The code skill text stands in the lane handover for the main session to join, as the brief requires. [VERIFIED_AT:487d70f726d823e2a57e57e078bf91ace3e6038a:7fabcae9bb90]
@@ -71,7 +71,7 @@ contextType: "implementation"
 ## Completion Criteria
 
 - [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
+- [x] No `[B]` blocked tasks remaining Proof: no task line carries [B]. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:6449c3525e9a]
 - [ ] Manual verification passed
 <!-- /ANCHOR:completion -->
 
@@ -103,8 +103,8 @@ contextType: "implementation"
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] Requirements documented in spec.md
-- [ ] CHK-002 [P0] Technical approach defined in plan.md
+- [x] CHK-001 [P0] Requirements documented in spec.md Proof: spec.md:199 stands. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:18491a583972]
+- [x] CHK-002 [P0] Technical approach defined in plan.md Proof: plan.md:17 stands. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:75fbcdc7d57e]
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -124,7 +124,7 @@ contextType: "implementation"
 
 - [ ] CHK-020 [P0] The `SetupChecklist` and `PerformanceBudgetTests` suites print `issues 0`
 - [x] CHK-021 [P0] Tests use a store of their own, never the settings or the library of the app [VERIFIED_AT:487d70f726d823e2a57e57e078bf91ace3e6038a:e73ce7820646]
-- [ ] CHK-022 [P1] Refused permissions, a failed download, a restart and each use choice are tested
+- [x] CHK-022 [P1] Refused permissions, a failed download, a restart and each use choice are tested Proof: SetupChecklistTests passed in joined-36, tests "each use lists only the steps it needs" (setup-checklist-tests.swift:46) and "checklist steps keep the stored step the restart and the practice monitor expect" (setup-checklist-tests.swift:113) passed in joined-36. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:8afd5785a696]
 <!-- /ANCHOR:testing -->
 
 ---
@@ -158,9 +158,9 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |---|---|---|
-| P0 Items | 7 | 0/7 |
-| P1 Items | 4 | 0/4 |
+| P0 Items | 7 | 6/7 |
+| P1 Items | 4 | 4/4 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: none, nothing is built
+**Verification Date**: 2026-12-28 paperwork pass against joined-36 and the current tree
 <!-- /ANCHOR:summary -->

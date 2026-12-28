@@ -99,8 +99,8 @@ struct MeetingChatAnswerView: View {
     /// The citation runs as small plates without their underline: a space of the plate fill
     /// on each side of the number, and the number without the brackets its stored text
     /// carries. Text runs take a fill but no corner rounding, so the plate is square like
-    /// every marked run in the app. Only the chosen source stands on the accent fill in the
-    /// on-accent ink. The others take the raised chip fill in the secondary ink.
+    /// every marked run in the app. Only the chosen source stands on the selected surface step
+    /// in the primary ink. The others take the raised chip fill in the secondary ink.
     static func pillMarks(_ attributed: AttributedString, selectedKey: String? = nil) -> AttributedString {
         var result = AttributedString()
         for run in attributed.runs {
@@ -119,8 +119,8 @@ struct MeetingChatAnswerView: View {
             padded.append(AttributedString(" "))
             piece = padded
             piece.underlineStyle = nil
-            piece.backgroundColor = chosen ? TranscriberTheme.accent : TranscriberTheme.surfacePrimary
-            piece.foregroundColor = chosen ? TranscriberTheme.onAccent : TranscriberTheme.textSecondary
+            piece.backgroundColor = chosen ? TranscriberTheme.surfaceSelected : TranscriberTheme.surfacePrimary
+            piece.foregroundColor = chosen ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary
             piece.font = TranscriberTheme.metadata()
             result.append(piece)
         }

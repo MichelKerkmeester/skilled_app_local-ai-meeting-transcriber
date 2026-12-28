@@ -1335,6 +1335,8 @@ public struct InsightsCotypistTotals: Codable, Sendable, Equatable {
 // MARK: - 41. FOLDER MEETING ROW
 /// One meeting as the folder browser reads it: the date, length and folder a folder summary,
 /// a list column and a sort need, without the notes or transcript a full record carries.
+/// The calendar identity, status, source and pauses stand beside them, so a reader that
+/// places the meeting against a calendar event needs no second read per meeting.
 public struct FolderMeetingRow: Identifiable, Equatable, Sendable {
     public let id: Int64
     public let title: String
@@ -1345,14 +1347,30 @@ public struct FolderMeetingRow: Identifiable, Equatable, Sendable {
     /// or was deleted later was recorded too, so a reader that lists recorded meetings reads
     /// this beside the length, without a second read per meeting.
     public let hasRecording: Bool
+    public let calendarEventID: String?
+    public let calendarOccurrence: CalendarOccurrenceReference?
+    public let status: MeetingStatus
+    public let source: MeetingSource
+    public let pauses: MeetingPauses
 
-    public init(id: Int64, title: String, startTime: String, durationSeconds: Double, folderID: Int64?, hasRecording: Bool = false) {
+    public init(id: Int64, title: String, startTime: String, durationSeconds: Double,
+                folderID: Int64?, hasRecording: Bool = false,
+                calendarEventID: String? = nil,
+                calendarOccurrence: CalendarOccurrenceReference? = nil,
+                status: MeetingStatus = .completed,
+                source: MeetingSource = .meeting,
+                pauses: MeetingPauses = MeetingPauses()) {
         self.id = id
         self.title = title
         self.startTime = startTime
         self.durationSeconds = durationSeconds
         self.folderID = folderID
         self.hasRecording = hasRecording
+        self.calendarEventID = calendarEventID
+        self.calendarOccurrence = calendarOccurrence
+        self.status = status
+        self.source = source
+        self.pauses = pauses
     }
 }
 

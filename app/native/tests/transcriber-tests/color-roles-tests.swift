@@ -13,16 +13,12 @@ import Testing
 struct TranscriberColorRolesTests {
     private static let minimumText = 4.5
 
-    @Test("accent foreground contrasts with the fill, including pressed shades and the badge")
+    @Test("accent foreground contrasts with the fill and the badge")
     func onAccentContrast() {
         let values = TranscriberTheme.accentPalette.values
         #expect(TranscriberContrast.ratio(0xFFFFFF, TranscriberAccentPalette.badgeFillHex(values.fill)) >= Self.minimumText,
                 "white label on the badge")
         #expect(TranscriberContrast.ratio(values.onFill, values.fill) >= Self.minimumText, "onAccent")
-        for opacity in [TranscriberTheme.accentShadePressed] {
-            let shaded = TranscriberContrast.composite(values.stateShade, opacity: opacity, over: values.fill)
-            #expect(TranscriberContrast.ratio(values.onFill, shaded) >= Self.minimumText, "onAccent on shade \(opacity)")
-        }
     }
 
     @Test("accent text has strong contrast on neutral surfaces and accent tints")

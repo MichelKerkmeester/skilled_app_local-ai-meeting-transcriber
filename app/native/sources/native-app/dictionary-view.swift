@@ -76,9 +76,6 @@ struct DictionaryView: View {
     /// The measured cells of the new word row, kept between the steps of a window resize.
     @State private var tableWidthMemory = DictionaryTableWidthMemory()
     @State private var panel = TranscriberActionPanelState()
-    /// The open edit of one word in the pane, and an entry of the word it replaces.
-    @State private var draft: DictionaryGroupDraft?
-    @State private var editedEntry: UUID?
     /// Whether the pane lies over a list too narrow to stand beside it.
     @State private var isPaneOpen = false
     @State private var isPaneCovering = false
@@ -88,13 +85,11 @@ struct DictionaryView: View {
     @State private var panelResizeFocused = false
     /// The word whose panel the cross or Esc closed. It stands again with the next choice.
     @State private var paneDismissedFor: UUID? = nil
-    @State private var shownForm: UUID?
     /// The pane row a picture holds hovered.
     @State private var panePictureHoveredCell: DictionaryCell?
-    /// The fields of the new word row.
-    @State private var newDraft = DictionaryEditDraft()
-    @State private var isAdding = false
     @State private var hoveredRow: UUID?
+    /// The row whose overflow count a picture holds hovered.
+    @State private var overflowHoveredRow: UUID?
     @State private var thresholdTarget: UUID?
     @State private var toast: String?
     @State private var toastGeneration = 0
@@ -124,6 +119,10 @@ struct DictionaryView: View {
     @State private var recordStamp = 0
     @State private var switchWidth: CGFloat = 0
     @FocusState private var cellFocus: DictionaryCell?
+    /// The field a press on a pane row opened, whose cursor goes to the end once it is there.
+    @State private var endCursorCell: DictionaryCell?
+    /// Names the window the page stands in.
+    @State private var windowModel = TranscriberMenuAnchorModel()
     @FocusState private var searchFocused: Bool
     /// The empty page's own control that takes focus back when a cancelled file panel returns.
     @FocusState private var emptyImportFocused: Bool
@@ -164,6 +163,29 @@ struct DictionaryView: View {
         return sections.flatMap(\.actions).map(\.id)
     }
 
+    /// The word edit and the new word row live in the shared browser state, so typed words
+    /// survive leaving the page and come back with their reason until Save or Cancel.
+    private var draft: DictionaryGroupDraft? {
+        get { browser.draft }
+        nonmutating set { browser.draft = newValue }
+    }
+    private var editedEntry: UUID? {
+        get { browser.editedEntry }
+        nonmutating set { browser.editedEntry = newValue }
+    }
+    private var shownForm: UUID? {
+        get { browser.shownForm }
+        nonmutating set { browser.shownForm = newValue }
+    }
+    private var newDraft: DictionaryEditDraft {
+        get { browser.newDraft }
+        nonmutating set { browser.newDraft = newValue }
+    }
+    private var isAdding: Bool {
+        get { browser.isAdding }
+        nonmutating set { browser.isAdding = newValue }
+    }
+
     private var isEditing: Bool { draft != nil || cellFocus != nil }
 
     var body: some View {
@@ -174,6 +196,12 @@ struct DictionaryView: View {
     private func content(_ state: ListState) -> some View {
         GeometryReader { proxy in
             page(state, size: proxy.size)
+        }
+        .transcriberMenuAnchor(windowModel)
+        .onChange(of: cellFocus) { _, cell in
+            guard let cell, cell == endCursorCell else { return }
+            endCursorCell = nil
+            transcriberMoveCursorToEnd(in: windowModel.window)
         }
     }
 
@@ -300,11 +328,12 @@ struct DictionaryView: View {
                 searchFocused = true
                 if let presetSearch { browser.query.search = presetSearch }
                 applyOpenState()
+                restoreOpenDrafts()
                 if openPanelOnAppear == .actions { panel.open() }
             }
             .onDisappear {
                 panel.close()
-                leaveEdit()
+                dropUntypedDrafts()
             }
     }
 
@@ -332,6 +361,11 @@ struct DictionaryView: View {
             let groups = ids.compactMap { index.group(holding: $0)?.id }
             (marked, selection) = (Set(groups), groups.first)
             anchor = selection
+        case .markedClosed(let ids):
+            let groups = ids.compactMap { index.group(holding: $0)?.id }
+            marked = Set(groups)
+            selection = nil
+            anchor = groups.first
         case .tagsPanel(let id):
             selection = id
             tagsPanelWordID = index.group(holding: id)?.id
@@ -340,6 +374,10 @@ struct DictionaryView: View {
             thresholdTarget = index.group(holding: id)?.id
         case .hovered(let id):
             hoveredRow = index.group(holding: id)?.id
+        case .overflowHovered(let id):
+            hoveredRow = index.group(holding: id)?.id
+            overflowHoveredRow = hoveredRow
+            tagsPanelWordID = hoveredRow
         case .selectedPaneHovered(let id):
             selection = id
             isPaneOpen = true
@@ -488,17 +526,24 @@ struct DictionaryView: View {
         let paneWidth: CGFloat
     }
 
+    /// The word the pane stands on: the entry of the open draft while one stands, else the list choice.
+    private func paneGroup(_ state: ListState) -> DictionaryGroup? {
+        if draft != nil { return state.index.group(holding: editedEntry) }
+        return state.item
+    }
+
     private func panePlacement(_ state: ListState, width: CGFloat) -> PanePlacement {
         let factor = TranscriberTheme.zoom.factor
         let chosen = panelWidthPreview
             ?? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.dictionaryPanel)
         let paneWidth = DictionaryPanelLayout.paneWidth(page: width, factor: factor, chosenWidth: chosen)
         let covers = width - paneWidth < rem(DictionaryRowMetrics.listBesidePane)
-        let dismissed = state.item.map { paneDismissedFor == $0.id } ?? false
+        let group = paneGroup(state)
+        let dismissed = draft == nil && (group.map { paneDismissedFor == $0.id } ?? false)
         // The pane opens on a choice, not on the row the list falls back to: a page that opens
-        // with nothing chosen shows no pane.
+        // with nothing chosen shows no pane. An open edit keeps its pane whatever the search shows.
         let chose = selection != nil || draft != nil
-        let shows = state.item != nil && !isAdding && !dismissed && chose
+        let shows = group != nil && !isAdding && !dismissed && chose
             && (!covers || isPaneOpen || draft != nil)
         return PanePlacement(shows: shows, covers: covers, paneWidth: paneWidth)
     }
@@ -509,7 +554,7 @@ struct DictionaryView: View {
         let showsPane = placement.shows
         return HStack(spacing: 0) {
             listColumn(state, width: covers || !showsPane ? width : width - placement.paneWidth,
-                       selectedPlateID: showsPane ? state.item?.id : nil)
+                       pageWidth: width, selectedPlateID: showsPane ? paneGroup(state)?.id : nil)
             if showsPane && !covers {
                 detail(state, coveringWidth: placement.paneWidth, pageWidth: width)
                     .transition(DictionaryPaneMotion.choice(reduceMotion: reduceMotion).anyTransition)
@@ -553,15 +598,15 @@ struct DictionaryView: View {
     @ViewBuilder
     private func detail(_ state: ListState, coveringWidth: CGFloat?, pageWidth: CGFloat) -> some View {
         // An open edit stays on its word, whatever the list chooses under it.
-        if let group = draft == nil ? state.item : state.index.group(holding: editedEntry) {
+        if let group = paneGroup(state) {
             let count = DictionaryGroups.count(of: group, in: model.counts)
             DictionaryWordDetailView(
                 group: group,
                 facts: DictionaryPageCopy.facts(count: count, since: model.summary.since,
                                                 lastUsed: model.lastUsed(group)),
                 sentences: model.sentenceIDs == group.ids ? model.sentences : [],
-                draft: $draft,
-                shownForm: $shownForm,
+                draft: $browser.draft,
+                shownForm: $browser.shownForm,
                 focus: $cellFocus,
                 allTags: state.index.tagCounts.map(\.tag),
                 coveringWidth: coveringWidth,
@@ -593,18 +638,22 @@ struct DictionaryView: View {
         }
     }
 
-    private func listColumn(_ state: ListState, width: CGFloat, selectedPlateID: UUID? = nil) -> some View {
-        let gutter = TranscriberFluidLength.pageGutter.points(width: width)
-        let markRoom = state.marked.isEmpty ? 0 : DictionaryBrowserMetrics.markRoom
+    private func listColumn(_ state: ListState, width: CGFloat, pageWidth: CGFloat,
+                            selectedPlateID: UUID? = nil) -> some View {
+        // The gutter follows the whole page, not the list beside the pane, so the boxes, the
+        // header and the search row keep one left edge with and without the pane.
+        let gutter = TranscriberFluidLength.pageGutter.points(width: pageWidth)
+        let markRoom = DictionaryBrowserMetrics.markRoom
         let columns = DictionaryColumns.plan(width: max(width - 2 * gutter - markRoom, 0),
                                              measured: model.measured(state.index, scale: rem(1)),
                                              gap: TranscriberTheme.spacing16, scale: rem(1))
+        let tagWidths = model.tagWidths(of: state.index, scale: rem(1))
         return VStack(spacing: 0) {
             if state.words.isEmpty && !isAdding {
                 emptyState.transcriberEmptyPlacement()
             } else {
                 if !state.words.isEmpty {
-                    header(columns, markRoom: markRoom)
+                    header(columns, state: state)
                         .padding(.horizontal, gutter - TranscriberTheme.spacing8)
                 }
                 ScrollViewReader { scroller in
@@ -622,7 +671,7 @@ struct DictionaryView: View {
                                     .padding(.top, rem(TranscriberEmptyPlacementLogic.minimumTop))
                             } else {
                                 ForEach(state.shown) { group in
-                                    wordRow(group, state: state, columns: columns,
+                                    wordRow(group, state: state, columns: columns, tagWidths: tagWidths,
                                               platesSelection: group.id == selectedPlateID)
                                         .modifier(SidebarWholeRow())
                                         .id(group.id)
@@ -654,14 +703,30 @@ struct DictionaryView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
-    private func header(_ columns: DictionaryColumns, markRoom: CGFloat) -> some View {
-        HStack(spacing: TranscriberTheme.spacing16) {
+    private func header(_ columns: DictionaryColumns, state: ListState) -> some View {
+        let mark = DictionaryListLogic.headerMark(shown: state.order, marked: state.marked)
+        return HStack(spacing: TranscriberTheme.spacing16) {
+            Button {
+                toggleHeaderMark(state)
+            } label: {
+                ZoomedCheckboxStyle.Face(isOn: mark == .on, isMixed: mark == .mixed)
+                    .frame(width: DictionaryBrowserMetrics.boxSlotWidth, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(state.order.isEmpty)
+            .help(mark == .on ? DictionaryPageCopy.Browser.clearShownMarks
+                              : DictionaryPageCopy.Browser.selectShownWords)
+            .accessibilityLabel(DictionaryPageCopy.Browser.shownWordsMarked)
+            .accessibilityValue(mark == .on ? DictionaryPageCopy.Browser.selected
+                                : mark == .mixed ? DictionaryPageCopy.Browser.partlySelected
+                                : DictionaryPageCopy.Browser.notSelected)
             headerButton(.word, width: columns.word)
             if let width = columns.category { headerButton(.category, width: width) }
             if let width = columns.heard { headerButton(.heard, width: width) }
+            if let width = columns.tags { headerButton(.tags, width: width) }
             headerButton(.corrections, width: columns.corrections, alignment: .trailing)
         }
-        .padding(.leading, markRoom)
         .padding(.horizontal, TranscriberTheme.spacing8)
         .frame(maxWidth: .infinity, minHeight: rem(DictionaryRowMetrics.headerHeight), alignment: .leading)
         .overlay(alignment: .bottom) {
@@ -758,7 +823,7 @@ struct DictionaryView: View {
             DictionaryNewWordRow(
                 layout: tableWidthMemory.layout(for: state.words, tableWidth: width, scale: rem(1)),
                 leadingInset: 0,
-                draft: $newDraft,
+                draft: $browser.newDraft,
                 focus: $cellFocus,
                 onSubmit: addNewWord,
                 onTab: { cell, backwards in moveNewRowFocus(from: cell, backwards: backwards) },
@@ -784,8 +849,11 @@ struct DictionaryView: View {
     }
 
     private func wordRow(_ group: DictionaryGroup, state: ListState, columns: DictionaryColumns,
+                         tagWidths: (widths: [[CGFloat]], overflow: CGFloat),
                          platesSelection: Bool = false) -> some View {
-        let tags = CustomWord.normalizedTags(group.entries.flatMap(\.tags))
+        let position = state.index.position(of: group)
+        let tags = position.map { state.index.groupTags[$0] } ?? group.tags
+        let chipWidths = position.map { tagWidths.widths[$0] } ?? []
         return DictionaryGroupRow(
             group: group,
             count: DictionaryGroups.count(of: group, in: model.counts),
@@ -793,10 +861,12 @@ struct DictionaryView: View {
             isSelected: state.selection == group.id && !isAdding,
             platesSelection: platesSelection,
             isMarked: state.marked.contains(group.id),
-            showsMarks: !state.marked.isEmpty,
             isHovered: hoveredRow == group.id,
+            isOverflowHovered: overflowHoveredRow == group.id,
             searchTerms: TranscriberSearchHighlightLogic.terms(in: browser.query.search),
             tags: tags,
+            tagChipWidths: chipWidths,
+            tagOverflowWidth: tagWidths.overflow,
             allTags: state.index.tagCounts.map(\.tag),
             isTagEditorPresented: Binding(
                 get: { tagEditorTarget == group.id },
@@ -806,10 +876,14 @@ struct DictionaryView: View {
             tagsPanelSections: { tagPanelSections(for: group) },
             onTagsPanelClose: { if tagsPanelWordID == group.id { tagsPanelWordID = nil } },
             onHover: { hovering in
-                if hovering { hoveredRow = group.id } else if hoveredRow == group.id { hoveredRow = nil }
+                if hovering {
+                    hoveredRow = group.id
+                    if overflowHoveredRow != group.id { overflowHoveredRow = nil }
+                } else if hoveredRow == group.id { hoveredRow = nil }
             },
             onClick: { click(group.id, state: state) },
             onToggleMark: { toggleMark(group.id) },
+            onToggleMarkFromBox: { toggleMarkFromBox(group.id) },
             onEdit: { startEditing(group) },
             onMore: {
                 selection = group.id
@@ -866,6 +940,54 @@ struct DictionaryView: View {
 
     // MARK: - 7. SELECTION AND EDITING
 
+    /// Brings back the word edit or new word row kept from the last visit, with the reason it
+    /// could not be saved.
+    private func restoreOpenDrafts() {
+        guard draft != nil || isAdding else { return }
+        browser.page = .words
+        if let draft {
+            let words = appState.config.customWords
+            guard let group = model.index(of: words).group(holding: editedEntry) else {
+                clearWordEdit()
+                return
+            }
+            selection = group.id
+            isPaneOpen = true
+            paneDismissedFor = nil
+            if draft != DictionaryGroupDraft(editing: group),
+               let problem = draft.problem(replacing: group, in: words) {
+                showToast(DictionaryPageCopy.problem(problem))
+            }
+        } else if isAdding {
+            scrollTarget = DictionaryTable.newRowID
+            DispatchQueue.main.async {
+                if cellFocus == nil { cellFocus = DictionaryCell(row: DictionaryTable.newRowID, column: .word) }
+            }
+        }
+    }
+
+    /// Keeps only drafts that hold typed words when the page goes away.
+    private func dropUntypedDrafts() {
+        let words = appState.config.customWords
+        if let draft, let group = model.index(of: words).group(holding: editedEntry),
+           draft == DictionaryGroupDraft(editing: group) {
+            clearWordEdit()
+        }
+        if isAdding, newDraft.word.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+           newDraft.replacement.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+           newDraft.tags.isEmpty {
+            browser.newDraft = DictionaryEditDraft(threshold: newDraft.threshold)
+            isAdding = false
+        }
+    }
+
+    /// Drops the open word edit and its entry.
+    private func clearWordEdit() {
+        browser.draft = nil
+        browser.editedEntry = nil
+        browser.shownForm = nil
+    }
+
     private func click(_ id: UUID, state: ListState) {
         let flags = NSEvent.modifierFlags
         let next = DictionaryListLogic.clicked(id, command: flags.contains(.command), shift: flags.contains(.shift),
@@ -884,6 +1006,20 @@ struct DictionaryView: View {
         if marked.contains(id) { marked.remove(id) } else { marked.insert(id) }
         anchor = id
         selection = id
+    }
+
+    /// Presses one row's check box. The press changes no choice, so it opens no pane for the
+    /// word it marks and leaves a pane that stands open on its own word.
+    private func toggleMarkFromBox(_ id: UUID) {
+        marked = DictionaryListLogic.togglingMark(id, in: marked)
+        anchor = id
+    }
+
+    /// Presses the header check box, which marks or clears the shown words only.
+    private func toggleHeaderMark(_ state: ListState) {
+        let marking = DictionaryListLogic.headerMark(shown: state.order, marked: marked) != .on
+        marked = DictionaryListLogic.headerMarkToggling(shown: state.order, marked: marked)
+        if marking { anchor = state.selection }
     }
 
     private func selectAllShown(_ state: ListState) {
@@ -906,6 +1042,7 @@ struct DictionaryView: View {
         draft = DictionaryGroupDraft(editing: group)
         isPaneOpen = true
         let target = focus ?? DictionaryWordDetailView.writtenCell
+        endCursorCell = target
         DispatchQueue.main.async { cellFocus = target }
     }
 
@@ -927,7 +1064,7 @@ struct DictionaryView: View {
     private func saveEdit() -> Bool {
         let words = appState.config.customWords
         guard let draft, let group = model.index(of: words).group(holding: editedEntry) else {
-            self.draft = nil
+            clearWordEdit()
             return true
         }
         if draft != DictionaryGroupDraft(editing: group) {
@@ -939,7 +1076,7 @@ struct DictionaryView: View {
             selection = draft.forms.first?.id
             showToast(DictionaryPageCopy.Actions.saved(draft.written.trimmingCharacters(in: .whitespacesAndNewlines)))
         }
-        self.draft = nil
+        clearWordEdit()
         cellFocus = nil
         searchFocused = true
         return true
@@ -973,7 +1110,7 @@ struct DictionaryView: View {
             newDraft = DictionaryEditDraft(threshold: newDraft.threshold)
             isAdding = false
         }
-        draft = nil
+        clearWordEdit()
         cellFocus = nil
         searchFocused = true
     }
@@ -1540,7 +1677,21 @@ struct DictionaryView: View {
     private func reviewBar(_ state: ListState) -> some View {
         let canAdd = reviewOpenSuggestion != nil
             && !reviewWritten.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        return TranscriberActionBar(
+        return ViewThatFits(in: .horizontal) {
+            reviewItemsBar(canAdd: canAdd)
+            TranscriberActionBar(
+                title: DictionaryPageCopy.Page.title,
+                context: barDetail,
+                titleSymbol: DashboardTab.dictionary.barSymbol,
+                toast: toast,
+                onAsk: { controller.showMeetingChatWindow() },
+                onActions: togglePanel,
+                actionsShortcut: DictionaryShortcuts.actions)
+        }
+    }
+
+    private func reviewItemsBar(canAdd: Bool) -> some View {
+        TranscriberActionBar(
             title: DictionaryPageCopy.Page.title,
             context: barDetail,
             titleSymbol: DashboardTab.dictionary.barSymbol,
@@ -1572,11 +1723,30 @@ struct DictionaryView: View {
     }
 
     /// The page's bar while words are marked: the same glyph and name, how many are marked, then what
-    /// applies to all of them. A narrow window gives the actions a line of their own.
+    /// applies to all of them. A bar that does not fit the page folds its actions into Actions,
+    /// where the panel holds the same commands, so nothing runs past the window edge.
     private func bulkBar(_ state: ListState) -> some View {
         let count = state.marked.count
         let ids = entryIDs(of: state.marked, in: state.index)
-        return TranscriberActionBar(
+        return ViewThatFits(in: .horizontal) {
+            bulkItemsBar(state, count: count, ids: ids)
+            TranscriberActionBar(
+                title: DictionaryPageCopy.Page.title,
+                context: DictionaryPageCopy.Page.selectedCount(count),
+                titleSymbol: DashboardTab.dictionary.barSymbol,
+                onAsk: { controller.showMeetingChatWindow() },
+                onActions: togglePanel,
+                actionsShortcut: DictionaryShortcuts.actions)
+        }
+        // On the bar rather than the Add tag button, so Command-K's Add tag opens it too.
+        .transcriberTagPicker(isPresented: $isAddingTagToMarked, anchor: bulkTagAnchor, alignsTrailing: true, tags: [],
+                         allTags: state.index.tagCounts.map(\.tag),
+                         onAdd: { tag in controller.addTag(tag, toCustomWords: ids) },
+                         onRemove: { _ in })
+    }
+
+    private func bulkItemsBar(_ state: ListState, count: Int, ids: Set<UUID>) -> some View {
+        TranscriberActionBar(
             title: DictionaryPageCopy.Page.title,
             context: DictionaryPageCopy.Page.selectedCount(count),
             titleSymbol: DashboardTab.dictionary.barSymbol,
@@ -1604,11 +1774,6 @@ struct DictionaryView: View {
             onActions: togglePanel,
             actionsShortcut: DictionaryShortcuts.actions
         )
-        // On the bar rather than the Add tag button, so Command-K's Add tag opens it too.
-        .transcriberTagPicker(isPresented: $isAddingTagToMarked, anchor: bulkTagAnchor, alignsTrailing: true, tags: [],
-                         allTags: state.index.tagCounts.map(\.tag),
-                         onAdd: { tag in controller.addTag(tag, toCustomWords: ids) },
-                         onRemove: { _ in })
     }
 
     // MARK: - 11. DIALOGS AND FILES
@@ -1643,7 +1808,7 @@ struct DictionaryView: View {
             ) {
                 Button(DictionaryPageCopy.delete, role: .destructive) {
                     let targets = deleteTargets
-                    if targets.contains(state.index.group(holding: editedEntry)?.id ?? UUID()) { draft = nil }
+                    if targets.contains(state.index.group(holding: editedEntry)?.id ?? UUID()) { clearWordEdit() }
                     controller.removeCustomWords(ids: forms)
                     marked.subtract(targets)
                     deleteTargets = []
@@ -1706,9 +1871,9 @@ struct DictionaryView: View {
 }
 
 // MARK: - 12. WORD ROW
-/// One written word as one row: the word, its category, the spellings it is heard as and how
-/// often it was corrected. A mark box stands in the side margin while any word is marked, so
-/// marking never moves a column.
+/// One written word as one row: its check box, the word, its category, the spellings it is
+/// heard as, its tags as chips and how often it was corrected. The box heads every row, so
+/// marking a word changes no column.
 struct DictionaryGroupRow: View {
     let group: DictionaryGroup
     let count: Int
@@ -1717,12 +1882,17 @@ struct DictionaryGroupRow: View {
     /// True draws the selected plate, which stands only while the pane is open.
     var platesSelection = true
     let isMarked: Bool
-    let showsMarks: Bool
     let isHovered: Bool
+    /// True holds the overflow count in its hovered face, as a picture asks.
+    var isOverflowHovered = false
     /// The search text, tinted wherever it appears in the word and its heard forms.
     var searchTerms: [String] = []
     /// The tags of every form, which the tag panel and editor work on.
     let tags: [String]
+    /// The measured chip widths of `tags`, in step with them, set once by the page model.
+    var tagChipWidths: [CGFloat] = []
+    /// The room the overflow count keeps, measured once with the chip widths.
+    var tagOverflowWidth: CGFloat = 0
     let allTags: [String]
     @Binding var isTagEditorPresented: Bool
     var showsTagsPanel = false
@@ -1731,20 +1901,29 @@ struct DictionaryGroupRow: View {
     let onHover: (Bool) -> Void
     let onClick: () -> Void
     let onToggleMark: () -> Void
+    /// The check box press, which changes no choice and so opens no pane.
+    var onToggleMarkFromBox: (() -> Void)? = nil
     let onEdit: () -> Void
     let onMore: () -> Void
     let onAddTag: (String) -> Void
     let onRemoveTag: (String) -> Void
     @State private var rowAnchor = TranscriberMenuAnchorModel()
+    @State private var overflowHovered = false
 
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing16) {
+            DictionarySelectionToggle(isOn: isMarked, label: DictionaryPageCopy.Actions.selectWord(group.word), action: onToggleMark)
+                .allowsHitTesting(false)
             cell(group.word, width: columns.word, weight: .medium, ink: TranscriberTheme.textPrimary)
             if let width = columns.category {
-                cell(group.category?.title ?? "", width: width, ink: TranscriberTheme.textSecondary)
+                cell(group.category?.title ?? DictionaryPageCopy.noCategory, width: width,
+                     ink: TranscriberTheme.textSecondary)
             }
             if let width = columns.heard {
                 cell(group.heardText, width: width, ink: TranscriberTheme.textSecondary)
+            }
+            if let width = columns.tags {
+                rowTagsCell(width: width)
             }
             Text("\(count)")
                 .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
@@ -1753,16 +1932,8 @@ struct DictionaryGroupRow: View {
                 .lineLimit(1)
                 .frame(width: columns.corrections, alignment: .trailing)
         }
-        .padding(.leading, showsMarks ? DictionaryBrowserMetrics.markRoom : 0)
         .padding(.horizontal, TranscriberTheme.spacing8)
         .frame(maxWidth: .infinity, minHeight: rem(TranscriberRowHeight.twoLine.height), alignment: .leading)
-        .overlay(alignment: .leading) {
-            if showsMarks {
-                DictionarySelectionToggle(isOn: isMarked, label: DictionaryPageCopy.Actions.selectWord(group.word), action: onToggleMark)
-                    .padding(.leading, TranscriberTheme.spacing8)
-                    .allowsHitTesting(false)
-            }
-        }
         // The cursor takes the selected plate, a marked word the lighter hover plate.
         .background(TranscriberSelectionPlate(isSelected: isSelected && platesSelection, isHovering: isHovered || isMarked,
                                          radius: rem(TranscriberInlineTableMetrics.rowRadius)))
@@ -1773,10 +1944,15 @@ struct DictionaryGroupRow: View {
             }
         }
         .contentShape(Rectangle())
-        // A click in the mark's place toggles that word alone and keeps the other marks.
+        // A click in the box toggles that word alone and keeps the other marks.
         .simultaneousGesture(SpatialTapGesture().onEnded {
-            let markEnd = TranscriberTheme.spacing8 + DictionaryBrowserMetrics.markRoom
-            if showsMarks && $0.location.x < markEnd { onToggleMark() } else { onClick() }
+            if DictionaryListLogic.clickHitsMark(x: $0.location.x, inset: TranscriberTheme.spacing8,
+                                                 boxWidth: DictionaryBrowserMetrics.boxSlotWidth,
+                                                 spacing: TranscriberTheme.spacing16) {
+                (onToggleMarkFromBox ?? onToggleMark)()
+            } else {
+                onClick()
+            }
         })
         .onHover(perform: onHover)
         .transcriberMenuAnchor(rowAnchor)
@@ -1788,7 +1964,7 @@ struct DictionaryGroupRow: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(DictionaryPageCopy.rowLabel(word: group.word, category: group.category,
-                                                        heard: group.heard.map(\.word), count: count))
+                                                        heard: group.heard.map(\.word), tags: tags, count: count))
         .accessibilityValue(isMarked ? DictionaryPageCopy.Row.marked : (isSelected ? DictionaryPageCopy.Row.focused : ""))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction(.default, onClick)
@@ -1808,6 +1984,37 @@ struct DictionaryGroupRow: View {
             .truncationMode(.tail)
             .frame(width: width, alignment: .leading)
             .help(text)
+    }
+
+    /// The word's tags as flat badges, as drawn. Whole chips stand to the column width and the
+    /// rest behind their count, and a word without tags leaves the cell empty. The count takes
+    /// its hover plate under the pointer, with the full names in the cell help.
+    private func rowTagsCell(width: CGFloat) -> some View {
+        let widths = tagChipWidths.count == tags.count
+            ? tagChipWidths : tags.map(DictionaryColumns.tagChipWidth)
+        let shown = DictionaryListLogic.fittedTagCount(chipWidths: widths, columnWidth: width,
+                                                       overflowWidth: tagOverflowWidth,
+                                                       spacing: TranscriberTheme.spacing4)
+        let countHovered = overflowHovered || isOverflowHovered
+        return HStack(spacing: TranscriberTheme.spacing4) {
+            ForEach(Array(tags.prefix(shown).enumerated()), id: \.element) { _, tag in
+                TranscriberBadge(text: tag)
+            }
+            if shown < tags.count {
+                Text(DictionaryPageCopy.Table.moreTags(tags.count - shown))
+                    .font(TranscriberTheme.metadata())
+                    .foregroundStyle(countHovered ? TranscriberTheme.textPrimary : TranscriberTheme.textLabel)
+                    .lineLimit(1)
+                    .padding(.horizontal, TranscriberTheme.spacing4)
+                    .padding(.vertical, TranscriberTheme.spacing2)
+                    .background(countHovered ? TranscriberTheme.backgroundHover : Color.clear,
+                                in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                    .onHover { hovering in overflowHovered = hovering }
+            }
+        }
+        .frame(width: width, alignment: .leading)
+        .help(tags.isEmpty ? "" : DictionaryPageCopy.Table.tags(tags.joined(separator: ", ")))
+        .accessibilityHidden(true)
     }
 
     /// The word's tags on the shared Menu panel, under the row. The host gives the keyboard back

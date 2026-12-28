@@ -351,6 +351,7 @@ struct MeetingRecordingPlayerView: View {
     private let keepsPlaybackLoaded: Bool
     private let onRead: (String, Bool) -> Void
     private let audioHold: () -> MeetingAudioHold?
+    private let waveformLoader: @Sendable (URL) async throws -> RecordingWaveformData
 
     @StateObject private var ownPlayback = MeetingPlaybackModel()
 
@@ -365,7 +366,10 @@ struct MeetingRecordingPlayerView: View {
          waveHeight: CGFloat = MeetingPageMetrics.playerWaveHeight,
          keepsPlaybackLoaded: Bool = false,
          onRead: @escaping (String, Bool) -> Void = { _, _ in },
-         audioHold: @escaping () -> MeetingAudioHold? = { nil }) {
+         audioHold: @escaping () -> MeetingAudioHold? = { nil },
+         waveformLoader: @escaping @Sendable (URL) async throws -> RecordingWaveformData = {
+             try await RecordingWaveformCache.shared.waveform(for: $0)
+         }) {
         self.recordingPath = recordingPath
         self.sharedPlayback = playback
         self.showsChrome = showsChrome
@@ -376,6 +380,7 @@ struct MeetingRecordingPlayerView: View {
         self.keepsPlaybackLoaded = keepsPlaybackLoaded
         self.onRead = onRead
         self.audioHold = audioHold
+        self.waveformLoader = waveformLoader
     }
 
     var body: some View {
@@ -383,7 +388,7 @@ struct MeetingRecordingPlayerView: View {
                                       showsChrome: showsChrome, showsControls: showsControls,
                                       keepsOneRow: keepsOneRow, isMissing: isMissing, waveHeight: waveHeight,
                                       keepsPlaybackLoaded: keepsPlaybackLoaded,
-                                      onRead: onRead, audioHold: audioHold)
+                                      onRead: onRead, audioHold: audioHold, waveformLoader: waveformLoader)
     }
 }
 
@@ -398,6 +403,7 @@ private struct MeetingRecordingPlayerContent: View {
     var keepsPlaybackLoaded = false
     let onRead: (String, Bool) -> Void
     let audioHold: () -> MeetingAudioHold?
+    let waveformLoader: @Sendable (URL) async throws -> RecordingWaveformData
     @Environment(\.meetingPlayerRenderPreview) private var pinned: MeetingPlayerRenderPreview?
 
     @State private var waveform: RecordingWaveformData?
@@ -615,10 +621,11 @@ private struct MeetingRecordingPlayerContent: View {
 
     @MainActor
     private func loadRecording() async {
-        let url = URL(fileURLWithPath: recordingPath)
+        let expectedPath = recordingPath
+        let url = URL(fileURLWithPath: expectedPath)
         // A player that keeps a shared playback already loaded with this file only reads
         // the waveform again, so the place and the play state survive the handover.
-        let alreadyLoaded = keepsPlaybackLoaded && playback.isLoaded && playback.loadedPath == recordingPath
+        let alreadyLoaded = keepsPlaybackLoaded && playback.isLoaded && playback.loadedPath == expectedPath
         if !alreadyLoaded { playback.unload() }
         // Taken before the first read, so the clean up never removes a file that is opening.
         let hold = alreadyLoaded ? nil : audioHold()
@@ -626,16 +633,18 @@ private struct MeetingRecordingPlayerContent: View {
         loadFailed = false
 
         do {
-            let loadedWaveform = try await Task.detached(priority: .utility) {
-                try await RecordingWaveformCache.shared.waveform(for: url)
+            let loadedWaveform = try await Task.detached(priority: .utility) { [waveformLoader] in
+                try await waveformLoader(url)
             }.value
+            guard !Task.isCancelled, recordingPath == expectedPath else { return }
             if !alreadyLoaded { try playback.load(url: url, hold: hold) }
+            guard !Task.isCancelled, recordingPath == expectedPath else { return }
             waveform = loadedWaveform
-            onRead(recordingPath, true)
+            onRead(expectedPath, true)
         } catch {
+            guard !Task.isCancelled, recordingPath == expectedPath else { return }
             loadFailed = true
-            // A read given up for another recording says nothing about this one.
-            if !Task.isCancelled { onRead(recordingPath, false) }
+            onRead(expectedPath, false)
         }
     }
 
@@ -706,15 +715,16 @@ enum MeetingPlayerLayout {
     /// Half the width of the hover time label, so it stays inside the waveform at either end.
     static let hoverLabelHalfWidth: CGFloat = 22
 
-    /// Played bars, the playhead and the play button take Mist, the neutral fill of every primary
-    /// action, so the player carries no hue; coral stays with live recording and destructive
-    /// actions. The rest is white at 36 percent over the raised well, 3.32:1 against it, so the
-    /// whole seek control reads, and the played bars read about 4:1 against the rest.
+    /// Played bars and the playhead take Mist, so the player carries no hue; coral stays with
+    /// live recording and destructive actions. The rest is white at 36 percent over the raised
+    /// well, 3.32:1 against it, so the whole seek control reads, and the played bars read about
+    /// 4:1 against the rest. The play button rests on the selected surface step like every
+    /// primary button.
     static let playedInkHex = TranscriberTheme.defaultAccentHex
     static var playedInk: Color { TranscriberTheme.accent }
-    /// The glyph on the play button: Iron, the label of every Mist fill.
-    static let playGlyphInkHex = TranscriberTheme.onAccentHex
-    static var playGlyphInk: Color { TranscriberTheme.onAccent }
+    /// The glyph on the play button: the primary ink on the selected surface step.
+    static let playGlyphInkHex = TranscriberTheme.textPrimaryHex
+    static var playGlyphInk: Color { TranscriberTheme.textPrimary }
 
     /// Whether the bar starting at `x` lies behind the playhead.
     static func isPlayed(barX x: CGFloat, width: CGFloat, progress: CGFloat) -> Bool {

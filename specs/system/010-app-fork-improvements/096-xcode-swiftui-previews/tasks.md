@@ -27,6 +27,8 @@ contextType: "implementation"
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
 `A` is `app/native`. 087 to 095 were already in the start tree at `2a15bfa9`. The phase is closed on 2026-12-18 in the p096 lane, with T029 left Deferred to the operator.
+
+**On hold:** all Xcode work comes at the very end, after Calendar. The operator said on 28 December 2026: "delay all xcode stuff til lvery end so it uses less ramn / cpu". The implemented previews stay; the operator canvas check and any further Xcode work wait. Where the preview work stopped: the seven page previews and preview build leg closed on 2026-12-18 in the p096 lane, the canvas check stays deferred to the operator (AC-009, T029), and the related tpl previews stand built on branch `layout-tpl` waiting for 035, then the two lines of QUEUE-xcode-last (set and tpl samples) (`live/xcode-last.md` item 3). Nobody opens Xcode, runs xcodebuild or writes #Preview or sample files before its turn.
 <!-- /ANCHOR:notation -->
 
 ---

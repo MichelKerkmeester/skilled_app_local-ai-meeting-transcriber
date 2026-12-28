@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/001-shared-page-parts"
-    last_updated_at: "2026-12-26T08:30:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Repaired the points of the first review and tested again"
-    next_safe_action: "Try keyboard and VoiceOver on the first page that uses the parts"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Operator tries keyboard and VoiceOver, a reviewer compares the parts with the drawings"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-001-shared-page-parts"
       parent_session_id: null
-    completion_pct: 90
+    completion_pct: 85
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 001-shared-page-parts |
-| **Completed** | Built on 2026-12-26, open is the try with the keyboard and VoiceOver |
+| **Completed** | Built. Open: the keyboard and VoiceOver try, the drawing comparison and the operator answer |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -102,6 +102,8 @@ Every caller of the plate changed with it: `activity-list-components.swift`, `li
 | `convention_check.py`, `check_catalog_anchors.py`, `check_playbook_scenarios.py`, `check_notice_lines.py` | 0 violations |
 | `check_readme_images.py` | Passed after the README pictures were drawn at `e65f87ef6` |
 
+Paperwork pass, 2026-12-28, against the current tree and joined-36 (10,046 tests) with joined-34 as the second run: DesignSystemMoleculeTests passed in joined-36 tests-5.log, DesignSystemOrganismTests in tests-6.log, DesignSystemManifestTests in tests-4.log, DesignSystemCatalogTests in tests-1.log and SizeLadderTests in tests-90.log. PerformanceBudgetTests is not in joined-36. In joined-36-speed it failed on the Terminal page and list scroll steps. `drawing-check.py check 001 build` fails: the app changed after the run commit, the reviewer was asked something else, and CRITERION AC-005 and AC-010 were unmet in the last review. The operator has not answered.
+
 The before pictures of the list and the table stand in git, `git show e65f87ef6:app/assets/screenshots/screens/dark/01-meetings-list.png` and the same for `31-models-dictation.png`.
 
 The design system and the code skill changed with the parts: `app/design-system/README.md`, `components.json`, `design-system.html` and `components/page-bar/README.md`, and in `sk-code--skilled-transcriber/` the file `references/swiftui/components.md` with `changelog/v0.1.5.0.md`.
@@ -129,6 +131,8 @@ Ten steps read slightly higher than before. Nine of them lie within 0.7 percent,
 <!-- /ANCHOR:verification -->
 
 ---
+
+Strict validation, paperwork pass 2026-12-28: `validate.sh --strict --quiet` prints RESULT: PASSED after repair-derived.
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations

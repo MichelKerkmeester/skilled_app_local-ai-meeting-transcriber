@@ -128,7 +128,7 @@ struct MeetingAudioWarningZoomTests {
         // Longer than the real words, so a notice as wide as a page that overflows would not wrap.
         let words = [AudioWarningFixture.silent, AudioWarningFixture.silent].joined(separator: " ")
         fixture.warn(words)
-        let sidebar = DashboardSidebarPresentation()
+        let sidebar = makeSidebarPresentation()
         let probe = fixture.probe(width: size.width, height: size.height, sidebar: sidebar)
         defer { probe.close() }
         await probe.settle(12)

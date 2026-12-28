@@ -152,7 +152,7 @@ struct WindowAppearanceTests {
             dictationStore: store, configStore: makeTestConfigStore(supportDirectory: directory))
         // Avoid the Timeline's first-run bridge onboarding and its telemetry in this UI fixture.
         controller.appState.selectedTab = .shortcuts
-        let dashboard = RecentHistoryWindowController(store: store, controller: controller)
+        let dashboard = RecentHistoryWindowController(store: store, controller: controller, sidebarStore: makeSidebarStore())
         dashboard.show()
         defer { dashboard.close() }
         let window = try #require(dashboard.presentationWindow)
@@ -260,7 +260,7 @@ struct WindowAppearanceTests {
         let coordinator = controller.meetingChatCoordinator
         let undoIdentity = coordinator.composerUndoIdentity
         let scope = coordinator.scope
-        let host = NSHostingView(rootView: DashboardRootView(appState: controller.appState, controller: controller))
+        let host = NSHostingView(rootView: DashboardRootView(appState: controller.appState, controller: controller, sidebarPresentation: makeSidebarPresentation()))
         host.frame = NSRect(x: 0, y: 0, width: 1100, height: 790)
         let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
         window.contentView = host
@@ -344,7 +344,7 @@ struct WindowAppearanceTests {
         let chrome = MeetingsListChrome()
         let host = NSHostingView(rootView: DashboardRootView(
             appState: controller.appState, controller: controller,
-            sidebarPresentation: DashboardSidebarPresentation(), meetingsChrome: chrome))
+            sidebarPresentation: makeSidebarPresentation(), meetingsChrome: chrome))
         host.frame = NSRect(x: 0, y: 0, width: 1100, height: 790)
         let window = OffscreenFocusWindow(host, size: NSSize(width: 1100, height: 790))
         defer { window.contentView = nil; window.close() }
@@ -534,7 +534,7 @@ struct WindowAppearanceTests {
 
     @Test("the sidebar keeps its leading edge in the window as the window, the zoom and its content change")
     func sidebarLeadingEdgeStaysInWindow() async {
-        let sidebar = DashboardSidebarPresentation()
+        let sidebar = makeSidebarPresentation()
         let presentation = SidebarWidthPresentation()
         let recorder = SidebarEdgeRecorder()
         let hostingView = NSHostingView(rootView: SidebarWidthHarness(sidebar: sidebar, presentation: presentation, recorder: recorder))
@@ -644,6 +644,7 @@ struct WindowAppearanceTests {
         let height = DashboardWindowLayout.minimumContentHeight
         let hostingController = NSHostingController(
             rootView: SidebarView(appState: controller.appState, controller: controller)
+                .environment(makeSidebarPresentation())
         )
         let fitted = hostingController.sizeThatFits(in: NSSize(width: 260, height: height))
 
@@ -685,7 +686,7 @@ struct WindowAppearanceTests {
         controller.appState.selectedMeetingRecord = meeting
         controller.appState.meetingsNavigationState = .document(meeting.id)
 
-        let sidebarPresentation = DashboardSidebarPresentation()
+        let sidebarPresentation = makeSidebarPresentation()
         let rootView = DashboardRootView(
             appState: controller.appState,
             controller: controller,
@@ -728,7 +729,7 @@ struct WindowAppearanceTests {
             configStore: makeTestConfigStore(supportDirectory: supportDirectory)
         )
         controller.appState.selectedTab = .people
-        let rootView = DashboardRootView(appState: controller.appState, controller: controller)
+        let rootView = DashboardRootView(appState: controller.appState, controller: controller, sidebarPresentation: makeSidebarPresentation())
 
         let image = await renderInWindow(rootView, size: NSSize(width: 1100, height: 790))
 
@@ -789,9 +790,11 @@ private final class DashboardDetailLifecycleRecorder {
 private struct DashboardLayoutIdentityHarness: View {
     let presentation: DashboardLayoutPresentation
     let lifecycle: DashboardDetailLifecycleRecorder
+    private let sidebar = makeSidebarPresentation()
 
     var body: some View {
         DashboardContentLayout(
+            presentation: sidebar,
             usesCompactQuickNotes: presentation.usesCompactQuickNotes
         ) { _, _ in
             Color.clear
@@ -849,9 +852,10 @@ private struct TopEdgeHarness: View {
     let compact: Bool
     let asks: Bool
     let recorder: TopEdgeRecorder
+    private let sidebar = makeSidebarPresentation()
 
     var body: some View {
-        DashboardContentLayout(usesCompactQuickNotes: compact) { _, _ in
+        DashboardContentLayout(presentation: sidebar, usesCompactQuickNotes: compact) { _, _ in
             Color.clear
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { recorder.sidebarMinY = $0 }
         } detail: {

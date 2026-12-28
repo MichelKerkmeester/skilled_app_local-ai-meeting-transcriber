@@ -54,7 +54,7 @@ struct MeetingLiveNoticesTests {
         await probe.settle(12)
         #expect(probe.count(of: MeetingCopy.Start.startingTitle) >= 1)
         #expect(probe.count(of: AudioWarningFixture.silent) == 0)
-        #expect(probe.count(of: "Following live") == 0)
+        #expect(probe.count(of: LiveTranscriptCopy.Pane.followingLive) == 0)
         #expect(!probe.nodes.contains { $0.role == "AXButton" && $0.text.contains(TranscriberRecordingBarLogic.stopTitle) })
     }
 

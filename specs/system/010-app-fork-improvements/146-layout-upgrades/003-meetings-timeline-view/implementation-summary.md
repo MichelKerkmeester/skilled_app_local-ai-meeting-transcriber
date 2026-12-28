@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/003-meetings-timeline-view"
-    last_updated_at: "2026-12-27T01:30:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "deepseek-worker"
-    recent_action: "Repaired the Timeline axis, budget steps and layout tests"
-    next_safe_action: "Run the joined tests, the drawing review and the operator tries"
+    recent_action: "Paperwork pass, phase superseded by 037"
+    next_safe_action: "No further action, 037 owns the Meetings page"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-003-meetings-timeline-view"
       parent_session_id: null
-    completion_pct: 75
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 003-meetings-timeline-view |
-| **Completed** | Not completed. Built, merged and drawn, tests and review open |
+| **Completed** | Superseded by 037-meetings-one-view. The Timeline view was built and drawn, then removed with Desk and Cards on 2026-12-27 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -104,6 +104,8 @@ Built through `lane.sh` on the branch of phase 030 after merging join-1225 three
 
 ---
 
+Strict validation, paperwork pass 2026-12-28: `validate.sh --strict --quiet` prints RESULT: PASSED after repair-derived.
+
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
@@ -113,4 +115,5 @@ Built through `lane.sh` on the branch of phase 030 after merging join-1225 three
 4. The app changelog and code skill text stand in `live/003/handover.md` for the main session.
 5. `scroll-place-anchor.swift` was taken from layout-final because join-1225 at `f21af9574` did not yet hold it. The finished join at `92da695ea` merged in `5f6c3977e` carries it.
 6. The standing differences from the drawings are listed in `live/003/proposed.json`.
+7. Paperwork pass, 2026-12-28: meetings-timeline-view.swift, meetings-timeline-layout.swift and every Timeline test suite are gone from the tree. The view mode switch of phase 030 went with them in 037-meetings-one-view. FolderBrowserTests passed in joined-36 tests-72.log. CHK-020 in tasks.md stays open because PerformanceBudgetTests failed in joined-36-speed and WindowResizePageWidthsTests failed there on an Insights card test.
 <!-- /ANCHOR:limitations -->

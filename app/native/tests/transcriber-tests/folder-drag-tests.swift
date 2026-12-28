@@ -5,12 +5,20 @@
 import AppKit
 import Foundation
 import Observation
+import SwiftUI
 import Testing
 import TranscriberCore
 @testable import TranscriberApp
 
 private func folder(_ id: Int64, _ name: String, parent: Int64? = nil) -> MeetingFolder {
     MeetingFolder(id: id, name: name, parentID: parent, createdAt: "2026-01-01T00:00:00Z")
+}
+
+private func dragSource(_ relative: String) throws -> String {
+    let root = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("sources/native-app")
+    return try String(contentsOf: root.appendingPathComponent(relative), encoding: .utf8)
 }
 
 private let tree = [folder(1, "Clients"), folder(2, "Acme", parent: 1), folder(3, "Personal")]
@@ -90,6 +98,21 @@ struct FolderDragRulesTests {
         #expect(FolderDragRules.scrollStep(y: 300, height: 300, zone: 30, fastest: 10) == 10)
         // A list lower than three bands keeps a still middle.
         #expect(FolderDragRules.scrollStep(y: 30, height: 60, zone: 30, fastest: 10) == 0)
+    }
+
+    @Test("under Reduce Motion a sprung folder opens with no animation")
+    func reduceMotionReveal() throws {
+        #expect(FolderDropReveal.animation(reduceMotion: true) == nil)
+        #expect(FolderDropReveal.animation(reduceMotion: false) == TranscriberMotion.reveal)
+        let drag = try dragSource("folders-page-drag.swift")
+        #expect(drag.contains("withAnimation(FolderDropReveal.animation(reduceMotion: reduceMotion))"))
+        #expect(!drag.contains("withAnimation(TranscriberMotion.reveal)"))
+        #expect(drag.contains("TranscriberMotion.animation(TranscriberMotion.reveal, reduceMotion: reduceMotion)"))
+        // The target light is a plain mark, so it never animates under either setting.
+        let session = try dragSource("folder-drag-session.swift")
+        let start = try #require(session.range(of: "private func light("))
+        let end = try #require(session.range(of: "\n    /// The line", range: start.upperBound..<session.endIndex))
+        #expect(!session[start.lowerBound..<end.lowerBound].contains("withAnimation"))
     }
 }
 
@@ -338,5 +361,71 @@ struct FolderDragSessionTests {
         bench.session.move(to: CGPoint(x: 300, y: 280))
         try await Task.sleep(for: .milliseconds(300))
         #expect(!open)
+    }
+
+    @Test("a meeting dropped on Unfiled lights Unfiled, moves there, and undo puts it back")
+    func unfiledDrop() throws {
+        let bench = try DragBench()
+        defer { bench.tearDown() }
+        bench.fixture.controller.moveMeeting(id: bench.meeting, toFolder: bench.first)
+        bench.fixture.appState.filingNotice = nil
+        bench.add(0, bench.plate(nil))
+        bench.start(.meeting(bench.meeting, from: bench.first))
+        bench.session.move(to: bench.point(0))
+        #expect(bench.light(nil) == .takes("Drop here to move"))
+        bench.session.drop(at: bench.point(0))
+        #expect(try bench.folderOfMeeting() == nil)
+        let notice = try #require(bench.fixture.appState.filingNotice)
+        notice.perform()
+        #expect(try bench.folderOfMeeting() == bench.first)
+    }
+
+    @Test("a meeting dropped on an empty folder state moves into that folder")
+    func emptyFolderDrop() throws {
+        let bench = try DragBench()
+        defer { bench.tearDown() }
+        let spot = FolderDropSpot(surface: .emptyFolder, folderID: bench.first)
+        bench.add(0, FolderDropPlate(spot: spot, surface: .emptyFolder))
+        bench.start(bench.source)
+        bench.session.move(to: bench.point(0))
+        #expect(bench.session.spotMark(spot).light == .takes("Drop here to move"))
+        bench.session.drop(at: bench.point(0))
+        #expect(try bench.folderOfMeeting() == bench.first)
+        let page = try dragSource("folders-page.swift")
+        #expect(page.contains("FolderDropSpot(surface: .emptyFolder, folderID: folderID)"))
+        #expect(page.contains("FolderDropPlate(spot: spot, surface: .emptyFolder)"))
+    }
+
+    @Test("a meeting over a sidebar folder lights it and drops there")
+    func sidebarDrop() throws {
+        let bench = try DragBench()
+        defer { bench.tearDown() }
+        let spot = FolderDropSpot(surface: .sidebar, folderID: bench.second)
+        bench.add(0, FolderDropPlate(spot: spot, surface: .sidebar))
+        bench.start(bench.source)
+        bench.session.move(to: bench.point(0))
+        #expect(bench.session.spotMark(spot).light == .takes("Drop here to move"))
+        bench.session.drop(at: bench.point(0))
+        #expect(try bench.folderOfMeeting() == bench.second)
+        let sidebar = try dragSource("design-system/organisms/sidebar-view.swift")
+        #expect(sidebar.contains("FolderDropSpot(surface: .sidebar, folderID: id)"))
+        #expect(sidebar.contains(".folderDropPlate(session: appState.folderDrag)"))
+    }
+
+    @Test("a folder over a folder at another level refuses in words and stores nothing")
+    func folderOtherLevel() throws {
+        let bench = try DragBench()
+        defer { bench.tearDown() }
+        let nested = try bench.fixture.store.createFolder(name: "Nested", parentID: bench.second)
+        bench.fixture.controller.syncAppState()
+        let before = bench.fixture.appState.folders.map(\.id)
+        bench.add(0, bench.plate(nested))
+        bench.start(.folder(bench.first))
+        bench.session.move(to: bench.point(0))
+        #expect(bench.light(nested) == .refuses("Same level only"))
+        bench.session.drop(at: bench.point(0))
+        #expect(bench.fixture.appState.folders.map(\.id) == before)
+        #expect(bench.fixture.appState.filingNotice == nil)
+        #expect(bench.spoken.last == "Only folders at the same level can swap places")
     }
 }

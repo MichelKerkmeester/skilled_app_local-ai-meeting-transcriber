@@ -29,7 +29,7 @@ enum NotesStateShots {
             note("05f-notes-tasks-rest", "Action items by owner with the rest of the note: the summary and the decisions stay above, and In order goes back") {
                 NotesEditorRenderState(grouped: true)
             },
-            note("05g-notes-drawn-markdown", "Markdown the editor keeps as source, shown drawn: a table, a nested list and a hard break, and a list written as 1. on every line that counts 01, 02, 03", notes: drawnNotes),
+            note("05g-notes-drawn-markdown", "Markdown the editor keeps as source, shown drawn: a table, a nested list, a hard break and small bold headings, and a list written as 1. on every line that counts 01, 02, 03", notes: drawnNotes),
             note("05h-notes-handle-narrow", "The block handle in a narrow window: the plus and the grip beside the first line of its block", size: NSSize(width: 740, height: 900)) {
                 NotesEditorRenderState(selectedBlockIndex: 4, hoveredBlockIndex: 4)
             },
@@ -247,6 +247,14 @@ enum NotesStateShots {
     1. Limit the release to six teams.
     1. Keep the old exporter available.
     1. Review the feedback on 24 October.
+
+    ### Discussion points
+
+    #### **Release and testing**
+    Two teams tested the export and found no fault.
+
+    #### **Feedback tickets**
+    Three tickets wait for an answer.
     """
 
     private static let mixedChipNotes = """

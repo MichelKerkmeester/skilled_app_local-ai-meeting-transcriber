@@ -153,6 +153,15 @@ enum MeetingsCopy {
         }
     }
 
+    /// The controls of the week strip.
+    enum Week {
+        static let previousWeek = "Previous week"
+        static let nextWeek = "Next week"
+        static let hideEmptyDays = "Hide empty days"
+        static let showAllDays = "Show all days"
+        static func hiddenDays(_ count: Int) -> String { "\(count) \(count == 1 ? "day" : "days") without meetings hidden" }
+    }
+
     /// The next meeting line of the Today band and its capture mode controls.
     enum TodayLine {
         static let upNext = "Up next"

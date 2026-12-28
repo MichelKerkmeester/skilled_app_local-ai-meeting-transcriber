@@ -153,7 +153,7 @@ One speaker turn of a saved or live transcript.
 | `MeetingPageMetrics.transcriptRowTrailingPadding` | `8` | The trailing padding of a transcript row. |
 | `MeetingPageMetrics.transcriptRowVerticalPadding` | `4` | The vertical padding of a transcript row. |
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `MeetingPageMetrics.transcriptFirstLineHeight` | `24` | The first line box of a saved row. Time, face, name and the first line of the words share its centre, and a wrapped second line hangs below it under the words. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |

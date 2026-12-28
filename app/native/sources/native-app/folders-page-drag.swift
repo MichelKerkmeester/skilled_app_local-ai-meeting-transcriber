@@ -7,6 +7,14 @@
 import SwiftUI
 import TranscriberCore
 
+/// The motion of a folder that opens under a meeting held over it. Reduce Motion keeps the
+/// open instant and only the motion does the reveal.
+enum FolderDropReveal {
+    static func animation(reduceMotion: Bool) -> Animation? {
+        TranscriberMotion.animation(TranscriberMotion.reveal, reduceMotion: reduceMotion)
+    }
+}
+
 extension MeetingsView {
     private func foldersBranch(_ id: Int64?) -> Set<Int64> {
         guard let id else { return [] }
@@ -23,7 +31,7 @@ extension MeetingsView {
             opening: FolderDropOpening(
                 isClosed: { !searching && !appState.foldersPage.open.contains(folderID) },
                 open: {
-                    withAnimation(TranscriberMotion.animation(TranscriberMotion.reveal, reduceMotion: reduceMotion)) {
+                    withAnimation(FolderDropReveal.animation(reduceMotion: reduceMotion)) {
                         _ = appState.foldersPage.open.insert(folderID)
                     }
                 },

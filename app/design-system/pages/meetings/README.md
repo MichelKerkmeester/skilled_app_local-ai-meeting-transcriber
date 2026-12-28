@@ -26,7 +26,7 @@ The Meetings page is one folders list under a week timeline, with a side panel t
 | Area | Holds | Built from |
 |---|---|---|
 | Action bar | Place, Move, primary action, Ask and Actions | [Action bar](../../components/organisms/action-bar/README.md) |
-| Week timeline | Seven day columns, week controls, month picker, the live line and the calendar access line under it | [Event card](../../components/molecules/event-card/README.md), [Notice](../../components/molecules/notice/README.md) |
+| Week timeline | The shown day columns, week controls pinned right, month picker, the live line and the calendar access line under it | [Event card](../../components/molecules/event-card/README.md), [Notice](../../components/molecules/notice/README.md) |
 | Tools row | Search, chips, count, Filter and New folder | [Page bar](../../components/molecules/page-bar/README.md) |
 | Folders tree | Folders and meetings in one list at every depth | [Folder tree row](../../components/organisms/folder-tree-row/README.md) |
 | Side panel | A meeting's notes or a folder's facts, with Open meeting or Open folder at the top | [Detail pane](../../components/organisms/detail-pane/README.md) |
@@ -48,9 +48,9 @@ The Meetings page is one folders list under a week timeline, with a side panel t
 | No calendar access | One quiet line under the week names the missing access with the Calendar page button. It never stands while the access is unknown or given. | [View](./screenshots/meetings-13.png) |
 | Empty folder | Empty folder with Start meeting and Import audio in the scope. | [View](./screenshots/60b-meetings-folder-empty.png) |
 | Search no match | No matches for the words, searched in the place, with Clear search and Search all meetings in a folder. | [View](./screenshots/60a2-meetings-folder-search-miss.png) |
-| Privacy on | The Privacy switch and its note under the tools row. | [View](./screenshots/14c-meetings-privacy-on.png) |
-| Quiet week | Seven empty day columns and quiet words in the week header. | [View](./screenshots/meetings-10.png) |
-| Folded week strip | The week header alone over the folders. | [View](./screenshots/02w-meetings-week-folded.png) |
+| Privacy on | The Privacy switch in the tools row and its note as the first quiet line inside the list. | [View](./screenshots/14c-meetings-privacy-on.png) |
+| Quiet week | Seven empty day columns and quiet words at the top of the list. | [View](./screenshots/meetings-10.png) |
+| Folded week strip | The week header alone over the folders, with Calendar and Timeline on the right. | [View](./screenshots/02w-meetings-week-folded.png) |
 | Activity feed | One-line rows by day with the figures line above. | [View](./screenshots/14-meetings-activity.png) |
 | Action panel | The selected meeting and page actions. | [View](./screenshots/meetings-2.png) |
 
@@ -78,9 +78,9 @@ The Meetings page is one folders list under a week timeline, with a side panel t
 - Today is its number in a filled circle. A later week's first busy day wears a neutral ring.
 - Each block is the shared meeting line in its row form, coloured by its folder.
 - Join stands beside the whole title where both fit.
-- The title keeps the Join room in its measure. It never changes length under the pointer.
-- Where only the first letter fits without that room, Join lies over the row end under the pointer.
-- With nothing left this week, the strip opens on the next busy week. With nothing coming at all, it shows this week and says so in quiet words.
+- Where they do not, the title takes the whole row at rest and Join lies over its end under the pointer. It never changes length under the pointer.
+- The columns button hides the days without meetings, so shown days share the width evenly. A week without any meeting keeps all seven days, and one day only draws capped cards.
+- With nothing left this week, the strip opens on the next busy week. With nothing coming at all, it shows this week and the list says so in quiet words.
 
 ### Fold and calendar access
 
@@ -111,9 +111,13 @@ The Meetings page is one folders list under a week timeline, with a side panel t
 - `Command-J`: opens the Ask chat window.
 - `Shift-Command-C`: copies the summary or notes.
 - `Return` or double click: opens the selected meeting. On a folder it opens or closes it in place.
-- `Command-[` and `Command-]`: go back and forward in page history.
 - `Escape`: closes the panel first, then clears the search.
 - Arrow keys move the selection and letters select by title.
+
+### Week and history keys
+
+- `Command-T`: joins the next coming meeting, or chooses its block while a recording runs or no join stands.
+- `Command-[` and `Command-]`: go back and forward in page history.
 
 ### VoiceOver
 

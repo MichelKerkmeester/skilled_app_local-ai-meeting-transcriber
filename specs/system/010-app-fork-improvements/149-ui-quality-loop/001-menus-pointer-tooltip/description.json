@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/149-ui-quality-loop/001-menus-pointer-tooltip",
+  "description": "Phase 1: menus-pointer-tooltip",
+  "keywords": [
+    "phase",
+    "menus-pointer-tooltip"
+  ],
+  "lastUpdated": "2026-12-28T12:24:44.950Z",
+  "specId": "001",
+  "folderSlug": "menus-pointer-tooltip",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "149-ui-quality-loop"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

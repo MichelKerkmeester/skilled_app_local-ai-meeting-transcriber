@@ -137,10 +137,10 @@ The icon-over-label tab row with optional badges.
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `TranscriberToolbarTabsMetrics.tabHeight` | `46` | The height of a toolbar tab. |
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
 | `TranscriberToolbarTabsMetrics.countOverlap` | `2` | How far the capsule's leading edge reaches back over the glyph's frame. |
-| `accent` | `#E6E6E6` | Fills for primary actions and selection. |
+| `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 | `TranscriberToolbarTabsMetrics.dotSize` | `6` | The size of a toolbar tab dot badge. |
 | `TranscriberToolbarTabsMetrics.dotOffset` | `CGSize(width: 4, height: -1)` | The dot sits just off the glyph's top corner. |
 | `TranscriberToolbarTabsMetrics.countTextSize` | `TranscriberStep.text11` | The count capsule: the metadata size floor, round for one digit. It starts just inside the glyph's corner and grows away from it, so more digits never cover the glyph. |

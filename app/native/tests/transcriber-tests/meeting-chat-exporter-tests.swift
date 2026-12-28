@@ -38,6 +38,18 @@ struct MeetingChatExporterTests {
         #expect(!MeetingChatExporter.plainText(turn: value, session: session(), useEditedDraft: false).contains("***"))
         #expect(!MeetingChatExporter.plainText(turn: value, session: session(), useEditedDraft: false).contains("---"))
     }
+    @Test func codeBlockDividerMarksStayInClipboardAndPlainText() {
+        var value = turn()
+        value.originalAnswer = "```yaml\n---\n___\n```\nDone"
+        let copied = MeetingChatExporter.clipboardText(turn: value)
+        #expect(copied.contains("---\n___"))
+        #expect(copied.hasSuffix("Done"))
+        let plain = MeetingChatExporter.plainText(turn: value, session: session(), useEditedDraft: false)
+        #expect(plain.contains("---\n___"))
+        value.originalAnswer = "    ---\nDone"
+        #expect(MeetingChatExporter.clipboardText(turn: value).contains("    ---"))
+        #expect(MeetingChatExporter.clipboardText(turn: value).hasSuffix("Done"))
+    }
     @Test func markdownKeepsDividerLinesAndPdfDrawsThemAsRules() {
         var value = turn()
         value.originalAnswer = "Launch Friday [[S1]]\n***\nDone"

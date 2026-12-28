@@ -12,13 +12,13 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 5cb65de7095b4f5efc36329fc3cf905f0be6fb78
+Head: 18351ca808e1f3d793e996f15b3c95b225e18abd
 tree: drawn at a7b78aab2 on 2026-12-28 in the test host with the fixture harness, after the December 2026 page redesign, with the repaired scenes drawn again in run r5b
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom unless a picture names its own, 1x pixels
 font: Inter, bundled with the app; Phosphor icons for glyphs
 window: skipped
 
-This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 386 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 404 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
 Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `TRANSCRIBER_SCREENSHOT_RENDER=1`.
 
@@ -395,6 +395,20 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | meetings-13-small | Meetings without calendar access in the smallest wide window: the week holds the recorded meetings only and stands unfolded, with one quiet line under it naming the missing access with its button | 957x790 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-13-small.png) |
 | meetings-13 | Meetings without calendar access: the week holds the recorded meetings only and stands unfolded, with one quiet line under it naming the missing access with its button | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-13.png) |
 | meetings-2-150 | Meetings at 150 percent with the meeting panel covering the search and list under the week | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-2-150.png) |
+| meetings-week-hide-on | Meetings with empty days hidden: Monday to Friday stand and share the width | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-week-hide-on.png) |
+| meetings-week-three-days | Meetings with empty days hidden in the next week: Monday, Tuesday and Wednesday stand | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-week-three-days.png) |
+| meetings-week-one-day | Meetings with one busy day hidden to it: the block stands as a capped card | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-week-one-day.png) |
+| meetings-week-none-hide-on | Meetings with empty days hidden in an empty week: all seven days stand | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-week-none-hide-on.png) |
+| meetings-week-hide-on-150 | Meetings at 150 percent with empty days hidden | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-week-hide-on-150.png) |
+| meetings-week-hide-on-small | Meetings in the smallest wide window with empty days hidden | 957x790 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-week-hide-on-small.png) |
+| meetings-week-hide-on-panel | Meetings with empty days hidden and a meeting panel open | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-week-hide-on-panel.png) |
+| meetings-week-folded-new | Meetings with the week folded: the header title left, Calendar and Timeline right | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-week-folded-new.png) |
+| meetings-week-long-title-hover | Meetings: a long coming title under the pointer with Join over its end | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-week-long-title-hover.png) |
+| meetings-privacy-list | Meetings with Privacy on: its note stands inside the list over the top folder | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-privacy-list.png) |
+| meetings-privacy-scrolled | Meetings with Privacy on, the list scrolled: the note has scrolled away with the rows | 1225x800 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-privacy-scrolled.png) |
+| meetings-panel-recording | Meetings: a chosen meeting with a saved recording, its fact line says Recording saved | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-panel-recording.png) |
+| 31e-folders-drag-150 | A meeting dragged over Halvik at 150 percent zoom: the folder row lit with Drop here to move, the Halvik launch standup plate under the pointer, and Drop to move with Cancel in the bar | 1225x800 | - | [dark](../../../design-system/pages/folders/screenshots/31e-folders-drag-150.png) |
+| 31e-folders-drag-200 | A meeting dragged over Brennix Labs at 200 percent zoom: the folder row lit with Drop here to move, the Halvik launch standup plate under the pointer, and Drop to move with Cancel in the bar | 1225x800 | - | [dark](../../../design-system/pages/folders/screenshots/31e-folders-drag-200.png) |
 | meetings-2 | Meetings: a meeting chosen, its panel open with Open meeting at the top | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-2.png) |
 | meetings-3-150 | Meetings at 150 percent: the folder panel covering the search and list under the week | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-3-150.png) |
 | meetings-3-hover | Meetings: Client projects chosen, its folder panel open with the close cross under the pointer | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-3-hover.png) |
@@ -428,6 +442,25 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | templates-b-starter | The one to one starter read only: its lock and Read-only beside the name, no grips and no actions on its blocks | 1440x900 | - | [dark](../../../design-system/pages/templates/screenshots/templates-b-starter.png) |
 | templates-b-text | Version A in Text mode: the whole instructions and layout as stored text, codes standing in Text alone | 1440x900 | - | [dark](../../../design-system/pages/templates/screenshots/templates-b-text.png) |
 | templates-b-undo | A removed block under the page bar with its Undo, the note standing with two blocks | 1440x900 | - | [dark](../../../design-system/pages/templates/screenshots/templates-b-undo.png) |
+| insights-cards-panel | The Cards panel over the page, every real card in its group with a picture and a switch | 1120x660 | - | [dark](../../../design-system/pages/insights/screenshots/insights-cards-panel.png) |
+| insights-cards-panel-150 | The Cards panel at 150 percent zoom | 1120x660 | - | [dark](../../../design-system/pages/insights/screenshots/insights-cards-panel-150.png) |
+| insights-cards-search | The Cards panel searched for words, with the matching cards in their groups | 1120x660 | - | [dark](../../../design-system/pages/insights/screenshots/insights-cards-search.png) |
+| insights-cards-panel-no-match | The Cards panel searched without a match, with its empty message | 1120x660 | - | [dark](../../../design-system/pages/insights/screenshots/insights-cards-panel-no-match.png) |
+| insights-cards-panel-header-hover | The Cards panel with the pointer on Reset in its header | 1120x660 | - | [dark](../../../design-system/pages/insights/screenshots/insights-cards-panel-header-hover.png) |
+| insights-cards-panel-wide | The Cards panel in a window 1920 points wide | 1920x1080 | - | [dark](../../../design-system/pages/insights/screenshots/insights-cards-panel-wide.png) |
+| insights-cards-panel-small | The Cards panel in the smallest window, taking the whole column | 520x760 | - | [dark](../../../design-system/pages/insights/screenshots/insights-cards-panel-small.png) |
+| insights-cards-panel-window | The Cards panel in the whole window, over the page beside the side nav | 1440x900 | - | [dark](../../../design-system/pages/insights/screenshots/insights-cards-panel-window.png) |
+| r1440-people-2-150 | Jordan's Details at 1440 by 900 at 150 percent zoom with the Slack name row hovered and its trash | 1440x900 | - | [dark](../../../design-system/pages/people/screenshots/r1440-people-2-150.png) |
+| r520-people-2 | Jordan's Details covering the smallest window | 520x760 | - | [dark](../../../design-system/pages/people/screenshots/r520-people-2.png) |
+| people-details-open | Job title opened with one press, the hint and the ring on the input alone | 1440x900 | - | [dark](../../../design-system/pages/people/screenshots/people-details-open.png) |
+| r1440-dictionary-2-150 | Brennix Labs open at 1440 by 900 at 150 percent zoom with the Heard as row hovered | 1440x900 | - | [dark](../../../design-system/pages/dictionary/screenshots/r1440-dictionary-2-150.png) |
+| r1440-dictionary-all-marked | Every shown word marked: the header box ticked | 1440x900 | - | [dark](../../../design-system/pages/dictionary/screenshots/r1440-dictionary-all-marked.png) |
+| r1440-dictionary-hovered | One unmarked word row hovered at 1440 by 900 | 1440x900 | - | [dark](../../../design-system/pages/dictionary/screenshots/r1440-dictionary-hovered.png) |
+| r1440-dictionary-marked | Some shown words marked: the header box dashed and the bulk bar | 1440x900 | - | [dark](../../../design-system/pages/dictionary/screenshots/r1440-dictionary-marked.png) |
+| r1440-dictionary-overflow-hovered | The overflow count hovered with its full tag names open | 1440x900 | - | [dark](../../../design-system/pages/dictionary/screenshots/r1440-dictionary-overflow-hovered.png) |
+| r1440-dictionary-overflow | A word with more tags than the Tags column holds, the rest behind its count | 1440x900 | - | [dark](../../../design-system/pages/dictionary/screenshots/r1440-dictionary-overflow.png) |
+| r1920-dictionary-overflow | A word with more tags than the Tags column holds at 1920 wide | 1920x1080 | - | [dark](../../../design-system/pages/dictionary/screenshots/r1920-dictionary-overflow.png) |
+| r520-dictionary-2 | Brennix Labs covering the smallest window with its toolbar | 520x760 | - | [dark](../../../design-system/pages/dictionary/screenshots/r520-dictionary-2.png) |
 
 ## Not captured
 

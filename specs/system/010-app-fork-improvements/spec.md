@@ -35,7 +35,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | In Progress |
 | **Created** | 2026-12-05 |
 | **Branch** | `main` |
 | **Parent Spec** | None. This is a top-level packet in the `system` track |
@@ -307,7 +307,12 @@ This table is the audit trail across all phases. Each child's `plan.md` and `tas
 | 143 | 143-list-date-beside-time/ | Every meeting row shows its date beside the time | Planned on 2026-12-25, not built |
 | 144 | 144-resizable-panels/ | Every panel can be dragged to another width and keeps it | Planned on 2026-12-25, not built |
 | 145 | 145-layout-proposals/ | Three layout proposals for each of 18 pages, mocked up for the operator to choose from | All 18 pages settled on 2026-12-26 after six rounds, nothing built. Packet 146 builds them |
-| 146 | 146-layout-upgrades/ | Build the approved layouts of all 18 pages in 31 phases | Planned on 2026-12-26, not built |
+| 146 | 146-layout-upgrades/ | Build the approved layouts of all 18 pages in 31 phases | In Progress since 2026-12-26, its own pinned loop closes separately |
+| 147 | 147-cli-settings/ | transcriber-cli lists, reads, changes and resets the settings that Settings shows | In Progress since 2026-12-27 |
+| 148 | 148-remove-quill-and-cotypist/ | Quill and Cotypist leave the app with every mention and their code, while saved items stay unread in the library | In Progress since 2026-12-28 |
+| 149 | 149-ui-quality-loop/ | The loop over the whole app that finds and repairs interface faults, with a phase parent, nine children and its own graph and sweep loops | In Progress since 2026-12-28 |
+| 150 | 150-parts-on-untitled-ui/ | The shared parts rebuild on Untitled UI on our tokens, in four groups each drawn and answered before it builds | In Progress since 2026-12-28 |
+| 151 | 151-speed-and-memory/ | Release time marks and a hidden real-use script measure the ten most used actions; the ten memory findings are repaired behind failing tests | In Progress since 2026-12-28 |
 
 ### Phase Transition Rules
 

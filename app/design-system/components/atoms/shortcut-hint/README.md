@@ -93,9 +93,9 @@ A key cap naming one shortcut in tooltips, bar hints, menu rows and onboarding.
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `spacing5` | `5 px` | A gap or inset of 5 points on the shared spacing scale. |
 | `cornerTiny` | `4 px` | A tiny corner for a small mark. |
-| `onAccent` | `#454647` | Text and glyphs drawn on an `accent` fill: Iron, or white when white contrasts more. |
+| `onAccent` | `#454647` | Text and glyphs drawn on an `accent` mark: Iron, or white when white contrasts more. |
 | `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
-| `accent` | `#E6E6E6` | Fills for primary actions and selection. |
+| `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 
 </details>
 <!-- component-pages:tokens:end -->

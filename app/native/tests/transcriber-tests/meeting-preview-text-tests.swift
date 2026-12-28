@@ -56,6 +56,18 @@ struct MeetingPreviewTextTests {
         #expect(preview == "Implementation Notes Use my_function for ~50 rows before polishing the summary.")
     }
 
+    @Test("a longer fence keeps its contents hidden until its own closing run")
+    func longerFenceRulesTheCodeBlock() {
+        let preview = MeetingPreviewText.snippet(from: """
+        ````
+        ```
+        ---
+        ````
+        After the block.
+        """, limit: 120)
+        #expect(preview == "After the block.")
+    }
+
     @Test("falls back when source is empty after cleanup")
     func emptyPreviewFallback() {
         let preview = MeetingPreviewText.snippet(from: """

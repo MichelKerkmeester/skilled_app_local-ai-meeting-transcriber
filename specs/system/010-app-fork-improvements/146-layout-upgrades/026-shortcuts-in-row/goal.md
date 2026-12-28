@@ -52,10 +52,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Each of the four global shortcuts is recorded, cleared and added back in its own row, and the `ShortcutsRows` suite reports 0 issues
-- [ ] A clash shows its sentence under the row and a count that jumps to it, in `ShortcutsRows` and `ShortcutsTable` with 0 issues
-- [ ] The filters All, Changed and Free work together with the search, in `ShortcutsRows` with 0 issues
-- [ ] Reset all gives the same config as the reset of today, in a comparing test with 0 issues
+- [x] Each of the four global shortcuts is recorded, cleared and added back in its own row, and the `ShortcutsRows` suite reports 0 issues Proof: ShortcutsRowsTests passed in joined-36 (tests-79.log rc=0), app/native/tests/transcriber-tests/shortcuts-rows-tests.swift:14.
+- [x] A clash shows its sentence under the row and a count that jumps to it, in `ShortcutsRows` and `ShortcutsTable` with 0 issues Proof: ShortcutsRowsTests passed in joined-36 (tests-79.log rc=0), app/native/tests/transcriber-tests/shortcuts-rows-tests.swift:14; ShortcutsTableTests passed in joined-36 (tests-81.log rc=0), app/native/tests/transcriber-tests/shortcuts-table-tests.swift:14.
+- [x] The filters All, Changed and Free work together with the search, in `ShortcutsRows` with 0 issues Proof: ShortcutsRowsTests passed in joined-36 (tests-79.log rc=0), app/native/tests/transcriber-tests/shortcuts-rows-tests.swift:14.
+- [x] Reset all gives the same config as the reset of today, in a comparing test with 0 issues Proof: ShortcutsRowsTests passed in joined-36 (tests-79.log rc=0), app/native/tests/transcriber-tests/shortcuts-rows-tests.swift:14.
 - [ ] `DesignSystemManifestTests`, `DesignSystemCatalogTests` and `PerformanceBudgetTests` report 0 issues, and `sk-code--skilled-transcriber/` names each new shared part or the phase record says why none changed
 - [ ] `python3 scripts/drawing-check.py check 026` from the packet folder prints `RESULT: PASSED`, with a reviewer who did not build the page and the operator's answer
 - [ ] `bash scripts/verify.sh 026` from the packet folder prints `RESULT: PASSED`

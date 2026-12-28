@@ -134,12 +134,13 @@ struct ICloudBridgeWorkingCopyTests {
 
     @Test("distinguishes first-time setup from routine sync")
     func distinguishesSetupFromSync() {
-        #expect(ICloudBridgeWorkingCopy.title(isActivationPending: true) == "Setting up sync")
-        #expect(ICloudBridgeWorkingCopy.title(isActivationPending: false) == "Syncing")
-        #expect(ICloudBridgeWorkingCopy.subtitle(isActivationPending: true) == "Connecting to iCloud…")
-        #expect(ICloudBridgeWorkingCopy.subtitle(isActivationPending: false) == "Uploading and downloading changes…")
-        #expect(ICloudBridgeWorkingCopy.buttonHelp(isActivationPending: true) == "Sync setup is in progress")
-        #expect(ICloudBridgeWorkingCopy.buttonHelp(isActivationPending: false) == "Text sync is in progress")
+        let copy = SetupGuideCopy.IPhoneBridge.self
+        #expect(copy.title(isActivationPending: true) == copy.settingUpSync)
+        #expect(copy.title(isActivationPending: false) == copy.syncing)
+        #expect(copy.subtitle(isActivationPending: true) == copy.connectingToICloud)
+        #expect(copy.subtitle(isActivationPending: false) == copy.uploadingChanges)
+        #expect(copy.buttonHelp(isActivationPending: true) == copy.syncSetupInProgress)
+        #expect(copy.buttonHelp(isActivationPending: false) == copy.textSyncInProgress)
     }
 
     @Test("duplicate enable requests do not restart pending activation")

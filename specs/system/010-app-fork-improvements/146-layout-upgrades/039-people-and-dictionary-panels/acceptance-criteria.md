@@ -56,6 +56,8 @@ _memory:
 | AC-008 | REQ-008 | Given 60 people and 300 meetings, When Add is pressed and the person changed, Then the times stand in the report under the guard bounds | `PeoplePanelSpeedTests` ran and passed and the shot log numbers stand in the report | Met | - | 2026-12-27 |
 | AC-009 | REQ-010 | Given the eight drawn states, When each picture stands beside its drawing, Then parts, order, type and words agree or the difference is named | The picture runs in rounds 2, 3 and 4 at 1440 by 900, 150 percent, smallest and wide, opened beside the drawings. The fourth round pictures stand in live/ppl/round-4 | Met | - | 2026-12-28 |
 | AC-010 | REQ-011 | Given the finished phase, When the checkers run, Then no FAIL stands and violations=0 | The maintenance checkers print violations 0 and the design system checks print issues 0 in the fourth round. The joined batch joined-ppl-round-43 prints RESULT PASSED over 145 suites | Met | - | 2026-12-28 |
+| AC-011 | REQ-010 | Given the Dictionary table, When it stands wide, narrow, with and without a pane and with marked words, Then the Tags column and the row and header check boxes stand as drawn and columns leave in the order Tags, Heard as and Category | The picture runs round-44 at 100 percent, round-45 at 150 percent and round-46 for the overflow and page pictures print RESULT PASSED with issues 0 and stand in live/ppl/round-5. The batch joined-ppl-round-50 on the final code prints RESULT PASSED over 145 suites and 1824 tests, with the migration test passed | Met | - | 2026-12-28 |
+| AC-012 | REQ-010 | Given the Dictionary table at 100, 150 and 200 percent, with and without the pane and with marked words, Then the columns share the spare width as drawn, Tags holds while one chip and its count fit, the table chips are flat badges, a word without a category reads No category, every table edge shares one left edge, the page fits the smallest window, and a hovered row and overflow count show their plates | The picture runs round-54 to round-58 print RESULT PASSED with issues 0 and stand in live/ppl/round-6. The batch joined-ppl-round-60 on the final code prints RESULT PASSED over 145 suites and 1829 tests, with the migration test passed. The design system checks print issues 0 and the maintenance checkers print violations 0 | Met | - | 2026-12-28 |
 <!-- /ANCHOR:criteria -->
 
 ---
@@ -64,6 +66,5 @@ _memory:
 ## 3. CLOSURE STATEMENT
 
 **Closeable:** No
-
-The build, the pictures and the phase test run stand. The operator tries in the running app stay open.
+10 of 10 criteria Met and 0 Superseded. Still Unmet: none. The operator tries in the running app stay open in the tasks and in goal.md. Strict validation ran in the paperwork pass of 2026-12-28.
 <!-- /ANCHOR:closure -->

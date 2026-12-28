@@ -28,12 +28,15 @@ public struct DictionaryGroup: Identifiable, Equatable, Sendable {
     public var heard: [CustomWord] { entries.filter(DictionaryGroups.isHeardForm) }
 
     public var heardText: String { heard.map(\.word).joined(separator: ", ") }
+
+    /// Every tag of the group, without case or duplicates, in the order the forms carry them.
+    public var tags: [String] { CustomWord.normalizedTags(entries.flatMap(\.tags)) }
 }
 
 // MARK: - 3. SORT AND FILTER
 /// The column a grouped list sorts by. `added` is the order a list opens in.
 public enum DictionaryGroupSortKey: String, CaseIterable, Identifiable, Sendable {
-    case word, category, heard, corrections, added
+    case word, category, heard, tags, corrections, added
 
     public var id: String { rawValue }
 
@@ -42,6 +45,7 @@ public enum DictionaryGroupSortKey: String, CaseIterable, Identifiable, Sendable
         case .word: return "Word"
         case .category: return "Category"
         case .heard: return "Heard as"
+        case .tags: return "Tags"
         case .corrections: return "Corrections"
         case .added: return "Added"
         }
@@ -49,14 +53,14 @@ public enum DictionaryGroupSortKey: String, CaseIterable, Identifiable, Sendable
 
     public var defaultAscending: Bool {
         switch self {
-        case .word, .category, .heard: return true
+        case .word, .category, .heard, .tags: return true
         case .corrections, .added: return false
         }
     }
 
     public func directionTitle(ascending: Bool) -> String {
         switch self {
-        case .word, .category, .heard: return ascending ? "A to Z" : "Z to A"
+        case .word, .category, .heard, .tags: return ascending ? "A to Z" : "Z to A"
         case .corrections: return ascending ? "Fewest first" : "Most first"
         case .added: return ascending ? "Oldest first" : "Newest first"
         }
@@ -199,6 +203,7 @@ public enum DictionaryGroups {
         case .word: return ordered { DictionaryBrowser.foldedKey($0.word) }
         case .category: return ordered { $0.category.map(\.title) }
         case .heard: return ordered { $0.heard.isEmpty ? nil : DictionaryBrowser.foldedKey($0.heardText) }
+        case .tags: return ordered { $0.tags.isEmpty ? nil : DictionaryBrowser.foldedKey($0.tags.joined(separator: ", ")) }
         case .corrections: return ordered { count(of: $0, in: counts) }
         case .added:
             let oldest = groups.sorted { a, b in

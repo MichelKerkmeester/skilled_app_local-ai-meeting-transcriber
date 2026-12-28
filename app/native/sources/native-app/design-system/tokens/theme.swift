@@ -418,11 +418,12 @@ enum TranscriberTheme {
     // MARK: - 4. ACCENT - Mist fill, accent text and tint steps
     // ═══════════════════════════════════════════════════════════
 
-    /// Raycast's Mist, its one filled action color. Transcriber has no chromatic accent: primary
-    /// actions, selection, links, focus and sort controls are all drawn from this neutral.
+    /// Raycast's Mist. Transcriber has no chromatic accent: selection marks, tints, links, focus
+    /// and sort controls are all drawn from this neutral. A button face rests dark, so no button
+    /// takes this step as its fill.
     static let defaultAccentHex = TranscriberPalette.mistHex
     static var defaultAccent: Color { Color(hex: defaultAccentHex) }
-    /// Raycast's Iron, the label on a Mist fill.
+    /// Raycast's Iron, the label on a Mist mark.
     static let onAccentHex = TranscriberPalette.ironHex
     /// Success Green, the track of a switch that is on: an enabled setting reads as a state, the
     /// way a switch does in Raycast and macOS, and the system's white knob stays on top of it.
@@ -430,23 +431,21 @@ enum TranscriberTheme {
     /// The accent roles, derived once, so rendering never parses hex or computes contrast.
     static let accentPalette = TranscriberAccentPalette(fill: defaultAccentHex)
 
-    /// Fills for primary actions and selection.
+    /// Fills for selection marks, check boxes, progress and played bars.
     static var accent: Color { accentPalette.fill }
     /// The track of a switch that is on. Only `TranscriberSwitchStyle` draws it.
     static let toggleAccent = Color(hex: toggleAccentHex)
-    /// Text and glyphs drawn on an `accent` fill: Iron, or white when white contrasts more.
+    /// Text and glyphs drawn on an `accent` mark: Iron, or white when white contrasts more.
     static var onAccent: Color { accentPalette.onFill }
     /// Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent
     /// tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill.
     static var accentText: Color { accentPalette.text }
-    /// Hover/pressed overlay for `accent` fills; it moves the fill away from `onAccent`.
-    static var accentStateShade: Color { accentPalette.stateShade }
     static var accentSubtle: Color { accent.opacity(accentTintRest) }
     /// Tinted control fills (accent at these opacities); `accentText` stays legible on each.
     static let accentTintRest: Double = 0.15
     static let accentTintHover: Double = 0.21
     static let accentTintPressed: Double = 0.27
-    /// The `accentStateShade` opacity for a pressed accent fill.
+    /// The shade strength for a pressed accent fill.
     static let accentShadePressed: Double = 0.16
     /// Shared neutral hover and pressed feedback steps for button fills, so every kind moves
     /// by the same two amounts.

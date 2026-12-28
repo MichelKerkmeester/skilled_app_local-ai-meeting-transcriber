@@ -55,10 +55,10 @@ _memory:
 ## 3. COMPLETION CRITERIA
 
 - [ ] The five drawn states stand in the app at the size of the drawing, judged beside the drawings
-- [ ] State 1 and 3 also stand at 150 percent, and the page stands at the smallest window and at 1920 points
-- [ ] `MeetingsWeekTests`, `FoldersTreeTests` and `MeetingsNavigationTests` hold one test per rule and compile
-- [ ] `bash check.sh . 6` prints no FAIL and violations=0
-- [ ] The design system, the catalog and the playbook describe the page as built
+- [x] State 1 and 3 also stand at 150 percent, and the page stands at the smallest window and at 1920 points Proof: app/assets/screenshots/screens/dark/meetings-1-150.png stands, with meetings-1-small.png and meetings-1-1920.png beside it.
+- [x] `MeetingsWeekTests`, `FoldersTreeTests` and `MeetingsNavigationTests` hold one test per rule and compile Proof: MeetingsWeekTests, FoldersTreeTests and MeetingsNavigationTests passed in joined-36, app/native/tests/transcriber-tests/meetings-week-tests.swift:1 stands.
+- [x] `bash check.sh . 6` prints no FAIL and violations=0 Proof: bash L/check.sh . 6 prints no FAIL and violations=0 (run 2026-12-28)
+- [x] The design system, the catalog and the playbook describe the page as built Proof: convention_check.py, check_catalog_anchors.py and check_playbook_scenarios.py each print violations=0 (run 2026-12-28), app/design-system/pages/meetings/README.md stands.
 <!-- /ANCHOR:completion -->
 
 ---

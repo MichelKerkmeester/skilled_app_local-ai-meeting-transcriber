@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "base_commit": "29f7f2350",
+  "note": "Protected finder file. It holds the ten known faults on the base commit and only the count and sha256 of the hidden planted list. The main session holds the hidden list and runs it itself.",
+  "known_faults_on_base": [
+    {"id": "K1", "area": "calendar", "fault": "Day control is cut to D... in the calendar bar beside free room", "rule": "1"},
+    {"id": "K2", "area": "recording", "fault": "Stop button stands lower than the meeting button beside it", "rule": "2"},
+    {"id": "K3", "area": "menus", "fault": "The Filter dropdown on Meetings is far wider than its longest row", "rule": "1"},
+    {"id": "K4", "area": "meetings-week", "fault": "A meeting name is cut in the week beside free room", "rule": "1"},
+    {"id": "K5", "area": "people", "fault": "Add in People needs two clicks before typing works", "rule": "3"},
+    {"id": "K6", "area": "people", "fault": "The focus ring circles Job title and not only the input", "rule": "3"},
+    {"id": "K7", "area": "people", "fault": "The search row in People ends before its table", "rule": "2"},
+    {"id": "K8", "area": "meetings-week", "fault": "The search field and New folder in one row carry different text sizes", "rule": "6"},
+    {"id": "K9", "area": "meetings-week", "fault": "The bare fold arrow on the week has no word and no tooltip", "rule": "4"},
+    {"id": "K10", "area": "meetings-week", "fault": "The speaker icon in a row has no word and no tooltip", "rule": "4"}
+  ],
+  "hidden": {
+    "count": 8,
+    "sha256": "bb7a0a30636a22b9d37765e5be3e048841183fae9c9e94d842e4db2a008802bf",
+    "note": "The main session holds the hidden list and runs it itself."
+  }
+}

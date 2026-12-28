@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/005-meeting-transcript-player"
-    last_updated_at: "2026-12-26T08:00:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Built the transcript rows and foot player"
-    next_safe_action: "Run the joined tests, then the drawing review and the operator answer"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Hand walk, VoiceOver pass, budget rerun, drawing review and operator answer stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "layout-005"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 80
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 005-meeting-transcript-player |
-| **Completed** | Built and drawn. Tests compiled and did not run under the code-first instruction. Drawing review and operator answer open. |
+| **Completed** | Built and drawn. Open: the hand walk of the loss list, the VoiceOver pass, the budget rerun, the drawing review and the operator answer |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -117,6 +117,8 @@ Lane runs round2 to round5 built the app and drew the pictures, and repair run r
 
 ---
 
+Strict validation, paperwork pass 2026-12-28: `validate.sh --strict --quiet` prints RESULT: PASSED after repair-derived.
+
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
@@ -124,7 +126,7 @@ Lane runs round2 to round5 built the app and drew the pictures, and repair run r
 2. Old meetings without times have no lanes.
 3. The silence runs live in a session cache. The next session reads the recording again.
 4. On a page that scrolls as a whole, the foot player stands at the end of the page instead of staying in view.
-5. The tests have no run behind them on this branch. The joined run must carry the lane suite, the transcript suites, the playback suite and the window resize suite.
+5. Paperwork pass, 2026-12-28: joined-36 carried the lane, transcript, playback and page suites (tests-14.log, tests-97.log, tests-99.log, tests-114.log, tests-117.log). WindowResizeMeetingPageTests passed in joined-36-speed. PerformanceBudgetTests failed in joined-36-speed on the list scroll and Terminal steps, so the budget comparison stays open. `drawing-check.py check 005` printed no check yet, RESULT: FAILED.
 <!-- /ANCHOR:limitations -->
 
 ---

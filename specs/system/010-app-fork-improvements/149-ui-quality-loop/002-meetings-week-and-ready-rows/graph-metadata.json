@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/149-ui-quality-loop/002-meetings-week-and-ready-rows",
+  "spec_folder": "system/010-app-fork-improvements/149-ui-quality-loop/002-meetings-week-and-ready-rows",
+  "parent_id": "system/010-app-fork-improvements/149-ui-quality-loop",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "meetings week ready rows",
+      "meetings findings and week head",
+      "meetings-week-and-ready-rows plan",
+      "meetings-week-and-ready-rows tasks",
+      "meetings-week-and-ready-rows acceptance criteria",
+      "meetings-week-and-ready-rows closure gate",
+      "meetings week operator decisions",
+      "meetings week decision record",
+      "meetings-week-and-ready-rows implementation summary"
+    ],
+    "key_topics": [
+      "meetings",
+      "week",
+      "ready",
+      "rows",
+      "findings",
+      "head",
+      "meetings-week-and-ready-rows",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "closure"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/folders-page.swift",
+      "app/native/sources/native-app/meetings-week.swift",
+      "app/native/sources/native-app/design-system/molecules/event-card.swift",
+      "app/native/sources/native-app/meeting-detail-view.swift",
+      "app/changelog/v0.1.1.0.md"
+    ],
+    "entities": [],
+    "causal_summary": "The fifteen findings trap stale lists, double rows, live rendering, conflicting selections, stale facts, lost functions and a wrong VoiceOver order",
+    "created_at": "2026-12-28T12:24:45Z",
+    "last_save_at": "2026-12-28T16:29:46.071Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:8c3625dc952945f4df2c3fcf72b213acf05e1e708a8ca425ab758caed6b33e45",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "33dee8d36d3c63fc5fc75c6072b7c3e5008aeb3e02edd002dbb945537d1508dc",
+      "plan.md": "076ae93b4bd2512a079af697041963c81103461937f9d40ffa209734dc97fcb1",
+      "tasks.md": "7685b9b2ce334c971ec0296417c5a0cd6638022c1ef3a131b339eb951d6244bb",
+      "decision-record.md": "8c8e45c4639d57457ae9f308e2f9683f470cf1e29167af66e47ab480bcb26be7",
+      "implementation-summary.md": "51a1066d70ea0bd5015dcefe01f01bf7a42f24b5036750c6b5ae0851cc885f30"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

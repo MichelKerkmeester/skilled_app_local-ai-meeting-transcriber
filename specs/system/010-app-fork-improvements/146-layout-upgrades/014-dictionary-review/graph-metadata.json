@@ -61,7 +61,7 @@
     "entities": [],
     "causal_summary": "Suggestions are a short list above the words with what was heard, the correction, a count and an app name",
     "created_at": "2026-12-26T06:52:02Z",
-    "last_save_at": "2026-12-26T19:28:00.168Z",
+    "last_save_at": "2026-12-28T05:58:06.502Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -72,13 +72,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f0e96bb7145129854b397ef23c0213f9b57b40b36b92f7537aa6c555e6529c1b",
+    "source_fingerprint": "sha256:7b3a61e06eaac5e36e8745acfd0ae53566d817b63ef4806869044dfe009010c3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5f8746b30005052f644f5f0150e858838156914df9d83b750c578c0f186c8c71",
+      "spec.md": "3e7cb820a9c7a4e555c0f3d3d6fb78838040c7f20f4223a5e3c4c23965d7a1b1",
       "plan.md": "2052ba858418977626999784a2b6c1230665a073055b0fae75c764a846c5076a",
-      "tasks.md": "25096ed176a207af6f88736f97bfe7e3c73a71ec47f46e0977897939b56693f6",
-      "implementation-summary.md": "459301d0f0404d84ebdb424bc1f119f0f197963669e6e338c029d1acffe3d597"
+      "tasks.md": "654804f727bd9044be8c2b90208f89b2c42bfc3e14db42eca66ac87213fa1934",
+      "implementation-summary.md": "4e23a487dd32388f42573de0949392910b0d6cd899ff0e0fdef879c7232a08c1"
     },
     "last_active_child_id": null,
     "last_active_at": null

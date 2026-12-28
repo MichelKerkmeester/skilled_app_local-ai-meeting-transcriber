@@ -84,7 +84,7 @@ One choice out of a row of filters or values, such as a dictionary word category
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |

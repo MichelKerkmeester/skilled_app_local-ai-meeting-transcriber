@@ -102,7 +102,7 @@ The Settings picker that chooses the floating recording indicator style in three
 
 | Role | Value | Meaning |
 |---|---|---|
-| `accent` | `#E6E6E6` | Fills for primary actions and selection. |
+| `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `title3` | `fontSize 18 px, fontWeight 500` | The title3 type role at 18 points with medium weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
@@ -120,7 +120,7 @@ The Settings picker that chooses the floating recording indicator style in three
 | `RecordingIndicatorStyleMetrics.rowTitleFontSize` | `TranscriberStep.text14` | The font size of a style row title. |
 | `RecordingIndicatorStyleMetrics.rowDetailFontSize` | `TranscriberStep.text12` | The font size of a style row detail line. |
 | `surfaceMark` | `#454647` | Initials, an icon square and a label on a Mist fill. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `RecordingIndicatorStyleMetrics.capsuleWidth` | `52` | The width of the at-rest preview capsule. |

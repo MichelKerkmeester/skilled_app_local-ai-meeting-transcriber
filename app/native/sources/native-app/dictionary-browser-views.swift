@@ -11,9 +11,12 @@ import TranscriberCore
 /// reserved narrow bar width.
 enum DictionaryBrowserMetrics {
     static var selectionWidth: CGFloat { rem(22) }
-    /// The room every row and the header give the check box while words are marked, so the box
-    /// stands on the text line inside the row at any window width.
-    static var markRoom: CGFloat { selectionWidth + TranscriberTheme.spacing4 }
+    /// The side of the drawn check box face, and the slot it stands in at the head of every row.
+    static var boxSlotWidth: CGFloat { rem(16) }
+    /// The leading box column as drawn: the face slot and the gap to the Word column, in every
+    /// row and in the header at all times, so the first mark changes no column.
+    static var boxColumnWidth: CGFloat { boxSlotWidth + TranscriberTheme.spacing16 }
+    static var markRoom: CGFloat { boxColumnWidth }
     /// The gutter between Heard as and Write as: the arrow sits in it with room to spare so it
     /// never touches a focused field outline or its focus ring.
     static var arrowGutterWidth: CGFloat { rem(DictionaryTable.arrowGutter) }
@@ -42,6 +45,16 @@ final class DictionaryBrowserState: ObservableObject {
     @Published var sort = DictionaryGroupSort.newest
     /// Read as the Dictionary appears; the app leaves it at none.
     @Published var openState: DictionaryOpenState = .none
+    /// The unsaved edit of one word, kept outside the page so leaving and returning restores
+    /// the typed words and their reason. Save and Cancel clear it.
+    @Published var draft: DictionaryGroupDraft?
+    /// The entry of the word the draft replaces.
+    @Published var editedEntry: UUID?
+    /// The heard form whose rows the edit shows.
+    @Published var shownForm: UUID?
+    /// The unsaved word in the new word row, kept outside the page until the row saves or cancels.
+    @Published var newDraft = DictionaryEditDraft()
+    @Published var isAdding = false
 
     func reset() {
         query = DictionaryQuery()
@@ -49,6 +62,11 @@ final class DictionaryBrowserState: ObservableObject {
         category = .all
         sort = .newest
         openState = .none
+        draft = nil
+        editedEntry = nil
+        shownForm = nil
+        newDraft = DictionaryEditDraft()
+        isAdding = false
     }
 
     func clearFilters() {
@@ -126,7 +144,7 @@ struct DictionarySelectionToggle: View {
     var body: some View {
         Toggle(isOn: Binding(get: { isOn }, set: { _ in action() })) { Text(label) }
             .toggleStyle(ZoomedCheckboxStyle())
-            .frame(width: DictionaryBrowserMetrics.selectionWidth, height: DictionaryBrowserMetrics.selectionWidth,
+            .frame(width: DictionaryBrowserMetrics.boxSlotWidth, height: DictionaryBrowserMetrics.selectionWidth,
                    alignment: .leading)
             .contentShape(Rectangle())
             .help(label)

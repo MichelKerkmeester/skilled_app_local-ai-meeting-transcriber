@@ -83,6 +83,14 @@ func renderedText(_ view: NSView) -> [String] {
 }
 
 // MARK: - 2. VIEW PROBE
+/// A window that behaves as key without ever being ordered to the front, so SwiftUI gives it the
+/// real keyboard focus while the Mac's own key window stays where it is.
+private final class RenderedKeyWindow: NSWindow {
+    override var canBecomeKey: Bool { true }
+    override var isKeyWindow: Bool { true }
+    override var isVisible: Bool { true }
+}
+
 /// A view hosted at a fixed size in a hidden dark window. Call `close()` when done.
 @MainActor
 final class RenderedViewProbe<Content: View> {
@@ -92,7 +100,7 @@ final class RenderedViewProbe<Content: View> {
     private let previousEnhanced: Any?
     private var closed = false
 
-    init(_ view: Content, width: CGFloat, height: CGFloat) {
+    init(_ view: Content, width: CGFloat, height: CGFloat, actsAsKey: Bool = false) {
         _ = NSApplication.shared
         let attribute = NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface")
         previousEnhanced = NSApp.accessibilityAttributeValue(attribute)
@@ -101,7 +109,8 @@ final class RenderedViewProbe<Content: View> {
         host.sizingOptions = []
         host.appearance = NSAppearance(named: .darkAqua)
         host.frame = NSRect(x: 0, y: 0, width: width, height: height)
-        window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window = (actsAsKey ? RenderedKeyWindow.self : NSWindow.self)
+            .init(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.appearance = NSAppearance(named: .darkAqua)
         window.contentView = host

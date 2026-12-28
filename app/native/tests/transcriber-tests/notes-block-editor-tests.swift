@@ -97,6 +97,162 @@ struct NotesBlockEditorTests {
         #expect(controller.document.serialized() == "**Left** and \n----\n**right**\n")
     }
 
+    @Test("A rich copy and a drag write carry a divider as an empty paragraph with no marks, and plain copy keeps the marks",
+          arguments: ["***", "---", "* * *"])
+    func richCopyAndDragCarryDividerAsEmptyParagraph(marker: String) throws {
+        let source = "Before\n\(marker)\nAfter\n"
+        let harness = makeHarness(source: source)
+        defer { harness.tearDown() }
+        let view = harness.controller.textView
+        view.clipboard = NSPasteboard.withUniqueName()
+        defer { view.clipboard.releaseGlobally() }
+        view.selectAll(nil)
+        view.copy(nil)
+        #expect(view.clipboard.string(forType: .string) == "Before\n\(marker)\nAfter")
+        let copiedRTF = try #require(view.clipboard.data(forType: .rtf))
+        let copied = try #require(NSAttributedString(rtf: copiedRTF, documentAttributes: nil))
+        #expect(richCopyLines(copied) == ["Before", "After"])
+        #expect(!copied.string.contains(marker))
+
+        let dragBoard = NSPasteboard.withUniqueName()
+        defer { dragBoard.releaseGlobally() }
+        #expect(view.writeSelection(to: dragBoard, types: [.string, .rtf]))
+        #expect(dragBoard.string(forType: .string) == "Before\n\(marker)\nAfter")
+        let dragRTF = try #require(dragBoard.data(forType: .rtf))
+        let dragged = try #require(NSAttributedString(rtf: dragRTF, documentAttributes: nil))
+        #expect(richCopyLines(dragged) == ["Before", "After"])
+        #expect(!dragged.string.contains(marker))
+
+        let plainBoard = NSPasteboard.withUniqueName()
+        defer { plainBoard.releaseGlobally() }
+        plainBoard.clearContents()
+        #expect(view.writeSelection(to: plainBoard, type: .string))
+        #expect(plainBoard.string(forType: .string) == "Before\n\(marker)\nAfter")
+        let richBoard = NSPasteboard.withUniqueName()
+        defer { richBoard.releaseGlobally() }
+        richBoard.clearContents()
+        #expect(view.writeSelection(to: richBoard, type: .rtf))
+        let typedRTF = try #require(richBoard.data(forType: .rtf))
+        let typed = try #require(NSAttributedString(rtf: typedRTF, documentAttributes: nil))
+        #expect(richCopyLines(typed) == ["Before", "After"])
+        #expect(!typed.string.contains(marker))
+        let packedBoard = NSPasteboard.withUniqueName()
+        defer { packedBoard.releaseGlobally() }
+        packedBoard.clearContents()
+        #expect(view.writeSelection(to: packedBoard, type: .rtfd))
+        let packedData = try #require(packedBoard.data(forType: .rtfd))
+        let packed = try #require(NSAttributedString(rtfd: packedData, documentAttributes: nil))
+        #expect(richCopyLines(packed) == ["Before", "After"])
+        #expect(!packed.string.contains(marker))
+
+        let legacyPlain = NSPasteboard.PasteboardType("NSStringPboardType")
+        let legacyRich = NSPasteboard.PasteboardType("NeXT Rich Text Format v1.0 pasteboard type")
+        let legacyBoard = NSPasteboard.withUniqueName()
+        defer { legacyBoard.releaseGlobally() }
+        #expect(view.writeSelection(to: legacyBoard, types: [legacyPlain, legacyRich]))
+        #expect(legacyBoard.string(forType: legacyPlain) == "Before\n\(marker)\nAfter")
+        let legacyRTF = try #require(legacyBoard.data(forType: legacyRich))
+        let legacy = try #require(NSAttributedString(rtf: legacyRTF, documentAttributes: nil))
+        #expect(richCopyLines(legacy) == ["Before", "After"])
+        #expect(!legacy.string.contains(marker))
+    }
+
+    @Test("A selection of only a divider still copies as an empty paragraph in rich text and as marks in plain text",
+          arguments: ["***", "---", "* * *"])
+    func onlyDividerStillCopies(marker: String) throws {
+        let source = "Before\n\(marker)\nAfter\n"
+        let harness = makeHarness(source: source)
+        defer { harness.tearDown() }
+        let view = harness.controller.textView
+        view.clipboard = NSPasteboard.withUniqueName()
+        defer { view.clipboard.releaseGlobally() }
+        let range = (view.string as NSString).range(of: marker)
+        #expect(range.location != NSNotFound)
+        view.setSelectedRange(range)
+        view.copy(nil)
+        #expect(view.clipboard.string(forType: .string) == marker)
+        let rtf = try #require(view.clipboard.data(forType: .rtf))
+        let readBack = try #require(NSAttributedString(rtf: rtf, documentAttributes: nil))
+        #expect(richCopyLines(readBack).isEmpty)
+        #expect(!readBack.string.contains(marker))
+    }
+
+    @Test("Plain text from a divider copy pastes back into the notes byte for byte, with undo")
+    func dividerPlainCopyPastesBackByteForByte() throws {
+        let source = "Before\n***\nAfter\n"
+        let harness = makeHarness(source: source)
+        defer { harness.tearDown() }
+        let view = harness.controller.textView
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        view.clipboard = board
+        view.selectAll(nil)
+        view.copy(nil)
+        #expect(board.string(forType: .string) == "Before\n***\nAfter")
+
+        let target = makeHarness(source: "")
+        defer { target.tearDown() }
+        let targetView = target.controller.textView
+        targetView.clipboard = board
+        targetView.setSelectedRange(NSRange(location: 0, length: 0))
+        targetView.paste(nil)
+        #expect(target.controller.markdown == source)
+        #expect(target.controller.document.serialized() == source)
+        target.controller.undo()
+        #expect(target.controller.markdown == "")
+        target.controller.redo()
+        #expect(target.controller.markdown == source)
+    }
+
+    @Test("Cutting text with a divider copies an empty paragraph in rich text, and undo brings the notes back",
+          arguments: ["***", "---", "* * *"])
+    func cutWithDividerCopiesEmptyParagraphAndUndoes(marker: String) throws {
+        let source = "Before\n\(marker)\nAfter\n"
+        let harness = makeHarness(source: source)
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        let view = controller.textView
+        view.clipboard = NSPasteboard.withUniqueName()
+        defer { view.clipboard.releaseGlobally() }
+        view.selectAll(nil)
+        view.cut(nil)
+        #expect(view.clipboard.string(forType: .string) == "Before\n\(marker)\nAfter")
+        let rtf = try #require(view.clipboard.data(forType: .rtf))
+        let readBack = try #require(NSAttributedString(rtf: rtf, documentAttributes: nil))
+        #expect(richCopyLines(readBack) == ["Before", "After"])
+        #expect(!readBack.string.contains(marker))
+        #expect(view.string.isEmpty)
+        controller.undo()
+        #expect(controller.markdown == source)
+        #expect(view.string == "Before\n\(marker)\nAfter")
+        controller.redo()
+        #expect(view.string.isEmpty)
+    }
+
+    @Test("A selection without a divider takes no rich transform and keeps the rich types")
+    func selectionWithoutDividerTakesNoRichTransform() {
+        let harness = makeHarness(source: "Alpha one\nBeta two\n")
+        defer { harness.tearDown() }
+        let view = harness.controller.textView
+        view.selectAll(nil)
+        #expect(view.copiedRichText?(view.selectedRange()) == nil)
+        let offered = view.writablePasteboardTypes.map(\.rawValue)
+        #expect(offered.contains("NSStringPboardType"))
+        #expect(offered.contains("NeXT Rich Text Format v1.0 pasteboard type"))
+    }
+
+    @Test("A divider in source view takes no rich transform and keeps the rich types")
+    func sourceViewDividerTakesNoRichTransform() {
+        let harness = makeHarness(source: "Before\n***\nAfter\n", presentation: .source)
+        defer { harness.tearDown() }
+        let view = harness.controller.textView
+        view.selectAll(nil)
+        #expect(view.copiedRichText?(view.selectedRange()) == nil)
+        let offered = view.writablePasteboardTypes.map(\.rawValue)
+        #expect(offered.contains("NSStringPboardType"))
+        #expect(offered.contains("NeXT Rich Text Format v1.0 pasteboard type"))
+    }
+
     @Test("Return after a typed divider keeps the divider and types into a new paragraph",
           arguments: ["Before\n", "## Title\n", "- Item\n"])
     func returnAfterTypedDividerKeepsIt(source: String) throws {
@@ -647,6 +803,10 @@ struct NotesBlockEditorTests {
         let offsets = rows.map { $0.1.middle - $0.0.minY }
         #expect(abs(offsets[2] - offsets[1]) < 0.5)
         #expect(rows.allSatisfy { $0.1.middle < $0.1.baseline && $0.1.baseline < $0.0.maxY })
+    }
+
+    private func richCopyLines(_ readBack: NSAttributedString) -> [String] {
+        readBack.string.components(separatedBy: "\n").filter { !$0.isEmpty }
     }
 
     /// One key or one paste, through the path the text view takes for both.

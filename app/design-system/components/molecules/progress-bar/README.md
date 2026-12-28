@@ -70,7 +70,7 @@ A determinate progress bar for work with a known fraction done.
 <!-- component-pages:tokens:start -->
 | Role | Value | Meaning |
 |---|---|---|
-| `accent` | `#E6E6E6` | Fills for primary actions and selection. |
+| `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 <!-- component-pages:tokens:end -->
 

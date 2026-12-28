@@ -13,31 +13,6 @@ import TranscriberCore
 
 // MARK: - 1. WORDS AND CONTROLS
 
-enum MeetingRecorderCopy {
-    static let pause = "Pause"
-    static let resume = "Resume"
-    static let stop = "Stop"
-    static let open = "Open"
-    static let mark = "Mark"
-    static let note = "Note"
-    static let recording = "Recording"
-    static let paused = "Paused"
-    static let starting = "Starting meeting"
-    static let notePlaceholder = "Add a note, then press Return"
-    static let noteFailed = "Could not save the note"
-    static let lineLabel = "Meeting recording"
-    static let pauseLabel = "Pause meeting"
-    static let resumeLabel = "Resume meeting"
-    static let stopLabel = "Stop meeting recording"
-    static let markLabel = "Mark this moment"
-    static let noteLabel = "Add note"
-    static let openLabel = "Open meeting notes"
-    static let discardTitle = "Stop and discard recording…"
-
-    static func spokenLine(time: String) -> String {
-        time.isEmpty ? lineLabel : "\(lineLabel), \(time)"
-    }
-}
 
 /// The controls of the recorder, in the order the Tab key walks them.
 enum MeetingRecorderControl: CaseIterable, Equatable {
@@ -204,7 +179,7 @@ final class MeetingRecorderModel {
     var opensUpward = true
     var isPaused = false
     var isStarting = false
-    var title = "Meeting"
+    var title = LiveTranscriptCopy.Recorder.defaultTitle
     /// A notice or warning of the meeting, drawn where the sound is.
     var notice: String?
     /// The full words of a warning whose notice is one short line. Nil for any other notice.
@@ -380,7 +355,7 @@ struct MeetingRecorderView: View {
             .animation(TranscriberMotion.animation(.easeOut(duration: Layout.expandDuration),
                                                    reduceMotion: reduceMotion), value: model.isExpanded)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel(MeetingRecorderCopy.spokenLine(time: model.isStarting ? "" : model.clock(at: Date())))
+            .accessibilityLabel(LiveTranscriptCopy.Recorder.spokenLine(time: model.isStarting ? "" : model.clock(at: Date())))
     }
 
     private var shape: RoundedRectangle {
@@ -413,7 +388,7 @@ struct MeetingRecorderView: View {
         HStack(spacing: 0) {
             dot
             if model.isStarting {
-                Text(MeetingRecorderCopy.starting)
+                Text(LiveTranscriptCopy.Recorder.starting)
                     .font(m.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(1)
@@ -442,9 +417,9 @@ struct MeetingRecorderView: View {
                     .help(model.title)
                 HStack(spacing: m.spacing4) {
                     if model.isStarting {
-                        Text(MeetingRecorderCopy.starting)
+                        Text(LiveTranscriptCopy.Recorder.starting)
                     } else {
-                        Text("\(model.isPaused ? MeetingRecorderCopy.paused : MeetingRecorderCopy.recording) ·")
+                        Text("\(model.isPaused ? LiveTranscriptCopy.Recorder.paused : LiveTranscriptCopy.Recorder.recording) ·")
                         time(font: m.captionSemibold())
                     }
                 }
@@ -452,8 +427,8 @@ struct MeetingRecorderView: View {
                 .foregroundStyle(TranscriberTheme.textSecondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            button(.open, width: Layout.openWidth, kind: .quiet, bordered: true, label: MeetingRecorderCopy.openLabel) {
-                label(MeetingRecorderCopy.open, icon: .caretRight)
+            button(.open, width: Layout.openWidth, kind: .quiet, bordered: true, label: LiveTranscriptCopy.Recorder.openLabel) {
+                label(LiveTranscriptCopy.Recorder.open, icon: .caretRight)
             }
         }
         .frame(height: Layout.headingHeight)
@@ -481,7 +456,7 @@ struct MeetingRecorderView: View {
     /// The sound, or the notice that needs its place.
     @ViewBuilder
     private var sound: some View {
-        if let notice = model.noteFailed ? MeetingRecorderCopy.noteFailed : model.notice {
+        if let notice = model.noteFailed ? LiveTranscriptCopy.Recorder.noteFailed : model.notice {
             HStack(spacing: m.spacing6) {
                 if model.isLoading && !model.noteFailed {
                     ProgressView().controlSize(.small).transcriberSpinner()
@@ -508,11 +483,11 @@ struct MeetingRecorderView: View {
 
     private var actions: some View {
         HStack(spacing: Layout.gap) {
-            button(.mark, width: Layout.markWidth, kind: .quiet, label: MeetingRecorderCopy.markLabel) {
-                label(MeetingRecorderCopy.mark, icon: model.isMarked ? .check : .bookmarkSimple)
+            button(.mark, width: Layout.markWidth, kind: .quiet, label: LiveTranscriptCopy.Recorder.markLabel) {
+                label(LiveTranscriptCopy.Recorder.mark, icon: model.isMarked ? .check : .bookmarkSimple)
             }
-            button(.note, width: Layout.noteWidth, kind: .quiet, label: MeetingRecorderCopy.noteLabel) {
-                label(MeetingRecorderCopy.note, icon: .pencilSimple)
+            button(.note, width: Layout.noteWidth, kind: .quiet, label: LiveTranscriptCopy.Recorder.noteLabel) {
+                label(LiveTranscriptCopy.Recorder.note, icon: .pencilSimple)
             }
             Spacer(minLength: 0)
             transport
@@ -523,12 +498,12 @@ struct MeetingRecorderView: View {
     private var transport: some View {
         HStack(spacing: Layout.gap) {
             button(.pause, width: Layout.pauseWidth, kind: .quiet, bordered: true,
-                   label: model.isPaused ? MeetingRecorderCopy.resumeLabel : MeetingRecorderCopy.pauseLabel) {
-                label(model.isPaused ? MeetingRecorderCopy.resume : MeetingRecorderCopy.pause,
+                   label: model.isPaused ? LiveTranscriptCopy.Recorder.resumeLabel : LiveTranscriptCopy.Recorder.pauseLabel) {
+                label(model.isPaused ? LiveTranscriptCopy.Recorder.resume : LiveTranscriptCopy.Recorder.pause,
                       icon: model.isPaused ? .play : .pause, weight: .state)
             }
-            button(.stop, width: Layout.stopWidth, kind: .recording, label: MeetingRecorderCopy.stopLabel) {
-                Text(MeetingRecorderCopy.stop)
+            button(.stop, width: Layout.stopWidth, kind: .recording, label: LiveTranscriptCopy.Recorder.stopLabel) {
+                Text(LiveTranscriptCopy.Recorder.stop)
                     .font(m.captionSemibold())
                     .foregroundStyle(TranscriberTheme.onRecordingFill)
             }
@@ -563,7 +538,7 @@ struct MeetingRecorderView: View {
     }
 
     private var noteField: some View {
-        TextField(MeetingRecorderCopy.notePlaceholder, text: $model.draft)
+        TextField(LiveTranscriptCopy.Recorder.notePlaceholder, text: $model.draft)
             .textFieldStyle(.plain)
             .font(m.callout())
             .foregroundStyle(TranscriberTheme.textPrimary)
@@ -571,7 +546,7 @@ struct MeetingRecorderView: View {
             .onSubmit { model.submitNote() }
             .transcriberFieldFace(isFocused: noteFocused)
             .frame(height: Layout.controlHeight)
-            .accessibilityLabel(MeetingRecorderCopy.noteLabel)
+            .accessibilityLabel(LiveTranscriptCopy.Recorder.noteLabel)
             .onAppear { DispatchQueue.main.async { noteFocused = true } }
     }
 }

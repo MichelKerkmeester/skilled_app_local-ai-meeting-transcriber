@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] The Chat row opens a page with chat list, conversation and sources, and `ChatPageLayoutTests` reports 0 issues
-- [ ] Each limit of the scope is a chip with a cross and the meeting count follows, in `ChatPageLayoutTests` with 0 issues
-- [ ] A finished answer has numbered marks, and its source opens the quote or plays from its time, in `ChatPageLayoutTests` with 0 issues
-- [ ] Every function of the chat of today works on the page and in the floating window, and `ChatPopoverLayoutTests` reports 0 issues
+- [x] The Chat row opens a page with chat list, conversation and sources, and `ChatPageLayoutTests` reports 0 issues Proof: ChatPageLayoutTests passed in joined-36 (tests-62.log rc=0), app/native/tests/transcriber-tests/chat-page-layout-tests.swift:15.
+- [x] Each limit of the scope is a chip with a cross and the meeting count follows, in `ChatPageLayoutTests` with 0 issues Proof: ChatPageLayoutTests passed in joined-36 (tests-62.log rc=0), app/native/tests/transcriber-tests/chat-page-layout-tests.swift:15.
+- [x] A finished answer has numbered marks, and its source opens the quote or plays from its time, in `ChatPageLayoutTests` with 0 issues Proof: ChatPageLayoutTests passed in joined-36 (tests-62.log rc=0), app/native/tests/transcriber-tests/chat-page-layout-tests.swift:15.
+- [x] Every function of the chat of today works on the page and in the floating window, and `ChatPopoverLayoutTests` reports 0 issues Proof: ChatPopoverLayoutTests passed in joined-36 (tests-65.log rc=0), app/native/tests/transcriber-tests/chat-popover-layout-tests.swift:38.
 - [ ] `DesignSystemManifestTests`, `DesignSystemCatalogTests` and `PerformanceBudgetTests` report 0 issues, and `sk-code--skilled-transcriber/` names each new shared part or the phase record says why none changed
 - [ ] `python3 scripts/drawing-check.py check 020` from the packet folder prints `RESULT: PASSED`, with a reviewer who did not build the page and the operator's answer
 - [ ] `bash scripts/verify.sh 020` from the packet folder prints `RESULT: PASSED`

@@ -375,6 +375,89 @@ struct ChatPageLayoutTests {
         return (MeetingChatCoordinator(databaseURL: url), url)
     }
 
+    private func pageFixture() throws -> (controller: TranscriberController, directory: URL) {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("chat-page-host-\(UUID())")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+        try store.migrateIfNeeded()
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store, configStore: makeTestConfigStore(supportDirectory: directory))
+        return (controller, directory)
+    }
+
+    @Test("a scope chosen on a new draft from the page settings keeps it a draft")
+    func pickedScopeOnDraftCreatesNoChat() async throws {
+        let (controller, directory) = try pageFixture()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let coordinator = controller.meetingChatCoordinator
+        await coordinator.waitForIdle()
+        coordinator.startDraft(scope: .init(selection: .all))
+        let page = ChatPageView(appState: controller.appState, controller: controller)
+        let scope = MeetingChatScope(selection: .meetings([42]))
+        _ = page.applyPickedScope(scope)
+        for _ in 0..<100 where coordinator.selectedSessionID == nil && coordinator.sessions.isEmpty {
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(coordinator.selectedSessionID == nil)
+        #expect(coordinator.sessions.isEmpty)
+        #expect(coordinator.scope == scope)
+    }
+
+    @Test("New chat closes the right pane that Settings left open on the start page")
+    func newChatClearsPaneRequest() async throws {
+        let (controller, directory) = try pageFixture()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let coordinator = controller.meetingChatCoordinator
+        await coordinator.waitForIdle()
+        let view = ChatPageView(appState: controller.appState, controller: controller)
+            .environment(\.chatPageStartHistoryOpen, false)
+        let probe = RenderedViewProbe(AnyView(view), width: 520, height: 600)
+        defer { probe.close() }
+        await probe.settle(20)
+        let settings = try #require(
+            probe.nodes.first { ($0.label ?? "") == "Chat settings" && $0.role == NSAccessibility.Role.button.rawValue },
+            "no Settings on the page bar: \(probe.strings)")
+        #expect(settings.press())
+        await probe.settle()
+        #expect(probe.node(label: "Chat details") != nil)
+        let newChat = try #require(
+            probe.nodes.first { ($0.label ?? "").hasPrefix("New chat") && $0.role == NSAccessibility.Role.button.rawValue },
+            "no New chat on the page bar: \(probe.strings)")
+        #expect(newChat.press())
+        await probe.settle()
+        #expect(probe.node(label: "Chat details") == nil)
+        #expect(!probe.nodes.contains { $0.label == "Sources" })
+    }
+
+    @Test("Escape closes the start page scope chooser when a row has the keyboard")
+    func scopeChooserEscapeClosesFromRow() async throws {
+        let (controller, directory) = try pageFixture()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let coordinator = controller.meetingChatCoordinator
+        await coordinator.waitForIdle()
+        let view = ChatPageView(appState: controller.appState, controller: controller)
+            .environment(\.chatPageStartHistoryOpen, false)
+            .environment(\.chatStartChooserOpen, true)
+        let probe = RenderedViewProbe(AnyView(view), width: 900, height: 700)
+        defer { probe.close() }
+        await probe.settle(20)
+        let chooser = ChatCopy.ScopePicker.scopeChooser
+        #expect(probe.node(label: chooser) != nil)
+        _ = probe.window.makeFirstResponder(nil)
+        #expect(TranscriberKeyRouting.focus(of: probe.window.firstResponder) == .none)
+        for type in [NSEvent.EventType.keyDown, .keyUp] {
+            let event = try #require(NSEvent.keyEvent(
+                with: type, location: .zero, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: probe.window.windowNumber,
+                context: nil, characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}",
+                isARepeat: false, keyCode: 53))
+            NSApp.sendEvent(event)
+        }
+        await probe.settle()
+        #expect(probe.node(label: chooser) == nil)
+    }
+
     @Test("a draft scope change creates no chat and keeps the typed question")
     func draftScopeChange() throws {
         let (chat, url) = try coordinatorFixture()
@@ -522,7 +605,7 @@ struct ChatPageLayoutTests {
         #expect(decoded.askedAt == nil && decoded.answeredAt == nil)
     }
 
-    @Test("only the chosen citation mark stands bright")
+    @Test("only the chosen citation mark stands on the selected step")
     func pillMarksChosenOnly() {
         let attributed = MeetingChatView.attributedAnswer("One [[S1]] two [[S2]]", citations: [citation("S1", meetingID: 1), citation("S2", meetingID: 2)])
         let marked = MeetingChatAnswerView.pillMarks(attributed, selectedKey: "S2")
@@ -530,9 +613,9 @@ struct ChatPageLayoutTests {
         #expect(runs.count == 2)
         func background(of run: AttributedString.Runs.Run) -> Color? { marked[run.range].backgroundColor }
         #expect(background(of: runs[0]) == TranscriberTheme.surfacePrimary)
-        #expect(background(of: runs[1]) == TranscriberTheme.accent)
+        #expect(background(of: runs[1]) == TranscriberTheme.surfaceSelected)
         #expect(marked[runs[0].range].foregroundColor == TranscriberTheme.textSecondary)
-        #expect(marked[runs[1].range].foregroundColor == TranscriberTheme.onAccent)
+        #expect(marked[runs[1].range].foregroundColor == TranscriberTheme.textPrimary)
     }
 
     @Test("a Next steps line on its own stands bold and every other line stands as written")
@@ -758,7 +841,7 @@ struct ChatPageLayoutTests {
         #expect(question.frame.height <= 24, "the question took \(question.frame.height) points, more than one line")
     }
 
-    @Test("Stop stands inside its one bright plate")
+    @Test("Stop stands inside its one plate")
     func stopPlateDrawn() throws {
         let host = ChatDrawnHost(AnyView(
             ChatComposerBar(isFocused: false, isBusy: true, canSend: false, showsPlaceholder: false,
@@ -771,7 +854,7 @@ struct ChatPageLayoutTests {
         host.draw()
         // The button is one accessibility element: its spoken name carries the word, and
         // no separate word element stands inside it. The plate is measured instead by
-        // its frame against the width its contents take, and by its bright fill.
+        // its frame against the width its contents take, and by its selected-step fill.
         let button = try #require(host.nodes.first { ($0.label ?? "").contains(ChatCopy.ChatPopoverCopy.stopLabel) })
         #expect(button.label == ChatCopy.ChatPopoverCopy.stopLabel)
         let factor = TranscriberTheme.zoom.factor
@@ -785,14 +868,15 @@ struct ChatPageLayoutTests {
         #expect(button.frame.height >= ChatPopoverMetrics.live.sendButtonSize - 1,
                 "plate height \(button.frame.height)")
         let bitmap = try #require(host.bitmap())
-        var bright = 0
+        var plate = 0
         for y in 0..<bitmap.pixelsHigh {
             for x in 0..<bitmap.pixelsWide {
-                guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { continue }
-                if color.redComponent + color.greenComponent + color.blueComponent > 2.4 { bright += 1 }
+                guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { continue }
+                if abs(color.redComponent - 0.149) < 0.04 && abs(color.greenComponent - 0.133) < 0.04
+                    && abs(color.blueComponent - 0.122) < 0.04 { plate += 1 }
             }
         }
-        #expect(bright > 400, "bright plate pixels \(bright)")
+        #expect(plate > 400, "selected-step plate pixels \(plate)")
     }
 
     @Test("the pane lists the meetings read while answering, checked, with its sentence")
@@ -989,6 +1073,34 @@ struct ChatPageLayoutTests {
         #expect(people.map(\.name) == ["Avery", "Sam"])
         #expect(people.first { $0.name == "Sam" }?.meetingIDs == [1, 2])
         #expect(ChatPageScopeLogic.chooserSelectionCount(scope: withPerson, choices: choices) == 2)
+    }
+
+    @Test("a chat selection redraw reuses the unchanged list sections")
+    func selectionReusesChatListSections() async throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("chat-sections-\(UUID()).db")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let meetings = DictationStore(databaseURL: url)
+        try meetings.migrateIfNeeded()
+        let chats = MeetingChatStore(databaseURL: url)
+        for title in ["First chat", "Second chat", "Third chat"] {
+            _ = try chats.createSession(scope: .init(), title: title)
+        }
+        let coordinator = MeetingChatCoordinator(databaseURL: url)
+        await coordinator.waitForIdle()
+        coordinator.reload()
+        let view = ChatHistorySidebar(coordinator: coordinator)
+            .frame(width: 320, height: 480)
+        let probe = RenderedViewProbe(AnyView(view), width: 320, height: 480)
+        defer { probe.close() }
+        await probe.settle(12, milliseconds: 20)
+        let before = PerformanceCounters.value(.chatIndexSections)
+        try #require(before > 0, "grouping the chat list into day sections is not counted")
+        let second = try #require(coordinator.sessions.first { $0.title == "Second chat" })
+        coordinator.selectChat(id: second.id)
+        await probe.settle(12, milliseconds: 20)
+        #expect(coordinator.selectedSessionID == second.id)
+        #expect(PerformanceCounters.value(.chatIndexSections) == before,
+                "selecting a chat grouped the unchanged chats into sections again")
     }
 }
 

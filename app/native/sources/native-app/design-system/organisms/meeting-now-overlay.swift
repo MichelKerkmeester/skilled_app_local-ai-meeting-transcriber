@@ -642,7 +642,7 @@ struct MeetingNowEscapeMonitor: NSViewRepresentable {
 /// square where they meet, so the seam reads as one straight line, and nothing clips them, so a focus
 /// ring is never cut.
 struct TranscriberSplitButton: View {
-    /// The accent fill, or the raised neutral face of a secondary button.
+    /// The primary face, or the raised neutral face of a secondary button.
     enum Face: Equatable { case accent, neutral }
 
     let title: String
@@ -667,7 +667,7 @@ struct TranscriberSplitButton: View {
     private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
     private var height: CGFloat { m.rem(size.height) }
-    private var ink: Color { face == .accent ? TranscriberTheme.onAccent : TranscriberTheme.textPrimary }
+    private var ink: Color { TranscriberTheme.textPrimary }
 
     private var leadingShape: UnevenRoundedRectangle {
         let trailing = sections.isEmpty ? m.cornerSmall : 0
@@ -696,7 +696,7 @@ struct TranscriberSplitButton: View {
             .accessibilityLabel(title)
             if !sections.isEmpty {
                 Rectangle()
-                    .fill(face == .accent ? TranscriberTheme.onAccent.opacity(TranscriberTheme.opacityLight)
+                    .fill(face == .accent ? TranscriberTheme.textPrimary.opacity(TranscriberTheme.opacityLight)
                                           : TranscriberTheme.surfaceBorder)
                     .frame(width: m.hairline, height: height)
                     .accessibilityHidden(true)
@@ -733,23 +733,19 @@ struct TranscriberSplitButton: View {
         }
     }
 
-    /// Each face stands up the way its button does: the accent one with a darker lower lip and a
-    /// rim, the neutral one with a light line along its top and a fine edge all round.
+    /// Each face stands up the way its button does: a light line along the top on both, the
+    /// strong edge on the primary face and the fine edge on the neutral one.
     @ViewBuilder private var plate: some View {
         let shape = RoundedRectangle(cornerRadius: m.cornerSmall)
         let increasedContrast = contrast == .increased
         switch face {
         case .accent:
             ZStack {
-                shape.fill(TranscriberTheme.accent)
-                shape.fill(TranscriberTheme.shadow.opacity(
-                    TranscriberControlDepth.lipOpacity(.lifted, increasedContrast: increasedContrast)))
-                shape.fill(TranscriberTheme.accent)
-                    .offset(y: -TranscriberControlDepth.lipHeight)
-                    .clipShape(shape)
-                shape.strokeBorder(TranscriberTheme.accentStateShade.opacity(
-                    TranscriberControlDepth.rimOpacity(.lifted, increasedContrast: increasedContrast)),
-                    lineWidth: m.hairline)
+                shape.fill(TranscriberTheme.textPrimary.opacity(
+                    TranscriberControlDepth.highlightOpacity(.edge, increasedContrast: increasedContrast)))
+                shape.fill(TranscriberTheme.surfaceSelected)
+                    .padding(.top, TranscriberControlDepth.lipHeight)
+                shape.strokeBorder(TranscriberTheme.borderStrong, lineWidth: m.hairline)
             }
         case .neutral:
             ZStack {
@@ -795,9 +791,9 @@ private struct SplitHalfChrome: ViewModifier {
                                isEnabled: isEnabled, forced: forced)
     }
 
-    /// An accent face shades away from its label, a neutral one towards it, as their buttons do.
+    /// Both faces are dark, so both lighten under the pointer and while pressed.
     private var shade: Color {
-        let base = face == .accent ? TranscriberTheme.shadow : TranscriberTheme.textPrimary
+        let base = TranscriberTheme.textPrimary
         switch interaction.state {
         case .pressed: return base.opacity(TranscriberTheme.stateOverlayPressed)
         case .highlighted: return base.opacity(TranscriberTheme.stateOverlayHover)

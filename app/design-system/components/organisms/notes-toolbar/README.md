@@ -138,7 +138,7 @@ The one-row formatting bar that floats over selected text in the notes document.
 | `NotesEditorMetrics.toolbarButtonPaddingX` | `4` | The horizontal padding of a labelled notes toolbar button. |
 | `NotesEditorMetrics.toolbarButtonMinimumWidth` | `24` | The least width of a button that shows a glyph alone. |
 | `NotesEditorMetrics.toolbarButtonHeight` | `24` | The height of a notes toolbar button. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `NotesEditorMetrics.toolbarButtonCorner` | `6` | The corner radius of a notes toolbar button. |
 | `NotesEditorMetrics.toolbarIconSize` | `14` | The size of a notes toolbar glyph. |
 | `NotesEditorMetrics.dueChipFontSize` | `11` | The font size of a due chip label. |

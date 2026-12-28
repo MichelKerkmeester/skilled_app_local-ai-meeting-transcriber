@@ -30,6 +30,7 @@ The square check box of the app, which follows the zoom.
 | Label | The toggle label beside the box | Yes, with `showsLabel` |
 
 - The check glyph uses the `line` weight.
+- A mixed face fills like a ticked box and carries a dash, for a set that stands partly marked.
 - The wash is darker while on because the ticked box is pale.
 - `ZoomedCheckboxStyle.Face` draws the box alone, for a card that shows a tick and takes no click.
 
@@ -38,6 +39,7 @@ The square check box of the app, which follows the zoom.
 | State | What changes |
 |---|---|
 | On | `accent` fill, `accent` edge and `onAccent` check glyph |
+| Mixed | `accent` fill and edge with an `onAccent` dash |
 | Off | `backgroundBase` fill and a `borderStrong` hairline |
 | Hover | A `textPrimary` wash when off and a `shadow` wash when on |
 | Pressed | The wash deepens to `stateOverlayPressed` |
@@ -67,7 +69,7 @@ The square check box of the app, which follows the zoom.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 23 tokens</b></summary>
+<summary><b>All 24 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -77,7 +79,7 @@ The square check box of the app, which follows the zoom.
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
 | `opacityFaint` | `0.05` | The faintest plain opacity step. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
@@ -85,15 +87,16 @@ The square check box of the app, which follows the zoom.
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `cornerTiny` | `4 px` | A tiny corner for a small mark. |
-| `accent` | `#E6E6E6` | Fills for primary actions and selection. |
+| `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
+| `onAccent` | `#454647` | Text and glyphs drawn on an `accent` mark: Iron, or white when white contrasts more. |
+| `ZoomedCheckboxMetrics.mixedMarkWidth` | `8` | The dash of a mixed box, half the box wide so the fill still reads around it. |
+| `ZoomedCheckboxMetrics.mixedMarkHeight` | `2` | - |
 | `ZoomedCheckboxMetrics.checkGlyph` | `12` | The size of the check glyph inside the box. |
-| `onAccent` | `#454647` | Text and glyphs drawn on an `accent` fill: Iron, or white when white contrasts more. |
 | `shadow` | `#000000` | Full-strength black for shadow and scrim fills, drawn with the opacity roles. |
 | `ZoomedCheckboxMetrics.checkBoxSide` | `16` | The side the system box draws at actual size. Both lengths are scaled where they are drawn. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
-| `accentStateShade` | `#454647` | Hover and pressed shading over an accent fill. |
 
 </details>
 <!-- component-pages:tokens:end -->
@@ -105,6 +108,7 @@ The square check box of the app, which follows the zoom.
 
 - Components screen: `design-system/components-screen.swift`
 - Dictionary review screen: `dictionary-review-view.swift`
+- Dictionary screen: `dictionary-view.swift`
 - Person card screen: `person-card-view.swift`
 
 ### Other files
@@ -121,5 +125,5 @@ The square check box of the app, which follows the zoom.
 
 ## Notes for engineers
 
-- `ZoomedCheckboxStyle.Face(isOn:overlayOpacity:)` takes an `overlayOpacity` default of 0.
+- `ZoomedCheckboxStyle.Face(isOn:isMixed:overlayOpacity:)` takes an `isMixed` default of false and an `overlayOpacity` default of 0.
 - The box runs `compositingGroup` before the disabled opacity.

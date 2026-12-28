@@ -113,7 +113,7 @@ struct SidebarView: View {
     }
     @Environment(DashboardSidebarPresentation.self) private var dashboardSidebar: DashboardSidebarPresentation?
     /// Holds the folds where a column is drawn without a window around it.
-    @State private var ownFolds = DashboardSidebarPresentation()
+    @State private var ownFolds = DashboardSidebarPresentation(store: .standard)
     /// The folder tree, built once per change of its inputs instead of on every pass of body.
     /// The memo is a class on purpose: body only reads through it, and a pass that changes no
     /// input reuses the tree it kept.
@@ -148,10 +148,6 @@ struct SidebarView: View {
     @State private var shownName: SidebarNameTipRow?
     /// A press or a menu puts the name away until the pointer leaves the row.
     @State private var quietName: SidebarNameTipRow?
-    private var collapsedFolderIDs: Set<Int64> {
-        get { folds.foldedFolderIDs }
-        nonmutating set { folds.foldedFolderIDs = newValue }
-    }
     /// The row under the pointer, which shows its View menu key in place of its count.
     @State private var hoveredTab: DashboardTab?
     @State private var hoveredSettingsRow = false
@@ -209,7 +205,11 @@ struct SidebarView: View {
             if holds { appState.sidebarKeyHolders.insert(keyHolderID) } else { appState.sidebarKeyHolders.remove(keyHolderID) }
         }
         .onDisappear { appState.sidebarKeyHolders.remove(keyHolderID) }
-        .onAppear { if isOverlay { focusSelectedRow() } }
+        .onAppear {
+            folds.reconcileOpenFolders(with: appState.folders)
+            if isOverlay { focusSelectedRow() }
+        }
+        .onChange(of: appState.folders) { _, folders in folds.reconcileOpenFolders(with: folders) }
         // A press in the page moves the reader there without moving the focus, since a list row
         // answers a tap and takes no focus itself. The hold has to end with that press.
         .background { SidebarPagePressMonitor(isActive: holdsKeys) { holdsKeys = false } }
@@ -346,13 +346,17 @@ struct SidebarView: View {
                         .foregroundStyle(TranscriberTheme.destructiveText)
                         // The rail's target is that of its other items.
                         .frame(width: isCollapsed ? SidebarViewMetrics.railItem.width : TranscriberTheme.controlHeight,
-                               height: isCollapsed ? SidebarViewMetrics.railItem.height : TranscriberTheme.controlHeight)
+                               height: isCollapsed ? SidebarViewMetrics.railItem.height : nil)
+                        // Beside the pill it is as high as the pill, whatever the text size makes that.
+                        .frame(maxHeight: isCollapsed ? nil : .infinity)
                 }
-                .buttonStyle(.transcriber(.secondary))
+                .buttonStyle(.transcriber(.secondary, shape: .rounded(TranscriberTheme.cornerSmall), usesDefaultHeight: isCollapsed))
                 .help("Stop meeting")
                 .accessibilityLabel("Stop meeting")
             }
         }
+        // The pill sets the height of the row, and Stop fills it.
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, sidebarRowOuterPadding)
         .padding(.vertical, TranscriberTheme.spacing6)
     }
@@ -582,7 +586,7 @@ struct SidebarView: View {
         .onAppear {
             guard let renderState else { return }
             meetingsExpanded = !renderState.isTreeFolded
-            collapsedFolderIDs = renderState.collapsedFolderIDs
+            folds.setOpenFolderIDs(openedFolderIDs(for: renderState), in: appState.folders)
             renamingFolderID = renderState.renamingFolderID
             renamingFolderName = renderState.renamingText
             renameWarning = appState.folders.first { $0.id == renderState.renamingFolderID }.flatMap {
@@ -979,7 +983,7 @@ struct SidebarView: View {
                     ForEach(folderTree.visibleFolders) { folder in
                         let depth = folderTree.depth(of: folder)
                         let hasChildren = folderTree.hasChildren(folder.id)
-                        let isCollapsed = collapsedFolderIDs.contains(folder.id)
+                        let isCollapsed = folderTree.collapsedFolderIDs.contains(folder.id)
                         let heldSelection = isCollapsed && appState.selectedTab == .meetings
                             ? SidebarFolderSelection.heldName(parentID: folder.id, selectedID: appState.selectedFolderID, folders: appState.folders)
                             : nil
@@ -1024,7 +1028,7 @@ struct SidebarView: View {
                                     FolderDropSpot(surface: .sidebar, folderID: folder.id)))
                             }
                             .folderDropPlate(session: appState.folderDrag) {
-                                sidebarDropPlate(folder, hasChildren: hasChildren)
+                                sidebarDropPlate(folder, isClosed: isCollapsed)
                             }
                             .background {
                                 nameTipPlate(for: .folder(folder.id), title: folder.name, detail: SidebarNameTip.detail(
@@ -1066,7 +1070,7 @@ struct SidebarView: View {
             },
             move: { parent in
                 controller.moveFolder(id: folder.id, toParent: parent)
-                if let parent { collapsedFolderIDs.remove(parent) }
+                if let parent { folds.openFolder(parent, in: appState.folders) }
             },
             reorder: { controller.reorderFolders(ids: $0, moved: folder.id) },
             delete: {
@@ -1078,19 +1082,19 @@ struct SidebarView: View {
 
     /// A closed folder with folders inside opens under a resting meeting, so a folder below it can
     /// take the drop.
-    private func sidebarDropPlate(_ folder: MeetingFolder, hasChildren: Bool) -> FolderDropPlate {
+    private func sidebarDropPlate(_ folder: MeetingFolder, isClosed: Bool) -> FolderDropPlate {
         let id = folder.id
         return FolderDropPlate(
             spot: FolderDropSpot(surface: .sidebar, folderID: id), surface: .sidebar,
             branch: Set(FolderBrowserLogic.ancestorChain(of: id, in: appState.folders).map(\.id)),
             opening: FolderDropOpening(
-                isClosed: { hasChildren && collapsedFolderIDs.contains(id) },
+                isClosed: { isClosed },
                 open: {
                     withAnimation(TranscriberMotion.animation(TranscriberMotion.reveal, reduceMotion: reduceMotion)) {
-                        _ = collapsedFolderIDs.remove(id)
+                        folds.openFolder(id, in: appState.folders)
                     }
                 },
-                close: { collapsedFolderIDs.insert(id) }))
+                close: { folds.closeFolder(id, in: appState.folders) }))
     }
 
     /// One tree row inside its plate: the indent, the leading slot the chevron or the grip is
@@ -1323,6 +1327,7 @@ struct SidebarView: View {
             drawsFocus: renderState?.focusedFolderID == folder.id,
             showsNameProbe: asksForName(.folder(folder.id)),
             path: path,
+            zoom: TranscriberTheme.zoom.factor,
             appState: appState)
             .equatable()
     }
@@ -1332,7 +1337,9 @@ struct SidebarView: View {
     /// bindings and the hover and menu closures stay out of the comparison: they address the
     /// column's own storage, the same storage on every pass, so an older row's closures do
     /// what a newer one's do. What the row reads itself, the folders and the drag marks,
-    /// still reaches its body directly through the inputs the column hands it here.
+    /// still reaches its body directly through the inputs the column hands it here. The column
+    /// builds the row content at the current zoom, so the zoom is compared too and a zoom change
+    /// replaces the content.
     struct EquatableSidebarFolderRow<Content: View>: View, Equatable {
         let content: Content
         let folderID: Int64
@@ -1352,6 +1359,7 @@ struct SidebarView: View {
         let drawsFocus: Bool
         let showsNameProbe: Bool
         let path: String
+        let zoom: CGFloat
         let appState: AppState
 
         static func == (left: Self, right: Self) -> Bool {
@@ -1372,6 +1380,7 @@ struct SidebarView: View {
                 && left.drawsFocus == right.drawsFocus
                 && left.showsNameProbe == right.showsNameProbe
                 && left.path == right.path
+                && left.zoom == right.zoom
                 && left.appState === right.appState
         }
 
@@ -1407,15 +1416,25 @@ struct SidebarView: View {
     }
 
     private var folderTreePresentation: FolderTreePresentation {
-        folderTreeMemo.tree(folders: appState.folders, collapsed: collapsedFolderIDs)
+        folderTreeMemo.tree(folders: appState.folders, opened: folds.openFolderIDs)
+    }
+
+    private func openedFolderIDs(for renderState: SidebarRenderState) -> Set<Int64> {
+        let known = Set(appState.folders.map(\.id))
+        let parents = Set(appState.folders.compactMap { folder -> Int64? in
+            guard let parentID = folder.parentID, known.contains(parentID) else { return nil }
+            return parentID
+        })
+        return parents.subtracting(renderState.collapsedFolderIDs)
     }
 
     private func toggleFolderCollapse(_ folderID: Int64) {
+        let isClosed = folderTreePresentation.collapsedFolderIDs.contains(folderID)
         withAnimation(TranscriberMotion.animation(TranscriberMotion.feedback, reduceMotion: reduceMotion)) {
-            if collapsedFolderIDs.contains(folderID) {
-                collapsedFolderIDs.remove(folderID)
+            if isClosed {
+                folds.openFolder(folderID, in: appState.folders)
             } else {
-                collapsedFolderIDs.insert(folderID)
+                folds.closeFolder(folderID, in: appState.folders)
                 // Folding hides the focused row, so the keyboard moves to the parent that holds it.
                 if SidebarFolderSelection.heldName(parentID: folderID, selectedID: focusedFolder ?? focusedGrip, folders: appState.folders) != nil {
                     focusedFolder = folderID
@@ -1428,7 +1447,7 @@ struct SidebarView: View {
     private func handleTreeKey(_ key: KeyEquivalent, on id: Int64?) -> KeyPress.Result {
         let tree = folderTreePresentation
         let step = SidebarTreeKeys.step(key, on: id, visible: meetingsExpanded ? tree.visibleFolders : [],
-                                        childrenByParent: tree.childrenByParent, collapsed: collapsedFolderIDs,
+                                        childrenByParent: tree.childrenByParent, collapsed: tree.collapsedFolderIDs,
                                         isTreeOpen: meetingsExpanded, hasFolders: !appState.folders.isEmpty)
         switch step {
         case .focus(let folder):
@@ -1461,7 +1480,7 @@ struct SidebarView: View {
         if let id = controller.createSubfolder(name: "New Folder", parentID: parentID) {
             withAnimation(navigationAnimation) {
                 meetingsExpanded = true
-                collapsedFolderIDs.remove(parentID)
+                folds.openFolder(parentID, in: appState.folders)
             }
             renamingFolderID = id
             renamingFolderName = "New Folder"
@@ -1750,6 +1769,7 @@ struct SidebarView: View {
         }
         return EquatableSettingsRow(content: row, badgeSize: badgeSize, isSelected: isSelected,
                                     status: settingsUpdateStatus, isHovered: hoveredSettingsRow,
+                                    zoom: TranscriberTheme.zoom.factor,
                                     appState: appState, controller: controller)
             .equatable()
     }
@@ -1757,13 +1777,15 @@ struct SidebarView: View {
     /// The Settings row as the column describes it, compared on the inputs its drawing reads, so
     /// a pass that changes none of them leaves the row standing in both fitted forms. The actions
     /// and the focus binding stay out of the comparison: they address the column's own storage,
-    /// the same storage on every pass.
+    /// the same storage on every pass. The column builds the row content at the current zoom,
+    /// so the zoom is compared too and a zoom change replaces the content.
     struct EquatableSettingsRow<Content: View>: View, Equatable {
         let content: Content
         let badgeSize: TranscriberUpdateBadge.Size
         let isSelected: Bool
         let status: TranscriberUpdateBadge.Status?
         let isHovered: Bool
+        let zoom: CGFloat
         let appState: AppState
         let controller: TranscriberController
 
@@ -1772,6 +1794,7 @@ struct SidebarView: View {
                 && left.isSelected == right.isSelected
                 && left.status == right.status
                 && left.isHovered == right.isHovered
+                && left.zoom == right.zoom
                 && left.appState === right.appState
                 && left.controller === right.controller
         }
@@ -1896,8 +1919,11 @@ struct FolderTreePresentation {
     let visibleFolders: [MeetingFolder]
     let depthByID: [Int64: Int]
     let childrenByParent: [Int64: [Int64]]
+    /// The folders with children that stand closed.
+    let collapsedFolderIDs: Set<Int64>
 
     init(folders: [MeetingFolder], collapsedFolderIDs: Set<Int64>) {
+        self.collapsedFolderIDs = collapsedFolderIDs
         let byID = Dictionary(uniqueKeysWithValues: folders.map { ($0.id, $0) })
         var childrenByParent: [Int64: [Int64]] = [:]
         for folder in folders {
@@ -1989,21 +2015,33 @@ final class DictionaryWordCountMemo {
 @MainActor
 final class FolderTreeMemo {
     private var lastFolders: [MeetingFolder]?
-    private var lastCollapsed: Set<Int64>?
+    private var lastOpened: Set<Int64>?
     private var lastTree: FolderTreePresentation?
     /// How often the tree was actually built. A test reads it, nothing in the app does.
     private(set) var buildCount = 0
 
-    func tree(folders: [MeetingFolder], collapsed: Set<Int64>) -> FolderTreePresentation {
-        if let lastTree, lastFolders == folders, lastCollapsed == collapsed {
+    /// Builds the tree once per change of the folders or the opened set. A folder with children
+    /// that is not open stands closed, and that set is worked out here once and not per row.
+    func tree(folders: [MeetingFolder], opened: Set<Int64>) -> FolderTreePresentation {
+        if let lastTree, lastFolders == folders, lastOpened == opened {
             return lastTree
         }
+        let collapsed = Self.closedFolderIDs(folders: folders, opened: opened)
         let tree = FolderTreePresentation(folders: folders, collapsedFolderIDs: collapsed)
         lastFolders = folders
-        lastCollapsed = collapsed
+        lastOpened = opened
         lastTree = tree
         buildCount += 1
         return tree
+    }
+
+    private static func closedFolderIDs(folders: [MeetingFolder], opened: Set<Int64>) -> Set<Int64> {
+        let known = Set(folders.map(\.id))
+        let parents = Set(folders.compactMap { folder -> Int64? in
+            guard let parentID = folder.parentID, known.contains(parentID) else { return nil }
+            return parentID
+        })
+        return parents.subtracting(opened)
     }
 }
 

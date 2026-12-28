@@ -15,6 +15,18 @@ Every picture of the [Folders](../README.md) page, drawn from invented data.
 
 `31d-folders-no-match.png`
 
+## Folders drag 150
+
+![folders drag 150](31e-folders-drag-150.png)
+
+`31e-folders-drag-150.png`
+
+## Folders drag 200
+
+![folders drag 200](31e-folders-drag-200.png)
+
+`31e-folders-drag-200.png`
+
 ## Folders drag
 
 ![folders drag](31e-folders-drag.png)

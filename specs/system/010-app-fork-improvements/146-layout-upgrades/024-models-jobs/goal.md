@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Four job cards show their model, and Use changes one job and no other stored key, and the `ModelsJobs` suite reports 0 issues
-- [ ] A speed shows only after 5 runs with 2 minutes of audio together, and the `ModelScores` suite reports 0 issues
-- [ ] Every accuracy figure has its source, address, test set and date, and a model without one shows no number, in `ModelScores` with 0 issues
-- [ ] Every model, variant and action of the page of today can still be reached, in a comparing test with 0 issues
+- [x] Four job cards show their model, and Use changes one job and no other stored key, and the `ModelsJobs` suite reports 0 issues Proof: ModelsJobsTests passed in joined-36 (tests-82.log rc=0), app/native/tests/transcriber-tests/models-jobs-tests.swift:16.
+- [x] A speed shows only after 5 runs with 2 minutes of audio together, and the `ModelScores` suite reports 0 issues Proof: ModelScoresTests passed in joined-36 (tests-79.log rc=0), app/native/tests/transcriber-tests/model-scores-tests.swift:14.
+- [x] Every accuracy figure has its source, address, test set and date, and a model without one shows no number, in `ModelScores` with 0 issues Proof: ModelScoresTests passed in joined-36 (tests-79.log rc=0), app/native/tests/transcriber-tests/model-scores-tests.swift:14.
+- [x] Every model, variant and action of the page of today can still be reached, in a comparing test with 0 issues Proof: ModelsJobsTests passed in joined-36 (tests-82.log rc=0), app/native/tests/transcriber-tests/models-jobs-tests.swift:16.
 - [ ] `DesignSystemManifestTests`, `DesignSystemCatalogTests` and `PerformanceBudgetTests` report 0 issues, and `sk-code--skilled-transcriber/` names each new shared part or the phase record says why none changed
 - [ ] `python3 scripts/drawing-check.py check 024` from the packet folder prints `RESULT: PASSED`, with a reviewer who did not build the page and the operator's answer
 - [ ] `bash scripts/verify.sh 024` from the packet folder prints `RESULT: PASSED`

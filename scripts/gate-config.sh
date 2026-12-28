@@ -110,6 +110,8 @@ GATE_TEST_FILTERS=(
   CustomWordMetadataTests
   DictionaryBrowserTests
   DictionaryTableTests
+  DictionaryPaneClickTests
+  SearchRowEdgeTests
   DictionaryWordsTests
   DictionaryPageActionTests
   DictionaryCorrectionLogTests
@@ -271,6 +273,7 @@ GATE_TEST_FILTERS=(
   DesignSystemManifestTests
   DesignSystemComponentsTests
   DesignSystemAtomTests
+  ButtonRestFillTests
   DesignSystemMoleculeTests
   DesignSystemOrganismTests
   DesignSystemCatalogTests

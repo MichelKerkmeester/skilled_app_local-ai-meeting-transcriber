@@ -302,24 +302,32 @@ struct ZoomedCheckboxStyle: ToggleStyle {
         }
     }
 
-    /// The drawn box alone, also for a card that shows a tick and takes no click.
+    /// The drawn box alone, also for a card that shows a tick and takes no click. A mixed box
+    /// fills like a ticked one and carries a dash, for a set that stands partly marked.
     struct Face: View {
         let isOn: Bool
+        var isMixed = false
         // token-exempt(localOpacity): the standalone tick face draws no wash by default
         var overlayOpacity: Double = 0
 
         var body: some View {
             let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny)
+            let filled = isOn || isMixed
             ZStack {
-                shape.fill(isOn ? TranscriberTheme.accent : TranscriberTheme.backgroundBase)
-                shape.strokeBorder(isOn ? TranscriberTheme.accent : TranscriberTheme.borderStrong,
+                shape.fill(filled ? TranscriberTheme.accent : TranscriberTheme.backgroundBase)
+                shape.strokeBorder(filled ? TranscriberTheme.accent : TranscriberTheme.borderStrong,
                                    lineWidth: TranscriberTheme.hairline)
-                if isOn {
+                if isMixed {
+                    Rectangle()
+                        .fill(TranscriberTheme.onAccent)
+                        .frame(width: rem(ZoomedCheckboxMetrics.mixedMarkWidth),
+                               height: rem(ZoomedCheckboxMetrics.mixedMarkHeight))
+                } else if isOn {
                     TranscriberIcon(.check, size: rem(ZoomedCheckboxMetrics.checkGlyph), weight: .line)
                         .foregroundStyle(TranscriberTheme.onAccent)
                 }
                 // A ticked box is pale, so its wash has to darken it.
-                shape.fill((isOn ? TranscriberTheme.shadow : TranscriberTheme.textPrimary).opacity(overlayOpacity))
+                shape.fill((filled ? TranscriberTheme.shadow : TranscriberTheme.textPrimary).opacity(overlayOpacity))
             }
             .frame(width: rem(ZoomedCheckboxMetrics.checkBoxSide), height: rem(ZoomedCheckboxMetrics.checkBoxSide))
         }
@@ -358,6 +366,9 @@ private enum ZoomedCheckboxMetrics {
     /// The side the system box draws at actual size. Both lengths are scaled where they are drawn.
     static let checkBoxSide: CGFloat = 16
     static let checkGlyph: CGFloat = 12
+    /// The dash of a mixed box, half the box wide so the fill still reads around it.
+    static let mixedMarkWidth: CGFloat = 8
+    static let mixedMarkHeight: CGFloat = 2
 }
 
 // MARK: - Styles of single screens
@@ -386,7 +397,10 @@ struct ChatComposerButtonStyle: ButtonStyle {
                 .background {
                     ZStack {
                         shape.fill(fill)
-                        shape.fill((isEnabled ? TranscriberTheme.accentStateShade : TranscriberTheme.textPrimary).opacity(interaction.overlayOpacity))
+                        shape.fill(TranscriberTheme.textPrimary.opacity(interaction.overlayOpacity))
+                        if isEnabled {
+                            shape.strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
+                        }
                     }
                 }
                 .transcriberFocusRing(shape, isFocused: isFocused)

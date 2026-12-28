@@ -230,8 +230,13 @@ final class NotesEditorTextView: NSTextView {
     /// sight, so a rich copy would carry invisible words, and the copy is plain Markdown then.
     var copiesPlainText: () -> Bool = { false }
 
+    /// The rich form of a selection with a divider in the rendered editor. The plain form of the
+    /// same selection stays the text on screen, so a paste back keeps every character.
+    var copiedRichText: ((NSRange) -> NSAttributedString?)?
+
     override var writablePasteboardTypes: [NSPasteboard.PasteboardType] {
-        copiesPlainText() ? [.string] : super.writablePasteboardTypes
+        if copiedRichText?(selectedRange()) != nil { return super.writablePasteboardTypes }
+        return copiesPlainText() ? [.string] : super.writablePasteboardTypes
     }
 
     /// What a copy of a selection holds where the stored text differs from the one on screen. Only a
@@ -244,19 +249,110 @@ final class NotesEditorTextView: NSTextView {
     /// Scrolls the page around a template layout after the caret. Only a template layout sets it.
     var followsInPage: ((NSRange) -> Void)?
 
+    /// The rich form of the selection, where the editor supplies one. A template layout supplies
+    /// its stored text through copiedSource instead, so it never takes this form.
+    private func richCopy() -> NSAttributedString? {
+        guard copiedSource == nil else { return nil }
+        return copiedRichText?(selectedRange())
+    }
+
+    private func selectionText(_ range: NSRange) -> String {
+        let text = string as NSString
+        let location = min(max(range.location, 0), text.length)
+        let length = min(max(range.length, 0), text.length - location)
+        return text.substring(with: NSRange(location: location, length: length))
+    }
+
+    /// Writes the rich form and the plain text of the selection to one board. The plain text
+    /// keeps the divider marks, so a paste back into the notes restores them byte for byte.
+    private func writeRichCopy(_ rich: NSAttributedString, to board: NSPasteboard) -> Bool {
+        guard rich.length > 0,
+              let rtf = rich.rtf(from: NSRange(location: 0, length: rich.length)), !rtf.isEmpty else { return false }
+        let item = NSPasteboardItem()
+        item.setString(selectionText(selectedRange()), forType: .string)
+        item.setData(rtf, forType: .rtf)
+        board.clearContents()
+        return board.writeObjects([item])
+    }
+
     override func copy(_ sender: Any?) {
-        guard let source = copiedSource?(selectedRange()) else { return super.copy(sender) }
-        clipboard.clearContents()
-        clipboard.setString(source, forType: .string)
+        if let source = copiedSource?(selectedRange()) {
+            clipboard.clearContents()
+            clipboard.setString(source, forType: .string)
+            return
+        }
+        // A rich form that cannot be written leaves the plain text on the board, so a cut never
+        // removes words that stand nowhere else.
+        if let rich = richCopy() {
+            if !writeRichCopy(rich, to: clipboard) {
+                clipboard.clearContents()
+                clipboard.setString(selectionText(selectedRange()), forType: .string)
+            }
+            return
+        }
+        super.copy(sender)
     }
 
     override func cut(_ sender: Any?) {
-        guard copiedSource != nil else { return super.cut(sender) }
+        guard copiedSource != nil else {
+            guard richCopy() != nil else { return super.cut(sender) }
+            guard isEditable, selectedRange().length > 0 else { return }
+            copy(sender)
+            delete(sender)
+            return
+        }
         guard isEditable, selectedRange().length > 0 else { return }
         let range = selectedRange()
         copy(sender)
         if cutSource?(range) == true { return }
         delete(sender)
+    }
+
+    /// Writes one type of a selection with a divider, for a copy and for a drag that asks
+    /// type by type. The plain type keeps the text on screen with its divider marks. The
+    /// text view offers the plain and rich types by their older pasteboard names as well,
+    /// so those names write the same pair.
+    override func writeSelection(to pasteboard: NSPasteboard, type: NSPasteboard.PasteboardType) -> Bool {
+        let plainType = NSPasteboard.PasteboardType("NSStringPboardType")
+        let richType = NSPasteboard.PasteboardType("NeXT Rich Text Format v1.0 pasteboard type")
+        guard let rich = richCopy(),
+              type == .string || type == .rtf || type == .rtfd || type == plainType || type == richType
+        else { return super.writeSelection(to: pasteboard, type: type) }
+        if type == .string || type == plainType {
+            return pasteboard.setString(selectionText(selectedRange()), forType: .string)
+        }
+        let whole = NSRange(location: 0, length: rich.length)
+        guard rich.length > 0, let data = type == .rtfd ? rich.rtfd(from: whole) : rich.rtf(from: whole),
+              !data.isEmpty else { return false }
+        return pasteboard.setData(data, forType: type == richType ? .rtf : type)
+    }
+
+    /// Writes a selection with a divider as rich text with an empty line for the divider, for
+    /// a copy and for a drag. The plain type in the same write keeps the divider marks. The
+    /// text view offers the plain and rich types by their older pasteboard names as well,
+    /// so those names write the same pair.
+    override func writeSelection(to pasteboard: NSPasteboard, types: [NSPasteboard.PasteboardType]) -> Bool {
+        let plainType = NSPasteboard.PasteboardType("NSStringPboardType")
+        let richType = NSPasteboard.PasteboardType("NeXT Rich Text Format v1.0 pasteboard type")
+        let wantsPlain = types.contains(.string) || types.contains(plainType)
+        let wantsRich = types.contains(.rtf) || types.contains(.rtfd) || types.contains(richType)
+        guard let rich = richCopy(), wantsPlain || wantsRich
+        else { return super.writeSelection(to: pasteboard, types: types) }
+        let item = NSPasteboardItem()
+        if wantsPlain {
+            item.setString(selectionText(selectedRange()), forType: .string)
+        }
+        if wantsRich {
+            guard rich.length > 0,
+                  let rtf = rich.rtf(from: NSRange(location: 0, length: rich.length)), !rtf.isEmpty
+            else { return false }
+            item.setData(rtf, forType: .rtf)
+            if types.contains(.rtfd), let rtfd = rich.rtfd(from: NSRange(location: 0, length: rich.length)) {
+                item.setData(rtfd, forType: .rtfd)
+            }
+        }
+        pasteboard.clearContents()
+        return pasteboard.writeObjects([item])
     }
 
     override func scrollRangeToVisible(_ range: NSRange) {
@@ -598,6 +694,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
                 self.page.blockRanges[id].map { NSIntersectionRange($0, selection).length > 0 } ?? false
             }
         }
+        textView.copiedRichText = { [weak self] selection in self?.richCopy(for: selection) }
         textView.onLayout = { [weak self] in
             self?.measureBlockFrames()
         }
@@ -613,6 +710,72 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
 
         lastPublishedMarkdown = document.serialized()
         drawPage(selection: NSRange(location: 0, length: 0))
+    }
+
+    /// The form a rich copy takes outside the rendered editor, with each divider as an empty
+    /// paragraph. The marks of a divider stand in the text here and only their rule shows, so
+    /// the text itself would travel with the marks in rich text. A picture of the rule does
+    /// not come back when the rich text is read as an attributed string, so the divider
+    /// leaves an empty paragraph and no marks behind. The plain text of the same selection
+    /// keeps the marks, which a paste back into the notes needs.
+    private func richCopy(for selection: NSRange) -> NSAttributedString? {
+        guard presentation == .rendered, !isLayoutDocument, selection.length > 0,
+              let storage = textView.textStorage,
+              selection.location >= 0, NSMaxRange(selection) <= storage.length else { return nil }
+        let dividers = page.visibleBlocks.filter { isDividerForCopy($0) }
+        let dividerIDs = Set(dividers.map(\.id))
+        let hits = dividers.compactMap { block -> NSRange? in
+            guard let range = page.blockRanges[block.id] else { return nil }
+            let hit = NSIntersectionRange(range, selection)
+            return hit.length > 0 ? hit : nil
+        }
+        guard let firstHit = hits.first else { return nil }
+        // A drawn block whose source only stands behind its drawing keeps a plain copy, because
+        // its rich form would carry words nobody sees. A divider block is the exception, because
+        // its rich form here is the marks taken out.
+        let holdsDrawnSource = drawnBlockIDs.contains { id in
+            guard !dividerIDs.contains(id) else { return false }
+            return page.blockRanges[id].map { NSIntersectionRange($0, selection).length > 0 } ?? false
+        }
+        guard !holdsDrawnSource else { return nil }
+        let copy = NSMutableAttributedString(attributedString: storage.attributedSubstring(from: selection))
+        let firstAttributes = copy.attributes(at: firstHit.location - selection.location, effectiveRange: nil)
+        for range in hits.reversed() {
+            let local = NSRange(location: range.location - selection.location, length: range.length)
+            guard local.location < copy.length else { continue }
+            copy.replaceCharacters(in: local, with: NSAttributedString())
+        }
+        // A selection of only a divider holds no other character to carry the paragraph, so
+        // one line break stands for it and the rich copy is an empty paragraph.
+        if copy.length == 0 {
+            copy.append(NSAttributedString(string: "\n", attributes: copyAttributes(from: firstAttributes)))
+        }
+        return copy
+    }
+
+    /// Whether a block stands as a divider in the rendered editor, with its marks or as a
+    /// spaced thematic break that the editor keeps as drawn source.
+    private func isDividerForCopy(_ block: NotesBlock) -> Bool {
+        if block.kind == .divider { return true }
+        if case .opaque(.thematicBreak) = block.kind { return true }
+        return false
+    }
+
+    /// The attributes of a divider run without the ink that hides it here, its link and the
+    /// editor keys. They style the one line break an only-divider copy stands on.
+    private func copyAttributes(from attributes: [NSAttributedString.Key: Any]) -> [NSAttributedString.Key: Any] {
+        var cleaned = attributes
+        cleaned.removeValue(forKey: .foregroundColor)
+        cleaned.removeValue(forKey: .link)
+        cleaned.removeValue(forKey: .notesBlockID)
+        cleaned.removeValue(forKey: .notesBlockKind)
+        cleaned.removeValue(forKey: .notesBlockIndex)
+        cleaned.removeValue(forKey: .notesBlockAccessibility)
+        cleaned.removeValue(forKey: .notesInlineStyles)
+        cleaned.removeValue(forKey: .notesInlineColor)
+        cleaned.removeValue(forKey: .notesInlineLink)
+        cleaned.removeValue(forKey: .attachment)
+        return cleaned
     }
 
     func setWidth(_ width: CGFloat) {
@@ -671,7 +834,6 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     private var scale: CGFloat { TranscriberTheme.zoom.factor }
     private func textSize(_ points: CGFloat) -> CGFloat { TranscriberTheme.textSize(points, factor: scale) }
     private var baseColor: NSColor { NSColor(TranscriberTheme.textPrimary) }
-    private var readingColor: NSColor { NSColor(TranscriberTheme.textReading) }
     private var rowColor: NSColor { NSColor(TranscriberTheme.textRow) }
     private var secondaryColor: NSColor { NSColor(TranscriberTheme.textSecondary) }
     private var tertiaryColor: NSColor { NSColor(TranscriberTheme.textTertiary) }
@@ -688,7 +850,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             }
         case .rendered:
             switch block.kind {
-            case .heading(let level): return level == 1 ? 20 : (level == 2 ? NotesEditorMetrics.headingSize : 14)
+            case .heading(let level): return level == 1 ? 20 : (level == 2 ? NotesEditorMetrics.headingSize : NotesEditorMetrics.minorHeadingSize)
             case .bulletedList: return NotesEditorMetrics.bodySize
             case .numberedList: return NotesEditorMetrics.decisionTextSize
             case .task: return NotesEditorMetrics.taskTextSize
@@ -789,7 +951,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             if isLayoutDocument {
                 ink = secondaryColor
             } else if presentation == .rendered {
-                ink = readingColor
+                ink = rowColor
             }
         case .opaque:
             ink = secondaryColor
@@ -1106,9 +1268,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
                 return block.isChapterMarker
                     && (block.text.contains(wanted) || block.source.contains(wanted))
             }
-            guard case .heading = block.kind else { return false }
-            return block.renderedText.trimmingCharacters(in: .whitespaces)
-                .caseInsensitiveCompare(wanted) == .orderedSame
+            return block.outlineTitle?.caseInsensitiveCompare(wanted) == .orderedSame
         }
         // The entry line names its block by place. The words only prove the line
         // still stands for the entry asked for, and a moved note falls back to them.
@@ -3374,8 +3534,7 @@ struct NotesBlockEditor: View {
         guard let onCurrentHeadingChange else { return }
         let blocks = session.controller.document.blocks
         let headings = blocks.indices.filter {
-            if case .heading = blocks[$0].kind { return geometry.frames[blocks[$0].id] != nil }
-            return false
+            blocks[$0].outlineTitle != nil && geometry.frames[blocks[$0].id] != nil
         }
         let topLimit = rem(MeetingPageMetrics.notesOutlineGap) * 2
         let current = headings.last { (geometry.frames[blocks[$0].id]?.minY ?? .infinity) <= topLimit }
@@ -4117,10 +4276,14 @@ struct NotesBlockEditor: View {
                 .font(TranscriberTheme.font(size: NotesEditorMetrics.assignPillFontSize, weight: .medium))
                 .lineLimit(1)
         }
-        .foregroundStyle(TranscriberTheme.onAccent)
+        .foregroundStyle(TranscriberTheme.textPrimary)
         .padding(.horizontal, rem(NotesEditorMetrics.assignPillPaddingX))
         .frame(height: rem(NotesEditorMetrics.assignPillHeight))
-        .background(TranscriberTheme.accent, in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.assignPillCorner)))
+        .background(TranscriberTheme.surfaceSelected, in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.assignPillCorner)))
+        .overlay {
+            RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.assignPillCorner))
+                .strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
+        }
         .padding(.leading, TranscriberTheme.spacing8)
     }
 

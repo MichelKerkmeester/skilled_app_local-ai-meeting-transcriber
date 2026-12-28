@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/021-chat-beside-a-meeting"
-    last_updated_at: "2026-12-26T08:00:00Z"
+    last_updated_at: "2026-12-28T07:00:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Wrote the packet from the approved drawing and the code"
-    next_safe_action: "Build after the phases named in the plan"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Operator try and drawing review stay open. The budget box waits for a budget run"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-021-chat-beside-a-meeting"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 85
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 021-chat-beside-a-meeting |
-| **Completed** | Built in rounds 1 to 5 on branch layout-021. Tests written, not run under code first. The operator answer and the running app try stay open |
+| **Completed** | Built and joined. The operator try, the drawing review and the budget box stay open |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -116,6 +116,14 @@ Built on the joined `layout-021` branch over the finished chat page and the fini
 | Convention check | `python3 -I scripts/checks/convention_check.py app` prints `violations=0` |
 | Catalog anchors | `check_catalog_anchors.py` prints `violations=0` after the anchors moved by this phase were refreshed. `check_playbook_scenarios.py` prints `violations=0` |
 | Screenshot set check | `check_set.py` fails at baseline on 42 sheets of parallel phases that are not filed yet. No finding names this phase |
+
+Paperwork pass on 2026-12-28 against the current tree and the joined runs joined-36 (10,046 tests at 24a7e1c93) and joined-34 (at d994873de).
+
+- ChatBesideMeetingTests passed in joined-36 (tests-54.log rc=0), app/native/tests/transcriber-tests/chat-beside-meeting-tests.swift:15.
+- Budget boxes stay open. PerformanceBudgetTests stands in neither joined run.
+- Boxes that need a person stay open. They name the operator try, the drawing review, a keyboard try, a VoiceOver pass or a real device, as the row says.
+- Strict validation ran in this pass with the strict validate script. Its result stands in the phase commit.
+
 <!-- /ANCHOR:verification -->
 
 ---

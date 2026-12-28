@@ -9,6 +9,11 @@ import Foundation
 import TranscriberCore
 import SwiftUI
 
+extension PerformanceCounters.Name {
+    /// The chat list grouped its chats into day sections again.
+    static let chatIndexSections = PerformanceCounters.Name(rawValue: "chatIndexSections")
+}
+
 // MARK: - 2. SHORTCUTS
 enum ChatIndexShortcuts {
     /// Return opens the selected chat.
@@ -30,8 +35,10 @@ struct ChatIndexSection: Equatable, Identifiable {
     let chats: [MeetingChatSession]
 
     static func == (lhs: ChatIndexSection, rhs: ChatIndexSection) -> Bool {
-        lhs.id == rhs.id && lhs.title == rhs.title
-            && lhs.chats.map(\.id) == rhs.chats.map(\.id) && lhs.chats.map(\.title) == rhs.chats.map(\.title)
+        guard lhs.id == rhs.id, lhs.title == rhs.title, lhs.chats.count == rhs.chats.count else { return false }
+        return zip(lhs.chats, rhs.chats).allSatisfy { pair in
+            pair.0.id == pair.1.id && pair.0.title == pair.1.title
+        }
     }
 }
 
@@ -51,6 +58,7 @@ enum ChatIndexLogic {
         now: Date = Date(),
         calendar: Calendar = .current
     ) -> [ChatIndexSection] {
+        PerformanceCounters.count(.chatIndexSections)
         let words = query.split(whereSeparator: \.isWhitespace).map(String.init)
         let matching = chats.filter { chat in
             words.allSatisfy { chat.title.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
@@ -108,8 +116,15 @@ enum ChatIndexLogic {
         locale: Locale = .current,
         timeZone: TimeZone = .current
     ) -> String {
+        metaLine(messages: messages,
+                 trailing: trailingWord(updatedAt: updatedAt, pending: pending, locale: locale, timeZone: timeZone),
+                 showsMessageCount: showsMessageCount)
+    }
+
+    /// The same line when the row already worked out its trailing word, so a row formats the
+    /// time once for its meta line, its accessory and what it says aloud.
+    static func metaLine(messages: Int?, trailing: String, showsMessageCount: Bool = true) -> String {
         let countPart = showsMessageCount ? messages.map { count($0, "message") } : nil
-        let trailing = trailingWord(updatedAt: updatedAt, pending: pending, locale: locale, timeZone: timeZone)
         return [countPart, trailing].compactMap { $0 }.joined(separator: " · ")
     }
 
@@ -123,7 +138,13 @@ enum ChatIndexLogic {
         locale: Locale = .current,
         timeZone: TimeZone = .current
     ) -> String {
-        var parts = [title, trailingWord(updatedAt: updatedAt, pending: pending, locale: locale, timeZone: timeZone)]
+        rowSpoken(title: title, messages: messages,
+                  trailing: trailingWord(updatedAt: updatedAt, pending: pending, locale: locale, timeZone: timeZone))
+    }
+
+    /// The spoken row when the row already worked out its trailing word.
+    static func rowSpoken(title: String, messages: Int?, trailing: String) -> String {
+        var parts = [title, trailing]
         if let messages { parts.append(count(messages, "message")) }
         return parts.joined(separator: ", ")
     }

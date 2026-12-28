@@ -115,7 +115,7 @@ The anchored Menu panel trigger around any custom label, such as a scope chip or
 | `TranscriberListMetrics.actionPanelPreviewHeight` | `58` | The preview part under the list before it is measured: two lines of text and padding. |
 | `TranscriberListMetrics.actionPanelPadding` | `TranscriberStep.space6` | The padding inside an action panel. |
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
-| `defaultAccent` | `#E6E6E6` | The neutral Mist fill of primary actions and selection. |
+| `defaultAccent` | `#E6E6E6` | The neutral Mist step. Selection marks, tints, links and search marks derive from it. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |

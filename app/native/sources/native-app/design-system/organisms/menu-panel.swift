@@ -1305,6 +1305,15 @@ final class TranscriberMenuTriggerRegistry {
         entry.open()
         return true
     }
+
+    /// Opens the newest registered trigger with this id, for a keyboard path whose own view
+    /// holds the window and cannot name it here.
+    @discardableResult
+    func open(matching matches: (String) -> Bool) -> Bool {
+        guard let entry = entries.last(where: { matches($0.itemID) }) else { return false }
+        entry.open()
+        return true
+    }
 }
 
 extension View {

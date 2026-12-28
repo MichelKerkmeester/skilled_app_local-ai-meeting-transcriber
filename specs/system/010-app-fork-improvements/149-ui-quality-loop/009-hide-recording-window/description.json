@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/149-ui-quality-loop/009-hide-recording-window",
+  "description": "Phase 9: hide-recording-window",
+  "keywords": [
+    "phase",
+    "hide-recording-window"
+  ],
+  "lastUpdated": "2026-12-28T12:24:55.078Z",
+  "specId": "009",
+  "folderSlug": "hide-recording-window",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "149-ui-quality-loop"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

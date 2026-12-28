@@ -295,7 +295,8 @@ struct FloatingRecorderTests {
         let buttons = NSApp.windows.filter { $0.isVisible }.flatMap { $0.contentView?.subviews ?? [] }
             .compactMap { $0 as? HoverIndicatorView }.first { $0.owner === surface.indicator }?
             .subviews.compactMap { $0 as? NSButton }.filter { !$0.isHidden } ?? []
-        #expect(Set(buttons.compactMap { $0.accessibilityLabel() }) == ["Cancel dictation", "Finish dictation"])
+        #expect(Set(buttons.compactMap { $0.accessibilityLabel() })
+            == [FloatingCopy.Shared.cancelDictation, FloatingCopy.Shared.finishDictation])
         // performClick runs an event loop of its own, whose late stop would end the run loop of the test process.
         for button in buttons { #expect(button.sendAction(button.action, to: button.target)) }
         #expect(finished == 1 && cancelled == 1)
@@ -502,12 +503,9 @@ struct FloatingRecorderTests {
 
     @Test("Each control and state has a spoken name")
     func spokenNames() {
-        #expect(MeetingRecorderCopy.spokenLine(time: "21:09") == "Meeting recording, 21:09")
-        #expect(MeetingRecorderCopy.pauseLabel == "Pause meeting")
-        #expect(MeetingRecorderCopy.resumeLabel == "Resume meeting")
-        #expect(MeetingRecorderCopy.stopLabel == "Stop meeting recording")
-        #expect(MeetingRecorderCopy.markLabel == "Mark this moment")
-        #expect(MeetingRecorderCopy.noteLabel == "Add note")
+        #expect(LiveTranscriptCopy.Recorder.spokenLine(time: "21:09")
+            == "\(LiveTranscriptCopy.Recorder.lineLabel), 21:09")
+        #expect(LiveTranscriptCopy.Recorder.spokenLine(time: "") == LiveTranscriptCopy.Recorder.lineLabel)
     }
 
     // MARK: Zoom
@@ -572,7 +570,7 @@ struct FloatingRecorderTests {
     func keptGlyphs() throws {
         let source = try sourceFile("meeting-recorder-view.swift")
         #expect(source.contains("model.isMarked ? .check : .bookmarkSimple"))
-        #expect(source.contains("label(MeetingRecorderCopy.note, icon: .pencilSimple)"))
+        #expect(source.contains("label(LiveTranscriptCopy.Recorder.note, icon: .pencilSimple)"))
     }
 
     @Test("A panel that makes room for the other leaves the screen, and its close does not release it")

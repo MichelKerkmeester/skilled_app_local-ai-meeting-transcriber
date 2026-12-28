@@ -20,21 +20,17 @@ enum MeetingPreviewText {
 
     static func plainText(from markdown: String) -> String {
         var lines: [String] = []
-        var isInsideFence = false
-
-        for rawLine in markdown
+        let sourceLines = markdown
             .replacingOccurrences(of: "\r\n", with: "\n")
             .replacingOccurrences(of: "\r", with: "\n")
-            .split(separator: "\n", omittingEmptySubsequences: false) {
-            var line = String(rawLine).trimmingCharacters(in: .whitespacesAndNewlines)
+            .split(separator: "\n", omittingEmptySubsequences: false)
+            .map(String.init)
+        let codeMask = NotesDividerLine.codeLineMask(sourceLines)
+
+        for (index, rawLine) in sourceLines.enumerated() {
+            guard !codeMask[index] else { continue }
+            var line = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !line.isEmpty else { continue }
-
-            if line.hasPrefix("```") || line.hasPrefix("~~~") {
-                isInsideFence.toggle()
-                continue
-            }
-            guard !isInsideFence else { continue }
-
             guard !NotesDividerLine.isDividerLine(line) else { continue }
 
             line = line.replacingOccurrences(

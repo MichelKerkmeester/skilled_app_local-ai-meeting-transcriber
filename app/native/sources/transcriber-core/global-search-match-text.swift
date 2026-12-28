@@ -139,13 +139,20 @@ public enum GlobalSearchMatchText {
         return plain.split(whereSeparator: { $0.isWhitespace || $0 == "," || $0 == ";" }).contains { isEmailAddress($0) }
     }
 
-    /// A snippet without the lines that list people or only divide, its other lines joined with a space.
+    /// A snippet without the lines that list people or only divide outside code blocks, its
+    /// other lines joined with a space.
     public static func withoutListLines(_ snippet: String) -> String {
-        let lines = snippet.split(separator: "\n", omittingEmptySubsequences: true)
-        guard lines.count > 1 || lines.contains(where: { isListLine($0) })
-            || lines.contains(where: { NotesDividerLine.isDividerLine(String($0)) }) else { return snippet }
-        return lines.filter { !isListLine($0) && !NotesDividerLine.isDividerLine(String($0)) }
-            .map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " ")
+        let lines = snippet.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
+        let codeMask = NotesDividerLine.codeLineMask(lines)
+        let hasDivider = lines.enumerated().contains { index, line in
+            !codeMask[index] && NotesDividerLine.isDividerLine(line)
+        }
+        guard lines.count > 1 || lines.contains(where: { isListLine($0) }) || hasDivider else { return snippet }
+        return lines.enumerated()
+            .filter { index, line in
+                !isListLine(line) && (codeMask[index] || !NotesDividerLine.isDividerLine(line))
+            }
+            .map { $0.element.trimmingCharacters(in: .whitespaces) }.joined(separator: " ")
     }
 
     /// A word shaped like an email address: text, an at sign, a domain with a dot and a two

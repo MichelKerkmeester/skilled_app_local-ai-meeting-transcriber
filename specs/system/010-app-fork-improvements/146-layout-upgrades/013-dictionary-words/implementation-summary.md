@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/013-dictionary-words"
-    last_updated_at: "2026-12-26T08:00:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Wrote the packet from the drawings and the code"
-    next_safe_action: "Wait for the go-ahead of the operator"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Drawing review and operator answer stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-013-dictionary-words"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 013-dictionary-words |
-| **Completed** | Not completed. Built and tested. The operator answer and the independent drawing review stay open. |
+| **Completed** | Built and tested. The operator answer and the independent drawing review stay open |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -132,6 +132,10 @@ The design system changed in this branch. The code skill did not change in this 
 <!-- /ANCHOR:verification -->
 
 ---
+
+Paperwork pass, 2026-12-28: DictionaryBrowserTests, DictionaryTableTests and DictionaryWordsTests passed in joined-36. The word panel was rebuilt by 039-people-and-dictionary-panels. `drawing-check.py check 013` printed no check yet, RESULT: FAILED.
+
+Strict validation, paperwork pass 2026-12-28: `validate.sh --strict --quiet` prints RESULT: PASSED after repair-derived.
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations

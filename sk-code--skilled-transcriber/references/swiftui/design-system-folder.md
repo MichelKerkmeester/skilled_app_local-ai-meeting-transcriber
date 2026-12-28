@@ -36,6 +36,7 @@ Open this with every change a person can see in the app, and with every new, ren
 | A new token file or helper | A `README.md` in its folder under `components/<layer>/`. A token file also gets a row in `tokens/README.md`, its link there comes from `--apply` |
 | How a page looks or works | Its README under `pages/<page>/`, and new pictures of each changed state |
 | A new page | An entry in `pages/pages.json` with its code, words file and pictures, and its README |
+| A feature a person notices, new or gone | Its entry in `app/feature-catalog/`, and its line in the fitting section of the root `README.md` |
 | A new Swift file or words file of a page | Its name in the `code` list of that page in `pages.json` |
 | A new state worth a picture | A shot in the render suite, its name in the `screenshots` list of its page, and an index row |
 | A colour, size, space or other token | The token catalog, the export and the table in `DESIGN.md`. Follow `recipes/change-a-token.md` |

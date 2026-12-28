@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/148-remove-quill-and-cotypist",
+  "spec_folder": "system/010-app-fork-improvements/148-remove-quill-and-cotypist",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "remove quill and cotypist",
+      "quill and cotypist leave",
+      "remove quill and cotypist plan",
+      "remove quill and cotypist tasks",
+      "remove quill and cotypist acceptance criteria",
+      "removal closure gate",
+      "remove quill and cotypist operator decisions",
+      "remove quill and cotypist decision record",
+      "remove quill and cotypist implementation summary"
+    ],
+    "key_topics": [
+      "remove",
+      "quill",
+      "cotypist",
+      "leave",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "removal",
+      "closure",
+      "gate",
+      "operator"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "scripts/check-removal.py",
+      "app/native/sources/native-app/settings-definitions.swift",
+      "app/native/sources/native-app/design-system/organisms/quill-answer-panel.swift",
+      "app/native/Package.swift",
+      "specs/system/010-app-fork-improvements/148-remove-quill-and-cotypist/scripts/check-removal.py",
+      "app/native/sources/native-app/search-copy.swift",
+      "app/native/tests/transcriber-tests/computer-use-settings-tests.swift"
+    ],
+    "entities": [],
+    "causal_summary": "The app carries two features the operator no longer wants, with settings, shortcuts, model rows, sounds, icons, an input method target, search kinds, Insights figures, tests, pictures, catalog entries, playbook scenarios and skill lines",
+    "created_at": "2026-12-28T12:22:49Z",
+    "last_save_at": "2026-12-28T16:29:46.073Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:7ea1d182c2b39e34530835a08cab31eb049ecb9f962360165857bad949806d7f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "11506814f454e466a760ff5e75fa443932445d60f982320d93a02fba136d6278",
+      "plan.md": "f13cdb6189c9af51e141c59b83a7de5f9e257c55e33f4770c4ed72246767929c",
+      "tasks.md": "22d16567d41eedc4b3dc0a4df1eab41cac744174b6c13dfc005b5039931e3b8f",
+      "decision-record.md": "991dab4743ceeb0fdddd3eb2ccb258ecbf704efc515bb45891bfcc5ea1a3bb8c",
+      "implementation-summary.md": "85c456666ca2a4a80f647e4af43e0f43babed9ad376d9084164124a75042291a"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

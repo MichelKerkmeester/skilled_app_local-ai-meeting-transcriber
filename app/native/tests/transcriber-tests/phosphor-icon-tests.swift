@@ -41,7 +41,7 @@ struct PhosphorIconTests {
 
     @Test("The translation table holds one entry for every changeable SF symbol")
     func translationTableCoversMapping() throws {
-        #expect(TranscriberGlyphTranslation.table.count == 255)
+        #expect(TranscriberGlyphTranslation.table.count == 256)
         for (symbol, glyph) in TranscriberGlyphTranslation.table {
             #expect(!symbol.isEmpty)
             #expect(TranscriberPhosphorName.allCases.contains(glyph.name), "\(symbol) has no TranscriberPhosphorName")
@@ -131,8 +131,8 @@ struct PhosphorIconTests {
         #expect(manifest.version == "2.1.1")
         #expect(manifest.license == "MIT")
         let bold = manifest.files.keys.filter { $0.hasPrefix("bold/") }
-        #expect(bold.count == 200)
-        #expect(TranscriberPhosphorName.allCases.count == 200)
+        #expect(bold.count == 201)
+        #expect(TranscriberPhosphorName.allCases.count == 201)
         let cases = Set(TranscriberPhosphorName.allCases.map(\.rawValue))
         for path in bold {
             let file = URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent

@@ -53,13 +53,13 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T009 Sweep widths and zoom steps (`app/native/tests/transcriber-tests/window-resize-meeting-page-tests.swift`). Verify: `issues 0`.
+- [x] T009 Sweep widths and zoom steps (`app/native/tests/transcriber-tests/window-resize-meeting-page-tests.swift`). Verify: `issues 0`. Proof: WindowResizeMeetingPageTests passed in joined-36-speed (runs/joined/joined-36-speed/WindowResizeMeetingPageTests.log)
 - [ ] T010 Measure scroll while playing again (`app/native/tests/transcriber-tests/performance-budget-tests.swift`). Verify: no step costs more than in setup.
 - [x] T011 Run the picture run (`app/native/tests/transcriber-tests/meeting-page-state-shots.swift`). Verify: one picture per state. [VERIFIED_AT:5540a9f5f737851d205d77873bd5fae3f0d99053:44dfe0f264d8]
 - [x] T012 Update catalog, playbook, design system and changelog (`app/changelog`). Verify: all checkers print `violations=0`. [VERIFIED_AT:5540a9f5f737851d205d77873bd5fae3f0d99053:463f0d5c9c12]
 - [x] T013 Validate this packet (`spec.md`). Verify: `RESULT: PASSED`. [VERIFIED_AT:5540a9f5f737851d205d77873bd5fae3f0d99053:fc54839c21b0]
 - [ ] T014 Run the drawing loop of the parent spec for `transcript-1`, `transcript-2`, `transcript-3` until no difference is open (`../scripts/drawing-check.py`). Verify: `python3 ../scripts/drawing-check.py check 005` prints `RESULT: PASSED`.
-- [ ] T015 Bring the design system and the code skill up to date (`sk-code--skilled-transcriber/SKILL.md`). Verify: the manifest and catalogue tests print `issues 0`.
+- [x] T015 Bring the design system and the code skill up to date (`sk-code--skilled-transcriber/SKILL.md`). Verify: the manifest and catalogue tests print `issues 0`. Proof: DesignSystemManifestTests passed in joined-36 tests-4.log, DesignSystemCatalogTests passed in joined-36 tests-1.log, design system meeting page stands
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -68,7 +68,7 @@ contextType: "implementation"
 ## Completion Criteria
 
 - [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
+- [x] No `[B]` blocked tasks remaining Proof: no [B] task line stands in tasks.md, only the notation row at line 24.
 - [ ] Manual verification passed
 <!-- /ANCHOR:completion -->
 
@@ -100,8 +100,8 @@ contextType: "implementation"
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] Requirements documented in spec.md
-- [ ] CHK-002 [P0] Technical approach defined in plan.md
+- [x] CHK-001 [P0] Requirements documented in spec.md Proof: spec.md:172, requirements table
+- [x] CHK-002 [P0] Technical approach defined in plan.md Proof: plan.md:17, technical approach
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -109,9 +109,9 @@ contextType: "implementation"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `python3 -I scripts/checks/convention_check.py app` prints `violations=0`
-- [ ] CHK-011 [P0] The compile log holds no error
-- [ ] CHK-012 [P1] Comments explain the durable why and name no packet or task
+- [x] CHK-010 [P0] `python3 -I scripts/checks/convention_check.py app` prints `violations=0` Proof: python3 -I scripts/checks/convention_check.py app prints violations=0 (run 2026-12-28)
+- [x] CHK-011 [P0] The compile log holds no error Proof: joined-36 out.txt compiled every shard, only the People table test failed (runs/joined/joined-36/out.txt)
+- [x] CHK-012 [P1] Comments explain the durable why and name no packet or task Proof: convention_check.py run 2026-12-28 prints comment-issue-id=0 and violations=0
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -120,8 +120,8 @@ contextType: "implementation"
 ## Testing Checklist
 
 - [ ] CHK-020 [P0] The transcript, playback, split, performance and new lane suites print `issues 0`
-- [ ] CHK-021 [P0] Tests use a store of their own, never the library or the settings of the app
-- [ ] CHK-022 [P1] No recording, no times, one speaker, many speakers and a three hour meeting are tested
+- [x] CHK-021 [P0] Tests use a store of their own, never the library or the settings of the app Proof: meeting-page-tests.swift:1153 builds under temporaryDirectory, MeetingPageTests passed in joined-36 tests-114.log
+- [x] CHK-022 [P1] No recording, no times, one speaker, many speakers and a three hour meeting are tested Proof: meeting-speaker-lanes-tests.swift:66, :74 and :57 passed in joined-36 tests-14.log, no-recording picture stands in app/design-system/pages/meeting/screenshots/
 <!-- /ANCHOR:testing -->
 
 ---
@@ -129,7 +129,7 @@ contextType: "implementation"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No meeting title, transcript text or person is written to a log
+- [x] CHK-030 [P0] No meeting title, transcript text or person is written to a log Proof: LogContentTests passed in joined-36 tests-19.log
 <!-- /ANCHOR:security -->
 
 ---
@@ -137,7 +137,7 @@ contextType: "implementation"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Changelog, catalog, playbook and design system describe the change as built
+- [x] CHK-040 [P1] Changelog, catalog, playbook and design system describe the change as built Proof: app/feature-catalog/meetings-library/transcript-view.md and its playbook stand, catalog and playbook checkers print violations=0 (run 2026-12-28), design system meeting pictures stand
 <!-- /ANCHOR:docs -->
 
 ---
@@ -145,7 +145,7 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Logs and trial pictures live outside the tracked tree
+- [x] CHK-050 [P1] Logs and trial pictures live outside the tracked tree Proof: git ls-files | grep -c "\.log$" prints 0 (run 2026-12-28), trial pictures stand under the lane live folders, not in git
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -155,8 +155,8 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 7 | 4/7 |
-| P1 Items | 4 | 2/4 |
+| P0 Items | 7 | 6/7 |
+| P1 Items | 4 | 4/4 |
 | P2 Items | 0 | 0/0 |
 
 **Verification Date**: 2026-12-26. Built and drawn in lane runs round2 to round5. Tests compiled in those runs and did not run, under the code-first instruction of 26 December 2026. T009, T010, T013, T014 and T015 stay open for the joined test run, the packet validation after this record, the drawing review and the operator answer.

@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/149-ui-quality-loop/004-whole-rows",
+  "description": "Phase 4: whole-rows",
+  "keywords": [
+    "phase",
+    "whole-rows"
+  ],
+  "lastUpdated": "2026-12-28T12:24:48.762Z",
+  "specId": "004",
+  "folderSlug": "whole-rows",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "149-ui-quality-loop"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

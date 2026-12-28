@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/151-speed-and-memory",
+  "spec_folder": "system/010-app-fork-improvements/151-speed-and-memory",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "speed and memory",
+      "measure app speed and repair memory",
+      "speed and memory plan",
+      "speed and memory tasks",
+      "speed and memory acceptance criteria",
+      "speed memory closure gate",
+      "speed and memory implementation summary"
+    ],
+    "key_topics": [
+      "speed",
+      "memory",
+      "measure",
+      "app",
+      "repair",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "closure",
+      "gate",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/notes-block-editor.swift",
+      "app/native/sources/native-app/agent-terminal-view.swift",
+      "app/native/sources/native-app/meeting-screen-recording-controller.swift",
+      "app/native/sources/native-app/system-diarization-failure-log.swift",
+      "app/native/sources/native-app/meeting-text-generation-client.swift",
+      "app/native/sources/native-app/meeting-session.swift",
+      "app/native/sources/native-app/meeting-session-diagnostics.swift",
+      "app/native/sources/native-app/meeting-split-service.swift",
+      "app/native/sources/transcriber-core/person-details-store.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/native-app/meeting-recording-player-view.swift",
+      "app/README.md",
+      "app/ARCHITECTURE.md"
+    ],
+    "entities": [],
+    "causal_summary": "Our speed tests count instructions of the whole test process in a debug build and cannot say milliseconds or frames in the real app",
+    "created_at": "2026-12-28T12:25:02Z",
+    "last_save_at": "2026-12-28T12:41:53.908Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ca6670965b6d970b1e816fbbcc2b5d2a68faa5bc0df3e33f705b306af4cf71c1",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "f912a029038aef79cd690240ff8ed2938a9c7f2597a55c565692fbfc62683449",
+      "plan.md": "12e58ff5722536980347fa91229ac094976281df05076670ebb4781e2ca33bb4",
+      "tasks.md": "0884dd46659a60c8eec8a55ab8d4cdb84f399137f7dfd3fcef126f47de4770fb",
+      "implementation-summary.md": "b7631213abe6716327b04c18e00c72ba791f1ae1d4fbc83ed4c6c73c373b59be"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

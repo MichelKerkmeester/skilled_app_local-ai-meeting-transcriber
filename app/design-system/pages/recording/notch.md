@@ -28,7 +28,7 @@ The question this guide answers: what the expanded notch shows during a Quill or
 
 ## Review and outcome
 
-- The review state leads with `Review needed` and gives `Review in app` as the one bright action.
+- The review state leads with `Review needed` and gives `Review in app` as the one primary action.
 - A reason under it is shown in at most two lines with its full text in the tooltip.
 - Dismiss is a quiet word beside Review in app. On the handoff from Working, a held Space from Cancel cannot dismiss the result.
 - A finished outcome without review shows its glyph, status and Dismiss.

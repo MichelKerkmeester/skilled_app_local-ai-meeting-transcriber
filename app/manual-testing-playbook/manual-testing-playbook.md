@@ -2633,7 +2633,7 @@ Prompt: `I want to sort and filter my dictionary so I can find one word quickly.
 
 Needs: none
 
-Desired user-visible outcome: Both rows carry the text you typed, a replacement saves from its own cell, the `lantern` tag is on the `vel more` row and each of the header sort, search and tag controls changes the list as listed.
+Desired user-visible outcome: Both rows carry the text you typed, a replacement saves from its own cell, the `lantern` tag is on the `vel more` row and each of the header sort, search and tag controls changes the list as listed. The Tags column shows the tag chip of the tagged row, and a press on a row check box marks that word with no pane opening.
 
 #### Test Execution
 > **Feature File:** [MUE-122](dictionary/dictionary-screen.md)
@@ -2754,7 +2754,7 @@ Desired user-visible outcome: The chip shows on the row and the tag filter leave
 ### MUE-130 | Dictionary bulk actions
 
 #### Description
-Two selected fixture words take one tag, the count follows a filter and the delete dialog removes both after it shows the title `Delete 2 words?`.
+Two selected fixture words take one tag, the count follows a filter and the delete dialog removes both after it shows the title `Delete 2 words?`. A press on a row check box marks that word alone and opens no pane, and the header check box marks or clears the shown words only.
 
 #### Scenario Contract
 Prompt: `I want to tag several dictionary words at once and then delete them together.`

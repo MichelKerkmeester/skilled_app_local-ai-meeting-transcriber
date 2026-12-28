@@ -1,6 +1,6 @@
 # Player controls
 
-The transport row of the recording player: skip back, the filled play or pause circle and skip forward.
+The transport row of the recording player: skip back, the play or pause circle and skip forward.
 
 ![Player controls gallery](player-controls.png)
 
@@ -30,7 +30,7 @@ The transport row of the recording player: skip back, the filled play or pause c
 | Slot | Holds | Optional |
 |---|---|---|
 | Skip back | A quiet icon button with a counterclockwise arrow and a small 15 in 8 point digits | No |
-| Play or pause | A circular button with an accent fill and the on-accent glyph | No |
+| Play or pause | A circular button with a `surfaceSelected` fill, the strong edge and the `textPrimary` glyph | No |
 | Skip forward | A quiet icon button with a clockwise arrow and the same 15 | No |
 
 - The three buttons sit in a tight group, `spacing4` (4 points) apart.
@@ -105,4 +105,4 @@ The transport row of the recording player: skip back, the filled play or pause c
 
 ## Notes for engineers
 
-- The play circle uses `TranscriberPlayerButtonStyle`, an accent fill with on-accent glyph and hover and press shades. It replaces the shared button depth lip because it sits over a waveform.
+- The play circle uses `TranscriberPlayerButtonStyle`, a `surfaceSelected` fill with a `textPrimary` glyph, the strong edge and lighter hover and press steps. It replaces the shared button depth lip because it sits over a waveform.

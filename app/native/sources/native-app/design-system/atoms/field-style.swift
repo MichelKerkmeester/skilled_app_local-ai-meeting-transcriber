@@ -15,6 +15,17 @@ private struct TranscriberFieldContextReader<Content: View>: View {
     var body: some View { content(exempt ? .fixed : .live, looksEnabled) }
 }
 
+// MARK: - CURSOR
+/// A field that takes the keyboard from code selects all its words, where a person wants to go
+/// on typing after them. Call this once the field holds the keyboard.
+@MainActor
+func transcriberMoveCursorToEnd(in window: NSWindow?) {
+    DispatchQueue.main.async {
+        guard let editor = window?.firstResponder as? NSTextView, editor.isFieldEditor else { return }
+        editor.selectedRange = NSRange(location: (editor.string as NSString).length, length: 0)
+    }
+}
+
 // MARK: - 1. TRANSCRIBER FIELD
 /// The inks and the face of a field. The two inks are named so a test can hold them apart: a plain
 /// native field draws its own title in the value's color and weight, so an empty field would read

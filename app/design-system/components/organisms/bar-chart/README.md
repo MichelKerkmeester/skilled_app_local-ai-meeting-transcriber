@@ -168,7 +168,7 @@ The shared vertical bar chart for one measure over time.
 | `sectionHeading` | `fontSize 11 px, fontWeight 600` | The sectionHeading type role at 11 points with semibold weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `TranscriberBarChartMetrics.datePillPaddingVertical` | `TranscriberTheme.spacing3` | The vertical padding of the bar chart date pill. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `TranscriberBarChartMetrics.tooltipCornerRadius` | `Double(TranscriberChartMetrics.tooltipCornerRadius)` | The tooltip corner radius of a chart. |
 | `TranscriberBarChartMetrics.tooltipVerticalInset` | `rem(18)` | The vertical inset of the bar chart tooltip. |
 | `TranscriberBarChartMetrics.tooltipOffset` | `rem(TranscriberStep.space10)` | How far the bar chart tooltip stands from its bar. |

@@ -29,7 +29,7 @@ struct TranscriberIconButtonStyle: ButtonStyle {
         case raised
         /// A neutral surface fill with a border.
         case secondary
-        /// The accent fill, for a single primary icon action.
+        /// The primary face, for a single primary icon action.
         case primary
     }
 
@@ -56,7 +56,7 @@ struct TranscriberIconButtonStyle: ButtonStyle {
             size: nil,
             minimumSide: size.height,
             shape: shape,
-            bordered: tone == .secondary || tone == .raised,
+            bordered: tone == .primary || tone == .secondary || tone == .raised,
             compresses: tone == .primary || tone == .raised,
             disabledPlate: disabledPlate,
             verticalHitOutset: TranscriberHitFloor.verticalOutset(height: size.height)
@@ -106,9 +106,10 @@ extension LabelStyle where Self == TranscriberIconLabelStyle {
     }
 }
 
-/// The filled circular media control, in the primary treatment: an accent fill with the on-accent
-/// glyph, shaded under the pointer and more while pressed, gray when there is nothing to play.
-/// It keeps its circle and shade instead of the button depth lip, because it sits over a waveform.
+/// The filled circular media control, in the primary treatment: the selected surface fill with a
+/// primary glyph and the strong edge, lightened under the pointer and more while pressed, gray
+/// when there is nothing to play. It keeps its circle and shade instead of the button depth lip,
+/// because it sits over a waveform.
 struct TranscriberPlayerButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         TranscriberPlayerButtonChrome(configuration: configuration)
@@ -137,10 +138,15 @@ private struct TranscriberPlayerButtonChrome: View {
     var body: some View {
         let isActive = interaction.looksEnabled
         configuration.label
-            .foregroundStyle(isActive ? TranscriberTheme.onAccent : TranscriberTheme.textTertiary)
+            .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
             .background {
-                Circle().fill(isActive ? TranscriberTheme.accent : TranscriberTheme.surfacePrimary)
-                    .overlay { Circle().fill(TranscriberTheme.accentStateShade.opacity(shade)) }
+                Circle().fill(isActive ? TranscriberTheme.surfaceSelected : TranscriberTheme.surfacePrimary)
+                    .overlay { Circle().fill(TranscriberTheme.textPrimary.opacity(shade)) }
+            }
+            .overlay {
+                if isActive {
+                    Circle().strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
+                }
             }
             // Outside its gap: the ring has the color of the fill, so inside the circle it vanished.
             .transcriberFocusRing(Circle(), isFocused: showsFocus)

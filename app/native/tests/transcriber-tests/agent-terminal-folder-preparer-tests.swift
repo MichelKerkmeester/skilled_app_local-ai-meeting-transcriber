@@ -206,4 +206,47 @@ struct AgentTerminalFolderPreparerTests {
         #expect(try fileManager.contentsOfDirectory(atPath: outside.path).isEmpty)
         #expect(!fileManager.fileExists(atPath: scratch.agent.appendingPathComponent("AGENTS.md").path))
     }
+
+    @Test("A runtime path or guide of the wrong kind is refused before any file is written")
+    func wrongKindRefusalsWriteNothing() throws {
+        for runtime in AgentTerminalFolderPreparer.runtimeFolders {
+            let scratch = try makeScratch()
+            defer { try? fileManager.removeItem(at: scratch.root) }
+            try fileManager.createDirectory(at: scratch.agent, withIntermediateDirectories: true)
+            let blocker = scratch.agent.appendingPathComponent(runtime)
+            try Data("kept".utf8).write(to: blocker)
+            #expect(throws: AgentTerminalFolderPreparer.Failure.notAFolder(blocker.path)) {
+                try prepare(scratch)
+            }
+            let untouched = ["AGENTS.md", "CLAUDE.md"] + AgentTerminalFolderPreparer.runtimeFolders.filter { $0 != runtime }
+            for name in untouched {
+                #expect(!fileManager.fileExists(atPath: scratch.agent.appendingPathComponent(name).path),
+                        "\(name) was written before the refusal")
+            }
+            #expect(try String(contentsOf: blocker, encoding: .utf8) == "kept")
+        }
+
+        let nested = try makeScratch()
+        defer { try? fileManager.removeItem(at: nested.root) }
+        try fileManager.createDirectory(at: nested.agent.appendingPathComponent(".claude"), withIntermediateDirectories: true)
+        let skillsFile = nested.agent.appendingPathComponent(".claude/skills")
+        try Data("kept".utf8).write(to: skillsFile)
+        #expect(throws: AgentTerminalFolderPreparer.Failure.notAFolder(skillsFile.path)) {
+            try prepare(nested)
+        }
+        for name in ["AGENTS.md", "CLAUDE.md", ".opencode", ".pi"] {
+            #expect(!fileManager.fileExists(atPath: nested.agent.appendingPathComponent(name).path),
+                    "\(name) was written before the refusal")
+        }
+
+        let guide = try makeScratch()
+        defer { try? fileManager.removeItem(at: guide.root) }
+        let agentsFolder = guide.agent.appendingPathComponent("AGENTS.md", isDirectory: true)
+        try fileManager.createDirectory(at: agentsFolder, withIntermediateDirectories: true)
+        #expect(throws: (any Error).self) {
+            try prepare(guide)
+        }
+        #expect(!fileManager.fileExists(atPath: guide.agent.appendingPathComponent("CLAUDE.md").path))
+        #expect(!fileManager.fileExists(atPath: guide.agent.appendingPathComponent(".claude").path))
+    }
 }

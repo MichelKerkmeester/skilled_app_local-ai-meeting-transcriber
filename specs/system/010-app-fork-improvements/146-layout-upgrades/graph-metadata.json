@@ -39,7 +39,14 @@
     "system/010-app-fork-improvements/146-layout-upgrades/033-component-pages",
     "system/010-app-fork-improvements/146-layout-upgrades/034-designer-quick-steps",
     "system/010-app-fork-improvements/146-layout-upgrades/035-design-panel",
-    "system/010-app-fork-improvements/146-layout-upgrades/036-design-system-library"
+    "system/010-app-fork-improvements/146-layout-upgrades/036-design-system-library",
+    "system/010-app-fork-improvements/146-layout-upgrades/037-meetings-one-view",
+    "system/010-app-fork-improvements/146-layout-upgrades/038-calendar-full-height",
+    "system/010-app-fork-improvements/146-layout-upgrades/039-people-and-dictionary-panels",
+    "system/010-app-fork-improvements/146-layout-upgrades/040-insights-cards-and-terminal",
+    "system/010-app-fork-improvements/146-layout-upgrades/041-chat-start-page",
+    "system/010-app-fork-improvements/146-layout-upgrades/042-settings-without-cards",
+    "system/010-app-fork-improvements/146-layout-upgrades/043-templates-list-and-command-line"
   ],
   "manual": {
     "depends_on": [],
@@ -51,7 +58,9 @@
       "layout upgrades",
       "approved page layouts",
       "build the new layouts",
-      "layout upgrades goal"
+      "layout upgrades goal",
+      "layout upgrades operator decisions",
+      "layout upgrades decision record"
     ],
     "key_topics": [
       "layout",
@@ -62,16 +71,17 @@
       "new",
       "goal",
       "operator",
-      "wrote",
-      "start",
-      "phases",
-      "multiple"
+      "decisions",
+      "decision",
+      "record",
+      "wrote"
     ],
-    "importance_tier": "important",
+    "importance_tier": "normal",
     "status": "in_progress",
     "key_files": [
       "spec.md",
       "goal.md",
+      "decision-record.md",
       "scripts/verify.sh",
       "mockups/pages-5.js",
       "app/design-system/README.md",
@@ -80,17 +90,19 @@
     "entities": [],
     "causal_summary": "The operator wrote on 2026-12-26: \"Start creating phases or multiple phases per request design upgrade\"",
     "created_at": "2026-12-26T06:51:50Z",
-    "last_save_at": "2026-12-27T07:48:11.936Z",
+    "last_save_at": "2026-12-28T16:29:46.712Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
-      "goal.md"
+      "goal.md",
+      "decision-record.md"
     ],
-    "source_fingerprint": "sha256:ecb98cffea5f596f083b59251765f6eddd074b1342ae15aa606700f075a2e40b",
+    "source_fingerprint": "sha256:06be741c5fd3a16a296cd1e1b2e0a43ce9aad3a64b8063c15db6a17a9846d88a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "cb7866bfce8327b33d74fca3e36cfabb55f4004c7f7c124670d778da1708d8a4"
+      "spec.md": "cb7866bfce8327b33d74fca3e36cfabb55f4004c7f7c124670d778da1708d8a4",
+      "decision-record.md": "7b908bc5e38c36bdba82b8e46ff49a416f59571023d9bf2e381a36d2738eaa39"
     },
     "last_active_child_id": null,
     "last_active_at": null

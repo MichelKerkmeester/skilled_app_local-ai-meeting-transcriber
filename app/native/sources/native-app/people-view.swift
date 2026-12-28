@@ -60,8 +60,7 @@ enum PeoplePanelLayout {
     }
 
     /// The width of the search row, in points as drawn: the whole page in every panel state,
-    /// above the table and the panel alike. The table column inside it keeps its centred
-    /// width in a wide window.
+    /// above the table and the panel alike.
     static func searchTableWidth(page: CGFloat) -> CGFloat {
         page
     }
@@ -109,9 +108,11 @@ struct PeopleView: View {
     @State private var scope: PeopleScope = .everyone
     @State private var sort = PeopleSort.load()
     @FocusState private var searchFocused: Bool
+    /// The cell an Edit press opened, whose cursor goes to the end once it is there.
+    @State private var endCursorCell: PeopleCell?
+    /// Names the window the page stands in.
+    @State private var windowModel = TranscriberMenuAnchorModel()
     @FocusState private var cellFocus: PeopleCell?
-    /// The name or email being edited, from its first key until the store has it or Escape.
-    @State private var flow = PeopleEditFlow()
     /// True while the table is too narrow for its Email column, so an address edit has to be
     /// opened before its field, which only then exists, can take the keyboard.
     @State private var hidesEmailColumn = false
@@ -141,6 +142,9 @@ struct PeopleView: View {
     @State private var confirmForgetAll = false
     @State private var detailsFocusField: PersonDetailsField?
     @State private var detailsFocusToken = 0
+    /// The Details row to hand the keyboard back to, and whether a closed row holds it now.
+    @State private var detailsReturnField: PersonDetailsField?
+    @State private var detailsRowFocused = false
     /// The merge previews of the pair being confirmed, keyed by the person each merge keeps.
     @State private var mergePreviews: [String: PersonDetailsMergePreview] = [:]
     @State private var mergePreviewPairID: String?
@@ -154,6 +158,13 @@ struct PeopleView: View {
     }
 
     private var drafts: PeopleDrafts { appState.peopleDrafts }
+
+    /// The name or email being edited, from its first key until the store has it or Escape.
+    /// It lives with the drafts so a refusal that lands after the page went away comes back.
+    private var flow: PeopleEditFlow {
+        get { drafts.inlineFlow }
+        nonmutating set { drafts.inlineFlow = newValue }
+    }
 
     /// The Details form of the panel person while it is open, and the words it opened from.
     private var detailsDraft: PersonDetailsDraft? {
@@ -308,21 +319,16 @@ struct PeopleView: View {
             let width = PeoplePanelLayout.paneWidth(page: measuredWidth, factor: factor, chosenWidth: chosen)
             let covers = person != nil
                 && PersonPanelState.coversPage(pageWidth: measuredWidth, panelWidth: width, scale: rem(1))
-            // The search row spans the whole page over the table and the panel. Its field
-            // starts at the centred table column in a wide window, where the table and its
-            // headings keep their centred width inside the row.
-            let tableWidth = PeoplePanelLayout.searchTableWidth(page: measuredWidth)
-            let searchInset = max(tableWidth - TranscriberTheme.pageWideMaxWidth, 0) / 2
-                + TranscriberTheme.spacing12 + rem(TranscriberInlineTableMetrics.horizontalInset)
+            // The search row spans the whole page over the table and the panel, from the
+            // table's left text edge to the same inset at the right, where the page bar ends.
+            let searchWidth = PeoplePanelLayout.searchTableWidth(page: measuredWidth)
+            let searchInset = TranscriberTheme.spacing12 + rem(TranscriberInlineTableMetrics.horizontalInset)
             TranscriberListScreen(search: {
                 // Nothing is filtered or sorted before a first person exists, and the page is
                 // already named by its bar.
                 if !isEmptyCollection {
-                    HStack(spacing: 0) {
-                        searchRow(inset: searchInset)
-                            .frame(width: tableWidth, alignment: .leading)
-                        Spacer(minLength: 0)
-                    }
+                    searchRow(inset: searchInset)
+                        .frame(width: searchWidth, alignment: .leading)
                 }
             }, content: {
                 HStack(spacing: 0) {
@@ -337,6 +343,7 @@ struct PeopleView: View {
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
+        .transcriberMenuAnchor(windowModel)
         // A long list puts the end of the page out of sight, so an error stays pinned in view.
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let message = pinnedErrorMessage {
@@ -386,6 +393,9 @@ struct PeopleView: View {
             detailsDraft: detailsDraft,
             detailsFocusField: detailsFocusField,
             detailsFocusToken: detailsFocusToken,
+            detailsReturnField: detailsReturnField,
+            onSubmitDetailsRow: { submitDetailsRow() },
+            onDetailsRowFocus: { detailsRowFocused = $0 },
             detailsPendingRemovalID: drafts.detailsPendingRemovalID,
             detailsPictureHoveredCustomIndex: drafts.detailsPictureHoveredCustomIndex,
             detailsPictureRemovedCustom: drafts.detailsPictureRemovedCustom,
@@ -400,7 +410,7 @@ struct PeopleView: View {
             onAddDetailsField: { beginDetailsAddField(in: $0) },
             onDetailsDraftChange: { detailsDraft = $0 },
             onSaveDetails: { saveDetails() },
-            onCancelDetails: { cancelDetails() },
+            onCancelDetails: { cancelDetailsRow() },
             onNoteChange: { note in if let note { drafts.note = note } else { drafts.dropNote() } },
             onSaveNote: { saveNote() },
             onClose: { closePanel() },
@@ -505,10 +515,16 @@ struct PeopleView: View {
 
     /// Words kept from an earlier visit bring their person back into the panel.
     private func restoreDrafts() {
-        guard let id = drafts.changedPersonID else { return }
-        panel.open(id)
-        panel.tab = drafts.isDetailsChanged ? .details : .card
-        list.selection = PeopleListLogic.personItemID(id)
+        if let id = drafts.changedPersonID {
+            panel.open(id)
+            panel.tab = drafts.isDetailsChanged ? .details : .card
+            list.selection = PeopleListLogic.personItemID(id)
+        } else if let open = drafts.inlineFlow.edit {
+            list.selection = PeopleListLogic.personItemID(open.cell.row)
+            if drafts.inlineFlow.refusal != nil, initialEdit == nil {
+                DispatchQueue.main.async { cellFocus = open.cell }
+            }
+        }
     }
 
     /// An open panel goes with the selection, and closes on a voice nobody named. The id comes
@@ -602,6 +618,18 @@ struct PeopleView: View {
                     commitCell()
                     return true
                 }
+                // Return in a Details input belongs to that input, and Return or Space on a
+                // Details row opens it, not the person chosen in the table.
+                if panel.tab == .details, !list.panel.isOpen, !TranscriberMenuPanelHost.shared.isOpen {
+                    if case .activate = command {
+                        if detailsRowFocused || (isDetailsEditing && focus == .singleLineField && !searchFocused) {
+                            return false
+                        }
+                    }
+                    if case .shortcut(let shortcut) = command, detailsRowFocused, shortcut.key == .character(" ") {
+                        return false
+                    }
+                }
                 if !list.panel.isOpen && !chrome.chatPanelOpen && !TranscriberContextMenuCoordinator.isAnyOpen {
                     // The question takes Escape and Return as Keep editing.
                     if drafts.pending != nil, cellFocus == nil {
@@ -617,7 +645,7 @@ struct PeopleView: View {
                     if case .escape = command, isDetailsEditing {
                         guard !TranscriberMenuPanelHost.shared.isOpen,
                               !TranscriberDatePanelHost.shared.isOpen else { return false }
-                        cancelDetails()
+                        cancelDetailsRow()
                         return true
                     }
                     // Escape closes the month picker of the Timeline before it closes the panel.
@@ -687,7 +715,13 @@ struct PeopleView: View {
                 } else if let refusal = flow.refusal { cellFocus = refusal.edit.cell }
             }
             .onChange(of: chrome.actionsRequest) { _, _ in list.togglePanel(chrome: chrome) }
-            .onChange(of: cellFocus) { previous, current in focusMoved(from: previous, to: current) }
+            .onChange(of: cellFocus) { previous, current in
+                focusMoved(from: previous, to: current)
+                if let current, current == endCursorCell {
+                    endCursorCell = nil
+                    transcriberMoveCursorToEnd(in: windowModel.window)
+                }
+            }
     }
 
     private func focusBehaviors(_ view: some View) -> some View {
@@ -714,7 +748,11 @@ struct PeopleView: View {
             }
             .onDisappear {
                 // A reference picture's edit is a drawing and never reaches the store.
-                if initialEdit == nil { submitEdit() }
+                if initialEdit == nil {
+                    submitEdit()
+                } else {
+                    drafts.inlineFlow = PeopleEditFlow()
+                }
                 drafts.dropUnchanged()
                 chrome.chatPanelOpen = false
                 list.panel.close()
@@ -818,7 +856,6 @@ struct PeopleView: View {
             .lineLimit(2)
             .padding(.horizontal, TranscriberTheme.spacing20)
             .frame(maxWidth: .infinity, minHeight: rem(TranscriberRowHeight.sidebar.height), alignment: .leading)
-            .transcriberPageColumn()
             .padding(.bottom, TranscriberTheme.spacing20)
     }
 
@@ -845,8 +882,7 @@ struct PeopleView: View {
             }
             // The columns stand between the page insets, inside the outer padding and the row
             // chrome inset, so the headings, the rows and their lines share both edges.
-            let tableWidth = max(min(proxy.size.width, TranscriberTheme.pageWideMaxWidth)
-                                 - 2 * TranscriberTheme.spacing20, 0)
+            let tableWidth = max(proxy.size.width - 2 * TranscriberTheme.spacing20, 0)
             let layout = tableWidthMemory.layout(
                 for: rows,
                 tableWidth: tableWidth,
@@ -869,11 +905,10 @@ struct PeopleView: View {
                 }
                 .padding(.horizontal, TranscriberTheme.spacing12)
                 .padding(.top, TranscriberTheme.spacing4)
-                .transcriberPinnedPageColumn(maxWidth: TranscriberPageGrid.wideColumn, gutter: 0)
-                // The words under the list start where the columns do, also on a centred page.
+                .transcriberPinnedPageColumn(maxWidth: .infinity, gutter: 0)
+                // The words under the list start where the columns do.
                 tableRows(state, layout: layout, showsGroupHint: showsGroupHint,
-                          cueInset: max(proxy.size.width - TranscriberTheme.pageWideMaxWidth, 0) / 2
-                              + TranscriberTheme.spacing20)
+                          cueInset: TranscriberTheme.spacing20)
                 if PeopleTable.showsBarFootnote(layout) {
                     footnote
                 }
@@ -915,7 +950,6 @@ struct PeopleView: View {
                 }
                 .padding(.horizontal, TranscriberTheme.spacing12)
                 .padding(.bottom, TranscriberTheme.spacing12)
-                .transcriberPageColumn()
             }
             .contentMargins(.horizontal, 0, for: .scrollContent)
             .onChange(of: list.scrollTarget) { _, target in
@@ -1063,6 +1097,7 @@ struct PeopleView: View {
         list.selection = PeopleListLogic.personItemID(person.personID)
         list.scrollTarget = list.selection
         guard openCell(cell, of: person) else { return }
+        endCursorCell = cell
         DispatchQueue.main.async { cellFocus = cell }
     }
 
@@ -1251,6 +1286,7 @@ struct PeopleView: View {
     /// field the whole form opens. With one, that row alone opens in place.
     func beginDetailsEdit(_ field: PersonDetailsField?) {
         guard ensureDetailsDraft() else { return }
+        detailsReturnField = nil
         if let field {
             if case .customIndex(let index) = field {
                 let resolved = detailsDraft?.customFields.indices.contains(index) == true
@@ -1271,6 +1307,7 @@ struct PeopleView: View {
     /// Add field: one empty own field added in its group. From the reading tab it opens in
     /// place in that group. In the whole form it stands among its rows at once.
     func beginDetailsAddField(in group: PersonDetailsGroup) {
+        detailsReturnField = nil
         let wasFull = isDetailsEditing && drafts.detailsMode == .full
         guard ensureDetailsDraft() else { return }
         guard var draft = detailsDraft else { return }
@@ -1294,10 +1331,35 @@ struct PeopleView: View {
         detailsFocusToken += 1
     }
 
+    /// Return in a row opened in place: a changed form is saved, an untouched one closes.
+    private func submitDetailsRow() {
+        guard !detailsSaving, let draft = detailsDraft, let initial = detailsInitialDraft else { return }
+        if draft.hasSameWords(as: initial) {
+            cancelDetailsRow()
+        } else {
+            saveDetails()
+        }
+    }
+
+    /// Escape and the Cancel of a form: the row that was open takes the keyboard back.
+    private func cancelDetailsRow() {
+        if case .inline(let field) = drafts.detailsMode {
+            if case .custom(let id) = field {
+                detailsReturnField = detailsInitialDraft.flatMap { _ in
+                    detailsDraft?.customFields.firstIndex { $0.id == id }.map(PersonDetailsField.customIndex)
+                }
+            } else {
+                detailsReturnField = field
+            }
+        }
+        cancelDetails()
+    }
+
     /// Save and Command-Return: every typed field in one write, or the reasons under the
     /// fields that refuse it and the form stays open.
     func saveDetails() {
-        guard isDetailsEditing, let draft = detailsDraft, let personID = detailsDraftPersonID else { return }
+        guard isDetailsEditing, !detailsSaving,
+              let draft = detailsDraft, let personID = detailsDraftPersonID else { return }
         switch draft.outcome(today: fixedNow ?? Date()) {
         case .refused(let failures):
             detailsDraft?.errors = failures
@@ -1307,6 +1369,7 @@ struct PeopleView: View {
         case .saved(let details):
             detailsSaving = true
             let token = detailsDraftGeneration.current ?? detailsDraftGeneration.begin()
+            let savedDraft = draft
             let savedPersonID = personID
             let savedPersonName = panelPerson?.personID == personID ? panelPerson?.displayName : nil
             Task {
@@ -1331,7 +1394,7 @@ struct PeopleView: View {
                             }
                             AccessibilityNotification.Announcement(failure).post()
                         } else {
-                            cancelDetails()
+                            drafts.detailsDidSave(savedDraft)
                             list.showToast(PeopleCopy.List.detailsSaved)
                         }
                     })

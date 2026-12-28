@@ -304,7 +304,7 @@ private final class PerformanceBudget {
         try chats.updateSession(id: longSession.id, title: "Invented long chat", scope: nil)
 
         let size = NSSize(width: 2160, height: 1269)
-        host = NSHostingView(rootView: AnyView(DashboardRootView(appState: state, controller: controller)))
+        host = NSHostingView(rootView: AnyView(DashboardRootView(appState: state, controller: controller, sidebarPresentation: makeSidebarPresentation())))
         host.frame = NSRect(origin: .zero, size: size)
         // Far outside every screen and never ordered in.
         window = NSWindow(
@@ -854,7 +854,7 @@ private final class PerformanceBudget {
         }) { index in
             pullProbe.previewExampleWidth = 296 + CGFloat(index) * 8
         }
-        host.rootView = AnyView(DashboardRootView(appState: state, controller: controller))
+        host.rootView = AnyView(DashboardRootView(appState: state, controller: controller, sidebarPresentation: makeSidebarPresentation()))
         draw()
         try await settle(1_000)
 
@@ -939,7 +939,7 @@ private struct TemplatesPanelPullProbe: View {
             exampleOverride: nil,
             state: TemplateBlocksWorkspaceState(),
             previewExampleWidth: probe.previewExampleWidth,
-            onRemoveBlock: { _, _ in })
+            onRemoveBlock: { _, _, _ in })
             .frame(width: rem(1120), height: rem(800))
     }
 }

@@ -272,7 +272,7 @@ struct TemplateBlockEditorTests {
                                      hasLayout: true, isReadOnly: false,
                                      state: state,
                                      cardFrames: .constant([:]), editorFrame: .constant(.zero),
-                                     onRemoveBlock: { _, _ in }, onInsertAfterChosen: { _ in },
+                                     onRemoveBlock: { _, _, _ in }, onInsertAfterChosen: { _ in },
                                      onDragChanged: { _, _ in }, onDragEnded: { _, _ in })
                 .frame(width: 460, height: 560),
             width: 460, height: 560)
@@ -895,6 +895,20 @@ struct TemplateBlockEditorTests {
                 "the tasks stand one line apart at a pitch of \(taskPitch)")
     }
 
+    @Test("the example panel compares the chosen meeting's loaded notes")
+    func examplePanelEqualityIncludesChosenMeeting() {
+        let chosen = TemplateBlockExampleMeeting(
+            id: -1, title: "Chosen title", dateLabel: "08.12.2026 at 10:30", lengthLabel: "35 min",
+            notes: "## Needs\n- Training before Christmas\n")
+        let base = TemplateBlockExamplePanel(
+            source: "## Needs\n- Use the client words.\n", choice: .saved(meetingID: -1),
+            savedMeetings: [], overrideMeeting: nil, chosenMeeting: nil, onChoice: { _ in })
+        let loaded = TemplateBlockExamplePanel(
+            source: "## Needs\n- Use the client words.\n", choice: .saved(meetingID: -1),
+            savedMeetings: [], overrideMeeting: nil, chosenMeeting: chosen, onChoice: { _ in })
+        #expect(base != loaded)
+    }
+
     @Test("the example shows the chosen meeting notes, and a meeting that went away falls back")
     @MainActor
     func exampleChosenMeeting() async throws {
@@ -1029,7 +1043,7 @@ private struct TemplateBlockCardsColumnProbe: View {
             hasLayout: true, isReadOnly: false,
             state: holder.workspaceState,
             cardFrames: .constant([:]), editorFrame: .constant(.zero),
-            onRemoveBlock: { _, _ in }, onInsertAfterChosen: { _ in },
+            onRemoveBlock: { _, _, _ in }, onInsertAfterChosen: { _ in },
             onDragChanged: { _, _ in }, onDragEnded: { _, _ in })
         .frame(width: holder.width, height: 1000, alignment: .topLeading)
     }

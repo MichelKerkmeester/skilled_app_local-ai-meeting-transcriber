@@ -52,10 +52,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] The words appear while or after the person speaks, and "That works" is enabled only when it was loud enough and matches, and the `VoiceTest` suite reports 0 issues
-- [ ] The microphone stops on close, on a starting meeting and after 20 seconds, and no file stays behind, in `VoiceTest` with 0 issues
-- [ ] Every language a model can be set to has its own sentence, in `VoiceTest` with 0 issues
-- [ ] Skip is there in every state, and a lost device or failed session offers Again, in `VoiceTest` with 0 issues
+- [x] The words appear while or after the person speaks, and "That works" is enabled only when it was loud enough and matches, and the `VoiceTest` suite reports 0 issues Proof: VoiceTestTests passed in joined-36 (tests-114.log rc=0), app/native/tests/transcriber-tests/voice-test-tests.swift:12.
+- [x] The microphone stops on close, on a starting meeting and after 20 seconds, and no file stays behind, in `VoiceTest` with 0 issues Proof: VoiceTestTests passed in joined-36 (tests-114.log rc=0), app/native/tests/transcriber-tests/voice-test-tests.swift:12.
+- [x] Every language a model can be set to has its own sentence, in `VoiceTest` with 0 issues Proof: VoiceTestTests passed in joined-36 (tests-114.log rc=0), app/native/tests/transcriber-tests/voice-test-tests.swift:12.
+- [x] Skip is there in every state, and a lost device or failed session offers Again, in `VoiceTest` with 0 issues Proof: VoiceTestTests passed in joined-36 (tests-114.log rc=0), app/native/tests/transcriber-tests/voice-test-tests.swift:12.
 - [ ] `DesignSystemManifestTests`, `DesignSystemCatalogTests` and `PerformanceBudgetTests` report 0 issues, and `sk-code--skilled-transcriber/` names each new shared part or the phase record says why none changed
 - [ ] `python3 scripts/drawing-check.py check 028` from the packet folder prints `RESULT: PASSED`, with a reviewer who did not build the page and the operator's answer
 - [ ] `bash scripts/verify.sh 028` from the packet folder prints `RESULT: PASSED`

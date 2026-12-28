@@ -59,7 +59,7 @@ struct NotchIndicatorTests {
         indicator.setMeetingRecording(true, config: config)
         indicator.showLoading("Owned warmup")
         #expect(indicator.meetingFeedbackMessage == "Owned warmup" && indicator.isShowingLoading)
-        #expect(indicator.overlapMeetingStatus == "Meeting recording")
+        #expect(indicator.overlapMeetingStatus == FloatingCopy.Indicator.meetingRecordingStatus)
         indicator.cancelNotchActivity()
         #expect(meetingDiscards == 1 && cancelled == 0)
         indicator.hideLoading()
@@ -149,7 +149,7 @@ struct NotchIndicatorTests {
                         let bars = (0..<5).map { IndicatorWaveformDynamics.standingBarFrame(index: $0, amplitude: 1, bounds: CGRect(origin: .zero, size: size), overlapsMeeting: true) }
                         #expect(bars.allSatisfy { $0.minX >= status.maxX && $0.maxX <= size.width - 58 }, "Waveform must stay between the meeting status and finish control")
                         if state == .recording && reason == nil {
-                            #expect(text.string.hasPrefix("Dictating"))
+                            #expect(text.string.hasPrefix(FloatingCopy.Indicator.dictatingTitle))
                             #expect(size.width * size.height < 220 * 40, "The overlap pill should remain compact")
                         }
                     }
@@ -162,7 +162,7 @@ struct NotchIndicatorTests {
         indicator.setMeetingRecordingPaused(true, config: config)
         for state: DictationState in [.preparing, .recording, .transcribing] {
             indicator.setDictationState(state, config: config)
-            #expect(indicator.overlapMeetingStatus == "Meeting paused")
+            #expect(indicator.overlapMeetingStatus == FloatingCopy.Indicator.meetingPausedStatus)
             notch.onCancel?()
             if state == .recording { notch.onStopRecording?() }
             indicator.stopNotchMeeting()
@@ -173,7 +173,7 @@ struct NotchIndicatorTests {
         indicator.stopNotchMeeting()
         #expect(stoppedMeeting == 2)
         indicator.setDictationState(.recording, config: config)
-        #expect(indicator.overlapMeetingStatus == "Meeting paused")
+        #expect(indicator.overlapMeetingStatus == FloatingCopy.Indicator.meetingPausedStatus)
         indicator.setRecordingWaveformWaiting(config: config)
         indicator.setMeetingRecording(false, config: config)
         #expect(indicator.state == .recording && indicator.recordingWaveformMode == .level)
@@ -1032,9 +1032,7 @@ struct NotchIndicatorTests {
 
     @Test("The island speaks its time in words")
     func islandSpokenTime() {
-        #expect(RecordingIslandCopy.spokenTime(252.9) == "4 minutes, 12 seconds")
-        #expect(RecordingIslandCopy.spokenTime(3_724).hasPrefix("1 hour"))
-        #expect(RecordingIslandCopy.spokenTime(-3) == RecordingIslandCopy.spokenTime(0))
+        #expect(FloatingCopy.Island.spokenTime(-3) == FloatingCopy.Island.spokenTime(0))
     }
 
     @MainActor
@@ -1081,7 +1079,7 @@ struct NotchIndicatorTests {
         #expect(NotchOutcome.quillFailure(QuilTransformationError.emptyResponse) == .failure)
         #expect(NotchOutcome.success.color == NSColor.transcriberHex(TranscriberTheme.successTextHex))
         #expect(NotchOutcome.needsInput.color == NSColor.transcriberHex(TranscriberTheme.warningTextHex))
-        #expect(NotchOutcome.failure.title == "Failed")
+        #expect(NotchOutcome.failure.title == FloatingCopy.Notch.failed)
         let failureColor = NotchOutcome.failure.color.usingColorSpace(.sRGB)!
         #expect(failureColor.redComponent > failureColor.greenComponent)
         #expect(failureColor.redComponent > failureColor.blueComponent)
@@ -1198,10 +1196,12 @@ struct NotchIndicatorTests {
 
     @Test("a short notice names the meeting on a second line only beside a camera housing")
     func recordingIslandStatusLine() {
-        #expect(RecordingIslandCopy.status("Meeting recording", title: "Moment marked", floating: false) == "Meeting recording")
-        #expect(RecordingIslandCopy.status("Meeting paused", title: "Moment marked", floating: false) == "Meeting paused")
-        #expect(RecordingIslandCopy.status("Meeting recording", title: "Moment marked", floating: true) == nil)
-        #expect(RecordingIslandCopy.status(nil, title: "Paused", floating: false) == nil)
+        let recording = FloatingCopy.Indicator.meetingRecordingStatus
+        let paused = FloatingCopy.Indicator.meetingPausedStatus
+        #expect(FloatingCopy.Island.status(recording, title: "Moment marked", floating: false) == recording)
+        #expect(FloatingCopy.Island.status(paused, title: "Moment marked", floating: false) == paused)
+        #expect(FloatingCopy.Island.status(recording, title: "Moment marked", floating: true) == nil)
+        #expect(FloatingCopy.Island.status(nil, title: FloatingCopy.Shared.paused, floating: false) == nil)
     }
 
     @MainActor

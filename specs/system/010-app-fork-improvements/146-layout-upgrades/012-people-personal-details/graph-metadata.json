@@ -43,25 +43,25 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "app/native/sources/native-app/design-system/tokens/size-ladder.swift",
+      "app/native/sources/native-app/person-details-view.swift",
+      "app/native/sources/native-app/design-system/tokens/fluid.swift",
+      "specs/system/010-app-fork-improvements/146-layout-upgrades/011-people-table-and-panel/spec.md",
+      "app/native/sources/native-app/people-list-layout.swift",
+      "app/native/sources/native-app/design-system/organisms/action-panel.swift",
+      "app/native/sources/native-app/design-system/organisms/action-bar.swift",
       "app/native/sources/transcriber-core/person-details-store.swift",
       "app/native/sources/transcriber-core/dictation-store.swift",
       "app/native/sources/transcriber-core/speaker-identity-store.swift",
-      "app/native/sources/native-app/person-details-view.swift",
       "app/native/sources/native-app/person-card-view.swift",
       "app/native/sources/native-app/people-table.swift",
       "app/native/sources/native-app/people-view-model.swift",
-      "app/native/sources/native-app/people-list-layout.swift",
-      "app/native/sources/native-app/people-view.swift",
-      "app/database-schema.md",
-      "app/feature-catalog/meetings-library/people-page.md",
-      "app/native/tests/transcriber-tests/performance-budget-tests.swift",
-      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
-      "sk-code--skilled-transcriber/SKILL.md"
+      "app/native/sources/native-app/people-view.swift"
     ],
     "entities": [],
     "causal_summary": "A person in the app is a name, email addresses, source identifiers and voice samples",
     "created_at": "2026-12-26T06:52:01Z",
-    "last_save_at": "2026-12-26T17:17:13.063Z",
+    "last_save_at": "2026-12-28T05:57:59.896Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -72,13 +72,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3f478d7d2694b533ebed14479a9d39efd058c976b0f22a65006033890f21d44c",
+    "source_fingerprint": "sha256:6df6c534f8d4f5012a2735311f32c593c7b1622a176b004d70e4535b8cd30743",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "580d9dc419200083234c167af922dde9177403179e85a71819dd5d1c3ea7c5c0",
+      "spec.md": "7c58a7997f901606e1ec031b737221e792044ae03ddd69b3d9ceab595bd2e5ce",
       "plan.md": "ad0588ce5ac96c5e600230f40163f220ee017d890d6c39b9fca2c94417924c6a",
-      "tasks.md": "35a7f7974d9d80100ccf233ec324816368bc9f386077eb45484fb5f582492d78",
-      "implementation-summary.md": "5d777f2717fd5e9b58dde6a3f4cb2a8234fcf6d73d4736e1c2046c86808e0f0f"
+      "tasks.md": "1136473c5361e7e31624512481e0ec7d41afb100f02606d238018740c4e8454c",
+      "implementation-summary.md": "ff7ae20883d3de21c1c3cf13701cd0d37df76feec9f05b13b5117ca81a950cc3"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/018-insights-story-and-ranking"
-    last_updated_at: "2026-12-26T12:00:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Wrote the phase from the approved drawing and the code"
-    next_safe_action: "Start the setup tasks"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Drawing review and operator answer stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-018-insights-story-and-ranking"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 018-insights-story-and-ranking |
-| **Completed** | Built. In Progress until the drawing review and the operator answer stand |
+| **Completed** | Built. Open: the drawing review and the operator answer (AC-019, T014) |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -97,6 +97,10 @@ An earlier worker left the first build uncommitted and this session repaired and
 <!-- /ANCHOR:verification -->
 
 ---
+
+Paperwork pass, 2026-12-28: the five Insights suites passed in joined-36. `drawing-check.py check 018` printed no check yet, RESULT: FAILED. The Cards panel of 040-insights-cards-and-terminal now lists the cards of this page.
+
+Strict validation, paperwork pass 2026-12-28: `validate.sh --strict --quiet` prints RESULT: PASSED after repair-derived.
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations

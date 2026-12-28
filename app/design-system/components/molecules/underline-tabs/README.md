@@ -134,7 +134,7 @@ The underlined tab row of a page header or pane.
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
 | `TranscriberUnderlineTabViewMetrics.labelBottomInset` | `TranscriberTheme.spacing9` | The bottom inset of an underline tab label. |
-| `accent` | `#E6E6E6` | Fills for primary actions and selection. |
+| `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 | `TranscriberUnderlineTabMetrics.underline` | `2` | The thickness of the underline tab indicator. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `spacing9` | `9 px` | A gap or inset of 9 points on the shared spacing scale. |

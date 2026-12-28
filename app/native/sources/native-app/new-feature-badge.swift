@@ -8,11 +8,11 @@ import SwiftUI
 
 /// Visible feature introductions, not a list of every change in the release.
 enum NewFeature: String, CaseIterable {
-    case chat, granolaImport, cotypist, liveDictation, appFormatting
+    case insights, granolaImport, cotypist, liveDictation, appFormatting
 
     static func sidebar(_ tab: DashboardTab) -> Self? {
         switch tab {
-        case .meetingChat: .chat
+        case .insights: .insights
         default: nil
         }
     }

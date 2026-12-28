@@ -60,7 +60,7 @@
     "entities": [],
     "causal_summary": "Saved meeting audio stays until the meeting is deleted, so it only grows",
     "created_at": "2026-12-26T07:19:40Z",
-    "last_save_at": "2026-12-26T20:28:13.128Z",
+    "last_save_at": "2026-12-28T05:58:52.028Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:bc278c88661567a11f09c1b807baa43419c7348fa7f97ead9060ebc84ae2f616",
+    "source_fingerprint": "sha256:5c5324a318fe8c41a00d6e4e57884f0b845f527e6786b4b6172bf5ad5e37855c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "50c7363f10b514d95be69a449c4956229557bfbb1c0a771af948eebe5ba9957a",
+      "spec.md": "a5deef2835cafcebd337cb3923e863e4dbb53a33ac1e1cb2ecbf2cea41477ba3",
       "plan.md": "7682e598ac3c1e5c94167859322227cd374e807c160b005ae5b8528468b2fad8",
-      "tasks.md": "06bde1f9ef5a726e6ca2566706b2839c7e04ae9275b57ee21a391a496070ba0f",
-      "implementation-summary.md": "881f84eaeffdb6cf05feeb65bba045f650a2e6cf84d8dd817996a354e9e4844d"
+      "tasks.md": "5149926d2738b9072a8687c2e08df096d8e23f385dd6371f6ea1573bddb84706",
+      "implementation-summary.md": "edc39c5f74e96eae781eee7865bfafd9fa4254ed941a84db34c78762d15267e0"
     },
     "last_active_child_id": null,
     "last_active_at": null

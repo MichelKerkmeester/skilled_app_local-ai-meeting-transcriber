@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/041-chat-start-page"
-    last_updated_at: "2026-12-27T18:30:00Z"
+    last_updated_at: "2026-12-28T07:00:00Z"
     last_updated_by: "layout-chat-builder"
-    recent_action: "Built the start page and drew every state"
-    next_safe_action: "Operator tries the start page in the next installed version"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Operator try stays open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "layout-chat-build"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 041-chat-start-page |
-| **Completed** | Built in the worktree, awaiting the operator try in the running app |
+| **Completed** | Built and joined. The operator try stays open |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -108,6 +108,14 @@ Checkers: `check.sh . 6` in the lane folder prints no FAIL and violations=0 in a
 Budgets: no list, search or page load path changed its data work. The chooser filters the choices it already holds once per keystroke or tab, as the sheet list did. No budget run belongs to this lane under code first, so no before and after numbers stand here.
 
 Not verified by a reviewer: the drawing pairs have no second judge yet, and the operator answer on the live pairs is still open. Pulling, hovering, scrolling the chooser list and choosing with the keyboard were not tried by the builder in the running app. The operator try in the next installed version covers them, together with the folded composer focus repair of the speed lane.
+
+Paperwork pass on 2026-12-28 against the current tree and the joined runs joined-36 (10,046 tests at 24a7e1c93) and joined-34 (at d994873de).
+
+- ChatPageLayoutTests passed in joined-36 (tests-62.log rc=0), app/native/tests/transcriber-tests/chat-page-layout-tests.swift:15.
+- Budget boxes stay open. PerformanceBudgetTests stands in neither joined run.
+- Boxes that need a person stay open. They name the operator try, the drawing review, a keyboard try, a VoiceOver pass or a real device, as the row says.
+- Strict validation ran in this pass with the strict validate script. Its result stands in the phase commit.
+
 <!-- /ANCHOR:verification -->
 
 ---

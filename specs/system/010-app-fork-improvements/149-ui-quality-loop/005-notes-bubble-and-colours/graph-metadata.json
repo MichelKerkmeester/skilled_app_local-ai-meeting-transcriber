@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/149-ui-quality-loop/005-notes-bubble-and-colours",
+  "spec_folder": "system/010-app-fork-improvements/149-ui-quality-loop/005-notes-bubble-and-colours",
+  "parent_id": "system/010-app-fork-improvements/149-ui-quality-loop",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "notes bubble and colours",
+      "notes text colours",
+      "notes-bubble-and-colours plan",
+      "notes-bubble-and-colours tasks",
+      "notes-bubble-and-colours acceptance criteria",
+      "notes-bubble-and-colours closure gate",
+      "notes bubble operator decisions",
+      "notes bubble decision record",
+      "notes-bubble-and-colours implementation summary"
+    ],
+    "key_topics": [
+      "notes",
+      "bubble",
+      "colours",
+      "text",
+      "notes-bubble-and-colours",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "closure",
+      "gate",
+      "operator"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "app/changelog/v0.1.1.0.md",
+      "app/native/sources/native-app/design-system/organisms/notes-toolbar.swift",
+      "app/native/sources/native-app/notes-block-editor.swift",
+      "app/native/sources/native-app/design-system/organisms/action-panel.swift",
+      "app/native/sources/native-app/notes-block-page.swift",
+      "app/native/sources/native-app/meeting-detail-view.swift"
+    ],
+    "entities": [],
+    "causal_summary": "The bubble has a second row that doubles its width, its items show no hand and no tooltip, and four actions sit in it",
+    "created_at": "2026-12-28T12:24:49Z",
+    "last_save_at": "2026-12-28T16:29:46.221Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:9971a6e6df0622501cbbf95afedf5b9862a47e4963ad36eb0e6cb096976152c9",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "57330152b9eaf8abc1da793e783fb436e742c8be0ea90bd58b09d9f9d6ceaef6",
+      "plan.md": "3a9f22d9b8c64c9edf7e77ba93303c1b09e9f548dc307342dc004277ab4857c3",
+      "tasks.md": "5aa9d8333a77d441a6d7653a341a65abf611f5f1227c16f91f05c90c7a29abb4",
+      "decision-record.md": "9915f823e3d7fe90f7a133623d1d174332dc4903c28eebe1f808050fddbd9d59",
+      "implementation-summary.md": "e5448b0cd3acb93c6d19a8116604f53262c38bb8bcf69c3ca4cb2adc9eb16c90"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

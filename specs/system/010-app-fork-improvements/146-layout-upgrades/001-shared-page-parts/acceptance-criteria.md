@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/001-shared-page-parts"
-    last_updated_at: "2026-12-26T08:30:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "scaffold"
-    recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Meet, waive or supersede the open criteria"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Operator try and drawing comparison stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-001-shared-page-parts"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 85
     open_questions: []
     answered_questions: []
 ---
@@ -72,5 +72,5 @@ _memory:
 
 **Closeable:** No
 
-AC-010 is open: the operator tries keyboard order and VoiceOver on the first page that uses the parts. AC-013 is open: the parts are compared with the drawings on that page.
+AC-010 is open: the operator tries keyboard order and VoiceOver on the first page that uses the parts. AC-013 is open: the parts are compared with the drawings on that page. Paperwork pass, 2026-12-28: the design system suites passed in joined-36 and joined-34. drawing-check.py check 001 still fails (the app changed after the run commit, the reviewer was asked something else, CRITERION AC-005 and AC-010 unmet) and the operator has not answered.
 <!-- /ANCHOR:closure -->

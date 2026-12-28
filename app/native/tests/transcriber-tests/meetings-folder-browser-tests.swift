@@ -637,6 +637,65 @@ struct FolderBrowserTests {
                                                summaries: summaries, meetings: FolderFixture.rows, sort: .default)
         #expect(empty.isEmpty)
     }
+
+    @Test("the drag words stay whole across widths and zoom steps, after the name once the columns fold")
+    @MainActor
+    func dragWordsStayWholeAcrossWidths() throws {
+        let words = "Drop here to move"
+        let wordsWidth = TranscriberTableMeasurement.textWidth(words, size: 11, weight: .semibold)
+        let inset = rem(TranscriberInlineTableMetrics.horizontalInset)
+        let cellInset = rem(TranscriberInlineTableMetrics.cellInset)
+        let plate = rem(TranscriberPageGrid.listPlateInset)
+        let gap = rem(TranscriberInlineTableMetrics.columnGap)
+        let insets = 2 * (plate + inset)
+        let nameLeast = rem(FoldersPageMetrics.nameLeast)
+        let widths = FoldersPageColumns.widths()
+        // At 100, 150 and 200 percent a window from 520 to 1920 points lays out as an unzoomed
+        // page from 260 to 1920 points, because every rem and font scales with the zoom.
+        for page in stride(from: CGFloat(520) / 2, through: 1920, by: 20) {
+            let plan = FoldersPagePlan.plan(page: page, preview: 0, widths: widths,
+                                            nameLeast: nameLeast, gap: gap, insets: insets)
+            let table = page - 2 * plate
+            let hasTrailing = plan.columns.contains(.dateTime) || plan.columns.contains(.length)
+            if hasTrailing {
+                #expect(wordsWidth <= table - inset - cellInset, "page \(page): words cut in the trailing cells")
+            } else {
+                let gaps = CGFloat(plan.columns.count - 1) * gap
+                let others = plan.columns.reduce(0) { $0 + (widths[$1] ?? 0) }
+                let nameWidth = max(table - others - gaps - 2 * inset, 0)
+                let needed = TranscriberTableDisclosure.width + rem(TranscriberStep.glyph16)
+                    + 2 * TranscriberTheme.spacing6 + wordsWidth + cellInset
+                #expect(nameWidth >= needed, "page \(page): words after the name need \(needed), have \(nameWidth)")
+            }
+        }
+        for page in [CGFloat(260), 520, 747, 1120, 1920] {
+            let plan = FoldersPagePlan.plan(page: page, preview: 0, widths: widths,
+                                            nameLeast: nameLeast, gap: gap, insets: insets)
+            let table = page - 2 * plate
+            let gaps = CGFloat(plan.columns.count - 1) * gap
+            let others = plan.columns.reduce(0) { $0 + (widths[$1] ?? 0) }
+            var shown = widths.filter { plan.columns.contains($0.key) }
+            shown[.name] = max(table - others - gaps - 2 * inset, 0)
+            let layout = TranscriberTableColumnLayout(columns: plan.columns.map {
+                TranscriberTableColumn(key: $0, title: $0.title, minWidth: 0, alignsTrailing: $0 != .name)
+            }, widths: shown)
+            let mark = TranscriberDragMark()
+            mark.light = .takes(words)
+            let row = TranscriberFolderTreeRow(
+                content: TranscriberFolderTreeRowContent(kind: .folder(isOpen: true, symbol: .folderSimple), depth: 0,
+                                                         name: "Client projects", count: 6, dateTime: "09.12.2026 9:53",
+                                                         length: "7h 26m", spoken: "Client projects"),
+                layout: layout, isSelected: false, onSelect: {}, onOpen: {}, onToggle: {},
+                marks: { EmptyView() }, people: { EmptyView() }, editor: EmptyView?.none, drop: mark)
+                .frame(width: table, height: rem(TranscriberFolderTreeRowMetrics.height.height))
+            let probe = RenderedViewProbe(row, width: table, height: rem(TranscriberFolderTreeRowMetrics.height.height))
+            defer { probe.close() }
+            let node = try #require(probe.nodes.first { $0.label == words || $0.value == words }, "page \(page)")
+            let frame = node.frame
+            let window = probe.window.frame
+            #expect(frame.minX >= window.minX - 1 && frame.maxX <= window.maxX + 1, "page \(page): \(frame) in \(window)")
+        }
+    }
 }
 
 // MARK: - 4. GRID KEYBOARD
@@ -678,6 +737,39 @@ struct FolderMeetingRowsStoreTests {
         let names = try store.meetingParticipantNames()
         #expect(names[older] == ["Avery Quinn", "Jordan Vale"])
         #expect(names[newer] == ["Sam Ortega"])
+    }
+
+    @Test("The light rows carry the calendar identity, status, source and pauses")
+    func rowsCarryMeetingIdentity() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("folder-rows-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = DictationStore(databaseURL: directory.appendingPathComponent("t.db"))
+        try store.migrateIfNeeded()
+        let start = Date(timeIntervalSince1970: 1_797_000_000)
+        let occurrence = CalendarOccurrenceReference(
+            provider: .eventKit, calendarID: "cal-1", eventID: "sync-1",
+            seriesID: "series-1", originalStartTime: start)
+        let pauses = MeetingPauses(sessions: [
+            MeetingPausedSession(start: start, pauses: [MeetingPause(at: 600, seconds: 300)])
+        ])
+        let id = try store.insertMeeting(
+            title: "Imported sync", calendarEventID: nil, startTime: start,
+            endTime: start.addingTimeInterval(1_800), rawTranscript: "",
+            formattedNotes: "", micAudioPath: nil, systemAudioPath: nil,
+            source: .audioImport, calendarOccurrence: occurrence,
+            folderID: nil, pauses: pauses)
+        try store.updateMeetingStatus(id: id, status: .failed)
+        let row = try #require(try store.folderMeetingRows().first)
+        #expect(row.id == id)
+        #expect(row.calendarEventID == "sync-1")
+        #expect(row.calendarOccurrence == occurrence)
+        #expect(row.status == .failed)
+        #expect(row.source == .audioImport)
+        #expect(row.pauses.totalSeconds == 300)
+        #expect(row.asRecord.calendarOccurrence == occurrence)
+        #expect(row.asRecord.pauses.totalSeconds == 300)
     }
 }
 

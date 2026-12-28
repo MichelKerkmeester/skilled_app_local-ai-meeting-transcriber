@@ -98,7 +98,7 @@ struct LiveRecordingTranscriptPane: View {
                                     TranscriptSpeakerPicker.trigger(itemID: "live-speaker-\(turn.id)",
                                                                     speaker: shown.title, sections: $0(turn))
                                 },
-                                speakerHelp: shown.isGuess ? LiveTranscriptRows.guessHelp : nil
+                                speakerHelp: shown.isGuess ? LiveTranscriptCopy.View.liveGuessHelp : nil
                             )
                         }
                         if !partialOthers.isEmpty {
@@ -178,12 +178,12 @@ struct LiveRecordingTranscriptPane: View {
 
     /// The words so far with the ones still being written, exactly as the floating window copies them.
     private var copyText: String {
-        LiveTranscriptCopyContent.text(transcript: combinedTranscript, partialYou: appState.liveMeetingPartialYou,
+        LiveTranscriptCopy.Content.text(transcript: combinedTranscript, partialYou: appState.liveMeetingPartialYou,
                                        partialOthers: appState.liveMeetingPartialOthers)
     }
 
     private var copyButton: some View {
-        let title = showsCopied ? "Copied" : "Copy"
+        let title = showsCopied ? LiveTranscriptCopy.Shared.copied : LiveTranscriptCopy.Shared.copy
         return Button {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(copyText, forType: .string)
@@ -198,16 +198,16 @@ struct LiveRecordingTranscriptPane: View {
         }
         .buttonStyle(.transcriber(.quiet, size: .regular))
         .fixedSize()
-        .disabled(LiveTranscriptCopyContent.isEmpty(
+        .disabled(LiveTranscriptCopy.Content.isEmpty(
             transcript: combinedTranscript,
             partialYou: appState.liveMeetingPartialYou,
             partialOthers: appState.liveMeetingPartialOthers
         ))
-        .help(showsCopied ? "Copied" : "Copy transcript")
-        .accessibilityLabel(showsCopied ? "Copied" : "Copy transcript")
+        .help(showsCopied ? LiveTranscriptCopy.Shared.copied : LiveTranscriptCopy.Shared.copyTranscript)
+        .accessibilityLabel(showsCopied ? LiveTranscriptCopy.Shared.copied : LiveTranscriptCopy.Shared.copyTranscript)
     }
 
-    private var stateText: String { isPaused ? TranscriberRecordingBarLogic.pausedLabel : "Live" }
+    private var stateText: String { isPaused ? TranscriberRecordingBarLogic.pausedLabel : LiveTranscriptCopy.Shared.live }
 
     private var stateDot: some View {
         Circle()
@@ -218,7 +218,7 @@ struct LiveRecordingTranscriptPane: View {
 
     private func header(proxy: ScrollViewProxy) -> some View {
         TranscriberPaneHeader(
-            title: isNarrow ? (isStarting ? "" : stateText) : "Live transcript",
+            title: isNarrow ? (isStarting ? "" : stateText) : LiveTranscriptCopy.Shared.liveTranscriptTitle,
             titleInk: !isNarrow ? TranscriberTheme.textPrimary
                 : isPaused ? TranscriberTheme.warningText : TranscriberTheme.destructiveText,
             fixedHeight: isNarrow ? MeetingPageMetrics.paneHeaderNarrowHeight : MeetingPageMetrics.paneHeaderHeight,
@@ -274,7 +274,7 @@ struct LiveRecordingTranscriptPane: View {
             .buttonStyle(.transcriber(.quiet, size: .regular))
             .fixedSize()
         } else {
-            Text("Following live")
+            Text(LiveTranscriptCopy.Pane.followingLive)
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.railLabelSize, weight: .medium))
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .lineLimit(1)

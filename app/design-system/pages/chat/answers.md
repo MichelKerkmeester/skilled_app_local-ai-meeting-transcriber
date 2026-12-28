@@ -33,7 +33,7 @@ The question this guide answers: what shows under a chat answer, how citations o
 ### Sources pane
 
 - A finished answer carries numbered plate marks in citation order on the Chat page.
-- A mark is bright only when its source is chosen. The plate shows the bare number without brackets.
+- A mark takes the selected plate only when its source is chosen. The plate shows the bare number without brackets.
 - The answer stands framed in the callout role under its Transcriber name row, day divider and assistant mark.
 - The panel and window keep their plain answer with no name rows.
 - Pressing a mark or card chooses that source in `ChatSourcePane`.

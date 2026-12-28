@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/032-token-system"
-    last_updated_at: "2026-12-26T21:30:00Z"
+    last_updated_at: "2026-12-28T07:00:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Wrote the packet from the token plan, the operator decisions and the code"
-    next_safe_action: "Build step 0 after every page build passes"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Operator answers and reviewer stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-032-token-system"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 50
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 032-token-system |
-| **Completed** | Not completed, planned only |
+| **Completed** | Built in lanes and joined. The operator answers, the review and the budget box stay open |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -85,6 +85,14 @@ The packet was written from the token plan and the operator decisions of 2026-12
 | Commands under Measured Behavior | Run at `1cdc578bc`: 408 pictures (405 stable, 3 moving); `DesignSystemConventionTests` failed with 11 issues, plain 44 against a baseline of 33, duration 6 against 4, 31 baseline findings in all |
 | Strict validation of this packet | See the report of the packet commit |
 | Build, tests, measurements and pictures | Not run, nothing is built |
+
+Paperwork pass on 2026-12-28 against the current tree and the joined runs joined-36 (10,046 tests at 24a7e1c93) and joined-34 (at d994873de).
+
+- DesignSystemConventionTests passed in joined-36 (tests-3.log rc=0), app/native/tests/transcriber-tests/design-system-convention-tests.swift:14.
+- Budget boxes stay open. PerformanceBudgetTests stands in neither joined run.
+- Boxes that need a person stay open. They name the operator try, the drawing review, a keyboard try, a VoiceOver pass or a real device, as the row says.
+- Strict validation ran in this pass with the strict validate script. Its result stands in the phase commit.
+
 <!-- /ANCHOR:verification -->
 
 ---

@@ -21,7 +21,7 @@ A user meets the Copy button and the Export menu under a completed answer in the
 
 ## 2. HOW IT WORKS
 
-The "Copy" button copies the answer text. Citation markers become bracketed numbers, Markdown links and HTML tags are removed, and bold markers are dropped. The clipboard holds no source list. The button label changes to "Copied" for a moment after a successful copy.
+The "Copy" button copies the answer text. Citation markers become bracketed numbers, Markdown links and HTML tags are removed, bold markers are dropped, and divider lines outside code blocks are removed. Divider marks inside fenced or indented code stay as written. The clipboard holds no source list. The button label changes to "Copied" for a moment after a successful copy.
 
 In the chat window and the floating panel the "Export" menu offers "Export answer as PDF" and "Export answer as Markdown". The Chat page answer context menu and page Actions offer the same export rows. When the answer has an edited draft, the menu also offers "Copy edited draft", "Export edited draft as PDF" and "Export edited draft as Markdown". The draft actions use the edited text. The export keeps the source list of the original answer and marks that the references belong to the original.
 

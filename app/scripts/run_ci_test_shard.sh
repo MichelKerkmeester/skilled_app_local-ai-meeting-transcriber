@@ -244,6 +244,8 @@ case "${shard}" in
       DictionaryConfigFileTests
       DictionaryExternalChangeTests
       DictionaryTableTests
+      DictionaryPaneClickTests
+      SearchRowEdgeTests
       DictionaryWordsTests
       DictionaryPageActionTests
       DictionaryCorrectionLogTests
@@ -408,6 +410,7 @@ case "${shard}" in
       DateFieldCalendarTests
       DesignReviewExperimentalTests
       DesignSystemAtomTests
+      ButtonRestFillTests
       ComponentPagesTests
       DesignSkillRouterTests
       PageCopyTests

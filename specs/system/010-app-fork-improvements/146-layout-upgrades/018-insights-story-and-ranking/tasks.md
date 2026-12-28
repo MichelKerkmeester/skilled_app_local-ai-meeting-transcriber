@@ -59,7 +59,7 @@ contextType: "implementation"
 - [x] T012 Update design system, catalog, playbook and changelog (`app/design-system/DESIGN.md`). Verify: `python3 scripts/checks/convention_check.py app` prints `violations=0`
 - [x] T013 Validate this phase (`specs/system/010-app-fork-improvements/146-layout-upgrades/018-insights-story-and-ranking/spec.md`). Verify: `validate.sh --strict --quiet` prints `RESULT: PASSED`
 - [ ] T014 Run the drawing loop of the parent spec for `insights-1`, `insights-2`, `insights-3` until no difference is open (`../scripts/drawing-check.py`). Verify: `python3 ../scripts/drawing-check.py check 018` prints `RESULT: PASSED`.
-- [ ] T015 Bring the design system and the code skill up to date (`sk-code--skilled-transcriber/SKILL.md`). Verify: the manifest and catalogue tests print `issues 0`.
+- [x] T015 Bring the design system and the code skill up to date (`sk-code--skilled-transcriber/SKILL.md`). Verify: the manifest and catalogue tests print `issues 0`. Proof: DesignSystemManifestTests passed in joined-36 tests-4.log, DesignSystemCatalogTests passed in joined-36 tests-1.log
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -137,7 +137,7 @@ contextType: "implementation"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Changelog, catalog, playbook and design system describe the change as built
+- [x] CHK-040 [P1] Changelog, catalog, playbook and design system describe the change as built Proof: app/feature-catalog/search-and-insights/insights.md stands, catalog and playbook checkers print violations=0 (run 2026-12-28), design system insights page stands at app/design-system/pages/insights/
 <!-- /ANCHOR:docs -->
 
 ---
@@ -155,11 +155,11 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 7 | 0/7 |
-| P1 Items | 4 | 3/4 |
+| P0 Items | 7 | 7/7 |
+| P1 Items | 4 | 4/4 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-26, runs r018-repair1 to r018-repair3. The suites run on the joined version under the lane CODE-FIRST switch. CHK-040 stays open until the main session joins the changelog text from the handover. T014 stays open until an independent reviewer judges the pairs and the operator answers. T015 stays open until the main session joins the code skill text from the handover
+**Verification Date**: 2026-12-28, paperwork pass against joined-36
 <!-- /ANCHOR:summary -->
 
 ---

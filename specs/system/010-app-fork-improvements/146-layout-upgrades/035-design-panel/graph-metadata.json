@@ -17,6 +17,8 @@
       "design panel tasks",
       "design panel acceptance criteria",
       "design panel goal",
+      "design panel operator decisions",
+      "design panel decision record",
       "design panel implementation summary"
     ],
     "key_topics": [
@@ -28,10 +30,10 @@
       "acceptance",
       "criteria",
       "goal",
-      "implementation",
-      "summary",
-      "picture",
-      "takes"
+      "operator",
+      "decisions",
+      "decision",
+      "record"
     ],
     "importance_tier": "normal",
     "status": "planned",
@@ -41,26 +43,26 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       "app/native/sources/native-app/design-system/tokens/palette.swift",
+      "app/native/sources/native-app/design-system/tokens/step.swift",
+      "app/native/sources/native-app/design-system/tokens/token-catalog.swift",
       "app/native/sources/native-app/design-system/tokens/theme.swift",
       "app/native/sources/native-app/app-delegate.swift",
       "app/native/sources/native-app/app-fonts.swift",
       "scripts/app.sh",
       "app/native/sources/native-app/design-system/components-screen.swift",
       "app/native/tests/transcriber-tests/design-token-export-tests.swift",
+      "app/native/tests/transcriber-tests/token-catalog-tests.swift",
       "app/native/Package.swift",
       "scripts/gate-config.sh",
-      "app/scripts/run_ci_test_shard.sh",
-      "app/native/sources/native-app/sample-library.swift",
-      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
-      "app/native/tests/transcriber-tests/size-ladder-tests.swift",
-      "app/native/tests/transcriber-tests/performance-budget-tests.swift"
+      "app/scripts/run_ci_test_shard.sh"
     ],
     "entities": [],
     "causal_summary": "The build before a picture takes minutes under load, so a designer who changes one colour waits for the machine instead of judging the colour",
     "created_at": "2026-12-26T21:40:00Z",
-    "last_save_at": "2026-12-26T21:11:33.522Z",
+    "last_save_at": "2026-12-28T13:02:39.702Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -69,15 +71,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:861f3a8a96a26da3c2d68b95d41f80980c832808a9e4b597d869a54e0825ebca",
+    "source_fingerprint": "sha256:efbbf70c630010ba768a16c4afbec44c2b892809eb8987b0452e1c4fb332b79a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c5973e4081147e6adb79ab89e1550e75849db42911c73fbc4a96ec18dabe7b1f",
+      "spec.md": "68d8a1cfa56361f037edd18f35125d2cfcdf98a169df7ac1b5af7957fb69a34e",
       "plan.md": "72cc873985054d8e69a2330833d87c6abde7a8cc49849b0273a861ae9fc9d9a4",
-      "tasks.md": "187610a65090c744b9c50fafd34ba89a92c42c9a753af2c247a300375efe9fba",
-      "implementation-summary.md": "ef6bba1d37ba8d78ce2974c127ba2c72af674cbebf6968ab4aac9267f49af078"
+      "tasks.md": "5df34ebacf39f2a8fb6233d3539c53a9d6ccbcc0155755c5e04dc2eb09807858",
+      "decision-record.md": "1847ca61654946885a7ce035d70730d944482b84eb39a172d2fd84c8375c54c0",
+      "implementation-summary.md": "00c2aec4ca943faf6198e1937848ac0923a3733a9bb64c7bb2758eed8b4e9f7f"
     },
     "last_active_child_id": null,
     "last_active_at": null

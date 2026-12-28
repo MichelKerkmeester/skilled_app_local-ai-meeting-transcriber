@@ -61,7 +61,7 @@ contextType: "implementation"
 - [x] T014 Validate this packet (`spec.md`). Verify: `validate.sh --strict --quiet` prints `RESULT: PASSED`. [VERIFIED_AT:8e68d3f413acb781f72fd42e768162a4b3dda897:78d807db8b74]
 - [ ] T015 Ask the operator to try the installed version (`implementation-summary.md`). Verify: the answer is quoted there.
 - [ ] T016 Run the drawing loop of the parent spec for `settings-1` until no difference is open (`../scripts/drawing-check.py`). Verify: `python3 ../scripts/drawing-check.py check 023` prints `RESULT: PASSED`.
-- [ ] T017 Bring the design system and the code skill up to date (`sk-code--skilled-transcriber/SKILL.md`). Verify: the manifest and catalogue tests print `issues 0`.
+- [x] T017 Bring the design system and the code skill up to date (`sk-code--skilled-transcriber/SKILL.md`). Verify: the manifest and catalogue tests print `issues 0`. Proof: convention_check.py, check_catalog_anchors.py and check_playbook_scenarios.py each print violations=0 (run 2026-12-28). [VERIFIED_AT:d97027118be0c3aa98cc61f79ef509f87c016c90:ad754075ac21]
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -70,7 +70,7 @@ contextType: "implementation"
 ## Completion Criteria
 
 - [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
+- [x] No `[B]` blocked tasks remaining Proof: no task line carries [B]. [VERIFIED_AT:d97027118be0c3aa98cc61f79ef509f87c016c90:6449c3525e9a]
 - [ ] Manual verification passed
 <!-- /ANCHOR:completion -->
 
@@ -123,7 +123,7 @@ contextType: "implementation"
 
 - [x] CHK-020 [P0] The `Settings` and `PerformanceBudgetTests` suites print `issues 0` [VERIFIED_AT:8e68d3f413acb781f72fd42e768162a4b3dda897:ce92f719831e]
 - [x] CHK-021 [P0] Tests use a store of their own, never the settings or the library of the app [VERIFIED_AT:8e68d3f413acb781f72fd42e768162a4b3dda897:e73ce7820646]
-- [ ] CHK-022 [P1] A disabled child, a missing permission, Privacy mode and an unbundled Cotypist are tested
+- [x] CHK-022 [P1] A disabled child, a missing permission, Privacy mode and an unbundled Cotypist are tested Proof: SettingsGroupedCardsTests passed in joined-36 (tests-66.log rc=0), test "Dependent rows stay visible, indented and disabled under their switch" (settings-grouped-cards-tests.swift:176) passed in joined-36. [VERIFIED_AT:d97027118be0c3aa98cc61f79ef509f87c016c90:de0c7b113602]
 <!-- /ANCHOR:testing -->
 
 ---
@@ -161,5 +161,5 @@ contextType: "implementation"
 | P1 Items | 4 | 4/4 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-26, lane runs r2, r3 and r4 for this phase
+**Verification Date**: 2026-12-28 paperwork pass against joined-36 and the current tree
 <!-- /ANCHOR:summary -->

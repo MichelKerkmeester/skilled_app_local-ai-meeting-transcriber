@@ -69,7 +69,7 @@ contextType: "implementation"
 ## Completion Criteria
 
 - [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
+- [x] No `[B]` blocked tasks remaining Proof: no task line carries [B]. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:6449c3525e9a]
 - [ ] Manual verification passed
 <!-- /ANCHOR:completion -->
 
@@ -122,7 +122,7 @@ contextType: "implementation"
 
 - [ ] CHK-020 [P0] The `VoiceTest` and `PerformanceBudgetTests` suites print `issues 0`. Not run on phase runs by the code first lane rule. Open for the joined run.
 - [x] CHK-021 [P0] Tests use a store of their own, never the settings or the library of the app [VERIFIED_AT:4b1665ffb9979cf8ae73c601d579a806deb6591a:e73ce7820646]
-- [ ] CHK-022 [P1] Silence, a quiet voice, a wrong sentence and a lost device are tested. The tests stand in the suite and compile in the lane build. Execution stays with the joined run.
+- [x] CHK-022 [P1] Silence, a quiet voice, a wrong sentence and a lost device are tested. The tests stand in the suite and compile in the lane build. Execution stays with the joined run. Proof: VoiceTestTests passed in joined-36, tests "the level rule reads silence, quiet and loud buffers on the present scale" (voice-test-tests.swift:225) and "a failed device stops the capture and offers Again" (voice-test-tests.swift:459) passed in joined-36. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:3fc5329553c2]
 <!-- /ANCHOR:testing -->
 
 ---
@@ -157,8 +157,8 @@ contextType: "implementation"
 | Category | Total | Verified |
 |---|---|---|
 | P0 Items | 7 | 6/7 |
-| P1 Items | 4 | 3/4 |
+| P1 Items | 4 | 4/4 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-26, lane runs build-1 to build-4, zoom150 and zoom200
+**Verification Date**: 2026-12-28 paperwork pass against joined-36 and the current tree
 <!-- /ANCHOR:summary -->

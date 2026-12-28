@@ -72,6 +72,18 @@ struct LiveSpeakerPeople: Sendable, Equatable {
 }
 
 // MARK: - 4. LIVE SPEAKER NAMING
+/// One segment's new display name, or nil when the name was cleared.
+struct LiveSpeakerNameChange: Equatable, Sendable {
+    let segmentID: UUID
+    let name: String?
+}
+
+/// The result of naming one chunk: its own name and every segment whose name changed.
+struct LiveSpeakerChunkUpdate: Equatable, Sendable {
+    let name: String?
+    let changes: [LiveSpeakerNameChange]
+}
+
 /// Names the remote voices of one running meeting for display only.
 ///
 /// Each system chunk is embedded once, grouped into an in-meeting voice, and the confirmed
@@ -91,6 +103,7 @@ actor LiveSpeakerNaming {
 
     private var grouper: LiveSpeakerGrouper
     private var namesBySegmentID: [UUID: String] = [:]
+    private var segmentIDsByVoiceLabel: [String: [UUID]] = [:]
     private var chunkRanges: [ClosedRange<Double>] = []
     private var pendingEmbeddings = 0
     private var isStopped = false
@@ -138,6 +151,11 @@ actor LiveSpeakerNaming {
     }
 
     func nameChunk(segmentIDs: [UUID], range: ClosedRange<Double>, embed: Embedder) async -> String? {
+        await nameChunkUpdate(segmentIDs: segmentIDs, range: range, embed: embed)?.name
+    }
+
+    func nameChunkUpdate(segmentIDs: [UUID], range: ClosedRange<Double>,
+                         embed: Embedder) async -> LiveSpeakerChunkUpdate? {
         guard !isStopped, !failureGate.isClosed else { return nil }
 
         let seconds = range.upperBound - range.lowerBound
@@ -152,7 +170,7 @@ actor LiveSpeakerNaming {
             failureGate.recordSuccess()
             guard !isStopped else { return nil }
             chunkRanges.append(range)
-            return provisionalName(segmentIDs: segmentIDs, embedding: embedding, seconds: seconds)
+            return provisionalUpdate(segmentIDs: segmentIDs, embedding: embedding, seconds: seconds)
         } catch {
             // Naming is an extra that rides along with a meeting, so a failed embedding
             // skips its chunk and only a run of failures turns naming off.
@@ -172,8 +190,17 @@ actor LiveSpeakerNaming {
     }
 
     func provisionalName(segmentIDs: [UUID], embedding: [Float], seconds: Double) -> String? {
+        provisionalUpdate(segmentIDs: segmentIDs, embedding: embedding, seconds: seconds)?.name
+    }
+
+    private func provisionalUpdate(segmentIDs: [UUID], embedding: [Float],
+                                   seconds: Double) -> LiveSpeakerChunkUpdate? {
         guard !isStopped else { return nil }
         guard let voice = grouper.add(embedding: embedding, seconds: seconds) else { return nil }
+        let currentLabel = Self.label(for: voice)
+        var ids = segmentIDsByVoiceLabel[currentLabel] ?? []
+        for id in segmentIDs where !ids.contains(id) { ids.append(id) }
+        segmentIDsByVoiceLabel[currentLabel] = ids
 
         // Every confirmed voice is matched in one call, because the matcher keeps
         // one person to one voice and that rule spans the whole meeting.
@@ -201,8 +228,28 @@ actor LiveSpeakerNaming {
             autoNamingEnabled: true
         )
 
-        guard let outcome = outcomes[Self.label(for: voice)] else { return nil }
+        var nextNames: [UUID: String] = [:]
+        for (label, ids) in segmentIDsByVoiceLabel {
+            guard let name = resolvedName(for: outcomes[label]) else { continue }
+            for id in ids { nextNames[id] = name }
+        }
+        var changes: [LiveSpeakerNameChange] = []
+        let allIDs = Set(namesBySegmentID.keys).union(nextNames.keys)
+        for id in allIDs {
+            let old = namesBySegmentID[id]
+            let new = nextNames[id]
+            if old != new {
+                changes.append(LiveSpeakerNameChange(segmentID: id, name: new))
+            }
+        }
+        changes.sort { $0.segmentID.uuidString < $1.segmentID.uuidString }
+        namesBySegmentID = nextNames
+        let currentName = segmentIDs.compactMap { nextNames[$0] }.first
+        return LiveSpeakerChunkUpdate(name: currentName, changes: changes)
+    }
 
+    private func resolvedName(for outcome: SpeakerVoiceprintMatcher.Outcome?) -> String? {
+        guard let outcome else { return nil }
         // A suggestion is good enough here: the name is display only and the saved
         // meeting decides for itself which names it accepts.
         let personID: String
@@ -218,10 +265,6 @@ actor LiveSpeakerNaming {
         // A contact saved without a name carries its address as the name, and the live
         // transcript must never show an address.
         guard !name.isEmpty, !SpeakerNameLayer.isIdentifierNotName(name) else { return nil }
-
-        for segmentID in segmentIDs {
-            namesBySegmentID[segmentID] = name
-        }
         return name
     }
 
@@ -251,6 +294,7 @@ actor LiveSpeakerNaming {
     func reset() {
         isStopped = true
         namesBySegmentID = [:]
+        segmentIDsByVoiceLabel = [:]
         chunkRanges = []
         grouper = Self.makeGrouper(config)
     }
@@ -285,6 +329,18 @@ enum LiveSpeakerChunkRouting {
         onTranscribed(segments, remoteSpeaker)
         guard let name, let resolved = await name.value else { return }
         onProvisional(segments, resolved)
+    }
+
+    static func deliverUpdate(
+        segments: [SpeechSegment],
+        chunkID: UUID,
+        update: Task<LiveSpeakerChunkUpdate?, Never>?,
+        onTranscribed: ([SpeechSegment], String) -> Void,
+        onProvisional: ([SpeechSegment], UUID, [LiveSpeakerNameChange]) -> Void
+    ) async {
+        onTranscribed(segments, remoteSpeaker)
+        guard let update, let resolved = await update.value else { return }
+        onProvisional(segments, chunkID, resolved.changes)
     }
 }
 

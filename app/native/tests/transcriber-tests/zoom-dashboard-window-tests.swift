@@ -34,7 +34,8 @@ struct ZoomDashboardWindowTests {
         let isolated = try #require(UserDefaults(suiteName: "ZoomDashboardWindowTests-frames"))
         isolated.removePersistentDomain(forName: "ZoomDashboardWindowTests-frames")
         return RecentHistoryWindowController(store: store, controller: controller, zoom: zoom,
-                                             frames: frames ?? DashboardFrameStore(defaults: isolated))
+                                             frames: frames ?? DashboardFrameStore(defaults: isolated),
+                                             sidebarStore: makeSidebarStore())
     }
 
     @Test("the dashboard window minimum follows the zoom model it was given and no other")

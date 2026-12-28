@@ -14,6 +14,7 @@ The Swift files of the [Onboarding](../README.md) page. Each file here is a link
 - [`onboarding-view.swift`](../../../../native/sources/native-app/onboarding-view.swift)
 - [`onboarding-window-controller.swift`](../../../../native/sources/native-app/onboarding-window-controller.swift)
 - [`permission-restart-recovery.swift`](../../../../native/sources/native-app/permission-restart-recovery.swift)
+- [`setup-guide-copy.swift`](../../../../native/sources/native-app/setup-guide-copy.swift)
 - [`voice-test-card.swift`](../../../../native/sources/native-app/voice-test-card.swift)
 - [`voice-test-session.swift`](../../../../native/sources/native-app/voice-test-session.swift)
 <!-- component-pages:folder-files:end -->

@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import Foundation
+import Observation
 import SwiftUI
 import Testing
 @testable import TranscriberCore
@@ -131,6 +132,34 @@ struct SettingsWindowRoutingTests {
         #expect(TranscriberUpdateBadge.appUpdatePending(.available(version: "9.9.9")))
         #expect(TranscriberUpdateBadge.appUpdatePending(.downloaded(version: "9.9.9")))
         #expect(!TranscriberUpdateBadge.appUpdatePending(.upToDate))
+    }
+
+    @Test("A search anchor waits for the loaded form and is taken once the form shows")
+    func anchorWaitsForLoadedForm() async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("settings-anchor-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+        try store.migrateIfNeeded()
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store, configStore: makeTestConfigStore(supportDirectory: directory))
+        let appState = controller.appState
+        appState.selectedTab = .settings
+        appState.selectedSettingsPane = .dictation
+        let anchor = SettingsSearchIndex.anchor(SettingsCopy.Mistral.heading)
+        appState.settingsSearchAnchor = anchor
+        let control = SettingsScrollLoadingControl()
+        let probe = RenderedViewProbe(
+            SettingsScrollLoadingHost(appState: appState, controller: controller, control: control),
+            width: 1000, height: 700)
+        defer { probe.close() }
+        await probe.settle(12)
+        #expect(appState.settingsSearchAnchor == anchor)
+        control.loading = false
+        await probe.settle(16)
+        #expect(appState.settingsSearchAnchor == nil)
     }
 
     @Test("The Settings page is a regular main window page with its own section navigation and search")
@@ -432,6 +461,24 @@ struct SettingsWindowRoutingTests {
             #expect(native == nil, "native menu in \(file)")
             #expect(!text.contains("Color(red:") && !text.contains("NSColor(") && !text.contains("Color(hex:"), "raw colour in \(file)")
         }
+    }
+}
+
+@MainActor
+@Observable
+private final class SettingsScrollLoadingControl {
+    var loading = true
+}
+
+@MainActor
+private struct SettingsScrollLoadingHost: View {
+    let appState: AppState
+    let controller: TranscriberController
+    let control: SettingsScrollLoadingControl
+
+    var body: some View {
+        SettingsView(appState: appState, controller: controller, counterScope: "settings-scroll-anchor")
+            .environment(\.settingsFormRenderLoading, control.loading)
     }
 }
 
@@ -1544,7 +1591,8 @@ struct SettingsPageRenderedTests {
         let state = library.controller.appState
         for (tab, namesKey) in [(DashboardTab.meetings, true), (.settings, false)] {
             state.selectedTab = tab
-            let probe = RenderedViewProbe(SidebarView(appState: state, controller: library.controller, isCollapsed: isCollapsed),
+            let probe = RenderedViewProbe(AnyView(SidebarView(appState: state, controller: library.controller, isCollapsed: isCollapsed)
+                                          .environment(makeSidebarPresentation())),
                                           width: isCollapsed ? 68 : 196, height: 800)
             defer { probe.close() }
             await probe.settle()

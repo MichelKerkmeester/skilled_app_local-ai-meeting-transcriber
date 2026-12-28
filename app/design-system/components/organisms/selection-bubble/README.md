@@ -117,7 +117,7 @@ The bar over selected notes text in a column of 460 points or more.
 | `NotesEditorMetrics.toolbarIconSize` | `14` | The size of a notes toolbar glyph. |
 | `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `NotesEditorMetrics.bubbleGlyphButtonWidth` | `28` | The width of a glyph-only selection bubble button. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `NotesEditorMetrics.bubbleButtonCorner` | `6` | The corner radius of a selection bubble button. |
 | `NotesEditorMetrics.dueChipFontSize` | `11` | The font size of a due chip label. |
 | `NotesEditorMetrics.bubbleButtonPaddingX` | `8` | The horizontal padding of a labelled selection bubble button. |

@@ -385,9 +385,9 @@ final class MeetingSession {
     /// follow-up; injected into the summary prompt for action-item carry-forward.
     var previousMeetingNotes: String?
     var onChunkTranscribed: (([SpeechSegment], String) -> Void)?
-    /// Display-only provisional name for the segments of one system chunk. Checkpoints and the
-    /// saved transcript never receive it.
-    var onProvisionalSpeaker: (([SpeechSegment], String) -> Void)?
+    /// Display-only provisional name changes for the segments of one system chunk and the
+    /// earlier chunks a newer match changed. Checkpoints and the saved transcript never receive it.
+    var onProvisionalSpeaker: (([SpeechSegment], UUID, [LiveSpeakerNameChange]) -> Void)?
     /// People known by voice, read once at start when live names are on.
     var liveSpeakerPeopleProvider: (@Sendable () async -> LiveSpeakerPeople)?
     /// Names the speakers before the summary is written. It stores nothing, so the
@@ -1997,11 +1997,11 @@ final class MeetingSession {
             })
         }
         let liveName = liveNaming.map { naming in
-            Task { [weak self] () -> String? in
+            Task { [weak self] () -> LiveSpeakerChunkUpdate? in
                 defer { try? FileManager.default.removeItem(at: chunkURL) }
                 // Transcription goes first, so naming never delays a chunk.
                 guard !(await task.value).isEmpty, let coordinator = self?.transcriptionCoordinator else { return nil }
-                return await naming.value.nameChunk(
+                return await naming.value.nameChunkUpdate(
                     segmentIDs: [segmentID],
                     range: chunkOffset...(chunkOffset + max(chunkDuration, 0)),
                     embed: { try await coordinator.embedSpeakerAudio(at: chunkURL) }
@@ -2023,11 +2023,12 @@ final class MeetingSession {
                 guard self.systemChunkCollector.retire(id: retireID, segments: resolvedSegments) else { return }
                 self.commitSystemPartialSegment(id: retireID)
                 guard !resolvedSegments.isEmpty else { return }
-                await LiveSpeakerChunkRouting.deliver(
+                await LiveSpeakerChunkRouting.deliverUpdate(
                     segments: resolvedSegments,
-                    name: liveName,
+                    chunkID: segmentID,
+                    update: liveName,
                     onTranscribed: { self.onChunkTranscribed?($0, $1) },
-                    onProvisional: { self.onProvisionalSpeaker?($0, $1) }
+                    onProvisional: { self.onProvisionalSpeaker?($0, $1, $2) }
                 )
             }
         } else {

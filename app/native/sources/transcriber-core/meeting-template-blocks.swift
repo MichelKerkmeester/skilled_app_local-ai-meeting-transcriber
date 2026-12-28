@@ -428,12 +428,14 @@ package enum TemplateBlockLength: String, CaseIterable, Equatable, Sendable {
     }
 
     /// The length a text ends with, from its closing sentence, or nil when its closing words
-    /// are none of the four sentences a length writes.
+    /// are none of the four sentences a length writes. A text that holds only the sentence
+    /// without words before it has no leading space to carry.
     package static func recognized(in text: String) -> TemplateBlockLength? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         return allCases.first { length in
             guard let sentence = length.closingSentence else { return false }
-            return trimmed.hasSuffix(sentence)
+            let words = sentence.trimmingCharacters(in: .whitespaces)
+            return trimmed == words || trimmed.hasSuffix(sentence)
         }
     }
 
@@ -442,9 +444,12 @@ package enum TemplateBlockLength: String, CaseIterable, Equatable, Sendable {
     /// comes back untouched, since only a recognized sentence is this length's to write.
     package func applying(to text: String) -> String {
         guard let current = TemplateBlockLength.recognized(in: text),
-              let sentence = current.closingSentence else { return text }
+              let sentence = current.closingSentence else {
+            return text.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let core = String(trimmed.dropLast(sentence.count))
-        return core + (closingSentence ?? "")
+        let words = sentence.trimmingCharacters(in: .whitespaces)
+        let core = trimmed == words ? "" : String(trimmed.dropLast(sentence.count))
+        return (core + (closingSentence ?? "")).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

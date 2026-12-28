@@ -41,7 +41,7 @@ The user can rescan with the "Refresh storage usage" button. When models are pre
 |---|---|---|
 | `native/sources/native-app/local-storage-usage-view.swift` | Handler | line 8: LocalStorageUsageView renders the totals, bar and category rows |
 | `native/sources/transcriber-core/local-storage-usage.swift` | Shared | line 22: scan walks the support directory and model roots and classifies sizes |
-| `native/sources/native-app/settings-view.swift` | Handler | line 812: generalSettingsPane hosts the "Sync and storage" section |
+| `native/sources/native-app/settings-view.swift` | Handler | line 814: generalSettingsPane hosts the "Sync and storage" section |
 
 ### Validation And Tests
 

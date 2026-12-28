@@ -14,6 +14,8 @@ struct DictionaryPageIndex {
     let groups: [DictionaryGroup]
     /// The folded search text of each group, in the order of `groups`.
     let searchTexts: [String]
+    /// The tags of each group, in the order of `groups`.
+    let groupTags: [[String]]
     /// The group of every stored entry, so a selection by an entry id survives a regrouping.
     let groupByEntry: [UUID: Int]
     let categoryCounts: [DictionaryCategoryCount]
@@ -23,6 +25,7 @@ struct DictionaryPageIndex {
         self.words = words
         groups = DictionaryGroups.make(words)
         searchTexts = groups.map(DictionaryGroups.searchText)
+        groupTags = groups.map(\.tags)
         var byEntry: [UUID: Int] = [:]
         for (index, group) in groups.enumerated() {
             for entry in group.entries { byEntry[entry.id] = index }
@@ -34,6 +37,11 @@ struct DictionaryPageIndex {
 
     func group(holding entry: UUID?) -> DictionaryGroup? {
         entry.flatMap { groupByEntry[$0] }.map { groups[$0] }
+    }
+
+    /// Where a group stands in `groups`, for the row values kept beside it.
+    func position(of group: DictionaryGroup) -> Int? {
+        groupByEntry[group.id]
     }
 }
 
@@ -51,6 +59,7 @@ final class DictionaryPageModel {
     @ObservationIgnored private var tallyStamp = 0
     @ObservationIgnored private var cachedCounts: [UUID: Int] = [:]
     @ObservationIgnored private var cachedMeasure: (scale: CGFloat, tallies: Int, value: DictionaryColumns.Measured)?
+    @ObservationIgnored private var cachedTagWidths: (scale: CGFloat, words: [CustomWord], widths: [[CGFloat]], overflow: CGFloat)?
 
     func index(of words: [CustomWord]) -> DictionaryPageIndex {
         if let cachedIndex, cachedIndex.words == words { return cachedIndex }
@@ -104,20 +113,43 @@ final class DictionaryPageModel {
         if let cachedMeasure, cachedMeasure.scale == scale, cachedMeasure.tallies == tallyStamp {
             return cachedMeasure.value
         }
+        let tagData = tagWidths(of: index, scale: scale)
+        // The least Tags width that still shows a chip: the widest first chip of any word, plus
+        // the count where a word holds more tags than that one chip.
+        let tagsMinimum = tagData.widths.compactMap { chips -> CGFloat? in
+            guard let first = chips.first else { return nil }
+            return first + (chips.count > 1 ? TranscriberTheme.spacing4 + tagData.overflow : 0)
+        }.max() ?? 0
         let value = DictionaryColumns.Measured(
             word: TranscriberTableMeasurement.preferredWidth(
                 header: DictionaryGroupSortKey.word.title, values: index.groups.map(\.word),
                 cellSize: TranscriberListMetrics.titleSize, cellWeight: .medium, sortable: true),
             category: TranscriberTableMeasurement.preferredWidth(
                 header: DictionaryGroupSortKey.category.title,
-                values: CustomWordCategory.allCases.map(\.title),
+                values: CustomWordCategory.allCases.map(\.title) + [DictionaryPageCopy.noCategory],
                 cellSize: TranscriberListMetrics.titleSize, sortable: true),
+            tags: tagData.widths.map {
+                DictionaryColumns.tagsFullWidth(chipWidths: $0, spacing: TranscriberTheme.spacing4)
+            }.max() ?? 0,
+            tagsMinimum: tagsMinimum,
             corrections: TranscriberTableMeasurement.preferredWidth(
                 header: DictionaryGroupSortKey.corrections.title,
                 values: index.groups.map { "\(DictionaryGroups.count(of: $0, in: counts))" },
                 cellSize: TranscriberListMetrics.titleSize, sortable: true))
         cachedMeasure = (scale, tallyStamp, value)
         return value
+    }
+
+    /// The width of every tag chip of every group and of the overflow count, set in type once
+    /// per change of the words and of the zoom, so a drawn row only adds the widths up.
+    func tagWidths(of index: DictionaryPageIndex, scale: CGFloat) -> (widths: [[CGFloat]], overflow: CGFloat) {
+        if let cachedTagWidths, cachedTagWidths.scale == scale, cachedTagWidths.words == index.words {
+            return (cachedTagWidths.widths, cachedTagWidths.overflow)
+        }
+        let widths = index.groupTags.map { tags in tags.map(DictionaryColumns.tagChipWidth) }
+        let overflow = DictionaryColumns.tagOverflowWidth()
+        cachedTagWidths = (scale, index.words, widths, overflow)
+        return (widths, overflow)
     }
 
     func apply(_ summary: DictionaryCorrectionSummary) {

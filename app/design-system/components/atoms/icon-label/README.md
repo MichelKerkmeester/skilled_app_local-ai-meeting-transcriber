@@ -74,11 +74,12 @@ A glyph and a title set as one label from a shared control size.
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `stateOverlayPressed` | `0.11` | A neutral overlay over a filled face while pressed. |
 | `stateOverlayHover` | `0.06` | Shared neutral hover and pressed feedback steps for button fills, so every kind moves by the same two amounts. |
-| `onAccent` | `#454647` | Text and glyphs drawn on an `accent` fill: Iron, or white when white contrasts more. |
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
-| `accent` | `#E6E6E6` | Fills for primary actions and selection. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
-| `accentStateShade` | `#454647` | Hover and pressed shading over an accent fill. |
+| `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
+| `hairline` | `1 px` | A one point rule at every zoom. |
 <!-- component-pages:tokens:end -->
 
 ## Where it is used

@@ -528,27 +528,27 @@ struct ChatComposerSendControl: View {
             Button(action: onStop) {
                 HStack(spacing: TranscriberTheme.spacing6) {
                     TranscriberIcon(.stop, size: TranscriberTheme.glyphSmall, weight: .state)
-                        .foregroundStyle(TranscriberTheme.onAccent)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
                         .accessibilityHidden(true)
                     Text(ChatCopy.ChatPopoverCopy.stopTitle)
                         .font(TranscriberTheme.captionMedium())
-                        .foregroundStyle(TranscriberTheme.onAccent)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
                         .lineLimit(1)
                 }
                 .padding(.horizontal, TranscriberTheme.spacing8)
                 .frame(minHeight: metrics.sendButtonSize)
                 .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             }
-            .buttonStyle(ChatComposerButtonStyle(fill: TranscriberTheme.accent))
+            .buttonStyle(ChatComposerButtonStyle(fill: TranscriberTheme.surfaceSelected))
             .help(ChatCopy.ChatPopoverCopy.stopHelp)
             .accessibilityLabel(ChatCopy.ChatPopoverCopy.stopLabel)
         } else {
             Button(action: onSend) {
                 TranscriberIcon(.arrowUp, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(canSend ? TranscriberTheme.onAccent : TranscriberTheme.textTertiary)
+                    .foregroundStyle(canSend ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
                     .frame(width: metrics.sendButtonSize, height: metrics.sendButtonSize)
             }
-            .buttonStyle(ChatComposerButtonStyle(fill: canSend ? TranscriberTheme.accent : TranscriberTheme.surfacePrimary))
+            .buttonStyle(ChatComposerButtonStyle(fill: canSend ? TranscriberTheme.surfaceSelected : TranscriberTheme.surfacePrimary))
             .disabled(!canSend)
             .help(ChatCopy.ChatPopoverCopy.sendHelp)
             .accessibilityLabel(ChatCopy.ChatPopoverCopy.sendLabel)
@@ -567,6 +567,51 @@ struct ChatComposerPlusLabel: View {
 }
 
 // MARK: - 5. HISTORY SIDEBAR
+/// The day sections, row order and highlight words of the chat list, kept while the chats, the
+/// query, the day and the calendar's zone stand unchanged so a row selection or a redraw reads
+/// them instead of grouping every chat through the calendar again.
+private final class ChatIndexResolved {
+    private var chats: [MeetingChatSession] = []
+    private var query = ""
+    private var day = Date.distantPast
+    private var zone = ""
+    private var locale = ""
+    private var resolvedSections: [ChatIndexSection] = []
+    private var resolvedOrder: [String] = []
+    private var resolvedTerms: [String] = []
+    private var hasValue = false
+
+    func resolve(chats: [MeetingChatSession], query: String, now: Date) -> (sections: [ChatIndexSection], order: [String], terms: [String]) {
+        let calendar = Calendar.current
+        let day = calendar.startOfDay(for: now)
+        let zone = calendar.timeZone.identifier
+        let locale = Locale.current.identifier
+        if hasValue, day == self.day, zone == self.zone, locale == self.locale,
+           query == self.query, Self.sameChats(chats, self.chats) {
+            return (resolvedSections, resolvedOrder, resolvedTerms)
+        }
+        let sections = ChatIndexLogic.sections(chats, query: query, now: now)
+        self.chats = chats
+        self.query = query
+        self.day = day
+        self.zone = zone
+        self.locale = locale
+        resolvedSections = sections
+        resolvedOrder = ChatIndexLogic.order(sections)
+        resolvedTerms = TranscriberSearchHighlightLogic.terms(in: query)
+        hasValue = true
+        return (resolvedSections, resolvedOrder, resolvedTerms)
+    }
+
+    /// The fields the sections, their order and the rows read changed.
+    private static func sameChats(_ left: [MeetingChatSession], _ right: [MeetingChatSession]) -> Bool {
+        guard left.count == right.count else { return false }
+        return zip(left, right).allSatisfy { pair in
+            pair.0.id == pair.1.id && pair.0.title == pair.1.title && pair.0.updatedAt == pair.1.updatedAt
+        }
+    }
+}
+
 /// The chat window's history sidebar: the same sessions, search, day groups, row actions,
 /// keys and action panel as the retired Chat index, inside the one frame of the window.
 struct ChatHistorySidebar: View {
@@ -585,6 +630,7 @@ struct ChatHistorySidebar: View {
     @State private var index = ActivityListModel()
     @State private var indexChrome = MeetingsListChrome()
     @State private var indexSearch = ""
+    @State private var indexResolved = ChatIndexResolved()
     @FocusState private var indexSearchFocused: Bool
     @State private var messageCounts: [UUID: Int] = [:]
     @State private var deletingChat: UUID?
@@ -605,19 +651,18 @@ struct ChatHistorySidebar: View {
     }
 
     private var state: SidebarState {
-        let sections = ChatIndexLogic.sections(coordinator.sessions, query: indexSearch, now: fixedNow ?? Date())
-        let order = ChatIndexLogic.order(sections)
+        let resolved = indexResolved.resolve(chats: coordinator.sessions, query: indexSearch, now: fixedNow ?? Date())
         let activeID = coordinator.selectedSessionID.map(ChatIndexLogic.itemID)
-        let selection = ChatIndexLogic.effectiveSelection(index.selection ?? activeID, order: order)
+        let selection = ChatIndexLogic.effectiveSelection(index.selection ?? activeID, order: resolved.order)
         let id = ChatIndexLogic.chatID(selection)
         let chat = coordinator.sessions.first { $0.id == id }
-        return SidebarState(sections: sections, order: order, selection: selection, chat: chat,
-                            root: indexActions(chat),
-                            terms: TranscriberSearchHighlightLogic.terms(in: indexSearch))
+        return SidebarState(sections: resolved.sections, order: resolved.order, selection: selection, chat: chat,
+                            root: indexActions(chat), terms: resolved.terms)
     }
 
     var body: some View {
         let metrics = ChatPopoverMetrics.live
+        let state = state
         VStack(spacing: 0) {
             TranscriberSearchField(ChatCopy.ChatPopoverCopy.searchChatsPlaceholder, text: $indexSearch, isFocused: $indexSearchFocused,
                               accessibilityLabel: ChatCopy.ChatPopoverCopy.searchChatsLabel,
@@ -756,13 +801,14 @@ struct ChatHistorySidebar: View {
         // On the page the row shows title and time on one line. The message count stands in
         // its tooltip and in what VoiceOver reads. Page titles take the medium weight in the
         // quieter ink, and only the open chat stands white.
-        let spoken = ChatIndexLogic.rowSpoken(title: chat.title, messages: messageCounts[chat.id], updatedAt: chat.updatedAt, pending: pending)
+        let trailing = ChatIndexLogic.trailingWord(updatedAt: chat.updatedAt, pending: pending)
+        let spoken = ChatIndexLogic.rowSpoken(title: chat.title, messages: messageCounts[chat.id], trailing: trailing)
         return TranscriberListRow(
             icon: nil,
             title: chat.title,
-            metaLine: pageRows ? nil : ChatIndexLogic.metaLine(messages: messageCounts[chat.id], updatedAt: chat.updatedAt, pending: pending, showsMessageCount: true),
+            metaLine: pageRows ? nil : ChatIndexLogic.metaLine(messages: messageCounts[chat.id], trailing: trailing, showsMessageCount: true),
             titleHighlights: terms,
-            accessories: pageRows ? [.text(ChatIndexLogic.trailingWord(updatedAt: chat.updatedAt, pending: pending))] : [],
+            accessories: pageRows ? [.text(trailing)] : [],
             titleInk: pageRows && !selected ? TranscriberTheme.textSecondary : TranscriberTheme.textPrimary,
             rowHeight: pageRows ? TranscriberRowHeight.menu.height : nil,
             titleWeight: pageRows ? .medium : .semibold,

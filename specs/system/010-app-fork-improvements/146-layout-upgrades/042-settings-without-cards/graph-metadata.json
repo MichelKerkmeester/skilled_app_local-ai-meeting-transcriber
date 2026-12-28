@@ -28,6 +28,8 @@
       "settings without cards tasks",
       "settings without cards acceptance criteria",
       "settings without cards goal",
+      "settings without cards operator decisions",
+      "settings without cards decision record",
       "settings without cards implementation summary"
     ],
     "key_topics": [
@@ -40,9 +42,9 @@
       "acceptance",
       "criteria",
       "goal",
-      "implementation",
-      "summary",
-      "panes"
+      "operator",
+      "decisions",
+      "decision"
     ],
     "importance_tier": "normal",
     "status": "in_progress",
@@ -52,6 +54,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       "app/native/tests/transcriber-tests/settings-section-list-tests.swift",
       "app/native/sources/native-app/design-system/organisms/setting-row.swift",
@@ -67,7 +70,7 @@
     "entities": [],
     "causal_summary": "The settings panes draw each group in a raised card in the card form style",
     "created_at": "2026-12-26T06:52:13Z",
-    "last_save_at": "2026-12-27T21:15:34.962Z",
+    "last_save_at": "2026-12-28T09:09:39.696Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -76,15 +79,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:81a0b443703b47201b07aaa1f03c503ec885e8c0f6fe9061f09502b3bb2d0a67",
+    "source_fingerprint": "sha256:9e5e1589dcd444584eab84da1bf3cb0730d3fa06b6a6c3acb17811e940e2f322",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "fe26b06c7b2bd719bc31cdd299f35abb33f36b8978ce79066aa6634d8b2aa503",
       "plan.md": "163a317d50acbfcf60e23216b82e246ed11f8752eb97ca06a93a2dda2048634d",
-      "tasks.md": "e7720bc7cffec1af9cd57b8d1f7d9abadb7e4d54dc2824cdd325fbb928bd32bd",
-      "implementation-summary.md": "7bab73096045df2bb9c0cb2d02b68d3e1aaaf09ddff7c6eabd5431e98a81d152"
+      "tasks.md": "a732d61b1f85a5725dc35cb7bb0a70cf888f0f511d109b89b74f0e57b78f6e8a",
+      "decision-record.md": "cc0a3f677c11b3214e8f23b01a41f33312a3af8153ec4960fddabeb9a30a6d79",
+      "implementation-summary.md": "d502694c47c10b3658c582114f76e30721da8a9cac5c6b9f717969db3f8397f5"
     },
     "last_active_child_id": null,
     "last_active_at": null

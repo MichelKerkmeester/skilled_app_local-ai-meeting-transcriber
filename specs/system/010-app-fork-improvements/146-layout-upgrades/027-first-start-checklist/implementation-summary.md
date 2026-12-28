@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/027-first-start-checklist"
-    last_updated_at: "2026-12-26T18:30:00Z"
+    last_updated_at: "2026-12-28T07:00:00Z"
     last_updated_by: "builder-layout-027"
-    recent_action: "Built and drew the checklist phase"
-    next_safe_action: "Joined tests, drawing review, operator try"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Operator try and drawing review stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "layout-027"
       parent_session_id: null
-    completion_pct: 55
+    completion_pct: 74
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 027-first-start-checklist |
-| **Completed** | Built and drawn in lane runs, not closed. The joined test run, the independent drawing review and the operator answer stay open |
+| **Completed** | Built and joined. The operator try, the drawing review and the budget box stay open |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -104,6 +104,14 @@ Built in the layout-027 worktree on the shared lane. Lane run-1 reached a clean 
 | Playbook scenarios checker (`python3 -I scripts/checks/check_playbook_scenarios.py --playbook app/manual-testing-playbook --catalog app/feature-catalog`) | violations=0 |
 | Drawing pairs (`python3 specs/system/010-app-fork-improvements/146-layout-upgrades/scripts/drawing-check.py sheet 027 <round-1 folder>`, then check) | Round 1 sheets drawn and judged by the builder in drawing-check.json. Eight points per drawing stand as same or accepted with a reason and source. The independent reviewer and the operator answer stay open, so drawing-check prints RESULT: FAILED with those two faults only |
 | Manual permission tries | Not run. No test requested a real macOS permission, and the installed app was never started |
+
+Paperwork pass on 2026-12-28 against the current tree and the joined runs joined-36 (10,046 tests at 24a7e1c93) and joined-34 (at d994873de).
+
+- SetupChecklistTests passed in joined-36 (tests-75.log rc=0), app/native/tests/transcriber-tests/setup-checklist-tests.swift:11.
+- Budget boxes stay open. PerformanceBudgetTests stands in neither joined run.
+- Boxes that need a person stay open. They name the operator try, the drawing review, a keyboard try, a VoiceOver pass or a real device, as the row says.
+- Strict validation ran in this pass with the strict validate script. Its result stands in the phase commit.
+
 <!-- /ANCHOR:verification -->
 
 ---

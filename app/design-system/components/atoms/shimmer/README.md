@@ -77,7 +77,7 @@ A readable status label with a subtle highlight sweep.
 | Role | Value | Meaning |
 |---|---|---|
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 <!-- component-pages:tokens:end -->
 

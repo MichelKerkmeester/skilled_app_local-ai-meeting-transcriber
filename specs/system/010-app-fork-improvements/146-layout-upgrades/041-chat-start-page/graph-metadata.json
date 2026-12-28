@@ -19,6 +19,8 @@
       "chat start page tasks",
       "chat start page acceptance criteria",
       "chat start page goal",
+      "chat start page operator decisions",
+      "chat start page decision record",
       "chat start page implementation summary"
     ],
     "key_topics": [
@@ -31,9 +33,9 @@
       "acceptance",
       "criteria",
       "goal",
-      "implementation",
-      "summary",
-      "measured"
+      "operator",
+      "decisions",
+      "decision"
     ],
     "importance_tier": "normal",
     "status": "in_progress",
@@ -43,6 +45,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       "app/design-system/pages/chat/README.md",
       "app/design-system/pages/chat/composer.md",
@@ -58,7 +61,7 @@
     "entities": [],
     "causal_summary": "To be measured by the fault pictures of this phase",
     "created_at": "2026-12-27T13:00:00Z",
-    "last_save_at": "2026-12-27T18:02:51.221Z",
+    "last_save_at": "2026-12-28T09:09:36.130Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -67,15 +70,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ff7f15f342d4133c9fbc396b3e6c5857b741c5e438fb33dc8755e115dfbc94d9",
+    "source_fingerprint": "sha256:f8fe5c444989fbcfa7a86520bb9361476d27787929624c436c54981fd69c1d20",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "a3a592aaa3f2e847565c852fda6fd1a9e1ce63f716166c9c3c2744caba24b377",
       "plan.md": "6efb5101302803b1fddff49d5b1116642a7fe8860295c162fbb7e56f2337b2c8",
-      "tasks.md": "a0cf3944255d2ea655f8b800496b75cc993a8174aa70eed5e90593334b357504",
-      "implementation-summary.md": "d88db9bff73a05d41722b9299d8e821ec8f91240ff89fb51872df823f2b54942"
+      "tasks.md": "2d55bba91269053956d53e2de6a717bc88cb1856216d459ccb73a499b909811b",
+      "decision-record.md": "2fa63f6868dc8e20563a33268996ef888c7ee5291aeb070d774b84efaa0ecc5e",
+      "implementation-summary.md": "5a6f0db809aaac0d27da81dd99581ffc8da00005032f04ab163778a9b8821efd"
     },
     "last_active_child_id": null,
     "last_active_at": null

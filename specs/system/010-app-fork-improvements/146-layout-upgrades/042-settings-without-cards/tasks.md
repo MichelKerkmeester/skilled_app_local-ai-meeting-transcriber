@@ -65,9 +65,9 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]` except the operator try, which stays open
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed in the pictures
+- [x] All tasks marked `[x]` except the operator try, which stays open Proof: every T task except the operator try stands ticked above. [VERIFIED_AT:f9b64c453eab5a60eb7ef2453b790f0e92fab4d0:de9d5907b1d3]
+- [x] No `[B]` blocked tasks remaining Proof: no task line carries [B]. [VERIFIED_AT:f9b64c453eab5a60eb7ef2453b790f0e92fab4d0:6449c3525e9a]
+- [x] Manual verification passed in the pictures Proof: app/design-system/pages/settings/screenshots/23g-settings-page.png stands, and the picture rounds stand in implementation-summary.md. [VERIFIED_AT:f9b64c453eab5a60eb7ef2453b790f0e92fab4d0:cbe085d779df]
 <!-- /ANCHOR:completion -->
 
 ---
@@ -117,7 +117,7 @@ contextType: "implementation"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] The heading and inventory suites print `issues 0` on the joined run. They did not run in this phase
+- [x] CHK-020 [P0] The heading and inventory suites print `issues 0` on the joined run. They did not run in this phase Proof: SettingsFormStyleTests and SettingsGroupedCardsTests passed in joined-36, app/native/tests/transcriber-tests/settings-section-list-tests.swift:1 stands. [VERIFIED_AT:f9b64c453eab5a60eb7ef2453b790f0e92fab4d0:56f25e925e66]
 - [x] CHK-021 [P0] Tests use a store of their own, never the settings or the library of the app [VERIFIED_AT:38d413276db4fd4594188932f8fefa7f4499ee8e:e73ce7820646]
 - [x] CHK-022 [P1] A headingless group, a badge heading and a narrow form are covered by the height tests [VERIFIED_AT:38d413276db4fd4594188932f8fefa7f4499ee8e:2c484dff93c6]
 <!-- /ANCHOR:testing -->
@@ -153,9 +153,9 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |---|---|---|
-| P0 Items | 6 | 3/6 |
-| P1 Items | 4 | 3/4 |
+| P0 Items | 7 | 7/7 |
+| P1 Items | 4 | 4/4 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: none for the test based items, the full test run belongs to the joined version
+**Verification Date**: 2026-12-28 paperwork pass against joined-36 and the current tree
 <!-- /ANCHOR:summary -->

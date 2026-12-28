@@ -16,6 +16,7 @@
       "meetings timeline view tasks",
       "meetings timeline view acceptance criteria",
       "meetings timeline view goal",
+      "meetings timeline view decision record",
       "meetings timeline view implementation summary"
     ],
     "key_topics": [
@@ -27,10 +28,10 @@
       "acceptance",
       "criteria",
       "goal",
+      "decision",
+      "record",
       "implementation",
-      "summary",
-      "browser",
-      "views"
+      "summary"
     ],
     "importance_tier": "normal",
     "status": "in_progress",
@@ -40,12 +41,10 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
-      "app/native/sources/native-app/meetings-timeline-layout.swift",
-      "app/native/sources/native-app/meetings-timeline-view.swift",
       "app/native/sources/native-app/meetings-list-layout.swift",
       "app/native/sources/native-app/meetings-view.swift",
-      "app/native/sources/native-app/meetings-today-timeline-layout.swift",
       "app/native/tests/transcriber-tests/meetings-folder-browser-tests.swift",
       "app/native/tests/transcriber-tests/meetings-state-shots.swift",
       "app/native/tests/transcriber-tests/performance-budget-tests.swift",
@@ -57,7 +56,7 @@
     "entities": [],
     "causal_summary": "The Meetings browser has the views Icons, List and Columns, and phase 030 adds Desk and Cards",
     "created_at": "2026-12-26T06:51:53Z",
-    "last_save_at": "2026-12-27T00:27:25.496Z",
+    "last_save_at": "2026-12-28T05:54:59.627Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -66,15 +65,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c027e14ecffb7f401c28b4103c0cc5b5951ea01ffc4492d353722f040dd41d57",
+    "source_fingerprint": "sha256:0a50a522204e8e2a9beccb3eea60c300edd61f42faf2da949cfebcade5d56eb7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "38748e1b561c61d3a53b9b6018994de8ec4a4614ff0b581fb5c1b553182b970a",
       "plan.md": "5f10a51fbaf567da3a10ba4fef75623815c7d0d41f0fd399f4cb4043c0e33359",
-      "tasks.md": "8c32e7c9e2eb59dc62c2b72fd73a41324da68d789184db5cd38525460650766b",
-      "implementation-summary.md": "34e89bfaac1ec381db43ea90688501e92543966757ddb1a176a46c12905d8e54"
+      "tasks.md": "943f613e7bc17a0da98400eca898f1cea901400a182a32af01ae9631530886a9",
+      "decision-record.md": "6c47c12b4aa3014571ff8e65475a7867f4c0ef62d4200fc82e67030387e0871c",
+      "implementation-summary.md": "b97c8d88e0d02a7a2402a4f9bcf75be47c62d84cbf760662e1c1de27f21ea14a"
     },
     "last_active_child_id": null,
     "last_active_at": null

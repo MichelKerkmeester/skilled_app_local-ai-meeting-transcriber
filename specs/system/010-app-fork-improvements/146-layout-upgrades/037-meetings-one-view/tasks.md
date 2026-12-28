@@ -103,3 +103,20 @@ _memory:
 - [x] T027 Decide the row title and Join in one rule: both at rest where they fit, the title room kept where they do not, the action over the row end where even the first letter needs the whole room.
 - [x] T028 Keep Move in the bar for a chosen folder that can move. Draw the week bars as the shared chart bar. Give both panel heads one spacing. Draw the named states again, look at each beside its drawing and run the joined suites.
 <!-- /ANCHOR:phase-7 -->
+
+---
+
+<!-- ANCHOR:phase-8 -->
+## Phase 8: Seventh round, the review repairs and the owner additions
+
+- [x] T029 Give light rows their calendar identity, status, source and pauses. Week, coming panel and folder facts match every meeting once.
+- [x] T030 Tick the live clock on its own one second timeline. Hold one selection over row, week block and panel through the page state.
+- [x] T031 Reconcile gone folders and meetings. Key the folder panel cache by every input and keep one entry.
+- [x] T032 Read match counts and date choices from the full folders list. Make new folders in the place on screen. Clear the person filter at All meetings.
+- [x] T033 Restore Command-T. Keep a stored older sort. Stand Date range and the fold in Actions, the fold also in Filter. Open older meetings by VoiceOver.
+- [x] T034 Build the page content once per real change behind an input key. Folder names and colours come from dictionaries.
+- [x] T035 Let the week row title take the whole row at rest. Join overlays its end under the pointer.
+- [x] T036 Pin the week head right with Timeline and its eye. Hide empty days with one column button. Hang transparent button content over the page edge.
+- [x] T037 Stand the Privacy note and the no-meetings line inside the list. Speak the saved recording and name it in the panel facts.
+- [x] T038 Draw every named state at 100 and 150 percent, look at each beside the filed picture, run the suites and file the pictures.
+<!-- /ANCHOR:phase-8 -->

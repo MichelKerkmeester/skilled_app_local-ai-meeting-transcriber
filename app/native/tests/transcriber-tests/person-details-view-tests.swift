@@ -2,7 +2,9 @@
 // MODULE: Person Details View Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AppKit
 import Foundation
+import SQLite3
 import SwiftUI
 import Testing
 import TranscriberCore
@@ -220,6 +222,28 @@ struct PersonDetailsDraftTests {
         await gate2.open()
         #expect(await save2.value == true)
         #expect(applied == ["saved"])
+    }
+
+    @Test("An untouched typed age keeps its stored year, and a changed one stamps this year")
+    func typedAgeKeepsYear() throws {
+        var details = PersonDetails()
+        details.typedAge = 30
+        details.typedAgeYear = 2025
+        var draft = PersonDetailsDraft(details: details)
+        draft.jobTitle = "Surveyor"
+        guard case .saved(let kept) = draft.outcome(today: gregorianUTC(2026, 12, 10)) else {
+            Issue.record("a valid form should save")
+            return
+        }
+        #expect(kept.typedAge == 30)
+        #expect(kept.typedAgeYear == 2025)
+        draft.ageText = "31"
+        guard case .saved(let changed) = draft.outcome(today: gregorianUTC(2026, 12, 10)) else {
+            Issue.record("a valid form should save")
+            return
+        }
+        #expect(changed.typedAge == 31)
+        #expect(changed.typedAgeYear == 2026)
     }
 
     @Test("Editing a field drops its reason, and reasons do not make the form dirty")
@@ -579,7 +603,9 @@ struct PersonDetailsViewTests {
         let valueOffset = fieldNode.frame.minX - editHeading.minX
         #expect(abs(editInset - readInset) <= 2 * factor,
                 "edit labels stand \(editInset) inside the heading, at rest \(readInset); candidates \(candidates.map { "\($0.label ?? "nil")/\($0.value ?? "nil")@\($0.frame.minX)" })")
-        #expect(abs(valueOffset - rem(140)) <= 2.5 * factor, "edit values stand \(valueOffset) from the heading")
+        // The words stand one side padding inside the input, which starts at the value column.
+        #expect(abs(valueOffset - rem(140) - TranscriberTheme.spacing8) <= 2.5 * factor,
+                "edit values stand \(valueOffset) from the heading")
     }
 
     @Test("An address stands whole at the panel content width, and cut in its middle beyond it")
@@ -640,21 +666,23 @@ struct PersonDetailsViewTests {
         // The refusal line stands at the value column: its warning glyph and the gap after
         // it come before its words, by the glyph and spacing tokens the line is drawn with.
         let refusalLead = TranscriberTheme.glyphSmall + TranscriberTheme.spacing8
-        #expect(abs(reason.minX - (ageField.minX + refusalLead)) <= 2 * factor,
-                "reason stands at \(reason.minX), words at \(ageField.minX)")
+        let inputEdge = ageField.minX - TranscriberTheme.spacing8
+        #expect(abs(reason.minX - (inputEdge + refusalLead)) <= 2 * factor,
+                "reason stands at \(reason.minX), input at \(inputEdge)")
         #expect(reason.maxY <= ageField.minY + 1, "reason stands under the age words")
         let jobOffset = try fieldNode(PeopleCopy.DetailsTab.jobTitle).frame.offsetBy(dx: -probe.window.frame.minX, dy: 0)
-        #expect(jobOffset.maxX >= 310 * factor, "a bare field reaches the row edge at \(jobOffset.maxX)")
+        #expect(jobOffset.maxX >= 310 * factor, "an input reaches the row edge at \(jobOffset.maxX)")
     }
 
-    @Test("The edit form draws bare fields in one frame, with no circle choices and no filled plus")
+    @Test("The edit form draws each input in the shared field look and lights no whole row")
     func editFormChrome() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("sources/native-app/person-details-view.swift")
         let source = try String(contentsOf: file, encoding: .utf8)
-        #expect(source.contains("chrome: .bare"))
-        #expect(source.contains("surfaceSelected"))
+        #expect(source.contains(".transcriberPickerField("))
+        #expect(!source.contains("chrome: .bare"))
+        #expect(!source.contains("surfaceSelected"))
         #expect(!source.contains("symbol: \"circle\""))
         #expect(!source.contains(".plus, size: TranscriberTheme.glyphSmall, weight: .state"))
     }
@@ -742,6 +770,67 @@ struct PersonDetailsViewTests {
         #expect(saved)
     }
 
+    @Test("Words typed in Details while a slow save runs stay when the save lands")
+    @MainActor
+    func slowDetailsSaveKeepsNewerWords() async throws {
+        let library = SampleLibrary.preview()
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let personID = try #require(library.store.searchMeetingPeople(query: "Jordan Vale").first?.personID)
+        let drafts = library.controller.appState.peopleDrafts
+        let chrome = MeetingsListChrome()
+        let probe = detailsEditProbe(library, personID: personID, chrome: chrome)
+        defer { probe.close() }
+        #expect(await settleDetailsProbe(probe) { drafts.details != nil })
+        var changed = try #require(drafts.details)
+        changed.jobTitle = "Survey lead"
+        drafts.details = changed
+        await probe.settle(12)
+        let save = try #require(probe.node(label: PeopleCopy.save))
+        let lock = try lockDetailsDatabase(library.store.resolvedDatabaseURL)
+        #expect(save.press())
+        #expect(await settleDetailsProbe(probe, seconds: 2) { drafts.detailsSaving })
+        var newer = try #require(drafts.details)
+        newer.jobTitle = "Newer words"
+        drafts.details = newer
+        unlockDetailsDatabase(lock)
+        #expect(await settleDetailsProbe(probe) { !drafts.detailsSaving })
+        #expect(drafts.details?.jobTitle == "Newer words")
+        #expect(drafts.detailsInitial?.jobTitle == "Survey lead")
+        #expect(try library.store.personDetails(personID: personID).jobTitle == "Survey lead")
+    }
+
+    @Test("A second Save while Details is saving is ignored")
+    @MainActor
+    func secondDetailsSaveIgnored() async throws {
+        let library = SampleLibrary.preview()
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let personID = try #require(library.store.searchMeetingPeople(query: "Jordan Vale").first?.personID)
+        let drafts = library.controller.appState.peopleDrafts
+        let chrome = MeetingsListChrome()
+        let counter = DetailsNotificationCounter()
+        let token = NotificationCenter.default.addObserver(forName: SpeakerNameChanges.didChange,
+                                                           object: nil, queue: nil) { _ in counter.bump() }
+        defer { NotificationCenter.default.removeObserver(token) }
+        let probe = detailsEditProbe(library, personID: personID, chrome: chrome)
+        defer { probe.close() }
+        #expect(await settleDetailsProbe(probe) { drafts.details != nil })
+        var changed = try #require(drafts.details)
+        changed.jobTitle = "Survey lead"
+        drafts.details = changed
+        await probe.settle(12)
+        let save = try #require(probe.node(label: PeopleCopy.save))
+        let lock = try lockDetailsDatabase(library.store.resolvedDatabaseURL)
+        #expect(save.press())
+        #expect(await settleDetailsProbe(probe, seconds: 2) { drafts.detailsSaving })
+        chrome.primaryRequest &+= 1
+        await probe.settle(8)
+        unlockDetailsDatabase(lock)
+        #expect(await settleDetailsProbe(probe) { !drafts.detailsSaving })
+        try? await Task.sleep(for: .milliseconds(600))
+        await probe.settle(8)
+        #expect(counter.count == 1, "the model received \(counter.count) saves")
+    }
+
     @Test("The edit form draws no motion of its own, so Reduce Motion changes nothing")
     func noMotion() throws {
         let file = URL(fileURLWithPath: #filePath)
@@ -771,4 +860,53 @@ struct PersonDetailsMergeWordsTests {
         let plain = PeopleView.mergeMessage(pair: pair, previews: [:])
         #expect(!plain.contains("Not carried over"))
     }
+}
+
+
+// MARK: - 6. DETAILS SAVE TEST HELPERS
+private enum DetailsTestLockError: Error { case open, begin }
+
+private final class DetailsNotificationCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = 0
+    func bump() { lock.lock(); value += 1; lock.unlock() }
+    var count: Int { lock.lock(); defer { lock.unlock() }; return value }
+}
+
+private func lockDetailsDatabase(_ url: URL) throws -> OpaquePointer {
+    var db: OpaquePointer?
+    guard sqlite3_open_v2(url.path, &db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK,
+          let db else { throw DetailsTestLockError.open }
+    guard sqlite3_exec(db, "BEGIN EXCLUSIVE", nil, nil, nil) == SQLITE_OK else {
+        sqlite3_close(db)
+        throw DetailsTestLockError.begin
+    }
+    return db
+}
+
+private func unlockDetailsDatabase(_ db: OpaquePointer) {
+    sqlite3_exec(db, "ROLLBACK", nil, nil, nil)
+    sqlite3_close(db)
+}
+
+@MainActor
+private func detailsEditProbe(_ library: SampleLibrary, personID: String,
+                              chrome: MeetingsListChrome) -> RenderedViewProbe<AnyView> {
+    RenderedViewProbe(
+        AnyView(PeopleView(appState: library.controller.appState, controller: library.controller, chrome: chrome)
+            .environment(\.peopleInitialSelection, PeopleListLogic.personItemID(personID))
+            .environment(\.peopleInitialPanel, .details)
+            .environment(\.peopleInitialDetailsEdit, true)
+            .environment(\.meetingsTodayNow, Date(timeIntervalSince1970: 1_800_000_000))),
+        width: 1225, height: 820)
+}
+
+@MainActor
+private func settleDetailsProbe<V: View>(_ probe: RenderedViewProbe<V>, seconds: Double = 8,
+                                         until condition: () -> Bool) async -> Bool {
+    let deadline = Date().addingTimeInterval(seconds)
+    while !condition() && Date() < deadline {
+        await probe.settle(1, milliseconds: 10)
+    }
+    return condition()
 }

@@ -76,7 +76,7 @@ The 086 Veil port research mapped Veil's UI and UX onto our tokens and component
 | Theme palettes with multiple accents and light themes | `Veil/Sources/Veil/Theme.swift:5`, `Veil/Sources/Veil/ThemeSharing.swift:363` | `TranscriberTheme.defaultAccent` and the Dark role map, with the new theme engine | Conflict, the app stays Dark only. Theme engine new, phase 099 |
 | Bundled display fonts, six OFL families | `Veil/Resources/Fonts/` | `AppFonts` with Inter, plus the new per-theme bundled faces | New bundled fonts, only faces a ported theme uses with their OFL texts, phase 099 |
 | VeilPicker, VeilMenuButton, VeilSlider, ThemedSwitchRow, filtered PopupList | `Veil/Sources/Veil/Popups/VeilControls.swift:36,124,263,340`, `Veil/Sources/Veil/Popups/PopupList.swift:168` | `TranscriberActionPanel`, `TranscriberMenuButton`, `TranscriberPopUpButton`, `TranscriberSlider`, `TranscriberSteppedSlider`, `TranscriberSwitchStyle`, `TranscriberSearchField` | Map to our shared components. No native menus and no popup kit |
-| Countdown ring and join button | `Veil/Sources/Veil/OverlayView.swift:450`, `Veil/Sources/Veil/Compositions/CardParts.swift:101` | Our overlay countdown and split join button, `TranscriberTheme.accent` and `TranscriberTheme.ArtworkTokens.glowRestOpacity` | Map inside the existing overlay |
+| Countdown ring and join button | `Veil/Sources/Veil/OverlayView.swift:450`, `Veil/Sources/Veil/Compositions/CardParts.swift:101` | Our overlay countdown and split join button, `TranscriberTheme.surfaceSelected` for the button and `TranscriberTheme.ArtworkTokens.glowRestOpacity` | Map inside the existing overlay |
 | Urgency glow, entrance effects, staged reveals | `Veil/Sources/Veil/Urgency.swift:130,206,225-233` | `TranscriberTheme.MotionTokens.riseDuration`, `bloomDuration`, `driftDuration`, `dropDuration`, `typewriterDuration`, `TranscriberTheme.EasingTokens.standard`, `soft`, `linear` and `TranscriberTheme.ArtworkTokens.glowRestOpacity`, `glowBoost`, `glowRadius` | New motion and glow tokens, rationed like colour |
 | Click ripples and CRT layer | `Veil/Sources/Veil/ClickRipples.swift:13,105` | `TranscriberTheme.ArtworkTokens.shaderScaleFloor`, `shaderScaleStandard` and `shaderScaleFull` with the Canvas fallback | Overlay artwork only, off by default. Shader quality tiers are new |
 | Menu bar icon drawn in code | `Veil/Sources/Veil/MenuBarIcon.swift:5` | `MenuBarIconRenderer` | Present, restyle only |
@@ -164,8 +164,8 @@ The six surfaces are Raycast's ladder tinted warm. Raycast's Void Black `#040506
 | textPrimary | Pure White, the "text primary" of the style's color reference |
 | textSecondary | Ash `#9C9C9D`, lifted to `#B4B4B5` so the three steps stay apart (section 2) |
 | textTertiary | Smoke `#6A6B6C`, lifted 34 steps toward white to `#8C8D8D`, which reads 4.5:1 on the selected surface |
-| defaultAccent | Mist, Raycast's one filled action color (section 3) |
-| onAccent | Iron, the label on a Mist fill |
+| defaultAccent | Mist, the step behind selection marks (section 3) |
+| onAccent | Iron, the label on a Mist mark |
 | toggleAccent | Success Green, given the switch role by the Skilled Transcriber extension (section 4): a switch that is on reads as a state, and the off track stays gray |
 | recording | Coral Pulse, the brand accent, used for the live state |
 | transcribing | Skilled Transcriber extension: Signal Amber (section 4) |
@@ -195,11 +195,11 @@ The six surfaces are deep, base, raised, hover, primary and selected. A typed fi
 
 ## 3. THE NEUTRAL ACCENT
 
-Skilled Transcriber has no chromatic accent. Raycast draws every filled action as a neutral Mist `#E6E6E6` fill with an Iron `#454647` label and says so twice: "the system has no chromatic CTA" and "most interactive surfaces are neutral light-gray buttons on dark". The accent role is therefore Mist, and everything drawn from it is gray or white:
+Skilled Transcriber has no chromatic accent. Raycast draws every filled action as a neutral Mist `#E6E6E6` fill with an Iron `#454647` label and says so twice: "the system has no chromatic CTA" and "most interactive surfaces are neutral light-gray buttons on dark". The accent role is therefore Mist, and the marks drawn from it are gray or white. A button face rests dark on `surfaceSelected` with the strong edge:
 
 | Drawn from the accent | What it looks like now |
 | --- | --- |
-| Primary buttons, the join split button, the new meeting button, the recording player's play button | Mist fill, Iron label |
+| Primary buttons, the join split button, the recording player's play button | The selected surface fill, primary words and the strong edge |
 | Tinted segmented control selection, tinted buttons, search matches and the selection in older lists such as the screen source picker | A Mist tint at 15, 21 and 27 percent over the surface, white text. The Raycast list rows select on the `surfaceSelected` plate instead |
 | Links, folder chips, sort and filter menus, "in 2 h" countdowns | `accentText`, which derives to Mist itself: it reads 12.64:1 or more on the six surfaces and 6.71:1 or more on its tints over deep, base and raised, where tinted controls sit |
 | Keyboard focus | In the Raycast screens a text field shows only its caret, as Raycast draws it: the shared search bar of every list, the Dictionary's among them, and the Dictionary's edit fields. The boxed `transcriberField` chrome elsewhere still draws a 2 point Mist ring until its owner drops it. A focused button or row keeps its own plate. Custom button, tab, switch, slider and row rings follow `TranscriberFocusModality`, so they show only after keyboard navigation and a mouse click leaves none. |
@@ -268,14 +268,14 @@ Each rule of the Raycast `DESIGN.md` that could touch an app screen, with what S
 | Void Black `#040506` is the only page background | Adapted | The ladder is tinted warm: `backgroundDeep` `#0B0908` under the window and `backgroundBase` `#0F0D0B` under the page and the sidebar, because the near-black read as too deep |
 | Ink `#07080A` for cards, Obsidian `#111214` for input wells, Graphite `#1B1C1E` for badge and form fills | Adapted | The same steps tinted warm: `backgroundBase` `#0F0D0B`, `backgroundRaised` `#181513` (fields), `surfacePrimary` `#201C19` (badges, secondary buttons) |
 | The interface is about 98 percent achromatic | Applied | No plain control carries a hue; color marks meaning only (section 4), and a switch that is on takes Success Green because on is a state |
-| Primary actions are neutral Mist fills with Iron labels; no chromatic CTA | Applied | `accent` is Mist and `onAccent` is Iron; the green join and support buttons are neutral (section 3) |
+| Primary actions are neutral Mist fills with Iron labels; no chromatic CTA | Applied | `accent` is Mist for marks and `onAccent` is Iron on them; a button face rests dark on `surfaceSelected` (section 3) |
 | Coral Pulse is the one brand accent, used sparingly | Adapted | Coral marks the live state and destructive actions, never a plain control; its other Raycast uses (logo, hero) do not exist in the app |
 | Don't use multiple accent colors in the same surface | Adapted | The operator allowed a small rationed set: amber, green and blue mark status only, recorded in the Skilled Transcriber extension of `DESIGN.md` |
 | Electric Sky appears only in hero artwork | Applied | Not used |
 | Text primary Pure White, secondary Ash, muted Smoke | Adapted | White, `#B4B4B5` and `#8C8D8D`: Smoke fails 4.5:1 and Ash sat 1.21 times from the lifted Smoke (section 2) |
 | Hairline borders `#363739` define edges instead of shadows | Applied | `surfaceBorder` is white at 0.19, which is `#3D3B39` over the warm page; the sidebar shares the page step and is separated from it by the list hairline, not a split view divider |
 | Ember Hush `#452324` coral-tinted surface | Not applied | Skilled Transcriber has no brand-anchored content block |
-| Info Blue and Success Green are washes, never status colors | Adapted | The Skilled Transcriber extension gives both a status role (section 4); they stay off every control except a switch that is on, whose track is Success Green, as the user asked for a colored on state. The recording player is neutral: a Mist play button with an Iron glyph and a Mist played waveform |
+| Info Blue and Success Green are washes, never status colors | Adapted | The Skilled Transcriber extension gives both a status role (section 4); they stay off every control except a switch that is on, whose track is Success Green, as the user asked for a colored on state. The recording player is neutral: a play button on the selected surface with a primary glyph and a Mist played waveform |
 | Placeholder text in Ash | Adapted | The placeholder is the tertiary step, so an empty field reads clearly dimmer than a typed value while keeping 4.5:1 |
 
 ### Shape and spacing
@@ -317,7 +317,7 @@ Each rule of the Raycast `DESIGN.md` that could touch an app screen, with what S
 
 | Raycast rule | Decision | Skilled Transcriber |
 | --- | --- | --- |
-| Neutral filled button: Mist fill, Iron label, 8 px radius | Applied | `.transcriber(.primary)`, and the round play button of the recording player (`MeetingPlayButtonStyle`) in the same Mist and Iron |
+| Neutral filled button: Mist fill, Iron label, 8 px radius | Applied | `.transcriber(.primary)` rests on the selected surface step with the strong edge, and the round play button of the recording player (`TranscriberPlayerButtonStyle`) in the same face |
 | Inset input field: dark well, 8 px radius, white text | Applied | `transcriberField`: Obsidian fill, 8 point radius, white value and Skilled Transcriber's 3:1 edge. A search bar uses the bare field with no well at all. The Dictionary draws its fields bare inside `dictionaryFieldWell()`, the same focused or not. The boxed chrome still strokes a 2 point ring on focus, for example in Find in transcript and the template name field |
 | Badge tag: Graphite fill, white text, 6 px radius, tight padding | Applied | The neutral `TranscriberBadge` is Graphite with white text in a 6 point tag; status badges keep their status hue tints |
 | Ghost link: Ash text that turns white on hover | Adapted | Links and sort menus are Mist, one step below white, and keep Skilled Transcriber's fill feedback and 28 point targets. A link in meeting notes is Mist with an underline on the page and in the list pane alike, so it reads as a link beside the gray body text without a hue |

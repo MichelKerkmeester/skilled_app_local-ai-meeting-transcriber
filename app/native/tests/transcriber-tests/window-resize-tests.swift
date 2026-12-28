@@ -188,7 +188,7 @@ private final class WindowResizeMeasure {
         controller.calendarWriteConsentStore = CalendarWriteConsentStore(defaults: nil)
 
         let size = NSSize(width: 1_500, height: 800)
-        host = NSHostingView(rootView: AnyView(DashboardRootView(appState: state, controller: controller)))
+        host = NSHostingView(rootView: AnyView(DashboardRootView(appState: state, controller: controller, sidebarPresentation: makeSidebarPresentation())))
         host.frame = NSRect(origin: .zero, size: size)
         // Far outside every screen and never ordered in.
         window = NSWindow(
@@ -276,7 +276,7 @@ private final class WindowResizeMeasure {
     private func measure(page name: String, preset: MeetingsFolderBrowserRenderState? = nil,
                          loaded: PerformanceCounters.Name? = nil,
                          prepare: () -> Void) async throws {
-        let root = DashboardRootView(appState: state, controller: controller)
+        let root = DashboardRootView(appState: state, controller: controller, sidebarPresentation: makeSidebarPresentation())
         let content: AnyView
         if let preset {
             content = AnyView(root.environment(\.meetingsFolderBrowserRender, preset))
@@ -594,19 +594,22 @@ struct WindowResizeRepairTests {
             MeetingFolder(id: 2, name: "Invented subfolder", parentID: 1, createdAt: "2026-01-01"),
             MeetingFolder(id: 3, name: "Invented second folder", parentID: nil, createdAt: "2026-01-01"),
         ]
-        let first = memo.tree(folders: folders, collapsed: [])
+        let first = memo.tree(folders: folders, opened: [])
         #expect(memo.buildCount == 1)
+        #expect(first.collapsedFolderIDs == [1])
+        #expect(first.visibleFolders.map(\.id) == [1, 3])
         // A pass that changes no input reuses the tree.
-        let again = memo.tree(folders: folders, collapsed: [])
+        let again = memo.tree(folders: folders, opened: [])
         #expect(memo.buildCount == 1)
         #expect(again.visibleFolders.map(\.id) == first.visibleFolders.map(\.id))
         #expect(again.depth(of: folders[1]) == first.depth(of: folders[1]))
         // A changed input builds once more, and the tree answers the change.
-        let folded = memo.tree(folders: folders, collapsed: [1])
+        let opened = memo.tree(folders: folders, opened: [1])
         #expect(memo.buildCount == 2)
-        #expect(folded.visibleFolders.map(\.id) == [1, 3])
+        #expect(opened.collapsedFolderIDs.isEmpty)
+        #expect(opened.visibleFolders.map(\.id) == [1, 2, 3])
         // The next unchanged pass reuses that tree too.
-        _ = memo.tree(folders: folders, collapsed: [1])
+        _ = memo.tree(folders: folders, opened: [1])
         #expect(memo.buildCount == 2)
     }
 }

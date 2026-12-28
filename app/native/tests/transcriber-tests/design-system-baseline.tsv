@@ -6,7 +6,7 @@
 # every source outside their own-rule places, and doubleScale and scaledTwice over every app source.
 # Widened rules (hex to deprecated) count over every drawing file, with the token folder, the overlay
 # artwork and overlay-theme.swift under their own rules, deadToken counted in its declaring token file.
-# Totals: font 0, radius 0, padding 0, spacing 0, color 0, shorthandColor 1, prefixedRem 0, radiusArgument 2, plain 50, divider 0, doubleScale 0, focusRing 3, shadow 2, duration 0, opacity 1, controlHeight 0, cornerConstant 8, floatingLiveToken 0, scaledTwice 0, freeFont 3, freeRem 0, barePoints 0, hex 0, systemColor 0, strokeWidth 5, alpha 0, localOpacity 2, motion 12, fontCall 1, layer 4, layerShadow 0, stepValue 14, deadToken 6, deprecated 1.
+# Totals: font 0, radius 0, padding 0, spacing 0, color 0, shorthandColor 0, prefixedRem 0, radiusArgument 2, plain 51, divider 0, doubleScale 0, focusRing 3, shadow 2, duration 0, opacity 1, controlHeight 0, cornerConstant 8, floatingLiveToken 0, scaledTwice 0, freeFont 0, freeRem 0, barePoints 0, hex 0, systemColor 0, strokeWidth 0, alpha 0, localOpacity 1, motion 4, fontCall 0, layer 1, layerShadow 0, stepValue 1, deadToken 6, deprecated 0.
 # A rule fails when a file's count rises above its row here. A rule with no row starts at zero.
 rule	file	count
 cornerConstant	design-system/organisms/meetings-folder-browser.swift	1
@@ -18,17 +18,11 @@ cornerConstant	meetings-view.swift	1
 cornerConstant	settings-view.swift	2
 deadToken	design-system/tokens/motion.swift	3
 deadToken	design-system/tokens/theme.swift	3
-deprecated	meeting-chat-view.swift	1
 focusRing	design-system/organisms/date-field.swift	1
 focusRing	overlay-artwork/compositions.swift	2
-fontCall	notes-template-layout.swift	1
-freeFont	meeting-chat-view.swift	3
 layer	chat-page-view.swift	1
-layer	meeting-chat-view.swift	1
-layer	meeting-templates-blocks-view.swift	2
-localOpacity	meeting-templates-blocks-view.swift	2
+localOpacity	meeting-templates-blocks-view.swift	1
 motion	floating-indicator-controller.swift	4
-motion	models-view.swift	8
 opacity	design-system/atoms/shimmer.swift	1
 plain	calendar-month-view.swift	2
 plain	chat-settings-inspector.swift	1
@@ -48,7 +42,7 @@ plain	design-system/organisms/recording-indicator-picker.swift	1
 plain	design-system/organisms/side-panel.swift	1
 plain	dictionary-browser-views.swift	2
 plain	dictionary-review-view.swift	1
-plain	dictionary-view.swift	1
+plain	dictionary-view.swift	2
 plain	dictionary-word-detail-view.swift	1
 plain	insights-card-editing.swift	2
 plain	iphone-bridge-card.swift	1
@@ -68,14 +62,21 @@ radiusArgument	models-list-layout.swift	1
 radiusArgument	shortcuts-view.swift	1
 shadow	cotypist-setup-guide-controller.swift	1
 shadow	design-system/atoms/switch-style.swift	1
-shorthandColor	iphone-bridge-card.swift	1
-stepValue	agent-terminal-screen.swift	3
 stepValue	design-system/organisms/action-bar.swift	1
-stepValue	design-system/organisms/item-context-menu.swift	2
-stepValue	meeting-chat-view.swift	1
-stepValue	meeting-templates-blocks-view.swift	7
-strokeWidth	agent-terminal-screen.swift	1
-strokeWidth	design-system/organisms/item-context-menu.swift	1
-strokeWidth	meeting-chat-response-view.swift	1
-strokeWidth	meeting-chat-view.swift	1
-strokeWidth	meeting-templates-blocks-view.swift	1
+
+# Kept rows and their reasons:
+# cornerConstant menu-panel.swift: the 7 point popup corner is off the step scale and awaits the odd-size answer.
+# cornerConstant feature-tour-view.swift: the 10 point spotlight corner is off the scale and awaits the odd-size answer.
+# cornerConstant meeting-chat-draft-view.swift: the 10 point draft editor corner is off the scale and awaits the odd-size answer.
+# deadToken motion.swift: the three durations compose the chrome animations inside the token file.
+# deadToken theme.swift: two border alpha roles compose theme colours and listIron forwards the deprecated alias.
+# focusRing date-field.swift: the today outline marks the current day and rings no keyboard focus.
+# focusRing overlay-artwork/compositions.swift: the breath ring glow is overlay artwork, which keeps its own rules.
+# localOpacity meeting-templates-blocks-view.swift: the drag source dim keeps its measured strength, no step matches.
+# opacity design-system/atoms/shimmer.swift: the sweep band keeps its measured strength over the text.
+# plain rows: every chromeless hit area draws its own hover and focus chrome, reasons in the convention allowlist.
+# radiusArgument models-list-layout.swift: the selection plate radius 7 is off the scale and awaits the odd-size answer.
+# radiusArgument shortcuts-view.swift: the selection plate radius 7 is off the scale and awaits the odd-size answer.
+# shadow cotypist-setup-guide-controller.swift: the guide card shadow imitates a System Settings panel drawing.
+# shadow switch-style.swift: the switch knob shade is a drawing of its own, like the system knob shadow.
+# stepValue action-bar.swift: the 15 point back arrow glyph is off the scale and awaits the odd-size answer.

@@ -64,7 +64,7 @@ struct AudioWarningFixture {
     }
 
     func probe(width: CGFloat = 1100, height: CGFloat = 760,
-               sidebar: DashboardSidebarPresentation = DashboardSidebarPresentation()) -> RenderedViewProbe<AnyView> {
+               sidebar: DashboardSidebarPresentation = makeSidebarPresentation()) -> RenderedViewProbe<AnyView> {
         RenderedViewProbe(AnyView(
             DashboardRootView(appState: appState, controller: controller, sidebarPresentation: sidebar)
                 .environment(\.meetingRecordingElapsedText, "21:09")
@@ -161,7 +161,7 @@ struct MeetingAudioWarningViewTests {
         fixture.openLivePage()
         try fixture.open(page)
         fixture.warn()
-        let sidebar = DashboardSidebarPresentation()
+        let sidebar = makeSidebarPresentation()
         let probe = fixture.probe(width: 560, height: 700, sidebar: sidebar)
         defer { probe.close() }
         await probe.settle()
@@ -193,7 +193,7 @@ struct MeetingAudioWarningViewTests {
         fixture.openLivePage()
         fixture.openOtherPage(.dictionary)
         fixture.warn()
-        let rail = DashboardSidebarPresentation()
+        let rail = makeSidebarPresentation()
         rail.toggle()
         let probe = fixture.probe(sidebar: rail)
         defer { probe.close() }

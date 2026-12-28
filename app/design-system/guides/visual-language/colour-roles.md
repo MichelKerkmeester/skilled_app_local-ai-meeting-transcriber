@@ -6,7 +6,7 @@ The surfaces, text steps and semantic roles that give each colour one meaning.
 
 - The surface ladder is Raycast's steps tinted warm.
 - Text steps keep 4.5:1 or more on every surface.
-- The accent is the neutral Mist with Iron labels.
+- The accent is the neutral Mist for its marks, with Iron labels. A primary button rests on the dark selected surface with the strong edge.
 - Coral marks live state and destructive actions.
 - Colour marks meaning only, so a plain control carries no hue.
 
@@ -19,7 +19,7 @@ The surfaces, text steps and semantic roles that give each colour one meaning.
 | `backgroundRaised` | `#181513` | The action bar, panels, floating cards and input wells. |
 | `backgroundHover` | `#1C1916` | A hovered row. |
 | `surfacePrimary` | `#201C19` | The chip and badge fill and the secondary button fill. |
-| `surfaceSelected` | `#26221F` | The selected row plate. |
+| `surfaceSelected` | `#26221F` | The selected row plate and the resting fill of a primary button. |
 | `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
 
 - Sheets and the floating composer's body paint the page step.
@@ -37,7 +37,7 @@ Each step reads at 4.5:1 or more on every surface.
 
 ## Accent and status
 
-- The accent is the neutral Mist `#E6E6E6`, with Iron `#454647` labels.
+- The accent is the neutral Mist `#E6E6E6` for selection marks, check boxes, progress and played bars, with Iron `#454647` labels on them. A primary button rests on `surfaceSelected` with the strong edge and `textPrimary` words.
 - Every switch draws through `TranscriberSwitchStyle`.
 - On, its track is Success Green `#59D499`. Off, it stays gray.
 - Coral `#FF6363` marks live state and destructive actions.
@@ -49,15 +49,14 @@ Each step reads at 4.5:1 or more on every surface.
 
 | Role | Use |
 |---|---|
-| `onAccent` | Text and glyphs on `accent` fills: Iron, or white when white contrasts more. |
+| `onAccent` | Text and glyphs on `accent` marks: Iron, or white when white contrasts more. |
 | `accentText` | Link, sort and selected-item labels and meaningful icons on neutral surfaces and accent tints, at 6:1 or more. Never a fill. |
-| `accentStateShade` | Hover and pressed overlay on accent fills, the pressed shade at 16%, always moving away from `onAccent`. |
 | `success` | A finished, connected or installed state. Its labels take dark ink. |
 | `recordingFill` | Coral with dark ink (`onRecordingFill`) for labelled Stop and Record. `recording` stays for dots, waveforms and badges. |
 | `destructiveText` | Destructive labels, trash glyphs and error text, on neutral surfaces and red tints up to 16%. |
 | `successText` and `warningText` | Status labels. |
 | `hardwareBlack` | The camera housing black that the recording island continues. A surface, never an ink. |
-| `accent` | Join split buttons (dashboard and notification) take the primary action face with Iron labels, like every primary action. |
+| `surfaceSelected` | The resting fill of every primary button, including the join split buttons, with `textPrimary` labels. |
 
 - Views never parse hex or compute contrast while rendering.
 - `TranscriberAccentPalette` derives the accent roles once.

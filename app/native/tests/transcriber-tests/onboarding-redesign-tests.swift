@@ -558,9 +558,8 @@ struct OnboardingRedesignTests {
 
     @Test("An expired pairing code leaves Try again as the one way on")
     func expiredPairingHint() {
-        #expect(IPhoneBridgeSheetLogic.linkHint(isExpired: true) == "Try again to get a new code.")
-        #expect(IPhoneBridgeSheetLogic.linkHint(isExpired: false)
-            == "Open the copied link on your iPhone or iPad to finish setup.")
+        #expect(IPhoneBridgeSheetLogic.linkHint(isExpired: true) == SetupGuideCopy.IPhoneBridge.retryForNewCode)
+        #expect(IPhoneBridgeSheetLogic.linkHint(isExpired: false) == SetupGuideCopy.IPhoneBridge.openCopiedLink)
     }
 
     @Test("Choose what to record without a window names that and the way on")

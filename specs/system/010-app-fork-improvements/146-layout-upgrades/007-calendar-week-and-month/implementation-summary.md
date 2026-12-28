@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/007-calendar-week-and-month"
-    last_updated_at: "2026-12-26T06:55:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Built the week, the month and the pane on the day view of phase 006"
-    next_safe_action: "Reviewer and operator judge the picture pairs, then the running app pass"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Budget numbers, width sweep rerun, VoiceOver pass, drawing review and operator answer stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-007-calendar-week-and-month"
       parent_session_id: null
-    completion_pct: 85
+    completion_pct: 80
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 007-calendar-week-and-month |
-| **Completed** | Built, waiting for the reviewer and the operator. The tests are compiled and did not run. |
+| **Completed** | Built. Open: T001 and T009 budget numbers, T008 width sweep, the VoiceOver pass, the drawing review and the operator answer |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -107,6 +107,10 @@ A repair round took the open ring of phase 006 into this branch. It repaired the
 <!-- /ANCHOR:verification -->
 
 ---
+
+Paperwork pass, 2026-12-28: CalendarPageModelTests passed in joined-36 tests-48.log and CalendarMeetingsTests in tests-46.log. The week and month were rebuilt to full height by 038-calendar-full-height. WindowResizePageWidthsTests failed in joined-36-speed on an Insights card test and PerformanceBudgetTests failed there on the list scroll and Terminal steps, so T001, T008, T009 and AC-007, AC-011 stay open. No month budget numbers stand in this summary. `drawing-check.py check 007` printed no check yet, RESULT: FAILED.
+
+Strict validation, paperwork pass 2026-12-28: `validate.sh --strict --quiet` prints RESULT: PASSED after repair-derived.
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations

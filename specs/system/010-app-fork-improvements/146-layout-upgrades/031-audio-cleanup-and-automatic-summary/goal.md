@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] The dialog counts meetings and space, and the first run removes nothing it did not count, and the `MeetingAudioCleanup` suite reports 0 issues
-- [ ] A file is removed only when every guard holds, tested by breaking one guard at a time in a temporary folder with 0 issues
-- [ ] With the summary switch off no stop and no import asks for a summary, and the `MeetingSummaryPolicy` suite reports 0 issues
-- [ ] A meeting without its audio says when and why, and one marked "Keep this meeting's audio" keeps it, in tests with 0 issues
+- [x] The dialog counts meetings and space, and the first run removes nothing it did not count, and the `MeetingAudioCleanup` suite reports 0 issues Proof: MeetingAudioCleanupTests passed in joined-36 (tests-29.log rc=0), app/native/tests/transcriber-tests/meeting-audio-cleanup-tests.swift:43.
+- [x] A file is removed only when every guard holds, tested by breaking one guard at a time in a temporary folder with 0 issues Proof: MeetingAudioCleanupTests passed in joined-36 (tests-29.log rc=0), app/native/tests/transcriber-tests/meeting-audio-cleanup-tests.swift:43.
+- [x] With the summary switch off no stop and no import asks for a summary, and the `MeetingSummaryPolicy` suite reports 0 issues Proof: MeetingSummaryPolicyTests passed in joined-36 (tests-25.log rc=0), app/native/tests/transcriber-tests/meeting-summary-policy-tests.swift:10.
+- [x] A meeting without its audio says when and why, and one marked "Keep this meeting's audio" keeps it, in tests with 0 issues Proof: MeetingAudioCleanupTests passed in joined-36 (tests-29.log rc=0), app/native/tests/transcriber-tests/meeting-audio-cleanup-tests.swift:43.
 - [ ] `DesignSystemManifestTests`, `DesignSystemCatalogTests` and `PerformanceBudgetTests` report 0 issues, and `sk-code--skilled-transcriber/` names each new shared part or the phase record says why none changed
 - [ ] `python3 scripts/drawing-check.py check 031` from the packet folder prints `RESULT: PASSED`, with a reviewer who did not build the page and the operator's answer
 - [ ] `bash scripts/verify.sh 031` from the packet folder prints `RESULT: PASSED`

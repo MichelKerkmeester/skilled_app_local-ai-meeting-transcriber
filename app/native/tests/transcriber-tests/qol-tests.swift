@@ -631,7 +631,7 @@ struct FloatingMeetingTranscriptTests {
 
     @Test("copy includes committed transcript and current partials")
     func copyTextIncludesLiveTails() {
-        let text = LiveTranscriptCopyContent.text(
+        let text = LiveTranscriptCopy.Content.text(
             transcript: "[10:00:00] You: committed",
             partialYou: "speaking now",
             partialOthers: "current reply",

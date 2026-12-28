@@ -139,10 +139,10 @@ The left Setup rail of the onboarding window and the first-start checklist row.
 | `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
-| `accent` | `#E6E6E6` | Fills for primary actions and selection. |
-| `onAccent` | `#454647` | Text and glyphs drawn on an `accent` fill: Iron, or white when white contrasts more. |
+| `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
+| `onAccent` | `#454647` | Text and glyphs drawn on an `accent` mark: Iron, or white when white contrasts more. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
 | `headline` | `fontSize 14 px, fontWeight 600` | The headline type role at 14 points with semibold weight. |
 | `bodyMedium` | `fontSize 14 px, fontWeight 500` | The bodyMedium type role at 14 points with medium weight. |

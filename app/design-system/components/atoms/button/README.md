@@ -1,6 +1,6 @@
 # Button
 
-The one filled, tinted, bordered or quiet action control of the app.
+The one primary, tinted, bordered or quiet action control of the app.
 
 ![Button gallery](buttons.png)
 
@@ -48,7 +48,7 @@ The one filled, tinted, bordered or quiet action control of the app.
 
 | Value | Looks like | Use it for |
 |---|---|---|
-| `primary` | `accent` fill, `onAccent` content, lifted depth | The one main action |
+| `primary` | `surfaceSelected` fill, `textPrimary` content, edge depth and the strong edge | The one main action |
 | `recording` | `recordingFill` with `onRecordingFill`, lifted depth | A live stop or record action |
 | `secondary` | `surfacePrimary` fill, edge depth and border | The next action |
 | `raised` | `backgroundRaised` fill, edge depth and border | A raised next action |
@@ -77,7 +77,7 @@ The one filled, tinted, bordered or quiet action control of the app.
 
 - The label takes the same size for its type and side padding.
 - The label's own `size` wins when a caller names one.
-- A filled or bordered button with no size keeps the regular 28 point minimum.
+- A primary or bordered button with no size keeps the regular 28 point minimum.
 - Every button with the compact size takes clicks over 24 points and draws at 22.
 - `extendsHitArea` gives a compact recovery action a 28 point hit area without drawing it larger.
 
@@ -86,8 +86,8 @@ The one filled, tinted, bordered or quiet action control of the app.
 | State | What changes |
 |---|---|
 | Rest | Fill, border or rim and depth of the kind |
-| Hover | The fill and owned overlays shade with `stateOverlayHover` or the tint step |
-| Pressed | The control compresses to 98 percent, the fill shades with `stateOverlayPressed` and depth goes flat |
+| Hover | The fill takes `stateOverlayHover` or the tint step |
+| Pressed | The control compresses to 98 percent, the fill takes `stateOverlayPressed` and depth goes flat |
 | Focused | `transcriberFocusRing` draws 2 points of `accentText` outside a dark gap after keyboard navigation |
 | Open | A trigger stays filled as pressed, flat and uncompressed, with a `borderStrong` edge also for a kind with no resting edge |
 | Disabled | The fill takes `surfacePrimary`, the edge a `listBorder` hairline, the label `textTertiary` and depth drops |
@@ -99,6 +99,11 @@ The one filled, tinted, bordered or quiet action control of the app.
 ### Depth and press
 
 - `compresses: false` turns off resting depth and compression for flat list rows.
+
+### Hanging over an edge
+
+- `hangs` names the sides where a button without fill or edge stands on a line with its content.
+- On those sides its padding, hover fill and click area lie past the layout edge by the side padding of its size.
 
 ### Disabled
 
@@ -126,20 +131,21 @@ The one filled, tinted, bordered or quiet action control of the app.
 | `kind` | `TranscriberButtonStyle.Kind` | - | The button kind the part takes. | stored property, also .transcriber(...) |
 | `size` | `TranscriberButtonStyle.Size?` | `nil` | The size step the part takes. | stored property, also .transcriber(...) |
 | `shape` | `TranscriberControlShape?` | `nil` | Nil takes the 6 point button corner, at actual size on a zoom exempt surface. | stored property, also .transcriber(...) |
-| `bordered` | `Bool?` | - | Defaults to bordered for secondary, raised and destructive kinds. | stored property, also .transcriber(...) |
+| `bordered` | `Bool?` | - | Defaults to bordered for primary, secondary, raised and destructive kinds. | stored property, also .transcriber(...) |
 | `compresses` | `Bool` | `true` | Full-width list rows stay flat, without resting depth, and rely on the pressed fill alone. | stored property, also .transcriber(...) |
 | `disabledPlate` | `Bool` | `true` | False draws a disabled control as its bare glyph in `textTertiary`, with no fill and no edge, for a history chevron or another icon beside its working twin. A text button keeps the plate, unless it sits inside a boxed control that is the plate. | stored property, also .transcriber(...) |
 | `extendsHitArea` | `Bool` | `false` | True for a compact recovery action in the main window: the hit area becomes as high as a regular control while the drawn size stays. Without it a compact one still takes the hit floor. | stored property, also .transcriber(...) |
 | `usesDefaultHeight` | `Bool` | `true` | False lets a caller own the height of a filled or bordered button, such as a segment framed inside its track, instead of keeping the regular 28 point minimum. | stored property, also .transcriber(...) |
 | `verticalHitOutset` | `CGFloat` | `0` | Extra click room over and under the drawn control, in plain points, for a control whose neighbours stand too close to grow sideways. | stored property, also .transcriber(...) |
 | `suppressesFocusRing` | `Bool` | `false` | True leaves the focus ring to a group that draws one ring for the whole control, so neighbouring segments never draw rings that cross at their divider. | stored property, also .transcriber(...) |
+| `hangs` | `Edge.Set` | `[]` | The sides where a button without fill or edge stands on a line with its content. Its padding, hover fill and click area hang over that edge by the side padding of its size. | stored property, also .transcriber(...) |
 <!-- component-pages:properties:end -->
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 29 tokens</b></summary>
+<summary><b>All 28 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -155,13 +161,12 @@ The one filled, tinted, bordered or quiet action control of the app.
 | `opacityLight` | `0.2` | A light plain opacity step. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
-| `onAccent` | `#454647` | Text and glyphs drawn on an `accent` fill: Iron, or white when white contrasts more. |
 | `onRecordingFill` | `#000000` | Dark ink on a recording fill. |
 | `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
-| `accentStateShade` | `#454647` | Hover and pressed shading over an accent fill. |
-| `accent` | `#E6E6E6` | Fills for primary actions and selection. |
+| `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `recordingFill` | `#FF6363` | Labelled stop/record buttons: coral, the one live color, with dark ink so the label reads. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `accentTintPressed` | `0.27` | An accent tint while pressed. |
@@ -336,5 +341,5 @@ The one filled, tinted, bordered or quiet action control of the app.
 
 - `TranscriberRevealedButtonStyle(base:isVisible:)` shows a button on hover or keyboard focus only. It hides the drawing at rest and keeps the button for VoiceOver and the keyboard.
 - Never rest a revealed button at a nearly clear opacity. It is then still drawn and stays visible to nobody.
-- `TranscriberButtonLabel` is the only padded text label for filled and bordered buttons. A bare string label would touch the edge.
+- `TranscriberButtonLabel` is the only padded text label for primary and bordered buttons. A bare string label would touch the edge.
 - Never add a private `ButtonStyle` in a screen.

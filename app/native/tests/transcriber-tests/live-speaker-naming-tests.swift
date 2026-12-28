@@ -270,6 +270,28 @@ struct LiveSpeakerNamingTests {
         #expect(outcomes[2] == "Person A")
     }
 
+    @Test("a stronger voice taking the person clears the earlier voice's segments")
+    func strongerClaimClearsEarlierVoice() async {
+        let naming = makeNaming(
+            people: [person("person-a", embedding: vector(cosine: 1))],
+            displayNames: displayNames
+        )
+        let first = UUID()
+        let second = UUID()
+
+        let firstOutcome = await naming.provisionalName(
+            segmentIDs: [first], embedding: vector(cosine: 0.55), seconds: 8)
+        let secondOutcome = await naming.provisionalName(
+            segmentIDs: [second], embedding: vector(cosine: 1), seconds: 8)
+
+        #expect(firstOutcome == "Person A")
+        #expect(secondOutcome == "Person A")
+        let cleared = await naming.name(for: first)
+        let kept = await naming.name(for: second)
+        #expect(cleared == nil)
+        #expect(kept == "Person A")
+    }
+
     @Test("a confirmed voice the matcher rejects stays unnamed")
     func matcherNoneStaysUnnamed() async {
         let naming = makeNaming(

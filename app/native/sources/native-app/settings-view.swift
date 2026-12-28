@@ -557,12 +557,14 @@ struct SettingsView: View {
                 withTransaction(transaction) { scrollProxy.scrollTo("settings.permissions", anchor: .top) }
                 appState.requestsPermissionsSettings = false
             }
-            .task(id: SettingsSearchScrollRequest(anchor: appState.settingsSearchAnchor, pane: selectedPane)) {
-                // A search result opens its pane first; scroll once that pane has laid out.
+            .task(id: SettingsSearchScrollRequest(anchor: appState.settingsSearchAnchor, pane: selectedPane,
+                                                   isLoading: isLoadingForm)) {
+                // A search result opens its pane first; scroll once the loaded form holds its anchors.
                 guard let anchor = appState.settingsSearchAnchor,
-                      appState.selectedSettingsPane == selectedPane else { return }
+                      appState.selectedSettingsPane == selectedPane,
+                      !isLoadingForm else { return }
                 await Task.yield()
-                guard !Task.isCancelled else { return }
+                guard !Task.isCancelled, !isLoadingForm else { return }
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
                 withTransaction(transaction) { scrollProxy.scrollTo(anchor, anchor: .top) }

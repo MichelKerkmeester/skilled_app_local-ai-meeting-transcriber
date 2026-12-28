@@ -133,18 +133,19 @@ final class RecentHistoryWindowController: NSObject, NSWindowDelegate {
     /// The dashboard sidebar's one presentation model. The window owns it, so the View menu
     /// command and the window's own toggle buttons change the same state, and it lasts as long
     /// as the window does.
-    let sidebarPresentation = DashboardSidebarPresentation()
+    let sidebarPresentation: DashboardSidebarPresentation
 
     var presentationWindow: NSWindow? {
         window
     }
 
     init(store: DictationStore, controller: TranscriberController, zoom: TranscriberZoom = TranscriberTheme.zoom,
-         frames: DashboardFrameStore = DashboardFrameStore()) {
+         frames: DashboardFrameStore = DashboardFrameStore(), sidebarStore: UserDefaults = .standard) {
         self.store = store
         self.controller = controller
         self.zoom = zoom
         self.frames = frames
+        self.sidebarPresentation = DashboardSidebarPresentation(store: sidebarStore)
         super.init()
         // The View menu changes the zoom through the model; the window follows what the model posts,
         // the same way the onboarding and feedback windows do, so no caller has to remember to push it.

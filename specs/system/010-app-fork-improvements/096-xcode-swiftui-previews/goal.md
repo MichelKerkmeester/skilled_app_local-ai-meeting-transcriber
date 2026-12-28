@@ -84,4 +84,11 @@ Everything below is VOLATILE. It is not part of the directive.
 |------|-------|----------|
 | Planning | Done | `research/analysis.md`, 2026-12-17 |
 | Build | Done | Closed on 2026-12-18 in the p096 lane. See `implementation-summary.md` |
+| Xcode hold | On hold | All Xcode work comes at the very end, after Calendar. The operator said on 28 December 2026: "delay all xcode stuff til lvery end so it uses less ramn / cpu". Where the preview work stopped: the seven page previews and preview build leg closed on 2026-12-18 in the p096 lane, the operator canvas check stays deferred to the operator (AC-009, T029), and the related tpl previews stand built on branch `layout-tpl` waiting for 035, then the two lines of QUEUE-xcode-last (set and tpl samples) (`live/xcode-last.md` item 3). Nobody opens Xcode, runs xcodebuild or writes #Preview or sample files before its turn |
+
+### Deviations and findings
+
+| Item | Note |
+|------|------|
+| Xcode hold | On hold since 28 December 2026, after Calendar: "delay all xcode stuff til lvery end so it uses less ramn / cpu". The implemented previews stay; the operator canvas check and any further Xcode work wait, and the related tpl previews on `layout-tpl` wait for 035, then the two lines of QUEUE-xcode-last (set and tpl samples) |
 <!-- /ANCHOR:log -->

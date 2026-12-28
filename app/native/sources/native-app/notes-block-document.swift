@@ -2107,6 +2107,20 @@ extension NotesBlock {
             return sourceLines
         }
     }
+
+    /// The words the outline shows for this block, nil for a block that is no heading. A heading the
+    /// editor keeps as its source, such as one of the fourth level, counts as well.
+    var outlineTitle: String? {
+        switch kind {
+        case .heading:
+            return renderedText.trimmingCharacters(in: .whitespaces)
+        case .opaque(.deepHeading), .opaque(.unmodeledInline):
+            guard sourceLines.hasPrefix("#") else { return nil }
+            return MeetingNotesOutline.headingTitle(in: sourceLines)
+        default:
+            return nil
+        }
+    }
 }
 
 extension String {

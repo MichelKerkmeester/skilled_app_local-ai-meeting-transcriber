@@ -16,6 +16,7 @@
       "meetings desk and cards tasks",
       "meetings desk and cards acceptance criteria",
       "meetings desk and cards goal",
+      "030-meetings-desk-and-cards operator decisions",
       "meetings desk and cards implementation summary"
     ],
     "key_topics": [
@@ -27,10 +28,10 @@
       "acceptance",
       "criteria",
       "goal",
-      "implementation",
-      "summary",
-      "browser",
-      "views"
+      "030-meetings-desk-and-cards",
+      "operator",
+      "decisions",
+      "implementation"
     ],
     "importance_tier": "normal",
     "status": "in_progress",
@@ -40,9 +41,8 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
-      "app/native/sources/native-app/meetings-desk-view.swift",
-      "app/native/sources/native-app/meetings-cards-view.swift",
       "app/native/sources/native-app/meetings-reading-layout.swift",
       "app/native/sources/native-app/meetings-list-layout.swift",
       "app/native/sources/native-app/meetings-view.swift",
@@ -59,7 +59,7 @@
     "entities": [],
     "causal_summary": "The Meetings browser has the views Icons, List and Columns under a path row, a row of page actions and a search row",
     "created_at": "2026-12-26T06:59:54Z",
-    "last_save_at": "2026-12-26T19:40:33.111Z",
+    "last_save_at": "2026-12-28T06:02:37.904Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -68,15 +68,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:72c527b4ce1b12e165cdbc82fcd3320e3070d48a6af71085f21239ac3f931d18",
+    "source_fingerprint": "sha256:1cdb67ec59f6fce70d4459eb39635e281c5c5b9a5db73c766e16d033ea65b1a3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "27d01e7d4657b239c8809f8870942d2f4d8d9d8d3062650ca35f4f7cfa679319",
+      "spec.md": "4acc32a2ac54356f1ad23808d6763958f0d89d20f07031e44a9d34ef43b5af06",
       "plan.md": "eab7ebe4135dd3c05fcda8d70db59fd41013fb671b0df5e4483a1a2845d3bc7e",
-      "tasks.md": "671548088fdf9fc5b257996a778f171dec27db13434c5cdc40afa3a076160b29",
-      "implementation-summary.md": "e1696d4d6ce0d09b7a05f5ec19740a2f409264ee76f4a5a3e00e16527655f12d"
+      "tasks.md": "e94328994e116a279e6ce853f6d4971d4a32306e9178fa9a8d92d08201b2f2f2",
+      "decision-record.md": "985fd17ff251b62b2b549d2e1aa20a02c7072d192c4e7f219cd2c4dda2158ae4",
+      "implementation-summary.md": "0fdfb876f088fdedd9e78b20b65aead51db8be2c4fa888638907a62b0145f245"
     },
     "last_active_child_id": null,
     "last_active_at": null

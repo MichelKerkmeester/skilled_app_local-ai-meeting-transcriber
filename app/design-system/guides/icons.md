@@ -49,7 +49,7 @@ The Phosphor glyph system, its sizes, weights and legacy SF names.
 - A label chained after a hidden glyph is never read.
 - An AppKit-drawn menu label calls `TranscriberTheme.menuLabelSymbol(_:ink:)`, which inks the glyph in the label's colour role.
 - A menu button ignores its label's foreground style, so the ink is set explicitly.
-- `onAccent` inks an accent split button, `accentText` sits beside accent text and `textSecondary` is the default.
+- `textPrimary` inks a primary split button, `onAccent` an accent mark, `accentText` sits beside accent text and `textSecondary` is the default.
 
 ## Composed badges
 

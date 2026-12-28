@@ -120,12 +120,42 @@ import TranscriberCore
         let stored: [String: String] = names.namesByLine
         #expect(Set(stored.values) == ["Person A"])
 
-        // The observation macro keeps a registrar beside the map, so the check reads the property
-        // the type stores for itself.
+        // The observation macro keeps a registrar beside the map, so the check reads the
+        // properties the type stores for itself and proves none holds a voice vector.
         let storedTypes: [ObjectIdentifier] = Mirror(reflecting: names).children
             .filter { !($0.label ?? "").hasSuffix("observationRegistrar") }
             .map { ObjectIdentifier(type(of: $0.value)) }
-        #expect(storedTypes == [ObjectIdentifier([String: String].self)])
+        #expect(storedTypes == [
+            ObjectIdentifier([String: String].self),
+            ObjectIdentifier([UUID: [String]].self),
+            ObjectIdentifier([String: UUID].self),
+        ])
+    }
+
+    @Test("clearing a voice's chunk clears its lines and a hand-set name stays")
+    func clearingChunkLeavesHandSetName() throws {
+        let names = LiveProvisionalSpeakerNames()
+        let firstChunk = UUID()
+        let secondChunk = UUID()
+        names.register(chunkID: firstChunk, segments: [segment(5, "First line")],
+                       meetingStart: meetingStart, customWords: [])
+        names.apply(chunkID: firstChunk, name: "Person A")
+        names.register(chunkID: secondChunk, segments: [segment(9, "Second line")],
+                       meetingStart: meetingStart, customWords: [])
+        names.apply(chunkID: secondChunk, name: "Person A")
+        #expect(names.name(for: try line("00:00:05", "Others", "First line")) == "Person A")
+
+        names.apply(chunkID: firstChunk, name: nil)
+        #expect(names.name(for: try line("00:00:05", "Others", "First line")) == nil)
+        #expect(names.name(for: try line("00:00:09", "Others", "Second line")) == "Person A")
+
+        names.record(segments: [segment(12, "Third line")], meetingStart: meetingStart,
+                     customWords: [], name: "Person B")
+        let thirdChunk = UUID()
+        names.register(chunkID: thirdChunk, segments: [segment(12, "Third line")],
+                       meetingStart: meetingStart, customWords: [])
+        names.apply(chunkID: thirdChunk, name: "Person C")
+        #expect(names.name(for: try line("00:00:12", "Others", "Third line")) == "Person B")
     }
 
     @Test("the live page shows a guess for its line, also when the line became several turns")
@@ -135,7 +165,7 @@ import TranscriberCore
         let rows = LiveTranscriptRows.rows(from: "[00:00:05] Others: First line\n[00:00:09] Others: Second line\n[00:00:12] You: Mine",
                                            meetingStart: meetingStart)
         let shown = rows.turns.map { LiveTranscriptRows.speaker(of: $0, in: rows, names: nil, guesses: names) }
-        #expect(shown.map(\.title) == ["Person A (provisional)", "Others", "You"])
+        #expect(shown.map(\.title) == [LiveTranscriptCopy.View.provisionalTitle("Person A"), "Others", "You"])
         #expect(shown.map(\.isGuess) == [true, false, false])
     }
 
@@ -151,10 +181,10 @@ import TranscriberCore
             NSPasteboard.general.clearContents()
             if let saved { NSPasteboard.general.setString(saved, forType: .string) }
         }
-        try await page.press("Copy transcript")
+        try await page.press(LiveTranscriptCopy.Shared.copyTranscript)
         let copied = NSPasteboard.general.string(forType: .string) ?? ""
         #expect(copied.contains("First words."))
         #expect(copied.hasSuffix("Others: still talking"))
-        #expect(page.control("Copied") != nil)
+        #expect(page.control(LiveTranscriptCopy.Shared.copied) != nil)
     }
 }

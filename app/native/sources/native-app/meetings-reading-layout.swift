@@ -296,6 +296,9 @@ final class MeetingsReadingMemory {
     @ObservationIgnored private var queued: Set<Int64> = []
     @ObservationIgnored private var pendingRecords: [Int64: MeetingRecord] = [:]
     @ObservationIgnored private var pendingAnnouncements: [Int64: Int] = [:]
+    /// Meetings a batch is reading right now, with the announcement they were asked under. A row
+    /// that draws again meanwhile waits for that batch and never asks the library twice.
+    @ObservationIgnored private var reading: [Int64: Int] = [:]
     @ObservationIgnored private var loadingGeneration: Int?
     @ObservationIgnored private var generation = 0
     /// Reads a record off the main thread for a row that holds none. The page that owns the
@@ -381,6 +384,7 @@ final class MeetingsReadingMemory {
         ready[id] = nil
         pendingRecords[id] = nil
         pendingAnnouncements[id] = nil
+        reading[id] = nil
         if queued.contains(id) {
             queued.remove(id)
             queue.removeAll { $0 == id }
@@ -394,6 +398,7 @@ final class MeetingsReadingMemory {
         queued.removeAll(keepingCapacity: true)
         pendingRecords.removeAll(keepingCapacity: true)
         pendingAnnouncements.removeAll(keepingCapacity: true)
+        reading.removeAll(keepingCapacity: true)
     }
 
     private func enqueue(id: Int64, record: MeetingRecord, announcements: Int, priority: Bool) {
@@ -422,7 +427,7 @@ final class MeetingsReadingMemory {
     }
 
     private func enqueueLoad(id: Int64, announcements: Int, priority: Bool) {
-        guard recordLoader != nil else { return }
+        guard recordLoader != nil, reading[id] != announcements else { return }
         if queued.contains(id) {
             pendingAnnouncements[id] = announcements
             if priority { moveToFront(id) }
@@ -462,7 +467,7 @@ final class MeetingsReadingMemory {
                         (id, announcements, record, MeetingsReadingNotes.read(record.formattedNotes))
                     }
                 }.value
-                await self?.storeBatch(parsed, generation: generation)
+                await self?.storeBatch(parsed, asked: batch.map(\.id), generation: generation)
             }
             await self?.finishLoading(generation: generation)
         }
@@ -476,13 +481,15 @@ final class MeetingsReadingMemory {
             queued.remove(id)
             let record = pendingRecords.removeValue(forKey: id)
             let announcements = pendingAnnouncements.removeValue(forKey: id) ?? 0
+            reading[id] = announcements
             return (id, record, announcements)
         }
     }
 
     private func storeBatch(_ parsed: [(Int64, Int, MeetingRecord, MeetingsReadingNotes)],
-                            generation: Int) {
+                            asked: [Int64], generation: Int) {
         guard generation == self.generation else { return }
+        for id in asked { reading[id] = nil }
         for (id, announcements, record, notes) in parsed {
             if let pending = pendingRecords[id], pending.formattedNotes != record.formattedNotes {
                 continue

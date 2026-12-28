@@ -72,7 +72,8 @@ struct PathBarNavigationTests {
             controller.openFolderBrowser(.all)
             NSApp.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
             let hosting = NSHostingView(rootView: DashboardRootView(appState: library.controller.appState,
-                                                                    controller: library.controller))
+                                                                    controller: library.controller,
+                                                                    sidebarPresentation: makeSidebarPresentation()))
             hosting.sizingOptions = []
             host = hosting
             window = NSWindow(contentRect: NSRect(x: 120, y: 80, width: width, height: 800),

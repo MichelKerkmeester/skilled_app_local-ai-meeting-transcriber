@@ -26,7 +26,7 @@ People lists every stored voice and person and edits their details.
 | Area | Holds | Built from |
 |---|---|---|
 | Action bar | People totals, Open card or Name voice, Ask and Actions | [Action bar](../../components/organisms/action-bar/README.md) |
-| Page bar | Search field, scope chip and match count | [Page bar](../../components/molecules/page-bar/README.md) |
+| Page bar | Search field over the whole width, then the scope chip | [Page bar](../../components/molecules/page-bar/README.md) |
 | Table header | Seven sortable columns from Name to Voice | [Editable table](../../components/organisms/editable-table/README.md) |
 | Unnamed group | Needs a name rows pinned above the People group | [Avatar](../../components/atoms/avatar/README.md) |
 | Person table | Named rows with face, email, source, contact bar and voice | [Editable table](../../components/organisms/editable-table/README.md) |
@@ -53,6 +53,9 @@ People lists every stored voice and person and edits their details.
 | Editing name or email | Inline field well, error line and Save in the bar. | [View](./screenshots/12c-people-editing.png) |
 | Detail panel | Card tab with talk time, tasks and recent meetings. | [View](./screenshots/r1440-people-1.png) |
 | Details edit | One row opened in place with Cancel and Save under it, or the whole plain form with Save and Cancel at the head. | [View](./screenshots/r1440-people-3.png) |
+| Details row opened | One press on a row: the input with its ring and hint, the label quiet beside it, Cancel and Save under it. | [View](./screenshots/people-details-open.png) |
+| Details at 150 percent | The Details panel at 150 percent zoom with the Slack name row hovered and its trash. | [View](./screenshots/r1440-people-2-150.png) |
+| Details at the smallest window | The Details panel covering the smallest window. | [View](./screenshots/r520-people-2.png) |
 | Leaving changed words | Leave this draft? above the panel tabs with Keep editing and Discard changes. | - |
 | Note not saved | The note field stays open with the typed words and the reason under it. | - |
 | Table cut by the window | The last row stands whole over More below. | - |

@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/028-first-start-voice-test"
-    last_updated_at: "2026-12-26T20:30:00Z"
+    last_updated_at: "2026-12-28T07:00:00Z"
     last_updated_by: "builder-layout-028"
-    recent_action: "Built and drew the voice test phase"
-    next_safe_action: "Joined tests, drawing review, operator try with a real microphone"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "A voice try and the operator try stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "layout-028"
       parent_session_id: null
-    completion_pct: 55
+    completion_pct: 72
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 028-first-start-voice-test |
-| **Completed** | Built and drawn in lane runs, not closed. The joined test run, the independent drawing review, the operator answer and the real microphone try stay open |
+| **Completed** | Built and joined. A voice try, the operator try, the drawing review and the budget box stay open |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -108,6 +108,14 @@ Built in the layout-028 worktree on the shared lane, on top of the finished firs
 | Screenshot set checker (`python3 app/scripts/check_set.py app/assets/screenshots`) | The same 45 missing contact sheet images as the base tree and no new fault from this phase |
 | Drawing pair (`onboarding-2`) | Drawn at 1120 by 660 at scale 100 in round 4 and looked at beside the approved drawing. The kept differences stand in the phase report. The independent reviewer and the operator answer stay open |
 | Real microphone tries | Not run. Only a person with a real microphone can try the live level rule, the live words with each model family, Bluetooth start delays and a device taken by another app |
+
+Paperwork pass on 2026-12-28 against the current tree and the joined runs joined-36 (10,046 tests at 24a7e1c93) and joined-34 (at d994873de).
+
+- VoiceTestTests passed in joined-36 (tests-114.log rc=0), app/native/tests/transcriber-tests/voice-test-tests.swift:12.
+- Budget boxes stay open. PerformanceBudgetTests stands in neither joined run.
+- Boxes that need a person stay open. They name the operator try, the drawing review, a keyboard try, a VoiceOver pass or a real device, as the row says.
+- Strict validation ran in this pass with the strict validate script. Its result stands in the phase commit.
+
 <!-- /ANCHOR:verification -->
 
 ---

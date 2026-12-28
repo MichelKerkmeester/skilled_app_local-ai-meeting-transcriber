@@ -17,6 +17,8 @@
       "calendar full height tasks",
       "calendar full height acceptance criteria",
       "calendar full height goal",
+      "calendar full height operator decisions",
+      "calendar full height decision record",
       "calendar full height implementation summary"
     ],
     "key_topics": [
@@ -41,6 +43,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       "app/native/sources/native-app/calendar-page-model.swift",
       "app/native/sources/native-app/calendar-page-view.swift",
@@ -57,7 +60,7 @@
     "entities": [],
     "causal_summary": "The day and week draw fixed 56 point hours under a default 9 to 18 window, so a tall window leaves empty room and empty hours take the room meetings need",
     "created_at": "2026-12-26T06:51:57Z",
-    "last_save_at": "2026-12-27T16:23:30.351Z",
+    "last_save_at": "2026-12-28T09:09:29.549Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -66,15 +69,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:13eb0c056db28e616acb2d9010525d941fb4f5714c750f8e5781c8452726c472",
+    "source_fingerprint": "sha256:6601fcb57425594b777cb1674540b8d01e7625008ec766fad8ce099d87644e2d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "80f3a413b67e8f2354fa2e69680aa4c78c3d00fbc08bb2d08f33eb39bfc5fb3d",
       "plan.md": "a75a54a57a51562fc50c42e0a5d97a75184ead416e2148ddfdb1f08f840a9a33",
-      "tasks.md": "f723ac1ba386e614309c2f8e7cc29301051367b44a7b144819914a2b6397ff36",
-      "implementation-summary.md": "e7c89b6ba3c0d412eb3d54a0660309a0d641ef9a5b4a3e27f46d08ae502d97c5"
+      "tasks.md": "98cb60c82233aea25648ef7c93b027bfe35935f1d90b006f2a9d6b5c58125cf8",
+      "decision-record.md": "f6cd24f99c5548746c32f364631587c1fa560f7d6a1dfc69bd55d711cea2f31a",
+      "implementation-summary.md": "ce5d67344dcf7490208aef21a8bdd5a62408d4975860727957cb078d87bc4921"
     },
     "last_active_child_id": null,
     "last_active_at": null

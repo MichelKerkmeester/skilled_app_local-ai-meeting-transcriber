@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/011-people-table-and-panel"
-    last_updated_at: "2026-12-26T12:00:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Built the table and the panel, repaired the first run and drew round 2"
-    next_safe_action: "The operator tries the page in the running app and answers on the live comparison"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Operator answer and try stay open, table suite needs a rerun"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-011-people-table-and-panel"
       parent_session_id: null
-    completion_pct: 90
+    completion_pct: 85
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 011-people-table-and-panel |
-| **Completed** | Built on 2026-12-26. Open is the operator answer on the live comparison and the try in the running app |
+| **Completed** | Built. Open: the operator answer, the try in the running app, and CHK-020 and CHK-022 after PeopleTableTests failed in joined-36 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -151,6 +151,10 @@ Open is the operator answer on the live comparison. `python3 ../scripts/drawing-
 <!-- /ANCHOR:verification -->
 
 ---
+
+Paperwork pass, 2026-12-28: PersonPanelTests, PersonPanelFactsTests and PeopleViewModelTests passed in joined-36. PeopleTableTests failed there on the faces test (people-table-tests.swift:559 in that run) and the test changed after the run in e5e4deaf1, so no current run proves the table suite. PerformanceBudgetTests failed in joined-36-speed on other pages. `drawing-check.py check 011` printed no check yet, RESULT: FAILED.
+
+Strict validation, paperwork pass 2026-12-28: `validate.sh --strict --quiet` prints RESULT: PASSED after repair-derived.
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations

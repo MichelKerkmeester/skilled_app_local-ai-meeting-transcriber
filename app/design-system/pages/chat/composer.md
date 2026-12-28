@@ -31,7 +31,7 @@ The question this guide answers: how the chat composer works and how a conversat
 
 - The plus opens the Menu panel with Attach files, Choose meetings, `@` Attach a meeting, Prepare a question and Skills as pages.
 - The hint line is gone. The send tooltip names `⌘↵` and `↵`.
-- Send and Stop share one 32 point slot. Stop is a bright plate with its square and word.
+- Send and Stop share one 32 point slot. Stop rests on the selected surface plate with its square and word.
 - While a `/` or `@` list has a match, Return chooses its row and Send dims.
 - Command-Return sends. Return starts a new line when no list has a match.
 - A question longer than 2,000 characters is refused with `Keep your question within 2,000 characters.`

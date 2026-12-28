@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Every setting of today is drawn in its new place with the same id, value and action, and the `SettingsGroupedCards` suite reports 0 issues
-- [ ] The search and every link from another page land on the right row, and the `SettingsSectionList` suite reports 0 issues
-- [ ] The Meetings pane has the cards Recording, Before a meeting and After a meeting, and a dependent row says so to VoiceOver, in tests with 0 issues
-- [ ] Under a window of 1024 points the section list becomes one menu, in a width test with 0 issues
+- [x] Every setting of today is drawn in its new place with the same id, value and action, and the `SettingsGroupedCards` suite reports 0 issues Proof: SettingsGroupedCardsTests passed in joined-36 (tests-66.log rc=0), app/native/tests/transcriber-tests/settings-grouped-cards-tests.swift:23.
+- [x] The search and every link from another page land on the right row, and the `SettingsSectionList` suite reports 0 issues Proof: SettingsSectionListTests passed in joined-36 (tests-71.log rc=0), app/native/tests/transcriber-tests/settings-section-list-tests.swift:15.
+- [ ] The Meetings pane has the cards Recording, Before a meeting and After a meeting, and a dependent row says so to VoiceOver, in tests with 0 issues Superseded by 042-settings-without-cards.
+- [x] Under a window of 1024 points the section list becomes one menu, in a width test with 0 issues Proof: SettingsSectionListTests passed in joined-36, app/native/tests/transcriber-tests/settings-section-list-tests.swift:1.
 - [ ] `DesignSystemManifestTests`, `DesignSystemCatalogTests` and `PerformanceBudgetTests` report 0 issues, and `sk-code--skilled-transcriber/` names each new shared part or the phase record says why none changed
 - [ ] `python3 scripts/drawing-check.py check 023` from the packet folder prints `RESULT: PASSED`, with a reviewer who did not build the page and the operator's answer
 - [ ] `bash scripts/verify.sh 023` from the packet folder prints `RESULT: PASSED`

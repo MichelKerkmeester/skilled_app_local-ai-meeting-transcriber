@@ -61,7 +61,7 @@
     "entities": [],
     "causal_summary": "The Dictionary lists each heard form as its own row with a match strength, tags and a date",
     "created_at": "2026-12-26T06:52:02Z",
-    "last_save_at": "2026-12-26T17:25:47.290Z",
+    "last_save_at": "2026-12-28T05:58:03.172Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -72,13 +72,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:bc31ea1e67b9e1faf08d511af6f9b68eef3477d35576f3b3162853ba127fee83",
+    "source_fingerprint": "sha256:fa303f1c3a574df210735149e7861d63b61f124d7427535a5781f2117c8f4bcb",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "35f43dd10ecc680a6c26e65de726b9a7754937e2070f2fade6d3542d85ae3d11",
+      "spec.md": "8d2748876bff87ac8b52a85b945470e94a6267ea78a784d94e90ee30c814f574",
       "plan.md": "0818d9b864d1771886a4a2a54daf84e3bda028b7525596aad9e2df9dea92b357",
-      "tasks.md": "7e7408b0356c3c9e1221c0e1df8fc544f0688ddde06d748eada9aa732e82003e",
-      "implementation-summary.md": "f945c6b747cb31a41d535e9d1517e9a9c80bde27b7673b996c99c516435039d4"
+      "tasks.md": "d3131c6f828cd4ece03f8e714e36b7c74b4e68dab018033fe5d09116888d62d2",
+      "implementation-summary.md": "b21006d1a03af5d52089d6250b5f1e4c5e7b40000eae4cec8003d091dae616ae"
     },
     "last_active_child_id": null,
     "last_active_at": null

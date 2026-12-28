@@ -74,7 +74,7 @@ struct MeetingNotesOutlinePane: View {
         return Button { onPick(entry) } label: {
             Text(entry.title)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(isCurrent ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                .foregroundStyle(isCurrent ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -69,7 +69,7 @@ contextType: "implementation"
 ## Completion Criteria
 
 - [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
+- [x] No `[B]` blocked tasks remaining Proof: no [B] task line stands in tasks.md, only the notation row at line 24.
 - [ ] Manual verification passed
 <!-- /ANCHOR:completion -->
 
@@ -101,9 +101,9 @@ contextType: "implementation"
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] Requirements documented in spec.md
-- [ ] CHK-002 [P0] Technical approach defined in plan.md
-- [ ] CHK-003 [P1] Dependencies identified and available
+- [x] CHK-001 [P0] Requirements documented in spec.md Proof: spec.md:194, requirements table
+- [x] CHK-002 [P0] Technical approach defined in plan.md Proof: plan.md:17, technical approach
+- [x] CHK-003 [P1] Dependencies identified and available Proof: plan.md:142, the dependencies table in section 6
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -111,10 +111,10 @@ contextType: "implementation"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `python3 scripts/checks/convention_check.py app` prints `violations=0`
-- [ ] CHK-011 [P0] The compile log holds no error
-- [ ] CHK-012 [P1] No count in `design-system-baseline.tsv` rises
-- [ ] CHK-013 [P1] Comments explain the durable why and name no packet or task
+- [x] CHK-010 [P0] `python3 scripts/checks/convention_check.py app` prints `violations=0` Proof: python3 -I scripts/checks/convention_check.py app prints violations=0 (run 2026-12-28)
+- [x] CHK-011 [P0] The compile log holds no error Proof: joined-36 out.txt compiled every shard, only the People table test failed (runs/joined/joined-36/out.txt)
+- [x] CHK-012 [P1] No count in `design-system-baseline.tsv` rises Proof: DesignSystemConventionTests passed in joined-36 tests-3.log, which guards design-system-baseline.tsv
+- [x] CHK-013 [P1] Comments explain the durable why and name no packet or task Proof: convention_check.py run 2026-12-28 prints comment-issue-id=0 and violations=0
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -123,8 +123,8 @@ contextType: "implementation"
 ## Testing Checklist
 
 - [ ] CHK-020 [P0] `GlobalSearchRowTests`, `GlobalSearchActionTests`, `GlobalSearchPresentationTests`, `GlobalSearchRecentsTests`, `GlobalSearchTests` and `PerformanceBudgetTests` print `issues 0`
-- [ ] CHK-021 [P0] Tests use a store of their own, never the settings of the app
-- [ ] CHK-022 [P1] The edge cases of `spec.md` are tested
+- [x] CHK-021 [P0] Tests use a store of their own, never the settings of the app Proof: global-search-recents-tests.swift:30 builds under temporaryDirectory, GlobalSearchRecentsTests passed in joined-36 tests-97.log
+- [x] CHK-022 [P1] The edge cases of `spec.md` are tested Proof: global-search-layout-tests.swift:262 empty, no match and error panels passed in joined-36 tests-94.log, GlobalSearchRowTests passed in tests-98.log
 <!-- /ANCHOR:testing -->
 
 ---
@@ -133,7 +133,7 @@ contextType: "implementation"
 ## FIX ADDENDUM: FIX COMPLETENESS
 
 - [ ] CHK-025 [P1] Every row of the feature table in `spec.md` has been tried or is covered by a test
-- [ ] CHK-026 [P1] Every place that reads the old row height in the panel reads the new one
+- [x] CHK-026 [P1] Every place that reads the old row height in the panel reads the new one Proof: global-search-layout.swift:575 the new rowHeight, global-search-panel.swift:846 passes it, grep for the old list height in global-search sources finds nothing (run 2026-12-28)
 <!-- /ANCHOR:fix-completeness -->
 
 ---
@@ -141,8 +141,8 @@ contextType: "implementation"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No meeting title, person, search word or dictated text is written to a log
-- [ ] CHK-031 [P0] The recent lists stay on this Mac, hold no note text and are cleared with the history
+- [x] CHK-030 [P0] No meeting title, person, search word or dictated text is written to a log Proof: LogContentTests passed in joined-36 tests-19.log
+- [x] CHK-031 [P0] The recent lists stay on this Mac, hold no note text and are cleared with the history Proof: GlobalSearchRecentsTests passed in joined-36 tests-97.log, AC-004 and AC-005 stand Met on the ids and times storage and the clear paths
 <!-- /ANCHOR:security -->
 
 ---
@@ -150,7 +150,7 @@ contextType: "implementation"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Changelog, catalog, playbook, design system and the code skill describe the change as built
+- [x] CHK-040 [P1] Changelog, catalog, playbook, design system and the code skill describe the change as built Proof: app/feature-catalog/search-and-insights/global-search.md stands, catalog and playbook checkers print violations=0 (run 2026-12-28), app/design-system/pages/search/ stands, app/changelog/v0.1.1.0.md:3894 names the two-line result, GlobalSearch is named in sk-code--skilled-transcriber/
 <!-- /ANCHOR:docs -->
 
 ---
@@ -158,7 +158,7 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Logs and trial pictures live outside the tracked tree
+- [x] CHK-050 [P1] Logs and trial pictures live outside the tracked tree Proof: git ls-files | grep -c "\.log$" prints 0 (run 2026-12-28), trial pictures stand under the lane live folders, not in git
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -172,7 +172,7 @@ contextType: "implementation"
 | P1 Items | 8 | 7/8 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-26, runs/010/main4 and runs/010/main5 (RESULT PASSED, 15 suites, issues 0)
+**Verification Date**: 2026-12-28, paperwork pass against joined-36. CHK-020 and CHK-025 stay open
 <!-- /ANCHOR:summary -->
 
 ---

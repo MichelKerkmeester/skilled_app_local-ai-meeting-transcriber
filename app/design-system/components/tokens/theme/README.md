@@ -28,7 +28,7 @@ The semantic colour, type and layout roles every screen and part reads.
 | `backgroundRaised` | The action bar, panels, floating cards and input wells. |
 | `backgroundHover` | A row or control under the pointer. |
 | `surfacePrimary` | The chip, badge and secondary button fill. |
-| `surfaceSelected` | The plate of a selected row. |
+| `surfaceSelected` | The plate of a selected row and the fill of a primary button. |
 | `surfaceBorder` | The hairline edge of a card or divider. Increase Contrast draws it as `borderStrong`. |
 | `borderStrong` | The edge of a field or check box that must read at 3 to 1. |
 | `listHairline` | The rule under a search bar, between columns and above a list action bar. |
@@ -45,12 +45,11 @@ The semantic colour, type and layout roles every screen and part reads.
 
 | Name | Use it for |
 |---|---|
-| `defaultAccent` | The neutral Mist fill of primary actions and selection. |
-| `accent` | Fills for primary actions and selection. |
-| `onAccent` | Text and glyphs on an accent fill: Iron or white when white contrasts more. |
+| `defaultAccent` | The neutral Mist step behind selection marks, tints and links. |
+| `accent` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
+| `onAccent` | Text and glyphs on an accent mark: Iron or white when white contrasts more. |
 | `accentText` | Link, sort, selected-item text and meaningful icons. Never a fill. |
 | `accentSubtle` | An accent tint at rest behind controls and selection. |
-| `accentStateShade` | Hover and pressed shading over an accent fill. |
 | `toggleAccent` | The track of a switch that is on. Only the switch style draws it. |
 | `searchHighlight` | The tint behind a search match in result text. |
 | `scrim` | The dimming behind a sheet or panel that covers part of a page. |
@@ -145,7 +144,7 @@ The semantic colour, type and layout roles every screen and part reads.
 
 - The app has one appearance, Dark. `appKitAppearanceName` is the appearance windows, panels and the app take.
 - A hue needs a state. It never marks a plain control.
-- The accent is neutral Mist with Iron labels. Primary actions, selection, links, focus and sort controls use it.
+- The accent is neutral Mist with Iron labels on its marks for selection, links, focus and sort. A primary button rests on `surfaceSelected` with the strong edge and `textPrimary` words.
 - `surfaceBorder` draws as `borderStrong` under Increase Contrast. `listHairline` draws as `surfaceBorder` while `listBorder` draws as `borderStrong`.
 - Status surfaces share one fill strength and one border strength, so the hue alone says how much a message matters.
 - A chart category wraps after the sixth. Rose is the seventh and smoke is the folded rest.

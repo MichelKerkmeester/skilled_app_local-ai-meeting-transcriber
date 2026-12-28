@@ -153,7 +153,7 @@ enum TranscriberTokenCatalog {
         .init(name: "surfacePrimary", family: .color, value: .color(TranscriberTheme.surfacePrimary),
               meaning: "The chip, badge and secondary button fill."),
         .init(name: "surfaceSelected", family: .color, value: .color(TranscriberTheme.surfaceSelected),
-              meaning: "The plate of a selected row."),
+              meaning: "The plate of a selected row and the fill of a primary button."),
 
         // EDGES AND RULES  ──────────────────────────────────────
         // Lines around controls and between parts.
@@ -187,19 +187,17 @@ enum TranscriberTokenCatalog {
               meaning: "The plate behind selected text."),
 
         // ACCENT  ───────────────────────────────────────────────
-        // Primary actions, selection, links and switches.
+        // Selection marks, tints, links and switches.
         .init(name: "defaultAccent", family: .color, value: .color(TranscriberTheme.defaultAccent),
-              meaning: "The neutral Mist fill of primary actions and selection."),
+              meaning: "The neutral Mist step. Selection marks, tints, links and search marks derive from it."),
         .init(name: "accent", family: .color, value: .color(TranscriberTheme.accent),
-              meaning: "Fills for primary actions and selection."),
+              meaning: "Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button."),
         .init(name: "toggleAccent", family: .color, value: .color(TranscriberTheme.toggleAccent),
               meaning: "The track of a switch that is on. Only `TranscriberSwitchStyle` draws it."),
         .init(name: "onAccent", family: .color, value: .color(TranscriberTheme.onAccent),
-              meaning: "Text and glyphs drawn on an `accent` fill: Iron, or white when white contrasts more."),
+              meaning: "Text and glyphs drawn on an `accent` mark: Iron, or white when white contrasts more."),
         .init(name: "accentText", family: .color, value: .color(TranscriberTheme.accentText),
               meaning: "Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill."),
-        .init(name: "accentStateShade", family: .color, value: .color(TranscriberTheme.accentStateShade),
-              meaning: "Hover and pressed shading over an accent fill."),
         .init(name: "accentSubtle", family: .color, value: .color(TranscriberTheme.accentSubtle),
               meaning: "An accent tint at rest behind controls and selection."),
 

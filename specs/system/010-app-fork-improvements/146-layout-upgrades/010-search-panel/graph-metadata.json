@@ -60,7 +60,7 @@
     "entities": [],
     "causal_summary": "A result is one line that holds the title, the excerpt, the app, the count and the date, so text starts at different places",
     "created_at": "2026-12-26T06:51:59Z",
-    "last_save_at": "2026-12-26T15:05:11.818Z",
+    "last_save_at": "2026-12-28T05:56:21.721Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5c32c08a10c4ba47103ece73dc29e1c267bbe6389ea12170d366880221a2b73a",
+    "source_fingerprint": "sha256:02a3f520f17da8c5d356fa1e757372086e0c1f92037e116f8d3133299e727985",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "1e2c818dc33eaa9430538cbee10d39cbc1979c7ea90374a55a9920dca6c682b8",
+      "spec.md": "afd7448941fa90a57509aefb74d5e5962829345dd03e83c886e563734eaf983a",
       "plan.md": "8fa0a95769f49a8d292a0ae011ed441876ea8e57b58642cdafbdf953bec310f4",
-      "tasks.md": "a245f6d181b5e2a7f99043356983c5f955e9465cbcf51d2185578ac1c9ede55e",
-      "implementation-summary.md": "0c5e959730202b0e015ee43aa4dff0a8f6c9cd92755b2b3476ca676510675122"
+      "tasks.md": "73cd2aeab843d5e65b525b7b0aa2f1e8920029079b027ae3e4e0486f5887cb4b",
+      "implementation-summary.md": "4a5b6283f8719b55040690da77a1c2e6e9031c14082573ce4b2df01a42f7e005"
     },
     "last_active_child_id": null,
     "last_active_at": null

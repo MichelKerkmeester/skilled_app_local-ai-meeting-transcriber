@@ -488,6 +488,7 @@ extension Notification.Name {
 struct SettingsSearchScrollRequest: Equatable {
     let anchor: String?
     let pane: SettingsPane
+    let isLoading: Bool
 }
 
 // MARK: - 3. PAGE LAYOUT

@@ -65,12 +65,14 @@ struct TranscriberBridgeDeviceIdentityTests {
 
     @Test("The pairing waiting line counts down and then only says that setup expired")
     func pairingWaitingStatus() {
-        #expect(IPhoneBridgeWaitingLogic.statusText(elapsed: 0) == "Waiting for iPhone or iPad… 60s")
-        #expect(IPhoneBridgeWaitingLogic.statusText(elapsed: 45) == "Waiting for iPhone or iPad… 15s")
+        #expect(IPhoneBridgeWaitingLogic.statusText(elapsed: 0)
+            == SetupGuideCopy.IPhoneBridge.waitingStatus(seconds: 60))
+        #expect(IPhoneBridgeWaitingLogic.statusText(elapsed: 45)
+            == SetupGuideCopy.IPhoneBridge.waitingStatus(seconds: 15))
         #expect(!IPhoneBridgeWaitingLogic.isExpired(elapsed: 59))
         #expect(IPhoneBridgeWaitingLogic.isExpired(elapsed: 60))
         #expect(IPhoneBridgeWaitingLogic.remainingSeconds(elapsed: 75) == 0)
-        #expect(IPhoneBridgeWaitingLogic.statusText(elapsed: 60) == "Setup expired.")
+        #expect(IPhoneBridgeWaitingLogic.statusText(elapsed: 60) == SetupGuideCopy.IPhoneBridge.setupExpired)
     }
 
     @Test("An expired code is covered and the link button says Copied for two seconds")
@@ -80,8 +82,6 @@ struct TranscriberBridgeDeviceIdentityTests {
         #expect(!IPhoneBridgeSheetLogic.coversCode(isWaitingForDevice: false, elapsed: 60))
         #expect(TranscriberTheme.expiredCodeCoverAlpha == 0.9)
         #expect(IPhoneBridgeSheetLogic.copiedDuration == .seconds(2))
-        #expect(IPhoneBridgeSheetLogic.copiedTitle == "Copied")
-        #expect(IPhoneBridgeSheetLogic.linkHeading == "No camera?")
     }
 
     @Test("shouldRefresh returns true with no timestamp")

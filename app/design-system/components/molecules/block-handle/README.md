@@ -114,7 +114,7 @@ The hover and keyboard-focus strip at the left of a notes block.
 | `NotesEditorMetrics.handleIconSize` | `14` | The size of the insert glyph in the block handle. |
 | `NotesEditorMetrics.handleControlSize` | `28` | The height of a block handle control. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `NotesEditorMetrics.handleCorner` | `6` | The corner radius of the active block handle grip plate. |
 | `NotesEditorMetrics.handleGripDotSize` | `3` | The size of a grip dot in the block handle. |
 <!-- component-pages:tokens:end -->

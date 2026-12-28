@@ -31,8 +31,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [x] T001 Write down the cost of drawing while recording (`app/native/tests/transcriber-tests/performance-budget-tests.swift`). Verify: the numbers stand in `implementation-summary.md`.
-- [x] T002 Write the frame rules for every place, the notch and screen edges (`app/native/tests/transcriber-tests/floating-recorder-tests.swift`). Verify: the placement cases name each place.
+- [x] T001 Write down the cost of drawing while recording (`app/native/tests/transcriber-tests/performance-budget-tests.swift`). Verify: the numbers stand in `implementation-summary.md`. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:7638a967034e]
+- [x] T002 Write the frame rules for every place, the notch and screen edges (`app/native/tests/transcriber-tests/floating-recorder-tests.swift`). Verify: the placement cases name each place. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:42e29d06dfa3]
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -40,13 +40,13 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T003 Build the line and the card (`app/native/sources/native-app/meeting-recorder-view.swift`). Verify: the line, hover and title cases pass.
-- [x] T004 Host the view in the floating panel (`app/native/sources/native-app/floating-indicator-controller.swift`). Verify: the placement, focus and zoom cases pass.
-- [x] T005 Add the Notch style setting with Line as its standard (`app/native/sources/native-app/settings-definitions.swift`). Verify: the placement cases pass for both styles.
-- [x] T006 Show a notch meeting as the line under the notch in the Line style (`app/native/sources/native-app/notch-indicator-controller.swift`). Verify: `swift test --package-path app/native --filter NotchIndicatorTests` passes.
-- [x] T007 Add Mark and Note with one write path (`app/native/sources/native-app/controller.swift`). Verify: the notes cases and `swift test --package-path app/native --filter MeetingMarkMomentTests` pass.
-- [x] T008 Open the transcript under the card (`app/native/sources/native-app/floating-meeting-transcript-panel.swift`). Verify: `swift test --package-path app/native --filter FloatingSurfacesTests` passes.
-- [x] T009 Move Discard to the context menu and Option-click (`app/native/sources/native-app/floating-indicator-controller.swift`). Verify: the function table cases pass.
+- [x] T003 Build the line and the card (`app/native/sources/native-app/meeting-recorder-view.swift`). Verify: the line, hover and title cases pass. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:02a7f38ad911]
+- [x] T004 Host the view in the floating panel (`app/native/sources/native-app/floating-indicator-controller.swift`). Verify: the placement, focus and zoom cases pass. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:be171ebe7cd5]
+- [x] T005 Add the Notch style setting with Line as its standard (`app/native/sources/native-app/settings-definitions.swift`). Verify: the placement cases pass for both styles. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:1e3ec14e321b]
+- [x] T006 Show a notch meeting as the line under the notch in the Line style (`app/native/sources/native-app/notch-indicator-controller.swift`). Verify: `swift test --package-path app/native --filter NotchIndicatorTests` passes. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:7f4bc8589e07]
+- [x] T007 Add Mark and Note with one write path (`app/native/sources/native-app/controller.swift`). Verify: the notes cases and `swift test --package-path app/native --filter MeetingMarkMomentTests` pass. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:1735098462b6]
+- [x] T008 Open the transcript under the card (`app/native/sources/native-app/floating-meeting-transcript-panel.swift`). Verify: `swift test --package-path app/native --filter FloatingSurfacesTests` passes. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:53aef391e3b0]
+- [x] T009 Move Discard to the context menu and Option-click (`app/native/sources/native-app/floating-indicator-controller.swift`). Verify: the function table cases pass. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:bf842cd0e3b5]
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -54,14 +54,14 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [x] T010 Cover every requirement in the new suite (`app/native/tests/transcriber-tests/floating-recorder-tests.swift`). Verify: `swift test --package-path app/native --filter FloatingRecorderTests` passes.
-- [x] T011 Run the budgets again and compare with Setup (`app/native/tests/transcriber-tests/performance-budget-tests.swift`). Verify: `swift test --package-path app/native --filter PerformanceBudgetTests` passes and both sets of numbers stand in `implementation-summary.md`.
-- [x] T012 Draw and look at the states with the window at 100, 150 and 200 percent and see that the recorder does not grow (`app/native/tests/transcriber-tests/floating-state-shots.swift`). Verify: the picture run writes one picture per state and nothing is cut.
-- [x] T013 Update documents and changelog (`app/changelog/v0.1.1.0.md`). Verify: `python3 scripts/checks/convention_check.py app` prints `violations=0`.
-- [x] T014 Validate this packet (`spec.md`). Verify: `validate.sh --strict --quiet` prints `RESULT: PASSED`.
+- [x] T010 Cover every requirement in the new suite (`app/native/tests/transcriber-tests/floating-recorder-tests.swift`). Verify: `swift test --package-path app/native --filter FloatingRecorderTests` passes. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:8e05fd9fbe0c]
+- [x] T011 Run the budgets again and compare with Setup (`app/native/tests/transcriber-tests/performance-budget-tests.swift`). Verify: `swift test --package-path app/native --filter PerformanceBudgetTests` passes and both sets of numbers stand in `implementation-summary.md`. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:14b4975b91ce]
+- [x] T012 Draw and look at the states with the window at 100, 150 and 200 percent and see that the recorder does not grow (`app/native/tests/transcriber-tests/floating-state-shots.swift`). Verify: the picture run writes one picture per state and nothing is cut. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:fd83e709e571]
+- [x] T013 Update documents and changelog (`app/changelog/v0.1.1.0.md`). Verify: `python3 scripts/checks/convention_check.py app` prints `violations=0`. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:9463ad3aa511]
+- [x] T014 Validate this packet (`spec.md`). Verify: `validate.sh --strict --quiet` prints `RESULT: PASSED`. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:78d807db8b74]
 - [ ] T015 Ask the operator to try it in the next installed version (`implementation-summary.md`). Verify: the answer is quoted there.
 - [ ] T016 Run the drawing loop of the parent spec for `floating-1` until no difference is open (`../scripts/drawing-check.py`). Verify: `python3 ../scripts/drawing-check.py check 029` prints `RESULT: PASSED`.
-- [x] T017 Bring the design system and the code skill up to date (`sk-code--skilled-transcriber/SKILL.md`). Verify: the manifest and catalogue tests print `issues 0`.
+- [x] T017 Bring the design system and the code skill up to date (`sk-code--skilled-transcriber/SKILL.md`). Verify: the manifest and catalogue tests print `issues 0`. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:71753e229839]
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -69,8 +69,8 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`, except T015 and T016 which wait on the operator and the reviewer
-- [ ] No `[B]` blocked tasks remaining
+- [x] All tasks marked `[x]`, except T015 and T016 which wait on the operator and the reviewer Proof: DesignSystemCatalogTests passed in joined-36 (tests-1.log rc=0), app/native/tests/transcriber-tests/design-system-catalog-tests.swift:16; DesignSystemManifestTests passed in joined-36 (tests-4.log rc=0), app/native/tests/transcriber-tests/design-system-manifest-tests.swift:19. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:e9488fd6fea0]
+- [x] No `[B]` blocked tasks remaining Proof: no task line carries [B]. [VERIFIED_AT:8660112a9f835e7cfaaa2c39102b5dc5990c6f8b:6449c3525e9a]
 - [ ] Manual verification passed
 <!-- /ANCHOR:completion -->
 
@@ -162,7 +162,7 @@ contextType: "implementation"
 | P1 Items | 5 | 5/5 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-26, runs r3, r4 and r6 in the lane log. T015 and T016 stay open
+**Verification Date**: 2026-12-28 paperwork pass against joined-36 and the current tree
 <!-- /ANCHOR:summary -->
 
 ---

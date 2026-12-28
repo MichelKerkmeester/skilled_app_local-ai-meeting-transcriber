@@ -39,7 +39,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 2: the search row shows **Privacy** with a switch in the off position.
-- Step 3: the switch moves to the on position and a line appears under the search row reading **Only meetings and their recordings are saved on this Mac. Cotypist is paused.**
+- Step 3: the switch moves to the on position and a quiet line appears at the top of the list, under the table head, reading **Only meetings and their recordings are saved on this Mac. Cotypist is paused.** Scrolling the list takes it away with the rows.
 - Step 4: the Dictations page opens normally.
 - Step 5: the switch is still on and the line about saved activity is still shown.
 - Step 6: the switch moves to the off position and the line disappears.
@@ -56,7 +56,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Click **Meetings** again and check the search row, because the notice is drawn only from the saved switch state.
-2. Turn the switch off and on again and compare the notice under the search row.
+2. Turn the switch off and on again and compare the notice at the top of the list.
 3. Quit and reopen Skilled Transcriber and check that the switch keeps its saved state.
 
 ---

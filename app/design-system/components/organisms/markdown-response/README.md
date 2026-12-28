@@ -79,11 +79,11 @@ Native Markdown for answers with headings, lists, quotes, rules, code and aligne
 <!-- component-pages:tokens:start -->
 | Role | Value | Meaning |
 |---|---|---|
-| `accent` | `#E6E6E6` | Fills for primary actions and selection. |
+| `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
-| `onAccent` | `#454647` | Text and glyphs drawn on an `accent` fill: Iron, or white when white contrasts more. |
+| `onAccent` | `#454647` | Text and glyphs drawn on an `accent` mark: Iron, or white when white contrasts more. |
 <!-- component-pages:tokens:end -->
 
 ## Where it is used

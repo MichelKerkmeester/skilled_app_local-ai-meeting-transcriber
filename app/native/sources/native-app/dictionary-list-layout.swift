@@ -335,11 +335,64 @@ enum DictionaryListLogic {
         DictionaryPageCopy.List.deleteLabel(count)
     }
 
-    /// Whether a click on a word row lands on the check box that leads it while words are marked.
-    /// The row reads every click itself, so the box toggles its word alone instead of also
-    /// running the plain click that clears the other marks.
-    static func clickHitsMark(x: CGFloat, showsMarks: Bool, inset: CGFloat, boxWidth: CGFloat, spacing: CGFloat) -> Bool {
-        showsMarks && x >= 0 && x < inset + boxWidth + spacing / 2
+    /// Whether a click on a word row lands on the check box that leads it. Every row carries
+    /// the box, so the row reads a click there as the box's own and keeps the plain click,
+    /// which clears the marks, for the rest of the row.
+    static func clickHitsMark(x: CGFloat, inset: CGFloat, boxWidth: CGFloat, spacing: CGFloat) -> Bool {
+        x >= 0 && x < inset + boxWidth + spacing / 2
+    }
+
+    /// The marks after the check box of one word is pressed: that word alone changes, so a
+    /// press in the box never takes the other marks with it.
+    static func togglingMark(_ id: UUID, in marked: Set<UUID>) -> Set<UUID> {
+        var next = marked
+        if next.contains(id) { next.remove(id) } else { next.insert(id) }
+        return next
+    }
+
+    /// What the header check box shows for the words on screen: none, some or every one marked.
+    enum HeaderMark: Equatable {
+        case off, mixed, on
+    }
+
+    static func headerMark(shown: [UUID], marked: Set<UUID>) -> HeaderMark {
+        guard !shown.isEmpty else { return .off }
+        let markedShown = shown.reduce(0) { $0 + (marked.contains($1) ? 1 : 0) }
+        if markedShown == 0 { return .off }
+        return markedShown == shown.count ? .on : .mixed
+    }
+
+    /// The marks after the header check box is pressed. A partly marked or clear list marks
+    /// every shown word, a fully marked one clears the shown words, and a word a search or a
+    /// filter hides keeps its mark either way because it is not part of the press.
+    static func headerMarkToggling(shown: [UUID], marked: Set<UUID>) -> Set<UUID> {
+        var next = marked
+        if headerMark(shown: shown, marked: marked) == .on {
+            next.subtract(shown)
+        } else {
+            next.formUnion(shown)
+        }
+        return next
+    }
+
+    /// How many whole tag chips stand in a Tags column of this width. The rest stand behind
+    /// the overflow count, so the column reserves the count's room before the last whole chip
+    /// is let in and no chip is ever cut in half.
+    static func fittedTagCount(chipWidths: [CGFloat], columnWidth: CGFloat,
+                               overflowWidth: CGFloat, spacing: CGFloat) -> Int {
+        func total(_ count: Int) -> CGFloat {
+            chipWidths.prefix(count).reduce(0, +) + spacing * CGFloat(max(count - 1, 0))
+        }
+        if total(chipWidths.count) <= columnWidth { return chipWidths.count }
+        var shown = 0
+        var chips: CGFloat = 0
+        for width in chipWidths {
+            let candidate = chips + width
+            if candidate + spacing * CGFloat(shown + 1) + overflowWidth > columnWidth { break }
+            chips = candidate
+            shown += 1
+        }
+        return shown
     }
 
     enum Outcome: Equatable {
@@ -822,51 +875,114 @@ enum DictionaryOpenState: Equatable {
     case matchPanel(UUID)
     /// The pointer resting on a word's row.
     case hovered(UUID)
+    /// The pointer resting on a word's overflow count, with its tags panel open under the row.
+    case overflowHovered(UUID)
     /// One word chosen with its pane open and its Heard as row hovered.
     case selectedPaneHovered(UUID)
+    /// Words marked with no word chosen, so no pane stands beside the marks.
+    case markedClosed([UUID])
 }
 
 // MARK: - 6b. GROUPED TABLE
 /// The columns of the table of written words. Widths come from the measured cells of every word.
-/// Heard as leaves first and Category next, so Word and Corrections always show.
+/// Tags leaves first, then Heard as and Category, so Word and Corrections always show.
 struct DictionaryColumns: Equatable {
     let word: CGFloat
     /// Nil when the column does not show.
     let category: CGFloat?
     let heard: CGFloat?
+    let tags: CGFloat?
     let corrections: CGFloat
 
     /// The measured preferred widths, in points on screen.
     struct Measured: Equatable {
         var word: CGFloat
         var category: CGFloat
+        var tags: CGFloat = 0
+        /// The least Tags width that shows one whole chip per word and, where a word holds more
+        /// tags than that chip, the count behind it. Zero falls back to the standing floor.
+        var tagsMinimum: CGFloat = 0
         var corrections: CGFloat
     }
 
     /// Unzoomed floors: a word keeps this much before a column leaves, and a list of forms reads
-    /// only with this much.
+    /// only with this much. Corrections keeps its measured width and never shares the spare
+    /// width, so the four columns before it share what is left in the drawn proportion.
     static let wordMinimum: CGFloat = 112
     static let wordMaximum: CGFloat = 220
     static let categoryMinimum: CGFloat = 80
     static let heardMinimum: CGFloat = 160
+    static let tagsMinimum: CGFloat = 96
     static let correctionsMinimum: CGFloat = 72
 
+    /// The drawn shares of the spare width: Word, Category, Heard as and Tags.
+    static let shares: [CGFloat] = [1.2, 1, 1.2, 1]
+
     static func plan(width: CGFloat, measured: Measured, gap: CGFloat, scale: CGFloat) -> DictionaryColumns {
-        let word = min(max(measured.word, wordMinimum * scale), wordMaximum * scale)
-        let category = max(measured.category, categoryMinimum * scale)
         let corrections = max(measured.corrections, correctionsMinimum * scale)
-        let heard = width - word - category - corrections - 3 * gap
-        if heard >= heardMinimum * scale {
-            return DictionaryColumns(word: word.rounded(.down), category: category.rounded(.down),
-                                     heard: heard.rounded(.down), corrections: corrections.rounded(.down))
-        }
-        let rest = width - category - corrections - 2 * gap
-        if rest >= wordMinimum * scale {
-            return DictionaryColumns(word: max(rest, 0).rounded(.down), category: category.rounded(.down),
-                                     heard: nil, corrections: corrections.rounded(.down))
+        let minimums: [CGFloat] = [
+            min(max(measured.word, wordMinimum * scale), wordMaximum * scale),
+            max(measured.category, categoryMinimum * scale),
+            heardMinimum * scale,
+            measured.tagsMinimum > 0 ? measured.tagsMinimum : tagsMinimum * scale,
+        ]
+        // A column leaves only when the least widths of the columns that stay no longer fit,
+        // Tags first, then Heard as, then Category. Word and Corrections always stay, so the
+        // last step gives Word whatever Corrections leaves.
+        for count in stride(from: shares.count, through: 2, by: -1) {
+            let available = width - corrections - gap * CGFloat(count)
+            guard available >= minimums[..<count].reduce(0, +) else { continue }
+            let widths = sharedWidths(available: available, shares: Array(shares[..<count]),
+                                      minimums: Array(minimums[..<count]))
+            return DictionaryColumns(
+                word: widths[0].rounded(.down),
+                category: count > 1 ? widths[1].rounded(.down) : nil,
+                heard: count > 2 ? widths[2].rounded(.down) : nil,
+                tags: count > 3 ? widths[3].rounded(.down) : nil,
+                corrections: corrections.rounded(.down))
         }
         return DictionaryColumns(word: max(width - corrections - gap, 0).rounded(.down), category: nil,
-                                 heard: nil, corrections: corrections.rounded(.down))
+                                 heard: nil, tags: nil, corrections: corrections.rounded(.down))
+    }
+
+    /// The spare width shared in proportion, with no column under its least width. A column
+    /// whose share falls under its floor takes the floor, and the rest share what is left.
+    private static func sharedWidths(available: CGFloat, shares: [CGFloat], minimums: [CGFloat]) -> [CGFloat] {
+        var widths = [CGFloat](repeating: 0, count: shares.count)
+        var active = Set(shares.indices)
+        var remaining = available
+        while !active.isEmpty {
+            let total = active.reduce(0) { $0 + shares[$1] }
+            let violators = active.filter { remaining * shares[$0] / total < minimums[$0] }
+            guard !violators.isEmpty else {
+                for index in active { widths[index] = remaining * shares[index] / total }
+                break
+            }
+            for index in violators {
+                widths[index] = minimums[index]
+                remaining -= minimums[index]
+                active.remove(index)
+            }
+        }
+        return widths
+    }
+
+    /// The width one tag chip takes, set in the same type the badge draws.
+    static func tagChipWidth(_ tag: String) -> CGFloat {
+        TranscriberTableMeasurement.textWidth(tag, size: 11, weight: .medium)
+            + 2 * TranscriberTheme.spacing6
+    }
+
+    /// The room the overflow count keeps in every Tags cell, measured once for a three digit
+    /// count and its hover padding, so no row measures its own count while it draws.
+    static func tagOverflowWidth() -> CGFloat {
+        TranscriberTableMeasurement.textWidth("+999", size: 11, weight: .medium)
+            + 2 * TranscriberTheme.spacing4
+    }
+
+    /// The full width of one word's tag chips standing in a row, at the chip spacing they draw with.
+    static func tagsFullWidth(chipWidths: [CGFloat], spacing: CGFloat) -> CGFloat {
+        chipWidths.reduce(0, +) + spacing * CGFloat(max(chipWidths.count - 1, 0))
     }
 }
 

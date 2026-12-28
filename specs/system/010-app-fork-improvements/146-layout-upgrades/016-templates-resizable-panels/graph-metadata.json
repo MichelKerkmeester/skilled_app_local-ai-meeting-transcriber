@@ -57,7 +57,7 @@
     "entities": [],
     "causal_summary": "The panels of the Templates page have fixed or computed widths",
     "created_at": "2026-12-26T06:52:04Z",
-    "last_save_at": "2026-12-26T23:02:03.970Z",
+    "last_save_at": "2026-12-28T05:59:00.055Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -68,13 +68,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:04395893d16eeaa2fe8cc2d1072272a2341fd7ff43e958a796d3068bcade8333",
+    "source_fingerprint": "sha256:5341c255db5b770159001fd91225a959b2f9077d4093c36ea2e96f0abd1226e7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "82d4712b68e9fe2b0a7ce5a12c2168a48a405ecd8005724648b19152d2b7fe5d",
       "plan.md": "6d09ffef928a1ac55de0c743b923ea4809366679c7b8e63fd92574b91f95e8b1",
-      "tasks.md": "6a1f1ee4c1ed790dd55faeea4ac110780b2ac584bca44c9c61d248210fa2f79e",
-      "implementation-summary.md": "b49d0482b41624fd41e41462d5997af833f5faefa49b5a81bb3aa4b3dc2d6b97"
+      "tasks.md": "d158ba643dac1476c778d311485ce69d377bea5cc17e2a33deff7c912912976a",
+      "implementation-summary.md": "a60d937000aa5b0cc566d332e9a0cb5c5014416f9899c374a303576ae7b6bef2"
     },
     "last_active_child_id": null,
     "last_active_at": null

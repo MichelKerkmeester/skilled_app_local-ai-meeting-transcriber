@@ -139,11 +139,10 @@ The full-display Meeting now veil for a due calendar meeting.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 48 tokens</b></summary>
+<summary><b>All 46 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
-| `onAccent` | `#454647` | Text and glyphs drawn on an `accent` fill: Iron, or white when white contrasts more. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
@@ -152,9 +151,8 @@ The full-display Meeting now veil for a due calendar meeting.
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `glyphMedium` | `16 px` | A glyph in the sidebar and fields. |
-| `accent` | `#E6E6E6` | Fills for primary actions and selection. |
-| `shadow` | `#000000` | Full-strength black for shadow and scrim fills, drawn with the opacity roles. |
-| `accentStateShade` | `#454647` | Hover and pressed shading over an accent fill. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
+| `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `stateOverlayPressed` | `0.11` | A neutral overlay over a filled face while pressed. |
 | `stateOverlayHover` | `0.06` | Shared neutral hover and pressed feedback steps for button fills, so every kind moves by the same two amounts. |

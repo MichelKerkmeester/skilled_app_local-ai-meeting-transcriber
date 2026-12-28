@@ -395,6 +395,259 @@ struct PageCopyTests {
         #expect(copy.presetNamePlaceholder == "Context-aware cleanup")
     }
 
+    // MARK: Floating surfaces
+
+    @Test("the floating indicator says its states and hints in plain words")
+    func floatingIndicatorWords() {
+        let copy = FloatingCopy.Indicator.self
+        let shared = FloatingCopy.Shared.self
+        #expect([copy.cursorOwnershipLostTitle, copy.transcriptionFailedTitle,
+                 copy.cursorOwnershipLostCompact, copy.transcriptionFailedCompact,
+                 copy.cursorOwnershipLostDetail, copy.transcriptionFailedDetail,
+                 copy.meetingPausedStatus, copy.meetingRecordingStatus,
+                 copy.transcribingTitle, copy.stopComputerUseHelp, copy.connectingTitle,
+                 copy.computerUseFallbackTitle, copy.transcriberTitle, copy.preparingDictationTitle,
+                 copy.preparingTitle, copy.dictatingTitle, copy.listeningTitle,
+                 copy.microphoneStartupTooltip]
+            == ["Cursor updates stopped · Still recording",
+                "Live transcription stopped · Still recording",
+                "Cursor stopped",
+                "Live text stopped",
+                "Cursor updates stopped. Still recording. The final dictation will be saved in history.",
+                "Live transcription stopped. Still recording. Audio and the available transcript will be saved for recovery when you stop.",
+                "Meeting paused", "Meeting recording", "Transcribing", "Stop computer use",
+                "Connecting", "Starting CUA", "Transcriber", "Preparing dictation", "Preparing",
+                "Dictating", "Listening",
+                "Microphone startup is still pending. Click or press Escape to cancel."])
+        #expect(copy.meetingStartingTooltip("Nothing is recorded yet.")
+            == "The meeting is starting. Nothing is recorded yet.")
+        #expect([shared.computerUse, shared.quill, shared.done, shared.dismiss, shared.paused,
+                 shared.meeting, shared.listeningStatus, shared.workingStatus,
+                 shared.collapseInstruction, shared.expandInstruction, shared.pauseMeeting,
+                 shared.resumeMeeting, shared.stopMeetingRecording, shared.stopAndSaveMeeting,
+                 shared.cancelDictation, shared.finishDictation]
+            == ["Computer use", "Quill", "Done", "Dismiss", "Paused", "Meeting", "Listening…",
+                "Working…", "Collapse instruction", "Expand instruction", "Pause meeting",
+                "Resume meeting", "Stop meeting recording", "Stop and save meeting",
+                "Cancel dictation", "Finish dictation"])
+        #expect(BufferedDictationInsertionStopReason.cursorOwnershipLost.title
+            == "Cursor updates stopped · Still recording")
+        #expect(BufferedDictationInsertionStopReason.transcriptionFailed.compactTitle
+            == "Live text stopped")
+        #expect(BufferedDictationInsertionStopReason.transcriptionFailed.detail
+            == "Live transcription stopped. Still recording. Audio and the available transcript will be saved for recovery when you stop.")
+    }
+
+    @Test("the notch surface and its preview say their words in plain words")
+    func notchWords() {
+        let copy = FloatingCopy.Notch.self
+        #expect([NotchOutcome.success.title, NotchOutcome.needsInput.title, NotchOutcome.failure.title]
+            == ["Done", "Needs input", "Failed"])
+        #expect([copy.needsInput, copy.failed, copy.working, copy.notice, copy.ready,
+                 copy.stillRecording, copy.quillResponse, copy.finishInstructionRecording,
+                 copy.dismissResult, copy.cancelActivity, copy.cancelEsc]
+            == ["Needs input", "Failed", "Working", "Notice", "Ready", "Still recording",
+                "Response", "Finish instruction recording", "Dismiss result", "Cancel activity",
+                "Cancel · Esc"])
+        let preview = copy.Preview.self
+        #expect([preview.title, preview.mode, preview.listening, preview.processing, preview.caption,
+                 preview.sampleQuillInstruction, preview.sampleComputerUseInstruction,
+                 preview.replaceSelectedText, preview.createEvent, preview.reviewOpened,
+                 preview.cancelled]
+            == ["Expanded instruction panel", "Mode", "Listening", "Processing",
+                "The panel stays centered beneath the visible bar. Collapsing it keeps the instruction.",
+                "Make this shorter and more conversational.",
+                "Find a time for the design review tomorrow.",
+                "Replace selected text?", "Create this event?", "Preview review opened",
+                "Preview cancelled"])
+    }
+
+    @Test("the recording island says its status and recorded time in plain words")
+    func recordingIslandWords() {
+        let island = FloatingCopy.Island.self
+        #expect(island.spokenTime(252.9) == "4 minutes, 12 seconds")
+        #expect(island.spokenTime(3_724).hasPrefix("1 hour"))
+        #expect(island.status("Meeting recording", title: "Moment marked", floating: false)
+            == "Meeting recording")
+        #expect(island.status("Meeting paused", title: "Moment marked", floating: false)
+            == "Meeting paused")
+        #expect(island.status("Meeting recording", title: "Moment marked", floating: true) == nil)
+        #expect(island.status(nil, title: "Paused", floating: false) == nil)
+    }
+
+    @Test("the meeting now compositions say their labels in plain words")
+    func overlayCompositionWords() {
+        let copy = FloatingCopy.Overlay.self
+        #expect([copy.headingStartingSoon, copy.headingMeetingNow, copy.hintReturnToJoin,
+                 copy.hintEscToDismiss, copy.capture, copy.moreMeetingActions, copy.snoozeOneMinute,
+                 copy.snoozeForOneMinute, copy.shellLastLogin, copy.shellNextCommand,
+                 copy.shellLoadingCalendar, copy.shellWhen, copy.shellWith, copy.shellOn,
+                 copy.shellConnecting, copy.shellHintPrefix, copy.editorialTime, copy.editorialGuests,
+                 copy.editorialCalendar, copy.editorialNextMeeting, copy.horizonUpNext, copy.now,
+                 copy.untilStart, copy.sinceStart, copy.breathBegin, copy.breathUnderway,
+                 copy.breathArrive, copy.breathIn, copy.breathOut, copy.missionControl,
+                 copy.readoutWindow, copy.readoutCrew, copy.readoutChannel, copy.tMinus, copy.tPlus,
+                 copy.posterWhen, copy.posterWho, copy.posterWhere, copy.expectedAt, copy.ornament,
+                 copy.nextObservation, copy.clockMinusPrefix, copy.liveBadge]
+            == ["Starting soon", "Meeting now", "Return to join · Esc to dismiss", "Esc to dismiss",
+                "Capture", "More meeting actions", "Snooze 1 min", "Snooze for 1 minute",
+                "Last login: this session on transcriber-tty1", "$ transcriber next",
+                "  loading calendar … ok", "when", "with", "on", "connecting", "# ", "Time",
+                "Guests", "Calendar", "The next meeting", "◆  up next  ◆", "now", "until start",
+                "since start", "begin", "underway", "arrive", "breathe in", "breathe out",
+                "TRANSCRIBER CONTROL", "WINDOW", "CREW", "CHANNEL", "T-MINUS", "T-PLUS",
+                "When", "Who", "Where", "You are expected at", "◆", "Next observation", "-", "LIVE"])
+        #expect(copy.otherMeetings(1) == "1 other meeting now")
+        #expect(copy.otherMeetings(3) == "3 other meetings now")
+        #expect([copy.Grid.topLeft, copy.Grid.top, copy.Grid.topRight, copy.Grid.left,
+                 copy.Grid.centre, copy.Grid.right, copy.Grid.bottomLeft, copy.Grid.bottom,
+                 copy.Grid.bottomRight]
+            == ["Top left", "Top", "Top right", "Left", "Centre", "Right", "Bottom left",
+                "Bottom", "Bottom right"])
+        #expect([copy.Parts.countdown, copy.Parts.title, copy.Parts.timeAndDetails,
+                 copy.Parts.buttons, copy.Parts.stillOn, copy.Parts.keyboardHints]
+            == ["Countdown", "Title", "Time and details", "Buttons", "Still-on line",
+                "Keyboard hints"])
+        #expect([copy.Spelled.startingNow, copy.Spelled.beganMomentsAgo, copy.Spelled.later,
+                 copy.Spelled.minute, copy.Spelled.second, copy.Spelled.pluralSuffix]
+            == ["Starting now", "Began moments ago", "Later", "minute", "second", "s"])
+        #expect([copy.MomentStatus.captionStarting, copy.MomentStatus.captionUnderway,
+                 copy.MomentStatus.captionUpNext, copy.MomentStatus.posterHappeningNow,
+                 copy.MomentStatus.scrollNow]
+            == ["Starting", "Underway", "Up next", "Happening now", "Now"])
+        #expect(copy.MomentStatus.posterStarted("0:30") == "Started 0:30 ago")
+        #expect(copy.MomentStatus.posterNext("0:42") == "Next up · in 0:42")
+        #expect(copy.MomentStatus.scrollBegun("0:30") == "Begun 0:30 ago")
+        #expect(copy.MomentStatus.scrollIn("0:42") == "in 0:42")
+        #expect([copy.Mission.standby, copy.Mission.goForLaunch, copy.Mission.ignitionSequence,
+                 copy.Mission.finalCount, copy.Mission.liftoff, copy.Mission.inFlight]
+            == ["STANDBY", "GO FOR LAUNCH", "IGNITION SEQUENCE", "FINAL COUNT", "LIFTOFF",
+                "IN FLIGHT"])
+        let start = Date(timeIntervalSinceReferenceDate: 1_000_000)
+        let urgency = OverlayUrgency(start: start.addingTimeInterval(42))
+        let moment = OverlayMoment(start: start.addingTimeInterval(42), now: start, urgency: urgency)
+        #expect(OverlaySpelledCountdown.text(for: moment) == "In forty-two seconds")
+        #expect(OverlaySpelledCountdown.word(42) == "forty-two")
+    }
+
+    @Test("the setup guides and the iPhone sync card say their words in plain words")
+    func setupGuideWords() {
+        let accessibility = SetupGuideCopy.Accessibility.self
+        #expect([accessibility.dragUpInstruction, accessibility.dragDownInstruction,
+                 accessibility.screenRecordingUpInstruction, accessibility.screenRecordingDownInstruction]
+            == ["Drag this row up into this list", "Drag this row down into this list",
+                "Turn on the app above, or drag this row up if missing",
+                "Turn on the app below, or drag this row down if missing"])
+        #expect(accessibility.attemptedDropTitle(appName: "TranscriberDevB") == "Turn TranscriberDevB on")
+        #expect(accessibility.attemptedDropDetail == "If it appears above, turn on its switch")
+        let cotypist = SetupGuideCopy.Cotypist.self
+        #expect([cotypist.title, SetupGuideCopy.Shared.close, cotypist.closeAccessibilityLabel,
+                 cotypist.stepInputSources, cotypist.stepAddInputSource, cotypist.emptyListNote,
+                 cotypist.stepChooseSource, cotypist.logOutNote, cotypist.turnsOnNote]
+            == ["Turn on Cotypist", "Close", "Close Cotypist setup guide",
+                "Next to **Input Sources**, click **Edit…**",
+                "Click **+** at the bottom left, then **English**",
+                "List empty? Click another language, then English again.",
+                "Choose this, then click **Add**:",
+                "Not in the list? macOS lists new input sources after you log out and back in. Then turn Cotypist on again.",
+                "Cotypist turns on as soon as it's added"])
+        let bridge = SetupGuideCopy.IPhoneBridge.self
+        #expect([bridge.settingUpSync, bridge.syncing, bridge.connectingToICloud,
+                 bridge.uploadingChanges, bridge.syncSetupInProgress, bridge.textSyncInProgress]
+            == ["Setting up sync", "Syncing", "Connecting to iCloud…",
+                "Uploading and downloading changes…", "Sync setup is in progress",
+                "Text sync is in progress"])
+        #expect(bridge.title(isActivationPending: true) == "Setting up sync")
+        #expect(bridge.title(isActivationPending: false) == "Syncing")
+        #expect(bridge.subtitle(isActivationPending: true) == "Connecting to iCloud…")
+        #expect(bridge.subtitle(isActivationPending: false) == "Uploading and downloading changes…")
+        #expect(bridge.buttonHelp(isActivationPending: true) == "Sync setup is in progress")
+        #expect(bridge.buttonHelp(isActivationPending: false) == "Text sync is in progress")
+        #expect(bridge.waitingStatus(seconds: 60) == "Waiting for iPhone or iPad… 60s")
+        #expect(bridge.waitingStatus(seconds: 15) == "Waiting for iPhone or iPad… 15s")
+        #expect([bridge.cancel, bridge.tryAgain, bridge.hideCompanionPrompt, bridge.setupExpired,
+                 bridge.copySetupLink, bridge.copied, bridge.setupLinkCopied, bridge.noCameraHeading,
+                 bridge.retryForNewCode, bridge.openCopiedLink, bridge.reconnectQuestion,
+                 bridge.reconnectICloudSync, bridge.resetQuestion, bridge.resetICloudSync,
+                 bridge.finishingDeviceSetup, bridge.iCloudSyncActive, bridge.signInToICloud,
+                 bridge.syncNeedsAttention, bridge.syncCouldNotFinish, bridge.syncWithDevice,
+                 bridge.connectAnotherDevice, bridge.signInOnThisMac, bridge.reconnectToKeepSyncing,
+                 bridge.resetSyncToStartAgain, bridge.tryAgainFromSyncSettings,
+                 bridge.resetSyncForAccount, bridge.tryAgainWithPeriod, bridge.turnOnSyncToStart,
+                 bridge.setUpSync, bridge.continueSetup, bridge.connectDevice, bridge.checking,
+                 bridge.syncNow, bridge.reconnect, bridge.reset, bridge.working,
+                 bridge.reconnectLegacyHelp, bridge.resetLocalStateHelp, bridge.syncTextWithICloud,
+                 bridge.repairPrivateSync, bridge.setUpPrivateSync, bridge.connectIPhoneOrIPad,
+                 bridge.scanCodeDetail, bridge.sameICloudAccount, bridge.textSyncOnly,
+                 bridge.audioStaysLocal, bridge.qrCodeAccessibilityLabel]
+            == ["Cancel", "Try again", "Hide iOS companion prompt", "Setup expired.",
+                "Copy setup link", "Copied", "Setup link copied", "No camera?",
+                "Try again to get a new code.",
+                "Open the copied link on your iPhone or iPad to finish setup.",
+                "Reconnect iCloud sync?", "Reconnect iCloud sync", "Reset iCloud sync?",
+                "Reset iCloud sync", "Finishing device setup", "iCloud sync active",
+                "Sign in to iCloud", "Sync needs attention", "Sync couldn't finish",
+                "Sync with iPhone or iPad", "Connect another device to sync text.",
+                "Sign in on this Mac, then try again.", "Reconnect to keep syncing.",
+                "Reset sync to start again.", "Try again from Sync settings.",
+                "Reset sync to use this iCloud account.", "Try again.",
+                "Turn on iCloud sync to get started.", "Set up sync", "Continue setup",
+                "Connect device", "Checking…", "Sync now", "Reconnect", "Reset", "Working…",
+                "Reconnect this legacy library to the current iCloud account",
+                "Reset local iCloud sync state, then set up the current account",
+                "Sync text with iCloud", "Repair private iCloud text sync",
+                "Set up private iCloud text sync", "Connect iPhone or iPad",
+                "Scan the code with the iPhone or iPad camera. This window closes when your device connects.",
+                "Same iCloud account", "Text sync only", "Audio stays local",
+                "iPhone sync setup QR code"])
+    }
+
+    // MARK: Live transcript
+
+    @Test("the live transcript pane and view say their words in plain words")
+    func liveTranscriptWords() {
+        let shared = LiveTranscriptCopy.Shared.self
+        #expect([shared.copy, shared.copied, shared.copyTranscript, shared.live, shared.paused,
+                 shared.liveTranscriptTitle, shared.pauseMeeting, shared.resumeMeeting,
+                 shared.stopMeetingRecording, shared.openMeetingNotes,
+                 LiveTranscriptCopy.Pane.followingLive, LiveTranscriptCopy.Panel.hideLiveTranscript,
+                 LiveTranscriptCopy.View.partialDots, LiveTranscriptCopy.View.liveGuessHelp,
+                 LiveTranscriptCopy.View.waitingForSpeech, LiveTranscriptCopy.View.newMessages]
+            == ["Copy", "Copied", "Copy transcript", "Live", "Paused", "Live transcript",
+                "Pause meeting", "Resume meeting", "Stop meeting recording", "Open meeting notes",
+                "Following live", "Hide live transcript", "\u{2022}\u{2022}\u{2022}",
+                "Live guess. The saved transcript is named after the meeting ends.",
+                "Waiting for speech…", "New messages"])
+        #expect(LiveTranscriptCopy.View.provisionalTitle("Person A") == "Person A (provisional)")
+    }
+
+    @Test("the floating recorder says its controls and spoken names in plain words")
+    func recorderWords() {
+        let copy = LiveTranscriptCopy.Recorder.self
+        #expect([copy.pause, copy.resume, copy.stop, copy.open, copy.mark, copy.note,
+                 copy.recording, copy.paused, copy.starting, copy.notePlaceholder, copy.noteFailed,
+                 copy.lineLabel, copy.pauseLabel, copy.resumeLabel, copy.stopLabel, copy.markLabel,
+                 copy.noteLabel, copy.openLabel, copy.discardTitle, copy.defaultTitle]
+            == ["Pause", "Resume", "Stop", "Open", "Mark", "Note", "Recording", "Paused",
+                "Starting meeting", "Add a note, then press Return", "Could not save the note",
+                "Meeting recording", "Pause meeting", "Resume meeting", "Stop meeting recording",
+                "Mark this moment", "Add note", "Open meeting notes", "Stop and discard recording…",
+                "Meeting"])
+        #expect(copy.spokenLine(time: "21:09") == "Meeting recording, 21:09")
+        #expect(copy.spokenLine(time: "") == "Meeting recording")
+    }
+
+    @Test("the live transcript copy text keeps its plain words")
+    func liveTranscriptCopyTextWords() {
+        let text = LiveTranscriptCopy.Content.text(
+            transcript: "[10:00:00] You: committed",
+            partialYou: "speaking now",
+            partialOthers: "current reply",
+            scope: "page-copy-live-text"
+        )
+        #expect(text == "[10:00:00] You: committed\nOthers: current reply\nYou: speaking now")
+    }
+
     // MARK: Chat
 
     @Test("the chat answer parts keep their plain words")
@@ -1276,6 +1529,11 @@ struct PageCopyTests {
 
     @Test("the Today line names the next meeting and its capture mode in plain words")
     func todayLineWords() {
+        let week = MeetingsCopy.Week.self
+        #expect([week.previousWeek, week.nextWeek, week.hideEmptyDays, week.showAllDays]
+            == ["Previous week", "Next week", "Hide empty days", "Show all days"])
+        #expect(week.hiddenDays(1) == "1 day without meetings hidden")
+        #expect(week.hiddenDays(2) == "2 days without meetings hidden")
         let copy = MeetingsCopy.TodayLine.self
         #expect(copy.upcomingRange("14:00", "14:30") == "Up next · 14:00 to 14:30")
         #expect(copy.upcomingStart("14:00") == "Up next · 14:00")

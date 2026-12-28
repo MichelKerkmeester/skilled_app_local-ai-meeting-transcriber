@@ -42,7 +42,7 @@ The `usesVoiceProcessing` flag stays off by default and no setting exposes it. A
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-neural-aec.swift` | Shared | line 107: MeetingNeuralAec aligns microphone frames with the host-time anchored system reference and returns the cleaned samples |
-| `native/sources/native-app/meeting-session.swift` | Handler | line 2252: enqueueRealtimeMicSamples passes the microphone audio and its start frame through the cleaner before the recorders see it |
+| `native/sources/native-app/meeting-session.swift` | Handler | line 2253: enqueueRealtimeMicSamples passes the microphone audio and its start frame through the cleaner before the recorders see it |
 | `native/sources/native-app/streaming-mic-recorder.swift` | Shared | line 98: usesVoiceProcessing gates the optional operating system voice-processing experiment |
 | `native/sources/native-app/local-vqe-processor.swift` | Shared | line 157: LocalVQEAudioProcessor runs the local VQE model as the preferred processor |
 

@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/010-search-panel"
-    last_updated_at: "2026-12-26T07:00:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Meet, waive or supersede the open criteria"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "VoiceOver try and drawing review stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-010-search-panel"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -72,7 +72,7 @@ _memory:
 
 **Closeable:** No
 
-Built in runs/010/main4 and main5 and repaired in runs/010/repair1 and repairfinal. Open: the operator answer on the live comparison (AC-013) and the VoiceOver pass and tries in the running app (AC-008).
+Paperwork pass, 2026-12-28: GlobalSearchRowTests, GlobalSearchActionTests, GlobalSearchPresentationTests, GlobalSearchRecentsTests, GlobalSearchTests and GlobalSearchLayoutTests passed in joined-36. AC-008 stays Unmet (VoiceOver pass in the running app by the operator). AC-013 stays Unmet (`drawing-check.py check 010` printed no check yet, RESULT: FAILED, and the operator has not answered on the live comparison).
 <!-- /ANCHOR:closure -->
 
 ---

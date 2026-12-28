@@ -28,7 +28,7 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 | Meta line | Host-composed parts at `metadata`, 11 points, in part tone with tabular digits | No |
 | Length bar | A foot bar at `barHeight`, 3 points | Yes |
 | Action | A primary button at regular size with an optional symbol | Yes |
-| Line | A coloured line at the leading edge over the full height of a grid or row form | Grid and row forms |
+| Line | A coloured line at the leading edge over the full height | All forms, where a colour is given |
 | Time | The range, then the start, then nothing, at `metadata` with tabular digits | Grid and row forms |
 | People and folder | Labelled lines under the title, whole or not at all | Grid form, tall |
 | Second column | The summary or last time words with the open task count | Split arrangement |
@@ -50,8 +50,8 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 
 ### Rows and split blocks
 
-- The row title keeps the trailing action room in its measure. The action coming under the pointer never moves it.
-- Where only the first letter fits without that room, the action lies over the row end under the pointer.
+- At rest the title takes the whole row. The trailing action stands beside it only where the whole title and the action fit together.
+- Where they do not, the action lies over the row end under the pointer, on the row plate. The title and time never move, and a click at rest on that end selects the row.
 - A row time stands from its coloured line by the same room as grid text.
 - A split block shares one time column width and one trailing action slot across its rows. Its second column starts at the fixed share in `splitLeftShare`.
 
@@ -135,7 +135,7 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 | `action` | `TranscriberEventCardAction?` | `nil` | The trailing action, such as Join or Stop. Nil leaves the card to selection alone. |
 | `form` | `TranscriberEventCardForm` | `.card` | The form the card takes. The card form is the default, so a host that names no form keeps the timeline card it has. |
 | `arrangement` | `TranscriberEventCardArrangement` | `.stacked` | How a grid block arranges its text, stacked in a narrow column or split wide. |
-| `lineColor` | `Color?` | `nil` | The colour of the line at the leading edge of a line form, such as a folder colour. |
+| `lineColor` | `Color?` | `nil` | The colour of the line at the leading edge of a form, such as a folder colour. |
 | `timeRangeText` | `String?` | `nil` | The whole time range, such as "14:00 to 14:45". It stands whole or gives way to the start. |
 | `startText` | `String?` | `nil` | The start time alone, such as "14:00", or "Now" for a meeting that stands at this moment. |
 | `availableWidth` | `CGFloat` | `0` | The width the host measures for the block, in unzoomed points. Zero draws without a measure, so the range and the whole title stand. |
@@ -183,11 +183,12 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 | `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
+| `TranscriberEventCardMetrics.lineWidth` | `3` | The width of the line at the leading edge of a line form. |
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `captionSemibold` | `fontSize 12 px, fontWeight 600` | The captionSemibold type role at 12 points with semibold weight. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 | `TranscriberEventCardMetrics.barHeight` | `3` | The height of the length bar along the foot. |
@@ -198,7 +199,6 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 | `upcomingWash` | `0.08` | The wash a meeting still to come takes over its fill. |
 | `liveWash` | `0.08` | The wash a meeting in progress takes over its fill. |
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
-| `TranscriberEventCardMetrics.lineWidth` | `3` | The width of the line at the leading edge of a line form. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |

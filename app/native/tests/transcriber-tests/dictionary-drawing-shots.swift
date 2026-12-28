@@ -101,6 +101,9 @@ enum DictionaryDrawingShots {
             shot("r1440-dictionary-2", "Brennix Labs open at 1440 by 900 with the Heard as row hovered",
                  size: NSSize(width: 1440, height: 900),
                  open: { .selectedPaneHovered(id(of: "brenix labs")) }, seeding: .panelWords(width: 356)),
+            shot("r1440-dictionary-2-150", "Brennix Labs open at 1440 by 900 at 150 percent zoom with the Heard as row hovered",
+                 size: NSSize(width: 1440, height: 900), zoom: .percent150,
+                 open: { .selectedPaneHovered(id(of: "brenix labs")) }, seeding: .panelWords(width: 356)),
             shot("r1440-dictionary-3", "Brennix Labs in edit mode at 1440 by 900, fields beside their labels",
                  size: NSSize(width: 1440, height: 900),
                  open: { .editing(id(of: "brenix labs")) }, seeding: .panelWords(width: 400)),
@@ -113,6 +116,37 @@ enum DictionaryDrawingShots {
             shot("r1440-dictionary-fenkaru-edit", "Fen-Karu in edit mode at 1440 by 900 with its word field whole",
                  size: NSSize(width: 1440, height: 900),
                  open: { .editing(id(of: "fenkaru")) }, seeding: .panelWords(width: 400)),
+            shot("r1920-dictionary-1", "All words at 1920 wide with no panel, the Tags column standing",
+                 size: NSSize(width: 1920, height: 900),
+                 open: { .none }, seeding: .panelWords(width: 356)),
+            shot("r1440-dictionary-marked", "Some shown words marked: the header box dashed and the bulk bar",
+                 size: NSSize(width: 1440, height: 900),
+                 open: { .markedClosed([id(of: "brenix labs"), id(of: "quillet")]) },
+                 seeding: .panelWords(width: 356)),
+            shot("r1440-dictionary-all-marked", "Every shown word marked: the header box ticked",
+                 size: NSSize(width: 1440, height: 900),
+                 open: { .markedClosed([id(of: "Silparth"), id(of: "fenkaru"), id(of: "Telodo"),
+                                        id(of: "brenix labs"), id(of: "quillet"), id(of: "Zorvane")]) },
+                 seeding: .panelWords(width: 356)),
+            shot("r1440-dictionary-overflow", "A word with more tags than the Tags column holds, the rest behind its count",
+                 size: NSSize(width: 1440, height: 900),
+                 open: { .none }, seeding: .overflowWords),
+            shot("r1920-dictionary-overflow", "A word with more tags than the Tags column holds at 1920 wide",
+                 size: NSSize(width: 1920, height: 900),
+                 open: { .none }, seeding: .overflowWords),
+            shot("r1440-dictionary-overflow-hovered", "The overflow count hovered with its full tag names open",
+                 size: NSSize(width: 1440, height: 900),
+                 open: { .overflowHovered(id(of: "brenix labs")) }, seeding: .overflowWords),
+            shot("r520-dictionary-marked", "One word marked in the smallest window with no panel",
+                 size: NSSize(width: 520, height: 760),
+                 open: { .markedClosed([id(of: "brenix labs")]) },
+                 seeding: .panelWords(width: 356)),
+            shot("r520-dictionary-1", "All words in the smallest window with no panel and no word marked",
+                 size: NSSize(width: 520, height: 760),
+                 open: { .none }, seeding: .panelWords(width: 356)),
+            shot("r1440-dictionary-hovered", "One unmarked word row hovered at 1440 by 900",
+                 size: NSSize(width: 1440, height: 900),
+                 open: { .hovered(id(of: "quillet")) }, seeding: .panelWords(width: 356)),
             shot("r1920-dictionary-2", "Brennix Labs open beside the table at 1920 wide",
                  size: NSSize(width: 1920, height: 900),
                  open: { .selected(id(of: "brenix labs")) }, seeding: .panelWords(width: 356)),
@@ -133,6 +167,8 @@ enum DictionaryDrawingShots {
         case words
         /// The six words of the approved panel drawings at a preset panel width.
         case panelWords(width: CGFloat)
+        /// The panel words with one word carrying more tags than the Tags column holds.
+        case overflowWords
         /// The panel words with corrections counted, so the counts and a meeting sentence stand.
         case readmeWords
         case review(recording: Bool)
@@ -142,6 +178,7 @@ enum DictionaryDrawingShots {
     }
 
     private static func shot(_ name: String, _ state: String, size: NSSize = window,
+                             zoom: TranscriberZoomStep? = nil,
                              open: @escaping () -> DictionaryOpenState, page: DictionaryPageView = .words,
                              counted: Bool = true, many: Bool = false, still: Bool = false,
                              seeding: Seeding = .words) -> Shot {
@@ -157,6 +194,8 @@ enum DictionaryDrawingShots {
                 seed(own, counted: counted, many: many)
             case .panelWords(let width):
                 seedPanelWords(own, width: width)
+            case .overflowWords:
+                seedOverflowWords(own)
             case .readmeWords:
                 seedReadmeWords(own)
             case .review(let recording):
@@ -180,6 +219,7 @@ enum DictionaryDrawingShots {
         // The page focuses its search field when it appears. A picture draws the field at
         // rest, so the shot lets go of the caret the page took.
         shot.afterLayout = { _, window in window.makeFirstResponder(nil) }
+        shot.zoom = zoom
         if still { shot.terms.reducesMotion = true }
         return shot
     }
@@ -236,8 +276,39 @@ enum DictionaryDrawingShots {
             CustomWord(id: SampleLibrary.fixedID(3_005), word: "quillet", replacement: "Quillet",
                        addedAt: at(520), tags: ["Hiring"], category: .person),
             CustomWord(id: SampleLibrary.fixedID(3_006), word: "Zorvane", replacement: nil,
-                       addedAt: at(530), category: .company),
+                       addedAt: at(530), tags: ["Client projects"], category: .company),
         ]
+    }
+
+    /// Seeds the panel words with Brennix Labs carrying four tags, more than the Tags column holds.
+    private static func seedOverflowWords(_ fixture: Fixture) {
+        var list = panelWords
+        if let brennix = list.firstIndex(where: { $0.word == "brenix labs" }) {
+            list[brennix].tags = ["Client projects", "Hiring", "Product launch", "Onboarding"]
+        }
+        fixture.controller.updateConfig {
+            $0.customWords = list
+            $0.dictionarySuggestions = []
+        }
+        var domain: [String: Any] = ["AppleLocale": "en_150", "AppleLanguages": ["en"]]
+        domain["panelWidth.\(TranscriberPanelWidthID.dictionaryPanel)"] = CGFloat(356)
+        UserDefaults.standard.setVolatileDomain(domain, forName: UserDefaults.argumentDomain)
+        seedCountingDay(fixture)
+    }
+
+    /// Sets the day counting began in the fixture store, as every panel seed does.
+    private static func seedCountingDay(_ fixture: Fixture) {
+        let store = fixture.store
+        do {
+            let db = try store.openDatabase()
+            defer { sqlite3_close(db) }
+            try store.exec("""
+                UPDATE local_migrations SET completed_at=\(Int(began.timeIntervalSince1970))
+                WHERE identifier='\(DictationStore.dictionaryCorrectionsMigration)'
+                """, db: db)
+        } catch {
+            Issue.record("the day counting began was not set: \(error)")
+        }
     }
 
     /// Seeds the drawn words with no corrections counted, and presets the panel width in the

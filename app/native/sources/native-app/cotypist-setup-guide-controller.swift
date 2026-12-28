@@ -108,7 +108,7 @@ struct CotypistSetupGuideView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing12) {
             HStack {
-                Text("Turn on Cotypist")
+                Text(SetupGuideCopy.Cotypist.title)
                     .font(TranscriberTheme.fixed.font(size: CotypistGuideTextSize.body, weight: .semibold))
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 Spacer()
@@ -118,20 +118,20 @@ struct CotypistSetupGuideView: View {
                         .frame(width: TranscriberTheme.fixed.controlHeight, height: TranscriberTheme.fixed.controlHeight)
                 }
                 .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.fixed.cornerSmall)))
-                .help("Close")
-                .accessibilityLabel("Close Cotypist setup guide")
+                .help(SetupGuideCopy.Shared.close)
+                .accessibilityLabel(SetupGuideCopy.Cotypist.closeAccessibilityLabel)
             }
 
-            step(1, "Next to **Input Sources**, click **Edit…**")
-            step(2, "Click **+** at the bottom left, then **English**")
+            step(1, LocalizedStringKey(SetupGuideCopy.Cotypist.stepInputSources))
+            step(2, LocalizedStringKey(SetupGuideCopy.Cotypist.stepAddInputSource))
             // A macOS quirk: the first time English is chosen, its list of input sources can be empty.
-            Text("List empty? Click another language, then English again.")
+            Text(SetupGuideCopy.Cotypist.emptyListNote)
                 .font(TranscriberTheme.fixed.captionMedium())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .padding(.leading, CotypistSetupGuideMetrics.noteLeadingInset)
                 .padding(.top, -TranscriberTheme.fixed.spacing6)
                 .fixedSize(horizontal: false, vertical: true)
-            step(3, "Choose this, then click **Add**:")
+            step(3, LocalizedStringKey(SetupGuideCopy.Cotypist.stepChooseSource))
 
             PermissionGuideAppRow(appName: model.inputSourceName, appIcon: appIcon)
                 .frame(height: CotypistSetupGuideMetrics.rowHeight)
@@ -141,7 +141,7 @@ struct CotypistSetupGuideView: View {
                 )
 
             if model.suggestsRelogin {
-                Text("Not in the list? macOS lists new input sources after you log out and back in. Then turn Cotypist on again.")
+                Text(SetupGuideCopy.Cotypist.logOutNote)
                     .font(TranscriberTheme.fixed.captionMedium())
                     .foregroundStyle(TranscriberTheme.accentText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -149,7 +149,7 @@ struct CotypistSetupGuideView: View {
                 HStack(spacing: TranscriberTheme.fixed.spacing6) {
                     ProgressView()
                         .transcriberSpinner()
-                    Text("Cotypist turns on as soon as it's added")
+                    Text(SetupGuideCopy.Cotypist.turnsOnNote)
                         .font(TranscriberTheme.fixed.captionMedium())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                 }

@@ -157,6 +157,80 @@ struct MeetingsNavigationTests {
         #expect(controller.appState.folderBrowserLocation == .all)
     }
 
+    @Test("showMeetingsHome drops the chosen row and the chosen week event")
+    func showMeetingsHomeClearsChoice() throws {
+        let store = try makeStore()
+        let controller = makeController(dictationStore: store)
+        controller.appState.foldersPage.chosen = .meeting(41)
+        controller.appState.foldersPage.chosenWeekEvent = "week-event-41"
+        controller.appState.foldersPage.panelOpen = true
+        controller.showMeetingsHome(folderID: nil)
+        #expect(controller.appState.foldersPage.chosen == nil)
+        #expect(controller.appState.foldersPage.chosenWeekEvent == nil)
+        #expect(controller.appState.foldersPage.panelOpen == false)
+    }
+
+    @Test("Deleting the scoped folder resets the page scope, choice and panel")
+    func deleteScopedFolderReconcilesPage() throws {
+        let store = try makeStore()
+        let controller = makeController(dictationStore: store)
+        let folderID = try store.createFolder(name: "Scoped folder")
+        let now = Date()
+        let meetingID = try store.insertMeeting(
+            title: "Scoped meeting", calendarEventID: nil, startTime: now,
+            endTime: now.addingTimeInterval(600), rawTranscript: "",
+            formattedNotes: "", micAudioPath: nil, systemAudioPath: nil,
+            folderID: folderID)
+        controller.syncAppState()
+        controller.appState.foldersPage.scope = .folder(folderID)
+        controller.appState.foldersPage.chosen = .meeting(meetingID)
+        controller.appState.foldersPage.open = [folderID]
+        controller.appState.foldersPage.showsAll = [folderID]
+        controller.appState.foldersPage.panelOpen = true
+        controller.deleteFolder(id: folderID)
+        #expect(controller.appState.foldersPage.scope == .all)
+        #expect(controller.appState.foldersPage.chosen == nil)
+        #expect(controller.appState.foldersPage.panelOpen == false)
+        #expect(controller.appState.foldersPage.open.contains(folderID) == false)
+        #expect(controller.appState.foldersPage.showsAll.contains(folderID) == false)
+    }
+
+    @Test("An external folder delete resets the scoped page")
+    func externalFolderDeleteReconcilesPage() throws {
+        let store = try makeStore()
+        let controller = makeController(dictationStore: store)
+        let folderID = try store.createFolder(name: "Outside folder")
+        let now = Date()
+        let meetingID = try store.insertMeeting(
+            title: "Outside meeting", calendarEventID: nil, startTime: now,
+            endTime: now.addingTimeInterval(600), rawTranscript: "",
+            formattedNotes: "", micAudioPath: nil, systemAudioPath: nil,
+            folderID: folderID)
+        controller.syncAppState()
+        controller.appState.foldersPage.scope = .folder(folderID)
+        controller.appState.foldersPage.chosen = .meeting(meetingID)
+        controller.appState.foldersPage.panelOpen = true
+        try store.deleteFolder(id: folderID)
+        controller.reconcileExternalFolderReferences()
+        #expect(controller.appState.foldersPage.scope == .all)
+        #expect(controller.appState.foldersPage.chosen == nil)
+        #expect(controller.appState.foldersPage.panelOpen == false)
+    }
+
+    @Test("Deleting the chosen meeting clears the folders page choice")
+    func deleteMeetingClearsFoldersChoice() throws {
+        let store = try makeStore()
+        let controller = makeController(dictationStore: store)
+        let meetingID = try insertMeeting(
+            in: store, title: "Chosen meeting", savedRecordingPath: nil)
+        controller.syncAppState()
+        controller.appState.foldersPage.chosen = .meeting(meetingID)
+        controller.appState.foldersPage.panelOpen = true
+        controller.deleteMeeting(id: meetingID)
+        #expect(controller.appState.foldersPage.chosen == nil)
+        #expect(controller.appState.foldersPage.panelOpen == false)
+    }
+
     private func makeController(
         dictationStore: DictationStore? = nil,
         configStore: ConfigStore? = nil
@@ -3282,6 +3356,30 @@ struct FolderMenuTests {
         let sections = FolderMenu.sections(for: lone[0], in: lone, commands: commands)
         #expect(sections.flatMap(\.actions).first { $0.title == "Move folder" }?.isEnabled == false)
     }
+
+    @Test func theMenuRowsRunTheirCommands() throws {
+        var ran: [String] = []
+        var moved: [Int64?] = []
+        var orders: [[Int64]] = []
+        let commands = FolderMenu.Commands(
+            open: { ran.append("open") }, createBeside: { ran.append("new") },
+            createInside: { ran.append("sub") }, rename: { ran.append("rename") },
+            move: { moved.append($0) }, reorder: { orders.append($0) },
+            delete: { ran.append("delete") })
+        let sections = FolderMenu.sections(for: Self.folders[0], in: Self.folders, commands: commands)
+        let actions = sections.flatMap(\.actions)
+        actions.first { $0.title == "New folder" }?.perform()
+        actions.first { $0.title == "New subfolder" }?.perform()
+        actions.first { $0.title == "Rename" }?.perform()
+        actions.first { $0.title == "Delete folder…" }?.perform()
+        let destination = try #require(actions.first { $0.title == "Move folder" }?.children?.first?.actions.first)
+        destination.perform()
+        let step = try #require(actions.first { $0.title == "Move down" })
+        step.perform()
+        #expect(ran == ["new", "sub", "rename", "delete"])
+        #expect(moved == [4])
+        #expect(orders == [[4, 1, 2, 3]])
+    }
 }
 
 @Suite("Meetings one page navigation")
@@ -3332,10 +3430,12 @@ struct MeetingsOnePageNavigationTests {
 
     @Test("Stored settings of the old views decode and keep their sort")
     func oldSettingsDecode() {
-        for name in ["desk", "cards", "timeline"] {
-            let stored = "{\"defaults\":{\"pickedView\":\"\(name)\",\"sort\":{\"key\":\"name\",\"ascending\":true}},\"folders\":{}}"
+        for name in ["icons", "list", "columns", "desk", "cards", "timeline"] {
+            let stored = "{\"defaults\":{\"pickedView\":\"\(name)\",\"iconSize\":\"large\",\"sort\":{\"key\":\"name\",\"ascending\":true}},\"folders\":{}}"
             let store = MeetingsFolderBrowserMemory.decode(stored)
             #expect(store.defaults.sort == FolderSort(key: .name, ascending: true))
+            let encoded = MeetingsFolderBrowserMemory.encode(store)
+            #expect(!encoded.contains("pickedView") && !encoded.contains("iconSize"))
         }
     }
 }

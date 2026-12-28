@@ -52,10 +52,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Command-J opens the chat beside the note, which stays editable, and `ChatBesideMeetingTests` reports 0 issues
-- [ ] "Into a note" makes one pending card that survives a restart, Keep adds the line once and Discard changes no note, in `ChatBesideMeetingTests` with 0 issues
-- [ ] "Open in Chat" opens the same conversation with its draft on the Chat page, in `ChatBesideMeetingTests` with 0 issues
-- [ ] When the note would fall under 760 points the floating panel opens in its place, in a width test with 0 issues
+- [x] Command-J opens the chat beside the note, which stays editable, and `ChatBesideMeetingTests` reports 0 issues Proof: ChatBesideMeetingTests passed in joined-36 (tests-54.log rc=0), app/native/tests/transcriber-tests/chat-beside-meeting-tests.swift:15.
+- [x] "Into a note" makes one pending card that survives a restart, Keep adds the line once and Discard changes no note, in `ChatBesideMeetingTests` with 0 issues Proof: ChatBesideMeetingTests passed in joined-36 (tests-54.log rc=0), app/native/tests/transcriber-tests/chat-beside-meeting-tests.swift:15.
+- [x] "Open in Chat" opens the same conversation with its draft on the Chat page, in `ChatBesideMeetingTests` with 0 issues Proof: ChatBesideMeetingTests passed in joined-36 (tests-54.log rc=0), app/native/tests/transcriber-tests/chat-beside-meeting-tests.swift:15.
+- [x] When the note would fall under 760 points the floating panel opens in its place, in a width test with 0 issues Proof: ChatBesideMeetingTests passed in joined-36 (tests-54.log rc=0), app/native/tests/transcriber-tests/chat-beside-meeting-tests.swift:15.
 - [ ] `DesignSystemManifestTests`, `DesignSystemCatalogTests` and `PerformanceBudgetTests` report 0 issues, and `sk-code--skilled-transcriber/` names each new shared part or the phase record says why none changed
 - [ ] `python3 scripts/drawing-check.py check 021` from the packet folder prints `RESULT: PASSED`, with a reviewer who did not build the page and the operator's answer
 - [ ] `bash scripts/verify.sh 021` from the packet folder prints `RESULT: PASSED`

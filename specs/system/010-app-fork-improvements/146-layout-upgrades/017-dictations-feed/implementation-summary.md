@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/017-dictations-feed"
-    last_updated_at: "2026-12-26T07:00:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Wrote the packet from the drawing, the operator notes and the code"
-    next_safe_action: "Ask the open questions and start after phase 001-shared-page-parts"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "VoiceOver try, zoom pictures, budget rerun and drawing review stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-017-dictations-feed"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 85
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 017-dictations-feed |
-| **Completed** | Not completed, planned only |
+| **Completed** | Built. Open: the VoiceOver try (AC-009), zoom pictures (AC-011), the budget rerun (AC-012), the drawing review and operator answer (AC-022, T022, T023) |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -94,6 +94,10 @@ The packet was written from the sources at `89cbdfb1f`, the approved drawing of 
 <!-- /ANCHOR:verification -->
 
 ---
+
+Paperwork pass, 2026-12-28: the activity and dictation suites passed in joined-36. Zoom pictures of the feed do not stand in app/design-system/pages/dictations/screenshots/. PerformanceBudgetTests failed in joined-36-speed on the list scroll and Terminal steps. `drawing-check.py check 017` printed no check yet, RESULT: FAILED.
+
+Strict validation, paperwork pass 2026-12-28: `validate.sh --strict --quiet` prints RESULT: PASSED after repair-derived.
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations

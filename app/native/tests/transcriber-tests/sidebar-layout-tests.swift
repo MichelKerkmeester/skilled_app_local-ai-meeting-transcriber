@@ -670,15 +670,16 @@ struct SidebarTreeAndRailTests {
             runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
             dictationStore: store, configStore: makeTestConfigStore(supportDirectory: directory))
 
-        func standsInList(_ probe: RenderedViewProbe<SidebarView>) throws -> Bool {
+        func standsInList(_ probe: RenderedViewProbe<AnyView>) throws -> Bool {
             let scroll = try #require(probe.scrollViews.first)
             let list = probe.window.convertToScreen(scroll.convert(scroll.bounds, to: nil))
             let row = try #require(probe.node(containing: DashboardTab.insights.sidebarLabel)).frame
             return row.minY >= list.minY - 1 && row.maxY <= list.maxY + 1
         }
         // Tall enough to pin Settings, and too short for every row under Search.
-        func column() -> RenderedViewProbe<SidebarView> {
-            RenderedViewProbe(SidebarView(appState: controller.appState, controller: controller),
+        func column() -> RenderedViewProbe<AnyView> {
+            RenderedViewProbe(AnyView(SidebarView(appState: controller.appState, controller: controller)
+                .environment(makeSidebarPresentation())),
                               width: 208, height: 400)
         }
 
@@ -697,6 +698,35 @@ struct SidebarTreeAndRailTests {
         controller.appState.selectedTab = .insights
         await changed.settle(16)
         #expect(try standsInList(changed))
+    }
+
+    @MainActor
+    @Test("Stop stands as high as the meeting beside it, running and paused")
+    func stopIsAsHighAsTheLiveMeeting() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("sidebar-stop-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+        try store.migrateIfNeeded()
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store, configStore: makeTestConfigStore(supportDirectory: directory))
+        controller.appState.activeMeetingCaptureID = 7
+        controller.appState.isMeetingRecording = true
+        for paused in [false, true] {
+            controller.appState.isMeetingRecordingPaused = paused
+            let probe = RenderedViewProbe(AnyView(SidebarView(appState: controller.appState, controller: controller)
+                                          .environment(makeSidebarPresentation())),
+                                          width: 208, height: 700)
+            defer { probe.close() }
+            await probe.settle(16)
+            let meeting = try #require(probe.nodes.first {
+                $0.identifier == "dashboard.sidebar.liveMeeting" }).frame
+            let stop = try #require(probe.node(label: "Stop meeting")).frame
+            #expect(abs(stop.height - meeting.height) <= 0.5, "Stop is \(stop.height) high, the meeting \(meeting.height)")
+            #expect(abs(stop.midY - meeting.midY) <= 0.5)
+            #expect(meeting.height < 80, "the row grew to \(meeting.height)")
+            #expect(stop.width >= 28)
+        }
     }
 
     @Test("The rail draws the groups of the full sidebar in order, with Chat and Terminal after them and Settings pinned")
@@ -1016,7 +1046,8 @@ struct SidebarTreeAndRailTests {
             dictationStore: store, configStore: makeTestConfigStore(supportDirectory: directory))
         controller.appState.selectedTab = .meetings
         // Low enough that the rows between Search and Settings overflow, as a bar needs them to.
-        let probe = RenderedViewProbe(SidebarView(appState: controller.appState, controller: controller, isCollapsed: true),
+        let probe = RenderedViewProbe(AnyView(SidebarView(appState: controller.appState, controller: controller, isCollapsed: true)
+                                      .environment(makeSidebarPresentation())),
                                       width: 68, height: 420)
         defer { probe.close() }
         await probe.settle()
@@ -1043,7 +1074,8 @@ struct SidebarTreeAndRailTests {
             runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
             dictationStore: store, configStore: makeTestConfigStore(supportDirectory: directory))
         controller.appState.selectedTab = .terminal
-        let probe = RenderedViewProbe(SidebarView(appState: controller.appState, controller: controller, isCollapsed: true),
+        let probe = RenderedViewProbe(AnyView(SidebarView(appState: controller.appState, controller: controller, isCollapsed: true)
+                                      .environment(makeSidebarPresentation())),
                                       width: 68, height: 420)
         defer { probe.close() }
         await probe.settle(20, milliseconds: 25)

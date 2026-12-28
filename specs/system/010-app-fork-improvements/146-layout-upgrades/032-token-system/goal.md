@@ -59,10 +59,10 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [ ] Step 0 stands: the rows are corrected on the joined head, the lane list assigns every file once and the start pictures are drawn twice, with `DesignSystemConventionTests` at 0 issues
-- [ ] The catalog writes the export, the `DESIGN.md` tables and the HTML swatches, twice with no difference, and `DesignTokenExportTests` reports 0 issues
+- [x] The catalog writes the export, the `DESIGN.md` tables and the HTML swatches, twice with no difference, and `DesignTokenExportTests` reports 0 issues Proof: DesignTokenExportTests passed in joined-36 (tests-7.log rc=0), app/native/tests/transcriber-tests/design-token-export-tests.swift:20.
 - [ ] Every checker rule stands at zero unexplained raw values, the baseline file is gone and the suite reports 0 issues
 - [ ] The picture compare shows 0 differing pixels outside step 6, at 100 and 150 percent and with Increase Contrast
-- [ ] Both countdown strips carry their decided colours, the blue `#3D8FFF` roles are gone and the strip suites report 0 issues
+- [x] Both countdown strips carry their decided colours, the blue `#3D8FFF` roles are gone and the strip suites report 0 issues Proof: grep for 3D8FFF, progressBlueHex and suggestionProgress in app/native/sources/native-app prints no match (run 2026-12-28), MeetingNotificationControllerTests passed in joined-36.
 - [ ] Every odd-size snap that stands has its before and after pictures and the operator's quoted yes
 - [ ] `DesignSystemManifestTests`, `DesignSystemCatalogTests` and `PerformanceBudgetTests` report 0 issues, and `sk-code--skilled-transcriber/` names each new part, rule and test or the phase record says why none changed
 - [ ] `python3 scripts/drawing-check.py check 032` from the packet folder prints `RESULT: PASSED`, with a reviewer who did not build the phase and the operator's answer on the odd sizes

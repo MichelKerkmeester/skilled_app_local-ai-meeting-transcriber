@@ -156,7 +156,7 @@ extension EnvironmentValues {
 /// trailing side, behind a Raycast hairline. The presentation model owns which of the three
 /// presentations is drawn.
 struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
-    var presentation: DashboardSidebarPresentation = DashboardSidebarPresentation()
+    var presentation: DashboardSidebarPresentation
     let usesCompactQuickNotes: Bool
     /// The compact form computed from this window width. Nil lets other hosts use the model alone.
     var usesCompactSidebar: Bool? = nil
@@ -482,7 +482,7 @@ struct DashboardRootView: View {
     init(
         appState: AppState,
         controller: TranscriberController,
-        sidebarPresentation: DashboardSidebarPresentation = DashboardSidebarPresentation()
+        sidebarPresentation: DashboardSidebarPresentation
     ) {
         self.appState = appState
         self.controller = controller

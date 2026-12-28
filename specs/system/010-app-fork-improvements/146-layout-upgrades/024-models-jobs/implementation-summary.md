@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/024-models-jobs"
-    last_updated_at: "2026-12-26T09:00:00Z"
+    last_updated_at: "2026-12-28T07:00:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Wrote the packet from the approved drawing and the code"
-    next_safe_action: "Answer the open questions, then build after phase 001"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Operator try and drawing review stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-024-models-jobs"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 78
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 024-models-jobs |
-| **Completed** | In Progress. Built and drawn in code. Tests, the independent drawing review and the operator answer stand open. |
+| **Completed** | Built and joined. The operator try, the drawing review, the VoiceOver pass and the budget box stay open |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -95,6 +95,14 @@ The job page reads the present list entries and calls the present actions, so do
 | Document checkers | `convention_check.py app` prints violations=0. `check_catalog_anchors.py` prints violations=0 after the shifted line anchors were repaired. `check_playbook_scenarios.py` prints violations=0. |
 | Pictures | Drawn in the lane run and looked at beside the approved drawing. See the phase report for the accepted differences. Repair round 1 drew models-1 at 1120, 1000, 1920 and 520 points, at 150 and 200 percent, every job state, and the no-accuracy state with speeds measured and no published figure. Frame tests for the page bar, the row line, the table edges and the pane foot stand in `models-jobs-tests.swift`, compiled with the build and not run. |
 | Performance budget | Not run in this phase by the code-first rule. The before numbers stand in the base run of phase 002. |
+
+Paperwork pass on 2026-12-28 against the current tree and the joined runs joined-36 (10,046 tests at 24a7e1c93) and joined-34 (at d994873de).
+
+- ModelsJobsTests passed in joined-36 (tests-82.log rc=0), app/native/tests/transcriber-tests/models-jobs-tests.swift:16.
+- Budget boxes stay open. PerformanceBudgetTests stands in neither joined run.
+- Boxes that need a person stay open. They name the operator try, the drawing review, a keyboard try, a VoiceOver pass or a real device, as the row says.
+- Strict validation ran in this pass with the strict validate script. Its result stands in the phase commit.
+
 <!-- /ANCHOR:verification -->
 
 ---

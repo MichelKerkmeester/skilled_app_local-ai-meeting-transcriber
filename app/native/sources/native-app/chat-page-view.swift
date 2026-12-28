@@ -694,7 +694,7 @@ struct ChatPageView: View {
         }
         .sheet(isPresented: $showScopePicker) {
             MeetingChatScopePicker(scope: coordinator.scope, folders: appState.folders, meetings: choices) { scope in
-                Task { await coordinator.setScope(scope) }
+                _ = applyPickedScope(scope)
             }
         }
     }
@@ -958,9 +958,20 @@ struct ChatPageView: View {
         return sections
     }
 
+    /// Applies a scope chosen in the page picker, keeping a draft unsaved until its first question registers it.
+    @discardableResult
+    func applyPickedScope(_ scope: MeetingChatScope) -> Task<Void, Never>? {
+        if coordinator.selectedSessionID == nil {
+            coordinator.setDraftScope(scope)
+            return nil
+        }
+        return Task { await coordinator.setScope(scope) }
+    }
+
     private func startNewChat() {
         coordinator.startDraft(scope: ChatPageScopeLogic.startingScope(lastUsed: appState.config.chatLastScope, now: now))
         paneTab = .sources
+        paneRequested = false
         listRequested = false
         focusRequest &+= 1
     }

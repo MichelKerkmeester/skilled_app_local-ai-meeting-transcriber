@@ -50,17 +50,17 @@
       "app/feature-catalog/app-shell/theme.md",
       "app/feature-catalog/app-shell/sidebar-overlay.md",
       "app/native/sources/native-app/README.md",
-      "app/design-system/component-entry-template.md",
       "app/native/Package.swift",
       "scripts/checks/exclusions.txt",
       "app/design-system/scripts/component-pages.py",
       "app/design-system/scripts/test_component_pages.py",
-      "sk-code--skilled-transcriber/references/swiftui/components.md"
+      "sk-code--skilled-transcriber/references/swiftui/components.md",
+      "app/native/sources/native-app/design-system/atoms/README.md"
     ],
     "entities": [],
     "causal_summary": "Each component is described twice today, in a folder under `app/design-system/components/<slug>/` and again as an entry in `app/design-system/README.md`, and neither text carries a properties table, a token list or where the component is used",
     "created_at": "2026-12-26T21:30:00Z",
-    "last_save_at": "2026-12-27T03:27:19.490Z",
+    "last_save_at": "2026-12-28T05:58:59.082Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d8b910fdb69134f414bb60057c3a5bea2e8df3b6b589a4b1c86e006931842aab",
+    "source_fingerprint": "sha256:c179939bcf05d971d5b6023a9ee6101ebb16bb5ea1856818708bea3c342d8fff",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "07188b00c01d1a4517bf5a27c3d5ece39460f853316d686a7b47499afbf3995a",
+      "spec.md": "6eda2353d4ec7e999e1c18d145397abe71736434feed82037a28cf7ee61d102d",
       "plan.md": "18166a7547228f56f6bfa0249613aeb926864fee2335b82c2ffc6cec2639685e",
-      "tasks.md": "e4c5809e56057e69e330c19ad59809377119a4b9aac441c9964e4b50194ea9aa",
-      "implementation-summary.md": "6a7067d40239b3f9faff7580af65689d48bb48e77c256581fb42d84d2c434155"
+      "tasks.md": "26e6cd227291f5b281367d584af86eda23be3d4ddf1d507efcfbc73ffc6019f1",
+      "implementation-summary.md": "ba545b206cd6da52c683e37448d6b8b872d8fe5f37ae545e29d863b7f34c02fa"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -352,15 +352,15 @@ struct LiveTranscriptGrowthTests {
         _ = view.body
         #expect(PerformanceCounters.value(.liveCopyTextBuilds) == before)
 
-        #expect(!LiveTranscriptCopyContent.isEmpty(
+        #expect(!LiveTranscriptCopy.Content.isEmpty(
             transcript: model.presentation.transcript,
             partialYou: model.presentation.partialYou,
             partialOthers: model.presentation.partialOthers
         ))
-        #expect(LiveTranscriptCopyContent.isEmpty(transcript: "  \n", partialYou: " ", partialOthers: ""))
+        #expect(LiveTranscriptCopy.Content.isEmpty(transcript: "  \n", partialYou: " ", partialOthers: ""))
         // A scoped call proves the counter moves without adding to the body path's scope.
         let copyScope = "live-growth-copy-\(UUID().uuidString)"
-        _ = LiveTranscriptCopyContent.text(
+        _ = LiveTranscriptCopy.Content.text(
             transcript: "x", partialYou: "", partialOthers: "", scope: copyScope
         )
         #expect(PerformanceCounters.value(.liveCopyTextBuilds, scope: copyScope) == 1)

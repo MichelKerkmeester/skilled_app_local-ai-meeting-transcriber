@@ -66,6 +66,8 @@ struct NotesEditorMetrics {
     static let bodyLineHeight: CGFloat = 25
     static let bodyLineSpacing: CGFloat = 6
     static let headingSize: CGFloat = 15
+    /// Headings of the third level and deeper, never larger than the heading above them.
+    static let minorHeadingSize: CGFloat = 14
     /// Inline code is a step under the words around it and never smaller than this.
     static let inlineCodeSmallestSize: CGFloat = 12
     static let drawnTableCorner: CGFloat = 8

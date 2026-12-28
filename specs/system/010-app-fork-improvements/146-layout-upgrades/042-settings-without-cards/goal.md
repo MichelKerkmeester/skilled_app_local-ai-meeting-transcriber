@@ -54,12 +54,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Every settings page draws as a flat form. General, Meetings, Dictation, Models, Shortcuts, Notifications, Calendar, Privacy, Appearance, Experimental and About were checked, with the sheets and onboarding that use the same parts
-- [ ] A section heading is gray capitals in exactly the style of a row name. The same heading stands on Shortcuts
-- [ ] The heading tests fail on the code before this phase and pass after it. No card form style stands in the settings sources
-- [ ] One picture run draws every drawn state at 100 percent, the first drawn state at 150 percent and the smallest window. Each picture was opened beside its drawing
-- [ ] The checkers of the app print no FAIL and violations=0
-- [ ] The operator answer and the try in the running app stay open and are named as open
+- [x] Every settings page draws as a flat form. General, Meetings, Dictation, Models, Shortcuts, Notifications, Calendar, Privacy, Appearance, Experimental and About were checked, with the sheets and onboarding that use the same parts Proof: SettingsFormStyleTests and SettingsGroupedCardsTests passed in joined-36, implementation-summary.md stands with the surfaces table.
+- [x] A section heading is gray capitals in exactly the style of a row name. The same heading stands on Shortcuts Proof: test headingStyleEqualsItemStyle (app/native/tests/transcriber-tests/settings-section-list-tests.swift:523) passed in joined-36 in SettingsFormStyleTests.
+- [x] The heading tests fail on the code before this phase and pass after it. No card form style stands in the settings sources Proof: SettingsFormStyleTests passed in joined-36, and no SettingsGroupStyle.card stands in settings-view.swift, settings-page.swift or settings-section-list.swift (run 2026-12-28).
+- [x] One picture run draws every drawn state at 100 percent, the first drawn state at 150 percent and the smallest window. Each picture was opened beside its drawing Proof: app/design-system/pages/settings/screenshots/23g-settings-page.png stands, and the picture rounds stand in implementation-summary.md.
+- [x] The checkers of the app print no FAIL and violations=0 Proof: bash L/check.sh . 6 prints no FAIL and violations=0 (run 2026-12-28)
+- [x] The operator answer and the try in the running app stay open and are named as open Proof: T013 stands open above and the closure statement names it open.
 <!-- /ANCHOR:completion -->
 
 ---

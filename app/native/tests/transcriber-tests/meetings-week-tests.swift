@@ -82,8 +82,6 @@ struct MeetingsWeekTests {
             == "30 Nov to 6 Dec")
         #expect(MeetingsWeekLogic.rangeTitle(of: day(11, 30), calendar: calendar)
             == "30 November to 6 December 2026")
-        #expect(MeetingsWeekLogic.usesShortRange(pageWidth: 799))
-        #expect(!MeetingsWeekLogic.usesShortRange(pageWidth: 800))
     }
 
     @Test("A block that ended before now reads as past, and a live block never does")
@@ -189,12 +187,221 @@ struct MeetingsWeekTests {
         #expect(events.map(\.start) == events.map(\.start).sorted())
     }
 
+    @Test("A light row with a calendar occurrence stands once for its event")
+    func lightRowWithOccurrenceStandsOnce() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("week-light-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = DictationStore(databaseURL: directory.appendingPathComponent("t.db"))
+        try store.migrateIfNeeded()
+        let start = day(12, 9).addingTimeInterval(9 * 3_600)
+        let occurrence = CalendarOccurrenceReference(
+            provider: .eventKit, calendarID: nil, eventID: "light-sync",
+            seriesID: "light-series", originalStartTime: start)
+        let id = try store.insertMeeting(
+            title: "Light sync", calendarEventID: nil, startTime: start,
+            endTime: start.addingTimeInterval(1_800), rawTranscript: "",
+            formattedNotes: "", micAudioPath: nil, systemAudioPath: nil,
+            calendarOccurrence: occurrence, folderID: nil)
+        try store.updateMeetingStatus(id: id, status: .failed)
+        let rows = try store.folderMeetingRows()
+        let event = UnifiedCalendarEvent(
+            id: "light-sync", title: "Light sync", startDate: start,
+            endDate: start.addingTimeInterval(1_800), isAllDay: false,
+            source: .eventKit, calendarOccurrence: occurrence)
+        let cards = MeetingsWeekLogic.events(
+            meetings: [], lightRows: rows, recordingID: nil,
+            upcoming: [event], now: now, calendar: calendar)
+        #expect(cards.map(\.id) == [.meeting(id)])
+        #expect(cards.first?.kind == .recorded(.failed))
+    }
+
+    @Test("A light row that is not recording now is not drawn live")
+    func lightRowNotLiveWithoutRecordingStatus() {
+        let start = now.addingTimeInterval(-600)
+        let row = FolderMeetingRow(id: 9, title: "Quiet meeting",
+                                   startTime: ISO8601DateFormatter().string(from: start),
+                                   durationSeconds: 600, folderID: nil)
+        let cards = MeetingsWeekLogic.events(
+            meetings: [], lightRows: [row], recordingID: 9,
+            upcoming: [], now: now, calendar: calendar)
+        #expect(cards.first?.kind == .recorded(.completed))
+    }
+
+    @Test("Hidden empty days keep only busy days, and an empty week stands whole")
+    func visibleDays() {
+        let cal = Calendar(identifier: .gregorian)
+        func weekDay(_ dayOfMonth: Int, blocks: Int) -> MeetingsWeekDay {
+            let date = cal.date(
+                from: DateComponents(year: 2026, month: 12, day: dayOfMonth))!
+            let cards = (0..<blocks).map { index in
+                TodayCard(id: .event("d\(dayOfMonth)-\(index)"), kind: .upcoming,
+                          title: "Meeting \(index)",
+                          start: date.addingTimeInterval(Double(index) * 3_600),
+                          end: date.addingTimeInterval(Double(index) * 3_600 + 1_800))
+            }
+            return MeetingsWeekDay(day: date, shown: cards, overflow: 0)
+        }
+        let week = [weekDay(7, blocks: 1), weekDay(8, blocks: 0), weekDay(9, blocks: 2),
+                    weekDay(10, blocks: 0), weekDay(11, blocks: 0), weekDay(12, blocks: 0),
+                    weekDay(13, blocks: 0)]
+        #expect(MeetingsWeekLogic.visibleDays(week, hidesEmpty: false) == week)
+        #expect(MeetingsWeekLogic.visibleDays(week, hidesEmpty: true).map(\.day)
+            == [day(12, 7), day(12, 9)])
+        #expect(MeetingsWeekLogic.hiddenDayCount(week, hidesEmpty: true) == 5)
+        #expect(MeetingsWeekLogic.hiddenDayCount(week, hidesEmpty: false) == 0)
+        let empty = week.map { MeetingsWeekDay(day: $0.day, shown: [], overflow: 0) }
+        #expect(MeetingsWeekLogic.visibleDays(empty, hidesEmpty: true) == empty)
+        #expect(MeetingsWeekLogic.columnWidth(pageWidth: 724, shownCount: 7) == 92)
+        #expect(abs(MeetingsWeekLogic.columnWidth(pageWidth: 724, shownCount: 3) - 225.333) < 0.5)
+        #expect(MeetingsWeekLogic.columnWidth(pageWidth: 724, shownCount: 1) == 692)
+    }
+
+    @Test("The next coming card is the first upcoming block that has not ended")
+    func nextComingCard() {
+        func card(_ id: String, _ kind: TodayCard.Kind, _ start: Date, _ end: Date) -> TodayCard {
+            TodayCard(id: .event(id), kind: kind, title: "Meeting \(id)", start: start, end: end)
+        }
+        let ongoing = card("ongoing", .upcoming, now.addingTimeInterval(-600),
+                           now.addingTimeInterval(1_800))
+        let future = card("future", .upcoming, now.addingTimeInterval(3_600),
+                          now.addingTimeInterval(5_400))
+        let ended = card("ended", .upcoming, now.addingTimeInterval(-7_200),
+                         now.addingTimeInterval(-3_600))
+        let recorded = card("done", .recorded(.completed), now.addingTimeInterval(-600),
+                            now.addingTimeInterval(600))
+        #expect(MeetingsWeekLogic.nextComingCard([future, ongoing], now: now)?.id == ongoing.id)
+        #expect(MeetingsWeekLogic.nextComingCard([ended, future], now: now)?.id == future.id)
+        #expect(MeetingsWeekLogic.nextComingCard([ended, recorded], now: now) == nil)
+        #expect(MeetingsWeekLogic.nextComingCard([], now: now) == nil)
+    }
+
     @Test("The month grid starts on the Monday of the week holding the first")
     func monthGrid() {
         let grid = MeetingsWeekLogic.monthDays(containing: day(12, 10), calendar: calendar)
         #expect(grid.first == day(11, 30))
         #expect(grid.last == calendar.date(from: DateComponents(year: 2027, month: 1, day: 3)))
         #expect(grid.count % 7 == 0)
+    }
+
+    @Test("No meeting today, one meeting and nine meetings lay out on the week")
+    func dayCountsOnTheWeek() {
+        let empty = MeetingsWeekLogic.days([], of: day(12, 7), calendar: calendar)
+        #expect(empty.count == 7)
+        #expect(empty.allSatisfy { $0.shown.isEmpty && $0.overflow == 0 })
+        let noneComing = MeetingsWeekLogic.openingWeek(now: now, busyDays: [], calendar: calendar)
+        #expect(!noneComing.hasComing && noneComing.weekStart == day(12, 7))
+
+        let oneStart = day(12, 10).addingTimeInterval(9 * 3_600)
+        let one = TodayCard(id: .event("one"), kind: .upcoming, title: "One meeting",
+                            start: oneStart, end: oneStart.addingTimeInterval(1_800))
+        let daysOne = MeetingsWeekLogic.days([one], of: day(12, 7), calendar: calendar)
+        let todayOne = daysOne.first { calendar.isDate($0.day, inSameDayAs: day(12, 10)) }
+        #expect(todayOne?.shown.map(\.id) == [.event("one")])
+        #expect(todayOne?.overflow == 0)
+        #expect(MeetingsWeekLogic.openingWeek(now: now, busyDays: MeetingsWeekLogic.busyDays([one], calendar: calendar),
+                                              calendar: calendar).hasComing)
+
+        let nine = (0..<9).map { index in
+            TodayCard(id: .event("nine-\(index)"), kind: .upcoming, title: "Meeting \(index)",
+                      start: day(12, 10).addingTimeInterval(Double(index) * 1_800),
+                      end: day(12, 10).addingTimeInterval(Double(index) * 1_800 + 1_500))
+        }
+        let daysNine = MeetingsWeekLogic.days(nine, of: day(12, 7), calendar: calendar)
+        let todayNine = daysNine.first { calendar.isDate($0.day, inSameDayAs: day(12, 10)) }
+        #expect(todayNine?.shown.count == 3)
+        #expect(todayNine?.overflow == 6)
+    }
+
+    @Test("An interrupted recording keeps its saved length and is not drawn live")
+    func interruptedKeepsSavedLength() {
+        let start = day(12, 10).addingTimeInterval(13 * 3_600)
+        let interrupted = record(1, start, minutes: 25, status: .recording)
+        let cards = MeetingsWeekLogic.events(meetings: [interrupted], recordingID: nil,
+                                             upcoming: [], now: now, calendar: calendar)
+        let card = cards.first
+        #expect(card?.kind == .recorded(.recording))
+        #expect(card?.end == start.addingTimeInterval(25 * 60))
+        #expect(card.map { MeetingsWeekLogic.isPast($0, now: now) } == true)
+        #expect(!MeetingsRecordingOwnership.ownsRecording(meeting: interrupted, recordingID: nil))
+
+        let live = record(2, now.addingTimeInterval(-600), minutes: 10, status: .recording)
+        let stale = record(3, now.addingTimeInterval(-1_800), minutes: 10, status: .recording)
+        let both = MeetingsWeekLogic.events(meetings: [stale, live], recordingID: 2,
+                                            upcoming: [], now: now, calendar: calendar)
+        #expect(both.filter { $0.kind == .live }.map(\.id) == [.meeting(2)])
+        #expect(both.first { $0.id == .meeting(3) }?.kind == .recorded(.recording))
+        #expect(both.first { $0.id == .meeting(3) }?.end
+            == now.addingTimeInterval(-1_800).addingTimeInterval(600))
+    }
+
+    @Test("A recording that started before midnight stands in the day it began")
+    func recordingBeforeMidnight() {
+        let beforeMidnight = day(12, 9).addingTimeInterval(23 * 3_600 + 3_000)
+        let afterMidnight = day(12, 10).addingTimeInterval(10 * 60)
+        let late = record(1, beforeMidnight, minutes: 60, status: .recording)
+        let cards = MeetingsWeekLogic.events(meetings: [late], recordingID: 1,
+                                             upcoming: [], now: afterMidnight, calendar: calendar)
+        #expect(cards.first?.kind == .live)
+        let days = MeetingsWeekLogic.days(cards, of: day(12, 7), calendar: calendar)
+        let wednesday = days.first { calendar.isDate($0.day, inSameDayAs: day(12, 9)) }
+        let thursday = days.first { calendar.isDate($0.day, inSameDayAs: day(12, 10)) }
+        #expect(wednesday?.shown.map(\.id) == [.meeting(1)])
+        #expect(thursday?.shown.isEmpty == true)
+    }
+
+    @Test("Meetings before 8 and after 18 still stand on their day")
+    func earlyAndLateMeetings() {
+        let early = record(1, day(12, 10).addingTimeInterval(6 * 3_600), minutes: 15)
+        let late = record(2, day(12, 10).addingTimeInterval(22 * 3_600), minutes: 15)
+        let lateNow = day(12, 10).addingTimeInterval(23 * 3_600)
+        let cards = MeetingsWeekLogic.events(meetings: [early, late], recordingID: nil,
+                                             upcoming: [], now: lateNow, calendar: calendar)
+        #expect(cards.map(\.id) == [.meeting(1), .meeting(2)])
+        let thursday = MeetingsWeekLogic.days(cards, of: day(12, 7), calendar: calendar)
+            .first { calendar.isDate($0.day, inSameDayAs: day(12, 10)) }
+        #expect(thursday?.shown.map(\.id) == [.meeting(1), .meeting(2)])
+    }
+
+    @Test("A note with no recorded second has a block and no length")
+    func noteWithoutRecordedSecond() {
+        let note = record(1, day(12, 10).addingTimeInterval(11 * 3_600), minutes: 0, status: .noteOnly)
+        let card = MeetingsWeekLogic.events(meetings: [note], recordingID: nil,
+                                            upcoming: [], now: now, calendar: calendar).first
+        #expect(card?.kind == .recorded(.noteOnly))
+        #expect(card?.start == card?.end)
+        let thursday = MeetingsWeekLogic.days([card].compactMap { $0 }, of: day(12, 7), calendar: calendar)
+            .first { calendar.isDate($0.day, inSameDayAs: day(12, 10)) }
+        #expect(thursday?.shown.count == 1)
+        #expect(MeetingsListFormatting.recordingLength(0) == nil)
+    }
+
+    @Test("Three or more meetings at one time show three blocks and hold the rest")
+    func manyAtOneTime() {
+        let start = day(12, 10).addingTimeInterval(9 * 3_600)
+        let sameTime = (0..<4).map { index in
+            TodayCard(id: .event("same-\(index)"), kind: .upcoming, title: "Sync \(index)",
+                      start: start, end: start.addingTimeInterval(1_800))
+        }
+        let thursday = MeetingsWeekLogic.days(sameTime, of: day(12, 7), calendar: calendar)
+            .first { calendar.isDate($0.day, inSameDayAs: day(12, 10)) }
+        #expect(thursday?.shown.count == 3)
+        #expect(thursday?.overflow == 1)
+        #expect(thursday?.shown.allSatisfy { $0.start == start } == true)
+    }
+
+    @Test("The week columns keep their room through every width and zoom step")
+    func columnsKeepRoom() {
+        for factor in [1.0, 1.5, 2.0] {
+            var last: CGFloat = 0
+            for width in stride(from: 520.0, through: 1920.0, by: 20.0) {
+                let column = MeetingsWeekLogic.columnWidth(pageWidth: CGFloat(width) / CGFloat(factor))
+                #expect(column > 0, "width \(width) at \(factor)x")
+                #expect(column >= last)
+                last = column
+            }
+        }
     }
 }
 
@@ -299,6 +506,33 @@ struct FolderPanelFactsTests {
         #expect(sibling.nextTitle == "Halvik launch")
         #expect(sibling.nextDate == day(12, 9))
         #expect(stats(nil).nextDate == nil)
+    }
+
+    @Test("The panel cache key holds every value the stats read")
+    func statsKeyHoldsItsInputs() {
+        let folders = [folder(1, "Client projects", nil), folder(2, "Halvik", 1)]
+        let subtree = [meeting(1, "Kickoff", "2026-12-03T10:00:00", minutes: 65, folder: 2)]
+        func key(folders: [MeetingFolder], subtree: [FolderMeetingRow],
+                 person: String? = nil, revision: Int = 3,
+                 day: Date? = nil) -> String {
+            FolderPanelLogic.statsKey(
+                root: 1, subtree: subtree, folders: folders,
+                peopleByMeeting: [1: ["Jordan Vale"]], upcoming: [],
+                seriesMeetings: [], knownAs: [:], personFilterID: person,
+                readingRevision: revision, libraryAnnouncements: 0,
+                day: day ?? now, calendar: calendar)
+        }
+        let base = key(folders: folders, subtree: subtree)
+        #expect(key(folders: folders, subtree: subtree) == base)
+        #expect(key(folders: folders, subtree: subtree, revision: 4) != base)
+        #expect(key(folders: folders, subtree: subtree, person: "person-a") != base)
+        #expect(key(folders: [folder(1, "Client projects", nil),
+                              folder(2, "Renamed", 1)], subtree: subtree) != base)
+        #expect(key(folders: folders,
+                    subtree: [meeting(1, "Renamed kickoff", "2026-12-03T10:00:00",
+                                      minutes: 65, folder: 2)]) != base)
+        let nextDay = calendar.date(byAdding: .day, value: 1, to: now) ?? now
+        #expect(key(folders: folders, subtree: subtree, day: nextDay) != base)
     }
 
     @Test("Week bars take the shared chart domain, with a stub for an empty week")

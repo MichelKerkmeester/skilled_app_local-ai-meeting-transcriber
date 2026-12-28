@@ -8,10 +8,10 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/006-calendar-day-view"
-    last_updated_at: "2026-12-26T12:00:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "layout-006-builder"
-    recent_action: "Built the calendar day page and drew its states"
-    next_safe_action: "Reviewer and operator judge the picture pairs, then the running app pass"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Reviewer judges the pairs, operator answers, VoiceOver pass"
     blockers: []
     key_files: []
     session_dedup:
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 006-calendar-day-view |
-| **Completed** | Built, waiting for the reviewer and the operator |
+| **Completed** | Built, waiting for the reviewer, the operator answer and the VoiceOver pass |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -106,6 +106,10 @@ Repair round 2 merged `join-1225` (phases 010 and 011) and kept its side of the 
 <!-- /ANCHOR:verification -->
 
 ---
+
+Paperwork pass, 2026-12-28: CalendarPageModelTests, CalendarMeetingsTests, DateFieldCalendarTests and SidebarSectionOrderTests passed in joined-36. The day view was rebuilt to full height by 038-calendar-full-height. `drawing-check.py check 006` printed no check yet, RESULT: FAILED. The VoiceOver pass and the operator answer stay open.
+
+Strict validation, paperwork pass 2026-12-28: `validate.sh --strict --quiet` prints RESULT: PASSED after repair-derived.
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations

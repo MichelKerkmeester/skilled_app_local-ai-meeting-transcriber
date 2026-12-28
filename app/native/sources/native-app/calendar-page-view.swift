@@ -96,7 +96,7 @@ struct CalendarPageView: View {
     @State private var panel = TranscriberActionPanelState()
     @State private var reloadToken = 0
     @State private var nowTick = 0
-    @State private var monthDotsCache: [Date: (recorded: Set<Date>, upcoming: Set<Date>)] = [:]
+    @State private var monthDotsCache = CalendarMonthDotsCache()
     @State private var revealedNowKey: String?
 
     private var calendar: Calendar { .current }
@@ -803,7 +803,7 @@ struct CalendarPageView: View {
                 options: CalendarPageSegment.allCases,
                 selection: Binding(get: { segment }, set: { newValue in
                     segment = newValue
-                    paneOpen = false
+                    closePanel()
                 }),
                 accessibilityLabel: CalendarCopy.Page.view,
                 size: .control(.regular),
@@ -1137,17 +1137,25 @@ struct CalendarPageView: View {
                 pickerOpen = false
                 goToday(now: now)
             })
-        .task(id: pickerMonth) { await loadMonthDots(now: now) }
+        .task(id: monthDotsKey(for: pickerMonth)) { await loadMonthDots(now: now) }
     }
 
-    private func monthDots(now: Date) -> (recorded: Set<Date>, upcoming: Set<Date>) {
+    private func monthDotsKey(for month: Date) -> CalendarMonthDotsCache.Key {
+        CalendarMonthDotsCache.Key(
+            month: TranscriberCalendarLogic.startOfMonth(month, calendar: calendar),
+            revision: reloadToken,
+            disabledCalendarIDs: Set(appState.config.disabledCalendarIDs))
+    }
+
+    private func monthDots(now: Date) -> CalendarMonthDots {
         if let renderInput {
             return dots(recorded: renderInput.monthRecorded, events: renderInput.monthEvents, now: now)
         }
-        return monthDotsCache[TranscriberCalendarLogic.startOfMonth(pickerMonth, calendar: calendar)] ?? ([], [])
+        return monthDotsCache.dots(for: monthDotsKey(for: pickerMonth))
+            ?? CalendarMonthDots(recorded: [], upcoming: [])
     }
 
-    private func dots(recorded: [MeetingRecord], events: [UnifiedCalendarEvent], now: Date) -> (recorded: Set<Date>, upcoming: Set<Date>) {
+    private func dots(recorded: [MeetingRecord], events: [UnifiedCalendarEvent], now: Date) -> CalendarMonthDots {
         var recordedDays = Set<Date>()
         for meeting in recorded {
             if let start = MeetingBrowserLogic.parseDate(meeting.startTime) {
@@ -1163,7 +1171,7 @@ struct CalendarPageView: View {
             }
             if !stored { upcomingDays.insert(dayStart) }
         }
-        return (recordedDays, upcomingDays)
+        return CalendarMonthDots(recorded: recordedDays, upcoming: upcomingDays)
     }
 
     private func openPicker() {
@@ -1452,8 +1460,9 @@ struct CalendarPageView: View {
     }
 
     private func loadMonthDots(now: Date) async {
-        let month = TranscriberCalendarLogic.startOfMonth(pickerMonth, calendar: calendar)
-        guard renderInput == nil, monthDotsCache[month] == nil else { return }
+        let key = monthDotsKey(for: pickerMonth)
+        guard renderInput == nil, monthDotsCache.dots(for: key) == nil else { return }
+        let month = key.month
         let end = calendar.date(byAdding: .month, value: 1, to: month) ?? month.addingTimeInterval(31 * 86_400)
         let range = DateInterval(start: month, end: end)
         let databaseURL = controller.dictationStore.resolvedDatabaseURL
@@ -1464,7 +1473,7 @@ struct CalendarPageView: View {
             return (try? store.meetings(startingFrom: range.start, to: range.end)) ?? []
         }.value
         let events = await answer.events
-        monthDotsCache[month] = dots(recorded: recorded, events: events, now: now)
+        monthDotsCache.store(dots(recorded: recorded, events: events, now: now), for: key)
     }
 }
 

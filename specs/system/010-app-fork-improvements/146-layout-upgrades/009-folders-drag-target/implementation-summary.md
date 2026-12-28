@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/009-folders-drag-target"
-    last_updated_at: "2026-12-26T07:00:00Z"
+    last_updated_at: "2026-12-28T05:53:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Wrote the packet from the drawing, the operator notes and the code"
-    next_safe_action: "Ask the open questions and start after phase 001-shared-page-parts"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Real pointer tries and VoiceOver try by the operator stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-009-folders-drag-target"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 80
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 009-folders-drag-target |
-| **Completed** | Not completed, In Progress |
+| **Completed** | Built and drawn. Open: the real pointer tries, the VoiceOver try, the budget rerun, AC-011, the drawing review and the operator answer |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -105,14 +105,42 @@ No new drop rule and no open hand on rows at rest.
 
 | Check | Result |
 |---|---|
-| Build and pictures | Run b4 printed RESULT PASSED with no tests selected |
-| Test suites and performance budget | Not run |
+| Build and pictures | Proof run `runs/joined/joined-mtg-proof2` compiled with no error and drew `31e-folders-drag-150.png`. Run `runs/mtg/proof3` drew `31e-folders-drag-200.png`, then filed as `31e-folders-drag-200.png` |
+| Test suites | Proof run `runs/joined/joined-mtg-proof2`: 52 suites, 887 tests, 0 issues. PerformanceBudgetTests was not selected, so T012 stays open |
+| Reduce Motion and drag words | `FolderDragRulesTests.reduceMotionReveal` and `FolderBrowserTests.dragWordsStayWholeAcrossWidths` passed in the proof run |
 | Convention, catalog anchor and playbook checkers | violations=0 |
 | Checker unit tests | 129 tests OK |
 | Trial under a real pointer, VoiceOver, operator answer | Open |
 <!-- /ANCHOR:verification -->
 
 ---
+
+<!-- ANCHOR:feature-map -->
+## Feature Table Map
+
+| Feature today | Test or trial |
+|---|---|
+| Drag a meeting onto a folder or onto Unfiled | `FolderDragRulesTests.verdicts`, `FolderDragRulesTests.words`, `FolderDragSessionTests.dropAndUndo`, `FolderDragSessionTests.unfiledDrop` |
+| Drag a folder onto a sibling to reorder | `FolderDragRulesTests.verdicts`, `FolderDragRulesTests.words`, `FolderDragSessionTests.reorder` |
+| Drag a folder onto a folder at another level | `FolderDragRulesTests.verdicts`, `FolderDragRulesTests.words`, `FolderDragSessionTests.folderOtherLevel` |
+| Drag a meeting or folder onto the sidebar tree | `FolderDragRulesTests.targetOfAPoint`, `FolderDragSessionTests.sidebarDrop` |
+| Drag an empty folder state target for a meeting | `FolderDragRulesTests.targetOfAPoint`, `FolderDragRulesTests.verdicts`, `FolderDragSessionTests.emptyFolderDrop` |
+| Move to folder, Move up and Move down without a pointer | `FolderMenuTests.theMenuListsItsRowsInOneOrderWithDeleteLast`, `FolderMenuTests.theMenuRowsRunTheirCommands`, `MeetingsAreaDesignTests.moveAndAskShowOnce` |
+| Undo of a move with its notice and Command Z | `FolderDragSessionTests.dropAndUndo`, `FolderDragSessionTests.reorder`, `FolderSectionsTests.undoFiling` |
+| Drop an audio file onto the page | `FoldersOnePageTreeTests.pageOffersTheFunctionsWithoutTheOldViews`, `FolderSectionsTests.dragTypesAreDeclared` |
+<!-- /ANCHOR:feature-map -->
+
+Zoom evidence for the drag words: pictures `31e-folders-drag-150.png` and `31e-folders-drag-200.png` stand in `app/design-system/pages/folders/screenshots/` with the filed `31e-folders-drag.png`. The width sweep `FolderBrowserTests.dragWordsStayWholeAcrossWidths` checks the words across effective page widths 260 to 1920 points. That range covers 520 to 1920 point windows at 100, 150 and 200 percent. The same test renders the row at five widths, finds the words node inside the row, and checks that the words stand after the name once the date and time and the length cells fold.
+
+Reduce Motion: `FolderDragRulesTests.reduceMotionReveal` checks that `FolderDropReveal.animation(reduceMotion: true)` is nil, that motion on uses the reveal token, that the page uses that choice and that the target light has no animation.
+
+---
+
+Paperwork pass, 2026-12-28: FolderBrowserTests, FolderMenuTests, DragHandCursorTests, FolderDragRulesTests and FolderDragSessionTests passed in joined-36. Drag pictures 31e to 31g stand in app/design-system/pages/folders/screenshots/. PerformanceBudgetTests failed in joined-36-speed, so T012 stays open. The closed hand under a real pointer, every ending and the VoiceOver announcement still wait for the operator. `drawing-check.py check 009` printed no check yet, RESULT: FAILED.
+
+Proof pass, 2026-12-28: the proof suite run in `runs/joined/joined-mtg-proof2` passed for the Folder, Meetings, Calendar, Week, Drag, DesignSystem and Convention suites. The reduce motion test, the drag word sweep, the feature table map and the two zoom pictures close AC-009, AC-010 and CHK-025. The earlier real pointer tries, the VoiceOver try, the budget rerun and the drawing review stay open.
+
+Strict validation, paperwork pass 2026-12-28: `validate.sh --strict --quiet` prints RESULT: PASSED after repair-derived.
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations

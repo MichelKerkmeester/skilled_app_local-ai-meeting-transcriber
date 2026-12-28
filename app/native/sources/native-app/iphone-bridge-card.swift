@@ -7,27 +7,6 @@ import AppKit
 import CoreImage.CIFilterBuiltins
 import SwiftUI
 
-// MARK: - 2. ICLOUD BRIDGE WORKING COPY
-enum ICloudBridgeWorkingCopy {
-    static func title(isActivationPending: Bool) -> String {
-        isActivationPending
-            ? "Setting up sync"
-            : "Syncing"
-    }
-
-    static func subtitle(isActivationPending: Bool) -> String {
-        isActivationPending
-            ? "Connecting to iCloud…"
-            : "Uploading and downloading changes…"
-    }
-
-    static func buttonHelp(isActivationPending: Bool) -> String {
-        isActivationPending
-            ? "Sync setup is in progress"
-            : "Text sync is in progress"
-    }
-}
-
 // MARK: - 3. ICLOUD SYNC ENABLE ACTION
 enum ICloudSyncEnableAction: Equatable {
     case beginActivation
@@ -198,17 +177,17 @@ enum IPhoneBridgeWaitingLogic {
     }
 
     static func statusText(elapsed: Int) -> String {
-        if isExpired(elapsed: elapsed) { return "Setup expired." }
-        return "Waiting for iPhone or iPad… \(remainingSeconds(elapsed: elapsed))s"
+        if isExpired(elapsed: elapsed) { return SetupGuideCopy.IPhoneBridge.setupExpired }
+        return SetupGuideCopy.IPhoneBridge.waitingStatus(seconds: remainingSeconds(elapsed: elapsed))
     }
 }
 
 /// What the pairing sheet says about the link and how it covers a code that no longer pairs.
 enum IPhoneBridgeSheetLogic {
-    static let copyTitle = "Copy setup link"
-    static let copiedTitle = "Copied"
-    static let copiedAnnouncement = "Setup link copied"
-    static let linkHeading = "No camera?"
+    static let copyTitle = SetupGuideCopy.IPhoneBridge.copySetupLink
+    static let copiedTitle = SetupGuideCopy.IPhoneBridge.copied
+    static let copiedAnnouncement = SetupGuideCopy.IPhoneBridge.setupLinkCopied
+    static let linkHeading = SetupGuideCopy.IPhoneBridge.noCameraHeading
     static let copiedDuration: Duration = .seconds(2)
 
     static func coversCode(isWaitingForDevice: Bool, elapsed: Int) -> Bool {
@@ -218,7 +197,7 @@ enum IPhoneBridgeSheetLogic {
     /// The line under the copy button. An expired code leaves one way on, so the line names it
     /// instead of a second step with the dead link.
     static func linkHint(isExpired: Bool) -> String {
-        isExpired ? "Try again to get a new code." : "Open the copied link on your iPhone or iPad to finish setup."
+        isExpired ? SetupGuideCopy.IPhoneBridge.retryForNewCode : SetupGuideCopy.IPhoneBridge.openCopiedLink
     }
 }
 
@@ -259,17 +238,17 @@ struct IPhoneBridgeCard: View {
             guard phase == .dismiss else { return }
             isQRCodePresented = false
         }
-        .alert("Reconnect iCloud sync?", isPresented: $isReconnectConfirmationPresented) {
-            Button("Cancel", role: .cancel) {}
-            Button("Reconnect iCloud sync") {
+        .alert(SetupGuideCopy.IPhoneBridge.reconnectQuestion, isPresented: $isReconnectConfirmationPresented) {
+            Button(SetupGuideCopy.IPhoneBridge.cancel, role: .cancel) {}
+            Button(SetupGuideCopy.IPhoneBridge.reconnectICloudSync) {
                 controller.reconnectICloudSyncToCurrentAccount()
             }
         } message: {
             Text("\(AppIdentity.displayName) will reconnect this Mac to the currently signed-in iCloud account and resync eligible text. Local history and audio stay on this Mac.")
         }
-        .alert("Reset iCloud sync?", isPresented: $isResetConfirmationPresented) {
-            Button("Cancel", role: .cancel) {}
-            Button("Reset iCloud sync", role: .destructive) {
+        .alert(SetupGuideCopy.IPhoneBridge.resetQuestion, isPresented: $isResetConfirmationPresented) {
+            Button(SetupGuideCopy.IPhoneBridge.cancel, role: .cancel) {}
+            Button(SetupGuideCopy.IPhoneBridge.resetICloudSync, role: .destructive) {
                 controller.resetICloudSync()
             }
         } message: {
@@ -298,7 +277,7 @@ struct IPhoneBridgeCard: View {
                 .fixedSize()
                 .disabled(actionDisabled)
                 .help(buttonHelp)
-            ActivityNoticeCloseButton(help: "Hide iOS companion prompt") {
+            ActivityNoticeCloseButton(help: SetupGuideCopy.IPhoneBridge.hideCompanionPrompt) {
                 controller.updateConfig { $0.showIOSCompanionPrompt = false }
             }
         }
@@ -355,7 +334,7 @@ struct IPhoneBridgeCard: View {
                     .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
             }
             .buttonStyle(.transcriber(.quiet))
-            .help("Hide iOS companion prompt")
+            .help(SetupGuideCopy.IPhoneBridge.hideCompanionPrompt)
         }
         }
     }
@@ -421,40 +400,40 @@ struct IPhoneBridgeCard: View {
         case .active:
             guard let deviceName = appState.iCloudBridgeCompanionDeviceName else {
                 if appState.iCloudBridgeCompanionDiscoveryState == .waiting {
-                    return "Finishing device setup"
+                    return SetupGuideCopy.IPhoneBridge.finishingDeviceSetup
                 }
                 if let lastSyncedAt = appState.iCloudLastSyncedAt {
                     return "iCloud sync active · \(relativeSyncTime(lastSyncedAt))"
                 }
-                return "iCloud sync active"
+                return SetupGuideCopy.IPhoneBridge.iCloudSyncActive
             }
             if let lastSyncedAt = appState.iCloudLastSyncedAt {
                 return "Synced with \(deviceName) · \(relativeSyncTime(lastSyncedAt))"
             }
             return "Synced with \(deviceName)"
         case .checkingICloud:
-            return "Setting up sync"
+            return SetupGuideCopy.IPhoneBridge.settingUpSync
         case .syncing:
-            return ICloudBridgeWorkingCopy.title(
+            return SetupGuideCopy.IPhoneBridge.title(
                 isActivationPending: appState.isICloudBridgeActivationPending
             )
         case .needsICloud:
-            return "Sign in to iCloud"
+            return SetupGuideCopy.IPhoneBridge.signInToICloud
         case .needsReconnection:
             switch ICloudSyncRecoveryPolicy.action(for: bridgeState) {
             case .reconnectLegacyLibrary:
-                return "Reconnect iCloud sync"
+                return SetupGuideCopy.IPhoneBridge.reconnectICloudSync
             case .resetAccountLink:
-                return "Reset iCloud sync"
+                return SetupGuideCopy.IPhoneBridge.resetICloudSync
             case nil:
-                return "Sync needs attention"
+                return SetupGuideCopy.IPhoneBridge.syncNeedsAttention
             }
         case .needsAccountReplacement:
-            return "Reset iCloud sync"
+            return SetupGuideCopy.IPhoneBridge.resetICloudSync
         case .error:
-            return "Sync couldn't finish"
+            return SetupGuideCopy.IPhoneBridge.syncCouldNotFinish
         case .notConfigured:
-            return "Sync with iPhone or iPad"
+            return SetupGuideCopy.IPhoneBridge.syncWithDevice
         }
     }
 
@@ -465,49 +444,49 @@ struct IPhoneBridgeCard: View {
                 return "Connected to \(deviceName)."
             }
             if appState.iCloudBridgeCompanionDiscoveryState == .waiting {
-                return "Waiting for your iPhone or iPad…"
+                return StatusCopy.Sync.waitingForIPhoneOrIPad
             }
             if appState.iCloudBridgeCompanionDiscoveryState == .timedOut {
                 return "Couldn't find your device. Open \(AppIdentity.displayName) there, then try again."
             }
-            return "Connect another device to sync text."
+            return SetupGuideCopy.IPhoneBridge.connectAnotherDevice
         case .checkingICloud:
-            return "Checking iCloud…"
+            return StatusCopy.Sync.checkingICloud
         case .syncing:
-            return ICloudBridgeWorkingCopy.subtitle(
+            return SetupGuideCopy.IPhoneBridge.subtitle(
                 isActivationPending: appState.isICloudBridgeActivationPending
             )
         case .needsICloud:
-            return "Sign in on this Mac, then try again."
+            return SetupGuideCopy.IPhoneBridge.signInOnThisMac
         case .needsReconnection:
             switch ICloudSyncRecoveryPolicy.action(for: bridgeState) {
             case .reconnectLegacyLibrary:
-                return "Reconnect to keep syncing."
+                return SetupGuideCopy.IPhoneBridge.reconnectToKeepSyncing
             case .resetAccountLink:
-                return "Reset sync to start again."
+                return SetupGuideCopy.IPhoneBridge.resetSyncToStartAgain
             case nil:
-                return "Try again from Sync settings."
+                return SetupGuideCopy.IPhoneBridge.tryAgainFromSyncSettings
             }
         case .needsAccountReplacement:
-            return "Reset sync to use this iCloud account."
+            return SetupGuideCopy.IPhoneBridge.resetSyncForAccount
         case .error:
-            return "Try again."
+            return SetupGuideCopy.IPhoneBridge.tryAgainWithPeriod
         case .notConfigured:
-            return "Turn on iCloud sync to get started."
+            return SetupGuideCopy.IPhoneBridge.turnOnSyncToStart
         }
     }
 
     private var buttonTitle: String {
         switch flowAction {
-        case .setUp: return "Set up sync"
-        case .continueSetup: return "Continue setup"
-        case .connectDevice: return "Connect device"
-        case .waitingForDevice: return "Checking…"
-        case .syncNow: return "Sync now"
-        case .reconnect: return "Reconnect"
-        case .reset: return "Reset"
-        case .retry: return "Try again"
-        case .working: return "Working…"
+        case .setUp: return SetupGuideCopy.IPhoneBridge.setUpSync
+        case .continueSetup: return SetupGuideCopy.IPhoneBridge.continueSetup
+        case .connectDevice: return SetupGuideCopy.IPhoneBridge.connectDevice
+        case .waitingForDevice: return SetupGuideCopy.IPhoneBridge.checking
+        case .syncNow: return SetupGuideCopy.IPhoneBridge.syncNow
+        case .reconnect: return SetupGuideCopy.IPhoneBridge.reconnect
+        case .reset: return SetupGuideCopy.IPhoneBridge.reset
+        case .retry: return SetupGuideCopy.IPhoneBridge.tryAgain
+        case .working: return SetupGuideCopy.IPhoneBridge.working
         }
     }
 
@@ -527,9 +506,9 @@ struct IPhoneBridgeCard: View {
     private var buttonHelp: String {
         switch ICloudSyncRecoveryPolicy.action(for: bridgeState) {
         case .reconnectLegacyLibrary:
-            return "Reconnect this legacy library to the current iCloud account"
+            return SetupGuideCopy.IPhoneBridge.reconnectLegacyHelp
         case .resetAccountLink:
-            return "Reset local iCloud sync state, then set up the current account"
+            return SetupGuideCopy.IPhoneBridge.resetLocalStateHelp
         case nil:
             break
         }
@@ -538,17 +517,17 @@ struct IPhoneBridgeCard: View {
         }
         switch bridgeState {
         case .active:
-            return "Sync text with iCloud"
+            return SetupGuideCopy.IPhoneBridge.syncTextWithICloud
         case .checkingICloud:
-            return "Sync setup is in progress"
+            return SetupGuideCopy.IPhoneBridge.syncSetupInProgress
         case .syncing:
-            return ICloudBridgeWorkingCopy.buttonHelp(
+            return SetupGuideCopy.IPhoneBridge.buttonHelp(
                 isActivationPending: appState.isICloudBridgeActivationPending
             )
         case .needsReconnection, .needsAccountReplacement:
-            return "Repair private iCloud text sync"
+            return SetupGuideCopy.IPhoneBridge.repairPrivateSync
         default:
-            return "Set up private iCloud text sync"
+            return SetupGuideCopy.IPhoneBridge.setUpPrivateSync
         }
     }
 
@@ -617,10 +596,10 @@ struct IPhoneBridgeQRCodeSheet: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                    Text("Connect iPhone or iPad")
+                    Text(SetupGuideCopy.IPhoneBridge.connectIPhoneOrIPad)
                         .font(TranscriberTheme.title2())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                    Text("Scan the code with the iPhone or iPad camera. This window closes when your device connects.")
+                    Text(SetupGuideCopy.IPhoneBridge.scanCodeDetail)
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -636,8 +615,8 @@ struct IPhoneBridgeQRCodeSheet: View {
                 QRCodeImage(payload: deepLinkURL.absoluteString)
                     .frame(width: IPhoneBridgeMetrics.codeSide, height: IPhoneBridgeMetrics.codeSide)
                     .padding(TranscriberTheme.spacing8)
-                    // token-exempt(shorthandColor): the scannable code needs a pure white background
-                    .background(.white)
+                    // The scannable code needs a pure white plate, which textPrimary carries.
+                    .background(TranscriberTheme.textPrimary)
                     .accessibilityHidden(codeIsExpired)
                     .overlay {
                         if codeIsExpired { expiredCover }
@@ -645,9 +624,9 @@ struct IPhoneBridgeQRCodeSheet: View {
                     .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
 
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                    Label { Text("Same iCloud account") } icon: { TranscriberIcon(.cloud, size: TranscriberTheme.glyphMedium) }
-                    Label { Text("Text sync only") } icon: { TranscriberIcon(.listChecks, size: TranscriberTheme.glyphMedium, badge: .check) }
-                    Label { Text("Audio stays local") } icon: { TranscriberIcon(.lockSimple, size: TranscriberTheme.glyphMedium) }
+                    Label { Text(SetupGuideCopy.IPhoneBridge.sameICloudAccount) } icon: { TranscriberIcon(.cloud, size: TranscriberTheme.glyphMedium) }
+                    Label { Text(SetupGuideCopy.IPhoneBridge.textSyncOnly) } icon: { TranscriberIcon(.listChecks, size: TranscriberTheme.glyphMedium, badge: .check) }
+                    Label { Text(SetupGuideCopy.IPhoneBridge.audioStaysLocal) } icon: { TranscriberIcon(.lockSimple, size: TranscriberTheme.glyphMedium) }
                 }
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
@@ -720,7 +699,7 @@ struct IPhoneBridgeQRCodeSheet: View {
                 retryCount += 1
                 onRetry?()
             } label: {
-                TranscriberSheetActionLabel("Try again")
+                TranscriberSheetActionLabel(SetupGuideCopy.IPhoneBridge.tryAgain)
             }
             .buttonStyle(.transcriber(.primary))
             .keyboardShortcut(.defaultAction)
@@ -765,7 +744,7 @@ private struct QRCodeImage: View {
                     .foregroundStyle(TranscriberTheme.textTertiary)
             }
         }
-        .accessibilityLabel("iPhone sync setup QR code")
+        .accessibilityLabel(SetupGuideCopy.IPhoneBridge.qrCodeAccessibilityLabel)
         .onAppear {
             if cachedImage == nil {
                 cachedImage = makeQRCodeImage(payload: payload)

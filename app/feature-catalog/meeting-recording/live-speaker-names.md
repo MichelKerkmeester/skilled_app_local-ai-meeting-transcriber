@@ -31,7 +31,7 @@ Live names run only when the switches "Show live speaker names" and "Remember vo
 
 ### The name on the line
 
-By default the embedding joins the closest group at or above 0.60, otherwise it opens a candidate. A candidate becomes a voice of the meeting at 3 chunks or 8 seconds of speech. The table holds at most 32 groups. A full table reuses the least recently touched candidate, and a chunk that would need a new group is dropped when all 32 are voices. Every confirmed voice is matched in one call with the same matcher the saved meeting uses, and a suggestion counts like an automatic match. The name comes from the people read at start and must be non-empty and must not be only an address or a phone number.
+By default the embedding joins the closest group at or above 0.60, otherwise it opens a candidate. A candidate becomes a voice of the meeting at 3 chunks or 8 seconds of speech. The table holds at most 32 groups. A full table reuses the least recently touched candidate, and a chunk that would need a new group is dropped when all 32 are voices. Every confirmed voice is matched in one call with the same matcher the saved meeting uses, and a suggestion counts like an automatic match. Each match recomputes every confirmed voice, so the newest outcome names all voices. A voice that loses its person clears its provisional name from its earlier lines, and a name the person set by hand stays untouched. The name comes from the people read at start and must be non-empty and must not be only an address or a phone number.
 
 ### Failures and what is kept
 
@@ -45,13 +45,13 @@ Live names also need the diarizer. Without a loaded diarizer no line gets a name
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/live-speaker-naming.swift` | Shared | line 81: LiveSpeakerNaming embeds each system chunk, groups it into a voice of the meeting and matches the confirmed voices against the people read at start |
+| `native/sources/native-app/live-speaker-naming.swift` | Shared | line 93: LiveSpeakerNaming embeds each system chunk, groups it into a voice of the meeting and matches the confirmed voices against the people read at start |
 | `native/sources/transcriber-core/live-speaker-grouper.swift` | Shared | line 14: LiveSpeakerGrouper decides when a candidate becomes a voice of the meeting |
 | `native/sources/transcriber-core/system-chunk-purity.swift` | Shared | line 9: SystemChunkPurity counts the chunks that carry two diarized speakers |
-| `native/sources/native-app/live-transcript-view.swift` | Handler | line 687: LiveProvisionalSpeakerNames keys a name to the transcript line the live bubble reads |
+| `native/sources/native-app/live-transcript-view.swift` | Handler | line 652: LiveProvisionalSpeakerNames keys a name to the transcript line the live bubble reads |
 | `native/sources/native-app/transcription-runtime.swift` | Shared | line 2051: embedSpeakerAudio embeds one chunk as a single voice through the diarizer |
 | `native/sources/native-app/meeting-session.swift` | Handler | line 269: begin starts live naming with the meeting, and the stop path calls finish |
-| `native/sources/native-app/controller.swift` | Handler | line 11454: onProvisionalSpeaker records the name for the running session |
+| `native/sources/native-app/controller.swift` | Handler | line 11463: onProvisionalSpeaker records the name for the running session |
 
 ### Validation And Tests
 

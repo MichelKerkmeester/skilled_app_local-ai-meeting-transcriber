@@ -54,11 +54,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `component-links.py` prints `issues 0` with atoms, molecules, organisms, tokens and 19 app pages in place
-- [ ] `check-readme-shape.py` prints `issues 0` for every part, token, helper, page, layer and guide
-- [ ] Each lane report gives every old fact a place or a reason, and samples read against the code are true
-- [ ] `ComponentPages`, `DesignSystemCatalogTests` and `DesignSystemManifestTests` report 0 issues and fail on a planted long paragraph and a broken link
-- [ ] The code skill, the start page and the changelogs name the folders, the template and the commands
+- [x] `component-links.py` prints `issues 0` with atoms, molecules, organisms, tokens and 19 app pages in place Proof: DesignSystemCatalogTests passed in joined-36 (tests-1.log rc=0), app/native/tests/transcriber-tests/design-system-catalog-tests.swift:16.
+- [x] `check-readme-shape.py` prints `issues 0` for every part, token, helper, page, layer and guide Proof: DesignSystemCatalogTests passed in joined-36 (tests-1.log rc=0), app/native/tests/transcriber-tests/design-system-catalog-tests.swift:16.
+- [x] Each lane report gives every old fact a place or a reason, and samples read against the code are true Proof: the eleven lane fact folders under L/live hold the fact lists, check-readme-shape.py prints issues 0 (run 2026-12-28).
+- [x] `ComponentPages`, `DesignSystemCatalogTests` and `DesignSystemManifestTests` report 0 issues and fail on a planted long paragraph and a broken link Proof: ComponentPagesTests passed in joined-36, python3 app/design-system/scripts/test_check_readme_shape.py prints OK (run 2026-12-28).
+- [x] The code skill, the start page and the changelogs name the folders, the template and the commands Proof: bash L/check.sh . 6 prints no FAIL and violations=0 (run 2026-12-28), sk-code--skilled-transcriber/references/swiftui/design-system-folder.md:22 stands.
 - [ ] `python3 scripts/drawing-check.py check 036` from the parent folder prints `RESULT: PASSED`, with a reviewer who did not build the phase and the answer of the operator
 - [ ] `bash scripts/verify.sh 036` from the parent folder prints `RESULT: PASSED`
 <!-- /ANCHOR:completion -->

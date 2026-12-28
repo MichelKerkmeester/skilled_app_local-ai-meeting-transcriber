@@ -15,6 +15,10 @@ enum MeetingsWeekMetrics {
     static let headerHeight: CGFloat = 44
     /// The height of one event block, in unzoomed points.
     static let blockHeight: CGFloat = TranscriberControlSize.regular.height - 4
+    /// The height of one event card while a single day stands, in unzoomed points.
+    static let cardBlockHeight: CGFloat = 44
+    /// The width one day only lets its blocks take, in unzoomed points.
+    static let singleDayCardWidth: CGFloat = 360
     /// The height of the day name row, in unzoomed points.
     static let dayNameHeight: CGFloat = 24
     /// The least height of the day columns, so an empty week keeps the strip's shape.
@@ -38,6 +42,8 @@ struct MeetingsWeekRenderState: Equatable {
     var pickerOpen = false
     /// The block under the pointer in a picture, drawn with its hover plate.
     var hoveredCard: TodayCardID? = nil
+    /// The empty-days choice of a picture. Nil keeps the page choice.
+    var hideEmptyDays: Bool? = nil
 }
 
 private struct MeetingsWeekRenderKey: EnvironmentKey {
@@ -73,6 +79,8 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
     /// False while no meeting or event still comes.
     let hasComing: Bool
     let isFolded: Bool
+    /// Whether days without meetings are hidden. A picture may override it.
+    let hidesEmptyDays: Bool
     let onPreviousWeek: () -> Void
     let onNextWeek: () -> Void
     let onToday: () -> Void
@@ -80,6 +88,7 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
     let onOpenCalendarDay: (Date) -> Void
     let onOpenCalendar: () -> Void
     let onToggleFold: () -> Void
+    let onToggleHideEmptyDays: () -> Void
     let onSelectCard: (TodayCard) -> Void
     let onActivateCard: (TodayCard) -> Void
     let onJoinCard: (TodayCard) -> Void
@@ -90,6 +99,24 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
     @Environment(\.meetingsWeekRender) private var renderState
     @State private var pickerOpen = false
     @State private var pickerMonth: Date = Date()
+
+    private var effectiveHidesEmptyDays: Bool {
+        renderState?.hideEmptyDays ?? hidesEmptyDays
+    }
+
+    private var shownDays: [MeetingsWeekDay] {
+        MeetingsWeekLogic.visibleDays(days, hidesEmpty: effectiveHidesEmptyDays)
+    }
+
+    private var hiddenDayCount: Int {
+        MeetingsWeekLogic.hiddenDayCount(days, hidesEmpty: effectiveHidesEmptyDays)
+    }
+
+    private var singleDay: Bool { shownDays.count == 1 }
+
+    private var blockHeight: CGFloat {
+        singleDay ? MeetingsWeekMetrics.cardBlockHeight : MeetingsWeekMetrics.blockHeight
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -131,39 +158,49 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
         }
     }
 
+    /// The head of the week. In a narrow page Calendar and Timeline lose their word
+    /// first, and only then the dates take their short form.
     private var header: some View {
-        HStack(spacing: TranscriberTheme.spacing16) {
-            HStack(spacing: TranscriberTheme.spacing6) {
-                Button {
-                    pickerMonth = weekStart
-                    pickerOpen.toggle()
-                } label: {
-                    HStack(spacing: TranscriberTheme.spacing4) {
-                        Text(MeetingsWeekLogic.weekTitle(of: weekStart))
-                            .font(TranscriberTheme.headline())
-                            .foregroundStyle(TranscriberTheme.textPrimary)
-                            .lineLimit(1)
-                            .fixedSize()
-                        Text(MeetingsWeekLogic.rangeTitle(of: weekStart,
-                                                          short: MeetingsWeekLogic.usesShortRange(pageWidth: pageWidth)))
-                            .font(TranscriberTheme.callout())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                            .lineLimit(1)
-                            .fixedSize()
-                        TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
-                            .foregroundStyle(TranscriberTheme.textTertiary)
-                    }
-                    .contentShape(Rectangle())
+        ViewThatFits(in: .horizontal) {
+            headerLine(shortRange: false, words: true)
+            headerLine(shortRange: false, words: false)
+            headerLine(shortRange: true, words: false)
+        }
+    }
+
+    private func headerLine(shortRange: Bool, words: Bool) -> some View {
+        HStack(spacing: TranscriberTheme.spacing8) {
+            Button {
+                pickerMonth = weekStart
+                pickerOpen.toggle()
+            } label: {
+                HStack(spacing: TranscriberTheme.spacing4) {
+                    Text(MeetingsWeekLogic.weekTitle(of: weekStart))
+                        .font(TranscriberTheme.headline())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .lineLimit(1)
+                        .fixedSize()
+                    Text(MeetingsWeekLogic.rangeTitle(of: weekStart, short: shortRange))
+                        .font(TranscriberTheme.callout())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .lineLimit(1)
+                        .fixedSize()
+                    TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                 }
-                .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall)))
-                .help("Choose a week")
-                .accessibilityLabel("\(MeetingsWeekLogic.weekTitle(of: weekStart)), \(MeetingsWeekLogic.rangeTitle(of: weekStart)). Choose a week")
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall)))
+            .help("Choose a week")
+            .accessibilityLabel("\(MeetingsWeekLogic.weekTitle(of: weekStart)), \(MeetingsWeekLogic.rangeTitle(of: weekStart)). Choose a week")
+            Spacer(minLength: TranscriberTheme.spacing8)
+            if !isFolded {
                 Button(action: onPreviousWeek) {
                     TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphMedium)
                 }
                 .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
-                .help("Previous week")
-                .accessibilityLabel("Previous week")
+                .help(MeetingsCopy.Week.previousWeek)
+                .accessibilityLabel(MeetingsCopy.Week.previousWeek)
                 Button(action: onToday) {
                     Text(MeetingsCopy.Shared.today)
                         .font(TranscriberTheme.captionMedium())
@@ -177,32 +214,51 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
                     TranscriberIcon(.caretRight, size: TranscriberTheme.glyphMedium)
                 }
                 .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
-                .help("Next week")
-                .accessibilityLabel("Next week")
-            }
-            Spacer(minLength: TranscriberTheme.spacing12)
-            if !hasComing {
-                Text("No meetings coming")
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                .help(MeetingsCopy.Week.nextWeek)
+                .accessibilityLabel(MeetingsCopy.Week.nextWeek)
+                Button(action: onToggleHideEmptyDays) {
+                    TranscriberIcon(.calendarMinus, size: TranscriberTheme.glyphMedium)
+                }
+                .buttonStyle(.transcriberIcon(
+                    size: .compact, tone: effectiveHidesEmptyDays ? .secondary : .quiet))
+                .help(effectiveHidesEmptyDays ? MeetingsCopy.Week.showAllDays : MeetingsCopy.Week.hideEmptyDays)
+                .accessibilityLabel(effectiveHidesEmptyDays ? MeetingsCopy.Week.showAllDays : MeetingsCopy.Week.hideEmptyDays)
+                .accessibilityValue(hiddenDayCount > 0
+                    ? MeetingsCopy.Week.hiddenDays(hiddenDayCount) : "")
+                .accessibilityAddTraits(effectiveHidesEmptyDays ? [.isSelected] : [])
+                .accessibilityIdentifier("meetings.week.hideEmptyDays")
             }
             Button(action: onOpenCalendar) {
-                // In the narrowest window the icon stands alone, never a cut word.
-                ViewThatFits(in: .horizontal) {
+                // In the narrow page the icon stands alone, never a cut word.
+                if words {
                     TranscriberButtonLabel(MeetingsCopy.Shared.calendar, leading: .calendarBlank).fixedSize()
+                } else {
                     TranscriberIcon(.calendarBlank, size: TranscriberTheme.glyphMedium)
+                        .padding(.horizontal, rem(TranscriberControlSize.compact.sidePadding))
                 }
             }
-            .help(MeetingsCopy.Shared.calendar)
             .buttonStyle(.transcriber(.quiet, size: .compact))
+            .help(MeetingsCopy.Shared.calendar)
             .accessibilityLabel(MeetingsCopy.Shared.calendar)
             Button(action: onToggleFold) {
-                TranscriberIcon(isFolded ? .caretDown : .caretUp, size: TranscriberTheme.glyphSmall)
+                // The eye stays in both forms, so the hidden state stands beside the mark.
+                if words {
+                    TranscriberButtonLabel("Timeline", leading: .clock,
+                                           trailing: isFolded ? .eyeSlash : .eye).fixedSize()
+                } else {
+                    HStack(spacing: TranscriberTheme.spacing4) {
+                        TranscriberIcon(.clock, size: TranscriberTheme.glyphMedium)
+                        TranscriberIcon(isFolded ? .eyeSlash : .eye,
+                                        size: TranscriberTheme.glyphMedium)
+                    }
+                    .padding(.horizontal, rem(TranscriberControlSize.compact.sidePadding))
+                    .fixedSize()
+                }
             }
-            .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
-            .help(isFolded ? "Show the week" : "Fold the week")
-            .accessibilityLabel(isFolded ? "Show the week" : "Fold the week")
+            .help(isFolded ? "Show timeline" : "Hide timeline")
+            .buttonStyle(.transcriber(.quiet, size: .compact, hangs: .trailing))
+            .accessibilityLabel(isFolded
+                ? "Timeline, hidden. Show timeline" : "Timeline, visible. Hide timeline")
             .accessibilityIdentifier("meetings.week.fold")
         }
         .padding(.horizontal, TranscriberTheme.spacing20)
@@ -213,11 +269,11 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
     /// the least height an empty week keeps. Every column takes this height, so every
     /// day divider runs to the foot of the strip.
     private var stripHeight: CGFloat {
-        let tallest = days.map { day -> CGFloat in
+        let tallest = shownDays.map { day -> CGFloat in
             var height = rem(MeetingsWeekMetrics.dayNameHeight) + TranscriberTheme.spacing4
             for index in day.shown.indices {
                 if index > 0 { height += TranscriberTheme.spacing4 }
-                height += rem(MeetingsWeekMetrics.blockHeight)
+                height += rem(blockHeight)
             }
             if day.overflow > 0 {
                 if !day.shown.isEmpty { height += TranscriberTheme.spacing4 }
@@ -229,18 +285,22 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
     }
 
     private var dayColumns: some View {
-        HStack(alignment: .top, spacing: 0) {
-            ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
-                MeetingsWeekDayColumn(day: day, now: now, today: today, showsLeadingLine: index > 0,
-                                      ringed: firstBusyDay.map { Calendar.current.isDate($0, inSameDayAs: day.day) } ?? false,
-                                      columnWidth: MeetingsWeekLogic.columnWidth(pageWidth: pageWidth),
-                                      folderColours: folderColours, folderNames: folderNames,
-                                      chosenCardID: chosenCardID, hoveredCardID: renderState?.hoveredCard,
-                                      joinsCard: joinsCard,
-                                      onSelectCard: onSelectCard, onActivateCard: onActivateCard,
-                                      onJoinCard: onJoinCard,
-                                      onOpenCalendarDay: onOpenCalendarDay,
-                                      menuItemID: menuItemID, menuSections: menuSections)
+        let columnWidth = MeetingsWeekLogic.columnWidth(
+            pageWidth: pageWidth, shownCount: shownDays.count)
+        return HStack(alignment: .top, spacing: 0) {
+            ForEach(Array(shownDays.enumerated()), id: \.element.id) { index, day in
+                MeetingsWeekDayColumn(
+                    day: day, now: now, today: today, showsLeadingLine: index > 0,
+                    ringed: firstBusyDay.map { Calendar.current.isDate($0, inSameDayAs: day.day) } ?? false,
+                    columnWidth: columnWidth,
+                    singleDayCard: singleDay,
+                    folderColours: folderColours, folderNames: folderNames,
+                    chosenCardID: chosenCardID, hoveredCardID: renderState?.hoveredCard,
+                    joinsCard: joinsCard,
+                    onSelectCard: onSelectCard, onActivateCard: onActivateCard,
+                    onJoinCard: onJoinCard,
+                    onOpenCalendarDay: onOpenCalendarDay,
+                    menuItemID: menuItemID, menuSections: menuSections)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
         }
@@ -331,6 +391,7 @@ private struct MeetingsWeekDayColumn: View {
     let showsLeadingLine: Bool
     let ringed: Bool
     let columnWidth: CGFloat
+    let singleDayCard: Bool
     let folderColours: [TodayCardID: CalendarFolderColour]
     let folderNames: [TodayCardID: String]
     let chosenCardID: TodayCardID?
@@ -350,14 +411,19 @@ private struct MeetingsWeekDayColumn: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
             dayHeader
             ForEach(day.shown) { card in
-                MeetingsWeekBlock(card: card, now: now, columnWidth: columnWidth,
-                                  folderColour: folderColours[card.id] ?? .rest,
-                                  folderName: folderNames[card.id],
-                                  isSelected: chosenCardID == card.id,
-                                  isHovered: hoveredCardID == card.id,
-                                  showsJoin: joinsCard(card),
-                                  onSelect: { onSelectCard(card) }, onActivate: { onActivateCard(card) },
-                                  onJoin: { onJoinCard(card) })
+                MeetingsWeekBlock(
+                    card: card, now: now,
+                    columnWidth: singleDayCard
+                        ? min(columnWidth, MeetingsWeekMetrics.singleDayCardWidth)
+                        : columnWidth,
+                    singleDayCard: singleDayCard,
+                    folderColour: folderColours[card.id] ?? .rest,
+                    folderName: folderNames[card.id],
+                    isSelected: chosenCardID == card.id,
+                    isHovered: hoveredCardID == card.id,
+                    showsJoin: joinsCard(card),
+                    onSelect: { onSelectCard(card) }, onActivate: { onActivateCard(card) },
+                    onJoin: { onJoinCard(card) })
                 .transcriberItemContextMenu(
                     itemID: menuItemID(card), title: card.title,
                     lazySections: { menuSections(card) },
@@ -418,7 +484,8 @@ private struct MeetingsWeekDayColumn: View {
                     }
                 }
         }
-        .frame(maxWidth: .infinity, minHeight: rem(MeetingsWeekMetrics.dayNameHeight))
+        .frame(maxWidth: .infinity, minHeight: rem(MeetingsWeekMetrics.dayNameHeight),
+               alignment: singleDayCard ? .leading : .center)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(day.day.formatted(.dateTime.weekday(.wide).day().month()))
     }
@@ -432,6 +499,7 @@ private struct MeetingsWeekBlock: View {
     let card: TodayCard
     let now: Date
     let columnWidth: CGFloat
+    let singleDayCard: Bool
     let folderColour: CalendarFolderColour
     let folderName: String?
     let isSelected: Bool
@@ -465,22 +533,59 @@ private struct MeetingsWeekBlock: View {
         return parts.joined(separator: ", ")
     }
 
+    private var displayKind: CalendarBlockData.Kind {
+        MeetingsWeekLogic.isPast(card, now: now) ? .recorded : kind
+    }
+
+    private var cardTone: TranscriberEventCardTone {
+        switch displayKind {
+        case .live: return .live
+        case .upcoming: return .upcoming
+        case .recorded: return .recorded
+        }
+    }
+
+    private var cardMeta: [TranscriberEventCardMetaPart] {
+        var meta = [TranscriberEventCardMetaPart(
+            text: CalendarPageModel.clockLabel(card.start),
+            tone: displayKind == .recorded ? .tertiary : .upcoming)]
+        if let folderName, !folderName.isEmpty {
+            meta.append(TranscriberEventCardMetaPart(text: folderName, tone: .tertiary))
+        }
+        return meta
+    }
+
     var body: some View {
-        TranscriberEventCard(
-            title: card.title,
-            isSelected: isSelected,
-            action: showsJoin ? TranscriberEventCardAction(label: "Join", run: onJoin) : nil,
-            form: .row,
-            lineColor: palette.line,
-            startText: CalendarPageModel.clockLabel(card.start),
-            availableWidth: columnWidth,
-            titleInk: palette.titleInk,
-            timeInk: palette.timeInk,
-            helpText: folderName.map { "\(card.title), \($0)" } ?? card.title,
-            forceHover: isHovered,
-            accessibilityLabel: spoken,
-            onSelect: onSelect,
-            onActivate: onActivate)
-            .frame(height: rem(MeetingsWeekMetrics.blockHeight))
+        if singleDayCard {
+            // One day only: the card form at a capped width, with its folder
+            // line, so a block never stretches into a long bar.
+            TranscriberEventCard(
+                title: card.title, meta: cardMeta, tone: cardTone,
+                isSelected: isSelected,
+                action: showsJoin ? TranscriberEventCardAction(label: "Join", run: onJoin) : nil,
+                form: .card, lineColor: palette.line,
+                helpText: folderName.map { "\(card.title), \($0)" } ?? card.title,
+                forceHover: isHovered,
+                accessibilityLabel: spoken,
+                onSelect: onSelect, onActivate: onActivate)
+                .frame(width: rem(columnWidth), height: rem(MeetingsWeekMetrics.cardBlockHeight))
+        } else {
+            TranscriberEventCard(
+                title: card.title,
+                isSelected: isSelected,
+                action: showsJoin ? TranscriberEventCardAction(label: "Join", run: onJoin) : nil,
+                form: .row,
+                lineColor: palette.line,
+                startText: CalendarPageModel.clockLabel(card.start),
+                availableWidth: columnWidth,
+                titleInk: palette.titleInk,
+                timeInk: palette.timeInk,
+                helpText: folderName.map { "\(card.title), \($0)" } ?? card.title,
+                forceHover: isHovered,
+                accessibilityLabel: spoken,
+                onSelect: onSelect,
+                onActivate: onActivate)
+                .frame(height: rem(MeetingsWeekMetrics.blockHeight))
+        }
     }
 }

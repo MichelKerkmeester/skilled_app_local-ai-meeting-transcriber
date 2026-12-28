@@ -230,6 +230,39 @@ struct MeetingsReadingLayoutTests {
         #expect(await counter.loads == 1)
     }
 
+    // Fails while a row that draws again during a slow read asks the library a second time.
+    @Test("A row drawn again while its notes are read asks the library once")
+    @MainActor
+    func slowReadIsAskedOnce() async throws {
+        let memory = MeetingsReadingMemory()
+        let counter = LoaderCounter()
+        let record = MeetingRecord(id: 9, title: "Invented meeting",
+                                   startTime: ISO8601DateFormatter().string(from: Self.date(12, 10)),
+                                   durationSeconds: 1_500, rawTranscript: "",
+                                   formattedNotes: "## Action items\n- [ ] One",
+                                   wordCount: 0, folderID: nil, status: .completed)
+        memory.recordLoader = { _ in
+            let loaded = await counter.next(record)
+            try? await Task.sleep(for: .milliseconds(300))
+            return loaded
+        }
+        var landed: MeetingsReadingMemory.Entry?
+        for _ in 0..<1_000 where landed == nil {
+            landed = memory.loadedEntry(id: 9, known: nil, announcements: 0)
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(landed?.notes.openCount == 1)
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(await counter.loads == 1)
+        // A change in the library is asked for again.
+        _ = memory.loadedEntry(id: 9, known: nil, announcements: 1)
+        for _ in 0..<1_000 {
+            if await counter.loads == 2 { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(await counter.loads == 2)
+    }
+
     @Test("A tick stores the flipped entry at once, so the pane and the counts stay as left")
     func memoryTickedStays() async throws {
         let memory = MeetingsReadingMemory()

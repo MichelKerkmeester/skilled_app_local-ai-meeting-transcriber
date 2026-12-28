@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/029-floating-recorder"
-    last_updated_at: "2026-12-26T08:00:00Z"
+    last_updated_at: "2026-12-28T07:00:00Z"
     last_updated_by: "claude-session"
-    recent_action: "Built the recorder, repaired the panel click routing and updated the documents"
-    next_safe_action: "Reviewer judges floating-1, then the operator tries the recorder in the next installed version"
+    recent_action: "Paperwork pass against joined-36 and the current tree"
+    next_safe_action: "Operator try and drawing review stay open"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-029-floating-recorder"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 94
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 029-floating-recorder |
-| **Completed** | Built. Reviewer and operator still open |
+| **Completed** | Built and joined. The operator try and the drawing review stay open |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -91,6 +91,14 @@ Repair round 1 centred the line row in its plate, widened the gap from the title
 | Checkers of app/maintenance/README.md Validation | Convention check violations=0. Catalog anchors violations=0. Playbook scenarios violations=0. Checker unit tests OK. Settings JSON parses. app.sh status exit 0 |
 | Strict validation of this packet | `RESULT: PASSED` |
 | Drawing loop | Round 1 sheet drawn and read beside floating-1 by the builder. No round stands in drawing-check.json. The differences that should stay stand in live/029/proposed.json for a reviewer who did not build it. The operator answer is open |
+
+Paperwork pass on 2026-12-28 against the current tree and the joined runs joined-36 (10,046 tests at 24a7e1c93) and joined-34 (at d994873de).
+
+- FloatingRecorderTests passed in joined-36 (tests-68.log rc=0), app/native/tests/transcriber-tests/floating-recorder-tests.swift:14.
+- Budget boxes stay open. PerformanceBudgetTests stands in neither joined run.
+- Boxes that need a person stay open. They name the operator try, the drawing review, a keyboard try, a VoiceOver pass or a real device, as the row says.
+- Strict validation ran in this pass with the strict validate script. Its result stands in the phase commit.
+
 <!-- /ANCHOR:verification -->
 
 ---

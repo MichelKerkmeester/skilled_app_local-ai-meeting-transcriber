@@ -9,6 +9,20 @@ import Testing
 import TranscriberCore
 @testable import TranscriberApp
 
+private var appRoot: URL {
+    URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent()
+        .deletingLastPathComponent().deletingLastPathComponent()
+}
+
+private func appSource(_ relative: String) throws -> String {
+    try String(contentsOf: appRoot.appendingPathComponent(relative), encoding: .utf8)
+}
+
+private func folder(_ id: Int64, _ name: String, parent: Int64? = nil) -> MeetingFolder {
+    MeetingFolder(id: id, name: name, parentID: parent, createdAt: "2026-01-01T00:00:00Z")
+}
+
 @Suite("Folders tree")
 struct FoldersTreeTests {
     private let folders = [
@@ -214,11 +228,153 @@ struct FoldersTreeTests {
     }
 
     @Test("an old stored view reads as no pick and keeps the sort of the Folders page")
-    func storedValues() {
+    func storedValues() throws {
         var store = FolderBrowserStore()
         store = MeetingsFolderBrowserMemory.sortingFolders(store, by: FolderSort(key: .name, ascending: true))
         let decoded = MeetingsFolderBrowserMemory.decode(MeetingsFolderBrowserMemory.encode(store))
         #expect(decoded.foldersSort == FolderSort(key: .name, ascending: true))
+        for view in ["icons", "list", "columns", "desk", "cards", "timeline"] {
+            let stored = "{\"defaults\":{\"pickedView\":\"\(view)\",\"sort\":{\"key\":\"name\",\"ascending\":true},\"iconSize\":\"large\"},\"folders\":{}}"
+            let page = MeetingsFolderBrowserMemory.decode(stored)
+            #expect(page.defaults.sort == FolderSort(key: .name, ascending: true), "\(view)")
+            let encoded = MeetingsFolderBrowserMemory.encode(page)
+            #expect(!encoded.contains("pickedView") && !encoded.contains("iconSize"), "\(view)")
+            #expect(encoded.contains("\"sort\""), "\(view)")
+        }
+        #expect(MeetingsFolderBrowserMemory.decode("cannot be read") == FolderBrowserStore())
+    }
+
+    @Test("one choice at a time over rows and week events")
+    func oneChoiceAtATime() {
+        var state = FoldersPageState(chosen: .meeting(7))
+        state.chooseWeekEvent("week-event-1")
+        #expect(state.chosen == nil)
+        #expect(state.chosenWeekEvent == "week-event-1")
+        state.choose(.folder(1))
+        #expect(state.chosen == .folder(1))
+        #expect(state.chosenWeekEvent == nil)
+        state.chooseWeekEvent("week-event-2")
+        state.clearChoice()
+        #expect(state.chosen == nil)
+        #expect(state.chosenWeekEvent == nil)
+        state.chooseWeekEvent("week-event-3")
+        state.reveal(2, folders: folders)
+        #expect(state.chosen == .folder(2))
+        #expect(state.chosenWeekEvent == nil)
+    }
+
+    @Test("reconcile drops a gone scope, choice and open state")
+    func reconcileDropsGoneState() {
+        var scoped = FoldersPageState(
+            open: [nil, 1, 2, 99], showsAll: [1, 99], chosen: .meeting(7),
+            chosenWeekEvent: "week-event-1", scope: .folder(2), panelOpen: true)
+        scoped.reconcile(folderIDs: [1], meetingIDs: [7, 8])
+        #expect(scoped.scope == .all)
+        #expect(scoped.chosen == nil)
+        #expect(scoped.chosenWeekEvent == nil)
+        #expect(scoped.panelOpen == false)
+        #expect(scoped.open == [nil, 1])
+        #expect(scoped.showsAll == [1])
+
+        var kept = FoldersPageState(
+            open: [1], showsAll: [1], chosen: .meeting(7), scope: .folder(1),
+            panelOpen: true)
+        kept.reconcile(folderIDs: [1, 2], meetingIDs: [7, 8])
+        #expect(kept.scope == .folder(1))
+        #expect(kept.chosen == .meeting(7))
+        #expect(kept.panelOpen == true)
+
+        var meetingGone = FoldersPageState(
+            chosen: .meeting(7), scope: .all, panelOpen: true)
+        meetingGone.reconcile(folderIDs: [1], meetingIDs: [8])
+        #expect(meetingGone.chosen == nil)
+        #expect(meetingGone.panelOpen == false)
+    }
+
+    @Test("a first use keeps the stored sort of an older library")
+    func firstUseSort() {
+        var old = FolderBrowserStore()
+        old.defaults.sort = FolderSort(key: .recordedTime, ascending: true)
+        #expect(MeetingsFolderBrowserMemory.firstUseSort(store: old, storedText: "{}")
+            == FolderSort(key: .recordedTime, ascending: true))
+        #expect(MeetingsFolderBrowserMemory.firstUseSort(store: old, storedText: "")
+            == FolderSort(key: .name, ascending: true))
+        var current = FolderBrowserStore()
+        current.foldersSort = FolderSort(key: .people, ascending: false)
+        #expect(MeetingsFolderBrowserMemory.firstUseSort(store: current, storedText: "{}")
+            == FolderSort(key: .people, ascending: false))
+    }
+
+    @Test("a new folder stands in the place the page shows")
+    func newFolderScope() {
+        let tree = folders + [folder(9, "Other place")]
+        #expect(FoldersScope.newFolderScope(parent: nil, current: .all, folders: tree) == .all)
+        #expect(FoldersScope.newFolderScope(parent: 9, current: .all, folders: tree) == .all)
+        #expect(FoldersScope.newFolderScope(parent: nil, current: .unfiled, folders: tree) == .all)
+        #expect(FoldersScope.newFolderScope(parent: 9, current: .unfiled, folders: tree) == .folder(9))
+        #expect(FoldersScope.newFolderScope(parent: 1, current: .folder(1), folders: tree) == .folder(1))
+        #expect(FoldersScope.newFolderScope(parent: 2, current: .folder(1), folders: tree) == .folder(1))
+        #expect(FoldersScope.newFolderScope(parent: nil, current: .folder(1), folders: tree) == .all)
+        #expect(FoldersScope.newFolderScope(parent: 9, current: .folder(1), folders: tree) == .folder(9))
+    }
+
+    @Test("the older meetings row opens through its VoiceOver default action")
+    func olderRowOpensThroughVoiceOver() throws {
+        let source = try appSource("native/sources/native-app/folders-page.swift")
+        #expect(source.contains("onOpen: { activateFolders(row.item, context: context) }"))
+        #expect(!source.contains("onOpen: {}, onToggle: {}"))
+    }
+
+    @Test("an empty folder opens to nothing and keeps its count of zero")
+    func emptyFolderOpensToNothing() throws {
+        let only = [folder(9, "Archive")]
+        let summaries = FolderSummaryLogic.summaries(meetings: [], folders: only, now: Date())
+        let found = FoldersTree.rows(folders: only, summaries: summaries, meetings: [],
+                                     state: FoldersPageState(open: [9]), sort: nil)
+        #expect(found.map(\.item) == [.unfiled, .folder(9)])
+        let archive = try #require(found.last)
+        #expect(archive.isOpen)
+        #expect(archive.hiddenCount == 0)
+        #expect(archive.folder?.count == 0)
+    }
+
+    @Test("two thousand meetings show two until the older row is pressed")
+    func manyMeetings() throws {
+        let only = [folder(1, "Archive")]
+        let many = (0..<2_000).map { index in
+            FolderMeetingRow(id: Int64(index + 1), title: "Meeting \(index)",
+                             startTime: "2026-12-\(String(format: "%02d", index % 28 + 1))T10:00:00",
+                             durationSeconds: 60, folderID: 1)
+        }
+        let summaries = FolderSummaryLogic.summaries(meetings: many, folders: only, now: Date())
+        func rows(_ state: FoldersPageState) -> [FoldersTree.Row] {
+            FoldersTree.rows(folders: only, summaries: summaries, meetings: many,
+                             state: state, sort: nil, scope: .folder(1))
+        }
+        let closed = rows(FoldersPageState(open: [1]))
+        #expect(closed.compactMap { $0.meeting?.id }.count == 2)
+        #expect(closed.last?.item == .older(1))
+        #expect(closed.last?.hiddenCount == 1_998)
+        let all = rows(FoldersPageState(open: [1], showsAll: [1]))
+        #expect(all.compactMap { $0.meeting?.id }.count == 2_000)
+        #expect(!all.contains { if case .older = $0.item { return true }; return false })
+        let page = try appSource("native/sources/native-app/folders-page.swift")
+        #expect(page.contains("LazyVStack(alignment: .leading, spacing: 0)"))
+        #expect(page.contains("ForEach(context.rows)"))
+    }
+
+    @Test("a folder deleted while open leaves the list and its meetings show under Unfiled")
+    func deletedOpenFolder() throws {
+        let folders = [folder(1, "Clients")]
+        let orphan = FolderMeetingRow(id: 7, title: "Orphan", startTime: "2026-12-10T10:00:00",
+                                      durationSeconds: 60, folderID: 2)
+        let summaries = FolderSummaryLogic.summaries(meetings: [orphan], folders: folders, now: Date())
+        #expect(FolderSummaryLogic.summary(for: nil, in: summaries)?.count == 1)
+        let found = FoldersTree.rows(folders: folders, summaries: summaries, meetings: [orphan],
+                                     state: FoldersPageState(open: [nil, 2]), sort: nil)
+        #expect(!found.contains { $0.item == .folder(2) })
+        let meetingRow = try #require(found.first { $0.item == .meeting(orphan.id) })
+        #expect(meetingRow.parent == .unfiled)
     }
 }
 
@@ -301,5 +457,141 @@ struct FoldersOnePageTreeTests {
         #expect(ascending.compactMap { $0.meeting?.id } == [3, 2, 1])
         let descending = rows(state, sort: FolderSort(key: .lastMeeting, ascending: false))
         #expect(descending.compactMap { $0.meeting?.id } == [1, 2, 3])
+    }
+
+    @Test("a folder name of two hundred characters is cut with its full text as the tooltip")
+    @MainActor
+    func longFolderNameCutWithTooltip() throws {
+        let name = String(repeating: "Zorvane regional planning ", count: 10).prefix(200)
+        let longName = String(name)
+        let layout = TranscriberTableColumnLayout(
+            columns: [TranscriberTableColumn(key: FoldersColumn.name, title: "Name", alignsTrailing: false)],
+            widths: [.name: rem(240)])
+        let row = TranscriberFolderTreeRow(
+            content: TranscriberFolderTreeRowContent(kind: .folder(isOpen: false, symbol: .folderSimple),
+                                                     depth: 0, name: longName, count: 0,
+                                                     spoken: longName),
+            layout: layout, isSelected: false, onSelect: {}, onOpen: {}, onToggle: {},
+            marks: { EmptyView() }, people: { EmptyView() }, editor: EmptyView?.none)
+            .frame(width: rem(260), height: rem(TranscriberFolderTreeRowMetrics.height.height))
+        let probe = RenderedViewProbe(row, width: rem(260), height: rem(TranscriberFolderTreeRowMetrics.height.height))
+        defer { probe.close() }
+        let node = try #require(probe.nodes.first {
+            ($0.label ?? "").contains("Zorvane regional planning") || ($0.help ?? "").contains("Zorvane regional planning")
+        })
+        #expect(node.frame.minX >= probe.window.frame.minX - 1 && node.frame.maxX <= probe.window.frame.maxX + 1)
+        let source = try appSource("native/sources/native-app/design-system/organisms/folder-tree-row.swift")
+        #expect(source.contains(".lineLimit(1)"))
+        #expect(source.contains(".truncationMode(.tail)"))
+        #expect(source.contains(".help(content.name)"))
+    }
+
+    @Test("a meeting that records shows its live glyph in the tree")
+    func liveGlyphInTree() throws {
+        let live = MeetingRecord(id: 1, title: "Standup", startTime: "2026-12-10T10:00:00",
+                                 durationSeconds: 600, rawTranscript: "", formattedNotes: "",
+                                 wordCount: 0, folderID: nil, status: .recording)
+        let glyph = MeetingsListLogic.namedGlyph(for: live, recordingIsLive: true)
+        #expect(glyph == .status("record.circle", .destructive, label: "Recording"))
+        #expect(MeetingsListLogic.namedGlyph(for: live, recordingIsLive: false)
+            == .status("record.circle", .warning, label: "Interrupted"))
+        let page = try appSource("native/sources/native-app/folders-page.swift")
+        #expect(page.contains("MeetingsListLogic.namedGlyph("))
+        #expect(page.contains("recordingIsLive: MeetingsRecordingOwnership.isLive("))
+    }
+
+    @Test("a tick is refused when the notes change while the same meeting is open")
+    @MainActor
+    func tickRefusedWhenNotesChanged() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("folders-tick-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DictationStore(databaseURL: root.appendingPathComponent("test.db"))
+        try store.migrateIfNeeded()
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: root, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store, configStore: makeTestConfigStore(supportDirectory: root))
+        let notes = "## Action items\n- [ ] Send the deck"
+        let id = try store.insertMeeting(
+            title: "Planning", calendarEventID: nil, startTime: Date(), endTime: Date().addingTimeInterval(60),
+            rawTranscript: "", formattedNotes: notes, micAudioPath: nil, systemAudioPath: nil)
+        let changed = try store.insertMeeting(
+            title: "Review", calendarEventID: nil, startTime: Date(), endTime: Date().addingTimeInterval(60),
+            rawTranscript: "", formattedNotes: notes, micAudioPath: nil, systemAudioPath: nil)
+        controller.syncAppState()
+        let read = try #require(controller.storedMeeting(id: id))
+        let fresh = try #require(controller.storedMeeting(id: changed))
+        #expect(MeetingsTaskTick.toggle(line: 1, of: read, controller: controller) == nil)
+        #expect(try store.meeting(id: id)?.formattedNotes == "## Action items\n- [x] Send the deck")
+        try store.updateMeetingNotes(id: changed, formattedNotes: notes + "\n- [ ] Added elsewhere")
+        let warning = MeetingsTaskTick.toggle(line: 1, of: fresh, controller: controller)
+        #expect(warning == "Not saved, the notes changed meanwhile")
+        #expect(try store.meeting(id: changed)?.formattedNotes == notes + "\n- [ ] Added elsewhere")
+    }
+
+    @Test("the old views, icon grid and folder tiles are gone and the page offers its functions")
+    @MainActor
+    func pageOffersTheFunctionsWithoutTheOldViews() throws {
+        let pageSource = try appSource("native/sources/native-app/folders-page.swift")
+        let viewSource = try appSource("native/sources/native-app/meetings-view.swift")
+        let treeSource = try appSource("native/sources/native-app/folders-tree.swift")
+        let layoutSource = try appSource("native/sources/native-app/meetings-list-layout.swift")
+        let removed = ["TranscriberBrowserColumns", "TranscriberBrowserPanes", "FolderBrowserColumn",
+                       "TranscriberTileGrid", "FolderIconSize"]
+        for name in removed {
+            for source in [pageSource, viewSource, treeSource, layoutSource] {
+                #expect(!source.contains(name), "\(name) still stands")
+            }
+        }
+        #expect(!FileManager.default.fileExists(atPath: appRoot.appendingPathComponent("design-system/components/columns-browser").path))
+        #expect(!FileManager.default.fileExists(atPath: appRoot.appendingPathComponent("design-system/components/tile-grid").path))
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("folders-actions-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DictationStore(databaseURL: root.appendingPathComponent("test.db"))
+        try store.migrateIfNeeded()
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: root, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store, configStore: makeTestConfigStore(supportDirectory: root))
+        let view = MeetingsView(appState: controller.appState, controller: controller, chrome: MeetingsListChrome())
+        let scope = view.scopeSections(showsMeetings: true, location: .all)
+        let scoped = scope.flatMap(\.actions).map(\.title)
+        #expect(scoped.prefix(2) == ["All meetings", "Unfiled"])
+        let sort = view.folderSortMenuSections(FolderSort(key: .name, ascending: true))
+        #expect(sort[0].actions.map(\.title) == ["Name", "Last meeting", "Recorded time", "Meetings", "People"])
+        let screen = view.screenActions().map(\.title)
+        #expect(screen.contains("Transcription models"))
+        #expect(screen.contains("Import audio file…"))
+        #expect(screen.contains("Meeting templates…"))
+        let delegate = try appSource("native/sources/native-app/app-delegate.swift")
+        for old in ["Icons", "List", "Columns", "Desk", "Cards", "Timeline"] {
+            #expect(!screen.contains(old), "\(old) is still offered in Actions")
+        }
+        for key in ["1", "2", "3", "4", "5", "6"] {
+            #expect(!MeetingsBottomEdge.listShortcuts.contains(TranscriberShortcut(key, [.control, .command])))
+            #expect(!delegate.contains("Control-Command-\(key)"))
+        }
+        let meeting = MeetingRecord(id: 1, title: "Review", startTime: "2026-12-10T10:00:00",
+                                    durationSeconds: 600, rawTranscript: "", formattedNotes: "## Summary\nDone",
+                                    wordCount: 10, folderID: nil, status: .completed)
+        let actions = view.meetingActions(meeting)
+        for title in ["Open meeting", "Copy notes", "Rename…", "Move to folder", "Edit people…", "Delete meeting…"] {
+            #expect(actions.values.contains { $0.title == title }, "\(title) missing")
+        }
+        let live = MeetingRecord(id: 2, title: "Standup", startTime: "2026-12-10T10:00:00",
+                                 durationSeconds: 600, rawTranscript: "", formattedNotes: "",
+                                 wordCount: 0, folderID: nil, status: .recording)
+        controller.appState.isMeetingRecording = true
+        controller.appState.activeMeetingCaptureID = live.id
+        let liveActions = view.meetingActions(live)
+        #expect(liveActions["stop"] != nil && liveActions["pause"] != nil && liveActions["discard"] != nil)
+        #expect(treeSource.contains("var chosen: FoldersTree.Item?"))
+        #expect(pageSource.contains("controller.importAudioFile(folderID: appState.selectedFolderID)"))
+        #expect(pageSource.contains("pageAlerts("))
+        let alerts = try appSource("native/sources/native-app/meetings-page-alerts.swift")
+        #expect(alerts.contains(".onDrop(of: [\"public.file-url\"]"))
+        #expect(alerts.contains("controller.importAudioFileFromURL(url, folderID: folder)"))
     }
 }

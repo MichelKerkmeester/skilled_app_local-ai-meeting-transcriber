@@ -223,6 +223,39 @@ enum PeopleTable {
     /// and a typed address moves to the line under the name instead of being cut.
     static func layout(measurements: Measurements, tableWidth: CGFloat, scale: CGFloat, panelOpen: Bool = false)
         -> TranscriberTableColumnLayout<PeopleSortKey> {
+        let shared = (TranscriberPageGrid.wideColumn - 2 * TranscriberStep.space20) * scale
+        guard tableWidth > shared else {
+            return narrowLayout(measurements: measurements, tableWidth: tableWidth, scale: scale,
+                                panelOpen: panelOpen)
+        }
+        // Past the reading width one flexible column would open a hole before the counts and
+        // dates, so the text columns take the room in proportion to the width their words need,
+        // as the shared tables do. The change grows in over the first stretch of extra width.
+        let base = narrowLayout(measurements: measurements, tableWidth: shared, scale: scale,
+                                panelOpen: panelOpen)
+        let textKeys = base.columns.map(\.key).filter { [.name, .email, .source].contains($0) }
+        let need = textKeys.reduce(CGFloat(0)) { $0 + (measurements.widths[$1] ?? 0) }
+        guard need > 0 else { return base }
+        var widths: [PeopleSortKey: CGFloat] = [:]
+        for column in base.columns { widths[column.key] = base.width(column.key) }
+        let extra = tableWidth - shared
+        let room = textKeys.reduce(extra) { $0 + (base.width($1) ?? 0) }
+        let flex: PeopleSortKey = textKeys.contains(.email) && !panelOpen ? .email : .name
+        let step = min(extra / (400 * scale), 1)
+        var left = room
+        for key in textKeys where key != flex {
+            let resting = base.width(key) ?? 0
+            let shares = room * (measurements.widths[key] ?? 0) / need
+            let width = (resting + (shares - resting) * step).rounded(.down)
+            widths[key] = width
+            left -= width
+        }
+        widths[flex] = left.rounded(.down)
+        return TranscriberTableColumnLayout(columns: base.columns, widths: widths)
+    }
+
+    private static func narrowLayout(measurements: Measurements, tableWidth: CGFloat, scale: CGFloat,
+                                     panelOpen: Bool) -> TranscriberTableColumnLayout<PeopleSortKey> {
         let gap = columnGap * scale
         let base: [PeopleSortKey] = columns.map(\.key)
         var shown = panelOpen ? base.filter { !panelHiddenColumns.contains($0) } : base

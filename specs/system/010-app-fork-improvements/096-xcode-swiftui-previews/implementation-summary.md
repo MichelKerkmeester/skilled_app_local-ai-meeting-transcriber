@@ -43,6 +43,7 @@ _memory:
 | **Level** | 2 |
 | **Status** | Closed for implementation on 2026-12-18 in the p096 lane, not pushed and not installed. Manual checks in the running app deferred to the operator |
 | **Commits** | Move `5452fd1f`, feature `5a0aedd5`, plus the records commit that carries this file |
+| **Xcode hold** | On hold for all Xcode work until the very end, after Calendar. The operator said on 28 December 2026: "delay all xcode stuff til lvery end so it uses less ramn / cpu". Where the preview work stopped: the seven page previews and preview build leg closed on 2026-12-18 in the p096 lane, the operator canvas check stays deferred to the operator (AC-009, T029), and the related tpl previews stand built on branch `layout-tpl` waiting for 035, then the two lines of QUEUE-xcode-last (set and tpl samples) (`live/xcode-last.md` item 3). Nobody opens Xcode, runs xcodebuild or writes #Preview or sample files before its turn |
 <!-- /ANCHOR:metadata -->
 
 ---

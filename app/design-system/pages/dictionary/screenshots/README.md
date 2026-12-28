@@ -69,6 +69,12 @@ Every picture of the [Dictionary](../README.md) page, drawn from invented data.
 
 `r1440-dictionary-1.png`
 
+## R1440 dictionary 2 150
+
+![r1440 dictionary 2 150](r1440-dictionary-2-150.png)
+
+`r1440-dictionary-2-150.png`
+
 ## R1440 dictionary 2
 
 ![r1440 dictionary 2](r1440-dictionary-2.png)
@@ -80,6 +86,48 @@ Every picture of the [Dictionary](../README.md) page, drawn from invented data.
 ![r1440 dictionary 3](r1440-dictionary-3.png)
 
 `r1440-dictionary-3.png`
+
+## R1440 dictionary all marked
+
+![r1440 dictionary all marked](r1440-dictionary-all-marked.png)
+
+`r1440-dictionary-all-marked.png`
+
+## R1440 dictionary hovered
+
+![r1440 dictionary hovered](r1440-dictionary-hovered.png)
+
+`r1440-dictionary-hovered.png`
+
+## R1440 dictionary marked
+
+![r1440 dictionary marked](r1440-dictionary-marked.png)
+
+`r1440-dictionary-marked.png`
+
+## R1440 dictionary overflow hovered
+
+![r1440 dictionary overflow hovered](r1440-dictionary-overflow-hovered.png)
+
+`r1440-dictionary-overflow-hovered.png`
+
+## R1440 dictionary overflow
+
+![r1440 dictionary overflow](r1440-dictionary-overflow.png)
+
+`r1440-dictionary-overflow.png`
+
+## R1920 dictionary overflow
+
+![r1920 dictionary overflow](r1920-dictionary-overflow.png)
+
+`r1920-dictionary-overflow.png`
+
+## R520 dictionary 2
+
+![r520 dictionary 2](r520-dictionary-2.png)
+
+`r520-dictionary-2.png`
 
 ## Readme dictionary
 

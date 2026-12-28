@@ -43,16 +43,17 @@ struct FeatureTourTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         let store = NewFeatureDiscovery(defaults: defaults)
         #expect(NewFeature.allCases.allSatisfy(store.isNew))
-        store.markUsed(.chat)
-        store.markUsed(.chat)
-        #expect(!store.isNew(.chat))
+        store.markUsed(.insights)
+        store.markUsed(.insights)
+        #expect(!store.isNew(.insights))
         #expect(store.isNew(.granolaImport))
         let reopened = NewFeatureDiscovery(defaults: try #require(UserDefaults(suiteName: suite)))
-        #expect(!reopened.isNew(.chat))
+        #expect(!reopened.isNew(.insights))
         #expect(reopened.isNew(.granolaImport))
-        #expect(defaults.stringArray(forKey: "featureDiscovery.0.8.6.seen") == ["chat"])
-        #expect(NewFeatureDiscovery(defaults: defaults, release: "next").isNew(.chat))
-        #expect(NewFeature.sidebar(.meetingChat) == .chat)
+        #expect(defaults.stringArray(forKey: "featureDiscovery.0.8.6.seen") == ["insights"])
+        #expect(NewFeatureDiscovery(defaults: defaults, release: "next").isNew(.insights))
+        #expect(NewFeature.sidebar(.insights) == .insights)
+        #expect(NewFeature.sidebar(.meetingChat) == nil)
         #expect(NewFeature.sidebar(.dictations) == nil)
         #expect(NewFeature.sidebar(.settings) == nil)
         #expect(NewFeature.setting("buffered_live_dictation") == .liveDictation)
@@ -407,7 +408,7 @@ struct FeatureTourTests {
         let column = CGRect(x: 0, y: 0, width: DashboardWindowLayout.inlineWidth(for: onRail ? .rail : .inline),
                             height: size.height)
         let window = OffscreenFocusWindow(NSHostingView(rootView:
-            DashboardRootView(appState: library.controller.appState, controller: library.controller)
+            DashboardRootView(appState: library.controller.appState, controller: library.controller, sidebarPresentation: makeSidebarPresentation())
                 .onPreferenceChange(FeatureTourTargetPreferenceKey.self) { log.frame = $0[.insightsEntry] }), size: size)
         defer { window.orderOut(nil) }
         var isInColumn: Bool {
@@ -433,7 +434,7 @@ struct FeatureTourTests {
         let state = library.controller.appState
         let wideSize = NSSize(width: rem(1225), height: rem(800))
         let window = OffscreenFocusWindow(NSHostingView(rootView:
-            DashboardRootView(appState: state, controller: library.controller)
+            DashboardRootView(appState: state, controller: library.controller, sidebarPresentation: makeSidebarPresentation())
                 .onPreferenceChange(FeatureTourTargetPreferenceKey.self) { frames in
                     log.frames = frames
                     log.changed += 1

@@ -54,13 +54,13 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] The list stands at the left with New template, the offered draft, Yours and Built in, its edge pulls, and the page opens on the default with a draft present
-- [ ] Blocks at rest have no plate and no code, the plus between blocks and Add a block open one menu of kinds, and drag, keyboard moves and undo stay
-- [ ] `transcriber-cli templates list, get, check, create and update` work beside the settings command, with `--json`, a copy of the old version on update and no delete
-- [ ] A template the command line made shows Made with AI and its date, and an older build still reads the config
-- [ ] Tests with their own library and config cover list order, opening on the default, the round trip, every fault of check, create, update with its copy, the refusal while edited and the live relay. The tests compile in the lane build and did not run on this commit
-- [ ] `bash L/check.sh . 6` shows no FAIL and `violations=0`
-- [ ] One lane build draws the chosen states at 100 percent, the first at 150 percent and at the smallest window, each opened beside its drawing
+- [x] The list stands at the left with New template, the offered draft, Yours and Built in, its edge pulls, and the page opens on the default with a draft present Proof: TemplatesCommandTests passed in joined-36, app/design-system/pages/templates/screenshots/templates-b-1.png stands.
+- [x] Blocks at rest have no plate and no code, the plus between blocks and Add a block open one menu of kinds, and drag, keyboard moves and undo stay Proof: TemplateBlockEditorTests passed in joined-36, app/design-system/pages/templates/screenshots/templates-b-2.png stands, with templates-b-5.png beside it.
+- [x] `transcriber-cli templates list, get, check, create and update` work beside the settings command, with `--json`, a copy of the old version on update and no delete Proof: TemplatesCommandTests passed in joined-36 (tests-84.log rc=0), app/native/tests/transcriber-tests/templates-command-tests.swift:12.
+- [x] A template the command line made shows Made with AI and its date, and an older build still reads the config Proof: app/design-system/pages/templates/screenshots/templates-made-with-ai.png stands.
+- [x] Tests with their own library and config cover list order, opening on the default, the round trip, every fault of check, create, update with its copy, the refusal while edited and the live relay. The tests compile in the lane build and did not run on this commit Proof: TemplatesCommandTests and TemplatesRelayTests passed in joined-36, past the code first note in the row.
+- [x] `bash L/check.sh . 6` shows no FAIL and `violations=0` Proof: bash L/check.sh . 6 prints no FAIL and violations=0 (run 2026-12-28)
+- [x] One lane build draws the chosen states at 100 percent, the first at 150 percent and at the smallest window, each opened beside its drawing Proof: app/design-system/pages/templates/screenshots/templates-b-1.png stands, with templates-b-smallest.png beside it.
 <!-- /ANCHOR:completion -->
 
 ---

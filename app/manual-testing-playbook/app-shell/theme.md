@@ -43,7 +43,7 @@ Preconditions:
 - Step 2: the sidebar shows no light, system or dark switcher, and the sidebar text starts at its left margin with no letters cut off.
 - Step 3: the window stays dark, with warm off-black backgrounds and white text, the switches that are on have a green track with a white knob, and the switches that are off stay gray.
 - Step 4: the chosen quality segment takes the selection plate, and the choice survives closing and reopening Settings, so the overlay artwork later draws at that tier.
-- Step 5: the selected segment, the sort menu, the folder chips and primary buttons are white or light gray, with no blue or green; a recording meeting shows a coral badge.
+- Step 5: the selected segment, the sort menu, the folder chips and primary buttons rest on dark faces with the strong edge, with no blue or green; a recording meeting shows a coral badge.
 - Step 6: the title reads at the primary level, the secondary label dimmer, and the timestamp dimmer again, as three distinct steps, all in Inter.
 - Step 7: the search panel has the same warm off-black as the page, not a cool gray or blue-black.
 

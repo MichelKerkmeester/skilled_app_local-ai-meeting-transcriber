@@ -469,6 +469,10 @@ struct PersonPanelView: View {
     var detailsDraft: PersonDetailsDraft? = nil
     var detailsFocusField: PersonDetailsField? = nil
     var detailsFocusToken = 0
+    /// The Details row that takes the keyboard back after it was closed.
+    var detailsReturnField: PersonDetailsField? = nil
+    var onSubmitDetailsRow: () -> Void = {}
+    var onDetailsRowFocus: (Bool) -> Void = { _ in }
     var detailsPendingRemovalID: UUID? = nil
     var detailsPictureHoveredCustomIndex: Int? = nil
     var detailsPictureRemovedCustom: PersonDetailsDraft.Custom? = nil
@@ -578,7 +582,10 @@ struct PersonPanelView: View {
         .onChange(of: detailsEditing) { _, isEditing in
             // The keyboard returns to Edit, where the next press starts again. The button stands
             // only after this update, so the focus follows it.
-            if !isEditing, tab == .details { DispatchQueue.main.async { detailsEditFocused = true } }
+            // A row closed with Escape or Cancel keeps the keyboard instead.
+            if !isEditing, tab == .details, detailsReturnField == nil {
+                DispatchQueue.main.async { detailsEditFocused = true }
+            }
         }
     }
 
@@ -622,6 +629,9 @@ struct PersonPanelView: View {
             pictureHoveredCustomIndex: detailsPictureHoveredCustomIndex,
             pendingFocusField: detailsFocusField,
             pendingFocusToken: detailsFocusToken,
+            returnFocusField: detailsReturnField,
+            onSubmitRow: onSubmitDetailsRow,
+            onRowFocus: onDetailsRowFocus,
             onBeginEdit: onBeginDetailsEdit,
             onAddField: onAddDetailsField,
             onDraftChange: onDetailsDraftChange,

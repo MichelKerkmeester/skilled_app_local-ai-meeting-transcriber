@@ -271,25 +271,38 @@ struct TemplatesCommandTests {
         defer { fixture.remove() }
         let configURL = fixture.configURL
         var environment = fixture.environment(running: true)
+        var allocatedID: String?
         environment.sendRelay = { action, template, setDefault, _ in
             var object = (try? JSONSerialization.jsonObject(with: Data(contentsOf: configURL))) as? [String: Any] ?? [:]
             var templates = (try? TemplatesCLI.customTemplates(in: object)) ?? []
+            let stored: CustomMeetingTemplate
             if action == "update", let index = templates.firstIndex(where: { $0.id == template.id }) {
-                templates[index] = template
+                stored = template
+                templates[index] = stored
             } else {
-                templates.append(template)
+                let newID = UUID().uuidString
+                stored = CustomMeetingTemplate(
+                    id: newID, name: template.name, prompt: template.prompt, icon: template.icon,
+                    skeleton: template.skeleton, summary: template.summary, origin: template.origin,
+                    commandLineCreatedAt: template.commandLineCreatedAt)
+                templates.append(stored)
+                allocatedID = newID
             }
             object[TemplatesCLI.customKey] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(templates))
-            if setDefault { object[TemplatesCLI.defaultKey] = template.id }
+            if setDefault { object[TemplatesCLI.defaultKey] = stored.id }
             try JSONSerialization.data(withJSONObject: object).write(to: configURL, options: .atomic)
-            return TemplateApplyReply(id: "test", ok: true, templateID: template.id)
+            return TemplateApplyReply(id: "test", ok: true, templateID: stored.id)
         }
         let written = try TemplatesCLI.create(
             context: fixture.context, data: try inputData(weeklyInput),
-            yes: true, setDefault: false, inputFlag: "--stdin", environment: environment)
+            yes: true, setDefault: true, inputFlag: "--stdin", environment: environment)
+        let newID = try #require(allocatedID)
+        #expect(newID != "")
         #expect(written.0.written)
         #expect(written.0.appliedThrough == "relay")
-        #expect(try fixture.storedTemplates().contains { $0.name == "Weekly client update" })
+        #expect(written.0.templateID == newID)
+        #expect(try fixture.object()[TemplatesCLI.defaultKey] as? String == newID)
+        #expect(try fixture.storedTemplates().contains { $0.id == newID && $0.name == "Weekly client update" })
 
         var refusing = fixture.environment(running: true)
         refusing.sendRelay = { _, _, _, _ in
@@ -345,6 +358,8 @@ struct TemplatesCommandTests {
             == "Write a short overview of the meeting.")
         #expect(TemplateBlocksLogic.displayText(body: "{{mood}}\n", heading: "Custom")
             == "{{mood}}")
+        #expect(TemplateBlocksLogic.displayText(body: "{{mood}}\n", heading: "Summary")
+            == "{{mood}}")
         #expect(TemplateBlocksLogic.sampleLines(forHeading: "Next steps")?.first?.hasPrefix("- [ ]") == true)
         #expect(TemplateBlocksLogic.sampleLines(forHeading: "Risks") == nil)
         let formed = TemplateBlocksLogic.bodyWithForm(
@@ -356,6 +371,80 @@ struct TemplatesCommandTests {
         #expect(TemplateBlocksLogic.topChips(in: "# {{title}}\n\nDate: {{date}}\nAttendees: {{attendees}}\n")
             == [.title, .date, .attendees])
         #expect(TemplateBlocksLogic.topLiteralLines(in: "# {{title}}\n\nDate: {{date}}\nAttendees: {{attendees}}\n").isEmpty)
+    }
+
+    @Test("A chosen length replaces another closing sentence and ignores loose words")
+    func commandLineLengthReplacesClosingSentence() throws {
+        func prompt(instruction: String, length: String) throws -> String {
+            let data = try JSONSerialization.data(withJSONObject: [
+                "name": "Fixture",
+                "instructions": "Write it.",
+                "sections": [[
+                    "kind": "summary", "heading": "Risks",
+                    "instruction": instruction, "form": "text", "length": length,
+                ]],
+            ])
+            let (input, faults) = TemplatesCLI.parse(data)
+            #expect(faults.isEmpty)
+            return TemplatesCLI.prompt(for: try #require(input))
+        }
+        let shortToLong = try prompt(instruction: "Keep it short.", length: "long")
+        #expect(shortToLong.contains("Write the detail the meeting holds."))
+        #expect(!shortToLong.contains("Keep it short."))
+        let looseWords = try prompt(
+            instruction: "Keep the note to one line. List the risks.", length: "long")
+        #expect(looseWords.contains("Keep the note to one line. List the risks. Write the detail the meeting holds."))
+        let plain = try prompt(instruction: "List the risks.", length: "short")
+        #expect(plain.contains("List the risks. Keep it short."))
+    }
+
+    @Test("A name two custom templates share is refused with both ids")
+    func ambiguousNameRefused() throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        let first = CustomMeetingTemplate(id: "same-one", name: "Same", prompt: "First words.", icon: "doc.text.fill")
+        let second = CustomMeetingTemplate(id: "same-two", name: "Same", prompt: "Second words.", icon: "doc.text.fill")
+        let templatesData = try JSONEncoder().encode([first, second])
+        let object: [String: Any] = [
+            "custom_meeting_templates": try JSONSerialization.jsonObject(with: templatesData),
+            "default_meeting_template_id": "same-one",
+        ]
+        try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
+            .write(to: fixture.configURL, options: .atomic)
+
+        do {
+            _ = try TemplatesCLI.get(context: fixture.context, nameOrID: "Same")
+            Issue.record("An ambiguous template name must be refused.")
+        } catch let error as CLIError {
+            #expect(error.errorBody.message.contains("same-one"))
+            #expect(error.errorBody.message.contains("same-two"))
+            #expect(error.errorBody.fix?.contains("Pass the template id") == true)
+        }
+        do {
+            _ = try TemplatesCLI.update(
+                context: fixture.context, nameOrID: "Same", data: try inputData(weeklyInput),
+                yes: false, setDefault: false, inputFlag: "--stdin", environment: fixture.environment())
+            Issue.record("An update by an ambiguous name must be refused.")
+        } catch let error as CLIError {
+            #expect(error.errorBody.message.contains("same-one"))
+            #expect(error.errorBody.message.contains("same-two"))
+        }
+        let byID = try TemplatesCLI.get(context: fixture.context, nameOrID: "same-two")
+        #expect(byID.0.id == "same-two")
+        #expect(byID.0.prompt == "Second words.")
+    }
+
+    @Test("The confirmation command quotes a template file path with spaces")
+    func confirmationQuotesFilePath() throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        let result = try TemplatesCLI.create(
+            context: fixture.context, data: try inputData(weeklyInput),
+            yes: false, setDefault: false, inputFlag: "--file /tmp/weekly file.json",
+            environment: fixture.environment())
+        let command = try #require(result.0.confirmationCommand)
+        #expect(command.contains("'/tmp/weekly file.json'"))
+        #expect(!result.0.written)
     }
 }
 
@@ -395,6 +484,7 @@ struct TemplatesRelayTests {
             controller: controller)
         #expect(created.ok)
         let storedID = try #require(created.templateID)
+        #expect(storedID != template.id)
         #expect(controller.config.customMeetingTemplates.contains { $0.id == storedID && $0.origin == .commandLine })
 
         var edited = template

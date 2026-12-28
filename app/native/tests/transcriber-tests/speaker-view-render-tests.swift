@@ -113,7 +113,7 @@ struct SpeakerViewRenderTests {
         let controller = try makeController()
         _ = try seedPersonWithVoice(in: controller.speakerIdentityStore)
         controller.appState.selectedTab = .people
-        let probe = RenderedViewProbe(DashboardRootView(appState: controller.appState, controller: controller),
+        let probe = RenderedViewProbe(DashboardRootView(appState: controller.appState, controller: controller, sidebarPresentation: makeSidebarPresentation()),
                                       width: 1225, height: 800)
         await probe.settle(25)
         defer { probe.close() }

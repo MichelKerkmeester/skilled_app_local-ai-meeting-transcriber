@@ -2167,7 +2167,9 @@ public final class TranscriberController: NSObject {
             origin: appState.meetingOriginFilter,
             version: readVersion
         )) ?? []
-        appState.folderBrowserMeetings = (try? libraryReadCache.folderMeetingRows(origin: appState.meetingOriginFilter, version: readVersion)) ?? []
+        let folderRowsRead = try? libraryReadCache.folderMeetingRows(
+            origin: appState.meetingOriginFilter, version: readVersion)
+        appState.folderBrowserMeetings = folderRowsRead ?? []
         appState.browserPeople = (try? libraryReadCache.browserParticipants(version: readVersion)) ?? [:]
         appState.meetingPeopleByMeeting = appState.browserPeople.mapValues { $0.map(\.displayName) }
         appState.eventCaptureModes = meetingCaptureModeChoices.modes
@@ -2184,13 +2186,24 @@ public final class TranscriberController: NSObject {
         } else {
             appState.selectedMeetingRecord = nil
         }
-        let allFolders = (try? libraryReadCache.listFolders(version: readVersion)) ?? []
+        let folderRead = try? libraryReadCache.listFolders(version: readVersion)
+        let allFolders = folderRead ?? []
         if config.folderOrder.isEmpty && !allFolders.isEmpty {
             updateConfig { $0.folderOrder = allFolders.map(\.id) }
         }
         let order = config.folderOrder
         // Sort folders into a depth-first tree order so children appear beneath parents.
         appState.folders = Self.treeOrderedFolders(allFolders, order: order)
+        // A read that landed says which folders and meetings still stand, so the
+        // page drops a scope or a choice that a delete took with it. Nothing
+        // is touched while everything still stands, so an unchanged sync
+        // leaves the page and the sidebar exactly as they were.
+        if folderRead != nil {
+            var page = appState.foldersPage
+            page.reconcile(folderIDs: Set(allFolders.map(\.id)),
+                           meetingIDs: folderRowsRead.map { Set($0.map(\.id)) })
+            if page != appState.foldersPage { appState.foldersPage = page }
+        }
         refreshHistoryStats()
         publishSettingsState()
         appState.isMeetingRecording = isMeetingRecording()
@@ -7622,6 +7635,7 @@ public final class TranscriberController: NSObject {
         appState.meetingsNavigationState = .folders
         appState.foldersPage.scope = folderID.map(FoldersScope.folder) ?? .all
         appState.foldersPage.panelOpen = false
+        appState.foldersPage.clearChoice()
         syncAppState()
     }
 
@@ -7645,8 +7659,7 @@ public final class TranscriberController: NSObject {
         appState.selectedFolderID = location.folderID
         appState.foldersPage.scope = FoldersScope.of(location)
         appState.foldersPage.panelOpen = false
-        appState.foldersPage.chosen = nil
-        appState.foldersPage.chosenWeekEvent = nil
+        appState.foldersPage.clearChoice()
         syncAppState()
     }
 
@@ -7661,8 +7674,7 @@ public final class TranscriberController: NSObject {
         if !isSteppingPageHistory { appState.selectedFolderID = folderID }
         appState.foldersPage.scope = folderID.map(FoldersScope.folder) ?? .all
         appState.foldersPage.panelOpen = false
-        appState.foldersPage.chosen = nil
-        appState.foldersPage.chosenWeekEvent = nil
+        appState.foldersPage.clearChoice()
         appState.folderBrowserHistory.go(to: folderID.map { .folder($0) } ?? .all)
         syncAppState()
     }
@@ -7677,6 +7689,7 @@ public final class TranscriberController: NSObject {
         appState.selectedMeetingRecord = nil
         if !isSteppingPageHistory { appState.selectedFolderID = folderID }
         appState.foldersPage.scope = .all
+        appState.foldersPage.clearChoice()
         if let folderID { appState.foldersPage.reveal(folderID, folders: appState.folders) }
         syncAppState()
     }
@@ -9821,25 +9834,17 @@ public final class TranscriberController: NSObject {
 
     func deleteFolder(id: Int64) {
         try? dictationStore.deleteFolder(id: id)
-        if appState.selectedFolderID == id {
-            appState.selectedFolderID = nil
-        }
-        // A folder that just left the tree cannot stay the browser's place or in its history.
-        let remaining = Set(((try? dictationStore.listFolders()) ?? []).map(\.id))
-        func survives(_ location: MeetingsFolderLocation) -> Bool {
-            if case .folder(let folderID) = location { return remaining.contains(folderID) }
-            return true
-        }
-        let history = appState.folderBrowserHistory
-        appState.folderBrowserHistory = FolderBrowserHistory(
-            location: survives(history.location) ? history.location : .library,
-            back: history.back.filter(survives),
-            forward: history.forward.filter(survives)
-        )
+        // A folder that just left the tree cannot stay the selection, the
+        // browser place, its history or the page scope.
+        reconcileExternalFolderReferences()
         syncAppState()
     }
 
     func hideCalendarEvent(_ event: UnifiedCalendarEvent) {
+        if appState.foldersPage.chosenWeekEvent == event.id {
+            appState.foldersPage.clearChoice()
+            appState.foldersPage.panelOpen = false
+        }
         appState.hiddenCalendarEventIDs.insert(event.id)
         calendarKeys.hide(event)
         updateConfig {
@@ -10136,6 +10141,10 @@ public final class TranscriberController: NSObject {
             if case .document(let selectedID) = appState.meetingsNavigationState, selectedID == id {
                 appState.meetingsNavigationState = .browser
             }
+        }
+        if appState.foldersPage.chosen == .meeting(id) {
+            appState.foldersPage.clearChoice()
+            appState.foldersPage.panelOpen = false
         }
         clearCachedMeetingManualNotes(id: id)
         clearCachedMeetingTitle(id: id)
@@ -11451,19 +11460,23 @@ public final class TranscriberController: NSObject {
                         )
                     }
                 }
-                meetingSession.onProvisionalSpeaker = { [weak self, weak meetingSession] segments, name in
+                meetingSession.onProvisionalSpeaker = { [weak self, weak meetingSession] segments, chunkID, changes in
                     Task { @MainActor [weak self, weak meetingSession] in
                         guard let self, self.isCurrentLiveMeetingTranscriptSession(
                             ownerID: meetingID,
                             generation: transcriptGeneration
                         ) else { return }
-                        LiveProvisionalSpeakerNames.shared.record(
+                        let names = LiveProvisionalSpeakerNames.shared
+                        names.register(
+                            chunkID: chunkID,
                             segments: segments,
                             meetingStart: meetingSession?.startTime ?? Date(),
                             pauses: meetingSession?.pauses ?? [],
-                            customWords: self.config.customWords,
-                            name: name
+                            customWords: self.config.customWords
                         )
+                        for change in changes {
+                            names.apply(chunkID: change.segmentID, name: change.name)
+                        }
                     }
                 }
                 meetingSession.onPauseRecorded = { [weak self] session in

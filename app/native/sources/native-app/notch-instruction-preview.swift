@@ -28,8 +28,8 @@ struct NotchInstructionPreview: View {
     }
 
     private var instruction: String {
-        mode == "Quill" ? "Make this shorter and more conversational."
-            : "Find a time for the design review tomorrow."
+        mode == "Quill" ? FloatingCopy.Notch.Preview.sampleQuillInstruction
+            : FloatingCopy.Notch.Preview.sampleComputerUseInstruction
     }
     private var modeIcon: String { mode == "Quill" ? "pencil.tip" : "cursorarrow" }
 
@@ -37,23 +37,23 @@ struct NotchInstructionPreview: View {
         VStack(spacing: TranscriberTheme.fixed.spacing20) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing4) {
-                    Text("Expanded instruction panel").font(TranscriberTheme.fixed.headline())
+                    Text(FloatingCopy.Notch.Preview.title).font(TranscriberTheme.fixed.headline())
                     Text(NotchInstructionLogic.sampleCaption)
                         .font(TranscriberTheme.fixed.caption()).foregroundStyle(TranscriberTheme.textSecondary)
                 }
                 Spacer()
-                Button("Done") { dismiss() }
+                Button(FloatingCopy.Shared.done) { dismiss() }
                     .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.fixed.cornerSmall)))
                     .keyboardShortcut(.cancelAction)
             }
             HStack(alignment: .center) {
                 // Tinted and compact: a preview option in a toolbar row beside the state trigger.
                 HStack(spacing: TranscriberTheme.fixed.spacing8) {
-                    Text("Mode").accessibilityHidden(true)
+                    Text(FloatingCopy.Notch.Preview.mode).accessibilityHidden(true)
                     TranscriberSegmentedControl(
                         options: ["Quill", "Computer use"],
                         selection: $mode,
-                        accessibilityLabel: "Mode",
+                        accessibilityLabel: FloatingCopy.Notch.Preview.mode,
                         selectedKind: .tinted,
                         size: .compact,
                         title: { $0 }
@@ -100,14 +100,14 @@ struct NotchInstructionPreview: View {
                         Button { expanded.toggle() } label: {
                             TranscriberStoredIcon(symbol: modeIcon, size: TranscriberTheme.fixed.glyphLarge)
                                 .frame(width: NotchPreviewMetrics.leftWing, height: NotchPreviewMetrics.barHeight)
-                        }.help(expanded ? "Collapse instruction" : "Expand instruction")
-                            .accessibilityLabel(expanded ? "Collapse instruction" : "Expand instruction")
+                        }.help(expanded ? FloatingCopy.Shared.collapseInstruction : FloatingCopy.Shared.expandInstruction)
+                            .accessibilityLabel(expanded ? FloatingCopy.Shared.collapseInstruction : FloatingCopy.Shared.expandInstruction)
                         TranscriberTheme.hardwareBlack.frame(width: NotchPreviewMetrics.cameraWidth, height: NotchPreviewMetrics.barHeight).accessibilityHidden(true)
                         HStack(spacing: TranscriberTheme.fixed.spacing14) {
                             stateIcon
                             Button { expanded.toggle() } label: {
                                 TranscriberIcon(expanded ? .caretUp : .caretDown, size: TranscriberTheme.fixed.glyphSmall)
-                            }.accessibilityLabel(expanded ? "Collapse instruction" : "Expand instruction")
+                            }.accessibilityLabel(expanded ? FloatingCopy.Shared.collapseInstruction : FloatingCopy.Shared.expandInstruction)
                         }.frame(width: NotchPreviewMetrics.rightWing, height: NotchPreviewMetrics.barHeight)
                     }
                     .background(TranscriberTheme.hardwareBlack)
@@ -125,7 +125,7 @@ struct NotchInstructionPreview: View {
             }
             .frame(height: stageHeight)
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerLarge))
-            Text(response ?? "The panel stays centered beneath the visible bar. Collapsing it keeps the instruction.")
+            Text(response ?? FloatingCopy.Notch.Preview.caption)
                 .font(TranscriberTheme.fixed.caption()).foregroundStyle(TranscriberTheme.textSecondary)
         }
         .padding(TranscriberTheme.fixed.spacing24).frame(width: NotchPreviewMetrics.pageWidth)
@@ -156,9 +156,9 @@ struct NotchInstructionPreview: View {
                     Capsule().fill(accent)
                         .frame(width: NotchPreviewMetrics.waveBarWidth, height: NotchPreviewMetrics.waveHeights[index])
                 }
-            }.accessibilityLabel("Listening")
+            }.accessibilityLabel(FloatingCopy.Notch.Preview.listening)
         } else if phase == "Working" {
-            ProgressView().controlSize(.small).tint(accent).accessibilityLabel("Processing")
+            ProgressView().controlSize(.small).tint(accent).accessibilityLabel(FloatingCopy.Notch.Preview.processing)
         } else {
             TranscriberIcon(phase == "Complete" ? .record : .chatCircleDots, size: TranscriberTheme.fixed.glyphSmall, weight: phase == "Complete" ? .state : .line, badge: phase == "Complete" ? .none : .warning, label: phase)
                 .foregroundStyle(accent)
@@ -183,10 +183,10 @@ struct NotchInstructionPreview: View {
 
     private var panelStatus: String {
         switch phase {
-        case "Needs approval": return mode == "Quill" ? "Replace selected text?" : "Create this event?"
+        case "Needs approval": return mode == "Quill" ? FloatingCopy.Notch.Preview.replaceSelectedText : FloatingCopy.Notch.Preview.createEvent
         case "Complete": return ""
-        case "Listening": return "Listening…"
-        default: return "Working…"
+        case "Listening": return FloatingCopy.Shared.listeningStatus
+        default: return FloatingCopy.Shared.workingStatus
         }
     }
 
@@ -211,8 +211,8 @@ struct NotchInstructionPreview: View {
         NotchLiveInstructionView(instruction: instruction, status: panelStatus,
             appName: mode == "Quill" ? "Quill" : "Calendar", appIcon: nil, accent: accent,
             requiresReview: panelRequiresReview, outcome: panelOutcome, toolResults: panelResults,
-            onReview: { response = "Preview review opened" },
-            onCollapse: { expanded = false }, onCancel: { response = "Preview cancelled" })
+            onReview: { response = FloatingCopy.Notch.Preview.reviewOpened },
+            onCollapse: { expanded = false }, onCancel: { response = FloatingCopy.Notch.Preview.cancelled })
             .frame(width: panelWidth, height: panelHeight)
     }
 }

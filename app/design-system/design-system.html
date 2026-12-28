@@ -539,20 +539,19 @@
   </div>
 
   <h3 id="color-roles">Accessible foreground roles</h3>
-  <p class="section-desc">Fills keep the accent and semantic hues. Text and glyphs use a role chosen for the surface they sit on, so accent labels reach 6:1 on neutral surfaces, filled-button labels at least 4.5:1, and state glyphs 3:1.</p>
+  <p class="section-desc">Fills keep the accent and semantic hues. Text and glyphs use a role chosen for the surface they sit on, so accent labels reach 6:1 on neutral surfaces, button labels at least 4.5:1, and state glyphs 3:1.</p>
   <table>
     <tr><th>Role</th><th>Rule</th></tr>
-    <tr><td><code>accent</code></td><td>Mist <code>#E6E6E6</code> for fills and selection tints</td></tr>
+    <tr><td><code>accent</code></td><td>Mist <code>#E6E6E6</code> for selection marks and selection tints</td></tr>
     <tr><td><code>toggleAccent</code></td><td>Success Green <code>#59D499</code> for the track of a switch that is on, with a white knob; an off switch stays gray. Every switch draws through <code>TranscriberSwitchStyle</code></td></tr>
-    <tr><td><code>onAccent</code></td><td>Iron <code>#454647</code>, the label on every accent fill</td></tr>
+    <tr><td><code>onAccent</code></td><td>Iron <code>#454647</code>, the label on every accent mark</td></tr>
     <tr><td><code>accentText</code></td><td>Mist, the same value as the accent, for accent text, links, the focus ring and selection tints</td></tr>
-    <tr><td><code>accentStateShade</code></td><td>Pressed overlay on accent fills at 16%, moving each fill away from its label</td></tr>
     <tr><td><code>success</code></td><td>Dark ink on <code>success</code> fills; never <code>onAccent</code></td></tr>
     <tr><td><code>recordingFill</code></td><td>Coral <code>#FF6363</code> fill with a black label for record and stop buttons; <code>recording</code> stays for dots, waveforms and badges</td></tr>
     <tr><td><code>destructiveText</code></td><td>Coral <code>#FF6363</code> for destructive labels, trash glyphs and errors, including red tints up to 16%</td></tr>
     <tr><td><code>successText</code> / <code>warningText</code></td><td><code>#59D499</code> / <code>#FFC531</code></td></tr>
     <tr><td><code>hardwareBlack</code></td><td>Black <code>#000000</code>, the camera housing surface the recording island continues; never an ink</td></tr>
-    <tr><td><code>accent</code></td><td>Mist <code>#E6E6E6</code> fill labelled in Iron, like every primary action</td></tr>
+    <tr><td><code>surfaceSelected</code></td><td>The resting fill of every primary button, labelled in <code>textPrimary</code></td></tr>
   </table>
   <p class="pattern-note">The roles are fixed, so rendering does no contrast math. Native controls (switches, popups, alerts, bordered-prominent buttons) keep their system rendering and are verified on screen.</p>
 </section>

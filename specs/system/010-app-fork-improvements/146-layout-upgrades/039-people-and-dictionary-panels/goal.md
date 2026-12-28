@@ -54,10 +54,10 @@ _memory:
 ## 3. COMPLETION CRITERIA
 
 - [ ] The eight drawn states stand in the app at the size of the drawing, judged beside the drawings
-- [ ] People Details and Word details also stand at 150 percent and at the smallest window
-- [ ] `bash check.sh . 6` prints no FAIL and violations=0
-- [ ] The speed numbers stand in the report and a guard test stands with them
-- [ ] The design system, the catalog and the playbook describe the pages as built
+- [x] People Details and Word details also stand at 150 percent and at the smallest window Proof: app/design-system/pages/people/screenshots/r1440-people-2-150.png, app/design-system/pages/people/screenshots/r520-people-2.png, app/design-system/pages/dictionary/screenshots/r1440-dictionary-2-150.png and app/design-system/pages/dictionary/screenshots/r520-dictionary-2.png stand, drawn by run insights/proof1 and opened on 2026-12-28.
+- [x] `bash check.sh . 6` prints no FAIL and violations=0 Proof: bash L/check.sh . 6 prints no FAIL and violations=0 (run 2026-12-28)
+- [x] The speed numbers stand in the report and a guard test stands with them Proof: PeoplePanelSpeedTests passed in joined-36, implementation-summary.md:52 stands.
+- [x] The design system, the catalog and the playbook describe the pages as built Proof: convention_check.py, check_catalog_anchors.py and check_playbook_scenarios.py each print violations=0 (run 2026-12-28), app/design-system/pages/people/README.md stands.
 <!-- /ANCHOR:completion -->
 
 ---

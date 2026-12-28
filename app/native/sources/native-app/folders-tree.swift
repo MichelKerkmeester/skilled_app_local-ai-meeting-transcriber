@@ -38,6 +38,24 @@ enum FoldersScope: Equatable {
         case .folder(let id): return .folder(id)
         }
     }
+
+    /// The scope a new folder stands in. A folder made inside the place on
+    /// screen stands there. One made elsewhere moves the page to its parent
+    /// place, or to all folders at the top level, so its row stands in sight.
+    static func newFolderScope(parent: Int64?, current: FoldersScope,
+                               folders: [MeetingFolder]) -> FoldersScope {
+        switch current {
+        case .all:
+            return .all
+        case .unfiled:
+            return parent.map(FoldersScope.folder) ?? .all
+        case .folder(let scopeID):
+            guard let parent else { return .all }
+            if parent == scopeID { return current }
+            let chain = FolderBrowserLogic.ancestorChain(of: parent, in: folders)
+            return chain.contains { $0.id == scopeID } ? current : .folder(parent)
+        }
+    }
 }
 
 /// What a person opened and chose on the one page. A folder key of nil stands for Unfiled.
@@ -59,12 +77,63 @@ struct FoldersPageState: Equatable {
     /// True once the first-use state stands, so a later visit keeps the person's state.
     var seeded = false
 
+    /// Chooses one row. A chosen row ends a coming event choice, so the page
+    /// never shows two selections at once.
+    mutating func choose(_ item: FoldersTree.Item?) {
+        chosen = item
+        chosenWeekEvent = nil
+    }
+
+    /// Chooses a coming event on the week timeline. The event choice ends a
+    /// row choice, so the panel and the actions follow the event alone.
+    mutating func chooseWeekEvent(_ key: String) {
+        chosenWeekEvent = key
+        chosen = nil
+    }
+
+    /// Drops the row choice and the coming event choice together.
+    mutating func clearChoice() {
+        chosen = nil
+        chosenWeekEvent = nil
+    }
+
+    /// Drops what a vanished folder or meeting took with it. A scope on a
+    /// gone folder falls back to all folders and closes the panel. A choice
+    /// of a gone folder or meeting falls with it. Open state survives only
+    /// for folders that still stand, and Unfiled always stands.
+    mutating func reconcile(folderIDs: Set<Int64>, meetingIDs: Set<Int64>?) {
+        open = open.filter { $0.map { folderIDs.contains($0) } ?? true }
+        showsAll = showsAll.filter { $0.map { folderIDs.contains($0) } ?? true }
+        if case .folder(let id) = scope, !folderIDs.contains(id) {
+            scope = .all
+            clearChoice()
+            panelOpen = false
+            return
+        }
+        guard let chosen else { return }
+        let gone: Bool
+        switch chosen {
+        case .unfiled:
+            gone = false
+        case .folder(let id):
+            gone = !folderIDs.contains(id)
+        case .meeting(let id):
+            gone = meetingIDs.map { !$0.contains(id) } ?? false
+        case .older(let key):
+            gone = key.map { !folderIDs.contains($0) } ?? false
+        }
+        if gone {
+            clearChoice()
+            panelOpen = false
+        }
+    }
+
     /// Opens a folder and every folder above it and chooses it.
     mutating func reveal(_ id: Int64, folders: [MeetingFolder]) {
         for folder in FolderBrowserLogic.ancestorChain(of: id, in: folders) {
             open.insert(folder.id)
         }
-        chosen = .folder(id)
+        choose(.folder(id))
         reveals &+= 1
     }
 
@@ -293,7 +362,7 @@ enum FoldersTree {
         next.showsAll.remove(key)
         let folder: Item = key.map(Item.folder) ?? .unfiled
         if let chosen = next.chosen, isInside(chosen, folder: folder, rows: rows) {
-            next.chosen = folder
+            next.choose(folder)
         }
         return next
     }
@@ -315,7 +384,7 @@ enum FoldersTree {
         }
         guard let parent = row.parent else { return nil }
         var next = state
-        next.chosen = parent
+        next.choose(parent)
         return next
     }
 

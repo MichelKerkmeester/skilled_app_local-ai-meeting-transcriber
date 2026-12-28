@@ -63,7 +63,7 @@ _memory:
 | AC-012 | REQ-012 | Given the picture run, When it finishes, Then each listed state has a picture that was looked at | The screenshot reference run writes one picture per state from `app/native/tests/transcriber-tests/settings-state-shots.swift` | Met | - | 8e68d3f413acb781f72fd42e768162a4b3dda897:722ba7241189 |
 | AC-013 | REQ-013 | Given the built change, When the document checkers run, Then every one passes and no document names a control that is gone | `python3 scripts/checks/convention_check.py app`, `check_catalog_anchors.py` and `check_playbook_scenarios.py` print no violation and the changelog shape check passes | Met | - | 8e68d3f413acb781f72fd42e768162a4b3dda897:cc21b3d2ce82 |
 | AC-014 | REQ-014 | Given the built page and its approved drawings, When a reviewer who did not build it judges each pair, Then every difference is repaired or accepted with a reason and the operator has answered | `python3 ../scripts/drawing-check.py check 023` | Unmet | - | - |
-| AC-015 | REQ-015 | Given the finished phase, When the design system and the code skill are read, Then they describe the app as built | `F DesignSystemManifestTests`, `F DesignSystemCatalogTests` and the phase record | Unmet | - | - |
+| AC-015 | REQ-015 | Given the finished phase, When the design system and the code skill are read, Then they describe the app as built | `F DesignSystemManifestTests`, `F DesignSystemCatalogTests` and the phase record Proof: DesignSystemManifestTests and DesignSystemCatalogTests passed in joined-36, sk-code--skilled-transcriber/references/swiftui/settings-and-finite.md names SettingsGroup, app/design-system/pages/settings/README.md stands. | Met | - | d97027118be0c3aa98cc61f79ef509f87c016c90:c714a7b4241d |
 <!-- /ANCHOR:criteria -->
 
 ---
@@ -72,6 +72,5 @@ _memory:
 ## 3. CLOSURE STATEMENT
 
 **Closeable:** No
-
-AC-008, AC-009, AC-014 and AC-015 stay open. They need the operator keyboard and VoiceOver tries, the operator answer on the live comparison, and the main session joining the wanted code skill text from the lane handover note. Every other criterion is Met with evidence in `implementation-summary.md`.
+12 of 15 criteria Met and 0 Superseded. Still Unmet: AC-008 AC-009 AC-014. Each Unmet row names its missing run or its person in its Verification cell. Strict validation ran in the paperwork pass of 2026-12-28.
 <!-- /ANCHOR:closure -->

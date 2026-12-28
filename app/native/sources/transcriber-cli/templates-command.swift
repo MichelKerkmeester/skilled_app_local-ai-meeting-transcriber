@@ -163,11 +163,11 @@ enum TemplateInputRules {
         while lines.last == "" { lines.removeLast() }
         // The closing sentence a length writes is the one the editor reads back, so the
         // command line and the page never tell a length in different words.
-        let suffix = TemplateBlockLength(rawValue: length)?.closingSentence ?? ""
-        if !suffix.isEmpty, let last = lines.indices.last, !lines[last].contains("one line"),
-           !lines[last].contains("Keep it short"), !lines[last].contains("few lines"),
-           !lines[last].contains("detail the meeting holds") {
-            lines[last] += suffix
+        if let chosen = TemplateBlockLength(rawValue: length), let last = lines.indices.last {
+            let recognized = TemplateBlockLength.recognized(in: lines[last]) != nil
+            let applied = chosen.applying(to: lines[last])
+                .trimmingCharacters(in: CharacterSet(charactersIn: " \t\r"))
+            lines[last] = recognized ? applied : applied + (chosen.closingSentence ?? "")
         }
         return lines.map { line in
             var text = line
@@ -269,7 +269,14 @@ enum TemplatesCLI {
         if let template = custom.first(where: { $0.id == needle }) {
             return (template.id, template.name, template)
         }
-        if let template = custom.first(where: { normalized(name: $0.name) == normalized(name: needle) }) {
+        let matches = custom.filter { normalized(name: $0.name) == normalized(name: needle) }
+        if matches.count > 1 {
+            let ids = matches.map(\.id)
+            throw CLIError.invalidInput(
+                "The name \(needle) matches more than one template: \(ids.joined(separator: ", ")).",
+                fix: "Pass the template id: \(ids.joined(separator: " or ")).")
+        }
+        if let template = matches.first {
             return (template.id, template.name, template)
         }
         let builtIns = [MeetingTemplates.auto] + MeetingTemplates.builtIns
@@ -500,18 +507,19 @@ extension TemplatesCLI {
         context: CLIContext, data: Data, yes: Bool, setDefault: Bool,
         inputFlag: String, environment: TemplatesWriteEnvironment
     ) throws -> (TemplateWritePayload, [String]) {
+        let flag = TemplateInputSource.shellFlag(inputFlag)
         let (input, faults) = parse(data)
         guard let input else {
-            throw CLIError.invalidInput(faultSummary(faults), fix: "Run `transcriber-cli templates check \(inputFlag)` to see every fault with its place.")
+            throw CLIError.invalidInput(faultSummary(faults), fix: "Run `transcriber-cli templates check \(flag)` to see every fault with its place.")
         }
         let (object, snapshot, warnings) = try readObject(context)
         let custom = try customTemplates(in: object)
         if let refusal = existingNameFault(input.name, custom: custom) {
-            throw CLIError.invalidInput(refusal, fix: "Pick another name, or run `transcriber-cli templates update \(input.name) \(inputFlag) --yes` to change the one that stands.")
+            throw CLIError.invalidInput(refusal, fix: "Pick another name, or run `transcriber-cli templates update \(input.name) \(flag) --yes` to change the one that stands.")
         }
         let template = makeTemplate(from: input, now: environment.now())
         return try apply(action: "create", template: template, setDefault: setDefault, yes: yes,
-                         inputFlag: inputFlag, targetName: nil, context: context, object: object, snapshot: snapshot,
+                         inputFlag: flag, targetName: nil, context: context, object: object, snapshot: snapshot,
                          custom: custom, environment: environment, warnings: warnings)
     }
 
@@ -519,16 +527,17 @@ extension TemplatesCLI {
         context: CLIContext, nameOrID: String, data: Data, yes: Bool, setDefault: Bool,
         inputFlag: String, environment: TemplatesWriteEnvironment
     ) throws -> (TemplateWritePayload, [String]) {
+        let flag = TemplateInputSource.shellFlag(inputFlag)
         let (input, faults) = parse(data)
         guard let input else {
-            throw CLIError.invalidInput(faultSummary(faults), fix: "Run `transcriber-cli templates check \(inputFlag)` to see every fault with its place.")
+            throw CLIError.invalidInput(faultSummary(faults), fix: "Run `transcriber-cli templates check \(flag)` to see every fault with its place.")
         }
         let (object, snapshot, warnings) = try readObject(context)
         let custom = try customTemplates(in: object)
         let resolved = try resolve(nameOrID, custom: custom)
         guard let old = resolved.custom else {
             throw CLIError.invalidInput("\(resolved.name) is built in and reads only here.",
-                                        fix: "Create a template of your own with `transcriber-cli templates create \(inputFlag) --yes`, or duplicate it in the Templates page.")
+                                        fix: "Create a template of your own with `transcriber-cli templates create \(flag) --yes`, or duplicate it in the Templates page.")
         }
         if normalized(name: input.name) != normalized(name: old.name),
            let refusal = existingNameFault(input.name, custom: custom) {
@@ -540,7 +549,7 @@ extension TemplatesCLI {
             icon: input.icon ?? old.icon, skeleton: nil, summary: old.summary,
             origin: .commandLine, commandLineCreatedAt: template.commandLineCreatedAt)
         return try apply(action: "update", template: template, setDefault: setDefault, yes: yes,
-                         inputFlag: inputFlag, targetName: nameOrID, context: context, object: object, snapshot: snapshot,
+                         inputFlag: flag, targetName: nameOrID, context: context, object: object, snapshot: snapshot,
                          custom: custom, old: old, environment: environment, warnings: warnings)
     }
 
@@ -577,11 +586,17 @@ extension TemplatesCLI {
             }
             let (afterObject, _, _) = try readObject(context)
             let after = try customTemplates(in: afterObject)
-            guard after.contains(where: { $0.id == template.id && $0.prompt == template.prompt }) else {
+            let appliedID = reply.templateID ?? template.id
+            guard after.contains(where: { $0.id == appliedID && $0.prompt == template.prompt }) else {
                 throw CLIError.databaseError("The template was applied but could not be verified by reading the settings file back.", fix: "Run `transcriber-cli templates get \(template.name)` to see its words.")
             }
+            if setDefault {
+                guard afterObject[defaultKey] as? String == appliedID else {
+                    throw CLIError.databaseError("The template was applied but the default could not be verified.", fix: "Run `transcriber-cli templates list` to see the default.")
+                }
+            }
             return (payload(written: true, verified: true, running: true, through: "relay",
-                            backup: reply.backupPath, templateID: reply.templateID ?? template.id), warnings)
+                            backup: reply.backupPath, templateID: appliedID), warnings)
         }
         return try writeClosed(
             action: action, template: template, setDefault: setDefault, context: context,
@@ -794,12 +809,21 @@ enum TemplateInputSource {
             guard let data = try? Data(contentsOf: URL(fileURLWithPath: file)) else {
                 throw CLIError.invalidInput("The input file \(file) could not be read.", fix: "Give a path to a JSON file with name, instructions and sections.")
             }
-            return (data, "--file \(file)")
+            return (data, shellFlag("--file \(file)"))
         }
         if stdin {
             return (FileHandle.standardInput.readDataToEndOfFile(), "--stdin")
         }
         throw CLIError.invalidInput("No input file was given.", fix: "Pass --file <path> or --stdin with name, instructions and sections as JSON.")
+    }
+
+    /// The input flag with a file path quoted for the shell, so a path with spaces stays one
+    /// argument in a printed confirmation command.
+    static func shellFlag(_ flag: String) -> String {
+        guard flag.hasPrefix("--file ") else { return flag }
+        let path = String(flag.dropFirst("--file ".count))
+        if path.count >= 2, path.hasPrefix("'"), path.hasSuffix("'") { return flag }
+        return "--file " + SpeakerCLI.shellQuoted(path)
     }
 }
 
