@@ -31,8 +31,11 @@ The same app types what you say in any text field, and it answers questions abou
 - **Live recording** - your own notes beside the live transcript, and a recording that stops when the call ends
 - **Chat** - ask across all your meetings and open the passage behind each answer
 - **Templates** - decide what a note looks like, or let your AI agent make the template
-- **People and Dictionary** - the app learns voices, names and the words it keeps mishearing
-- **Dictation** - speak instead of typing, in any app
+- **People** - a card for everyone you meet, with details and your own fields
+- **Dictionary** - teach the app the names and words it keeps mishearing
+- **Dictation and voice** - speak instead of typing, rewrite a text or control your Mac
+- **Insights** - see where your meeting time goes
+- **Models** - on your Mac by default, hosted only when you say so
 - **Agent skill and CLI** - recaps, action items and filing from Claude Code, OpenCode or Pi
 
 &nbsp;
@@ -102,9 +105,12 @@ Every meeting has one place: your folders, with this week above them. Click a me
 </p>
 
 - **Your week at a glance** - seven days with each meeting in the colour of its folder. Join the next one from there
-- **Search and filter** - find a meeting by its title, its words or the people in it
-- **Folders inside folders** - open them in place, or choose one in the sidebar to see only that folder
+- **Folders inside folders** - drag meetings and folders where they belong, or choose one in the sidebar to see only that folder
 - **Folder facts** - total time, meetings per week, who is there most often and what is still open
+- **Search and filter** - find a meeting by its title, its words or the people in it
+- **Follow-up meetings** - start one from an earlier meeting and its notes come along into the new summary
+- **Split a long recording** - cut one recording into separate meetings, by time or by silence
+- **One activity list** - meetings, dictations and rewrites of a day together
 
 &nbsp;
 
@@ -120,6 +126,8 @@ See your day, week or month in one place. Choose a meeting to read what was agre
 - **Coloured by folder** - you recognise a project before you read the title
 - **Join from the block** - or open the notes when the meeting is over
 - **Jump anywhere** - press the date to pick a month
+- **Your calendars** - reads the calendars on your Mac, and you choose which ones count
+- **Alerts you can't miss** - a full-screen notice before a meeting, with Join, Snooze and a sound you choose
 
 &nbsp;
 
@@ -131,10 +139,14 @@ The notes come first and the transcript is one tab away. Everything saves while 
   <img src="app/design-system/pages/meeting/screenshots/readme-transcript.png" alt="A playing transcript line by Jordan Vale with its speaker name, the turns around it and the player at the foot" width="900" />
 </p>
 
-- **Notes you can act on** - a summary, decisions and action items you can tick
+- **Notes you can act on** - a summary, decisions and action items with an owner and a due date
+- **Write as in a document** - headings, lists, tables, checkboxes and code, saved while you type
 - **Hear the exact words** - press play on any line of the transcript
-- **Name a voice once** - every line of that person follows, in later meetings too
+- **Name a voice once** - the app recognises that person in later meetings and suggests a name when it isn't sure
 - **A player that stays in sight** - change the speed, skip silence or listen to one speaker
+- **Do it again** - transcribe with another model or write the notes with another template
+- **Related meetings** - see what else you discussed with the same people
+- **Export** - save notes, the transcript or both as Markdown or PDF
 
 &nbsp;
 
@@ -147,8 +159,12 @@ Record a call, or only your microphone when you sit in one room. Your notes stan
 </p>
 
 - **Write while you listen** - mark a moment or add a note without leaving the page
+- **Starts when the call starts** - the app notices a call and offers to record. Meetings from your calendar can start by themselves
 - **Stops when the call ends** - at once with Undo when the end is clear, or after a short countdown
 - **Never guesses** - when the end is unclear, the recording goes on and the app asks
+- **Pause and continue** - also after the meeting ended, in the same transcript
+- **Record the screen too** - pick a window or a display and play it back beside the notes
+- **Clean sound** - removes the echo of your speakers and keeps you and the others apart
 - **Throw it away** - stop and discard, and nothing is transcribed
 
 &nbsp;
@@ -164,7 +180,9 @@ Ask what was decided, what is still open or what someone said last month.
 - **You choose the scope** - all meetings, or only the folders, people and meetings you pick
 - **Answers with sources** - each answer shows its passages. Play one or open it in the meeting
 - **Beside your notes** - keep a meeting open while you ask about it
-- **From answer to note** - send a useful answer to the meeting it belongs to
+- **Add files** - ask about a PDF, an image or a text file together with your meetings
+- **Skills and ready-made questions** - for next steps, a follow-up email or a weekly recap, and you can write your own
+- **From answer to note** - send an answer to its meeting, or save it as Markdown or PDF
 
 &nbsp;
 
@@ -180,20 +198,26 @@ A template decides what your notes look like. It reads like a note itself, so yo
 - **See an example beside it** - filled in the way a real note would be
 - **Let AI make one** - your agent checks and stores a template through the command line. It never overwrites one you have
 - **Start from a ready-made one** - for a one to one, a stand-up, a hiring talk and more
+- **Choose your default** - one template for every new meeting, and another when you need it
+- **Import and export** - share your templates or move them to another Mac
 
 &nbsp;
 
 ### People
 
-Everyone you meet in one table, with how often you meet and how much they talk.
+Everyone you meet in one table, with how often you meet. Open a person to see what you know about them, and add what you want to remember.
 
 <p align="center">
   <img src="app/design-system/pages/people/screenshots/readme-people.png" alt="The People table with an unnamed voice first and Jordan Vale open on the Timeline tab, with a meeting search, month jumps and meetings grouped by week" width="900" />
 </p>
 
 - **Unknown voices first** - play a sample and give the voice a name
-- **A panel per person** - recent meetings, open tasks, details and your own fields
+- **A card per person** - talk time, time together, open tasks, recent meetings and your own note
+- **Details** - job title, company, department, location with local time, birthday, pronouns, languages, email and phone
+- **Your own fields** - add any field to a person, such as a Slack name or a team, and remove it when you no longer need it
 - **A timeline you can search** - jump to last month, last year or any month
+- **Voices under your control** - play or delete each stored voice sample, or let the app forget a voice
+- **Tidy up** - merge two entries of one person, and get name suggestions for voices in older meetings
 
 &nbsp;
 
@@ -205,8 +229,12 @@ Teach the app the names and terms it gets wrong. It uses them in dictation and i
   <img src="app/design-system/pages/dictionary/screenshots/readme-dictionary.png" alt="The Dictionary table with categories, heard forms and correction counts, and Brennix Labs open with a Client projects tag, two heard forms and a sentence from a meeting" width="900" />
 </p>
 
-- **One row per word** - with what the app heard and how often it corrected it
-- **Suggestions from your own edits** - accept, decline or decide tomorrow
+- **One row per word** - with its category, what the app heard and how often it corrected it
+- **Tags** - group words by project or client, and change many words at once
+- **Several heard forms** - one word can catch every way the app mishears it
+- **Your own strictness** - set per word how close a match has to be
+- **Suggestions from your own edits** - accept, decline or decide later
+- **See it in your meetings** - each word shows the sentences where it was used
 - **Import and export** - move your words to another Mac
 
 &nbsp;
@@ -220,8 +248,13 @@ Hold a key, speak and the text appears where you type. It works in every app.
 </p>
 
 - **Your way to talk** - hold, double-tap for hands-free or press once to start and stop
+- **Text while you speak** - with a live model, words appear before you finish
+- **Clean text** - drops "uh" and "um", and AI can tidy the rest with your own instructions
+- **Fits the app** - set capitals and the final period per app
 - **A quiet indicator** - a small capsule, a thin bar or the area around the camera notch
-- **Nothing gets lost** - every dictation stays in the list, ready to copy or paste again
+- **No noise** - pauses your music or mutes the sound while you talk
+- **Voice notes** - record a thought without pasting it anywhere
+- **Nothing gets lost** - every dictation stays in the list, and a failed one can be tried again
 
 &nbsp;
 
@@ -234,6 +267,9 @@ How much of your week goes to meetings, and is it more or less than before?
 </p>
 
 - **One clear line first** - how your meeting time changed, with a chart under it
+- **Who you meet with** - a ranking of the people who take most of your meeting time
+- **Your words** - how much you dictate, in which apps and which words you use most
+- **Achievements** - badges for meetings, hours, words and streaks
 - **Your own set of cards** - choose which charts you see and drag them in your order
 - **Safe to share** - a saved image holds figures only, never a name or a title
 
@@ -247,7 +283,9 @@ Choose which model does which job: meetings, dictation, summaries and live capti
   <img src="app/design-system/pages/models/screenshots/readme-models.png" alt="The Meetings model job with Apple Speech in use, Parakeet on this Mac, and the hosted Voxtral row with Connect apart from the local models" width="900" />
 </p>
 
-- **Local by default** - models such as Parakeet and Whisper run on your Mac
+- **Local by default** - models such as Parakeet, Whisper and Voxtral Mini run on your Mac
+- **Many languages** - choose a model for your language, or let it detect the language
+- **Notes from the model you like** - Gemma on your Mac, Ollama, LM Studio, ChatGPT, OpenAI, Claude or your own server
 - **Hosted only when you say so** - the app asks before any audio leaves your Mac
 - **Compare first** - run two models on the same minute and see which words differ
 
@@ -267,15 +305,25 @@ Run a shell or an AI agent next to your meetings, inside the app.
 
 &nbsp;
 
-### And more
+### Work by voice in any app
+
+- **Rewrite with Quill** - select text, say what should change and Quill does it. Or ask a question and read the answer below the notch
+- **Control your Mac** - say a task and the app clicks, types and scrolls for you, one step at a time. This is experimental
+- **Next words while you type** - Cotypist suggests how your sentence goes on, with a model on your Mac
+
+&nbsp;
+
+### And the rest
 
 - **Search everything** - Command F finds meetings, dictations, chats, people and commands
-- **Rewrite with your voice** - select text, say what should change and Quill does it
-- **Next words while you type** - Cotypist suggests how your sentence goes on
-- **Meeting alerts** - a full-screen notice before a meeting starts, with Join and Snooze
+- **Everything from the keyboard** - Command K shows every action on the page
+- **Privacy mode** - one switch keeps new activity temporary. Only meetings and their recordings are saved
 - **Bring your old meetings** - import audio files or your Granola notes
-- **Screen clips** - record the screen with a meeting and keep it beside the notes
-- **Siri and Shortcuts** - start app actions from the Shortcuts app
+- **Automatic export** - each finished meeting lands in a folder you choose, as Markdown, PDF or both
+- **Run your own script** - start one after every meeting
+- **Menu bar** - see your next meetings, record and switch models without opening the app
+- **Siri and Shortcuts** - start and stop a recording or dictation, or hear your last notes
+- **Make it yours** - order the sidebar, zoom from 67 to 200 percent and choose the theme of the meeting alert
 
 &nbsp;
 
