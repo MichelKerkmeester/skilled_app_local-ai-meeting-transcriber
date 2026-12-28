@@ -36,7 +36,7 @@ In a build with an iCloud container, discovery asks for a bridge device refresh 
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/iphone-bridge-card.swift` | Handler | line 102: ICloudSyncFlowPolicy selects the sync button for the bridge state |
-| `native/sources/native-app/settings-view.swift` | Handler | line 871: syncSettingsPane repeats the flow in Settings |
+| `native/sources/native-app/settings-view.swift` | Handler | line 873: syncSettingsPane repeats the flow in Settings |
 | `native/sources/native-app/controller.swift` | Handler | line 2751: beginIPhoneBridgeDeviceDiscovery waits for the device |
 | `native/sources/native-app/iphone-bridge-links.swift` | Shared | line 7: IPhoneBridgeLinks builds the deep link the QR code carries |
 

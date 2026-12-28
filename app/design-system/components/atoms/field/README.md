@@ -138,6 +138,7 @@ The native text field chrome for boxed, bare and search fields, with a matching 
 - [Editable table](../../organisms/editable-table/README.md)
 - [Form section header](../../molecules/form-section-header/README.md), [Callout](../../molecules/callout/README.md), [Tag group](../../molecules/tag-group/README.md), [Popover title](../../molecules/popover-title/README.md), [Text area](../../molecules/text-area/README.md)
 - [Line-numbered editor](../../molecules/line-numbered-editor/README.md)
+- [Pane header](../../molecules/pane-header/README.md)
 - [Search field](../../molecules/search-field/README.md), [Search bar](../../molecules/search-bar/README.md)
 <!-- component-pages:where-used:end -->
 

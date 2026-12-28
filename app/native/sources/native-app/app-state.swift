@@ -254,7 +254,7 @@ final class AppState {
     /// Participant display names by meeting id, for the folder summaries' people.
     var meetingPeopleByMeeting: [Int64: [String]] = [:]
     /// Every way to a meeting page sets this, so it is the one place that knows a page opened.
-    var meetingsNavigationState: MeetingsNavigationState = .browser {
+    var meetingsNavigationState: MeetingsNavigationState = .folders {
         didSet { if case .document(let id) = meetingsNavigationState { onMeetingPageOpened?(id) } }
     }
     @ObservationIgnored var onMeetingPageOpened: ((Int64) -> Void)?

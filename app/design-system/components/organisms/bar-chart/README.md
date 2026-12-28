@@ -37,6 +37,15 @@ The shared vertical bar chart for one measure over time.
 
 - Each bar fades from colour to `barGradientFloor` at the base.
 - A zero day draws a 2 point bar through `zeroHeight`.
+
+### One bar
+
+- One bar on its own, without height or motion, is `TranscriberChartBar`.
+- It is rounded at the top only and flat at the foot. The colour is given, with a wash over it when asked.
+- A host that draws its own bars takes this form. It scales its bars by `TranscriberBarChartLogic`.
+
+### Plot details
+
 - Dashed grid lines use `chartAxisLabel` at `opacityMedium` over a solid baseline.
 - The empty chart draws a `chartGrid` line and its message.
 - The date pill sits on the axis row. It and the tooltip slide inside the plot by their width, so neither covers the footer or is cut at an edge.

@@ -143,7 +143,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 ### Settings row and accessories
 
 - The Settings row is selected while the Settings page is open and keeps its label on one line beside the badge.
-- The update badge reads "Update" or "Ready". It opens About for an app update and Models for a cleanup model update.
+- The update badge reads "Update" or "Ready" as a bordered word. It opens About for an app update and Models for a cleanup model update.
 - The badge's status also feeds the row help, the collapsed dot and the VoiceOver value.
 - The Settings row at the foot reserves the icon column and the whole Settings label.
 - It draws the update badge label size while it fits, then its indicator size before the label could wrap.

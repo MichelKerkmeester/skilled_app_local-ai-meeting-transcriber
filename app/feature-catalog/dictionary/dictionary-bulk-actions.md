@@ -39,9 +39,9 @@ While words are marked, the action bar reads "3 selected" with "Clear" (Escape),
 | `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 284: effectiveSelection limits the selection to the visible words |
 | `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 288: deleteTitle builds the confirmation title from the selected count |
 | `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 68: removeCustomWords writes the removal through the controller |
-| `native/sources/native-app/dictionary-view.swift` | Handler | line 1453: bulkBar shows the marked count with Clear, Delete, Add tag and Set match |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 1576: bulkBar shows the marked count with Clear, Delete, Add tag and Set match |
 | `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 277: clicked turns a click with Command or Shift into the marked set |
-| `native/sources/native-app/dictionary-view.swift` | Handler | line 27: DictionaryView holds the marked words and the delete confirmation |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 53: DictionaryView holds the marked words and the delete confirmation |
 
 ### Validation And Tests
 

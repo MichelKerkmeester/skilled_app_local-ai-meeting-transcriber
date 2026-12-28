@@ -283,6 +283,7 @@ enum ChatPageScopeLogic {
     /// so the plan never promises more room than the chip takes.
     static func startChipWidth(title: String, showsIcon: Bool, scale: CGFloat) -> CGFloat {
         guard scale > 0 else { return 0 }
+        // token-exempt(fontCall): the chip width check measures titles in the system face at the caption size
         let font = NSFont.systemFont(ofSize: 11 * scale, weight: .medium)
         let words = min((title as NSString).size(withAttributes: [.font: font]).width, 160 * scale)
         let icon = showsIcon ? TranscriberTheme.glyphSmall + TranscriberTheme.spacing6 : 0
@@ -293,6 +294,7 @@ enum ChatPageScopeLogic {
     /// The drawn width of the +N chip for a hidden count.
     static func startOverflowWidth(hidden: Int, scale: CGFloat) -> CGFloat {
         guard scale > 0 else { return 0 }
+        // token-exempt(fontCall): the overflow width check measures the count in the system face at the caption size
         let font = NSFont.systemFont(ofSize: 11 * scale, weight: .medium)
         let words = (("+\(hidden)") as NSString).size(withAttributes: [.font: font]).width
         return 2 * TranscriberTheme.spacing8 + words + 4 * scale

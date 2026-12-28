@@ -10,5 +10,6 @@ The Swift files of the [Folders](../README.md) page. Each file here is a link to
 - [`folders-copy.swift`](../../../../native/sources/native-app/folders-copy.swift)
 - [`folders-page-drag.swift`](../../../../native/sources/native-app/folders-page-drag.swift)
 - [`folders-page.swift`](../../../../native/sources/native-app/folders-page.swift)
+- [`folders-panel.swift`](../../../../native/sources/native-app/folders-panel.swift)
 - [`folders-tree.swift`](../../../../native/sources/native-app/folders-tree.swift)
 <!-- component-pages:folder-files:end -->

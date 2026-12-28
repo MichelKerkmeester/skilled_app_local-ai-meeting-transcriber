@@ -101,6 +101,7 @@ The one look of a control that opens a list of choices.
 ### Screens
 
 - Components screen: `design-system/components-screen.swift`, through .transcriberTriggerChrome(...)
+- Folders screen: `folders-page.swift`, through .transcriberTriggerChrome(...)
 - Meeting detail screen: `meeting-detail-view.swift`, through .transcriberTriggerChrome(...)
 - Meeting dropped speaker names screen: `meeting-dropped-speaker-names-view.swift`, through .transcriberTriggerChrome(...)
 - Meeting participants screen: `meeting-participants-view.swift`, through .transcriberTriggerChrome(...)
@@ -117,9 +118,7 @@ The one look of a control that opens a list of choices.
 
 ### Other files
 
-- Meetings page controls file: `meetings-page-controls.swift`, through .transcriberTriggerChrome(...)
 - Meetings today line file: `meetings-today-line.swift`, through .transcriberTriggerChrome(...)
-- Meetings today overview file: `meetings-today-overview.swift`, through .transcriberTriggerChrome(...)
 - Models list layout file: `models-list-layout.swift`, through .transcriberTriggerChrome(...)
 <!-- component-pages:where-used:end -->
 

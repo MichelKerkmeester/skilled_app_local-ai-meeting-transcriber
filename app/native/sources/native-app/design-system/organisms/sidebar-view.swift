@@ -862,7 +862,7 @@ struct SidebarView: View {
     /// The count column of the Meetings row. The held caret stands inside it before the count, and
     /// the column grows only when the two no longer fit, so the New folder button stays put.
     private func meetingsCount(heldSelection: String?) -> SidebarCount {
-        SidebarCount(text: formattedCount(appState.totalMeetingCount),
+        SidebarCount(text: SidebarCount.formatted(appState.totalMeetingCount),
                      spoken: "\(appState.totalMeetingCount) meetings",
                      holdsSelection: heldSelection != nil,
                      minWidth: rem(SidebarRowAccessory.trailingColumnWidth))
@@ -1011,7 +1011,7 @@ struct SidebarView: View {
                                 disclosureAction: hasChildren ? { toggleFolderCollapse(folder.id) } : nil
                             ) {
                                 onDestinationChosen()
-                                controller.openFoldersPage(revealing: folder.id)
+                                controller.openFoldersPage(scopedTo: folder.id)
                             }
                             .accessibilityValue(SidebarTreeKeys.accessibilityValue(
                                 depth: depth, isExpanded: hasChildren ? !isCollapsed : nil, heldSelection: heldSelection))
@@ -1036,7 +1036,7 @@ struct SidebarView: View {
                                 // The page keeps its place while another folder is moved or renamed.
                                 itemID: SidebarItemMenu.itemID(folder: folder.id),
                                 title: folder.name,
-                                sections: folderMenuSections(folder),
+                                lazySections: { folderMenuSections(folder) },
                                 onSelect: { quietName = .folder(folder.id) }
                             )
                             .modifier(SidebarWholeRow())
@@ -1142,7 +1142,7 @@ struct SidebarView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background { nameProbe(for: .folder(id), name: label, font: TranscriberTheme.nativeCallout) }
                 .padding(.leading, TranscriberTheme.spacing6)
-            SidebarCount(text: formattedCount(count), holdsSelection: drawsHeldCaret)
+            SidebarCount(text: SidebarCount.formatted(count), holdsSelection: drawsHeldCaret)
                 .padding(.leading, drawsHeldCaret ? TranscriberTheme.spacing2 : TranscriberTheme.spacing4)
         }
     }
@@ -1229,7 +1229,7 @@ struct SidebarView: View {
         }
         // Two folders may share a leaf name, so the tooltip and VoiceOver name the whole path.
         let path = MeetingsListLogic.folderPath(folder.id, folders: appState.folders) ?? label
-        meetingFilterRowContent(id: folder.id, depth: depth, icon: icon, label: label, count: count,
+        let row = meetingFilterRowContent(id: folder.id, depth: depth, icon: icon, label: label, count: count,
                                 isSelected: isSelected, holdsSelection: heldSelection != nil)
             .frame(maxWidth: .infinity, alignment: .leading)
             .modifier(SidebarRowFeedback(isSelected: isSelected,
@@ -1308,6 +1308,74 @@ struct SidebarView: View {
                     .accessibilityLabel(disclosureIcon == "chevron.right" ? "Show subfolders of \(label)" : "Hide subfolders of \(label)")
                 }
             }
+        let hasFocus = focusedFolder == folder.id || focusedGrip == folder.id || renderState?.focusedFolderID == folder.id
+        let isDragSource = appState.folderDrag.heldMark(.folder(folder.id)).isHeld
+        EquatableSidebarFolderRow(
+            content: row,
+            folderID: folder.id, label: label, count: count, depth: depth, icon: icon,
+            isSelected: isSelected, heldSelection: heldSelection,
+            disclosureIcon: disclosureIcon, hasDisclosureAction: disclosureAction != nil,
+            isPressed: pressedFolder == folder.id,
+            isCutNamed: cutName == .folder(folder.id),
+            hasFocus: hasFocus,
+            showsGrip: isDragSource || (disclosureIcon == nil && (hoveredFolder == folder.id || renderState?.hoveredFolderID == folder.id || hasFocus)),
+            holdsSelection: heldSelection != nil || renderState?.hoveredFolderID == folder.id,
+            drawsFocus: renderState?.focusedFolderID == folder.id,
+            showsNameProbe: asksForName(.folder(folder.id)),
+            path: path,
+            appState: appState)
+            .equatable()
+    }
+
+    /// A folder row as the column describes it, compared on the inputs its drawing reads, so
+    /// a pass that changes none of them leaves the row standing. The actions, the focus
+    /// bindings and the hover and menu closures stay out of the comparison: they address the
+    /// column's own storage, the same storage on every pass, so an older row's closures do
+    /// what a newer one's do. What the row reads itself, the folders and the drag marks,
+    /// still reaches its body directly through the inputs the column hands it here.
+    struct EquatableSidebarFolderRow<Content: View>: View, Equatable {
+        let content: Content
+        let folderID: Int64
+        let label: String
+        let count: Int
+        let depth: Int
+        let icon: String
+        let isSelected: Bool
+        let heldSelection: String?
+        let disclosureIcon: String?
+        let hasDisclosureAction: Bool
+        let isPressed: Bool
+        let isCutNamed: Bool
+        let hasFocus: Bool
+        let showsGrip: Bool
+        let holdsSelection: Bool
+        let drawsFocus: Bool
+        let showsNameProbe: Bool
+        let path: String
+        let appState: AppState
+
+        static func == (left: Self, right: Self) -> Bool {
+            left.folderID == right.folderID
+                && left.label == right.label
+                && left.count == right.count
+                && left.depth == right.depth
+                && left.icon == right.icon
+                && left.isSelected == right.isSelected
+                && left.heldSelection == right.heldSelection
+                && left.disclosureIcon == right.disclosureIcon
+                && left.hasDisclosureAction == right.hasDisclosureAction
+                && left.isPressed == right.isPressed
+                && left.isCutNamed == right.isCutNamed
+                && left.hasFocus == right.hasFocus
+                && left.showsGrip == right.showsGrip
+                && left.holdsSelection == right.holdsSelection
+                && left.drawsFocus == right.drawsFocus
+                && left.showsNameProbe == right.showsNameProbe
+                && left.path == right.path
+                && left.appState === right.appState
+        }
+
+        var body: some View { content }
     }
 
     @ViewBuilder
@@ -1467,52 +1535,152 @@ struct SidebarView: View {
 
     @ViewBuilder
     private func sidebarItem(tab: DashboardTab, icon: String, label: String) -> some View {
-        let isSelected = appState.selectedTab == tab
-        Button {
-            onDestinationChosen()
-            if let feature = NewFeature.sidebar(tab) {
-                NewFeatureDiscovery.shared.markUsed(feature)
-            }
-            withAnimation(navigationAnimation) {
-                if tab == .meetingChat {
-                    controller.showMeetingChatIndex()
-                } else {
-                    appState.selectedTab = tab
-                }
-            }
-        } label: {
-            HStack(spacing: TranscriberTheme.spacing8) {
-                Group {
-                    TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphMedium)
-                }
-                    .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textRow)
-                    .frame(width: sidebarIconColumnWidth, height: sidebarIconColumnWidth, alignment: .center)
-                Text(label)
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
-                Spacer(minLength: 0)
-                rowAccessory(tab)
-            }
-            .padding(.leading, sidebarRowHorizontalPadding)
-            .padding(.trailing, sidebarRowHorizontalPadding)
-            .frame(minHeight: sidebarRowHeight)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .modifier(SidebarDragSourceModifier(tab: tab, label: label))
+        SidebarTabRow(
+            tab: tab, icon: icon, label: label,
+            isSelected: appState.selectedTab == tab,
+            isPointerHovered: hoveredTab == tab,
+            forcedHoverPlate: renderState?.hoveredTab == tab,
+            isKeyboardFocused: focusedTab == tab && focusModality.lastInput == .keyboard,
+            savedSidebarOrder: savedSidebarOrder,
+            appState: appState, controller: controller,
+            wordCounts: dictionaryWordCountMemo,
+            focusedTab: $focusedTab,
+            savedSidebarOrderBinding: savedSidebarOrderBinding,
+            onDestinationChosen: onDestinationChosen,
+            onHover: { hovering in trackHover(tab, hovering) })
+            .equatable()
+    }
+
+    /// One destination row of the column, equatable on everything it draws from, so a page
+    /// switch redraws only the two rows whose plate changes and leaves the rest standing. The
+    /// focus and order bindings and the actions stay out of the comparison: they address the
+    /// column's own storage, the same storage on every pass, so an older binding or action
+    /// does what a newer one does. What the row reads itself from the app state, the counts
+    /// and the environment still reaches its body directly, so a count change draws the row
+    /// that shows it again.
+    struct SidebarTabRow: View, Equatable {
+        let tab: DashboardTab
+        let icon: String
+        let label: String
+        let isSelected: Bool
+        let isPointerHovered: Bool
+        let forcedHoverPlate: Bool
+        let isKeyboardFocused: Bool
+        let savedSidebarOrder: String
+        let appState: AppState
+        let controller: TranscriberController
+        let wordCounts: DictionaryWordCountMemo
+        var focusedTab: FocusState<DashboardTab?>.Binding
+        var savedSidebarOrderBinding: Binding<String>
+        let onDestinationChosen: () -> Void
+        let onHover: (Bool) -> Void
+
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+        private var iconColumnWidth: CGFloat { rem(TranscriberStep.glyph20) }
+        private var rowPadding: CGFloat { rem(TranscriberStep.space8) }
+        private var rowHeight: CGFloat { rem(SidebarMetrics.rowHeight) }
+
+        static func == (left: Self, right: Self) -> Bool {
+            left.tab == right.tab
+                && left.icon == right.icon
+                && left.label == right.label
+                && left.isSelected == right.isSelected
+                && left.isPointerHovered == right.isPointerHovered
+                && left.forcedHoverPlate == right.forcedHoverPlate
+                && left.isKeyboardFocused == right.isKeyboardFocused
+                && left.savedSidebarOrder == right.savedSidebarOrder
+                && left.appState === right.appState
+                && left.controller === right.controller
+                && left.wordCounts === right.wordCounts
         }
-        .buttonStyle(SidebarRowButtonStyle(isSelected: isSelected))
-        // A picture has no pointer, so it lays the hover plate under the row itself.
-        .background(renderState?.hoveredTab == tab ? TranscriberTheme.backgroundHover : .clear,
-                    in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-        .focused($focusedTab, equals: tab)
-        .onHover { hovering in trackHover(tab, hovering) }
-        .help(SidebarShortcuts.help(for: tab, label: label, in: savedSidebarOrder))
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .padding(.horizontal, sidebarRowOuterPadding)
-        .featureTourTarget(tab.sidebarFeatureTourTarget)
-        .modifier(OptionalSidebarReorderModifier(tab: tab, label: label, savedOrder: savedSidebarOrderBinding,
-                                                 markerInset: sidebarRowOuterPadding))
-        .modifier(SidebarWholeRow())
+
+        var body: some View {
+            Button {
+                onDestinationChosen()
+                if let feature = NewFeature.sidebar(tab) {
+                    NewFeatureDiscovery.shared.markUsed(feature)
+                }
+                withAnimation(TranscriberMotion.animation(TranscriberMotion.navigation, reduceMotion: reduceMotion)) {
+                    if tab == .meetingChat {
+                        controller.showMeetingChatIndex()
+                    } else {
+                        appState.selectedTab = tab
+                    }
+                }
+            } label: {
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    Group {
+                        TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphMedium)
+                    }
+                        .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textRow)
+                        .frame(width: iconColumnWidth, height: iconColumnWidth, alignment: .center)
+                    Text(label)
+                        .font(TranscriberTheme.callout())
+                        .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
+                    Spacer(minLength: 0)
+                    accessory
+                }
+                .padding(.leading, rowPadding)
+                .padding(.trailing, rowPadding)
+                .frame(minHeight: rowHeight)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .modifier(SidebarDragSourceModifier(tab: tab, label: label))
+            }
+            .buttonStyle(SidebarRowButtonStyle(isSelected: isSelected))
+            // A picture has no pointer, so it lays the hover plate under the row itself.
+            .background(forcedHoverPlate ? TranscriberTheme.backgroundHover : .clear,
+                        in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+            .focused(focusedTab, equals: tab)
+            .onHover { hovering in onHover(hovering) }
+            .help(SidebarShortcuts.help(for: tab, label: label, in: savedSidebarOrder))
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+            .padding(.horizontal, rowPadding)
+            .featureTourTarget(tab.sidebarFeatureTourTarget)
+            .modifier(OptionalSidebarReorderModifier(tab: tab, label: label, savedOrder: savedSidebarOrderBinding,
+                                                     markerInset: rowPadding))
+            .modifier(SidebarWholeRow())
+        }
+
+        /// The accessory on the right of the row: its View menu key while the pointer is over it or
+        /// the keyboard rests on it, else its count, else the New badge of a feature not yet opened.
+        /// All three end on one edge, so the hint never shifts the row.
+        private var accessory: some View {
+            let accessory = SidebarRowAccessory.accessory(
+                for: tab, isHovered: isPointerHovered || forcedHoverPlate,
+                isFocused: isKeyboardFocused,
+                dictationCount: appState.dictationStats.totalSessions,
+                dictionaryCount: wordCounts.count(for: appState.config.customWords),
+                calendarCount: tab == .calendar
+                    ? CalendarPageModel.upcomingTodayCount(
+                        events: appState.todayBandEvents, meetings: appState.meetingRows,
+                        knownAs: appState.calendarMeetingNames, now: Date())
+                    : 0,
+                savedOrder: savedSidebarOrder)
+            return Group {
+                switch accessory {
+                case .shortcut(let shortcut):
+                    TranscriberShortcutHint(shortcut: shortcut)
+                        .accessibilityHidden(true)
+                case .count(let count):
+                    Text(SidebarCount.formatted(count))
+                        .lineLimit(1)
+                        .fixedSize()
+                        .font(TranscriberTheme.metadata())
+                        .monospacedDigit()
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                case .none:
+                    ZStack(alignment: .trailing) {
+                        Color.clear.frame(height: TranscriberTheme.hairline)
+                        if let feature = NewFeature.sidebar(tab) {
+                            NewFeatureBadge(feature: feature)
+                        }
+                    }
+                }
+            }
+            .frame(width: rem(SidebarRowAccessory.trailingColumnWidth), alignment: .trailing)
+        }
     }
 
     /// The one Settings row at the foot of the column. It opens the Settings page like any other
@@ -1532,7 +1700,7 @@ struct SidebarView: View {
     /// button and the badge are separate controls, so the badge opens the update destination.
     private func settingsRowContent(badgeSize: TranscriberUpdateBadge.Size) -> some View {
         let isSelected = appState.selectedTab == .settings
-        return HStack(spacing: TranscriberTheme.spacing6) {
+        let row = HStack(spacing: TranscriberTheme.spacing6) {
             Button {
                 onDestinationChosen()
                 openSettingsFromSidebar()
@@ -1580,6 +1748,35 @@ struct SidebarView: View {
                 .padding(.trailing, sidebarRowHorizontalPadding)
             }
         }
+        return EquatableSettingsRow(content: row, badgeSize: badgeSize, isSelected: isSelected,
+                                    status: settingsUpdateStatus, isHovered: hoveredSettingsRow,
+                                    appState: appState, controller: controller)
+            .equatable()
+    }
+
+    /// The Settings row as the column describes it, compared on the inputs its drawing reads, so
+    /// a pass that changes none of them leaves the row standing in both fitted forms. The actions
+    /// and the focus binding stay out of the comparison: they address the column's own storage,
+    /// the same storage on every pass.
+    struct EquatableSettingsRow<Content: View>: View, Equatable {
+        let content: Content
+        let badgeSize: TranscriberUpdateBadge.Size
+        let isSelected: Bool
+        let status: TranscriberUpdateBadge.Status?
+        let isHovered: Bool
+        let appState: AppState
+        let controller: TranscriberController
+
+        static func == (left: Self, right: Self) -> Bool {
+            left.badgeSize == right.badgeSize
+                && left.isSelected == right.isSelected
+                && left.status == right.status
+                && left.isHovered == right.isHovered
+                && left.appState === right.appState
+                && left.controller === right.controller
+        }
+
+        var body: some View { content }
     }
 
     private var collapsedSettingsItem: some View {
@@ -1642,56 +1839,6 @@ struct SidebarView: View {
         TranscriberMotion.animation(TranscriberMotion.navigation, reduceMotion: reduceMotion)
     }
 
-    /// The accessory on the right of a row: its View menu key while the pointer is over it or
-    /// the keyboard rests on it, else its count, else the New badge of a feature not yet opened.
-    /// All three end on one edge, so the hint never shifts the row.
-    @ViewBuilder
-    private func rowAccessory(_ tab: DashboardTab) -> some View {
-        let accessory = SidebarRowAccessory.accessory(
-            for: tab, isHovered: hoveredTab == tab || renderState?.hoveredTab == tab,
-            isFocused: focusedTab == tab && focusModality.lastInput == .keyboard,
-            dictationCount: appState.dictationStats.totalSessions,
-            dictionaryCount: dictionaryWordCountMemo.count(for: appState.config.customWords),
-            calendarCount: tab == .calendar
-                ? CalendarPageModel.upcomingTodayCount(
-                    events: appState.todayBandEvents, meetings: appState.meetingRows,
-                    knownAs: appState.calendarMeetingNames, now: Date())
-                : 0,
-            savedOrder: savedSidebarOrder)
-        Group {
-            switch accessory {
-            case .shortcut(let shortcut):
-                TranscriberShortcutHint(shortcut: shortcut)
-                    .accessibilityHidden(true)
-            case .count(let count):
-                Text(formattedCount(count))
-                    .lineLimit(1)
-                    .fixedSize()
-                    .font(TranscriberTheme.metadata())
-                    .monospacedDigit()
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-            case .none:
-                ZStack(alignment: .trailing) {
-                    Color.clear.frame(height: TranscriberTheme.hairline)
-                    if let feature = NewFeature.sidebar(tab) {
-                        NewFeatureBadge(feature: feature)
-                    }
-                }
-            }
-        }
-        .frame(width: rem(SidebarRowAccessory.trailingColumnWidth), alignment: .trailing)
-    }
-
-    /// Shortens a large count so it keeps the trailing column's width: 1.2k, then 12k.
-    private func formattedCount(_ count: Int) -> String {
-        if count < 1000 { return "\(count)" }
-        if count < 10000 {
-            let k = Double(count) / 1000.0
-            return String(format: "%.1fk", Double(Int(k * 10)) / 10.0)
-        }
-        return "\(count / 1000)k"
-    }
-
     private func trackHover(_ tab: DashboardTab, _ hovering: Bool) {
         if hovering {
             hoveredTab = tab
@@ -1706,6 +1853,16 @@ struct SidebarView: View {
 /// The count of a tree row, with the caret of a hidden selection before it. The caret's box keeps
 /// clear space around the mark, so the pair never reads as one.
 struct SidebarCount: View {
+    /// Shortens a large count so it keeps the trailing column's width: 1.2k, then 12k.
+    static func formatted(_ count: Int) -> String {
+        if count < 1000 { return "\(count)" }
+        if count < 10000 {
+            let k = Double(count) / 1000.0
+            return String(format: "%.1fk", Double(Int(k * 10)) / 10.0)
+        }
+        return "\(count / 1000)k"
+    }
+
     let text: String
     /// What VoiceOver reads for the number, where the row is not read as one element.
     var spoken: String? = nil

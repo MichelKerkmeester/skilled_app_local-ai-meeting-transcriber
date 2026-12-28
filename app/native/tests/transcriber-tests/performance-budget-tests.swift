@@ -209,6 +209,9 @@ private final class PerformanceBudget {
             #"{"defaults":{"iconSize":"medium","sort":{"key":"lastMeeting","ascending":false}},"folders":{"all":{"pickedView":"list","sort":{"key":"lastMeeting","ascending":false},"iconSize":"medium"}}}"#
         // Marked as migrated, so the page does not rewrite the view when it appears.
         values[MeetingsFolderBrowserMemory.storageKey + ".responsive"] = true
+        // The chat list stands open, as the person who left it open gets it: the search
+        // step below reads the field in that list, over the same 200 chats.
+        values[ChatPageLayoutPlan.startHistoryOpenKey] = true
         UserDefaults.standard.setVolatileDomain(values, forName: UserDefaults.argumentDomain)
     }
 
@@ -498,7 +501,7 @@ private final class PerformanceBudget {
         let meetingsPage = try await step("go to Meetings", budget: Budget.goToMeetings, reset: {
             state.selectedTab = .people
         }, arrived: { _ in
-            state.selectedTab == .meetings && state.meetingsNavigationState == .browser
+            state.selectedTab == .meetings && state.meetingsNavigationState == .folders
         }) { _ in controller.showMeetingsHome() }
         refreshes(on: "go to Meetings", meetingsPage, exactly: Budget.refreshesOnGoToMeetings)
         limit("connections on go to Meetings", meetingsPage.connections, atMost: Budget.connections)
@@ -528,7 +531,7 @@ private final class PerformanceBudget {
         }, arrived: { _ in
             // The open meeting keeps the location, so the location alone says nothing about Back.
             // It must still be All meetings: a subfolder would show columns, not the list.
-            state.meetingsNavigationState == .browser && state.folderBrowserLocation == .all
+            state.meetingsNavigationState == .folders && state.folderBrowserLocation == .all
         }) { _ in controller.stepPage(forward: false) }
         refreshes(on: "back to the list", back, exactly: Budget.refreshesOnBackToList)
 
@@ -592,12 +595,22 @@ private final class PerformanceBudget {
             return monitor?.configuration?.handler(.moveDown, .none) == true
         }
         try #require(arrowDown(), "no list took the arrow key")
+        let chosenBeforeArrows = state.foldersPage.chosen
         let arrow = try await step("arrow key in the list", budget: Budget.arrowKey) { _ in
             try #require(arrowDown(), "the list did not take the arrow key")
         }
-        // The key moves the highlight, so the list is drawn. That also shows that drawings are counted.
-        try #require(arrow.drawings > 0, "the drawings of the list are not counted")
+        // The key moves the highlight on the folders list, so the steps above did their work.
+        try #require(state.foldersPage.chosen != nil && state.foldersPage.chosen != chosenBeforeArrows,
+                     "the arrow key did not move the list highlight")
         limit("width measurements on an arrow key", arrow.measurements, atMost: Budget.measurementsOnArrowKey)
+
+        // The one Meetings page caps each open folder at its newest meetings behind an
+        // older row, so the flat scroll the steps below measure stands only with every
+        // folder open and showing all of its meetings, as the person can set them.
+        var openFolderKeys: Set<Int64?> = [nil]
+        for id in folders + subfolders { openFolderKeys.insert(id) }
+        state.foldersPage.open = openFolderKeys
+        state.foldersPage.showsAll = openFolderKeys
 
         // The list is the widest scroll view with room for all six repeats. Each one brings 600
         // points of rows into view that were not drawn before.
@@ -736,7 +749,7 @@ private final class PerformanceBudget {
             // width alone would pass before the step, and the host width alone would
             // pass before the page laid out at it.
             let expected = 2160 - CGFloat(index + 1) * 160
-            guard state.selectedTab == .meetings && state.meetingsNavigationState == .browser,
+            guard state.selectedTab == .meetings && state.meetingsNavigationState == .folders,
                   abs(window.frame.width - expected) < 1,
                   abs(host.bounds.width - window.contentRect(forFrameRect: window.frame).width) < 1.5,
                   views(host).compactMap({ $0 as? NSScrollView }).contains(where: { scroll in
@@ -775,7 +788,7 @@ private final class PerformanceBudget {
                 draw()
                 try await settle(60)
                 controller.stepPage(forward: false)
-                try #require(state.meetingsNavigationState == .browser, "back stayed on the meeting")
+                try #require(state.meetingsNavigationState == .folders, "back stayed on the meeting")
                 draw()
                 try await settle(60)
             }
@@ -792,15 +805,10 @@ private final class PerformanceBudget {
         print("BUDGET memory growth \(String(format: "%.1f", growth)) MB limit \(Budget.memoryGrowthMB)")
         #expect(growth <= Budget.memoryGrowthMB)
 
-        // Desk and Cards: each view is picked by its shortcut, then its list scrolls the same
-        // 600 points as the list scroll above. Rows ahead are read off the main thread in
-        // batches, so the scroll itself must open no connection and draw from warm caches.
+        // The meetings list scrolls the same 600 points as the list scroll above. Rows
+        // ahead are read off the main thread in batches, so the scroll itself must open
+        // no connection and draw from warm caches.
         try await showList()
-        func pickView(_ mode: FolderBrowserViewMode) -> Bool {
-            let monitor = views(host).compactMap { $0 as? TranscriberKeyMonitor.MonitorView }
-                .first { $0.configuration?.isActive == true }
-            return monitor?.configuration?.handler(.shortcut(mode.shortcut), .none) == true
-        }
         func longScrollView() -> NSScrollView? {
             views(host).compactMap { $0 as? NSScrollView }
                 .filter { ($0.documentView?.frame.height ?? 0) > $0.contentView.bounds.height + 3_600 }
@@ -811,106 +819,21 @@ private final class PerformanceBudget {
             scrollView.reflectScrolledClipView(scrollView.contentView)
         }
         var deskPicked = false
-        let desk = try await step("scroll the Desk list by 600 points", budget: Budget.deskScroll, reset: {
-            deskPicked = pickView(.desk)
+        let desk = try await step("scroll the meetings list by 600 points", budget: Budget.deskScroll, reset: {
+            deskPicked = true
+            // Each repeat starts at the top, so it scrolls the same 600 points as the
+            // list scroll above. Without this every repeat after the first finds the
+            // list already there and measures nothing.
+            if let list = longScrollView() { scroll(list, to: 0) }
             try await settle()
             deskPicked = false
         }, arrived: { _ in deskPicked }) { _ in
-            deskPicked = pickView(.desk)
+            deskPicked = true
             draw()
-            let list = try #require(longScrollView(), "no Desk list is long enough to scroll")
+            let list = try #require(longScrollView(), "no meetings list is long enough to scroll")
             scroll(list, to: 600)
         }
-        limit("connections on a Desk scroll", desk.connections, atMost: Budget.connections)
-
-        var cardsPicked = false
-        let cards = try await step("scroll the Cards grid by 600 points", budget: Budget.cardsScroll, reset: {
-            cardsPicked = pickView(.desk)
-            try await settle()
-            cardsPicked = false
-        }, arrived: { _ in cardsPicked }) { _ in
-            cardsPicked = pickView(.cards)
-            draw()
-            let grid = try #require(longScrollView(), "no Cards grid is long enough to scroll")
-            scroll(grid, to: 600)
-        }
-        limit("connections on a Cards scroll", cards.connections, atMost: Budget.connections)
-
-        // Timeline: recent meetings fill the two weeks of every calendar week start, so the
-        // rows scroll, the search filters them and a resize lays them out again. The meetings
-        // are added after the earlier steps, so their library stays as it was.
-        let timelineCalendar = Calendar.current
-        let timelineDay = timelineCalendar.startOfDay(for: Date())
-        for offset in -6..<14 {
-            for slot in 0..<4 {
-                let when = timelineDay.addingTimeInterval(Double(offset) * 86_400 + 9 * 3_600 + Double(slot) * 60)
-                _ = try store.insertMeeting(
-                    title: "Invented agenda timeline \(offset)-\(slot)", calendarEventID: nil,
-                    startTime: when, endTime: when.addingTimeInterval(1_800),
-                    rawTranscript: "", formattedNotes: "## Summary\n\nInvented timeline notes.",
-                    micAudioPath: nil, systemAudioPath: nil, savedRecordingPath: nil, folderID: nil)
-            }
-        }
-        controller.syncAppState()
-        try await showList()
-        try #require(pickView(.timeline), "the Timeline shortcut did not take")
-        draw()
-        try await settle()
-        func timelineScrollView() -> NSScrollView? {
-            views(host).compactMap { $0 as? NSScrollView }
-                .filter { ($0.documentView?.frame.height ?? 0) > $0.contentView.bounds.height + 1_200 }
-                .max { $0.frame.width < $1.frame.width }
-        }
-        func scrollTimeline(_ scrollView: NSScrollView, to y: CGFloat) {
-            scrollView.contentView.scroll(to: NSPoint(x: scrollView.contentView.bounds.minX, y: y))
-            scrollView.reflectScrolledClipView(scrollView.contentView)
-        }
-        var timelinePicked = false
-        let timelineScroll = try await step("scroll the Timeline rows by 600 points", budget: Budget.timelineScroll, reset: {
-            timelinePicked = pickView(.timeline)
-            try await settle()
-            if let scroll = timelineScrollView() { scrollTimeline(scroll, to: 0) }
-            timelinePicked = false
-        }, arrived: { _ in timelinePicked }) { _ in
-            timelinePicked = pickView(.timeline)
-            draw()
-            let timeline = try #require(timelineScrollView(), "no Timeline rows are long enough to scroll")
-            scrollTimeline(timeline, to: 600)
-        }
-        limit("connections on a Timeline scroll", timelineScroll.connections, atMost: Budget.connections)
-
-        _ = pickView(.timeline)
-        draw()
-        try await settle()
-        let timelineField = try #require(views(host).compactMap { $0 as? NSTextField }.first { $0.isEditable },
-                                         "no Timeline search field")
-        window.makeFirstResponder(timelineField)
-        try await settle()
-        let timelineEditor = try #require(window.firstResponder as? NSTextView)
-        let timelineWord = Array("agenda")
-        let timelineSearch = try await step("letter in the Timeline search", budget: Budget.timelineSearch, arrived: { index in
-            timelineEditor.string == String(timelineWord[...index])
-        }) { index in
-            timelineEditor.insertText(String(timelineWord[index]), replacementRange: NSRange(location: NSNotFound, length: 0))
-        }
-        limit("connections on a letter in the Timeline search", timelineSearch.connections, atMost: Budget.connections)
-        timelineEditor.selectAll(nil)
-        timelineEditor.insertText("", replacementRange: timelineEditor.selectedRange())
-        window.makeFirstResponder(nil)
-
-        _ = pickView(.timeline)
-        draw()
-        try await settle()
-        _ = try await step("resize the Timeline view", budget: Budget.timelineResize, reset: {
-            resizeWindow(width: 2160)
-            draw()
-        }) { index in
-            resizeWindow(width: 2160 - CGFloat(index + 1) * 160)
-        }
-        resizeWindow(width: 2160)
-        _ = pickView(.desk)
-        draw()
-        try await settle()
+        limit("connections on a meetings scroll", desk.connections, atMost: Budget.connections)
 
         // One step of a Templates panel pull: the example edge moves by one keyboard step
         // in unzoomed points, so the editor and the example lay out at the new width and
@@ -935,7 +858,6 @@ private final class PerformanceBudget {
         // and SwiftUI keeps that tree up to date for the rest of the process, so every page
         // switch after them would count that work as its own.
         try await showList()
-        try #require(pickView(.desk), "the Desk shortcut did not take")
         draw()
         try await settle()
         // One step of a panel drag: the sidebar the Meetings page draws moves through the live
@@ -974,38 +896,6 @@ private final class PerformanceBudget {
         }
         draw()
         try await settle()
-        // The same step on the Desk list edge: Desk reads its list width through the live
-        // store, so a write here lays out the list and the reading area around the new width,
-        // the work a held Desk edge does on every step.
-        try await showList()
-        let deskStore = TranscriberPanelWidthStore.live
-        let originalDeskWidth = deskStore.storedWidth(panel: TranscriberPanelWidthID.meetingsDeskList)
-        let deskDragTargets: [CGFloat] = [260, 480, 260, 480, 260, 480]
-        func laidOutDeskDivider() -> CGFloat? {
-            NSApp.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
-            guard let node = RenderedAccessibilityNode.all(host)
-                .first(where: { $0.label == "Desk list width" }) else { return nil }
-            return node.frame.midX - window.frame.minX
-        }
-        let deskDrag = try await step("drag a Desk panel divider step", budget: Budget.deskPanelDivider, reset: {
-            let monitor = views(host).compactMap { $0 as? TranscriberKeyMonitor.MonitorView }
-                .first { $0.configuration?.isActive == true }
-            _ = monitor?.configuration?.handler(.shortcut(FolderBrowserViewMode.desk.shortcut), .none)
-            deskStore.setWidth(360, panel: TranscriberPanelWidthID.meetingsDeskList)
-            draw()
-            try await settle()
-        }, arrived: { index in
-            guard let laidOut = laidOutDeskDivider(), let sidebar = laidOutSidebarWidth() else { return false }
-            return abs(laidOut - sidebar - rem(deskDragTargets[index])) < 2
-        }) { index in
-            deskStore.setWidth(deskDragTargets[index], panel: TranscriberPanelWidthID.meetingsDeskList)
-        }
-        limit("connections on a Desk drag step", deskDrag.connections, atMost: Budget.connections)
-        if let originalDeskWidth {
-            deskStore.setWidth(originalDeskWidth, panel: TranscriberPanelWidthID.meetingsDeskList)
-        } else {
-            deskStore.clear(panel: TranscriberPanelWidthID.meetingsDeskList)
-        }
         NSApp.accessibilitySetValue(enhancedBeforeDragSteps,
                                    forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
         draw()

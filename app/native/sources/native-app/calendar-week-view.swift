@@ -59,6 +59,12 @@ struct CalendarWeekView: View {
         return HStack(spacing: 0) {
             Color.clear.frame(width: gutter)
             ForEach(Array(snapshot.columns.enumerated()), id: \.element.id) { index, column in
+                let summary = CalendarPageLayout.weekHeaderSummary(
+                    count: column.meetingCount,
+                    totalText: CalendarPageModel.durationLabel(seconds: column.totalDuration),
+                    availableWidth: columnWidth / max(factor, 0.01))
+                let parts: [String?] = [column.day == snapshot.today ? CalendarCopy.Shared.today : nil, summary]
+                let dayValue = parts.compactMap { $0 }.joined(separator: ", ")
                 Button { onChooseDay(column.day) } label: {
                     VStack(spacing: TranscriberTheme.spacing2) {
                         HStack(spacing: TranscriberTheme.spacing4) {
@@ -80,10 +86,7 @@ struct CalendarWeekView: View {
                                 }
                                 .lineLimit(1)
                         }
-                        if let summary = CalendarPageLayout.weekHeaderSummary(
-                            count: column.meetingCount,
-                            totalText: CalendarPageModel.durationLabel(seconds: column.totalDuration),
-                            availableWidth: columnWidth / max(factor, 0.01)) {
+                        if let summary {
                             Text(summary)
                                 .font(TranscriberTheme.metadata())
                                 .foregroundStyle(TranscriberTheme.textTertiary)
@@ -97,7 +100,7 @@ struct CalendarWeekView: View {
                 .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
                 .frame(width: columnWidth)
                 .accessibilityLabel(dayLabel(column.day))
-                .accessibilityValue(column.day == snapshot.today ? CalendarCopy.Shared.today : "")
+                .accessibilityValue(dayValue)
                 .accessibilityAddTraits(.isButton)
             }
         }

@@ -55,18 +55,18 @@ struct PanelWidthTests {
     @Test("a chosen Desk list width stands inside its limits and the reading area keeps 400 points at every window width and zoom")
     func deskListChosenWidth() {
         // The standard stays the side panel share, so a page with no chosen width draws at the standard width.
-        #expect(MeetingsDeskMetrics.listWidth(page: 925, factor: 1) == 284)
-        #expect(MeetingsDeskMetrics.listWidth(page: 1_400, factor: 1, chosenWidth: 400) == 400)
-        #expect(MeetingsDeskMetrics.listWidth(page: 1_400, factor: 1, chosenWidth: 560) == 560)
-        #expect(MeetingsDeskMetrics.listWidth(page: 1_400, factor: 1, chosenWidth: 999)
-            == MeetingsDeskMetrics.listWidth(page: 1_400, factor: 1))
-        #expect(MeetingsDeskMetrics.listWidth(page: 1_400, factor: 1.5, chosenWidth: 300) == 450)
+        #expect(MeetingsPaneMetrics.listWidth(page: 925, factor: 1) == 284)
+        #expect(MeetingsPaneMetrics.listWidth(page: 1_400, factor: 1, chosenWidth: 400) == 400)
+        #expect(MeetingsPaneMetrics.listWidth(page: 1_400, factor: 1, chosenWidth: 560) == 560)
+        #expect(MeetingsPaneMetrics.listWidth(page: 1_400, factor: 1, chosenWidth: 999)
+            == MeetingsPaneMetrics.listWidth(page: 1_400, factor: 1))
+        #expect(MeetingsPaneMetrics.listWidth(page: 1_400, factor: 1.5, chosenWidth: 300) == 450)
 
         for factor: CGFloat in [1, 1.5] {
             for pageUnzoomed in stride(from: 520, through: 1_920, by: 37) {
                 let page = CGFloat(pageUnzoomed) * factor
                 for chosen: CGFloat in [240, 400, 560] {
-                    let list = MeetingsDeskMetrics.listWidth(page: page, factor: factor, chosenWidth: chosen)
+                    let list = MeetingsPaneMetrics.listWidth(page: page, factor: factor, chosenWidth: chosen)
                     if pageUnzoomed < 760 {
                         // Folded, the list takes the whole page whatever width was chosen.
                         #expect(list == page)
@@ -78,7 +78,7 @@ struct PanelWidthTests {
                     }
                 }
                 if pageUnzoomed >= 760 {
-                    let pullMaximum = MeetingsDeskMetrics.listPullMaximum(page: page, factor: factor)
+                    let pullMaximum = MeetingsPaneMetrics.listPullMaximum(page: page, factor: factor)
                     let reading = CGFloat(pageUnzoomed) - pullMaximum / factor - 1 / factor
                     #expect(reading >= 400 - 1)
                     #expect(pullMaximum / factor <= 560)
@@ -90,28 +90,28 @@ struct PanelWidthTests {
     @Test("a chosen Timeline preview width stands inside its limits and the day rows keep 400 points at every window width and zoom")
     func timelinePreviewChosenWidth() {
         for factor: CGFloat in [1, 1.5] {
-            let mainLeast = MeetingsDeskMetrics.mainLeastWidth(factor: factor)
+            let mainLeast = MeetingsPaneMetrics.mainLeastWidth(factor: factor)
             for pageUnzoomed in stride(from: 760, through: 1_920, by: 37) {
                 let page = CGFloat(pageUnzoomed) * factor
                 for chosen: CGFloat in [240, 400, 560] {
-                    let pane = MeetingsDeskMetrics.previewWidth(
+                    let pane = MeetingsPaneMetrics.previewWidth(
                         page: page, factor: factor, chosenWidth: chosen, mainLeast: mainLeast)
                     let rows = CGFloat(pageUnzoomed) - pane / factor - 1 / factor
                     #expect(rows >= 400 - 1)
                     #expect(pane / factor >= 240 - 1)
                     #expect(pane / factor <= 560)
                 }
-                let pullMaximum = MeetingsDeskMetrics.previewPullMaximum(
+                let pullMaximum = MeetingsPaneMetrics.previewPullMaximum(
                     page: page, factor: factor, mainLeast: mainLeast)
                 let rows = CGFloat(pageUnzoomed) - pullMaximum / factor - 1 / factor
                 #expect(rows >= 400 - 1)
                 #expect(pullMaximum / factor <= 560)
             }
         }
-        #expect(MeetingsDeskMetrics.previewWidth(page: 1_400, factor: 1, chosenWidth: 400, mainLeast: 400) == 400)
-        #expect(MeetingsDeskMetrics.previewWidth(page: 1_920, factor: 1, chosenWidth: 560, mainLeast: 400) == 560)
-        #expect(MeetingsDeskMetrics.previewWidth(page: 1_400, factor: 1, chosenWidth: 999, mainLeast: 400)
-            == MeetingsDeskMetrics.previewWidth(page: 1_400, factor: 1, chosenWidth: nil, mainLeast: 400))
+        #expect(MeetingsPaneMetrics.previewWidth(page: 1_400, factor: 1, chosenWidth: 400, mainLeast: 400) == 400)
+        #expect(MeetingsPaneMetrics.previewWidth(page: 1_920, factor: 1, chosenWidth: 560, mainLeast: 400) == 560)
+        #expect(MeetingsPaneMetrics.previewWidth(page: 1_400, factor: 1, chosenWidth: 999, mainLeast: 400)
+            == MeetingsPaneMetrics.previewWidth(page: 1_400, factor: 1, chosenWidth: nil, mainLeast: 400))
     }
 
     @Test("a chosen Folders preview width stands inside its limits, the list keeps 400 points and Name keeps its least width")
@@ -125,9 +125,9 @@ struct PanelWidthTests {
                                                 nameLeast: 200 * factor, gap: 8 * factor, insets: 40 * factor)
                 let needed = FoldersPagePlan.needed(columns: plan.columns, widths: widths,
                                                     nameLeast: 200 * factor, gap: 8 * factor, insets: 40 * factor)
-                let mainLeast = max(MeetingsDeskMetrics.mainLeastWidth(factor: factor), needed)
+                let mainLeast = max(MeetingsPaneMetrics.mainLeastWidth(factor: factor), needed)
                 for chosen: CGFloat in [240, 400, 560] {
-                    let pane = MeetingsDeskMetrics.previewWidth(
+                    let pane = MeetingsPaneMetrics.previewWidth(
                         page: page, factor: factor, chosenWidth: chosen, mainLeast: mainLeast)
                     if plan.showsPreview {
                         let listFrame = CGFloat(pageUnzoomed) - pane / factor - 1 / factor
@@ -146,9 +146,9 @@ struct PanelWidthTests {
         for factor: CGFloat in [1, 1.5] {
             for pageUnzoomed in stride(from: 520, through: 1_920, by: 41) {
                 let page = CGFloat(pageUnzoomed) * factor
-                #expect(MeetingsDeskMetrics.isFolded(page: page, factor: factor) == (pageUnzoomed < 760))
+                #expect(MeetingsPaneMetrics.isFolded(page: page, factor: factor) == (pageUnzoomed < 760))
                 for chosen: CGFloat in [240, 560] {
-                    let list = MeetingsDeskMetrics.listWidth(page: page, factor: factor, chosenWidth: chosen)
+                    let list = MeetingsPaneMetrics.listWidth(page: page, factor: factor, chosenWidth: chosen)
                     #expect((list == page) == (pageUnzoomed < 760))
                 }
             }
@@ -164,6 +164,15 @@ struct PanelWidthTests {
         }
         #expect(!showsPreview(894))
         #expect(showsPreview(895))
+    }
+
+    @Test("a Folders panel covers the list under the week on a narrow page and stands beside it on a wide one")
+    func foldersPanelCoversWhenNarrow() {
+        #expect(MeetingsPaneMetrics.panelCovers(page: 999, factor: 1))
+        #expect(!MeetingsPaneMetrics.panelCovers(page: 1_000, factor: 1))
+        #expect(MeetingsPaneMetrics.panelCovers(page: 1_498, factor: 1.5))
+        #expect(!MeetingsPaneMetrics.panelCovers(page: 1_500, factor: 1.5))
+        #expect(!MeetingsPaneMetrics.panelCovers(page: 900, factor: 0))
     }
 
     @Test("a chosen meeting rail width stands above the side panel share and an outside one falls back to it")
@@ -303,9 +312,9 @@ struct PanelWidthStorageTests {
 
         #expect(store.storedWidth(panel: TranscriberPanelWidthID.meetingsDeskList) == 400)
         #expect(store.storedWidth(panel: TranscriberPanelWidthID.meetingsPreview) == 440)
-        #expect(MeetingsDeskMetrics.listWidth(
+        #expect(MeetingsPaneMetrics.listWidth(
             page: 1_400, factor: 1, chosenWidth: store.storedWidth(panel: TranscriberPanelWidthID.meetingsDeskList)) == 400)
-        #expect(MeetingsDeskMetrics.previewWidth(
+        #expect(MeetingsPaneMetrics.previewWidth(
             page: 1_400, factor: 1, chosenWidth: store.storedWidth(panel: TranscriberPanelWidthID.meetingsPreview),
             mainLeast: 400) == 440)
 
@@ -313,13 +322,13 @@ struct PanelWidthStorageTests {
         store.clear(panel: TranscriberPanelWidthID.meetingsPreview)
         #expect(store.storedWidth(panel: TranscriberPanelWidthID.meetingsDeskList) == nil)
         #expect(store.storedWidth(panel: TranscriberPanelWidthID.meetingsPreview) == nil)
-        #expect(MeetingsDeskMetrics.listWidth(
+        #expect(MeetingsPaneMetrics.listWidth(
             page: 1_400, factor: 1, chosenWidth: store.storedWidth(panel: TranscriberPanelWidthID.meetingsDeskList))
-            == MeetingsDeskMetrics.listWidth(page: 1_400, factor: 1))
-        #expect(MeetingsDeskMetrics.previewWidth(
+            == MeetingsPaneMetrics.listWidth(page: 1_400, factor: 1))
+        #expect(MeetingsPaneMetrics.previewWidth(
             page: 1_400, factor: 1, chosenWidth: store.storedWidth(panel: TranscriberPanelWidthID.meetingsPreview),
             mainLeast: 400)
-            == MeetingsDeskMetrics.previewWidth(page: 1_400, factor: 1, chosenWidth: nil, mainLeast: 400))
+            == MeetingsPaneMetrics.previewWidth(page: 1_400, factor: 1, chosenWidth: nil, mainLeast: 400))
 
         // A defaults write after the store opened does not move its readers.
         defaults.set(300, forKey: "panelWidth.\(TranscriberPanelWidthID.meetingsDeskList)")

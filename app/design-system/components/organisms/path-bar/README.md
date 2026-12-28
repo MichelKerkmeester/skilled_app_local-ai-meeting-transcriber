@@ -155,7 +155,6 @@ The one header row of a browsing page: back and forward, the full path, a quiet 
 
 - Activity feed screen: `activity-feed-view.swift`
 - Meeting detail screen: `meeting-detail-view.swift`
-- Meetings screen: `meetings-view.swift`
 <!-- component-pages:where-used:end -->
 
 ## Notes for engineers

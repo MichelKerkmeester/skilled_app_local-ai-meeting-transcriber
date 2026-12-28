@@ -187,7 +187,6 @@ A row of mutually exclusive choices, such as view modes or a meeting start choic
 - Meeting chat scope picker file: `meeting-chat-scope-picker.swift`
 - Meeting page shells file: `meeting-page-shells.swift`
 - Meeting screen source picker file: `meeting-screen-source-picker.swift`
-- Meetings page controls file: `meetings-page-controls.swift`
 - Notch instruction preview file: `notch-instruction-preview.swift`
 - Sync origin display file: `sync-origin-display.swift`
 <!-- component-pages:where-used:end -->

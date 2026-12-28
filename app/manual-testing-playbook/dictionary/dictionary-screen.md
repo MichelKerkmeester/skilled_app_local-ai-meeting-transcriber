@@ -33,7 +33,7 @@ Preconditions:
 1. Click **Dictionary** in the sidebar.
 2. Press Shift-Command-N, type `Kestrelite` into the **New word** field and press Return.
 3. The **New word** field keeps the caret. Type `vel more`, press Tab, type `Velmoor` into the **Write as** field and press Return. Then press Escape.
-4. Click the `Velmoor` row. Click **Edit** at the foot of the pane. Click the `Product` chip under **Category**. Under the heard form `vel more`, click **Add tag**, type `lantern` into the tag field and click **Create tag “lantern”**. Then click **Save**.
+4. Click the `Velmoor` row. Click **Edit** at the head of the pane. Click the `Product` chip under **Category**. Under the heard form `vel more`, click **Add tag**, type `lantern` into the tag field and click **Create tag “lantern”**. Then click **Save**.
 5. Click the **Word** column heading.
 6. Type `Kestr` into the search field at the top of the page.
 7. Press Escape to clear the search field.

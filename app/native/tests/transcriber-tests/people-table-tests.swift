@@ -915,14 +915,15 @@ extension PeopleTableTests {
         #expect(abs(shownWidth + 6 * 16 * factor - 884 * factor) <= 0.5 * factor)
         #expect(PeopleTable.showsBarFootnote(wide))
 
-        // Beside the open panel the Name column takes the room Email and Voice give up.
+        // Beside the open panel the Name column takes the room Email gives up, Voice stands,
+        // and Contact folds first to hold it whole.
         let besidePanel = PeopleTable.layout(for: items, tableWidth: 598 * factor, scale: factor, panelOpen: true)
-        #expect(!besidePanel.shows(.email) && !besidePanel.shows(.voice))
-        #expect(abs((besidePanel.width(.name) ?? -1) - 246 * factor) <= 0.5 * factor)
+        #expect(!besidePanel.shows(.email) && besidePanel.shows(.voice) && !besidePanel.shows(.contact))
+        #expect(abs((besidePanel.width(.name) ?? -1) - 250 * factor) <= 0.5 * factor)
         #expect(abs((besidePanel.width(.source) ?? -1) - 60 * factor) <= 0.5 * factor)
-        #expect(abs((besidePanel.width(.contact) ?? -1) - 100 * factor) <= 0.5 * factor)
         #expect(abs((besidePanel.width(.meetings) ?? -1) - 56 * factor) <= 0.5 * factor)
         #expect(abs((besidePanel.width(.lastMet) ?? -1) - 72 * factor) <= 0.5 * factor)
+        #expect(abs((besidePanel.width(.voice) ?? -1) - 96 * factor) <= 0.5 * factor)
 
         // Contact leaves before Source, and with the bars gone the line about them goes too.
         let narrower = PeopleTable.layout(for: items, tableWidth: 762 * factor, scale: factor)

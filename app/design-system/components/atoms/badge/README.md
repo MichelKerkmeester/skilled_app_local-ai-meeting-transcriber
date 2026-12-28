@@ -127,8 +127,6 @@ A small label that names a status, a source or a tag beside the content it descr
 - Components screen: `design-system/components-screen.swift`
 - Dictionary screen: `dictionary-view.swift`
 - Meeting list item screen: `meeting-list-item-view.swift`
-- Meetings cards screen: `meetings-cards-view.swift`
-- Meetings desk screen: `meetings-desk-view.swift`
 - Meetings reading screen: `meetings-reading-view.swift`
 - Models screen: `models-view.swift`
 - Onboarding screen: `onboarding-view.swift`
@@ -145,8 +143,8 @@ A small label that names a status, a source or a tag beside the content it descr
 ### Other files
 
 - Dictation feed row file: `dictation-feed-row.swift`
+- Folders panel file: `folders-panel.swift`
 - Meetings list layout file: `meetings-list-layout.swift`
-- Meetings row shell file: `meetings-row-shell.swift`
 - Models list layout file: `models-list-layout.swift`
 - New feature badge file: `new-feature-badge.swift`
 - Sync origin display file: `sync-origin-display.swift`

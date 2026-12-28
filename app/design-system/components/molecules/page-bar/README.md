@@ -148,7 +148,6 @@ The bar under a page's window title, with the page content at the left and contr
 - Calendar screen: `calendar-page-view.swift`
 - Components screen: `design-system/components-screen.swift`
 - Dictionary screen: `dictionary-view.swift`
-- Folders screen: `folders-page.swift`
 - Insights ranking screen: `insights-ranking-view.swift`
 - Insights screen: `insights-view.swift`
 - Meeting detail screen: `meeting-detail-view.swift`
@@ -157,8 +156,4 @@ The bar under a page's window title, with the page content at the left and contr
 - People screen: `people-view.swift`
 - Settings screen: `settings-view.swift`
 - Shortcuts screen: `shortcuts-view.swift`
-
-### Other files
-
-- Meetings page controls file: `meetings-page-controls.swift`
 <!-- component-pages:where-used:end -->

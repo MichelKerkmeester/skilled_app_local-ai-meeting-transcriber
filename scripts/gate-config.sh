@@ -325,12 +325,10 @@ GATE_TEST_FILTERS=(
   WindowResizeTests
   WindowResizeRepairTests
   WindowResizeBodyRunsTests
-  MeetingsRowBodyRunsTests
   WindowResizePageWidthsTests
   WindowResizeSettingsPaneTests
   WindowResizeModelsPageTests
   WindowResizeMeetingPageTests
-  WindowResizeMeetingsListsTests
   LiveTranscriptGrowthTests
   NotesEditorResizeTests
   DragPartsResizeTests
@@ -354,7 +352,6 @@ GATE_TEST_FILTERS=(
   TranscriberActionPanelTests
   TodayOverviewTests
   TodayBandCalendarTests
-  TodayBandPageTests
   PanelWidthTests
   PanelWidthStorageTests
   PanelWidthStoreReaderTests
@@ -362,14 +359,15 @@ GATE_TEST_FILTERS=(
   PanelDividerAccessibilityTests
   PanelDividerKeyboardTests
   PersonGivenFocusTests
-  TodayInterruptedCardTests
-  TodayTimelineLayoutTests
   UpcomingMeetingsWindowTests
   MeetingsBottomEdgeTests
   MergedMeetingsBrowserTests
   MeetingsReadingLayoutTests
-  MeetingsTimelineLayoutTests
   FoldersTreeTests
+  FoldersOnePageTreeTests
+  MeetingsWeekTests
+  FolderPanelFactsTests
+  MeetingsOnePageNavigationTests
   MeetingsAreaDesignTests
   FolderSummaryTests
   FolderBrowserTests
@@ -413,6 +411,9 @@ GATE_TEST_FILTERS=(
   PeopleTableTests
   PersonPanelTests
   PersonPanelFactsTests
+  PersonTimelineTests
+  PeoplePanelWidthTests
+  PeoplePanelSpeedTests
   PersonDetailsStoreTests
   PersonDetailsMigrationTests
   PersonDetailsMergeRemovalTests
@@ -462,7 +463,6 @@ GATE_TEST_FILTERS=(
   ModelsRowChipActionTests
   ModelsListRowAccessibilityTests
   ModelsPaneFactsTests
-  PlacesColumnRestTests
   ModelMakerTests
   ModelsHostedRowTests
   ModelsJobsTests

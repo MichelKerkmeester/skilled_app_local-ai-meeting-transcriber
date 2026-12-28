@@ -30,9 +30,9 @@ Entries that share a written word stand in one row. The match ignores case. Hear
 
 A word has an optional category. The choices are Company, Person, Product and Term. No model guesses it. The category stands in the config file. It stands in export and import too. A command line edit keeps it. A config without a category opens with no category.
 
-The pane follows the chosen row. It shows the word and its category. Under them it reads the count of corrections and the last use. It reads the day counting began too. A word without corrections reads "No corrections counted yet" with that day. The section "Heard as" shows each form as a chip. An add chip stands after them. A click on a chip shows the match strength, the tags and the date of that form. The section "In your meetings" shows up to five sentences. Each sentence shows the meeting title and its date. The sentence holds the written word marked. Under it stands the heard form struck through. A click on the title opens the meeting at that line. A meeting without line times shows its title alone. The foot of the pane holds "Edit".
+The pane follows the chosen row. It shows the word and its category. Under them it reads the count of corrections and the last use. It reads the day counting began too. A word without corrections reads "0 corrections since" with that day, in the short wording of the page foot. The Details section shows Category and Tags rows and the Matching section shows Heard as and Match rows, each row one button over the panel width with a hover plate. A hairline stands under the head and between the groups, and a Tags value draws as tag chips. With several heard forms chips choose which one the rows stand on and an add chip adds another. A press on a row opens the edit on that field. The section "In your meetings" shows up to five sentences. Each sentence shows the meeting title and its date. The sentence holds the written word marked. Under it stands the heard form struck through. A click on the title opens the meeting at that line. A meeting without line times shows its title alone. Edit stands at the head beside the close button, and the panel edge pulls to a width the page remembers.
 
-Edit changes the written word, the category and each heard form. A form edit holds its spelling, its match strength and its tags. A form can be added or removed. Save writes all of it in one change. The ids of the forms stay the same. Deleting a word removes all its forms. The confirmation names their count.
+Edit changes the written word, the category and each heard form. The written word is a field in the title place, and Category, Tags, Heard as and Match stand as fields beside their labels in the reading rows, for the heard form the chips choose. A form can be added or removed. Cancel and Save stand once at the head beside the cross while the pane edits, and the page bar holds none beside it. Save writes all of it in one change. The ids of the forms stay the same. Deleting a word removes all its forms. The confirmation names their count.
 
 Each replacement in a saved meeting or dictation writes one row to the local correction table. A row holds the id of the word entry, the heard form, the written form, the source and the line time. It holds no sentence. The pane reads the sentence back from the stored transcript. A sentence whose line no longer holds the word drops out. A retranscription replaces the rows of its meeting. Private mode records nothing. Deleting a meeting or a dictation removes its rows. Clear removes them too. Live drafts and the command line preview record nothing.
 
@@ -42,9 +42,9 @@ Add word keeps its insertion row. Return adds the word and keeps the row ready f
 
 Command-K opens the Actions panel. It holds the word actions and the page actions. The filters Show, Tag and Threshold stand there. The Sort page stands there too. Clear filters stands there while a filter or a category chip is on. Select, the bulk actions, Duplicate, Delete, Import, Export, the suggestion switch and the near match switch stay in the panel and in the menu of a row. On the review page the panel also holds Add word, Not a mistake, Play and Later. The command line keeps its commands and its fields.
 
-Arrows move the chosen row. Return opens the edit in the pane. Shift-Command-N adds a word. Command-K opens Actions. Escape leaves an edit before it clears the search. Tab reaches the chips, the pane and its forms. VoiceOver reads a row as its word, its category, its heard forms and its corrections. With Reduce Motion the pane appears without motion.
+Arrows move the chosen row. Return opens the edit in the pane. Shift-Command-N adds a word. Command-K opens Actions. Escape closes the pane, and leaves an edit before it clears the search. Tab reaches the chips, the pane and its forms. VoiceOver reads a row as its word, its category, its heard forms and its corrections. With Reduce Motion the pane appears without motion.
 
-The page follows the window width. Row height is two lines. Column widths come from measured cells. Heard as leaves the table first. Category leaves next. Corrections stays last. When less than 400 points stand beside the pane, the pane covers the list. A list the window cuts ends on a whole row over "More below". The page holds from the smallest window to 1920 points wide. It holds at 100, 150 and 200 percent.
+The page follows the window width. Row height is two lines. Column widths come from measured cells. Heard as leaves the table first. Category leaves next. Corrections stays last. When less than 400 points stand beside the pane, the pane covers the list. The pane opens on a click on a word and on no other choice, so the page opens with no pane. Its edge pulls to a remembered width between a least width of 284 points and the width that leaves the list its least room. A list the window cuts ends on a whole row over "More below". The page holds from the smallest window to 1920 points wide. It holds at 100, 150 and 200 percent.
 
 ---
 
@@ -54,20 +54,20 @@ The page follows the window width. Row height is two lines. Column widths come f
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/dictionary-view.swift` | Handler | line 27: DictionaryView renders the page, its bar, the grouped table, the actions and the keys |
-| `native/sources/native-app/dictionary-word-detail-view.swift` | Handler | line 12: DictionaryWordDetailView draws the pane with the heard forms, the sentences and the edit of one word |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 53: DictionaryView renders the page, its bar, the grouped table, the actions and the keys |
+| `native/sources/native-app/dictionary-word-detail-view.swift` | Handler | line 18: DictionaryWordDetailView draws the pane with the heard forms, the sentences and the edit of one word |
 | `native/sources/native-app/dictionary-page-model.swift` | Handler | line 43: DictionaryPageModel builds the grouped index, the counts and the sentences once per change |
-| `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 830: DictionaryColumns plans the columns of the grouped table, and DictionaryPageCopy holds its words |
+| `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 832: DictionaryColumns plans the columns of the grouped table, and DictionaryPageCopy holds its words |
 | `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 36: DictionaryBrowserState keeps the shared page state, and the bulk calls sit beside it |
-| `native/sources/native-app/design-system/molecules/choice-chip.swift` | Shared | line 10: TranscriberChoiceChip draws one choice of a row of choices |
+| `native/sources/native-app/design-system/molecules/choice-chip.swift` | Shared | line 12: TranscriberChoiceChip draws one choice of a row of choices |
 | `native/sources/transcriber-core/dictionary-groups.swift` | Shared | line 118: DictionaryGroups builds the groups by written word, their sorts and the edit draft of a word |
 | `native/sources/transcriber-core/dictionary-correction-log.swift` | Shared | line 235: DictionaryCorrectionWriter writes the local record of corrections off the main thread |
 | `native/sources/transcriber-core/dictionary-sentences.swift` | Shared | line 119: dictionarySentences reads the sentences of one word from the stored transcripts |
 | `native/sources/transcriber-core/custom-word-matcher.swift` | Shared | line 17: CustomWord carries its optional category |
 | `native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | line 16: CustomWordDictionaryCodec keeps the category in import and export |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 146: migrateIfNeeded runs the migration of the correction table in its chain |
-| `native/sources/native-app/controller.swift` | Handler | line 8862: DictionaryCorrectionWriter records the corrections of saved meetings and dictations |
-| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1114: DictionaryView takes the `dictionary` destination |
+| `native/sources/native-app/controller.swift` | Handler | line 8891: DictionaryCorrectionWriter records the corrections of saved meetings and dictations |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1116: DictionaryView takes the `dictionary` destination |
 | `native/sources/native-app/sidebar-order.swift` | Shared | line 770: Dictionary names the destination and gives it a sidebar icon |
 
 ### Validation And Tests

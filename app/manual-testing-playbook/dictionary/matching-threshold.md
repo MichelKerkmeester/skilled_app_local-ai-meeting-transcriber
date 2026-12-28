@@ -31,7 +31,7 @@ Preconditions:
 
 1. Click **Dictionary** in the sidebar.
 2. Press Shift-Command-N, type `Kestrelite` into the **New word** field, press Return and then press Escape.
-3. Click the `Kestrelite` row, then click **Edit** at the foot of the pane.
+3. Click the `Kestrelite` row, then click **Edit** at the head of the pane.
 4. Click the **Match** cell under the heard form `Kestrelite`, which reads `85%` and `Default`.
 5. Type `99` into the field beside the **Match threshold** caption and press Return.
 6. Type `10` into the same field and press Return.

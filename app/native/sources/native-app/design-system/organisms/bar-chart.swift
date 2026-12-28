@@ -719,16 +719,13 @@ struct TranscriberBarChart: View {
 }
 
 // MARK: - 4. BAR
-private struct BarView: View {
-    let height: CGFloat
+/// One bar of a bar chart, without its height or motion: rounded at the top only and flat
+/// at the foot, in the colour given, with a lighter wash laid over it when one is asked for.
+/// A host that draws its own bars, such as a small count of weeks, takes this form so its
+/// bars and the chart's bars read as one family.
+struct TranscriberChartBar: View {
     let color: Color
     let wash: Double
-    let fraction: Double
-    let domainMaximum: Double
-    let index: Int
-    let count: Int
-    let reduceMotion: Bool
-    let revealed: Bool
 
     var body: some View {
         UnevenRoundedRectangle(topLeadingRadius: TranscriberBarChartMetrics.cornerRadius,
@@ -742,6 +739,23 @@ private struct BarView: View {
                                        topTrailingRadius: TranscriberBarChartMetrics.cornerRadius)
                     .fill(TranscriberTheme.textPrimary.opacity(wash))
             }
+            .accessibilityHidden(true)
+    }
+}
+
+private struct BarView: View {
+    let height: CGFloat
+    let color: Color
+    let wash: Double
+    let fraction: Double
+    let domainMaximum: Double
+    let index: Int
+    let count: Int
+    let reduceMotion: Bool
+    let revealed: Bool
+
+    var body: some View {
+        TranscriberChartBar(color: color, wash: wash)
             .frame(height: max(1, height * (revealed ? 1 : 0)))
             .frame(maxHeight: .infinity, alignment: .bottom)
             .animation(TranscriberChartMotion.barAnimation(index: index, count: count, reduceMotion: reduceMotion), value: revealed)

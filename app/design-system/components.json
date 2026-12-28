@@ -408,7 +408,9 @@
    "swiftType": "TranscriberCloseButton",
    "file": "design-system/molecules/close-button.swift",
    "axes": [],
-   "slots": [],
+   "slots": [
+    "glyph"
+   ],
    "parts": [],
    "model": [],
    "html": "design-system.html#close-button",
@@ -2649,7 +2651,12 @@
     "axis labels",
     "empty state"
    ],
-   "parts": [],
+   "parts": [
+    {
+     "slot": "bar",
+     "swiftType": "TranscriberChartBar"
+    }
+   ],
    "model": [
     "TranscriberBarChartLogic"
    ],
@@ -3687,6 +3694,11 @@
    "file": "design-system/atoms/screen-control-styles.swift",
    "reason": "screen chrome style for menu panel triggers"
   },
+   {
+    "swiftType": "MeetingsWeekPickerDayStyle",
+    "file": "design-system/atoms/screen-control-styles.swift",
+    "reason": "screen chrome style for the week picker day cells"
+   },
   {
    "swiftType": "TranscriberActionPanelEmpty",
    "file": "design-system/organisms/action-panel.swift",

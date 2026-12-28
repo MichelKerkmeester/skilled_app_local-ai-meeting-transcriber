@@ -125,7 +125,7 @@ extension InsightsCardEditing {
     /// beside the panel gives the panel the whole column, so no cut words stand beside it.
     static func panelWidth(detailWidth: CGFloat) -> CGFloat {
         let wanted = InsightsPageMetrics.panelWidth
-        guard detailWidth > wanted + rem(120) else { return max(0, detailWidth) }
+        guard detailWidth > wanted + InsightsPageMetrics.panelSideMinimum else { return max(0, detailWidth) }
         return wanted
     }
 }
@@ -318,6 +318,7 @@ struct InsightsCardsPanel: View {
                         .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityHidden(true)
                 Toggle("", isOn: .constant(isShown))
                     .labelsHidden()
                     .toggleStyle(.transcriberSwitch)
@@ -335,7 +336,6 @@ struct InsightsCardsPanel: View {
         .onHover { hovering in
             hoveredCard = hovering ? card : (hoveredCard == card ? nil : hoveredCard)
         }
-        .accessibilityElement(children: .ignore)
         .accessibilityLabel(card.title)
         .accessibilityValue(isShown ? InsightsCopy.CardEditing.switchOn : InsightsCopy.CardEditing.switchOff)
         .accessibilityHint(subtitle)

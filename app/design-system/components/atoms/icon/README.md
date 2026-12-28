@@ -135,6 +135,7 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - Dictionary word detail screen: `dictionary-word-detail-view.swift`
 - Failed dictations screen: `failed-dictations-view.swift`
 - Feature tour screen: `feature-tour-view.swift`
+- Folders screen: `folders-page.swift`
 - Granola import screen: `granola-import-view.swift`
 - Insights ranking screen: `insights-ranking-view.swift`
 - Insights screen: `insights-view.swift`
@@ -156,6 +157,7 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - Meeting transcript screen: `meeting-transcript-view.swift`
 - Meetings reading screen: `meetings-reading-view.swift`
 - Meetings screen: `meetings-view.swift`
+- Meetings week screen: `meetings-week-view.swift`
 - Models compare screen: `models-compare-view.swift`
 - Models screen: `models-view.swift`
 - Onboarding screen: `onboarding-view.swift`
@@ -240,6 +242,7 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - Dictionary browser views file: `dictionary-browser-views.swift`
 - Dictionary suggestion prompt controller file: `dictionary-suggestion-prompt-controller.swift`
 - Floating meeting transcript panel file: `floating-meeting-transcript-panel.swift`
+- Folders panel file: `folders-panel.swift`
 - Global search panel file: `global-search-panel.swift`
 - Insights card editing file: `insights-card-editing.swift`
 - Iphone bridge card file: `iphone-bridge-card.swift`
@@ -250,9 +253,7 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - Meeting links line file: `meeting-links-line.swift`
 - Meeting model surfaces file: `meeting-model-surfaces.swift`
 - Meeting screen source picker file: `meeting-screen-source-picker.swift`
-- Meetings page controls file: `meetings-page-controls.swift`
 - Meetings today line file: `meetings-today-line.swift`
-- Meetings today overview file: `meetings-today-overview.swift`
 - Mistral connection settings file: `mistral-connection-settings.swift`
 - Models list layout file: `models-list-layout.swift`
 - Notch indicator controller file: `notch-indicator-controller.swift`

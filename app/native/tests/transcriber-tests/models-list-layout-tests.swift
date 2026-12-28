@@ -611,6 +611,50 @@ struct ModelsListRowLayoutTests {
         #expect(!ModelsNameLayout.wordsFit("Cohere Transcribe", width: 70, measure: measure))
     }
 
+    // Fails when a wide row squeezes three chips beside the name, because the name then
+    // breaks inside a word instead of keeping its line and sending the chips under it.
+    @Test("A wide row keeps a three menu name whole and puts its chips under the name")
+    func wideRowNameKeepsLineChipsStandUnder() async throws {
+        let entry = ModelsListEntry(category: .dictation, kind: .family(.bodhanFlex),
+                                     title: "Bodhan Flex", size: "~1.27 GB", logo: nil,
+                                     summary: "Synthetic model", status: .download)
+        let chips = [("Language", "Hindi"), ("Precision", "Lite"), ("Output", "Mixed")].map { pair in
+            let title = pair.0, value = pair.1
+            return ModelsRowChipResolver.Chip(id: title.lowercased(), title: title, value: value,
+                                         action: .setting(controlID: "fixture", allowedChoiceIDs: nil),
+                                         isEnabled: true, disabledReason: nil,
+                                         choices: [.init(id: value, label: value)], selectedID: value)
+        }
+        func row() -> ModelsListRow {
+            ModelsListRow(entry: entry, isSelected: false, primaryLabel: nil, chips: chips,
+                          controller: nil, onChooseBodhanVariant: { _ in },
+                          onSelect: {}, onActivate: {},
+                          compact: false, markWidth: rem(24),
+                          makerWidth: TranscriberListColumn.tabularWidth("Bodhan AI"),
+                          sizeWidth: TranscriberListColumn.tabularWidth(ModelsDownloadLogic.sizeText(entry.size)))
+        }
+        func hosted(width: CGFloat) async throws -> (RenderedViewProbe<ModelsListRow>, RenderedAccessibilityNode) {
+            let probe = RenderedViewProbe(row(), width: width, height: 120)
+            await probe.settle()
+            return (probe, try #require(probe.node(containing: "Bodhan Flex")))
+        }
+        let (tight, tightRow) = try await hosted(width: 480)
+        defer { tight.close() }
+        let (wide, wideRow) = try await hosted(width: 640)
+        defer { wide.close() }
+        for title in ["Language", "Precision", "Output"] {
+            #expect(tight.node(label: title) != nil, "the \(title) menu leaves the row")
+            #expect(wide.node(label: title) != nil, "the \(title) menu leaves the wide row")
+        }
+        let language = try #require(tight.node(label: "Language"))
+        #expect(language.frame.maxY < tightRow.frame.maxY - rem(16),
+                "the chips stand beside the name where the row has no room for both")
+        #expect(tightRow.frame.height > wideRow.frame.height + rem(4),
+                "a row with its chips under the name keeps the one line height")
+        #expect(wideRow.frame.height <= rem(TranscriberListMetrics.rowHeight) + rem(4),
+                "a wide row with room for its chips stands one line high")
+    }
+
     @Test("The name column takes the room of a mark column that leaves")
     func nameColumnGainsTheMarkColumn() {
         func width(mark: CGFloat?) -> CGFloat {

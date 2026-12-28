@@ -39,4 +39,10 @@ Every picture of the [Dictations](../README.md) page, drawn from invented data.
 
 `16-dictations-empty.png`
 
+## Readme dictation
+
+![readme dictation](readme-dictation.png)
+
+`readme-dictation.png`
+
 <!-- component-pages:folder-files:end -->

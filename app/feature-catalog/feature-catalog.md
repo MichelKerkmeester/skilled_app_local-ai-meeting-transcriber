@@ -1500,7 +1500,7 @@ See [`meeting-detection/meeting-now-overlay.md`](meeting-detection/meeting-now-o
 
 #### Description
 
-The Meetings screen is a keyboard browser of meetings: an action bar heading the page, a page bar with search, chips, the count, Filter and the view switch, the Today band and the meetings in Desk, Cards or Timeline.
+The Meetings screen is a keyboard browser of meetings: an action bar heading the page, a page bar with search, chips, the count and Filter, the week on top and every folder with its meetings in one tree. A click opens the side panel.
 
 #### Current Reality
 
@@ -1596,7 +1596,7 @@ See [`meetings-library/meeting-folders.md`](meetings-library/meeting-folders.md)
 
 #### Description
 
-The Meetings page shows the whole library, Unfiled or one folder in Desk, Cards or Timeline. In a folder or Unfiled, one header row carries back, forward and the full path. The Folders page opens every folder in place in one tree list, and meeting rows link their people to a hover person card.
+The Meetings page shows every folder in place in one tree list. A folder from the sidebar shows only that folder, with a way back to all of them. The side panel holds the chosen meeting or the facts of a folder, and meeting rows link their people to a hover person card.
 
 #### Current Reality
 

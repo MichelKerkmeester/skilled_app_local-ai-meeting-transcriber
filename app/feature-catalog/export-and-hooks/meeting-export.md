@@ -35,7 +35,7 @@ Notes that a person typed into the transcript of a meeting without a summary exp
 
 ### Formats
 
-The format is chosen on the Export page, where each content has a row for PDF and one for Markdown, and the save panel opens with that format. Markdown writes a `.md` file. PDF renders the Markdown through `buildAttributedString` and `writePDF`. Both paths open the finished file, and both report "Export Failed" when the write fails.
+The format is chosen on the Export page, where each content has a row for PDF and one for Markdown, and the save panel opens with that format. Markdown writes a `.md` file and keeps a divider line as written. PDF renders the Markdown through `buildAttributedString` and `writePDF` and draws a divider line as a thin rule across the page. Both paths open the finished file, and both report "Export Failed" when the write fails.
 
 ### File header
 

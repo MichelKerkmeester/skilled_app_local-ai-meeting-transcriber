@@ -464,6 +464,12 @@ enum TranscriberActionPanelLogic {
         flattened(sections).first { $0.shortcut == shortcut && $0.isEnabled && !$0.shortcutIsMenuOwned }
     }
 
+    /// The first enabled action with the id given, such as the move of a chosen folder, whose
+    /// menu row carries no shortcut of its own.
+    static func action(id: String, in sections: [TranscriberActionSection]) -> TranscriberAction? {
+        flattened(sections).first { $0.id == id && $0.isEnabled }
+    }
+
     /// The first action that can run, which the panel selects when it opens or its filter changes.
     static func firstEnabledID(in sections: [TranscriberActionSection]) -> String? {
         flattened(sections).first(where: \.isEnabled)?.id

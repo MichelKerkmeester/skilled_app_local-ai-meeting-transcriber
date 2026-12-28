@@ -3,18 +3,6 @@
 Every picture of the [Folders](../README.md) page, drawn from invented data.
 
 <!-- component-pages:folder-files:start -->
-## Folders
-
-![folders](31a-folders.png)
-
-`31a-folders.png`
-
-## Folders chosen folder
-
-![folders chosen folder](31b-folders-chosen-folder.png)
-
-`31b-folders-chosen-folder.png`
-
 ## Folders search
 
 ![folders search](31c-folders-search.png)

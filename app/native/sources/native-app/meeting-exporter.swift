@@ -279,12 +279,10 @@ struct MeetingExporter {
         defer { try? FileManager.default.removeItem(at: temporaryDirectory) }
         let printedURL = temporaryDirectory.appendingPathComponent("content.pdf")
         let brandedURL = temporaryDirectory.appendingPathComponent("branded.pdf")
-        // US Letter
-        let pageWidth: CGFloat = 612
-        let pageHeight: CGFloat = 792
-        // 1 inch
-        let margin: CGFloat = 72
-        let contentWidth = pageWidth - margin * 2
+        let pageWidth = MeetingExportPageMetrics.pageWidth
+        let pageHeight = MeetingExportPageMetrics.pageHeight
+        let margin = MeetingExportPageMetrics.margin
+        let contentWidth = MeetingExportPageMetrics.contentWidth
 
         let textView = NSTextView(frame: NSRect(x: 0, y: 0, width: contentWidth, height: pageHeight - margin * 2))
         textView.isVerticallyResizable = true
@@ -368,14 +366,8 @@ struct MeetingExporter {
 
             if trimmed.isEmpty {
                 result.append(NSAttributedString(string: "\n", attributes: [.font: bodyFont]))
-            } else if trimmed == "---" {
-                // token-exempt(fontCall): the printed page keeps the system face at paper sizes
-                let rule = NSMutableAttributedString(string: "\n", attributes: [.font: NSFont.systemFont(ofSize: MeetingExportPageMetrics.ruleGapSize)])
-                let para = NSMutableParagraphStyle()
-                para.paragraphSpacingBefore = 6
-                para.paragraphSpacing = 6
-                rule.addAttribute(.paragraphStyle, value: para, range: NSRange(location: 0, length: rule.length))
-                result.append(rule)
+            } else if NotesDividerLine.isDividerLine(line) {
+                result.append(ruleLine())
             } else if trimmed.hasPrefix("### ") {
                 let text = String(trimmed.dropFirst(4))
                 result.append(styledLine(text + "\n", font: h3Font, spacingBefore: 8))
@@ -400,6 +392,38 @@ struct MeetingExporter {
         }
 
         return result
+    }
+
+    /// One divider line on the printed page: a hairline across the text column over a small
+    /// empty line, so the marks of the line stand as a rule and never as words.
+    private static func ruleLine() -> NSAttributedString {
+        let width = MeetingExportPageMetrics.contentWidth
+        let height = TranscriberTheme.hairline
+        let rule = NSMutableAttributedString()
+        if let attachment = dividerAttachment(width: width, height: height) {
+            rule.append(NSAttributedString(attachment: attachment))
+        }
+        // token-exempt(fontCall): the printed page keeps the system face at paper sizes
+        rule.append(NSAttributedString(string: "\n", attributes: [.font: NSFont.systemFont(ofSize: MeetingExportPageMetrics.ruleGapSize)]))
+        let para = NSMutableParagraphStyle()
+        para.paragraphSpacingBefore = 6
+        para.paragraphSpacing = 6
+        rule.addAttribute(.paragraphStyle, value: para, range: NSRange(location: 0, length: rule.length))
+        return rule
+    }
+
+    private static func dividerAttachment(width: CGFloat, height: CGFloat) -> NSTextAttachment? {
+        guard let context = CGContext(data: nil, width: Int(width), height: Int(height),
+                                      bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        context.setFillColor(NSColor(TranscriberTheme.printFooterInk).cgColor)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        guard let line = context.makeImage() else { return nil }
+        let attachment = NSTextAttachment()
+        attachment.image = NSImage(cgImage: line, size: NSSize(width: width, height: height))
+        attachment.bounds = CGRect(x: 0, y: 0, width: width, height: height)
+        return attachment
     }
 
     private static func styledLine(_ text: String, font: NSFont, spacingBefore: CGFloat = 0) -> NSAttributedString {
@@ -454,7 +478,7 @@ struct MeetingExporter {
 
             if trimmed.isEmpty {
                 htmlLines.append("<br>")
-            } else if trimmed == "---" {
+            } else if NotesDividerLine.isDividerLine(line) {
                 htmlLines.append("<hr style='border:none;border-top:1px solid #ccc;margin:12px 0;'>")
             } else if trimmed.hasPrefix("### ") {
                 htmlLines.append("<h3>\(escapeHTML(String(trimmed.dropFirst(4))))</h3>")
@@ -580,6 +604,14 @@ struct MeetingExporter {
 // MARK: - PRINTED PAGE METRICS
 /// Lengths of the printed page, which no zoom reaches.
 private enum MeetingExportPageMetrics {
+    /// The width of a US Letter page in points.
+    static let pageWidth: CGFloat = 612
+    /// The height of a US Letter page in points.
+    static let pageHeight: CGFloat = 792
+    /// The margin at every edge of the printed page in points.
+    static let margin: CGFloat = 72
+    /// The width of the text column between the margins.
+    static var contentWidth: CGFloat { pageWidth - margin * 2 }
     /// The type size of the empty line that stands for a horizontal rule.
     static let ruleGapSize: CGFloat = 4
 }

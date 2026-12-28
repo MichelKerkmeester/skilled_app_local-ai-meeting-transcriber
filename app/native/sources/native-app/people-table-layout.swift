@@ -89,8 +89,9 @@ enum PeopleTable {
     /// The point size of the table's cells: the caption role, so a two line row stays compact.
     static let cellTextSize: CGFloat = TranscriberStep.text12
 
-    /// The columns the open panel covers, since it shows both itself.
-    static let panelHiddenColumns: Set<PeopleSortKey> = [.email, .voice]
+    /// The column the open panel covers, since it shows the address itself. The Voice
+    /// column stands beside the panel, and the width plan folds other columns before it.
+    static let panelHiddenColumns: Set<PeopleSortKey> = [.email]
 
     /// The length of the contact bar in points before the zoom.
     static let contactBarWidth: CGFloat = 100

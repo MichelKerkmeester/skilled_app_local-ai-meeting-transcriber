@@ -134,7 +134,6 @@ The one empty state of the main window, with a glyph, title, detail and optional
 - Meeting templates manager screen: `meeting-templates-manager-view.swift`
 - Meeting templates screen: `meeting-templates-view.swift`
 - Meetings screen: `meetings-view.swift`
-- Meetings timeline screen: `meetings-timeline-view.swift`
 - Models screen: `models-view.swift`
 - People screen: `people-view.swift`
 - Search results screen: `search-results-view.swift`

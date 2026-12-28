@@ -822,6 +822,8 @@ enum DictionaryOpenState: Equatable {
     case matchPanel(UUID)
     /// The pointer resting on a word's row.
     case hovered(UUID)
+    /// One word chosen with its pane open and its Heard as row hovered.
+    case selectedPaneHovered(UUID)
 }
 
 // MARK: - 6b. GROUPED TABLE

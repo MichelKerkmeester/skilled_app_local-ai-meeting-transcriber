@@ -101,11 +101,9 @@ struct MeetingsReadingLayoutTests {
     func readNotes() {
         let read = MeetingsReadingNotes.read(Self.notes)
         #expect(read.summary == "The team ships on **Friday**.")
-        #expect(read.cardText == "The team ships on Friday.")
         #expect(read.decisions == ["Ship to partners first."])
         #expect(read.actions.map(\.isDone) == [false, true])
         #expect(read.openCount == 1)
-        #expect(read.footLabel == "1 open")
         #expect(read.rest.contains("A line that is no task."))
         #expect(read.rest.contains("Who tests?"))
         #expect(!read.rest.contains("Draft the note"))
@@ -120,29 +118,6 @@ struct MeetingsReadingLayoutTests {
         #expect(MeetingsReadingNotes.read("# Risks\n## Budget\nToo high.\n# Next\nAsk Sam.").rest.contains("# Risks"))
         #expect(MeetingsReadingNotes.read("# Planning\nWith Sam.\n## Next\nAsk Sam.").rest.contains("# Planning"))
         #expect(MeetingsReadingNotes.read("# Planning\nWith Sam.").rest == "# Planning\nWith Sam.")
-    }
-
-    @Test("Bringing a chosen row into view ends when the row stands there and when a newer choice comes")
-    @MainActor
-    func bringEnds() async {
-        let rows = MeetingsAppearedRows()
-        var scrolls = 0
-        await rows.bring(7) { scrolls += 1; if scrolls == 3 { rows.note(7) } }
-        #expect(scrolls == 4)
-        rows.leave(7)
-        scrolls = 0
-        let older = Task { @MainActor in await rows.bring(7) { scrolls += 1 } }
-        while scrolls == 0 { await Task.yield() }
-        older.cancel()
-        await older.value
-        #expect(scrolls <= 2)
-    }
-
-    @Test("A card foot reads All done when every task is ticked and nothing without tasks")
-    func footLabels() {
-        #expect(MeetingsReadingNotes.read("## Action items\n- [x] Done").footLabel == "All done")
-        #expect(MeetingsReadingNotes.read("## Summary\nWords.").footLabel == nil)
-        #expect(!MeetingsReadingNotes.read("Plain agenda words.").hasParts)
     }
 
     @Test("Arrows walk the grid across groups")
@@ -160,14 +135,11 @@ struct MeetingsReadingLayoutTests {
         #expect(target(5, .right) == nil)
     }
 
-    @Test("The number of cards in a line follows the page")
+    @Test("The list width follows the page at the fold")
     func cardColumns() {
-        #expect(MeetingsCardsMetrics.columns(page: 925, factor: 1) == 3)
-        #expect(MeetingsCardsMetrics.columns(page: 700, factor: 1) == 2)
-        #expect(MeetingsCardsMetrics.columns(page: 320, factor: 1) == 1)
-        #expect(MeetingsDeskMetrics.isFolded(page: 759, factor: 1))
-        #expect(!MeetingsDeskMetrics.isFolded(page: 760, factor: 1))
-        #expect(MeetingsDeskMetrics.listWidth(page: 925, factor: 1) == 284)
+        #expect(MeetingsPaneMetrics.isFolded(page: 759, factor: 1))
+        #expect(!MeetingsPaneMetrics.isFolded(page: 760, factor: 1))
+        #expect(MeetingsPaneMetrics.listWidth(page: 925, factor: 1) == 284)
     }
 
     @Test("A tick saves against the text that was read and never over newer notes")
@@ -284,48 +256,17 @@ struct MeetingsReadingLayoutTests {
         #expect(memory.storeTicked(record: fresh, line: line, announcements: 0))
         let after = memory.entry(id: 9, known: fresh, announcements: 0, read: { fresh })
         #expect(after?.notes.openCount == 1)
-        #expect(after?.notes.footLabel == "1 open")
         #expect(after?.record.formattedNotes == fresh.formattedNotes)
         #expect(!memory.storeTicked(record: fresh, line: 99, announcements: 0),
                 "a line the held notes do not hold stores nothing")
     }
 
-    @Test("A card fits its summary once per entry, width and face, never per draw")
-    func cardFitKeptPerEntry() {
-        let notes = MeetingsReadingNotes.read("""
-        ## Summary
-        The team ships the beta on Friday and collects feedback for two weeks. The export path stays until the migration is over and the partner list gets one last check.
-        """)
-        let record = MeetingRecord(id: 9, title: "Invented meeting",
-                                   startTime: ISO8601DateFormatter().string(from: Self.date(12, 10)),
-                                   durationSeconds: 1_500, rawTranscript: "",
-                                   formattedNotes: "## Summary\nInvented words stand here.",
-                                   wordCount: 0, folderID: nil, status: .completed)
-        let entry = MeetingsReadingMemory.Entry(record: record, notes: notes)
-        let font = AppFonts.font(size: TranscriberTheme.textSize(MeetingsCardsMetrics.summaryTextSize))
-        let width = MeetingsCardsMetrics.summaryWidth(page: 925, columns: 3)
-        #expect(entry.cardText(textWidth: width, font: font)
-            == notes.cardText(textWidth: width, font: font))
-        _ = entry.cardText(textWidth: width, font: font)
-        _ = entry.cardText(textWidth: width, font: font)
-        #expect(entry.cardFits.count == 1, "three draws fit once")
-        let wider = width + 120
-        #expect(entry.cardText(textWidth: wider, font: font)
-            == notes.cardText(textWidth: wider, font: font))
-        #expect(entry.cardFits.count == 2, "a new width fits once more")
-        let other = MeetingsReadingMemory.Entry(record: record, notes: notes)
-        _ = other.cardText(textWidth: width, font: font)
-        #expect(other.cardFits.count == 1, "a new entry fits for itself")
-    }
-
     @Test("Widths hold from the fold to a wide page")
     func widthsHold() {
-        #expect(MeetingsDeskMetrics.listWidth(page: 759, factor: 1) == 759)
-        #expect(MeetingsDeskMetrics.listWidth(page: 760, factor: 1) == 284)
-        #expect(MeetingsDeskMetrics.listWidth(page: 1_724, factor: 1) == 344)
-        #expect(MeetingsCardsMetrics.columns(page: 1_040, factor: 1) == 4)
-        #expect(MeetingsCardsMetrics.columns(page: 1_724, factor: 1) == 5)
-        #expect(MeetingsReadingBar<EmptyView>.countLeavesBelow == 700)
+        #expect(MeetingsPaneMetrics.listWidth(page: 759, factor: 1) == 759)
+        #expect(MeetingsPaneMetrics.listWidth(page: 760, factor: 1) == 284)
+        #expect(MeetingsPaneMetrics.listWidth(page: 1_724, factor: 1) == 344)
+        #expect(FoldersPageMetrics.countLeavesBelow == 700)
         #expect(TranscriberPageBarPlan.plan(available: 500, least: 220, controls: 400, gap: 12).wraps)
         #expect(!TranscriberPageBarPlan.plan(available: 900, least: 220, controls: 400, gap: 12).wraps)
     }
@@ -339,49 +280,6 @@ struct MeetingsReadingLayoutTests {
         #expect(MeetingsReadingLayout.lengthLabel(65 * 60) == "1h 5m")
         #expect(MeetingsReadingLayout.lengthLabel(25 * 60) == "25m")
         #expect(MeetingsReadingLayout.lengthLabel(0) == nil)
-    }
-
-    // Fails while a card cuts its summary at a character count: at the drawn card width the
-    // first whole sentence fits in two lines and the next one does not stand beside it.
-    @Test("A card stops after the last whole sentence that fits in two lines")
-    func cardStopsAtWholeSentences() {
-        let notes = MeetingsReadingNotes.read("""
-        ## Summary
-        The team ships the beta on Friday and collects feedback for two weeks. The export path stays until the migration is over and the partner list gets one last check.
-        """)
-        let font = AppFonts.font(size: TranscriberTheme.textSize(MeetingsCardsMetrics.summaryTextSize))
-        let width = MeetingsCardsMetrics.summaryWidth(page: 925, columns: 3)
-        #expect(notes.cardText(textWidth: width, font: font)
-            == "The team ships the beta on Friday and collects feedback for two weeks.")
-        #expect(notes.summarySentences.count == 2)
-    }
-
-    @Test("A card leaves out every line that only divides, and the reading summary keeps it")
-    func cardLeavesOutDividerLines() {
-        for divider in ["***", "---", "___", "* * *", "- - -", "_ _ _"] {
-            let notes = MeetingsReadingNotes.read("## Summary\n\(divider)\nThe team met to align on the plan.")
-            #expect(notes.summarySentences == ["The team met to align on the plan."], "divider \(divider)")
-            #expect(notes.summary.contains(divider), "divider \(divider)")
-        }
-    }
-
-    @Test("A bold line and a list line are no dividers for a card")
-    func cardKeepsBoldAndListLines() {
-        let bold = MeetingsReadingNotes.read("## Summary\n**The team** met to align.")
-        #expect(bold.summarySentences == ["The team met to align."])
-        let list = MeetingsReadingNotes.read("## Summary\n- The team met to align.")
-        #expect(list.summarySentences == ["The team met to align."])
-    }
-
-    @Test("A first sentence too long for two lines stands whole for the card to cut")
-    func firstSentenceStandsWhole() {
-        let long = "The team ships the beta on Friday and collects feedback for two weeks from every partner team in every region we serve today. A second sentence follows it here."
-        let notes = MeetingsReadingNotes.read("## Summary\n\(long)")
-        let font = AppFonts.font(size: TranscriberTheme.textSize(MeetingsCardsMetrics.summaryTextSize))
-        #expect(notes.cardText(textWidth: 120, font: font)
-            == "The team ships the beta on Friday and collects feedback for two weeks from every partner team in every region we serve today.")
-        let short = MeetingsReadingNotes.read("## Summary\nShort one. Short two.")
-        #expect(short.cardText(textWidth: 400, font: font) == "Short one. Short two.")
     }
 
     private static func readingRecord(notes: String) -> MeetingRecord {
@@ -479,199 +377,10 @@ struct MeetingsReadingLayoutTests {
                       formattedNotes: notes, wordCount: 0, folderID: row.folderID, status: .completed)
     }
 
-    private static func probeSource(groups: [MeetingsReadingLayout.Group], now: Date,
-                                    records: [Int64: MeetingRecord],
-                                    markedID: Int64? = nil,
-                                    select: @escaping (Int64) -> Void = { _ in }) -> MeetingsReadingSource {
-        let notesByID = records.mapValues { MeetingsReadingNotes.read($0.formattedNotes) }
-        return MeetingsReadingSource(
-            groups: groups, now: now, markedID: markedID, matchCounts: [:],
-            entry: { id in records[id].map { MeetingsReadingMemory.Entry(record: $0, notes: notesByID[id]!) } },
-            record: { records[$0] },
-            prefetch: { _ in },
-            links: { _ in [] },
-            marks: { _ in [.tag("Recorded", .neutral)] },
-            folderName: { _ in "Client projects" },
-            menuSections: { _ in [] },
-            select: select, mark: { _ in }, open: { _ in },
-            drag: FolderDragSession(),
-            menuClosed: {})
-    }
-
     private static func close(_ value: CGFloat, _ expected: CGFloat) -> Bool {
         abs(value - expected) <= 1
     }
 
-    // Fails while the Desk words stand off the search edge and the counts stand on two edges.
-    // At the drawn width the row words and the heading words share one edge with the search field.
-    // The heading facts and the row badge share the other edge.
-    @Test("Desk words and counts share the bar edges, and VoiceOver reads the row whole")
-    @MainActor
-    func deskWordsShareEdges() throws {
-        let rows = [
-            Self.timedRow(1, "Halvik launch standup", 10, 11, 3, minutes: 60),
-            Self.timedRow(2, "Zorvane quarterly planning", 10, 9, 53, minutes: 65),
-        ]
-        let now = Self.date(12, 10, 13)
-        let groups = MeetingsReadingLayout.groups(rows, by: .desk, sort: .default, now: now,
-                                                   calendar: Self.calendar)
-        let records: [Int64: MeetingRecord] = [
-            1: Self.record(rows[0], notes: "## Summary\nReady.\n\n## Action items\n- [ ] One\n- [ ] Two"),
-            2: Self.record(rows[1], notes: "## Summary\nReady.\n\n## Action items\n- [ ] One\n- [ ] Two\n- [x] Done"),
-        ]
-        let probe = RenderedViewProbe(MeetingsDeskList(source: Self.probeSource(
-            groups: groups, now: now, records: records)), width: rem(300), height: rem(500))
-        defer { probe.close() }
-        let container = try #require(probe.node(label: MeetingsCopy.Shared.meetings))
-        let heading = try #require(probe.node(containing: "Today, 2 meetings"))
-        let zorvane = try #require(probe.node(containing: "Zorvane quarterly planning"))
-        #expect(!(zorvane.label ?? "").contains("1h 05m"))
-        #expect((zorvane.label ?? "").contains("1h 5m"))
-        #expect((zorvane.label ?? "").contains("Recorded, 2 open"))
-        #expect(Self.close(zorvane.frame.minX - container.frame.minX, rem(12)))
-        #expect(Self.close(heading.frame.minX + rem(10) - container.frame.minX, rem(20)))
-        #expect(Self.close(container.frame.maxX - zorvane.frame.maxX, rem(12)))
-        #expect(Self.close(heading.frame.maxX - rem(10), zorvane.frame.maxX - rem(8)))
-        #expect(Self.close(zorvane.frame.height, rem(44)))
-    }
-
-    // Fails while a Desk row has tap gestures only: the key loop walk, which stands in for Tab,
-    // reaches no row and nothing selects one. A focused row selects its meeting.
-    @Test("Tab reaches a Desk row and selects its meeting",
-          .enabled("Keyboard navigation is off on this Mac") {
-              await MainActor.run { NSApplication.shared.isFullKeyboardAccessEnabled }
-          })
-    func tabReachesDeskRow() async throws {
-        final class Log { var selected: [Int64] = [] }
-        let log = Log()
-        let rows = [
-            Self.timedRow(1, "Halvik launch standup", 10, 11, 3, minutes: 60),
-            Self.timedRow(2, "Zorvane quarterly planning", 10, 9, 53, minutes: 65),
-        ]
-        let now = Self.date(12, 10, 13)
-        let groups = MeetingsReadingLayout.groups(rows, by: .desk, sort: .default, now: now,
-                                                    calendar: Self.calendar)
-        let records: [Int64: MeetingRecord] = [
-            1: Self.record(rows[0], notes: "Ready."),
-            2: Self.record(rows[1], notes: "Ready."),
-        ]
-        let probe = RenderedViewProbe(MeetingsDeskList(source: Self.probeSource(
-            groups: groups, now: now, records: records, select: { log.selected.append($0) })),
-            width: rem(400), height: rem(500))
-        defer { probe.close() }
-        await probe.settle(8)
-        for _ in 0..<8 where log.selected.isEmpty {
-            if let start = (probe.window.firstResponder as? NSView) ?? probe.window.contentView {
-                probe.window.selectKeyView(following: start)
-            }
-            await probe.settle(4)
-        }
-        #expect(!log.selected.isEmpty, "Tab never selected a Desk row")
-        #expect(log.selected.first.map { rows.map(\.id).contains($0) } == true,
-                "Tab selected a meeting the list does not draw")
-    }
-
-    // Fails while the grid stands on the fluid gutter with wide gaps and short cards: at the
-    // drawn width heading, search field and cards share both edges, the gaps are the drawn
-    // ones and a card is the drawn height.
-    @Test("Cards share the bar edges with the drawn gaps and height, and VoiceOver reads each card")
-    @MainActor
-    func cardsShareEdges() throws {
-        let rows = [
-            Self.timedRow(1, "Halvik launch standup", 10, 11, 3, minutes: 24),
-            Self.timedRow(2, "Zorvane quarterly planning", 10, 9, 53, minutes: 65),
-            Self.timedRow(3, "Vantor budget review", 9, 14, 0, minutes: 36),
-        ]
-        let now = Self.date(12, 10, 13)
-        let groups = MeetingsReadingLayout.groups(rows, by: .cards, sort: .default, now: now,
-                                                   calendar: Self.calendar)
-        let records: [Int64: MeetingRecord] = [
-            1: Self.record(rows[0], notes: "## Summary\nThe store page copy is ready. Screenshots follow tomorrow.\n\n## Action items\n- [ ] One\n- [ ] Two"),
-            2: Self.record(rows[1], notes: "## Summary\nThe team ships the beta on Friday and collects feedback for two weeks. The export path stays until the migration is over.\n\n## Action items\n- [ ] One\n- [ ] Two"),
-            3: Self.record(rows[2], notes: "## Summary\nTravel is under budget. The tools budget moves to January.\n\n## Action items\n- [x] Done"),
-        ]
-        let probe = RenderedViewProbe(MeetingsCardsGrid(source: Self.probeSource(
-            groups: groups, now: now, records: records), width: rem(925)), width: rem(925), height: rem(660))
-        defer { probe.close() }
-        let container = try #require(probe.node(label: MeetingsCopy.Shared.meetings))
-        let heading = try #require(probe.node(containing: "This week, 3 meetings"))
-        let first = try #require(probe.node(containing: "Halvik launch standup"))
-        let second = try #require(probe.node(containing: "Zorvane quarterly planning"))
-        let third = try #require(probe.node(containing: "Vantor budget review"))
-        #expect((heading.label ?? "").contains("2h 5m"))
-        #expect((second.label ?? "").contains("1h 5m"))
-        #expect(!(second.label ?? "").contains("1h 05m"))
-        #expect((first.label ?? "").contains("Client projects, 2 open"))
-        #expect((third.label ?? "").contains("All done"))
-        #expect(Self.close(first.frame.minX - container.frame.minX, rem(20)))
-        #expect(Self.close(container.frame.maxX - third.frame.maxX, rem(20)))
-        #expect(Self.close(second.frame.minX - first.frame.maxX, rem(12)))
-        #expect(Self.close(first.frame.height, rem(148)))
-        #expect(Self.close(heading.frame.minX + rem(10) - container.frame.minX, rem(20)))
-        #expect(Self.close(heading.frame.minY - first.frame.maxY, rem(12)))
-    }
-
-    // Fails while the scroll to a chosen meeting or the view change ignores Reduce Motion.
-    // Both go through the shared motion, and the chosen row is already in view at once.
-    @Test("A scroll to the chosen meeting lands at once under Reduce Motion")
-    @MainActor
-    func scrollLandsUnderReduceMotion() async throws {
-        let packageRoot = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        for file in ["meetings-desk-view.swift", "meetings-cards-view.swift"] {
-            let source = try String(contentsOf: packageRoot
-                .appendingPathComponent("sources/native-app/\(file)"), encoding: .utf8)
-            #expect(source.components(separatedBy: "TranscriberMotion.perform").count == 2,
-                    "\(file) must scroll through the shared motion")
-        }
-        let viewSource = try String(contentsOf: packageRoot
-            .appendingPathComponent("sources/native-app/meetings-view.swift"), encoding: .utf8)
-        let changeStart = try #require(viewSource.range(of: "func setFolderView"))
-        let changeEnd = try #require(viewSource.range(of: "func setFolderSort", range: changeStart.upperBound..<viewSource.endIndex))
-        #expect(viewSource[changeStart.lowerBound..<changeEnd.lowerBound]
-            .contains("TranscriberMotion.perform"),
-                "a view change must take its motion from the shared setting")
-
-        // The shared motion a view change runs through follows the forced setting at once
-        // and still runs its change in the same call.
-        var changes = 0
-        TranscriberMotion.setting.forced = true
-        #expect(TranscriberMotion.prefersReducedMotion)
-        #expect(TranscriberMotion.perform { changes += 1; return changes } == 1)
-        TranscriberMotion.setting.forced = false
-        #expect(!TranscriberMotion.prefersReducedMotion)
-        #expect(TranscriberMotion.perform { changes += 1; return changes } == 2)
-
-        TranscriberMotion.setting.forced = true
-        defer { TranscriberMotion.setting.forced = nil }
-        let rows = (0..<30).map { index in
-            Self.timedRow(Int64(index + 1), "Invented meeting \(index + 1)", 10, 9, index % 60, minutes: 25)
-        }
-        let now = Self.date(12, 10, 13)
-        let groups = MeetingsReadingLayout.groups(rows, by: .desk, sort: .default, now: now,
-                                                   calendar: Self.calendar)
-        let records = Dictionary(uniqueKeysWithValues: rows.map { ($0.id, Self.record($0, notes: "")) })
-        let model = ReadingProbeSelection()
-        let probe = RenderedViewProbe(DeskScrollProbe(groups: groups, now: now, records: records, model: model),
-                                      width: rem(300), height: rem(300))
-        defer { probe.close() }
-        await probe.settle()
-        let scroll = try #require(probe.scrollViews.first)
-        let before = scroll.contentView.bounds.origin.y
-        // Rows stand newest first, so the oldest meeting stands last: the far jump.
-        model.markedID = rows.first?.id
-        // The scroll hops through a task before it lands, so settle until it has had
-        // its rounds rather than a fixed few.
-        await probe.settle(20, milliseconds: 25)
-        let after = scroll.contentView.bounds.origin.y
-        // Twenty-nine rows of the two-line step stand above the chosen row, less the
-        // 300-point viewport that already shows the last of them.
-        #expect(after > before + rem(900), "scroll moved from \(before) to \(after)")
-        let chosen = try #require(probe.nodes.first { ($0.label ?? "").hasPrefix("Invented meeting 1,") },
-                                  "chosen row labels: \(probe.strings)")
-        let viewport = scroll.convert(scroll.bounds, to: nil)
-        #expect(chosen.frame.intersects(viewport))
-    }
 }
 
 private actor LoaderCounter {
@@ -683,30 +392,3 @@ private actor LoaderCounter {
     }
 }
 
-@MainActor @Observable
-private final class ReadingProbeSelection {
-    var markedID: Int64?
-}
-
-private struct DeskScrollProbe: View {
-    let groups: [MeetingsReadingLayout.Group]
-    let now: Date
-    let records: [Int64: MeetingRecord]
-    let model: ReadingProbeSelection
-
-    var body: some View {
-        MeetingsDeskList(source: MeetingsReadingSource(
-            groups: groups, now: now, markedID: model.markedID, matchCounts: [:],
-            entry: { id in records[id].map { MeetingsReadingMemory.Entry(
-                record: $0, notes: MeetingsReadingNotes.read($0.formattedNotes)) } },
-            record: { records[$0] },
-            prefetch: { _ in },
-            links: { _ in [] },
-            marks: { _ in [] },
-            folderName: { _ in "Unfiled" },
-            menuSections: { _ in [] },
-            select: { _ in }, mark: { _ in }, open: { _ in },
-            drag: FolderDragSession(),
-            menuClosed: {}))
-    }
-}

@@ -374,8 +374,8 @@ struct ShortcutsRowsTests {
                 return try #require(lines.max { $0.frame.maxY < $1.frame.maxY }, "no \(label) text")
             }
             let title = try textNode("Shortcuts")
-            // The heading node is the heading row frame. The table column starts one list
-            // margin before it, and the heading words stand one page bar inset inside that.
+            // The heading words stand on the row text line. The table column starts the form
+            // text inset before them.
             let heading = try textNode("Recording")
             let firstRow = try textNode("Start or stop meeting recording")
             let secondRow = try textNode("Stop recording")
@@ -390,11 +390,13 @@ struct ShortcutsRowsTests {
             let fixed = try #require(fixedMatches.max { $0.frame.maxY < $1.frame.maxY }, "no Fixed word")
             let clear = try #require(probe.nodes.first { $0.label == "Clear Start or stop meeting recording" },
                                      "no Clear button")
-            let tableLeading = heading.frame.minX - TranscriberTheme.spacing10
-            // The title stands one page bar inset inside the head column, centred in the
-            // window. The group names and row titles stand one page bar inset inside the
-            // table column, which the scroll view centres on its own width.
-            let headLeading = (width - SettingsPageMetrics.formWidth) / 2
+            let tableLeading = heading.frame.minX - TranscriberTheme.spacing20
+            // The title stands one page bar inset inside the head column. The head takes the
+            // scroll bar room, so its column centres in the width the scroll view leaves the
+            // table, less the scroll bar. The group names and row titles stand on the same
+            // text line inside that column.
+            let headLeading = (width - SettingsWindowResults.scrollerRoom()
+                - SettingsPageMetrics.formWidth) / 2
             #expect(abs(title.frame.minX - (headLeading + TranscriberTheme.spacing20)) <= 1,
                     "title \(title.frame.minX) head \(headLeading) at \(width)")
             #expect(abs(firstRow.frame.minX - (tableLeading + TranscriberTheme.spacing20)) <= 1,
@@ -413,12 +415,14 @@ struct ShortcutsRowsTests {
             let wantedPitch = rem(ShortcutsTableMetrics.rowHeight) + TranscriberTheme.hairline
             #expect(abs(withinPitch - wantedPitch) <= 0.5,
                     "within \(withinPitch) wanted \(wantedPitch) at \(width)")
-            // The last row of a group stands past the next heading row by the row height and
-            // the heading height together, with no row hairline under the row.
+            // Across a group the pitch takes the within group pitch, the heading space over
+            // and under the heading, and the heading line. The hairline stands over the
+            // heading.
             let acrossPitch = lastRow.frame.minY - nextRow.frame.minY
-            let wantedAcross = rem(ShortcutsTableMetrics.rowHeight) + nextHeadingRow.frame.height
+            let wantedAcross = withinPitch + rem(SettingsFormMetrics.headingTopSpacing)
+                + nextHeading.frame.height + rem(SettingsFormMetrics.headingBottomSpacing)
             #expect(abs(acrossPitch - wantedAcross) <= 1,
-                    "across \(acrossPitch) wanted \(wantedAcross) at \(width)")
+                    "across \(acrossPitch) wanted \(wantedAcross) heading \(nextHeadingRow.frame.height) text \(nextHeading.frame.height) rows \(lastRow.frame.height)/\(nextRow.frame.height) at \(width)")
             probe.close()
             try? FileManager.default.removeItem(at: directory)
         }

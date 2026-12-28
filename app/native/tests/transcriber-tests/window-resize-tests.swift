@@ -363,9 +363,9 @@ private final class WindowResizeMeasure {
         try await settle(1_500)
 
         try await measure(page: "today", prepare: { controller.showMeetingsHome() })
-        try await measure(page: "meetings-list", preset: MeetingsFolderBrowserRenderState(view: .desk),
+        try await measure(page: "meetings-list", preset: MeetingsFolderBrowserRenderState(),
                           prepare: { controller.showMeetingsHome() })
-        try await measure(page: "meetings-columns", preset: MeetingsFolderBrowserRenderState(view: .cards),
+        try await measure(page: "meetings-columns", preset: MeetingsFolderBrowserRenderState(),
                           prepare: { controller.showMeetingsHome() })
         try await measure(page: "meeting-page", prepare: { controller.showMeetingDocument(id: recorded) })
         try await measure(page: "dictations", prepare: {

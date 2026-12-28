@@ -113,13 +113,11 @@ The card chrome of the main window: a rounded surface with a hairline edge.
 - Meeting dropped speaker names screen: `meeting-dropped-speaker-names-view.swift`
 - Meeting media screen: `meeting-media-view.swift`
 - Meeting split confirmation screen: `meeting-split-confirmation-view.swift`
-- Meetings cards screen: `meetings-cards-view.swift`
 - Models compare screen: `models-compare-view.swift`
 - Models screen: `models-view.swift`
 - Onboarding screen: `onboarding-view.swift`
 - People screen: `people-view.swift`
 - Person card screen: `person-card-view.swift`
-- Person details screen: `person-details-view.swift`
 - Stats header screen: `stats-header-view.swift`
 
 ### Parts

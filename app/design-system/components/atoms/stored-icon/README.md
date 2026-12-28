@@ -92,13 +92,14 @@ A Phosphor glyph for an SF Symbol name that comes from stored data.
 - Agent terminal screen: `agent-terminal-screen.swift`
 - Chat skills manager screen: `chat-skills-manager-view.swift`
 - Feature tour screen: `feature-tour-view.swift`
+- Folders screen: `folders-page.swift`
 - Local storage usage screen: `local-storage-usage-view.swift`
 - Meeting detail screen: `meeting-detail-view.swift`
 - Meeting list item screen: `meeting-list-item-view.swift`
 - Meeting media screen: `meeting-media-view.swift`
 - Meeting templates manager screen: `meeting-templates-manager-view.swift`
 - Meeting templates screen: `meeting-templates-view.swift`
-- Meetings desk screen: `meetings-desk-view.swift`
+- Meetings reading screen: `meetings-reading-view.swift`
 - Settings screen: `settings-view.swift`
 - Stats header screen: `stats-header-view.swift`
 - Transcript cleanup prompts manager screen: `transcript-cleanup-prompts-manager-view.swift`
@@ -139,7 +140,6 @@ A Phosphor glyph for an SF Symbol name that comes from stored data.
 - Dashboard icloud sync button file: `dashboard-icloud-sync-button.swift`
 - Global search panel file: `global-search-panel.swift`
 - Meetings today line file: `meetings-today-line.swift`
-- Meetings today overview file: `meetings-today-overview.swift`
 - Notch indicator controller file: `notch-indicator-controller.swift`
 - Notch instruction preview file: `notch-instruction-preview.swift`
 - Notes block editor file: `notes-block-editor.swift`

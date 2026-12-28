@@ -5,6 +5,7 @@
 // The pictures of the states of Meetings and its activity feed, for the screenshot reference. Every
 // name, title and address in them is invented.
 import AppKit
+import EventKit
 import SwiftUI
 import Testing
 import TranscriberCore
@@ -20,15 +21,14 @@ enum MeetingsStateShots {
 
     static func screens() -> [Shot] {
         [
-            keepsSeeded(page("60-meetings-search-empty", "Meetings searched for a word no meeting holds: the word in the title, where it was searched, and Clear search") { fixture in
-                fixture.showToday()
-                fixture.listSearch = missing
-            }),
             page("60a-meetings-search-empty-unfiled", "The same search inside Unfiled, with Clear search and Search all meetings") { fixture in
-                fixture.showFolderBrowser(.desk, folder: "Unfiled", query: missing)
+                fixture.showFolderBrowser(folder: "Unfiled", query: missing)
             },
-            page("60b-meetings-folder-empty", "An empty folder: drag a meeting here or start one, with Start meeting and Import audio") { fixture in
-                fixture.showFolderBrowser(.desk, folder: "Archive")
+            page("60a2-meetings-folder-search-miss", "A search inside Client projects for a word no meeting there holds: No matches for the word, searched in Client projects, with Clear search and Search all meetings") { fixture in
+                fixture.showFolderBrowser(folder: "Client projects", query: missing)
+            },
+            page("60b-meetings-folder-empty", "An empty folder: Empty folder with Drag a meeting here or start one in this folder, and Start meeting and Import audio under it") { fixture in
+                fixture.showFolderBrowser(folder: "Archive")
             },
             own("60c-meetings-unfiled-empty", "Unfiled when every meeting is in a folder: Everything is filed, without a button") { fixture in
                 seedFiledMeeting(fixture)
@@ -38,27 +38,23 @@ enum MeetingsStateShots {
                 seedFiledMeeting(fixture)
                 fixture.controller.openFolderBrowser(.all)
             }.opening { _, window in pickLastWeek(in: window) },
-            page("60y-meetings-rest-coming", "The Meetings page at rest before a meeting: the first meeting read beside the list with no keyboard mark on a row, and Return in the bar joins the next card") { fixture in
-                fixture.showFolderBrowser(.desk)
+            page("60y-meetings-rest-coming", "The Meetings page at rest: the week over the grouped folders with no panel open and no keyboard mark on a row") { fixture in
+                fixture.showFolderBrowser()
                 fixture.seedTodayEvents()
             },
-            page("60y2-meetings-rest-quiet", "The Meetings page at rest with nothing coming: the first meeting read beside the list with no keyboard mark on a row") { fixture in
-                fixture.showFolderBrowser(.desk)
+            page("60y2-meetings-rest-quiet", "The Meetings page at rest with nothing coming: the week over the grouped folders with no panel open and no keyboard mark on a row") { fixture in
+                fixture.showFolderBrowser()
                 fixture.controller.openFolderBrowser(.all)
             },
             page("60y3-meetings-first-arrow", "The Meetings page after one arrow down: the first row on its plate") { fixture in
-                fixture.showFolderBrowser(.desk)
+                fixture.showFolderBrowser()
                 fixture.seedTodayEvents()
             }.opening { _, window in pressDown(in: window) },
-            page("60e-meetings-export-page", "Export of the selected meeting, from the page button or on a narrow page from Actions: the notes and the full meeting as PDF and Markdown") { fixture in
-                fixture.showToday()
-                fixture.openPanelPage = .export
-            },
             page("60x-meetings-folder-menu", "The right click menu of a folder on the Folders page: open, the two ways to add a folder, rename, move, the steps and delete last") { fixture in
-                fixture.showFolderBrowser(.desk, folder: "Client projects")
+                fixture.showFolderBrowser(folder: "Client projects")
                 fixture.controller.openFoldersPage()
             }.opening { fixture, _ in openFolderMenu(of: fixture) },
-            page("60f-meetings-date-range", "Meetings of the last week: the chosen range as a chip in the page bar") { $0.showToday() }
+            page("60f-meetings-date-range", "Meetings of the last week: the Last week chip with its cross in the tools row") { $0.showToday() }
                 .opening { _, window in pickLastWeek(in: window) },
             page("60g-meetings-privacy-narrow", "Privacy on in a narrow page: the field on the first line, its controls in one group under it, and the note below", size: narrow) { fixture in
                 fixture.showToday()
@@ -77,7 +73,7 @@ enum MeetingsStateShots {
             page("60m-meetings-1120", "Meetings at the size the app opens in: the list beside the reading area under the Today band and the page bar", size: NSSize(width: 1120, height: 790)) { $0.showToday() },
             page("60n-meetings-1029", "Meetings in a 1029 point window: the list beside the small reading area under the Today band and the page bar", size: NSSize(width: 1029, height: 790)) { $0.showToday() },
             page("60o-meetings-1920", "Meetings in a large window: the preview grows with it", size: NSSize(width: 1920, height: 1080)) { $0.showToday() },
-            page("60p-meetings-interrupted", "A meeting whose recording stopped without an end, while nothing records: Interrupted in the row and the preview") { fixture in
+            page("60p-meetings-interrupted", "A meeting whose recording stopped without an end, while nothing records: Interrupted in its row, its week block and its panel") { fixture in
                 fixture.showToday()
                 let id = fixture.seedTodayMeeting("Halvik handover", start: SampleLibrary.base.addingTimeInterval(-3_600), status: .recording)
                 fixture.appState.isMeetingRecording = false
@@ -102,7 +98,7 @@ enum MeetingsStateShots {
                 fixture.appState.meetingsActivity = .all
             },
             page("60f-person", "Cards with one person in the last week: the person and the range as chips with crosses in the page bar") { fixture in
-                fixture.showFolderBrowser(.cards, folder: "Workshops")
+                fixture.showFolderBrowser(folder: "Workshops")
             }
                 .opening { _, window in
                     pickLastWeekAndFirstPerson(in: window)
@@ -118,7 +114,7 @@ enum MeetingsStateShots {
             },
             // The 150 run draws the 150 form of this shot; a second name pinned at 150 would
             // repeat its bytes, so the base alone carries both zooms.
-            withScrollBars(own("60z-many-rows", "A library of 200 meetings: every row in one form from the first day to the last, with the scroll bar that always shows", zoom: .percent100, prepare: seedManyRows)),
+            own("60z-many-rows", "A library of 200 meetings: the newest two rows in Unfiled with the rest folded behind Show older meetings", zoom: .percent100, prepare: seedManyRows),
             page("60z1-meeting-starting", "A meeting on its way: the Starting banner with Cancel over the list") { fixture in
                 fixture.showToday()
                 fixture.appState.isMeetingStarting = true
@@ -126,6 +122,158 @@ enum MeetingsStateShots {
             page("60z2-meeting-failed", "A meeting that did not start: the cause and the way to try again over the list") { fixture in
                 fixture.showToday()
                 fixture.appState.meetingStartFailure = MeetingStartFailure(cause: "The audio device did not finish starting.")
+            },
+            own("meetings-1", "Meetings: the week timeline over the folders, no panel", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+            },
+            own("meetings-2", "Meetings: a meeting chosen, its panel open with Open meeting at the top", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                chooseDrawingMeeting(fixture, "Zorvane quarterly planning")
+            },
+            own("meetings-3", "Meetings: Client projects chosen, its folder panel open", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                chooseDrawingFolder(fixture, "Client projects")
+            },
+            own("meetings-4", "Meetings scoped to Client projects, with the way back", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                if let id = fixture.appState.folders.first(where: { $0.name == "Client projects" })?.id {
+                    fixture.controller.openFoldersPage(scopedTo: id)
+                }
+            },
+            own("meetings-5", "Meetings: next week with meetings, its first busy day ringed, the month picker open", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                let calendar = Calendar.current
+                fixture.weekRender = MeetingsWeekRenderState(
+                    weekStart: calendar.date(from: DateComponents(year: 2026, month: 12, day: 14)),
+                    pickerOpen: true)
+            },
+            own("meetings-1-150", "Meetings at 150 percent: the week timeline over the folders", size: NSSize(width: 1440, height: 900), zoom: .percent150) { fixture in
+                seedDrawingMeetings(fixture)
+            },
+            own("meetings-3-150", "Meetings at 150 percent: the folder panel covering the search and list under the week", size: NSSize(width: 1440, height: 900), zoom: .percent150) { fixture in
+                seedDrawingMeetings(fixture)
+                chooseDrawingFolder(fixture, "Client projects")
+            },
+            own("meetings-3-hover", "Meetings: Client projects chosen, its folder panel open with the close cross under the pointer", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                chooseDrawingFolder(fixture, "Client projects")
+                fixture.browserRender = MeetingsFolderBrowserRenderState(panelCloseHovered: true)
+            },
+            own("meetings-1-small", "Meetings in the smallest wide window: the week timeline over the folders", size: NSSize(width: 957, height: 790)) { fixture in
+                seedDrawingMeetings(fixture)
+            },
+            own("meetings-1-1920", "Meetings in a 1920 point window: the week timeline over the folders", size: NSSize(width: 1920, height: 1080)) { fixture in
+                seedDrawingMeetings(fixture)
+            },
+            own("meetings-6", "Meetings: a coming meeting chosen on the timeline, its panel open with Join and transcribe at the top, the capture mode and models under it, and the people, folder, last time and open tasks of its series", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                // The last meeting of the Quillet series stands in the store with its
+                // summary and open tasks, and the coming event carries its people.
+                let lastStart = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 3, hour: 14)) ?? now
+                _ = try? fixture.store.insertMeeting(
+                    title: "Quillet sync", calendarEventID: nil,
+                    startTime: lastStart, endTime: lastStart.addingTimeInterval(30 * 60),
+                    rawTranscript: "",
+                    formattedNotes: "## Summary\nThe sync kept the shorter header and moved the launch check to Friday.\n\n## Action items\n- [ ] Send the Quillet notes {owner=Sam Ortiz, due=2026-12-12}\n- [ ] Check the partner list {owner=Avery Quinn}",
+                    micAudioPath: nil, systemAudioPath: nil,
+                    calendarOccurrence: CalendarOccurrenceReference(
+                        provider: .eventKit, calendarID: nil, eventID: "drawing-thu-quillet-last",
+                        seriesID: "drawing-quillet-series", originalStartTime: lastStart),
+                    folderID: fixture.appState.folders.first { $0.name == "Product" }?.id)
+                fixture.controller.syncAppState()
+                if let index = fixture.appState.upcomingCalendarEvents.firstIndex(where: { $0.id == "drawing-thu-quillet" }) {
+                    fixture.appState.upcomingCalendarEvents[index].calendarOccurrence = CalendarOccurrenceReference(
+                        provider: .eventKit, calendarID: nil, eventID: "drawing-thu-quillet",
+                        seriesID: "drawing-quillet-series",
+                        originalStartTime: fixture.appState.upcomingCalendarEvents[index].startDate)
+                    fixture.appState.upcomingCalendarEvents[index].attendees = [
+                        CalendarAttendee(identifier: "avery.quinn@example.com", displayName: "Avery Quinn", emailAddress: "avery.quinn@example.com"),
+                        CalendarAttendee(identifier: "jordan.vale@example.com", displayName: "Jordan Vale", emailAddress: "jordan.vale@example.com"),
+                    ].compactMap { $0 }
+                }
+                fixture.appState.isMeetingRecording = false
+                fixture.appState.foldersPage.chosenWeekEvent = "drawing-thu-quillet"
+                fixture.appState.foldersPage.panelOpen = true
+            },
+            own("meetings-7", "Meetings: the live recording chosen, its panel open under the week timeline", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                chooseDrawingMeeting(fixture, "Team standup")
+            },
+            own("meetings-8", "Meetings: the coming Quillet sync line under the pointer on the week timeline", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                fixture.weekRender = MeetingsWeekRenderState(
+                    weekStart: nil, pickerOpen: false, hoveredCard: .event("drawing-thu-quillet"))
+            },
+            own("meetings-9", "Meetings: the Zorvane quarterly planning row under the pointer in the list", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                if let folderID = fixture.appState.folders.first(where: { $0.name == "Client projects" })?.id {
+                    fixture.appState.foldersPage.open.insert(folderID)
+                }
+                if let id = fixture.appState.folderBrowserMeetings.first(where: { $0.title == "Zorvane quarterly planning" })?.id {
+                    fixture.browserRender = MeetingsFolderBrowserRenderState(hoveredItem: .meeting(id))
+                }
+            },
+            own("meetings-10", "Meetings: an empty week, the strip keeps its shape with no blocks", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                fixture.weekRender = MeetingsWeekRenderState(
+                    weekStart: Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 21)),
+                    pickerOpen: false)
+            },
+            own("meetings-12", "Meetings on first use: the week timeline over an empty library, the welcome with Start meeting and Import audio under it, and no search row or column heads", size: NSSize(width: 1440, height: 900)) { fixture in
+                fixture.todayNow = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: 13, minute: 35))
+                fixture.controller.updateConfig { $0.meetingsTodayFolded = false }
+                fixture.appState.calendarAccess = CalendarAccessSnapshot(status: .fullAccess, accountReadable: false)
+            },
+            own("meetings-12-150", "Meetings on first use at 150 percent: the week timeline over an empty library, the welcome with Start meeting and Import audio under it, and no search row or column heads", size: NSSize(width: 1440, height: 900), zoom: .percent150) { fixture in
+                fixture.todayNow = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: 13, minute: 35))
+                fixture.controller.updateConfig { $0.meetingsTodayFolded = false }
+                fixture.appState.calendarAccess = CalendarAccessSnapshot(status: .fullAccess, accountReadable: false)
+            },
+            own("meetings-12-small", "Meetings on first use in the smallest wide window: the week timeline over an empty library, the welcome with Start meeting and Import audio under it, and no search row or column heads", size: NSSize(width: 957, height: 790)) { fixture in
+                fixture.todayNow = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: 13, minute: 35))
+                fixture.controller.updateConfig { $0.meetingsTodayFolded = false }
+                fixture.appState.calendarAccess = CalendarAccessSnapshot(status: .fullAccess, accountReadable: false)
+            },
+            own("meetings-13", "Meetings without calendar access: the week holds the recorded meetings only and stands unfolded, with one quiet line under it naming the missing access with its button", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                fixture.controller.updateConfig {
+                    $0.meetingsTodayFolded = false
+                    $0.onboardingUseCase = OnboardingUseCase.meetings.rawValue
+                    $0.showCalendarAccessRow = true
+                }
+                fixture.appState.upcomingCalendarEvents = []
+                fixture.appState.laterCalendarEvents = []
+                fixture.appState.calendarAccess = CalendarAccessSnapshot(status: .denied, accountReadable: false)
+            },
+            own("meetings-13-150", "Meetings without calendar access at 150 percent: the week holds the recorded meetings only and stands unfolded, with one quiet line under it naming the missing access with its button", size: NSSize(width: 1440, height: 900), zoom: .percent150) { fixture in
+                seedDrawingMeetings(fixture)
+                fixture.controller.updateConfig {
+                    $0.meetingsTodayFolded = false
+                    $0.onboardingUseCase = OnboardingUseCase.meetings.rawValue
+                    $0.showCalendarAccessRow = true
+                }
+                fixture.appState.upcomingCalendarEvents = []
+                fixture.appState.laterCalendarEvents = []
+                fixture.appState.calendarAccess = CalendarAccessSnapshot(status: .denied, accountReadable: false)
+            },
+            own("meetings-13-small", "Meetings without calendar access in the smallest wide window: the week holds the recorded meetings only and stands unfolded, with one quiet line under it naming the missing access with its button", size: NSSize(width: 957, height: 790)) { fixture in
+                seedDrawingMeetings(fixture)
+                fixture.controller.updateConfig {
+                    $0.meetingsTodayFolded = false
+                    $0.onboardingUseCase = OnboardingUseCase.meetings.rawValue
+                    $0.showCalendarAccessRow = true
+                }
+                fixture.appState.upcomingCalendarEvents = []
+                fixture.appState.laterCalendarEvents = []
+                fixture.appState.calendarAccess = CalendarAccessSnapshot(status: .denied, accountReadable: false)
+            },
+            own("meetings-3-small", "Meetings in the smallest wide window with the folder panel covering the search and list under the week", size: NSSize(width: 957, height: 790)) { fixture in
+                seedDrawingMeetings(fixture)
+                chooseDrawingFolder(fixture, "Client projects")
+            },
+            own("meetings-2-150", "Meetings at 150 percent with the meeting panel covering the search and list under the week", size: NSSize(width: 1440, height: 900), zoom: .percent150) { fixture in
+                seedDrawingMeetings(fixture)
+                chooseDrawingMeeting(fixture, "Zorvane quarterly planning")
             },
         ]
     }
@@ -230,58 +378,7 @@ enum MeetingsStateShots {
     private static func keepFolderView(_ fixture: Fixture, size: NSSize, zoom: TranscriberZoomStep?) {
         guard fixture.browserRender == nil else { return }
         let isNarrow = size.width < 960 || (zoom == .percent150 && size.width < 1440)
-        fixture.browserRender = MeetingsFolderBrowserRenderState(view: .desk)
-    }
-
-    /// Draws the scroll bars as with a mouse, so a long list shows its bar and the room it takes.
-    private static func withScrollBars(_ shot: Shot) -> Shot {
-        var shot = shot
-        shot.terms.showsScrollBars = true
-        shot.afterLayout = { _, window in ShotScrollKnob.lay(over: window) }
-        return shot
-    }
-
-    /// A picture taken off screen paints no scroller, so this draws the knob in the room the
-    /// list's own scroll view keeps for it. The list is found by its content, since the regions its
-    /// rows register are read from a live screen: it is the scroll view with the most to scroll,
-    /// which a library of 200 rows makes longer than the preview's notes. The one that scrolls the
-    /// levels of Columns sideways has nothing to scroll down.
-    private final class ShotScrollKnob: NSView {
-        private weak var scroll: NSScrollView?
-
-        static func lay(over window: NSWindow) {
-            func scrolls(_ view: NSView) -> [NSScrollView] {
-                ((view as? NSScrollView).map { [$0] } ?? []) + view.subviews.flatMap(scrolls)
-            }
-            guard let content = window.contentView else { return }
-            func hidden(_ scroll: NSScrollView) -> CGFloat {
-                (scroll.documentView?.frame.height ?? 0) - scroll.contentView.bounds.height
-            }
-            guard let list = scrolls(content).max(by: { hidden($0) < hidden($1) }), hidden(list) > 1 else {
-                Issue.record("no list has rows out of sight")
-                return
-            }
-            let knob = ShotScrollKnob(frame: list.bounds)
-            knob.scroll = list
-            list.addSubview(knob, positioned: .above, relativeTo: nil)
-        }
-
-        override var isFlipped: Bool { true }
-
-        override func draw(_ dirtyRect: NSRect) {
-            guard let scroll, let document = scroll.documentView else { return }
-            let seen = scroll.contentView.bounds
-            let length = document.frame.height
-            guard length > seen.height + 1 else { return }
-            let room = NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy)
-            let height = bounds.height * seen.height / length
-            let offset = document.isFlipped ? seen.origin.y : length - seen.maxY
-            let travelled = min(1, max(0, offset / (length - seen.height)))
-            let knob = NSRect(x: bounds.width - room, y: (bounds.height - height) * travelled,
-                              width: room, height: height).insetBy(dx: room / 4, dy: 2)
-            NSColor(white: 1, alpha: 0.3).setFill()
-            NSBezierPath(roundedRect: knob, xRadius: knob.width / 2, yRadius: knob.width / 2).fill()
-        }
+        fixture.browserRender = MeetingsFolderBrowserRenderState()
     }
 
     /// Keeps the seeded library for a search miss that must show the library it searched.
@@ -292,6 +389,14 @@ enum MeetingsStateShots {
     }
 
     /// A page on an empty library of its own, so what it adds never reaches another picture.
+    /// The front page picture of Meetings: the week over the folder tree, with the panel of a folder open.
+    static func readmeFolderPanel(_ name: String, _ state: String) -> Shot {
+        own(name, state, size: NSSize(width: 1440, height: 900)) { fixture in
+            seedDrawingMeetings(fixture)
+            chooseDrawingFolder(fixture, "Client projects")
+        }
+    }
+
     private static func own(_ name: String, _ state: String, size: NSSize = window, zoom: TranscriberZoomStep? = nil,
                             prepare: @escaping (Fixture) -> Void) -> Shot {
         Shot(name: name, state: state, size: size, zoom: zoom, view: { _ in
@@ -375,7 +480,7 @@ enum MeetingsStateShots {
             }
             fixture.controller.syncAppState()
             fixture.controller.openFolderBrowser(.all)
-            fixture.browserRender = MeetingsFolderBrowserRenderState(view: .desk)
+            fixture.browserRender = MeetingsFolderBrowserRenderState()
             fixture.renderSelection = .meeting(id)
         } catch {
             Issue.record("the meeting with four people was not saved: \(error)")
@@ -419,6 +524,184 @@ enum MeetingsStateShots {
         } catch {
             Issue.record("the many rows were not saved: \(error)")
         }
+    }
+
+
+    // MARK: - THE DRAWN LIBRARY
+
+    /// The library of the approved Meetings drawing under Thursday 10 December 2026 at
+    /// 13:35: five top folders, three under Client projects, thirty-eight meetings with
+    /// their people and tasks, one recording, and the two weeks of calendar events the
+    /// strip draws. Every name and title is invented.
+    private static func seedDrawingMeetings(_ fixture: Fixture) {
+        let calendar = Calendar.current
+        func date(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+            calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute)) ?? now
+        }
+        func november(_ day: Int, _ hour: Int = 10) -> Date {
+            calendar.date(from: DateComponents(year: 2026, month: 11, day: day, hour: hour)) ?? now
+        }
+        func october(_ day: Int, _ hour: Int = 10) -> Date {
+            calendar.date(from: DateComponents(year: 2026, month: 10, day: day, hour: hour)) ?? now
+        }
+        fixture.todayNow = date(10, 13, 35)
+        fixture.controller.updateConfig { $0.calendarMeetingLinksOnly = false }
+        let aq = "Avery Quinn", jv = "Jordan Vale", so = "Sam Ortiz"
+        var folders: [String: Int64] = [:]
+        func folder(_ name: String, _ parent: String? = nil) -> Int64? {
+            let id = try? fixture.store.createFolder(name: name, parentID: parent.flatMap { folders[$0] })
+            if let id { folders[name] = id }
+            return id
+        }
+        _ = folder("Client projects")
+        _ = folder("Brennix Labs", "Client projects")
+        _ = folder("Halvik", "Client projects")
+        _ = folder("Orvel", "Client projects")
+        _ = folder("Hiring")
+        _ = folder("Product")
+        _ = folder("Workshops")
+        func notes(_ summary: String, decisions: [String] = [], tasks: [String] = []) -> String {
+            var lines = ["## Summary", summary]
+            if !decisions.isEmpty { lines += ["", "## Decisions"] + decisions.map { "- \($0)" } }
+            if !tasks.isEmpty { lines += ["", "## Action items"] + tasks }
+            return lines.joined(separator: "\n")
+        }
+        var followUps = 0
+        func open(_ count: Int) -> [String] {
+            (0..<count).map { _ in followUps += 1; return "- [ ] Follow up point \(followUps)" }
+        }
+        @discardableResult
+        func add(_ title: String, _ start: Date, minutes: Double, folder name: String? = nil,
+                 people: [String] = [], text: String = "", status: MeetingStatus = .completed,
+                 occurrence: CalendarOccurrenceReference? = nil) -> Int64 {
+            guard let id = try? fixture.store.insertMeeting(
+                title: title, calendarEventID: nil, startTime: start,
+                endTime: start.addingTimeInterval(minutes * 60), rawTranscript: "",
+                formattedNotes: text, micAudioPath: nil, systemAudioPath: nil,
+                savedRecordingPath: nil, calendarOccurrence: occurrence,
+                folderID: name.flatMap { folders[$0] }) else { return 0 }
+            if status != .completed { try? fixture.store.updateMeetingStatus(id: id, status: status) }
+            for person in people {
+                let address = person.lowercased().replacingOccurrences(of: " ", with: ".") + "@example.com"
+                try? fixture.store.attachMeetingParticipant(meetingID: id, participant: MeetingParticipantDraft(
+                    participantIdentifier: "email:" + address, displayName: person, emailAddress: address))
+            }
+            return id
+        }
+        // Client projects, direct.
+        add("Zorvane quarterly planning", date(10, 9, 53), minutes: 25, folder: "Client projects",
+            people: [aq, jv, so], text: notes(
+                "The team ships the beta on Friday and collects feedback for two weeks.",
+                decisions: ["Ship to the design partners first.", "Keep the old export path until the migration finishes."],
+                tasks: ["- [ ] Draft the release note {owner=Sam Ortiz, due=2026-12-11}",
+                        "- [ ] Final check of the partner list {owner=Avery Quinn}"]))
+        add("Fen-Karu launch retro", date(4, 15, 15), minutes: 45, folder: "Client projects",
+            people: [aq, jv, so], text: notes("The launch went smoothly.", tasks: open(1)))
+        add("Quillet partner review", october(20, 10), minutes: 25, folder: "Client projects", people: [jv, aq])
+        add("Telodo intake", october(25, 11), minutes: 30, folder: "Client projects", people: [jv, so])
+        add("Vantor scope check", november(3, 10), minutes: 30, folder: "Client projects", people: [jv, aq, so])
+        add("Silparth roadmap", november(10, 14), minutes: 35, folder: "Client projects", people: [jv, aq])
+        // Brennix Labs, Halvik and Orvel.
+        add("Brennix Labs onboarding", date(8, 10, 30), minutes: 35, folder: "Brennix Labs",
+            people: [jv, so], text: notes("Accounts are ready for training on Friday.", tasks: open(1)),
+            occurrence: CalendarOccurrenceReference(
+                provider: .eventKit, calendarID: nil, eventID: "drawing-brennix-onboarding",
+                seriesID: "drawing-brennix-series", originalStartTime: date(8, 10, 30)))
+        add("Halvik kickoff", november(27, 11), minutes: 65, folder: "Halvik", people: [jv, aq],
+            text: notes("Kickoff decisions stand.", tasks: ["- [ ] Send the budget to Orvel {owner=Jordan Vale, due=2026-12-14}"]))
+        add("Halvik design pass", october(22, 10), minutes: 30, folder: "Halvik", people: [jv])
+        add("Halvik content review", november(5, 13), minutes: 25, folder: "Halvik", people: [jv, aq])
+        add("Halvik handover", november(18, 10), minutes: 30, folder: "Halvik", people: [aq])
+        add("Orvel budget review", date(9, 14), minutes: 41, folder: "Orvel", people: [jv, so])
+        add("Orvel intake review", date(5, 10), minutes: 30, folder: "Orvel", people: [aq])
+        // Hiring, Product and Workshops.
+        add("Silparth hiring loop", date(3, 11), minutes: 50, folder: "Hiring", people: [jv],
+            text: notes("Two people go on to the next round.", tasks: open(1)))
+        add("Hiring plan", date(1, 14, 30), minutes: 20, folder: "Hiring", people: [aq, jv])
+        for index in 0..<4 {
+            add("Hiring round \(index + 1)", october(12 + index * 7, 10), minutes: 20, folder: "Hiring")
+        }
+        add("Quillet design review", date(9, 9, 53), minutes: 30, folder: "Product", people: [so, jv],
+            text: notes("The team chose the second layout with a shorter header.", tasks: open(3)))
+        add("Telodo roadmap sync", date(7, 16, 45), minutes: 40, folder: "Product", people: [aq, so],
+            text: notes("Search comes before sharing. Export waits for spring.", tasks: open(1)))
+        for index in 0..<4 {
+            add("Product round \(index + 1)", october(14 + index * 7, 10), minutes: 30, folder: "Product")
+        }
+        add("Research workshop", november(9, 13), minutes: 45, folder: "Workshops", people: [aq, so])
+        add("Writing workshop", november(5, 10), minutes: 30, folder: "Workshops", people: [jv],
+            text: notes("Workshop draft.", tasks: open(1)))
+        for index in 0..<4 {
+            add("Workshop round \(index + 1)", october(8 + index * 7, 10), minutes: 26.25, folder: "Workshops")
+        }
+        // Unfiled, with the recording standup among them.
+        add("Halvik launch standup", date(9, 11, 3), minutes: 24, people: [aq, jv],
+            text: notes("The store page copy is ready.", tasks: open(2)))
+        add("Orvel partner check-in", date(8, 15), minutes: 30, people: [so],
+            text: notes("Partner check-in.", tasks: open(1)))
+        add("Planning round one", november(20, 9), minutes: 40)
+        add("Planning round two", november(13, 9), minutes: 45)
+        add("Planning round three", october(30, 9), minutes: 50)
+        let liveID = add("Team standup", date(10, 13, 30), minutes: 5, status: .recording)
+        func event(_ id: String, _ title: String, _ start: Date, minutes: Double, join: Bool = false,
+                   series: String? = nil) -> UnifiedCalendarEvent {
+            UnifiedCalendarEvent(id: id, title: title, startDate: start,
+                                 endDate: start.addingTimeInterval(minutes * 60), isAllDay: false,
+                                 source: .eventKit,
+                                 calendarOccurrence: series.map {
+                                     CalendarOccurrenceReference(
+                                         provider: .eventKit, calendarID: nil, eventID: id,
+                                         seriesID: $0, originalStartTime: start)
+                                 },
+                                 meetingURL: join ? URL(string: "https://meet.example.com/abc-defg-hij") : nil)
+        }
+        fixture.appState.upcomingCalendarEvents = [
+            event("drawing-mon-product", "Product planning", date(7, 10), minutes: 60),
+            event("drawing-thu-quillet", "Quillet sync", date(10, 14), minutes: 30, join: true),
+            event("drawing-thu-extra-1", "Vantor review", date(10, 15), minutes: 30),
+            event("drawing-thu-extra-2", "Fen-Karu sync", date(10, 16), minutes: 30),
+            event("drawing-fri-training", "Brennix Labs training", date(11, 10), minutes: 60,
+                  series: "drawing-brennix-series"),
+            event("drawing-fri-beta", "Beta release check", date(11, 15), minutes: 30),
+            event("drawing-next-team", "Team sync", date(16, 9, 30), minutes: 30, join: true),
+            event("drawing-next-halvik", "Halvik launch", date(16, 11), minutes: 45),
+            event("drawing-next-hiring", "Hiring plan", date(16, 14), minutes: 40),
+            event("drawing-next-extra-1", "Orvel review", date(16, 15), minutes: 30),
+            event("drawing-next-extra-2", "Vantor sync", date(16, 16), minutes: 30),
+            event("drawing-next-quillet", "Quillet review", date(17, 10, 30), minutes: 45),
+            event("drawing-next-product", "Product planning", date(17, 15), minutes: 30),
+            event("drawing-next-weekly", "Weekly review", date(18, 9), minutes: 30),
+        ]
+        fixture.controller.syncAppState()
+        fixture.appState.isMeetingRecording = true
+        fixture.appState.isMeetingRecordingPaused = false
+        fixture.appState.activeMeetingCaptureID = liveID
+        fixture.appState.activeMeetingCaptureMode = .call
+        // The drawn week holds calendar events, so its calendar reads as given. A shot that
+        // draws the missing access sets its own snapshot over this one.
+        fixture.appState.calendarAccess = CalendarAccessSnapshot(status: .fullAccess, accountReadable: false)
+    }
+
+    private static func chooseDrawingMeeting(_ fixture: Fixture, _ title: String) {
+        guard let row = fixture.appState.folderBrowserMeetings.first(where: { $0.title == title }) else {
+            Issue.record("the drawn meeting \(title) was not seeded")
+            return
+        }
+        if let folderID = row.folderID {
+            fixture.appState.foldersPage.reveal(folderID, folders: fixture.appState.folders)
+        }
+        fixture.appState.foldersPage.chosen = .meeting(row.id)
+        fixture.appState.foldersPage.panelOpen = true
+    }
+
+    private static func chooseDrawingFolder(_ fixture: Fixture, _ name: String) {
+        guard let folder = fixture.appState.folders.first(where: { $0.name == name }) else {
+            Issue.record("the drawn folder \(name) was not seeded")
+            return
+        }
+        fixture.appState.foldersPage.reveal(folder.id, folders: fixture.appState.folders)
+        fixture.appState.foldersPage.chosen = .folder(folder.id)
+        fixture.appState.foldersPage.panelOpen = true
     }
 
     // MARK: - STEPS IN THE WINDOW

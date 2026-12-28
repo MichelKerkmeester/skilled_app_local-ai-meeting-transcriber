@@ -50,13 +50,13 @@ Dictionary lists custom words, heard forms and corrections and reviews suggestio
 |---|---|---|
 | Empty | No custom words yet with Import dictionary. | [View](./screenshots/18-dictionary-empty.png) |
 | Adding a word | New word row with hint and duplicate warning. | - |
-| Editing a word | Word, Category and Heard as sections with Cancel and Save. | [View](./screenshots/17b-dictionary-editing.png) |
+| Editing a word | Word field in the title place and fields beside labels, with Cancel and Save at the head. | [View](./screenshots/r1440-dictionary-3.png) |
 | Marked words | Bulk bar with Clear, Delete, Add tag and Set match. | [View](./screenshots/17d-dictionary-bulk.png) |
 | Search | Matches tinted in Word and Heard as. | [View](./screenshots/17e-dictionary-search.png) |
 | Tags open | Tags for the word with check marks and Add tag. | [View](./screenshots/17h-dictionary-tags.png) |
 | Nothing found | No words match the query or filters with a clear action. | - |
 | To review | Suggestions queue beside the sentence and decision. | - |
-| List cut by the window | The last row stands whole over More below. | [View](./screenshots/17i-dictionary-cut.png) |
+| List cut by the window | The last row stands whole over More below. | - |
 
 ## Rules
 

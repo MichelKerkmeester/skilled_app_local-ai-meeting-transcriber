@@ -2,9 +2,9 @@
 // MODULE: Meetings Reading Layout
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// The pure rules of the Desk and Cards views: the date groups with their sums, what a meeting's
-// notes hold for a reader, the words of a card and how the arrows walk a grid. Nothing here
-// draws, so a test reaches every rule without a window.
+// The pure rules of the reading lists: the date groups with their sums, what a meeting's
+// notes hold for a reader, and how the arrows walk a grid. Nothing here draws, so a test
+// reaches every rule without a window.
 import AppKit
 import Foundation
 import Observation
@@ -151,81 +151,6 @@ enum MeetingsReadingLayout {
             return start - counts[before] + min(lastLine + column, counts[before] - 1)
         }
     }
-
-    // MARK: - 2b. CARD SENTENCES
-    /// Whole sentences of a summary, each keeping its end mark. A mark inside a number or a
-    /// short form still ends a sentence only before a space and a capital or digit.
-    static func sentences(in text: String) -> [String] {
-        var result: [String] = []
-        var start = text.startIndex
-        var index = text.startIndex
-        while index < text.endIndex {
-            let character = text[index]
-            if character == "." || character == "!" || character == "?" {
-                let next = text.index(after: index)
-                if next == text.endIndex {
-                    result.append(String(text[start..<next]).trimmingCharacters(in: .whitespaces))
-                    start = next
-                    break
-                }
-                if text[next] == " " {
-                    let afterSpace = text.index(after: next)
-                    if afterSpace < text.endIndex, text[afterSpace].isUppercase
-                        || text[afterSpace].isNumber {
-                        result.append(String(text[start..<next]).trimmingCharacters(in: .whitespaces))
-                        start = text.index(after: next)
-                        index = text.index(after: next)
-                        continue
-                    }
-                }
-            }
-            index = text.index(after: index)
-        }
-        let tail = String(text[start..<text.endIndex]).trimmingCharacters(in: .whitespaces)
-        if !tail.isEmpty { result.append(tail) }
-        return result.filter { !$0.isEmpty }
-    }
-
-    /// The lines whole sentences take when wrapped at a width in the given face.
-    static func wrappedLineCount(_ text: String, textWidth: CGFloat, font: NSFont) -> Int {
-        guard textWidth > 0 else { return .max }
-        let spaceWidth = (" " as NSString).size(withAttributes: [.font: font]).width
-        var lines = 1
-        var lineWidth: CGFloat = 0
-        for word in text.split(separator: " ") {
-            let wordText = String(word)
-            let wordWidth = (wordText as NSString).size(withAttributes: [.font: font]).width
-            if wordWidth > textWidth {
-                if lineWidth > 0 { lines += 1; lineWidth = 0 }
-                lines += Int((wordWidth / textWidth).rounded(.up)) - 1
-                lineWidth = wordWidth - CGFloat(Int(wordWidth / textWidth)) * textWidth
-                continue
-            }
-            let extra = (lineWidth > 0 ? spaceWidth : 0) + wordWidth
-            if lineWidth > 0, lineWidth + extra > textWidth {
-                lines += 1
-                lineWidth = wordWidth
-            } else {
-                lineWidth += extra
-            }
-        }
-        return lines
-    }
-
-    /// Whole sentences that fit in two lines. The first sentence stands whole even when it
-    /// alone needs more, so a card cuts only that sentence.
-    static func fittedCardText(sentences: [String], textWidth: CGFloat, font: NSFont) -> String {
-        var fitted: [String] = []
-        for sentence in sentences {
-            let candidate = (fitted + [sentence]).joined(separator: " ")
-            if fitted.isEmpty || wrappedLineCount(candidate, textWidth: textWidth, font: font) <= 2 {
-                fitted.append(sentence)
-            } else {
-                break
-            }
-        }
-        return fitted.joined(separator: " ")
-    }
 }
 
 // MARK: - 4. NOTES FOR A READER
@@ -236,44 +161,10 @@ struct MeetingsReadingNotes: Equatable, Sendable {
     var decisions: [String] = []
     var actions: [MeetingNotesStructure.ActionItem] = []
     var rest = ""
-    /// The summary as plain sentences, which a card stops at whole sentences.
-    var summarySentences: [String] = []
 
     /// Notes with none of the three parts read best as the preview draws them.
     var hasParts: Bool { !summary.isEmpty || !decisions.isEmpty || !actions.isEmpty }
     var openCount: Int { actions.filter { !$0.isDone }.count }
-
-    /// "2 open" while a task is open, "All done" once every task is ticked, nothing without tasks.
-    var footLabel: String? {
-        guard !actions.isEmpty else { return nil }
-        return openCount > 0 ? "\(openCount) open" : "All done"
-    }
-
-    /// The summary as plain words, fitted whole sentences first.
-    var cardText: String {
-        cardText(textWidth: rem(MeetingsCardsMetrics.leastWidth) - 2 * TranscriberTheme.spacing12,
-                 font: AppFonts.font(size: TranscriberTheme.textSize(MeetingsCardsMetrics.summaryTextSize)))
-    }
-
-    /// Whole sentences of the summary that fit in two lines at the given text width. A first
-    /// sentence too long for two lines stands whole and the card cuts it.
-    func cardText(textWidth: CGFloat, font: NSFont) -> String {
-        MeetingsReadingLayout.fittedCardText(sentences: summarySentences, textWidth: textWidth, font: font)
-    }
-
-    /// The plain words of a summary section, with its headings and list marks taken off.
-    static func plainSummary(_ summary: String) -> String {
-        let words = summary.components(separatedBy: "\n").compactMap { line -> String? in
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            guard !trimmed.isEmpty, !NotesDividerLine.isDividerLine(trimmed),
-                  MeetingsPreviewCopy.heading(trimmed) == nil else { return nil }
-            let body = MeetingNotesStructure.listBody(in: line) ?? trimmed
-            let styled = try? AttributedString(markdown: body, options: .init(
-                interpretedSyntax: .inlineOnlyPreservingWhitespace))
-            return styled.map { String($0.characters) } ?? body
-        }
-        return words.joined(separator: " ")
-    }
 
     static func read(_ markdown: String) -> MeetingsReadingNotes {
         let structure = MeetingNotesStructure.parse(markdown)
@@ -321,7 +212,6 @@ struct MeetingsReadingNotes: Equatable, Sendable {
             }
         }
         notes.summary = summary.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
-        notes.summarySentences = MeetingsReadingLayout.sentences(in: plainSummary(notes.summary))
         notes.rest = droppingEmptyHeadings(rest).joined(separator: "\n")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         return notes
@@ -379,40 +269,7 @@ struct MeetingsReadingNotes: Equatable, Sendable {
 }
 
 // MARK: - 5. MEMORY
-/// The fitted card texts of one meeting, kept by text width and face. Fitting measures
-/// every word of the summary, so a redraw takes the kept fit instead of measuring again.
-/// The lock guards the fits, so the cache may be shared between reads of one entry.
-final class MeetingsCardFitCache: @unchecked Sendable {
-    private var fits: [String: String] = [:]
-    private let lock = NSLock()
-
-    var count: Int {
-        lock.lock()
-        defer { lock.unlock() }
-        return fits.count
-    }
-
-    /// The most exact-width fits one entry keeps, so live resize steps cannot grow it without bound.
-    private static let limit = 32
-
-    func text(textWidth: CGFloat, font: NSFont, fit: () -> String) -> String {
-        let key = "\(textWidth)|\(font.fontName)|\(font.pointSize)"
-        lock.lock()
-        if let kept = fits[key] {
-            lock.unlock()
-            return kept
-        }
-        lock.unlock()
-        let fitted = fit()
-        lock.lock()
-        if fits.count >= Self.limit { fits.removeAll() }
-        fits[key] = fitted
-        lock.unlock()
-        return fitted
-    }
-}
-
-/// What the rows, the cards and the reading area know about a meeting's notes. The notes are
+/// What the rows and the reading area know about a meeting's notes. The notes are
 /// parsed once per meeting and notes text, never per draw. Parsing runs off the main thread in
 /// batches, so a row draws at once and its open count lands when its batch is read.
 @MainActor @Observable
@@ -420,17 +277,6 @@ final class MeetingsReadingMemory {
     struct Entry {
         let record: MeetingRecord
         let notes: MeetingsReadingNotes
-        /// The card fits of this entry, kept with it. A new read of the notes is a
-        /// new entry, so a stale fit never stands for changed words.
-        var cardFits = MeetingsCardFitCache()
-
-        /// Whole sentences of the summary fitted to two lines, fitted once per width
-        /// and face for this entry instead of on every draw.
-        func cardText(textWidth: CGFloat, font: NSFont) -> String {
-            cardFits.text(textWidth: textWidth, font: font) {
-                notes.cardText(textWidth: textWidth, font: font)
-            }
-        }
     }
 
     private struct Held {
@@ -497,7 +343,7 @@ final class MeetingsReadingMemory {
             guard held.entry.record != current || held.announcements != announcements else {
                 return held.entry
             }
-            let fresh = Entry(record: current, notes: held.entry.notes, cardFits: held.entry.cardFits)
+            let fresh = Entry(record: current, notes: held.entry.notes)
             ready[id] = Held(announcements: announcements, entry: fresh)
             return fresh
         }

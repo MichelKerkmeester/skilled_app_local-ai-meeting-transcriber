@@ -38,6 +38,17 @@ final class PeopleDrafts {
     /// form of the person chosen after it.
     var detailsGeneration = ModelDownloadGenerationState()
     var detailsSaving = false
+    /// How the open form stands: whole, or with one row opened in place.
+    var detailsMode: PersonDetailsEditMode = .full
+    /// The own field a reading trash asked to remove, by its draft id.
+    var detailsPendingRemovalID: UUID?
+    /// A stored own field a picture holds hovered, by its place in the stored list.
+    var detailsPictureHoveredCustomIndex: Int?
+    /// A removed own field a picture holds on its undo line, with its place in the draft.
+    var detailsPictureRemovedCustom: PersonDetailsDraft.Custom?
+    var detailsPictureRemovedIndex = 0
+    /// Holds the removal question in the form for a picture.
+    var detailsPictureAsk = false
     var note: PersonNoteDraft?
     /// Set while the page asks before it leaves the person.
     var pending: PeopleLeaveTarget?
@@ -64,6 +75,12 @@ final class PeopleDrafts {
         details = nil
         detailsInitial = nil
         detailsPersonID = nil
+        detailsMode = .full
+        detailsPendingRemovalID = nil
+        detailsPictureHoveredCustomIndex = nil
+        detailsPictureRemovedCustom = nil
+        detailsPictureRemovedIndex = 0
+        detailsPictureAsk = false
         if let token = detailsGeneration.current {
             detailsGeneration.clear(token)
         }

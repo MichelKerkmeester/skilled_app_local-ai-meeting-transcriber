@@ -759,13 +759,6 @@ struct TodayOverviewTests {
         #expect(MeetingNotesView.keepsEmptyColumns(in: dated))
     }
 
-    @Test("The Today band fits as many cards a row as stay readable, so a normal day is one row")
-    func bandColumns() {
-        #expect(TodayOverviewBand.columns(forWidth: 985) == 6)
-        #expect(TodayOverviewBand.columns(forWidth: 3000) == TodayOverviewBand.maximumColumns)
-        #expect(TodayOverviewBand.columns(forWidth: 600) == 4)
-        #expect(TodayOverviewBand.columns(forWidth: 200) == 1)
-    }
 
     @Test("Every card state resolves to one row action with its label and spoken shortcut")
     func resolvesTheRowActionForEveryCardState() {

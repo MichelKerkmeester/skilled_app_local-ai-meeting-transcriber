@@ -51,7 +51,7 @@ The status item no longer owns an `NSMenu`. `StatusBarController` opens the Menu
 | `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 913: TranscriberMenuPanelHost presents and closes the one floating Menu panel |
 | `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 1591: TranscriberPopUpButton is the closed pop-up control showing its current value |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 9: TranscriberActionMark and TranscriberActionGroupKind extend the row and section model |
-| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 830: TranscriberActionPanel draws the panel with back row, mark column and value text |
+| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 836: TranscriberActionPanel draws the panel with back row, mark column and value text |
 | `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 27: TranscriberCalendarLogic holds the locale calendar, grid and typed date rules |
 | `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 264: TranscriberDatePickerModel holds the open calendar state |
 | `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 378: TranscriberCalendarPanelView draws the month grid and date entry |
@@ -61,7 +61,7 @@ The status item no longer owns an `NSMenu`. `StatusBarController` opens the Menu
 | `native/sources/native-app/status-panel-menu.swift` | Handler | line 31: StatusPanelMenu orders the status panel root and pages |
 | `native/sources/native-app/status-bar-controller.swift` | Handler | line 132: openStatusPanel opens the status item as the custom floating panel |
 | `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 610: chevronMenuSections builds the notification pull-down sections |
-| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Handler | line 608: TranscriberItemContextMenuPresenter bridges context requests to the floating host |
+| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Handler | line 621: TranscriberItemContextMenuPresenter bridges context requests to the floating host |
 | `native/sources/native-app/meeting-exporter.swift` | Handler | line 56: MeetingExportFormat names PDF and Markdown for the Export page |
 
 ### Validation And Tests

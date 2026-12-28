@@ -503,12 +503,15 @@ struct InsightsCardLayoutTests {
         #expect(texts.contains { $0.contains("Daily activity") }, "\(texts)")
         #expect(texts.contains { $0.contains("of \(InsightsCard.allCases.count)") }, "\(texts)")
 
+        // The page holds the same words as card headings and bar history buttons, so the
+        // panel controls are picked by their identifiers.
         // A switch in the panel hides its card on the page at once, and Undo brings it back.
-        let row = try #require(probe.node(label: InsightsCard.words.title), "no panel row for Most-used words in \(texts)")
+        let row = try #require(probe.nodes.first { $0.identifier == "insights-card-panel-\(InsightsCard.words.rawValue)" },
+                               "no panel row for Most-used words in \(texts)")
         #expect(row.press())
         await probe.settle()
         #expect(isolated.store.load().hidden.contains(.words))
-        let undo = try #require(probe.nodes.first { ($0.label ?? "") == InsightsCopy.CardEditing.undo },
+        let undo = try #require(probe.nodes.first { $0.identifier == "insights.cards.\(InsightsCopy.CardEditing.undo.lowercased())" },
                                 "no Undo in \(probe.strings)")
         #expect(undo.press())
         await probe.settle()

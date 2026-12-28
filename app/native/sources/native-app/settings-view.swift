@@ -468,7 +468,9 @@ struct SettingsView: View {
         }
         .frame(maxWidth: SettingsPageMetrics.formWidth)
         .frame(maxWidth: .infinity)
-        .padding(.trailing, trailingRoom)
+        // An always-visible scroll bar narrows the form under the bar. The bar takes its room
+        // beside the title, so title and rows keep one centred column.
+        .padding(.trailing, trailingRoom + SettingsWindowResults.scrollerRoom())
         .zIndex(TranscriberLayer.raised.zIndex)
     }
 
@@ -889,6 +891,7 @@ struct SettingsView: View {
                 }
                 SettingsDivider()
                 LocalStorageUsageView()
+                    .padding(.horizontal, rem(SettingsFormMetrics.formRowInset))
                 SettingsDivider()
                 DictationSoundSettingsRow(controller: controller)
             }

@@ -9,7 +9,7 @@ import TranscriberCore
 
 // MARK: - 1. METRICS
 enum TranscriberFolderTreeRowMetrics {
-    static let height = TranscriberRowHeight.menu
+    static let height = TranscriberRowHeight.sidebar
     /// The room of the glyph beside the arrow, so names of folders and meetings share one x.
     static var glyphSlot: CGFloat { rem(TranscriberStep.glyph16) }
     /// The step one level adds.
@@ -48,6 +48,8 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
     let content: TranscriberFolderTreeRowContent
     let layout: TranscriberTableColumnLayout<FoldersColumn>
     let isSelected: Bool
+    /// Draws the hover plate without a pointer, for a gallery or a picture.
+    var forceHover = false
     let onSelect: () -> Void
     let onOpen: () -> Void
     let onToggle: () -> Void
@@ -65,12 +67,12 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
         let light = drop?.light
         HStack(spacing: rem(TranscriberInlineTableMetrics.columnGap)) {
             ForEach(layout.columns) { column in
-                // A frame around nothing takes no room, so an empty cell stands on a clear ground
-                // and its column keeps its place.
-                Color.clear
-                    .frame(width: layout.width(column.key))
+                // A frame around nothing takes no room, so the stack stands in for an empty cell
+                // and its column keeps its place. It draws nothing, unlike a clear ground.
+                ZStack { cell(column.key) }
+                    .frame(width: layout.width(column.key), alignment: column.alignment)
                     // The words of a drop take the cells of the day and time and the length.
-                    .overlay(alignment: column.alignment) { cell(column.key).opacity(isCovered(column.key, by: light) ? 0 : 1) }
+                    .opacity(isCovered(column.key, by: light) ? 0 : 1)
             }
             Spacer(minLength: 0)
         }
@@ -85,16 +87,19 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
         }
         .background(alignment: .leading) { guides }
         // The outline and the plate stand inside the row edges, so the last column stays inside them
-        // at every width and no edge of the list cuts them.
+        // at every width and no edge of the list cuts them. One ground holds both, so a row builds
+        // one background layer instead of two.
         .background {
-            if let drop {
-                TranscriberDropOutline(mark: drop, radius: rem(TranscriberInlineTableMetrics.rowRadius))
+            ZStack {
+                if let drop {
+                    TranscriberDropOutline(mark: drop, radius: rem(TranscriberInlineTableMetrics.rowRadius))
+                        .padding(.horizontal, rem(TranscriberPageGrid.listPlateInset))
+                }
+                TranscriberSelectionPlate(isSelected: isSelected, isHovering: isHovering || forceHover,
+                                          radius: rem(TranscriberInlineTableMetrics.rowRadius))
                     .padding(.horizontal, rem(TranscriberPageGrid.listPlateInset))
             }
         }
-        .background(TranscriberSelectionPlate(isSelected: isSelected, isHovering: isHovering,
-                                              radius: rem(TranscriberInlineTableMetrics.rowRadius))
-            .padding(.horizontal, rem(TranscriberPageGrid.listPlateInset)))
         .contentShape(Rectangle())
         .onTapGesture(count: 2, perform: onOpen)
         .simultaneousGesture(TapGesture().onEnded { onSelect() })
@@ -120,18 +125,21 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
             .fixedSize()
     }
 
+    @ViewBuilder
     private var guides: some View {
-        ZStack(alignment: .leading) {
-            ForEach(0..<content.depth, id: \.self) { level in
-                Rectangle()
-                    .fill(TranscriberTheme.listHairline)
-                    .frame(width: TranscriberTheme.hairline)
-                    .offset(x: TranscriberFolderTreeRowMetrics.guideOffset(level: level))
+        if content.depth > 0 {
+            ZStack(alignment: .leading) {
+                ForEach(0..<content.depth, id: \.self) { level in
+                    Rectangle()
+                        .fill(TranscriberTheme.listHairline)
+                        .frame(width: TranscriberTheme.hairline)
+                        .offset(x: TranscriberFolderTreeRowMetrics.guideOffset(level: level))
+                }
             }
+            .frame(maxHeight: .infinity)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
-        .frame(maxHeight: .infinity)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 
     @ViewBuilder

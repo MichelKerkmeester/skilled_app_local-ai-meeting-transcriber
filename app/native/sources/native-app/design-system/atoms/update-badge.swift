@@ -4,11 +4,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import SwiftUI
 
-/// The one update badge of the app: a compact 6 point rounded text tag on the accent fill beside
-/// the Settings row. It carries no glyph, so the Settings label keeps one line when the badge
-/// appears, and pressing it opens the destination its update lives in: About for an app update,
-/// the cleanup models for a model update. The label and indicator sizes let the row give the
-/// badge less room before its own label could truncate.
+/// The one update badge of the app: a compact bordered word beside the Settings row. It carries
+/// no glyph, so the Settings label keeps one line when the badge appears, and pressing it opens
+/// the destination its update lives in: About for an app update, the cleanup models for a model
+/// update. The label and indicator sizes let the row give the badge less room before its own
+/// label could truncate. The bordered face keeps it a quiet control among the sidebar rows, and
+/// the word alone says that an update waits.
 struct TranscriberUpdateBadge: View {
     enum Size: Equatable {
         case label
@@ -50,7 +51,7 @@ struct TranscriberUpdateBadge: View {
     }
 
     /// The compatibility initializer for callers that hand the badge its word and accessibility
-    /// text directly. It draws the same text-only 6 point tag as the state-driven badge.
+    /// text directly. It draws the same text-only bordered word as the state-driven badge.
     init(label: String, symbol: String = "arrow.down", size: Size = .label,
          accessibilityLabel: String, accessibilityValue: String = "") {
         self.modernState = nil
@@ -62,7 +63,7 @@ struct TranscriberUpdateBadge: View {
         self.legacyAccessibilityValue = accessibilityValue
     }
 
-    /// The capsule word. It stays a single word so the badge never wraps beside a row label.
+    /// The badge word. It stays a single word so the badge never wraps beside a row label.
     var label: String {
         if let legacyLabel { return legacyLabel }
         return Self.label(for: modernState ?? .available)
@@ -154,13 +155,22 @@ struct TranscriberUpdateBadge: View {
         Group {
             if let action {
                 Button(action: action) {
-                    capsule
+                    labelText
                 }
-                .buttonStyle(.transcriber(.quiet, compresses: false, extendsHitArea: true))
+                .buttonStyle(.transcriber(.secondary, size: .compact, compresses: false, extendsHitArea: true))
                 .help(help)
                 .accessibilityLabel(accessibilityLabel)
             } else {
-                capsule
+                labelText
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .background(TranscriberTheme.surfacePrimary,
+                                in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                            .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
+                            .allowsHitTesting(false)
+                    }
+                    .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(accessibilityLabel)
                     .accessibilityValue(accessibilityValue)
@@ -169,17 +179,15 @@ struct TranscriberUpdateBadge: View {
         .fixedSize()
     }
 
-    private var capsule: some View {
+    /// The word the badge carries. The button style paints the bordered face and its hover
+    /// behind it, so the label brings only its type and side room.
+    private var labelText: some View {
         Text(label)
             .font(TranscriberTheme.metadata())
             .fontWeight(.medium)
             .lineLimit(1)
-            .foregroundStyle(TranscriberTheme.onAccent)
             .padding(.horizontal, size == .indicator ? TranscriberTheme.spacing6 : TranscriberTheme.spacing8)
             .padding(.vertical, TranscriberTheme.spacing4)
-            .background(TranscriberTheme.accent,
-                        in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-            .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
     }
 }
 

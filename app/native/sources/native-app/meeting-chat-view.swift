@@ -691,7 +691,7 @@ struct MeetingChatView: View {
             .filter { !$0.meetingIDs.isEmpty }
         let height = ChatPageScopeLogic.chooserHeight(
             surfaceHeight: surfaceHeight, scopeRowBottom: scopeRowBottom,
-            margin: TranscriberTheme.spacing12, maximum: rem(520))
+            margin: TranscriberTheme.spacing12, maximum: metrics.startScopeChooserMaximumHeight)
         MeetingChatScopeChooser(scope: scope, folders: appState.folders, meetings: choices, people: people,
                                 onChange: { next in applyStartScope(next) },
                                 onClose: { showScopeChooser = false })
@@ -786,7 +786,7 @@ struct MeetingChatView: View {
                     }
                 }
             }
-            .frame(height: CGFloat(max(1, plan.lines)) * rem(28) + CGFloat(max(0, plan.lines - 1)) * spacing, alignment: .topLeading)
+            .frame(height: CGFloat(max(1, plan.lines)) * TranscriberTheme.controlHeight + CGFloat(max(0, plan.lines - 1)) * spacing, alignment: .topLeading)
         }
     }
 
@@ -945,7 +945,7 @@ struct MeetingChatView: View {
                                     .lineLimit(1)
                             }
                             .padding(.horizontal, TranscriberTheme.spacing8)
-                            .frame(maxWidth: .infinity, minHeight: rem(42), alignment: .leading)
+                            .frame(maxWidth: .infinity, minHeight: ChatPopoverMetrics.live.recentChatRowMinimumHeight, alignment: .leading)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.transcriber(.quiet, size: .regular))
@@ -2247,7 +2247,7 @@ struct MeetingChatView: View {
                                 answerView.transcriberItemContextMenu(
                                     itemID: "chat.answer.\(turn.id.uuidString)",
                                     title: session.title,
-                                    sections: answerContextMenuSections(turn: turn, session: session),
+                                    lazySections: { answerContextMenuSections(turn: turn, session: session) },
                                     isEnabled: true,
                                     onSelect: {},
                                     onClose: {})

@@ -32,6 +32,7 @@ The Models page sets the model for each job and lists every model the app can us
 - The pane shows the model's facts, notices and actions. Its description leaves whole under the More above cue, with the pane header.
 - A narrow page moves the details under the list.
 - Each row names its maker and shows setting chips.
+- A model name never breaks inside a word. Its chips stand under the name where they do not fit beside it.
 
 ## States
 

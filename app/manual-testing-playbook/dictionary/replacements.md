@@ -35,7 +35,7 @@ Preconditions:
 3. Press Escape to close the new word row.
 4. Press Command-E and save the file as `transcriber-dictionary.json` inside the new temporary folder.
 5. Read the alert titled **Dictionary** and click **OK**.
-6. Click the `lantern` row, click **Edit** at the foot of the pane, replace `lantern` in the **Word** field with `lantern frame` and press Command-S.
+6. Click the `lantern` row, click **Edit** at the head of the pane, replace `lantern` in the **Word** field with `lantern frame` and press Command-S.
 7. Press Shift-Command-I and choose `transcriber-dictionary.json` inside the new temporary folder.
 8. Read the message in the alert and click **OK**.
 

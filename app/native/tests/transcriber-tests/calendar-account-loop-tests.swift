@@ -504,7 +504,8 @@ struct CalendarAccountLoopTests {
         let title = try #require(probe.node(containing: CalendarCopy.Integration.calendarAccounts))
         let google = try #require(probe.node(label: CalendarCopy.Integration.connectGoogle))
         let microsoft = try #require(probe.node(label: CalendarCopy.Integration.connectMicrosoft))
-        let rightLine = probe.window.frame.maxX - CalendarCardMetrics.innerPadding
+        // The rows of a flat group stand the row inset past the end of its hairlines.
+        let rightLine = probe.window.frame.maxX - rem(SettingsFormMetrics.formLineInset) - CalendarCardMetrics.innerPadding
         #expect(microsoft.frame.maxY <= title.frame.minY, "the actions did not wrap")
         #expect(abs(microsoft.frame.maxX - rightLine) <= 1.5, "\(microsoft.frame.maxX) of \(rightLine)")
         // Under each other, both end on that line.

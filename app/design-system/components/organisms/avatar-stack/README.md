@@ -123,10 +123,7 @@ The faces of a meeting's people on its row, with a count when more follow.
 
 - Folders screen: `folders-page.swift`
 - Meeting detail screen: `meeting-detail-view.swift`
-- Meetings cards screen: `meetings-cards-view.swift`
 - Meetings reading screen: `meetings-reading-view.swift`
-- Meetings screen: `meetings-view.swift`
-- Meetings timeline screen: `meetings-timeline-view.swift`
 <!-- component-pages:where-used:end -->
 
 ## Notes for engineers

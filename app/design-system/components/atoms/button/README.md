@@ -221,6 +221,7 @@ The one filled, tinted, bordered or quiet action control of the app.
 - Meeting transcript screen: `meeting-transcript-view.swift`, through .transcriber(...)
 - Meetings reading screen: `meetings-reading-view.swift`, through .transcriber(...)
 - Meetings screen: `meetings-view.swift`, through .transcriber(...)
+- Meetings week screen: `meetings-week-view.swift`, through .transcriber(...)
 - Models compare screen: `models-compare-view.swift`, through .transcriber(...)
 - Models screen: `models-view.swift`, through .transcriber(...)
 - New meeting contact screen: `new-meeting-contact-view.swift`, through .transcriber(...)
@@ -303,6 +304,7 @@ The one filled, tinted, bordered or quiet action control of the app.
 - Dictation feed row file: `dictation-feed-row.swift`, through .transcriber(...)
 - Dictionary suggestion prompt controller file: `dictionary-suggestion-prompt-controller.swift`
 - Floating meeting transcript panel file: `floating-meeting-transcript-panel.swift`, through .transcriber(...)
+- Folders panel file: `folders-panel.swift`, through .transcriber(...)
 - Global search panel file: `global-search-panel.swift`, through .transcriber(...)
 - Identity launch file: `identity-launch.swift`, through .transcriber(...)
 - Insights card editing file: `insights-card-editing.swift`, through .transcriber(...)
@@ -315,7 +317,6 @@ The one filled, tinted, bordered or quiet action control of the app.
 - Meeting screen source picker file: `meeting-screen-source-picker.swift`, through .transcriber(...)
 - Meetings list layout file: `meetings-list-layout.swift`, through .transcriber(...)
 - Meetings today line file: `meetings-today-line.swift`, through .transcriber(...)
-- Meetings today overview file: `meetings-today-overview.swift`, through .transcriber(...)
 - Mistral connection settings file: `mistral-connection-settings.swift`
 - Notch indicator controller file: `notch-indicator-controller.swift`, through .transcriber(...)
 - Notch instruction preview file: `notch-instruction-preview.swift`, through .transcriber(...)

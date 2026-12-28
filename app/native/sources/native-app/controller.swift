@@ -7619,7 +7619,9 @@ public final class TranscriberController: NSObject {
         appState.selectedTab = .meetings
         appState.selectedFolderID = folderID
         appState.folderBrowserHistory.go(to: folderID.map { .folder($0) } ?? .all)
-        appState.meetingsNavigationState = .browser
+        appState.meetingsNavigationState = .folders
+        appState.foldersPage.scope = folderID.map(FoldersScope.folder) ?? .all
+        appState.foldersPage.panelOpen = false
         syncAppState()
     }
 
@@ -7636,11 +7638,32 @@ public final class TranscriberController: NSObject {
     func openFolderBrowser(_ location: MeetingsFolderLocation) {
         appState.meetingChatDocumentTarget = nil
         if !isSteppingPageHistory { appState.selectedTab = .meetings }
-        appState.meetingsNavigationState = .browser
+        appState.meetingsNavigationState = .folders
         appState.selectedMeetingID = nil
         appState.selectedMeetingRecord = nil
         appState.folderBrowserHistory.go(to: location)
         appState.selectedFolderID = location.folderID
+        appState.foldersPage.scope = FoldersScope.of(location)
+        appState.foldersPage.panelOpen = false
+        appState.foldersPage.chosen = nil
+        appState.foldersPage.chosenWeekEvent = nil
+        syncAppState()
+    }
+
+    /// Opens the one page scoped to a folder, as a click on that folder in the sidebar does.
+    func openFoldersPage(scopedTo folderID: Int64?) {
+        appState.meetingChatDocumentTarget = nil
+        if !isSteppingPageHistory { appState.selectedTab = .meetings }
+        appState.meetingsActivity = .meetings
+        appState.meetingsNavigationState = .folders
+        appState.selectedMeetingID = nil
+        appState.selectedMeetingRecord = nil
+        if !isSteppingPageHistory { appState.selectedFolderID = folderID }
+        appState.foldersPage.scope = folderID.map(FoldersScope.folder) ?? .all
+        appState.foldersPage.panelOpen = false
+        appState.foldersPage.chosen = nil
+        appState.foldersPage.chosenWeekEvent = nil
+        appState.folderBrowserHistory.go(to: folderID.map { .folder($0) } ?? .all)
         syncAppState()
     }
 
@@ -7653,6 +7676,7 @@ public final class TranscriberController: NSObject {
         appState.selectedMeetingID = nil
         appState.selectedMeetingRecord = nil
         if !isSteppingPageHistory { appState.selectedFolderID = folderID }
+        appState.foldersPage.scope = .all
         if let folderID { appState.foldersPage.reveal(folderID, folders: appState.folders) }
         syncAppState()
     }
@@ -7672,11 +7696,13 @@ public final class TranscriberController: NSObject {
             return
         }
         let list = appState.showsMeetingDocument
-            ? DashboardVisit(tab: appState.selectedTab, location: appState.folderBrowserLocation, page: .browser) : nil
+            ? DashboardVisit(tab: appState.selectedTab, location: appState.folderBrowserLocation, page: .folders) : nil
         let leavesFeed = appState.selectedTab == .meetings && !appState.showsMeetingDocument && appState.meetingsActivity.showsFeed
         guard let visit = appState.pageVisits.step(forward: forward, start: list) else { return }
         // A visit does not name the activity feed, which lies over every list of the Meetings page.
-        if leavesFeed, visit.tab == .meetings, visit.page == .browser { appState.meetingsActivity = .meetings }
+        if leavesFeed, visit.tab == .meetings, visit.page == .browser || visit.page == .folders {
+            appState.meetingsActivity = .meetings
+        }
         isSteppingPageHistory = true
         defer { isSteppingPageHistory = false }
         // Every part of the page visit takes the stepped-to value before the navigation calls
@@ -7691,7 +7717,10 @@ public final class TranscriberController: NSObject {
         appState.selectedFolderID = visit.location.folderID
         switch visit.page {
         case .browser: openFolderBrowser(visit.location)
-        case .folders: openFoldersPage()
+        case .folders:
+            openFoldersPage()
+            appState.selectedFolderID = visit.location.folderID
+            appState.foldersPage.scope = FoldersScope.of(visit.location)
         case .document(let id): showMeetingDocument(id: id)
         }
     }
@@ -9783,7 +9812,8 @@ public final class TranscriberController: NSObject {
     /// Delete from the sidebar, which stands beside every page. The window moves only when the
     /// Meetings list was showing the folder that goes.
     func deleteFolderFromSidebar(id: Int64) {
-        let listShowedIt = appState.selectedTab == .meetings && appState.meetingsNavigationState == .browser
+        let listShowedIt = appState.selectedTab == .meetings
+            && (appState.meetingsNavigationState == .browser || appState.meetingsNavigationState == .folders)
             && (appState.selectedFolderID == id || appState.folderBrowserLocation == .folder(id))
         deleteFolder(id: id)
         if listShowedIt { showMeetingsHome() }

@@ -87,7 +87,8 @@ enum TranscriberEventCardMetrics {
 
 /// The form an event card takes. The card form stands on a timeline strip with its length bar.
 /// The grid form stands in a calendar grid at the height of its time, and the row form stands
-/// on one line with its title and one action.
+/// on one line with its title and one action. The title's room is decided with the action's
+/// room kept in it, so the action coming under the pointer never moves the title.
 enum TranscriberEventCardForm: Equatable {
     case card, grid, row
 }
@@ -106,8 +107,9 @@ enum TranscriberEventCardTextLevel: Equatable {
 
 // MARK: - 2. LINE LAYOUT
 /// The fitting rules of the line forms, in unzoomed points. A host measures its own width and
-/// passes it in, so the same block casts the same text at every zoom. No rule cuts a time or a
-/// title through its middle.
+/// passes it in, so the same block casts the same text at every zoom. No rule cuts a time.
+/// A grid title breaks between whole words, while a row title ends at the last letter that
+/// fits beside its time.
 enum TranscriberEventCardLineLayout {
     /// Which time stands. The range stands whole or the start stands whole or none stands.
     enum TimeForm: Equatable {
@@ -123,6 +125,72 @@ enum TranscriberEventCardLineLayout {
     /// unzoomed points. The grid and row forms take the same room, so a time in a row stands
     /// as far from its line as the text of a grid block does.
     static let lineTextGap: CGFloat = TranscriberStep.space8
+
+    /// The room between the trailing edge of a row and its last text or action, in unzoomed
+    /// points. A row keeps this room tight, so a title and its action stand together wherever
+    /// the row truly holds both.
+    static let rowTrailingInset: CGFloat = TranscriberStep.space4
+
+    /// The room between a row title and the action after it, in unzoomed points.
+    static let rowActionGap: CGFloat = TranscriberStep.space4
+
+    /// How a row stands: whether its time stands, whether its action stands without a
+    /// pointer, whether the action lies over the end of the row instead of keeping its room,
+    /// the room its title takes and the title that stands in that room. The title's room is
+    /// the same with and without a pointer, so a title never changes length when a pointer
+    /// enters the row.
+    struct RowLayout: Equatable {
+        let showsTime: Bool
+        let showsActionAtRest: Bool
+        let actionOverlays: Bool
+        let titleRoom: CGFloat
+        let shownTitle: String?
+    }
+
+    /// The layout of a row in the width given, in unzoomed points. The action stands at rest
+    /// only beside the whole title. Where the whole title does not fit with it, the title
+    /// keeps its room and the action waits for the pointer, standing in the room kept for it
+    /// at the row end. Where even the first letter of the title fits only without that room,
+    /// the title takes the whole room and the action lies over the end of the row under the
+    /// pointer. A width of zero stands for no measure yet, so the time, the whole title and
+    /// the action all stand.
+    static func rowLayout(title: String, startText: String?, actionLabel: String?,
+                          showsGlyph: Bool, availableWidth: CGFloat,
+                          titleSize: CGFloat, titleWeight: NSFont.Weight) -> RowLayout {
+        let innerWidth = availableWidth > 0
+            ? max(availableWidth - lineTextGap - rowTrailingInset, 0) : 0
+        let startWidth = startText.map {
+            textWidth($0, size: TranscriberStep.text11, weight: .medium)
+        } ?? 0
+        // The time stands beside at least the first letter of the title. A room too narrow
+        // for the time and that letter drops the time, so the title takes the whole line.
+        let firstLetter = title.first.map(String.init) ?? ""
+        let fragmentWidth = textWidth(
+            firstLetter + "…", size: titleSize, weight: titleWeight)
+        let timeShown = startText != nil
+            && (innerWidth <= 0
+                || startWidth + TranscriberStep.space6 + fragmentWidth <= innerWidth)
+        let shownTimeWidth = timeShown ? max(startWidth, TranscriberStep.space32) : 0
+        let gapAfterTime: CGFloat = shownTimeWidth > 0 ? TranscriberStep.space6 : 0
+        let trailingActionWidth = actionLabel.map {
+            Self.actionWidth(label: $0, showsGlyph: showsGlyph)
+        } ?? 0
+        let reserve = actionLabel != nil ? rowActionGap + trailingActionWidth : 0
+        let roomWithAction = max(innerWidth - shownTimeWidth - gapAfterTime - reserve, 0)
+        let wholeTitleWidth = textWidth(title, size: titleSize, weight: titleWeight)
+        let overlays = actionLabel != nil && innerWidth > 0
+            && wholeTitleWidth > roomWithAction && fragmentWidth > roomWithAction
+        let titleRoom = overlays
+            ? max(innerWidth - shownTimeWidth - gapAfterTime, 0) : roomWithAction
+        let showsActionAtRest = actionLabel != nil
+            && (innerWidth <= 0 || wholeTitleWidth <= roomWithAction)
+        let shownTitle = rowTitle(
+            title, availableWidth: innerWidth > 0 ? titleRoom : 0,
+            size: titleSize, weight: titleWeight)
+        return RowLayout(showsTime: timeShown, showsActionAtRest: showsActionAtRest,
+                         actionOverlays: overlays,
+                         titleRoom: titleRoom, shownTitle: shownTitle)
+    }
 
     /// The time form that stands in the room given. A room of zero stands for no measure yet, so
     /// the range stands in it.
@@ -176,12 +244,10 @@ enum TranscriberEventCardLineLayout {
                             size: CGFloat = TranscriberStep.text12, weight: NSFont.Weight = .regular) -> String? {
         guard availableWidth > 0 else { return names.isEmpty ? nil : names.joined(separator: ", ") }
         var kept: [String] = []
-        var width: CGFloat = 0
         for name in names {
-            let extra = textWidth(kept.isEmpty ? name : ", \(name)", size: size, weight: weight)
-            guard width + extra <= availableWidth else { break }
+            let candidate = (kept + [name]).joined(separator: ", ")
+            guard textWidth(candidate, size: size, weight: weight) <= availableWidth else { break }
             kept.append(name)
-            width += extra
         }
         return kept.isEmpty ? nil : kept.joined(separator: ", ")
     }
@@ -228,6 +294,34 @@ enum TranscriberEventCardLineLayout {
         var result = kept.map { $0.joined(separator: " ") }
         result[result.count - 1] += "…"
         return result
+    }
+
+    /// The title of a row, cut at the last letter that fits. A row stands on one line beside
+    /// its time, so the title takes every letter the room holds and ends with an ellipsis
+    /// when words stand beyond it. Nil stands when not even the first letter with its
+    /// ellipsis fits, so the time stands alone. A room of zero stands for no measure yet,
+    /// so the whole title stands.
+    static func rowTitle(_ title: String, availableWidth: CGFloat,
+                         size: CGFloat, weight: NSFont.Weight) -> String? {
+        let words = title.split(whereSeparator: \.isWhitespace).map(String.init)
+        guard !words.isEmpty else { return nil }
+        let whole = words.joined(separator: " ")
+        guard availableWidth > 0 else { return whole }
+        if textWidth(whole, size: size, weight: weight) <= availableWidth { return whole }
+        var low = 0
+        var high = whole.count
+        while low < high {
+            let mid = (low + high + 1) / 2
+            let prefix = String(whole.prefix(mid)).trimmingCharacters(in: .whitespaces)
+            if textWidth(prefix + "…", size: size, weight: weight) <= availableWidth {
+                low = mid
+            } else {
+                high = mid - 1
+            }
+        }
+        guard low > 0 else { return nil }
+        let cut = String(whole.prefix(low)).trimmingCharacters(in: .whitespaces)
+        return cut.isEmpty ? nil : cut + "…"
     }
 
     /// One word cut with an ellipsis. Only a word wider than the whole line takes this form.
@@ -890,32 +984,17 @@ struct TranscriberEventCard: View {
     }
 
     private func rowContent() -> some View {
-        let innerWidth = availableWidth > 0
-            ? max(availableWidth - 2 * TranscriberEventCardLineLayout.lineTextGap, 0) : 0
-        let actionWidth = action.map {
-            TranscriberEventCardLineLayout.actionWidth(label: $0.label, showsGlyph: $0.symbol != nil)
-        } ?? 0
-        let firstWord = title.split(whereSeparator: \.isWhitespace).first.map(String.init) ?? title
-        let firstWordWidth = TranscriberEventCardLineLayout.textWidth(
-            firstWord, size: titleTextSize, weight: titleTextWeight)
-        let startWidth = startText.map {
-            TranscriberEventCardLineLayout.textWidth($0, size: TranscriberStep.text11, weight: .medium)
-        } ?? 0
-        let timeRoom = max(innerWidth - actionWidth - firstWordWidth
-            - (actionWidth > 0 ? TranscriberStep.space6 : 0), 0)
-        let timeShown = startText != nil && innerWidth > 0
-            ? TranscriberEventCardLineLayout.timeForm(range: nil, start: startText, availableWidth: timeRoom) == .start
-            : startText != nil
-        let shownTimeWidth = timeShown ? max(startWidth, TranscriberStep.space32) : 0
-        // The spacer after the title takes its own gap, so the title room counts it.
-        let titleRoom = max(innerWidth - actionWidth - shownTimeWidth - TranscriberStep.space6
-            - (shownTimeWidth > 0 ? TranscriberStep.space6 : 0)
-            - (actionWidth > 0 ? TranscriberStep.space6 : 0), 0)
-        let lines = TranscriberEventCardLineLayout.fittedLines(
-            title, availableWidth: titleRoom, maxLines: 1,
-            size: titleTextSize, weight: titleTextWeight)
-        return HStack(spacing: TranscriberTheme.spacing6) {
-            if timeShown, let startText {
+        // The room is decided once, with the action's room kept in it, so the pointer brings
+        // the action without moving or shortening the title.
+        let layout = TranscriberEventCardLineLayout.rowLayout(
+            title: title, startText: startText, actionLabel: action?.label,
+            showsGlyph: action?.symbol != nil, availableWidth: availableWidth,
+            titleSize: titleTextSize, titleWeight: titleTextWeight)
+        let showsAction = action != nil && !layout.actionOverlays
+            && (layout.showsActionAtRest || showsHover)
+        let lines = layout.shownTitle.map { [$0] } ?? []
+        return HStack(alignment: .center, spacing: 0) {
+            if layout.showsTime, let startText {
                 Text(startText)
                     .font(TranscriberTheme.metadata())
                     .monospacedDigit()
@@ -923,16 +1002,26 @@ struct TranscriberEventCard: View {
                     .frame(minWidth: rem(TranscriberStep.space32), alignment: .trailing)
                     .fixedSize(horizontal: true, vertical: false)
                     .lineLimit(1)
+                    .padding(.trailing, rem(TranscriberStep.space6))
             }
             titleLinesView(lines)
             Spacer(minLength: 0)
-            if let action {
+            if showsAction, let action {
                 actionButton(action)
             }
         }
-        .padding(.horizontal, TranscriberTheme.spacing8)
+        .padding(.leading, rem(TranscriberEventCardLineLayout.lineTextGap))
+        .padding(.trailing, rem(TranscriberEventCardLineLayout.rowTrailingInset))
         .padding(.vertical, TranscriberTheme.spacing2)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .trailing) {
+            // In a row too narrow to keep the action's room and the title's first letter, the
+            // title keeps the whole room and the action lies over the row end under the pointer.
+            if layout.actionOverlays, showsHover, let action {
+                actionButton(action)
+                    .padding(.trailing, rem(TranscriberEventCardLineLayout.rowTrailingInset))
+            }
+        }
         .clipped()
     }
 }

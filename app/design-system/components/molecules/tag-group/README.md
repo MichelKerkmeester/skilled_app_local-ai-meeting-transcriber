@@ -159,6 +159,7 @@ A titled group of tags in insert, removable or count-trigger style.
 ### Screens
 
 - Dictionary screen: `dictionary-view.swift`
+- Dictionary word detail screen: `dictionary-word-detail-view.swift`
 <!-- component-pages:where-used:end -->
 
 ## Notes for engineers

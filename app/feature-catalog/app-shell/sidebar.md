@@ -52,13 +52,13 @@ The expanded sidebar has a draggable trailing edge between 168 and 320 points. A
 |---|---|---|
 | `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 77: SidebarView draws the expanded and collapsed sidebar, its surface, toggle focus and row selections |
 | `native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 16: DesignReviewExperimentalTests covers the sidebar update row, count column, New tag retirement and overlay contract |
-| `native/sources/native-app/design-system/atoms/update-badge.swift` | Shared | line 12: TranscriberUpdateBadge draws the update capsule at its label and indicator sizes |
+| `native/sources/native-app/design-system/atoms/update-badge.swift` | Shared | line 13: TranscriberUpdateBadge draws the bordered update word at its label and indicator sizes |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | line 158: DashboardContentLayout places the sidebar or the rail and compact overlay beside the detail content |
 | `native/sources/native-app/dashboard-sidebar-presentation.swift` | Shared | line 42: DashboardSidebarPresentation owns the regular or compact mode, the remembered regular collapse choice and the compact overlay open state |
 | `native/sources/native-app/design-system/organisms/dashboard-sidebar-overlay.swift` | Shared | line 23: DashboardSidebarOverlay draws the compact overlay scrim, raised panel, shadow, motion and accessibility region |
 | `native/sources/native-app/design-system/molecules/overlay-dismiss-layer.swift` | Shared | line 38: TranscriberOverlayDismissLayer consumes outside clicks and Escape for an in-window overlay |
 | `native/sources/native-app/sidebar-order.swift` | Shared | Supplies the saved tab order, the drag and drop reorder modifiers, `SidebarSection` with the three headers, `SidebarShortcuts` with the View menu keys and `SidebarRowAccessory` with the count or key a row shows |
-| `native/sources/native-app/design-system/atoms/drag-hand-cursor.swift` | Shared | line 29: DragHandCursorOwner arbitrates the open hand, closed hand and arrow, and line 183: TranscriberDragHandCursorModifier applies them without taking hits or accessibility |
+| `native/sources/native-app/design-system/atoms/drag-hand-cursor.swift` | Shared | line 29: DragHandCursorOwner arbitrates the open hand, closed hand and arrow, and line 210: TranscriberDragHandCursorModifier applies them without taking hits or accessibility |
 | `native/sources/native-app/new-feature-badge.swift` | Shared | `NewFeatureBadge` draws the gray "New" tag |
 | `native/sources/native-app/app-delegate.swift` | Handler | Builds the View menu items from `SidebarShortcuts` |
 | `native/sources/native-app/controller.swift` | Handler | Provides the navigation methods for the meetings, chat and models rows, and `openSidebarDestination` for the View menu keys |

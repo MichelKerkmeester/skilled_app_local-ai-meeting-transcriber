@@ -81,6 +81,7 @@ The two starting points an empty library offers to produce a transcript.
 <!-- component-pages:where-used:start -->
 ### Screens
 
+- Folders screen: `folders-page.swift`
 - Meetings screen: `meetings-view.swift`
 - People screen: `people-view.swift`
 

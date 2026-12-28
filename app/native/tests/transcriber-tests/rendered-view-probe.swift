@@ -23,6 +23,7 @@ struct RenderedAccessibilityNode {
     }
 
     var label: String? { object("accessibilityLabel") as? String }
+    var identifier: String? { object("accessibilityIdentifier") as? String }
     var hint: String? { object("accessibilityHint") as? String }
     var value: String? { object("accessibilityValue") as? String }
     /// The tooltip, or the hint of a control that sets one.

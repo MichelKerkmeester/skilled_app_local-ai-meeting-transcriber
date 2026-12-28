@@ -471,7 +471,8 @@ struct TerminalMeetingFilesTests {
         let copy = try Self.appSource("terminal-copy.swift")
         #expect(page.contains("TranscriberActionBar("))
         #expect(page.contains("title: TerminalCopy.Page.title"))
-        #expect(page.contains("secondaryLabel: TerminalCopy.Page.newTab"))
+        #expect(page.contains("secondaryLabel: appState.privateMode ? nil : TerminalCopy.Page.newTab"))
+        #expect(page.contains("secondaryEnabled: !appState.privateMode"))
         #expect(copy.contains("static let title = \"Terminal\""))
         #expect(copy.contains("static let newTab = \"New tab\""))
         #expect(page.contains("onActions: openActionsMenu"))
@@ -546,6 +547,28 @@ struct TerminalMeetingFilesTests {
         #expect(view.contains("terminalStateSnapshot().bracketedPasteMode"))
         #expect(view.contains("TerminalDropText.insertionBytes"))
         #expect(view.contains("beginHosting(surface: surface)"))
+    }
+
+    @Test("The row date text stands on the item, and the row draws once per changed input")
+    func rowTextAndRedrawGuards() throws {
+        let rows = decemberRows()
+        let items = TerminalMeetingListLogic.recordedItems(from: rows)
+        for item in items {
+            #expect(item.dateTimeText == TranscriberDateFormatting.listDateTime(item.date),
+                    "the stored date text must read as the row always read it")
+        }
+        let list = try Self.appSource("terminal-meeting-list.swift")
+        // The row stacks the words the item carries, so no draw formats a date again.
+        #expect(list.contains("Text(item.dateTimeText)"))
+        #expect(list.contains("let dateTimeText"))
+        // A row handed the same item, plate and insert state draws nothing new.
+        #expect(list.contains("extension TerminalMeetingRow: Equatable"))
+        #expect(list.contains(".equatable()"))
+        // The insert menu builds its sections when it opens, not on every row draw.
+        #expect(list.contains("lazySections:"))
+        // A menu region standing at the same frame in the same window registers once.
+        let menu = try Self.appSource("design-system/organisms/item-context-menu.swift")
+        #expect(menu.contains("registeredFrame == frame"))
     }
 
     @Test("A foreign drag is refused by the drop target and decodes to no meeting")

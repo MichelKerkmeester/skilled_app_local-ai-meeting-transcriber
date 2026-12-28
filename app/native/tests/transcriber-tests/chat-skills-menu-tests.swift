@@ -316,8 +316,13 @@ struct ChatSkillsPanelTests {
         #expect(view?.contains("Review before sending") == false || view?.contains("ChatSkillsMenu.slashReview") == true)
         #expect(view?.contains("keep: ChatSkillsMenu.slashKeep(query.query)") == true)
         let chrome = try? ChatSkillsTestSources.source("chat-popover-chrome.swift")
-        // Send never leaves the composer row: it has one dim face for every reason it cannot send.
-        #expect(chrome?.contains("showsSend") == false)
+        // The bar draws Send in its field row unless the host stands it in its own tool row, as the start page does.
+        // Both faces take the same canSend, so a suggestion list dims Send either way and it has one dim face.
+        #expect(chrome?.contains("var showsSend = true") == true)
+        #expect(chrome?.contains("if showsSend {") == true)
+        #expect(chrome?.contains("ChatComposerSendControl(isBusy: isBusy, canSend: canSend, onSend: onSend, onStop: onStop)") == true)
+        #expect(view?.contains("showsSend: !isStartPage,") == true)
+        #expect(view?.contains("ChatComposerSendControl(isBusy: pageIsBusy, canSend: !sendDisabled && !suggestionsOwnSend,") == true)
         #expect(chrome?.contains(".disabled(!canSend)") == true)
         let menu = try? ChatSkillsTestSources.source("chat-skills-menu.swift")
         #expect(menu?.contains("suppressesSend") == false)

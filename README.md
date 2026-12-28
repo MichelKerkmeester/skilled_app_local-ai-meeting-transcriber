@@ -25,7 +25,7 @@ The same app types what you say in any text field, and it answers questions abou
 
 **What's inside**
 
-- **Meetings** - all your meetings in one place, with today on top
+- **Meetings** - all your meetings in folders, with your week on top
 - **Calendar** - your day, week and month, with last time's decisions and open tasks beside each meeting
 - **Notes and transcript** - a summary with decisions and action items, and a transcript that plays any line
 - **Live recording** - your own notes beside the live transcript, and a recording that stops when the call ends
@@ -38,7 +38,7 @@ The same app types what you say in any text field, and it answers questions abou
 &nbsp;
 
 <p align="center">
-  <img src="app/design-system/pages/meeting/screenshots/04m-meeting-notes-1440.png" alt="A finished meeting on its Notes tab with a summary, decisions and action items, people with talk time and the recording player" width="900" />
+  <img src="app/design-system/pages/meeting/screenshots/readme-overview.png" alt="A finished Quillet beta review with its summary, three decisions with play buttons and action items with their owners" width="900" />
 </p>
 
 &nbsp;
@@ -95,16 +95,16 @@ Every screenshot uses invented data, so no real meeting or person appears in one
 
 ### Meetings
 
-Every meeting has one place, with today's meetings on top. Choose a meeting and its summary opens beside the list.
+Every meeting has one place: your folders, with this week above them. Click a meeting or a folder and a panel shows what is in it, while the list stays where it was.
 
 <p align="center">
-  <img src="app/design-system/pages/meetings/screenshots/30a-meetings-desk.png" alt="The Meetings page with the meetings of today on top, the list of meetings and the chosen meeting beside it" width="900" />
+  <img src="app/design-system/pages/meetings/screenshots/readme-meetings.png" alt="The Meetings week of 7 to 13 December 2026 with its coloured meeting lines over the folder tree, and the Client projects folder panel with its total length, meetings per week and most often there" width="900" />
 </p>
 
-- **Today at a glance** - join or record the next meeting from its card
+- **Your week at a glance** - seven days with each meeting in the colour of its folder. Join the next one from there
 - **Search and filter** - find a meeting by its title, its words or the people in it
-- **Folders inside folders** - keep every project together
-- **Tasks in sight** - see what is still open without opening the meeting
+- **Folders inside folders** - open them in place, or choose one in the sidebar to see only that folder
+- **Folder facts** - total time, meetings per week, who is there most often and what is still open
 
 &nbsp;
 
@@ -113,7 +113,7 @@ Every meeting has one place, with today's meetings on top. Choose a meeting and 
 See your day, week or month in one place. Choose a meeting to read what was agreed last time and which tasks are still open.
 
 <p align="center">
-  <img src="app/design-system/pages/calendar/screenshots/today-2.png" alt="Calendar in Week view for December 2026 with the chosen meeting and its summary in the pane at the right" width="900" />
+  <img src="app/design-system/pages/calendar/screenshots/readme-calendar.png" alt="The week of 7 to 13 December 2026 with coloured meeting blocks and the Quillet weekly sync chosen, its last time and open tasks in the pane at the right" width="900" />
 </p>
 
 - **Fills your window** - a longer meeting takes more room and shows its people and folder
@@ -128,7 +128,7 @@ See your day, week or month in one place. Choose a meeting to read what was agre
 The notes come first and the transcript is one tab away. Everything saves while you type.
 
 <p align="center">
-  <img src="app/design-system/pages/meeting/screenshots/05m-meeting-transcript-1440.png" alt="A finished meeting on its Transcript tab with the find bar over speaker turns and the details rail beside them" width="900" />
+  <img src="app/design-system/pages/meeting/screenshots/readme-transcript.png" alt="A playing transcript line by Jordan Vale with its speaker name, the turns around it and the player at the foot" width="900" />
 </p>
 
 - **Notes you can act on** - a summary, decisions and action items you can tick
@@ -143,7 +143,7 @@ The notes come first and the transcript is one tab away. Everything saves while 
 Record a call, or only your microphone when you sit in one room. Your notes stand beside the live transcript.
 
 <p align="center">
-  <img src="app/design-system/pages/meeting/screenshots/07-meeting-recording-side-by-side.png" alt="A live meeting with notes on the left and the live transcript on the right, with Pause and Stop on the page" width="900" />
+  <img src="app/design-system/pages/meeting/screenshots/readme-recording.png" alt="A live meeting with own notes beside the live transcript, and a notice counting down the last 10 seconds before the recording stops" width="900" />
 </p>
 
 - **Write while you listen** - mark a moment or add a note without leaving the page
@@ -158,7 +158,7 @@ Record a call, or only your microphone when you sit in one room. Your notes stan
 Ask what was decided, what is still open or what someone said last month.
 
 <p align="center">
-  <img src="app/design-system/pages/chat/screenshots/chat-1.png" alt="The Chat start page with the question field in scope over all meetings, four suggestions and recent chats" width="900" />
+  <img src="app/design-system/pages/chat/screenshots/readme-chat.png" alt="A chat answer about the export path with its three numbered sources, the first source open with its passage and Play and Open buttons" width="900" />
 </p>
 
 - **You choose the scope** - all meetings, or only the folders, people and meetings you pick
@@ -173,7 +173,7 @@ Ask what was decided, what is still open or what someone said last month.
 A template decides what your notes look like. It reads like a note itself, so you see what you get.
 
 <p align="center">
-  <img src="app/design-system/pages/templates/screenshots/templates-made-with-ai.png" alt="A template named Weekly client update with the Made with AI mark, its blocks in the middle and an example note at the right" width="900" />
+  <img src="app/design-system/pages/templates/screenshots/readme-templates.png" alt="The Weekly client update template, made with AI, as Progress, Decisions, Open questions and Next steps blocks beside its Halvik launch example" width="900" />
 </p>
 
 - **Build with blocks** - add, move or copy a summary, decisions, tasks or a block of your own
@@ -188,12 +188,12 @@ A template decides what your notes look like. It reads like a note itself, so yo
 Everyone you meet in one table, with how often you meet and how much they talk.
 
 <p align="center">
-  <img src="app/design-system/pages/people/screenshots/12g-people-1440.png" alt="The People table with a voice that needs a name and the chosen person in the panel at the right" width="900" />
+  <img src="app/design-system/pages/people/screenshots/readme-people.png" alt="The People table with an unnamed voice first and Jordan Vale open on the Timeline tab, with a meeting search, month jumps and meetings grouped by week" width="900" />
 </p>
 
 - **Unknown voices first** - play a sample and give the voice a name
-- **A panel per person** - recent meetings, open tasks and a timeline
-- **Details you keep** - work, contact and your own fields
+- **A panel per person** - recent meetings, open tasks, details and your own fields
+- **A timeline you can search** - jump to last month, last year or any month
 
 &nbsp;
 
@@ -202,7 +202,7 @@ Everyone you meet in one table, with how often you meet and how much they talk.
 Teach the app the names and terms it gets wrong. It uses them in dictation and in every new transcript.
 
 <p align="center">
-  <img src="app/design-system/pages/dictionary/screenshots/17-dictionary.png" alt="The Dictionary table with one row per word showing its category, heard forms and correction count" width="900" />
+  <img src="app/design-system/pages/dictionary/screenshots/readme-dictionary.png" alt="The Dictionary table with categories, heard forms and correction counts, and Brennix Labs open with a Client projects tag, two heard forms and a sentence from a meeting" width="900" />
 </p>
 
 - **One row per word** - with what the app heard and how often it corrected it
@@ -216,7 +216,7 @@ Teach the app the names and terms it gets wrong. It uses them in dictation and i
 Hold a key, speak and the text appears where you type. It works in every app.
 
 <p align="center">
-  <img src="app/design-system/pages/dictations/screenshots/15-dictations-feed.png" alt="The Dictations feed with the full text of each dictation grouped under its day, ready to copy" width="900" />
+  <img src="app/design-system/pages/dictations/screenshots/readme-dictation.png" alt="The Dictation listening bar around the camera notch at the top of the screen, with the dictated sentence standing in a message field" width="900" />
 </p>
 
 - **Your way to talk** - hold, double-tap for hands-free or press once to start and stop
@@ -230,7 +230,7 @@ Hold a key, speak and the text appears where you type. It works in every app.
 How much of your week goes to meetings, and is it more or less than before?
 
 <p align="center">
-  <img src="app/design-system/pages/insights/screenshots/21b-insights-board-wide.png" alt="Insights for 30 days with a story line per week, totals for dictated and meeting words, a daily activity chart and streaks" width="900" />
+  <img src="app/design-system/pages/insights/screenshots/readme-insights.png" alt="Insights for 30 days with the meeting time story and its line chart, four period figures, daily activity and the people you meet with" width="900" />
 </p>
 
 - **One clear line first** - how your meeting time changed, with a chart under it
@@ -244,7 +244,7 @@ How much of your week goes to meetings, and is it more or less than before?
 Choose which model does which job: meetings, dictation, summaries and live captions.
 
 <p align="center">
-  <img src="app/design-system/pages/models/screenshots/31-models-dictation.png" alt="The Models page with every model in one list by category and the first Dictation model in the pane" width="900" />
+  <img src="app/design-system/pages/models/screenshots/readme-models.png" alt="The Meetings model job with Apple Speech in use, Parakeet on this Mac, and the hosted Voxtral row with Connect apart from the local models" width="900" />
 </p>
 
 - **Local by default** - models such as Parakeet and Whisper run on your Mac
@@ -258,7 +258,7 @@ Choose which model does which job: meetings, dictation, summaries and live capti
 Run a shell or an AI agent next to your meetings, inside the app.
 
 <p align="center">
-  <img src="app/design-system/pages/terminal/screenshots/58-terminal.png" alt="The Terminal page with recorded meetings under month headings beside a shell with the inserted meeting number" width="900" />
+  <img src="app/design-system/pages/terminal/screenshots/readme-terminal.png" alt="The Terminal shell with the meeting list beside it and the number 411 dropped into the transcriber-cli meetings get command" width="900" />
 </p>
 
 - **Drag a meeting in** - its number lands in the shell, ready for the next command

@@ -296,6 +296,152 @@ struct DesignSystemMoleculeTests {
         #expect(setupPage.contains("195"))
     }
 
+    @Test("the pane title line wraps its controls under a title that does not fit beside them")
+    func paneTitleLineWraps() {
+        let roomy = TranscriberPaneTitlePlan.plan(available: 360, title: 140, accessory: 0, trailing: 180, gap: 8)
+        #expect(!roomy.wraps)
+        #expect(roomy.titleWidth == 172)
+        #expect(roomy.trailingWidth == 180)
+        let tight = TranscriberPaneTitlePlan.plan(available: 320, title: 190, accessory: 0, trailing: 240, gap: 8)
+        #expect(tight.wraps)
+        #expect(tight.titleWidth == 320)
+        #expect(tight.trailingWidth == 240)
+        let withAccessory = TranscriberPaneTitlePlan.plan(available: 300, title: 120, accessory: 40,
+                                                          trailing: 100, gap: 8)
+        #expect(!withAccessory.wraps)
+        #expect(withAccessory.titleWidth == 144)
+        let accessoryTight = TranscriberPaneTitlePlan.plan(available: 260, title: 120, accessory: 40,
+                                                           trailing: 100, gap: 8)
+        #expect(accessoryTight.wraps)
+        #expect(accessoryTight.titleWidth == 212)
+        let noTrailing = TranscriberPaneTitlePlan.plan(available: 200, title: 300, accessory: 0, trailing: 0, gap: 8)
+        #expect(!noTrailing.wraps)
+        #expect(noTrailing.titleWidth == 200)
+        // Controls wider than the pane take the pane width instead of leaving it.
+        let clamped = TranscriberPaneTitlePlan.plan(available: 100, title: 50, accessory: 0, trailing: 240, gap: 8)
+        #expect(clamped.wraps)
+        #expect(clamped.trailingWidth == 100)
+    }
+
+    @MainActor
+    @Test("a pane title field keeps its whole word and stands its controls under it when they do not fit beside it")
+    func paneTitleFieldWrapsControls() async throws {
+        func pane(width: CGFloat) -> some View {
+            TranscriberDetailPane(
+                title: "Brennix Labs", facts: "No corrections counted yet", storedWidth: width,
+                onClose: {},
+                headAccessory: AnyView(HStack(spacing: TranscriberTheme.spacing8) {
+                    Button {} label: { TranscriberButtonLabel("Cancel") }
+                        .buttonStyle(.transcriber(.secondary, size: .compact))
+                    Button {} label: { TranscriberButtonLabel("Save") }
+                        .buttonStyle(.transcriber(.secondary, size: .compact))
+                }),
+                titleFont: TranscriberTheme.title2Semibold(), titleSize: 20,
+                titleField: AnyView(
+                    TextField("", text: .constant("Brennix Labs"))
+                        .textFieldStyle(.plain)
+                        .font(TranscriberTheme.title2Semibold())
+                        .transcriberField("Word", value: "Brennix Labs", isFocused: false,
+                                          font: TranscriberTheme.title2Semibold(),
+                                          accessibilityLabel: "Word", chrome: .boxed, minHeight: 38)),
+                content: { Text("Body") },
+                empty: { EmptyView() })
+        }
+        func drawn(_ width: CGFloat) async throws -> (field: CGRect, save: CGRect) {
+            let probe = RenderedViewProbe(pane(width: width), width: width, height: 400)
+            defer { probe.close() }
+            await probe.settle()
+            let field = try #require(probe.nodes.first { $0.label == "Word" },
+                                     "no word field in \(probe.strings)")
+            let save = try #require(probe.node(label: "Save"), "no Save in \(probe.strings)")
+            return (field.frame, save.frame)
+        }
+        let narrow = try await drawn(320)
+        // Screen coordinates grow upward, so standing under the field is a smaller y.
+        #expect(narrow.save.maxY <= narrow.field.minY - 1,
+                "Save stands under the field at \(narrow.save) under \(narrow.field)")
+        let wide = try await drawn(560)
+        #expect(wide.save.minY < wide.field.maxY && wide.save.maxY > wide.field.minY,
+                "Save stands beside the field at \(wide.save) beside \(wide.field)")
+    }
+
+    @MainActor
+    @Test("a pane header keeps its long title and its trailing controls inside its width")
+    func paneHeaderStaysInside() async throws {
+        let header = TranscriberPaneHeader(
+            title: "A planning session with a name that is much longer than its bar",
+            subtitle: "10 December", trailing: AnyView(TranscriberCloseButton(action: {})),
+            trailingOnTitleLine: true, trailingWrapsUnderTitle: true,
+            leading: { EmptyView() }, accessory: { EmptyView() })
+        let probe = RenderedViewProbe(header.frame(width: 284, height: 140, alignment: .top), width: 284, height: 140)
+        defer { probe.close() }
+        await probe.settle()
+        let bounds = probe.window.frame.insetBy(dx: -1, dy: -1)
+        let heading = try #require(probe.nodes.first { $0.role == "AXHeading" },
+                                   "no heading in \(probe.strings)").frame
+        let close = try #require(probe.node(label: "Close"), "no Close in \(probe.strings)").frame
+        #expect(bounds.contains(heading), "heading at \(heading) leaves \(bounds)")
+        #expect(bounds.contains(close), "close at \(close) leaves \(bounds)")
+        let shared = heading.intersection(close)
+        #expect(shared.isNull || shared.width <= 1 || shared.height <= 1,
+                "heading at \(heading) covers close at \(close)")
+    }
+
+    @MainActor
+    @Test("a pane head stands whole with and without a badge and with and without trailing controls")
+    func paneHeadBadgeTrailingCombos() async throws {
+        func header(showsBadge: Bool, showsTrailing: Bool) -> some View {
+            TranscriberPaneHeader(
+                title: "Jordan Alexandra Vale-Castellanos de la Fuente",
+                subtitle: "Product designer",
+                trailing: showsTrailing ? AnyView(HStack(spacing: TranscriberTheme.spacing8) {
+                    Button {} label: { TranscriberButtonLabel("Edit", leading: .pencilSimple) }
+                        .buttonStyle(.transcriber(.secondary, size: .compact))
+                    TranscriberCloseButton(action: {})
+                }) : nil,
+                trailingOnTitleLine: true, trailingWrapsUnderTitle: true,
+                leading: { EmptyView() },
+                accessory: { if showsBadge { TranscriberBadge(text: "Recommended") } })
+        }
+        func clear(_ first: CGRect, _ second: CGRect) -> Bool {
+            let shared = first.intersection(second)
+            return shared.isNull || shared.width <= 1 || shared.height <= 1
+        }
+        for showsBadge in [true, false] {
+            for showsTrailing in [true, false] {
+                let probe = RenderedViewProbe(
+                    header(showsBadge: showsBadge, showsTrailing: showsTrailing)
+                        .frame(width: 320, height: 200, alignment: .topLeading),
+                    width: 320, height: 200)
+                defer { probe.close() }
+                await probe.settle()
+                let bounds = probe.window.frame.insetBy(dx: -1, dy: -1)
+                let heading = try #require(probe.nodes.first { $0.role == "AXHeading" },
+                                           "no heading in \(probe.strings)").frame
+                #expect(bounds.contains(heading),
+                        "badge \(showsBadge) trailing \(showsTrailing): heading at \(heading) leaves \(bounds)")
+                if showsTrailing {
+                    let close = try #require(probe.node(label: "Close"),
+                                             "no Close in \(probe.strings)").frame
+                    #expect(bounds.contains(close),
+                            "badge \(showsBadge) trailing \(showsTrailing): close at \(close) leaves \(bounds)")
+                    #expect(clear(heading, close),
+                            "badge \(showsBadge) trailing \(showsTrailing): heading at \(heading) covers close at \(close)")
+                }
+                if showsBadge {
+                    let badge = try #require(probe.nodes.first {
+                        $0.label == "Recommended" || $0.text.contains("Recommended")
+                    }, "no badge in \(probe.strings)").frame
+                    #expect(bounds.contains(badge),
+                            "badge \(showsBadge) trailing \(showsTrailing): badge at \(badge) leaves \(bounds)")
+                    #expect(clear(heading, badge),
+                            "badge \(showsBadge) trailing \(showsTrailing): heading at \(heading) covers badge at \(badge)")
+                }
+            }
+        }
+    }
+
+
     @Test("the progress clock reads an unusable duration as zero instead of trapping")
     func progressClockGuardsUnusableInput() {
         #expect(ProgressStatusRow.clock(0) == "00:00")

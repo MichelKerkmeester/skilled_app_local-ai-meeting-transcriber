@@ -200,12 +200,12 @@ struct PersonPanelTests {
         }
     }
 
-    @Test("With the panel open the table gives up Email and Voice")
+    @Test("With the panel open the table gives up Email and keeps Voice")
     func openPanelHidesColumns() {
         let factor = TranscriberTheme.zoom.factor
         let layout = PeopleTable.layout(for: [.person(person())], tableWidth: 1_400 * factor, scale: factor,
                                         panelOpen: true)
-        #expect(!layout.shows(.email) && !layout.shows(.voice))
+        #expect(!layout.shows(.email) && layout.shows(.voice))
         #expect(layout.shows(.name) && layout.shows(.contact))
     }
 

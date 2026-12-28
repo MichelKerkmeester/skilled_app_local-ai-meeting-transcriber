@@ -395,6 +395,8 @@ enum TranscriberPanelWidthID {
     static let chatPanel = "chatPanel"
     static let templatesBlocks = "templatesBlocks"
     static let templatesExample = "templatesExample"
+    static let peoplePanel = "peoplePanel"
+    static let dictionaryPanel = "dictionaryPanel"
     static let templatesLibrary = "templatesLibrary"
     static let calendarDetail = "calendarDetail"
 
@@ -402,7 +404,7 @@ enum TranscriberPanelWidthID {
     static let all: [String] = [sidebar, meetingsDeskList, meetingsPreview,
                                 meetingRail, modelsDetails, settingsList, chatHistory,
                                 chatInspector, chatPagePane, chatPanel, templatesBlocks,
-                                templatesExample, templatesLibrary, calendarDetail]
+                                templatesExample, peoplePanel, dictionaryPanel, templatesLibrary, calendarDetail]
 }
 
 /// The chosen width per panel, held in memory by one observable owner. Every reader follows a

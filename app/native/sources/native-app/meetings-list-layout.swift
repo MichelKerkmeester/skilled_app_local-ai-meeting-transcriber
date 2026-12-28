@@ -609,6 +609,11 @@ struct MeetingsActionBarContent: Equatable {
     /// The words on Ask where it asks about one thing, such as "Ask about Jordan". The screen
     /// answers the press itself through `askRequest`.
     var askLabel: String? = nil
+    /// The place a scoped page was opened from, drawn as a back button before the title,
+    /// such as Meetings on a folder page. The bar bumps `backRequest` when it is pressed.
+    var backLabel: String? = nil
+    /// The glyph before the title while a back button stands, such as a folder glyph.
+    var backSymbol: TranscriberPhosphorName? = nil
 }
 
 /// The state the Meetings list and the meeting page share with the dashboard: the bottom edge
@@ -640,6 +645,8 @@ final class MeetingsListChrome {
     var cancelRequest = 0
     /// Bumped by the bar's error count; the screen reveals and focuses the first problem.
     var showErrorRequest = 0
+    /// Bumped by the bar's back button; the scoped screen leaves its scope.
+    var backRequest = 0
     /// Bumped when the composer opens, so it takes the caret.
     var chatFocusRequest = 0
     /// True while a dashboard panel edge holds the keyboard, so a page monitor leaves the
@@ -1696,41 +1703,6 @@ struct FolderSort: Equatable, Hashable, Codable, Sendable {
     var chipLabel: String { "\(key.label) \(ascending ? "↑" : "↓")" }
 }
 
-/// The views of the Meetings page, in switch order. A stored name of another view reads as no pick.
-enum FolderBrowserViewMode: String, CaseIterable, Hashable, Codable, Sendable {
-    case desk, cards, timeline
-
-    var label: String {
-        switch self {
-        case .desk: return "Desk"
-        case .cards: return "Cards"
-        case .timeline: return "Timeline"
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .desk: return "list.bullet"
-        case .cards: return "square.grid.2x2"
-        case .timeline: return "clock"
-        }
-    }
-
-    /// Command-1, 2 and 3 jump to sidebar rows, so the view keys take Control too.
-    var shortcut: TranscriberShortcut {
-        switch self {
-        case .desk: return TranscriberShortcut("4", [.control, .command])
-        case .cards: return TranscriberShortcut("5", [.control, .command])
-        case .timeline: return TranscriberShortcut("6", [.control, .command])
-        }
-    }
-
-    var toggled: FolderBrowserViewMode {
-        let all = Self.allCases
-        return all[(all.firstIndex(of: self).map { $0 + 1 } ?? 0) % all.count]
-    }
-}
-
 /// The semantic zoom of a folder tile, picked from the unzoomed width so text never drops below
 /// the 11 point metadata step.
 enum FolderTileTier: String, CaseIterable, Hashable, Sendable {
@@ -1752,27 +1724,24 @@ enum TranscriberTileState: Equatable, Hashable, Sendable {
     case rest, hover, selected
 }
 
-/// What the folder browser opens with in one place. View and sort are remembered per folder,
+/// What the folder browser opens with in one place. The sort is remembered per place,
 /// falling back to the defaults.
 struct FolderBrowserSettings: Equatable, Codable, Sendable {
-    /// The view the person chose for this place, or nil while the place opens in Desk.
-    var pickedView: FolderBrowserViewMode?
-    /// The view to draw. Setting it is a pick.
-    var view: FolderBrowserViewMode {
-        get { pickedView ?? .desk }
-        set { pickedView = newValue }
-    }
     var sort: FolderSort = .default
 }
 
 extension FolderBrowserSettings {
-    /// A view name this build does not know reads as no pick, so the place keeps its sort. A
-    /// stored icon size is ignored.
+    /// A stored view name reads as nothing, so the place keeps its sort and opens the
+    /// one page. A stored icon size is ignored.
     init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
-        let name = try values.decodeIfPresent(String.self, forKey: .pickedView)
-        self.init(pickedView: name.flatMap(FolderBrowserViewMode.init(rawValue:)),
-                  sort: try values.decodeIfPresent(FolderSort.self, forKey: .sort) ?? .default)
+        _ = try values.decodeIfPresent(String.self, forKey: .pickedView)
+        self.init(sort: try values.decodeIfPresent(FolderSort.self, forKey: .sort) ?? .default)
+    }
+
+    func encode(to encoder: any Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(sort, forKey: .sort)
     }
 
     enum CodingKeys: String, CodingKey {
@@ -2550,20 +2519,20 @@ enum FolderBrowserLogic {
 struct MeetingsFolderBrowserRenderState: Equatable {
     var location: MeetingsFolderLocation?
     var personCard = false
-    var view: FolderBrowserViewMode?
     var sort: FolderSort?
     var selection: FolderBrowserItem?
     var query: String?
     /// A folder shown in its name field.
     var renaming: Int64?
-    /// The width in unzoomed points a held Desk list edge stands at, or nil while it stands free.
-    var previewDeskListWidth: CGFloat? = nil
-    /// The width in unzoomed points a held preview edge stands at, shared by the Timeline pane
-    /// and the Folders preview, or nil while it stands free.
+    /// The width in unzoomed points a held panel edge stands at, or nil while it stands free.
     var previewPaneWidth: CGFloat? = nil
     /// The height from the top of a held edge where the pointer stands in a picture, in
     /// unzoomed points, or nil while no edge stands held in the picture.
     var previewHeldY: CGFloat? = nil
+    /// The row under the pointer in a picture, drawn with its hover plate.
+    var hoveredItem: FoldersTree.Item? = nil
+    /// The close cross of the panel under the pointer in a picture, drawn with its plate.
+    var panelCloseHovered = false
 }
 
 private struct MeetingsFolderBrowserRenderKey: EnvironmentKey {

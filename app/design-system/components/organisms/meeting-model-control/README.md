@@ -120,6 +120,7 @@ The small control that names the transcription models of a meeting and opens the
 <!-- component-pages:where-used:start -->
 ### Screens
 
+- Folders screen: `folders-page.swift`
 - Meeting detail screen: `meeting-detail-view.swift`
 - Meetings screen: `meetings-view.swift`
 
@@ -127,7 +128,6 @@ The small control that names the transcription models of a meeting and opens the
 
 - Meeting model surfaces file: `meeting-model-surfaces.swift`
 - Meetings today line file: `meetings-today-line.swift`
-- Meetings today overview file: `meetings-today-overview.swift`
 <!-- component-pages:where-used:end -->
 
 ## Notes for engineers

@@ -44,7 +44,7 @@ When the selected cleanup model uses trained instructions, the section shows a "
 | `native/sources/native-app/transcript-cleanup-prompts-manager-view.swift` | Handler | line 101: TranscriptCleanupPromptsManagerView draws the preset list, the editor and the delete alert |
 | `native/sources/native-app/controller.swift` | Handler | line 4416: selectTranscriptCleanupPrompt stores the active preset and copies its text into the cleanup prompt |
 | `native/sources/native-app/models.swift` | Shared | line 1677: TranscriptCleanupPrompts resolves a preset id to its name and prompt |
-| `native/sources/native-app/settings-view.swift` | Handler | line 1743: cleanupPromptSettings shows the "Cleanup preset" row and opens the manager |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1746: cleanupPromptSettings shows the "Cleanup preset" row and opens the manager |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Declares the `cleanup_preset` setting over `TranscriptCleanupPrompts.presets(custom:)` |
 
 ### Validation And Tests

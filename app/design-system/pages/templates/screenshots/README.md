@@ -87,6 +87,12 @@ Every picture of the [Templates](../README.md) page, drawn from invented data.
 
 `57zi-templates-rest-short.png`
 
+## Readme templates
+
+![readme templates](readme-templates.png)
+
+`readme-templates.png`
+
 ## Templates b 1
 
 ![templates b 1](templates-b-1.png)

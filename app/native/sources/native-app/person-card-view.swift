@@ -196,16 +196,20 @@ enum PersonPanelLogic {
 
     // MARK: Reads
 
-    /// Reads the panel of one person. Call it off the main thread.
+    /// Reads the panel of one person. Call it off the main thread. The meetings of the person
+    /// are read once, and the tasks and the first timeline page come from that one read, so a
+    /// change of person parses each meeting's notes once.
     static func read(databaseURL: URL, personID: String, name: String, others: [String], now: Date) throws -> PersonPanelData {
         let store = DictationStore(databaseURL: databaseURL)
         let time = try store.personTime(personID: personID, since: since(now))
+        let all = try store.personMeetingNotes(personID: personID, limit: Int(Int32.max))
         var tasks: [PersonTask] = []
-        for meeting in try store.personMeetingNotes(personID: personID, limit: Int(Int32.max)) {
+        for meeting in all {
             let document = notes(formatted: meeting.formattedNotes, manual: meeting.manualNotes).text
             tasks += openTasks(meetingID: meeting.meetingID, notes: document, name: name, others: others)
         }
-        let page = try timelinePage(databaseURL: databaseURL, personID: personID, name: name, others: others, offset: 0)
+        let pageRows = timelineRows(Array(all.prefix(pageSize + 1)), name: name, others: others)
+        let page = (rows: Array(pageRows.prefix(pageSize)), hasMore: pageRows.count > pageSize)
         let available = (try? store.personDetailsAvailable()) ?? false
         let details = available ? try store.personDetails(personID: personID) : PersonDetails()
         let departments = available ? try store.personDetailDepartments() : []
@@ -220,7 +224,27 @@ enum PersonPanelLogic {
         // One row beyond the page proves more meetings follow.
         let meetings = try DictationStore(databaseURL: databaseURL)
             .personMeetingNotes(personID: personID, limit: pageSize + 1, offset: offset)
-        let rows = meetings.prefix(pageSize).map { meeting in
+        let rows = timelineRows(meetings, name: name, others: others)
+        return (Array(rows.prefix(pageSize)), meetings.count > pageSize)
+    }
+
+    /// The whole span of one Timeline jump in one store read, newest first. Call it off the
+    /// main thread.
+    static func timelineRange(databaseURL: URL, personID: String, name: String, others: [String],
+                              from: Date, until: Date) throws -> [PersonTimelineRow] {
+        let meetings = try DictationStore(databaseURL: databaseURL)
+            .personMeetingNotes(personID: personID, from: from, until: until)
+        return timelineRows(meetings, name: name, others: others)
+    }
+
+    /// The rows of one set of meeting notes: the title and date of each meeting with its line
+    /// of open tasks or its first decision.
+    static func timelineRows(
+        _ meetings: [(meetingID: Int64, title: String, startTime: String,
+                      formattedNotes: String, manualNotes: String)],
+        name: String, others: [String]
+    ) -> [PersonTimelineRow] {
+        meetings.map { meeting in
             let document = notes(formatted: meeting.formattedNotes, manual: meeting.manualNotes).text
             let open = openTasks(meetingID: meeting.meetingID, notes: document, name: name, others: others).count
             return PersonTimelineRow(id: meeting.meetingID,
@@ -228,13 +252,204 @@ enum PersonPanelLogic {
                                      date: MeetingBrowserLogic.parseDate(meeting.startTime),
                                      line: line(openTasks: open, notes: document))
         }
-        return (Array(rows), meetings.count > pageSize)
     }
+}
+
+// MARK: - 4b. TIMELINE PERIODS AND WEEKS
+/// One jump of the Timeline tab. A jump names a month: the month of now, the month before it,
+/// the same month a year ago, or a month the picker chose.
+enum PersonTimelinePeriod: Equatable {
+    case thisMonth, lastMonth, lastYear
+    case month(year: Int, month: Int)
+
+    /// The year and month the jump stands on, for the picker button and its title.
+    func anchor(now: Date, calendar: Calendar = .current) -> (year: Int, month: Int) {
+        let parts = calendar.dateComponents([.year, .month], from: now)
+        let year = parts.year ?? 0, month = parts.month ?? 1
+        switch self {
+        case .thisMonth: return (year, month)
+        case .lastMonth:
+            return month > 1 ? (year, month - 1) : (year - 1, 12)
+        case .lastYear: return (year - 1, month)
+        case .month(let chosenYear, let chosenMonth): return (chosenYear, chosenMonth)
+        }
+    }
+
+    /// The span a jump loads: the whole ISO weeks the month touches, with the week before the
+    /// month's first week standing whole beside it, so a month that opens mid-week still reads
+    /// from a Monday. The end is the Monday after the week the next month opens in.
+    func range(now: Date, calendar: Calendar = .current) -> (from: Date, until: Date) {
+        let anchor = anchor(now: now, calendar: calendar)
+        let first = calendar.date(from: DateComponents(year: anchor.year, month: anchor.month, day: 1))
+            ?? now
+        let next = calendar.date(byAdding: .month, value: 1, to: first) ?? first
+        let start = PersonTimelineLogic.monday(of: first, calendar: calendar)
+            .addingTimeInterval(-7 * 86_400)
+        let end = PersonTimelineLogic.monday(of: next, calendar: calendar)
+            .addingTimeInterval(7 * 86_400)
+        return (start, end)
+    }
+
+    /// The words of the picker button, such as Dec 2026.
+    func pickerTitle(now: Date, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        let anchor = anchor(now: now, calendar: calendar)
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.locale = locale
+        formatter.dateFormat = "LLL yyyy"
+        let date = calendar.date(from: DateComponents(year: anchor.year, month: anchor.month, day: 1)) ?? now
+        return formatter.string(from: date)
+    }
+
+    /// The words for a span with no meeting in it.
+    func emptyLine(now: Date, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        switch self {
+        case .thisMonth: return PeopleCopy.Timeline.noMeetingsThisMonth
+        case .lastMonth: return PeopleCopy.Timeline.noMeetingsLastMonth
+        case .lastYear: return PeopleCopy.Timeline.noMeetingsLastYear
+        case .month:
+            let formatter = DateFormatter()
+            formatter.calendar = calendar
+            formatter.locale = locale
+            formatter.dateFormat = "LLLL yyyy"
+            let anchor = anchor(now: now, calendar: calendar)
+            let date = calendar.date(from: DateComponents(year: anchor.year, month: anchor.month, day: 1)) ?? now
+            return PeopleCopy.Timeline.noMeetingsInMonth(formatter.string(from: date))
+        }
+    }
+}
+
+/// One ISO week of the Timeline with its meetings, newest week first.
+struct PersonTimelineWeek: Identifiable, Equatable {
+    let monday: Date?
+    let number: Int?
+    let year: Int?
+    let rangeLabel: String
+    let rows: [PersonTimelineRow]
+
+    var id: String { monday.map { "\(Int($0.timeIntervalSince1970))" } ?? "nodate" }
+}
+
+/// The week and search rules of the Timeline tab as pure values.
+enum PersonTimelineLogic {
+    /// The Monday that opens the ISO week a date stands in, at the start of its day.
+    static func monday(of date: Date, calendar: Calendar = .current) -> Date {
+        var iso = Calendar(identifier: .iso8601)
+        iso.timeZone = calendar.timeZone
+        iso.locale = calendar.locale
+        let day = calendar.startOfDay(for: date)
+        let weekday = iso.component(.weekday, from: day)
+        let daysBack = (weekday + 5) % 7
+        return calendar.date(byAdding: .day, value: -daysBack, to: day) ?? day
+    }
+
+    /// The rows in ISO weeks, newest first. A row with no date stands last under no week.
+    static func weeks(of rows: [PersonTimelineRow], calendar: Calendar = .current,
+                      locale: Locale = .current) -> [PersonTimelineWeek] {
+        var byMonday: [Date: [PersonTimelineRow]] = [:]
+        var undated: [PersonTimelineRow] = []
+        for row in rows {
+            if let date = row.date {
+                byMonday[monday(of: date, calendar: calendar), default: []].append(row)
+            } else {
+                undated.append(row)
+            }
+        }
+        var weeks = byMonday.keys.sorted(by: >).map { monday -> PersonTimelineWeek in
+            let weekRows = byMonday[monday] ?? []
+            var iso = Calendar(identifier: .iso8601)
+            iso.timeZone = calendar.timeZone
+            iso.locale = calendar.locale
+            return PersonTimelineWeek(monday: monday,
+                                      number: iso.component(.weekOfYear, from: monday),
+                                      year: iso.component(.yearForWeekOfYear, from: monday),
+                                      rangeLabel: rangeLabel(monday: monday, calendar: calendar, locale: locale),
+                                      rows: weekRows)
+        }
+        if !undated.isEmpty {
+            weeks.append(PersonTimelineWeek(monday: nil, number: nil, year: nil,
+                                            rangeLabel: PeopleCopy.Timeline.noDate, rows: undated))
+        }
+        return weeks
+    }
+
+    /// The dates a week covers: the day and month words within one month, both months across
+    /// two, and both years across a year turn.
+    static func rangeLabel(monday: Date, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        let sunday = calendar.date(byAdding: .day, value: 6, to: monday) ?? monday
+        func dayMonth(_ date: Date) -> String {
+            let formatter = DateFormatter()
+            formatter.calendar = calendar
+            formatter.locale = locale
+            formatter.dateFormat = "d LLLL"
+            return formatter.string(from: date)
+        }
+        func full(_ date: Date) -> String {
+            let formatter = DateFormatter()
+            formatter.calendar = calendar
+            formatter.locale = locale
+            formatter.dateFormat = "d LLLL yyyy"
+            return formatter.string(from: date)
+        }
+        let startYear = calendar.component(.year, from: monday)
+        let endYear = calendar.component(.year, from: sunday)
+        if startYear != endYear { return "\(full(monday)) to \(full(sunday))" }
+        if calendar.component(.month, from: monday) != calendar.component(.month, from: sunday) {
+            return "\(dayMonth(monday)) to \(dayMonth(sunday))"
+        }
+        let month = DateFormatter()
+        month.calendar = calendar
+        month.locale = locale
+        month.dateFormat = "LLLL"
+        return "\(calendar.component(.day, from: monday)) to \(calendar.component(.day, from: sunday)) \(month.string(from: monday))"
+    }
+
+    /// Whether a search word stands in the title or the line of a row.
+    static func matches(_ row: PersonTimelineRow, query: String) -> Bool {
+        let terms = TranscriberSearchHighlightLogic.terms(in: query)
+        guard !terms.isEmpty else { return false }
+        let texts = [row.title, row.line].compactMap { $0 }
+        return texts.contains { text in
+            !TranscriberSearchHighlightLogic.ranges(in: text, terms: terms).isEmpty
+        }
+    }
+
+    /// The rows a search keeps, in their order. An empty search keeps every row.
+    static func filtered(_ rows: [PersonTimelineRow], query: String) -> [PersonTimelineRow] {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return rows }
+        return rows.filter { matches($0, query: trimmed) }
+    }
+
+    /// The rows a chosen jump keeps. With no jump every row stands, and a row with no
+    /// date stands only then.
+    static func inPeriod(_ rows: [PersonTimelineRow], period: PersonTimelinePeriod?, now: Date,
+                         calendar: Calendar = .current) -> [PersonTimelineRow] {
+        guard let period else { return rows }
+        let span = period.range(now: now, calendar: calendar)
+        return rows.filter { row in
+            guard let date = row.date else { return false }
+            return date >= span.from && date < span.until
+        }
+    }
+
+    /// The words of one row with the search hits marked in the shared tint.
+    static func marked(_ text: String, query: String) -> AttributedString {
+        TranscriberSearchHighlightLogic.attributed(
+            text, terms: TranscriberSearchHighlightLogic.terms(in: query))
+    }
+}
+
+/// The Timeline row sizes: the date column the titles stand clear of, and the drawn row step.
+private enum PersonTimelineMetrics {
+    static var dateColumnWidth: CGFloat { rem(112) }
+    static var rowHeight: CGFloat { rem(38) }
 }
 
 // MARK: - 5. PANEL
 /// The person beside the table: face, name and the words under it over the four tabs, and the
-/// actions of the open tab at the foot. It draws what it is given and reports what was pressed.
+/// action of the open tab at the head beside the cross. It draws what it is given and reports
+/// what was pressed.
 struct PersonPanelView: View {
     let person: PersonWithVoice
     /// Nil until the first read of this person lands.
@@ -247,12 +462,19 @@ struct PersonPanelView: View {
     var now = Date()
     /// Set when the panel covers the page.
     var width: CGFloat? = nil
-    /// The Details edit form, owned by the host so its bar can save and cancel it.
+    /// The Details edit form, owned by the host so its head can save and cancel it.
     var detailsEditing = false
+    var detailsEditMode: PersonDetailsEditMode = .full
     var detailsSaveReady = true
     var detailsDraft: PersonDetailsDraft? = nil
     var detailsFocusField: PersonDetailsField? = nil
     var detailsFocusToken = 0
+    var detailsPendingRemovalID: UUID? = nil
+    var detailsPictureHoveredCustomIndex: Int? = nil
+    var detailsPictureRemovedCustom: PersonDetailsDraft.Custom? = nil
+    var detailsPictureRemovedIndex = 0
+    var detailsPictureAsk = false
+    var onRemoveDetailsCustom: ((Int) -> Void)? = nil
     /// The open note field, owned by the host so its words outlive the panel. Nil while the
     /// stored note reads at rest.
     var noteDraft: PersonNoteDraft? = nil
@@ -261,7 +483,7 @@ struct PersonPanelView: View {
     var onKeepEditing: () -> Void = {}
     var onDiscardChanges: () -> Void = {}
     var onBeginDetailsEdit: (PersonDetailsField?) -> Void = { _ in }
-    var onAddDetailsField: () -> Void = {}
+    var onAddDetailsField: (PersonDetailsGroup) -> Void = { _ in }
     var onDetailsDraftChange: (PersonDetailsDraft) -> Void = { _ in }
     var onSaveDetails: () -> Void = {}
     var onCancelDetails: () -> Void = {}
@@ -276,45 +498,70 @@ struct PersonPanelView: View {
     let onPlay: (PersonVoiceSample) -> Void
     let onDelete: (PersonVoiceSample) -> Void
     let onForget: () -> Void
+    /// The Timeline jump and its search, owned by the host so a jump loads its span there.
+    var timelinePeriod: Binding<PersonTimelinePeriod?> = .constant(.thisMonth)
+    var timelineQuery: Binding<String> = .constant("")
+    /// Whether the month picker stands under the jump chips, owned by the host so Escape closes it first.
+    var timelinePickerOpen: Binding<Bool> = .constant(false)
+    /// The meetings of the chosen span, or nil while the first page of the panel stands.
+    var timelineRows: [PersonTimelineRow]? = nil
+    var timelineLoaded = false
 
     @FocusState private var noteFocused: Bool
     @FocusState private var detailsEditFocused: Bool
+    @FocusState private var timelineSearchFocused: Bool
+    @State private var timelinePickerMonth = Date()
 
-    /// Under the name: the typed job title and company when either stands, else the count of
-    /// meetings, as the table row reads them.
+    /// Under the name: the typed job title and company when either stands, and the count
+    /// of meetings beside them, as the table row reads them.
     private var facts: String {
-        person.subtitle ?? PeopleListLogic.count(person.meetingCount, PeopleCopy.Panel.meetingWord)
+        let meetings = PeopleListLogic.count(person.meetingCount, PeopleCopy.Panel.meetingWord)
+        guard let subtitle = person.subtitle else { return meetings }
+        return "\(subtitle) · \(meetings)"
     }
 
-    /// The foot of the pane is the open tab's own work: Cancel and Save while details are
-    /// edited, nothing on Details at rest since that tab brings a foot of its own, and Edit
-    /// for a rename on the other tabs.
-    private var footActions: [TranscriberDetailPaneAction] {
-        if tab == .details {
-            guard detailsEditing else { return [] }
-            return [
-                TranscriberDetailPaneAction(title: PeopleCopy.cancel, run: onCancelDetails),
-                TranscriberDetailPaneAction(title: PeopleCopy.save, kind: .primary, isEnabled: detailsSaveReady, run: onSaveDetails),
-            ]
+    /// The main action of the open tab at the head, beside the cross: Edit at rest, and
+    /// Cancel and Save while the Details form stands open. On Details at rest Edit opens
+    /// that form, and on the other tabs it renames the person.
+    private var headAccessory: AnyView? {
+        if detailsEditing, detailsEditMode == .full {
+            return AnyView(HStack(spacing: TranscriberTheme.spacing8) {
+                Button(action: onCancelDetails) {
+                    TranscriberButtonLabel(PeopleCopy.cancel)
+                }
+                .buttonStyle(.transcriber(.secondary, size: .compact))
+                .fixedSize(horizontal: true, vertical: false)
+                .help(PeopleCopy.cancel)
+                Button(action: onSaveDetails) {
+                    TranscriberButtonLabel(PeopleCopy.save)
+                }
+                .buttonStyle(.transcriber(.secondary, size: .compact))
+                .fixedSize(horizontal: true, vertical: false)
+                .disabled(!detailsSaveReady)
+                .help(PeopleCopy.save)
+            })
         }
-        return [TranscriberDetailPaneAction(title: PeopleCopy.edit, symbol: .pencilSimple, run: onEdit)]
-    }
-
-    private var detailsFoot: AnyView? {
-        guard tab == .details, !detailsEditing, data != nil else { return nil }
-        return AnyView(PersonDetailsFoot(available: data?.detailsAvailable ?? true,
-                                         editFocused: $detailsEditFocused,
-                                         onEdit: { onBeginDetailsEdit(nil) }))
+        let title = tab == .details ? PeopleCopy.DetailsTab.editDetails : PeopleCopy.edit
+        return AnyView(
+            Button(action: tab == .details ? { onBeginDetailsEdit(nil) } : onEdit) {
+                TranscriberButtonLabel(PeopleCopy.edit, leading: .pencilSimple)
+            }
+            .buttonStyle(.transcriber(.secondary, size: .compact))
+            .fixedSize(horizontal: true, vertical: false)
+            .focused($detailsEditFocused)
+            .help(title)
+            .accessibilityLabel(title))
     }
 
     var body: some View {
         TranscriberDetailPane(
             title: person.displayName,
             facts: facts,
+            titleFont: TranscriberTheme.title2Semibold(),
+            titleSize: 20,
             storedWidth: width,
-            actions: footActions,
             onClose: onClose,
-            ownFoot: detailsFoot,
+            headAccessory: headAccessory,
             leading: {
                 TranscriberAvatar(name: person.displayName, size: TranscriberAvatarSize.card.side,
                                   fontSize: TranscriberAvatarSize.card.initialsSize)
@@ -366,13 +613,21 @@ struct PersonPanelView: View {
             draft: detailsDraft,
             departments: data?.departments ?? [],
             now: now,
+            editMode: detailsEditMode,
+            saveReady: detailsSaveReady,
+            pendingRemovalCustomID: detailsPendingRemovalID,
+            initialRemovedCustom: detailsPictureRemovedCustom,
+            initialRemovedIndex: detailsPictureRemovedIndex,
+            pictureAsk: detailsPictureAsk,
+            pictureHoveredCustomIndex: detailsPictureHoveredCustomIndex,
             pendingFocusField: detailsFocusField,
             pendingFocusToken: detailsFocusToken,
             onBeginEdit: onBeginDetailsEdit,
             onAddField: onAddDetailsField,
             onDraftChange: onDetailsDraftChange,
             onSave: onSaveDetails,
-            onCancel: onCancelDetails)
+            onCancel: onCancelDetails,
+            onRemoveCustom: onRemoveDetailsCustom)
     }
 
     // MARK: Card
@@ -564,69 +819,180 @@ struct PersonPanelView: View {
 
     @ViewBuilder
     private var timeline: some View {
-        let rows = data?.timeline ?? []
-        if rows.isEmpty {
-            if data != nil { quietLine(PeopleCopy.Panel.noMeetingsYet) }
-        } else {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(rows) { meeting in
-                    timelineRow(meeting, isLast: meeting.id == rows.last?.id)
-                        .onAppear { if meeting.id == rows.last?.id, data?.hasMore == true { onLoadMore() } }
+        let source = timelineRows ?? data?.timeline ?? []
+        let query = timelineQuery.wrappedValue
+        let period = timelinePeriod.wrappedValue
+        let shown = PersonTimelineLogic.filtered(
+            PersonTimelineLogic.inPeriod(source, period: period, now: now), query: query)
+        let weeks = PersonTimelineLogic.weeks(of: shown)
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+            TranscriberSearchField(PeopleCopy.Timeline.searchPlaceholder, text: timelineQuery,
+                                   isFocused: $timelineSearchFocused,
+                                   accessibilityLabel: PeopleCopy.Timeline.searchLabel,
+                                   chrome: .search)
+            HStack(spacing: TranscriberTheme.spacing6) {
+                timelineChip(PeopleCopy.Timeline.thisMonth, period: .thisMonth)
+                timelineChip(PeopleCopy.Timeline.lastMonth, period: .lastMonth)
+                timelineChip(PeopleCopy.Timeline.lastYear, period: .lastYear)
+                Spacer(minLength: 0)
+                timelineMonthButton
+            }
+            if timelinePickerOpen.wrappedValue {
+                let chosen = period ?? .thisMonth
+                let anchor = chosen.anchor(now: now)
+                let anchorDate = Calendar.current.date(
+                    from: DateComponents(year: anchor.year, month: anchor.month, day: 1)) ?? now
+                TranscriberMonthPickerView(month: $timelinePickerMonth, selected: anchorDate,
+                                           focusDay: anchorDate, today: Calendar.current.startOfDay(for: now),
+                                           calendar: .current,
+                                           onPick: { date in
+                                               let parts = Calendar.current.dateComponents([.year, .month], from: date)
+                                               if let year = parts.year, let month = parts.month {
+                                                   timelinePeriod.wrappedValue = .month(year: year, month: month)
+                                               }
+                                               timelinePickerOpen.wrappedValue = false
+                                           })
+                .onAppear { timelinePickerMonth = anchorDate }
+            }
+            if timelineRows == nil, !timelineLoaded, data == nil, period != nil {
+                ProgressView().transcriberSpinner().accessibilityLabel(PeopleCopy.Panel.noMeetingsYet)
+            } else if shown.isEmpty {
+                let words = query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    ? (period?.emptyLine(now: now) ?? PeopleCopy.Panel.noMeetingsYet)
+                    : PeopleCopy.Timeline.noMatch(query)
+                quietLine(words)
+            } else {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(weeks.enumerated()), id: \.element.id) { index, week in
+                        if let year = week.year, index > 0, weeks[index - 1].year != year {
+                            timelineYearHead(year)
+                        }
+                        timelineWeekHead(week)
+                        ForEach(week.rows) { meeting in
+                            timelineRow(meeting, query: query)
+                                .onAppear {
+                                    if timelineRows == nil, meeting.id == source.last?.id,
+                                       data?.hasMore == true {
+                                        onLoadMore()
+                                    }
+                                }
+                        }
+                    }
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func timelineRow(_ meeting: PersonTimelineRow, isLast: Bool) -> some View {
+    /// One Timeline jump chip. A press on the chosen chip clears the jump, and the list
+    /// shows every meeting again.
+    private func timelineChip(_ title: String, period: PersonTimelinePeriod) -> some View {
+        TranscriberChoiceChip(title: title, isChosen: timelinePeriod.wrappedValue == period,
+                              spokenTitle: title) {
+            timelinePeriod.wrappedValue = timelinePeriod.wrappedValue == period ? nil : period
+        }
+    }
+
+    /// The year a week opens under when the week above it stood in another year.
+    private func timelineYearHead(_ year: Int) -> some View {
+        Text("\(year)")
+            .font(TranscriberTheme.captionMedium())
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .monospacedDigit()
+            .lineLimit(1)
+            .padding(.top, TranscriberTheme.spacing16)
+            .padding(.bottom, TranscriberTheme.spacing4)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// The month the picker stands on, and the button that opens it naming that month. It
+    /// stands as one of the row's chips and holds its intrinsic width, so the month name
+    /// never truncates beside them.
+    private var timelineMonthButton: some View {
+        let period = timelinePeriod.wrappedValue ?? .thisMonth
+        let anchor = period.anchor(now: now)
+        let anchorDate = Calendar.current.date(
+            from: DateComponents(year: anchor.year, month: anchor.month, day: 1)) ?? now
+        let monthChosen: Bool = if case .month = period { true } else { false }
+        return TranscriberChoiceChip(title: period.pickerTitle(now: now),
+                                     leadingSymbol: .calendarBlank, symbol: .caretDown,
+                                     isChosen: monthChosen,
+                                     spokenTitle: PeopleCopy.Timeline.chooseMonth) {
+            timelinePickerMonth = anchorDate
+            timelinePickerOpen.wrappedValue.toggle()
+        }
+        .fixedSize(horizontal: true, vertical: false)
+        .layoutPriority(1)
+    }
+
+    /// One week head: its number and dates at the leading side and its meeting count at the
+    /// trailing side, over a hairline.
+    private func timelineWeekHead(_ week: PersonTimelineWeek) -> some View {
+        HStack(spacing: TranscriberTheme.spacing8) {
+            if let number = week.number {
+                Text(PeopleCopy.Timeline.week(number))
+                    .font(TranscriberTheme.captionMedium())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            Text(week.rangeLabel)
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textTertiary)
+                .lineLimit(1)
+            Spacer(minLength: TranscriberTheme.spacing8)
+            Text(PeopleCopy.Timeline.meetingCount(week.rows.count))
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textTertiary)
+                .monospacedDigit()
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .padding(.top, TranscriberTheme.spacing24)
+        .padding(.bottom, TranscriberTheme.spacing12)
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(TranscriberTheme.surfaceBorder).frame(height: TranscriberTheme.hairline)
+                .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func timelineRow(_ meeting: PersonTimelineRow, query: String) -> some View {
         Button { onOpenMeeting(meeting.id) } label: {
-            VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing16) {
                 Text(PersonPanelLogic.stamp(meeting.date))
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .monospacedDigit()
-                    .frame(minHeight: TranscriberTheme.spacing16)
-                Text(meeting.title)
-                    .font(TranscriberTheme.captionSemibold())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .help(meeting.title)
-                    .frame(minHeight: TranscriberTheme.spacing16)
-                if let line = meeting.line {
-                    Text(line)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                        .help(line)
-                        .frame(minHeight: TranscriberTheme.spacing16)
+                    .fixedSize()
+                    .frame(width: PersonTimelineMetrics.dateColumnWidth, alignment: .leading)
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                    Text(PersonTimelineLogic.marked(meeting.title, query: query))
+                        .font(TranscriberTheme.captionSemibold())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .help(meeting.title)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if let line = meeting.line {
+                        Text(PersonTimelineLogic.marked(line, query: query))
+                            .font(TranscriberTheme.caption())
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .help(line)
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
             }
-            .lineLimit(1)
-            .padding(.leading, TranscriberTheme.spacing20)
-            .padding(.bottom, isLast ? 0 : TranscriberTheme.spacing12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(alignment: .topLeading) { rail(isLast: isLast) }
+            .padding(.horizontal, TranscriberTheme.spacing8)
+            .padding(.vertical, TranscriberTheme.spacing8)
+            .frame(maxWidth: .infinity, minHeight: PersonTimelineMetrics.rowHeight, alignment: .leading)
             .contentShape(Rectangle())
             .modifier(SidebarRowFeedback(isSelected: false))
         }
         .buttonStyle(.plain)
+        .padding(.horizontal, -TranscriberTheme.spacing8)
         .accessibilityHint(PeopleCopy.Panel.opensMeeting)
-    }
-
-    /// The dot of a meeting and the line down to the next one.
-    private func rail(isLast: Bool) -> some View {
-        ZStack(alignment: .top) {
-            if !isLast {
-                Rectangle()
-                    .fill(TranscriberTheme.surfaceBorder)
-                    .frame(width: TranscriberTheme.hairline)
-                    .padding(.top, TranscriberTheme.spacing8)
-                    .padding(.bottom, -TranscriberTheme.spacing8)
-            }
-            Circle()
-                .fill(TranscriberTheme.textSecondary)
-                .frame(width: TranscriberTheme.spacing6, height: TranscriberTheme.spacing6)
-                .padding(.top, TranscriberTheme.spacing4)
-        }
-        .frame(width: TranscriberTheme.spacing6)
-        .accessibilityHidden(true)
     }
 
     // MARK: Voice

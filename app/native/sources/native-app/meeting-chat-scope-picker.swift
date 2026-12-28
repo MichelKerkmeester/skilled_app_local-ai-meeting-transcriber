@@ -180,7 +180,7 @@ struct MeetingChatScopeChooser: View {
     /// The row under the pointer, so its plate answers and the chosen rows keep theirs.
     @State private var hoveredRow: String? = nil
     @FocusState private var queryFocused: Bool
-    @Environment(\.transcriberForcedInteractionState) private var forced
+    @Environment(\.chatScopeChooserPreviewHoveredRow) private var previewHoveredRow
 
     private var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -300,7 +300,7 @@ struct MeetingChatScopeChooser: View {
 
     private func rowPlate(id: String, checked: Bool) -> Color {
         if checked { return TranscriberTheme.surfaceSelected }
-        return hoveredRow == id || forced == .hover ? TranscriberTheme.backgroundHover : Color.clear
+        return hoveredRow == id || previewHoveredRow == id ? TranscriberTheme.backgroundHover : Color.clear
     }
 
     private func meetingChecked(_ id: Int64) -> Bool {

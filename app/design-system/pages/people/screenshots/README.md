@@ -69,24 +69,6 @@ Every picture of the [People](../README.md) page, drawn from invented data.
 
 `12o-people-loading.png`
 
-## People leave
-
-![people leave](12p-people-leave.png)
-
-`12p-people-leave.png`
-
-## People note refused
-
-![people note refused](12q-people-note-refused.png)
-
-`12q-people-note-refused.png`
-
-## People cut
-
-![people cut](12r-people-cut.png)
-
-`12r-people-cut.png`
-
 ## People empty
 
 ![people empty](13-people-empty.png)
@@ -110,5 +92,41 @@ Every picture of the [People](../README.md) page, drawn from invented data.
 ![context menu people](context-menu-people.png)
 
 `context-menu-people.png`
+
+## R1440 people 1
+
+![r1440 people 1](r1440-people-1.png)
+
+`r1440-people-1.png`
+
+## R1440 people 2
+
+![r1440 people 2](r1440-people-2.png)
+
+`r1440-people-2.png`
+
+## R1440 people 3
+
+![r1440 people 3](r1440-people-3.png)
+
+`r1440-people-3.png`
+
+## R1440 people 4
+
+![r1440 people 4](r1440-people-4.png)
+
+`r1440-people-4.png`
+
+## R1440 people picker
+
+![r1440 people picker](r1440-people-picker.png)
+
+`r1440-people-picker.png`
+
+## Readme people
+
+![readme people](readme-people.png)
+
+`readme-people.png`
 
 <!-- component-pages:folder-files:end -->

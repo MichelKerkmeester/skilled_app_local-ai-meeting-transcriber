@@ -54,6 +54,7 @@ The cross that closes a panel, drawn as the glyph alone at rest.
 |---|---|---|---|
 | `action` | `() -> Void` | - | Called when the action runs. |
 | `help` | `String` | `"Close"` | The help words the part carries, when it stands. |
+| `forceHover` | `Bool` | `false` | Draws the hover plate without a pointer, for a gallery or a picture. |
 <!-- component-pages:properties:end -->
 
 ## Tokens
@@ -62,6 +63,8 @@ The cross that closes a panel, drawn as the glyph alone at rest.
 | Role | Value | Meaning |
 |---|---|---|
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
+| `backgroundHover` | `#1C1916` | A row or control under the pointer. |
+| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 <!-- component-pages:tokens:end -->
 
 ## Where it is used
@@ -70,10 +73,17 @@ The cross that closes a panel, drawn as the glyph alone at rest.
 ### Screens
 
 - Components screen: `design-system/components-screen.swift`
+- Folders screen: `folders-page.swift`
+- Meetings reading screen: `meetings-reading-view.swift`
 
 ### Parts
 
 - [Detail pane](../../organisms/detail-pane/README.md)
+
+### Other files
+
+- Folders panel file: `folders-panel.swift`
+- Iphone bridge card file: `iphone-bridge-card.swift`
 <!-- component-pages:where-used:end -->
 
 ## Notes for engineers

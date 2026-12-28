@@ -336,11 +336,9 @@ struct MeetingsAreaDesignTests {
     }
 
     @Test func folderActionSeparatesCreationFromView() {
-        let viewTitles = FolderBrowserViewMode.allCases.map(\.label)
-        #expect(viewTitles == ["Desk", "Cards", "Timeline"])
-        #expect(!viewTitles.contains("New folder"))
         let source = try? Self.source("app/native/sources/native-app/meetings-view.swift")
-        #expect(source?.contains("TranscriberActionSection(id: \"new\", title: \"New\"") == true)
+        #expect(source?.contains("MeetingsViewSwitch") == false)
+        #expect(source?.contains("All folders") == false)
     }
 
     // MARK: - Shared search highlight and counts
@@ -430,8 +428,8 @@ struct MeetingsAreaDesignTests {
         #expect(components.contains("var showsChip = false"))
         #expect(components.contains(".transcriberScopeChip()"))
         #expect(components.contains("TranscriberTheme.captionMedium()"))
-        let view = try Self.source("app/native/sources/native-app/meetings-view.swift")
-        // In Meetings the chosen range stands in the bar as a chip with its cross, in the
+        let view = try Self.source("app/native/sources/native-app/folders-page.swift")
+        // In Meetings the chosen range stands in the tools row as a chip with its cross, in the
         // face of the controls beside it. The feed keeps the statline capsule.
         #expect(view.contains("MeetingsFilterChip(title: selectedFilter.label)"))
         let feed = try Self.source("app/native/sources/native-app/activity-feed-view.swift")
@@ -514,13 +512,14 @@ struct MeetingsAreaDesignTests {
         #expect(!dictations.contains("TranscriberStatsLine("))
         // The figures stand on Activity and Insights. The list keeps Privacy and the dates.
         #expect(try !Self.source("app/native/sources/native-app/meetings-view.swift").contains("TranscriberStatsLine("))
-        for file in ["meetings-view.swift", "activity-feed-view.swift"] {
+        for file in ["folders-page.swift", "activity-feed-view.swift"] {
             let text = try Self.source("app/native/sources/native-app/\(file)")
             #expect(text.contains("TranscriberPrivacyControl("))
             #expect(text.contains("TranscriberPrivacyNote()"))
-            // The list is drawn after the row with Privacy and would cover the open explanation.
-            #expect(text.contains(file == "meetings-view.swift"
-                ? "// The explanation of Privacy lies over the list.\n            .zIndex(TranscriberLayer.raised.zIndex)" : "headerLine.zIndex(TranscriberLayer.raised.zIndex)"))
+            if file == "activity-feed-view.swift" {
+                // The list is drawn after the row with Privacy and would cover the open explanation.
+                #expect(text.contains("headerLine.zIndex(TranscriberLayer.raised.zIndex)"))
+            }
         }
         #expect(TranscriberMatchCount.accessory(2) == .column("2 matches", .matchCount))
         #expect(TranscriberMatchCount.accessory(0) == nil)
@@ -852,12 +851,10 @@ struct MeetingsAreaDesignTests {
 
     // MARK: - Rail, narrow window and Ask shell
 
-    @Test func aPickedViewStaysPicked() {
-        for view in FolderBrowserViewMode.allCases {
-            var settings = FolderBrowserSettings()
-            settings.view = view
-            #expect(settings.pickedView == view)
-        }
+    @Test func aStoredViewPickReadsAsNoPick() {
+        let stored = "{\"defaults\":{\"pickedView\":\"desk\",\"sort\":{\"key\":\"name\",\"ascending\":true}},\"folders\":{}}"
+        let store = MeetingsFolderBrowserMemory.decode(stored)
+        #expect(store.defaults.sort == FolderSort(key: .name, ascending: true))
     }
 
     @Test func overlayReturnsFocusAndBlocksDimmedCommands() {
@@ -958,7 +955,36 @@ struct MeetingsAreaDesignTests {
         #expect(MeetingsBottomEdge.newMeetingShortcut == TranscriberShortcut("n", .command))
         let source = try? Self.source("app/native/sources/native-app/meetings-view.swift")
         #expect(source?.contains("libraryEmptyState") == true)
-        #expect(source?.contains("chrome.bar = emptyLibrary ? nil : content") == true)
+        // The tree rows of an empty library hold Unfiled alone. The page welcomes in its place.
+        let state = FoldersPageState(open: [nil], seeded: true)
+        let rows = FoldersTree.rows(folders: [], summaries: [], meetings: [], state: state, sort: nil)
+        #expect(rows.map(\.item) == [.unfiled])
+    }
+
+    @Test func emptyLibraryWelcomeStartsAndImports() throws {
+        let page = try Self.source("app/native/sources/native-app/folders-page.swift")
+        #expect(page.contains("FoldersLibraryWelcomeLogic.shows("))
+        #expect(page.contains("MeetingsEmptyCause.library.symbol"))
+        #expect(page.contains("MeetingsEmptyLibraryLogic.title"))
+        #expect(page.contains("MeetingsEmptyLibraryLogic.detail"))
+        #expect(page.contains("TranscriberCreationActions("))
+        #expect(page.contains("controller.startQuickNoteMeeting(folderID: appState.selectedFolderID)"))
+        #expect(page.contains("controller.importAudioFile(folderID: appState.selectedFolderID)"))
+        #expect(MeetingsEmptyCause.library.symbol == "person.wave.2")
+        #expect(TranscriberCreationActions.newMeetingTitle == "Start meeting")
+        #expect(TranscriberCreationActions.importAudioTitle == "Import audio")
+    }
+
+    @Test func theWeekCarriesTheCalendarAccessLine() throws {
+        let page = try Self.source("app/native/sources/native-app/folders-page.swift")
+        #expect(page.contains("MeetingsWeekLogic.showsCalendarAccessLine(notice:"))
+        #expect(page.contains("message: notice.message"))
+        #expect(page.contains("actionTitle: notice.action"))
+        #expect(page.contains("Task { await controller.grantCalendarAccess() }"))
+        let calendar = try Self.source("app/native/sources/native-app/calendar-page-view.swift")
+        #expect(calendar.contains("Task { await controller.grantCalendarAccess() }"))
+        #expect(calendar.contains("accessNotice.message"))
+        #expect(calendar.contains("accessNotice.action"))
     }
 }
 
@@ -978,7 +1004,7 @@ private final class MeetingsListPage {
 
     /// The meetings are a day apart and listed newest first, in the order of `titles` and then of
     /// `older`.
-    init(width: CGFloat, search: String? = nil, older: [String] = [], view: FolderBrowserViewMode? = nil,
+    init(width: CGFloat, search: String? = nil, older: [String] = [],
          prepare: (TranscriberController) -> Void = { _ in }) throws {
         root = FileManager.default.temporaryDirectory
             .appendingPathComponent("meetings-list-page-\(UUID().uuidString)", isDirectory: true)
@@ -1011,7 +1037,7 @@ private final class MeetingsListPage {
                 // The harness reads the folder views, so a test that names none takes the one its width
                 // suits.
                 .environment(\.meetingsFolderBrowserRender, MeetingsFolderBrowserRenderState(
-                    view: view ?? .desk))
+                    ))
         ), width: width, height: 760)
     }
 
@@ -1093,10 +1119,16 @@ private final class MeetingsListPage {
         return used
     }
 
-    /// No row is marked at rest, so a test that reads the mark first moves to the first row.
+    /// No row is marked at rest, so a test that reads the mark first moves to the first meeting
+    /// row. The one page marks the Unfiled place row first, so the walk takes the steps it
+    /// needs to reach that meeting.
     func chooseFirstRow() async {
         #expect(await reaches { chrome.bar != nil && !chrome.meetingOrder.isEmpty })
-        await key(.moveDown)
+        for _ in 0..<4 {
+            if selectedRow == Self.titles[0] { break }
+            await key(.moveDown)
+            await probe.settle(4)
+        }
         #expect(await reaches { selectedRow == Self.titles[0] })
     }
 }
@@ -1115,14 +1147,16 @@ extension MeetingsAreaDesignTests {
     }
 
     /// The cue is hidden from VoiceOver, so no rendered node names it and this reads the source.
-    @Test("The band and list that scroll as one page end in the fade and More below of the lists")
+    @Test("The folders list ends in the fade and More below of the lists")
     func thePageThatScrollsAsOneCarriesTheCue() throws {
         let source = try Self.source("app/native/sources/native-app/meetings-view.swift")
-        let start = try #require(source.range(of: "func todayAndList("))
-        let end = try #require(source.range(of: "func browserList(", range: start.upperBound..<source.endIndex))
+        let start = try #require(source.range(of: "func meetingsFadingList<"))
+        let end = try #require(source.range(of: "func rowsWidth(", range: start.upperBound..<source.endIndex))
         let page = source[start.lowerBound..<end.lowerBound]
         #expect(page.contains("SidebarFadingScroll(surface: TranscriberTheme.backgroundBase,"))
         #expect(!page.contains("ScrollView(.vertical)"))
+        let folders = try Self.source("app/native/sources/native-app/folders-page.swift")
+        #expect(folders.contains("meetingsFadingList(leadingInset:"))
     }
 
     /// 620 points is the page of a 1225 window at 150 percent. The row is measured at 100 percent,
@@ -1131,7 +1165,7 @@ extension MeetingsAreaDesignTests {
     /// sets them there.
     @Test("A person and a date filter leave the sort its name on a 620 point page")
     func theSortKeepsItsNameBesideBothFilters() async throws {
-        let page = try MeetingsListPage(width: rem(620), view: .cards)
+        let page = try MeetingsListPage(width: rem(620))
         defer { page.close() }
         try page.store.attachMeetingParticipant(meetingID: page.ids[0], participant: MeetingParticipantDraft(
             participantIdentifier: "email:avery.quinn@example.com", displayName: "Avery Quinn",
@@ -1161,8 +1195,9 @@ extension MeetingsAreaDesignTests {
         })
         await page.probe.settle(20)
         // The chosen sort is read with its whole name and its mark, beside both filter chips.
+        // A first use sorts by name, so the marked row is the name sort.
         let panel = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
-        let sort = try #require(RenderedAccessibilityNode.all(panel).first { $0.label == "Last meeting" })
+        let sort = try #require(RenderedAccessibilityNode.all(panel).first { $0.label == "Name" })
         #expect(sort.value == "✓")
         TranscriberMenuPanelHost.shared.close(notify: false)
     }
@@ -1187,11 +1222,38 @@ extension MeetingsAreaDesignTests {
         #expect(await page.reaches { page.shows("Move to folder") })
     }
 
+    /// A chosen folder that can move keeps Move in the bar, and the shortcut opens the
+    /// destinations of the folder, not of a meeting.
+    @Test func folderKeepsTheBarMove() async throws {
+        let page = try MeetingsListPage(width: 1028)
+        defer {
+            page.close()
+            TranscriberMenuPanelHost.shared.close(notify: false)
+        }
+        let first = try page.store.createFolder(name: "Client projects")
+        _ = try page.store.createFolder(name: "Hiring")
+        page.controller.syncAppState()
+        page.controller.appState.foldersPage.chosen = .folder(first)
+        page.controller.appState.foldersPage.panelOpen = true
+        #expect(await page.reaches { page.chrome.bar?.primaryLabel == "Open folder" })
+        #expect(page.chrome.bar?.secondaryLabel == "Move")
+        #expect(page.chrome.bar?.secondaryEnabled == true)
+        #expect(await page.key(.shortcut(MeetingsBottomEdge.moveShortcut)))
+        #expect(await page.reaches {
+            if page.shows("Move folder") { return true }
+            guard let panel = TranscriberMenuPanelHost.shared.window?.contentView else { return false }
+            panel.layoutSubtreeIfNeeded()
+            return RenderedAccessibilityNode.all(panel).contains { $0.label == "Move folder" }
+        })
+    }
+
     /// The open page steps through the meetings as the list showed them, a search included.
+    /// An open place shows its two newest meetings and holds the rest behind its older row,
+    /// so the order at rest holds those two.
     @Test(arguments: [CGFloat(1028), 543]) func thePageLearnsTheOrderOfTheList(width: CGFloat) async throws {
         let page = try MeetingsListPage(width: width)
         defer { page.close() }
-        #expect(await page.reaches { page.chrome.meetingOrder == page.ids })
+        #expect(await page.reaches { page.chrome.meetingOrder == Array(page.ids.prefix(2)) })
         let searched = try MeetingsListPage(width: width, search: "Brennix")
         defer { searched.close() }
         #expect(await searched.reaches { searched.chrome.meetingOrder == [searched.ids[1]] })
@@ -1263,12 +1325,18 @@ extension MeetingsAreaDesignTests {
     /// A card names the folder that holds the meeting, by that folder alone. The path
     /// through its parents stands where a preview or a search result names the folder.
     @Test func aRowOfTheOpenFolderNamesThatFolderAlone() async throws {
-        let page = try MeetingsListPage(width: 543, view: .cards)
+        let page = try MeetingsListPage(width: 543)
         defer { page.close() }
         let parent = try #require(page.controller.createFolder(name: "Client projects"))
         let child = try #require(page.controller.createSubfolder(name: "Workshops", parentID: parent))
-        page.controller.moveMeeting(id: page.ids[0], toFolder: child)
-        let title = MeetingsListPage.titles[0]
+        // The card stands in the week of today, so the meeting is of today on every weekday.
+        let title = "Zorvane roadmap"
+        let now = Date()
+        let meeting = try page.store.insertMeeting(
+            title: title, calendarEventID: nil, startTime: now, endTime: now.addingTimeInterval(1_200),
+            rawTranscript: "", formattedNotes: "", micAudioPath: nil, systemAudioPath: nil)
+        page.controller.syncAppState()
+        page.controller.moveMeeting(id: meeting, toFolder: child)
         page.controller.openFolderBrowser(.folder(child))
         #expect(await page.reaches { page.row(title)?.label?.contains("Workshops") == true })
         #expect(page.row(title)?.label?.contains("Client projects") == false)
@@ -1287,6 +1355,19 @@ extension MeetingsAreaDesignTests {
         #expect(!page.shows("Nothing selected"))
         #expect(page.probe.node(label: "Clear search")?.press() == true)
         #expect(await page.reaches { page.shows(MeetingsListPage.titles[0]) })
+    }
+
+    /// A folder without meetings says so and starts one. It never speaks of a search nobody typed.
+    @Test func anEmptyFolderSaysSoAndStartsAMeeting() async throws {
+        let page = try MeetingsListPage(width: 1028)
+        defer { page.close() }
+        let folder = try #require(page.controller.createFolder(name: "Workshops"))
+        page.controller.syncAppState()
+        page.controller.openFolderBrowser(.folder(folder))
+        #expect(await page.reaches { page.shows("Empty folder") })
+        #expect(page.shows("Drag a meeting here or start one in this folder."))
+        #expect(!page.shows("Clear search"))
+        #expect(page.controller.appState.selectedFolderID == folder)
     }
 
     /// An empty list had the words of its cause beside a second empty pane.

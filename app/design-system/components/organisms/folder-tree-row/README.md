@@ -39,7 +39,7 @@ One tree row of folders and meetings with table columns.
 | Guide lines | 1 point line per level | Yes |
 
 - One level steps in by `spacing24`, each guide line under the arrow above.
-- Rows are 32 points high.
+- Rows are 28 points high.
 - Names use `captionMedium`.
 - The 16 point glyph slot aligns folder and meeting names.
 - `listPlateInset` sets the plate in from both row edges.
@@ -87,6 +87,7 @@ One tree row of folders and meetings with table columns.
 | `content` | `TranscriberFolderTreeRowContent` | - | The row content the tree supplies. |
 | `layout` | `TranscriberTableColumnLayout<FoldersColumn>` | - | The column layout of the tree. |
 | `isSelected` | `Bool` | - | Whether the part stands selected. |
+| `forceHover` | `Bool` | `false` | Draws the hover plate without a pointer, for a gallery or a picture. |
 | `onSelect` | `() -> Void` | - | Called when the reader chooses. |
 | `onOpen` | `() -> Void` | - | Called when the reader opens the part. |
 | `onToggle` | `() -> Void` | - | Called when the reader toggles the part. |
@@ -109,7 +110,7 @@ One tree row of folders and meetings with table columns.
 | `TranscriberInlineTableMetrics.cellInset` | `TranscriberStep.space8` | The inset inside an editable table cell. |
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
 | `TranscriberInlineTableMetrics.columnGap` | `.fluid(TranscriberFluidLength.columnGap)` | The gap between two columns of a page: 16 up to a page of 533, 24 from 800. |
-| `TranscriberFolderTreeRowMetrics.height` | `TranscriberRowHeight.menu` | The height of a folder tree row. |
+| `TranscriberFolderTreeRowMetrics.height` | `TranscriberRowHeight.sidebar` | The height of a folder tree row. |
 | `TranscriberInlineTableMetrics.rowRadius` | `TranscriberStep.corner8` | The corner radius of an editable table row plate. |
 | `listPlateInset` | `6 px` | A list page runs its plates closer to the edge, with the text on a line of its own. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |

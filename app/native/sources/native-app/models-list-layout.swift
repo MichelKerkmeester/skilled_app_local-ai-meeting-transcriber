@@ -1271,9 +1271,10 @@ struct ModelsGlyph: View {
     }
 }
 
-/// One 36 point line: the status column, glyph, name, setting chips and trailing size. A narrow
-/// list takes a narrower status column, and a page too narrow for the pane adds a caret at the
-/// end, which opens the details of the model.
+/// One 36 point line: the status column, glyph, name, setting chips and trailing size. A wide
+/// row puts its chips under the name where they do not fit beside it, a narrow list takes a
+/// narrower status column, and a page too narrow for the pane adds a caret at the end, which
+/// opens the details of the model.
 struct ModelsListRow: View {
     let entry: ModelsListEntry
     let isSelected: Bool
@@ -1336,22 +1337,17 @@ struct ModelsListRow: View {
     }
 
     var body: some View {
-        // At every width the chips leave first, then the name loses room, never the size.
-        HStack(spacing: compact ? TranscriberTheme.spacing6 : ModelsListLayoutMetrics.rowSpacing) {
-            status
-                .frame(width: compact ? ModelsListRowLayout.narrowStatusColumnWidth
-                                      : ModelsListRowLayout.statusColumnWidth, alignment: .leading)
-            if showsGlyph { glyph }
-            // Three lines would fill the row to its edges. One and two lines stay under the
-            // row's height, so this inset moves neither.
-            nameColumn
-                .padding(.vertical, hasSecondLine ? TranscriberTheme.spacing4 : 0)
-            recommendedBadge
-            chipsView
-            Spacer(minLength: TranscriberTheme.spacing8)
-            makerColumn
-            sizeText
-            detailsCaret
+        // The chips leave the name line first, under the name in a wide row and out of a narrow
+        // row, and the size never loses room.
+        Group {
+            if nameWidth == nil, !chips.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    rowContent(chipsUnder: false)
+                    rowContent(chipsUnder: true)
+                }
+            } else {
+                rowContent(chipsUnder: false)
+            }
         }
         .padding(.horizontal, ModelsListLayoutMetrics.rowHorizontalInset)
         .frame(maxWidth: .infinity,
@@ -1376,6 +1372,26 @@ struct ModelsListRow: View {
         .accessibilityHint(primaryLabel ?? ModelsCopy.List.selectRowHint)
     }
 
+    /// The row line with its chips beside the name, or under it. The under form takes the
+    /// narrower place, so a wide row reaches it only where the beside form does not fit.
+    private func rowContent(chipsUnder: Bool) -> some View {
+        HStack(spacing: compact ? TranscriberTheme.spacing6 : ModelsListLayoutMetrics.rowSpacing) {
+            status
+                .frame(width: compact ? ModelsListRowLayout.narrowStatusColumnWidth
+                                      : ModelsListRowLayout.statusColumnWidth, alignment: .leading)
+            if showsGlyph { glyph }
+            nameColumn(chipsUnder: chipsUnder)
+            recommendedBadge
+            if !chipsUnder {
+                chipsView
+            }
+            Spacer(minLength: TranscriberTheme.spacing8)
+            makerColumn
+            sizeText
+            detailsCaret
+        }
+    }
+
     private var glyph: some View {
         ModelsGlyph(logo: entry.logo, title: entry.title, columnWidth: markWidth)
             .allowsHitTesting(false)
@@ -1387,11 +1403,16 @@ struct ModelsListRow: View {
 
     private var hasSecondLine: Bool { !secondLines.isEmpty }
 
-    private var nameColumn: some View {
+    private func nameColumn(chipsUnder: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             name
             ModelsRowFactLines(facts: secondLines, searchTerms: searchTerms)
+            if chipsUnder {
+                chipGroup(chips)
+                    .padding(.top, TranscriberTheme.spacing4)
+            }
         }
+        .padding(.vertical, hasSecondLine || chipsUnder ? TranscriberTheme.spacing4 : 0)
         .layoutPriority(3)
     }
 
@@ -1411,10 +1432,12 @@ struct ModelsListRow: View {
         }
     }
 
-    /// The name wraps to two lines rather than losing its end, and keeps its room by priority.
+    /// The name stands on one line in a wide row and keeps its room by priority. A narrow row
+    /// sets its own lines between whole words.
     private var name: some View {
-        // The size always stands whole. In a narrow row the chips step down to the first chip and
-        // then to none, and only then does the name lose its end. The pane shows every value.
+        // The size always stands whole. The chips leave the name line first, under the name in a
+        // wide row and stepped down in a narrow row, and only then does the name lose its end.
+        // The pane shows every value.
         nameText
             .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium))
             .foregroundStyle(entry.status == .incompatible || entry.status == .unavailable
@@ -1438,8 +1461,7 @@ struct ModelsListRow: View {
             }
         } else {
             TranscriberSearchHighlight(entry.title, terms: searchTerms)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(1)
         }
     }
 

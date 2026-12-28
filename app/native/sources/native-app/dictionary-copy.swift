@@ -31,9 +31,10 @@ enum DictionaryPageCopy {
     }
 
     /// The pane's line under the word: the count with the day counting began, then the last use.
+    /// The count stands in the short wording of the page footer, so it holds one line in the pane.
     static func facts(count: Int, since: Date?, lastUsed: Date?, now: Date = Date()) -> String {
         let began = since.map { " since \(day($0))" } ?? ""
-        guard count > 0 else { return "No corrections counted yet\(since.map { ", counting since \(day($0))" } ?? "")" }
+        guard count > 0 else { return corrections(count) + began }
         var text = corrections(count) + began
         // The last use is one unbreakable phrase, so a facts line that needs two lines breaks
         // between the count with its day and the last use, never inside the phrase.
@@ -172,6 +173,14 @@ enum DictionaryPageCopy {
         static let category = "Category"
         static let none = "None"
         static let addATag = "Add a tag"
+        static let details = "Details"
+        static let matching = "Matching"
+        static let tags = "Tags"
+        static let match = "Match"
+        static let notSet = "not set"
+        static let add = "Add"
+        static let newForm = "New form"
+        static let panelWidthLabel = "Word panel width"
 
         static func spokenForm(_ word: String, _ facts: String) -> String { "\(word), \(facts)" }
         static func factsMatch(_ term: String, _ percent: String, _ band: String) -> String {

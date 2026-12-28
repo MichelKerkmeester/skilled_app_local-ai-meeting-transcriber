@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import Foundation
+import HeadlessPresentationTestSupport
 import Observation
 import SwiftUI
 import Testing
@@ -264,11 +265,12 @@ struct TemplateBlockEditorTests {
             source: "## Needs\n- Use the client words to describe each request.\n\n"
                 + "## Next steps\n- [ ] Give each task an owner and a due date. Use the date that was said in the call.\n",
             prompt: "Use short sentences. Name each speaker.")
+        let state = TemplateBlocksWorkspaceState()
         let probe = RenderedViewProbe(
             TemplateBlockCardsColumn(source: Binding(get: { holder.source }, set: { holder.source = $0 }),
                                      prompt: Binding(get: { holder.prompt }, set: { holder.prompt = $0 }),
                                      hasLayout: true, isReadOnly: false,
-                                     state: TemplateBlocksWorkspaceState(),
+                                     state: state,
                                      cardFrames: .constant([:]), editorFrame: .constant(.zero),
                                      onRemoveBlock: { _, _ in }, onInsertAfterChosen: { _ in },
                                      onDragChanged: { _, _ in }, onDragEnded: { _, _ in })
@@ -281,6 +283,27 @@ struct TemplateBlockEditorTests {
             let text = node.label ?? node.value ?? ""
             return text.hasPrefix("Instructions") && text.contains("whole note")
         })
+        // At rest the card words start at the frame edge its heading starts at.
+        let restWords = try #require(probe.nodes.first {
+            ($0.label ?? $0.value ?? "").contains("Use the client words to describe each request.")
+        })
+        #expect(abs(restWords.frame.minX - heading.frame.minX) <= 2.5)
+        // At rest a card with one body line and one faint sample line stands about
+        // 72 points high. The card with a two-line body and two sample tasks stands
+        // about 110 with the wider sample pitch.
+        if let card = probe.node(label: "Needs, Bullets, block 1 of 2") {
+            #expect(abs(card.frame.height - 72) <= 4,
+                    "the Needs card stands \(card.frame.height) points high at rest")
+        } else { Issue.record("The Needs card stands in the column") }
+        if let card = probe.node(label: "Next steps, Tasks, block 2 of 2") {
+            #expect(abs(card.frame.height - 110) <= 4,
+                    "the Next steps card stands \(card.frame.height) points high at rest")
+        } else { Issue.record("The Next steps card stands in the column") }
+        // Choosing the card puts its words in the boxed field, whose padding stands
+        // between the heading edge and its first glyph. The whole note editor stands
+        // at its heading edge with no container inset and no line fragment padding.
+        state.chosenBlockIndex = 0
+        await probe.settle()
         guard let cardEditor = textEditors(in: probe.window.contentView)
             .first(where: { $0.string.contains("client words") }),
               let wholeEditor = textEditors(in: probe.window.contentView)
@@ -288,8 +311,6 @@ struct TemplateBlockEditorTests {
             Issue.record("The card and whole note editors stand in the drawn column")
             return
         }
-        // At rest the first line of each editor starts at the frame edge its heading
-        // starts at, with no container inset and no line fragment padding.
         #expect(wholeEditor.textContainerInset.width == 0)
         #expect(wholeEditor.textContainer?.lineFragmentPadding == 0)
         #expect(cardEditor.textContainerInset.width == 0)
@@ -298,16 +319,8 @@ struct TemplateBlockEditorTests {
             #expect(abs(glyphX - instructions.frame.minX) <= 2.5)
         } else { Issue.record("The whole note editor laid out its first line") }
         if let glyphX = firstGlyphScreenX(in: cardEditor) {
-            #expect(abs(glyphX - heading.frame.minX) <= 2.5)
+            #expect(abs(glyphX - (heading.frame.minX + TranscriberTheme.spacing8)) <= 2.5)
         } else { Issue.record("The card editor laid out its first line") }
-        // One card line stands about 97 points high with its faint sample line, and a
-        // card whose sample holds two tasks stands about 98 with the wider sample pitch.
-        if let card = probe.node(label: "Needs, Bullets, block 1 of 2") {
-            #expect(abs(card.frame.height - 97) <= 4)
-        } else { Issue.record("The Needs card stands in the column") }
-        if let card = probe.node(label: "Next steps, Tasks, block 2 of 2") {
-            #expect(abs(card.frame.height - 98) <= 4)
-        } else { Issue.record("The Next steps card stands in the column") }
         // Typing in the card keeps the same edge. The typed words stand in the draft.
         type(" More words here.", atEndOf: cardEditor, in: probe.window)
         await probe.settle()
@@ -315,7 +328,7 @@ struct TemplateBlockEditorTests {
         #expect(cardEditor.textContainerInset.width == 0)
         #expect(cardEditor.textContainer?.lineFragmentPadding == 0)
         if let glyphX = firstGlyphScreenX(in: cardEditor) {
-            #expect(abs(glyphX - heading.frame.minX) <= 2.5)
+            #expect(abs(glyphX - (heading.frame.minX + TranscriberTheme.spacing8)) <= 2.5)
         } else { Issue.record("The card editor laid out its first line after typing") }
     }
 
@@ -333,7 +346,8 @@ struct TemplateBlockEditorTests {
         ]
         for (source, prompt) in templates {
             for width in [400.0, 700.0, 900.0] {
-                let holder = TemplateBlockEditorHeightProbeState(source: source, prompt: prompt, width: width)
+                let holder = TemplateBlockEditorHeightProbeState(
+                    source: source, prompt: prompt, width: width, chosenBlockIndex: 0)
                 let probe = RenderedViewProbe(
                     TemplateBlockCardsColumnProbe(holder: holder).frame(width: 1000, height: 1100),
                     width: 1000, height: 1100)
@@ -346,7 +360,8 @@ struct TemplateBlockEditorTests {
         // over the card and a line typed and deleted at its end.
         let holder = TemplateBlockEditorHeightProbeState(
             source: structured,
-            prompt: "Summarize the meeting using the structured skeleton below.", width: 400)
+            prompt: "Summarize the meeting using the structured skeleton below.", width: 400,
+            chosenBlockIndex: 0)
         let probe = RenderedViewProbe(
             TemplateBlockCardsColumnProbe(holder: holder).frame(width: 1000, height: 1100),
             width: 1000, height: 1100)
@@ -359,8 +374,9 @@ struct TemplateBlockEditorTests {
         holder.width = 700
         await probe.settle(12, milliseconds: 25)
         expectEditorsFitBoxes(in: probe.window.contentView)
+        // The Summary card editor shows its guidance words, since its code stands in Text.
         guard let summary = textEditors(in: probe.window.contentView)
-            .first(where: { $0.string.contains("summary") }),
+            .first(where: { $0.accessibilityLabel() == "Summary text" }),
               let scroll = summary.enclosingScrollView else {
             Issue.record("The summary editor and its box stand in the column")
             return
@@ -417,6 +433,7 @@ struct TemplateBlockEditorTests {
             width: 1000, height: 1100)
         defer { probe.close() }
         await probe.settle(10, milliseconds: 20)
+        try await clickCard(containing: "summary words here", in: probe)
         let summary = try #require(cardEditor(
             label: "Summary text", containing: "summary words here", in: probe.window.contentView))
         await focusEnd(of: summary, probe: probe)
@@ -453,6 +470,7 @@ struct TemplateBlockEditorTests {
             width: 1000, height: 1100)
         defer { probe.close() }
         await probe.settle(10, milliseconds: 20)
+        try await clickTop(in: probe)
         let top = try #require(cardEditor(
             label: "Top of the note", containing: "Date line words", in: probe.window.contentView))
         let topCore = "# Title words\n\nDate line words"
@@ -507,6 +525,7 @@ struct TemplateBlockEditorTests {
             width: 1000, height: 1100)
         defer { probe.close() }
         await probe.settle(10, milliseconds: 20)
+        try await clickCard(containing: "summary words here", in: probe)
         let summary = try #require(cardEditor(
             label: "Summary text", containing: "summary words here", in: probe.window.contentView))
         await focusEnd(of: summary, probe: probe)
@@ -542,6 +561,7 @@ struct TemplateBlockEditorTests {
             width: 1000, height: 1100)
         defer { probe.close() }
         await probe.settle(10, milliseconds: 20)
+        try await clickCard(containing: "summary words here", in: probe)
         let summary = try #require(cardEditor(
             label: "Summary text", containing: "summary words here", in: probe.window.contentView))
         await focusEnd(of: summary, probe: probe)
@@ -575,6 +595,7 @@ struct TemplateBlockEditorTests {
             width: 1000, height: 1100)
         defer { probe.close() }
         await probe.settle(10, milliseconds: 20)
+        try await clickCard(containing: "summary words here", in: probe)
         let summary = try #require(cardEditor(
             label: "Summary text", containing: "summary words here", in: probe.window.contentView))
         await focusEnd(of: summary, probe: probe)
@@ -614,6 +635,7 @@ struct TemplateBlockEditorTests {
             width: 1000, height: 1100)
         defer { probe.close() }
         await probe.settle(10, milliseconds: 20)
+        try await clickCard(containing: "summary words here", in: probe)
         let summary = try #require(cardEditor(
             label: "Summary text", containing: "summary words here", in: probe.window.contentView))
         await focusEnd(of: summary, probe: probe)
@@ -642,6 +664,7 @@ struct TemplateBlockEditorTests {
             width: 1000, height: 1100)
         defer { probe.close() }
         await probe.settle(10, milliseconds: 20)
+        try await clickCard(containing: "summary words here", in: probe)
         let summary = try #require(cardEditor(
             label: "Summary text", containing: "summary words here", in: probe.window.contentView))
         #expect(probe.window.makeFirstResponder(summary))
@@ -673,6 +696,7 @@ struct TemplateBlockEditorTests {
             width: 1000, height: 1100)
         defer { probe.close() }
         await probe.settle(10, milliseconds: 20)
+        try await clickCard(containing: "summary words here", in: probe)
         let summary = try #require(cardEditor(
             label: "Summary text", containing: "summary words here", in: probe.window.contentView))
         await focusEnd(of: summary, probe: probe)
@@ -711,6 +735,7 @@ struct TemplateBlockEditorTests {
             width: 1000, height: 1100)
         defer { probe.close() }
         await probe.settle(10, milliseconds: 20)
+        try await clickCard(containing: "first words", in: probe)
         let summary = try #require(cardEditor(
             label: "Summary text", containing: "first words", in: probe.window.contentView))
         let plainBox = boxHeight(of: summary)
@@ -940,6 +965,38 @@ struct TemplateBlockEditorTests {
         editor.setSelectedRange(NSRange(location: (editor.string as NSString).length, length: 0))
         editor.insertText(text, replacementRange: editor.selectedRange())
     }
+
+    /// One click through the window as the mouse sends it, on the middle of a node.
+    @MainActor
+    private func click<Content: View>(on node: RenderedAccessibilityNode,
+                                      in probe: RenderedViewProbe<Content>) throws {
+        TranscriberHeadlessPresentationOrderInTransparent(probe.window)
+        let point = probe.window.convertPoint(fromScreen: CGPoint(x: node.frame.midX, y: node.frame.midY))
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            probe.window.sendEvent(try #require(NSEvent.mouseEvent(
+                with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: probe.window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)))
+        }
+    }
+
+    /// Clicks the words of a card at rest, as a person clicks the card to edit it.
+    @MainActor
+    private func clickCard<Content: View>(containing text: String,
+                                          in probe: RenderedViewProbe<Content>) async throws {
+        let node = try #require(probe.nodes.first {
+            ($0.label ?? $0.value ?? "").contains(text)
+        }, "no card words \(text) at rest")
+        try click(on: node, in: probe)
+        await probe.settle(10, milliseconds: 20)
+    }
+
+    /// Clicks the head of the note at rest, as a person clicks it to edit it.
+    @MainActor
+    private func clickTop<Content: View>(in probe: RenderedViewProbe<Content>) async throws {
+        let node = try #require(probe.node(label: "Top of the note"))
+        try click(on: node, in: probe)
+        await probe.settle(10, milliseconds: 20)
+    }
 }
 
 /// The draft and width a hosted cards column edits, held so a typed word or a new width
@@ -950,11 +1007,15 @@ private final class TemplateBlockEditorHeightProbeState {
     var source: String
     var prompt: String
     var width: CGFloat
+    /// The workspace state the column edits with, held so the card a probe chooses
+    /// stands chosen in the next render.
+    let workspaceState = TemplateBlocksWorkspaceState()
 
-    init(source: String, prompt: String, width: CGFloat) {
+    init(source: String, prompt: String, width: CGFloat, chosenBlockIndex: Int? = nil) {
         self.source = source
         self.prompt = prompt
         self.width = width
+        workspaceState.chosenBlockIndex = chosenBlockIndex
     }
 }
 
@@ -966,7 +1027,7 @@ private struct TemplateBlockCardsColumnProbe: View {
             source: Binding(get: { holder.source }, set: { holder.source = $0 }),
             prompt: Binding(get: { holder.prompt }, set: { holder.prompt = $0 }),
             hasLayout: true, isReadOnly: false,
-            state: TemplateBlocksWorkspaceState(),
+            state: holder.workspaceState,
             cardFrames: .constant([:]), editorFrame: .constant(.zero),
             onRemoveBlock: { _, _ in }, onInsertAfterChosen: { _ in },
             onDragChanged: { _, _ in }, onDragEnded: { _, _ in })

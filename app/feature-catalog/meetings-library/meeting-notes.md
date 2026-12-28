@@ -65,7 +65,7 @@ A click on a checkbox square in a finished meeting's notes ticks or unticks that
 | `native/sources/native-app/design-system/organisms/markdown-block.swift` | Shared | line 12: TranscriberMarkdownBlock parses the blocks for the notes and for Chat answers |
 | `native/sources/native-app/design-system/organisms/markdown-layout.swift` | Shared | `TranscriberMarkdownBox`, `TranscriberMarkdownTableLayout` and `TranscriberMarkdownQuoteBars` lay out code, tables and quotes for the notes and for Chat answers |
 | `native/sources/native-app/design-system/molecules/block-handle.swift` | Shared | line 27: TranscriberBlockHandle draws the insert and grip controls and line 115 applies the shared drag pointer to the grip alone |
-| `native/sources/native-app/design-system/atoms/drag-hand-cursor.swift` | Shared | line 29: DragHandCursorOwner owns pointer cleanup, and line 183: TranscriberDragHandCursorModifier tracks the grip without taking hits |
+| `native/sources/native-app/design-system/atoms/drag-hand-cursor.swift` | Shared | line 29: DragHandCursorOwner owns pointer cleanup, and line 210: TranscriberDragHandCursorModifier tracks the grip without taking hits |
 | `native/sources/native-app/markdown-inline-parser.swift` | Shared | Parses inline bold, italic, strikethrough, code, links and image alt text |
 | `native/sources/native-app/controller.swift` | Handler | `updateMeetingNotes` and `updateMeetingManualNotes` persist edits |
 

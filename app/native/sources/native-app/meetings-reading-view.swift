@@ -17,6 +17,12 @@ struct MeetingsReadingArea: View {
     /// True where the summary stands under its heading. A page that sets the summary straight
     /// under the facts leaves it false.
     var showsSummaryHeading = false
+    /// The close action of the side panel. Where one stands, the head is the panel head:
+    /// the title with its cross, the facts, the main action and the faces.
+    var onClosePanel: (() -> Void)? = nil
+    /// The main action of the panel head, such as Open meeting.
+    var panelActionTitle: String? = nil
+    var onPanelAction: (() -> Void)? = nil
     /// Copies the summary and answers whether the pasteboard took it.
     let onCopySummary: (MeetingRecord) -> Bool
     /// Ticks or clears the task on a line of the notes.
@@ -96,11 +102,55 @@ struct MeetingsReadingArea: View {
         MeetingsCopySummaryButton(meeting: meeting, perform: onCopySummary)
     }
 
+    /// The panel head: the title with its cross, the line of facts, the main action under
+    /// them and the faces with the copy button at the end of their line.
+    private var panelHead: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+            HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                    titleText(wholeLine: false)
+                    factsText
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let onClosePanel {
+                    TranscriberCloseButton(action: onClosePanel)
+                }
+            }
+            if let panelActionTitle, let onPanelAction {
+                Button(action: onPanelAction) {
+                    TranscriberButtonLabel(panelActionTitle)
+                        .padding(.horizontal, TranscriberTheme.spacing14)
+                }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+                .accessibilityIdentifier("folders.openMeeting")
+            }
+            if !links.isEmpty {
+                HStack(spacing: TranscriberTheme.spacing12) {
+                    faces
+                    Spacer(minLength: 0)
+                    copyButton
+                }
+            } else {
+                HStack(spacing: TranscriberTheme.spacing12) {
+                    Spacer(minLength: 0)
+                    copyButton
+                }
+            }
+            if !marks.isEmpty {
+                HStack(spacing: TranscriberTheme.spacing6) { MeetingsReadingMarks(marks: marks) }
+            }
+        }
+    }
+
     // The faces stand beside the title where the three fit on one line. Where they do not, the
     // title takes the whole width, the facts follow it, and the faces stand under the facts with
     // the copy button at the end of their line.
+    @ViewBuilder
     private var head: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+        if onClosePanel != nil {
+            panelHead
+        } else {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
@@ -124,6 +174,7 @@ struct MeetingsReadingArea: View {
             }
             if !marks.isEmpty {
                 HStack(spacing: TranscriberTheme.spacing6) { MeetingsReadingMarks(marks: marks) }
+            }
             }
         }
     }
@@ -176,7 +227,37 @@ struct MeetingsReadingArea: View {
     }
 }
 
-// MARK: - 2. COPY SUMMARY
+// MARK: - 2. MARKS
+/// The state marks of a meeting row: its tags and state glyphs, as the row and the
+/// panel draw them. VoiceOver reads the same words through `spoken`.
+struct MeetingsReadingMarks: View {
+    let marks: [TranscriberListAccessory]
+
+    var body: some View {
+        ForEach(marks, id: \.self) { mark in
+            switch mark {
+            case .tag(let text, let tone): TranscriberBadge(text: text, tone: tone).fixedSize()
+            case .symbol(let symbol, let label):
+                TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall, label: label)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .help(label)
+            default: EmptyView()
+            }
+        }
+    }
+
+    static func spoken(_ marks: [TranscriberListAccessory]) -> [String] {
+        marks.compactMap {
+            switch $0 {
+            case .tag(let text, _): return text
+            case .symbol(_, let label): return label
+            default: return nil
+            }
+        }
+    }
+}
+
+// MARK: - 3. COPY SUMMARY
 /// The quiet icon button beside a meeting's title that copies the summary, or the notes when they
 /// have none. It shows a check for a moment after a copy.
 struct MeetingsCopySummaryButton: View {

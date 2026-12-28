@@ -403,6 +403,18 @@ struct MeetingExporterTests {
         #expect(html.contains("<hr"))
     }
 
+    @Test("Every divider form renders as a horizontal rule in HTML")
+    func htmlDividerForms() {
+        for line in ["***", "---", "___", "===", "* * *", "- - -", "----", "  ***  "] {
+            let html = MeetingExporter.markdownToHTML("Before\n\(line)\nAfter")
+            #expect(html.contains("<hr"), "line \(line)")
+            #expect(!html.contains("<p style='margin:4px 0;'>\(line.trimmingCharacters(in: .whitespaces))</p>"), "line \(line)")
+        }
+        let words = MeetingExporter.markdownToHTML("*** Words stay")
+        #expect(!words.contains("<hr"))
+        #expect(words.contains("Words stay"))
+    }
+
     // MARK: - Attributed string (PDF path)
 
     @Test("Attributed string renders headings with correct fonts")
@@ -448,6 +460,45 @@ struct MeetingExporterTests {
 
         #expect(full.contains("**"))
         #expect(full.contains("no close"))
+    }
+
+    @Test("Every divider form draws a rule in the PDF text")
+    func attributedStringDividerForms() {
+        for line in ["***", "---", "___", "===", "* * *", "- - -", "----", "  ***  "] {
+            let attr = MeetingExporter.buildAttributedString(from: "Before\n\(line)\nAfter")
+            #expect(!attr.string.contains(line.trimmingCharacters(in: .whitespaces)), "line \(line)")
+            #expect(attr.string.contains("Before"))
+            #expect(attr.string.contains("After"))
+            var rules = 0
+            attr.enumerateAttribute(.attachment, in: NSRange(location: 0, length: attr.length)) { value, _, _ in
+                if value != nil { rules += 1 }
+            }
+            #expect(rules == 1, "line \(line)")
+        }
+    }
+
+    @Test("A line with words beside its marks stays text in the PDF text")
+    func attributedStringDividerLookalikes() {
+        let attr = MeetingExporter.buildAttributedString(from: "*** Words stay\n**bold** stays\n- item stays")
+        #expect(attr.string.contains("Words stay"))
+        #expect(attr.string.contains("bold"))
+        #expect(attr.string.contains("\u{2022} item stays"))
+        var rules = 0
+        attr.enumerateAttribute(.attachment, in: NSRange(location: 0, length: attr.length)) { value, _, _ in
+            if value != nil { rules += 1 }
+        }
+        #expect(rules == 0)
+    }
+
+    @Test("Markdown export keeps a divider line as written")
+    func markdownKeepsDividerLine() {
+        let meeting = makeMeeting(formattedNotes: "## Summary\n\n***\n\nFirst.\n\n___\n\nSecond.")
+        let markdown = MeetingExporter.buildMarkdown(meeting: meeting, content: .notes)
+        #expect(markdown.contains("\n***\n"))
+        #expect(markdown.contains("\n___\n"))
+        let copied = MeetingDetailView.copyContent(for: meeting, content: .notes)
+        #expect(copied.contains("\n***\n"))
+        #expect(copied.contains("\n___\n"))
     }
 
     // MARK: - Filename generation

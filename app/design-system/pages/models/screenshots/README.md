@@ -129,4 +129,10 @@ Every picture of the [Models](../README.md) page, drawn from invented data.
 
 `35-models-cotypist.png`
 
+## Readme models
+
+![readme models](readme-models.png)
+
+`readme-models.png`
+
 <!-- component-pages:folder-files:end -->

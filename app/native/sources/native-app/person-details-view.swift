@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Details tab of the person panel: the typed words of a person in three groups, read at
 // rest and edited in the same places inside one frame per group. Only what the person typed
-// stands here, and the foot says so beside Edit. The panel head and the table read their
+// stands here, and the tab says so under its groups. The panel head and the table read their
 // subtitle from the same store.
 // MARK: - 1. IMPORTS
 import AppKit
@@ -16,6 +16,9 @@ import TranscriberCore
 enum PersonDetailsField: Hashable {
     case jobTitle, company, department, since, location, timeZone, age, gender, pronouns, languages, email, phone
     case custom(UUID)
+    /// A stored own field by its place in the stored list, named by a read row before the
+    /// form stands. The host turns it into the form's own field when the form opens.
+    case customIndex(Int)
     /// A refusal of the whole save, shown over the form.
     case save
 
@@ -33,7 +36,7 @@ enum PersonDetailsField: Hashable {
         case .languages: return "languages"
         case .email: return "email"
         case .phone: return "phone"
-        case .custom: return "custom"
+        case .custom, .customIndex: return "custom"
         case .save: return "save"
         }
     }
@@ -57,6 +60,33 @@ enum PersonDetailsField: Hashable {
     }
 }
 
+/// The group of the Details form an own field stands in.
+enum PersonDetailsGroup: CaseIterable {
+    case work, personal, contact
+
+    var storedGroup: PersonCustomFieldGroup {
+        switch self {
+        case .work: return .work
+        case .personal: return .personal
+        case .contact: return .contact
+        }
+    }
+
+    init(stored: PersonCustomFieldGroup) {
+        switch stored {
+        case .work: self = .work
+        case .personal: self = .personal
+        case .contact: self = .contact
+        }
+    }
+}
+
+/// How the Details form stands: whole, or with one row alone opened in place.
+enum PersonDetailsEditMode: Equatable {
+    case full
+    case inline(PersonDetailsField)
+}
+
 /// The words of the edit form while it stands open. Nothing reaches the store until Save, and
 /// Cancel puts the stored words back by dropping the draft.
 struct PersonDetailsDraft: Equatable {
@@ -64,6 +94,7 @@ struct PersonDetailsDraft: Equatable {
         let id = UUID()
         var label: String = ""
         var value: String = ""
+        var group: PersonDetailsGroup = .contact
     }
 
     var jobTitle = ""
@@ -107,7 +138,9 @@ struct PersonDetailsDraft: Equatable {
         phone = details.phone ?? ""
         email = details.email ?? ""
         shownEmail = details.email ?? ""
-        customFields = details.customFields.map { Custom(label: $0.label, value: $0.value) }
+        customFields = details.customFields.map {
+            Custom(label: $0.label, value: $0.value, group: PersonDetailsGroup(stored: $0.group))
+        }
     }
 
     /// The values as the store would hold them, or the reasons by field. The store checks the
@@ -161,7 +194,9 @@ struct PersonDetailsDraft: Equatable {
                 details.email = typedEmail
             }
         }
-        details.customFields = customFields.map { PersonCustomField(label: $0.label, value: $0.value) }
+        details.customFields = customFields.map {
+            PersonCustomField(label: $0.label, value: $0.value, group: $0.group.storedGroup)
+        }
         return failures.isEmpty ? .saved(details) : .refused(failures)
     }
 
@@ -204,9 +239,9 @@ private extension String {
 // MARK: - 3. LOGIC
 enum PersonDetailsLogic {
     /// The width of the label column in points before the zoom. It is the least width that
-    /// keeps the longest label word whole at the caption size, so a value keeps as much room
-    /// as the labels allow and a long value wraps instead of the label.
-    static let labelWidth: CGFloat = 68
+    /// keeps the longest label whole on one line at the caption size, so a label never wraps
+    /// and a long value wraps instead of the label.
+    static let labelWidth: CGFloat = 132
 
     static func labelColumnWidth(factor: CGFloat) -> CGFloat { labelWidth * factor }
 
@@ -214,13 +249,16 @@ enum PersonDetailsLogic {
     static let storageLine = PeopleCopy.DetailsTab.storageLine
     static let unavailableLine = PeopleCopy.DetailsTab.unavailableLine
 
-    /// The language names of the system, each once, in name order.
+    /// The language names of the system, each once, in name order. A code already seen skips
+    /// its name lookup, so the list is built from each code once instead of each identifier.
     static let systemLanguageNames: [String] = {
         let english = Locale(identifier: "en_US_POSIX") as NSLocale
+        var seen = Set<String>()
         var names = Set<String>()
         for identifier in Locale.availableIdentifiers {
             let code = identifier.split(separator: "_").first.map(String.init) ?? ""
-            guard (2...3).contains(code.count), code.allSatisfy({ $0.isLetter }) else { continue }
+            guard (2...3).contains(code.count), code.allSatisfy({ $0.isLetter }),
+                  seen.insert(code).inserted else { continue }
             if let name = english.displayName(forKey: .languageCode, value: code), !name.isEmpty {
                 names.insert(name)
             }
@@ -283,8 +321,8 @@ enum PersonDetailsLogic {
 // MARK: - 4. VIEW
 private enum PersonDetailsMetrics {
     static var labelWidth: CGFloat { PersonDetailsLogic.labelColumnWidth(factor: TranscriberTheme.zoom.factor) }
-    /// How far the labels stand inside a group heading, in read rows and in the framed groups.
-    static var labelInset: CGFloat { TranscriberTheme.spacing9 }
+    /// How far the labels stand inside a group heading: they start on the heading edge.
+    static var labelInset: CGFloat = 0
     static var rowHeight: CGFloat { rem(TranscriberRowHeight.menu.height) }
     /// Where the value column starts from a group heading.
     static var valueColumn: CGFloat { labelInset + labelWidth + TranscriberTheme.spacing8 }
@@ -301,14 +339,32 @@ struct PersonDetailsView: View {
     let draft: PersonDetailsDraft?
     let departments: [String]
     var now = Date()
+    /// How the form stands while it is open: whole, or with one row opened in place.
+    var editMode: PersonDetailsEditMode = .full
+    /// Whether Save stands ready, for the Save under a row opened in place.
+    var saveReady = true
+    /// The own field a removal in the reading rows asked for, by its draft id.
+    var pendingRemovalCustomID: UUID? = nil
+    /// A removed own field a picture holds on its undo line, with its place in the draft.
+    var initialRemovedCustom: PersonDetailsDraft.Custom? = nil
+    var initialRemovedIndex = 0
+    /// Holds the removal question in the form for a picture.
+    var pictureAsk = false
+    /// The stored own field a picture holds hovered, by its place in the stored list.
+    var pictureHoveredCustomIndex: Int? = nil
     /// The field a picture or an Add press opened editing on, applied once per token.
     var pendingFocusField: PersonDetailsField? = nil
     var pendingFocusToken = 0
     let onBeginEdit: (PersonDetailsField?) -> Void
-    let onAddField: () -> Void
+    let onAddField: (PersonDetailsGroup) -> Void
     let onDraftChange: (PersonDetailsDraft) -> Void
     let onSave: () -> Void
     let onCancel: () -> Void
+    /// A press on the trash of a reading own field, by its place in the stored list.
+    var onRemoveCustom: ((Int) -> Void)? = nil
+    /// The draft and row a reading pass opens in place, set by the body for that pass.
+    var inlineContextDraft: PersonDetailsDraft? = nil
+    var inlineContextField: PersonDetailsField? = nil
 
     @FocusState private var focusField: PersonDetailsField?
     @State private var timezoneAnchor = TranscriberMenuAnchorModel()
@@ -318,6 +374,8 @@ struct PersonDetailsView: View {
         Group {
             if !available {
                 unavailable
+            } else if editing, let draft, case .inline(let field) = editMode, let details {
+                inlineReader(details, draft: draft, field: field)
             } else if editing, let draft {
                 editor(draft)
             } else if let details {
@@ -328,6 +386,15 @@ struct PersonDetailsView: View {
         }
         .onChange(of: pendingFocusToken) { _, _ in applyPendingFocus() }
         .onAppear { applyPendingFocus() }
+    }
+
+    /// The reading pass with one row opened in place under its inline context.
+    private func inlineReader(_ details: PersonDetails, draft: PersonDetailsDraft,
+                              field: PersonDetailsField) -> some View {
+        var reading = self
+        reading.inlineContextDraft = draft
+        reading.inlineContextField = field
+        return reading.reader(details)
     }
 
     private func applyPendingFocus() {
@@ -355,139 +422,206 @@ struct PersonDetailsView: View {
         }
         let locationParts = PersonDetailsLogic.locationParts(details, now: now)
         let ageParts = PersonDetailsLogic.ageParts(details, today: now)
-        func missing(_ value: String?) -> Bool { value?.isEmpty ?? true }
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-            group(PeopleCopy.DetailsTab.work) {
+            group(PeopleCopy.DetailsTab.work, groupKind: .work) {
                 readRow(PeopleCopy.DetailsTab.jobTitle,
-                        said(PeopleCopy.DetailsTab.jobTitle, details.jobTitle),
-                        addField: missing(details.jobTitle) ? .jobTitle : nil) {
+                        said(PeopleCopy.DetailsTab.jobTitle, details.jobTitle), field: .jobTitle) {
                     valueText(details.jobTitle, field: .jobTitle)
                 }
                 readRow(PeopleCopy.DetailsTab.company, said(PeopleCopy.DetailsTab.company, details.company),
-                        addField: missing(details.company) ? .company : nil) {
+                        field: .company) {
                     valueText(details.company, field: .company)
                 }
                 readRow(PeopleCopy.DetailsTab.department, said(PeopleCopy.DetailsTab.department, details.department),
-                        addField: missing(details.department) ? .department : nil) {
+                        field: .department) {
                     valueText(details.department, field: .department)
                 }
                 readRow(PeopleCopy.DetailsTab.worksWithYouSince,
                         said(PeopleCopy.DetailsTab.worksWithYouSince, PersonDetailsLogic.sinceLabel(details)),
-                        addField: missing(PersonDetailsLogic.sinceLabel(details)) ? .since : nil) {
+                        field: .since) {
                     valueText(PersonDetailsLogic.sinceLabel(details), field: .since)
                 }
+                customReadRows(in: .work, details: details)
+                newCustomInlineRow(in: .work, details: details)
             }
-            group(PeopleCopy.DetailsTab.personal) {
+            group(PeopleCopy.DetailsTab.personal, groupKind: .personal, showsDividerTop: true) {
                 readRow(PeopleCopy.DetailsTab.location,
                         said(PeopleCopy.DetailsTab.location, locationParts.map { "\($0.main) \($0.rest ?? "")" }),
-                        addField: locationParts == nil ? .location : nil) {
-                    partsRow(locationParts, field: .location)
+                        field: .location) {
+                    partsRow(locationParts)
                 }
                 readRow(PeopleCopy.DetailsTab.age,
                         said(PeopleCopy.DetailsTab.age, ageParts.map { "\($0.main) \($0.rest ?? "")" }),
-                        addField: ageParts == nil ? .age : nil) {
-                    partsRow(ageParts, field: .age)
+                        field: .age) {
+                    partsRow(ageParts)
                 }
                 readRow(PeopleCopy.DetailsTab.gender, said(PeopleCopy.DetailsTab.gender, details.gender),
-                        addField: missing(details.gender) ? .gender : nil) {
+                        field: .gender) {
                     valueText(details.gender, field: .gender)
                 }
                 readRow(PeopleCopy.DetailsTab.pronouns, said(PeopleCopy.DetailsTab.pronouns, details.pronouns),
-                        addField: missing(details.pronouns) ? .pronouns : nil) {
+                        field: .pronouns) {
                     valueText(details.pronouns, field: .pronouns)
                 }
                 readRow(PeopleCopy.DetailsTab.languages, said(PeopleCopy.DetailsTab.languages, details.languages),
-                        addField: missing(details.languages) ? .languages : nil) {
+                        field: .languages) {
                     valueText(details.languages, field: .languages)
                 }
+                customReadRows(in: .personal, details: details)
+                newCustomInlineRow(in: .personal, details: details)
             }
-            group(PeopleCopy.DetailsTab.contact, trailingAddField: true) {
+            group(PeopleCopy.DetailsTab.contact, groupKind: .contact, showsDividerTop: true) {
                 readRow(PeopleCopy.DetailsTab.email, said(PeopleCopy.DetailsTab.email, details.email),
-                        addField: missing(details.email) ? .email : nil) { valueText(details.email, field: .email) }
+                        field: .email) { valueText(details.email, field: .email) }
                 readRow(PeopleCopy.DetailsTab.phone, said(PeopleCopy.DetailsTab.phone, details.phone),
-                        addField: missing(details.phone) ? .phone : nil) { valueText(details.phone, field: .phone) }
-                ForEach(details.customFields) { field in
-                    readRow(field.label, said(field.label, field.value),
-                            addField: field.value.isEmpty ? .phone : nil) {
-                        valueText(field.value, field: .phone)
-                    }
-                }
+                        field: .phone) { valueText(details.phone, field: .phone) }
+                customReadRows(in: .contact, details: details)
+                newCustomInlineRow(in: .contact, details: details)
             }
+            Text(PersonDetailsLogic.privacyLine)
+                .font(TranscriberTheme.metadata())
+                .foregroundStyle(TranscriberTheme.textTertiary)
+                .fixedSize(horizontal: false, vertical: true)
             storageText
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func group(_ title: String, trailingAddField: Bool = false,
+    /// One titled group of read rows, ending in its Add field row. The rows bleed a step
+    /// into the pane padding on each side, so a row plate covers the panel width while its
+    /// label stands where the form labels stand.
+    private func group(_ title: String, groupKind: PersonDetailsGroup, showsDividerTop: Bool = false,
                        @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-            HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing6) {
-                Text(title)
-                    .font(TranscriberTheme.calloutMedium())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .accessibilityLabel(title)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                if trailingAddField {
-                    Button(action: onAddField) {
-                        HStack(spacing: TranscriberTheme.spacing4) {
-                            TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
-                                .accessibilityHidden(true)
-                            Text(PeopleCopy.addField)
-                        }
-                        .font(TranscriberTheme.captionMedium())
-                    }
-                    .buttonStyle(.transcriber(.quiet))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .accessibilityLabel(PeopleCopy.addField)
-                }
+            if showsDividerTop {
+                TranscriberDivider()
+                    .padding(.bottom, TranscriberTheme.spacing8)
             }
-            VStack(alignment: .leading, spacing: 0) { content() }
-                .padding(.leading, PersonDetailsMetrics.labelInset)
+            TranscriberListSectionHeader(title: title, style: .quiet, horizontalInset: 0)
+            VStack(alignment: .leading, spacing: 0) {
+                content()
+                readAddFieldRow(groupKind)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// One read row on the menu row step: the label whole in its column, the words centred in
-    /// the row, and the value beside it wrapping freely, so a wrapping value makes its row
-    /// taller than the step. VoiceOver reads the row as the words handed in, with an empty
-    /// field as not set.
-    private func readRow(_ label: String, _ spoken: String, addField: PersonDetailsField? = nil,
-                         @ViewBuilder value: () -> some View) -> some View {
-        // An empty field keeps its Add button outside the spoken row, so the button stays
-        // reachable instead of being folded into the row's words.
-        return Group {
-            if let addField {
-                HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
-                    Text(label)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .frame(width: PersonDetailsMetrics.labelWidth, alignment: .leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(minHeight: PersonDetailsMetrics.rowHeight)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(spoken)
-                    addButton(for: addField)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .frame(minHeight: PersonDetailsMetrics.rowHeight)
+    /// The stored own fields of one group, each with its trash on hover. A field opened
+    /// in place stands as its editor in its group, where it was added.
+    @ViewBuilder
+    private func customReadRows(in groupKind: PersonDetailsGroup, details: PersonDetails) -> some View {
+        ForEach(Array(details.customFields.enumerated()).filter {
+            PersonDetailsGroup(stored: $0.element.group) == groupKind
+        }, id: \.offset) { index, field in
+            if let draft = inlineContextDraft, inlineContextField == resolvedCustomField(index, draft: draft) {
+                inlineEditorRow(.customIndex(index), draft: draft)
             } else {
-                HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
-                    Text(label)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .frame(width: PersonDetailsMetrics.labelWidth, alignment: .leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(minHeight: PersonDetailsMetrics.rowHeight)
-                    value()
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .frame(minHeight: PersonDetailsMetrics.rowHeight)
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(spoken)
+                PersonDetailsCustomReadRow(
+                    label: field.label, value: field.value,
+                    spoken: PeopleCopy.DetailsTab.said(field.label, field.value),
+                    forcesHover: pictureHoveredCustomIndex == index,
+                    onPress: { onBeginEdit(.customIndex(index)) },
+                    onRemove: onRemoveCustom.map { remove in { remove(index) } })
             }
         }
+    }
+
+    /// The new own field a press on Add field opened, standing in the group it was added to.
+    @ViewBuilder
+    private func newCustomInlineRow(in groupKind: PersonDetailsGroup, details: PersonDetails) -> some View {
+        if let draft = inlineContextDraft, case .custom(let id) = inlineContextField,
+           let custom = draft.customFields.first(where: { $0.id == id }),
+           custom.group == groupKind,
+           draft.customFields.firstIndex(where: { $0.id == id }) ?? 0 >= details.customFields.count {
+            inlineEditorRow(.custom(id), draft: draft)
+        }
+    }
+
+    /// The draft field a stored own field stands as, by its place in the stored list.
+    private func resolvedCustomField(_ index: Int, draft: PersonDetailsDraft) -> PersonDetailsField? {
+        guard draft.customFields.indices.contains(index) else { return nil }
+        return .custom(draft.customFields[index].id)
+    }
+
+    /// One row opened in place: its field, and Cancel and Save under it.
+    private func inlineEditorRow(_ field: PersonDetailsField, draft: PersonDetailsDraft) -> some View {
+        PersonDetailsEditor(
+            draft: Binding(get: { draft }, set: { onDraftChange($0) }),
+            departments: departments,
+            now: now,
+            pendingFocusField: pendingFocusField,
+            pendingFocusToken: pendingFocusToken,
+            onAddField: onAddField,
+            onlyField: field,
+            saveReady: saveReady,
+            onSave: onSave,
+            onCancel: onCancel)
+    }
+
+    /// The row that adds an own field to one group. A press opens the form with a new field
+    /// in that group and the keyboard in it.
+    private func readAddFieldRow(_ groupKind: PersonDetailsGroup) -> some View {
+        Button { onAddField(groupKind) } label: {
+            HStack(spacing: TranscriberTheme.spacing4) {
+                TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
+                    .accessibilityHidden(true)
+                Text(PeopleCopy.addField)
+                    .font(TranscriberTheme.captionMedium())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                Spacer(minLength: 0)
+            }
+            .padding(.leading, PersonDetailsMetrics.labelInset + TranscriberTheme.spacing12)
+            .padding(.trailing, TranscriberTheme.spacing12)
+            .frame(maxWidth: .infinity, minHeight: PersonDetailsMetrics.rowHeight, alignment: .leading)
+            .contentShape(Rectangle())
+            .modifier(SidebarRowFeedback(isSelected: false))
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, -TranscriberTheme.spacing12)
+        .accessibilityLabel(PeopleCopy.addField)
+    }
+
+    /// One read row as one button over the panel width: the label whole on one line in its
+    /// column, and the value beside it wrapping freely, so a wrapping value makes its row
+    /// taller than the step. A press opens the form on this field. VoiceOver reads the row
+    /// as the words handed in, with an empty field as not set.
+    private func readRow(_ label: String, _ spoken: String, field: PersonDetailsField,
+                         @ViewBuilder value: () -> some View) -> some View {
+        Group {
+            if inlineContextField == field, let draft = inlineContextDraft {
+                inlineEditorRow(field, draft: draft)
+            } else {
+                readRowButton(label, spoken, field: field, value: value)
+            }
+        }
+    }
+
+    private func readRowButton(_ label: String, _ spoken: String, field: PersonDetailsField,
+                               @ViewBuilder value: () -> some View) -> some View {
+        Button { onBeginEdit(field) } label: {
+            HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                Text(label)
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .frame(width: PersonDetailsMetrics.labelWidth, alignment: .leading)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .help(label)
+                value()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.leading, PersonDetailsMetrics.labelInset + TranscriberTheme.spacing12)
+            .padding(.trailing, TranscriberTheme.spacing12)
+            .frame(minHeight: PersonDetailsMetrics.rowHeight)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .modifier(SidebarRowFeedback(isSelected: false))
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, -TranscriberTheme.spacing12)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(spoken)
+        .accessibilityHint(PeopleCopy.DetailsTab.editDetails)
     }
 
     @ViewBuilder
@@ -511,29 +645,31 @@ struct PersonDetailsView: View {
                     .textSelection(.enabled)
             }
         } else {
-            addButton(for: field)
+            addWord
         }
     }
 
     @ViewBuilder
-    private func partsRow(_ parts: (main: String, rest: String?)?, field: PersonDetailsField) -> some View {
+    private func partsRow(_ parts: (main: String, rest: String?)?) -> some View {
         if let parts {
-            Text(PersonDetailsLogic.partsText(main: parts.main, rest: parts.rest))
+            // The value as one plain text, so a long value wraps inside a narrow row as
+            // a long plain value does; the styled runs keep one line at that width and
+            // leave the row instead.
+            Text(String(PersonDetailsLogic.partsText(main: parts.main, rest: parts.rest).characters))
+                .font(TranscriberTheme.captionMedium())
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
         } else {
-            addButton(for: field)
+            addWord
         }
     }
 
-    private func addButton(for field: PersonDetailsField) -> some View {
-        Button { onBeginEdit(field) } label: {
-            Text(PeopleCopy.add)
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-        }
-        .buttonStyle(.transcriber(.quiet, size: .compact))
-        .accessibilityLabel(PeopleCopy.add)
+    /// The word an empty value reads as. The row button around it opens the form on the field.
+    private var addWord: some View {
+        Text(PeopleCopy.add)
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(TranscriberTheme.textTertiary)
     }
 
     private var storageText: some View {
@@ -552,144 +688,459 @@ struct PersonDetailsView: View {
             now: now,
             pendingFocusField: pendingFocusField,
             pendingFocusToken: pendingFocusToken,
-            onAddField: onAddField)
+            onAddField: onAddField,
+            onlyField: nil,
+            saveReady: saveReady,
+            onSave: onSave,
+            onCancel: onCancel,
+            pendingRemovalCustomID: pendingRemovalCustomID,
+            initialRemovedCustom: initialRemovedCustom,
+            initialRemovedIndex: initialRemovedIndex,
+            pictureAsk: pictureAsk)
     }
 }
 
-// MARK: - 5. FOOT
-/// The foot of the Details tab at rest: who fills the tab in, and Edit beside it. The panel holds
-/// it under the scrolled groups, so Edit stays in sight however many fields a person has.
-struct PersonDetailsFoot: View {
-    let available: Bool
-    let editFocused: FocusState<Bool>.Binding
-    let onEdit: () -> Void
+/// One stored own field at rest: its label and value as one button, and its trash on hover,
+/// which asks before the filled field goes. A press on the row opens the field in place.
+private struct PersonDetailsCustomReadRow: View {
+    let label: String
+    let value: String
+    let spoken: String
+    var forcesHover = false
+    let onPress: () -> Void
+    var onRemove: (() -> Void)? = nil
+
+    @State private var isHovered = false
+
+    private var showsTrash: Bool { isHovered || forcesHover }
 
     var body: some View {
-        HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
-            Text(PersonDetailsLogic.privacyLine)
-                .font(TranscriberTheme.metadata())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if available {
-                Button(action: onEdit) {
-                    TranscriberButtonLabel(PeopleCopy.edit, leading: .pencilSimple)
+        HStack(spacing: TranscriberTheme.spacing4) {
+            Button(action: onPress) {
+                HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                    Text(label)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .frame(width: PersonDetailsMetrics.labelWidth, alignment: .leading)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .help(label)
+                    Text(value)
+                        .font(TranscriberTheme.captionMedium())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .textSelection(.enabled)
                 }
-                .buttonStyle(.transcriber(.secondary, size: .regular))
-                .fixedSize()
-                .focused(editFocused)
-                .help(PeopleCopy.DetailsTab.editDetails)
-                .accessibilityLabel(PeopleCopy.DetailsTab.editDetails)
+                .padding(.leading, PersonDetailsMetrics.labelInset + TranscriberTheme.spacing12)
+                .padding(.trailing, TranscriberTheme.spacing4)
+                .frame(minHeight: PersonDetailsMetrics.rowHeight)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(spoken)
+            .accessibilityHint(PeopleCopy.DetailsTab.editDetails)
+            if let onRemove {
+                Button(action: onRemove) {
+                    TranscriberIcon(.trash, size: TranscriberTheme.glyphSmall)
+                }
+                .buttonStyle(.transcriberIcon(size: .compact))
+                .opacity(showsTrash ? 1 : 0)
+                .allowsHitTesting(showsTrash)
+                .padding(.trailing, TranscriberTheme.spacing12)
+                .help(PeopleCopy.DetailsTab.removeField)
+                .accessibilityLabel(PeopleCopy.DetailsTab.removeFieldLabel(label))
             }
         }
+        .modifier(SidebarRowFeedback(isSelected: false, forcesHover: forcesHover))
+        .padding(.horizontal, -TranscriberTheme.spacing12)
+        .onHover { isHovered = $0 }
     }
 }
 
-// MARK: - 6. EDITOR
-/// The edit form of the Details tab: the three groups in the same places, each group one frame
-/// with a hairline between its rows and its words standing directly in the row. The focused row
-/// carries the fill of a chosen row and the shared focus ring, and a refused field carries its
-/// reason under its words. Save and Cancel stand in the panel foot, so they stay in sight while
-/// the rows scroll.
+// MARK: - 5. EDITOR
+/// The edit form of the Details tab: the three groups in the same places, plain rows with
+/// their words standing directly in the row. The focused row carries the fill of a chosen row
+/// and the shared focus ring, and a refused field carries its reason under its words. In the
+/// whole form Save and Cancel stand in the panel head, so they stay in sight while the rows
+/// scroll. With one field opened in place it stands alone with Cancel and Save under it.
 private struct PersonDetailsEditor: View {
     @Binding var draft: PersonDetailsDraft
     let departments: [String]
     var now = Date()
     var pendingFocusField: PersonDetailsField? = nil
     var pendingFocusToken = 0
-    let onAddField: () -> Void
+    let onAddField: (PersonDetailsGroup) -> Void
+    /// The one field opened in place, or nil for the whole form.
+    var onlyField: PersonDetailsField? = nil
+    var saveReady = true
+    var onSave: () -> Void = {}
+    var onCancel: () -> Void = {}
+    var pendingRemovalCustomID: UUID? = nil
+    var initialRemovedCustom: PersonDetailsDraft.Custom? = nil
+    var initialRemovedIndex = 0
+    /// Holds the removal question in the form for a picture.
+    var pictureAsk = false
 
     @FocusState private var focus: PersonDetailsField?
+    /// The value half of an own field, kept apart from its name half so the keyboard and the
+    /// focus ring stand on the one field being typed in.
+    @FocusState private var customValueFocus: PersonDetailsField?
     @State private var anchorModel = TranscriberMenuAnchorModel()
     @State private var appliedToken = -1
     @State private var openMenuField: PersonDetailsField?
+    /// The filled own field whose removal waits for its answer.
+    @State private var pendingRemoval: PersonDetailsDraft.Custom?
+    /// The own field last removed in this form, with its place, for its undo line.
+    @State private var removedField: (field: PersonDetailsDraft.Custom, index: Int)?
+    @State private var appliedRemovalID: UUID?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-            if let refusal = draft.errors[PersonDetailsField.save.errorKey] {
-                PeopleErrorLine(message: refusal)
-            }
-            boxGroup(PeopleCopy.DetailsTab.work) {
-                row(PeopleCopy.DetailsTab.jobTitle, .jobTitle) {
-                    textField(.jobTitle, PeopleCopy.DetailsTab.jobTitle, \.jobTitle)
-                }
-                row(PeopleCopy.DetailsTab.company, .company, topRule: true) {
-                    textField(.company, PeopleCopy.DetailsTab.company, \.company)
-                }
-                row(PeopleCopy.DetailsTab.department, .department, topRule: true) {
-                    HStack(spacing: TranscriberTheme.spacing4) {
-                        textField(.department, PeopleCopy.DetailsTab.department, \.department)
-                        caretMenu("people-details-department", PeopleCopy.DetailsTab.departmentChoices,
-                                  sections: departmentSections,
-                                  onOpen: {
-                                      openMenuField = .department
-                                      focus = .department
-                                  },
-                                  onClose: { openMenuField = nil })
-                    }
-                }
-                row(PeopleCopy.DetailsTab.worksWithYouSince, .since, topRule: true) { sinceMenu }
-            }
-            boxGroup(PeopleCopy.DetailsTab.personal) {
-                row(PeopleCopy.DetailsTab.location, .location) {
-                    HStack(spacing: TranscriberTheme.spacing4) {
-                        textField(.location, PeopleCopy.DetailsTab.location, \.location)
-                        caretMenu("people-details-timezone", PeopleCopy.DetailsTab.timeZone,
-                                  sections: timeZoneSections,
-                                  placeholder: PeopleCopy.DetailsTab.searchTimeZones,
-                                  onOpen: {
-                                      openMenuField = .location
-                                      focus = .location
-                                  },
-                                  onClose: { openMenuField = nil })
-                    }
-                }
-                row(PeopleCopy.DetailsTab.age, .age, topRule: true) {
-                    HStack(spacing: TranscriberTheme.spacing4) {
-                        textField(.age, PeopleCopy.DetailsTab.age, \.ageText)
-                        calendarButton
-                    }
-                }
-                row(PeopleCopy.DetailsTab.gender, .gender, topRule: true) {
-                    HStack(spacing: TranscriberTheme.spacing4) {
-                        textField(.gender, PeopleCopy.DetailsTab.gender, \.gender)
-                        caretMenu("people-details-gender", PeopleCopy.DetailsTab.gender, sections: genderSections,
-                                  onOpen: {
-                                      draft.clearError(.gender)
-                                      openMenuField = .gender
-                                  },
-                                  onClose: { openMenuField = nil })
-                    }
-                }
-                row(PeopleCopy.DetailsTab.pronouns, .pronouns, topRule: true) {
-                    HStack(spacing: TranscriberTheme.spacing4) {
-                        textField(.pronouns, PeopleCopy.DetailsTab.pronouns, \.pronouns)
-                        caretMenu("people-details-pronouns", PeopleCopy.DetailsTab.pronouns,
-                                  sections: pronounsSections,
-                                  onOpen: {
-                                      draft.clearError(.pronouns)
-                                      openMenuField = .pronouns
-                                  },
-                                  onClose: { openMenuField = nil })
-                    }
-                }
-                row(PeopleCopy.DetailsTab.languages, .languages, topRule: true) { languagesMenu }
-            }
-            boxGroup(PeopleCopy.DetailsTab.contact) {
-                row(PeopleCopy.DetailsTab.email, .email) {
-                    textField(.email, PeopleCopy.DetailsTab.email, \.email)
-                }
-                row(PeopleCopy.DetailsTab.phone, .phone, topRule: true) {
-                    textField(.phone, PeopleCopy.DetailsTab.phone, \.phone)
-                }
-                ForEach(Array(draft.customFields.enumerated()), id: \.element.id) { index, custom in
-                    customRow(index: index, custom: custom)
-                }
-                addFieldRow
+        Group {
+            if let onlyField {
+                inlineBody(onlyField)
+            } else {
+                fullBody
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .onChange(of: pendingFocusToken) { _, _ in applyPendingFocus() }
+        .onAppear { applyPendingFocus(); applyInitialRemoval() }
+        .onChange(of: pendingRemovalCustomID) { _, _ in applyInitialRemoval() }
+        .confirmationDialog(
+            PeopleCopy.DetailsTab.removeFieldQuestion(pendingRemoval.map(removedName) ?? ""),
+            isPresented: Binding(get: { pendingRemoval != nil },
+                                 set: { if !$0 { pendingRemoval = nil } }))
+        {
+            Button(PeopleCopy.DetailsTab.removeField, role: .destructive) {
+                if let pendingRemoval { removeCustom(pendingRemoval) }
+                pendingRemoval = nil
+            }
+            Button(PeopleCopy.DetailsTab.keepField, role: .cancel) { pendingRemoval = nil }
+        }
+    }
+
+    /// The whole form: every field at once, in the plain groups of the reading tab.
+    private var fullBody: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
+            if let refusal = draft.errors[PersonDetailsField.save.errorKey] {
+                PeopleErrorLine(message: refusal)
+            }
+            if pictureAsk, let pendingRemoval {
+                TranscriberNotice(
+                    style: .neutral,
+                    message: PeopleCopy.DetailsTab.removeFieldQuestion(removedName(pendingRemoval)),
+                    actionTitle: PeopleCopy.DetailsTab.keepField,
+                    action: { self.pendingRemoval = nil },
+                    secondaryActionTitle: PeopleCopy.DetailsTab.removeField,
+                    secondaryAction: {
+                        removeCustom(pendingRemoval)
+                        self.pendingRemoval = nil
+                    },
+                    secondaryIsDestructive: true)
+            }
+            plainGroup(PeopleCopy.DetailsTab.work) {
+                row(PeopleCopy.DetailsTab.jobTitle, .jobTitle) { fieldEditor(.jobTitle) }
+                row(PeopleCopy.DetailsTab.company, .company) { fieldEditor(.company) }
+                row(PeopleCopy.DetailsTab.department, .department) { fieldEditor(.department) }
+                row(PeopleCopy.DetailsTab.worksWithYouSince, .since) { fieldEditor(.since) }
+                customRows(in: .work)
+                removedUndoRow(in: .work)
+                addFieldRow(in: .work)
+            }
+            plainGroup(PeopleCopy.DetailsTab.personal, showsDividerTop: true) {
+                row(PeopleCopy.DetailsTab.location, .location) { fieldEditor(.location) }
+                row(PeopleCopy.DetailsTab.age, .age) { fieldEditor(.age) }
+                row(PeopleCopy.DetailsTab.gender, .gender) { fieldEditor(.gender) }
+                row(PeopleCopy.DetailsTab.pronouns, .pronouns) { fieldEditor(.pronouns) }
+                row(PeopleCopy.DetailsTab.languages, .languages) { fieldEditor(.languages) }
+                customRows(in: .personal)
+                removedUndoRow(in: .personal)
+                addFieldRow(in: .personal)
+            }
+            plainGroup(PeopleCopy.DetailsTab.contact, showsDividerTop: true) {
+                row(PeopleCopy.DetailsTab.email, .email) { fieldEditor(.email) }
+                row(PeopleCopy.DetailsTab.phone, .phone) { fieldEditor(.phone) }
+                customRows(in: .contact)
+                removedUndoRow(in: .contact)
+                addFieldRow(in: .contact)
+            }
+        }
+    }
+
+    /// One field opened in place: its row alone, with Cancel and Save under it.
+    @ViewBuilder
+    private func inlineBody(_ field: PersonDetailsField) -> some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+            if let refusal = draft.errors[PersonDetailsField.save.errorKey] {
+                PeopleErrorLine(message: refusal)
+            }
+            switch field {
+            case .custom(let id):
+                if let custom = draft.customFields.first(where: { $0.id == id }) {
+                    inlineCustomEditor(custom, showsRemove: false)
+                }
+            case .customIndex(let index):
+                if draft.customFields.indices.contains(index) {
+                    inlineCustomEditor(draft.customFields[index], showsRemove: true)
+                }
+            default:
+                row(fieldLabel(field), field) { fieldEditor(field) }
+            }
+            if let removed = removedField {
+                removedUndoRow(in: removed.field.group)
+            }
+            inlineButtonsRow
+        }
+    }
+
+    private func fieldLabel(_ field: PersonDetailsField) -> String {
+        switch field {
+        case .jobTitle: return PeopleCopy.DetailsTab.jobTitle
+        case .company: return PeopleCopy.DetailsTab.company
+        case .department: return PeopleCopy.DetailsTab.department
+        case .since: return PeopleCopy.DetailsTab.worksWithYouSince
+        case .location: return PeopleCopy.DetailsTab.location
+        case .timeZone: return PeopleCopy.DetailsTab.timeZone
+        case .age: return PeopleCopy.DetailsTab.age
+        case .gender: return PeopleCopy.DetailsTab.gender
+        case .pronouns: return PeopleCopy.DetailsTab.pronouns
+        case .languages: return PeopleCopy.DetailsTab.languages
+        case .email: return PeopleCopy.DetailsTab.email
+        case .phone: return PeopleCopy.DetailsTab.phone
+        case .custom, .customIndex, .save: return ""
+        }
+    }
+
+    /// The words of one fixed field, as the whole form and one opened row both draw them.
+    @ViewBuilder
+    private func fieldEditor(_ field: PersonDetailsField) -> some View {
+        switch field {
+        case .jobTitle:
+            textField(.jobTitle, PeopleCopy.DetailsTab.jobTitle, \.jobTitle)
+        case .company:
+            textField(.company, PeopleCopy.DetailsTab.company, \.company)
+        case .department:
+            HStack(spacing: TranscriberTheme.spacing4) {
+                textField(.department, PeopleCopy.DetailsTab.department, \.department)
+                caretMenu("people-details-department", PeopleCopy.DetailsTab.departmentChoices,
+                          sections: departmentSections,
+                          onOpen: {
+                              openMenuField = .department
+                              focus = .department
+                          },
+                          onClose: { openMenuField = nil })
+            }
+        case .since:
+            sinceMenu
+        case .location:
+            HStack(spacing: TranscriberTheme.spacing4) {
+                textField(.location, PeopleCopy.DetailsTab.location, \.location)
+                caretMenu("people-details-timezone", PeopleCopy.DetailsTab.timeZone,
+                          sections: timeZoneSections,
+                          placeholder: PeopleCopy.DetailsTab.searchTimeZones,
+                          onOpen: {
+                              openMenuField = .location
+                              focus = .location
+                          },
+                          onClose: { openMenuField = nil })
+            }
+        case .age:
+            HStack(spacing: TranscriberTheme.spacing4) {
+                textField(.age, PeopleCopy.DetailsTab.age, \.ageText)
+                calendarButton
+            }
+        case .gender:
+            HStack(spacing: TranscriberTheme.spacing4) {
+                textField(.gender, PeopleCopy.DetailsTab.gender, \.gender)
+                caretMenu("people-details-gender", PeopleCopy.DetailsTab.gender, sections: genderSections,
+                          onOpen: {
+                              draft.clearError(.gender)
+                              openMenuField = .gender
+                          },
+                          onClose: { openMenuField = nil })
+            }
+        case .pronouns:
+            HStack(spacing: TranscriberTheme.spacing4) {
+                textField(.pronouns, PeopleCopy.DetailsTab.pronouns, \.pronouns)
+                caretMenu("people-details-pronouns", PeopleCopy.DetailsTab.pronouns,
+                          sections: pronounsSections,
+                          onOpen: {
+                              draft.clearError(.pronouns)
+                              openMenuField = .pronouns
+                          },
+                          onClose: { openMenuField = nil })
+            }
+        case .languages:
+            languagesMenu
+        case .email:
+            textField(.email, PeopleCopy.DetailsTab.email, \.email)
+        case .phone:
+            textField(.phone, PeopleCopy.DetailsTab.phone, \.phone)
+        case .timeZone, .custom, .customIndex, .save:
+            EmptyView()
+        }
+    }
+
+    /// Cancel and Save under a row opened in place, standing once for that row.
+    private var inlineButtonsRow: some View {
+        HStack(spacing: TranscriberTheme.spacing8) {
+            Spacer(minLength: 0)
+            Button(action: onCancel) {
+                TranscriberButtonLabel(PeopleCopy.cancel)
+            }
+            .buttonStyle(.transcriber(.secondary, size: .compact))
+            .fixedSize(horizontal: true, vertical: false)
+            .help(PeopleCopy.cancel)
+            Button(action: onSave) {
+                TranscriberButtonLabel(PeopleCopy.save)
+            }
+            .buttonStyle(.transcriber(.secondary, size: .compact))
+            .fixedSize(horizontal: true, vertical: false)
+            .disabled(!saveReady)
+            .help(PeopleCopy.save)
+        }
+    }
+
+    /// An own field opened in place: its name and value under their captions, and its
+    /// remove cross for a field that already stands.
+    @ViewBuilder
+    private func inlineCustomEditor(_ custom: PersonDetailsDraft.Custom, showsRemove: Bool) -> some View {
+        let field = PersonDetailsField.custom(custom.id)
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+            HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                    Text(PeopleCopy.DetailsTab.fieldLabel)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .lineLimit(1)
+                    TextField("", text: customBinding(custom.id, \.label))
+                        .textFieldStyle(.plain)
+                        .font(TranscriberTheme.caption())
+                        .focused($focus, equals: field)
+                        .transcriberField(PeopleCopy.DetailsTab.label, value: custom.label,
+                                          isFocused: focus == field, isInvalid: false,
+                                          font: TranscriberTheme.caption(),
+                                          accessibilityLabel: PeopleCopy.DetailsTab.fieldLabel, chrome: .boxed)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                    Text(PeopleCopy.DetailsTab.value)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .lineLimit(1)
+                    TextField("", text: customBinding(custom.id, \.value))
+                        .textFieldStyle(.plain)
+                        .font(TranscriberTheme.caption())
+                        .focused($customValueFocus, equals: field)
+                        .transcriberField(PeopleCopy.DetailsTab.value, value: custom.value,
+                                          isFocused: customValueFocus == field, isInvalid: false,
+                                          font: TranscriberTheme.caption(),
+                                          accessibilityLabel: PeopleCopy.DetailsTab.fieldValue(label: custom.label),
+                                          chrome: .boxed)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if showsRemove {
+                    Button {
+                        let filled = !custom.label.trimmingCharacters(in: .whitespaces).isEmpty
+                            || !custom.value.trimmingCharacters(in: .whitespaces).isEmpty
+                        if filled {
+                            pendingRemoval = custom
+                        } else {
+                            removeCustom(custom)
+                        }
+                    } label: {
+                        TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
+                    }
+                    .buttonStyle(.transcriberIcon(size: .compact))
+                    .padding(.top, TranscriberTheme.spacing16)
+                    .help(PeopleCopy.DetailsTab.removeField)
+                    .accessibilityLabel(PeopleCopy.DetailsTab.removeFieldLabel(removedName(custom)))
+                }
+            }
+            if let message = draft.errors[field.errorKey] {
+                PeopleErrorLine(message: message)
+            }
+        }
+        // The pair stands clear of the row above it and ends on the edge the reading rows
+        // end on, so the opened field reads as part of the same list instead of a block
+        // pressed against the row over it.
+        .padding(.top, TranscriberTheme.spacing8)
+        .onAppear { if focus == nil, customValueFocus == nil { focus = field } }
+    }
+
+    /// Takes a removal a reading row asked for, and a removed field a picture holds, once each.
+    private func applyInitialRemoval() {
+        if removedField == nil, let initialRemovedCustom {
+            removedField = (initialRemovedCustom, initialRemovedIndex)
+        }
+        guard let id = pendingRemovalCustomID, appliedRemovalID != id,
+              let custom = draft.customFields.first(where: { $0.id == id }) else { return }
+        appliedRemovalID = id
+        let filled = !custom.label.trimmingCharacters(in: .whitespaces).isEmpty
+            || !custom.value.trimmingCharacters(in: .whitespaces).isEmpty
+        if filled {
+            pendingRemoval = custom
+        } else {
+            removeCustom(custom)
+        }
+    }
+
+    /// The name a removed own field is asked and undone by: its label, or the new field words.
+    private func removedName(_ custom: PersonDetailsDraft.Custom) -> String {
+        custom.label.isEmpty ? PeopleCopy.DetailsTab.newField : custom.label
+    }
+
+    /// The own fields of one group, in their order in the draft.
+    @ViewBuilder
+    private func customRows(in group: PersonDetailsGroup) -> some View {
+        ForEach(Array(draft.customFields.enumerated()).filter { $0.element.group == group },
+                id: \.element.id) { index, custom in
+            customRow(index: index, custom: custom)
+        }
+    }
+
+    /// The undo line of the field last removed from one group, standing until the form closes.
+    @ViewBuilder
+    private func removedUndoRow(in group: PersonDetailsGroup) -> some View {
+        if let removed = removedField, removed.field.group == group {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                Text(PeopleCopy.DetailsTab.removedField(removedName(removed.field)))
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                Button(action: undoRemoval) {
+                    Text(PeopleCopy.DetailsTab.undoRemove)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .lineLimit(1)
+                }
+                .buttonStyle(.transcriber(.quiet, size: .compact))
+                .accessibilityLabel(PeopleCopy.DetailsTab.undoRemove)
+            }
+            .padding(.leading, PersonDetailsMetrics.labelInset)
+            .padding(.trailing, PersonDetailsMetrics.labelInset)
+            .frame(minHeight: PersonDetailsMetrics.rowHeight)
+        }
+    }
+
+    /// Removes one own field from the draft and keeps it for its undo line.
+    private func removeCustom(_ custom: PersonDetailsDraft.Custom) {
+        guard let index = draft.customFields.firstIndex(where: { $0.id == custom.id }) else { return }
+        removedField = (draft.customFields[index], index)
+        draft.customFields.remove(at: index)
+        draft.clearError(.custom(custom.id))
+    }
+
+    /// Puts the last removed own field back at its place.
+    private func undoRemoval() {
+        guard let removed = removedField else { return }
+        let at = min(removed.index, draft.customFields.count)
+        draft.customFields.insert(removed.field, at: at)
+        removedField = nil
     }
 
     private func applyPendingFocus() {
@@ -701,36 +1152,24 @@ private struct PersonDetailsEditor: View {
     // MARK: Rows and fields
 
     private func isFocusedRow(_ field: PersonDetailsField) -> Bool {
-        focus == field || openMenuField == field
+        focus == field || customValueFocus == field || openMenuField == field
     }
 
-    /// The hairline at the top of a row inside its frame, drawn within the row step so the
-    /// rows stand on the menu step whole.
-    private func topRuleOverlay(_ showsRule: Bool) -> some View {
-        Rectangle()
-            .fill(showsRule ? TranscriberTheme.surfaceBorder : Color.clear)
-            .frame(height: TranscriberTheme.hairline)
-            .accessibilityHidden(true)
-    }
-
-    private func boxGroup(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+    private func plainGroup(_ title: String, showsDividerTop: Bool = false,
+                            @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-            Text(title)
-                .font(TranscriberTheme.calloutMedium())
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
-                .accessibilityLabel(title)
-                .accessibilityAddTraits(.isHeader)
-            TranscriberCard(style: .inset, inset: 0) {
-                VStack(alignment: .leading, spacing: 0) { content() }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+            if showsDividerTop {
+                TranscriberDivider()
+                    .padding(.bottom, TranscriberTheme.spacing8)
             }
+            TranscriberListSectionHeader(title: title, style: .quiet, horizontalInset: 0)
+            VStack(alignment: .leading, spacing: 0) { content() }
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func row(_ label: String, _ field: PersonDetailsField, topRule: Bool = false,
+    private func row(_ label: String, _ field: PersonDetailsField,
                      @ViewBuilder editor: () -> some View) -> some View {
         let focused = isFocusedRow(field)
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
@@ -740,13 +1179,14 @@ private struct PersonDetailsEditor: View {
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(width: PersonDetailsMetrics.labelWidth, alignment: .leading)
                     .padding(.leading, PersonDetailsMetrics.labelInset)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .help(label)
                 editor()
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .frame(minHeight: PersonDetailsMetrics.rowHeight)
             .background(focused ? TranscriberTheme.surfaceSelected : Color.clear)
-            .overlay(alignment: .top) { topRuleOverlay(topRule) }
             .transcriberFocusRing(Rectangle(), isFocused: focused, placement: .inside, showsForPointer: true)
             if let message = draft.errors[field.errorKey] {
                 PeopleErrorLine(message: message)
@@ -777,21 +1217,24 @@ private struct PersonDetailsEditor: View {
                               font: TranscriberTheme.caption(), accessibilityLabel: label, chrome: .bare)
     }
 
-    private var addFieldRow: some View {
-        Button(action: onAddField) {
+    /// The row that adds an own field to one group. A press adds the field in that group and
+    /// puts the keyboard in its label.
+    private func addFieldRow(in group: PersonDetailsGroup) -> some View {
+        Button { onAddField(group) } label: {
             HStack(spacing: TranscriberTheme.spacing4) {
                 TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
                     .accessibilityHidden(true)
                 Text(PeopleCopy.addField)
                     .font(TranscriberTheme.captionMedium())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                Spacer(minLength: 0)
             }
             .padding(.leading, PersonDetailsMetrics.labelInset)
             .frame(maxWidth: .infinity, minHeight: PersonDetailsMetrics.rowHeight, alignment: .leading)
             .contentShape(Rectangle())
+            .modifier(SidebarRowFeedback(isSelected: false))
         }
-        .buttonStyle(.transcriber(.quiet, size: .compact))
-        .foregroundStyle(TranscriberTheme.textSecondary)
-        .overlay(alignment: .top) { topRuleOverlay(true) }
+        .buttonStyle(.plain)
         .accessibilityLabel(PeopleCopy.addField)
     }
 
@@ -811,16 +1254,24 @@ private struct PersonDetailsEditor: View {
             TextField("", text: customBinding(custom.id, \.value))
                 .textFieldStyle(.plain)
                 .font(TranscriberTheme.caption())
-                .focused($focus, equals: field)
-                .transcriberField(PeopleCopy.DetailsTab.value, value: custom.value, isFocused: focus == field,
+                .focused($customValueFocus, equals: field)
+                .transcriberField(PeopleCopy.DetailsTab.value, value: custom.value,
+                                  isFocused: customValueFocus == field,
                                   isInvalid: false, font: TranscriberTheme.caption(),
                                   accessibilityLabel: PeopleCopy.DetailsTab.fieldValue(
                                     label: custom.label.isEmpty ? PeopleCopy.DetailsTab.newField : custom.label),
                                   chrome: .bare)
                 .frame(maxWidth: .infinity)
             Button {
-                draft.customFields.removeAll { $0.id == custom.id }
-                draft.clearError(.custom(custom.id))
+                // A filled field asks first. An empty one goes at once, and its undo line
+                // stands in the group either way.
+                let filled = !custom.label.trimmingCharacters(in: .whitespaces).isEmpty
+                    || !custom.value.trimmingCharacters(in: .whitespaces).isEmpty
+                if filled {
+                    pendingRemoval = custom
+                } else {
+                    removeCustom(custom)
+                }
             } label: {
                 TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
             }
@@ -832,7 +1283,6 @@ private struct PersonDetailsEditor: View {
         }
         .frame(minHeight: PersonDetailsMetrics.rowHeight)
         .background(focused ? TranscriberTheme.surfaceSelected : Color.clear)
-        .overlay(alignment: .top) { topRuleOverlay(true) }
         .transcriberFocusRing(Rectangle(), isFocused: focused, placement: .inside, showsForPointer: true)
     }
 

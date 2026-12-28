@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/039-people-and-dictionary-panels",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/039-people-and-dictionary-panels",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "people and dictionary panels",
+      "phase 39 people and dictionary panels",
+      "people and dictionary panels plan",
+      "people and dictionary panels tasks",
+      "people and dictionary panels acceptance criteria",
+      "people and dictionary panels goal",
+      "people and dictionary panels implementation summary"
+    ],
+    "key_topics": [
+      "people",
+      "dictionary",
+      "panels",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "today"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/people-view.swift",
+      "app/native/sources/native-app/person-card-view.swift",
+      "app/native/sources/native-app/person-details-view.swift",
+      "app/native/sources/native-app/people-view-model.swift",
+      "app/native/sources/native-app/dictionary-view.swift",
+      "app/native/sources/native-app/dictionary-word-detail-view.swift",
+      "app/native/sources/native-app/design-system/molecules/close-button.swift",
+      "app/native/sources/native-app/design-system/organisms/detail-pane.swift",
+      "app/native/sources/native-app/design-system/molecules/pane-divider.swift",
+      "app/native/sources/transcriber-core/speaker-identity-store.swift",
+      "app/native/sources/transcriber-core/person-details-store.swift"
+    ],
+    "entities": [],
+    "causal_summary": "Today both panels stand at the fluid width and cannot be pulled",
+    "created_at": "2026-12-27T00:00:00Z",
+    "last_save_at": "2026-12-27T23:55:35.019Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:aa8b4f632a5b033b491f155ace9231af5c61d388c0e79736d7f5f1888d2b34e7",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8cb4c2e5c7548b655a00daa8ee0753156f2aade66700be1ef949a3c5e7fbd17d",
+      "plan.md": "0f22222b160b6eefdb94587e3495d8e14b36f8cf067b032b64033cc1f1500eb8",
+      "tasks.md": "52b24b62f78ae8e02500e5e818aafb4710a3659ead317e80857b52ce537b0189",
+      "implementation-summary.md": "89c3f363b668566ea07411b4dd6d31f1b54b8304a3226419d49a822a5bf3b8e3"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

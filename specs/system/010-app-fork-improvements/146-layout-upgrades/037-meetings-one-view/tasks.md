@@ -1,0 +1,105 @@
+---
+title: "Tasks: Meetings has one view"
+description: "The inventory, the new parts, the one page, the removal and the pictures."
+trigger_phrases:
+  - "meetings one view tasks"
+importance_tier: "normal"
+contextType: "implementation"
+_memory:
+  continuity:
+    packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades/037-meetings-one-view"
+    last_updated_at: "2026-12-27T00:00:00Z"
+    last_updated_by: "mtg-builder"
+    recent_action: "Built round 2 on the shared line part"
+    next_safe_action: "Joined test run, drawing review, operator tries in the running app"
+    blockers: []
+    key_files: []
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "layout-mtg"
+      parent_session_id: null
+    completion_pct: 90
+    open_questions: []
+    answered_questions: []
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
+# Tasks: Meetings has one view
+
+<!-- SPECKIT_LEVEL: 2 -->
+
+---
+
+<!-- ANCHOR:phase-1 -->
+## Phase 1: Inventory and shared parts
+
+- [x] T001 Write the function inventory (`live/mtg/functions.md`). Verify: the file stands before any deletion.
+- [x] T002 Move the preview width metrics to a neutral file (`meetings-pane-metrics.swift`).
+- [x] T003 Add the shared transparent close button with its design system entry (`design-system/molecules/close-button.swift`).
+<!-- /ANCHOR:phase-1 -->
+
+---
+
+<!-- ANCHOR:phase-2 -->
+## Phase 2: The one page
+
+- [x] T004 Add the week rules and the week timeline with join, live, capture mode, models and fold (`meetings-week.swift`).
+- [x] T005 Add first use, scope and the panel state to the tree (`folders-tree.swift`).
+- [x] T006 Rebuild the page with tools row, panel and folder facts (`folders-page.swift`, `folders-panel.swift`).
+- [x] T007 Route every way in to the one page (`controller.swift`).
+<!-- /ANCHOR:phase-2 -->
+
+---
+
+<!-- ANCHOR:phase-3 -->
+## Phase 3: Removal and pictures
+
+- [x] T008 Remove Desk, Cards, Timeline and the by-date list with switch, shortcuts, tests and design entries.
+- [x] T009 Draw the five states at 100 percent, states 1 and 3 at 150 percent, the smallest window and 1920 points. Repair what differs.
+- [x] T010 Update the catalog and the playbook. Run `bash check.sh . 6`.
+<!-- /ANCHOR:phase-3 -->
+
+---
+
+<!-- ANCHOR:phase-4 -->
+## Phase 4: Second round, the shared line
+
+- [x] T011 Merge `join-1225` and take its shared meeting line, close button and pane head forms. Remove the own week block and its styles.
+- [x] T012 Stand the panel under the week timeline and remove the standing next line. Keep the live line only while a recording runs. Stand join, capture mode and models in the coming panel and the line menu.
+- [x] T013 Raise the month picker over the page, neutral ring, boxed search, columns apart, Unfiled open first use, scoped back form in the bar, bordered panel actions.
+- [x] T014 Remove the old day band pictures and the unread today rows setting. Remove the Cards fit helpers with no reader.
+- [x] T015 Draw the eleven meetings states with the size and panel variants. Repair what differs.
+<!-- /ANCHOR:phase-4 -->
+
+---
+
+<!-- ANCHOR:phase-5 -->
+## Phase 5: Third round, the review repairs
+
+- [x] T016 Merge `join-1225` first.
+- [x] T017 Cover the search and list area with the panel on a narrow page, the week in sight over it.
+- [x] T018 Cut the row title at the last letter that fits and give it the room before Join. Read past from the end time. Run every day divider to the foot of the strip.
+- [x] T019 Align the search row, remove its second hairline, stand the folder title large with close groups, widen the People and Date columns, read Open folder in the bar while the folder panel stands open and strengthen the picker week band.
+- [x] T020 Stand people, folder, last time and open tasks in the coming panel from the Calendar panel parts. Draw the hovered close cross and the unfolded no access week.
+<!-- /ANCHOR:phase-5 -->
+
+---
+
+<!-- ANCHOR:phase-6 -->
+## Phase 6: Fifth round, the two returning functions
+
+- [x] T021 Merge `join-1225` first.
+- [x] T022 Stand the first use welcome under the week in place of the search row, the column heads and the tree while the library holds no meeting. Keep the empty folder and the search states.
+- [x] T023 Stand the calendar access line under the week in the words and action of the Calendar page, never while the access is unknown or given, folded away with the week.
+- [x] T024 Draw meetings-12 and meetings-13 at 1440 by 900, at 150 percent and at the smallest window. Look at each picture and repair what differs. Run the joined suites.
+<!-- /ANCHOR:phase-6 -->
+
+---
+
+<!-- ANCHOR:phase-7 -->
+## Phase 7: Sixth round, the second design review
+
+- [x] T025 Merge `join-1225` first.
+- [x] T026 Read the folder panel next meeting from the coming calendar events of the folder, by the folder of the last meeting of each event series. Stand the fixture training event in Brennix Labs by its series.
+- [x] T027 Decide the row title and Join in one rule: both at rest where they fit, the title room kept where they do not, the action over the row end where even the first letter needs the whole room.
+- [x] T028 Keep Move in the bar for a chosen folder that can move. Draw the week bars as the shared chart bar. Give both panel heads one spacing. Draw the named states again, look at each beside its drawing and run the joined suites.
+<!-- /ANCHOR:phase-7 -->

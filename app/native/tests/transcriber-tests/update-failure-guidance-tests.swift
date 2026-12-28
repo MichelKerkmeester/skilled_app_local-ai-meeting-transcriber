@@ -5,6 +5,7 @@
 import Foundation
 import AppKit
 import Sparkle
+import SwiftUI
 import Testing
 @testable import TranscriberApp
 
@@ -295,7 +296,7 @@ struct SidebarHitAreaTests {
         #expect(sidebar.contains("private func meetingFilterRow("))
         #expect(sidebar.contains("private func folderRenameField"))
         #expect(sidebar.contains("ForEach(folderTree.visibleFolders)"))
-        #expect(sidebar.contains("controller.openFoldersPage(revealing: folder.id)"))
+        #expect(sidebar.contains("controller.openFoldersPage(scopedTo: folder.id)"))
         #expect(sidebar.contains(".folderDragSource(.folder(folder.id)"))
         #expect(sidebar.contains(".folderDropPlate(session: appState.folderDrag)"))
         // The browser lists its places in the scope menu: All meetings, Unfiled and every folder.
@@ -303,6 +304,27 @@ struct SidebarHitAreaTests {
         #expect(browser.contains("func scopeSections(showsMeetings: Bool, location: MeetingsFolderLocation)"))
         #expect(browser.contains("TranscriberAction(id: \"scope-all\", title: \"All meetings\""))
         #expect(browser.contains("TranscriberAction(id: \"scope-unfiled\", title: \"Unfiled\""))
+    }
+
+    // Fails when the badge rests on the accent fill, because the sidebar then keeps a
+    // filled white control beside Settings on every page while an update waits.
+    @Test("the update badge rests as a bordered word, not a filled one, and still names the update")
+    @MainActor
+    func updateBadgeRestsBordered() throws {
+        func fillRed(_ badge: TranscriberUpdateBadge) throws -> CGFloat {
+            let renderer = ImageRenderer(content: badge)
+            renderer.scale = 2
+            let image = try #require(renderer.cgImage)
+            let bitmap = try #require(NSBitmapImageRep(cgImage: image))
+            let x = max(2, Int(CGFloat(image.width) * 0.06))
+            let y = image.height / 2
+            return try #require(bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB)).redComponent
+        }
+        #expect(try fillRed(TranscriberUpdateBadge(state: .available, action: {})) < 0.4)
+        #expect(try fillRed(TranscriberUpdateBadge(state: .available)) < 0.4)
+        #expect(TranscriberUpdateBadge(state: .available).label == "Update")
+        #expect(TranscriberUpdateBadge(state: .ready).label == "Ready")
+        #expect(TranscriberUpdateBadge(state: .available).accessibleName == "View available update")
     }
 
     private func sourceSection(in source: String, from start: String, to end: String) throws -> String {

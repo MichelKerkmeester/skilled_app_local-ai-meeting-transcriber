@@ -29,6 +29,7 @@ The pane at the trailing side of a page for the chosen item and its actions.
 |---|---|---|
 | Leading | A face or glyph before the title | Yes |
 | Title | The pane title with its line of facts | No |
+| Title field | A field in the title place while the pane edits | Yes |
 | Badge | A short word beside the title naming the item kind | Yes |
 | Head accessory | A control at the trailing end of the title line | Yes |
 | Close | A close button after the head accessory | Yes |
@@ -41,8 +42,8 @@ The pane at the trailing side of a page for the chosen item and its actions.
 - One form at full height.
 - Trailing controls stand on the title line, so the facts under them take the full width of the head.
 - The top row stands 4 points under the head. No top row leaves no gap.
-- A section holds a `calloutMedium` title, an optional count and an optional fact at its end.
-- The pane stands on `backgroundRaised` with a `surfaceBorder` hairline along its leading edge.
+- A section holds a `calloutMedium` title, an optional count and an optional fact at its end. A section of plain rows may pass `quietHeading` for the quiet header step.
+- The pane stands on the page background `backgroundBase` with a `surfaceBorder` hairline along its leading edge, also while it covers the page.
 - A host whose item name is drawn a step larger passes `titleFont` and `titleSize` for its own pane only. The Dictionary word pane uses 20 point semibold, and every other pane keeps the shared title.
 
 ## Sizes
@@ -77,7 +78,7 @@ The pane at the trailing side of a page for the chosen item and its actions.
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 15 properties</b></summary>
+<summary><b>All 16 properties</b></summary>
 
 | Property | Type | Default | Meaning | Set by |
 |---|---|---|---|---|
@@ -91,6 +92,7 @@ The pane at the trailing side of a page for the chosen item and its actions.
 | `headAccessory` | `AnyView?` | `nil` | A control at the trailing end of the title line, such as the Play button of a proof pane. It stands before the close button. | extension init |
 | `titleFont` | `Font?` | `nil` | The title's type and size when this pane needs a step above the shared pane title. Nil and 15 keep the shared title every other pane reads. | extension init |
 | `titleSize` | `CGFloat` | `TranscriberStep.text15` | The title size in points, when the caller names one. | extension init |
+| `titleField` | `AnyView?` | `nil` | A field in the title place while the pane edits, in place of the title words. | extension init |
 | `content` | `() -> Content` | - | A row that stays under the title, such as the tabs of the pane. | extension init |
 | `empty` | `() -> Empty` | - | A row that stays under the title, such as the tabs of the pane. | extension init |
 | `ownFoot` | `AnyView?` | `nil` | A foot of the host's own in place of the actions, for a tab that sets a line of words beside its button. | stored property |
@@ -103,20 +105,27 @@ The pane at the trailing side of a page for the chosen item and its actions.
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 14 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `sidePanel` | `.fluid(TranscriberFluidLength.sidePanel)` | A preview, rail or inspector beside the page. |
 | `spacing20` | `20 px` | A gap or inset of 20 points on the shared spacing scale. |
-| `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
+| `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `TranscriberDetailPaneMetrics.topHeightTolerance` | `0.5` | A height change under half a point redraws the head for no visible gain. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
+| `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 | `calloutMedium` | `fontSize 13 px, fontWeight 500` | The calloutMedium type role at 13 points with medium weight. |
+| `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+
+</details>
 <!-- component-pages:tokens:end -->
 
 ## Where it is used
@@ -127,7 +136,6 @@ The pane at the trailing side of a page for the chosen item and its actions.
 - Components screen: `design-system/components-screen.swift`
 - Dictionary word detail screen: `dictionary-word-detail-view.swift`
 - Meeting detail screen: `meeting-detail-view.swift`
-- Meetings timeline screen: `meetings-timeline-view.swift`
 - Person card screen: `person-card-view.swift`
 
 ### Other files

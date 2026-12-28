@@ -129,11 +129,19 @@ enum InsightsPageMetrics {
     static var saveButtonGap: CGFloat { TranscriberTheme.spacing6 }
     /// The Cards panel at the trailing edge of the page and the rows and pictures inside it.
     static var panelWidth: CGFloat { rem(440) }
+    static var panelSideMinimum: CGFloat { rem(120) }
     static var panelHeaderHeight: CGFloat { rem(52) }
     static var panelRowHeight: CGFloat { rem(48) }
     static var thumbnailWidth: CGFloat { rem(52) }
     static var thumbnailHeight: CGFloat { rem(34) }
     static var thumbnailInnerWidth: CGFloat { rem(42) }
+    static var thumbnailPlotHeight: CGFloat { rem(22) }
+    static var thumbnailBarWidth: CGFloat { rem(4) }
+    static var thumbnailListBarHeight: CGFloat { rem(4) }
+    static var thumbnailDonutSide: CGFloat { rem(24) }
+    static var thumbnailDonutStroke: CGFloat { rem(4) }
+    static var thumbnailCellSide: CGFloat { rem(4) }
+    static var thumbnailBadgeSide: CGFloat { rem(11) }
 }
 
 // MARK: - 4. Insights BREAKDOWN ROW
@@ -3040,28 +3048,28 @@ struct InsightsCardThumbnail: View {
         TranscriberSparkline(points: [2, 9, 6, 12, 10, 15].map {
             TranscriberSparklinePoint(value: Double($0), label: "")
         }, color: color, accessibilityLabel: "", width: InsightsPageMetrics.thumbnailInnerWidth,
-            height: InsightsPageMetrics.thumbnailHeight - rem(12),
+            height: InsightsPageMetrics.thumbnailPlotHeight,
             straight: true, showsArea: false)
     }
 
     private var bars: some View {
-        HStack(alignment: .bottom, spacing: rem(3)) {
+        HStack(alignment: .bottom, spacing: TranscriberTheme.spacing3) {
             ForEach([0.45, 0.8, 0.6, 1.0, 0.75, 0.55, 0.7], id: \.self) { fraction in
                 RoundedRectangle(cornerRadius: TranscriberChartMetrics.barCornerRadius)
                     .fill(color)
-                    .frame(width: rem(4),
+                    .frame(width: InsightsPageMetrics.thumbnailBarWidth,
                            height: InsightsPageMetrics.thumbnailHeight * 0.62 * CGFloat(fraction))
             }
         }
     }
 
     private var list: some View {
-        VStack(alignment: .leading, spacing: rem(4)) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
             ForEach([0.95, 0.65, 0.4].indices, id: \.self) { index in
                 Capsule()
                     .fill(index == 0 ? color : TranscriberTheme.chartCategory(index + 2))
                     .frame(width: InsightsPageMetrics.thumbnailInnerWidth * [0.95, 0.65, 0.4][index],
-                           height: rem(4))
+                           height: InsightsPageMetrics.thumbnailListBarHeight)
             }
         }
     }
@@ -3072,31 +3080,33 @@ struct InsightsCardThumbnail: View {
                      (0.74, 1.0, TranscriberTheme.chartCategory4)], id: \.0) { start, end, fill in
                 Circle()
                     .trim(from: start, to: end)
-                    .stroke(fill, lineWidth: rem(4))
+                    .stroke(fill, lineWidth: InsightsPageMetrics.thumbnailDonutStroke)
             }
         }
-        .frame(width: rem(24), height: rem(24))
+        .frame(width: InsightsPageMetrics.thumbnailDonutSide, height: InsightsPageMetrics.thumbnailDonutSide)
         .rotationEffect(.degrees(-90))
     }
 
     private var calendar: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.fixed(rem(4)), spacing: rem(2)), count: 7),
-                  spacing: rem(2)) {
+        LazyVGrid(columns: Array(repeating: GridItem(.fixed(InsightsPageMetrics.thumbnailCellSide),
+                                                     spacing: TranscriberTheme.spacing2), count: 7),
+                  spacing: TranscriberTheme.spacing2) {
             ForEach(0..<28, id: \.self) { index in
-                RoundedRectangle(cornerRadius: rem(1))
-                    .fill(color.opacity([0.3, 0.6, 1.0, 0.6, 0.3][index % 5]))
-                    .frame(width: rem(4), height: rem(4))
+                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMicro)
+                    .fill(color.opacity([TranscriberChartMetrics.dimmedOpacity, TranscriberChartMetrics.peakWash, 1,
+                                         TranscriberChartMetrics.peakWash, TranscriberChartMetrics.dimmedOpacity][index % 5]))
+                    .frame(width: InsightsPageMetrics.thumbnailCellSide, height: InsightsPageMetrics.thumbnailCellSide)
             }
         }
         .frame(width: InsightsPageMetrics.thumbnailInnerWidth)
     }
 
     private var badges: some View {
-        HStack(spacing: rem(5)) {
+        HStack(spacing: TranscriberTheme.spacing5) {
             ForEach(0..<3, id: \.self) { _ in
                 Circle()
-                    .strokeBorder(color, lineWidth: rem(1.5))
-                    .frame(width: rem(11), height: rem(11))
+                    .strokeBorder(color, lineWidth: TranscriberTheme.strokeMedium)
+                    .frame(width: InsightsPageMetrics.thumbnailBadgeSide, height: InsightsPageMetrics.thumbnailBadgeSide)
             }
         }
     }

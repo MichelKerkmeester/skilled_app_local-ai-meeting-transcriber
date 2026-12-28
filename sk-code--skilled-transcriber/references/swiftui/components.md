@@ -67,7 +67,11 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 - A finished meeting places its title row and its tabs with `TranscriberPageBar`. `MeetingNotesOutlinePane` stands before the editor. `MeetingNotesProofPane` takes the place of the details pane while a time is open.
 - A pressed time in the editor reaches the page through the editor delegate as seconds, never through a stored link table.
 - `MeetingSummaryClient.keepingValidSourceTimes` keeps a time in a generated note only where a transcript line starts.
-- One control may stand at the trailing end of a pane title through `headAccessory`, before Close. It never stands beside the title words.
+- A side panel keeps its main action at the head through `headAccessory`, before Close: Edit at rest, Cancel and Save while its form is open. Nothing stands pinned at the foot. The page that holds the panel answers Escape for the panel and for its form.
+- A panel that edits one field in place puts Cancel and Save under that field. The page bar shows no second pair while a panel edits.
+- Trailing controls of a pane head take their own line under a title that does not fit beside them, so a field in the title place never shows a cut word. A title on the larger step takes as many lines as it needs.
+- The badge and the trailing controls of `TranscriberPaneHeader` each stand in a container that always exists, because its title row layout expects its four places.
+- A panel that a person can resize takes an id in `TranscriberPanelWidthID` and the shared divider, which remembers the width.
 - A tab that sets a line of words beside its button passes `ownFoot` in place of the actions. The foot stays in sight under the scrolled content. A focus state for its button belongs to the host of the pane.
 - An edit session of the action bar may name its own save key through `saveShortcut` and stand Save first through `saveFirst`. The defaults are Command-S and Cancel first.
 - Words and faces in a pane stand on the line of its headings. Only the plate of a row reaches out.
@@ -94,7 +98,7 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 - A focusable part that answers arrow keys, Delete or Return uses `transcriberPersonGivenFocus`, so it takes the keyboard only by Tab, by press or by assistive focus. Code that moves the focus on purpose sets `codeGaveFocus` first.
 - Never take the height of a one-line text field from its intrinsic size. The field chrome frames it at the control height. A field without chrome takes `TranscriberFieldStyle.singleLineHeight(for:)`. SwiftUI can measure the intrinsic height at another zoom and keep it.
 - The edge of the meeting rail stands over the page and the rail does not, so menus of the note still draw over the rail. `MeetingPageLayout.railRoom` caps a pulled rail, so the note keeps its least width beside it and beside an open chat.
-- `TimelineStripLogic` holds the pure hour axis, lanes, bars and overflow and knows nothing of the Today band. `TodayTimelineLayout` adapts the day to it.
+- `MeetingsWeekLogic` holds the Monday week, the opening week, the day blocks and the month grid with no view. `MeetingsWeekTimeline` in `meetings-week-view.swift` draws them.
 - A hidden meeting carries no second list of actions. `TodayOverflowLogic` builds the "+N" panel from the card menus of the host.
 
 ### Calendar page
@@ -112,7 +116,8 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 - Every key of the page goes through `CalendarPageKeyLogic.action(command:segment:pickerOpen:paneOpen:)`. Add a key there and never in a view.
 - `loadRangeData` reads off the main thread and caches its answer under a key that holds the segment. A new segment needs its own key.
 - `CalendarPageLayout` holds every width and height rule of the week and the month, such as `paneCovers`, `equalWeekendColumns` and `weekBlockHeight`. `CalendarPageMetrics` holds the sizes that the day and the week share.
-- `TranscriberEventCard` is the one meeting line part of day, week and month. A host passes plain values and the width it measured in unzoomed points, and `TranscriberEventCardLineLayout` fits the time, the title between words and the people whole.
+- `TranscriberEventCard` is the one meeting line part of day, week and month. A host passes plain values and the width it measured in unzoomed points, and `TranscriberEventCardLineLayout` fits the time, the title and the people whole.
+- A row title ends at the last letter that fits in the room its time and its trailing action leave. That room is the same at rest and under the pointer, so the pointer never moves a title. A grid title breaks between whole words only.
 - A pane that covers passes `covers: true` to its host pane builder, so the pane takes the whole page width and closing it brings the same place back.
 - In the month a press on a meeting line chooses that meeting for the pane beside the grid. Only the more line, a double press on a day and Return open the day.
 - `CalendarMeetingPaneData` and `CalendarDayPaneData` hold what the pane shows. The pane decides nothing itself.
@@ -178,18 +183,20 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 - Later stands in `DictionarySuggestion.snoozedUntilDay`. The page holds the shown day and moves it at midnight, so the suggestion returns while the page stands open.
 - The review queue takes the side panel length held at `DictionaryReviewMetrics.queueLeastWidth`, on the page background with one hairline.
 
-### Meetings as Desk, Cards and Timeline
+### Meetings as one page
 
-- `FolderBrowserViewMode` holds Desk, Cards and Timeline. `FolderBrowserSettings.pickedView` is nil until a person picks a view, and such a place opens in Desk.
+- `FoldersPageState` in `folders-tree.swift` holds the open folders, the scope and the panel state. `FolderBrowserSettings` holds only the sort per place. A stored view name of a removed view reads as nothing and keeps the sort.
+- `MeetingsPaneMetrics` in `meetings-pane-metrics.swift` holds the width rules of list and panel. On a narrow page `panelCovers` puts the panel over the search and the list, under the week.
+- The week stands on `TranscriberEventCard` in its row form, coloured by `CalendarFolderColour`. `MeetingsWeekLogic.isPast` reads past from the end time for every block, also an event with no recording.
+- A coming event opens its panel in `folders-page.swift` with the join action at the top. People, folder, last time and open tasks come from the parts of `CalendarPageModel`, as in Calendar.
+- `TranscriberActionBar` draws the way back of a scoped page from `backLabel` and `onBack`, before its glyph. `TranscriberFolderTreeRow` stands at the row step of the sidebar.
+- `FoldersLibraryWelcomeLogic` decides the welcome: no meeting, no folder, the whole page and no search. `MeetingsWeekLogic.showsCalendarAccessLine` puts the calendar notice under the unfolded week, with the words and the action of the Calendar page.
+- `FolderPanelLogic.stats` reads the next meeting of a folder also from the calendar, by the folder of the last meeting of each series. Its week bars are `TranscriberChartBar`, the bar of `TranscriberBarChart`.
+- `TranscriberCloseButton` is the one transparent close cross, with a quiet plate under the pointer.
 - `MeetingsReadingMemory` reads the notes of a row off the main thread in batches, with the rows ahead queued. A row draws at once and its open count lands with the batch. Its caches stay out of observation, because a refresh during a draw would redraw without end.
 - A tick in the reading area saves only while the notes are still the text that was read.
 - `TranscriberActionItemRow` has the layout `.faces` for a reading area beside a list. `TranscriberDecisionRow(showsRule: false)` is a plain bulleted list. Both stand at the callout step.
-- A card ends its summary after the last whole sentence that fits. Lengths come from `TranscriberDateFormatting.hoursMinutes`.
-- `MeetingsTimelineLayout` in `meetings-timeline-layout.swift` holds the two weeks, the shared hours, lanes, bar widths and arrow targets with no view. `meetings-timeline-view.swift` draws them.
-- The Timeline axis starts at 8, or earlier for an earlier card, and ends one hour after the last meeting. `MeetingsTimelineLayout.grid` picks the hour width at which every card stands whole. At the least hour width the grid scrolls sideways and the day column stays pinned.
 - A part that stays pinned while the grid scrolls takes the scroll as its own offset. A line drawn in the grid's coordinates must not subtract it again.
-- While the preview edge is pulled the hour grid follows the new width and the sideways scroll re-centres on the chosen card or the present time without animation, so no step of the pull jumps.
-- The Desk list edge pulls the list between 240 and 560 points at the side panel standard, and the reading area keeps 400 points. A picture holds an edge through the meetings render state and reads no stored width.
 
 ### Folders page
 

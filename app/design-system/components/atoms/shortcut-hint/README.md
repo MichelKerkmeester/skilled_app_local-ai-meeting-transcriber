@@ -127,7 +127,6 @@ A key cap naming one shortcut in tooltips, bar hints, menu rows and onboarding.
 - About acknowledgements file: `about-acknowledgements.swift`
 - Compositions file: `overlay-artwork/compositions.swift`
 - Meetings today line file: `meetings-today-line.swift`
-- Meetings today overview file: `meetings-today-overview.swift`
 <!-- component-pages:where-used:end -->
 
 ## Notes for engineers

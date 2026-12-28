@@ -342,7 +342,6 @@ The one-line keyboard list item, the taller setup row and the display-only row.
 - Activity list components file: `activity-list-components.swift`
 - Chat popover chrome file: `chat-popover-chrome.swift`
 - Global search panel file: `global-search-panel.swift`
-- Meetings today overview file: `meetings-today-overview.swift`
 <!-- component-pages:where-used:end -->
 
 ## Notes for engineers

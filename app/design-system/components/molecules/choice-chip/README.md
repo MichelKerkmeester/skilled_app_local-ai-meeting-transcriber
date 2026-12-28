@@ -28,13 +28,14 @@ One choice out of a row of filters or values, such as a dictionary word category
 
 | Slot | Holds | Optional |
 |---|---|---|
+| Leading symbol | A glyph before the title at `glyphSmall`, 14 points | Yes |
 | Title | One line of text at 12 points medium | Yes, when `symbol` is set |
 | Symbol | A glyph after the title at `glyphSmall`, 14 points | Yes |
 
 - The chip is a capsule with a `hairline` edge.
 - Padding is `spacing10`, 10 points, at the sides and the height is the compact control size, 22 points.
 - The chip is as wide as its words.
-- The symbol sits after the title and is hidden from VoiceOver.
+- The leading symbol sits before the title and the symbol after it, both hidden from VoiceOver. A month trigger takes both, as the Timeline chips row does.
 - A chip with an empty title draws its glyph alone and takes its name from `spokenTitle`.
 
 ## States
@@ -65,6 +66,7 @@ One choice out of a row of filters or values, such as a dictionary word category
 | Property | Type | Default | Meaning |
 |---|---|---|---|
 | `title` | `String` | - | The title shown. |
+| `leadingSymbol` | `TranscriberPhosphorName?` | `nil` | The glyph before the title, when the value belongs to a kind. |
 | `symbol` | `TranscriberPhosphorName?` | `nil` | The glyph the part draws. |
 | `isChosen` | `Bool` | `false` | Whether the chip stands chosen. |
 | `spokenTitle` | `String?` | `nil` | The spoken title, when it differs from the drawn label. |
@@ -98,5 +100,6 @@ One choice out of a row of filters or values, such as a dictionary word category
 - Dictionary review screen: `dictionary-review-view.swift`
 - Dictionary screen: `dictionary-view.swift`
 - Dictionary word detail screen: `dictionary-word-detail-view.swift`
+- Person card screen: `person-card-view.swift`
 - Shortcuts screen: `shortcuts-view.swift`
 <!-- component-pages:where-used:end -->

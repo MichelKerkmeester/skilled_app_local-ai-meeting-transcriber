@@ -368,4 +368,34 @@ extension EnvironmentValues {
         get { self[PeopleInitialDetailsChangedWordKey.self] }
         set { self[PeopleInitialDetailsChangedWordKey.self] = newValue }
     }
+
+    var peopleInitialTimelinePeriod: PersonTimelinePeriod? {
+        get { self[PeopleInitialTimelinePeriodKey.self] }
+        set { self[PeopleInitialTimelinePeriodKey.self] = newValue }
+    }
+
+    var peopleInitialTimelineQuery: String? {
+        get { self[PeopleInitialTimelineQueryKey.self] }
+        set { self[PeopleInitialTimelineQueryKey.self] = newValue }
+    }
+
+    var peopleInitialMonthPickerOpen: Bool {
+        get { self[PeopleInitialMonthPickerOpenKey.self] }
+        set { self[PeopleInitialMonthPickerOpenKey.self] = newValue }
+    }
+}
+
+/// The Timeline jump a reference picture opens on.
+private struct PeopleInitialTimelinePeriodKey: EnvironmentKey {
+    static let defaultValue: PersonTimelinePeriod? = nil
+}
+
+/// The Timeline search a reference picture opens with.
+private struct PeopleInitialTimelineQueryKey: EnvironmentKey {
+    static let defaultValue: String? = nil
+}
+
+/// Whether a reference picture holds the Timeline month picker open.
+private struct PeopleInitialMonthPickerOpenKey: EnvironmentKey {
+    static let defaultValue = false
 }

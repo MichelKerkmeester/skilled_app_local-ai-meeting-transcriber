@@ -194,7 +194,7 @@ final class SettingsApplyRelayServer {
             }
             if let kept = TemplatesDraftKeeper.shared.kept,
                kept.id == old.id || (kept.id == nil && sameName(kept.name, old.name)) {
-                return refuse("\(old.name) is being edited in Skilled Transcriber, so nothing changed.",
+                return refuse("\(old.name) is being edited in \(AppIdentity.displayName), so nothing changed.",
                               fix: "Save or cancel the edit in the Templates page, then run the command again.")
             }
             if !sameName(template.name, old.name),

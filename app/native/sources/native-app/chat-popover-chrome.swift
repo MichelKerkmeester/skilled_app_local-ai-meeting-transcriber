@@ -230,11 +230,9 @@ struct ChatMessageView<Content: View>: View {
                                    alignment: .trailing)
                     }
                 }
-                .background(GeometryReader { proxy in
-                    Color.clear
-                        .onAppear { containerWidth = proxy.size.width }
-                        .onChange(of: proxy.size.width) { _, width in containerWidth = width }
-                })
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+                    if containerWidth != width { containerWidth = width }
+                }
                 .accessibilityElement(children: .contain)
             } else if showsAssistantMark {
                 HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
@@ -601,6 +599,9 @@ struct ChatHistorySidebar: View {
         let selection: String?
         let chat: MeetingChatSession?
         let root: [TranscriberActionSection]
+        /// The search words the rows highlight, worked out once for the pass instead of
+        /// once per row.
+        let terms: [String]
     }
 
     private var state: SidebarState {
@@ -610,7 +611,9 @@ struct ChatHistorySidebar: View {
         let selection = ChatIndexLogic.effectiveSelection(index.selection ?? activeID, order: order)
         let id = ChatIndexLogic.chatID(selection)
         let chat = coordinator.sessions.first { $0.id == id }
-        return SidebarState(sections: sections, order: order, selection: selection, chat: chat, root: indexActions(chat))
+        return SidebarState(sections: sections, order: order, selection: selection, chat: chat,
+                            root: indexActions(chat),
+                            terms: TranscriberSearchHighlightLogic.terms(in: indexSearch))
     }
 
     var body: some View {
@@ -731,7 +734,7 @@ struct ChatHistorySidebar: View {
                     ForEach(state.sections) { section in
                         TranscriberListSectionHeader(title: section.title)
                         ForEach(section.chats) { chat in
-                            indexRow(chat, selected: state.selection == ChatIndexLogic.itemID(chat.id))
+                            indexRow(chat, selected: state.selection == ChatIndexLogic.itemID(chat.id), terms: state.terms)
                                 .id(ChatIndexLogic.itemID(chat.id))
                         }
                     }
@@ -748,9 +751,8 @@ struct ChatHistorySidebar: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func indexRow(_ chat: MeetingChatSession, selected: Bool) -> some View {
+    private func indexRow(_ chat: MeetingChatSession, selected: Bool, terms: [String]) -> some View {
         let pending = coordinator.pendingChatMutations[chat.id]
-        let terms = TranscriberSearchHighlightLogic.terms(in: indexSearch)
         // On the page the row shows title and time on one line. The message count stands in
         // its tooltip and in what VoiceOver reads. Page titles take the medium weight in the
         // quieter ink, and only the open chat stands white.
@@ -779,7 +781,7 @@ struct ChatHistorySidebar: View {
         .transcriberItemContextMenu(
             itemID: ChatIndexLogic.itemID(chat.id),
             title: chat.title,
-            sections: chatActionSections(chat),
+            lazySections: { chatActionSections(chat) },
             isEnabled: pending == nil,
             onSelect: { index.selection = ChatIndexLogic.itemID(chat.id) },
             onClose: { indexSearchFocused = true }

@@ -351,7 +351,7 @@ struct CalendarPageModelTests {
         #expect(CalendarPageLayout.hourHeight(availableHeight: 0, spanHours: 9, factor: 1) == 56)
         // The same unzoomed room drawn at 150 and 200 percent gives the same hour height.
         for factor in [CGFloat(1.5), CGFloat(2)] {
-            let drawn = (950 - 52) / 9 * factor
+            let drawn = 950 * factor
             #expect(abs(CalendarPageLayout.hourHeight(availableHeight: drawn, spanHours: 9, factor: factor) - (950 - 52) / 9) <= 0.01)
         }
         #expect(CalendarPageLayout.weekColumnWidth(availableWidth: 764, gutterWidth: 64) == 100)
@@ -1385,6 +1385,84 @@ struct CalendarPageModelTests {
         let narrowWidth = Layout.textWidth("Alpha", size: TranscriberStep.text12, weight: .semibold)
         #expect(Layout.fittedLines("Alpha beta", availableWidth: narrowWidth, maxLines: 2,
                                    size: TranscriberStep.text12, weight: .semibold) == ["Alpha", "beta"])
+    }
+
+    @Test("A row title ends at the last letter that fits and stands alone when none fits")
+    func rowTitleEndsAtLastLetter() {
+        typealias Layout = TranscriberEventCardLineLayout
+        let whole = "Alpha beta gamma"
+        let wholeWidth = Layout.textWidth(whole, size: TranscriberStep.text12, weight: .semibold)
+        #expect(Layout.rowTitle(whole, availableWidth: wholeWidth,
+                                size: TranscriberStep.text12, weight: .semibold) == whole)
+        #expect(Layout.rowTitle(whole, availableWidth: 0,
+                                size: TranscriberStep.text12, weight: .semibold) == whole)
+        let partlyWidth = Layout.textWidth("Alpha be…", size: TranscriberStep.text12, weight: .semibold)
+        #expect(Layout.rowTitle(whole, availableWidth: partlyWidth,
+                                size: TranscriberStep.text12, weight: .semibold) == "Alpha be…")
+        let firstWidth = Layout.textWidth("A…", size: TranscriberStep.text12, weight: .semibold)
+        #expect(Layout.rowTitle(whole, availableWidth: firstWidth,
+                                size: TranscriberStep.text12, weight: .semibold) == "A…")
+        #expect(Layout.rowTitle(whole, availableWidth: firstWidth - 2,
+                                size: TranscriberStep.text12, weight: .semibold) == nil)
+    }
+
+    @Test("A row shows its action beside the whole title where both fit, and keeps the title room where they do not")
+    func rowLayoutKeepsTheTitleRoom() {
+        typealias Layout = TranscriberEventCardLineLayout
+        let title = "Alpha beta gamma"
+        let whole = Layout.textWidth(title, size: TranscriberStep.text12, weight: .semibold)
+        let timeWidth = Layout.textWidth("14:00", size: TranscriberStep.text11, weight: .medium)
+        let shownTime = max(timeWidth, TranscriberStep.space32)
+        let action = Layout.actionWidth(label: "Join", showsGlyph: false)
+        let edges = Layout.lineTextGap + Layout.rowTrailingInset
+        func layout(_ width: CGFloat) -> Layout.RowLayout {
+            Layout.rowLayout(title: title, startText: "14:00", actionLabel: "Join",
+                             showsGlyph: false, availableWidth: width,
+                             titleSize: TranscriberStep.text12, titleWeight: .semibold)
+        }
+        let fittedWidth = edges + shownTime + TranscriberStep.space6 + whole
+            + Layout.rowActionGap + action
+        let fitted = layout(fittedWidth)
+        #expect(fitted.showsTime)
+        #expect(fitted.showsActionAtRest)
+        #expect(fitted.shownTitle == title)
+        let narrowWidth = fittedWidth - 10
+        let narrow = layout(narrowWidth)
+        #expect(narrow.showsTime)
+        #expect(!narrow.showsActionAtRest)
+        // The room already keeps the action's place, so the title cut to it stands the same
+        // with no pointer and under the pointer.
+        #expect(narrow.titleRoom == whole - 10)
+        #expect(narrow.shownTitle != title)
+        #expect(narrow.shownTitle?.hasSuffix("…") == true)
+        #expect(Layout.rowTitle(title, availableWidth: narrow.titleRoom,
+                                size: TranscriberStep.text12, weight: .semibold) == narrow.shownTitle)
+        #expect(!narrow.actionOverlays)
+        // Where the kept room would take even the first letter, the title takes the whole
+        // room and the action lies over the row end instead.
+        let fragment = Layout.textWidth("A…", size: TranscriberStep.text12, weight: .semibold)
+        let starvedWidth = edges + shownTime + TranscriberStep.space6 + fragment - 4
+            + Layout.rowActionGap + action
+        let starved = layout(starvedWidth)
+        #expect(!starved.showsActionAtRest)
+        #expect(starved.actionOverlays)
+        #expect(starved.titleRoom == fragment - 4 + Layout.rowActionGap + action)
+        #expect(starved.shownTitle != nil)
+        #expect(starved.shownTitle?.hasPrefix("A") == true)
+    }
+
+    @Test("At the page width of a 1440 point window the whole title and Join stand together")
+    func rowLayoutAtTheDrawnPageWidth() {
+        typealias Layout = TranscriberEventCardLineLayout
+        let column = MeetingsWeekLogic.columnWidth(pageWidth: 1243)
+        for (title, start) in [("Quillet sync", "14:00"), ("Team sync", "9:30")] {
+            let layout = Layout.rowLayout(
+                title: title, startText: start, actionLabel: "Join", showsGlyph: false,
+                availableWidth: column, titleSize: TranscriberStep.text12, titleWeight: .semibold)
+            #expect(layout.showsTime)
+            #expect(layout.showsActionAtRest)
+            #expect(layout.shownTitle == title)
+        }
     }
 
     @Test("People stand whole or not at all in a narrow line")

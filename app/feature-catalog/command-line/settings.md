@@ -58,8 +58,8 @@ To undo a closed-app write, close Skilled Transcriber, copy the backup over `con
 
 | File | Type | Role |
 |---|---|---|
-| `native/tests/transcriber-tests/settings-catalog-tests.swift` | Automated test | line 1: SettingsCatalogTests covers table parity, defaults and the relay rules on synthetic controllers, registered in the gate and the CLI shard |
-| `native/tests/transcriber-tests/settings-command-tests.swift` | Automated test | line 1: SettingsCommandTests covers list, get, set and reset, refusals, secrets, backups, mode and a fake relay on invented folders, registered in the gate and the CLI shard |
+| `native/tests/transcriber-tests/settings-catalog-tests.swift` | Automated test | line 12: SettingsCatalogTests covers table parity, defaults and the relay rules on synthetic controllers, registered in the gate and the CLI shard |
+| `native/tests/transcriber-tests/settings-command-tests.swift` | Automated test | line 11: SettingsCommandTests covers list, get, set and reset, refusals, secrets, backups, mode and a fake relay on invented folders, registered in the gate and the CLI shard |
 
 ---
 

@@ -157,11 +157,6 @@ enum TemplatesStateShots {
                 fixture.templatesRenderState = TemplatesPageRenderState(selection: SampleLibrary.structuredTemplateID,
                                                                         opensActions: true)
             },
-            page("57zg-templates-icon-picker", "The icon grid open under the icon button with the present icon marked",
-                 size: board) { fixture in
-                fixture.templatesRenderState = TemplatesPageRenderState(selection: SampleLibrary.structuredTemplateID,
-                                                                        opensIconPicker: true)
-            },
             page("57zh-templates-list-one-column",
                  "No template open at 150 percent zoom: the caret beside where a name will stand, New template at the right of the bar and the first template invitation on its board",
                  size: NSSize(width: 1225, height: 800), zoom: .percent150) { fixture in

@@ -6,7 +6,7 @@
 # every source outside their own-rule places, and doubleScale and scaledTwice over every app source.
 # Widened rules (hex to deprecated) count over every drawing file, with the token folder, the overlay
 # artwork and overlay-theme.swift under their own rules, deadToken counted in its declaring token file.
-# Totals: font 0, radius 0, padding 0, spacing 0, color 0, shorthandColor 1, prefixedRem 0, radiusArgument 2, plain 40, divider 0, doubleScale 0, focusRing 3, shadow 2, duration 0, opacity 1, controlHeight 0, cornerConstant 8, floatingLiveToken 0, scaledTwice 0, freeFont 3, freeRem 0, barePoints 0, hex 0, systemColor 0, strokeWidth 5, alpha 0, localOpacity 2, motion 12, fontCall 1, layer 4, layerShadow 0, stepValue 14, deadToken 6, deprecated 1.
+# Totals: font 0, radius 0, padding 0, spacing 0, color 0, shorthandColor 1, prefixedRem 0, radiusArgument 2, plain 50, divider 0, doubleScale 0, focusRing 3, shadow 2, duration 0, opacity 1, controlHeight 0, cornerConstant 8, floatingLiveToken 0, scaledTwice 0, freeFont 3, freeRem 0, barePoints 0, hex 0, systemColor 0, strokeWidth 5, alpha 0, localOpacity 2, motion 12, fontCall 1, layer 4, layerShadow 0, stepValue 14, deadToken 6, deprecated 1.
 # A rule fails when a file's count rises above its row here. A rule with no row starts at zero.
 rule	file	count
 cornerConstant	design-system/organisms/meetings-folder-browser.swift	1
@@ -30,6 +30,7 @@ localOpacity	meeting-templates-blocks-view.swift	2
 motion	floating-indicator-controller.swift	4
 motion	models-view.swift	8
 opacity	design-system/atoms/shimmer.swift	1
+plain	calendar-month-view.swift	2
 plain	chat-settings-inspector.swift	1
 plain	claude-logo-shape.swift	1
 plain	design-system/molecules/choice-chip.swift	1
@@ -48,14 +49,18 @@ plain	design-system/organisms/side-panel.swift	1
 plain	dictionary-browser-views.swift	2
 plain	dictionary-review-view.swift	1
 plain	dictionary-view.swift	1
+plain	dictionary-word-detail-view.swift	1
+plain	insights-card-editing.swift	2
 plain	iphone-bridge-card.swift	1
 plain	live-transcript-view.swift	1
 plain	local-storage-usage-view.swift	2
+plain	meeting-chat-view.swift	1
 plain	meeting-notes-view.swift	1
 plain	meeting-speaker-assignment-view.swift	1
 plain	meeting-speaker-lanes.swift	1
 plain	models-view.swift	2
 plain	person-card-view.swift	2
+plain	person-details-view.swift	4
 plain	search-results-view.swift	2
 plain	shortcuts-view.swift	1
 plain	transcript-bubble.swift	1

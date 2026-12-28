@@ -24,9 +24,6 @@ enum FoldersCopy {
     }
 
     enum List {
-        static let emptyTitle = "No match"
-        static let emptyDetail = "No meeting or folder name holds these words."
-        static let clearSearch = "Clear search"
         static let unfiled = "Unfiled"
         static let previewWidth = "Preview width"
     }

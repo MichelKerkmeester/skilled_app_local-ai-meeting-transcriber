@@ -171,7 +171,6 @@ One action item in the meeting notes reading surface, with a checkbox, owner and
 
 - Meeting notes screen: `meeting-notes-view.swift`
 - Meetings reading screen: `meetings-reading-view.swift`
-- Meetings timeline screen: `meetings-timeline-view.swift`
 <!-- component-pages:where-used:end -->
 
 ## Notes for engineers

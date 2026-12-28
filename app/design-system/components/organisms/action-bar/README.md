@@ -32,6 +32,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 
 | Slot | Holds | Optional |
 |---|---|---|
+| Back | `backLabel` with `onBack`, a quiet button before the glyph and the title | Yes |
 | Title glyph | `titleSymbol`, or `detailSymbol` when no title symbol stands | Yes |
 | Title | The page name in `calloutSemibold` | Yes |
 | Context or detail | A divider and the `context` or `detail` in `textSecondary` | Yes |
@@ -54,7 +55,8 @@ The header row of a page, the foot of a panel or the onboarding footer.
 | Setup primary | A button of `setupPrimaryKind` with an optional forward arrow | Yes |
 
 - The label uses `calloutSemibold` and scales once with window zoom.
-- The left slot reads in one order. It holds the title glyph, title, context or detail, saved status, Undo and Redo, then a standing notice.
+- The left slot reads in one order. It holds the back button where one stands, then the title glyph and title.
+- Context or detail, the saved status, Undo and Redo, and a standing notice follow in that order.
 - The glyph uses `glyphMedium` in `textSecondary`. The title follows it.
 - The saved status takes a check glyph and a status word in `textTertiary`.
 - Undo and Redo draw as two bare compact icon buttons with arrow glyphs.
@@ -196,7 +198,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 67 properties</b></summary>
+<summary><b>All 69 properties</b></summary>
 
 | Property | Type | Default | Meaning |
 |---|---|---|---|
@@ -205,6 +207,8 @@ The header row of a page, the foot of a panel or the onboarding footer.
 | `context` | `String?` | `nil` | The selected item after the title and a divider, such as the starter a page shows. The title stays visible, so the page keeps its name while an item is open. |
 | `detailSymbol` | `TranscriberPhosphorName?` | `nil` | The leading glyph of a bar without a `titleSymbol`. |
 | `titleSymbol` | `TranscriberPhosphorName?` | `nil` | The page's own glyph before the title. It stays in every form of the bar, also while a count, a context or an open draft stands beside the title. |
+| `backLabel` | `String?` | `nil` | The place this page was opened from, drawn as a quiet back button before the glyph and the title, such as Meetings before a folder name. Nil draws no back button. |
+| `onBack` | `() -> Void` | `{}` | Called when the reader goes back. |
 | `shimmersTitle` | `Bool` | `false` | True while the name says that something is still running. It shimmers where the name always stands, so the glyph and the first letter do not move when the work starts or ends. |
 | `toast` | `String?` | `nil` | The toast words shown in the bar, when one stands. |
 | `toastActionLabel` | `String?` | `nil` | The label of the toast action, when one stands. |

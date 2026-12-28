@@ -293,7 +293,7 @@ enum SettingsSearchIndex {
             .init("Muted apps", terms: "Muted apps list"),
         ]),
         .init(heading: "Upcoming meetings", destination: .pane(.calendar), rows: [
-            .init("Calendar reminder on Meetings", detail: "Says under Today when no calendar can be read.", setting: "calendar_access_row"),
+            .init("Calendar reminder on Meetings", detail: "Shows a line under the week when no calendar can be read.", setting: "calendar_access_row"),
             .init("Upcoming meetings", detail: "How far ahead to show meetings and check reminders.", setting: "upcoming_meetings"),
             .init("Only show events with a meeting link", setting: "calendar_meeting_links_only"),
             .init("New event", terms: "Calendar note New event button"),

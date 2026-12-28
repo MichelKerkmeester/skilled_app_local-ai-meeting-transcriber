@@ -292,6 +292,8 @@ struct TranscriberSecondaryClickRegion: NSViewRepresentable {
         var onPress: ((CGRect, CGPoint, NSWindow?) -> Void)?
         private var registrationID: UUID?
         private weak var registeredWindow: NSWindow?
+        private var registeredItemID = ""
+        private var registeredFrame: CGRect?
 
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
@@ -313,9 +315,18 @@ struct TranscriberSecondaryClickRegion: NSViewRepresentable {
             let rect = convert(bounds, to: nil)
             let height = TranscriberSecondaryClickRegistry.contentHeight(of: window)
             let frame = CGRect(x: rect.minX, y: height - rect.maxY, width: rect.width, height: rect.height)
+            // Layout asks again on every pass, and the registered press and frame provider
+            // read this view live, so a standing registration in the same window at the same
+            // frame under the same name has nothing new to tell the registry.
+            if registrationID != nil, registeredWindow === window,
+               registeredItemID == itemID, registeredFrame == frame {
+                return
+            }
             let id = registrationID ?? UUID()
             registrationID = id
             registeredWindow = window
+            registeredItemID = itemID
+            registeredFrame = frame
             let provider: @MainActor () -> CGRect? = { [weak self] in
                 guard let self, let window = self.window else { return nil }
                 let live = self.convert(self.bounds, to: nil)
@@ -336,6 +347,8 @@ struct TranscriberSecondaryClickRegion: NSViewRepresentable {
             }
             registrationID = nil
             registeredWindow = nil
+            registeredItemID = ""
+            registeredFrame = nil
         }
     }
 }

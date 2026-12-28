@@ -14,7 +14,7 @@ enum SidebarStateShots {
 
     static func screens() -> [Shot] {
         picture("23v-sidebar-deep-tree", "Three folder levels: Design reviews with 14 meetings one level deep and with 10 as a folded parent, a very long name, 128 meetings in one folder and the selected folder") { fixture in
-            fixture.showFolderBrowser(.desk, folder: "Workshops")
+            fixture.showFolderBrowser(folder: "Workshops")
             let folded = seedDeepTree(fixture)
             fixture.sidebarRenderState = SidebarRenderState(collapsedFolderIDs: [folded])
         }
@@ -56,11 +56,11 @@ enum SidebarStateShots {
         // Tall enough that the Dictations row under the pointer is in view at 150 percent too.
         + picture("23z-sidebar-hover", "The pointer on Dictations, whose key takes the place of its count, and on a folder, which shows its grip",
                   size: NSSize(width: 1225, height: 960)) { fixture in
-            fixture.showFolderBrowser(.desk)
+            fixture.showFolderBrowser()
             fixture.sidebarRenderState = SidebarRenderState(hoveredTab: .dictations, hoveredFolderID: fixture.folderID("Hiring"))
         }
         + picture("23ae-sidebar-long-folder-name", "The pointer rests on a folder whose name is cut: the whole name and the folders above it stand beside the row, past the edge of the sidebar") { fixture in
-            fixture.showFolderBrowser(.desk, folder: "Workshops")
+            fixture.showFolderBrowser(folder: "Workshops")
             _ = seedDeepTree(fixture)
             fixture.sidebarRenderState = SidebarRenderState(hoveredFolderID: 9_003)
         }
@@ -72,7 +72,7 @@ enum SidebarStateShots {
             fixture.meetingRecordingElapsedText = "1:21:09"
         }
         + picture("23aa-sidebar-capture-first", "Capture above Library: Dictations and Insights draw first, then the Library rows, with Chat and Terminal under App and Settings at the foot") { fixture in
-            fixture.showFolderBrowser(.desk)
+            fixture.showFolderBrowser()
             fixture.sidebarRenderState = SidebarRenderState(sidebarOrder: savedOrder([.capture, .library, .app]))
         }
         + picture("23ab-sidebar-app-first", "App on top: Chat and Terminal draw before Library and Capture, with Settings remaining at the foot") { fixture in
@@ -80,7 +80,7 @@ enum SidebarStateShots {
             fixture.sidebarRenderState = SidebarRenderState(sidebarOrder: savedOrder([.app, .library, .capture]))
         }
         + picture("23ac-sidebar-section-drag", "A section mid-drag: the pointer is in the lower half of Capture and the row-style mark stands below the whole section") { fixture in
-            fixture.showFolderBrowser(.desk)
+            fixture.showFolderBrowser()
             // The folded tree keeps Capture and the mark below it in the frame at 150 percent.
             fixture.sidebarRenderState = SidebarRenderState(
                 isTreeFolded: true,

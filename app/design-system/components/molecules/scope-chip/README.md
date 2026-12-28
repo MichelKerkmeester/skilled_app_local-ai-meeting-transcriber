@@ -100,6 +100,7 @@ The label and chrome of a scope menu or pull-down trigger in a search bar.
 ### Screens
 
 - Dictations screen: `dictations-view.swift`
+- Folders screen: `folders-page.swift`
 - Meeting detail screen: `meeting-detail-view.swift`
 - Meeting recording player screen: `meeting-recording-player-view.swift`
 - Meeting transcript player screen: `meeting-transcript-player-view.swift`
@@ -111,7 +112,6 @@ The label and chrome of a scope menu or pull-down trigger in a search bar.
 ### Other files
 
 - Global search panel file: `global-search-panel.swift`
-- Meetings page controls file: `meetings-page-controls.swift`
 <!-- component-pages:where-used:end -->
 
 ## Notes for engineers

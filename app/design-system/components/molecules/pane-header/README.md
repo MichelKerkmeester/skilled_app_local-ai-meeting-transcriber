@@ -30,7 +30,8 @@ The header row of a detail pane, a main-window page, a full-width library page o
 | Slot | Holds | Optional |
 |---|---|---|
 | Leading | A leading icon or view at the pane's optical size, such as a 20 point page icon | Yes |
-| Title | One or two lines in `paneTitle` or a larger `titleFont` | No |
+| Title | Lines in `paneTitle`, up to two, or in a larger `titleFont` without a line cap | No |
+| Title field | A field in the title place while a pane edits, in place of the title words | Yes |
 | Subtitle | Up to `subtitleLines` lines under the title | Yes |
 | Accessory | A view beside the title, such as a Recommended badge | Yes |
 | Trailing | A control or chip at the far end of a full-width page header | Yes |
@@ -39,7 +40,7 @@ The header row of a detail pane, a main-window page, a full-width library page o
 ### Pane style
 
 - The title is `paneTitle`, 15 points semibold, with a 1.55 line box, up to two lines.
-- `titleFont` and `titleSize` replace the default title type and line box.
+- `titleFont` and `titleSize` replace the default title type and line box. On that larger step the title takes as many lines as it needs, so a long name stands whole.
 - The subtitle is `caption`, 12 points regular, in `subtitleInk`, one line by default. `subtitleLines` allows more.
 - The accessory sits `spacing8` after the title. `trailing` stands at the far end.
 
@@ -105,7 +106,7 @@ The header row of a detail pane, a main-window page, a full-width library page o
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 23 properties</b></summary>
+<summary><b>All 25 properties</b></summary>
 
 | Property | Type | Default | Meaning | Set by |
 |---|---|---|---|---|
@@ -122,9 +123,11 @@ The header row of a detail pane, a main-window page, a full-width library page o
 | `combinesAccessibility` | `Bool` | `true` | Whether a full-width page header reads as one element or keeps its trailing control separately focusable. | init |
 | `trailing` | `AnyView?` | `nil` | The trailing control or status chip of a full-width page header, at the far end of the row. | init |
 | `trailingOnTitleLine` | `Bool` | `false` | True stands the trailing control on the title line alone, so the subtitle under it takes the full width beside the title. | init |
+| `trailingWrapsUnderTitle` | `Bool` | `false` | True lets the trailing controls take their own line under a title that does not fit beside them, the way a pane head with actions beside its close reads at a narrow width or a large zoom step. | init |
 | `subtitleLines` | `Int` | `1` | The lines a pane's subtitle may take, more than one for facts that must stay whole. | init |
 | `titleFont` | `Font?` | `nil` | The title's type when a pane needs a step above the shared `paneTitle`, or nil for it. A host that sets this also sets `titleSize`, the line box the larger title stands in. | init |
 | `titleSize` | `CGFloat` | `15` | The title size in points, when the caller names one. | init |
+| `titleField` | `AnyView?` | `nil` | A field in the title place while a pane edits, in place of the title words. | init |
 | `leading` | `() -> Leading` | - | The leading content the caller supplies. | init |
 | `accessory` | `() -> Accessory` | - | The trailing accessory the caller supplies. | init |
 | `crumbs` | `[TranscriberPaneCrumb]` | - | When set, the header draws the shared breadcrumb form: history buttons, the crumb trail and the trailing accessory on one bar above a hairline. | extension init |
@@ -140,7 +143,7 @@ The header row of a detail pane, a main-window page, a full-width library page o
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 29 tokens</b></summary>
+<summary><b>All 30 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -150,6 +153,7 @@ The header row of a detail pane, a main-window page, a full-width library page o
 | `glyphMicro` | `10 px` | A glyph inside a chip or a metadata mark. |
 | `controlHeight` | `28 px` | The height of a regular control. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
+| `TranscriberPageBarMetrics.titleMinimum` | `240` | A long title gives up its end down to this width before the controls leave the line. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `TranscriberPaneHeaderMetrics.gap` | `TranscriberTheme.spacing12` | The gap between pane header parts. |

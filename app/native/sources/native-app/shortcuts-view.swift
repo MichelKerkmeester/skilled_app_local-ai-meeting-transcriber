@@ -275,6 +275,9 @@ struct ShortcutsView: View {
         })
         .frame(maxWidth: SettingsPageMetrics.formWidth)
         .frame(maxWidth: .infinity)
+        // An always-visible scroll bar narrows the table under the head. The head takes its
+        // room, so the title and the rows keep one centred column.
+        .padding(.trailing, SettingsWindowResults.scrollerRoom())
     }
 
     /// The filters beside the conflict count. A recording takes every key, so the filters rest

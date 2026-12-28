@@ -39,12 +39,6 @@ Every picture of the [Meetings](../README.md) page, drawn from invented data.
 
 `01c-meetings-chat-panel.png`
 
-## Meetings narrow
-
-![meetings narrow](01d-meetings-narrow.png)
-
-`01d-meetings-narrow.png`
-
 ## Meetings pane long notes
 
 ![meetings pane long notes](01e-meetings-pane-long-notes.png)
@@ -62,12 +56,6 @@ Every picture of the [Meetings](../README.md) page, drawn from invented data.
 ![meetings pane markdown](01g-meetings-pane-markdown.png)
 
 `01g-meetings-pane-markdown.png`
-
-## Meetings grouped by folder
-
-![meetings grouped by folder](01h-meetings-grouped-by-folder.png)
-
-`01h-meetings-grouped-by-folder.png`
 
 ## Meetings unfiled
 
@@ -99,35 +87,11 @@ Every picture of the [Meetings](../README.md) page, drawn from invented data.
 
 `01n-folder-browser-inside.png`
 
-## Folder browser action panel
-
-![folder browser action panel](01p-folder-browser-action-panel.png)
-
-`01p-folder-browser-action-panel.png`
-
-## Folder browser path menu
-
-![folder browser path menu](01q-folder-browser-path-menu.png)
-
-`01q-folder-browser-path-menu.png`
-
 ## Folder browser sort menu
 
 ![folder browser sort menu](01r-folder-browser-sort-menu.png)
 
 `01r-folder-browser-sort-menu.png`
-
-## Browser all
-
-![browser all](01u-browser-all.png)
-
-`01u-browser-all.png`
-
-## Browser nested
-
-![browser nested](01v-browser-nested.png)
-
-`01v-browser-nested.png`
 
 ## Browser rail
 
@@ -141,12 +105,6 @@ Every picture of the [Meetings](../README.md) page, drawn from invented data.
 
 `01x-browser-person.png`
 
-## Browser columns root
-
-![browser columns root](01y-browser-columns-root.png)
-
-`01y-browser-columns-root.png`
-
 ## Meetings browser all
 
 ![meetings browser all](01z-meetings-browser-all.png)
@@ -159,23 +117,11 @@ Every picture of the [Meetings](../README.md) page, drawn from invented data.
 
 `01z1-meetings-browser-nested.png`
 
-## Meetings browser rail
-
-![meetings browser rail](01z2-meetings-browser-rail.png)
-
-`01z2-meetings-browser-rail.png`
-
 ## Meetings today actions
 
 ![meetings today actions](01z3-meetings-today-actions.png)
 
 `01z3-meetings-today-actions.png`
-
-## Meetings search matches
-
-![meetings search matches](01z4-meetings-search-matches.png)
-
-`01z4-meetings-search-matches.png`
 
 ## Meetings today 150
 
@@ -201,29 +147,11 @@ Every picture of the [Meetings](../README.md) page, drawn from invented data.
 
 `02c-meetings-today-folder.png`
 
-## Meetings today capture mode
-
-![meetings today capture mode](02d-meetings-today-capture-mode.png)
-
-`02d-meetings-today-capture-mode.png`
-
-## Meetings today finished
-
-![meetings today finished](02e-meetings-today-finished.png)
-
-`02e-meetings-today-finished.png`
-
 ## Meetings today finished expanded
 
 ![meetings today finished expanded](02f-meetings-today-finished-expanded.png)
 
 `02f-meetings-today-finished-expanded.png`
-
-## Meetings today finished only
-
-![meetings today finished only](02g-meetings-today-finished-only.png)
-
-`02g-meetings-today-finished-only.png`
 
 ## Meetings today finished many
 
@@ -255,29 +183,11 @@ Every picture of the [Meetings](../README.md) page, drawn from invented data.
 
 `02r-meetings-today-many.png`
 
-## Meetings day two rows
+## Meetings week folded
 
-![meetings day two rows](02t-meetings-day-two-rows.png)
+![meetings week folded](02w-meetings-week-folded.png)
 
-`02t-meetings-day-two-rows.png`
-
-## Meetings day one row
-
-![meetings day one row](02u-meetings-day-one-row.png)
-
-`02u-meetings-day-one-row.png`
-
-## Meetings day held
-
-![meetings day held](02v-meetings-day-held.png)
-
-`02v-meetings-day-held.png`
-
-## Meetings day folded
-
-![meetings day folded](02w-meetings-day-folded.png)
-
-`02w-meetings-day-folded.png`
+`02w-meetings-week-folded.png`
 
 ## Meetings empty
 
@@ -303,36 +213,6 @@ Every picture of the [Meetings](../README.md) page, drawn from invented data.
 
 `14c-meetings-privacy-on.png`
 
-## Meetings desk
-
-![meetings desk](30a-meetings-desk.png)
-
-`30a-meetings-desk.png`
-
-## Meetings cards
-
-![meetings cards](30b-meetings-cards.png)
-
-`30b-meetings-cards.png`
-
-## Meetings desk search
-
-![meetings desk search](30c-meetings-desk-search.png)
-
-`30c-meetings-desk-search.png`
-
-## Meetings timeline
-
-![meetings timeline](30f-meetings-timeline.png)
-
-`30f-meetings-timeline.png`
-
-## Meetings timeline older
-
-![meetings timeline older](30g-meetings-timeline-older.png)
-
-`30g-meetings-timeline-older.png`
-
 ## Sheet meeting templates
 
 ![sheet meeting templates](40-sheet-meeting-templates.png)
@@ -345,11 +225,17 @@ Every picture of the [Meetings](../README.md) page, drawn from invented data.
 
 `44-sheet-granola-import.png`
 
-## Meetings search empty
+## Meetings folder search miss
 
-![meetings search empty](60-meetings-search-empty.png)
+![meetings folder search miss](60a2-meetings-folder-search-miss.png)
 
-`60-meetings-search-empty.png`
+`60a2-meetings-folder-search-miss.png`
+
+## Meetings folder empty
+
+![meetings folder empty](60b-meetings-folder-empty.png)
+
+`60b-meetings-folder-empty.png`
 
 ## Meetings date range
 
@@ -380,5 +266,149 @@ Every picture of the [Meetings](../README.md) page, drawn from invented data.
 ![context menu today](context-menu-today.png)
 
 `context-menu-today.png`
+
+## Meetings 1 150
+
+![meetings 1 150](meetings-1-150.png)
+
+`meetings-1-150.png`
+
+## Meetings 1 1920
+
+![meetings 1 1920](meetings-1-1920.png)
+
+`meetings-1-1920.png`
+
+## Meetings 1 small
+
+![meetings 1 small](meetings-1-small.png)
+
+`meetings-1-small.png`
+
+## Meetings 1
+
+![meetings 1](meetings-1.png)
+
+`meetings-1.png`
+
+## Meetings 10
+
+![meetings 10](meetings-10.png)
+
+`meetings-10.png`
+
+## Meetings 12 150
+
+![meetings 12 150](meetings-12-150.png)
+
+`meetings-12-150.png`
+
+## Meetings 12 small
+
+![meetings 12 small](meetings-12-small.png)
+
+`meetings-12-small.png`
+
+## Meetings 12
+
+![meetings 12](meetings-12.png)
+
+`meetings-12.png`
+
+## Meetings 13 150
+
+![meetings 13 150](meetings-13-150.png)
+
+`meetings-13-150.png`
+
+## Meetings 13 small
+
+![meetings 13 small](meetings-13-small.png)
+
+`meetings-13-small.png`
+
+## Meetings 13
+
+![meetings 13](meetings-13.png)
+
+`meetings-13.png`
+
+## Meetings 2 150
+
+![meetings 2 150](meetings-2-150.png)
+
+`meetings-2-150.png`
+
+## Meetings 2
+
+![meetings 2](meetings-2.png)
+
+`meetings-2.png`
+
+## Meetings 3 150
+
+![meetings 3 150](meetings-3-150.png)
+
+`meetings-3-150.png`
+
+## Meetings 3 hover
+
+![meetings 3 hover](meetings-3-hover.png)
+
+`meetings-3-hover.png`
+
+## Meetings 3 small
+
+![meetings 3 small](meetings-3-small.png)
+
+`meetings-3-small.png`
+
+## Meetings 3
+
+![meetings 3](meetings-3.png)
+
+`meetings-3.png`
+
+## Meetings 4
+
+![meetings 4](meetings-4.png)
+
+`meetings-4.png`
+
+## Meetings 5
+
+![meetings 5](meetings-5.png)
+
+`meetings-5.png`
+
+## Meetings 6
+
+![meetings 6](meetings-6.png)
+
+`meetings-6.png`
+
+## Meetings 7
+
+![meetings 7](meetings-7.png)
+
+`meetings-7.png`
+
+## Meetings 8
+
+![meetings 8](meetings-8.png)
+
+`meetings-8.png`
+
+## Meetings 9
+
+![meetings 9](meetings-9.png)
+
+`meetings-9.png`
+
+## Readme meetings
+
+![readme meetings](readme-meetings.png)
+
+`readme-meetings.png`
 
 <!-- component-pages:folder-files:end -->

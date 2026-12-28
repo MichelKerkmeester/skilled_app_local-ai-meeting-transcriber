@@ -447,6 +447,7 @@ HAND_MEANINGS_BY_NAME: dict[str, str] = {
     "summary": "The summary the part draws.",
     "supportActions": "The milestone actions the card offers.",
     "surface": "The surface colour the part draws on.",
+    "leadingSymbol": "The glyph before the title, when the value belongs to a kind.",
     "symbol": "The glyph the part draws.",
     "tabs": "The tabs the part lays out.",
     "tag": "The tag badge beside the title, when one stands.",

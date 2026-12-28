@@ -701,7 +701,7 @@ struct MeetingTemplatesPageTests {
         #expect(probe.window.makeFirstResponder(layout))
         layout.insertText("Mine", replacementRange: layout.selectedRange())
         await probe.settle(12)
-        try await chooseTemplateViaNameMenu(probe, name: starter.title)
+        try await startFromViaActions(probe, name: starter.title)
         #expect(try #require(probe.node(label: "Text")).press())
         await probe.settle(12)
         let shown = try #require(self.editors(in: probe.window.contentView).last)
@@ -1066,7 +1066,7 @@ extension MeetingTemplatesPageTests {
 
     // Guards the choice of sample meeting: with one fixed sample a template cannot be judged
     // against another kind of meeting. The default template carries a mark too: its list row
-    // label holds ", default", and a starter's own page keeps its Default badge.
+    // value holds the default words, for a custom template and a starter alike.
     @Test("The sample result draws the sample the reader picks, for a custom template and a starter")
     @MainActor
     func previewDrawsThePickedSample() async throws {
@@ -1085,14 +1085,12 @@ extension MeetingTemplatesPageTests {
             defer { probe.close() }
             await probe.settle(12)
             #expect(probe.strings.contains { $0.contains("Example, Planning session") })
-            // The default template carries its mark in the name menu.
-            #expect(try #require(probe.node(label: TemplatesCopy.Page.chooseTemplate)).press())
-            await probe.settle(12)
-            let nameMenu = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
-            #expect(RenderedAccessibilityNode.all(nameMenu)
-                .contains { $0.help?.contains(TemplatesCopy.Page.defaultBadge) == true })
-            TranscriberMenuPanelHost.shared.close(notify: false)
-            await probe.settle(12)
+            // The default template carries its mark on its row in the standing list.
+            let openingName = selection == SampleLibrary.structuredTemplateID
+                ? SampleLibrary.structuredTemplate.name : MeetingTemplates.builtIns[0].title
+            #expect(probe.nodes.contains {
+                $0.label == openingName && $0.value?.contains(TemplatesCopy.Page.defaultForNewMeetings) == true
+            })
             #expect(try #require(probe.node(label: "Example meeting, Planning session")).press())
             await probe.settle(12)
             let sourceMenu = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
@@ -1379,6 +1377,15 @@ extension MeetingTemplatesPageTests {
         #expect(try #require(probe.node(label: "Text")).press())
         await probe.settle(12)
         #expect(probe.node(label: TemplatesCopy.Page.insertPlaceholder) != nil)
+        // A clean draft keeps no Cancel or Save in either column. One typed word
+        // differs from the stored template, and the pair stands in both.
+        #expect(!probe.strings.contains { $0.hasPrefix(TemplatesCopy.cancel) })
+        #expect(!probe.strings.contains { $0.hasPrefix(TemplatesCopy.save) })
+        let instructions = try #require(self.editors(in: probe.window.contentView).first)
+        #expect(probe.window.makeFirstResponder(instructions))
+        instructions.setSelectedRange(NSRange(location: (instructions.string as NSString).length, length: 0))
+        instructions.insertText("x", replacementRange: instructions.selectedRange())
+        await probe.settle(12)
         #expect(probe.strings.contains { $0.hasPrefix(TemplatesCopy.cancel) })
         #expect(probe.strings.contains { $0.hasPrefix(TemplatesCopy.save) })
         #expect(MeetingTemplatesPageLogic.showsSingleColumn(width: 899))
@@ -1444,7 +1451,9 @@ extension MeetingTemplatesPageTests {
         let (probe, _) = await draftProbe(library, draft: .init(template: SampleLibrary.structuredTemplate),
                                           width: 240)
         defer { probe.close() }
-        let add = try #require(probe.node(label: TemplatesCopy.newTemplate))
+        // At this width the list folds behind the caret beside the name, so the caret
+        // stands in the header line with the name under it.
+        let add = try #require(probe.node(label: TemplatesCopy.Page.chooseTemplate))
         let name = try #require(probe.node(containing: TemplatesCopy.templateName))
         let gap = max(add.frame.minY, name.frame.minY) - min(add.frame.maxY, name.frame.maxY)
         #expect(gap <= TranscriberTheme.spacing32 * 2)
@@ -1500,9 +1509,10 @@ extension MeetingTemplatesPageTests {
         )
         await probe.settle()
         defer { probe.close() }
-        // The empty page offers New template in the header, beside Custom and in the pane.
+        // The page opens on its default starter, and New template stands once, leading
+        // the standing list.
         let invites = probe.nodes.filter { $0.label == TemplatesCopy.newTemplate && $0.role == NSAccessibility.Role.button.rawValue }
-        #expect(invites.count == 3)
+        #expect(invites.count == 1)
         #expect(try #require(invites.first).press())
         await probe.settle(12)
         let open = probe.strings.joined(separator: "\n")
@@ -1538,18 +1548,34 @@ extension MeetingTemplatesPageTests {
         return (probe, editors(in: probe.window.contentView))
     }
 
-    /// Opens the template at `name` through the caret menu beside the name in the page bar.
+    /// Opens the template at `name` by pressing its row in the standing list. The caret
+    /// beside the name stands only where the list folds away.
     @MainActor
-    private func chooseTemplateViaNameMenu<Content: View>(_ probe: RenderedViewProbe<Content>,
-                                                           name: String) async throws {
-        #expect(try #require(probe.node(label: TemplatesCopy.Page.chooseTemplate)).press())
+    private func chooseTemplateFromList<Content: View>(_ probe: RenderedViewProbe<Content>,
+                                                       name: String) async throws {
+        #expect(try #require(probe.node(label: name)).press())
         await probe.settle(12)
-        let menu = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
-        #expect(try #require(RenderedAccessibilityNode.all(menu).first {
-            ($0.label ?? "").contains(name)
-        }).press())
+    }
+
+    /// Starts a new draft from the template at `name` through Actions and Start from a
+    /// starter, as the page bar offers it on a new draft.
+    @MainActor
+    private func startFromViaActions<Content: View>(_ probe: RenderedViewProbe<Content>,
+                                                    name: String) async throws {
+        let actions = try #require(probe.nodes.first {
+            $0.label?.hasPrefix("Actions") == true && $0.role == NSAccessibility.Role.button.rawValue
+        })
+        #expect(actions.press())
         await probe.settle(12)
-        TranscriberMenuPanelHost.shared.close(notify: false)
+        let startFrom = try #require(probe.nodes.first {
+            ($0.label ?? "").contains(TemplatesCopy.Page.startFromStarter)
+        })
+        #expect(startFrom.press())
+        await probe.settle(12)
+        // The panel row stands after the list row of the same name in the tree.
+        let choice = try #require(probe.nodes.last { ($0.label ?? "") == name })
+        #expect(choice.press())
+        await probe.settle(12)
     }
 
     /// Puts marked text in an editor, as an input method does before it commits. At the end of the
@@ -1776,7 +1802,9 @@ extension MeetingTemplatesPageTests {
         defer { try? FileManager.default.removeItem(at: library.support) }
         let (probe, _) = await draftProbe(library, draft: MeetingTemplatesPageLogic.Draft(), width: 740)
         defer { probe.close() }
-        #expect(probe.node(label: TemplatesCopy.Page.chooseTemplate) != nil)
+        // The list stands beside the draft at this width, so its rows stand in for
+        // the caret the folded list keeps at the smallest widths.
+        #expect(probe.node(label: SampleLibrary.structuredTemplate.name) != nil)
         if withEscape {
             try pressEscape(in: probe.window)
         } else {
@@ -1787,7 +1815,7 @@ extension MeetingTemplatesPageTests {
         #expect(probe.node(label: TemplatesCopy.Page.chooseTemplate) != nil)
     }
 
-    @Test("In one column, Cancel on an unchanged template keeps it open as Escape does")
+    @Test("In one column, Escape on an unchanged template keeps it open and asks nothing")
     @MainActor
     func cancelLeavesAnUnchangedNarrowTemplate() async throws {
         let library = templateLibrary()
@@ -1795,10 +1823,15 @@ extension MeetingTemplatesPageTests {
         let draft = MeetingTemplatesPageLogic.Draft(template: SampleLibrary.structuredTemplate)
         let (probe, _) = await draftProbe(library, draft: draft, width: 740)
         defer { probe.close() }
-        #expect(try #require(probe.nodes.first { $0.label?.hasPrefix(TemplatesCopy.cancel) == true }).press())
+        // A clean draft keeps no Cancel or Save bar, so Escape is the way out that
+        // remains, and it leaves the unchanged template open without a question.
+        #expect(probe.nodes.first { $0.label?.hasPrefix(TemplatesCopy.cancel) == true } == nil)
+        try pressEscape(in: probe.window)
         await probe.settle(12)
         #expect(probe.strings.contains { $0.contains(SampleLibrary.structuredTemplate.name) })
         #expect(!probe.strings.contains { $0.contains("Unsaved") })
+        #expect(!probe.strings.contains(TemplatesCopy.Page.leaveDraftTitle))
+        #expect(!probe.strings.contains(TemplatesCopy.Page.noSelectionTitle))
     }
 
     @Test("A multi-line editor gives up Escape only where a page asks for it, and never while text is composed")
@@ -1906,7 +1939,8 @@ extension MeetingTemplatesPageTests {
         #expect(text.contains(TemplatesCopy.Page.leaveDraftTitle))
         #expect(text.contains(MeetingTemplatesPageLogic.leavePrompt(destination: TemplatesCopy.Page.destinationNewTemplate)))
         #expect(text.contains(TemplatesCopy.Page.keepEditing))
-        #expect(probe.node(label: TemplatesCopy.Page.chooseTemplate) != nil)
+        // The list stands beside the draft at this width, with its rows in reach.
+        #expect(probe.node(label: SampleLibrary.structuredTemplate.name) != nil)
         #expect(try #require(probe.node(label: TemplatesCopy.Page.discardChanges)).press())
         await probe.settle(12)
         #expect(!probe.strings.contains(TemplatesCopy.Page.leaveDraftTitle))
@@ -1923,11 +1957,10 @@ extension MeetingTemplatesPageTests {
         #expect(MeetingTemplatesPageLogic.sectionsWithoutModelPlaceholder(prompt) >= 0)
     }
 
-    @Test("Auto explains its fallback role once near Auto with one read-only cue")
+    @Test("Auto and the other starters wear lock and Read-only by the name, with no notice under the bar")
     @MainActor
     func autoFallbackExplainedOnce() async throws {
         #expect(!MeetingTemplatesPageLogic.autoNote.lead.isEmpty)
-        #expect(MeetingTemplatesPageLogic.startersHeading == "Starters · Read only")
         let library = SampleLibrary.preview()
         defer { try? FileManager.default.removeItem(at: library.support) }
         let auto = RenderedViewProbe(
@@ -1938,8 +1971,11 @@ extension MeetingTemplatesPageTests {
         await auto.settle()
         defer { auto.close() }
         let autoText = auto.strings.joined(separator: "\n")
-        #expect(autoText.components(separatedBy: MeetingTemplatesPageLogic.autoNote.lead).count == 2)
-        #expect(autoText.contains(TemplatesCopy.Page.autoRest))
+        // The notice under the bar stands down. Its read-only cue stands by the name
+        // once, and the fallback words stand in no notice on the page.
+        #expect(autoText.components(separatedBy: TemplatesCopy.Page.readOnly).count == 2)
+        #expect(!autoText.contains(MeetingTemplatesPageLogic.autoNote.lead))
+        #expect(!autoText.contains(TemplatesCopy.Page.autoRest))
         let builtin = RenderedViewProbe(
             TemplatesPage(appState: library.controller.appState, controller: library.controller)
                 .environment(\.templatesPageRenderState,
@@ -1949,6 +1985,7 @@ extension MeetingTemplatesPageTests {
         await builtin.settle()
         defer { builtin.close() }
         let builtinText = builtin.strings.joined(separator: "\n")
+        #expect(builtinText.components(separatedBy: TemplatesCopy.Page.readOnly).count == 2)
         #expect(!builtinText.contains(MeetingTemplatesPageLogic.autoNote.lead))
     }
 
@@ -1975,8 +2012,10 @@ extension MeetingTemplatesPageTests {
         #expect(MeetingTemplatesPageLogic.importTitle(isImporting: true) == TemplatesCopy.importing)
     }
 
-    // Guards the page bar line: the name and its block count stand beside each other.
-    @Test("The name and its block count share one line in the page bar")
+    // Guards the list row: the name stands over its block count, and a voice hears
+    // the count and the default mark in the row value. The page bar keeps the name
+    // alone, since the list took the count's place.
+    @Test("The list row reads its block count under its name")
     @MainActor
     func firstRowsShareOneLine() async throws {
         let library = templateLibrary()
@@ -1984,10 +2023,13 @@ extension MeetingTemplatesPageTests {
         let (probe, _) = await draftProbe(library, draft: .init(template: SampleLibrary.structuredTemplate),
                                           width: 1440)
         defer { probe.close() }
+        let row = try #require(probe.nodes.first {
+            $0.label == SampleLibrary.structuredTemplate.name
+                && ($0.value ?? "").contains("3 blocks")
+        })
+        #expect(row.value?.contains(TemplatesCopy.Page.defaultForNewMeetings) == true)
         let name = try #require(probe.node(containing: TemplatesCopy.templateName))
-        // A plain text carries its words as the value of its node, not as the label a control carries.
-        let count = try #require(probe.nodes.first { ($0.label ?? $0.value ?? "") == "3 blocks" })
-        #expect(abs(name.frame.midY - count.frame.midY) <= 1)
+        #expect(row.frame.minX < name.frame.minX)
     }
 
     @Test("The list beside the editor is the fluid side column at every zoom")
@@ -2057,12 +2099,21 @@ extension MeetingTemplatesPageTests {
         )
         await probe.settle(12)
         defer { probe.close() }
+        // The page opens on its default starter. Closing a new draft leaves the
+        // empty page, which invites the first template in one column.
+        let newTemplate = try #require(probe.nodes.first {
+            $0.label == TemplatesCopy.newTemplate && $0.role == NSAccessibility.Role.button.rawValue
+        })
+        #expect(newTemplate.press())
+        await probe.settle(12)
+        try pressEscape(in: probe.window)
+        await probe.settle(12)
         let title = try #require(probe.node(containing: MeetingTemplatesPageLogic.firstTemplate.title))
         #expect(title.frame.minY >= probe.window.frame.minY)
         #expect(probe.node(label: TemplatesCopy.Page.chooseTemplate) != nil)
     }
 
-    @Test("Import stands in Actions and the templates in the name menu")
+    @Test("Import stands in Actions and the templates in the standing list")
     @MainActor
     func listHeadKeepsItsName() async throws {
         let library = templateLibrary()
@@ -2072,13 +2123,13 @@ extension MeetingTemplatesPageTests {
                                           width: 1440)
         defer { probe.close() }
         #expect(probe.node(label: TemplatesCopy.importEllipsis) == nil)
-        #expect(try #require(probe.node(label: TemplatesCopy.Page.chooseTemplate)).press())
-        await probe.settle(12)
-        let menu = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
-        let menuNodes = RenderedAccessibilityNode.all(menu)
-        #expect(menuNodes.contains { $0.label == SampleLibrary.structuredTemplate.name })
-        #expect(menuNodes.contains { $0.help?.contains(TemplatesCopy.Page.defaultBadge) == true })
-        TranscriberMenuPanelHost.shared.close(notify: false)
+        // The templates stand as rows in the list, and the default one carries its
+        // mark in its row value. No caret beside the name stands at this width.
+        #expect(probe.node(label: TemplatesCopy.Page.chooseTemplate) == nil)
+        #expect(probe.nodes.contains {
+            $0.label == SampleLibrary.structuredTemplate.name
+                && $0.value?.contains(TemplatesCopy.Page.defaultForNewMeetings) == true
+        })
         let actions = try #require(probe.nodes.first {
             $0.label?.hasPrefix("Actions") == true && $0.role == NSAccessibility.Role.button.rawValue
         })
@@ -2522,17 +2573,7 @@ extension MeetingTemplatesPageTests {
         let rendered = NotesBlockPage(document: NotesBlockDocument.parse(skeleton), presentation: .rendered,
                                       hidesChapterLines: false).shownText
         #expect(document.string == rendered)
-        #expect(try #require(probe.node(label: TemplatesCopy.Page.chooseTemplate)).press())
-        await probe.settle(12)
-        let menu = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
-        #expect(try #require(RenderedAccessibilityNode.all(menu)
-            .first { $0.label == TemplatesCopy.Page.startFromStarter }).press())
-        await probe.settle(12)
-        let subMenu = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
-        #expect(try #require(RenderedAccessibilityNode.all(subMenu)
-            .first { $0.label == "Same skeleton" }).press())
-        TranscriberMenuPanelHost.shared.close(notify: false)
-        await probe.settle(12)
+        try await startFromViaActions(probe, name: "Same skeleton")
         #expect(try #require(probe.node(label: "Text")).press())
         await probe.settle(12)
         let shown = try #require(self.editors(in: probe.window.contentView).last as? NotesEditorTextView)
@@ -2577,17 +2618,7 @@ extension MeetingTemplatesPageTests {
         await probe.settle(12)
         #expect(text.string == skeleton)
         #expect(text.undoManager?.canUndo == true)
-        #expect(try #require(probe.node(label: TemplatesCopy.Page.chooseTemplate)).press())
-        await probe.settle(12)
-        let menu = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
-        #expect(try #require(RenderedAccessibilityNode.all(menu)
-            .first { $0.label == TemplatesCopy.Page.startFromStarter }).press())
-        await probe.settle(12)
-        let subMenu = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
-        #expect(try #require(RenderedAccessibilityNode.all(subMenu)
-            .first { $0.label == "Unreadable fixture" }).press())
-        TranscriberMenuPanelHost.shared.close(notify: false)
-        await probe.settle(12)
+        try await startFromViaActions(probe, name: "Unreadable fixture")
         #expect(try #require(probe.node(label: "Text")).press())
         await probe.settle(12)
         let shown = try #require(self.editors(in: probe.window.contentView).last)
@@ -2603,17 +2634,7 @@ extension MeetingTemplatesPageTests {
         defer { TranscriberMenuPanelHost.shared.close(notify: false) }
         let (probe, _) = await draftProbe(library, draft: MeetingTemplatesPageLogic.Draft(prompt: "Mine"))
         defer { probe.close() }
-        #expect(try #require(probe.node(label: TemplatesCopy.Page.chooseTemplate)).press())
-        await probe.settle(12)
-        let menu = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
-        #expect(try #require(RenderedAccessibilityNode.all(menu)
-            .first { $0.label == TemplatesCopy.Page.startFromStarter }).press())
-        await probe.settle(12)
-        let subMenu = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
-        #expect(try #require(RenderedAccessibilityNode.all(subMenu)
-            .first { $0.label == SampleLibrary.structuredTemplate.name }).press())
-        TranscriberMenuPanelHost.shared.close(notify: false)
-        await probe.settle(12)
+        try await startFromViaActions(probe, name: SampleLibrary.structuredTemplate.name)
         #expect(try #require(probe.node(label: "Text")).press())
         await probe.settle(12)
         let editors = self.editors(in: probe.window.contentView)
@@ -2621,28 +2642,27 @@ extension MeetingTemplatesPageTests {
         #expect(editors.contains { $0.string.contains("{{summary}}") })
     }
 
-    @Test("Start from a starter stands in the name menu only on a new draft")
+    @Test("Start from a starter stands in Actions only on a new draft")
     @MainActor
     func startFromEntryStandsOnlyOnANewDraft() async throws {
         let library = templateLibrary()
         defer { try? FileManager.default.removeItem(at: library.support) }
-        defer { TranscriberMenuPanelHost.shared.close(notify: false) }
-        func menuLabels(_ draft: MeetingTemplatesPageLogic.Draft) async throws -> [String] {
+        func panelLabels(_ draft: MeetingTemplatesPageLogic.Draft) async throws -> [String] {
             let (probe, _) = await draftProbe(library, draft: draft)
             defer { probe.close() }
-            #expect(try #require(probe.node(label: TemplatesCopy.Page.chooseTemplate)).press())
+            let actions = try #require(probe.nodes.first {
+                $0.label?.hasPrefix("Actions") == true && $0.role == NSAccessibility.Role.button.rawValue
+            })
+            #expect(actions.press())
             await probe.settle(12)
-            let menu = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
-            let labels = RenderedAccessibilityNode.all(menu).compactMap(\.label)
-            TranscriberMenuPanelHost.shared.close(notify: false)
-            await probe.settle(12)
+            let labels = probe.nodes.compactMap(\.label)
             return labels
         }
-        let newDraftLabels = try await menuLabels(MeetingTemplatesPageLogic.Draft())
-        #expect(newDraftLabels.contains(TemplatesCopy.Page.startFromStarter))
-        let storedLabels = try await menuLabels(
+        let newDraftLabels = try await panelLabels(MeetingTemplatesPageLogic.Draft())
+        #expect(newDraftLabels.contains { $0.contains(TemplatesCopy.Page.startFromStarter) })
+        let storedLabels = try await panelLabels(
             MeetingTemplatesPageLogic.Draft(template: SampleLibrary.structuredTemplate))
-        #expect(!storedLabels.contains(TemplatesCopy.Page.startFromStarter))
+        #expect(!storedLabels.contains { $0.contains(TemplatesCopy.Page.startFromStarter) })
     }
 
     // Guards a way out that dropped the unsaved draft: the page keeps it and shows it again
@@ -2658,7 +2678,7 @@ extension MeetingTemplatesPageTests {
                                       width: 1225, height: 900)
         defer { probe.close() }
         await probe.settle(12)
-        try await chooseTemplateViaNameMenu(probe, name: SampleLibrary.structuredTemplate.name)
+        try await chooseTemplateFromList(probe, name: SampleLibrary.structuredTemplate.name)
         #expect(try #require(probe.node(label: "Text")).press())
         await probe.settle(12)
         let editors = self.editors(in: probe.window.contentView)
@@ -2683,10 +2703,16 @@ extension MeetingTemplatesPageTests {
         #expect(keeper.kept?.stored == SampleLibrary.structuredTemplate)
         model.showsPage = true
         await probe.settle(12)
+        // The kept draft stands offered in the list and does not open by itself.
         #expect(probe.strings.contains { $0.contains("Unsaved") })
         #expect(!probe.strings.contains(TemplatesCopy.Page.leaveDraftTitle))
         #expect(keeper.kept?.prompt == expectedPrompt)
         #expect(FileManager.default.fileExists(atPath: file.path))
+        #expect(self.editors(in: probe.window.contentView).first?.string != expectedPrompt)
+        #expect(try #require(probe.node(label: TemplatesCopy.Page.continueDraft)).press())
+        await probe.settle(12)
+        #expect(try #require(probe.node(label: "Text")).press())
+        await probe.settle(12)
         let returned = self.editors(in: probe.window.contentView)
         #expect(try #require(returned.first).string == expectedPrompt)
         #expect(try #require(returned.last).string.contains("にほん"))
@@ -2720,7 +2746,7 @@ extension MeetingTemplatesPageTests {
                                       width: 1225, height: 900)
         defer { probe.close() }
         await probe.settle(12)
-        try await chooseTemplateViaNameMenu(probe, name: SampleLibrary.structuredTemplate.name)
+        try await chooseTemplateFromList(probe, name: SampleLibrary.structuredTemplate.name)
         #expect(!probe.strings.contains { $0.contains("Unsaved") })
         model.showsPage = false
         await probe.settle(12)
@@ -2731,7 +2757,9 @@ extension MeetingTemplatesPageTests {
         #expect(keeper.kept == nil)
         #expect(!probe.strings.contains { $0.contains("Unsaved") })
         #expect(!probe.strings.contains(TemplatesCopy.Page.leaveDraftTitle))
-        #expect(probe.strings.contains(TemplatesCopy.Page.noSelectionTitle))
+        // The page opens on its default again, with nothing kept and nothing asked.
+        #expect(probe.strings.contains { $0.contains(SampleLibrary.structuredTemplate.name) })
+        #expect(!probe.strings.contains(TemplatesCopy.Page.noSelectionTitle))
     }
 
     @Test("Closing the window keeps the unsaved draft for the window that opens next")
@@ -2761,6 +2789,11 @@ extension MeetingTemplatesPageTests {
         defer { second.close() }
         await second.settle(12)
         #expect(second.strings.contains { $0.contains("Unsaved") })
+        // The next window offers the kept draft in the list. Continuing it opens
+        // the draft with its words whole.
+        #expect(self.editors(in: second.window.contentView).first?.string != "Write the summary")
+        #expect(try #require(second.node(label: TemplatesCopy.Page.continueDraft)).press())
+        await second.settle(12)
         #expect(try #require(self.editors(in: second.window.contentView).first).string == "Write the summary")
         #expect(keeper.kept?.prompt == "Write the summary")
         let file = library.controller.dictationStore.resolvedDatabaseURL
@@ -3317,6 +3350,9 @@ extension MeetingTemplatesPageTests {
                                       width: 1225, height: 900)
         defer { probe.close() }
         await probe.settle(12)
+        // Continuing the offered draft opens it and names the conflict on the page.
+        #expect(try #require(probe.node(label: TemplatesCopy.Page.continueDraft)).press())
+        await probe.settle(12)
         #expect(probe.strings.contains(MeetingTemplatesPageLogic.keptDraftConflictMessage))
         #expect(probe.strings.contains(TemplatesCopy.newTemplate))
         #expect(try #require(self.editors(in: probe.window.contentView).first).string == edited.prompt)
@@ -3376,6 +3412,8 @@ extension MeetingTemplatesPageTests {
         defer { probe.close() }
         await probe.settle(12)
         #expect(FileManager.default.fileExists(atPath: templatesKeeperFile(beside: databaseURL).path))
+        #expect(try #require(probe.node(label: TemplatesCopy.Page.continueDraft)).press())
+        await probe.settle(12)
         #expect(try #require(probe.nodes.first { $0.label?.hasPrefix(TemplatesCopy.cancel) == true }).press())
         await probe.settle(12)
         #expect(keeper.kept == nil)
@@ -3497,13 +3535,9 @@ extension MeetingTemplatesPageTests {
                                         "the \(label) edge stands in \(mode.title) mode")
                 return node.frame.midX - probe.window.frame.minX
             }
-            // The rule runs the full height inside the panel before the boundary.
-            if mode == .blocks {
-                let blocksBoundary = try boundary("Blocks panel width")
-                let blocksShare = ruleShare(boundary: blocksBoundary)
-                #expect(blocksShare > 0.75,
-                        "the blocks rule share \(blocksShare) stands at \(blocksBoundary) in blocks mode")
-            }
+            // No palette panel stands beside the editor, so only the example edge
+            // runs in both faces. The rule runs the full height inside the panel
+            // before that boundary.
             let exampleBoundary = try boundary(TemplatesCopy.Page.examplePanelWidth)
             let exampleShare = ruleShare(boundary: exampleBoundary)
             #expect(exampleShare > 0.75,
@@ -3531,6 +3565,10 @@ extension MeetingTemplatesPageTests {
         #expect(probe.strings.contains { $0.contains("Unsaved") })
         #expect(FileManager.default.fileExists(
             atPath: templatesKeeperFile(beside: library.controller.dictationStore.resolvedDatabaseURL).path))
+        // The kept draft stands offered in the list. Continuing it opens the draft
+        // these tests then save, cancel or discard.
+        #expect(try #require(probe.node(label: TemplatesCopy.Page.continueDraft)).press())
+        await probe.settle(12)
         return probe
     }
 }

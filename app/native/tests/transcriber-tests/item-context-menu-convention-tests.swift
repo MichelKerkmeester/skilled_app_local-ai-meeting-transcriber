@@ -18,8 +18,8 @@ struct ItemContextMenuConventionTests {
     /// The surveyed surfaces of the app. Every surface with item actions adopts the modifier;
     /// those without item actions are recorded with their reason.
     static let surfaces: [Surface] = [
-        .init(name: "Meetings list row", files: ["meetings-view.swift"], hasItemActions: true, reason: nil),
-        .init(name: "Today band card", files: ["meetings-today-overview.swift"], hasItemActions: true, reason: nil),
+        .init(name: "Meetings list row", files: ["folders-page.swift"], hasItemActions: true, reason: nil),
+        .init(name: "Week block", files: ["meetings-week-view.swift"], hasItemActions: true, reason: nil),
         .init(name: "Activity feed row", files: ["activity-list-components.swift"], hasItemActions: true, reason: nil),
         .init(name: "Dictations row", files: ["activity-list-components.swift"], hasItemActions: true, reason: nil),
         .init(name: "People row", files: ["people-view.swift"], hasItemActions: true, reason: nil),
@@ -32,7 +32,6 @@ struct ItemContextMenuConventionTests {
         .init(name: "Chat history row", files: ["meeting-chat-view.swift"], hasItemActions: true, reason: nil),
         .init(name: "Composer skill row", files: ["meeting-chat-view.swift"], hasItemActions: true, reason: nil),
         .init(name: "Browser folder", files: ["meetings-view.swift"], hasItemActions: true, reason: nil),
-        .init(name: "Desk row and meeting card", files: ["meetings-desk-view.swift"], hasItemActions: true, reason: nil),
         .init(name: "Sidebar tab", files: ["sidebar-order.swift"], hasItemActions: true, reason: nil),
         .init(name: "Meeting page", files: ["meeting-detail-view.swift"], hasItemActions: true, reason: nil),
         .init(name: "Transcript bubble", files: ["live-transcript-view.swift", "meeting-transcript-view.swift"], hasItemActions: true, reason: nil),
@@ -146,7 +145,7 @@ struct ItemContextMenuConventionTests {
         let findings = Self.surfaceFindings(in: try Self.sources(), table: Self.surfaces)
         for finding in findings { Issue.record(Comment(rawValue: finding)) }
         #expect(findings.isEmpty)
-        #expect(Self.surfaces.count == 22)
+        #expect(Self.surfaces.count == 21)
         let passive = Self.surfaces.filter { !$0.hasItemActions }
         #expect(passive.contains { $0.name == "Insights" && ($0.reason ?? "").lowercased().contains("no item actions") })
         #expect(passive.contains { $0.name == "Templates name menu" && ($0.reason ?? "").lowercased().contains("no item actions") })

@@ -99,7 +99,6 @@ The faint fill and accent outline of the one row that takes a drop.
 ### Screens
 
 - Components screen: `design-system/components-screen.swift`
-- Meetings screen: `meetings-view.swift`
 
 ### Parts
 

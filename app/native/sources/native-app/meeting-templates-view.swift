@@ -2338,7 +2338,7 @@ struct TemplatesPage: View {
                 .buttonStyle(.transcriber(.secondary, size: .regular))
                 .accessibilityLabel(TemplatesCopy.newTemplate)
                 .padding(.horizontal, TranscriberTheme.spacing8)
-                .frame(height: rem(56))
+                .frame(height: rem(TemplatesViewMetrics.libraryHeaderHeight))
 
                 if let kept = keptDraftOffer {
                     libraryDraftOffer(kept)
@@ -2451,7 +2451,7 @@ struct TemplatesPage: View {
                 }
             }
             .padding(.horizontal, TranscriberTheme.spacing10)
-            .frame(height: rem(52))
+            .frame(height: rem(TemplatesViewMetrics.libraryRowHeight))
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(chosen ? TranscriberTheme.surfaceSelected
                         : (hoveredLibraryRowID == id ? TranscriberTheme.backgroundHover : Color.clear),
@@ -2464,7 +2464,8 @@ struct TemplatesPage: View {
         .buttonStyle(.transcriber(.quiet, size: .regular, usesDefaultHeight: false))
         .focused($listRowFocus, equals: id)
         .accessibilityLabel(name)
-        .accessibilityValue(isDefault ? TemplatesCopy.Page.defaultForNewMeetings : "")
+        // The count under the name stands in the value, so a voice hears it after the name.
+        .accessibilityValue(isDefault ? "\(blocks), \(TemplatesCopy.Page.defaultForNewMeetings)" : blocks)
         .accessibilityAddTraits(chosen ? [.isSelected] : [])
     }
 
@@ -4601,6 +4602,10 @@ private enum TemplatesViewMetrics {
     static var instructionsLineSpacing: CGFloat { rem(TranscriberStep.space4) }
     /// The least height of the layout document, which holds the two lines of the empty hint.
     static var layoutShortest: CGFloat { rem(56) }
+    /// The height the New template row takes at the head of the list, in unzoomed points.
+    static let libraryHeaderHeight: CGFloat = 56
+    /// The height one row of the list takes, in unzoomed points.
+    static let libraryRowHeight: CGFloat = 52
 }
 
 // MARK: - 14. KEPT DRAFT

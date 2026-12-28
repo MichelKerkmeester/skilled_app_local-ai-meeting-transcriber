@@ -43,9 +43,15 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 ### Line forms
 
 - A line form takes plain values and no page model. The host passes the width it measured in unzoomed points, the line colour, the inks, and the level its height holds.
-- A time stands whole as its range, then as its start, then not at all. A title breaks between words only.
+- A time stands whole as its range, then as its start, then not at all. A grid title breaks between whole words.
+- A row title ends at the last letter that fits beside its time.
 - On a short line the range stands only beside the whole title. Without room for both, the start stands and the title takes the room.
-- Without room for the start beside the first word, the title stands alone.
+- Without room for the start beside the first letter, the title stands alone. A room that holds not even that letter leaves the title out.
+
+### Rows and split blocks
+
+- The row title keeps the trailing action room in its measure. The action coming under the pointer never moves it.
+- Where only the first letter fits without that room, the action lies over the row end under the pointer.
 - A row time stands from its coloured line by the same room as grid text.
 - A split block shares one time column width and one trailing action slot across its rows. Its second column starts at the fixed share in `splitLeftShare`.
 
@@ -212,11 +218,7 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 - Calendar screen: `calendar-page-view.swift`
 - Calendar week screen: `calendar-week-view.swift`
 - Components screen: `design-system/components-screen.swift`
-- Meetings timeline screen: `meetings-timeline-view.swift`
-
-### Other files
-
-- Meetings today overview file: `meetings-today-overview.swift`
+- Meetings week screen: `meetings-week-view.swift`
 <!-- component-pages:where-used:end -->
 
 ## Notes for engineers

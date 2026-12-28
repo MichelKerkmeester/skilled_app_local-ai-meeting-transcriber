@@ -50,7 +50,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 1: the action bar reads **Templates**. With no custom template the page shows **Create your first template** with a filled **New template**, and the action bar shows the same filled button. The page bar holds the **Select a template** caret menu and a New template button.
-- Step 2: the action bar reads **Templates** with **Auto** as its context. The page shows the **Auto is the general fallback.** notice with "It does not choose a template for you.", the **Instructions** heading over the prompt, and the **Output layout** help "None. Auto uses the layout written in its instructions.". The workspace is read only and the cards show plain, with no grips. The **Use for new meetings** switch is on while Auto is the default.
+- Step 2: the action bar reads **Templates** with **Auto** as its context. The page shows the lock and **Read-only** beside the Auto name, the **Instructions** heading over the prompt, and the **Output layout** help "None. Auto uses the layout written in its instructions.". The workspace is read only and the cards show plain, with no grips. The **Use for new meetings** switch is on while Auto is the default.
 - Step 3: the action bar shows one **Cancel** with Escape and a disabled **Save** with Command-S. The page bar holds the name **Untitled template**, the caret menu, **0 blocks**, the **Use for new meetings** switch, the **Blocks** and **Text** switch, Duplicate and New template. The blocks workspace shows the Instructions box, the cards and the Example. Escape before anything is typed closes the draft, as **Cancel** does. Click **New template** again to go on.
 - Step 4: the page bar reads `Orchard recap` over the workspace.
 - Step 5: the Instructions box holds the two heading lines.

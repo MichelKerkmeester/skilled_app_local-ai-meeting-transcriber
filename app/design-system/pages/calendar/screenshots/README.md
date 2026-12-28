@@ -75,6 +75,12 @@ Every picture of the [Calendar](../README.md) page, drawn from invented data.
 
 `calendar-week-picker.png`
 
+## Readme calendar
+
+![readme calendar](readme-calendar.png)
+
+`readme-calendar.png`
+
 ## Today 1
 
 ![today 1](today-1.png)

@@ -11,6 +11,12 @@ import TranscriberCore
 
 // MARK: - 1. METRICS
 enum FoldersPageMetrics {
+    /// Under this page width, in unzoomed points, the count leaves the tools row.
+    static let countLeavesBelow: CGFloat = 700
+    /// The height of the tools row, in unzoomed points.
+    static let toolsRowHeight: CGFloat = 56
+    /// The width and height of the recording dot on the live line, in unzoomed points.
+    static let liveDot: CGFloat = 6
     /// The least width of the Name column, in unzoomed points, before another column gives way.
     static let nameLeast: CGFloat = 200
     /// The faces a row shows before the count of the others.
@@ -49,9 +55,12 @@ struct FoldersContext {
     let meetings: [FolderMeetingRow]
     let summaries: [FolderSummary]
     let sort: FolderSort?
+    /// The stored sort, nil while the page keeps the sidebar order.
+    let storedSort: FolderSort?
+    let scope: FoldersScope
     /// The row that wears the plate. Nil at rest.
     let chosen: FoldersTree.Row?
-    /// What the preview, the bar and Return act on: the chosen row, else the first one.
+    /// What the panel, the bar and Return act on: the chosen row, else the first one.
     let selection: FoldersTree.Row?
     let selectedMeeting: MeetingRecord?
     let selectedFolder: FolderSummary?
@@ -63,6 +72,27 @@ struct FoldersContext {
     /// The least width beside the preview and its hairline: the list least width and the room
     /// the shown columns need, whichever is wider.
     let previewMainLeast: CGFloat
+    /// The week strip: its choice, its day columns and its live card.
+    let weekChoice: MeetingsWeekChoice
+    let weekDays: [MeetingsWeekDay]
+    let weekEvents: [TodayCard]
+    let weekFolderColours: [TodayCardID: CalendarFolderColour]
+    let weekFolderNames: [TodayCardID: String]
+    let liveWeekCard: TodayCard?
+    /// The coming meeting chosen on the timeline, whose panel stands open.
+    let chosenWeekCard: TodayCard?
+    /// The page width in unzoomed points.
+    let widthUnzoomed: CGFloat
+    /// True while the open panel covers the search and list area under the week instead
+    /// of standing beside the list, because the page is too narrow for both.
+    let panelCovers: Bool
+    /// True in a picture while the panel close cross stands under the pointer.
+    let panelCloseHovered: Bool
+    /// True while the library holds no meeting and the welcome stands in place of the tree.
+    let showsLibraryWelcome: Bool
+    /// The calendar access notice while no calendar can be read. Nil while the access is
+    /// unknown, given, readable through an account or turned off in Settings.
+    let calendarAccessNotice: CalendarAccessNotice?
 }
 
 // MARK: - 3. PAGE
@@ -82,27 +112,50 @@ extension MeetingsView {
         let width = size.width
         let context = makeFoldersContext(width: width)
         return TranscriberListScreen(search: {
-            VStack(spacing: 0) {
-                foldersHeader(context, width: width)
-                foldersSearchRow(context)
-            }
-            .frame(width: width, alignment: .leading)
-            .zIndex(TranscriberLayer.raised.zIndex)
+            EmptyView()
         }) {
             FilingNoticeBar(appState: appState)
             meetingStartNotices
-            HStack(spacing: 0) {
-                foldersList(context)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                if context.plan.showsPreview {
-                    TranscriberDivider(orientation: .vertical, tone: .list)
-                    FolderDragPreview(session: appState.folderDrag) { held in
-                        foldersPreview(context, held: held)
+            // The week timeline keeps the whole page width. The panel stands under it,
+            // beside the search row and the list.
+            VStack(spacing: 0) {
+                meetingsWeekTimeline(context)
+                calendarAccessLine(context)
+                HStack(spacing: 0) {
+                    VStack(spacing: 0) {
+                        if context.showsLibraryWelcome {
+                            foldersLibraryWelcome()
+                        } else {
+                            foldersToolsRow(context, width: width)
+                            foldersList(context)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        }
                     }
-                        .frame(width: context.previewWidth)
-                        .frame(maxHeight: .infinity, alignment: .top)
-                        .clipped()
-                        .overlay(alignment: .leading) { foldersPreviewDivider(context, pageWidth: width) }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    if appState.foldersPage.panelOpen && !context.panelCovers {
+                        TranscriberDivider(orientation: .vertical, tone: .list)
+                        FolderDragPreview(session: appState.folderDrag) { held in
+                            foldersPreview(context, held: held)
+                        }
+                            .frame(width: context.previewWidth)
+                            .frame(maxHeight: .infinity, alignment: .top)
+                            .clipped()
+                            .overlay(alignment: .leading) { foldersPreviewDivider(context, pageWidth: width) }
+                    }
+                }
+                // A narrow page gives the panel the whole room under the week. The week
+                // stays in sight over it, and the list under it keeps its place, so closing
+                // the panel brings the list back where it stood.
+                .overlay(alignment: .topTrailing) {
+                    if appState.foldersPage.panelOpen && context.panelCovers {
+                        FolderDragPreview(session: appState.folderDrag) { held in
+                            foldersPreview(context, held: held)
+                        }
+                            .frame(width: width)
+                            .frame(maxHeight: .infinity, alignment: .top)
+                            .background(TranscriberTheme.backgroundBase)
+                            .clipped()
+                    }
                 }
             }
         }
@@ -124,8 +177,35 @@ extension MeetingsView {
             return handleFoldersKey(command, focus: focus, context: context)
         }
         .onChange(of: foldersBarContent(context), initial: true) { _, content in chrome.bar = content }
+        .onChange(of: chrome.backRequest) { _, _ in leaveFoldersPage() }
         .onChange(of: chrome.primaryRequest) { _, _ in
-            if let item = context.selection?.item { activateFolders(item, context: context) }
+            // The welcome holds no row to open, so the bar primary has no answer there.
+            if context.showsLibraryWelcome, context.chosenWeekCard == nil { return }
+            if let card = context.chosenWeekCard {
+                runTodayAction(todayRowAction(card).action, for: card)
+            } else if appState.foldersPage.panelOpen,
+                      let key = context.selection?.item.folderKey {
+                scopeToFolder(key)
+            } else if appState.foldersPage.chosen == nil,
+               let first = context.rows.first(where: { $0.meeting != nil }) {
+                activateFolders(first.item, context: context)
+            } else if let item = context.selection?.item {
+                activateFolders(item, context: context)
+            }
+        }
+        .onChange(of: chrome.secondaryRequest) { _, _ in
+            if movableFolder(in: context) != nil {
+                runBarAction(id: "folder-move", in: foldersActionSections(context))
+                return
+            }
+            let targeted = context.selectedMeeting
+                ?? context.rows.first(where: { $0.meeting != nil })?.meeting
+                    .flatMap { row in appState.meetingRows.first { $0.id == row.id } }
+            guard targeted != nil else {
+                showToast("Select a meeting to move it")
+                return
+            }
+            runBarMove(in: foldersActionSections(context))
         }
         .onChange(of: chrome.actionsRequest) { _, _ in toggleActionPanel() }
         .onChange(of: context.rows.compactMap { $0.meeting?.id }, initial: true) { _, order in
@@ -142,11 +222,61 @@ extension MeetingsView {
             foldersQueryFocused = !chrome.chatPanelOpen
             if let presetSearch { foldersQuery = presetSearch }
             openPresetPanel()
+            seedFirstUse()
+            applyRenderPreset()
             chrome.bar = foldersBarContent(context)
         }
     }
 
     // MARK: CONTEXT
+
+    /// A fixture render pins where the page starts: its words, its scope and its chosen
+    /// meeting, with the panel open on that meeting.
+    private func applyRenderPreset() {
+        if let preset = folderRenderState {
+            if let query = preset.query { foldersQuery = query }
+            if let location = preset.location {
+                appState.foldersPage.scope = FoldersScope.of(location)
+            }
+            if let renaming = preset.renaming,
+               let folder = appState.folders.first(where: { $0.id == renaming }) {
+                folderEdit = TranscriberInlineEdit(cell: folder.id, original: folder.name)
+            }
+            if case .meeting(let id)? = preset.selection {
+                chooseMeetingForRender(id)
+            }
+        }
+        if let id = renderSelection?.meetingID {
+            chooseMeetingForRender(id)
+        }
+    }
+
+    private func chooseMeetingForRender(_ id: Int64) {
+        if let row = appState.folderBrowserMeetings.first(where: { $0.id == id }),
+           let folderID = row.folderID {
+            appState.foldersPage.reveal(folderID, folders: appState.folders)
+        }
+        appState.foldersPage.chosen = .meeting(id)
+        appState.foldersPage.panelOpen = true
+    }
+
+    /// The first-use state, once: top folders open, children closed, the sort by name.
+    /// A scope or a choice made before the first appearance stands.
+    private func seedFirstUse() {
+        guard !appState.foldersPage.seeded else { return }
+        let scope = appState.foldersPage.scope
+        let chosen = appState.foldersPage.chosen
+        let chosenWeekEvent = appState.foldersPage.chosenWeekEvent
+        let panelOpen = appState.foldersPage.panelOpen
+        appState.foldersPage = FoldersPageState.firstUse(folders: appState.folders)
+        appState.foldersPage.scope = scope
+        appState.foldersPage.chosen = chosen
+        appState.foldersPage.chosenWeekEvent = chosenWeekEvent
+        appState.foldersPage.panelOpen = panelOpen
+        if folderBrowserStore.foldersSort == nil {
+            setFoldersSort(FolderSort(key: .name, ascending: true))
+        }
+    }
 
     private func makeFoldersContext(width: CGFloat) -> FoldersContext {
         // Read here, so a landed batch redraws the counts and the preview with it.
@@ -163,7 +293,8 @@ extension MeetingsView {
         }
         let now = fixedNow ?? TodayOverviewMemory.minuteStart(Date())
         let state = appState.foldersPage
-        let sort = folderBrowserStore.foldersSort
+        let storedSort = folderBrowserStore.foldersSort
+        let sort = storedSort ?? FolderSort(key: .name, ascending: true)
         let filtered = FolderBrowserLogic.filtered(appState.folderBrowserMeetings, people: appState.browserPeople,
                                                    personID: personFilter?.personID)
         let threshold = MeetingBrowserLogic.threshold(for: selectedFilter, now: now, calendar: .current)
@@ -174,7 +305,7 @@ extension MeetingsView {
         let (summaries, _) = folderSummaries.summaries(meetings: meetings, folders: appState.folders,
                                                        participants: appState.meetingPeopleByMeeting, now: now)
         let rows = FoldersTree.rows(folders: appState.folders, summaries: summaries, meetings: meetings,
-                                    state: state, sort: sort, query: foldersQuery)
+                                    state: state, sort: sort, query: foldersQuery, scope: state.scope)
         var chosen = state.chosen.flatMap { item in rows.first { $0.item == item } }
         if chosen == nil, !foldersQuery.trimmingCharacters(in: .whitespaces).isEmpty {
             chosen = rows.first { $0.meeting != nil } ?? rows.first
@@ -186,9 +317,9 @@ extension MeetingsView {
             // memory's batch, never while the page draws.
             meeting = appState.meetingRows.first { $0.id == id } ?? readingMemory.record(id: id)
         }
-        // The plan folds the preview at the standard width, so a chosen width never folds it
-        // away and never brings it back. The drawn preview then fits beside the list least
-        // width and the room the shown columns need, and waits there for a wider page.
+        // The plan folds the columns at the standard panel width while the panel stands
+        // open beside the list, so opening it folds Tasks, then People, then Length, then
+        // Date and time. A panel that covers the list area leaves the list its whole width.
         let standardPreviewWidth = TranscriberFluidLength.sidePanel.points(width: width)
         let widths = foldersColumnWidths()
         let plate = rem(TranscriberPageGrid.listPlateInset)
@@ -197,23 +328,88 @@ extension MeetingsView {
         // token-exempt(stepValue): the factor counts both plate edges and is no length
         let insets = 2 * (plate + inset)
         let nameLeast = rem(FoldersPageMetrics.nameLeast)
-        let plan = FoldersPagePlan.plan(page: width, preview: standardPreviewWidth + TranscriberTheme.hairline,
-                                        widths: widths, nameLeast: nameLeast, gap: gap, insets: insets)
         let factor = TranscriberTheme.zoom.factor
-        let previewMainLeast = max(MeetingsDeskMetrics.mainLeastWidth(factor: factor),
+        let panelCovers = state.panelOpen
+            && MeetingsPaneMetrics.panelCovers(page: width, factor: factor)
+        let panelWidth = state.panelOpen && !panelCovers
+            ? standardPreviewWidth + TranscriberTheme.hairline : 0
+        let plan = FoldersPagePlan.plan(page: width, preview: panelWidth,
+                                        widths: widths, nameLeast: nameLeast, gap: gap, insets: insets)
+        let previewMainLeast = max(MeetingsPaneMetrics.mainLeastWidth(factor: factor),
                                    FoldersPagePlan.needed(columns: plan.columns, widths: widths,
                                                           nameLeast: nameLeast, gap: gap, insets: insets))
-        let previewWidth = MeetingsDeskMetrics.previewWidth(page: width, factor: factor,
+        let previewWidth = MeetingsPaneMetrics.previewWidth(page: width, factor: factor,
                                                             chosenWidth: chosenMeetingsPreviewWidth,
                                                             mainLeast: previewMainLeast)
-        let table = width - (plan.showsPreview ? previewWidth + TranscriberTheme.hairline : 0) - 2 * plate
+        let table = width - (state.panelOpen && !panelCovers
+            ? previewWidth + TranscriberTheme.hairline : 0) - 2 * plate
+        let weekEvents = MeetingsWeekLogic.events(meetings: appState.meetingRows,
+                                                  lightRows: appState.folderBrowserMeetings,
+                                                  recordingID: appState.recordingMeetingID,
+                                                  upcoming: appState.todayBandEvents,
+                                                  knownAs: appState.calendarMeetingNames, now: now)
+        let opening = MeetingsWeekLogic.openingWeek(now: now, busyDays: MeetingsWeekLogic.busyDays(weekEvents))
+        let shownWeek = weekRenderState?.weekStart ?? weekStartOverride ?? opening.weekStart
+        let thisWeekStart = MeetingsWeekLogic.weekStart(of: now)
+        let ringDay = shownWeek == thisWeekStart ? nil
+            : MeetingsWeekLogic.busyDays(weekEvents)
+                .filter { MeetingsWeekLogic.weekStart(of: $0) == shownWeek }.min()
+        let choice = MeetingsWeekChoice(weekStart: shownWeek,
+                                        firstBusyDay: ringDay ?? (shownWeek == opening.weekStart ? opening.firstBusyDay : nil),
+                                        hasComing: opening.hasComing)
+        let liveCard = weekEvents.first { $0.kind == .live }
+        // The colour of a block is the colour of its folder, by the place its top folder
+        // stands in the side navigation. A coming event takes the folder of the last
+        // meeting of its series, as the Calendar blocks do.
+        let folderTree = appState.folders.map { (id: $0.id, parentID: $0.parentID) }
+        let folderByMeeting = Dictionary(appState.folderBrowserMeetings.map { ($0.id, $0.folderID) },
+                                         uniquingKeysWith: { first, _ in first })
+        var weekFolderColours: [TodayCardID: CalendarFolderColour] = [:]
+        var weekFolderNames: [TodayCardID: String] = [:]
+        for card in weekEvents {
+            let folderID: Int64?
+            switch card.id {
+            case .meeting(let id):
+                folderID = folderByMeeting[id]
+                    ?? appState.meetingRows.first { $0.id == id }?.folderID
+            case .event:
+                folderID = card.event.flatMap {
+                    CalendarPageModel.lastSeriesMeeting(of: $0, in: appState.meetingRows,
+                                                        knownAs: appState.calendarMeetingNames)
+                }?.folderID
+            }
+            weekFolderColours[card.id] = CalendarFolderColour.colour(folders: folderTree, folderID: folderID)
+            if let folderID, let name = appState.folders.first(where: { $0.id == folderID })?.name {
+                weekFolderNames[card.id] = name
+            }
+        }
+        let chosenWeekCard = state.chosenWeekEvent.flatMap { key in
+            weekEvents.first { card in
+                if case .event(let eventKey) = card.id { return eventKey == key }
+                return false
+            }
+        }
         return FoldersContext(now: now, rows: rows, meetings: meetings, summaries: summaries, sort: sort,
+                              storedSort: storedSort, scope: state.scope,
                               chosen: chosen, selection: selection, selectedMeeting: meeting,
                               selectedFolder: selection?.folder, plan: plan,
                               layout: foldersLayout(plan: plan, widths: widths, table: table),
                               previewWidth: previewWidth,
                               previewStandardWidth: standardPreviewWidth,
-                              previewMainLeast: previewMainLeast)
+                              previewMainLeast: previewMainLeast,
+                              weekChoice: choice,
+                              weekDays: MeetingsWeekLogic.days(weekEvents, of: shownWeek),
+                              weekEvents: weekEvents,
+                              weekFolderColours: weekFolderColours,
+                              weekFolderNames: weekFolderNames,
+                              liveWeekCard: liveCard, chosenWeekCard: chosenWeekCard,
+                              widthUnzoomed: factor > 0 ? width / factor : width,
+                              panelCovers: panelCovers,
+                              panelCloseHovered: folderRenderState?.panelCloseHovered ?? false,
+                              showsLibraryWelcome: FoldersLibraryWelcomeLogic.shows(
+                                  totalMeetingCount: appState.totalMeetingCount, folderCount: appState.folders.count,
+                                  scope: state.scope, query: foldersQuery),
+                              calendarAccessNotice: appState.calendarAccessNotice)
     }
 
     /// The width of each column beside Name: the wider of its head and its longest value. The
@@ -231,8 +427,11 @@ extension MeetingsView {
         }
         return [
             .tasks: width(.tasks, words([FoldersPageMetrics.tasksSample]) + 2 * TranscriberTheme.spacing6),
-            .people: width(.people, FoldersPageMetrics.facesWidth),
-            .dateTime: width(.dateTime, words(FoldersPageMetrics.dateTimeSamples)),
+            // The faces keep a full gap before the date values begin.
+            .people: width(.people, FoldersPageMetrics.facesWidth + TranscriberTheme.spacing16
+                + TranscriberTheme.spacing32),
+            .dateTime: width(.dateTime, words(FoldersPageMetrics.dateTimeSamples)
+                + TranscriberTheme.spacing32 * 2 + TranscriberTheme.spacing16),
             .length: width(.length, words(FoldersPageMetrics.lengthSamples)),
         ]
     }
@@ -254,31 +453,200 @@ extension MeetingsView {
         return TranscriberTableColumnLayout(columns: columns, widths: shown)
     }
 
-    // MARK: HEADER
+    // MARK: WEEK TIMELINE
 
-    private func foldersHeader(_ context: FoldersContext, width: CGFloat) -> some View {
-        let total = context.meetings.reduce(0) { $0 + $1.durationSeconds }
-        let length = FolderBrowserLogic.recordedLabel(total) ?? FoldersCopy.Header.zeroLength
-        let facts = FoldersCopy.Header.facts(meetings: FolderBrowserLogic.countLabel(context.meetings.count), length: length)
-        return TranscriberPageBar(search: {
-            HStack(spacing: TranscriberTheme.spacing12) {
-                Button(action: leaveFoldersPage) {
-                    TranscriberButtonLabel(FoldersCopy.meetings, leading: .caretLeft)
-                }
-                // The label padding stands past the bar edge, so the button hangs over the
-                // edge by it and its arrow takes the edge with the heading and the search glyph.
-                .padding(.leading, -(rem(TranscriberControlSize.regular.sidePadding)
-                    + TranscriberTheme.spacing5))
-                .buttonStyle(.transcriber(.quiet))
-                .help(FoldersCopy.Header.backHelp(FolderBrowserLogic.backShortcut.label))
-                .accessibilityIdentifier("folders.back")
-                Text(FoldersCopy.allFolders)
-                    .font(TranscriberTheme.title2Semibold())
+    private func meetingsWeekTimeline(_ context: FoldersContext) -> some View {
+        MeetingsWeekTimeline<AnyView>(
+            days: context.weekDays, weekStart: context.weekChoice.weekStart, now: context.now,
+            today: Calendar.current.startOfDay(for: context.now),
+            firstBusyDay: context.weekChoice.firstBusyDay,
+            pageWidth: context.widthUnzoomed, folderColours: context.weekFolderColours,
+            folderNames: context.weekFolderNames,
+            chosenCardID: context.chosenWeekCard?.id
+                ?? (context.chosen.flatMap { row in
+                    if case .meeting(let id) = row.item { return TodayCardID.meeting(id) }
+                    return nil
+                }),
+            hasComing: context.weekChoice.hasComing,
+            isFolded: appState.config.meetingsTodayFolded,
+            onPreviousWeek: {
+                weekStartOverride = Calendar.current.date(byAdding: .day, value: -7, to: context.weekChoice.weekStart)
+            },
+            onNextWeek: {
+                weekStartOverride = Calendar.current.date(byAdding: .day, value: 7, to: context.weekChoice.weekStart)
+            },
+            onToday: { weekStartOverride = nil },
+            onPickWeek: { day in weekStartOverride = MeetingsWeekLogic.weekStart(of: day) },
+            onOpenCalendarDay: { day in openCalendarDay(day) },
+            onOpenCalendar: { openCalendarPage() },
+            onToggleFold: {
+                let folded = appState.config.meetingsTodayFolded
+                controller.updateConfig { $0.meetingsTodayFolded = !folded }
+            },
+            onSelectCard: { card in selectWeekCard(card) },
+            onActivateCard: { card in activateWeekCard(card) },
+            onJoinCard: { card in runTodayAction(todayRowAction(card).action, for: card) },
+            joinsCard: { card in
+                if case .join = todayRowAction(card).action { return true }
+                return false
+            },
+            menuItemID: { card in TodayOverflowLogic.menuItemID(card.id) },
+            menuSections: { card in todayMenuSections(card) },
+            nextLine: { AnyView(weekNextLine(context)) }
+        )
+    }
+
+    /// The live recording under the week header, with its capture mode and Stop. It stands
+    /// only while a recording runs. A coming meeting keeps its join, capture mode and
+    /// models in its panel and in the menu of its line.
+    @ViewBuilder
+    private func weekNextLine(_ context: FoldersContext) -> some View {
+        if let live = context.liveWeekCard, ownsRecording(live) {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                Circle().fill(TranscriberTheme.recording)
+                    .frame(width: rem(FoldersPageMetrics.liveDot), height: rem(FoldersPageMetrics.liveDot))
+                Text(MeetingsCopy.TodayOverview.recording)
+                    .font(TranscriberTheme.captionMedium())
+                    .foregroundStyle(TranscriberTheme.destructiveText)
+                Text(live.title)
+                    .font(TranscriberTheme.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(1)
-                    .fixedSize()
-                    .accessibilityAddTraits(.isHeader)
-                if width / TranscriberTheme.zoom.factor >= MeetingsReadingBar<EmptyView>.countLeavesBelow {
+                if let clock = TodayLiveClockLogic.clock(recorded: appState.meetingRecordedTime,
+                                                         start: live.start, now: context.now,
+                                                         isPaused: appState.isMeetingRecordingPaused) {
+                    Text(clock)
+                        .font(TranscriberTheme.metadata())
+                        .monospacedDigit()
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                }
+                Spacer(minLength: TranscriberTheme.spacing12)
+                if let mode = todayCaptureMode(live) {
+                    TranscriberMenuTrigger(
+                        itemID: "week-live-capture-mode",
+                        title: FolderBrowserTodayLine.captureTitle(mode.mode),
+                        sections: FolderBrowserTodayLine.captureSections(current: mode.mode) { selected in
+                            setCaptureMode(selected, for: live)
+                        },
+                        keepsSectionTitles: true,
+                        help: MeetingsCopy.TodayLine.chooseHowCaptured) {
+                        HStack(spacing: TranscriberTheme.spacing4) {
+                            TranscriberStoredIcon(symbol: MeetingCaptureModeControl.symbol(for: mode.mode),
+                                                  size: TranscriberTheme.glyphSmall)
+                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .accessibilityHidden(true)
+                            Text(mode.mode.label)
+                                .font(TranscriberTheme.captionMedium())
+                                .foregroundStyle(TranscriberTheme.textPrimary)
+                            TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                                .foregroundStyle(TranscriberTheme.textTertiary)
+                                .accessibilityHidden(true)
+                        }
+                        .padding(.horizontal, TranscriberTheme.spacing8)
+                        .transcriberTriggerChrome(.chip)
+                    }
+                }
+                Button { runTodayAction(.stop, for: live) } label: {
+                    TranscriberButtonLabel(MeetingsCopy.TodayOverview.stop)
+                        .padding(.horizontal, TranscriberTheme.spacing8)
+                }
+                .buttonStyle(.transcriber(.secondary, size: .compact))
+                .accessibilityIdentifier("meetings.week.stop")
+            }
+            .padding(.horizontal, TranscriberTheme.spacing20)
+            .padding(.vertical, TranscriberTheme.spacing6)
+            .accessibilityElement(children: .contain)
+        }
+    }
+
+    /// The one quiet line under the week while no calendar can be read. It carries the same
+    /// words and action as the Calendar page notice, and folding the week folds it away.
+    @ViewBuilder
+    private func calendarAccessLine(_ context: FoldersContext) -> some View {
+        if MeetingsWeekLogic.showsCalendarAccessLine(notice: context.calendarAccessNotice,
+                                                     isFolded: appState.config.meetingsTodayFolded),
+           let notice = context.calendarAccessNotice {
+            TranscriberNotice(presentation: .bar, message: notice.message, symbol: "calendar",
+                              actionTitle: notice.action, action: { Task { await controller.grantCalendarAccess() } },
+                              dismissHelp: CalendarCopy.Page.hideCalendarAccessHelp,
+                              onDismiss: { controller.updateConfig { $0.showCalendarAccessRow = false } })
+                .padding(.horizontal, TranscriberTheme.spacing20)
+                .padding(.vertical, TranscriberTheme.spacing6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .bottom) { TranscriberDivider(tone: .list) }
+        }
+    }
+
+    /// A tap on a week block. A meeting is chosen in the tree and its panel opens. A
+    /// coming event opens its panel under the timeline, beside the search and the list.
+    private func selectWeekCard(_ card: TodayCard) {
+        switch card.id {
+        case .meeting(let id):
+            appState.foldersPage.chosenWeekEvent = nil
+            if let row = appState.folderBrowserMeetings.first(where: { $0.id == id }) {
+                let scope = appState.foldersPage.scope
+                let inside: Bool
+                switch scope {
+                case .all: inside = true
+                case .unfiled: inside = row.folderID == nil
+                case .folder(let scopeID):
+                    inside = FolderBrowserLogic.ancestorChain(of: row.folderID ?? -1, in: appState.folders)
+                        .contains { $0.id == scopeID } || row.folderID == scopeID
+                }
+                if !inside {
+                    appState.foldersPage.scope = .all
+                    appState.selectedFolderID = nil
+                }
+                if let folderID = row.folderID {
+                    appState.foldersPage.reveal(folderID, folders: appState.folders)
+                }
+            }
+            appState.foldersPage.chosen = .meeting(id)
+            appState.foldersPage.panelOpen = true
+        case .event(let key):
+            appState.foldersPage.chosenWeekEvent = key
+            appState.foldersPage.panelOpen = true
+        }
+    }
+
+    /// A double tap or Return on a week block. A meeting opens. A coming event opens its
+    /// panel, where its join action stands.
+    private func activateWeekCard(_ card: TodayCard) {
+        switch card.id {
+        case .meeting(let id):
+            controller.showMeetingDocument(id: id)
+        case .event:
+            selectWeekCard(card)
+        }
+    }
+
+    /// Opens the Calendar page on one day, as a day block's "+N" does.
+    private func openCalendarDay(_ day: Date) {
+        appState.calendarPageDay = Calendar.current.startOfDay(for: day)
+        appState.selectedTab = .calendar
+    }
+
+    // MARK: TOOLS ROW
+
+    private func foldersToolsRow(_ context: FoldersContext, width: CGFloat) -> some View {
+        let facts = foldersScopeFacts(context)
+        let placeholder: String
+        switch context.scope {
+        case .all: placeholder = FoldersCopy.Header.searchPlaceholder
+        case .unfiled: placeholder = "Search Unfiled…"
+        case .folder(let id):
+            placeholder = "Search \(appState.folders.first { $0.id == id }?.name ?? "folder")…"
+        }
+        return VStack(spacing: 0) {
+            HStack(spacing: TranscriberTheme.spacing12) {
+                TranscriberSearchField(placeholder, text: $foldersQuery,
+                                       isFocused: $foldersQueryFocused, accessibilityIdentifier: "folders.search",
+                                       chrome: .search,
+                                       trailingText: TranscriberMatchCount.total(matchCounts.values))
+                    .frame(maxWidth: .infinity)
+                if (context.widthUnzoomed - (appState.foldersPage.panelOpen
+                        ? (context.previewWidth + TranscriberTheme.hairline) / TranscriberTheme.zoom.factor : 0))
+                    >= FoldersPageMetrics.countLeavesBelow {
                     Text(facts)
                         .font(TranscriberTheme.callout())
                         .monospacedDigit()
@@ -286,53 +654,107 @@ extension MeetingsView {
                         .lineLimit(1)
                         .fixedSize()
                 }
-                Spacer(minLength: 0)
+                if let person = personFilter {
+                    MeetingsFilterChip(title: person.displayName) { personFilter = nil }
+                }
+                if selectedFilter != .all {
+                    MeetingsFilterChip(title: selectedFilter.label) { selectedFilter = .all }
+                }
+                TranscriberMenuTrigger(itemID: "meetings.filter", title: MeetingsCopy.Controls.filterMeetings,
+                                       sections: foldersFilterSections(context),
+                                       keepsSectionTitles: true,
+                                       help: MeetingsCopy.Controls.filterMeetingsHelp, variant: .list) {
+                    TranscriberScopeChipLabel(title: MeetingsCopy.Controls.filter).transcriberScopeChip()
+                }
+                if appState.privateMode {
+                    TranscriberPrivacyControl(appState: appState, controller: controller)
+                }
+                Button { createFolder(parent: context.scope.folderID) } label: {
+                    TranscriberButtonLabel(FoldersCopy.newFolder, leading: .plus)
+                }
+                .buttonStyle(.transcriber(.secondary))
+                .fixedSize()
+                .help(FoldersCopy.Header.createFolderHelp)
+                .accessibilityIdentifier("folders.newFolder")
             }
-        }, controls: {
-            if let person = personFilter {
-                MeetingsFilterChip(title: person.displayName) { personFilter = nil }
-            }
-            if selectedFilter != .all {
-                MeetingsFilterChip(title: selectedFilter.label) { selectedFilter = .all }
-            }
-            if appState.privateMode {
-                TranscriberPrivacyControl(appState: appState, controller: controller)
-            }
-            Button { createFolder(parent: nil) } label: {
-                TranscriberButtonLabel(FoldersCopy.newFolder, leading: .plus)
-            }
-            .buttonStyle(.transcriber(.secondary))
-            .help(FoldersCopy.Header.createFolderHelp)
-            .accessibilityIdentifier("folders.newFolder")
-        })
-        .transcriberWindowDragArea()
-        .dashboardReachesTopEdge()
-        .zIndex(TranscriberLayer.raised.zIndex)
-    }
-
-    private func foldersSearchRow(_ context: FoldersContext) -> some View {
-        VStack(spacing: 0) {
-            TranscriberSearchField(FoldersCopy.Header.searchPlaceholder, text: $foldersQuery,
-                                   isFocused: $foldersQueryFocused, accessibilityIdentifier: "folders.search",
-                                   trailingText: TranscriberMatchCount.total(matchCounts.values))
-                .transcriberListSearchBar(dragsWindow: false)
+            .padding(.horizontal, TranscriberTheme.spacing20)
+            .frame(height: rem(FoldersPageMetrics.toolsRowHeight))
+            .overlay(alignment: .bottom) { TranscriberDivider(tone: .list) }
             if appState.privateMode {
                 TranscriberPrivacyNote()
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, TranscriberTheme.spacing16)
+                    .padding(.horizontal, TranscriberTheme.spacing20)
                     .padding(.vertical, TranscriberTheme.spacing8)
                     .overlay(alignment: .bottom) { TranscriberDivider(tone: .list) }
             }
         }
     }
 
-    /// Back to the list of meetings, with the search of this page left behind.
+    /// The count and total length of the scope, from its summary.
+    private func foldersScopeFacts(_ context: FoldersContext) -> String {
+        let summary: FolderSummary?
+        switch context.scope {
+        case .all:
+            summary = nil
+        case .unfiled:
+            summary = context.summaries.first { $0.id == nil && !$0.isLibrary }
+        case .folder(let id):
+            summary = context.summaries.first { $0.id == id }
+        }
+        let count = summary?.count ?? context.meetings.count
+        let total = summary?.totalDuration ?? context.meetings.reduce(0) { $0 + $1.durationSeconds }
+        let length = FolderBrowserLogic.recordedLabel(total) ?? FoldersCopy.Header.zeroLength
+        return FoldersCopy.Header.facts(meetings: FolderBrowserLogic.countLabel(count), length: length)
+    }
+
+    /// The Filter menu of the one page: the sort, the date range, the scope with its
+    /// activity, sources and People, and Privacy.
+    private func foldersFilterSections(_ context: FoldersContext) -> [TranscriberActionSection] {
+        var sections = foldersSortSections(context.storedSort)
+        sections.append(TranscriberActionSection(id: "date", title: "Date", actions: [
+            MeetingsActivityActions.dateRange(availableFilters, current: selectedFilter,
+                                              label: { $0.label }) { selectedFilter = $0 },
+        ]))
+        sections += scopeSections(showsMeetings: true, location: context.scope.location)
+        sections.append(TranscriberActionSection(id: "privacy", actions: [
+            TranscriberAction(id: "privacy", title: "Privacy", symbol: "eye.slash",
+                              mark: appState.privateMode ? .on : .off) {
+                controller.setPrivateMode(!appState.privateMode)
+            },
+        ]))
+        return sections
+    }
+
+    /// Back to all folders, with the search of the scoped form left behind.
     private func leaveFoldersPage() {
         foldersQuery = ""
-        controller.showMeetingsList()
+        appState.foldersPage.scope = .all
+        appState.foldersPage.panelOpen = false
+        appState.foldersPage.chosenWeekEvent = nil
+        appState.foldersPage.chosen = nil
+        appState.selectedFolderID = nil
+        appState.folderBrowserHistory.go(to: .all)
     }
 
     // MARK: LIST
+
+    /// The welcome of an empty library under the week, with Start meeting and Import audio
+    /// both bordered, so a first use starts from the page itself.
+    private func foldersLibraryWelcome() -> some View {
+        TranscriberEmptyState(symbol: MeetingsEmptyCause.library.symbol,
+                              title: MeetingsEmptyLibraryLogic.title,
+                              detail: MeetingsEmptyLibraryLogic.detail) {
+            TranscriberCreationActions(
+                isNewMeetingDisabled: isRecordingBusy,
+                onNewMeeting: { controller.startQuickNoteMeeting(folderID: appState.selectedFolderID) },
+                onImportAudio: { controller.importAudioFile(folderID: appState.selectedFolderID) }
+            )
+        }
+        .padding(.horizontal, TranscriberTheme.spacing16)
+        .transcriberEmptyPlacement()
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .accessibilityIdentifier("meetings.libraryWelcome")
+    }
 
     @ViewBuilder
     private func foldersList(_ context: FoldersContext) -> some View {
@@ -352,14 +774,8 @@ extension MeetingsView {
             .padding(.leading, rem(TranscriberPageGrid.listPlateInset) - TranscriberTheme.spacing3)
             .padding(.trailing, rem(TranscriberPageGrid.listPlateInset))
             if context.rows.isEmpty {
-                TranscriberEmptyState(symbol: "magnifyingglass", title: FoldersCopy.List.emptyTitle,
-                                      detail: FoldersCopy.List.emptyDetail) {
-                    Button { foldersQuery = ""; foldersQueryFocused = true } label: {
-                        TranscriberButtonLabel(FoldersCopy.List.clearSearch)
-                    }
-                    .buttonStyle(.transcriber(.secondary))
-                }
-                .transcriberEmptyPlacement()
+                // An empty folder, a search and a filter each name their own cause and way out.
+                libraryEmptyState(showsModelControl: false)
             } else {
                 ScrollViewReader { reader in
                     meetingsFadingList(leadingInset: rem(TranscriberPageGrid.listTextInset)) {
@@ -369,7 +785,7 @@ extension MeetingsView {
                             }
                         }
                         .padding(.horizontal, rem(TranscriberPageGrid.listPlateInset))
-                        .padding(.vertical, TranscriberTheme.spacing8)
+                        .padding(.bottom, TranscriberTheme.spacing8)
                         .keepsPlaceThroughZoom()
                     }
                     .focusSection()
@@ -406,6 +822,7 @@ extension MeetingsView {
             TranscriberFolderTreeRow(
                 content: TranscriberFolderTreeRowContent(kind: .more, depth: row.depth, name: title, spoken: title),
                 layout: context.layout, isSelected: context.chosen?.item == row.item,
+                forceHover: folderRenderState?.hoveredItem == row.item,
                 onSelect: { activateFolders(row.item, context: context) },
                 onOpen: {}, onToggle: {}, marks: { EmptyView() }, people: { EmptyView() }, editor: EmptyView?.none)
             .folderDropPlate(session: appState.folderDrag) { foldersMemberPlate(row) }
@@ -430,7 +847,8 @@ extension MeetingsView {
         }
         let view = TranscriberFolderTreeRow(
             content: content, layout: context.layout, isSelected: context.chosen?.item == row.item,
-            onSelect: { appState.foldersPage.chosen = row.item },
+            forceHover: folderRenderState?.hoveredItem == row.item,
+            onSelect: { chooseFromList(row.item) },
             onOpen: { activateFolders(row.item, context: context) },
             onToggle: { toggleFoldersFolder(row.item, context: context) },
             marks: { EmptyView() }, people: { EmptyView() }, editor: editor,
@@ -473,7 +891,8 @@ extension MeetingsView {
                                        depth: row.depth))
         TranscriberFolderTreeRow(
             content: content, layout: context.layout, isSelected: context.chosen?.item == row.item,
-            onSelect: { appState.foldersPage.chosen = row.item },
+            forceHover: folderRenderState?.hoveredItem == row.item,
+            onSelect: { chooseFromList(row.item) },
             onOpen: { controller.showMeetingDocument(id: meeting.id) },
             onToggle: {},
             marks: {
@@ -493,7 +912,11 @@ extension MeetingsView {
             editor: EmptyView?.none)
         .transcriberItemContextMenu(
             itemID: folderGridID(.meeting(meeting.id)), title: meeting.title,
-            lazySections: { entry.map { meetingSections($0.record) } ?? [] },
+            // Read at the click, so a row whose notes still load has its menu too.
+            lazySections: {
+                (appState.meetingRows.first { $0.id == meeting.id } ?? readingMemory.record(id: meeting.id))
+                    .map { meetingSections($0) } ?? []
+            },
             cornerRadius: TranscriberTheme.cornerMedium,
             onSelect: { appState.foldersPage.chosen = row.item },
             onClose: { foldersQueryFocused = true })
@@ -511,8 +934,8 @@ extension MeetingsView {
         let factor = TranscriberTheme.zoom.factor
         return TranscriberPanelWidthDivider(
             value: context.previewWidth,
-            minimum: rem(MeetingsDeskMetrics.previewMinimum),
-            maximum: MeetingsDeskMetrics.previewPullMaximum(
+            minimum: rem(MeetingsPaneMetrics.previewMinimum),
+            maximum: MeetingsPaneMetrics.previewPullMaximum(
                 page: pageWidth, factor: factor, mainLeast: context.previewMainLeast),
             standard: context.previewStandardWidth,
             side: .trailing,
@@ -549,30 +972,180 @@ extension MeetingsView {
     private func foldersPreview(_ context: FoldersContext, held: Int64?) -> some View {
         // A dragged meeting is the one in question, so the preview shows it until the drag ends.
         let dragged = held.flatMap { id in appState.folderBrowserMeetings.first { $0.id == id } }
-        if let meeting = dragged ?? context.selection?.meeting {
+        if dragged == nil, let card = context.chosenWeekCard, let event = card.event {
+            comingMeetingPanel(card, event: event, context: context)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .background(TranscriberTheme.backgroundBase)
+        } else if let meeting = dragged ?? context.selection?.meeting {
             let known = dragged == nil ? context.selectedMeeting
                 : appState.meetingRows.first { $0.id == meeting.id } ?? controller.meetingToDraw(id: meeting.id)
-            VStack(spacing: 0) {
-                foldersReading(meeting, known: known, context: context)
-                    .frame(maxHeight: .infinity, alignment: .top)
-                Button { controller.showMeetingDocument(id: meeting.id) } label: {
-                    TranscriberButtonLabel(meeting.id == appState.recordingMeetingID
-                                           ? FoldersCopy.openNotes : FoldersCopy.openMeeting)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.transcriber(.primary))
-                .padding(TranscriberTheme.spacing20)
-                .accessibilityIdentifier("folders.openMeeting")
-            }
-            .background(TranscriberTheme.backgroundBase)
+            foldersReading(meeting, known: known, context: context)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .background(TranscriberTheme.backgroundBase)
         } else if let folder = context.selectedFolder {
-            FolderSummaryDetail(summary: folder.drawingNewest { foldersGlyph($0) }, now: context.now) { id in
-                controller.showMeetingDocument(id: id)
-            }
+            let root = context.selection?.item.folderKey ?? nil
+            let key = folderStatsKey(root: root, context: context)
+            FolderPanelDetail(summary: folder, stats: folderStatsCache[key], now: context.now,
+                              closeForceHover: context.panelCloseHovered,
+                              onClose: { closePanel() },
+                              onOpenFolder: { id in scopeToFolder(id) },
+                              onOpenMeeting: { id in controller.showMeetingDocument(id: id) })
+            .task(id: key) { await loadFolderStats(key: key, root: root, context: context) }
         } else {
             MeetingsNothingSelected()
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .background(TranscriberTheme.backgroundBase)
+        }
+    }
+
+    /// The panel of a coming meeting chosen on the timeline. Its join action stands at the
+    /// top under the facts, and the capture mode and the transcription models under it.
+    /// The choices the line menu holds stand here too, so nothing is reachable only in one
+    /// place.
+    private func comingMeetingPanel(_ card: TodayCard, event: UnifiedCalendarEvent,
+                                    context: FoldersContext) -> some View {
+        let rowAction = todayRowAction(card)
+        let length = FolderBrowserLogic.recordedLabel(event.endDate.timeIntervalSince(event.startDate))
+        let facts = MeetingsReadingLayout.factsLine([
+            TranscriberDateFormatting.listDateTime(card.start), length])
+        // The people, the folder, the last time and the open tasks read as the Calendar
+        // panel reads them: the people first names and the folder as labelled lines, then
+        // the summary and open tasks of the last meeting of the series.
+        let last = CalendarPageModel.lastSeriesMeeting(of: event, in: appState.meetingRows,
+                                                       knownAs: appState.calendarMeetingNames)
+        let lastSummary = last.flatMap { CalendarPageModel.summary(of: $0.formattedNotes) }
+        let lastTasks = last.map { CalendarPageModel.openTasks(of: $0) } ?? []
+        let peopleLine = CalendarPageModel.firstNamesLine(event.attendees.map(\.displayName))
+        let folderName = context.weekFolderNames[card.id]
+        let mode = eventCaptureMode(event)
+        let models = controller.meetingModelMenu(for: .event(event))
+        return ScrollView {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+                    HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
+                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                            Text(card.title)
+                                .font(TranscriberTheme.title2Semibold())
+                                .foregroundStyle(TranscriberTheme.textPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityAddTraits(.isHeader)
+                            if !facts.isEmpty {
+                                Text(facts)
+                                    .font(TranscriberTheme.callout())
+                                    .foregroundStyle(TranscriberTheme.textTertiary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        TranscriberCloseButton(action: closePanel)
+                    }
+                    Button { runTodayAction(rowAction.action, for: card) } label: {
+                        TranscriberButtonLabel(rowAction.label, leading: .microphone)
+                            .padding(.horizontal, TranscriberTheme.spacing14)
+                    }
+                    .buttonStyle(.transcriber(.secondary, size: .regular))
+                    .help(rowAction.label)
+                    .accessibilityIdentifier("folders.weekJoin")
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                        if FolderBrowserTodayLine.offersCaptureChoice(card) {
+                            TranscriberMenuTrigger(
+                                itemID: "week-event-capture-mode",
+                                title: FolderBrowserTodayLine.captureTitle(mode),
+                                sections: FolderBrowserTodayLine.captureSections(current: mode) { selected in
+                                    setCaptureMode(selected, for: event)
+                                },
+                                keepsSectionTitles: true,
+                                help: MeetingsCopy.TodayLine.chooseHowCaptured) {
+                                HStack(spacing: TranscriberTheme.spacing4) {
+                                    TranscriberStoredIcon(symbol: MeetingCaptureModeControl.symbol(for: mode),
+                                                          size: TranscriberTheme.glyphSmall)
+                                        .foregroundStyle(TranscriberTheme.textSecondary)
+                                        .accessibilityHidden(true)
+                                    Text(mode.label)
+                                        .font(TranscriberTheme.captionMedium())
+                                        .foregroundStyle(TranscriberTheme.textPrimary)
+                                    TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                                        .foregroundStyle(TranscriberTheme.textTertiary)
+                                        .accessibilityHidden(true)
+                                }
+                                .padding(.horizontal, TranscriberTheme.spacing8)
+                                .transcriberTriggerChrome(.chip)
+                            }
+                        }
+                        MeetingModelControl(itemID: "week-event-models", final: models.final,
+                                            live: models.live, sections: models.sections, size: .compact)
+                            .fixedSize()
+                    }
+                }
+                if peopleLine != nil || folderName != nil {
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                        if let peopleLine {
+                            comingLabelledLine(.users, peopleLine)
+                        }
+                        if let folderName {
+                            comingLabelledLine(.folderSimple, folderName)
+                        }
+                    }
+                }
+                if let lastSummary {
+                    TranscriberDetailSection(title: CalendarCopy.DetailPane.lastTime) {
+                        Text(lastSummary)
+                            .font(TranscriberTheme.callout())
+                            .foregroundStyle(TranscriberTheme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .help(lastSummary)
+                    }
+                }
+                if !lastTasks.isEmpty, let last {
+                    TranscriberDetailSection(title: CalendarCopy.DetailPane.openTasks(lastTasks.count)) {
+                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                            ForEach(lastTasks) { task in
+                                HStack(alignment: .center, spacing: TranscriberTheme.spacing10) {
+                                    Button { toggleTask(of: last, line: task.line) } label: {
+                                        NotesTickFace(isOn: task.isDone)
+                                            .frame(width: rem(CalendarPageMetrics.taskTickSide),
+                                                   height: rem(CalendarPageMetrics.taskTickSide))
+                                            .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
+                                    .help(task.isDone ? CalendarCopy.Shared.markNotDone : CalendarCopy.Shared.markDone)
+                                    .accessibilityLabel(CalendarCopy.Shared.taskToggleLabel(isDone: task.isDone, title: task.title))
+                                    Text(task.title)
+                                        .font(TranscriberTheme.caption())
+                                        .foregroundStyle(task.isDone ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
+                                        .lineLimit(2)
+                                        .truncationMode(.tail)
+                                        .help(task.title)
+                                    Spacer(minLength: 0)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(TranscriberTheme.spacing20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .background(TranscriberTheme.backgroundBase)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("\(card.title) details")
+    }
+
+    /// One labelled fact line of the coming panel: its glyph and its words whole, as the
+    /// Calendar panel writes its people and folder lines.
+    private func comingLabelledLine(_ symbol: TranscriberPhosphorName, _ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
+            TranscriberIcon(symbol, size: TranscriberTheme.glyphSmall)
+                .foregroundStyle(TranscriberTheme.textTertiary)
+                .accessibilityHidden(true)
+            Text(text)
+                .font(TranscriberTheme.callout())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .help(text)
+            Spacer(minLength: 0)
         }
     }
 
@@ -593,6 +1166,10 @@ extension MeetingsView {
                     .filter { !$0.isEmpty }.joined(separator: " · "),
                 searchTerms: TranscriberSearchHighlightLogic.terms(in: foldersQuery),
                 showsSummaryHeading: true,
+                onClosePanel: { closePanel() },
+                panelActionTitle: meeting.id == appState.recordingMeetingID
+                    ? FoldersCopy.openNotes : FoldersCopy.openMeeting,
+                onPanelAction: { controller.showMeetingDocument(id: meeting.id) },
                 onCopySummary: { copySummary($0) },
                 onToggle: { toggleTask(of: entry.record, line: $0) }
             )
@@ -601,20 +1178,33 @@ extension MeetingsView {
             // the entry lands.
             let start = MeetingBrowserLogic.parseDate(meeting.startTime)
                 .map { TranscriberDateFormatting.listDateTime($0) }
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                Text(TranscriberSearchHighlightLogic.attributed(
-                    meeting.title, terms: TranscriberSearchHighlightLogic.terms(in: foldersQuery),
-                    font: TranscriberTheme.title2Semibold()))
-                    .font(TranscriberTheme.title2Semibold())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Text(MeetingsReadingLayout.factsLine([
-                    start, MeetingsReadingLayout.lengthLabel(meeting.durationSeconds),
-                    MeetingsListLogic.folderFact(meeting.folderID, folders: appState.folders)]))
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+                HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                        Text(TranscriberSearchHighlightLogic.attributed(
+                            meeting.title, terms: TranscriberSearchHighlightLogic.terms(in: foldersQuery),
+                            font: TranscriberTheme.title2Semibold()))
+                            .font(TranscriberTheme.title2Semibold())
+                            .foregroundStyle(TranscriberTheme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(MeetingsReadingLayout.factsLine([
+                            start, MeetingsReadingLayout.lengthLabel(meeting.durationSeconds),
+                            MeetingsListLogic.folderFact(meeting.folderID, folders: appState.folders)]))
+                            .font(TranscriberTheme.callout())
+                            .foregroundStyle(TranscriberTheme.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    TranscriberCloseButton(action: closePanel)
+                }
+                Button { controller.showMeetingDocument(id: meeting.id) } label: {
+                    TranscriberButtonLabel(meeting.id == appState.recordingMeetingID
+                                           ? FoldersCopy.openNotes : FoldersCopy.openMeeting)
+                        .padding(.horizontal, TranscriberTheme.spacing14)
+                }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+                .accessibilityIdentifier("folders.openMeeting")
             }
             .padding(TranscriberTheme.spacing20)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -622,7 +1212,80 @@ extension MeetingsView {
         }
     }
 
+    /// Scopes the page to one folder, or to Unfiled for nil. The panel closes and the
+    /// search of the wider form ends.
+    private func scopeToFolder(_ id: Int64?) {
+        foldersQuery = ""
+        appState.foldersPage.scope = id.map(FoldersScope.folder) ?? .unfiled
+        appState.foldersPage.panelOpen = false
+        appState.foldersPage.chosenWeekEvent = nil
+        appState.foldersPage.chosen = nil
+        appState.selectedFolderID = id
+        appState.folderBrowserHistory.go(to: id.map { .folder($0) } ?? .unfiled)
+    }
+
+    private func folderStatsKey(root: Int64?, context: FoldersContext) -> String {
+        let events = appState.todayBandEvents
+        let earliest = events.map(\.startDate).min()?.timeIntervalSinceReferenceDate ?? 0
+        return "\(root ?? -1)|\(context.meetings.count)|\(readingRevision)|\(events.count)|\(Int(earliest))"
+    }
+
+    /// The folder panel facts, computed off the main thread once per folder. The panel
+    /// stands without them until the read lands, so a click never waits.
+    private func loadFolderStats(key: String, root: Int64?, context: FoldersContext) async {
+        guard folderStatsCache[key] == nil, !folderStatsLoading.contains(key) else { return }
+        folderStatsLoading.insert(key)
+        defer { folderStatsLoading.remove(key) }
+        let folders = appState.folders
+        let meetings = context.meetings
+        let subtree = FolderPanelLogic.subtreeMeetings(root: root, folders: folders, meetings: meetings)
+        let databaseURL = controller.dictationStore.resolvedDatabaseURL
+        let people = appState.meetingPeopleByMeeting
+        let upcoming = appState.todayBandEvents
+        let seriesMeetings = appState.meetingRows
+        let knownAs = appState.calendarMeetingNames
+        let now = context.now
+        let loadedNotes: [Int64: String] = Dictionary(uniqueKeysWithValues: subtree.compactMap { meeting in
+            readingMemory.loadedEntry(id: meeting.id,
+                                      known: appState.meetingRows.first { $0.id == meeting.id },
+                                      announcements: appState.libraryAnnouncements)
+                .map { (meeting.id, $0.record.formattedNotes) }
+        })
+        let stats = await Task.detached(priority: .utility) {
+            // The notes of the subtree read in the detached store, once per folder. A
+            // meeting already in the reading memory keeps its loaded words.
+            var notes = loadedNotes
+            if let store = try? DictationStore(databaseURL: databaseURL, readOnly: true) {
+                for meeting in subtree where notes[meeting.id] == nil {
+                    if let record = try? store.meeting(id: meeting.id) {
+                        notes[meeting.id] = record.formattedNotes
+                    }
+                }
+            }
+            let tasks = FolderPanelLogic.tasks(meetings: subtree, notesByMeeting: notes)
+            return FolderPanelLogic.stats(root: root, folders: folders, meetings: meetings,
+                                          peopleByMeeting: people, tasks: tasks, now: now,
+                                          upcoming: upcoming, seriesMeetings: seriesMeetings,
+                                          knownAs: knownAs)
+        }.value
+        folderStatsCache[key] = stats
+    }
+
     // MARK: MOVES
+
+    /// A click on a row chooses it and opens the panel beside the list.
+    private func chooseFromList(_ item: FoldersTree.Item) {
+        appState.foldersPage.chosen = item
+        appState.foldersPage.chosenWeekEvent = nil
+        appState.foldersPage.panelOpen = true
+    }
+
+    /// The cross and Esc close the panel and return the caret to the search.
+    private func closePanel() {
+        appState.foldersPage.panelOpen = false
+        appState.foldersPage.chosenWeekEvent = nil
+        if !chrome.chatPanelOpen { foldersQueryFocused = true }
+    }
 
     private func toggleFoldersFolder(_ item: FoldersTree.Item, context: FoldersContext) {
         guard let key = item.folderKey else { return }
@@ -643,6 +1306,7 @@ extension MeetingsView {
             // The row leaves, so the choice moves to the one before it.
             if let index = context.rows.firstIndex(where: { $0.item == item }), index > 0 {
                 appState.foldersPage.chosen = context.rows[index - 1].item
+                appState.foldersPage.chosenWeekEvent = nil
             }
             appState.foldersPage.showsAll.insert(key)
         }
@@ -677,10 +1341,19 @@ extension MeetingsView {
 
     // MARK: ACTIONS AND BAR
 
+    /// The meeting the panel and its shortcuts act on: the chosen one, else at rest the first
+    /// meeting row, as the bar acts on the first row with nothing chosen.
+    private func foldersTargetMeeting(_ context: FoldersContext) -> MeetingRecord? {
+        if let meeting = context.selectedMeeting { return meeting }
+        guard context.chosen == nil,
+              let row = context.rows.first(where: { $0.meeting != nil })?.meeting else { return nil }
+        return appState.meetingRows.first { $0.id == row.id } ?? readingMemory.record(id: row.id)
+    }
+
     private func foldersActionSections(_ context: FoldersContext) -> [TranscriberActionSection] {
         var own: [TranscriberActionSection] = []
         var export: [TranscriberActionSection] = []
-        if let meeting = context.selectedMeeting {
+        if let meeting = foldersTargetMeeting(context) {
             own = meetingSections(meeting)
             export = [TranscriberActionSection(id: "export", actions: [
                 TranscriberAction(id: "export", title: FoldersCopy.Actions.export, symbol: "square.and.arrow.up",
@@ -695,14 +1368,14 @@ extension MeetingsView {
                 createFolder(parent: nil)
             },
         ])]
-        sections += foldersSortSections(context.sort)
+        sections += foldersSortSections(context.storedSort)
         sections.append(TranscriberActionSection(id: "screen", title: FoldersCopy.meetings, actions: screenActions()))
         sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar, setUpAgain: { controller.showOnboardingAgain() }))
         return Self.panelOrder(meeting: own, export: export, page: sections)
     }
 
     private func foldersPanelOverlay(_ context: FoldersContext, paneWidth: CGFloat) -> some View {
-        var title = context.selectedMeeting?.title ?? FoldersCopy.folders
+        var title = foldersTargetMeeting(context)?.title ?? FoldersCopy.folders
         if case .folder(let id)? = context.selection?.item,
            let folder = appState.folders.first(where: { $0.id == id }) {
             title = folder.name
@@ -710,17 +1383,66 @@ extension MeetingsView {
         return actionPanelOverlay(root: foldersActionSections(context), title: title, paneWidth: paneWidth)
     }
 
+    /// The chosen folder, where it can move to another place. A folder with nowhere to go
+    /// keeps no Move in the bar, as its menu leaves the action switched off.
+    /// At rest the first row is marked but nobody chose it, so Move stays with the first meeting.
+    private func movableFolder(in context: FoldersContext) -> MeetingFolder? {
+        guard context.chosen != nil, case .folder(let id)? = context.selection?.item,
+              let folder = appState.folders.first(where: { $0.id == id }),
+              !FolderMenu.destinations(for: folder, in: appState.folders).isEmpty
+        else { return nil }
+        return folder
+    }
+
     private func foldersBarContent(_ context: FoldersContext) -> MeetingsActionBarContent {
         let primary: String?
-        switch context.selection {
-        case nil: primary = nil
-        case let row? where row.meeting != nil:
-            primary = row.meeting?.id == appState.recordingMeetingID ? FoldersCopy.openNotes : FoldersCopy.openMeeting
-        case let row? where row.item.folderKey != nil:
-            primary = row.isOpen ? FoldersCopy.Actions.closeFolder : FoldersCopy.Actions.openFolder
-        default: primary = FoldersCopy.Actions.showOlder
+        if let card = context.chosenWeekCard {
+            primary = todayRowAction(card).label
+        } else if appState.foldersPage.chosen == nil {
+            primary = FoldersCopy.openMeeting
+        } else {
+            switch context.selection {
+            case nil: primary = nil
+            case let row? where row.meeting != nil:
+                primary = row.meeting?.id == appState.recordingMeetingID ? FoldersCopy.openNotes : FoldersCopy.openMeeting
+            case let row? where row.item.folderKey != nil:
+                // While the folder panel stands open, the bar action opens the folder
+                // page, as the panel button beside it does.
+                primary = appState.foldersPage.panelOpen
+                    ? FoldersCopy.Actions.openFolder
+                    : (row.isOpen ? FoldersCopy.Actions.closeFolder : FoldersCopy.Actions.openFolder)
+            default: primary = FoldersCopy.Actions.showOlder
+            }
         }
-        var content = MeetingsActionBarContent(title: FoldersCopy.folders, detail: nil, toast: toast, primaryLabel: primary)
+        let barTitle: String
+        switch context.scope {
+        case .all: barTitle = FoldersCopy.meetings
+        case .unfiled: barTitle = FoldersCopy.List.unfiled
+        case .folder(let id): barTitle = appState.folders.first { $0.id == id }?.name ?? FoldersCopy.meetings
+        }
+        var content = MeetingsActionBarContent(title: barTitle, detail: nil, toast: toast, primaryLabel: primary)
+        // A scoped page goes back to all folders from the bar, before its own name.
+        switch context.scope {
+        case .all: break
+        case .unfiled:
+            content.backLabel = FoldersCopy.meetings
+            content.backSymbol = .tray
+        case .folder:
+            content.backLabel = FoldersCopy.meetings
+            content.backSymbol = .folderSimple
+        }
+        if context.selectedMeeting != nil || appState.foldersPage.chosen == nil
+            || movableFolder(in: context) != nil {
+            content.secondaryLabel = "Move"
+            content.secondaryShortcut = MeetingsBottomEdge.moveShortcut
+        }
+        // With no meeting to open and nothing chosen, the bar actions have no answer. The
+        // welcome stands in place of the tree, so it holds no answer either.
+        if context.selection == nil || context.showsLibraryWelcome, context.chosenWeekCard == nil,
+           !context.rows.contains(where: { $0.meeting != nil }) {
+            content.primaryEnabled = false
+            content.secondaryEnabled = false
+        }
         content.asksInWindow = true
         content.showsAsk = false
         return content
@@ -729,6 +1451,7 @@ extension MeetingsView {
     // MARK: KEYS
 
     private func foldersTypeSelect(_ characters: String, context: FoldersContext) -> Bool {
+        guard !context.showsLibraryWelcome else { return false }
         guard !characters.isEmpty,
               characters.allSatisfy({ $0.isLetter || $0.isNumber || $0 == " " }) else { return false }
         if Date().timeIntervalSince(folderTypeLastAt) > 1.0 { folderTypePrefix = "" }
@@ -745,15 +1468,18 @@ extension MeetingsView {
         let current = context.chosen.flatMap { chosen in context.rows.firstIndex { $0.item == chosen.item } }
         if let index = FolderBrowserLogic.typeSelectIndex(titles: titles, prefix: folderTypePrefix, from: current) {
             appState.foldersPage.chosen = context.rows[index].item
+            appState.foldersPage.chosenWeekEvent = nil
         }
         return true
     }
 
     private func moveFolders(by offset: Int, context: FoldersContext) -> Bool {
+        guard !context.showsLibraryWelcome else { return false }
         let order = context.rows.map(\.item)
         guard !order.isEmpty else { return false }
         if let next = TranscriberListSelection.moved(context.chosen?.item, in: order, by: offset) {
             appState.foldersPage.chosen = next
+            appState.foldersPage.chosenWeekEvent = nil
         }
         return true
     }
@@ -772,10 +1498,15 @@ extension MeetingsView {
         case .moveUp: return moveFolders(by: -1, context: context)
         case .moveDown: return moveFolders(by: 1, context: context)
         case .activate:
-            guard let item = context.selection?.item else { return false }
+            if let card = context.chosenWeekCard {
+                runTodayAction(todayRowAction(card).action, for: card)
+                return true
+            }
+            guard !context.showsLibraryWelcome, let item = context.selection?.item else { return false }
             activateFolders(item, context: context)
             return true
         case .escape:
+            if appState.foldersPage.panelOpen { closePanel(); return true }
             if chrome.chatPanelOpen { chrome.chatPanelOpen = false; foldersQueryFocused = true; return true }
             if !foldersQuery.isEmpty { foldersQuery = ""; return true }
             return false
@@ -792,22 +1523,26 @@ extension MeetingsView {
             if shortcut == FolderBrowserLogic.backShortcut { folderStepBack(); return true }
             if shortcut == FolderBrowserLogic.forwardShortcut { folderStepForward(); return true }
             if shortcut == FolderBrowserLogic.enclosingShortcut {
-                guard let parent = context.selection?.parent else { return false }
+                guard !context.showsLibraryWelcome, let parent = context.selection?.parent else { return false }
                 appState.foldersPage.chosen = parent
                 return true
             }
             if shortcut == FolderBrowserLogic.openShortcut {
-                guard let item = context.selection?.item else { return false }
+                guard !context.showsLibraryWelcome, let item = context.selection?.item else { return false }
                 activateFolders(item, context: context)
                 return true
             }
             if shortcut == .leftArrow || shortcut == .rightArrow {
-                guard let row = context.chosen else { return false }
+                guard !context.showsLibraryWelcome, let row = context.chosen else { return false }
                 let next = shortcut == .leftArrow
                     ? FoldersTree.left(of: row, state: appState.foldersPage, rows: context.rows)
                     : FoldersTree.right(of: row, state: appState.foldersPage, rows: context.rows)
                 guard let next else { return false }
                 appState.foldersPage = next
+                return true
+            }
+            if shortcut == MeetingsBottomEdge.moveShortcut, movableFolder(in: context) != nil {
+                runBarAction(id: "folder-move", in: root())
                 return true
             }
             if let action = TranscriberActionPanelLogic.action(for: shortcut, in: root()) {
@@ -819,18 +1554,25 @@ extension MeetingsView {
     }
 }
 
-// MARK: - 4. WAY IN
-/// The labelled way from Meetings to the Folders page.
-struct MeetingsAllFoldersButton: View {
-    let open: () -> Void
+// MARK: - 4. FILTER CHIP
+/// A set filter with the cross that clears it.
+struct MeetingsFilterChip: View {
+    let title: String
+    let onClear: () -> Void
 
     var body: some View {
-        Button(action: open) {
-            TranscriberButtonLabel(FoldersCopy.allFolders, leading: .folderSimple)
+        Button(action: onClear) {
+            HStack(spacing: TranscriberTheme.spacing6) {
+                TranscriberScopeChipLabel(title: title)
+                TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+            }
+            .padding(.horizontal, TranscriberTheme.spacing10)
+            .transcriberTriggerChrome(.chip)
+            .fixedSize()
         }
-        .buttonStyle(.transcriber(.quiet))
-        .fixedSize()
-        .help(FoldersCopy.Actions.openFoldersInOneList)
-        .accessibilityIdentifier("meetings.allFolders")
+        .transcriberTriggerPress()
+        .help(MeetingsCopy.Controls.removeFilter(title))
+        .accessibilityLabel(MeetingsCopy.Controls.removeFilter(title))
     }
 }

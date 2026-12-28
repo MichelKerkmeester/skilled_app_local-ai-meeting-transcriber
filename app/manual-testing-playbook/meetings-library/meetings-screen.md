@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 This scenario checks the Meetings page of a library that already holds the fixture recording and the way one row opens the meeting page. Every other meeting view is reached from this list, so a row that does not open leaves the rest of the library out of reach. The page header shows the visible page actions and the action bar pattern.
 
-Design wave check: a pristine Meetings library shows one merged pane beside the 252 point folder column with No meetings yet, Record a meeting or use an audio file., Start meeting Command-N and Import audio, the action bar 0 meetings once and no Nothing selected pane. A compact window shows one title-first list beside the 243 point preview with the total, Open meeting, Move and Actions in the header bar, and Command-J opens Ask.
+Design wave check: a Meetings library with no meeting shows, under the week timeline, the welcome with No meetings yet, Record a meeting or use an audio file., Start meeting Command-N and Import audio, both bordered. No search row, no column heads and no tree stand there. The tree returns with the first meeting. A compact window shows one title-first list beside the 243 point preview with the total, Open meeting, Move and Actions in the header bar, and Command-J opens Ask.
 
 ---
 
@@ -46,14 +46,14 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the page has no title. The action bar stands at the top. Under the Today band when it shows, one bar holds **All folders**, the search field, **Filter** and the Desk, Cards and Timeline switch, and the Desk list holds a row for `Lantern Orchard check-in` with its title over its start and length and its state marks. An empty library spans the unused panes with one empty state, **Start meeting** first with the Command-N key cap and **Import audio** beside it.
+- Step 1: the action bar stands at the top and names Meetings. Under the week timeline, one tools row holds the search field, **Filter** and the Desk, Cards and Timeline switch, and the Desk list holds a row for `Lantern Orchard check-in` with its title over its start and length and its state marks. An empty library shows the welcome under the week timeline, **Start meeting** first with the Command-N key cap and **Import audio** beside it, both bordered, with no search row or column heads over it.
 - Step 2: the reading area shows the title, its date, time, length and folder line and its people, then the summary, decisions and action items, and the whole area scrolls to its last line with nothing cut, headings, bullets, checkboxes, quotes, tables and code drawn as on the meeting page. A table narrows its columns to fit the pane as far as its words allow. A table still too wide scrolls sideways inside its box with a fade at the right edge. A long code line in the preview pane wraps inside its box so the whole line reads. The people stand as initials avatars in the head, collapsing to a count where the line is tight. The action bar at the top reads the place name on the left, and **Open meeting** with a Return key cap, **Move** and **Actions** with Command-K on the right. Ask about meetings stands in the Actions panel and Command-J opens Ask.
 - Step 3: the highlight moves one row per press and Return replaces the list with the meeting page, with a **Meetings ›** crumb and the title at the top.
 - Step 4: the meeting list is back on screen with the same row highlighted.
 - Step 5: the rows give way to a search field that reads **Search people…**.
 - Step 6: the meeting rows and the action bar at the top are back.
 - Step 7: the rows sit under a group header such as **Today** or **Earlier this week**, each with its count and recorded length.
-- Step 8: the list keeps the fixture row and drops every other meeting, and the Today band steps aside.
+- Step 8: the tree keeps the fixture row and drops every other meeting. The week timeline stands.
 - Step 9: the empty state reads **No matches for “zzz”** with **Searched in All meetings.** under it and a **Clear search** button.
 - Step 10: the field is empty and the full list is back under its day headers.
 - Step 11: hovering the button shows **Copy summary (⇧⌘C)** when the notes have a summary heading, else **Copy notes (⇧⌘C)**. After the click it shows a check for a moment and the bar shows **Copied the summary** for about three seconds when the notes have a summary heading, else **Copied the notes**, **Copied the agenda** or **Copied the transcript**. TextEdit receives the summary's markdown without its heading, or the whole text the pane shows.

@@ -42,6 +42,39 @@ enum PeopleEmptyStateLogic {
     }
 }
 
+/// Where the person panel stands beside the table. A chosen width in unzoomed points stands
+/// above the fluid share inside its limits, and a pull stops where the table keeps its least
+/// width, on the pattern every other page panel follows.
+enum PeoplePanelLayout {
+    /// The least and the most the panel takes when its edge is pulled, in unzoomed points.
+    static let paneMinimumWidth: CGFloat = TranscriberBrowserMetrics.compactPreview
+    static let paneMaximumWidth: CGFloat = 560
+
+    /// The drawn width of the panel beside the table, a side panel's share of the page.
+    static func paneWidth(page: CGFloat, factor: CGFloat, chosenWidth: CGFloat? = nil) -> CGFloat {
+        let fluid = TranscriberFluidLength.sidePanel.points(width: page, factor: factor)
+        guard let chosenWidth, factor > 0 else { return fluid }
+        return TranscriberPanelWidthLogic.resolved(
+            stored: chosenWidth, standard: fluid / factor,
+            minimum: paneMinimumWidth, maximum: paneMaximumWidth) * factor
+    }
+
+    /// The width of the search row, in points as drawn: the whole page in every panel state,
+    /// above the table and the panel alike. The table column inside it keeps its centred
+    /// width in a wide window.
+    static func searchTableWidth(page: CGFloat) -> CGFloat {
+        page
+    }
+
+    /// The most width a pull reaches in points as drawn, so the table beside it keeps its
+    /// least width while the edge moves.
+    static func pullMaximum(page: CGFloat, factor: CGFloat) -> CGFloat {
+        let leastList = PersonPanelState.listMinimumWidth * factor
+        return max(paneMinimumWidth * factor,
+                   min(paneMaximumWidth * factor, max(page - leastList, paneMinimumWidth * factor)))
+    }
+}
+
 // MARK: - 2. PEOPLE VIEW
 /// Everyone with a stored voice as a table: the search bar and its scope on top, the voices nobody
 /// named pinned above the people, a panel beside the table for the chosen person, and the action
@@ -61,6 +94,9 @@ struct PeopleView: View {
     @Environment(\.peopleInitialPanel) private var initialPanel
     @Environment(\.peopleInitialDetailsEdit) private var initialDetailsEdit
     @Environment(\.peopleInitialDetailsChangedWord) private var initialDetailsChangedWord
+    @Environment(\.peopleInitialTimelinePeriod) private var initialTimelinePeriod
+    @Environment(\.peopleInitialTimelineQuery) private var initialTimelineQuery
+    @Environment(\.peopleInitialMonthPickerOpen) private var initialMonthPickerOpen
     @Environment(\.meetingsTodayNow) private var fixedNow
     @Environment(\.peopleInitialHover) private var initialHover
     @Environment(\.peopleInitialFocus) private var initialFocus
@@ -84,6 +120,16 @@ struct PeopleView: View {
     @State private var hoveredRow: String?
     /// Who the panel shows and on which tab.
     @State private var panel = PersonPanelState()
+    /// The panel width a pull previews, in unzoomed points, until the release stores it.
+    @State private var panelWidthPreview: CGFloat? = nil
+    /// True while the panel edge holds the keyboard, so the arrow keys resize it.
+    @State private var panelResizeFocused = false
+    /// The Timeline jump, its search and the meetings of the span it loaded. Nil is no jump.
+    @State private var timelinePeriod: PersonTimelinePeriod? = .thisMonth
+    @State private var timelineQuery = ""
+    @State private var timelinePickerOpen = false
+    @State private var timelineRows: [PersonTimelineRow] = []
+    @State private var timelineLoadedKey: String? = nil
     @State private var pageWidth: CGFloat = 0
     @State private var player = SpeakerSamplePlayer()
     @State private var sheets = PeopleSheetFlow()
@@ -185,6 +231,7 @@ struct PeopleView: View {
             .task { if renderContent == nil { await model.followNameChanges() } }
             .task(id: panel.personID ?? state.selection) { await follow(state.item) }
             .task(id: panel.personID) { await model.loadPanel(personID: panel.personID) }
+            .task(id: timelineKey) { await loadTimelineSpan() }
             .onChange(of: appState.meetingRows) { _, _ in reloadAfterChange() }
             .onChange(of: model.people) { _, _ in
                 Task {
@@ -193,9 +240,17 @@ struct PeopleView: View {
                 }
             }
             .onChange(of: list.selection) { _, selection in followPanel(selection) }
-            .onChange(of: panel.personID) { _, id in
+            .onChange(of: panel.personID) { old, id in
                 if detailsDraftPersonID != id { cancelDetails() }
                 if drafts.note?.personID != id { drafts.dropNote() }
+                // A first opening keeps the search it opened with, so only a move between
+                // people clears it.
+                if old != nil {
+                    timelineQuery = ""
+                    timelinePickerOpen = false
+                }
+                timelineRows = []
+                timelineLoadedKey = nil
             }
             .onChange(of: model.panel) { _, loaded in
                 if initialDetailsEdit, detailsDraft == nil,
@@ -227,27 +282,59 @@ struct PeopleView: View {
                                          loaded: model.hasLoaded)
     }
 
+    /// The key of the Timeline span now loaded: the person, the jump and the tab together.
+    private var timelineKey: String {
+        let period: String
+        switch timelinePeriod {
+        case .thisMonth: period = "this"
+        case .lastMonth: period = "last"
+        case .lastYear: period = "year"
+        case .month(let year, let month): period = "\(year)-\(month)"
+        case nil: period = "all"
+        }
+        return "\(panel.personID ?? "")|\(period)|\(panel.tab == .timeline)|\(model.hasLoaded)"
+    }
+
     private func content(_ state: ListState) -> some View {
         let person = panelPerson
-        let width = TranscriberFluidLength.sidePanel.points(width: pageWidth)
-        let covers = person != nil
-            && PersonPanelState.coversPage(pageWidth: pageWidth, panelWidth: width, scale: rem(1))
-        return TranscriberListScreen(search: {
-            // Nothing is filtered or sorted before a first person exists, and the page is
-            // already named by its bar.
-            if !isEmptyCollection {
-                searchRow
+        let factor = TranscriberTheme.zoom.factor
+        let chosen = panelWidthPreview
+            ?? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.peoplePanel)
+        // The widths of this pass come from the measure of this pass, so the search row and
+        // the table share one width in every panel state instead of settling a pass behind
+        // the panel opening or the window moving.
+        return GeometryReader { proxy in
+            let measuredWidth = proxy.size.width
+            let width = PeoplePanelLayout.paneWidth(page: measuredWidth, factor: factor, chosenWidth: chosen)
+            let covers = person != nil
+                && PersonPanelState.coversPage(pageWidth: measuredWidth, panelWidth: width, scale: rem(1))
+            // The search row spans the whole page over the table and the panel. Its field
+            // starts at the centred table column in a wide window, where the table and its
+            // headings keep their centred width inside the row.
+            let tableWidth = PeoplePanelLayout.searchTableWidth(page: measuredWidth)
+            let searchInset = max(tableWidth - TranscriberTheme.pageWideMaxWidth, 0) / 2
+                + TranscriberTheme.spacing12 + rem(TranscriberInlineTableMetrics.horizontalInset)
+            TranscriberListScreen(search: {
+                // Nothing is filtered or sorted before a first person exists, and the page is
+                // already named by its bar.
+                if !isEmptyCollection {
+                    HStack(spacing: 0) {
+                        searchRow(inset: searchInset)
+                            .frame(width: tableWidth, alignment: .leading)
+                        Spacer(minLength: 0)
+                    }
+                }
+            }, content: {
+                HStack(spacing: 0) {
+                    tableColumn(state, panelOpen: person != nil && !covers)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .accessibilityHidden(covers)
+                    if let person, !covers { personPanel(person, width: width) }
+                }
+            })
+            .overlay {
+                if let person, covers { personPanel(person, width: measuredWidth) }
             }
-        }, content: {
-            HStack(spacing: 0) {
-                tableColumn(state, panelOpen: person != nil && !covers)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .accessibilityHidden(covers)
-                if let person, !covers { personPanel(person) }
-            }
-        })
-        .overlay {
-            if let person, covers { personPanel(person, width: pageWidth) }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
         // A long list puts the end of the page out of sight, so an error stays pinned in view.
@@ -274,7 +361,7 @@ struct PeopleView: View {
     }
 
     /// True when a word differs from the stored words, no reason blocks the save and no save
-    /// is in flight, so the bar Save and the foot Save stand ready together.
+    /// is in flight, so the panel Save stands ready.
     private var detailsSaveReady: Bool {
         guard isDetailsEditing, let draft = detailsDraft, let initial = detailsInitialDraft else { return false }
         return !draft.hasSameWords(as: initial) && draft.errors.isEmpty && !detailsSaving
@@ -294,16 +381,23 @@ struct PeopleView: View {
             now: fixedNow ?? Date(),
             width: width,
             detailsEditing: isDetailsEditing,
+            detailsEditMode: drafts.detailsMode,
             detailsSaveReady: detailsSaveReady,
             detailsDraft: detailsDraft,
             detailsFocusField: detailsFocusField,
             detailsFocusToken: detailsFocusToken,
+            detailsPendingRemovalID: drafts.detailsPendingRemovalID,
+            detailsPictureHoveredCustomIndex: drafts.detailsPictureHoveredCustomIndex,
+            detailsPictureRemovedCustom: drafts.detailsPictureRemovedCustom,
+            detailsPictureRemovedIndex: drafts.detailsPictureRemovedIndex,
+            detailsPictureAsk: drafts.detailsPictureAsk,
+            onRemoveDetailsCustom: { index in beginDetailsRemoval(index) },
             noteDraft: drafts.note?.personID == person.personID ? drafts.note : nil,
             leavePrompt: drafts.pending.map { PeopleCopy.Leave.prompt(destination: destinationName($0)) },
             onKeepEditing: { drafts.pending = nil },
             onDiscardChanges: { discardAndLeave() },
             onBeginDetailsEdit: { beginDetailsEdit($0) },
-            onAddDetailsField: { beginDetailsAddField() },
+            onAddDetailsField: { beginDetailsAddField(in: $0) },
             onDetailsDraftChange: { detailsDraft = $0 },
             onSaveDetails: { saveDetails() },
             onCancelDetails: { cancelDetails() },
@@ -317,8 +411,60 @@ struct PeopleView: View {
             onLoadMore: { Task { await model.loadMoreTimeline() } },
             onPlay: { play($0, personID: person.personID) },
             onDelete: { sampleToDelete = $0 },
-            onForget: { forgetTarget = person })
+            onForget: { forgetTarget = person },
+            timelinePeriod: $timelinePeriod,
+            timelineQuery: $timelineQuery,
+            timelinePickerOpen: $timelinePickerOpen,
+            timelineRows: timelineLoadedKey == timelineKey ? timelineRows : nil,
+            timelineLoaded: timelineLoadedKey == timelineKey)
             .environment(\.transcriberPageWidth, pageWidth)
+            .overlay(alignment: .leading) {
+                if let width, width < pageWidth - 1 {
+                    peoplePanelDivider
+                }
+            }
+    }
+
+    /// The panel's leading edge. A pull previews the panel and the table beside it, and the
+    /// release stores the width in unzoomed points under the people panel key.
+    private var peoplePanelDivider: some View {
+        let store = TranscriberPanelWidthStore.live
+        let factor = TranscriberTheme.zoom.factor
+        let chosen = panelWidthPreview
+            ?? store.storedWidth(panel: TranscriberPanelWidthID.peoplePanel)
+        return TranscriberPanelWidthDivider(
+            value: PeoplePanelLayout.paneWidth(page: pageWidth, factor: factor, chosenWidth: chosen),
+            minimum: rem(PeoplePanelLayout.paneMinimumWidth),
+            maximum: PeoplePanelLayout.pullMaximum(page: pageWidth, factor: factor),
+            standard: PeoplePanelLayout.paneWidth(page: pageWidth, factor: factor),
+            side: .trailing,
+            label: PeopleCopy.Panel.panelWidth,
+            onPreview: { drawn in
+                panelWidthPreview = drawn.map { factor > 0 ? $0 / factor : $0 }
+            },
+            onCommit: { drawn in
+                if factor > 0 { store.setWidth(drawn / factor, panel: TranscriberPanelWidthID.peoplePanel) }
+                panelWidthPreview = nil
+            },
+            onReset: {
+                store.clear(panel: TranscriberPanelWidthID.peoplePanel)
+                panelWidthPreview = nil
+            },
+            onFocusChange: { focused in panelResizeFocused = focused })
+            .offset(x: -rem(TranscriberPaneDividerMetrics.verticalEdgeWidth) / 2)
+    }
+
+    /// Loads the meetings of the Timeline jump standing now, in one store read of its span.
+    /// A result that lands after the person or the jump moved is dropped.
+    private func loadTimelineSpan() async {
+        guard panel.tab == .timeline, let personID = panel.personID, let period = timelinePeriod,
+              timelineLoadedKey != timelineKey else { return }
+        let key = timelineKey
+        let span = period.range(now: fixedNow ?? Date())
+        let rows = await model.loadTimelineRange(personID: personID, from: span.from, until: span.until)
+        guard key == timelineKey, panel.personID == personID, let rows else { return }
+        timelineRows = rows
+        timelineLoadedKey = key
     }
 
     private func closePanel() {
@@ -430,6 +576,9 @@ struct PeopleView: View {
             }
             .transcriberKeyMonitor(isActive: sheets.presented == nil, editorShortcuts: [PeopleShortcuts.ask, TranscriberEditSession.saveShortcut, PeopleShortcuts.detailsSave],
                               fieldTakesSpace: bareKeys) { command, focus in
+                if panelResizeFocused, command == .shortcut(.leftArrow) || command == .shortcut(.rightArrow) {
+                    return false
+                }
                 if case .shortcut(let shortcut) = command, shortcut == PeopleShortcuts.ask { ask(); return true }
                 if case .shortcut(let shortcut) = command, shortcut == PeopleShortcuts.detailsSave, isDetailsEditing {
                     saveDetails()
@@ -469,6 +618,11 @@ struct PeopleView: View {
                         guard !TranscriberMenuPanelHost.shared.isOpen,
                               !TranscriberDatePanelHost.shared.isOpen else { return false }
                         cancelDetails()
+                        return true
+                    }
+                    // Escape closes the month picker of the Timeline before it closes the panel.
+                    if case .escape = command, cellFocus == nil, timelinePickerOpen, panel.tab == .timeline {
+                        timelinePickerOpen = false
                         return true
                     }
                     // A refused value stays open after the keyboard left it, and Escape still drops it.
@@ -572,6 +726,9 @@ struct PeopleView: View {
     /// both without a key press. The app itself opens with neither.
     private func applyInitialState() {
         hoveredRow = initialHover
+        if let initialTimelinePeriod { timelinePeriod = initialTimelinePeriod }
+        if let initialTimelineQuery { timelineQuery = initialTimelineQuery }
+        if initialMonthPickerOpen { timelinePickerOpen = true }
         if let initialPanel, let initialSelection,
            let id = initialSelection.split(separator: ":", maxSplits: 1).last.map(String.init) {
             panel.open(id)
@@ -610,8 +767,8 @@ struct PeopleView: View {
         }, kind: .radio)]
     }
 
-    private var searchRow: some View {
-        TranscriberPageBar(search: {
+    private func searchRow(inset: CGFloat) -> some View {
+        TranscriberPageBar(inset: inset, search: {
             TranscriberSearchField(PeopleCopy.List.searchPlaceholder, text: $search, isFocused: $searchFocused,
                                    accessibilityLabel: PeopleCopy.List.searchLabel,
                                    accessibilityIdentifier: "people.search",
@@ -1068,11 +1225,11 @@ struct PeopleView: View {
 
     // MARK: - 5. DETAILS EDITING
 
-    /// Opens the Details form of the panel person from its stored words, and hands `field`
-    /// the keyboard. A form already open for this person keeps its words.
-    func beginDetailsEdit(_ field: PersonDetailsField?) {
+    /// Opens the Details draft of the panel person from its stored words. A draft already
+    /// open for this person keeps its words.
+    private func ensureDetailsDraft() -> Bool {
         guard let person = panelPerson,
-              let data = model.panel, data.personID == person.personID else { return }
+              let data = model.panel, data.personID == person.personID else { return false }
         if detailsDraftPersonID != person.personID {
             let stored = PersonDetailsDraft(details: data.details)
             var draft = stored
@@ -1084,20 +1241,56 @@ struct PeopleView: View {
             detailsDraftPersonID = person.personID
             _ = detailsDraftGeneration.begin()
             detailsSaving = false
+            drafts.detailsMode = .full
         }
         panel.tab = .details
-        detailsFocusField = field
+        return true
+    }
+
+    /// Opens the Details form of the panel person and hands `field` the keyboard. With no
+    /// field the whole form opens. With one, that row alone opens in place.
+    func beginDetailsEdit(_ field: PersonDetailsField?) {
+        guard ensureDetailsDraft() else { return }
+        if let field {
+            if case .customIndex(let index) = field {
+                let resolved = detailsDraft?.customFields.indices.contains(index) == true
+                    ? PersonDetailsField.custom(detailsDraft!.customFields[index].id) : nil
+                drafts.detailsMode = resolved.map(PersonDetailsEditMode.inline) ?? .full
+                detailsFocusField = resolved
+            } else {
+                drafts.detailsMode = .inline(field)
+                detailsFocusField = field
+            }
+        } else {
+            drafts.detailsMode = .full
+            detailsFocusField = nil
+        }
         detailsFocusToken += 1
     }
 
-    /// Add field in read mode: the form opens with one empty own field added.
-    func beginDetailsAddField() {
-        beginDetailsEdit(nil)
+    /// Add field: one empty own field added in its group. From the reading tab it opens in
+    /// place in that group. In the whole form it stands among its rows at once.
+    func beginDetailsAddField(in group: PersonDetailsGroup) {
+        let wasFull = isDetailsEditing && drafts.detailsMode == .full
+        guard ensureDetailsDraft() else { return }
         guard var draft = detailsDraft else { return }
-        let custom = PersonDetailsDraft.Custom()
+        var custom = PersonDetailsDraft.Custom()
+        custom.group = group
         draft.customFields.append(custom)
         detailsDraft = draft
+        drafts.detailsMode = wasFull ? .full : .inline(.custom(custom.id))
         detailsFocusField = .custom(custom.id)
+        detailsFocusToken += 1
+    }
+
+    /// The trash of a reading own field: the whole form opens on it with its removal asked.
+    func beginDetailsRemoval(_ index: Int) {
+        guard ensureDetailsDraft() else { return }
+        drafts.detailsMode = .full
+        if let draft = detailsDraft, draft.customFields.indices.contains(index) {
+            drafts.detailsPendingRemovalID = draft.customFields[index].id
+            detailsFocusField = .custom(draft.customFields[index].id)
+        }
         detailsFocusToken += 1
     }
 
@@ -1481,24 +1674,8 @@ struct PeopleView: View {
                                                 errorCount: failed ? 1 : 0,
                                                 isValid: !isBlankName))
         }
-        // The Details form is a draft like a name or an email: the bar carries its Save and
-        // Cancel, and Actions stays beside them. Save leads with Command-Return, the key that
-        // saves the whole form, and Ask leaves its place while the form stands open.
-        if isDetailsEditing, let draft = detailsDraft, let person = panelPerson {
-            return MeetingsActionBarContent(title: PeopleCopy.people,
-                                            detail: nil,
-                                            toast: list.toast,
-                                            primaryLabel: nil,
-                                            editSession: .draft(
-                                                context: PeopleCopy.List.detailsContext(person.displayName),
-                                                isDirty: detailsInitialDraft.map { !draft.hasSameWords(as: $0) } ?? false,
-                                                isSaving: detailsSaving,
-                                                errorCount: draft.errors.count,
-                                                isValid: true,
-                                                saveShortcut: PeopleShortcuts.detailsSave,
-                                                saveFirst: true),
-                                            showsAsk: false)
-        }
+        // The Details form carries its Save and Cancel in the panel, so the bar holds none
+        // beside it while the form stands open. Its keys still save and cancel here.
         // With a person open, Ask is about them and the panel itself shows what Return would.
         let shown = panelPerson
         return MeetingsActionBarContent(title: PeopleCopy.people,

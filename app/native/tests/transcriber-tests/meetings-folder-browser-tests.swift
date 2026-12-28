@@ -335,10 +335,10 @@ struct FolderBrowserTests {
         let navigation = try #require(step.range(of: "switch visit.page"))
         #expect(tab.upperBound < navigation.lowerBound)
         #expect(step.contains("isSteppingPageHistory = true"))
-        // All three navigation helpers the step calls guard their tab assignment, so a step
-        // never pulls the tab back: the folder browser, the Folders page and the document.
+        // All navigation helpers the step calls guard their tab assignment, so a step
+        // never pulls the tab back: the folder browser, both Folders page opens and the document.
         let tabGuard = "if !isSteppingPageHistory { appState.selectedTab = .meetings }"
-        #expect(controller.components(separatedBy: tabGuard).count - 1 == 3)
+        #expect(controller.components(separatedBy: tabGuard).count - 1 == 4)
     }
 
     private static let sortFolders: [FolderSummary] = [
@@ -564,22 +564,19 @@ struct FolderBrowserTests {
         #expect(FolderBrowserLogic.enclosing(of: .unfiled, folders: FolderFixture.folders) == .library)
     }
 
-    @Test("View and sort are remembered per folder, with Use as defaults resetting the rest")
+    @Test("The sort is remembered per folder, with Use as defaults resetting the rest")
     func perFolderMemory() {
         var store = FolderBrowserStore()
         #expect(MeetingsFolderBrowserMemory.settings(for: .library, in: store) == FolderBrowserSettings())
-        store = MeetingsFolderBrowserMemory.updating(store, location: .folder(1)) { $0.view = .cards }
         store = MeetingsFolderBrowserMemory.updating(store, location: .folder(1)) { $0.sort = FolderSort(key: .name, ascending: true) }
-        #expect(MeetingsFolderBrowserMemory.settings(for: .folder(1), in: store).view == .cards)
         #expect(MeetingsFolderBrowserMemory.settings(for: .folder(1), in: store).sort == FolderSort(key: .name, ascending: true))
         #expect(MeetingsFolderBrowserMemory.settings(for: .folder(2), in: store) == FolderBrowserSettings())
         #expect(MeetingsFolderBrowserMemory.settings(for: .library, in: store) == FolderBrowserSettings())
 
         let used = MeetingsFolderBrowserMemory.usingAsDefaults(store, location: .folder(1))
-        #expect(used.defaults.view == .cards)
         #expect(used.defaults.sort == FolderSort(key: .name, ascending: true))
         #expect(used.folders.isEmpty)
-        #expect(MeetingsFolderBrowserMemory.settings(for: .folder(2), in: used).view == .cards)
+        #expect(MeetingsFolderBrowserMemory.settings(for: .folder(2), in: used).sort == FolderSort(key: .name, ascending: true))
 
         let encoded = MeetingsFolderBrowserMemory.encode(store)
         #expect(MeetingsFolderBrowserMemory.decode(encoded) == store)
@@ -590,19 +587,6 @@ struct FolderBrowserTests {
         #expect(MeetingsFolderBrowserMemory.key(for: .folder(7)) == "folder-7")
     }
 
-    @Test("The three views cycle, and Control-Command-4 to 6 switch them")
-    func viewModes() {
-        #expect(FolderBrowserViewMode.allCases == [.desk, .cards, .timeline])
-        #expect(FolderBrowserViewMode.desk.toggled == .cards)
-        #expect(FolderBrowserViewMode.cards.toggled == .timeline)
-        #expect(FolderBrowserViewMode.timeline.toggled == .desk)
-        #expect(FolderBrowserViewMode.desk.shortcut == TranscriberShortcut("4", [.control, .command]))
-        #expect(FolderBrowserViewMode.cards.shortcut == TranscriberShortcut("5", [.control, .command]))
-        #expect(FolderBrowserViewMode.timeline.shortcut == TranscriberShortcut("6", [.control, .command]))
-        #expect(FolderBrowserLogic.backShortcut == TranscriberShortcut("[", .command))
-        #expect(FolderBrowserLogic.forwardShortcut == TranscriberShortcut("]", .command))
-        #expect(FolderBrowserLogic.enclosingShortcut == TranscriberShortcut(key: .upArrow, .command))
-    }
 
     @Test("Records, counts and labels read the way the tiles, columns and pane show them")
     func labels() {
@@ -701,18 +685,11 @@ struct FolderMeetingRowsStoreTests {
 @Suite("Merged meetings browser")
 @MainActor
 struct MergedMeetingsBrowserTests {
-    @Test("A place without a pick opens in Desk")
-    func unpickedPlaceOpensInDesk() {
-        #expect(FolderBrowserSettings().pickedView == nil)
-        #expect(FolderBrowserSettings().view == .desk)
-    }
 
-    @Test("A stored view this build does not know reads as no pick and keeps the sort")
+    @Test("A stored view name reads as nothing and keeps the sort")
     func unknownViewReadsAsNoPick() {
         let stored = #"{"defaults":{"pickedView":"columns","sort":{"key":"name","ascending":true},"iconSize":"large"},"folders":{}}"#
         let store = MeetingsFolderBrowserMemory.decode(stored)
-        #expect(store.defaults.pickedView == nil)
-        #expect(store.defaults.view == .desk)
         #expect(store.defaults.sort == FolderSort(key: .name, ascending: true))
     }
 
@@ -720,19 +697,9 @@ struct MergedMeetingsBrowserTests {
     func storedTimelineViewIsKept() {
         let stored = #"{"defaults":{"pickedView":"timeline","sort":{"key":"name","ascending":true},"iconSize":"large"},"folders":{}}"#
         let store = MeetingsFolderBrowserMemory.decode(stored)
-        #expect(store.defaults.pickedView == .timeline)
-        #expect(store.defaults.view == .timeline)
         #expect(store.defaults.sort == FolderSort(key: .name, ascending: true))
     }
 
-    @Test("A picked view is kept through the stored text")
-    func pickedViewRoundTrips() {
-        for view in FolderBrowserViewMode.allCases {
-            let store = MeetingsFolderBrowserMemory.updating(FolderBrowserStore(), location: .all) { $0.view = view }
-            let read = MeetingsFolderBrowserMemory.decode(MeetingsFolderBrowserMemory.encode(store))
-            #expect(MeetingsFolderBrowserMemory.settings(for: .all, in: read).view == view)
-        }
-    }
 
     @Test func weeklySections() {
         let rows = [16, 10, 2, -3].map { day in
@@ -795,7 +762,6 @@ struct MergedMeetingsBrowserTests {
         let first = MeetingsFolderBrowserMemory.decode(stored)
         let second = MeetingsFolderBrowserMemory.decode(stored)
         #expect(first == second)
-        #expect(first.folders[unique]?.pickedView == nil)
         #expect(first.folders[unique]?.sort == FolderSort(key: .lastMeeting, ascending: false))
         #expect(PerformanceCounters.value(.folderBrowserDecode, scope: stored) - before == 1)
     }
@@ -891,40 +857,3 @@ struct PlaceMemoryTests {
     }
 }
 
-@MainActor
-@Suite("Desk rows at rest", .serialized)
-struct PlacesColumnRestTests {
-    // The Desk list marks its first row at rest, because the reading pane beside it reads that
-    // meeting. No other row wears the plate before a person moves.
-    @Test("Inside All meetings no row but the first is marked before a person moves")
-    func nothingMarkedAtRest() async throws {
-        let library = SampleLibrary.preview()
-        defer { try? FileManager.default.removeItem(at: library.support) }
-        let suite = library.support.lastPathComponent
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-        // All meetings in the Desk, with the last meeting first.
-        defaults.set(#"{"defaults":{"iconSize":"medium","sort":{"key":"lastMeeting","ascending":false}},"folders":{"all":{"pickedView":"list","sort":{"key":"lastMeeting","ascending":false},"iconSize":"medium"}}}"#,
-                     forKey: MeetingsFolderBrowserMemory.storageKey)
-        defaults.set(true, forKey: MeetingsFolderBrowserMemory.storageKey + ".responsive")
-        library.controller.openFolderBrowser(.all)
-        let probe = RenderedViewProbe(
-            MeetingsView(appState: library.controller.appState, controller: library.controller, chrome: MeetingsListChrome())
-                .environment(\.meetingsFolderBrowserRender, MeetingsFolderBrowserRenderState(view: .desk))
-                .defaultAppStorage(defaults),
-            width: rem(1_400), height: rem(800))
-        defer { probe.close() }
-        await probe.settle(20)
-        // Every Desk row reads as its title, then its date line, so a comma stands in its label.
-        let rows = probe.nodes
-            .filter { node in
-                node.role == NSAccessibility.Role.button.rawValue
-                    && node.label?.contains(", ") == true
-            }
-            .sorted { $0.frame.maxY > $1.frame.maxY }
-        #expect(rows.count >= 2, "The Desk rows are not drawn")
-        let marked = rows.filter(\.isSelected)
-        #expect(marked.count == 1, "Only the first row wears the plate at rest, marked \(marked.map { $0.label ?? "?" })")
-        #expect(marked.first?.frame == rows.first?.frame, "A row below the first wears the plate at rest")
-    }
-}

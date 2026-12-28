@@ -55,6 +55,8 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
     /// A control at the trailing end of the title line, such as the Play button of a proof pane.
     /// It stands before the close button.
     var headAccessory: AnyView? = nil
+    /// A field in the title place while the pane edits, in place of the title words.
+    var titleField: AnyView? = nil
     /// A foot of the host's own in place of the actions, for a tab that sets a line of words
     /// beside its button.
     var ownFoot: AnyView? = nil
@@ -97,7 +99,7 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: title == nil ? .center : .topLeading)
         .frame(width: Self.width(page: pageWidth, stored: storedWidth))
-        .background(TranscriberTheme.backgroundRaised)
+        .background(TranscriberTheme.backgroundBase)
         // The edge takes no clicks, so a host can lay a resize edge over it.
         .overlay(alignment: .leading) {
             TranscriberDivider(orientation: .vertical)
@@ -125,8 +127,10 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
             // The close control stands on the title line, so the facts under it take the
             // full width of the pane head.
             TranscriberPaneHeader(title: title, subtitle: facts,
-                                  trailing: headTrailing, trailingOnTitleLine: true, subtitleLines: 2,
-                                  titleFont: titleFont, titleSize: titleSize, leading: leading,
+                                  trailing: headTrailing, trailingOnTitleLine: true,
+                                  trailingWrapsUnderTitle: headAccessory != nil, subtitleLines: 2,
+                                  titleFont: titleFont, titleSize: titleSize, titleField: titleField,
+                                  leading: leading,
                                   accessory: { if let badge { TranscriberBadge(text: badge) } })
                 .help(title)
             Group {
@@ -182,10 +186,11 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
 extension TranscriberDetailPane where Leading == EmptyView, Top == EmptyView {
     init(title: String?, facts: String? = nil, badge: String? = nil, storedWidth: CGFloat? = nil,
          actions: [TranscriberDetailPaneAction] = [], actionsAtTop: Bool = false, onClose: (() -> Void)? = nil, headAccessory: AnyView? = nil,
-         titleFont: Font? = nil, titleSize: CGFloat = TranscriberStep.text15,
+         titleFont: Font? = nil, titleSize: CGFloat = TranscriberStep.text15, titleField: AnyView? = nil,
          @ViewBuilder content: @escaping () -> Content, @ViewBuilder empty: @escaping () -> Empty) {
         self.init(title: title, facts: facts, badge: badge, titleFont: titleFont, titleSize: titleSize,
                   storedWidth: storedWidth, actions: actions, actionsAtTop: actionsAtTop, onClose: onClose, headAccessory: headAccessory,
+                  titleField: titleField,
                   leading: { EmptyView() }, top: { EmptyView() }, content: content, empty: empty)
     }
 }
@@ -196,6 +201,9 @@ struct TranscriberDetailSection<Content: View>: View {
     let title: String
     var count: Int? = nil
     var facts: String? = nil
+    /// True reads the title in the quiet header step, for a pane whose groups are rows of
+    /// one kind and whose headings stand under the rows beside them.
+    var quietHeading = false
     @ViewBuilder let content: () -> Content
 
     private var spoken: String {
@@ -206,8 +214,8 @@ struct TranscriberDetailSection<Content: View>: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing6) {
                 Text(title)
-                    .font(TranscriberTheme.calloutMedium())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .font(quietHeading ? TranscriberTheme.metadata() : TranscriberTheme.calloutMedium())
+                    .foregroundStyle(quietHeading ? TranscriberTheme.textLabel : TranscriberTheme.textPrimary)
                     .lineLimit(1)
                     .help(title)
                 if let count {

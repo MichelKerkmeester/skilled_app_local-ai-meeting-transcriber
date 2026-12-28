@@ -117,6 +117,50 @@ struct PersonDetailsMigrationTests {
         #expect(library.backupFiles().count == 1)
     }
 
+    @Test("An own field keeps its group on a copy of a library from before the group column")
+    func groupColumnOnOldCopy() throws {
+        let library = try DetailsLibrary()
+        let id = try library.person("Ada Synthetic")
+        var details = PersonDetails()
+        details.customFields = [PersonCustomField(label: "Team", value: "Core", position: 0, group: .work)]
+        try library.store.savePersonDetails(personID: id, details: details, today: library.now)
+        #expect(try library.store.personDetails(personID: id).customFields.first?.group == .work)
+        // A copy of the library, brought back to the schema from before the group column.
+        let copyURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("transcriber-person-details-copy-\(UUID().uuidString).db")
+        defer { try? FileManager.default.removeItem(at: copyURL) }
+        try library.sql("VACUUM INTO '\(copyURL.path)'")
+        var db: OpaquePointer?
+        #expect(sqlite3_open(copyURL.path, &db) == SQLITE_OK)
+        var error: UnsafeMutablePointer<CChar>?
+        let dropped = sqlite3_exec(db, "ALTER TABLE meeting_person_custom_fields DROP COLUMN \"group\"",
+                                   nil, nil, &error) == SQLITE_OK
+        let detail = error.map { String(cString: $0) } ?? "drop group column"
+        sqlite3_close(db)
+        #expect(dropped, "\(detail)")
+        let copy = DictationStore(databaseURL: copyURL)
+        try copy.migrateIfNeeded()
+        let migrated = try copy.personDetails(personID: id)
+        #expect(migrated.customFields.map(\.label) == ["Team"])
+        #expect(migrated.customFields.first?.value == "Core")
+        #expect(migrated.customFields.first?.group == .contact,
+                "a field from before the column stands in Contact")
+        // The columns an older build reads still read on the migrated copy.
+        var oldDB: OpaquePointer?
+        #expect(sqlite3_open(copyURL.path, &oldDB) == SQLITE_OK)
+        defer { sqlite3_close(oldDB) }
+        let oldRows = try MeetingChatSQL.rows(
+            "SELECT id, label, value, position FROM meeting_person_custom_fields", db: oldDB
+        ) { MeetingChatSQL.text($0, 1) }
+        #expect(oldRows == ["Team"])
+        var withPersonal = migrated
+        withPersonal.customFields.append(
+            PersonCustomField(label: "City", value: "Rotterdam", position: 1, group: .personal))
+        try copy.savePersonDetails(personID: id, details: withPersonal, today: library.now)
+        let reread = try copy.personDetails(personID: id)
+        #expect(reread.customFields.map(\.group) == [.contact, .personal])
+    }
+
     @Test("A backup that cannot be made leaves no tables behind, and the next launch succeeds")
     func failedBackupRetries() throws {
         let library = try DetailsLibrary()

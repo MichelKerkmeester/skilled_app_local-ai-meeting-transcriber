@@ -10,15 +10,54 @@ import Foundation
 import TranscriberCore
 
 // MARK: - 1. PAGE STATE
-/// What a person opened and chose on the Folders page. A folder key of nil stands for Unfiled.
+/// What the one page shows at the top level: every folder, only Unfiled, or one folder
+/// with its subfolders and its direct meetings.
+enum FoldersScope: Equatable {
+    case all
+    case unfiled
+    case folder(Int64)
+
+    /// The folder key of the scope, for a folder scope only.
+    var folderID: Int64? {
+        if case .folder(let id) = self { return id }
+        return nil
+    }
+
+    static func of(_ location: MeetingsFolderLocation) -> FoldersScope {
+        switch location {
+        case .library, .all: return .all
+        case .unfiled: return .unfiled
+        case .folder(let id): return .folder(id)
+        }
+    }
+
+    var location: MeetingsFolderLocation {
+        switch self {
+        case .all: return .all
+        case .unfiled: return .unfiled
+        case .folder(let id): return .folder(id)
+        }
+    }
+}
+
+/// What a person opened and chose on the one page. A folder key of nil stands for Unfiled.
 /// The app keeps it while it runs, so a person who comes back finds the page as they left it.
 struct FoldersPageState: Equatable {
     var open: Set<Int64?> = []
     /// The open folders that show all their meetings, not only the newest ones.
     var showsAll: Set<Int64?> = []
     var chosen: FoldersTree.Item?
+    /// The calendar event key of a coming meeting chosen on the week timeline, whose panel
+    /// stands in place of the tree panel. Choosing a row clears it.
+    var chosenWeekEvent: String?
     /// Counts the folders opened from outside, so the page brings the chosen one into view.
     var reveals = 0
+    /// The top level the page shows.
+    var scope: FoldersScope = .all
+    /// True while the side panel stands open. It starts closed.
+    var panelOpen = false
+    /// True once the first-use state stands, so a later visit keeps the person's state.
+    var seeded = false
 
     /// Opens a folder and every folder above it and chooses it.
     mutating func reveal(_ id: Int64, folders: [MeetingFolder]) {
@@ -27,6 +66,29 @@ struct FoldersPageState: Equatable {
         }
         chosen = .folder(id)
         reveals &+= 1
+    }
+
+    /// The state of a first use: Unfiled and the top folders open, child folders closed,
+    /// nothing chosen and no panel. The sort of a first use is by name and stands in the
+    /// stored sort, not here.
+    static func firstUse(folders: [MeetingFolder]) -> FoldersPageState {
+        let known = Set(folders.map(\.id))
+        var state = FoldersPageState(seeded: true)
+        state.open = Set(folders
+            .filter { $0.parentID.flatMap { known.contains($0) ? $0 : nil } == nil }
+            .map { $0.id as Int64? })
+        state.open.insert(nil)
+        return state
+    }
+}
+
+/// Whether the welcome stands in place of the tree: the library holds no meeting and
+/// no folder, so a folder made first stays in sight. The page stands unscoped and no search stands. A scoped empty folder and a search without a match
+/// keep their own states, so the welcome never covers them.
+enum FoldersLibraryWelcomeLogic {
+    static func shows(totalMeetingCount: Int, folderCount: Int, scope: FoldersScope, query: String) -> Bool {
+        totalMeetingCount == 0 && folderCount == 0 && scope == .all
+            && query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 }
 
@@ -85,7 +147,8 @@ enum FoldersTree {
     /// of the sidebar, or in the order of `sort` once one is picked. A search keeps the rows that
     /// match and the folders above them, and opens those folders.
     static func rows(folders: [MeetingFolder], summaries: [FolderSummary], meetings: [FolderMeetingRow],
-                     state: FoldersPageState, sort: FolderSort?, query: String = "") -> [Row] {
+                     state: FoldersPageState, sort: FolderSort?, query: String = "",
+                     scope: FoldersScope = .all) -> [Row] {
         let words = query.trimmingCharacters(in: .whitespacesAndNewlines)
         let known = Set(folders.map(\.id))
         var direct: [Int64?: [FolderMeetingRow]] = [:]
@@ -110,7 +173,10 @@ enum FoldersTree {
         }
 
         func inOrder(_ list: [FolderMeetingRow]) -> [FolderMeetingRow] {
-            FolderBrowserLogic.sortedMeetings(list, by: sort ?? .default)
+            // Meetings inside a folder stand newest first, except where the sort is by
+            // their day or their length. A name sort orders the folders alone.
+            let key = sort?.key
+            return FolderBrowserLogic.sortedMeetings(list, by: key == .lastMeeting || key == .recordedTime ? (sort ?? .default) : .default)
         }
 
         /// The rows under one folder and the folder's own, or nothing where a search finds nothing
@@ -154,11 +220,63 @@ enum FoldersTree {
             return [row] + under
         }
 
-        var rows = level(nil, item: .unfiled, depth: 0, parent: nil, name: "Unfiled")
-        for folder in ordered(children[nil] ?? []) {
-            rows += level(folder.id, item: .folder(folder.id), depth: 0, parent: nil, name: folder.name)
+        /// The direct meeting rows of one folder key, with the older row where they are
+        /// held back. A search keeps only the matches.
+        func directRows(_ key: Int64?, parent: Item) -> [Row] {
+            var held = direct[key] ?? []
+            if !words.isEmpty {
+                return inOrder(held.filter { matches($0.title) }).map {
+                    Row(item: .meeting($0.id), depth: 0, parent: parent, meeting: $0)
+                }
+            }
+            var hidden = 0
+            if !state.showsAll.contains(key), held.count > newestShown {
+                hidden = held.count - newestShown
+                held = Array(FolderBrowserLogic.sortedMeetings(held, by: .default).prefix(newestShown))
+            }
+            var rows = inOrder(held).map {
+                Row(item: .meeting($0.id), depth: 0, parent: parent, meeting: $0)
+            }
+            if hidden > 0 {
+                rows.append(Row(item: .older(key), depth: 0, parent: parent, hiddenCount: hidden))
+            }
+            return rows
         }
-        return rows
+
+        switch scope {
+        case .all:
+            let unfiledRows = level(nil, item: .unfiled, depth: 0, parent: nil, name: "Unfiled")
+            let topFolders = ordered(children[nil] ?? [])
+            // A name sort orders Unfiled with the folders by its name. Every other order
+            // keeps it first.
+            if sort?.key == .name {
+                var items: [(name: String, rows: [Row])] = [(name: "Unfiled", rows: unfiledRows)]
+                for folder in topFolders {
+                    items.append((name: folder.name,
+                                  rows: level(folder.id, item: .folder(folder.id), depth: 0, parent: nil, name: folder.name)))
+                }
+                let ascending = sort?.ascending ?? true
+                items.sort { ascending
+                    ? $0.name.localizedStandardCompare($1.name) == .orderedAscending
+                    : $0.name.localizedStandardCompare($1.name) == .orderedDescending }
+                return items.flatMap(\.rows)
+            }
+            var rows = unfiledRows
+            for folder in topFolders {
+                rows += level(folder.id, item: .folder(folder.id), depth: 0, parent: nil, name: folder.name)
+            }
+            return rows
+        case .unfiled:
+            return directRows(nil, parent: .unfiled)
+        case .folder(let id):
+            guard known.contains(id) else { return [] }
+            var rows: [Row] = []
+            for folder in ordered(children[id] ?? []) {
+                rows += level(folder.id, item: .folder(folder.id), depth: 0, parent: .folder(id), name: folder.name)
+            }
+            rows += directRows(id, parent: .folder(id))
+            return rows
+        }
     }
 
     // MARK: KEYS

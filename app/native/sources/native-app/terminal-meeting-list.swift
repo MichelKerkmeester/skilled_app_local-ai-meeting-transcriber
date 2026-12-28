@@ -81,6 +81,10 @@ struct TerminalMeetingItem: Identifiable, Equatable {
     /// a list reads them instead of asking the calendar again per item.
     let monthKey: Int
     let monthTitle: String
+    /// The date and clock time as the row stacks them, formatted once with the month
+    /// and heading, so a row reads the words instead of asking the calendar and the
+    /// clock style again on every draw and for its spoken label.
+    let dateTimeText: String
 
     init(row: FolderMeetingRow, date: Date) {
         self.row = row
@@ -89,6 +93,7 @@ struct TerminalMeetingItem: Identifiable, Equatable {
         let parts = Calendar.current.dateComponents([.year, .month], from: date)
         monthKey = (parts.year ?? 0) * 12 + (parts.month ?? 1)
         monthTitle = date.formatted(.dateTime.month(.wide).year())
+        dateTimeText = TranscriberDateFormatting.listDateTime(date)
     }
 
     var id: Int64 { row.id }
@@ -289,16 +294,19 @@ struct TerminalMeetingList: View {
             }
             hintFoot
         }
-        .onAppear { keepSelection() }
-        .onChange(of: items) { _, _ in keepSelection() }
-        .onChange(of: query) { _, _ in keepSelection() }
+        .onAppear { keepSelection(sections) }
+        .onChange(of: items) { _, _ in keepSelection(sections) }
+        .onChange(of: query) { _, _ in keepSelection(sections) }
     }
 
     /// A selection that names a meeting the list no longer shows falls back to the first shown row,
-    /// so Return always has a row to insert and the plate never stands on a missing meeting.
-    private func keepSelection() {
-        if let selectedID, shownItems.contains(where: { $0.id == selectedID }) { return }
-        selectedID = shownItems.first?.id
+    /// so Return always has a row to insert and the plate never stands on a missing meeting. The
+    /// sections the body just grouped are handed in, so the fallback reads them instead of
+    /// grouping the items again.
+    private func keepSelection(_ sections: [TerminalMeetingSection]) {
+        let shown = sections.flatMap(\.items)
+        if let selectedID, shown.contains(where: { $0.id == selectedID }) { return }
+        selectedID = shown.first?.id
     }
 
     /// The find row: the field stands in a page-bar high row with a hairline under it, on the
@@ -336,6 +344,7 @@ struct TerminalMeetingList: View {
                                            onMove: { offset in move(from: item, offset: offset) },
                                            onSelect: { select(item) },
                                            onInsert: { choice in onInsert(choice, item) })
+                            .equatable()
                     }
                 }
             }
@@ -408,10 +417,6 @@ private struct TerminalMeetingRow: View {
     @State private var isHovering = false
     @Environment(\.transcriberListKeysSuspended) private var listKeysSuspended
 
-    private var dateTime: String {
-        TranscriberDateFormatting.listDateTime(item.date)
-    }
-
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
             glyphSlot
@@ -422,7 +427,7 @@ private struct TerminalMeetingRow: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .help(item.title)
-                Text(dateTime)
+                Text(item.dateTimeText)
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .lineLimit(1)
@@ -472,15 +477,17 @@ private struct TerminalMeetingRow: View {
         .transcriberItemContextMenu(
             itemID: "terminal-meeting-\(item.id)",
             title: item.title,
-            sections: [TranscriberActionSection(id: "insert", title: "Insert into shell", actions: [
-                TranscriberAction(id: "insert-number", title: "Insert number", symbol: "number",
-                                  isEnabled: isInsertEnabled) { onInsert(.number) },
-                TranscriberAction(id: "insert-title", title: "Insert title", symbol: "textformat",
-                                  isEnabled: isInsertEnabled) { onInsert(.title) },
-            ])]
+            lazySections: {
+                [TranscriberActionSection(id: "insert", title: "Insert into shell", actions: [
+                    TranscriberAction(id: "insert-number", title: "Insert number", symbol: "number",
+                                      isEnabled: isInsertEnabled) { onInsert(.number) },
+                    TranscriberAction(id: "insert-title", title: "Insert title", symbol: "textformat",
+                                      isEnabled: isInsertEnabled) { onInsert(.title) },
+                ])]
+            }
         )
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(item.title), \(dateTime), #\(item.id)")
+        .accessibilityLabel("\(item.title), \(item.dateTimeText), #\(item.id)")
         .accessibilityHint("Return inserts the number. Option Return inserts the quoted title.")
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
         .accessibilityAction(named: "Insert number") { onInsert(.number) }
@@ -507,5 +514,18 @@ private struct TerminalMeetingRow: View {
         guard !listKeysSuspended else { return .ignored }
         onMove(offset)
         return .handled
+    }
+}
+
+/// A redraw that hands a row the same item, plate and insert state again describes
+/// nothing new for it, so the list wraps each row equatable and only a changed row
+/// draws again. The closures and the focus binding stay out of the comparison: they
+/// address the same list storage and the same item every pass, and the row reads its
+/// hover and the suspended-keys environment itself, so those still reach its body.
+extension TerminalMeetingRow: Equatable {
+    static func == (left: Self, right: Self) -> Bool {
+        left.item == right.item
+            && left.isSelected == right.isSelected
+            && left.isInsertEnabled == right.isInsertEnabled
     }
 }

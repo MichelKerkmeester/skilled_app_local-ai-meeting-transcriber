@@ -140,6 +140,8 @@ The anchored Menu panel trigger around any custom label, such as a scope chip or
 ### Screens
 
 - Dictations screen: `dictations-view.swift`
+- Dictionary word detail screen: `dictionary-word-detail-view.swift`
+- Folders screen: `folders-page.swift`
 - Insights screen: `insights-view.swift`
 - Meeting chat screen: `meeting-chat-view.swift`
 - Meeting detail screen: `meeting-detail-view.swift`
@@ -178,9 +180,7 @@ The anchored Menu panel trigger around any custom label, such as a scope chip or
 - Global search panel file: `global-search-panel.swift`
 - Meeting links line file: `meeting-links-line.swift`
 - Meeting model surfaces file: `meeting-model-surfaces.swift`
-- Meetings page controls file: `meetings-page-controls.swift`
 - Meetings today line file: `meetings-today-line.swift`
-- Meetings today overview file: `meetings-today-overview.swift`
 - Mistral connection settings file: `mistral-connection-settings.swift`
 - Models list layout file: `models-list-layout.swift`
 - Notch instruction preview file: `notch-instruction-preview.swift`

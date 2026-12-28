@@ -297,4 +297,22 @@ Every picture of the [Meeting](../README.md) page, drawn from invented data.
 
 `43-sheet-speaker-assignment.png`
 
+## Readme overview
+
+![readme overview](readme-overview.png)
+
+`readme-overview.png`
+
+## Readme recording
+
+![readme recording](readme-recording.png)
+
+`readme-recording.png`
+
+## Readme transcript
+
+![readme transcript](readme-transcript.png)
+
+`readme-transcript.png`
+
 <!-- component-pages:folder-files:end -->

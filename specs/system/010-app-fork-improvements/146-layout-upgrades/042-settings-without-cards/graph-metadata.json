@@ -67,7 +67,7 @@
     "entities": [],
     "causal_summary": "The settings panes draw each group in a raised card in the card form style",
     "created_at": "2026-12-26T06:52:13Z",
-    "last_save_at": "2026-12-27T18:02:12.615Z",
+    "last_save_at": "2026-12-27T21:15:34.962Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -78,13 +78,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:73f7c434d59a8fac9f5294dac29017a20ccfe2573b42ddf6c52d984837230e34",
+    "source_fingerprint": "sha256:81a0b443703b47201b07aaa1f03c503ec885e8c0f6fe9061f09502b3bb2d0a67",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "fe26b06c7b2bd719bc31cdd299f35abb33f36b8978ce79066aa6634d8b2aa503",
       "plan.md": "163a317d50acbfcf60e23216b82e246ed11f8752eb97ca06a93a2dda2048634d",
-      "tasks.md": "dfc6584a37a8697c66290282878c0d353e63fbe9daa24a17bd2e5a71349b3e5d",
-      "implementation-summary.md": "f286ae71796f1cfe641111d5607a43cdfa72467e75b1acd25223444f1872090e"
+      "tasks.md": "e7720bc7cffec1af9cd57b8d1f7d9abadb7e4d54dc2824cdd325fbb928bd32bd",
+      "implementation-summary.md": "7bab73096045df2bb9c0cb2d02b68d3e1aaaf09ddff7c6eabd5431e98a81d152"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -10,18 +10,31 @@ import Foundation
 import SQLite3
 
 // MARK: - 2. VALUES
+/// The group of the Details tab an own field stands in.
+public enum PersonCustomFieldGroup: String, Sendable, Equatable, CaseIterable {
+    case work, personal, contact
+
+    /// The group a stored word names, or Contact for a word no group claims.
+    public init(stored: String?) {
+        self = stored.flatMap(PersonCustomFieldGroup.init(rawValue:)) ?? .contact
+    }
+}
+
 /// One field a person adds under a label of their own, in the order they stand.
 public struct PersonCustomField: Sendable, Equatable, Identifiable {
     public var id: Int64? = nil
     public var label: String
     public var value: String
     public var position: Int = 0
+    public var group: PersonCustomFieldGroup = .contact
 
-    public init(id: Int64? = nil, label: String, value: String, position: Int = 0) {
+    public init(id: Int64? = nil, label: String, value: String, position: Int = 0,
+                group: PersonCustomFieldGroup = .contact) {
         self.id = id
         self.label = label
         self.value = value
         self.position = position
+        self.group = group
     }
 }
 
@@ -274,7 +287,7 @@ public enum PersonDetailsValues {
         for field in details.customFields {
             guard let label = cleaned(field.label), let fieldValue = cleaned(field.value) else { continue }
             customs.append(PersonCustomField(id: field.id, label: label, value: fieldValue,
-                                             position: customs.count))
+                                             position: customs.count, group: field.group))
         }
         value.customFields = customs
         return value
@@ -470,6 +483,7 @@ extension DictationStore {
     func migratePersonDetails(db: OpaquePointer?) throws {
         do {
             if try personDetailsTablesExist(db: db) {
+                try addCustomFieldGroupColumn(db: db)
                 try MeetingChatSQL.execute(
                     "INSERT OR IGNORE INTO local_migrations VALUES(?,strftime('%s','now'))",
                     [.text(Self.personDetailsMigration)], db: db)
@@ -492,7 +506,8 @@ extension DictationStore {
                 CREATE TABLE IF NOT EXISTS meeting_person_custom_fields (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     person_id TEXT NOT NULL REFERENCES meeting_people(id) ON DELETE CASCADE,
-                    label TEXT NOT NULL, value TEXT NOT NULL, position INTEGER NOT NULL);
+                    label TEXT NOT NULL, value TEXT NOT NULL, position INTEGER NOT NULL,
+                    "group" TEXT NOT NULL DEFAULT 'contact');
                 CREATE INDEX IF NOT EXISTS idx_meeting_person_custom_fields_person
                     ON meeting_person_custom_fields(person_id, position, id);
                 CREATE TABLE IF NOT EXISTS meeting_people_merge_details (
@@ -509,6 +524,20 @@ extension DictationStore {
             // Nothing was recorded, so the next launch makes the copy and the tables again.
             return
         }
+    }
+
+    /// Adds the group column an own field stands in, when the table has none yet. A field
+    /// written before the column stands takes the default group, and the column is additive,
+    /// so a build that reads only label, value and position still opens the library.
+    func addCustomFieldGroupColumn(db: OpaquePointer?) throws {
+        let columns = try MeetingChatSQL.rows(
+            "PRAGMA table_info(meeting_person_custom_fields)", db: db
+        ) { MeetingChatSQL.text($0, 1) }
+        guard !columns.contains("group") else { return }
+        try MeetingChatSQL.execute("""
+            ALTER TABLE meeting_person_custom_fields
+            ADD COLUMN "group" TEXT NOT NULL DEFAULT 'contact'
+            """, db: db)
     }
 
     /// One dated copy of the database through the SQLite backup call, into the backups folder.
@@ -569,14 +598,15 @@ extension DictationStore {
             }
             var result = Dictionary(rows, uniquingKeysWith: { first, _ in first })
             let customs = try MeetingChatSQL.rows("""
-                SELECT person_id, id, label, value, position FROM meeting_person_custom_fields
+                SELECT person_id, id, label, value, position, "group" FROM meeting_person_custom_fields
                 ORDER BY person_id, position, id
                 """, db: db) { statement in
                 (MeetingChatSQL.text(statement, 0),
                  PersonCustomField(id: sqlite3_column_int64(statement, 1),
                                    label: MeetingChatSQL.text(statement, 2),
                                    value: MeetingChatSQL.text(statement, 3),
-                                   position: Int(sqlite3_column_int64(statement, 4))))
+                                   position: Int(sqlite3_column_int64(statement, 4)),
+                                   group: PersonCustomFieldGroup(stored: MeetingChatSQL.text(statement, 5))))
             }
             for (personID, field) in customs {
                 if result[personID] == nil { result[personID] = PersonDetails() }
@@ -619,13 +649,14 @@ extension DictationStore {
             """, [.text(personID)], db: db) { Self.detailsFromRow($0, offset: 0) }
         if let row = found.first { details = row }
         details.customFields = try MeetingChatSQL.rows("""
-            SELECT id, label, value, position FROM meeting_person_custom_fields
+            SELECT id, label, value, position, "group" FROM meeting_person_custom_fields
             WHERE person_id = ? ORDER BY position, id
             """, [.text(personID)], db: db) { statement in
             PersonCustomField(id: sqlite3_column_int64(statement, 0),
                               label: MeetingChatSQL.text(statement, 1),
                               value: MeetingChatSQL.text(statement, 2),
-                              position: Int(sqlite3_column_int64(statement, 3)))
+                              position: Int(sqlite3_column_int64(statement, 3)),
+                              group: PersonCustomFieldGroup(stored: MeetingChatSQL.text(statement, 4)))
         }
         return details
     }
@@ -736,10 +767,10 @@ extension DictationStore {
             """, values, db: db)
         for field in details.customFields {
             try MeetingChatSQL.execute("""
-                INSERT INTO meeting_person_custom_fields (person_id, label, value, position)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO meeting_person_custom_fields (person_id, label, value, position, "group")
+                VALUES (?, ?, ?, ?, ?)
                 """, [.text(personID), .text(field.label), .text(field.value),
-                      .integer(Int64(field.position))], db: db)
+                      .integer(Int64(field.position)), .text(field.group.rawValue)], db: db)
         }
     }
 
@@ -879,10 +910,10 @@ extension DictationStore {
         var position = (try readDetailsRow(personID: targetID, db: db).customFields.map(\.position).max() ?? -1) + 1
         for field in source.customFields where !known.contains(field.label.lowercased()) {
             try MeetingChatSQL.execute("""
-                INSERT INTO meeting_person_custom_fields (person_id, label, value, position)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO meeting_person_custom_fields (person_id, label, value, position, "group")
+                VALUES (?, ?, ?, ?, ?)
                 """, [.text(targetID), .text(field.label), .text(field.value),
-                      .integer(Int64(position))], db: db)
+                      .integer(Int64(position)), .text(field.group.rawValue)], db: db)
             let newID = try MeetingChatSQL.rows("SELECT last_insert_rowid()", db: db) {
                 sqlite3_column_int64($0, 0)
             }.first ?? 0

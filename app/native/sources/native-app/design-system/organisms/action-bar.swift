@@ -196,6 +196,10 @@ struct TranscriberActionBar: View {
     /// The page's own glyph before the title. It stays in every form of the bar, also while a
     /// count, a context or an open draft stands beside the title.
     var titleSymbol: TranscriberPhosphorName? = nil
+    /// The place this page was opened from, drawn as a quiet back button before the glyph
+    /// and the title, such as Meetings before a folder name. Nil draws no back button.
+    var backLabel: String? = nil
+    var onBack: () -> Void = {}
     /// True while the name says that something is still running. It shimmers where the name always
     /// stands, so the glyph and the first letter do not move when the work starts or ends.
     var shimmersTitle = false
@@ -581,6 +585,15 @@ struct TranscriberActionBar: View {
             return aside
         }()
         return HStack(spacing: TranscriberTheme.spacing8) {
+            if let backLabel {
+                Button(action: onBack) {
+                    TranscriberButtonLabel(backLabel, leading: .caretLeft)
+                }
+                .buttonStyle(.transcriber(.quiet))
+                .fixedSize()
+                .help("Back to \(backLabel)")
+                .accessibilityLabel("Back to \(backLabel)")
+            }
             if let glyph = titleSymbol ?? detailSymbol {
                 TranscriberIcon(glyph, size: TranscriberTheme.glyphMedium)
                     .foregroundStyle(TranscriberTheme.textSecondary)

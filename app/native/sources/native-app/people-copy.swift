@@ -202,11 +202,33 @@ enum PeopleCopy {
             "\(playing ? "Stop" : "Play") sample from \(meeting)"
         }
         static func deleteSampleFrom(_ meeting: String) -> String { "Delete sample from \(meeting)" }
+        static let panelWidth = "Person panel width"
 
         static func openTasksLine(_ count: Int) -> String {
             let words = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"]
             let number = count <= words.count ? words[count - 1] : "\(count)"
             return "\(number) \(count == 1 ? "task" : "tasks") still open"
+        }
+    }
+
+    /// The words of the Timeline tab: its search, its jumps and its weeks.
+    enum Timeline {
+        static let searchPlaceholder = "Search meetings…"
+        static let searchLabel = "Search meetings"
+        static let thisMonth = "This month"
+        static let lastMonth = "Last month"
+        static let lastYear = "Last year"
+        static let chooseMonth = "Choose a month"
+        static let noMeetingsThisMonth = "No meetings this month."
+        static let noMeetingsLastMonth = "No meetings last month."
+        static let noMeetingsLastYear = "No meetings last year."
+        static let noDate = "No date"
+
+        static func noMeetingsInMonth(_ month: String) -> String { "No meetings in \(month)." }
+        static func noMatch(_ query: String) -> String { "No meetings match “\(query)”." }
+        static func week(_ number: Int) -> String { "Week \(number)" }
+        static func meetingCount(_ count: Int) -> String {
+            "\(count) \(count == 1 ? "meeting" : "meetings")"
         }
     }
 
@@ -236,7 +258,7 @@ enum PeopleCopy {
         static let searchLanguages = "Search languages…"
         static let searchActions = "Search actions…"
         static let label = "Label"
-        static let fieldLabel = "Field label"
+        static let fieldLabel = "Field name"
         static let value = "Value"
         static let newField = "new field"
         static let removeField = "Remove field"
@@ -259,5 +281,11 @@ enum PeopleCopy {
         static func asKept(_ name: String) -> String { "As \(name):" }
         static func fieldValue(label: String) -> String { "Field value for \(label)" }
         static func removeFieldLabel(_ label: String) -> String { "Remove field \(label)" }
+        static func removeFieldQuestion(_ label: String) -> String {
+            "Remove \(label)? The words go when you save."
+        }
+        static func removedField(_ label: String) -> String { "Removed \(label)" }
+        static let undoRemove = "Undo"
+        static let keepField = "Keep field"
     }
 }

@@ -162,7 +162,6 @@ The filled plate behind a selected or hovered keyboard list row.
 - Activity list components file: `activity-list-components.swift`
 - Dictation feed row file: `dictation-feed-row.swift`
 - List components file: `list-components.swift`
-- Meetings today overview file: `meetings-today-overview.swift`
 - Models list layout file: `models-list-layout.swift`
 - Notes block editor file: `notes-block-editor.swift`
 - People table file: `people-table.swift`

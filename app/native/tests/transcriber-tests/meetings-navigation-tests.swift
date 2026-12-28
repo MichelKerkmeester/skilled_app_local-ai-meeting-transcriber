@@ -377,13 +377,13 @@ struct MeetingsNavigationTests {
         #expect(try store.meeting(id: meetingID)?.formattedNotes == "## Notes")
     }
 
-    @Test("app state defaults meetings to browser mode")
-    func meetingsDefaultToBrowser() {
+    @Test("app state defaults meetings to the folders page")
+    func meetingsDefaultToFoldersPage() {
         let appState = AppState()
 
         #expect(appState.selectedTab == .meetings)
         #expect(appState.meetingsActivity == .meetings)
-        #expect(appState.meetingsNavigationState == .browser)
+        #expect(appState.meetingsNavigationState == .folders)
         #expect(appState.selectedMeeting == nil)
     }
 
@@ -447,7 +447,7 @@ struct MeetingsNavigationTests {
         let compact = NSSize(width: rem(MeetingsCompactRailLogic.compactDetailWidthThreshold - 160), height: height)
         let hosting = NSHostingView(rootView: AnyView(
             MeetingsView(appState: controller.appState, controller: controller, chrome: chrome)
-                .environment(\.meetingsFolderBrowserRender, MeetingsFolderBrowserRenderState(view: .desk))))
+                .environment(\.meetingsFolderBrowserRender, MeetingsFolderBrowserRenderState())))
         let window = OffscreenFocusWindow(hosting, size: wide)
         defer { window.orderOut(nil) }
         try await window.settle { chrome.bar != nil }
@@ -500,7 +500,7 @@ struct MeetingsNavigationTests {
         let probe = RenderedViewProbe(
             MeetingsView(appState: controller.appState, controller: controller, chrome: chrome)
                 .environment(\.meetingsFolderBrowserRender, MeetingsFolderBrowserRenderState(
-                    location: .all, view: .desk, selection: .meeting(meetingID))),
+                    location: .all, selection: .meeting(meetingID))),
             width: rem(width), height: rem(700))
         defer { probe.close() }
         // The page selects the meeting from its first draw on, whether or not its bar names Move.
@@ -621,7 +621,7 @@ struct MeetingsNavigationTests {
         #expect(controller.appState.timelineScrollAnchor == "dictation:77")
 
         controller.showMeetingsHome(folderID: controller.appState.selectedFolderID)
-        #expect(controller.appState.meetingsNavigationState == .browser)
+        #expect(controller.appState.meetingsNavigationState == .folders)
         #expect(controller.appState.selectedTab == .meetings)
         #expect(controller.appState.meetingsActivity == .all)
         #expect(controller.appState.timelineOriginFilter == .fromIPhone)
@@ -736,8 +736,8 @@ struct MeetingsNavigationTests {
         #expect(TranscriberListSelection.reconciled(.meeting(3), previousOrder: dateOrder, newOrder: [.meeting(1)]) == .meeting(1))
     }
 
-    @Test("showMeetingsHome returns to browser and preserves prior meeting selection")
-    func showMeetingsHomeReturnsToBrowser() {
+    @Test("showMeetingsHome returns to the folders page and preserves prior meeting selection")
+    func showMeetingsHomeReturnsToFoldersPage() {
         let controller = makeController()
 
         controller.appState.selectedMeetingID = 303
@@ -747,11 +747,11 @@ struct MeetingsNavigationTests {
 
         #expect(controller.appState.selectedTab == .meetings)
         #expect(controller.appState.selectedFolderID == 99)
-        #expect(controller.appState.meetingsNavigationState == .browser)
+        #expect(controller.appState.meetingsNavigationState == .folders)
         #expect(controller.appState.selectedMeetingID == 303)
     }
 
-    @Test("showMeetingsHome with nil folder resets browser to all meetings")
+    @Test("showMeetingsHome with nil folder resets the folders page to all meetings")
     func showMeetingsHomeResetsFolderFilter() {
         let controller = makeController()
 
@@ -761,7 +761,7 @@ struct MeetingsNavigationTests {
         controller.showMeetingsHome(folderID: nil)
 
         #expect(controller.appState.selectedFolderID == nil)
-        #expect(controller.appState.meetingsNavigationState == .browser)
+        #expect(controller.appState.meetingsNavigationState == .folders)
     }
 
     @Test("deleteMeeting clears selected detail state and removes saved recording")
@@ -3272,5 +3272,70 @@ struct FolderMenuTests {
         ])
         sections.flatMap(\.actions).first { $0.title == "Move folder" }?.children?.first?.actions.first?.perform()
         #expect(moved == [nil])
+    }
+
+    @Test func aLoneFolderHasNowhereToMove() {
+        let lone = [Self.folder(1, "Only folder")]
+        #expect(FolderMenu.destinations(for: lone[0], in: lone).isEmpty)
+        let commands = FolderMenu.Commands(open: {}, createBeside: {}, createInside: {}, rename: {},
+                                           move: { _ in }, reorder: { _ in }, delete: {})
+        let sections = FolderMenu.sections(for: lone[0], in: lone, commands: commands)
+        #expect(sections.flatMap(\.actions).first { $0.title == "Move folder" }?.isEnabled == false)
+    }
+}
+
+@Suite("Meetings one page navigation")
+@MainActor
+struct MeetingsOnePageNavigationTests {
+    private func makeStore() throws -> DictationStore {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("transcriber-one-page-test-\(UUID().uuidString).db")
+        let store = DictationStore(databaseURL: url)
+        try store.migrateIfNeeded()
+        return store
+    }
+
+    private func makeController() -> TranscriberController {
+        let support = FileManager.default.temporaryDirectory
+            .appendingPathComponent("transcriber-one-page-support-\(UUID().uuidString)", isDirectory: true)
+        return TranscriberController(
+            runtime: RuntimePaths(repoRoot: FileManager.default.temporaryDirectory,
+                                  menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: nil,
+            configStore: makeTestConfigStore(supportDirectory: support))
+    }
+
+    @Test("Meetings opens the one page unscoped, with no panel")
+    func meetingsHomeOpensOnePage() throws {
+        let controller = makeController()
+        _ = try makeStore()
+        controller.showMeetingsHome()
+        #expect(controller.appState.selectedTab == .meetings)
+        #expect(controller.appState.meetingsNavigationState == .folders)
+        #expect(controller.appState.foldersPage.scope == .all)
+        #expect(!controller.appState.foldersPage.panelOpen)
+    }
+
+    @Test("A folder way in scopes the one page to that folder")
+    func folderWayInScopes() {
+        let controller = makeController()
+        controller.showMeetingsHome(folderID: 7)
+        #expect(controller.appState.foldersPage.scope == .folder(7))
+        #expect(controller.appState.selectedFolderID == 7)
+        controller.openFolderBrowser(.unfiled)
+        #expect(controller.appState.foldersPage.scope == .unfiled)
+        controller.openFoldersPage(scopedTo: 5)
+        #expect(controller.appState.foldersPage.scope == .folder(5))
+        controller.openFoldersPage(revealing: 5)
+        #expect(controller.appState.foldersPage.scope == .all)
+    }
+
+    @Test("Stored settings of the old views decode and keep their sort")
+    func oldSettingsDecode() {
+        for name in ["desk", "cards", "timeline"] {
+            let stored = "{\"defaults\":{\"pickedView\":\"\(name)\",\"sort\":{\"key\":\"name\",\"ascending\":true}},\"folders\":{}}"
+            let store = MeetingsFolderBrowserMemory.decode(stored)
+            #expect(store.defaults.sort == FolderSort(key: .name, ascending: true))
+        }
     }
 }

@@ -105,4 +105,10 @@ Every picture of the [Insights](../README.md) page, drawn from invented data.
 
 `21p-insights-narrow-full.png`
 
+## Readme insights
+
+![readme insights](readme-insights.png)
+
+`readme-insights.png`
+
 <!-- component-pages:folder-files:end -->

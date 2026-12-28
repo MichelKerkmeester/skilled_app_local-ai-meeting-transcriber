@@ -761,6 +761,19 @@ final class PeopleViewModel {
         }
     }
 
+    /// Every meeting of one person inside one span, read in one store query for a Timeline
+    /// jump. Nil when the store cannot be read.
+    func loadTimelineRange(personID: String, from: Date, until: Date) async -> [PersonTimelineRow]? {
+        guard let person = people.first(where: { $0.personID == personID }) else { return nil }
+        let url = databaseURL
+        let others = people.filter { $0.personID != personID }.map(\.displayName)
+        let name = person.displayName
+        return try? await Task.detached(priority: .userInitiated) {
+            try PersonPanelLogic.timelineRange(databaseURL: url, personID: personID, name: name,
+                                               others: others, from: from, until: until)
+        }.value
+    }
+
     /// Every meeting of one person, for a chat limited to them. Nil when the store cannot be read.
     func meetingIDs(personID: String) async -> [Int64]? {
         let url = databaseURL

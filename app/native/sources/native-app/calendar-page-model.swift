@@ -479,7 +479,7 @@ enum CalendarPageLayout {
     static func weekTitleLines(heightPoints: Double, factor: CGFloat, level: BlockTextLevel) -> Int {
         let f = Double(max(factor, 0.01))
         let drawn = heightPoints * f
-        var room = drawn - 6 * f - drawnMetadataLine(factor: factor)
+        var room = drawn - 6 * f - drawnMetadataLine(factor: factor) - 2 * f
         if level == .tall { room -= 2 * drawnCaptionLine(factor: factor) + 8 * f }
         guard room > 0 else { return 1 }
         return min(2, max(1, Int(room / drawnCaptionLine(factor: factor))))

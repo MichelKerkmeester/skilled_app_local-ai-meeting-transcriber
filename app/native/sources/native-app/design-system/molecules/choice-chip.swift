@@ -6,9 +6,12 @@ import SwiftUI
 
 /// A pill that names one choice or one value: a filter with its count, a category to pick or a
 /// heard spelling. One chip of a row is chosen, which fills it and tells VoiceOver so. A chip
-/// with no title draws its glyph alone and takes its name from `spokenTitle`.
+/// with no title draws its glyph alone and takes its name from `spokenTitle`. A leading glyph
+/// stands before the title where the value belongs to a kind, such as a month, and `symbol`
+/// stands after it as the mark of the choice to come.
 struct TranscriberChoiceChip: View {
     let title: String
+    var leadingSymbol: TranscriberPhosphorName? = nil
     var symbol: TranscriberPhosphorName? = nil
     var isChosen = false
     var spokenTitle: String? = nil
@@ -19,6 +22,10 @@ struct TranscriberChoiceChip: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: TranscriberTheme.spacing4) {
+                if let leadingSymbol {
+                    TranscriberIcon(leadingSymbol, size: TranscriberTheme.glyphSmall)
+                        .accessibilityHidden(true)
+                }
                 if !title.isEmpty {
                     Text(title)
                         .lineLimit(1)

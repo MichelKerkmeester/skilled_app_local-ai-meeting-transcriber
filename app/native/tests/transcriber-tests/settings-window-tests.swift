@@ -907,10 +907,10 @@ struct SettingsPageRenderedTests {
                 "format menu \(keepDetail.frame.minY - formatMenu.frame.maxY) at \(step)")
     }
 
-    // Fails when the first row of a card ends up closer to the card edge than the last row, or
-    // when the card padding shrinks back toward the rows again.
-    @Test("A card keeps one padding above its first row and under its last one")
-    func cardTopAndBottomPadding() async throws {
+    // Fails when a flat group loses the heading space under its heading or over the next one,
+    // or when a described row pads less than its step above or below its text.
+    @Test("A flat group keeps its heading space over the first row and under the last one")
+    func flatGroupHeadingSpace() async throws {
         defer { TranscriberTheme.zoom.set(.percent100) }
         TranscriberTheme.zoom.set(.percent100)
         let library = makeLibrary(.meetings)
@@ -927,12 +927,18 @@ struct SettingsPageRenderedTests {
         let captureMatches = probe.nodes.filter { ($0.label ?? $0.value ?? "").contains("Events with a meeting link") }
         let captureDetail = try #require(captureMatches.min { $0.frame.height < $1.frame.height },
                                          "no capture description")
-        let top = heading.frame.minY - rem(SettingsFormMetrics.headingBottomSpacing) - stopLabel.frame.maxY
-        let bottom = captureDetail.frame.minY - before.frame.maxY - rem(SettingsFormMetrics.headingTopSpacing)
-        let wanted = rem(SettingsFormMetrics.cardRowsVerticalInset) + TranscriberTheme.spacing8
-        #expect(abs(top - wanted) <= 1, "top \(top) wanted \(wanted)")
-        #expect(abs(bottom - wanted) <= 1, "bottom \(bottom) wanted \(wanted)")
-        #expect(abs(top - bottom) <= 1, "top \(top) bottom \(bottom)")
+        let top = heading.frame.minY - stopLabel.frame.maxY
+        let bottom = captureDetail.frame.minY - before.frame.maxY
+        // A described row pads its text by the 12 point step. The flat form adds the heading
+        // space under the heading and over the next one, with the closing hairline under the
+        // last row.
+        let describedPadding = TranscriberTheme.spacing12
+        let wantedTop = rem(SettingsFormMetrics.headingBottomSpacing) + describedPadding
+        let wantedBottom = describedPadding + TranscriberTheme.hairline
+            + rem(SettingsFormMetrics.headingTopSpacing)
+        #expect(abs(top - wantedTop) <= 1, "top \(top) wanted \(wantedTop)")
+        #expect(abs(bottom - wantedBottom) <= 1, "bottom \(bottom) wanted \(wantedBottom)")
+        #expect(bottom > top, "top \(top) bottom \(bottom)")
     }
 
     // Fails when the page title leaves the row text edge by the fluid gutter again.

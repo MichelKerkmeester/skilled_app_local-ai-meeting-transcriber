@@ -501,6 +501,21 @@ struct SidebarShortcutTests {
             .appendingPathComponent("sources/native-app/\(path)"), encoding: .utf8)
     }
 
+    @Test("a destination row draws again only when what it draws from changes")
+    func tabRowRedrawsOnlyOnChange() throws {
+        let source = try sourceText("design-system/organisms/sidebar-view.swift")
+        // The row stands as its own equatable view, so a page switch that changes no
+        // input of a row leaves its drawing standing.
+        #expect(source.contains("struct SidebarTabRow: View, Equatable"))
+        #expect(source.contains("isSelected: appState.selectedTab == tab"))
+        #expect(source.contains("left.isSelected == right.isSelected"))
+        #expect(source.contains("left.appState === right.appState"))
+        let item = try #require(source.range(of: "private func sidebarItem"))
+        let end = try #require(source.range(of: "private var settingsFootItem", range: item.upperBound..<source.endIndex))
+        #expect(source[item.lowerBound..<end.lowerBound].contains(".equatable()"),
+                "the destination rows must stand equatable in the column")
+    }
+
     @Test("a rename refuses an empty name and a sibling's name, and allows the same name elsewhere")
     func renameWarnings() {
         let folders = [

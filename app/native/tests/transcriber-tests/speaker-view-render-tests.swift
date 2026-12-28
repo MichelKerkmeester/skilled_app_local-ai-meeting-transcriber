@@ -135,6 +135,42 @@ struct SpeakerViewRenderTests {
         #expect(text.contains { $0.hasPrefix("Cancel") })
     }
 
+    @Test("Escape closes the Timeline month picker first and the panel of the person after it")
+    func escapeClosesTheMonthPickerFirst() async throws {
+        let controller = try makeController()
+        let personID = try seedPersonWithVoice(in: controller.speakerIdentityStore)
+        let probe = RenderedViewProbe(
+            AnyView(PeopleView(appState: controller.appState, controller: controller)
+                .environment(\.peopleInitialSelection, PeopleListLogic.personItemID(personID))
+                .environment(\.peopleInitialPanel, .timeline)
+                .environment(\.peopleInitialMonthPickerOpen, true)),
+            width: 1225, height: 800)
+        defer { probe.close() }
+        func reaches(_ condition: () -> Bool) async -> Bool {
+            for _ in 0..<150 {
+                if condition() { return true }
+                await probe.settle(2)
+            }
+            return condition()
+        }
+        func pressEscape() -> Bool {
+            func monitors(_ view: NSView) -> [TranscriberKeyMonitor.MonitorView] {
+                ((view as? TranscriberKeyMonitor.MonitorView).map { [$0] } ?? []) + view.subviews.flatMap(monitors)
+            }
+            return monitors(probe.window.contentView!).contains {
+                $0.configuration?.isActive == true && $0.configuration?.handler(.escape, .none) == true
+            }
+        }
+        func pickerStands() -> Bool { probe.node(containing: "Choose a day") != nil }
+        func panelStands() -> Bool { probe.node(containing: PeopleCopy.Timeline.chooseMonth) != nil }
+        #expect(await reaches { pickerStands() && panelStands() })
+        #expect(pressEscape())
+        #expect(await reaches { !pickerStands() })
+        #expect(panelStands(), "the first Escape must leave the panel open")
+        #expect(pressEscape())
+        #expect(await reaches { !panelStands() })
+    }
+
     @Test("The People table draws a voice nobody named with its meeting and play button")
     func unnamedVoiceRowRenders() async throws {
         let voice = UnnamedVoiceRow(id: 1, meetingID: 1, meetingTitle: "Planning", speakerLabel: "Speaker 3",

@@ -2451,9 +2451,6 @@ struct AppConfig: Codable, Equatable {
     var calendarMeetingLinksOnly: Bool = true
     var showCalendarAccessRow: Bool = true
     var meetingsTodayFolded: Bool = false
-    /// The row count of the Today strip while it stands open, one or two. A stored value that
-    /// is not one or two reads as two, and folding keeps it for the next opening.
-    var meetingsTodayRows: Int = 2
     var enablePostProcessor: Bool = false
     var quilBackend: String = TranscriptCleanupBackendOption.gemma4LiteRT.backend
     var quilModel: String = Gemma4LiteRTModel.e2b.repoID
@@ -2681,7 +2678,6 @@ struct AppConfig: Codable, Equatable {
         case calendarMeetingLinksOnly = "calendar_meeting_links_only"
         case showCalendarAccessRow = "show_calendar_access_row"
         case meetingsTodayFolded = "meetings_today_folded"
-        case meetingsTodayRows = "meetings_today_rows"
         case enablePostProcessor = "enable_post_processor"
         case quilBackend = "quil_backend"
         case quilModel = "quil_model"
@@ -3025,8 +3021,6 @@ struct AppConfig: Codable, Equatable {
         calendarMeetingLinksOnly = (try? c.decode(Bool.self, forKey: .calendarMeetingLinksOnly)) ?? defaults.calendarMeetingLinksOnly
         showCalendarAccessRow = (try? c.decode(Bool.self, forKey: .showCalendarAccessRow)) ?? defaults.showCalendarAccessRow
         meetingsTodayFolded = (try? c.decode(Bool.self, forKey: .meetingsTodayFolded)) ?? defaults.meetingsTodayFolded
-        let storedTodayRows = (try? c.decode(Int.self, forKey: .meetingsTodayRows)) ?? defaults.meetingsTodayRows
-        meetingsTodayRows = [1, 2].contains(storedTodayRows) ? storedTodayRows : 2
         enablePostProcessor = (try? c.decode(Bool.self, forKey: .enablePostProcessor)) ?? defaults.enablePostProcessor
         quilBackend = TranscriptCleanupBackendOption
             .resolved((try? c.decode(String.self, forKey: .quilBackend)) ?? defaults.quilBackend)

@@ -180,27 +180,45 @@ enum TemplateBlocksLogic {
                       showsExampleInline: threePanels)
     }
 
-    /// The plain words a block body shows in Blocks. A line that holds only a code becomes
-    /// the guidance words of the kind that code fills, since codes stand in Text only. An
-    /// unknown code stays as written, so nothing is hidden that Text would not explain.
+    /// The plain words a block body shows in Blocks, without the breaks it ends with. A line
+    /// that holds only a code becomes the guidance words of the kind that code fills, since
+    /// codes stand in Text only. An unknown code stays as written, so nothing is hidden that
+    /// Text would not explain.
     static func displayText(body: String, heading: String) -> String {
-        TemplateBlockDocument.bodyLines(TemplateBlockDocument.displayBody(body)).map { line in
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            guard trimmed.hasPrefix("{{"), trimmed.hasSuffix("}}"), !trimmed.contains(" ") else { return line }
-            let token = String(trimmed.dropFirst(2).dropLast(2))
-            let kind: TemplateBlockKind
-            switch token {
-            case "summary": kind = .summary
-            case "action_items": kind = .actionItems
-            case "decisions": kind = .decisions
-            default:
-                if let byHeading = TemplateBlockKind.kind(forHeading: heading) {
-                    return TemplateBlockDocument.displayBody(byHeading.guidanceLine)
-                }
-                return line
-            }
-            return TemplateBlockDocument.displayBody(kind.guidanceLine)
+        let shown = TemplateBlockDocument.bodyLines(TemplateBlockDocument.displayBody(body)).map { line in
+            guidance(forCodeLine: line, heading: heading) ?? line
         }.joined(separator: "\n")
+        return withoutTrailingBreaks(shown)
+    }
+
+    /// The guidance words a line holding only a code shows, or nil when the line holds no code.
+    private static func guidance(forCodeLine line: String, heading: String) -> String? {
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        guard trimmed.hasPrefix("{{"), trimmed.hasSuffix("}}"), !trimmed.contains(" ") else { return nil }
+        let token = String(trimmed.dropFirst(2).dropLast(2))
+        switch token {
+        case "summary": return TemplateBlockDocument.displayBody(TemplateBlockKind.summary.guidanceLine)
+        case "action_items": return TemplateBlockDocument.displayBody(TemplateBlockKind.actionItems.guidanceLine)
+        case "decisions": return TemplateBlockDocument.displayBody(TemplateBlockKind.decisions.guidanceLine)
+        default:
+            if let byHeading = TemplateBlockKind.kind(forHeading: heading) {
+                return TemplateBlockDocument.displayBody(byHeading.guidanceLine)
+            }
+            return line
+        }
+    }
+
+    /// The shown words with each untouched guidance line put back as the code it stands for.
+    /// A break typed after the words, or words typed and undone, leaves the stored code lines
+    /// byte for byte, since the write reads the guidance the code gave it.
+    static func restoringCodes(in displayed: String, storedBody: String, heading: String) -> String {
+        let storedLines = TemplateBlockDocument.bodyLines(TemplateBlockDocument.displayBody(storedBody))
+        var lines = TemplateBlockDocument.bodyLines(displayed)
+        for index in lines.indices where storedLines.indices.contains(index) {
+            guard lines[index] == guidance(forCodeLine: storedLines[index], heading: heading) else { continue }
+            lines[index] = storedLines[index]
+        }
+        return lines.joined(separator: "\n")
     }
 
     /// The invented sample lines a block shows in its real form under its words, or nil for
@@ -1076,9 +1094,8 @@ private struct TemplateBlockTextEditor: NSViewRepresentable {
         let newCore = TemplateBlocksLogic.withoutTrailingBreaks(newText)
         if shownCore == newCore {
             // Breaks typed at the end stand in the editor while it holds the keyboard.
-            // A keyboard gone takes them out of the view as a step undo can reverse.
-            guard editor.window?.firstResponder !== editor else { return }
-            coordinator.removeTrailingBreaks(in: editor)
+            // Leaving the editor takes them out as a step undo can reverse, so this
+            // update keeps what was typed and the stored core stays unchanged.
             return
         }
         let selection = editor.selectedRange()
@@ -1748,8 +1765,11 @@ struct TemplateBlockCardsColumn: View {
         guard current.blocks.indices.contains(index) else { return }
         let body = current.blocks[index].body(in: current.source)
         let displayed = TemplateBlocksLogic.displayText(body: body, heading: current.blocks[index].title)
+        let restored = TemplateBlocksLogic.restoringCodes(
+            in: TemplateBlocksLogic.withoutTrailingBreaks(displayed), storedBody: body,
+            heading: current.blocks[index].title)
         var written = TemplateBlocksLogic.bodyWithForm(
-            displayed: TemplateBlocksLogic.withoutTrailingBreaks(displayed), format: format,
+            displayed: restored, format: format,
             lineBreak: TemplateBlockDocument.lineBreak(in: body))
         let trailing = TemplateBlocksLogic.trailingBreakCount(
             in: TemplateBlockDocument.displayBody(body))
@@ -1793,8 +1813,10 @@ struct TemplateBlockCardsColumn: View {
         guard current.blocks.indices.contains(index) else { return }
         let body = current.blocks[index].body(in: current.source)
         let displayed = TemplateBlocksLogic.displayText(body: body, heading: current.blocks[index].title)
-        let lengthed = TemplateBlocksLogic.bodyWithLength(
-            displayed: TemplateBlocksLogic.withoutTrailingBreaks(displayed), length: length)
+        let restored = TemplateBlocksLogic.restoringCodes(
+            in: TemplateBlocksLogic.withoutTrailingBreaks(displayed), storedBody: body,
+            heading: current.blocks[index].title)
+        let lengthed = TemplateBlocksLogic.bodyWithLength(displayed: restored, length: length)
         var written = TemplateBlocksLogic.bodyWithForm(
             displayed: lengthed, format: TemplateBlockDocument.format(ofBody: body),
             lineBreak: TemplateBlockDocument.lineBreak(in: body))
@@ -1887,7 +1909,11 @@ struct TemplateBlockCardsColumn: View {
                 // Breaks typed at the end leave with the shown text, so they never add
                 // to the stored run.
                 let core = TemplateBlocksLogic.withoutTrailingBreaks(displayed)
-                var written = TemplateBlockDocument.writtenBody(displayed: core, storedBody: storedBody)
+                // A guidance line the person left untouched writes back as its code, so a
+                // break typed after it or words typed and undone keep the stored bytes.
+                let restored = TemplateBlocksLogic.restoringCodes(
+                    in: core, storedBody: storedBody, heading: current.blocks[index].title)
+                var written = TemplateBlockDocument.writtenBody(displayed: restored, storedBody: storedBody)
                 let trailing = TemplateBlocksLogic.trailingBreakCount(
                     in: TemplateBlockDocument.displayBody(storedBody))
                 if trailing > 0 {
@@ -2030,7 +2056,7 @@ struct TemplateBlockCardsColumn: View {
             .accessibilityHidden(!shown)
             .accessibilityLabel("Add a block here")
         }
-        .frame(height: rem(16))
+        .frame(height: TranscriberTheme.spacing16)
         .frame(maxWidth: .infinity)
         .onHover { hovering in
             hoveredInsertIndex = hovering ? index : nil

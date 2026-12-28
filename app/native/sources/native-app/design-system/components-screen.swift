@@ -240,6 +240,12 @@ struct ComponentsScreen: View {
                 }
                 .frame(height: rem(120))
             }
+            sampleRow("Close button") {
+                HStack(spacing: rem(12)) {
+                    TranscriberCloseButton {}
+                    TranscriberCloseButton {}
+                }
+            }
             sampleRow("Progress bar") {
                 TranscriberProgressBar(fraction: 0.4, label: "Download")
                     .frame(width: rem(240))
@@ -342,6 +348,10 @@ struct ComponentsScreen: View {
                         .frame(maxWidth: rem(520))
                     TranscriberActionBar(title: "People", detail: "6 people · 1 unnamed", titleSymbol: DashboardTab.people.barSymbol,
                                          onAsk: {}, askLabel: "Ask about Jordan", onActions: {})
+                        .frame(maxWidth: rem(520))
+                    TranscriberActionBar(title: "Client projects", titleSymbol: .folderSimple,
+                                         backLabel: "Meetings", onBack: {},
+                                         primaryLabel: "Open meeting", onAsk: {}, onActions: {})
                         .frame(maxWidth: rem(520))
                 }
             }

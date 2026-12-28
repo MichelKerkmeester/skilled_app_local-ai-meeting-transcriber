@@ -126,8 +126,8 @@ struct DesignSystemOrganismTests {
         #expect(stats.contains("TranscriberCard("))
         let dictation = try Self.source("native/sources/native-app/dictation-formatting-settings-view.swift")
         #expect(dictation.contains("TranscriberCard("))
-        // The Today strip draws its cards as event cards on the hour axis.
-        let today = try Self.source("native/sources/native-app/meetings-today-overview.swift")
+        // The week strip draws its blocks as event cards in the row form.
+        let today = try Self.source("native/sources/native-app/meetings-week-view.swift")
         #expect(today.contains("TranscriberEventCard("))
         let people = try Self.source("native/sources/native-app/people-view.swift")
         #expect(people.contains("TranscriberCard(style: .inset, inset: inset)"))
@@ -174,10 +174,15 @@ struct DesignSystemOrganismTests {
 
     @Test("the meetings, dictations and people screens use the list screen shell")
     func listScreenAdoption() throws {
-        for path in ["meetings-view.swift", "dictations-view.swift", "people-view.swift"] {
+        // The Meetings browser shell stands in meetings-view.swift. Its one page is the
+        // MeetingsView extension in folders-page.swift, which stacks its own slots in the shell.
+        for path in ["dictations-view.swift", "people-view.swift"] {
             let text = try String(contentsOf: Self.sourcesURL.appendingPathComponent(path), encoding: .utf8)
             #expect(text.contains("TranscriberListScreen("), "\(path)")
         }
+        let page = try String(contentsOf: Self.sourcesURL.appendingPathComponent("folders-page.swift"), encoding: .utf8)
+        #expect(page.contains("extension MeetingsView"), "folders-page.swift")
+        #expect(page.contains("TranscriberListScreen("), "folders-page.swift")
         let shell = try Self.source("native/sources/native-app/design-system/organisms/list-screen.swift")
         #expect(shell.contains("struct TranscriberListScreen"))
     }

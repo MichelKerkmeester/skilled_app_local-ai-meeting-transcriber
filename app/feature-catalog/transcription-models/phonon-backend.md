@@ -37,7 +37,7 @@ The card's pane shows a "Language" menu that filters the writing script, the sam
 |---|---|---|
 | `native/sources/native-app/models.swift` | Shared | line 53: phonon25 declares the backend, label, size and description. supportsMeetingTranscription explicitly includes it |
 | `native/sources/native-app/meeting-model-menu.swift` | Shared | MeetingModelLanguages.supported(by:) gives Phonon-2.5 the Parakeet meeting language set |
-| `native/sources/native-app/models-view.swift` | Handler | line 2179: BackendOption lists the Phonon-2.5 card in the dictation group, line 3605: phonon25 shows the Fermion Research terms line |
+| `native/sources/native-app/models-view.swift` | Handler | line 2179: BackendOption lists the Phonon-2.5 card in the dictation group, line 2203: phonon25 shows the Fermion Research terms line |
 | `native/sources/native-app/fluid-audio-backend.swift` | Shared | line 283: ManagedASRModelPlans maps the model to its download plan, line 117: TranscriberError throws requiresMacOS15 on an older macOS |
 | `native/sources/transcriber-core/managed-asr-model-downloads.swift` | Shared | line 264: phonon25 defines the download plan and its required files |
 | `native/sources/transcriber-core/parakeet-runtime-policy.swift` | Shared | line 44: requiresMacOS15 includes the Phonon-2.5 model id |

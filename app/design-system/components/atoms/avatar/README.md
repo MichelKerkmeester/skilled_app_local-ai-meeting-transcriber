@@ -112,6 +112,7 @@ A person's initials in a neutral Iron circle at one of four size steps.
 - Avatar stack reading file: `design-system/molecules/avatar-stack-reading.swift`
 - Chat docked column file: `chat-docked-column.swift`
 - Chat source pane file: `chat-source-pane.swift`
+- Folders panel file: `folders-panel.swift`
 - Meeting notes outline file: `meeting-notes-outline.swift`
 - Meeting speaker lanes file: `meeting-speaker-lanes.swift`
 - Notes block editor file: `notes-block-editor.swift`

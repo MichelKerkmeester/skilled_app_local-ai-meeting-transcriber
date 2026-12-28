@@ -100,6 +100,10 @@ struct ChatPopoverMetrics: Equatable {
     /// The start page column a new chat stands in, measured over its own padding:
     /// the title, field, scope row, suggestions and last chats end on one edge pair.
     var startColumnMaximumWidth: CGFloat { rem(720) }
+    /// The most height the start page scope chooser takes inside its window.
+    var startScopeChooserMaximumHeight: CGFloat { rem(520) }
+    /// The least height of one recent chat row on the start page.
+    var recentChatRowMinimumHeight: CGFloat { rem(42) }
     var messagePadding: CGFloat { rem(TranscriberStep.space24) }
     var userPillHorizontalPadding: CGFloat { rem(TranscriberStep.space12) }
     var userPillVerticalPadding: CGFloat { rem(TranscriberStep.space10) }
@@ -645,6 +649,11 @@ private struct ChatStartChooserOpenKey: EnvironmentKey {
     static let defaultValue = false
 }
 
+/// The scope chooser row a picture draws under the pointer. The app never sets it.
+private struct ChatScopeChooserPreviewHoveredRowKey: EnvironmentKey {
+    static let defaultValue: String? = nil
+}
+
 /// Whether the chat list stands open on the start page in a picture. Nil keeps the
 /// remembered choice the app itself holds.
 private struct ChatPageStartHistoryOpenKey: EnvironmentKey {
@@ -670,6 +679,11 @@ extension EnvironmentValues {
     var chatStartChooserOpen: Bool {
         get { self[ChatStartChooserOpenKey.self] }
         set { self[ChatStartChooserOpenKey.self] = newValue }
+    }
+
+    var chatScopeChooserPreviewHoveredRow: String? {
+        get { self[ChatScopeChooserPreviewHoveredRowKey.self] }
+        set { self[ChatScopeChooserPreviewHoveredRowKey.self] = newValue }
     }
 
     var chatPageStartHistoryOpen: Bool? {

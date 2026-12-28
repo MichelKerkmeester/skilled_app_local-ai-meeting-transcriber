@@ -210,6 +210,16 @@ struct PathBarNavigationTests {
         /// Where each part starts and ends, in the order of the row.
         var rowEdges: [CGFloat] { row.flatMap { [Self.frame($0).minX, Self.frame($0).maxX] } }
 
+        /// True when a tree row of the one page carries the meeting. Week blocks stand
+        /// outside the tree, so a tree row is read by its spoken level instead.
+        func treeLists(_ meeting: String) -> Bool {
+            let path = Set(row.map { ObjectIdentifier($0.node) })
+            return nodes.contains {
+                !path.contains(ObjectIdentifier($0.node))
+                    && ($0.label ?? "").hasPrefix(meeting) && ($0.label ?? "").contains(", level")
+            }
+        }
+
         /// True when the page draws the text anywhere outside the path row.
         func shows(_ text: String) -> Bool {
             let path = Set(row.map { ObjectIdentifier($0.node) })
@@ -294,6 +304,15 @@ struct PathBarNavigationTests {
         /// Arrow presses until the path carries the named meeting as its chosen part.
         func arrowDown(untilPart title: String) async throws {
             for _ in 0..<24 where part(title) == nil { try await arrowDown() }
+        }
+
+        /// One press of Return, which activates the row the arrows chose.
+        func activate() async throws {
+            NSApp.sendEvent(try #require(NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+                context: nil, characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: false,
+                keyCode: 36)))
+            await settle()
         }
 
         /// The enclosing folder key, Command-Up, which opens the folder above the place.
@@ -395,68 +414,44 @@ struct PathBarNavigationTests {
 
     // MARK: - 2. CLICKS
 
-    @Test("On the Meetings list a click on Meetings opens the library root, and Back returns")
-    func meetingsListRoot() async throws {
-        // The path stands inside a folder. At All meetings and at the root the action bar
-        // names the place instead, so no path row stands there to click.
-        let page = try await open { $0.controller.openFolderBrowser(.folder($0.workshopsID)) }
-        defer { page.close() }
-        #expect(await page.reaches { page.state.folderBrowserLocation == .folder(page.workshopsID) })
-        #expect(await page.reaches { page.lists(Self.newer) })
-        try await page.clickPart("Meetings")
-        #expect(!TranscriberMenuPanelHost.shared.isOpen)
-        #expect(await page.reaches { page.state.folderBrowserLocation == .library })
-        #expect(await page.reaches { page.state.meetingsNavigationState == .browser })
-        #expect(await page.reaches { page.part(Self.newer) == nil })
-        page.controller.stepPage(forward: false)
-        await page.settle()
-        #expect(await page.reaches { page.state.folderBrowserLocation == .folder(page.workshopsID) })
-    }
-
     @Test("A click on a part opens its place without the old selection")
     func allMeetingsDropsSelection() async throws {
         let page = try await open { $0.controller.openFolderBrowser(.folder($0.workshopsID)) }
         defer { page.close() }
-        try await page.arrowDown(untilPart: Self.older)
-        #expect(await page.reaches { page.part(Self.older) != nil })
+        for _ in 0..<8 where page.state.foldersPage.chosen != .meeting(page.olderID) {
+            try await page.arrowDown()
+        }
+        #expect(page.state.foldersPage.chosen == .meeting(page.olderID))
+        page.controller.showMeetingDocument(id: page.olderID)
+        await page.settle(20)
         try await page.clickPart(Self.clients)
         #expect(await page.reaches { page.state.folderBrowserLocation == .folder(page.clientsID) })
-        // No meeting stands chosen in the path any more, whichever row the arrows chose.
+        // No meeting stands chosen in the new place, whichever row the arrows chose.
+        #expect(page.state.foldersPage.chosen == nil)
         #expect(await page.reaches { page.part(Self.older) == nil && page.part(Self.newer) == nil })
     }
 
-    @Test("In a nested folder each part opens its own place, and Back walks the way back")
-    func nestedFolder() async throws {
-        let page = try await open { $0.controller.openFolderBrowser(.folder($0.workshopsID)) }
-        defer { page.close() }
-        try await page.clickPart(Self.clients)
-        #expect(!TranscriberMenuPanelHost.shared.isOpen)
-        #expect(await page.reaches { page.state.folderBrowserLocation == .folder(page.clientsID) })
-        try await page.clickPart("Meetings")
-        #expect(await page.reaches { page.state.folderBrowserLocation == .library })
-        page.controller.stepPage(forward: false)
-        await page.settle()
-        #expect(await page.reaches { page.state.folderBrowserLocation == .folder(page.clientsID) })
-        page.controller.stepPage(forward: false)
-        await page.settle()
-        #expect(await page.reaches { page.state.folderBrowserLocation == .folder(page.workshopsID) })
-    }
-
-    @Test("The selected folder at the end of the path opens it, and an open place stays plain text")
+    @Test("The enclosing key chooses the folder above the row")
     func selectedFolder() async throws {
-        let page = try await open { $0.controller.openFolderBrowser(.folder($0.workshopsID)) }
+        let page = try await open()
         defer { page.close() }
-        // The enclosing key opens the folder above and keeps Workshops chosen below it, so the
-        // path ends at the selected folder as a part that opens it.
+        // Walk to Workshops and open it in place with Return, then down to its older meeting.
+        for _ in 0..<12 where page.state.foldersPage.chosen != .folder(page.workshopsID) {
+            try await page.arrowDown()
+        }
+        #expect(page.state.foldersPage.chosen == .folder(page.workshopsID))
+        try await page.activate()
+        #expect(page.state.foldersPage.open.contains(page.workshopsID))
+        for _ in 0..<12 where page.state.foldersPage.chosen != .meeting(page.olderID) {
+            try await page.arrowDown()
+        }
+        #expect(page.state.foldersPage.chosen == .meeting(page.olderID))
+        // Command-Up chooses the folder above, and again the one above that, in the same place.
         try await page.enclosing()
-        #expect(await page.reaches { page.state.folderBrowserLocation == .folder(page.clientsID) })
-        #expect(await page.reaches { page.part(Self.workshops)?.label == "Open \(Self.workshops)" })
-        try await page.clickPart(Self.workshops)
-        #expect(await page.reaches { page.state.folderBrowserLocation == .folder(page.workshopsID) })
-        try await page.arrowDown()
-        #expect(await page.reaches { page.part(Self.newer) != nil })
-        #expect(page.part(Self.newer)?.role != "AXButton")
-        #expect(page.part(Self.newer)?.role != "AXLink")
+        #expect(await page.reaches { page.state.foldersPage.chosen == .folder(page.workshopsID) })
+        try await page.enclosing()
+        #expect(await page.reaches { page.state.foldersPage.chosen == .folder(page.clientsID) })
+        #expect(page.state.foldersPage.scope == .all)
     }
 
     @Test("On an opened meeting the root opens the library root and each folder its own page")
@@ -466,13 +461,13 @@ struct PathBarNavigationTests {
         page.controller.showMeetingDocument(id: page.olderID)
         await page.settle(20)
         try await page.clickPart(Self.clients)
-        #expect(await page.reaches { page.state.meetingsNavigationState == .browser })
+        #expect(await page.reaches { page.state.meetingsNavigationState == .folders })
         #expect(await page.reaches { page.state.folderBrowserLocation == .folder(page.clientsID) })
         page.controller.stepPage(forward: false)
         await page.settle(20)
         #expect(await page.reaches { page.state.meetingsNavigationState == .document(page.olderID) })
         try await page.clickPart("Meetings")
-        #expect(await page.reaches { page.state.meetingsNavigationState == .browser })
+        #expect(await page.reaches { page.state.meetingsNavigationState == .folders })
         #expect(await page.reaches { page.state.folderBrowserLocation == .library })
         page.controller.stepPage(forward: false)
         await page.settle(20)
@@ -483,14 +478,17 @@ struct PathBarNavigationTests {
     func openedMeetingDropsSelection() async throws {
         let page = try await open { $0.controller.openFolderBrowser(.folder($0.workshopsID)) }
         defer { page.close() }
-        try await page.arrowDown(untilPart: Self.older)
-        #expect(await page.reaches { page.part(Self.older) != nil })
+        for _ in 0..<8 where page.state.foldersPage.chosen != .meeting(page.olderID) {
+            try await page.arrowDown()
+        }
+        #expect(page.state.foldersPage.chosen == .meeting(page.olderID))
         page.controller.showMeetingDocument(id: page.olderID)
         await page.settle(20)
         try await page.clickPart(Self.workshops)
         #expect(await page.reaches { page.state.folderBrowserLocation == .folder(page.workshopsID) })
+        #expect(page.state.foldersPage.chosen == nil)
         #expect(await page.reaches { page.part(Self.older) == nil })
-        #expect(await page.reaches { page.lists(Self.newer) })
+        #expect(await page.reaches { page.treeLists(Self.newer) })
     }
 
     // MARK: - One history
@@ -554,12 +552,15 @@ struct PathBarNavigationTests {
         #expect(page.state.meetingsNavigationState == .browser)
         page.controller.deleteFolder(id: page.workshopsID)
         await page.settle(20)
-        #expect(!page.state.pageVisits.all.contains { $0.page != .browser || $0.location.folderID != nil })
         page.controller.stepPage(forward: false)
         await page.settle(20)
-        #expect(page.state.folderBrowserLocation == .all)
+        // No visit still opens the deleted meeting or the deleted folder.
+        #expect(!page.state.pageVisits.all.contains {
+            $0.page == .document(page.looseID) || $0.location.folderID == page.workshopsID
+        })
+        #expect(page.state.folderBrowserLocation == .unfiled,
+                "Back landed on \(page.state.folderBrowserLocation), not the surviving Unfiled visit")
         #expect(!page.state.showsMeetingDocument)
-        #expect(page.state.pageVisits.back.isEmpty)
         // A meeting the lists leave out is not gone.
         page.controller.showMeetingDocument(id: page.olderID)
         await page.settle(20)
@@ -580,7 +581,7 @@ struct PathBarNavigationTests {
         #expect(page.state.canStepBack)
         page.controller.stepPage(forward: false)
         await page.settle(20)
-        #expect(await page.reaches { page.state.meetingsNavigationState == .browser })
+        #expect(await page.reaches { page.state.meetingsNavigationState == .folders })
         #expect(page.state.selectedTab == .meetings && !page.state.canStepBack)
         page.controller.stepPage(forward: true)
         await page.settle(20)
@@ -649,48 +650,53 @@ struct PathBarNavigationTests {
             $0.controller.openFolderBrowser(.folder($0.workshopsID))
         }
         defer { page.close() }
-        #expect(await page.reaches { page.part(clients) == nil })
-        let fold = try #require(page.row.first { ($0.label ?? "").contains("idden") }, "the path did not fold")
-        await page.click(fold)
-        let panel = try #require(TranscriberMenuPanelHost.shared.window?.contentView, "the fold opened no list")
-        #expect(RenderedAccessibilityNode.all(panel).contains { ($0.label ?? "").contains(clients) && $0.press() })
-        await page.settle()
+        page.controller.showMeetingDocument(id: page.olderID)
+        await page.settle(20)
+        // The middle crumbs fold into one control, and picking a hidden part opens its place.
+        #expect(await page.reaches {
+            page.part(clients) != nil || page.row.first { ($0.label ?? "").contains("idden") } != nil
+        })
+        try await page.clickPart(clients)
         #expect(await page.reaches { page.state.folderBrowserLocation == .folder(page.clientsID) })
     }
 
-    @Test("The narrow Meetings page has the same clickable path")
+    @Test("The narrow meeting page has the same clickable path")
     func narrowPage() async throws {
         let page = try await open(width: 760) { $0.controller.openFolderBrowser(.folder($0.workshopsID)) }
         defer { page.close() }
+        page.controller.showMeetingDocument(id: page.olderID)
+        await page.settle(20)
         try await page.clickPart(Self.clients)
         #expect(await page.reaches { page.state.folderBrowserLocation == .folder(page.clientsID) })
-        // A folder that holds only a subfolder shows its empty state, so the page is never blank.
-        #expect(await page.reaches { page.shows("Empty folder") })
+        #expect(page.state.foldersPage.scope == .folder(page.clientsID))
+        page.controller.showMeetingDocument(id: page.newerID)
+        await page.settle(20)
         try await page.clickPart("Meetings")
         #expect(await page.reaches { page.state.folderBrowserLocation == .library })
-        // The root takes the whole library in the Desk, and its places stand on the Folders
-        // page behind the All folders button.
-        #expect(await page.reaches { page.lists(Self.newer) && page.lists(Self.loose) })
-        try await page.clickControl("All folders")
-        #expect(await page.reaches { page.state.meetingsNavigationState == .folders })
+        // The root stands unscoped, with Unfiled and the top folders in its tree.
+        #expect(page.state.foldersPage.scope == .all)
         #expect(await page.reaches { page.shows("Unfiled") && page.shows(Self.clients) })
-        try await page.clickControl("Meetings")
-        #expect(await page.reaches { page.state.folderBrowserLocation == .all })
-        #expect(await page.reaches { page.lists(Self.newer) && page.lists(Self.loose) })
     }
 
-    @Test("A click on Unfiled opens it at the top, without the row that was selected")
+    @Test("Picking Unfiled in the Scope menu opens it at the top, without the row that was selected")
     func unfiled() async throws {
-        let page = try await open { $0.controller.openFolderBrowser(.unfiled) }
+        let page = try await open()
         defer { page.close() }
-        let first = try #require(page.state.folderBrowserMeetings.filter { $0.folderID == nil }.first)
-        let lower = first.id == page.looseID
-            ? try #require(page.state.folderBrowserMeetings.last { $0.folderID == nil }).title : Self.loose
-        try await page.arrowDown(untilPart: lower)
-        #expect(await page.reaches { page.part(lower) != nil })
-        try await page.clickPart("Unfiled")
+        for _ in 0..<16 where page.state.foldersPage.chosen != .meeting(page.looseID) {
+            try await page.arrowDown()
+        }
+        #expect(page.state.foldersPage.chosen == .meeting(page.looseID))
+        page.controller.showMeetingDocument(id: page.looseID)
+        await page.settle(20)
+        try await page.clickPart("Meetings")
+        #expect(await page.reaches { page.state.folderBrowserLocation == .library })
+        #expect(page.state.foldersPage.chosen == nil)
+        try await page.clickControl(MeetingsCopy.Controls.filterMeetings)
+        try await page.pick("Unfiled")
         #expect(await page.reaches { page.state.folderBrowserLocation == .unfiled })
-        #expect(await page.reaches { page.part(lower) == nil })
+        #expect(page.state.foldersPage.chosen == nil)
+        #expect(await page.reaches { page.part(Self.loose) == nil })
+        #expect(await page.reaches { page.treeLists(Self.loose) })
     }
 
     // MARK: - 3. WHAT A CLICK LEAVES BEHIND
@@ -707,7 +713,7 @@ struct PathBarNavigationTests {
             page.controller.showMeetingDocument(id: page.olderID)
             await page.settle(20)
             try await page.clickPart(part)
-            #expect(await page.reaches { page.state.meetingsNavigationState == .browser })
+            #expect(await page.reaches { page.state.meetingsNavigationState == .folders })
             let place: MeetingsFolderLocation = part == "Meetings" ? .library : .folder(page.clientsID)
             #expect(await page.reaches { page.state.folderBrowserLocation == place }, "\(part) landed in People")
             #expect(await page.reaches { page.lists(Self.newer) }, "\(part) landed in People")
@@ -734,15 +740,19 @@ struct PathBarNavigationTests {
         let page = try await open { $0.controller.openFolderBrowser(.folder($0.workshopsID)) }
         defer { page.close() }
         try await page.search("Older")
-        #expect(await page.reaches { page.lists(Self.older) && !page.lists(Self.newer) })
+        #expect(await page.reaches { page.treeLists(Self.older) && !page.treeLists(Self.newer) })
+        page.controller.showMeetingDocument(id: page.olderID)
+        await page.settle(20)
         try await page.clickPart("Meetings")
         #expect(await page.reaches { page.state.folderBrowserLocation == .library })
-        #expect(await page.reaches { page.lists(Self.newer) })
         #expect(await page.reaches { page.searchField?.stringValue == "" })
+        #expect(await page.reaches { page.shows("Unfiled") && page.shows(Self.clients) })
         page.controller.openFolderBrowser(.folder(page.workshopsID))
         await page.settle()
         try await page.search("Older")
-        #expect(await page.reaches { !page.lists(Self.newer) })
+        #expect(await page.reaches { !page.treeLists(Self.newer) })
+        page.controller.showMeetingDocument(id: page.olderID)
+        await page.settle(20)
         try await page.clickPart(Self.clients)
         #expect(await page.reaches { page.state.folderBrowserLocation == .folder(page.clientsID) })
         #expect(await page.reaches { page.searchField?.stringValue == "" })
@@ -750,69 +760,37 @@ struct PathBarNavigationTests {
 
     @Test("A click on a part drops the person filter, so Meetings is the full list")
     func leavesPersonFilter() async throws {
-        // Cards draw the faces a person picks a filter from. Desk rows draw none.
+        // The faces in the People column pick the filter, as they did on the cards.
         let page = try await open { $0.controller.openFolderBrowser(.folder($0.workshopsID)) }
         defer { page.close() }
-        try await page.clickControl("Cards")
-        #expect(await page.reaches { page.lists(Self.older) })
+        #expect(await page.reaches { page.treeLists(Self.older) })
         let chip = MeetingsCopy.Controls.removeFilter(Self.guest)
         let avatar = TranscriberAvatarStack.triggerID(meetingID: page.olderID, index: 0)
         #expect(await page.reaches {
             TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == avatar }, in: page.window)
         })
         try await page.pick("Meetings with")
-        #expect(await page.reaches { page.shows(chip) && !page.lists(Self.newer) })
+        #expect(await page.reaches { page.shows(chip) && page.treeLists(Self.older) && !page.treeLists(Self.newer) })
+        page.controller.showMeetingDocument(id: page.olderID)
+        await page.settle(20)
         try await page.clickPart("Meetings")
         #expect(await page.reaches { page.state.folderBrowserLocation == .library })
-        #expect(await page.reaches { !page.shows(chip) && page.lists(Self.newer) })
-    }
-
-    @Test("A click on the place in the path goes back to the top when the first row is still the selected one")
-    func scrollsToTop() async throws {
-        let page = try await open(filling: 30) { $0.controller.openFolderBrowser(.folder($0.workshopsID)) }
-        defer { page.close() }
-        try await page.arrowDown()
-        #expect(await page.reaches { page.part(Self.newer) != nil })
-        try await page.scrollListDown()
-        #expect(page.part(Self.newer) != nil)
-        try await page.clickPart(Self.workshops)
-        #expect(await page.reaches { (page.listOffset ?? .infinity) < 2 }, "the list stands at \(page.listOffset ?? -1)")
-        #expect(page.state.folderBrowserLocation == .folder(page.workshopsID))
-    }
-
-    func scrollsToTopInEveryView(view: FolderBrowserViewMode, width: Int) async throws {
-        let key = MeetingsFolderBrowserMemory.storageKey
-        let stored = UserDefaults.standard.string(forKey: key)
-        defer { UserDefaults.standard.set(stored, forKey: key) }
-        let page = try await open(width: CGFloat(width), filling: 30) { page in
-            var store = MeetingsFolderBrowserMemory.decode(stored ?? "")
-            for id in [page.clientsID, page.workshopsID] {
-                store = MeetingsFolderBrowserMemory.updating(store, location: .folder(id)) { $0.view = view }
-            }
-            UserDefaults.standard.set(MeetingsFolderBrowserMemory.encode(store), forKey: key)
-            page.controller.openFolderBrowser(.folder(page.workshopsID))
-        }
-        defer { page.close() }
-        // The parent keeps the scroll view of the list it replaces, so it could open part way down.
-        try await page.scrollListDown()
-        try await page.clickPart(Self.clients)
-        #expect(await page.reaches { page.state.folderBrowserLocation == .folder(page.clientsID) })
-        #expect(await page.reaches { (page.listOffset ?? .infinity) < 2 }, "the parent stands at \(page.listOffset ?? -1)")
+        #expect(await page.reaches { !page.shows(chip) })
     }
 
     // MARK: - 4. CARET
 
-    @Test("A click on the caret lists the places inside a part, and a pick opens one like the part does")
+    @Test("A pick from the Scope menu opens its place and ends the search, like the caret did")
     func caret() async throws {
         let page = try await open { $0.controller.openFolderBrowser(.folder($0.workshopsID)) }
         defer { page.close() }
         try await page.search("Older")
-        #expect(await page.reaches { !page.lists(Self.newer) })
-        try await page.clickControl("Places in Meetings")
-        #expect(page.state.folderBrowserLocation == .folder(page.workshopsID))
+        #expect(await page.reaches { !page.treeLists(Self.newer) })
+        try await page.clickControl(MeetingsCopy.Controls.filterMeetings)
         try await page.pick(Self.clients)
         #expect(await page.reaches { page.state.folderBrowserLocation == .folder(page.clientsID) })
         #expect(await page.reaches { page.searchField?.stringValue == "" })
+        #expect(page.state.foldersPage.scope == .folder(page.clientsID))
     }
 
     // MARK: - 5. POINTER
@@ -821,6 +799,8 @@ struct PathBarNavigationTests {
     func pointingMovesNothing() async throws {
         let page = try await open { $0.controller.openFolderBrowser(.folder($0.workshopsID)) }
         defer { page.close() }
+        page.controller.showMeetingDocument(id: page.olderID)
+        await page.settle(20)
         let edges = page.rowEdges
         let resting = page.rowPicture()
         #expect(edges.count > 6)
@@ -839,11 +819,13 @@ struct PathBarNavigationTests {
     func voiceOver() async throws {
         let page = try await open { $0.controller.openFolderBrowser(.folder($0.workshopsID)) }
         defer { page.close() }
+        page.controller.showMeetingDocument(id: page.olderID)
+        await page.settle(20)
         let labels = page.row.compactMap(\.label)
         #expect(labels.contains("Open Meetings"))
-        #expect(labels.contains("Places in Meetings"))
-        #expect(!labels.contains("Places in \(Self.workshops)"))
-        #expect(!labels.contains("Open \(Self.newer)"))
+        #expect(labels.contains("Open \(Self.clients)"))
+        #expect(labels.contains("Open \(Self.workshops)"))
+        #expect(!labels.contains("Open \(Self.older)"))
         #expect(page.row.contains { $0.label == "Open \(Self.clients)" && $0.press() })
         await page.settle()
         #expect(await page.reaches { page.state.folderBrowserLocation == .folder(page.clientsID) })

@@ -533,6 +533,24 @@ extension DictionaryBrowserTests {
         }, "the pane title did not draw at full strength")
     }
 
+    @Test("the pane edit puts fields beside their labels in the reading order")
+    @MainActor
+    func paneEditRows() async throws {
+        let group = try #require(DictionaryGroups.make([
+            CustomWord(word: "brenix labs", replacement: "Brennix Labs", tags: ["Client projects"],
+                       category: .company),
+        ]).first)
+        let probe = RenderedViewProbe(DictionaryPaneProbe(group: group, editing: true), width: 356, height: 640)
+        defer { probe.close() }
+        await probe.settle()
+        let detail = DictionaryPageCopy.WordDetail.self
+        for expected in [detail.category, detail.tags, detail.heardAs, detail.match,
+                         detail.details, detail.matching, "Brennix Labs", "Company"] {
+            #expect(probe.strings.contains { $0.contains(expected) || $0 == expected },
+                    "\(expected) in \(probe.strings)")
+        }
+    }
+
     @Test("Nothing found names the search, and one button brings back every word")
     func nothingFoundWords() {
         var query = DictionaryQuery()
@@ -567,6 +585,7 @@ private struct DictionarySearchProbe: View {
 /// The word pane of one group, as the page draws it beside the list.
 private struct DictionaryPaneProbe: View {
     let group: DictionaryGroup
+    var editing = false
     @FocusState private var cellFocus: DictionaryCell?
     @State private var draft: DictionaryGroupDraft?
     @State private var shownForm: UUID?
@@ -585,5 +604,6 @@ private struct DictionaryPaneProbe: View {
             onCancel: {},
             onAddForm: {},
             onOpenSentence: { _ in })
+            .onAppear { if editing, draft == nil { draft = DictionaryGroupDraft(editing: group) } }
     }
 }

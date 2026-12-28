@@ -1629,7 +1629,7 @@ Prompt: `I want to open a meeting from my list and then come back to the list.`
 
 Needs: recording
 
-Desired user-visible outcome: Return opens the meeting page, Escape returns to the list, the Filter menu and the switch change what the page shows, and the copy button and Shift-Command-C put the summary on the pasteboard with a toast.
+Desired user-visible outcome: Return opens the meeting page, Escape returns to the list, the Filter menu and the switch change what the page shows, on a narrow window the open panel covers the search and list under the week and closing it brings the list back at the same place, and the copy button and Shift-Command-C put the summary on the pasteboard with a toast.
 
 #### Test Execution
 > **Feature File:** [MUE-078](meetings-library/meetings-screen.md)

@@ -1,24 +1,24 @@
 # Meetings
 
-The Meetings page browses the meeting library and opens one meeting.
+The Meetings page is one folders list under a week timeline, with a side panel that opens on a click.
 
-![Meetings](./screenshots/30a-meetings-desk.png)
+![Meetings](./screenshots/meetings-1.png)
 
 | Fact | Value |
 |---|---|
 | Opens from | Sidebar, Command-1 |
-| Main code | [`meetings-view.swift`](../../../native/sources/native-app/meetings-view.swift) |
+| Main code | [`folders-page.swift`](../../../native/sources/native-app/folders-page.swift) |
 | Words | [`meetings-copy.swift`](../../../native/sources/native-app/meetings-copy.swift) |
 
 ## What you can do
 
 - Search meetings, folders and Unfiled and read the match counts.
-- Filter by sort order, date range, scope and Privacy.
-- Switch between Desk, Cards and Timeline.
-- Read a meeting summary and tick its open tasks.
+- Filter by sort order, date range, scope, source and Privacy.
+- Open folders in place and read their meetings in one tree. A sidebar folder scopes the page to that folder.
+- Read a meeting or folder in the side panel and tick its open tasks.
 - Copy the summary or the notes.
 - Move meetings and create, rename or delete folders.
-- Use the Today band to join or record a meeting.
+- Join or record the next meeting from the week timeline.
 - Open the activity feed from the scope menu.
 
 ## Layout
@@ -26,60 +26,67 @@ The Meetings page browses the meeting library and opens one meeting.
 | Area | Holds | Built from |
 |---|---|---|
 | Action bar | Place, Move, primary action, Ask and Actions | [Action bar](../../components/organisms/action-bar/README.md) |
-| Path bar | Back, forward, path and count with recorded time | [Path bar](../../components/organisms/path-bar/README.md) |
-| Today band | Today's events, finished group and next meeting | [Event card](../../components/molecules/event-card/README.md) |
-| Page bar | Search, chips, count, Filter and view switch | [Page bar](../../components/molecules/page-bar/README.md) |
-| Desk list | Date groups of rows with people and open task badges | [List row](../../components/molecules/list-row/README.md) |
-| Reading area | Summary, decisions, action items and notes preview | [Markdown block](../../components/organisms/markdown-block/README.md) |
-| Cards grid | Meeting cards grouped by week and month | [Card](../../components/organisms/card/README.md) |
-| Timeline | Two weeks of day rows on an hour axis with a preview | [Event card](../../components/molecules/event-card/README.md) |
+| Week timeline | Seven day columns, week controls, month picker, the live line and the calendar access line under it | [Event card](../../components/molecules/event-card/README.md), [Notice](../../components/molecules/notice/README.md) |
+| Tools row | Search, chips, count, Filter and New folder | [Page bar](../../components/molecules/page-bar/README.md) |
+| Folders tree | Folders and meetings in one list at every depth | [Folder tree row](../../components/organisms/folder-tree-row/README.md) |
+| Side panel | A meeting's notes or a folder's facts, with Open meeting or Open folder at the top | [Detail pane](../../components/organisms/detail-pane/README.md) |
 | Action panel | Filtered meeting and page actions | [Action panel](../../components/organisms/action-panel/README.md) |
 
 ## Window width
 
 | Width | What changes |
 |---|---|
-| Under 760 points | The reading area folds away and a click opens the meeting. |
-| 760 to 903 points | The preview takes 243 points and the places column 200 points. |
-| 904 to 1011 points | The preview takes 284 points and the places column 220 points. |
-| 1012 points and wider | The preview starts at 344 points and grows to 520 points. |
-| Under 700 points | The meeting count leaves the page bar. |
+| Panel open | The columns fold in the order Tasks, People, Length, Date and time. |
+| Under 700 points | The meeting count leaves the tools row. |
 | Under 480 points | The search row takes two lines. |
 
 ## States
 
 | State | What shows | Picture |
 |---|---|---|
-| Empty library | One pane reads No meetings yet with Start meeting and Import audio. | [View](./screenshots/03-meetings-empty.png) |
-| Empty folder | A folder drop hint with Start meeting and Import audio. | - |
-| Search no match | The query, its scope and Clear search. | [View](./screenshots/01z4-meetings-search-matches.png) |
-| Privacy on | The Privacy switch and its note under the bar. | [View](./screenshots/14c-meetings-privacy-on.png) |
-| Quiet day | The Today header with the next event and no cards. | [View](./screenshots/02b-meetings-today-quiet-day.png) |
-| Folded Today band | One header row with Next and its action. | [View](./screenshots/02w-meetings-day-folded.png) |
+| Empty library | Under the week, No meetings yet with Start meeting and Import audio, both bordered. No search row or column heads stand. | [View](./screenshots/meetings-12.png) |
+| No calendar access | One quiet line under the week names the missing access with the Calendar page button. It never stands while the access is unknown or given. | [View](./screenshots/meetings-13.png) |
+| Empty folder | Empty folder with Start meeting and Import audio in the scope. | [View](./screenshots/60b-meetings-folder-empty.png) |
+| Search no match | No matches for the words, searched in the place, with Clear search and Search all meetings in a folder. | [View](./screenshots/60a2-meetings-folder-search-miss.png) |
+| Privacy on | The Privacy switch and its note under the tools row. | [View](./screenshots/14c-meetings-privacy-on.png) |
+| Quiet week | Seven empty day columns and quiet words in the week header. | [View](./screenshots/meetings-10.png) |
+| Folded week strip | The week header alone over the folders. | [View](./screenshots/02w-meetings-week-folded.png) |
 | Activity feed | One-line rows by day with the figures line above. | [View](./screenshots/14-meetings-activity.png) |
-| Action panel | The selected meeting and page actions. | [View](./screenshots/01z3-meetings-today-actions.png) |
+| Action panel | The selected meeting and page actions. | [View](./screenshots/meetings-2.png) |
 
 ## Rules
 
 ### Action bar
 
 - The action bar offers Move, Open meeting, Ask and Actions.
+- A chosen folder that can move keeps Move beside the first action.
+- The bar button and Shift-Command-M open its destinations page. A folder with nowhere to go keeps no Move.
 - In a tight window it gives up Ask first and then Move, which stay in Actions.
 
-### Views
+### Folders tree
 
-- A place without a picked view opens in Desk.
-- Desk shows grouped rows beside a reading area.
-- Cards shows meeting cards grouped by week and month.
-- Timeline shows the current and previous week on an hour axis.
-- View keys are Control-Command-4, 5 and 6 for Desk, Cards and Timeline.
-- The view and sort are remembered per place.
+- With no meeting in the library, the welcome stands in place of the search row, the column heads and the tree. The tree returns with the first meeting.
+- Unfiled stands first, then the folders in the sort order.
+- An open folder shows its subfolders, its two newest meetings and a row for the older ones.
+- The first use sorts by name and opens the top folders. Later opening, closing and sorting is remembered.
+- Sorting by date stays possible through the Date and time head.
 
-### Today band
+### Week timeline
 
-- The band sits above the browser at All meetings and at the Meetings root.
-- A search or person filter hides it, and Timeline shows today as a row.
-- The band folds to its header and remembers that choice.
+- The strip stands always, also on an empty day or week.
+- A busy day shows three blocks and a "+N" that opens the day in Calendar.
+- Today is its number in a filled circle. A later week's first busy day wears a neutral ring.
+- Each block is the shared meeting line in its row form, coloured by its folder.
+- Join stands beside the whole title where both fit.
+- The title keeps the Join room in its measure. It never changes length under the pointer.
+- Where only the first letter fits without that room, Join lies over the row end under the pointer.
+- With nothing left this week, the strip opens on the next busy week. With nothing coming at all, it shows this week and says so in quiet words.
+
+### Fold and calendar access
+
+- The strip folds to its header and remembers that choice.
+- While no calendar can be read, one quiet line under the strip carries the Calendar page words and button.
+- The line never stands while the access is unknown or given. The fold folds it away.
 
 ### Reading and copying
 
@@ -93,27 +100,28 @@ The Meetings page browses the meeting library and opens one meeting.
 - Drag a meeting onto a folder or choose Move to folder.
 - Dropping an audio file on the page imports it.
 - Folder actions create, rename, move, reorder and delete folders.
-- The sidebar carries the same collapsible folder tree.
+- The sidebar carries the same collapsible folder tree, and a folder click scopes this page.
 
 ## Keyboard and VoiceOver
 
 ### Keyboard
 
 - `Command-1`: opens Meetings.
-- `Control-Command-4`, `5` and `6`: switch Desk, Cards and Timeline.
 - `Command-K`: opens the action panel.
 - `Command-J`: opens the Ask chat window.
 - `Shift-Command-C`: copies the summary or notes.
-- `Return` or double click: opens the selected meeting.
+- `Return` or double click: opens the selected meeting. On a folder it opens or closes it in place.
 - `Command-[` and `Command-]`: go back and forward in page history.
-- Arrow keys move the selection and letters select by title. Tab lands on a row or card, selects it and rings it.
+- `Escape`: closes the panel first, then clears the search.
+- Arrow keys move the selection and letters select by title.
 
 ### VoiceOver
 
-- The list is named Meetings and a row reads its title, marks and open count.
-- The Today band is named Today and the resize edge speaks rows or Folded.
+- The list is named Meetings. A row reads its title, marks and open count.
+- A folder row reads its name, count, newest date and open state.
+- The week strip names each day, and today only by its filled number.
 - The Privacy switch announces when privacy turns on or off.
-- The view switch reads View and names the three views with their keys.
+- The panel close button reads Close.
 
 ## Change this page
 

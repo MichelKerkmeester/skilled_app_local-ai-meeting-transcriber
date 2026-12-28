@@ -168,8 +168,4 @@ The lower edge of a pane and the vertical edge between two panels, each pulled t
 ### Screens
 
 - Components screen: `design-system/components-screen.swift`
-
-### Other files
-
-- Meetings today overview file: `meetings-today-overview.swift`
 <!-- component-pages:where-used:end -->

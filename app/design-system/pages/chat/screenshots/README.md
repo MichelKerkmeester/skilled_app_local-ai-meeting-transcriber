@@ -135,4 +135,10 @@ Every picture of the [Chat](../README.md) page, drawn from invented data.
 
 `context-menu-chat.png`
 
+## Readme chat
+
+![readme chat](readme-chat.png)
+
+`readme-chat.png`
+
 <!-- component-pages:folder-files:end -->

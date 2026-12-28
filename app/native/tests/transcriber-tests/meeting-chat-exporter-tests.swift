@@ -2,6 +2,7 @@
 // MODULE: Meeting Chat Exporter Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AppKit
 import Foundation
 import PDFKit
 import Testing
@@ -36,6 +37,19 @@ struct MeetingChatExporterTests {
         #expect(MeetingChatExporter.clipboardText(turn: value) == "Launch Friday [1]\nDone")
         #expect(!MeetingChatExporter.plainText(turn: value, session: session(), useEditedDraft: false).contains("***"))
         #expect(!MeetingChatExporter.plainText(turn: value, session: session(), useEditedDraft: false).contains("---"))
+    }
+    @Test func markdownKeepsDividerLinesAndPdfDrawsThemAsRules() {
+        var value = turn()
+        value.originalAnswer = "Launch Friday [[S1]]\n***\nDone"
+        let markdown = MeetingChatExporter.markdown(turn: value, session: session(), useEditedDraft: false)
+        #expect(markdown.contains("\n***\n"))
+        let pdfText = MeetingExporter.buildAttributedString(from: markdown)
+        #expect(!pdfText.string.contains("\n***\n"))
+        var rules = 0
+        pdfText.enumerateAttribute(.attachment, in: NSRange(location: 0, length: pdfText.length)) { attribute, _, _ in
+            if attribute != nil { rules += 1 }
+        }
+        #expect(rules >= 1)
     }
     @Test func markdownRetainsReferencesAndLabelsEditedDrafts() {
         let original = MeetingChatExporter.markdown(turn: turn(), session: session(), useEditedDraft: false)

@@ -1370,6 +1370,44 @@ extension DictationStore {
         }
     }
 
+    /// Every meeting of one person that started inside one span, newest first, with the notes
+    /// each meeting holds. A Timeline jump reads its whole period in this one read, so the span
+    /// bounds the query rather than a caller paging through sooner meetings.
+    public func personMeetingNotes(personID: String, from: Date, until: Date) throws -> [(
+        meetingID: Int64,
+        title: String,
+        startTime: String,
+        formattedNotes: String,
+        manualNotes: String
+    )] {
+        try withChatDatabase { db in
+            try MeetingChatSQL.rows(
+                """
+                SELECT DISTINCT m.id, m.title, m.start_time, COALESCE(m.formatted_notes, ''),
+                       COALESCE(m.manual_notes, '')
+                FROM (\(Self.personMeetingRows)) x
+                JOIN meetings m ON m.id = x.meeting_id AND m.deleted_at IS NULL
+                WHERE x.person_id = ?
+                AND CAST(strftime('%s', m.start_time) AS INTEGER) >= ?
+                AND CAST(strftime('%s', m.start_time) AS INTEGER) < ?
+                ORDER BY m.start_time DESC, m.id DESC
+                """,
+                [.text(personID), .integer(Int64(from.timeIntervalSince1970)),
+                 .integer(Int64(until.timeIntervalSince1970))],
+                db: db
+            ) { statement -> (meetingID: Int64, title: String, startTime: String,
+                               formattedNotes: String, manualNotes: String) in
+                (
+                    meetingID: sqlite3_column_int64(statement, 0),
+                    title: MeetingChatSQL.text(statement, 1),
+                    startTime: MeetingChatSQL.text(statement, 2),
+                    formattedNotes: MeetingChatSQL.text(statement, 3),
+                    manualNotes: MeetingChatSQL.text(statement, 4)
+                )
+            }
+        }
+    }
+
     /// How many meetings started since `since`, and how many of them included each person, read in
     /// one query so every contact bar is a share of the same total. Deleted meetings never count.
     public func recentContact(since: Date) throws -> (total: Int, byPerson: [String: Int]) {

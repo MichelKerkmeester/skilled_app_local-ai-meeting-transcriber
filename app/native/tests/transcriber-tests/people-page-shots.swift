@@ -15,6 +15,8 @@ enum PeopleShotLibrary: Equatable {
     case longNames
     /// Jordan with 60 meetings, for a timeline longer than one page.
     case sixtyMeetings
+    /// The meeting weeks of the approved panel drawings, with three people.
+    case panelDrawing
 }
 
 /// Which typed details a picture seeds for its people.
@@ -27,6 +29,8 @@ enum PeopleShotDetails: Equatable {
     case longValues
     /// Jordan with twenty own fields.
     case manyFields
+    /// Jordan with the typed details of the panel drawings.
+    case panelDrawing
 }
 
 extension Fixture {
@@ -48,6 +52,7 @@ extension Fixture {
     @discardableResult
     func seedPeopleShot(_ library: PeopleShotLibrary = .month, quiet: Bool = false,
                         detailsVariant: PeopleShotDetails = .drawing) -> [String: String] {
+        if library == .panelDrawing { return seedPanelDrawing() }
         todayNow = Self.peopleShotNow
         let recording = (try? SampleLibrary.writeSyntheticRecording(in: support)) ?? ""
         let long = library == .longNames
@@ -176,7 +181,7 @@ extension Fixture {
             jordan.languages = "English, Dutch"
             jordan.note = "Prefers short calls before noon."
             switch detailsVariant {
-            case .drawing, .empty:
+            case .drawing, .empty, .panelDrawing:
                 break
             case .longValues:
                 jordan.location = "Rotterdam, South Holland, in the office by the harbour on the third floor"
@@ -212,6 +217,107 @@ extension Fixture {
                     createdAt: Self.peopleShotDate(1, 10, 0, month: 3))])
                 try? store.confirmSpeaker(meetingID: id, route: .system, label: "Speaker 1", personID: noraID)
             }
+        }
+        controller.syncAppState()
+        return ids
+    }
+
+    /// The library of the approved panel drawings: Jordan in the weeks of December 2026 and
+    /// December 2025, Avery with twelve meetings and Sam with eight, 18 of them in the last
+    /// 30 days, Jordan speaking 33 percent of the measured seconds of his recent meetings.
+    @discardableResult
+    func seedPanelDrawing() -> [String: String] {
+        todayNow = Self.peopleShotNow
+        let recording = (try? SampleLibrary.writeSyntheticRecording(in: support)) ?? ""
+        var ids: [String: String] = [:]
+        func day(_ day: Int, _ hour: Int, _ minute: Int, month: Int = 12, year: Int = 2026) -> Date {
+            Self.peopleShotDate(day, hour, minute, month: month, year: year)
+        }
+        func meeting(_ title: String, _ start: Date, minutes: Int, attendees: [String]) -> Int64 {
+            guard let id = try? store.insertMeeting(title: title, calendarEventID: nil, startTime: start,
+                                                    endTime: start.addingTimeInterval(Double(minutes) * 60),
+                                                    rawTranscript: "", formattedNotes: "", micAudioPath: nil,
+                                                    systemAudioPath: nil, savedRecordingPath: recording) else { return 0 }
+            let identifiers = [
+                "Avery": "contact:fixture-Avery",
+                "Jordan": "email:jordan.vale@example.com",
+                "Sam": "email:sam.ortega@example.com",
+            ]
+            let names = ["Avery": "Avery Quinn", "Jordan": "Jordan Vale", "Sam": "Sam Ortega"]
+            for key in attendees {
+                guard let name = names[key], let identifier = identifiers[key] else { continue }
+                let email = Self.peopleShotEmails[key]!
+                try? store.attachMeetingParticipant(meetingID: id, participant: MeetingParticipantDraft(
+                    participantIdentifier: identifier, displayName: name, emailAddress: email,
+                    personID: ids[key]))
+                if ids[key] == nil {
+                    ids[key] = (try? store.searchMeetingPeople(query: name).first?.personID) ?? nil
+                }
+            }
+            return id
+        }
+        func voice(_ meetingID: Int64, _ label: String, person key: String?, seconds: Double, at date: Date) {
+            _ = try? store.insertSpeakerVoiceprints([SpeakerVoiceprint(
+                meetingID: meetingID, route: .system, speakerLabel: label, speakerKey: "system:\(label)",
+                embedding: [Float](repeating: 0.1, count: SpeakerVoiceprintModel.dimension),
+                modelKey: SpeakerVoiceprintModel.currentKey, speechSeconds: seconds, sampleStart: 1, sampleEnd: 5,
+                createdAt: date)])
+            if let key, let personID = ids[key] {
+                try? store.confirmSpeaker(meetingID: meetingID, route: .system, label: label, personID: personID)
+            }
+        }
+        let zorvane = meeting("Zorvane quarterly planning", day(10, 9, 53), minutes: 45, attendees: ["Avery", "Jordan", "Sam"])
+        let halvik = meeting("Halvik launch standup", day(9, 11, 3), minutes: 30, attendees: ["Avery", "Jordan"])
+        let brennix = meeting("Brennix Labs onboarding", day(8, 10, 30), minutes: 35, attendees: ["Jordan"])
+        _ = meeting("Product planning", day(7, 10, 0), minutes: 20, attendees: ["Jordan"])
+        _ = meeting("Zorvane design review", day(4, 14, 0), minutes: 35, attendees: ["Jordan"])
+        _ = meeting("Partner feedback", day(2, 11, 0), minutes: 25, attendees: ["Jordan"])
+        _ = meeting("Hiring plan", day(1, 14, 30), minutes: 20, attendees: ["Jordan"])
+        _ = meeting("Halvik launch review", day(27, 11, 0, month: 11), minutes: 30, attendees: ["Jordan"])
+        _ = meeting("Zorvane roadmap", day(25, 9, 30, month: 11), minutes: 25, attendees: ["Jordan"])
+        _ = meeting("Zorvane launch review", day(12, 15, 0, year: 2025), minutes: 30, attendees: ["Jordan"])
+        _ = meeting("Planning for Zorvane", day(9, 9, 53, year: 2025), minutes: 30, attendees: ["Jordan"])
+        _ = meeting("Zorvane partner briefing", day(5, 10, 0, year: 2025), minutes: 30, attendees: ["Jordan"])
+        _ = meeting("Zorvane design review", day(3, 14, 30, year: 2025), minutes: 30, attendees: ["Jordan"])
+        _ = meeting("Zorvane budget review", day(27, 11, 0, month: 11, year: 2025), minutes: 30, attendees: ["Jordan"])
+        _ = meeting("Zorvane kickoff", day(24, 9, 0, month: 11, year: 2025), minutes: 30, attendees: ["Jordan"])
+        for (title, date) in [("Avery sync", day(5, 10, 0)), ("Avery review", day(3, 10, 0)),
+                              ("Avery planning", day(28, 10, 0, month: 11)), ("Avery retro", day(19, 10, 0, month: 11)),
+                              ("Avery intro", day(12, 10, 0, month: 11))] {
+            _ = meeting(title, date, minutes: 30, attendees: ["Avery"])
+        }
+        for (title, date) in [("Avery autumn one", day(30, 10, 0, month: 10)), ("Avery autumn two", day(22, 10, 0, month: 10)),
+                              ("Avery autumn three", day(15, 10, 0, month: 10)), ("Avery autumn four", day(8, 10, 0, month: 10)),
+                              ("Avery autumn five", day(1, 10, 0, month: 10))] {
+            _ = meeting(title, date, minutes: 30, attendees: ["Avery"])
+        }
+        _ = meeting("Sam sync", day(9, 15, 0), minutes: 30, attendees: ["Sam"])
+        _ = meeting("Sam planning", day(29, 10, 0, month: 11), minutes: 30, attendees: ["Sam"])
+        _ = meeting("Sam intro", day(17, 10, 0, month: 11), minutes: 30, attendees: ["Sam"])
+        for (title, date) in [("Sam autumn one", day(27, 10, 0, month: 10)), ("Sam autumn two", day(20, 10, 0, month: 10)),
+                              ("Sam autumn three", day(13, 10, 0, month: 10)), ("Sam autumn four", day(6, 10, 0, month: 10))] {
+            _ = meeting(title, date, minutes: 30, attendees: ["Sam"])
+        }
+        _ = meeting("Ops sync", day(6, 16, 0), minutes: 25, attendees: [])
+        voice(zorvane, "Speaker 1", person: "Jordan", seconds: 34, at: day(10, 9, 53))
+        voice(zorvane, "Speaker 2", person: "Sam", seconds: 60, at: day(10, 9, 53))
+        voice(zorvane, "Speaker 3", person: nil, seconds: 8, at: day(10, 9, 53))
+        voice(halvik, "Speaker 1", person: "Jordan", seconds: 34, at: day(9, 11, 3))
+        voice(halvik, "Speaker 2", person: "Avery", seconds: 140, at: day(9, 11, 3))
+        voice(brennix, "Speaker 1", person: "Jordan", seconds: 34, at: day(8, 10, 30))
+        if let samID = ids["Sam"] {
+            try? store.setManualEmail(personID: samID, to: "sam.ortega@example.com")
+        }
+        if let jordanID = ids["Jordan"] {
+            var details = PersonDetails()
+            details.jobTitle = "Product designer"
+            details.company = "Zorvane"
+            details.sinceMonth = 11
+            details.sinceYear = 2025
+            details.timeZoneIdentifier = "Europe/Amsterdam"
+            details.email = "jordan.vale@example.com"
+            details.customFields = [PersonCustomField(label: "Slack name", value: "@jordan", position: 0, group: .work)]
+            try? store.savePersonDetails(personID: jordanID, details: details, today: Self.peopleShotNow)
         }
         controller.syncAppState()
         return ids

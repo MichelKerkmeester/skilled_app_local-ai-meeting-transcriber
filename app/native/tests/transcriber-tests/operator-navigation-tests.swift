@@ -232,20 +232,7 @@ struct RestingRowTests {
         #expect(chosen(query: "launch") == .all)
     }
 
-    @Test("Return runs the next card only while nothing is chosen and the card is drawn with an action")
-    func returnAtRest() {
-        func runs(chosen: FolderBrowserItem? = nil, today: MeetingsListItemID? = nil,
-                  folded: Bool = false, action: TodayCardAction = .addToMeetings) -> Bool {
-            FolderBrowserLogic.returnRunsNextCard(chosen: chosen, todaySelection: today, isFolded: folded, action: action)
-        }
-        #expect(runs())
-        #expect(!runs(chosen: .all))
-        #expect(!runs(today: .todayFinishedToggle))
-        #expect(!runs(folded: true))
-        #expect(!runs(action: .none))
-    }
-
-    @Test("At rest the first row wears the plate, Return takes the coming meeting and the first arrow down chooses the first row")
+    @Test("At rest no row wears the plate, Return on the chosen coming meeting takes it and the arrows then choose its row")
     func restThenFirstArrow() async throws {
         let fixture = try NavigationFixture()
         defer { fixture.remove() }
@@ -275,7 +262,7 @@ struct RestingRowTests {
         let probe = RenderedViewProbe(
             MeetingsView(appState: controller.appState, controller: controller, chrome: chrome)
                 .environment(\.meetingsTodayNow, now)
-                .environment(\.meetingsFolderBrowserRender, MeetingsFolderBrowserRenderState(view: .desk))
+                .environment(\.meetingsFolderBrowserRender, MeetingsFolderBrowserRenderState())
                 .defaultAppStorage(UserDefaults(suiteName: fixture.root.lastPathComponent) ?? .standard),
             width: rem(1_028), height: rem(760))
         defer { probe.close() }
@@ -290,19 +277,31 @@ struct RestingRowTests {
                 charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code)))
             await probe.settle(12)
         }
-        // The Desk marks its first row at rest, because the reading pane beside the list reads
-        // that meeting. The places stand in no column beside the list.
-        #expect(try #require(row("Synthetic review")).isSelected == true, "The first row does not wear the plate at rest")
+        // The one page marks no row at rest. Its bar offers to open the first meeting.
+        #expect(try #require(row("Synthetic review")).isSelected == false, "A row wears the plate at rest")
+        #expect(chrome.bar?.primaryLabel == "Open meeting")
+
+        // Choosing the coming meeting on the week opens its panel, and the bar names its action.
+        let coming = try #require(probe.nodes.first {
+            $0.role == NSAccessibility.Role.button.rawValue && $0.label?.contains("Synthetic planning") == true
+        }, "no week block for the coming meeting")
+        #expect(coming.press())
+        for _ in 0..<50 where chrome.bar?.primaryLabel != TodayEventPrimary.addToMeetings.label {
+            await probe.settle(2)
+        }
         #expect(chrome.bar?.primaryLabel == TodayEventPrimary.addToMeetings.label)
 
         try await press("\r", code: 36)
         #expect(try fixture.store.recentMeetings(limit: 5).contains { $0.title == "Synthetic planning" })
         #expect(controller.appState.folderBrowserLocation == .library, "Return opened a row nobody chose")
 
-        try await press("\u{F701}", code: 125)
-        // The meeting Return added stands first, and the first arrow down chooses it. The
-        // band card of the same meeting stands above the list, so the chosen row is read among
-        // the selected elements, where the band card never stands at rest.
+        // The arrows then walk to the meeting Return added, which stands first under Unfiled.
+        func planningChosen() -> Bool {
+            probe.nodes.contains { $0.isSelected && $0.label?.contains("Synthetic planning") == true }
+        }
+        for _ in 0..<8 where !planningChosen() {
+            try await press("\u{F701}", code: 125)
+        }
         #expect(probe.nodes.contains { $0.isSelected && $0.label?.contains("Synthetic planning") == true })
         #expect(row("Synthetic review")?.isSelected == false)
         #expect(chrome.bar?.primaryLabel == "Open meeting")

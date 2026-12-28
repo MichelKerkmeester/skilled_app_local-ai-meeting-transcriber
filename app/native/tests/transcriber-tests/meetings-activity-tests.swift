@@ -243,6 +243,6 @@ struct TimelineRedirectTests {
         #expect(state.meetingsActivity.showsFeed, "Back returns to the feed")
         state.meetingsNavigationState = .document(1)
         controller.showMeetingsList()
-        #expect(!state.meetingsActivity.showsFeed && state.meetingsNavigationState == .browser && state.selectedTab == .meetings)
+        #expect(!state.meetingsActivity.showsFeed && state.meetingsNavigationState == .folders && state.selectedTab == .meetings)
     }
 }

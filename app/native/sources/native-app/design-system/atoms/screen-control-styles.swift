@@ -128,6 +128,8 @@ struct SidebarRowFeedback: ViewModifier {
     var holdsSelection = false
     /// Draws the focus ring in a reference picture, which cannot focus the row itself.
     var drawsFocus = false
+    /// Draws the hover plate in a reference picture, which cannot rest the pointer on the row.
+    var forcesHover = false
     @Environment(\.isFocused) private var isFocused
     @Environment(\.transcriberLooksEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -138,7 +140,7 @@ struct SidebarRowFeedback: ViewModifier {
             .background {
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
                     .fill(isSelected ? TranscriberTheme.surfaceSelected :
-                          (holdsSelection || (isEnabled && (isHovered || isPressed)) ? TranscriberTheme.backgroundHover : .clear))
+                          (holdsSelection || (isEnabled && (isHovered || isPressed || forcesHover)) ? TranscriberTheme.backgroundHover : .clear))
                     .overlay {
                         if isEnabled && isPressed {
                             RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
@@ -409,5 +411,16 @@ struct ShortcutRecorderChrome: View {
         configuration.label
             .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall), isFocused: showsFocus)
             .focusEffectDisabled()
+    }
+}
+
+/// A picker day at rest with no plate apart from its week, and a quiet plate under the pointer.
+struct MeetingsWeekPickerDayStyle: ButtonStyle {
+    @State private var hovering = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(hovering || configuration.isPressed ? TranscriberTheme.backgroundHover : Color.clear)
+            .onHover { hovering = $0 }
     }
 }

@@ -177,7 +177,7 @@ struct DragHandCursorTests {
     @Test("click first rows and control drags keep their existing pointer")
     func clickFirstRowsKeepTheArrow() throws {
         let paths = [
-            "native/sources/native-app/meetings-row-shell.swift",
+            "native/sources/native-app/folders-page.swift",
             "native/sources/native-app/meetings-view.swift",
             "native/sources/native-app/chat-skills-manager-view.swift",
             "native/sources/native-app/meeting-templates-view.swift",

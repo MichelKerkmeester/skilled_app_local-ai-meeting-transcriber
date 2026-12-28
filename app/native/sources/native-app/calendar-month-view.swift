@@ -242,17 +242,16 @@ struct CalendarMonthView: View {
 
     private func numberRow(_ cell: CalendarMonthCellData, today: Bool, hovered: Bool) -> some View {
         HStack(spacing: TranscriberTheme.spacing4) {
+            // Every number carries the disc at its back, in the page colour while it stands
+            // plain, so the disc never changes the row it stands in.
             Text("\(cell.dayNumber)")
                 .font(TranscriberTheme.captionSemibold())
                 .foregroundStyle(today ? TranscriberTheme.onAccent
                                  : cell.isOutsideMonth ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
                 .frame(width: rem(CalendarMonthMetrics.todayDiscSide), height: rem(CalendarMonthMetrics.todayDiscSide))
                 .background {
-                    if today {
-                        Circle().fill(TranscriberTheme.accent)
-                    } else if hovered {
-                        Circle().fill(TranscriberTheme.surfaceSelected)
-                    }
+                    Circle().fill(today ? TranscriberTheme.accent
+                                  : hovered ? TranscriberTheme.surfaceSelected : TranscriberTheme.backgroundBase)
                 }
                 .overlay {
                     if hovered, today {

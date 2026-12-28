@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/146-layout-upgrades/037-meetings-one-view",
+  "description": "Phase 37: meetings-one-view",
+  "keywords": [
+    "phase",
+    "meetings-one-view"
+  ],
+  "lastUpdated": "2026-12-27T00:00:00.000Z",
+  "specId": "037",
+  "folderSlug": "meetings-one-view",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "146-layout-upgrades"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

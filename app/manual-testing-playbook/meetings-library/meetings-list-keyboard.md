@@ -21,7 +21,7 @@ Needs: recording
 Preconditions:
 - Skilled Transcriber is open.
 - The fixture recording is in the library with the title `Lantern Orchard check-in`.
-- A folder named `Lantern Orchard` exists. Create it on the Folders page with **New folder** if it is missing. Reach that page with **All folders** on the Meetings page.
+- A folder named `Lantern Orchard` exists. Create it on the Folders page with **New folder** if it is missing. Reach that page with **Meetings** in the sidebar and use **New folder*** on the Meetings page.
 
 - Feature ID: MUE-248
 - Feature Name: Meetings list keyboard and actions

@@ -53,7 +53,7 @@ enum DictionaryDrawingShots {
 
     /// The id of one heard form of the drawn words.
     private static func id(of form: String) -> UUID {
-        words.first { $0.word == form }?.id ?? UUID()
+        (words + panelWords).first { $0.word == form }?.id ?? UUID()
     }
 
     static func screens() -> [Shot] {
@@ -90,12 +90,51 @@ enum DictionaryDrawingShots {
             shot("dictionary-state-reduce-motion", "The pane under Reduce Motion, entered at once with no fade",
                  open: { .selected(id(of: "half week")) }, still: true),
             shot("dictionary-state-500", "Five hundred words, one of them long", open: { .none }, many: true),
+            shot("drawn-dictionary-1", "All words of the approved drawing with no panel open",
+                 open: { .none }, seeding: .panelWords(width: 356)),
+            shot("drawn-dictionary-2", "Brennix Labs open with Details and Matching rows, the Heard as row hovered",
+                 open: { .selectedPaneHovered(id(of: "brenix labs")) }, seeding: .panelWords(width: 356)),
+            shot("drawn-dictionary-3", "Brennix Labs in edit mode with the word field in the title place",
+                 open: { .editing(id(of: "brenix labs")) }, seeding: .panelWords(width: 400)),
+            shot("r1440-dictionary-1", "All words of the approved drawing with no panel and no chosen row at 1440 by 900",
+                 size: NSSize(width: 1440, height: 900), open: { .none }, seeding: .panelWords(width: 356)),
+            shot("r1440-dictionary-2", "Brennix Labs open at 1440 by 900 with the Heard as row hovered",
+                 size: NSSize(width: 1440, height: 900),
+                 open: { .selectedPaneHovered(id(of: "brenix labs")) }, seeding: .panelWords(width: 356)),
+            shot("r1440-dictionary-3", "Brennix Labs in edit mode at 1440 by 900, fields beside their labels",
+                 size: NSSize(width: 1440, height: 900),
+                 open: { .editing(id(of: "brenix labs")) }, seeding: .panelWords(width: 400)),
+            shot("r1440-dictionary-3-wide", "Brennix Labs in edit mode at a pulled pane width, for the 150 percent draw",
+                 size: NSSize(width: 1440, height: 900),
+                 open: { .editing(id(of: "brenix labs")) }, seeding: .panelWords(width: 560)),
+            shot("r1440-dictionary-fenkaru", "Fen-Karu open at 1440 by 900 with its title and count whole",
+                 size: NSSize(width: 1440, height: 900),
+                 open: { .selected(id(of: "fenkaru")) }, seeding: .panelWords(width: 356)),
+            shot("r1440-dictionary-fenkaru-edit", "Fen-Karu in edit mode at 1440 by 900 with its word field whole",
+                 size: NSSize(width: 1440, height: 900),
+                 open: { .editing(id(of: "fenkaru")) }, seeding: .panelWords(width: 400)),
+            shot("r1920-dictionary-2", "Brennix Labs open beside the table at 1920 wide",
+                 size: NSSize(width: 1920, height: 900),
+                 open: { .selected(id(of: "brenix labs")) }, seeding: .panelWords(width: 356)),
+            shot("r520-dictionary-2", "Brennix Labs covering the smallest window with its toolbar",
+                 size: NSSize(width: 520, height: 760),
+                 open: { .selected(id(of: "brenix labs")) }, seeding: .panelWords(width: 356)),
         ]
+    }
+
+    /// The front page picture: Brennix Labs open on the counted words.
+    static func readmeShot(_ name: String, _ state: String) -> Shot {
+        shot(name, state, size: NSSize(width: 1440, height: 900),
+             open: { .selected(id(of: "brenix labs")) }, seeding: .readmeWords)
     }
 
     /// What a shot seeds: the drawn words, or one of the review states with its meetings.
     enum Seeding {
         case words
+        /// The six words of the approved panel drawings at a preset panel width.
+        case panelWords(width: CGFloat)
+        /// The panel words with corrections counted, so the counts and a meeting sentence stand.
+        case readmeWords
         case review(recording: Bool)
         case reviewNoMeeting
         case reviewEmpty(switchesOff: Bool)
@@ -116,6 +155,10 @@ enum DictionaryDrawingShots {
             switch seeding {
             case .words:
                 seed(own, counted: counted, many: many)
+            case .panelWords(let width):
+                seedPanelWords(own, width: width)
+            case .readmeWords:
+                seedReadmeWords(own)
             case .review(let recording):
                 seedReview(own, recording: recording)
             case .reviewNoMeeting:
@@ -173,6 +216,120 @@ enum DictionaryDrawingShots {
             try record(store)
         } catch {
             Issue.record("the corrections were not seeded: \(error)")
+        }
+    }
+
+    /// The six words of the approved panel drawings, in the drawing order.
+    private static var panelWords: [CustomWord] {
+        let fenKaruAdded = Calendar(identifier: .gregorian)
+            .date(from: DateComponents(year: 2025, month: 10, day: 9, hour: 12)) ?? began
+        func at(_ daysAgo: Double) -> Date { began.addingTimeInterval(-daysAgo * 86_400) }
+        return [
+            CustomWord(id: SampleLibrary.fixedID(3_001), word: "Silparth", replacement: nil,
+                       addedAt: at(1), category: .term),
+            CustomWord(id: SampleLibrary.fixedID(3_002), word: "fenkaru", replacement: "Fen-Karu",
+                       addedAt: fenKaruAdded),
+            CustomWord(id: SampleLibrary.fixedID(3_003), word: "Telodo", replacement: nil,
+                       addedAt: at(500), category: .product),
+            CustomWord(id: SampleLibrary.fixedID(3_004), word: "brenix labs", replacement: "Brennix Labs",
+                       addedAt: at(510), tags: ["Client projects"], category: .company),
+            CustomWord(id: SampleLibrary.fixedID(3_005), word: "quillet", replacement: "Quillet",
+                       addedAt: at(520), tags: ["Hiring"], category: .person),
+            CustomWord(id: SampleLibrary.fixedID(3_006), word: "Zorvane", replacement: nil,
+                       addedAt: at(530), category: .company),
+        ]
+    }
+
+    /// Seeds the drawn words with no corrections counted, and presets the panel width in the
+    /// volatile domain the render resets before every picture.
+    private static func seedPanelWords(_ fixture: Fixture, width: CGFloat) {
+        fixture.controller.updateConfig {
+            $0.customWords = panelWords
+            $0.dictionarySuggestions = []
+        }
+        var domain: [String: Any] = ["AppleLocale": "en_150", "AppleLanguages": ["en"]]
+        domain["panelWidth.\(TranscriberPanelWidthID.dictionaryPanel)"] = width
+        UserDefaults.standard.setVolatileDomain(domain, forName: UserDefaults.argumentDomain)
+        let store = fixture.store
+        do {
+            let db = try store.openDatabase()
+            defer { sqlite3_close(db) }
+            try store.exec("""
+                UPDATE local_migrations SET completed_at=\(Int(began.timeIntervalSince1970))
+                WHERE identifier='\(DictationStore.dictionaryCorrectionsMigration)'
+                """, db: db)
+        } catch {
+            Issue.record("the day counting began was not set: \(error)")
+        }
+    }
+
+    /// Seeds the panel words with a category on every row and a second heard form for the open
+    /// word, presets the panel width, and counts corrections in the store the page reads, so
+    /// the picture shows counts above zero and one sentence from a meeting.
+    private static func seedReadmeWords(_ fixture: Fixture) {
+        func at(_ daysAgo: Double) -> Date { began.addingTimeInterval(-daysAgo * 86_400) }
+        var list = panelWords
+        if let fenKaru = list.firstIndex(where: { $0.word == "fenkaru" }) {
+            list[fenKaru].category = .company
+        }
+        list.append(CustomWord(id: SampleLibrary.fixedID(3_007), word: "brannix labs",
+                               replacement: "Brennix Labs", addedAt: at(515),
+                               tags: ["Client projects"], category: .company))
+        fixture.controller.updateConfig {
+            $0.customWords = list
+            $0.dictionarySuggestions = []
+        }
+        var domain: [String: Any] = ["AppleLocale": "en_150", "AppleLanguages": ["en"]]
+        domain["panelWidth.\(TranscriberPanelWidthID.dictionaryPanel)"] = CGFloat(356)
+        UserDefaults.standard.setVolatileDomain(domain, forName: UserDefaults.argumentDomain)
+        let store = fixture.store
+        do {
+            let db = try store.openDatabase()
+            defer { sqlite3_close(db) }
+            try store.exec("""
+                UPDATE local_migrations SET completed_at=\(Int(began.timeIntervalSince1970))
+                WHERE identifier='\(DictationStore.dictionaryCorrectionsMigration)'
+                """, db: db)
+        } catch {
+            Issue.record("the day counting began was not set: \(error)")
+        }
+        do {
+            try recordReadmeCorrections(store, words: list)
+        } catch {
+            Issue.record("the corrections were not seeded: \(error)")
+        }
+    }
+
+    /// One meeting sentence for the open word, and dictation corrections for every word.
+    private static func recordReadmeCorrections(_ store: DictationStore, words list: [CustomWord]) throws {
+        let idsByWord = Dictionary(uniqueKeysWithValues: list.map { ($0.word, $0.id) })
+        let line = "[10:30:00] Jordan Vale: We walk the Brennix Labs team through the new header."
+        let meeting = try store.insertMeeting(
+            title: "Brennix Labs onboarding", calendarEventID: nil, startTime: began,
+            endTime: began.addingTimeInterval(2_100), rawTranscript: line, formattedNotes: "",
+            micAudioPath: nil, systemAudioPath: nil)
+        let body = String(MeetingTranscriptDictionary.splitSpeakerPrefix(Substring(line)).body)
+        try store.recordDictionaryCorrections(
+            [DictionaryCorrection(wordID: idsByWord["brenix labs"] ?? UUID(), heard: "brenix labs",
+                                  written: "Brennix Labs", line: 1, body: body)],
+            source: .meeting, sourceID: meeting, transcript: line, session: nil)
+        let dictation = try store.insertDictation(text: "Invented dictation", durationSeconds: 2,
+                                                  startedAt: began, endedAt: began)
+        let counts: [(form: String, written: String, count: Int)] = [
+            ("Silparth", "Silparth", 4),
+            ("fenkaru", "Fen-Karu", 6),
+            ("Telodo", "Telodo", 7),
+            ("brenix labs", "Brennix Labs", 5),
+            ("brannix labs", "Brennix Labs", 3),
+            ("quillet", "Quillet", 11),
+            ("Zorvane", "Zorvane", 14),
+        ]
+        for row in counts {
+            let corrections = Array(repeating: DictionaryCorrection(
+                wordID: idsByWord[row.form] ?? UUID(), heard: row.form, written: row.written),
+                count: row.count)
+            try store.recordDictionaryCorrections(corrections, source: .dictation,
+                                                  sourceID: dictation, session: nil)
         }
     }
 

@@ -11,10 +11,16 @@ import SwiftUI
 struct TranscriberCloseButton: View {
     let action: () -> Void
     var help: String = "Close"
+    /// Draws the hover plate without a pointer, for a gallery or a picture.
+    var forceHover = false
 
     var body: some View {
         Button(action: action) {
             TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
+                .frame(width: rem(TranscriberControlSize.regular.height),
+                       height: rem(TranscriberControlSize.regular.height))
+                .background(forceHover ? TranscriberTheme.backgroundHover : Color.clear,
+                            in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         }
         .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
         .help(help)

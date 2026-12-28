@@ -8,6 +8,12 @@
 import SwiftUI
 import TranscriberCore
 
+/// The sizes of one property row in the word pane, asked for by name where the row asks.
+private enum DictionaryWordRowMetrics {
+    static var labelWidth: CGFloat { rem(84) }
+    static var rowHeight: CGFloat { rem(38) }
+}
+
 // MARK: - 2. PANE
 struct DictionaryWordDetailView: View {
     let group: DictionaryGroup
@@ -27,6 +33,11 @@ struct DictionaryWordDetailView: View {
     let onAddForm: () -> Void
     let onOpenSentence: (DictionarySentence) -> Void
     var onClose: (() -> Void)? = nil
+    /// Opens the edit with the keyboard in one field, for a press on its row. Nil keeps the
+    /// plain edit, which puts the keyboard in the word.
+    var onEditField: ((DictionaryCell) -> Void)? = nil
+    /// The property row a picture holds hovered.
+    var pictureHoveredCell: DictionaryCell? = nil
 
     /// The field of the written word in the edit, which belongs to no heard form.
     static let writtenCell = DictionaryCell(row: UUID(uuidString: "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFE")!,
@@ -34,53 +45,134 @@ struct DictionaryWordDetailView: View {
 
     var body: some View {
         TranscriberDetailPane(
-            title: group.word,
+            title: draft?.written ?? group.word,
             facts: facts,
-            badge: group.category?.title,
+            badge: nil,
             storedWidth: coveringWidth,
-            actions: actions,
             onClose: onClose,
+            headAccessory: headAccessory,
             titleFont: TranscriberTheme.title2Semibold(),
             titleSize: 20,
+            titleField: draft == nil ? nil : AnyView(wordField),
             content: { if draft == nil { reading } else { editing } },
             empty: { EmptyView() })
         .accessibilityIdentifier("dictionary.pane")
     }
 
-    private var actions: [TranscriberDetailPaneAction] {
+    /// The main action at the head, beside the cross: Edit at rest, and Cancel and Save while
+    /// the pane edits.
+    private var headAccessory: AnyView? {
         if draft == nil {
-            return [TranscriberDetailPaneAction(title: DictionaryPageCopy.edit, symbol: .pencilSimple, run: onEdit)]
+            return AnyView(
+                Button(action: onEdit) {
+                    TranscriberButtonLabel(DictionaryPageCopy.edit, leading: .pencilSimple)
+                }
+                .buttonStyle(.transcriber(.secondary, size: .compact))
+                .fixedSize(horizontal: true, vertical: false)
+                .help(DictionaryPageCopy.edit)
+                .accessibilityLabel(DictionaryPageCopy.edit))
         }
-        // While the pane edits, the page bar already holds the one Cancel and Save pair every
-        // editing page shows in that spot, so the foot keeps its Edit action at rest only.
-        return []
+        return AnyView(HStack(spacing: TranscriberTheme.spacing8) {
+            Button(action: onCancel) {
+                TranscriberButtonLabel(DictionaryPageCopy.cancel)
+            }
+            .buttonStyle(.transcriber(.secondary, size: .compact))
+            .fixedSize(horizontal: true, vertical: false)
+            .help(DictionaryPageCopy.cancel)
+            Button(action: onSave) {
+                TranscriberButtonLabel(DictionaryPageCopy.save)
+            }
+            .buttonStyle(.transcriber(.secondary, size: .compact))
+            .fixedSize(horizontal: true, vertical: false)
+            .help(DictionaryPageCopy.save)
+        })
+    }
+
+    /// The written word as a field in the title place while the pane edits.
+    private var wordField: some View {
+        TextField("", text: written)
+            .textFieldStyle(.plain)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .font(TranscriberTheme.title2Semibold())
+            .focused(focus, equals: Self.writtenCell)
+            .transcriberField(DictionaryPageCopy.WordDetail.word, value: draft?.written ?? group.word,
+                              isFocused: focus.wrappedValue == Self.writtenCell, isInvalid: false,
+                              font: TranscriberTheme.title2Semibold(),
+                              accessibilityLabel: DictionaryPageCopy.WordDetail.word, chrome: .boxed,
+                              minHeight: 38)
+            .onSubmit(onSave)
     }
 
     // MARK: - 2a. READING
 
+    /// The heard form the rows stand on: the chosen one, else the first heard form, else the
+    /// plain entry of a word with no heard form.
+    private var shownEntry: CustomWord? {
+        group.heard.first(where: { $0.id == shownForm })
+            ?? group.heard.first
+            ?? (group.heard.isEmpty ? group.entries.first : nil)
+    }
+
     @ViewBuilder
     private var reading: some View {
-        TranscriberDetailSection(title: DictionaryPageCopy.WordDetail.heardAs) {
-            TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing4) {
-                ForEach(group.heard) { entry in
-                    TranscriberChoiceChip(title: entry.word, isChosen: shownForm == entry.id,
-                                          spokenTitle: DictionaryPageCopy.WordDetail.spokenForm(entry.word, Self.formFacts(entry))) {
-                        shownForm = shownForm == entry.id ? nil : entry.id
-                    }
-                }
-                TranscriberChoiceChip(title: "", symbol: .plus, spokenTitle: DictionaryPageCopy.addForm,
-                                      action: onAddForm)
-            }
-            // A plain word has no chip to open, so its one entry says its facts at rest.
-            if let entry = group.heard.first(where: { $0.id == shownForm })
-                ?? (group.heard.isEmpty ? group.entries.first : nil) {
-                Text(Self.formFacts(entry))
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
+        let entry = shownEntry
+        groupDivider
+        TranscriberDetailSection(title: DictionaryPageCopy.WordDetail.details, quietHeading: true) {
+            VStack(alignment: .leading, spacing: 0) {
+                propertyRow(label: DictionaryPageCopy.WordDetail.category,
+                            value: group.category?.title, cell: Self.writtenCell)
+                propertyRow(label: DictionaryPageCopy.WordDetail.tags,
+                            value: entry.flatMap { $0.tags.isEmpty ? nil : $0.tags.joined(separator: ", ") },
+                            tags: entry?.tags ?? [],
+                            cell: entry.map { DictionaryCell(row: $0.id, column: .tags) })
             }
         }
-        TranscriberDetailSection(title: DictionaryPageCopy.WordDetail.inYourMeetings) {
+        groupDivider
+        TranscriberDetailSection(title: DictionaryPageCopy.WordDetail.matching, quietHeading: true) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                VStack(alignment: .leading, spacing: 0) {
+                    propertyRow(label: DictionaryPageCopy.WordDetail.heardAs, value: entry?.word,
+                                cell: entry.map { DictionaryCell(row: $0.id, column: .word) },
+                                addWhenEmpty: onAddForm)
+                    propertyRow(label: DictionaryPageCopy.WordDetail.match,
+                                value: entry.map {
+                                    DictionaryListLogic.percentLabel($0.matchingThreshold)
+                                        + " " + DictionaryListLogic.bandChip(for: $0.matchingThreshold)
+                                },
+                                cell: entry.map { DictionaryCell(row: $0.id, column: .threshold) })
+                }
+                // With several heard forms the chips choose which one the rows stand on, and
+                // the add chip adds another. One form needs neither.
+                if group.heard.count > 1 {
+                    TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing4) {
+                        ForEach(group.heard) { form in
+                            TranscriberChoiceChip(title: form.word, isChosen: shownForm == form.id,
+                                                  spokenTitle: DictionaryPageCopy.WordDetail.spokenForm(form.word, Self.formFacts(form))) {
+                                shownForm = shownForm == form.id ? nil : form.id
+                            }
+                        }
+                        TranscriberChoiceChip(title: "", symbol: .plus, spokenTitle: DictionaryPageCopy.addForm,
+                                              action: onAddForm)
+                    }
+                }
+            }
+        }
+        groupDivider
+        sentencesSection
+        if let added = entry?.addedAt {
+            Text(DictionaryPageCopy.WordDetail.added(DictionaryPageCopy.day(added)))
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textTertiary)
+        }
+    }
+
+    /// The hairline between the pane's groups, and under its head, as the People panel draws it.
+    private var groupDivider: some View {
+        TranscriberDivider()
+    }
+
+    private var sentencesSection: some View {
+        TranscriberDetailSection(title: DictionaryPageCopy.WordDetail.inYourMeetings, quietHeading: true) {
             if sentences.isEmpty {
                 Text(DictionaryPageCopy.WordDetail.noSentences)
                     .font(TranscriberTheme.caption())
@@ -92,6 +184,68 @@ struct DictionaryWordDetailView: View {
                 }
             }
         }
+    }
+
+    /// One property row as one button over the panel width: its label on one line, its value
+    /// or the Add word, and a chevron where a value stands or a plus where none does. A press
+    /// opens the edit on that field. The row bleeds a step into the pane padding on each side,
+    /// so its plate covers the panel width.
+    private func propertyRow(label: String, value: String?, tags: [String] = [], cell: DictionaryCell?,
+                             addWhenEmpty: (() -> Void)? = nil) -> some View {
+        Button {
+            if value == nil, let addWhenEmpty {
+                addWhenEmpty()
+            } else if let cell, let onEditField {
+                onEditField(cell)
+            } else {
+                onEdit()
+            }
+        } label: {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                Text(label)
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .frame(width: DictionaryWordRowMetrics.labelWidth, alignment: .leading)
+                    .lineLimit(1)
+                    .fixedSize()
+                if tags.isEmpty {
+                    Text(value ?? DictionaryPageCopy.WordDetail.add)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(value == nil ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                } else {
+                    // A tag reads as the chip the edit rows draw, not as plain words.
+                    HStack(spacing: TranscriberTheme.spacing4) {
+                        ForEach(Array(tags.prefix(DictionaryListLogic.visibleTagLimit)), id: \.self) { tag in
+                            TranscriberRemovableTag(tag: TranscriberTagGroup.Tag(id: tag, label: tag),
+                                                    isFocused: false)
+                        }
+                        if tags.count > DictionaryListLogic.visibleTagLimit {
+                            Text("+\(tags.count - DictionaryListLogic.visibleTagLimit)")
+                                .font(TranscriberTheme.metadata())
+                                .foregroundStyle(TranscriberTheme.textLabel)
+                                .lineLimit(1)
+                        }
+                    }
+                    .accessibilityHidden(true)
+                }
+                Spacer(minLength: 0)
+                TranscriberIcon(value == nil ? .plus : .caretRight, size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, TranscriberTheme.spacing12)
+            .frame(minHeight: DictionaryWordRowMetrics.rowHeight)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .modifier(SidebarRowFeedback(isSelected: false,
+                                         forcesHover: pictureHoveredCell != nil && pictureHoveredCell == cell))
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, -TranscriberTheme.spacing12)
+        .accessibilityLabel("\(label), \(value ?? DictionaryPageCopy.WordDetail.notSet)")
+        .accessibilityHint(DictionaryPageCopy.edit)
     }
 
     /// The strength, tags and date of one stored form, said here because the table lists words
@@ -170,33 +324,75 @@ struct DictionaryWordDetailView: View {
         Binding(get: { draft?.written ?? group.word }, set: { draft?.written = $0 })
     }
 
+    /// The heard form the edit rows stand on: the chosen one, else the first in the draft.
+    private var shownDraftForm: DictionaryGroupDraft.Form? {
+        draft?.forms.first { $0.id == shownForm } ?? draft?.forms.first
+    }
+
     @ViewBuilder
     private var editing: some View {
-        TranscriberDetailSection(title: DictionaryPageCopy.WordDetail.word) {
-            TranscriberInlineTextCell(placeholder: DictionaryPageCopy.WordDetail.word, text: written, focus: focus,
-                                      focusValue: Self.writtenCell, isRowHovered: true,
-                                      accessibilityLabel: DictionaryPageCopy.WordDetail.word, onSubmit: onSave)
-        }
-        TranscriberDetailSection(title: DictionaryPageCopy.WordDetail.category) {
-            TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing4) {
-                TranscriberChoiceChip(title: DictionaryPageCopy.WordDetail.none, isChosen: draft?.category == nil) { draft?.category = nil }
-                ForEach(CustomWordCategory.allCases) { category in
-                    TranscriberChoiceChip(title: category.title, isChosen: draft?.category == category) {
-                        draft?.category = category
+        groupDivider
+        TranscriberDetailSection(title: DictionaryPageCopy.WordDetail.details, quietHeading: true) {
+            VStack(alignment: .leading, spacing: 0) {
+                editRow(label: DictionaryPageCopy.WordDetail.category) {
+                    categoryField
+                }
+                if let form = shownDraftForm {
+                    editRow(label: DictionaryPageCopy.WordDetail.tags) {
+                        DictionaryTagsFieldEditor(
+                            form: binding(form), focus: focus, allTags: allTags)
                     }
                 }
             }
         }
-        TranscriberDetailSection(title: DictionaryPageCopy.WordDetail.heardAs) {
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-                ForEach(draft?.forms ?? []) { form in
-                    DictionaryFormEditor(
-                        form: binding(form),
-                        focus: focus,
-                        allTags: allTags,
-                        canRemove: (draft?.forms.count ?? 0) > 1,
-                        onSubmit: onSave,
-                        onRemove: { draft?.forms.removeAll { $0.id == form.id } })
+        groupDivider
+        TranscriberDetailSection(title: DictionaryPageCopy.WordDetail.matching, quietHeading: true) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                VStack(alignment: .leading, spacing: 0) {
+                    if let form = shownDraftForm {
+                        editRow(label: DictionaryPageCopy.WordDetail.heardAs) {
+                            HStack(spacing: TranscriberTheme.spacing4) {
+                                TranscriberInlineTextCell(
+                                    placeholder: DictionaryPageCopy.WordDetail.heardAs,
+                                    text: binding(form).spelling, focus: focus,
+                                    focusValue: DictionaryCell(row: form.id, column: .word),
+                                    isRowHovered: true,
+                                    accessibilityLabel: DictionaryPageCopy.WordDetail.heardAs,
+                                    onSubmit: onSave)
+                                if (draft?.forms.count ?? 0) > 1 {
+                                    Button {
+                                        draft?.forms.removeAll { $0.id == form.id }
+                                        if shownForm == form.id {
+                                            shownForm = draft?.forms.first?.id
+                                        }
+                                    } label: {
+                                        TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
+                                    }
+                                    .buttonStyle(.transcriberIcon(size: .compact))
+                                    .help(DictionaryPageCopy.WordDetail.remove(form.spelling))
+                                    .accessibilityLabel(DictionaryPageCopy.WordDetail.remove(form.spelling))
+                                }
+                            }
+                        }
+                        editRow(label: DictionaryPageCopy.WordDetail.match) {
+                            DictionaryMatchFieldEditor(
+                                form: binding(form), focus: focus, onSubmit: onSave)
+                        }
+                    }
+                }
+                if (draft?.forms.count ?? 0) > 1 {
+                    TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing4) {
+                        ForEach(draft?.forms ?? []) { form in
+                            TranscriberChoiceChip(
+                                title: form.spelling.isEmpty ? DictionaryPageCopy.WordDetail.newForm : form.spelling,
+                                isChosen: shownDraftForm?.id == form.id,
+                                spokenTitle: DictionaryPageCopy.WordDetail.spokenForm(form.spelling, "")) {
+                                shownForm = form.id
+                            }
+                        }
+                        TranscriberChoiceChip(title: "", symbol: .plus, spokenTitle: DictionaryPageCopy.addForm,
+                                              action: onAddForm)
+                    }
                 }
                 Button(action: onAddForm) {
                     TranscriberButtonLabel(DictionaryPageCopy.addForm, leading: .plus)
@@ -204,6 +400,70 @@ struct DictionaryWordDetailView: View {
                 .buttonStyle(.transcriber(.quiet, size: .compact))
             }
         }
+        groupDivider
+        sentencesSection
+        if let added = shownEntry?.addedAt {
+            Text(DictionaryPageCopy.WordDetail.added(DictionaryPageCopy.day(added)))
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textTertiary)
+        }
+    }
+
+    /// One edit row in the reading rows places: its label on one line, its field beside it.
+    private func editRow<Content: View>(label: String, @ViewBuilder content: () -> Content) -> some View {
+        HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+            Text(label)
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .frame(width: DictionaryWordRowMetrics.labelWidth, alignment: .leading)
+                .lineLimit(1)
+                .fixedSize()
+            content()
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, TranscriberTheme.spacing12)
+        .frame(minHeight: DictionaryWordRowMetrics.rowHeight)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, -TranscriberTheme.spacing12)
+    }
+
+    /// The category as a field beside its label, opening the shared menu panel.
+    private var categoryField: some View {
+        TranscriberMenuTrigger(itemID: "dictionary-pane-category",
+                               title: DictionaryPageCopy.WordDetail.category,
+                               sections: categorySections, keepsSectionTitles: true,
+                               help: DictionaryPageCopy.WordDetail.category, variant: .list,
+                               face: .field, alignsTrailing: true) {
+            HStack(spacing: TranscriberTheme.spacing4) {
+                Text(draft?.category?.title ?? DictionaryPageCopy.WordDetail.none)
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, TranscriberTheme.spacing10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(DictionaryPageCopy.WordDetail.category)
+        .accessibilityValue(draft?.category?.title ?? DictionaryPageCopy.WordDetail.none)
+    }
+
+    private var categorySections: [TranscriberActionSection] {
+        let none = TranscriberAction(id: "category-none", title: DictionaryPageCopy.WordDetail.none,
+                                     symbol: "", mark: draft?.category == nil ? .on : .off) {
+            draft?.category = nil
+        }
+        let choices = CustomWordCategory.allCases.map { category in
+            TranscriberAction(id: "category-\(category.rawValue)", title: category.title, symbol: "",
+                              mark: draft?.category == category ? .on : .off) {
+                draft?.category = category
+            }
+        }
+        return [TranscriberActionSection(id: "category", actions: [none] + choices, kind: .radio)]
     }
 
     private func binding(_ form: DictionaryGroupDraft.Form) -> Binding<DictionaryGroupDraft.Form> {
@@ -216,62 +476,56 @@ struct DictionaryWordDetailView: View {
     }
 }
 
-// MARK: - 3. FORM EDITOR
-/// One heard form in the edit: its spelling, how close a word must sound and its tags.
-private struct DictionaryFormEditor: View {
+// MARK: - 3. FORM FIELDS
+/// The Match field of one heard form in the edit, beside its label.
+private struct DictionaryMatchFieldEditor: View {
+    @Binding var form: DictionaryGroupDraft.Form
+    let focus: FocusState<DictionaryCell?>.Binding
+    var onSubmit: () -> Void = {}
+    @State private var isMatchPresented = false
+
+    var body: some View {
+        DictionaryMatchCell(
+            showsMeter: true,
+            threshold: form.threshold,
+            focus: focus,
+            focusValue: DictionaryCell(row: form.id, column: .threshold),
+            isRowHovered: true,
+            isPresented: $isMatchPresented,
+            onStep: { form.threshold = DictionaryTable.stepped(form.threshold, by: $0) },
+            onSet: { form.threshold = DictionaryMatchDraft.clamp($0) },
+            onOpen: { isMatchPresented = true },
+            onTab: { _ in false })
+    }
+}
+
+/// The Tags field of one heard form in the edit, beside its label.
+private struct DictionaryTagsFieldEditor: View {
     @Binding var form: DictionaryGroupDraft.Form
     let focus: FocusState<DictionaryCell?>.Binding
     let allTags: [String]
-    let canRemove: Bool
-    let onSubmit: () -> Void
-    let onRemove: () -> Void
-    @State private var isMatchPresented = false
     @State private var isAddingTag = false
     @State private var anchor = TranscriberMenuAnchorModel()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-            HStack(spacing: TranscriberTheme.spacing4) {
-                TranscriberInlineTextCell(placeholder: DictionaryPageCopy.WordDetail.heardAs, text: $form.spelling,
-                                          focus: focus,
-                                          focusValue: DictionaryCell(row: form.id, column: .word),
-                                          isRowHovered: true, accessibilityLabel: DictionaryPageCopy.WordDetail.heardAs,
-                                          onSubmit: onSubmit)
-                Button(action: onRemove) { TranscriberIcon(.x, size: TranscriberTheme.glyphSmall) }
-                    .buttonStyle(.transcriberIcon(size: .compact))
-                    .disabled(!canRemove)
-                    .help(DictionaryPageCopy.WordDetail.remove(form.spelling))
-                    .accessibilityLabel(DictionaryPageCopy.WordDetail.remove(form.spelling))
-            }
-            DictionaryMatchCell(
-                showsMeter: true,
-                threshold: form.threshold,
-                focus: focus,
-                focusValue: DictionaryCell(row: form.id, column: .threshold),
-                isRowHovered: true,
-                isPresented: $isMatchPresented,
-                onStep: { form.threshold = DictionaryTable.stepped(form.threshold, by: $0) },
-                onSet: { form.threshold = DictionaryMatchDraft.clamp($0) },
-                onOpen: { isMatchPresented = true },
-                onTab: { _ in false })
-            Group {
-                if form.tags.isEmpty {
-                    // With no tag to stand beside, the add control carries the name of what it
-                    // adds instead of standing alone as a bare plus.
-                    Button(action: { isAddingTag = true }) {
-                        TranscriberButtonLabel(DictionaryPageCopy.List.addTagTitle, leading: .plus)
-                    }
-                    .buttonStyle(.transcriber(.quiet, size: .compact))
-                    .help(DictionaryPageCopy.WordDetail.addATag)
-                    .accessibilityLabel(DictionaryPageCopy.List.addTagTitle)
-                } else {
-                    DictionaryTagsCell(tags: form.tags, showsAdd: true, onOpen: { isAddingTag = true },
-                                       onRemove: { tag in form.tags.removeAll { $0 == tag } })
+        Group {
+            if form.tags.isEmpty {
+                // With no tag to stand beside, the add control carries the name of what it
+                // adds instead of standing alone as a bare plus.
+                Button(action: { isAddingTag = true }) {
+                    TranscriberButtonLabel(DictionaryPageCopy.List.addTagTitle, leading: .plus)
                 }
+                .buttonStyle(.transcriber(.quiet, size: .compact))
+                .help(DictionaryPageCopy.WordDetail.addATag)
+                .accessibilityLabel(DictionaryPageCopy.List.addTagTitle)
+            } else {
+                DictionaryTagsCell(tags: form.tags, showsAdd: true, onOpen: { isAddingTag = true },
+                                   onRemove: { tag in form.tags.removeAll { $0 == tag } })
             }
-            .transcriberTagPicker(isPresented: $isAddingTag, anchor: anchor, tags: form.tags, allTags: allTags,
-                                  onAdd: { form.tags = CustomWord.normalizedTags(form.tags + [$0]) },
-                                  onRemove: { tag in form.tags.removeAll { $0 == tag } })
         }
+        .transcriberTagPicker(isPresented: $isAddingTag, anchor: anchor, tags: form.tags, allTags: allTags,
+                              onAdd: { form.tags = CustomWord.normalizedTags(form.tags + [$0]) },
+                              onRemove: { tag in form.tags.removeAll { $0 == tag } })
+        .focused(focus, equals: DictionaryCell(row: form.id, column: .tags))
     }
 }

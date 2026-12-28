@@ -93,15 +93,16 @@ The one hairline rule between sections, rows and columns.
 - Dictation row screen: `dictation-row-view.swift`
 - Dictionary review screen: `dictionary-review-view.swift`
 - Dictionary screen: `dictionary-view.swift`
+- Dictionary word detail screen: `dictionary-word-detail-view.swift`
 - Folders screen: `folders-page.swift`
 - Granola import screen: `granola-import-view.swift`
 - Insights ranking screen: `insights-ranking-view.swift`
 - Meeting media screen: `meeting-media-view.swift`
 - Meeting participants screen: `meeting-participants-view.swift`
 - Meeting templates manager screen: `meeting-templates-manager-view.swift`
-- Meetings screen: `meetings-view.swift`
 - Onboarding screen: `onboarding-view.swift`
 - People screen: `people-view.swift`
+- Person details screen: `person-details-view.swift`
 - Search results screen: `search-results-view.swift`
 - Settings screen: `settings-page.swift`
 - Terminal screen: `terminal-page-view.swift`

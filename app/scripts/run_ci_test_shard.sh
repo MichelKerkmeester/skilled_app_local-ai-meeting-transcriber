@@ -542,8 +542,11 @@ case "${shard}" in
       MenuPanelV2Tests
       MergedMeetingsBrowserTests
       MeetingsReadingLayoutTests
-      MeetingsTimelineLayoutTests
-      FoldersTreeTests
+          FoldersTreeTests
+          FoldersOnePageTreeTests
+          MeetingsWeekTests
+          FolderPanelFactsTests
+          MeetingsOnePageNavigationTests
       MicrophoneBleedFilterTests
       MicrosoftCalendarClientTests
       MirrorHostTests
@@ -571,6 +574,9 @@ case "${shard}" in
       PeopleTableTests
       PersonPanelTests
       PersonPanelFactsTests
+      PersonTimelineTests
+      PeoplePanelWidthTests
+      PeoplePanelSpeedTests
       PersonDetailsDraftTests
       PersonDetailsLogicTests
       PersonDetailsMergeRemovalTests
@@ -584,7 +590,6 @@ case "${shard}" in
       PhosphorIconTests
       PlaceMemoryTests
       PlacesColumnHeadingTests
-      PlacesColumnRestTests
       RecordingBarOrderTests
       RecordingSideBySideTests
       ResponsiveSidebarTests
@@ -682,7 +687,6 @@ case "${shard}" in
       TerminalMeetingFilesTests
       TimelineRedirectTests
       TodayBandCalendarTests
-      TodayBandPageTests
       PanelWidthTests
       PanelWidthStorageTests
       PanelWidthStoreReaderTests
@@ -690,9 +694,7 @@ case "${shard}" in
       PanelDividerAccessibilityTests
       PanelDividerKeyboardTests
       PersonGivenFocusTests
-      TodayInterruptedCardTests
-      TodayTimelineLayoutTests
-      TranscriberActionPanelStateTests
+          TranscriberActionPanelStateTests
       TranscriberFluidScaleTests
       TranscriberInlineTableTests
       TranscriberRowPartTests
@@ -717,8 +719,7 @@ case "${shard}" in
       WindowResizeSettingsPaneTests
       WindowResizeModelsPageTests
       WindowResizeMeetingPageTests
-      WindowResizeMeetingsListsTests
-      LiveTranscriptGrowthTests
+          LiveTranscriptGrowthTests
       NotesEditorResizeTests
       DragPartsResizeTests
       MeetingsRowBodyRunsTests

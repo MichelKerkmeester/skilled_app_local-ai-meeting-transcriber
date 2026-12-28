@@ -241,7 +241,7 @@ struct PersonDetailsViewTests {
     private func detailsView(details: PersonDetails?, available: Bool = true) -> PersonDetailsView {
         PersonDetailsView(personName: "Jordan Synthetic", details: details, available: available,
                           editing: false, draft: nil, departments: ["Product"], now: detailsNow,
-                          onBeginEdit: { _ in }, onAddField: {}, onDraftChange: { _ in },
+                          onBeginEdit: { _ in }, onAddField: { _ in }, onDraftChange: { _ in },
                           onSave: {}, onCancel: {})
     }
 
@@ -279,27 +279,38 @@ struct PersonDetailsViewTests {
                          label.said(label.age, nil), label.said(label.email, nil)] {
             #expect(probe.strings.contains(expected), "\(expected) in \(probe.strings)")
         }
-        #expect(probe.node(label: PeopleCopy.add) != nil)
+        // The Add word stands inside the row its combined spoken words name as not set, so
+        // the row itself carries the empty reading the panel offers.
+        #expect(probe.strings.contains(label.said(label.location, nil)),
+                "location reads as not set in \(probe.strings)")
     }
 
     @Test("A long value wraps inside a narrow panel while its label stays whole")
     @MainActor
     func narrowWrap() async throws {
+        let factor = TranscriberTheme.zoom.factor
         var details = fullDetails()
         details.location = "Rotterdam, South Holland, in the office by the harbour"
         details.department = "Product management for the planning platform team"
-        let probe = RenderedViewProbe(detailsView(details: details), width: 224, height: 720)
+        let probe = RenderedViewProbe(detailsView(details: details), width: 320 * factor, height: 720 * factor)
         defer { probe.close() }
         await probe.settle()
-        let location = try #require(probe.node(containing: "Rotterdam, South Holland"))
+        // The row element carries the plate that bleeds past the panel by one spacing12
+        // step on each side, so its edge stands that far past the panel width while the
+        // wrapped value stands inside it and makes the row taller than one step.
+        let location = try #require(probe.node(containing: "Rotterdam, South Holland"),
+                                    "no wrapped location value in \(probe.strings)")
         let offset = location.frame.offsetBy(dx: -probe.window.frame.minX, dy: 0)
-        #expect(offset.maxX <= 226, "the value ends at \(offset.maxX) of 224")
+        #expect(offset.maxX <= 320 * factor + TranscriberTheme.spacing12 + 2,
+                "the row ends at \(offset.maxX) of 320 plus its bleed")
+        #expect(location.frame.height > rem(32) + 1,
+                "wrapped row height \(location.frame.height) at \(location.frame)")
         #expect(probe.node(containing: "\(PeopleCopy.DetailsTab.department),") != nil)
         let label = try #require(probe.node(containing: "\(PeopleCopy.DetailsTab.department),"))
         #expect(label.frame.width > 0)
     }
 
-    @Test("In edit mode the fields stand in one frame and Save stays at the panel foot")
+    @Test("In edit mode the fields stand plain and Save stands at the panel head")
     @MainActor
     func editViewInPanel() async throws {
         let person = PersonWithVoice(personID: "a", displayName: "Jordan Synthetic", sampleCount: 2,
@@ -324,9 +335,129 @@ struct PersonDetailsViewTests {
         #expect(probe.scrollViews.first != nil)
     }
 
-    @Test("At rest Edit and the privacy line stand in sight under more fields than the panel shows")
+    @Test("A new own field opens in place with its name and value and one Cancel and Save pair")
     @MainActor
-    func restingFootStaysInSight() async throws {
+    func inlineNewField() async throws {
+        var stored = PersonDetailsDraft(details: fullDetails())
+        var added = PersonDetailsDraft.Custom(label: "Team", value: "Design systems")
+        added.group = .work
+        var draft = stored
+        draft.customFields.append(added)
+        let view = PersonDetailsView(personName: "Jordan Synthetic", details: fullDetails(),
+                                     available: true, editing: true, draft: draft,
+                                     departments: ["Product"], now: detailsNow,
+                                     editMode: .inline(.custom(added.id)),
+                                     pendingFocusField: .custom(added.id), pendingFocusToken: 1,
+                                     onBeginEdit: { _ in }, onAddField: { _ in }, onDraftChange: { _ in },
+                                     onSave: {}, onCancel: {})
+        _ = stored
+        let probe = RenderedViewProbe(view, width: 400, height: 760)
+        defer { probe.close() }
+        await probe.settle()
+        let label = PeopleCopy.DetailsTab.self
+        #expect(probe.node(label: label.fieldLabel) != nil, "Field name stands over the new field in \(probe.strings)")
+        #expect(probe.node(label: label.fieldValue(label: "Team")) != nil, "Value stands over the new field in \(probe.strings)")
+        #expect(probe.node(label: PeopleCopy.save) != nil)
+        #expect(probe.node(label: PeopleCopy.cancel) != nil)
+        #expect(probe.strings.contains(label.said(label.company, "Zorvane")),
+                "the rest of Details still reads in \(probe.strings)")
+    }
+
+    @Test("A new own field stands clear of the row above, ends on the rows' edge and rings only the field being typed in")
+    @MainActor
+    func inlineNewFieldEdgesAndFocus() async throws {
+        let stored = PersonDetailsDraft(details: fullDetails())
+        var added = PersonDetailsDraft.Custom(label: "Team", value: "Design systems")
+        added.group = .work
+        var draft = stored
+        draft.customFields.append(added)
+        let view = PersonDetailsView(personName: "Jordan Synthetic", details: fullDetails(),
+                                     available: true, editing: true, draft: draft,
+                                     departments: ["Product"], now: detailsNow,
+                                     editMode: .inline(.custom(added.id)),
+                                     pendingFocusField: .custom(added.id), pendingFocusToken: 1,
+                                     onBeginEdit: { _ in }, onAddField: { _ in }, onDraftChange: { _ in },
+                                     onSave: {}, onCancel: {})
+        let probe = RenderedViewProbe(view, width: 400, height: 760)
+        defer { probe.close() }
+        await probe.settle()
+        let label = PeopleCopy.DetailsTab.self
+        let rowAbove = try #require(
+            probe.node(containing: label.said(label.worksWithYouSince, PersonDetailsLogic.sinceLabel(fullDetails()))),
+            "no row above the pair in \(probe.strings)")
+        let caption = try #require(probe.nodes.first {
+            ($0.label == label.fieldLabel || $0.value == label.fieldLabel) && $0.role != "AXTextField"
+        }, "no Field name caption in \(probe.strings)")
+        // Screen coordinates grow upward, so the caption stands below the row above it.
+        #expect(caption.frame.maxY <= rowAbove.frame.minY - TranscriberTheme.spacing8 + 1,
+                "Field name at \(caption.frame) touches the row above at \(rowAbove.frame)")
+        let fields = probe.nodes.filter { $0.role == "AXTextField" }
+        _ = try #require(fields.first { $0.label == label.fieldLabel },
+                         "no name field in \(probe.strings)")
+        let valueField = try #require(fields.first { $0.label == label.fieldValue(label: "Team") },
+                                      "no value field in \(probe.strings)")
+        // The field element stands inside its face by the face side padding, and the face
+        // ends on the edge the reading rows' words end on, inside their plate's bleed.
+        let faceEdge = valueField.frame.maxX + rem(TranscriberFieldStyle.sidePadding(.regular))
+        let rowsEdge = rowAbove.frame.maxX - TranscriberTheme.spacing12
+        #expect(abs(faceEdge - rowsEdge) <= 2,
+                "Value face ends at \(faceEdge), the rows end at \(rowsEdge)")
+        // Each half of an own field holds the keyboard apart, so the ring the field chrome
+        // draws from that state stands on the one field being typed in.
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/person-details-view.swift"), encoding: .utf8)
+        let inlineStart = try #require(source.range(of: "private func inlineCustomEditor"))
+        let inlineEnd = try #require(source.range(of: "private func applyInitialRemoval"))
+        let inlineSource = source[inlineStart.lowerBound..<inlineEnd.lowerBound]
+        #expect(inlineSource.contains(".focused($focus, equals: field)"),
+                "the name field takes focus in its own state")
+        #expect(inlineSource.contains(".focused($customValueFocus, equals: field)"),
+                "the value field takes focus in its own state")
+    }
+
+    @Test("A long name keeps its whole line and stands Edit under it in a narrow panel")
+    @MainActor
+    func longNameWrapsHeadControls() async throws {
+        let factor = TranscriberTheme.zoom.factor
+        let name = "Alexandra Maximiliana Featherstonehaugh Whittaker-James"
+        let person = PersonWithVoice(personID: "a", displayName: name, sampleCount: 2,
+                                     lastHeardAt: detailsNow, meetingCount: 9)
+        var data = PersonPanelData(personID: "a")
+        data.details = fullDetails()
+        let panel = PersonPanelView(
+            person: person, data: data, failed: false, tab: .constant(.details),
+            samples: [], samplesLoaded: true, playingSampleID: nil, now: detailsNow, width: 300 * factor,
+            onBeginDetailsEdit: { _ in },
+            onClose: {}, onEdit: {}, onRetry: {}, onTick: { _ in }, onOpenMeeting: { _ in },
+            onLoadMore: {}, onPlay: { _ in }, onDelete: { _ in }, onForget: {})
+        let probe = RenderedViewProbe(panel, width: 300 * factor, height: 560 * factor)
+        defer { probe.close() }
+        await probe.settle()
+        let heading = try #require(probe.nodes.first { $0.role == "AXHeading" && $0.label == name },
+                                   "no name heading in \(probe.strings)")
+        let edit = try #require(probe.node(label: PeopleCopy.DetailsTab.editDetails),
+                                "no Edit at the head in \(probe.strings)")
+        #expect(heading.frame.maxX <= probe.window.frame.maxX + 1,
+                "the name at \(heading.frame) leaves the panel at \(probe.window.frame)")
+        // Screen coordinates grow upward, so standing under the name is a smaller y.
+        #expect(edit.frame.maxY < heading.frame.minY,
+                "Edit stands under the name at \(edit.frame) under \(heading.frame)")
+    }
+
+    @Test("The whole form has no boxed group around its fields")
+    func wholeFormPlain() throws {
+        let file = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/person-details-view.swift")
+        let source = try String(contentsOf: file, encoding: .utf8)
+        #expect(!source.contains("TranscriberCard(style: .inset"))
+        #expect(source.contains("plainGroup"))
+    }
+
+    @Test("At rest Edit stands at the head in sight and the privacy line stands under the groups")
+    @MainActor
+    func restingHeadEditStaysInSight() async throws {
         let factor = TranscriberTheme.zoom.factor
         let height = 560 * factor
         let person = PersonWithVoice(personID: "a", displayName: "Jordan Synthetic", sampleCount: 2,
@@ -344,11 +475,11 @@ struct PersonDetailsViewTests {
         defer { probe.close() }
         await probe.settle()
         let edit = try #require(probe.node(label: PeopleCopy.DetailsTab.editDetails))
-        let privacy = try #require(probe.node(containing: PersonDetailsLogic.privacyLine))
+        #expect(probe.node(containing: PersonDetailsLogic.privacyLine) != nil)
+        // Screen coordinates grow upward, so the head stands at the top of the window.
         let window = probe.window.frame
-        for frame in [edit.frame, privacy.frame] {
-            #expect(frame.minY >= window.minY && frame.maxY <= window.minY + 90 * factor, "foot at \(frame) of \(window)")
-        }
+        #expect(edit.frame.maxY <= window.maxY && edit.frame.minY >= window.maxY - 90 * factor,
+                "head Edit at \(edit.frame) of \(window)")
         #expect(edit.press())
         #expect(began)
     }
@@ -372,7 +503,7 @@ struct PersonDetailsViewTests {
     @Test("The label column is the least whole-label width at every zoom")
     func labelWidths() {
         for factor: CGFloat in [1, 1.5, 2] {
-            #expect(PersonDetailsLogic.labelColumnWidth(factor: factor) == 68 * factor)
+            #expect(PersonDetailsLogic.labelColumnWidth(factor: factor) == 132 * factor)
         }
         #expect(TranscriberRowHeight.menu.height == 32)
     }
@@ -419,16 +550,18 @@ struct PersonDetailsViewTests {
         defer { readProbe.close() }
         await readProbe.settle()
         let readHeading = try #require(readProbe.node(label: PeopleCopy.DetailsTab.work)).frame
+        // The row element carries the plate that bleeds past the heading edge by one
+        // spacing12 step, and its label stands that far inside the plate.
         let readRow = try #require(readProbe.node(
             containing: PeopleCopy.DetailsTab.said(PeopleCopy.DetailsTab.jobTitle, "Product lead"))).frame
-        let readInset = readRow.minX - readHeading.minX
-        #expect(abs(readInset - rem(9)) <= 2 * factor, "read labels stand \(readInset) inside the heading")
+        let readInset = readRow.minX + TranscriberTheme.spacing12 - readHeading.minX
+        #expect(abs(readInset) <= 2 * factor, "read labels stand \(readInset) from the heading edge")
 
         let draft = PersonDetailsDraft(details: fullDetails())
         let editView = PersonDetailsView(personName: "Jordan Synthetic", details: fullDetails(),
                                          available: true, editing: true, draft: draft,
                                          departments: ["Product"], now: detailsNow,
-                                         onBeginEdit: { _ in }, onAddField: {}, onDraftChange: { _ in },
+                                         onBeginEdit: { _ in }, onAddField: { _ in }, onDraftChange: { _ in },
                                          onSave: {}, onCancel: {})
         let editProbe = RenderedViewProbe(editView, width: 320 * factor, height: 760 * factor)
         defer { editProbe.close() }
@@ -446,7 +579,7 @@ struct PersonDetailsViewTests {
         let valueOffset = fieldNode.frame.minX - editHeading.minX
         #expect(abs(editInset - readInset) <= 2 * factor,
                 "edit labels stand \(editInset) inside the heading, at rest \(readInset); candidates \(candidates.map { "\($0.label ?? "nil")/\($0.value ?? "nil")@\($0.frame.minX)" })")
-        #expect(abs(valueOffset - rem(85)) <= 2.5 * factor, "edit values stand \(valueOffset) from the heading")
+        #expect(abs(valueOffset - rem(140)) <= 2.5 * factor, "edit values stand \(valueOffset) from the heading")
     }
 
     @Test("An address stands whole at the panel content width, and cut in its middle beyond it")
@@ -456,7 +589,7 @@ struct PersonDetailsViewTests {
         var details = fullDetails()
         details.email = "jordan.vale@example.com"
         let probe = RenderedViewProbe(detailsView(details: details),
-                                      width: 244 * factor, height: 760 * factor)
+                                      width: 320 * factor, height: 760 * factor)
         defer { probe.close() }
         await probe.settle()
         let heading = try #require(probe.node(label: PeopleCopy.DetailsTab.contact)).frame
@@ -469,8 +602,8 @@ struct PersonDetailsViewTests {
         let font = AppFonts.font(size: TranscriberTheme.textSize(12, factor: factor), weight: .medium)
         let emailWidth = NSAttributedString(string: "jordan.vale@example.com",
                                             attributes: [.font: font]).size().width
-        #expect(emailWidth <= 244 * factor - valueOffset + 1,
-                "address width \(emailWidth) in \(244 * factor - valueOffset)")
+        #expect(emailWidth <= 320 * factor - valueOffset + 1,
+                "address width \(emailWidth) in \(320 * factor - valueOffset)")
 
         let narrowProbe = RenderedViewProbe(detailsView(details: details),
                                             width: 180 * factor, height: 760 * factor)
@@ -492,7 +625,7 @@ struct PersonDetailsViewTests {
                                          available: true, editing: true, draft: draft,
                                          departments: ["Product"], now: detailsNow,
                                          pendingFocusField: .gender, pendingFocusToken: 1,
-                                         onBeginEdit: { _ in }, onAddField: {}, onDraftChange: { _ in },
+                                         onBeginEdit: { _ in }, onAddField: { _ in }, onDraftChange: { _ in },
                                          onSave: {}, onCancel: {})
         let probe = RenderedViewProbe(editView, width: 320 * factor, height: 760 * factor)
         defer { probe.close() }
@@ -535,7 +668,7 @@ struct PersonDetailsViewTests {
         let editView = PersonDetailsView(personName: "Jordan Synthetic", details: fullDetails(),
                                          available: true, editing: true, draft: draft,
                                          departments: ["Product"], now: detailsNow,
-                                         onBeginEdit: { _ in }, onAddField: {}, onDraftChange: { _ in },
+                                         onBeginEdit: { _ in }, onAddField: { _ in }, onDraftChange: { _ in },
                                          onSave: {}, onCancel: {})
         let hosted = VStack(alignment: .leading) { editView }.frame(width: 300 * factor, alignment: .leading)
         let probe = RenderedViewProbe(hosted, width: 700 * factor, height: 900 * factor)
@@ -574,9 +707,9 @@ struct PersonDetailsViewTests {
         #expect(PersonDetailsValues.localTime(inZone: "Europe/Amsterdam", at: Fixture.peopleShotNow) == "13:35")
     }
 
-    @Test("The panel foot Save runs only when the form stands ready")
+    @Test("The panel head Save runs only when the form stands ready")
     @MainActor
-    func footSaveReady() async throws {
+    func headSaveReady() async throws {
         var saved = false
         func panel(ready: Bool) -> PersonPanelView {
             let person = PersonWithVoice(personID: "a", displayName: "Jordan Synthetic", sampleCount: 2,

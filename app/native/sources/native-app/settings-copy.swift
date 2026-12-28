@@ -642,7 +642,7 @@ enum SettingsCopy {
     /// The Calendar pane.
     enum Calendar {
         static let calendarReminderOnMeetings = "Calendar reminder on Meetings"
-        static let calendarReminderOnMeetingsDetail = "Says under Today when no calendar can be read."
+        static let calendarReminderOnMeetingsDetail = "Shows a line under the week when no calendar can be read."
         static let calendarSourceDefault = "Calendar account in macOS"
         static let calendarSourceICloud = "iCloud account in macOS Calendar"
         static let calendarSourceOther = "System calendars from macOS"

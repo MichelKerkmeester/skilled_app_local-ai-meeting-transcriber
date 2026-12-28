@@ -208,7 +208,7 @@ struct DictionaryWordsTests {
         #expect(DictionaryPageCopy.facts(count: 31, since: day, lastUsed: day, now: day)
             == "31 corrections since \(began) · Last\u{00A0}used\u{00A0}today")
         #expect(DictionaryPageCopy.facts(count: 0, since: day, lastUsed: nil)
-            == "No corrections counted yet, counting since \(began)")
+            == "0 corrections since \(began)")
         #expect(DictionaryPageCopy.deleteMessage(words: 1, forms: 3).contains("all 3 of its forms"))
     }
 

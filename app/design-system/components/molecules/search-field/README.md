@@ -138,6 +138,7 @@ The bare search field behind a magnifying glass, with a clear button and Escape 
 - Meeting transcript screen: `meeting-transcript-view.swift`
 - Meetings screen: `meetings-view.swift`
 - People screen: `people-view.swift`
+- Person card screen: `person-card-view.swift`
 - Settings screen: `settings-page.swift`
 
 ### Other files
@@ -146,7 +147,6 @@ The bare search field behind a magnifying glass, with a clear button and Escape 
 - Global search panel file: `global-search-panel.swift`
 - Insights card editing file: `insights-card-editing.swift`
 - Meeting chat scope picker file: `meeting-chat-scope-picker.swift`
-- Meetings page controls file: `meetings-page-controls.swift`
 - Terminal meeting list file: `terminal-meeting-list.swift`
 <!-- component-pages:where-used:end -->
 

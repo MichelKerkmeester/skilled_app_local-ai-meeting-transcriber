@@ -245,6 +245,7 @@ One notice model for inline updates, errors, success and progress states, for an
 - Components screen: `design-system/components-screen.swift`
 - Dictations screen: `dictations-view.swift`
 - Failed dictations screen: `failed-dictations-view.swift`
+- Folders screen: `folders-page.swift`
 - Insights ranking screen: `insights-ranking-view.swift`
 - Insights screen: `insights-view.swift`
 - Meeting chat screen: `meeting-chat-view.swift`
@@ -252,11 +253,11 @@ One notice model for inline updates, errors, success and progress states, for an
 - Meeting media screen: `meeting-media-view.swift`
 - Meeting templates screen: `meeting-templates-view.swift`
 - Meetings screen: `meetings-view.swift`
-- Meetings timeline screen: `meetings-timeline-view.swift`
 - Models screen: `models-view.swift`
 - Onboarding screen: `onboarding-view.swift`
 - People screen: `people-view.swift`
 - Person card screen: `person-card-view.swift`
+- Person details screen: `person-details-view.swift`
 - Settings screen: `settings-page.swift`
 - Settings screen: `settings-view.swift`
 
@@ -275,7 +276,6 @@ One notice model for inline updates, errors, success and progress states, for an
 - Meeting audio warning notice file: `meeting-audio-warning-notice.swift`
 - Meeting page models file: `meeting-page-models.swift`
 - Meeting start notices file: `meeting-start-notices.swift`
-- Meetings today overview file: `meetings-today-overview.swift`
 - Voice test card file: `voice-test-card.swift`
 <!-- component-pages:where-used:end -->
 

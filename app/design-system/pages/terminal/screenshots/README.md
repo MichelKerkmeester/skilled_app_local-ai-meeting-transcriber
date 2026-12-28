@@ -39,4 +39,10 @@ Every picture of the [Terminal](../README.md) page, drawn from invented data.
 
 `58e-terminal-private.png`
 
+## Readme terminal
+
+![readme terminal](readme-terminal.png)
+
+`readme-terminal.png`
+
 <!-- component-pages:folder-files:end -->

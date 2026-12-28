@@ -79,7 +79,6 @@ The shell of a keyboard list screen: a search bar slot, the list content and an 
 
 - Dictations screen: `dictations-view.swift`
 - Folders screen: `folders-page.swift`
-- Meetings screen: `meetings-view.swift`
 - People screen: `people-view.swift`
 <!-- component-pages:where-used:end -->
 

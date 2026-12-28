@@ -22,7 +22,7 @@ The one update badge of the app, beside the Settings row.
 
 | Slot | Holds | Optional |
 |---|---|---|
-| Label | A single word in `metadata` on `onAccent` | No |
+| Label | A single word in `metadata` medium in `textPrimary` | No |
 
 - The tag never gains a glyph.
 
@@ -53,12 +53,12 @@ The one update badge of the app, beside the Settings row.
 
 | State | What changes |
 |---|---|
-| Rest | The accent tag with its `onAccent` label |
-| Hover | The quiet style adds its neutral fill when an action is set |
-| Pressed | The quiet style deepens the fill to `stateOverlayPressed` |
+| Rest | The bordered word on the `surfacePrimary` fill with its `surfaceBorder` edge |
+| Hover | The secondary button style adds its neutral hover wash when an action is set |
+| Pressed | The secondary button style deepens the wash to `stateOverlayPressed` |
 | Focused | The shared ring draws after keyboard navigation when an action is set |
 
-- Without an action it is static content with the same tag.
+- Without an action it is static content with the same bordered word.
 - It never shows a disabled state, because an update badge exists only while the update does.
 
 ## Behaviour
@@ -106,13 +106,15 @@ The one update badge of the app, beside the Settings row.
 <!-- component-pages:tokens:start -->
 | Role | Value | Meaning |
 |---|---|---|
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
+| `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
+| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
+| `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
+| `hairline` | `1 px` | A one point rule at every zoom. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
-| `onAccent` | `#454647` | Text and glyphs drawn on an `accent` fill: Iron, or white when white contrasts more. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
-| `accent` | `#E6E6E6` | Fills for primary actions and selection. |
-| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 <!-- component-pages:tokens:end -->
 
 ## Where it is used

@@ -628,13 +628,8 @@ struct IPhoneBridgeQRCodeSheet: View {
 
                 Spacer()
 
-                Button { dismiss() } label: {
-                    TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                }
-                .buttonStyle(.transcriberIcon(tone: .secondary))
-                .help("Close")
-                .accessibilityLabel("Close")
-                .keyboardShortcut(.cancelAction)
+                TranscriberCloseButton { dismiss() }
+                    .keyboardShortcut(.cancelAction)
             }
 
             HStack(alignment: .center, spacing: TranscriberTheme.spacing16) {

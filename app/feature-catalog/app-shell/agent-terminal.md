@@ -79,7 +79,7 @@ One terminal view can stand in one place at a time. `AgentTerminalView` names it
 | `native/sources/native-app/agent-terminal-view.swift` | Handler | line 149: endForPrivateMode ends a running shell when private mode turns on |
 | `native/sources/native-app/agent-terminal-launch-plan.swift` | Shared | line 56: make builds the login shell plan and refuses a missing folder |
 | `native/sources/native-app/terminal-drop-text.swift` | Shared | line 16: TerminalDropText holds the one rule that sanitizes and quotes a title and wraps bracketed paste |
-| `native/sources/native-app/terminal-meeting-list.swift` | Handler | line 109: TerminalMeetingListLogic groups the recorded meetings by month and searches their loaded titles |
+| `native/sources/native-app/terminal-meeting-list.swift` | Handler | line 114: TerminalMeetingListLogic groups the recorded meetings by month and searches their loaded titles |
 | `native/sources/native-app/terminal-meeting-list.swift` | Handler | line 20: TerminalDragSession carries the choice and number of the drag a row starts |
 | `native/sources/native-app/terminal-page-view.swift` | Handler | line 47: TerminalTabStore holds one session per tab and starts no process |
 | `native/sources/native-app/terminal-page-view.swift` | Handler | line 474: TerminalDropDelegate refuses foreign drags and inserts only while a process runs |
