@@ -971,9 +971,15 @@ private struct PersonDetailsEditor: View {
         }
     }
 
+    /// One fixed field with its type taken off. The form draws eleven of them, and with every
+    /// type written out the form is too deep for a release build, which then stops.
+    private func fieldEditor(_ field: PersonDetailsField) -> AnyView {
+        AnyView(fieldInput(field))
+    }
+
     /// The words of one fixed field, as the whole form and one opened row both draw them.
     @ViewBuilder
-    private func fieldEditor(_ field: PersonDetailsField) -> some View {
+    private func fieldInput(_ field: PersonDetailsField) -> some View {
         switch field {
         case .jobTitle:
             textField(.jobTitle, PeopleCopy.DetailsTab.jobTitle, \.jobTitle)
