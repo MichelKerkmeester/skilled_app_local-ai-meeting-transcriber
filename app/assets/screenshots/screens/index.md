@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 918da8d8043b49fe4e43c17fc188d902365dcdb4
+Head: 63521e2fbfc65302ddb09f7d77f11663fd58d7c5
 tree: drawn at e3cf4b31d on 2026-12-29 in the test host with the fixture harness
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom unless a picture names its own, 1x pixels
 font: Inter, bundled with the app; Phosphor icons for glyphs
