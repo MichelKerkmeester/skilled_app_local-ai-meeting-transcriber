@@ -100,6 +100,7 @@ struct SpeedWidthStepsTests {
         let horizontalInset = rem(TranscriberInlineTableMetrics.horizontalInset)
         let plate = rem(TranscriberPageGrid.listPlateInset)
         let nameLeast = rem(FoldersPageMetrics.nameLeast)
+        let trailingInset = rem(TranscriberFolderTreeRowMetrics.trailingInset)
         let insets = 2 * (plate + horizontalInset)
 
         fixture.hostDashboard(width: 2_160)
@@ -140,9 +141,9 @@ struct SpeedWidthStepsTests {
                 let trailing = columns.filter { $0 != .name }
                 let others = trailing.reduce(0) { $0 + (widths[$1] ?? 0) }
                 let gaps = CGFloat(columns.count - 1) * gap
-                let expectedName = max(table - others - gaps - 2 * horizontalInset, 0)
+                let expectedName = max(table - others - gaps - horizontalInset - trailingInset, 0)
                 let layout = TranscriberFolderTreeRowLayout(
-                    gap: gap, horizontalInset: horizontalInset,
+                    gap: gap, horizontalInset: horizontalInset, trailingInset: trailingInset,
                     trailing: trailing.map { .init(width: widths[$0] ?? 0, alignment: .trailing) },
                     intrinsicNameWidth: widths[.name] ?? 0)
                 let produced = layout.columnWidths(totalWidth: table)

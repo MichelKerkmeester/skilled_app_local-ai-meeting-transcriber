@@ -14,6 +14,9 @@ enum TranscriberFolderTreeRowMetrics {
     static var glyphSlot: CGFloat { rem(TranscriberStep.glyph16) }
     /// The step one level adds.
     static var indent: CGFloat { TranscriberTheme.spacing24 }
+    /// The room after the last column, in unzoomed points: the plate stands in from the row edge, and
+    /// the value stands a cell inset in from the plate.
+    static let trailingInset = TranscriberPageGrid.listPlateInset + TranscriberInlineTableMetrics.cellInset
     /// The x of the guide line of a level, under the middle of that level's arrow.
     static func guideOffset(level: Int) -> CGFloat {
         rem(TranscriberInlineTableMetrics.horizontalInset + TranscriberInlineTableMetrics.cellInset)
@@ -55,13 +58,14 @@ struct TranscriberFolderTreeRowLayout: Layout {
 
     let gap: CGFloat
     let horizontalInset: CGFloat
+    let trailingInset: CGFloat
     let trailing: [Column]
     /// The Name width the table names for a row measured without an offered width, such as a
     /// fixed-size gallery row. A width proposal always takes the remaining room instead.
     let intrinsicNameWidth: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let totalWidth = proposal.width ?? (2 * horizontalInset + intrinsicNameWidth
+        let totalWidth = proposal.width ?? (horizontalInset + trailingInset + intrinsicNameWidth
             + trailing.reduce(0) { $0 + $1.width }
             + gap * CGFloat(max(subviews.count - 1, 0)))
         let widths = columnWidths(totalWidth: totalWidth)
@@ -92,7 +96,7 @@ struct TranscriberFolderTreeRowLayout: Layout {
     func columnWidths(totalWidth: CGFloat) -> [CGFloat] {
         let fixed = trailing.reduce(0) { $0 + $1.width }
         let gaps = CGFloat(trailing.count) * gap
-        let name = max(totalWidth - 2 * horizontalInset - gaps - fixed, 0)
+        let name = max(totalWidth - horizontalInset - trailingInset - gaps - fixed, 0)
         return [name] + trailing.map(\.width)
     }
 
@@ -205,6 +209,7 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
         return TranscriberFolderTreeRowLayout(
             gap: rem(TranscriberInlineTableMetrics.columnGap),
             horizontalInset: rem(TranscriberInlineTableMetrics.horizontalInset),
+            trailingInset: rem(TranscriberFolderTreeRowMetrics.trailingInset),
             trailing: trailingColumns.map {
                 .init(width: layout.width($0.key) ?? 0, alignment: $0.alignment)
             },
@@ -221,8 +226,7 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
         .overlay(alignment: .trailing) {
             if let light, hasTrailingCells {
                 words(of: light)
-                    .padding(.trailing, rem(TranscriberInlineTableMetrics.horizontalInset
-                        + TranscriberInlineTableMetrics.cellInset))
+                    .padding(.trailing, rem(TranscriberFolderTreeRowMetrics.trailingInset))
             }
         }
         .background(alignment: .leading) { guides }

@@ -647,6 +647,7 @@ struct FolderBrowserTests {
         let cellInset = rem(TranscriberInlineTableMetrics.cellInset)
         let plate = rem(TranscriberPageGrid.listPlateInset)
         let gap = rem(TranscriberInlineTableMetrics.columnGap)
+        let trailingInset = rem(TranscriberFolderTreeRowMetrics.trailingInset)
         let insets = 2 * (plate + inset)
         let nameLeast = rem(FoldersPageMetrics.nameLeast)
         let widths = FoldersPageColumns.widths()
@@ -658,11 +659,11 @@ struct FolderBrowserTests {
             let table = page - 2 * plate
             let hasTrailing = plan.columns.contains(.dateTime) || plan.columns.contains(.length)
             if hasTrailing {
-                #expect(wordsWidth <= table - inset - cellInset, "page \(page): words cut in the trailing cells")
+                #expect(wordsWidth <= table - inset - trailingInset, "page \(page): words cut in the trailing cells")
             } else {
                 let gaps = CGFloat(plan.columns.count - 1) * gap
                 let others = plan.columns.reduce(0) { $0 + (widths[$1] ?? 0) }
-                let nameWidth = max(table - others - gaps - 2 * inset, 0)
+                let nameWidth = max(table - others - gaps - inset - trailingInset, 0)
                 let needed = TranscriberTableDisclosure.width + rem(TranscriberStep.glyph16)
                     + 2 * TranscriberTheme.spacing6 + wordsWidth + cellInset
                 #expect(nameWidth >= needed, "page \(page): words after the name need \(needed), have \(nameWidth)")
@@ -675,7 +676,7 @@ struct FolderBrowserTests {
             let gaps = CGFloat(plan.columns.count - 1) * gap
             let others = plan.columns.reduce(0) { $0 + (widths[$1] ?? 0) }
             var shown = widths.filter { plan.columns.contains($0.key) }
-            shown[.name] = max(table - others - gaps - 2 * inset, 0)
+            shown[.name] = max(table - others - gaps - inset - trailingInset, 0)
             let layout = TranscriberTableColumnLayout(columns: plan.columns.map {
                 TranscriberTableColumn(key: $0, title: $0.title, minWidth: 0, alignsTrailing: $0 != .name)
             }, widths: shown)

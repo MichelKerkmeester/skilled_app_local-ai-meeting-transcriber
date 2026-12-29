@@ -169,9 +169,9 @@ enum MeetingModelShots {
             page("01s-meetings-models-next-event", "The next calendar event chosen on the week, its panel with its own model choice, and the menu that changes it for that event alone") { fixture in
                 fixture.seedModelLibrary()
                 connect(fixture)
-                fixture.showToday()
-                fixture.seedTodayEvents()
-                if let event = fixture.appState.visibleUpcomingCalendarEvents.first {
+                // Tomorrow, because today's three blocks leave the next one behind the count.
+                fixture.showCalendarAccess(.fullAccess, tomorrow: true)
+                if let event = fixture.appState.laterCalendarEvents.first {
                     fixture.controller.storeMeetingModelChoice(.init(finalID: MeetingFinalModel.mistralID), for: .event(event))
                 }
             }.opening { _, window in openNextEventModels(in: window) },

@@ -11,8 +11,8 @@ version: 1.2.0.0
 
 # Component reference
 
-Head: b084c725552e6b54e639d76fecf90a88c31016df
-tree: drawn at a7b78aab2 on 2026-12-28 in the test host with the fixture harness, after the December 2026 page redesign
+Head: a08d4a41fda96b17b78b3574b18913158d4426ed
+tree: drawn at e3cf4b31d on 2026-12-29 in the test host with the fixture harness
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn at 100 percent zoom, 1x pixels
 pictures: 150 component galleries, grouped by tier and stored under `dark/`
 font: Inter, bundled with the app; Phosphor icons for glyphs

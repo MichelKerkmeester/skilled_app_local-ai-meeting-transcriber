@@ -242,10 +242,6 @@ struct ScreenshotReferenceRenderTests {
         // The first shows the sample result under the layout, the second the top of the same page.
         // Only the end run agrees, where both rest on the same foot.
         "57i-templates-preview|57j-templates-1440",
-        // Both draw the clean structured template at 1440 by 900 with nothing between them.
-        // The importing name dims an Import row the bar does not draw, so the pages agree.
-        "57i-templates-preview|57zd2-templates-importing",
-        "57j-templates-1440|57y-templates-row-states",
         // Two names draw the one approved drawing state of Client call, chosen card and all.
         "templates-1|templates-blocks-editing",
         // At this width the example folds behind its button, so the pulled example edge

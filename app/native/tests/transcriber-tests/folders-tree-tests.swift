@@ -43,6 +43,19 @@ struct FoldersTreeTests {
         FoldersTree.rows(folders: folders, summaries: [], meetings: meetings, state: state, sort: sort, query: query)
     }
 
+    @Test("the last value of a row stands a cell inset inside its plate, and a row is as wide as its list")
+    @MainActor
+    func lastValueStandsInsideThePlate() {
+        let layout = TranscriberFolderTreeRowLayout(
+            gap: 8, horizontalInset: 8, trailingInset: TranscriberFolderTreeRowMetrics.trailingInset,
+            trailing: [.init(width: 110, alignment: .trailing), .init(width: 50, alignment: .trailing)],
+            intrinsicNameWidth: 200)
+        let total: CGFloat = 900
+        let widths = layout.columnWidths(totalWidth: total)
+        let valueEnd = 8 + widths.reduce(0, +) + CGFloat(widths.count - 1) * 8
+        #expect(total - TranscriberPageGrid.listPlateInset - valueEnd == TranscriberInlineTableMetrics.cellInset)
+    }
+
     @Test("closed folders list Unfiled first, then the top folders")
     func closed() {
         #expect(rows(FoldersPageState()).map(\.item) == [.unfiled, .folder(1)])

@@ -92,13 +92,6 @@ enum TemplatesStateShots {
                 state.showsNameError = true
                 fixture.templatesRenderState = state
             },
-            page("57y-templates-row-states",
-                 "The structured template open in Blocks mode: the layout lines as cards above the example of the invented meeting",
-                 size: board) { fixture in
-                fixture.templatesRenderState = TemplatesPageRenderState(
-                    selection: SampleLibrary.structuredTemplateID,
-                    draft: MeetingTemplatesPageLogic.Draft(template: SampleLibrary.structuredTemplate))
-            },
             page("57y2-templates-row-drop",
                  "The Decisions card dragged over the structured template: the slot where it lands",
                  size: board) { fixture in
@@ -140,11 +133,10 @@ enum TemplatesStateShots {
                     notice: .init(message: TranscriberController.importSummary(added: 1, updated: 1, skipped: 0),
                                   isError: false))
             },
-            page("57zd2-templates-importing", "An import on its way: Importing… stands dimmed beside New",
+            page("57zd2-templates-importing", "An import on its way: Importing… stands dimmed in the Actions panel",
                  size: board) { fixture in
-                var state = TemplatesPageRenderState(selection: SampleLibrary.structuredTemplateID, isImporting: true)
-                state.staysOnList = true
-                fixture.templatesRenderState = state
+                fixture.templatesRenderState = TemplatesPageRenderState(selection: SampleLibrary.structuredTemplateID,
+                                                                        isImporting: true, opensActions: true)
             },
             page("57ze-templates-import-failed", "An import that failed: the notice in the failure tone with its close button",
                  size: board) { fixture in

@@ -1174,6 +1174,7 @@ extension MeetingsView {
         let plate = rem(TranscriberPageGrid.listPlateInset)
         let inset = rem(TranscriberInlineTableMetrics.horizontalInset)
         let gap = rem(TranscriberInlineTableMetrics.columnGap)
+        // Name gives the room after the last column, so that room folds no column sooner.
         // token-exempt(stepValue): the factor counts both plate edges and is no length
         let insets = 2 * (plate + inset)
         let nameLeast = rem(FoldersPageMetrics.nameLeast)
@@ -1339,7 +1340,8 @@ extension MeetingsView {
         let gaps = CGFloat(plan.columns.count - 1) * rem(TranscriberInlineTableMetrics.columnGap)
         let others = plan.columns.reduce(0) { $0 + (widths[$1] ?? 0) }
         var shown = widths.filter { plan.columns.contains($0.key) }
-        shown[.name] = max(table - others - gaps - 2 * rem(TranscriberInlineTableMetrics.horizontalInset), 0)
+        shown[.name] = max(table - others - gaps - rem(TranscriberInlineTableMetrics.horizontalInset
+            + TranscriberFolderTreeRowMetrics.trailingInset), 0)
         let columns = plan.columns.map {
             TranscriberTableColumn(key: $0, title: $0.title, minWidth: 0, sortStyle: $0.sortKey.map {
                 $0 == .name ? .text : $0 == .lastMeeting ? .date : .number

@@ -43,6 +43,7 @@ One tree row of folders and meetings with table columns.
 - Names use `captionMedium`.
 - The 16 point glyph slot aligns folder and meeting names.
 - `listPlateInset` sets the plate in from both row edges.
+- `trailingInset` keeps the last value 8 points inside the plate, and the Length heading above it.
 - Column widths come from the longest value. Name takes the rest.
 - Cells follow the header columns.
 
@@ -101,13 +102,14 @@ One tree row of folders and meetings with table columns.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 22 tokens</b></summary>
+<summary><b>All 23 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing24` | `24 px` | A gap or inset of 24 points on the shared spacing scale. |
-| `TranscriberInlineTableMetrics.horizontalInset` | `TranscriberStep.space8` | The row's text inset from the page edge: the list's 6 point margin and the row's 10, less the cell's own inset, so a cell's text lines up with the header label above it. |
+| `listPlateInset` | `6 px` | A list page runs its plates closer to the edge, with the text on a line of its own. |
 | `TranscriberInlineTableMetrics.cellInset` | `TranscriberStep.space8` | The inset inside an editable table cell. |
+| `TranscriberInlineTableMetrics.horizontalInset` | `TranscriberStep.space8` | The row's text inset from the page edge: the list's 6 point margin and the row's 10, less the cell's own inset, so a cell's text lines up with the header label above it. |
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
@@ -116,9 +118,9 @@ One tree row of folders and meetings with table columns.
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 | `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `TranscriberInlineTableMetrics.columnGap` | `.fluid(TranscriberFluidLength.columnGap)` | The gap between two columns of a page: 16 up to a page of 533, 24 from 800. |
+| `TranscriberFolderTreeRowMetrics.trailingInset` | `TranscriberPageGrid.listPlateInset + TranscriberInlineTableMetrics.cellInset` | The room after the last column, in unzoomed points: the plate stands in from the row edge, and the value stands a cell inset in from the plate. |
 | `TranscriberFolderTreeRowMetrics.height` | `TranscriberRowHeight.sidebar` | The height of a folder tree row. |
 | `TranscriberInlineTableMetrics.rowRadius` | `TranscriberStep.corner8` | The corner radius of an editable table row plate. |
-| `listPlateInset` | `6 px` | A list page runs its plates closer to the edge, with the text on a line of its own. |
 | `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
 | `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
