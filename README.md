@@ -41,7 +41,7 @@ Every meeting then gets its place. Folders, your calendar, the people you meet a
 &nbsp;
 
 <p align="center">
-  <img src="app/design-system/pages/meeting/screenshots/readme-overview.png" alt="A finished Quillet beta review with its summary, three decisions with play buttons and action items with their owners" width="900" />
+  <img src="app/design-system/pages/meetings/screenshots/readme-meetings.png" alt="The Transcriber window with its side navigation, the Meetings week of 7 to 13 December 2026 with its coloured meeting lines over the folder tree, and the Client projects folder panel with its total length, meetings per week and most often there" width="900" />
 </p>
 
 &nbsp;
@@ -120,6 +120,10 @@ Record a call, or only your microphone when you sit in one room. Your notes stan
 The notes come first and the transcript is one tab away. Everything saves while you type.
 
 <p align="center">
+  <img src="app/design-system/pages/meeting/screenshots/readme-overview.png" alt="A finished Quillet beta review with its summary, three decisions with play buttons and action items with their owners" width="900" />
+</p>
+
+<p align="center">
   <img src="app/design-system/pages/meeting/screenshots/readme-transcript.png" alt="A playing transcript line by Jordan Vale with its speaker name, the turns around it and the player at the foot" width="900" />
 </p>
 
@@ -139,7 +143,7 @@ The notes come first and the transcript is one tab away. Everything saves while 
 Every meeting has one place: your folders, with this week above them. Click a meeting or a folder and a panel shows what is in it, while the list stays where it was.
 
 <p align="center">
-  <img src="app/design-system/pages/meetings/screenshots/readme-meetings.png" alt="The Meetings week of 7 to 13 December 2026 with its coloured meeting lines over the folder tree, and the Client projects folder panel with its total length, meetings per week and most often there" width="900" />
+  <img src="app/design-system/pages/meetings/screenshots/meetings-2.png" alt="The Meetings page with the Zorvane quarterly planning chosen in its folder, and a panel with its summary, two decisions and two open action items" width="900" />
 </p>
 
 - **Your week at a glance** - each meeting in the colour of its folder. Hide the empty days and join the next one from there
@@ -316,7 +320,7 @@ Run a shell or an AI agent next to your meetings, inside the app.
 - **Search everything** - Command F finds meetings, dictations, chats, people and commands
 - **Everything from the keyboard** - Command K shows every action on the page
 - **Privacy mode** - one switch keeps new activity temporary. Only meetings and their recordings are saved
-- **Bring your old meetings** - import audio files or your Granola notes
+- **Bring your old meetings** - import audio files, Granola exports, notes and transcripts
 - **Automatic export** - each finished meeting lands in a folder you choose, as Markdown, PDF or both
 - **Run your own script** - start one after every meeting
 - **Menu bar** - see your next meetings, record and switch models without opening the app

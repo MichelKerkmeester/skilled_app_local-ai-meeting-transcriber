@@ -6285,7 +6285,8 @@ enum ScreenCatalog {
     /// One picture per README paragraph, drawn from the same page states the page shots draw
     /// and cut to the part each paragraph is about: past the sidebar, below the window bar,
     /// and past the last row that carries the point. The sidebar stands 196 points and its
-    /// hairline one more, so a leading edge of 197 leaves the side navigation out.
+    /// hairline one more, so a leading edge of 197 leaves the side navigation out. The Meetings
+    /// picture opens the README, so it alone keeps the whole window.
     private static func readmeShots() -> [ScreenshotReferenceRenderTests.Shot] {
         [
             readme(page("readme-overview", "README overview: the finished Quillet beta review on its notes, with the summary, the numbered decisions with their play marks and the action items with their owners, drawn at 1440 by 900 and cut past the sidebar, the path bar, the details rail and the empty foot",
@@ -6295,8 +6296,8 @@ enum ScreenCatalog {
                     duration: 1_920, currentTime: 507, rate: 1, isPlaying: false, peaks: SampleLibrary.waveformPeaks
                 )
             }, crop: ReadmeCrop(leading: 199, top: 72, trailing: 347, bottom: 170)),
-            readme(MeetingsStateShots.readmeFolderPanel("readme-meetings", "README meetings: the week with its coloured lines over the folder tree, and the panel of a folder with its figures, cut past the sidebar and the window bar"),
-                   crop: ReadmeCrop(leading: 199, top: 37, trailing: 0, bottom: 30)),
+            readme(MeetingsStateShots.readmeFolderPanel("readme-meetings", "README meetings: the week with its coloured lines over the folder tree, and the panel of a folder with its figures, as the whole window with the side navigation"),
+                   crop: ReadmeCrop()),
             readme(readmeCalendarShot(), crop: ReadmeCrop(leading: 199, top: 37, trailing: 0, bottom: 30)),
             readme(page("readme-transcript", "README transcript: the playing turn with its speaker name over the other turns, the find bar above them and the player with its waveform at the foot, cut past the sidebar and the meeting head",
                         size: NSSize(width: 1225, height: 620)) { fixture in
