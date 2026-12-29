@@ -6,10 +6,24 @@
 // the meeting's page, under the sidebar's recording row on every other page, and at the head of
 // the page in a window so narrow that it draws no sidebar. Each takes its own room in the
 // layout, so none can cover Stop.
+import AppKit
 import SwiftUI
 
 // MARK: - 1. RULES
 enum MeetingAudioWarningRules {
+    static let openSoundSettingsTitle = "Open sound settings"
+    /// The input devices and their levels in System Settings.
+    static let soundSettings = URL(string: "x-apple.systempreferences:com.apple.Sound-Settings.extension?input")!
+
+    static func opensSoundSettings(_ warning: ActiveMeetingAudioWarning?) -> Bool {
+        warning?.opensSoundSettings == true
+    }
+
+    @MainActor
+    static func openSoundSettings() {
+        NSWorkspace.shared.open(soundSettings)
+    }
+
     /// The words for this meeting, nil while its microphone is heard.
     static func message(_ warning: ActiveMeetingAudioWarning?, meetingID: Int64) -> String? {
         guard let warning, warning.meetingID == meetingID else { return nil }
@@ -55,7 +69,11 @@ struct MeetingAudioWarningNotice: View {
 
     var body: some View {
         if let message = MeetingAudioWarningRules.message(appState.activeMeetingAudioWarning, meetingID: meetingID) {
-            TranscriberNotice(style: .warning, message: message)
+            TranscriberNotice(
+                style: .warning, message: message,
+                actionTitle: MeetingAudioWarningRules.opensSoundSettings(appState.activeMeetingAudioWarning)
+                    ? MeetingAudioWarningRules.openSoundSettingsTitle : nil,
+                action: { MeetingAudioWarningRules.openSoundSettings() })
                 // The recording title's column, which the notice stands under.
                 .transcriberLiveNoticeColumn()
                 .padding(.top, isShort ? TranscriberTheme.spacing4 : TranscriberTheme.spacing8)
@@ -75,13 +93,31 @@ struct MeetingAudioWarningSidebarNotice: View {
     var body: some View {
         if let message = MeetingAudioWarningRules.messageAwayFromPage(appState, meetingID: meetingID) {
             if isCollapsed {
-                TranscriberIcon(.warning, size: TranscriberTheme.glyphMedium, weight: .state, label: message)
-                    .foregroundStyle(TranscriberTheme.warningText)
+                if MeetingAudioWarningRules.opensSoundSettings(appState.activeMeetingAudioWarning) {
+                    Button { MeetingAudioWarningRules.openSoundSettings() } label: {
+                        TranscriberIcon(.warning, size: TranscriberTheme.glyphMedium, weight: .state)
+                            .foregroundStyle(TranscriberTheme.warningText)
+                            .accessibilityHidden(true)
+                    }
+                    .transcriberIconButton(help: "\(message) \(MeetingAudioWarningRules.openSoundSettingsTitle)")
                     .frame(maxWidth: .infinity, minHeight: TranscriberTheme.controlHeight)
-                    .contentShape(Rectangle())
-                    .transcriberHelp(message)
+                } else {
+                    TranscriberIcon(.warning, size: TranscriberTheme.glyphMedium, weight: .state, label: message)
+                        .foregroundStyle(TranscriberTheme.warningText)
+                        .frame(maxWidth: .infinity, minHeight: TranscriberTheme.controlHeight)
+                        .contentShape(Rectangle())
+                        .transcriberHelp(message)
+                }
             } else {
-                TranscriberNotice(style: .warning, presentation: .compact, message: message)
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                    TranscriberNotice(style: .warning, presentation: .compact, message: message)
+                    if MeetingAudioWarningRules.opensSoundSettings(appState.activeMeetingAudioWarning) {
+                        TranscriberTextButton(MeetingAudioWarningRules.openSoundSettingsTitle,
+                                              font: TranscriberTheme.captionMedium(),
+                                              color: TranscriberTheme.accentText,
+                                              action: { MeetingAudioWarningRules.openSoundSettings() })
+                    }
+                }
                     .padding(.horizontal, TranscriberTheme.spacing8)
                     .padding(.bottom, TranscriberTheme.spacing6)
                     // A column that scrolls with a standing scroll bar lays out wider than it
@@ -103,7 +139,11 @@ struct MeetingAudioWarningPageHeadNotice: View {
     var body: some View {
         if let widthWithoutSidebar, appState.isMeetingRecording, let meetingID = appState.activeMeetingCaptureID,
            let message = MeetingAudioWarningRules.messageAwayFromPage(appState, meetingID: meetingID) {
-            TranscriberNotice(style: .warning, message: message)
+            TranscriberNotice(
+                style: .warning, message: message,
+                actionTitle: MeetingAudioWarningRules.opensSoundSettings(appState.activeMeetingAudioWarning)
+                    ? MeetingAudioWarningRules.openSoundSettingsTitle : nil,
+                action: { MeetingAudioWarningRules.openSoundSettings() })
                 .padding(.horizontal, TranscriberTheme.spacing16)
                 .padding(.vertical, TranscriberTheme.spacing8)
                 // A page can lay out wider than a window this narrow, and the words must wrap

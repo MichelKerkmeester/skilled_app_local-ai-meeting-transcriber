@@ -255,6 +255,8 @@ final class CalendarScreenModel {
     private(set) var hiddenCalendarIDs: Set<String>
     /// Proposals the gate holds open.
     var pending: [CalendarEditProposal] = []
+    /// The drag in hand. Only its drawing layer follows it, so no area draws again as it moves.
+    @ObservationIgnored let drag = CalendarScreenDragSession()
     /// Counts the asks to read the range again, after a write.
     private(set) var reloadToken = 0
     /// Counts the presses on Today, so the grid brings the present time back into view.

@@ -10,7 +10,8 @@ The live instruction panel under the notch for working and review states.
 | Kind | Behaviour model with slots |
 | Swift type | `NotchLiveInstructionView` |
 | Code | [`notch-instruction.swift`](../../../../native/sources/native-app/design-system/organisms/notch-instruction.swift) |
-| Follows | Untitled UI Alerts and React Aria Dialog |
+| Based on | [Untitled UI's public alerts page](https://www.untitledui.com/react/components/alerts) and React Aria Dialog |
+| Made for this app | Live instruction under the notch that leaves the keyboard with the front app. |
 
 ## When to use it
 

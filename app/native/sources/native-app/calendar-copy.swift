@@ -196,8 +196,8 @@ enum CalendarCopy {
 
     /// The Calendar page's bars, cards, hours and picker.
     enum Page {
-        static let moveByWeek = "Move by week"
-        static let moveByDay = "Move by day"
+        static let moveByWeek = "Previous or next week"
+        static let moveByDay = "Previous or next day"
         static let openMeeting = "Open meeting"
         static let backToToday = "Back to today"
         static let backToTodayHelp = "Back to today (T)"

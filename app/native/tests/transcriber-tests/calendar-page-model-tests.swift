@@ -96,14 +96,14 @@ struct CalendarPageModelTests {
     func todaySnapshot() throws {
         let snapshot = CalendarPageModel.snapshot(day: date(10, 0), now: date(10, 13, 35), inputs: todayInputs(), calendar: calendar)
         #expect(snapshot.relation == .today)
-        #expect(snapshot.factsLine == "Week 50 · 2 recorded · 49 min · 3 to come · Next at 14:00")
+        #expect(snapshot.factsLine == "Week 50 · 2 recorded · 49m · 3 to come · Next at 14:00")
         #expect(snapshot.blocks.map(\.title) == ["Zorvane quarterly planning", "Halvik launch standup", "Quillet weekly sync", "Silparth hiring loop", "Telodo roadmap sync"])
         #expect(snapshot.blocks.map(\.kind) == [.recorded, .recorded, .upcoming, .upcoming, .upcoming])
         #expect(snapshot.firstHour == 9 && snapshot.lastHour == 18)
         #expect(snapshot.blocks[2].trailing == "in 25 minutes")
         #expect(snapshot.blocks[3].trailing == "Jordan Vale")
         #expect(snapshot.blocks[4].trailing == "Avery and Sam")
-        #expect(snapshot.blocks[0].trailing == "25 min")
+        #expect(snapshot.blocks[0].trailing == "25m")
         #expect(snapshot.cards.count == 3)
         #expect(snapshot.openTaskCount == 5)
         #expect(snapshot.cards[0].tasks.count == 3)
@@ -1209,7 +1209,7 @@ struct CalendarPageModelTests {
     func weekEqualColumnsAndHeadTotals() async throws {
         let snapshot = CalendarPageModel.weekSnapshot(
             anchor: date(10, 0), now: date(10, 13, 35), inputs: decemberInputs(), calendar: mondayCalendar)
-        #expect(snapshot.columns[0].headerSummary == "1 meeting · 40 min")
+        #expect(snapshot.columns[0].headerSummary == "1 meeting · 40m")
         #expect(snapshot.columns[3].headerSummary == "5 meetings · 2h 49m")
         #expect(snapshot.columns[5].headerSummary == nil)
         let view = AnyView(CalendarWeekView(

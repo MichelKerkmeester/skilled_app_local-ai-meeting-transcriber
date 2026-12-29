@@ -10,7 +10,8 @@ The live recording row of a meeting: state, timer, capture mode, wave and contro
 | Kind | Single part |
 | Swift type | `TranscriberRecordingBar` |
 | Code | [`recording-bar.swift`](../../../../native/sources/native-app/design-system/organisms/recording-bar.swift) |
-| Follows | Untitled UI button and badge patterns |
+| Based on | No Untitled UI part |
+| Made for this app | State, time, wave and Stop of a meeting that records. |
 
 ## When to use it
 

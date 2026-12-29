@@ -90,6 +90,7 @@ struct RecordingIndicatorStylePicker: View {
     /// False where the page already carries the same heading over the picker.
     var showsTitle = true
     let onSelect: (RecordingIndicatorStyle) -> Void
+    @FocusState private var focused: RecordingIndicatorStyle?
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -112,7 +113,7 @@ struct RecordingIndicatorStylePicker: View {
                 ForEach(Array(RecordingIndicatorStyleLogic.rows.enumerated()), id: \.element.style) { index, row in
                     if index > 0 { SettingsDivider() }
                     RecordingIndicatorStyleRow(row: row, selection: selection, accent: accent,
-                                               stacked: stacked, onSelect: onSelect)
+                                               stacked: stacked, focus: $focused, onSelect: onSelect)
                 }
             }
         }
@@ -148,13 +149,25 @@ struct RecordingIndicatorStyleRow: View {
     var accent: Color = TranscriberTheme.accent
     /// Puts the previews under the name, for a page too narrow for the columns.
     var stacked = false
+    /// The picker's one keyboard place, so the arrows can hand it to the next row.
+    let focus: FocusState<RecordingIndicatorStyle?>.Binding
     let onSelect: (RecordingIndicatorStyle) -> Void
-    @FocusState private var isFocused: Bool
     @State private var isHovered = false
     @Environment(\.transcriberForcedInteractionState) private var forced
     @Environment(\.transcriberLooksEnabled) private var looksEnabled
 
     private var isSelected: Bool { selection == row.style }
+    private var isFocused: Bool { focus.wrappedValue == row.style }
+
+    /// The arrows of a radio group move and choose in one step, and go round at the ends.
+    private func step(_ offset: Int) -> KeyPress.Result {
+        let styles = RecordingIndicatorStyle.allCases
+        guard looksEnabled, let index = styles.firstIndex(of: row.style) else { return .ignored }
+        let next = styles[(index + offset + styles.count) % styles.count]
+        focus.wrappedValue = next
+        onSelect(next)
+        return .handled
+    }
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
@@ -178,7 +191,11 @@ struct RecordingIndicatorStyleRow: View {
         }
         .featureTourTarget(row.style == .notch ? .recordingIndicatorStyle : nil)
         .buttonStyle(.transcriberPlain)
-        .focused($isFocused)
+        .transcriberTabButtonFocus(focus, equals: row.style)
+        .onKeyPress(.upArrow) { step(-1) }
+        .onKeyPress(.leftArrow) { step(-1) }
+        .onKeyPress(.downArrow) { step(1) }
+        .onKeyPress(.rightArrow) { step(1) }
         .onHover { isHovered = $0 }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(row.title)

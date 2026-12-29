@@ -10,7 +10,8 @@ The state row of a meeting that is asked for and records nothing yet.
 | Kind | Single part |
 | Swift type | `TranscriberStartingBar` |
 | Code | [`starting-bar.swift`](../../../../native/sources/native-app/design-system/molecules/starting-bar.swift) |
-| Follows | Own design |
+| Based on | [Untitled UI loading indicators](https://www.untitledui.com/react/components/loading-indicators) |
+| Made for this app | Says that a meeting starts and offers Cancel. |
 
 ## When to use it
 

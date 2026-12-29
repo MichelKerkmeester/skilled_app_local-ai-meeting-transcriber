@@ -10,7 +10,8 @@ The one update badge of the app, beside the Settings row.
 | Kind | Single part |
 | Swift type | `TranscriberUpdateBadge` |
 | Code | [`update-badge.swift`](../../../../native/sources/native-app/design-system/atoms/update-badge.swift) |
-| Follows | The sidebar footer badge, with no glyph so the Settings label keeps one line |
+| Based on | [Untitled UI badges](https://www.untitledui.com/react/components/badges) |
+| Made for this app | A footer tag that opens the update. |
 
 ## When to use it
 

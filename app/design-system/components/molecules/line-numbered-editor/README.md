@@ -10,7 +10,8 @@ The one line-numbered text editor of the app, with a gutter, a monospaced text v
 | Kind | Single part |
 | Swift type | `TranscriberLineNumberedEditor` |
 | Code | [`line-numbered-editor.swift`](../../../../native/sources/native-app/design-system/molecules/line-numbered-editor.swift) |
-| Follows | Untitled UI's code input and React Aria TextField patterns on the app's own tokens |
+| Based on | [Untitled UI textareas](https://www.untitledui.com/react/components/textareas), with React Aria TextField |
+| Made for this app | Template text with line numbers and the wrong line marked. |
 
 ## When to use it
 

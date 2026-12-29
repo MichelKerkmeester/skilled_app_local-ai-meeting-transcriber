@@ -10,7 +10,8 @@ The one switch style of the app.
 | Kind | Single part |
 | Swift type | `TranscriberSwitchStyle` |
 | Code | [`switch-style.swift`](../../../../native/sources/native-app/design-system/atoms/switch-style.swift) |
-| Follows | The platform switch contract through SwiftUI `ToggleStyle` and Raycast's switch treatment |
+| Based on | [Untitled UI toggles](https://www.untitledui.com/react/components/toggles), with SwiftUI ToggleStyle |
+| Made for this app | 36 by 20 in every place, the size of their small toggle. Green says on. |
 
 ## When to use it
 

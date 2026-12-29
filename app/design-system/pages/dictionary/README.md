@@ -72,7 +72,7 @@ Dictionary lists custom words, heard forms and corrections and reviews suggestio
 - A written word owns its heard forms and the corrections counted from meetings.
 - A form counts when its replacement is not empty and differs from the word.
 - Duplicate words compare trimmed and without case.
-- Categories are None, Company, Person, Product and Term.
+- Categories are Company, Person, Product and Term. A word without one reads No category.
 - The match threshold ranges from 70 to 95 percent with 85 as default.
 - Presets are Strict 95, Default 85 and Loose 75.
 

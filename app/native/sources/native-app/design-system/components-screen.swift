@@ -361,7 +361,7 @@ struct ComponentsScreen: View {
             }
             sampleRow("Detail pane") {
                 TranscriberDetailPane(title: "Fixture standup", facts: "Today 9:53 · 25 min",
-                                      actions: [.init(title: "Join only", symbol: .microphone, kind: .secondary) {}, .init(title: "Open meeting", kind: .secondary) {}],
+                                      actions: [.init(title: "Join only", symbol: .arrowSquareOut, kind: .secondary) {}, .init(title: "Open meeting", kind: .secondary) {}],
                                       actionsAtTop: true, onClose: {}) {
                     TranscriberDetailSection(title: "Decisions", count: 1) {
                         Text("Ship the beta on Friday").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textPrimary)

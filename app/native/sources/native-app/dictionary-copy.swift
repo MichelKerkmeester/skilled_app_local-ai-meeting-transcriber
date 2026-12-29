@@ -179,7 +179,7 @@ enum DictionaryPageCopy {
         static let noSentences = "No sentences from meetings yet."
         static let word = "Word"
         static let category = "Category"
-        static let none = "None"
+        static let none = DictionaryPageCopy.noCategory
         static let addATag = "Add a tag"
         static let details = "Details"
         static let matching = "Matching"

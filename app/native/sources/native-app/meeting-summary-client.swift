@@ -772,6 +772,16 @@ enum MeetingSummaryClient {
             && notes.contains("\n\n## Raw Transcript\n\n")
     }
 
+    /// The reason a failed summary stored in its notes, in the words of the provider.
+    static func summaryFailureReason(in notes: String) -> String? {
+        guard isSummaryFailureNotes(notes),
+              let start = notes.range(of: "could not generate structured meeting notes.\n\n") else { return nil }
+        let rest = notes[start.upperBound...]
+        let ends = ["\n\n### ", "\n\n## Raw Transcript\n\n"].compactMap { rest.range(of: $0)?.lowerBound }
+        let reason = rest[..<(ends.min() ?? rest.endIndex)].trimmingCharacters(in: .whitespacesAndNewlines)
+        return reason.isEmpty ? nil : reason
+    }
+
     static func summaryInstructions(for template: MeetingTemplateSnapshot, existingNotes: String? = nil, manualNotes: String? = nil, previousMeetingNotes: String? = nil, templateContext: MeetingTemplateFillContext = MeetingTemplateFillContext()) -> String {
         let notePreservationInstructions: String
         let hasManualNotes = !(manualNotes?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)

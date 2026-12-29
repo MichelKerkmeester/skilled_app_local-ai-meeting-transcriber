@@ -10,7 +10,8 @@ The well of a multi-line field and of read-only text shown in its place.
 | Kind | Single part |
 | Swift type | `TranscriberTextAreaChrome` |
 | Code | [`form-parts.swift`](../../../../native/sources/native-app/design-system/molecules/form-parts.swift) |
-| Follows | Untitled UI's Textareas for the label, hint and well states |
+| Based on | [Untitled UI textareas](https://www.untitledui.com/react/components/textareas) |
+| Made for this app | The well of a native editor, which keeps undo, dictation and input methods. |
 
 ## When to use it
 

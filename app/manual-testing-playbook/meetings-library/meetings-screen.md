@@ -41,7 +41,7 @@ Preconditions:
 8. Type `lantern` into the field whose placeholder reads **Search meetings…**.
 9. Clear that field and type `zzz`.
 10. Click **Clear search**.
-11. Select the row of `Lantern Orchard check-in`, click the copy button right of its title in the pane and read the bar, then paste into a TextEdit window.
+11. Select the row of `Lantern Orchard check-in`, click the copy button in the pane, on the line of the faces or of **Open meeting**, and read the bar, then paste into a TextEdit window.
 12. Press Shift-Command-C, then press Command-K and read the **Meeting** section, then press Escape.
 
 ### Expected Signals
@@ -54,7 +54,7 @@ Preconditions:
 - Step 6: the meeting rows and the action bar at the top are back.
 - Step 7: the rows sit under a group header such as **Today** or **Earlier this week**, each with its count and recorded length.
 - Step 8: the tree keeps the fixture row and drops every other meeting. The week timeline stands.
-- Step 9: the empty state reads **No matches for “zzz”** with **Searched in All meetings.** under it and a **Clear search** button.
+- Step 9: the empty state reads **No matches for “zzz”** with **Searched all meetings.** under it and a **Clear search** button.
 - Step 10: the field is empty and the full list is back under its day headers.
 - Step 11: hovering the button shows **Copy summary (⇧⌘C)** when the notes have a summary heading, else **Copy notes (⇧⌘C)**. After the click it shows a check for a moment and the bar shows **Copied the summary** for about three seconds when the notes have a summary heading, else **Copied the notes**, **Copied the agenda** or **Copied the transcript**. TextEdit receives the summary's markdown without its heading, or the whole text the pane shows.
 - Step 12: the bar shows the same toast again. The panel lists **Copy summary** `⇧⌘C` right under **Open meeting**, or **Copy notes** for a meeting whose notes have no summary heading.

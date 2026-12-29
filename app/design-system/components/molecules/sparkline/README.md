@@ -10,7 +10,8 @@ A small trend curve beside a figure, with a tooltip for its samples.
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberSparkline` |
 | Code | [`sparkline.swift`](../../../../native/sources/native-app/design-system/molecules/sparkline.swift) |
-| Follows | [Untitled UI's charts](https://www.untitledui.com/react/components/charts) and bklit's sparkline |
+| Based on | [Untitled UI line and bar charts](https://www.untitledui.com/react/components/line-bar-charts), with bklit sparkline |
+| Made for this app | A trend inside a table cell with a tooltip. |
 
 ## When to use it
 

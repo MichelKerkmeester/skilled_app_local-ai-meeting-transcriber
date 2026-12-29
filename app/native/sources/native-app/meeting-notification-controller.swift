@@ -38,6 +38,9 @@ final class MeetingNotificationController {
     /// The last countdown state the panel drew, so tests can read the final-second transition.
     private(set) var countdownState: MeetingCountdownNoticeState?
     private var countdownTotalSeconds: Int?
+    private var spokenSecond: Int?
+    /// What says a line to VoiceOver. A test listens in its place.
+    var announce: @MainActor (String) -> Void = { AccessibilityNotification.Announcement($0).post() }
     private var progressTracksClock = false
     private var pausesDismissOnHover = true
     /// The card draws its close control while the pointer is over the panel.
@@ -294,6 +297,8 @@ final class MeetingNotificationController {
         if shown {
             countdownTotalSeconds = state.totalSeconds
             countdownState = state
+            spokenSecond = nil
+            speakCountdown(state)
         }
         return shown
     }
@@ -309,7 +314,16 @@ final class MeetingNotificationController {
         )
         callNoticeModel = model
         callNoticeHosting?.rootView = makeCallNoticeView(model: model)
-        AccessibilityNotification.Announcement(state.announcement).post()
+        speakCountdown(state)
+    }
+
+    /// Speech over a call is heard by the person on it, so the count is said at its start, at ten and
+    /// at five, and not at every second.
+    private func speakCountdown(_ state: MeetingCountdownNoticeState) {
+        let second = state.remainingSeconds
+        guard second == state.totalSeconds || second == 10 || second == 5, second != spokenSecond else { return }
+        spokenSecond = second
+        announce(state.announcement)
     }
 
     @discardableResult

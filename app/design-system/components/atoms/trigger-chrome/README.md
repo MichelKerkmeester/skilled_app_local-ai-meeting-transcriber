@@ -10,7 +10,8 @@ The one look of a control that opens a list of choices.
 | Kind | Single part |
 | Swift type | `TranscriberTriggerChrome` |
 | Code | [`trigger-chrome.swift`](../../../../native/sources/native-app/design-system/atoms/trigger-chrome.swift) |
-| Follows | Own design |
+| Based on | No Untitled UI part |
+| Made for this app | One look for every control that opens a list. |
 
 ## When to use it
 

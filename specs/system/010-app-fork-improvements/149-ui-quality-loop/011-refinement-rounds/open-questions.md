@@ -7,6 +7,7 @@
 - Round 1: one short form for a meeting length, "25m", on every page.
 - Round 2: the first start said "Everything stays on this Mac". Summaries go to a service by default, so the words now say what is true.
 - Round 2: an imported recording gets the date of its file when that is earlier than today.
+- Command-R renames a meeting on every page. On the meeting page it used to write the summary again without a question, which can cost money. That now has Shift-Command-R.
 
 ## Left to the owner
 
@@ -38,3 +39,15 @@
 - From design system round 1:
   1. `design-system.html` is a second, old reference that no longer matches. Delete it, or write it again?
   2. About 30 close crosses are drawn by hand. The shared one would make them all equal, with a small change of look.
+- From interface round 3:
+  1. At 200 percent a meeting title is cut while the buttons beside it could move to a second line. Give the title that room?
+  2. "No meetings coming" and an empty week keep their room when no calendar is connected. Hide them?
+  3. Zero counts are written out ("Meetings 0", "0" beside an empty folder). Leave them out?
+  4. The Dictionary shows filter chips with 0. Hide those?
+  5. "Increase contrast" of the Mac makes only the edges clearer, not the gray text. Make the gray text lighter too?
+- From the design system: a small page to adjust the look (corners, height, spacing, accent) and see the real parts follow. Build it?
+- From interface round 4:
+  1. The menu bar has no New meeting, Import, Export, Rename, Move or Delete. Add them?
+  2. The right click menu of a meeting has no Export, and global search has no rename, move or delete. Add them?
+  3. No delete can be undone, each one asks first. Do you want an Undo for a few seconds after a delete?
+  4. Command-F opens the search of the whole app, also on a page with its own search field. Should it go to that field first?

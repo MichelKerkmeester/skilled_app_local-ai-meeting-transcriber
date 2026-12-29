@@ -436,7 +436,7 @@ struct OnboardingView: View {
                             .monospacedDigit()
                             .accessibilityLabel(checklistCountLabel)
                         Spacer(minLength: TranscriberTheme.spacing12)
-                        Text(allChecklistStepsDone ? OnboardingCopy.Checklist.selectStepToChange : OnboardingCopy.Checklist.everythingStaysOnThisMac)
+                        Text(allChecklistStepsDone ? OnboardingCopy.Checklist.selectStepToChange : OnboardingCopy.Checklist.onlyServicesYouSetUp)
                             .font(TranscriberTheme.callout())
                             .foregroundStyle(TranscriberTheme.textRow)
                             .multilineTextAlignment(.trailing)

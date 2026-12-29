@@ -95,6 +95,9 @@ struct CalendarPageView: View {
     @State private var actionBarHeight: CGFloat = 0
     @State private var panel = TranscriberActionPanelState()
     @State private var reloadToken = 0
+    @State private var toast: String?
+    @State private var toastGeneration = 0
+    @State private var failedTick: CalendarTaskLine?
     @State private var nowTick = 0
     @State private var monthDotsCache = CalendarMonthDotsCache()
     @State private var revealedNowKey: String?
@@ -540,7 +543,7 @@ struct CalendarPageView: View {
     // MARK: Action bar
 
     /// The shared bar of the list pages, as Templates, Dictations, Insights and Meetings draw
-    /// it: the page name, its own actions, Ask and Actions. Move by day names the arrow keys,
+    /// it: the page name, its own actions, Ask and Actions. Previous or next day names the arrow keys,
     /// the main action opens the chosen meeting on a past day and joins the next one otherwise,
     /// and Back to today stands beside it away from today. The panel behind Actions holds the
     /// same day actions by name, so Command K has a place a person can see and reach.
@@ -609,6 +612,10 @@ struct CalendarPageView: View {
         return TranscriberActionBar(
             title: CalendarCopy.Shared.calendar,
             titleSymbol: DashboardTab.calendar.barSymbol,
+            toast: toast,
+            toastActionLabel: failedTick == nil ? nil : MeetingCopy.Shared.tryAgain,
+            onToastAction: { if let failedTick { toggleTask(failedTick) } },
+            toastWarns: failedTick != nil,
             hintLabel: hintLabel,
             hintShortcut: TranscriberShortcut("←→"),
             onHint: onHint,
@@ -842,6 +849,7 @@ struct CalendarPageView: View {
                               actionTitle: accessNotice.action, action: { Task { await controller.grantCalendarAccess() } },
                               dismissHelp: CalendarCopy.Page.hideCalendarAccessHelp,
                               onDismiss: { controller.updateConfig { $0.showCalendarAccessRow = false } })
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, TranscriberTheme.spacing20)
                 .padding(.top, TranscriberTheme.spacing8)
         }
@@ -993,7 +1001,7 @@ struct CalendarPageView: View {
                     let showsJoin = block.kind == .upcoming && block.event != nil && primary?.label != nil
                     let displayLabel = primary.flatMap { dayBlockJoinLabel($0) }
                     let joinAction = showsJoin ? displayLabel.map { label in
-                        TranscriberEventCardAction(label: label, symbol: .microphone, help: primary?.label) {
+                        TranscriberEventCardAction(label: label, symbol: primary?.glyph, help: primary?.label) {
                             joinDayBlock(block, now: now)
                         }
                     } : nil
@@ -1315,11 +1323,28 @@ struct CalendarPageView: View {
     }
 
     private func toggleTask(_ task: CalendarTaskLine) {
-        let meetingID = task.meetingID
-        let line = task.line
+        toast = nil
+        failedTick = nil
         Task { @MainActor in
-            if await controller.toggleCalendarTask(meetingID: meetingID, line: line) {
-                reloadToken += 1
+            if let words = await controller.toggleCalendarTask(task) {
+                showToast(words, retrying: task)
+            }
+            // Also after a failure, so the list shows the notes as they are now.
+            reloadToken += 1
+        }
+    }
+
+    /// A toast that offers another try stays longer, so there is time to reach for it.
+    private func showToast(_ text: String, retrying task: CalendarTaskLine? = nil) {
+        toast = text
+        failedTick = task
+        toastGeneration &+= 1
+        let generation = toastGeneration
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(task == nil ? 3 : FilingNotice.successSeconds))
+            if toastGeneration == generation {
+                toast = nil
+                failedTick = nil
             }
         }
     }

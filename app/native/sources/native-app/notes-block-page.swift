@@ -30,6 +30,9 @@ struct NotesBlockPage: Equatable, Sendable {
     /// The chapter lines the last outside load held. Only these can stay out of the text, so a line
     /// typed or pasted with a leading clock never vanishes while it is being edited.
     private let loadedChapterIDs: Set<UUID>
+    /// The words the app wrote over a failed summary at the last outside load. The page says them in a
+    /// notice with a way to try again, so the text starts at what a person can use. They stay stored.
+    private let loadedFailureIDs: Set<UUID>
     /// Whether those lines stay out of the text. That is right only where the context rail lists
     /// them. Anywhere else the line would be out of sight and out of reach.
     private(set) var hidesChapterLines: Bool
@@ -42,6 +45,7 @@ struct NotesBlockPage: Equatable, Sendable {
         self.presentation = presentation
         self.hidesChapterLines = hidesChapterLines
         loadedChapterIDs = Set(document.blocks.filter(\.isChapterMarker).map(\.id))
+        loadedFailureIDs = Self.failedSummaryLead(of: document)
         show(document)
     }
 
@@ -70,10 +74,30 @@ struct NotesBlockPage: Equatable, Sendable {
         }
     }
 
+    /// The heading, the meeting line, the sentence and the reason of a failed summary, and nothing of
+    /// notes in any other shape. A line typed among them is a block of its own further down and shows.
+    private static func failedSummaryLead(of document: NotesBlockDocument) -> Set<UUID> {
+        let blocks = document.blocks
+        func isHeading(_ block: NotesBlock) -> Bool {
+            if case .heading = block.kind { return true }
+            return false
+        }
+        guard let first = blocks.first, isHeading(first), first.renderedText == "Summary failed",
+              let sentence = blocks.prefix(3).firstIndex(where: {
+                  !isHeading($0) && $0.text.hasSuffix("could not generate structured meeting notes.")
+              }) else { return [] }
+        var lead = blocks[...sentence].map(\.id)
+        if blocks.indices.contains(sentence + 1), !isHeading(blocks[sentence + 1]) {
+            lead.append(blocks[sentence + 1].id)
+        }
+        return Set(lead)
+    }
+
     /// A chapter line that was changed while it was in view, and is none any more, stays in view.
     private func isHidden(_ block: NotesBlock) -> Bool {
+        if loadedFailureIDs.contains(block.id) { return true }
         // A chapter line with more lines below it holds typed text, which must stay in sight.
-        hidesChapterLines && loadedChapterIDs.contains(block.id) && block.isChapterMarker && !block.renderedText.contains("\n")
+        return hidesChapterLines && loadedChapterIDs.contains(block.id) && block.isChapterMarker && !block.renderedText.contains("\n")
     }
 
     /// Whether the text on the page is no longer the text the document draws. Typing that completes a

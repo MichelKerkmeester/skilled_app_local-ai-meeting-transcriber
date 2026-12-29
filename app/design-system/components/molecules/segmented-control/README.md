@@ -10,7 +10,8 @@ One joined bar of mutually exclusive choices, such as view modes or a meeting st
 | Kind | Single part |
 | Swift type | `TranscriberSegmentedControl` |
 | Code | [`segmented-control.swift`](../../../../native/sources/native-app/design-system/molecules/segmented-control.swift) |
-| Follows | Untitled UI's Button group, React Aria's ToggleButtonGroup, Ark UI's Segment Group and Mantine's SegmentedControl |
+| Based on | [Untitled UI button groups](https://www.untitledui.com/react/components/button-groups), with React Aria ToggleButtonGroup and Ark UI Segment Group |
+| Made for this app | One joined bar of 22 or 28 points that arrows walk and choose, as a Mac segmented control does. |
 
 ## When to use it
 

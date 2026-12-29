@@ -10,7 +10,8 @@ The source-time control of the meeting page.
 | Kind | Single part |
 | Swift type | `TranscriberTimeLink` |
 | Code | [`time-link.swift`](../../../../native/sources/native-app/design-system/atoms/time-link.swift) |
-| Follows | Untitled UI button reference on the app's neutral surface roles |
+| Based on | [Untitled UI buttons](https://www.untitledui.com/react/components/buttons) |
+| Made for this app | A time that plays the recording from there. |
 
 ## When to use it
 

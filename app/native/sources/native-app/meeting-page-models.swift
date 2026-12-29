@@ -291,16 +291,9 @@ enum MeetingHeaderText {
         return TranscriberDateFormatting.listDateTime(date, locale: locale, timeZone: timeZone)
     }
 
-    /// The header duration line, such as `32 min`. A whole minute and more reads in words, because
-    /// the line stands beside a date and a folder, where a clock form would read as one.
+    /// The length in the header, in the short form of every list, such as `32m` or `1h 05m`.
     static func duration(seconds: Double) -> String? {
-        let total = Int(seconds.rounded())
-        guard total > 0 else { return nil }
-        if total < 60 { return "\(total)s" }
-        let minutes = total / 60
-        if minutes < 60 { return "\(minutes) min" }
-        let remainder = minutes % 60
-        return remainder == 0 ? "\(minutes / 60) h" : "\(minutes / 60) h \(remainder) min"
+        MeetingsListFormatting.recordingLength(seconds)
     }
 
     static func peopleCount(_ count: Int) -> String {

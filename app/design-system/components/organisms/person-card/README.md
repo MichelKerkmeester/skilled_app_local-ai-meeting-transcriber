@@ -10,7 +10,8 @@ A hover card for one person: who they are, what they share with the library and 
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberPersonCard` |
 | Code | [`person-card.swift`](../../../../native/sources/native-app/design-system/organisms/person-card.swift) |
-| Follows | shadcn/ui HoverCard, Radix HoverCard, Untitled UI avatars and React Aria Popover |
+| Based on | No Untitled UI part, shadcn/ui and Radix HoverCard |
+| Made for this app | A card of a person with its actions, opened by click or Control-Command-P. |
 
 ## When to use it
 

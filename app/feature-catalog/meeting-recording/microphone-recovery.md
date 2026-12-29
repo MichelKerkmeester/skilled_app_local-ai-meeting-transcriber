@@ -33,7 +33,7 @@ While a route transition is settling, the dispatch waits and retries. When the i
 
 ### What the user sees
 
-While the meeting records and the microphone state carries a message, the live meeting page shows an amber notice directly under the recording bar. It takes its room from the notes and transcript panes, so Pause and Stop stay where they are. The text comes from `userMessage` on `MeetingMicHealthState`, for example "Microphone audio is silent. This meeting transcript may miss your side. Check the microphone in System Settings."
+While the meeting records and the microphone state carries a message, the live meeting page shows an amber notice directly under the recording bar. It takes its room from the notes and transcript panes, so Pause and Stop stay where they are. The text comes from `userMessage` on `MeetingMicHealthState`, for example "Microphone audio is silent. This meeting transcript may miss your side. Check the microphone in System Settings." A warning about the microphone carries "Open sound settings", which opens the Sound pane of the Mac. In the collapsed sidebar a press on the warning glyph opens it.
 
 Outside the window the floating recorder and the notch panel show one short line with the full words in its tooltip, for this warning, for a lost or missing call side and for a full disk. It leaves them when the trouble clears.
 

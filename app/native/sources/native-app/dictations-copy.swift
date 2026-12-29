@@ -164,7 +164,7 @@ enum DictationsCopy {
     enum Sound {
         static let keepLabel = "Keep dictation sound"
         static func keepDescription(_ perMinute: String) -> String {
-            "About \(perMinute) per minute spoken. The sound stays on this Mac and is left out of backups."
+            "About \(perMinute) per minute spoken. The kept sound is stored on this Mac and left out of backups."
         }
         static func kept(_ size: String) -> String { "\(size) kept" }
         static let deleteKept = "Delete kept sound"

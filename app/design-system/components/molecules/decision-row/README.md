@@ -10,7 +10,8 @@ A numbered decision in the meeting notes reading surface with an optional source
 | Kind | Single part |
 | Swift type | `TranscriberDecisionRow` |
 | Code | [`decision-row.swift`](../../../../native/sources/native-app/design-system/molecules/decision-row.swift) |
-| Follows | Untitled UI list item and React Aria list keyboard patterns |
+| Based on | No Untitled UI part, React Aria list keyboard patterns |
+| Made for this app | A decision with the time it was said. |
 
 ## When to use it
 

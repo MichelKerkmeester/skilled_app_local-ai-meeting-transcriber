@@ -10,7 +10,8 @@ The timeline tile of a folder, at three tiers with rest, hover and selected stat
 | Kind | Single part |
 | Swift type | `FolderTile` |
 | Code | [`meetings-folder-browser.swift`](../../../../native/sources/native-app/design-system/organisms/meetings-folder-browser.swift) |
-| Follows | Finder icon view and Untitled UI's file tiles |
+| Based on | No Untitled UI part |
+| Made for this app | A folder as a tile with a dashed edge when empty. |
 
 ## When to use it
 

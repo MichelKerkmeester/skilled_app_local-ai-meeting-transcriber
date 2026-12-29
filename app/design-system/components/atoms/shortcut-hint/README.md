@@ -10,7 +10,8 @@ A key cap naming one shortcut in tooltips, bar hints, menu rows and onboarding.
 | Kind | Single part |
 | Swift type | `TranscriberShortcutHint` |
 | Code | [`key-cap.swift`](../../../../native/sources/native-app/design-system/atoms/key-cap.swift) |
-| Follows | Untitled UI Dropdowns for the trailing shortcut addon plus React Aria Menu for reading the shortcut with its action |
+| Based on | [Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with React Aria Menu |
+| Made for this app | Keys stand beside the action that they run, as a Mac menu does. |
 
 ## When to use it
 

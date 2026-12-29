@@ -43,5 +43,9 @@ enum FoldersCopy {
         static func moveFailedMessage(_ detail: String) -> String {
             "The folder is still where it was. \(detail)"
         }
+        static func renameFailedTitle(_ name: String) -> String { "Couldn't rename \(name)" }
+        static func renameFailedMessage(_ detail: String) -> String {
+            "The folder keeps its name. \(detail)"
+        }
     }
 }

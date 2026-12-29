@@ -212,6 +212,19 @@ enum FoldersTree {
         }
     }
 
+    struct Found: Equatable {
+        let count: Int
+        let newestStart: String?
+        let seconds: Double
+
+        init?(_ meetings: [FolderMeetingRow]) {
+            guard !meetings.isEmpty else { return nil }
+            count = meetings.count
+            newestStart = meetings.map(\.startTime).max()
+            seconds = meetings.reduce(0) { $0 + $1.durationSeconds }
+        }
+    }
+
     struct Row: Identifiable, Equatable {
         let item: Item
         let depth: Int
@@ -222,6 +235,9 @@ enum FoldersTree {
         var isOpen = false
         /// The meetings an older row holds back.
         var hiddenCount = 0
+        /// What the shown meetings under a folder add up to, set only while a search hides the
+        /// rest, so the folder row never states more than the rows under it.
+        var found: Found?
 
         var id: Item { item }
     }

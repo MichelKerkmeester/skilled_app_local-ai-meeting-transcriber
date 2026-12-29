@@ -349,6 +349,49 @@ enum MeetingLifecycleError: Error, LocalizedError {
     }
 }
 
+/// One rename of a meeting in the undo history, whose last title moves while the typing goes on.
+private final class TitleRenameStep {
+    let id: Int64
+    let before: String
+    var after: String
+
+    init(id: Int64, before: String, after: String) {
+        self.id = id
+        self.before = before
+        self.after = after
+    }
+}
+
+/// The words of a start or an import that finds no transcription model. A model on its way is not
+/// asked for again.
+enum MissingModelWords {
+    static func message(otherwise: String, fractions: [Double], isPreparing: Bool) -> String {
+        if let fraction = fractions.max() {
+            let percent = Int((min(max(fraction, 0), 1) * 100).rounded())
+            return "The transcription model is still downloading, \(percent) percent. Try again when it is ready."
+        }
+        if isPreparing { return "The transcription model is still being prepared. Try again when it is ready." }
+        return otherwise
+    }
+}
+
+/// The alert of a recording that could not be finished: what failed, what is kept and the reason.
+enum MeetingStopFailureWords {
+    static func of(keptAudio: Bool, audioWaits: Bool, keptText: Bool, keptNotes: Bool,
+                   reason: String) -> (title: String, message: String) {
+        var kept: [String] = []
+        if keptAudio {
+            kept.append("The audio is kept with the meeting. Open it to transcribe it again.")
+        } else if audioWaits {
+            kept.append("The audio is kept and joins the meeting when the app next starts.")
+        }
+        if keptText { kept.append("The text so far is kept with the meeting.") }
+        if keptNotes { kept.append("Your written notes are kept.") }
+        if kept.isEmpty { kept.append("No audio or text could be kept.") }
+        return ("The meeting could not be transcribed", kept.joined(separator: " ") + "\n\nReason: " + reason)
+    }
+}
+
 struct CompletedMeetingPersistenceResult {
     let meetingID: Int64
     let recordingSaveError: MeetingLifecycleError?
@@ -835,6 +878,11 @@ public final class TranscriberController: NSObject {
         meetingCapture?.session.capturePhase == .preparing || importSessionID != nil
     }
     private var meetingStartStatus: String?
+    /// Whose history a filing step goes into. A test hands in one of its own, since it has no window.
+    var filingUndoManager: @MainActor () -> UndoManager? = { NSApp?.mainWindow?.undoManager }
+    private var openTitleRename: TitleRenameStep?
+    /// How far the model setup of the first start has come, for the words of a start that has to wait.
+    private(set) var setupDownloadFraction: Double?
     /// Asks for the failed start again as it was, or with the microphone only when true.
     private var retryFailedMeetingStart: ((Bool) -> Void)?
     private var isShowingCalendarNotification = false
@@ -6860,6 +6908,19 @@ public final class TranscriberController: NSObject {
         return .updated
     }
 
+    /// Every download of a transcription model that is on its way, from any page.
+    func missingModelMessage(otherwise: String) -> String {
+        let library = appState.modelLibrary
+        var fractions = library.downloadingModels.map { library.downloadProgress[$0] ?? 0 }
+        if let setupDownloadFraction { fractions.append(setupDownloadFraction) }
+        if appState.modelPreparationTitle != nil, !appState.modelPreparationIsComplete,
+           !appState.isModelPreparingAfterDownload, let fraction = appState.modelPreparationProgress {
+            fractions.append(fraction)
+        }
+        return MissingModelWords.message(otherwise: otherwise, fractions: fractions,
+                                         isPreparing: appState.isModelPreparingAfterDownload)
+    }
+
     func downloadModelForOnboarding(
         _ backend: BackendOption,
         onboardingUseCase: OnboardingUseCase,
@@ -6871,6 +6932,8 @@ public final class TranscriberController: NSObject {
         // the existing scanner remains detached and coalesces overlapping work.
         defer { refreshSettingsModelAvailability(force: true) }
         let wasDownloaded = backend.isDownloaded
+        if !wasDownloaded { setupDownloadFraction = 0 }
+        defer { setupDownloadFraction = nil }
         progress(
             wasDownloaded ? 0.75 : 0.0,
             wasDownloaded ? StatusCopy.Download.warmingUp(backend.label) : StatusCopy.Download.downloading(backend.label)
@@ -6881,7 +6944,13 @@ public final class TranscriberController: NSObject {
             includeMeetingHelpers: onboardingUseCase.includesMeetings,
             meetingHelperTrigger: .onboarding,
             appleSpeechLanguage: config.resolvedAppleSpeechLanguage,
-            progress: { value, status in
+            progress: { [weak self] value, status in
+                if !wasDownloaded {
+                    Task { @MainActor in
+                        guard let self, self.setupDownloadFraction != nil else { return }
+                        self.setupDownloadFraction = value
+                    }
+                }
                 if wasDownloaded,
                    value < 0.85,
                    status?.localizedCaseInsensitiveContains("preparing") == true {
@@ -9085,7 +9154,8 @@ public final class TranscriberController: NSObject {
 
     /// True when the store holds the new title.
     @discardableResult
-    func updateMeetingTitle(id: Int64, title: String) -> Bool {
+    func updateMeetingTitle(id: Int64, title: String, typing: Bool = false) -> Bool {
+        let previous = (try? dictationStore.meeting(id: id))?.title
         liveMeetingTitleCache[id] = title
         var stored = false
         do {
@@ -9093,6 +9163,9 @@ public final class TranscriberController: NSObject {
             liveMeetingTitleCache[id] = nil
             scheduleICloudSyncAfterLocalChange()
             stored = true
+            if let previous, previous != title {
+                registerTitleUndo(id: id, from: previous, to: title, typing: typing)
+            }
         } catch {
             fputs("[transcriber-native] failed to update meeting title \(id): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
         }
@@ -9102,6 +9175,24 @@ public final class TranscriberController: NSObject {
 
     func cacheMeetingTitle(id: Int64, title: String) {
         liveMeetingTitleCache[id] = title
+    }
+
+    /// A title field saves while a person types, and all those saves are one rename with one step
+    /// of undo, until the field reports that the rename is over.
+    func endTitleRename() { openTitleRename = nil }
+
+    private func registerTitleUndo(id: Int64, from previous: String, to title: String, typing: Bool) {
+        if typing, let step = openTitleRename, step.id == id, step.after == previous {
+            step.after = title
+            return
+        }
+        let step = TitleRenameStep(id: id, before: previous, after: title)
+        openTitleRename = typing ? step : nil
+        registerFilingUndo("Rename Meeting") { [weak self] in
+            guard let self, (try? dictationStore.meeting(id: step.id))?.title == step.after else { return }
+            openTitleRename = nil
+            updateMeetingTitle(id: step.id, title: step.before)
+        }
     }
 
     /// Saved notes change one meeting: its row, its open page, its Activity entry and the figures.
@@ -9555,8 +9646,26 @@ public final class TranscriberController: NSObject {
     }
 
     func renameFolder(id: Int64, name: String) {
-        try? dictationStore.renameFolder(id: id, name: name)
+        let previous = (try? dictationStore.listFolders())?.first { $0.id == id }?.name
+        do {
+            try dictationStore.renameFolder(id: id, name: name)
+        } catch {
+            syncAppState()
+            appState.filingNotice = FilingNotice(
+                title: FoldersCopy.Filing.renameFailedTitle(previous ?? FoldersCopy.folders),
+                message: FoldersCopy.Filing.renameFailedMessage(error.localizedDescription),
+                failed: true
+            ) { [weak self] in
+                self?.renameFolder(id: id, name: name)
+            }
+            return
+        }
         syncAppState()
+        guard let previous, previous != name else { return }
+        registerFilingUndo("Rename Folder") { [weak self] in
+            guard let self, (try? dictationStore.listFolders())?.first(where: { $0.id == id })?.name == name else { return }
+            renameFolder(id: id, name: previous)
+        }
     }
 
     func reorderFolders(ids: [Int64], moved: Int64, undoing: Bool = false) {
@@ -9590,7 +9699,7 @@ public final class TranscriberController: NSObject {
     /// Puts a filing step in the window's undo history, so Command-Z still answers it after its
     /// notice is gone. Each step checks the library first, so a stale entry does nothing.
     private func registerFilingUndo(_ name: String, _ undo: @escaping () -> Void) {
-        guard let manager = NSApp?.mainWindow?.undoManager, !manager.isUndoing else { return }
+        guard let manager = filingUndoManager(), !manager.isUndoing else { return }
         manager.registerUndo(withTarget: self) { _ in undo() }
         manager.setActionName(name)
     }
@@ -10396,7 +10505,7 @@ public final class TranscriberController: NSObject {
         guard let defaultMeetingBackend = normalizeMeetingTranscriptionSelectionForAvailability() else {
             presentErrorAlert(
                 title: "Meeting failed to start",
-                message: "Download a transcription model before recording a meeting."
+                message: missingModelMessage(otherwise: "Download a transcription model before recording a meeting.")
             )
             return false
         }
@@ -10629,7 +10738,7 @@ public final class TranscriberController: NSObject {
         guard let defaultMeetingBackend = normalizeMeetingTranscriptionSelectionForAvailability() else {
             presentErrorAlert(
                 title: "Resume failed",
-                message: "Download a transcription model before recording."
+                message: missingModelMessage(otherwise: "Download a transcription model before recording.")
             )
             return
         }
@@ -10756,7 +10865,7 @@ public final class TranscriberController: NSObject {
         guard normalizeMeetingTranscriptionSelectionForAvailability() != nil else {
             presentErrorAlert(
                 title: "Import Failed",
-                message: "Download a transcription model before importing audio files."
+                message: missingModelMessage(otherwise: "Download a transcription model before importing audio files.")
             )
             return
         }
@@ -10795,7 +10904,7 @@ public final class TranscriberController: NSObject {
         guard normalizeMeetingTranscriptionSelectionForAvailability() != nil else {
             presentErrorAlert(
                 title: "Import Failed",
-                message: "Download a transcription model before importing audio files."
+                message: missingModelMessage(otherwise: "Download a transcription model before importing audio files.")
             )
             return
         }
@@ -12360,7 +12469,8 @@ public final class TranscriberController: NSObject {
         let nextWarning = meetingCaptureNotices.message(microphone: meetingMicWarningMessage).map {
             ActiveMeetingAudioWarning(meetingID: meetingID, message: $0,
                 short: meetingCaptureNotices.shortMessage(
-                    microphone: (meetingMicWarningMessage, meetingMicWarningShort)))
+                    microphone: (meetingMicWarningMessage, meetingMicWarningShort)),
+                opensSoundSettings: meetingMicWarningMessage != nil)
         }
         guard activeMeetingAudioWarning != nextWarning else { return }
         activeMeetingAudioWarning = nextWarning
@@ -12472,6 +12582,7 @@ public final class TranscriberController: NSObject {
             var completedMeetingID: Int64?
             var meetingResult: MeetingSessionResult?
             var failedLiveMeetingID: Int64?
+            var stopFailureReason: String?
             var earlyRecordingSave: PreparedMeetingRecordingSave?
             var deferredRetentionDecision = false
             var savedSessionRecording = false
@@ -12606,9 +12717,7 @@ public final class TranscriberController: NSObject {
                         message = error.localizedDescription
                     }
                     failedLiveMeetingID = liveMeetingID
-                    await MainActor.run {
-                        self.presentErrorAlert(title: "Meeting Recording", message: message)
-                    }
+                    stopFailureReason = message
                 }
             }
             await MainActor.run {
@@ -12620,6 +12729,8 @@ public final class TranscriberController: NSObject {
                     self.appState.meetingProcessingStageByMeeting[liveMeetingID] = nil
                     self.publishDiscardableStops()
                 }
+                // Asked before the meeting is settled, which may move the file that waits.
+                let audioWaits = sessionToStop.recoverableRecording.map { Self.holdsSound($0.url) } ?? false
                 if discardedDuringProcessing, let liveMeetingID {
                     self.resolveProcessingMeetingAfterDiscard(id: liveMeetingID, earlyRecordingPath: earlyRecordingSave?.path,
                                                               screenSessionID: sessionToStop.screenRecordingSessionID)
@@ -12629,6 +12740,17 @@ public final class TranscriberController: NSObject {
                 } else if let liveMeetingID {
                     // Resume merged + persisted successfully — drop the prior-transcript marker.
                     self.pendingResumePriorTranscript[liveMeetingID] = nil
+                }
+                if let stopFailureReason {
+                    // Said after the meeting is settled, so it names what is really kept.
+                    let kept = failedLiveMeetingID.flatMap { try? self.dictationStore.meeting(id: $0) }
+                    let words = MeetingStopFailureWords.of(
+                        keptAudio: kept?.savedRecordingPath?.isEmpty == false || earlyRecordingSave?.path != nil,
+                        audioWaits: audioWaits,
+                        keptText: kept?.rawTranscript.isEmpty == false,
+                        keptNotes: kept?.manualNotes.isEmpty == false,
+                        reason: stopFailureReason)
+                    self.presentErrorAlert(title: words.title, message: words.message)
                 }
                 self.reconcileFinishedMeetingPresentation()
                 self.endMeetingActivity()
@@ -19464,21 +19586,36 @@ extension TranscriberController {
     /// the checkbox line flips in the stored notes and the library syncs, as a tick on the
     /// meeting page does.
     @discardableResult
-    func toggleCalendarTask(meetingID: Int64, line: Int) async -> Bool {
+    /// Finds the task by its words when its notes moved since it was drawn, so another try saves it.
+    func toggleCalendarTask(_ task: CalendarTaskLine) async -> String? {
+        await toggleCalendarTask(meetingID: task.meetingID, line: task.line, title: task.title)
+    }
+
+    /// Ticks a task of the calendar. Answers the words to show when nothing was saved, else nil, the
+    /// same words the Meetings pages say.
+    func toggleCalendarTask(meetingID: Int64, line: Int, title: String? = nil) async -> String? {
         let databaseURL = dictationStore.resolvedDatabaseURL
-        let done = await Task.detached(priority: .utility) { () -> Bool in
+        let words = await Task.detached(priority: .utility) { () -> String? in
             let store = DictationStore(databaseURL: databaseURL)
             guard let original = try? store.meeting(id: meetingID)?.formattedNotes,
-                  let toggled = CalendarPageModel.toggledNotes(original, line: line) else { return false }
+                  let target = CalendarPageModel.taskLine(in: original, near: line, title: title),
+                  let toggled = CalendarPageModel.toggledNotes(original, line: target) else {
+                return MeetingsTaskTick.changedMeanwhile
+            }
             do {
                 try store.updateMeetingNotes(id: meetingID, formattedNotes: toggled, expected: original)
-                return true
+                return nil
+            } catch DictationStoreError.staleNotes {
+                return MeetingsTaskTick.changedMeanwhile
+            } catch DictationStoreError.meetingNotFound {
+                return MeetingsTaskTick.changedMeanwhile
             } catch {
-                return false
+                return MeetingsTaskTick.notSaved
             }
         }.value
-        if done { syncAppState() }
-        return done
+        syncAppState()
+        if words == nil { scheduleICloudSyncAfterLocalChange() }
+        return words
     }
 
     func calendarRoutingEditingClient() -> CalendarRoutingEditingClient {

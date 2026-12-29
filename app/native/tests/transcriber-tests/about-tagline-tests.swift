@@ -44,9 +44,10 @@ struct AboutTaglineTests {
         let copy = try String(contentsOf: sources.appendingPathComponent("onboarding-copy.swift"), encoding: .utf8)
         // First start is one checklist page now, with no welcome screen of its own.
         #expect(onboarding.contains("OnboardingCopy.Checklist.setUpInThreeMinutes"))
-        #expect(onboarding.contains("OnboardingCopy.Checklist.everythingStaysOnThisMac"))
+        #expect(onboarding.contains("OnboardingCopy.Checklist.onlyServicesYouSetUp"))
         #expect(copy.contains("Set up in three minutes"))
-        #expect(copy.contains("Everything stays on this Mac."))
+        #expect(copy.contains("Your audio and text go only to services you set up."))
+        #expect(!copy.contains("Everything stays on this Mac."))
         for source in [onboarding, copy] {
             #expect(!source.contains("Turn conversations into notes and dictate into any app on your Mac."))
             #expect(!source.contains("Local-first dictation and meeting transcription for macOS."))

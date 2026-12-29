@@ -17,7 +17,7 @@ version: 1.2.0.0
 
 ## 1. OVERVIEW
 
-The first-start window opens at 800 by 560 in the one Dark appearance and can be resized down to 520 points wide and closed. A top bar holds the brand mark and Transcriber at the left and Finish setup later at the right, or Close once every step is done. Below it, a centered column holds the title "Set up in three minutes", the count such as "1 of 7 done" with "Everything stays on this Mac.", the progress bar, a "What you use it for" line, and the checklist rows. Once every step is done the title reads "You're ready", the line at the right reads "Select a step to change it.", and Start meeting and Open Transcriber stand under the list.
+The first-start window opens at 800 by 560 in the one Dark appearance and can be resized down to 520 points wide and closed. A top bar holds the brand mark and Transcriber at the left and Finish setup later at the right, or Close once every step is done. Below it, a centered column holds the title "Set up in three minutes", the count such as "1 of 7 done" with "Your audio and text go only to services you set up.", the progress bar, a "What you use it for" line, and the checklist rows. Once every step is done the title reads "You're ready", the line at the right reads "Select a step to change it.", and Start meeting and Open Transcriber stand under the list.
 
 A full setup lists seven steps in order: Speech model, Microphone, Try your voice, Sound of the call, Dictation key, Write in other apps and Your calendar. A use that needs fewer steps lists fewer. Dictation alone lists five, meetings alone four and voice notes alone four. Name and use choice are not steps. They stand above the list behind a Change button that opens both.
 
@@ -66,7 +66,7 @@ A speech model that cannot run is dimmed, and the line that says why keeps its r
 | `native/sources/native-app/onboarding-flow.swift` | Shared | line 7: OnboardingFlow orders the stored steps and line 256: SetupChecklistLogic derives the checklist steps, done marks and pending navigation |
 | `native/sources/native-app/onboarding-progress.swift` | Shared | line 91: OnboardingProgress stores the schema six resume file with done and skipped steps and line 35: the current schema version |
 | `native/sources/native-app/onboarding-window-controller.swift` | Handler | line 33: OnboardingWindowController builds the resizable window and hands the view the saved progress |
-| `native/sources/native-app/controller.swift` | Handler | line 6469: showOnboardingAgain reopens setup, line 6947: stopVoiceTestForMeetingStart stops the voice test, line 6952: stopVoiceTestForMicrophoneUse stops it for the other microphone owners and line 7172: completeOnboarding saves the choices once and opens the dashboard |
+| `native/sources/native-app/controller.swift` | Handler | line 6517: showOnboardingAgain reopens setup, line 6947: stopVoiceTestForMeetingStart stops the voice test, line 6952: stopVoiceTestForMicrophoneUse stops it for the other microphone owners and line 7172: completeOnboarding saves the choices once and opens the dashboard |
 | `native/sources/native-app/design-system/molecules/setup-steps.swift` | Shared | line 110: TranscriberSetupSteps draws the catalogued rail, line 58: TranscriberSetupStepsLogic resolves its states and line 340: TranscriberSetupChecklistRow draws one checklist row |
 
 ### Validation And Tests

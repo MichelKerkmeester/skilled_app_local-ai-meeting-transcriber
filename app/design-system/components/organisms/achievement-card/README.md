@@ -10,7 +10,8 @@ The card that celebrates a newly reached tier or shows one achievement in detail
 | Kind | Single part |
 | Swift type | `AchievementCard` |
 | Code | [`achievement-card.swift`](../../../../native/sources/native-app/design-system/organisms/achievement-card.swift) |
-| Follows | Untitled UI Modals for the featured icon, centred title and two-button footer |
+| Based on | [Untitled UI modals](https://www.untitledui.com/react/components/modals) |
+| Made for this app | Celebration card with two buttons. |
 
 ## When to use it
 

@@ -10,7 +10,8 @@ A passage within a source group, with its citation number, metadata, preview and
 | Kind | Single part |
 | Swift type | `TranscriberSourcePassage` |
 | Code | [`source-passage.swift`](../../../../native/sources/native-app/design-system/molecules/source-passage.swift) |
-| Follows | Own design |
+| Based on | No Untitled UI part |
+| Made for this app | A cited passage of a meeting. |
 
 ## When to use it
 

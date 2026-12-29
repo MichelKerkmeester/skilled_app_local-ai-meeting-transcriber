@@ -14,7 +14,8 @@
       "waveform read spec",
       "waveform read plan",
       "waveform read tasks",
-      "waveform read acceptance criteria"
+      "waveform read acceptance criteria",
+      "waveform read implementation summary"
     ],
     "key_topics": [
       "waveform",
@@ -24,38 +25,41 @@
       "tasks",
       "acceptance",
       "criteria",
+      "implementation",
+      "summary",
       "opening",
       "second",
-      "recording",
-      "wait",
-      "behind"
+      "recording"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
     "entities": [],
     "causal_summary": "Opening a second recording can wait behind a long waveform the owner has left",
     "created_at": "2026-12-29T07:47:51.388Z",
-    "last_save_at": "2026-12-29T09:31:22.925Z",
+    "last_save_at": "2026-12-29T22:23:07.705Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:db98ced6d77242948a0a092cb2f63c962282d0596b67c0df8113da6d173cd690",
+    "source_fingerprint": "sha256:f53f60766313553ea6d94aadd6dad0dd5ba9980e234d7c30dc04ac5d4d2bb27c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6a7802a22e0cf5fa47dc6261a60174220707243589780b980d8cb428d1254b49",
+      "spec.md": "48364c2d1c87b4858071c4ce6762505bbc7c68a7cf3c311bd7d9c611750b1e85",
       "plan.md": "28c66b4bfd29ceb480a4553322e803e082ffac5719c4911a5220169028d97b7c",
-      "tasks.md": "a723b59439c0ec332969eea5cc7807a7ffb6a9240ce3ad860ccc2747861a2df7"
+      "tasks.md": "a723b59439c0ec332969eea5cc7807a7ffb6a9240ce3ad860ccc2747861a2df7",
+      "implementation-summary.md": "c5c5c53260b6c17d65e4933b49267f12b8bd9770fba974f3bbf288b88fdc4210"
     },
     "last_active_child_id": null,
     "last_active_at": null

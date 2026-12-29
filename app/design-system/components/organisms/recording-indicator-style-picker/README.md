@@ -10,7 +10,8 @@ The Settings picker that chooses the floating recording indicator style in three
 | Kind | Behaviour model with slots |
 | Swift type | `RecordingIndicatorStylePicker` |
 | Code | [`recording-indicator-picker.swift`](../../../../native/sources/native-app/design-system/organisms/recording-indicator-picker.swift) |
-| Follows | Untitled UI Toggles, React Aria ToggleButtonGroup and React Aria Dialog |
+| Based on | [Untitled UI radio buttons](https://www.untitledui.com/react/components/radio-buttons), with React Aria RadioGroup |
+| Made for this app | Three styles with a preview of each, at rest and recording. |
 
 ## When to use it
 
@@ -76,6 +77,7 @@ The Settings picker that chooses the floating recording indicator style in three
 ### Keyboard
 
 - A radio group: Space selects the focused row.
+- The arrows choose the next or the last style and take the keyboard along.
 
 ### VoiceOver
 

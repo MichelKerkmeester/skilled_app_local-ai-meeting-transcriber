@@ -335,8 +335,9 @@ struct FoldersTreeIndex {
                 }
             }
             guard !under.isEmpty || nameMatches(key) else { return [] }
-            let row = FoldersTree.Row(item: item, depth: depth, parent: parent,
+            var row = FoldersTree.Row(item: item, depth: depth, parent: parent,
                                       folder: summariesByID[key], isOpen: !under.isEmpty)
+            row.found = FoldersTree.Found(under.compactMap(\.meeting))
             return [row] + under
         }
         func directRows(_ key: Int64?, parent: FoldersTree.Item) -> [FoldersTree.Row] {

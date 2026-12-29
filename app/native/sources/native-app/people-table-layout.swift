@@ -226,18 +226,19 @@ enum PeopleTable {
     /// width and while an address being typed stands whole in it; an address too long for the
     /// column draws nothing there, so one long address never takes the column from everyone else,
     /// and a typed address moves to the line under the name instead of being cut.
-    static func layout(measurements: Measurements, tableWidth: CGFloat, scale: CGFloat, panelOpen: Bool = false)
-        -> TranscriberTableColumnLayout<PeopleSortKey> {
+    /// `hidesContact` takes the Contact column away while nobody was met in its thirty days.
+    static func layout(measurements: Measurements, tableWidth: CGFloat, scale: CGFloat, panelOpen: Bool = false,
+                       hidesContact: Bool = false) -> TranscriberTableColumnLayout<PeopleSortKey> {
         let shared = (TranscriberPageGrid.wideColumn - 2 * TranscriberStep.space20) * scale
         guard tableWidth > shared else {
             return narrowLayout(measurements: measurements, tableWidth: tableWidth, scale: scale,
-                                panelOpen: panelOpen)
+                                panelOpen: panelOpen, hidesContact: hidesContact)
         }
         // Past the reading width one flexible column would open a hole before the counts and
         // dates, so the text columns take the room in proportion to the width their words need,
         // as the shared tables do. The change grows in over the first stretch of extra width.
         let base = narrowLayout(measurements: measurements, tableWidth: shared, scale: scale,
-                                panelOpen: panelOpen)
+                                panelOpen: panelOpen, hidesContact: hidesContact)
         let textKeys = base.columns.map(\.key).filter { [.name, .email, .source].contains($0) }
         let need = textKeys.reduce(CGFloat(0)) { $0 + (measurements.widths[$1] ?? 0) }
         guard need > 0 else { return base }
@@ -260,9 +261,10 @@ enum PeopleTable {
     }
 
     private static func narrowLayout(measurements: Measurements, tableWidth: CGFloat, scale: CGFloat,
-                                     panelOpen: Bool) -> TranscriberTableColumnLayout<PeopleSortKey> {
+                                     panelOpen: Bool,
+                                     hidesContact: Bool) -> TranscriberTableColumnLayout<PeopleSortKey> {
         let gap = columnGap * scale
-        let base: [PeopleSortKey] = columns.map(\.key)
+        let base: [PeopleSortKey] = columns.map(\.key).filter { !(hidesContact && $0 == .contact) }
         var shown = panelOpen ? base.filter { !panelHiddenColumns.contains($0) } : base
         var nameWanted = 200 * scale
 
@@ -701,7 +703,8 @@ final class PeopleTableWidthMemory {
     func layout(for items: [PeopleListItem], tableWidth: CGFloat, scale: CGFloat,
                 factor: CGFloat = TranscriberTheme.zoom.factor, now: Date = Date(),
                 editingEmail: (personID: String, text: String)? = nil,
-                panelOpen: Bool = false) -> TranscriberTableColumnLayout<PeopleSortKey> {
+                panelOpen: Bool = false,
+                hidesContact: Bool = false) -> TranscriberTableColumnLayout<PeopleSortKey> {
         let next = Key(items: items, editingPersonID: editingEmail?.personID, editingText: editingEmail?.text,
                        factor: factor, day: Calendar.current.startOfDay(for: now), font: AppFonts.family)
         let measurements: PeopleTable.Measurements
@@ -714,6 +717,6 @@ final class PeopleTableWidthMemory {
             measurementsMade += 1
         }
         return PeopleTable.layout(measurements: measurements, tableWidth: tableWidth, scale: scale,
-                                  panelOpen: panelOpen)
+                                  panelOpen: panelOpen, hidesContact: hidesContact)
     }
 }

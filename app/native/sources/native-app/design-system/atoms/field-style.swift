@@ -27,8 +27,8 @@ struct TranscriberFieldError: View {
     var body: some View {
         let m = exempt ? TranscriberMetrics.fixed : .live
         HStack(alignment: .firstTextBaseline, spacing: m.spacing4) {
-            TranscriberIcon(.warningCircle, size: m.glyphSmall)
-                .accessibilityHidden(true)
+            // Said aloud, or only the colour and the glyph tell that the line is an error.
+            TranscriberIcon(.warningCircle, size: m.glyphSmall, label: "Error")
             Text(message)
                 .font(m.callout())
                 .fixedSize(horizontal: false, vertical: true)

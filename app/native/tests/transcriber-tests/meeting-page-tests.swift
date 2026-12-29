@@ -85,7 +85,7 @@ struct MeetingPageTests {
         #expect(date == TranscriberDateFormatting.listDateTime(
             Date(timeIntervalSince1970: 1_760_005_380), locale: Locale(identifier: "en_GB"), timeZone: utc))
         #expect(date == "09.10.2025 10:23")
-        #expect(MeetingHeaderText.duration(seconds: 1_920) == "32 min")
+        #expect(MeetingHeaderText.duration(seconds: 1_920) == "32m")
         #expect(MeetingHeaderText.peopleCount(4) == "4 people")
         #expect(MeetingHeaderText.peopleCount(1) == "1 person")
         #expect(MeetingHeaderPeople.overflowCount(4) == 1)
@@ -2080,7 +2080,7 @@ extension MeetingPageTests {
         #expect(!MeetingSourceTimes.drawn(in: "## Summary\nWe meet at 08:24 again."))
     }
 
-    @Test("Chapters of a recording that is gone keep the player, which says so with every control off")
+    @Test("Chapters of a recording that is gone keep the player, which says so and offers no speed")
     func goneRecording() async throws {
         let page = try await MeetingPageProbe.make(width: 930, meeting: { $0.playerMeetingID }) { library, id in
             _ = library.controller.updateMeetingNotes(id: id, notes: "00:00 Partner feedback\n\n## Summary\nShip it.")
@@ -2089,8 +2089,8 @@ extension MeetingPageTests {
         defer { page.close() }
         await page.settle(20)
         #expect(page.has(MeetingPlayerCopy.RecordingPlayer.unavailable))
-        for name in ["Back 15 seconds", "Play recording", "Forward 15 seconds",
-                     MeetingPlayerCopy.RecordingPlayer.playbackSpeed] {
+        #expect(page.control(MeetingPlayerCopy.RecordingPlayer.playbackSpeed) == nil, "A speed for nothing")
+        for name in ["Back 15 seconds", "Play recording", "Forward 15 seconds"] {
             let control = try #require(page.control(name), "\(name) is missing")
             #expect(!control.isEnabled, "\(name) is still enabled")
         }

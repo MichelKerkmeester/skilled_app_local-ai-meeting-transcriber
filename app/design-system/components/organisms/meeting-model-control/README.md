@@ -10,7 +10,8 @@ The small control that names the transcription models of a meeting and opens the
 | Kind | Behaviour model with slots |
 | Swift type | `MeetingModelControl` |
 | Code | [`meeting-model-control.swift`](../../../../native/sources/native-app/design-system/organisms/meeting-model-control.swift) |
-| Follows | Untitled UI Select |
+| Based on | [Untitled UI select](https://www.untitledui.com/react/components/select) |
+| Made for this app | Picks the live and final model of a meeting with cost, download and privacy words on each row. |
 
 ## When to use it
 

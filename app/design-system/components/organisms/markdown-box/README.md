@@ -10,7 +10,8 @@ A code block or a table on a raised surface with one hairline edge.
 | Kind | Single part |
 | Swift type | `TranscriberMarkdownBox` |
 | Code | [`markdown-layout.swift`](../../../../native/sources/native-app/design-system/organisms/markdown-layout.swift) |
-| Follows | Own design |
+| Based on | No Untitled UI part |
+| Made for this app | Scrolls wide content sideways under a fade. |
 
 ## When to use it
 

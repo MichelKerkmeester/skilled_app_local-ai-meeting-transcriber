@@ -339,7 +339,7 @@ struct TranscriberTagGroup: View {
                         moveFocus(from: index, by: 1, shown: visible.shown)
                         return .handled
                     }
-                    .onKeyPress(.delete) {
+                    .onKeyPress(keys: [.delete, .deleteForward]) { _ in
                         removeTag(tag, at: index, shown: visible.shown)
                         return .handled
                     }

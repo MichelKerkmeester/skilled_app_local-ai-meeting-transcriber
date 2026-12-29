@@ -321,7 +321,7 @@ enum InsightsCopy {
             case .periodTotals: return "Words, meetings and pace for this period"
             case .dailyActivity: return "Dictated and meeting activity, day by day"
             case .ranking: return "Meetings with each person"
-            case .wordScale: return "Words dictated per day in colour bands"
+            case .wordScale: return "Words dictated per day in color bands"
             case .streak: return "Current streak and all-time best"
             case .apps: return "Sessions and words in each app"
             case .meetingTypes: return "Meetings by type with counts"

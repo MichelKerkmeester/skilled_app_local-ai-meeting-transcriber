@@ -2704,6 +2704,45 @@ def overview_gaps(root: Path, components: list[Component], apply: bool) -> list[
     return problems
 
 
+REFERENCE_ROW = re.compile(r"^\| (?:Follows|Based on|Made for this app) \|.*\n", re.M)
+
+
+def reference_gaps(root: Path, components: list[Component], apply: bool) -> list[str]:
+    """Each shared part says what it is based on and what was made for this app.
+
+    The two rows of the fact table come from references.json. A part without an entry, or a page
+    whose rows differ from it, is named. With `apply` the rows are rewritten.
+    """
+    path = root / DOCS_DIR / "references.json"
+    if not path.is_file():
+        return []
+    references = json.loads(path.read_text(encoding="utf-8"))
+    problems: list[str] = []
+    for component in components:
+        entry = references.get(component.name, {})
+        based, made = entry.get("basedOn", "").strip(), entry.get("madeForApp", "").strip()
+        if not (based and made):
+            problems.append(f"missing reference {component.name} in {DOCS_DIR.as_posix()}/references.json")
+            continue
+        page = root / SWIFT_SOURCES / component.file_dir / f"{component.slug}.md"
+        if not page.is_file():
+            continue
+        text = page.read_text(encoding="utf-8")
+        rows = f"| Based on | {escape_cell(based)} |\n| Made for this app | {escape_cell(made)} |\n"
+        found = list(REFERENCE_ROW.finditer(text))
+        if "".join(match.group(0) for match in found) == rows:
+            continue
+        at = found[0].start() if found else None
+        if at is None:
+            code = re.search(r"^\| Code \|.*\n", text, re.M)
+            at = code.end() if code else None
+        if apply and at is not None:
+            page.write_text(text[:at] + rows + REFERENCE_ROW.sub("", text[at:]), encoding="utf-8")
+        else:
+            problems.append(f"stale reference {page.relative_to(root).as_posix()}")
+    return problems
+
+
 def resolve(value: str | None, default: Path) -> Path:
     """Resolve an option path against the current directory."""
     return Path(value).resolve() if value else default
@@ -2809,6 +2848,7 @@ def main(argv: list[str] | None = None) -> int:
     links = folders.main(["--root", str(root), mode]) if standard else 0
     style = token_style_problems(sources_root) if standard else []
     style += overview_gaps(root, components, args.apply) if standard else []
+    style += reference_gaps(root, components, args.apply) if standard else []
     for problem in style:
         print(problem)
     return max(links, pages, 1 if style else 0)

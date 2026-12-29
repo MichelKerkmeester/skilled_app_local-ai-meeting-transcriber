@@ -441,7 +441,7 @@ struct MeetingsAreaDesignTests {
 
     @Test func startingNoticeKeepsTheFailureNoticeInsets() throws {
         let view = try Self.source("app/native/sources/native-app/meetings-view.swift")
-        #expect(view.contains("dismissHelp: \"Cancel meeting preparation\"\n            )\n            .padding(.horizontal, TranscriberTheme.spacing16)\n            .padding(.vertical, TranscriberTheme.spacing8)"))
+        #expect(view.contains("dismissHelp: words.cancelHelp\n            )\n            .padding(.horizontal, TranscriberTheme.spacing16)\n            .padding(.vertical, TranscriberTheme.spacing8)"))
     }
 
     @Test func compactPreviewPullsItsFirstRowUpToItsHeading() throws {
@@ -565,7 +565,7 @@ struct MeetingsAreaDesignTests {
                 == MeetingsStateLabel(text: "Paused", tone: .warning, symbol: "pause.fill"))
         #expect(MeetingsStateLabel.of(stale, liveMeetingID: 1, isPaused: true)?.text == "Interrupted")
         #expect(MeetingsEmptyCause.unfiled.detail(in: "Unfiled") != nil)
-        #expect(MeetingsEmptyCause.filters.detail(in: "All meetings") == "Searched in All meetings.")
+        #expect(MeetingsEmptyCause.filters.detail(in: "All meetings") == "Searched all meetings.")
         #expect(MeetingsStateLabel.of(live, liveMeetingID: 1)?.text == "Recording")
         #expect(MeetingsStateLabel.of(stale, liveMeetingID: 1)?.text == "Interrupted")
         #expect(MeetingsRecordingOwnership.isLive(live, liveMeetingID: 1))
@@ -1357,11 +1357,36 @@ extension MeetingsAreaDesignTests {
                 == "Client projects / Workshops")
     }
 
+    @Test func aSearchedFolderCountsOnlyTheRowsItShows() async throws {
+        let page = try MeetingsListPage(width: 900, search: "Halvik")
+        defer { page.close() }
+        #expect(await page.reaches { page.row("Halvik launch standup") != nil })
+        let unfiled = try #require(page.probe.nodes.first { $0.label?.hasPrefix("Unfiled folder, ") == true },
+                                   "\(page.probe.strings)")
+        #expect(unfiled.label?.hasPrefix("Unfiled folder, 1 meeting, ") == true, "\(unfiled.label ?? "")")
+    }
+
+    @Test func aPreviewWithoutFacesSetsTheCopyButtonOnTheLineOfOpenMeeting() async throws {
+        let page = try MeetingsListPage(width: 1_200)
+        defer { page.close() }
+        page.controller.appState.foldersPage.chosen = .meeting(page.ids[0])
+        page.controller.appState.foldersPage.panelOpen = true
+        // The head stands before the notes are read, and the copy button comes with them.
+        #expect(await page.reaches {
+            page.probe.nodes.contains { $0.identifier == "folders.openMeeting" }
+                && page.probe.nodes.contains { $0.label == "Copy notes" }
+        })
+        let open = try #require(page.probe.nodes.first { $0.identifier == "folders.openMeeting" })
+        let copy = try #require(page.probe.nodes.first { $0.label == "Copy summary" || $0.label == "Copy notes" },
+                                "\(page.probe.strings)")
+        #expect(abs(copy.frame.midY - open.frame.midY) < 2, "copy \(copy.frame), open \(open.frame)")
+    }
+
     @Test func aNarrowSearchWithoutAMatchSaysSo() async throws {
         let page = try MeetingsListPage(width: 543, search: "Zorvane")
         defer { page.close() }
         #expect(await page.reaches { page.shows("No matches for “Zorvane”") })
-        #expect(page.shows("Searched in All meetings."))
+        #expect(page.shows("Searched all meetings."))
         #expect(!page.shows("Nothing selected"))
         #expect(page.probe.node(label: "Clear search")?.press() == true)
         #expect(await page.reaches { page.shows(MeetingsListPage.titles[0]) })

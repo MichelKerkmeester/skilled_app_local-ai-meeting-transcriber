@@ -10,7 +10,8 @@ The bare search field behind a magnifying glass, with a clear button and Escape 
 | Kind | Single part |
 | Swift type | `TranscriberSearchField` |
 | Code | [`search-bar.swift`](../../../../native/sources/native-app/design-system/molecules/search-bar.swift) |
-| Follows | Raycast's search field |
+| Based on | [Untitled UI inputs](https://www.untitledui.com/react/components/inputs), with Raycast search field |
+| Made for this app | Escape clears, then gives the keyboard back. An input method keeps its keys. |
 
 ## When to use it
 

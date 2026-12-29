@@ -184,8 +184,18 @@ struct TranscriberDisclosureRow<Label: View>: View {
             toggle()
             return .handled
         }
+        // Right opens and Left closes, as in a Mac outline. A row already there leaves the
+        // arrow to whoever holds it.
+        .onKeyPress(.rightArrow) { turn(expanding: true) }
+        .onKeyPress(.leftArrow) { turn(expanding: false) }
         .onHover { isHovered = $0 }
         .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+    }
+
+    private func turn(expanding: Bool) -> KeyPress.Result {
+        guard isExpanded != expanding else { return .ignored }
+        toggle()
+        return .handled
     }
 
     private var caretGlyphView: some View {

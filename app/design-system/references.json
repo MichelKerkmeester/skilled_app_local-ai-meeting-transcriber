@@ -1,0 +1,490 @@
+{
+  "Button": {
+    "basedOn": "[Untitled UI buttons](https://www.untitledui.com/react/components/buttons), with React Aria Button",
+    "madeForApp": "Solid gray main button (owner). 22, 28 and 36 points for dense rows. Recording and positive kinds for a running meeting."
+  },
+  "Drop area": {
+    "basedOn": "[Untitled UI file uploaders](https://www.untitledui.com/react/components/file-uploaders)",
+    "madeForApp": "A dashed place with its own button that takes files from Finder, so nothing needs a drag."
+  },
+  "Floating glass button": {
+    "basedOn": "No Untitled UI part, the macOS glass effect",
+    "madeForApp": "Glass over a moving page on macOS 26, solid below. Falls back for Reduce Transparency."
+  },
+  "Text button": {
+    "basedOn": "[Untitled UI buttons](https://www.untitledui.com/react/components/buttons), with the app's quiet button",
+    "madeForApp": "Their link button without the underline, with a neutral hover plate that a dark page can show."
+  },
+  "Badge": {
+    "basedOn": "[Untitled UI badges](https://www.untitledui.com/react/components/badges)",
+    "madeForApp": "One size, so rows keep one height. Status hues carry a word or dot beside them (colour ledger)."
+  },
+  "Icon": {
+    "basedOn": "[Untitled UI featured icons](https://www.untitledui.com/react/components/featured-icons), with Radix Accessible Icon",
+    "madeForApp": "Phosphor line glyphs on named sizes that follow the zoom."
+  },
+  "Stored icon": {
+    "basedOn": "No Untitled UI part, the Icon part",
+    "madeForApp": "Translates a stored symbol name of an older library on read."
+  },
+  "Key cap": {
+    "basedOn": "[Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with Raycast key cap",
+    "madeForApp": "Gray caps with the Mac key symbols, also a pressed and a chosen form for recording a shortcut."
+  },
+  "Shortcut hint": {
+    "basedOn": "[Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with React Aria Menu",
+    "madeForApp": "Keys stand beside the action that they run, as a Mac menu does."
+  },
+  "Selection plate": {
+    "basedOn": "No Untitled UI part, Raycast selected item",
+    "madeForApp": "A plate with no accent colour that stays visible with Increase Contrast."
+  },
+  "List row": {
+    "basedOn": "[Untitled UI tables](https://www.untitledui.com/react/components/tables), with Raycast List.Item",
+    "madeForApp": "36 and 44 point rows against their 56 and 72, one click selects, double click or Return opens."
+  },
+  "Avatar": {
+    "basedOn": "[Untitled UI avatars](https://www.untitledui.com/react/components/avatars)",
+    "madeForApp": "One neutral fill, so a face colour never means anything. Hidden beside the name."
+  },
+  "List section header": {
+    "basedOn": "No Untitled UI part, Raycast List.Section and shadcn/ui sidebar group label",
+    "madeForApp": "A foldable heading with count and total time of the group."
+  },
+  "Choice chip": {
+    "basedOn": "[Untitled UI tags](https://www.untitledui.com/react/components/tags)",
+    "madeForApp": "Filter chips with their count in one box. A row holds one choice."
+  },
+  "Close button": {
+    "basedOn": "[Untitled UI buttons](https://www.untitledui.com/react/components/buttons), with React Aria Button",
+    "madeForApp": "A bare cross with a plate under the pointer and a tooltip."
+  },
+  "Scope chip": {
+    "basedOn": "[Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with Raycast dropdown chip",
+    "madeForApp": "A filter trigger of 28 points that shows its value in white."
+  },
+  "Action bar": {
+    "basedOn": "[Untitled UI button groups](https://www.untitledui.com/react/components/button-groups), with Raycast ActionBar",
+    "madeForApp": "One footer with the actions of the page and their keys."
+  },
+  "Form section header": {
+    "basedOn": "[Untitled UI's public section headers page](https://www.untitledui.com/react/components/section-headers)",
+    "madeForApp": "A heading with a tag, caption and help line for settings forms."
+  },
+  "Callout": {
+    "basedOn": "[Untitled UI's public alerts page](https://www.untitledui.com/react/components/alerts)",
+    "madeForApp": "A quiet in-page note that is never announced as an alarm. Words carry the meaning."
+  },
+  "Tag group": {
+    "basedOn": "[Untitled UI tags](https://www.untitledui.com/react/components/tags), with React Aria TagGroup",
+    "madeForApp": "Tags wrap and none is hidden. A tag takes the keyboard only from a person, so Delete never removes by surprise."
+  },
+  "Popover title": {
+    "basedOn": "No Untitled UI part, React Aria Dialog heading",
+    "madeForApp": "A title with a detail line over a popover."
+  },
+  "Segmented control": {
+    "basedOn": "[Untitled UI button groups](https://www.untitledui.com/react/components/button-groups), with React Aria ToggleButtonGroup and Ark UI Segment Group",
+    "madeForApp": "One joined bar of 22 or 28 points that arrows walk and choose, as a Mac segmented control does."
+  },
+  "Underline tabs": {
+    "basedOn": "[Untitled UI tabs](https://www.untitledui.com/react/components/tabs), with WAI-ARIA tabs",
+    "madeForApp": "No dead gap between tabs and the outer words stand on the content edge (owner). Key caps name the number keys."
+  },
+  "Stepped slider": {
+    "basedOn": "[Untitled UI sliders](https://www.untitledui.com/react/components/sliders), with React Aria Slider marks",
+    "madeForApp": "Named steps that a click anywhere picks. An unset state has its own thumb."
+  },
+  "Search field": {
+    "basedOn": "[Untitled UI inputs](https://www.untitledui.com/react/components/inputs), with Raycast search field",
+    "madeForApp": "Escape clears, then gives the keyboard back. An input method keeps its keys."
+  },
+  "Search bar": {
+    "basedOn": "[Untitled UI inputs](https://www.untitledui.com/react/components/inputs), with Raycast search bar",
+    "madeForApp": "The page's search with list keys and a spoken count of matches."
+  },
+  "Empty state": {
+    "basedOn": "[Untitled UI empty states](https://www.untitledui.com/react/components/empty-states), with Raycast list empty view",
+    "madeForApp": "Placed at 45 percent of the free height, one part for empty, no results and error. No background pattern."
+  },
+  "Switch": {
+    "basedOn": "[Untitled UI toggles](https://www.untitledui.com/react/components/toggles), with SwiftUI ToggleStyle",
+    "madeForApp": "36 by 20 in every place, the size of their small toggle. Green says on."
+  },
+  "Zoomed checkbox": {
+    "basedOn": "[Untitled UI checkboxes](https://www.untitledui.com/react/components/checkboxes)",
+    "madeForApp": "Dark fill with a white tick (owner), grows with the zoom. Mixed state for a partly marked set."
+  },
+  "Setting control": {
+    "basedOn": "No Untitled UI part, the settings row of macOS",
+    "madeForApp": "One row that picks the switch, menu or slider a setting needs and says why it is off."
+  },
+  "Settings form skeleton": {
+    "basedOn": "[Untitled UI loading indicators](https://www.untitledui.com/react/components/loading-indicators), with shadcn/ui Skeleton",
+    "madeForApp": "The shape of the form that comes, with one shared shimmer clock."
+  },
+  "Action panel": {
+    "basedOn": "[Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with Raycast ActionPanel and React Aria Menu",
+    "madeForApp": "A command menu with type to select, keys on rows, Option-Up and Down and pages that Escape steps back from. No native menu."
+  },
+  "Pull-down button": {
+    "basedOn": "[Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with React Aria MenuTrigger",
+    "madeForApp": "A button that opens the app's own menu panel."
+  },
+  "Meeting model control": {
+    "basedOn": "[Untitled UI select](https://www.untitledui.com/react/components/select)",
+    "madeForApp": "Picks the live and final model of a meeting with cost, download and privacy words on each row."
+  },
+  "Menu trigger": {
+    "basedOn": "[Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with React Aria MenuTrigger",
+    "madeForApp": "One trigger with three faces for form, filter and table row."
+  },
+  "Context menu": {
+    "basedOn": "[Untitled UI context menus](https://www.untitledui.com/react/components/context-menus), with React Aria, Base UI and Radix Context Menu",
+    "madeForApp": "Right click and the menu key open the same panel as the actions button. Row keys work in it."
+  },
+  "Editable table": {
+    "basedOn": "[Untitled UI tables](https://www.untitledui.com/react/components/tables), with WAI-ARIA grid",
+    "madeForApp": "Cells edit in place, Tab moves and commits, columns fit their words. 36 point rows."
+  },
+  "Slider": {
+    "basedOn": "[Untitled UI sliders](https://www.untitledui.com/react/components/sliders), with React Aria Slider and Mantine marks",
+    "madeForApp": "Preset marks and a thumb that snaps, a click anywhere picks."
+  },
+  "Sort chip": {
+    "basedOn": "[Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with Raycast Dropdown chip and React Aria Menu",
+    "madeForApp": "Sort key and order in one menu."
+  },
+  "Folder tile": {
+    "basedOn": "No Untitled UI part",
+    "madeForApp": "A folder as a tile with a dashed edge when empty."
+  },
+  "Folder tree row": {
+    "basedOn": "[Untitled UI's public tree views page](https://www.untitledui.com/react/components/tree-views)",
+    "madeForApp": "A table row that folds, takes drops and says why it refuses one."
+  },
+  "Drag plate": {
+    "basedOn": "No Untitled UI part, React Aria useDrag preview",
+    "madeForApp": "A small raised copy of what is held."
+  },
+  "Drop outline": {
+    "basedOn": "No Untitled UI part",
+    "madeForApp": "Names the place a drop goes to, and draws nothing where it is refused."
+  },
+  "Path bar": {
+    "basedOn": "[Untitled UI's public breadcrumbs page](https://www.untitledui.com/react/components/breadcrumbs) and React Aria Breadcrumbs",
+    "madeForApp": "Carets list sibling folders, Command and the brackets go back and forward."
+  },
+  "Avatar stack": {
+    "basedOn": "[Untitled UI avatars](https://www.untitledui.com/react/components/avatars), with shadcn/ui Avatar",
+    "madeForApp": "One focus stop that opens a list of people."
+  },
+  "Person card": {
+    "basedOn": "No Untitled UI part, shadcn/ui and Radix HoverCard",
+    "madeForApp": "A card of a person with its actions, opened by click or Control-Command-P."
+  },
+  "Pop-up button": {
+    "basedOn": "[Untitled UI select](https://www.untitledui.com/react/components/select), with React Aria and Base UI Select",
+    "madeForApp": "A value in a form that opens the app's menu under its field."
+  },
+  "Date field": {
+    "basedOn": "[Untitled UI date pickers](https://www.untitledui.com/react/components/date-pickers), with React Aria DateField",
+    "madeForApp": "A date typed as text in the local form, with a calendar beside it."
+  },
+  "Calendar": {
+    "basedOn": "[Untitled UI date pickers](https://www.untitledui.com/react/components/date-pickers), with React Aria Calendar",
+    "madeForApp": "Monday or Sunday by the Mac's region, typed date under the grid."
+  },
+  "Month grid": {
+    "basedOn": "[Untitled UI date pickers](https://www.untitledui.com/react/components/date-pickers)",
+    "madeForApp": "Week numbers, meeting marks and a coral dot for today."
+  },
+  "Sidebar": {
+    "basedOn": "[Untitled UI sidebar navigations](https://www.untitledui.com/react/components/sidebar-navigations)",
+    "madeForApp": "Folder tree with drag and drop, inline rename and a rail and overlay form. Shortcuts show on hover."
+  },
+  "Sidebar overlay": {
+    "basedOn": "No Untitled UI part, shadcn/ui Sheet",
+    "madeForApp": "The sidebar over a narrow window."
+  },
+  "Overlay dismiss layer": {
+    "basedOn": "No Untitled UI part, Radix DismissableLayer",
+    "madeForApp": "Takes Escape and outside clicks and gives the keyboard back."
+  },
+  "Text area": {
+    "basedOn": "[Untitled UI textareas](https://www.untitledui.com/react/components/textareas)",
+    "madeForApp": "The well of a native editor, which keeps undo, dictation and input methods."
+  },
+  "Panel button": {
+    "basedOn": "[Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with React Aria MenuTrigger",
+    "madeForApp": "A menu button for the app's panel. No page uses it (lane ds list)."
+  },
+  "Page bar": {
+    "basedOn": "[Untitled UI's public page headers page](https://www.untitledui.com/react/components/page-headers)",
+    "madeForApp": "A 38 point bar that stays at one height and drops facts before controls."
+  },
+  "Event card": {
+    "basedOn": "No Untitled UI part",
+    "madeForApp": "A calendar block with a line form for short events."
+  },
+  "Pane divider": {
+    "basedOn": "No Untitled UI part, the Mac split view",
+    "madeForApp": "Drag, arrows and double click to size a pane. No page uses it (lane ds list)."
+  },
+  "Detail pane": {
+    "basedOn": "[Untitled UI slideout menus](https://www.untitledui.com/react/components/slideout-menus)",
+    "madeForApp": "A pane beside the list that never covers it."
+  },
+  "Side panel": {
+    "basedOn": "[Untitled UI slideout menus](https://www.untitledui.com/react/components/slideout-menus), with Radix Dialog and React Aria Dialog",
+    "madeForApp": "Docks beside the page where there is room and overlays where there is not."
+  },
+  "Icon button": {
+    "basedOn": "[Untitled UI utility buttons](https://www.untitledui.com/react/components/utility-buttons), with React Aria Button",
+    "madeForApp": "Cannot be made without the words of its tooltip and VoiceOver."
+  },
+  "Icon label": {
+    "basedOn": "[Untitled UI buttons](https://www.untitledui.com/react/components/buttons), with SwiftUI LabelStyle",
+    "madeForApp": "One gap and glyph size for a glyph before a word."
+  },
+  "Field": {
+    "basedOn": "[Untitled UI inputs](https://www.untitledui.com/react/components/inputs), with React Aria TextField",
+    "madeForApp": "Native AppKit input, so selection, input methods and dictation work. Ring only for keyboard users."
+  },
+  "Brand mark": {
+    "basedOn": "No Untitled UI part, the brand artwork",
+    "madeForApp": "The logo."
+  },
+  "Divider": {
+    "basedOn": "Raycast hairline, [Untitled UI's public content dividers page](https://www.untitledui.com/react/components/content-dividers)",
+    "madeForApp": "One point hairline on three edge roles."
+  },
+  "Pane header": {
+    "basedOn": "[Untitled UI's public page headers page](https://www.untitledui.com/react/components/page-headers)",
+    "madeForApp": "Header slots in the pane title role."
+  },
+  "Notice": {
+    "basedOn": "[Untitled UI's public alerts and notifications pages](https://www.untitledui.com/react/components/alerts)",
+    "madeForApp": "One part for panel, bar, banner, toast and blocker notes in the app's surfaces."
+  },
+  "Progress bar": {
+    "basedOn": "[Untitled UI progress indicators](https://www.untitledui.com/react/components/progress-indicators)",
+    "madeForApp": "6 points and follows the zoom."
+  },
+  "Skeleton row": {
+    "basedOn": "[Untitled UI loading indicators](https://www.untitledui.com/react/components/loading-indicators)",
+    "madeForApp": "Rows of 36 and 44 points, the heights of the list that comes."
+  },
+  "Menu label": {
+    "basedOn": "[Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with React Aria MenuTrigger",
+    "madeForApp": "The chip or inline face of a menu trigger."
+  },
+  "Trigger chrome": {
+    "basedOn": "No Untitled UI part",
+    "madeForApp": "One look for every control that opens a list."
+  },
+  "Card": {
+    "basedOn": "Shadcn/ui Card, [Untitled UI's public card pages](https://www.untitledui.com/react/components/card-headers)",
+    "madeForApp": "Warm raised step of the dark ladder."
+  },
+  "Selectable card": {
+    "basedOn": "[Untitled UI radio buttons](https://www.untitledui.com/react/components/radio-buttons)",
+    "madeForApp": "A whole card is the choice, with the reason when it is off."
+  },
+  "Player controls": {
+    "basedOn": "[Untitled UI video players](https://www.untitledui.com/react/components/video-players)",
+    "madeForApp": "Back and forward 15 seconds and Space for play over a meeting recording."
+  },
+  "List screen": {
+    "basedOn": "No Untitled UI part, Raycast List screen",
+    "madeForApp": "Search, list and action bar in one frame."
+  },
+  "Search highlight": {
+    "basedOn": "No Untitled UI part, Raycast search result tint",
+    "madeForApp": "Neutral tint that shows in rows, transcripts and notes alike."
+  },
+  "Setup steps": {
+    "basedOn": "[Untitled UI's public progress steps page](https://www.untitledui.com/react/components/progress-steps) and Raycast sidebar",
+    "madeForApp": "A rail with the privacy note and a checklist that opens in place."
+  },
+  "Time link": {
+    "basedOn": "[Untitled UI buttons](https://www.untitledui.com/react/components/buttons)",
+    "madeForApp": "A time that plays the recording from there."
+  },
+  "Decision row": {
+    "basedOn": "No Untitled UI part, React Aria list keyboard patterns",
+    "madeForApp": "A decision with the time it was said."
+  },
+  "Action item row": {
+    "basedOn": "[Untitled UI checkboxes](https://www.untitledui.com/react/components/checkboxes), with [Untitled UI tags](https://www.untitledui.com/react/components/tags)",
+    "madeForApp": "Task, owner and due date in one row that moves chips to their own line when narrow."
+  },
+  "Transcript turn": {
+    "basedOn": "[Untitled UI avatars](https://www.untitledui.com/react/components/avatars), with React Aria list",
+    "madeForApp": "A spoken turn with time, speaker menu and play."
+  },
+  "Recording bar": {
+    "basedOn": "No Untitled UI part",
+    "madeForApp": "State, time, wave and Stop of a meeting that records."
+  },
+  "Starting bar": {
+    "basedOn": "[Untitled UI loading indicators](https://www.untitledui.com/react/components/loading-indicators)",
+    "madeForApp": "Says that a meeting starts and offers Cancel."
+  },
+  "Context rail": {
+    "basedOn": "No Untitled UI part, React Aria list and grid",
+    "madeForApp": "People, chapters and related meetings beside a meeting. No page uses it (lane ds list)."
+  },
+  "Notes toolbar": {
+    "basedOn": "[Untitled UI button groups](https://www.untitledui.com/react/components/button-groups), with Radix Toolbar",
+    "madeForApp": "Formatting over a selection with a key on every mark."
+  },
+  "Selection bubble": {
+    "basedOn": "[Untitled UI button groups](https://www.untitledui.com/react/components/button-groups), with Radix Popover",
+    "madeForApp": "One row over selected words with colour and link."
+  },
+  "Block handle": {
+    "basedOn": "No Untitled UI part, React Aria drag and drop",
+    "madeForApp": "Plus and grip beside a note block."
+  },
+  "Page actions": {
+    "basedOn": "[Untitled UI button groups](https://www.untitledui.com/react/components/button-groups), with the Actions board",
+    "madeForApp": "Words without plates that stay lit while what they opened is open."
+  },
+  "Bar chart": {
+    "basedOn": "[Untitled UI line and bar charts](https://www.untitledui.com/react/components/line-bar-charts), with bklit chart motion",
+    "madeForApp": "Arrows walk the bars and Return pins one."
+  },
+  "Line chart": {
+    "basedOn": "[Untitled UI line and bar charts](https://www.untitledui.com/react/components/line-bar-charts), with bklit chart motion",
+    "madeForApp": "Arrows walk the points."
+  },
+  "Calendar heatmap": {
+    "basedOn": "Bklit heatmap, [Untitled UI date pickers](https://www.untitledui.com/react/components/date-pickers)",
+    "madeForApp": "A year of words per day, walked with arrows."
+  },
+  "Sparkline": {
+    "basedOn": "[Untitled UI line and bar charts](https://www.untitledui.com/react/components/line-bar-charts), with bklit sparkline",
+    "madeForApp": "A trend inside a table cell with a tooltip."
+  },
+  "Donut chart": {
+    "basedOn": "[Untitled UI pie charts](https://www.untitledui.com/react/components/pie-charts)",
+    "madeForApp": "Legend rows carry count and share in words."
+  },
+  "Achievement badge": {
+    "basedOn": "[Untitled UI progress indicators](https://www.untitledui.com/react/components/progress-indicators), with [Untitled UI featured icons](https://www.untitledui.com/react/components/featured-icons)",
+    "madeForApp": "A ring toward the next tier."
+  },
+  "Achievement card": {
+    "basedOn": "[Untitled UI modals](https://www.untitledui.com/react/components/modals)",
+    "madeForApp": "Celebration card with two buttons."
+  },
+  "Achievement gallery": {
+    "basedOn": "No Untitled UI part",
+    "madeForApp": "Tiles of all achievements."
+  },
+  "Stat strip": {
+    "basedOn": "[Untitled UI's public metrics page](https://www.untitledui.com/react/components/metrics)",
+    "madeForApp": "One strip of figures with trends, dense form for narrow windows."
+  },
+  "Line-numbered editor": {
+    "basedOn": "[Untitled UI textareas](https://www.untitledui.com/react/components/textareas), with React Aria TextField",
+    "madeForApp": "Template text with line numbers and the wrong line marked."
+  },
+  "Sample notes preview": {
+    "basedOn": "No Untitled UI part",
+    "madeForApp": "Shows what a note template gives before it is used."
+  },
+  "Sheet footer": {
+    "basedOn": "[Untitled UI modals](https://www.untitledui.com/react/components/modals), with the app's dialog footer",
+    "madeForApp": "Cancel left of the main button, as on a Mac."
+  },
+  "Call notice": {
+    "basedOn": "[Untitled UI's public alerts page](https://www.untitledui.com/react/components/alerts), React Aria and Radix dialogs",
+    "madeForApp": "A floating notice that never takes the keyboard and counts down to recording."
+  },
+  "Capture mode switch": {
+    "basedOn": "[Untitled UI button groups](https://www.untitledui.com/react/components/button-groups), with React Aria ToggleButtonGroup",
+    "madeForApp": "Two modes of a recording with Command-L."
+  },
+  "Meeting now overlay": {
+    "basedOn": "[Untitled UI modals](https://www.untitledui.com/react/components/modals), with React Aria Dialog",
+    "madeForApp": "Covers the screen for a starting meeting. No key joins or records before Tab."
+  },
+  "Notch instruction": {
+    "basedOn": "[Untitled UI's public alerts page](https://www.untitledui.com/react/components/alerts) and React Aria Dialog",
+    "madeForApp": "Live instruction under the notch that leaves the keyboard with the front app."
+  },
+  "Recording indicator style picker": {
+    "basedOn": "[Untitled UI radio buttons](https://www.untitledui.com/react/components/radio-buttons), with React Aria RadioGroup",
+    "madeForApp": "Three styles with a preview of each, at rest and recording."
+  },
+  "Update badge": {
+    "basedOn": "[Untitled UI badges](https://www.untitledui.com/react/components/badges)",
+    "madeForApp": "A footer tag that opens the update."
+  },
+  "Creation actions": {
+    "basedOn": "[Untitled UI buttons](https://www.untitledui.com/react/components/buttons)",
+    "madeForApp": "Start meeting and Import audio as one pair with their key."
+  },
+  "Stats line": {
+    "basedOn": "No Untitled UI part, the Notice and Switch parts",
+    "madeForApp": "Figures of the library and the privacy switch."
+  },
+  "Model picker header": {
+    "basedOn": "No Untitled UI part, the menu panel",
+    "madeForApp": "Holds the current model above the list."
+  },
+  "Model uses": {
+    "basedOn": "No Untitled UI part, the models inspector",
+    "madeForApp": "Which feature uses a model."
+  },
+  "Phosphor icon": {
+    "basedOn": "No Untitled UI part, the Phosphor 2.1.1 subset",
+    "madeForApp": "The raw glyph."
+  },
+  "Shimmer": {
+    "basedOn": "[Untitled UI loading indicators](https://www.untitledui.com/react/components/loading-indicators)",
+    "madeForApp": "One clock for every waiting text."
+  },
+  "Disclosure": {
+    "basedOn": "No Untitled UI part, Mac outline rows",
+    "madeForApp": "Right opens and Left closes, as in Finder, beside Space and Return. Untitled UI has no open disclosure part."
+  },
+  "Activity row": {
+    "basedOn": "No Untitled UI part",
+    "madeForApp": "One step of the chat's research."
+  },
+  "Reasoning": {
+    "basedOn": "No Untitled UI part",
+    "madeForApp": "The thinking of a chat answer."
+  },
+  "Source passage": {
+    "basedOn": "No Untitled UI part",
+    "madeForApp": "A cited passage of a meeting."
+  },
+  "Message": {
+    "basedOn": "[Untitled UI messaging](https://www.untitledui.com/react/components/messaging)",
+    "madeForApp": "The frame of a chat message."
+  },
+  "Attachment": {
+    "basedOn": "[Untitled UI file uploaders](https://www.untitledui.com/react/components/file-uploaders)",
+    "madeForApp": "A small chip for a file in the composer."
+  },
+  "Attachment preview": {
+    "basedOn": "[Untitled UI file uploaders](https://www.untitledui.com/react/components/file-uploaders)",
+    "madeForApp": "A larger preview of an attached file."
+  },
+  "Tool": {
+    "basedOn": "No Untitled UI part",
+    "madeForApp": "A tool call of the chat that opens."
+  },
+  "Markdown box": {
+    "basedOn": "No Untitled UI part",
+    "madeForApp": "Scrolls wide content sideways under a fade."
+  },
+  "Markdown response": {
+    "basedOn": "No Untitled UI part",
+    "madeForApp": "A chat answer in selectable text."
+  }
+}

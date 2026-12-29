@@ -750,5 +750,29 @@ class OverviewGapsTests(unittest.TestCase):
             self.assertEqual(component_pages.overview_gaps(root, [component], False), [])
 
 
+class ReferenceGapsTests(unittest.TestCase):
+    """Each part says what it is based on and what was made for this app."""
+
+    def test_a_part_without_reference_rows_is_named_and_then_written(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            component = component_pages.Component(
+                name="Demo widget", tier=1, swift_type="DemoWidget",
+                file="design-system/atoms/demo-widget.swift", slug="demo-widget", gallery="",
+            )
+            page = root / component_pages.SWIFT_SOURCES / "design-system/atoms/demo-widget.md"
+            page.parent.mkdir(parents=True)
+            page.write_text("| Code | x |\n| Follows | An old line |\n\nProse.\n")
+            references = root / component_pages.DOCS_DIR / "references.json"
+            references.parent.mkdir(parents=True)
+            references.write_text("{}")
+            self.assertIn("missing reference Demo widget", component_pages.reference_gaps(root, [component], False)[0])
+            references.write_text(json.dumps({"Demo widget": {"basedOn": "A part", "madeForApp": "A reason."}}))
+            self.assertIn("stale reference", component_pages.reference_gaps(root, [component], False)[0])
+            self.assertEqual(component_pages.reference_gaps(root, [component], True), [])
+            self.assertEqual(
+                page.read_text(), "| Code | x |\n| Based on | A part |\n| Made for this app | A reason. |\n\nProse.\n")
+
+
 if __name__ == "__main__":
     unittest.main()

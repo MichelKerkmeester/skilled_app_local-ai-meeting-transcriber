@@ -10,7 +10,8 @@ The header row of a page, the foot of a panel or the onboarding footer.
 | Kind | Single part |
 | Swift type | `TranscriberActionBar` |
 | Code | [`action-bar.swift`](../../../../native/sources/native-app/design-system/organisms/action-bar.swift) |
-| Follows | Raycast's ActionBar with the app's one action panel and Untitled UI's button group |
+| Based on | [Untitled UI button groups](https://www.untitledui.com/react/components/button-groups), with Raycast ActionBar |
+| Made for this app | One footer with the actions of the page and their keys. |
 
 ## When to use it
 
@@ -39,7 +40,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 | Saved status | A status word and its check glyph | Yes |
 | History | Bare Undo and Redo buttons | Yes |
 | Notice | A standing view such as a formatting invitation | Yes |
-| Toast | `toast` with `toastActionLabel` through a Notice | Yes |
+| Toast | `toast` with `toastActionLabel` through a Notice. `toastWarns` adds the warning mark | Yes |
 | Primary | The primary action, quiet or filled | Yes |
 | Secondary | A second quiet action | Yes |
 | Hint | A standing key hint | Yes |
@@ -200,7 +201,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 71 properties</b></summary>
+<summary><b>All 72 properties</b></summary>
 
 | Property | Type | Default | Meaning |
 |---|---|---|---|
@@ -215,6 +216,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 | `toast` | `String?` | `nil` | The toast words shown in the bar, when one stands. |
 | `toastActionLabel` | `String?` | `nil` | The label of the toast action, when one stands. |
 | `onToastAction` | `() -> Void` | `{}` | Called when the toast action runs. |
+| `toastWarns` | `Bool` | `false` | True for a toast that says something went wrong, which takes the warning mark. |
 | `notice` | `AnyView?` | `nil` | A standing invitation with its own buttons, shown after the page label while no toast shows. It is the first thing a narrow header gives up. |
 | `hintLabel` | `String?` | `nil` | A standing key hint the screen offers before its item actions, such as a label and its key. Without a key it keeps its word and draws no cap, as while a recorder would swallow it. |
 | `hintIsNote` | `Bool` | `false` | True draws the hint as quiet words, for one that nothing can press. |

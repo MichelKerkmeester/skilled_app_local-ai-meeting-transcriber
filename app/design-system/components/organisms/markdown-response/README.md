@@ -10,7 +10,8 @@ Native Markdown for answers with headings, lists, quotes, rules, code and aligne
 | Kind | Single part |
 | Swift type | `TranscriberMarkdownResponse` |
 | Code | [`markdown-response.swift`](../../../../native/sources/native-app/design-system/organisms/markdown-response.swift) |
-| Follows | Own design |
+| Based on | No Untitled UI part |
+| Made for this app | A chat answer in selectable text. |
 
 ## When to use it
 

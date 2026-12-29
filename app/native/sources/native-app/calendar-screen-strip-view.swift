@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import SwiftUI
+import TranscriberCore
 
 // MARK: - 1. BAR ITEMS
 /// One event that lasts a day or more, as a bar of the strip and of the month shows it.
@@ -135,7 +136,11 @@ struct CalendarScreenBarRows: View {
                         item: item, calendar: context.calendar, now: context.now,
                         isChosen: context.model.chosenBlockID == .event(item.id) || isFound(item),
                         startsEarlier: bar.startsEarlier, endsLater: bar.endsLater,
-                        onSelect: { context.model.choose(.block(.event(item.id))) })
+                        onSelect: {
+                            // The draft is already the chosen item, and has no event to open.
+                            guard item.id != CalendarStripBoard.draftID else { return }
+                            context.model.choose(.block(.event(item.id)))
+                        })
                         .transcriberItemContextMenu(
                             itemID: "calendar-screen-bar-\(item.id)", title: item.title, sections: menu(item.id),
                             isEnabled: !menu(item.id).isEmpty)
@@ -165,13 +170,26 @@ struct CalendarScreenStripView: View {
     @State private var firstRow = 0
 
     private static let scrollSpace = "calendar-screen-strip"
+    private static let dragSpace = "calendar-screen-strip-drag"
 
     var body: some View {
-        let list = CalendarScreenBarItem.items(context.data)
+        let _ = PerformanceCounters.count(.calendarStripDrawing, scope: context.model.drag.scope)
+        let list = shownItems
         let layout = CalendarScreenBarItem.layout(list, days: context.span.days, calendar: context.calendar)
         if !layout.bars.isEmpty {
             strip(layout, items: Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }))
         }
+    }
+
+    /// The events of the strip, with a new all day event that is not written yet among them.
+    private var shownItems: [CalendarScreenBarItem] {
+        var list = CalendarScreenBarItem.items(context.data)
+        if case .draft(let draft) = context.model.panelContent, draft.event.isAllDay {
+            list.append(CalendarScreenBarItem(
+                id: CalendarStripBoard.draftID, title: CalendarScreenGridCopy.newEvent, start: draft.event.start,
+                end: draft.event.end, isPending: true))
+        }
+        return list
     }
 
     private func strip(_ layout: CalendarStripLayout<String>, items: [String: CalendarScreenBarItem]) -> some View {
@@ -228,7 +246,13 @@ struct CalendarScreenStripView: View {
             VStack(spacing: 0) {
                 ScrollView(.vertical) {
                     CalendarScreenBarRows(layout: layout, items: items, columnWidth: columnWidth, context: context)
-                        .frame(height: CGFloat(layout.rowCount) * pitch, alignment: .topLeading)
+                        .frame(width: columnWidth * CGFloat(layout.columnCount),
+                               height: CGFloat(layout.rowCount) * pitch, alignment: .topLeading)
+                        .calendarDragSurface(.strip, space: Self.dragSpace, context: context) { point in
+                            CalendarStripBoard(
+                                days: context.span.days, layout: layout, items: items, columnWidth: columnWidth,
+                                context: context).track(at: point)
+                        }
                         // Marks under the offset bars, so a press on N more has a place to scroll to.
                         .background(alignment: .top) {
                             VStack(spacing: 0) {

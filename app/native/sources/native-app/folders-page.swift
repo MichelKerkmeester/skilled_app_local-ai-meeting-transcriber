@@ -51,6 +51,18 @@ enum FoldersPageMetrics {
 
 /// The words of the rows of the Folders page.
 enum FoldersPageText {
+    /// The words of a length in the Length column.
+    static func length(_ seconds: Double) -> String? {
+        longLength(seconds) ?? MeetingsListFormatting.recordingLength(seconds)
+    }
+
+    /// From a hundred hours on the minutes leave, and the hours are rounded to the nearest one, so
+    /// the value still fits the column. Nil below that.
+    static func longLength(_ seconds: Double) -> String? {
+        guard (seconds / 60).rounded() >= 100 * 60 else { return nil }
+        return "\(Int((seconds / 3_600).rounded()))h"
+    }
+
     /// A day and its clock time in one value, such as "13.11.2026 16:45". The clock follows
     /// the region of the Mac.
     static func dateTime(_ date: Date, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
@@ -1013,7 +1025,7 @@ extension MeetingsView {
             prepared.meetings[meeting.id] = FoldersPreparedMeetingContent(
                 id: meeting.id, title: meeting.title,
                 dateTime: start.map { FoldersPageText.dateTime($0, locale: locale, timeZone: timeZone) } ?? "",
-                length: MeetingsListFormatting.recordingLength(meeting.durationSeconds) ?? "",
+                length: FoldersPageText.length(meeting.durationSeconds) ?? "",
                 people: people, peopleNames: people.map(\.displayName))
         }
         var summaries: [Int64?: FolderSummary] = [:]
@@ -1024,7 +1036,10 @@ extension MeetingsView {
             prepared.places[item] = FoldersPreparedPlaceContent(
                 name: name, count: summary?.count ?? 0,
                 dateTime: newest.map { FoldersPageText.dateTime($0, locale: locale, timeZone: timeZone) },
-                length: summary.flatMap { FolderBrowserLogic.recordedLabel($0.totalDuration) } ?? "")
+                length: summary.flatMap { folder in
+                    FolderBrowserLogic.recordedLabel(folder.totalDuration)
+                        .map { FoldersPageText.longLength(folder.totalDuration) ?? $0 }
+                } ?? "")
         }
         preparePlace(.library, name: FoldersCopy.meetings, summary: input.library)
         preparePlace(.unfiled, name: FoldersCopy.List.unfiled, summary: summaries[nil])
@@ -1836,18 +1851,30 @@ extension MeetingsView {
         }
     }
 
+    private func foldersDateTime(_ start: String?, context: FoldersContext) -> String {
+        let calendar = FoldersFormatting.calendar(for: context.contentInput)
+        guard let start, let date = MeetingBrowserLogic.parseDate(start, timeZone: calendar.timeZone) else { return "" }
+        return FoldersPageText.dateTime(date, locale: FoldersFormatting.locale(for: context.contentInput),
+                                        timeZone: calendar.timeZone)
+    }
+
     @ViewBuilder
     private func foldersPlaceRow(_ row: FoldersTree.Row, context: FoldersContext) -> some View {
         let id: Int64? = if case .folder(let value) = row.item { value } else { nil }
         let prepared = context.preparedRows.places[row.item]
         let name = prepared?.name ?? id.flatMap { key in appState.folders.first { $0.id == key }?.name } 
             ?? (row.item == .library ? FoldersCopy.meetings : FoldersCopy.List.unfiled)
-        let count = prepared?.count ?? row.folder?.count ?? 0
-        let stamp = prepared?.dateTime
+        // A search states what it shows: a folder found by its name alone keeps its own figures.
+        let found = row.found
+        let count = found?.count ?? prepared?.count ?? row.folder?.count ?? 0
+        let stamp = found.map { foldersDateTime($0.newestStart, context: context) } ?? prepared?.dateTime
+        let length = found.map { FolderBrowserLogic.recordedLabel($0.seconds) ?? "" } ?? prepared?.length ?? ""
         let content = TranscriberFolderTreeRowContent(
             kind: .folder(isOpen: row.isOpen, symbol: row.item == .library ? .userSound : id == nil ? .tray : .folderSimple), depth: row.depth, name: name,
-            count: count, dateTime: stamp ?? "",
-            length: prepared?.length ?? "",
+            count: count,
+            hasContent: count > 0 || (id.map { key in appState.folders.contains { $0.parentID == key } } ?? false),
+            dateTime: stamp ?? "",
+            length: length,
             spoken: FoldersTree.spoken(folder: name, count: count, newest: stamp, isOpen: row.isOpen,
                                        depth: row.depth))
         let editor = id.flatMap { key in
@@ -1889,7 +1916,7 @@ extension MeetingsView {
         let open = entry?.notes.openCount ?? 0
         let matches = browserSearch.matchCounts[meeting.id] ?? 0
         let glyph: TranscriberListIcon = entry.map {
-            MeetingsListLogic.namedGlyph(for: $0.record,
+            MeetingsListLogic.rowGlyph(for: $0.record,
                                          recordingIsLive: MeetingsRecordingOwnership.isLive(
                                              $0.record, liveMeetingID: sessionMeetingID),
                                          isStarting: appState.isMeetingStarting,
@@ -2504,8 +2531,16 @@ extension MeetingsView {
         // welcome stands in place of the tree, so it holds no answer either.
         if context.selection == nil || context.showsLibraryWelcome, context.chosenWeekCard == nil,
            context.meetingOrder.isEmpty {
-            content.primaryEnabled = false
-            content.secondaryEnabled = false
+            switch emptyCause {
+            // An empty place offers its own actions, so the bar draws none it cannot answer.
+            case .library, .unfiled, .folder:
+                content.primaryLabel = nil
+                content.secondaryLabel = nil
+            // A search or a filter without a match keeps the main action in its place, switched off.
+            case .query, .filters, .source:
+                content.primaryEnabled = false
+                content.secondaryEnabled = false
+            }
         }
         content.asksInWindow = true
         content.showsAsk = false

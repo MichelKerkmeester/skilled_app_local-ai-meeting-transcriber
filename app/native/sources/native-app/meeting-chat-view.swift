@@ -702,6 +702,10 @@ struct MeetingChatView: View {
                          maximumWidth: metrics.startColumnMaximumWidth)
                 startScopeRow(scope: scope)
                     .padding(.top, TranscriberTheme.spacing8)
+                if appState.totalMeetingCount == 0 {
+                    firstMeetingLine
+                        .padding(.top, TranscriberTheme.spacing32)
+                }
                 startSuggestions(scope: scope)
                     .padding(.top, TranscriberTheme.spacing32)
                 recentChats
@@ -715,6 +719,21 @@ struct MeetingChatView: View {
         .scrollBounceBehavior(.basedOnSize)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+    }
+
+    /// With no meeting there is nothing to ask about yet, so the page names the next step.
+    private var firstMeetingLine: some View {
+        HStack(spacing: TranscriberTheme.spacing12) {
+            Text(ChatCopy.ScopePicker.recordFirst)
+                .font(TranscriberTheme.callout())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .transcriberCut(ChatCopy.ScopePicker.recordFirst)
+            Button { controller.startQuickNoteMeeting(folderID: nil) } label: {
+                TranscriberButtonLabel(TranscriberCreationActions.newMeetingTitle)
+            }
+            .buttonStyle(.transcriber(.secondary, size: .regular))
+        }
+        .frame(maxWidth: .infinity, alignment: .center)
     }
 
     /// The chooser standing inside the window under the scope row. Its height is

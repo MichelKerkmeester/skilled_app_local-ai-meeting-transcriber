@@ -10,7 +10,8 @@ The underlined tab row of a page header or pane.
 | Kind | Single part |
 | Swift type | `TranscriberUnderlineTabs` |
 | Code | [`underline-tabs.swift`](../../../../native/sources/native-app/design-system/molecules/underline-tabs.swift) |
-| Follows | Untitled UI's Underline tabs and the WAI-ARIA tabs pattern |
+| Based on | [Untitled UI tabs](https://www.untitledui.com/react/components/tabs), with WAI-ARIA tabs |
+| Made for this app | No dead gap between tabs and the outer words stand on the content edge (owner). Key caps name the number keys. |
 
 ## When to use it
 

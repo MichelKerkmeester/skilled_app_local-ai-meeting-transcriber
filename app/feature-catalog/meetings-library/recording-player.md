@@ -29,7 +29,7 @@ The player is one raised row in the list style: the back and forward buttons aro
 
 Playback runs through `AVAudioPlayer`. A timer runs only while playback runs, keeping the readout and the playhead in step with no recurring ticks while paused; seeking updates the readout at once. When the audio reaches its end the next press starts again from the beginning.
 
-Dragging on the waveform seeks. `RecordingWaveformView` reads the drag position and calls the seek handler with the fraction of the width. The peaks come from `RecordingWaveformData`. `RecordingWaveformCache` keeps them in a cache file under the support folder so a later open reuses them. A read of an earlier recording that finishes after another recording was chosen is discarded, so the player and its waveform always belong to the chosen file. A file that cannot be read shows "Recording unavailable".
+Dragging on the waveform seeks. `RecordingWaveformView` reads the drag position and calls the seek handler with the fraction of the width. The peaks come from `RecordingWaveformData`. `RecordingWaveformCache` keeps them in a cache file under the support folder so a later open reuses them. A read of an earlier recording that finishes after another recording was chosen is discarded, so the player and its waveform always belong to the chosen file. A file that cannot be read shows "Recording unavailable", and the player then draws no time, speed menu or Space key.
 
 Beside the play button sit a back button and a forward button that move the recording 15 seconds at a time, and a speed menu, drawn as the search bar's scope chip, that offers 1×, 1.25×, 1.5× and 2×. The menu shows the speed in force as its own label, and `MeetingPlaybackModel.rateLabel` drops the decimal of a whole speed. The speed is remembered, so the next meeting plays at the speed last picked.
 
@@ -45,11 +45,11 @@ Beside the play button sit a back button and a forward button that move the reco
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-recording-player-view.swift` | Handler | line 362: MeetingRecordingPlayerView runs the transport, the waveform and the time readout |
+| `native/sources/native-app/meeting-recording-player-view.swift` | Handler | line 367: MeetingRecordingPlayerView runs the transport, the waveform and the time readout |
 | `native/sources/native-app/design-system/organisms/recording-bar.swift` | Shared | line 183: TranscriberRecordingBar draws the live recording state row and controls |
 | `native/sources/native-app/meeting-media-view.swift` | Handler | Places the player where the saved audio plays in the meeting media area |
-| `native/sources/native-app/meeting-recording-player-view.swift` | Shared | line 731: MeetingPlayerLayout splits played from unplayed bars, places the pointer and words the times |
-| `native/sources/native-app/meeting-recording-player-view.swift` | Handler | line 787: RecordingWaveformView draws the bars, the playhead and the hover line with its time |
+| `native/sources/native-app/meeting-recording-player-view.swift` | Shared | line 742: MeetingPlayerLayout splits played from unplayed bars, places the pointer and words the times |
+| `native/sources/native-app/meeting-recording-player-view.swift` | Handler | line 798: RecordingWaveformView draws the bars, the playhead and the hover line with its time |
 | `native/sources/native-app/meeting-playback-model.swift` | Shared | `MeetingPlaybackModel` keeps the player, the speed and the skip target of the open recording |
 
 ### Validation And Tests

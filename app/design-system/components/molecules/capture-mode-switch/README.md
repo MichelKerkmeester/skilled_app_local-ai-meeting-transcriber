@@ -10,7 +10,8 @@ The one control that picks how a meeting listens, Live meeting or In person.
 | Kind | Single part |
 | Swift type | `MeetingCaptureModeSwitch` |
 | Code | [`capture-mode-switch.swift`](../../../../native/sources/native-app/design-system/molecules/capture-mode-switch.swift) |
-| Follows | React Aria ToggleButtonGroup and Ark UI Segment Group |
+| Based on | [Untitled UI button groups](https://www.untitledui.com/react/components/button-groups), with React Aria ToggleButtonGroup |
+| Made for this app | Two modes of a recording with Command-L. |
 
 ## When to use it
 

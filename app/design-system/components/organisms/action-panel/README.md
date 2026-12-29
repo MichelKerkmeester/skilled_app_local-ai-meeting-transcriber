@@ -10,7 +10,8 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberActionPanel` |
 | Code | [`action-panel.swift`](../../../../native/sources/native-app/design-system/organisms/action-panel.swift) |
-| Follows | Raycast ActionPanel and React Aria's Menu collection model |
+| Based on | [Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with Raycast ActionPanel and React Aria Menu |
+| Made for this app | A command menu with type to select, keys on rows, Option-Up and Down and pages that Escape steps back from. No native menu. |
 
 ## When to use it
 

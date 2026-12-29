@@ -10,7 +10,8 @@ The right rail of a finished meeting page for people, chapters and related meeti
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberContextRail` |
 | Code | [`context-rail.swift`](../../../../native/sources/native-app/design-system/organisms/context-rail.swift) |
-| Follows | React Aria list and grid semantics and Untitled UI list rows |
+| Based on | No Untitled UI part, React Aria list and grid |
+| Made for this app | People, chapters and related meetings beside a meeting. No page uses it (lane ds list). |
 
 ## When to use it
 

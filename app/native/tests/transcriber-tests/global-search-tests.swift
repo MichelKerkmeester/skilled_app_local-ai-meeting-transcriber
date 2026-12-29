@@ -184,6 +184,9 @@ struct GlobalSearchTests {
         var metadataDB: OpaquePointer?
         #expect(sqlite3_open(url.path, &metadataDB) == SQLITE_OK)
         #expect(sqlite3_exec(metadataDB, "UPDATE meetings SET cloud_record_name='meeting-test'", nil, nil, nil) == SQLITE_OK)
+        // A meetings metadata change leaves the index alone, so the dictation row carries the
+        // write that meets the damaged index inside the transaction.
+        #expect(sqlite3_exec(metadataDB, "UPDATE dictations SET cloud_record_name='dictation-test'", nil, nil, nil) == SQLITE_OK)
         sqlite3_close(metadataDB)
         try damage()
         // Exercise a multi-statement transaction that uses the store's exec path.

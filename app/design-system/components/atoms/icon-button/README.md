@@ -10,7 +10,8 @@ A square icon-only control with a shared hit target and the shared button chrome
 | Kind | Single part |
 | Swift type | `TranscriberIconButtonStyle` |
 | Code | [`icon-button.swift`](../../../../native/sources/native-app/design-system/atoms/icon-button.swift) |
-| Follows | Untitled UI icon-only button rule with its own accessible label plus React Aria Button for keyboard activation |
+| Based on | [Untitled UI utility buttons](https://www.untitledui.com/react/components/utility-buttons), with React Aria Button |
+| Made for this app | Cannot be made without the words of its tooltip and VoiceOver. |
 
 ## When to use it
 
@@ -148,6 +149,7 @@ A square icon-only control with a shared hit target and the shared button chrome
 - Calendar screen head file: `calendar-screen-head.swift`
 - Chat docked column file: `chat-docked-column.swift`, through .transcriberIconButton(...)
 - Chat popover chrome file: `chat-popover-chrome.swift`, through .transcriberIconButton(...)
+- Meeting audio warning notice file: `meeting-audio-warning-notice.swift`, through .transcriberIconButton(...)
 - Meeting chat scope picker file: `meeting-chat-scope-picker.swift`, through .transcriberIconButton(...)
 - Models list layout file: `models-list-layout.swift`, through .transcriberIconButton(...)
 - People table file: `people-table.swift`, through .transcriberIconButton(...)

@@ -190,9 +190,9 @@ struct MeetingNotesOutlineTests {
 
     @Test("The header duration reads in words")
     func durationWords() {
-        #expect(MeetingHeaderText.duration(seconds: 1_504) == "25 min")
+        #expect(MeetingHeaderText.duration(seconds: 1_504) == "25m")
         #expect(MeetingHeaderText.duration(seconds: 45) == "45s")
-        #expect(MeetingHeaderText.duration(seconds: 3_660) == "1 h 1 min")
+        #expect(MeetingHeaderText.duration(seconds: 3_660) == "1h 01m")
         #expect(MeetingHeaderText.duration(seconds: 0) == nil)
     }
 

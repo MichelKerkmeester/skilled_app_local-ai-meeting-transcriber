@@ -14,7 +14,8 @@
       "search index writes spec",
       "search index writes plan",
       "search index writes tasks",
-      "search index writes acceptance criteria"
+      "search index writes acceptance criteria",
+      "search index writes implementation summary"
     ],
     "key_topics": [
       "search",
@@ -25,37 +26,40 @@
       "tasks",
       "acceptance",
       "criteria",
+      "implementation",
+      "summary",
       "moving",
-      "long",
-      "meeting",
-      "saving"
+      "long"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
     "entities": [],
     "causal_summary": "Moving a long meeting, saving its typed notes or changing its status makes the app index every word of it twice",
     "created_at": "2026-12-29T07:47:50.716Z",
-    "last_save_at": "2026-12-29T09:31:21.642Z",
+    "last_save_at": "2026-12-29T20:22:22.026Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:fc879838407a54906cd837d3dea9be4eea97f2d11acbd30bddc7eebf35029228",
+    "source_fingerprint": "sha256:9c6540eed1b38561a6c52f9655c5e8675b79917d5470c4ce395a9d01d4df706e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "447acb59874d3f40444500e868e7bec4cdad20dca80c475b5d59e6f0a2f5bc52",
+      "spec.md": "3dfe6eebfb53723264604e74a5c27213afed26beb6d0882d5cba53184b981607",
       "plan.md": "f03df863643d19d2bcf9533a3921fd128a7df2941e5508af28b4aed63cadf674",
-      "tasks.md": "aac43fd4035ffc46229b661bbd8f6cddb2ffb6fba3e31c5cc859e3ffde554b9a"
+      "tasks.md": "aac43fd4035ffc46229b661bbd8f6cddb2ffb6fba3e31c5cc859e3ffde554b9a",
+      "implementation-summary.md": "f17723851be81f0e46aab7d1a0e452e9c0ceb51a39f9457efb9ece5f5b4a6b0f"
     },
     "last_active_child_id": null,
     "last_active_at": null

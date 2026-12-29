@@ -39,7 +39,7 @@ Templates manages summary templates and edits their instructions and output layo
 
 | Width | What changes |
 |---|---|
-| Under 900 points in the editor area | The Example folds behind its bar button. |
+| Under 900 points in the editor area | The Example folds behind its bar button, which narrows to an eye. |
 | Under 520 points in the editor area | The bar drops the duplicate icon. |
 | Under 480 points | The leave banner stacks its buttons under the text. |
 | List width | Runs from 180 to 304 points, standard 224. Below 540 points of page width it folds behind the name caret. |

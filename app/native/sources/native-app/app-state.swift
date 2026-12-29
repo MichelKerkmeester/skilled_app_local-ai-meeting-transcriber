@@ -178,6 +178,8 @@ struct ActiveMeetingAudioWarning: Equatable {
     let message: String
     /// The same trouble in one line, for the surfaces outside the window.
     var short: String? = nil
+    /// True where the trouble is the microphone's, which the sound settings of the Mac answer.
+    var opensSoundSettings = false
 }
 
 // MARK: - 14. APP STATE

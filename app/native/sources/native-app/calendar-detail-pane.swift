@@ -147,7 +147,7 @@ struct CalendarDetailPaneView: View {
             guard let event = meeting.event else { return [] }
             switch meeting.primary {
             case .join(let action):
-                return [TranscriberDetailPaneAction(title: action.buttonLabel, symbol: .microphone, kind: .secondary) {
+                return [TranscriberDetailPaneAction(title: action.buttonLabel, symbol: action.glyph, kind: .secondary) {
                     onJoin(event, action)
                 }]
             case .addToMeetings:

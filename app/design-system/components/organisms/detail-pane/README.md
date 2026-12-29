@@ -10,7 +10,8 @@ The pane at the trailing side of a page for the chosen item and its actions.
 | Kind | Single part |
 | Swift type | `TranscriberDetailPane` |
 | Code | [`detail-pane.swift`](../../../../native/sources/native-app/design-system/organisms/detail-pane.swift) |
-| Follows | Untitled UI Slideout menus for the heading, content and action footer, without their overlay |
+| Based on | [Untitled UI slideout menus](https://www.untitledui.com/react/components/slideout-menus) |
+| Made for this app | A pane beside the list that never covers it. |
 
 ## When to use it
 
@@ -41,7 +42,7 @@ The pane at the trailing side of a page for the chosen item and its actions.
 | Empty | The host's empty state with nothing chosen | Yes |
 
 - One form at full height.
-- Trailing controls stand on the title line, so the facts under them take the full width of the head.
+- Trailing controls stand on the title line, so the facts under them take the full width of the head. The line of facts wraps whole, however long.
 - The top row stands 4 points under the head. No top row leaves no gap.
 - A section holds a `calloutMedium` title, an optional count and an optional fact at its end. A section of plain rows may pass `quietHeading` for the quiet header step.
 - The pane stands on the page background `backgroundBase` with a `surfaceBorder` hairline along its leading edge, also while it covers the page.

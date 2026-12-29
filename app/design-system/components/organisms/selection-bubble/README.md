@@ -10,7 +10,8 @@ The bar over selected notes text in a column that holds it whole.
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberSelectionBubble` |
 | Code | [`selection-bubble.swift`](../../../../native/sources/native-app/design-system/organisms/selection-bubble.swift) |
-| Follows | Untitled UI Button Group and Radix Popover |
+| Based on | [Untitled UI button groups](https://www.untitledui.com/react/components/button-groups), with Radix Popover |
+| Made for this app | One row over selected words with colour and link. |
 
 ## When to use it
 

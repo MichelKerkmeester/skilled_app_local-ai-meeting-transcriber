@@ -1635,7 +1635,8 @@ struct ModelsView: View {
         let rows = jobRows(job)
         let visible = ModelsJobsLogic.visibleRows(rows, expanded: jobIsExpanded(job))
         let more = ModelsJobsLogic.moreCount(rows, expanded: jobIsExpanded(job))
-        let failed = rows.contains { $0.entry?.status == .failed }
+        // Any choice of the card can have failed, not only the one in use, so the line names it.
+        let failed = rows.filter { $0.entry?.status == .failed }.map(\.title)
         return TranscriberCard(style: .inset, inset: TranscriberTheme.spacing16) {
             VStack(alignment: .leading, spacing: 0) {
                 TranscriberDisclosureRow(isExpanded: isOpen, metric: { rem($0) }, caret: .atEnd,
@@ -1649,8 +1650,8 @@ struct ModelsView: View {
                             Text(job.help)
                                 .font(TranscriberTheme.metadata())
                                 .foregroundStyle(TranscriberTheme.textRow)
-                            if failed {
-                                Text(ModelsCopy.List.statusFailed)
+                            if !failed.isEmpty {
+                                Text(ModelsCopy.Jobs.downloadFailed(failed))
                                     .font(TranscriberTheme.metadata())
                                     .foregroundStyle(TranscriberTheme.destructiveText)
                             }
@@ -1664,7 +1665,9 @@ struct ModelsView: View {
                             .transcriberHelp(jobSnapshot.assignedLabel(for: job))
                     }
                 }
-                .accessibilityLabel("\(job.title), \(jobSnapshot.assignedLabel(for: job)), \(isOpen ? "open" : "closed")")
+                // The label replaces the words of the row, so it names the failed download too.
+                .accessibilityLabel((["\(job.title), \(jobSnapshot.assignedLabel(for: job)), \(isOpen ? "open" : "closed")"]
+                    + (failed.isEmpty ? [] : [ModelsCopy.Jobs.downloadFailed(failed)])).joined(separator: ", "))
                 .accessibilityIdentifier("models.job.\(job.rawValue)")
                 if isOpen {
                     jobTable(job, rows: rows, visible: visible, more: more,

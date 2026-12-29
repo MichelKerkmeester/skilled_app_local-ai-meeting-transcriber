@@ -10,7 +10,8 @@ A drawn key that names a keyboard shortcut in three styles.
 | Kind | Single part |
 | Swift type | `TranscriberKeyCap` |
 | Code | [`key-cap.swift`](../../../../native/sources/native-app/design-system/atoms/key-cap.swift) |
-| Follows | Raycast key cap and the Untitled UI keyboard shortcut convention |
+| Based on | [Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with Raycast key cap |
+| Made for this app | Gray caps with the Mac key symbols, also a pressed and a chosen form for recording a shortcut. |
 
 ## When to use it
 

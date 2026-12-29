@@ -10,7 +10,8 @@ One raised card of totals: equal cells, or a span name above its figures.
 | Kind | Single part |
 | Swift type | `TranscriberStatStrip` |
 | Code | [`stat-strip.swift`](../../../../native/sources/native-app/design-system/molecules/stat-strip.swift) |
-| Follows | Untitled UI's metric cards for label, value, caption and trend rhythm |
+| Based on | [Untitled UI's public metrics page](https://www.untitledui.com/react/components/metrics) |
+| Made for this app | One strip of figures with trends, dense form for narrow windows. |
 
 ## When to use it
 

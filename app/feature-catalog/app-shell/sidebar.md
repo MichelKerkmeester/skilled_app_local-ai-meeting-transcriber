@@ -59,7 +59,7 @@ The expanded sidebar has a draggable trailing edge between 168 and 320 points. A
 | `native/sources/native-app/design-system/molecules/overlay-dismiss-layer.swift` | Shared | line 38: TranscriberOverlayDismissLayer consumes outside clicks and Escape for an in-window overlay |
 | `native/sources/native-app/sidebar-order.swift` | Shared | Supplies the drag and drop modifiers, the row menu, `SidebarShortcuts` with the View menu keys and `SidebarRowAccessory` with the count or key a row shows |
 | `native/sources/native-app/sidebar-layout.swift` | Shared | `SidebarLayout` with the rows without a group, the groups and their folds |
-| `native/sources/native-app/design-system/atoms/drag-hand-cursor.swift` | Shared | line 29: DragHandCursorOwner arbitrates the open hand, closed hand and arrow, and line 210: TranscriberDragHandCursorModifier applies them without taking hits or accessibility |
+| `native/sources/native-app/design-system/atoms/drag-hand-cursor.swift` | Shared | line 31: DragHandCursorOwner arbitrates the open hand, closed hand and arrow, and line 211: TranscriberDragHandCursorModifier applies them without taking hits or accessibility |
 | `native/sources/native-app/new-feature-badge.swift` | Shared | `NewFeatureBadge` draws the gray "New" tag, which stands on Insights in the sidebar until that page is opened |
 | `native/sources/native-app/app-delegate.swift` | Handler | Builds the View menu items from `SidebarShortcuts` |
 | `native/sources/native-app/controller.swift` | Handler | Provides the navigation methods for the meetings, chat and models rows, and `openSidebarDestination` for the View menu keys |

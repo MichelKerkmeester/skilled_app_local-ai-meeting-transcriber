@@ -10,7 +10,8 @@ One action item in the meeting notes reading surface, with a checkbox, owner and
 | Kind | Single part |
 | Swift type | `TranscriberActionItemRow` |
 | Code | [`action-item-row.swift`](../../../../native/sources/native-app/design-system/molecules/action-item-row.swift) |
-| Follows | Untitled UI's checkbox and tag patterns |
+| Based on | [Untitled UI checkboxes](https://www.untitledui.com/react/components/checkboxes), with [Untitled UI tags](https://www.untitledui.com/react/components/tags) |
+| Made for this app | Task, owner and due date in one row that moves chips to their own line when narrow. |
 
 ## When to use it
 

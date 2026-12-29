@@ -174,6 +174,9 @@ struct TranscriberNotice: View {
     var title: String? = nil
     let message: String
     var detail: String? = nil
+    /// Words for the few who want them, such as the raw error of a service, folded behind a
+    /// Details line of a panel.
+    var disclosure: String? = nil
     var statusRows: [ProgressStatusRow] = []
     var symbol: String? = nil
     /// A mark other than the style's own, for a panel or outcome card that keeps its style's inks
@@ -193,6 +196,7 @@ struct TranscriberNotice: View {
     /// True turns a panel's inks around: the title names the fault in the tone's ink and the
     /// message, which says what to do, reads in the primary ink.
     var titleTakesInk = false
+    @State private var showsDisclosure = false
     @Environment(\.transcriberZoomExempt) private var exempt
     private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
@@ -362,6 +366,19 @@ struct TranscriberNotice: View {
                     .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if let disclosure {
+                DisclosureGroup(isExpanded: $showsDisclosure) {
+                    Text(disclosure)
+                        .font(m.caption())
+                        .foregroundStyle(TranscriberTheme.textRow)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                } label: {
+                    Text(Self.disclosureTitle).font(m.caption())
+                }
+                .disclosureGroupStyle(TranscriberDisclosureStyle(metric: { m.rem($0) },
+                                                                 labelInk: TranscriberTheme.textTertiary))
+            }
             if holdsActions {
                 if !hasSecondAction, actionTitle != nil, action != nil {
                     actionButton
@@ -378,6 +395,8 @@ struct TranscriberNotice: View {
             }
         }
     }
+
+    static let disclosureTitle = "Details"
 
     private var hasSecondAction: Bool { secondaryActionTitle != nil && secondaryAction != nil }
 
@@ -483,6 +502,10 @@ struct TranscriberNotice: View {
 
     private var toast: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
+            if style == .warning || style == .failure {
+                TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state, label: "Warning")
+                    .foregroundStyle(blockerInk)
+            }
             Text(message)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textRow)

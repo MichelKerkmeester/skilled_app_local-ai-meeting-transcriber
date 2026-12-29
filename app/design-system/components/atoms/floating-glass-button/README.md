@@ -10,7 +10,8 @@ The limited native Liquid Glass treatment for a floating navigation control on m
 | Kind | Single part |
 | Swift type | `TranscriberFloatingGlassButtonStyle` |
 | Code | [`floating-glass-button-style.swift`](../../../../native/sources/native-app/design-system/atoms/floating-glass-button-style.swift) |
-| Follows | The platform glass affordance rather than a web reference |
+| Based on | No Untitled UI part, the macOS glass effect |
+| Made for this app | Glass over a moving page on macOS 26, solid below. Falls back for Reduce Transparency. |
 
 ## When to use it
 

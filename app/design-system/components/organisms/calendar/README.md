@@ -10,7 +10,8 @@ The month calendar panel of a date field and the month picker under a date title
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberCalendarPanelView` |
 | Code | [`date-field.swift`](../../../../native/sources/native-app/design-system/organisms/date-field.swift) |
-| Follows | Untitled UI Calendar and React Aria Calendar |
+| Based on | [Untitled UI date pickers](https://www.untitledui.com/react/components/date-pickers), with React Aria Calendar |
+| Made for this app | Monday or Sunday by the Mac's region, typed date under the grid. |
 
 ## When to use it
 

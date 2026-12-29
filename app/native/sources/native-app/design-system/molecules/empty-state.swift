@@ -96,6 +96,8 @@ struct TranscriberEmptyState<Action: View>: View {
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .multilineTextAlignment(isLeading ? .leading : .center)
                 .fixedSize(horizontal: false, vertical: true)
+                // VoiceOver can jump to it, as to the title of any other block.
+                .accessibilityAddTraits(.isHeader)
 
             if let detail {
                 Text(detail)

@@ -674,6 +674,7 @@ struct MeetingDocumentInputs: Equatable {
     let showsMyNotes: Bool
     let summaryEdited: Bool
     let addingNotes: Bool
+    let isSummarizing: Bool
     let showsImportedNotes: Bool
     let notesSearchTerms: [String]
     let notesSaveStatus: NotesSavedStatus
@@ -727,6 +728,7 @@ struct MeetingDocumentInputs: Equatable {
             && left.showsMyNotes == right.showsMyNotes
             && left.summaryEdited == right.summaryEdited
             && left.addingNotes == right.addingNotes
+            && left.isSummarizing == right.isSummarizing
             && left.showsImportedNotes == right.showsImportedNotes
             && left.notesSearchTerms == right.notesSearchTerms
             && left.notesSaveStatus == right.notesSaveStatus

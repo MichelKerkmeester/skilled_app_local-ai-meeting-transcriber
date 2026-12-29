@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import SwiftUI
+import TranscriberCore
 
 // MARK: - 1. GRID
 /// The hours of the day and week columns under their day heads. An hour has one height whatever
@@ -13,7 +14,10 @@ struct CalendarScreenGridView: View {
     /// False for a host that draws the day head above its all day strip itself.
     var showsHead = true
 
+    private static let dragSpace = "calendar-screen-grid-drag"
+
     var body: some View {
+        let _ = PerformanceCounters.count(.calendarGridDrawing, scope: context.model.drag.scope)
         let days = CalendarScreenGridModel.days(
             context.span.days, inputs: context.data.inputs, now: context.now, proposals: context.model.pending,
             draft: draft, calendar: context.calendar)
@@ -43,9 +47,21 @@ struct CalendarScreenGridView: View {
         let nowMinute = today.map { _ in minuteOfNow }
         let opening = CalendarScreenGridModel.openingMinute(nowMinute: nowMinute, visibleMinutes: visible)
         let total = y(CalendarDayLayout.minutesPerDay) + rem(CalendarScreenGridMetrics.topInset)
+        let board = CalendarHoursBoard(days: days, columnWidth: columnWidth, calendar: context.calendar) {
+            CalendarScreenDragRule.canDrag($0, context: context)
+        }
         return ScrollViewReader { reader in
             ScrollView(.vertical) {
                 ZStack(alignment: .topLeading) {
+                    // A click on free time makes half an hour there.
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture(coordinateSpace: .named(Self.dragSpace)) { point in
+                            board.press(at: point, receiver: context.dragReceiver)
+                        }
+                        // Free time is not a control, so it keeps the arrow.
+                        .transcriberPointer(.arrow)
+                        .accessibilityHidden(true)
                     ScrollPlaceAnchor(id: CalendarScreenGridMetrics.openingID, axis: .vertical,
                                       place: y(opening) - rem(CalendarScreenGridMetrics.topInset))
                     rules(dayCount: days.count, columnWidth: columnWidth, height: total)
@@ -53,7 +69,7 @@ struct CalendarScreenGridView: View {
                     ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
                         ForEach(day.blocks) { placed in
                             block(placed, column: x(index, columnWidth), columnWidth: columnWidth,
-                                  isDayView: days.count == 1)
+                                  isDayView: days.count == 1, day: day.date)
                         }
                     }
                     if let today, let nowMinute {
@@ -61,6 +77,8 @@ struct CalendarScreenGridView: View {
                     }
                 }
                 .frame(width: size.width, height: total, alignment: .topLeading)
+                .calendarDragSurface(.hours, space: Self.dragSpace, context: context) { board.track(at: $0) }
+                .background { CalendarDragScrollReader(session: context.model.drag) }
             }
             .scrollBounceBehavior(.basedOnSize)
             .onAppear { reader.scrollTo(CalendarScreenGridMetrics.openingID, anchor: .top) }
@@ -186,15 +204,18 @@ struct CalendarScreenGridView: View {
     // MARK: Blocks
 
     private func block(_ placed: CalendarScreenGridPlaced, column: CGFloat, columnWidth: CGFloat,
-                       isDayView: Bool) -> some View {
+                       isDayView: Bool, day: Date?) -> some View {
+        let _ = PerformanceCounters.count(.calendarGridBlockDrawing, scope: context.model.drag.scope)
         let block = placed.block
         let place = placed.place
         let factor = TranscriberTheme.zoom.factor
-        let trailing = rem(CalendarScreenGridMetrics.trailingRoom)
-        let usable = max(columnWidth - rem(CalendarScreenGridMetrics.leadingRoom) - trailing, 0)
-        let gap = place.slot < place.slots - 1 ? rem(CalendarScreenGridMetrics.slotGap) : 0
-        let width = max(usable * CGFloat(place.width) - gap, 0)
-        let height = max(y(place.bottomMinute) - y(place.topMinute) - rem(CalendarScreenGridMetrics.blockGap), 0)
+        let frame = CalendarHoursBoard.frame(of: place, column: column, columnWidth: columnWidth)
+        let width = frame.width
+        let height = frame.height
+        let edge = day.flatMap { date -> CGFloat? in
+            CalendarScreenDragRule.canResize(block, on: date, context: context)
+                ? CalendarHoursBoard.edgeHeight(blockHeight: height) : nil
+        }
         let start = CalendarPageModel.clockLabel(block.start, calendar: context.calendar)
         let end = CalendarPageModel.clockLabel(block.end, calendar: context.calendar)
         let search = context.model.searchText.trimmingCharacters(in: .whitespaces)
@@ -221,9 +242,19 @@ struct CalendarScreenGridView: View {
                 itemID: "calendar-screen-block-\(block.id)", title: block.title, sections: sections,
                 isEnabled: !sections.isEmpty)
             .frame(width: width, height: height)
+            .overlay(alignment: .bottom) {
+                // The lower edge takes the resize pointer. A press without a drag still chooses.
+                if let edge {
+                    Color.clear
+                        .frame(height: edge)
+                        .contentShape(Rectangle())
+                        .onTapGesture { context.model.choose(.block(block.id)) }
+                        .transcriberPointer(.resizeUpDown)
+                        .accessibilityHidden(true)
+                }
+            }
             .opacity(isMissed ? TranscriberTheme.opacityMedium : 1)
-            .offset(x: column + rem(CalendarScreenGridMetrics.leadingRoom) + usable * CGFloat(place.leading),
-                    y: y(place.topMinute) + rem(CalendarScreenGridMetrics.blockGap) / 2)
+            .offset(x: frame.minX, y: frame.minY)
     }
 
     private func fill(of block: CalendarScreenGridBlock) -> TranscriberEventCardFill {
@@ -272,7 +303,7 @@ struct CalendarScreenGridView: View {
                   isRecordingBusy: inputs.isRecordingBusy)
         else { return nil }
         let controller = context.controller
-        return TranscriberEventCardAction(label: action.buttonLabel, symbol: .microphone) {
+        return TranscriberEventCardAction(label: action.buttonLabel, symbol: action.glyph) {
             controller.joinCalendarEvent(event, action: action)
         }
     }

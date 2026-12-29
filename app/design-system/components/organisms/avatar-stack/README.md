@@ -10,7 +10,8 @@ The faces of a meeting's people on its row, with a count when more follow.
 | Kind | Single part |
 | Swift type | `TranscriberAvatarStack` |
 | Code | [`person-card.swift`](../../../../native/sources/native-app/design-system/organisms/person-card.swift) |
-| Follows | Untitled UI avatar groups, shadcn/ui Avatar and React Aria label rules |
+| Based on | [Untitled UI avatars](https://www.untitledui.com/react/components/avatars), with shadcn/ui Avatar |
+| Made for this app | One focus stop that opens a list of people. |
 
 ## When to use it
 

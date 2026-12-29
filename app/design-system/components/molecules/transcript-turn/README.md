@@ -10,7 +10,8 @@ One speaker turn of a saved or live transcript.
 | Kind | Single part |
 | Swift type | `TranscriberTranscriptTurn` |
 | Code | [`transcript-turn.swift`](../../../../native/sources/native-app/design-system/molecules/transcript-turn.swift) |
-| Follows | Untitled UI's avatar and list patterns and React Aria's list semantics |
+| Based on | [Untitled UI avatars](https://www.untitledui.com/react/components/avatars), with React Aria list |
+| Made for this app | A spoken turn with time, speaker menu and play. |
 
 ## When to use it
 

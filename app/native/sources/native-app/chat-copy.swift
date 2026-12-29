@@ -194,6 +194,7 @@ enum ChatCopy {
         static func folderOnly(_ name: String) -> String { "\(name) · \(thisFolderOnly)" }
 
         static let startTitle = "What would you like to know?"
+        static let recordFirst = "Record a meeting first"
         static let inScope = "In scope"
         static let allMeetings = "All meetings"
         static let searchMeetings = "Search meetings…"

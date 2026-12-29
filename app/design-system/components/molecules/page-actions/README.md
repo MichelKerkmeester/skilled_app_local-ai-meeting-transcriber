@@ -10,7 +10,8 @@ The always-visible page action row with an optional title and trailing labelled 
 | Kind | Single part |
 | Swift type | `TranscriberPageActions` |
 | Code | [`page-actions.swift`](../../../../native/sources/native-app/design-system/molecules/page-actions.swift) |
-| Follows | Untitled UI button groups and the Actions board |
+| Based on | [Untitled UI button groups](https://www.untitledui.com/react/components/button-groups), with the Actions board |
+| Made for this app | Words without plates that stay lit while what they opened is open. |
 
 ## When to use it
 

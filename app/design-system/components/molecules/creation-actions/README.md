@@ -10,7 +10,8 @@ The two starting points an empty library offers to produce a transcript.
 | Kind | Single part |
 | Swift type | `TranscriberCreationActions` |
 | Code | [`creation-actions.swift`](../../../../native/sources/native-app/design-system/molecules/creation-actions.swift) |
-| Follows | Untitled UI's Button leading-icon slot and Badge shortcut convention for a paired creation action in the app's own Inter hierarchy |
+| Based on | [Untitled UI buttons](https://www.untitledui.com/react/components/buttons) |
+| Made for this app | Start meeting and Import audio as one pair with their key. |
 
 ## When to use it
 
@@ -82,6 +83,7 @@ The two starting points an empty library offers to produce a transcript.
 ### Screens
 
 - Folders screen: `folders-page.swift`
+- Meeting chat screen: `meeting-chat-view.swift`
 - Meetings screen: `meetings-view.swift`
 - People screen: `people-view.swift`
 

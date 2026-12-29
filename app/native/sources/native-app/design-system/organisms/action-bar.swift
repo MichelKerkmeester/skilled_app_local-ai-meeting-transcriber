@@ -121,6 +121,23 @@ struct TranscriberActionBarHistory {
     static let redoShortcut = TranscriberShortcut("z", [.command, .shift])
 }
 
+/// Says the toast of a bar to VoiceOver. Every page draws its toast through the bar, so it is said
+/// here and a page says nothing of its own. A bar drawn anew while its toast stands stays quiet.
+@MainActor
+enum TranscriberToastSpeech {
+    static var say: (String) -> Void = { AccessibilityNotification.Announcement($0).post() }
+    private static var last: (text: String, at: Date)?
+
+    static func announce(_ text: String) {
+        if let last, last.text == text, Date().timeIntervalSince(last.at) < 3 { return }
+        last = (text, Date())
+        say(text)
+    }
+
+    /// A test starts from silence.
+    static func forget() { last = nil }
+}
+
 /// The one action control that carries a picture's keyboard ring. A forced focus on the whole
 /// bar rings this slot alone, since keyboard focus in the app is one control at a time.
 enum TranscriberActionBarFocusedSlot: Hashable {
@@ -206,6 +223,8 @@ struct TranscriberActionBar: View {
     var toast: String? = nil
     var toastActionLabel: String? = nil
     var onToastAction: () -> Void = {}
+    /// True for a toast that says something went wrong, which takes the warning mark.
+    var toastWarns = false
     /// A standing invitation with its own buttons, shown after the page label while no toast
     /// shows. It is the first thing a narrow header gives up.
     var notice: AnyView? = nil
@@ -364,6 +383,14 @@ struct TranscriberActionBar: View {
 
     @ViewBuilder
     var body: some View {
+        forms
+            .onChange(of: toast, initial: true) { _, new in
+                if let new { TranscriberToastSpeech.announce(new) }
+            }
+    }
+
+    @ViewBuilder
+    private var forms: some View {
         if style == .setup {
             setupBar
         } else if placement.isHeader, editSession != nil || !itemActions.isEmpty {
@@ -551,7 +578,7 @@ struct TranscriberActionBar: View {
     @ViewBuilder
     private func leadingLabel(_ room: Room, truncatesName: Bool = false) -> some View {
         if let toast {
-            TranscriberNotice(style: .info, presentation: .toast, message: toast,
+            TranscriberNotice(style: toastWarns ? .warning : .info, presentation: .toast, message: toast,
                          actionTitle: toastActionLabel,
                          action: toastActionLabel == nil ? nil : onToastAction)
         } else {

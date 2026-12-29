@@ -25,6 +25,8 @@ A user meets it in the action panel of the Meetings list (Command-K), where "Imp
 
 `AudioFileImportController.importAudioFile` converts the file with `convertToWAV` into a temporary copy, loads the transcription model and transcribes the file. When a diarizer is available it runs `diarizeRecordedAudioWithPrints` and `formatTranscriptWithSpeakers` puts speaker labels on the result. The same run keeps one voice print per speaker. In this fork the dictionary terms go to the model as hints and the dictionary is applied to the transcript. The app then generates a title and the notes from a meeting template. While voice memory and automatic naming are on, `SpeakerStopNaming.previewTranscript` gives the notes a copy of the transcript with the names a voice match applies. The saved transcript keeps its generic labels. Each stage reports a string such as "Transcribing audio · 42%" through `progress`, and `floatingProgressLabel` drops the percentage for the floating indicator.
 
+An imported meeting is dated by the recording: first the creation date inside the file, then the creation date of the file, each only when the whole recording lies before now and the date is 1995 or later, and else it ends now. While the import runs the banner reads "Importing audio" and its Cancel is "Cancel import". A start or an import while the first model still downloads says how far the download is. Meetings already in the library keep their dates.
+
 The import copies the converted audio into `meeting-recordings` so the meeting can be transcribed again, then `persistImportedAudioMeeting` stores the meeting with the transcript, the notes, the folder and the saved recording path. When the library refuses the meeting, the copied recording is deleted again. When `speakerVoiceMemoryEnabled` is on, `persistImportedAudioMeeting` then calls `captureSpeakerIdentity`, which stores one voice print per speaker and the name matches it proposes. The meeting hook and the automatic export run after that, so both find the names. The start time sits one file duration before the end time. The title comes from the generated title, or from the file name when that title is empty. A file without speech stops the import with "No speech was transcribed from the selected audio file.".
 
 The temporary copy goes away when the import ends, fails or is cancelled. A copy that a crash left behind goes away at the next launch, through `cleanupMeetingTemporaryAudio`.
@@ -38,8 +40,8 @@ The temporary copy goes away when the import ends, fails or is cancelled. A copy
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/audio-file-import-controller.swift` | Handler | line 15: AudioFileImportController runs the convert, transcribe, diarize, title and persist steps |
-| `native/sources/native-app/controller.swift` | Handler | line 10893: persistImportedAudioMeeting stores the import, its voice prints and the names it matched, then starts the hook and the export |
-| `native/sources/native-app/controller.swift` | Handler | line 10808: importAudioFile opens the file panel and guards the app state before an import |
+| `native/sources/native-app/controller.swift` | Handler | line 11002: persistImportedAudioMeeting stores the import, its voice prints and the names it matched, then starts the hook and the export |
+| `native/sources/native-app/controller.swift` | Handler | line 10858: importAudioFile opens the file panel and guards the app state before an import |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 1135: screenActions holds "Import audio file…" in the action panel |
 | `native/sources/native-app/transcript-formatter.swift` | Shared | line 11: TranscriptFormatter builds the labeled transcript of an imported file |
 

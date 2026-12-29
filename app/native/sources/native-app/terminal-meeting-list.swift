@@ -292,7 +292,10 @@ struct TerminalMeetingList: View {
             } else {
                 scrollList(sections)
             }
-            hintFoot
+            // The hint speaks of rows to drag, so it stands only under rows.
+            if emptyText == nil {
+                hintFoot
+            }
         }
         .onAppear { keepSelection(sections) }
         .onChange(of: items) { _, _ in keepSelection(sections) }

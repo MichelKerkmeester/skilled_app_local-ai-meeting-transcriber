@@ -142,9 +142,12 @@ struct CalendarScreenMonthView: View {
     @State private var hoveredDay: Date? = nil
     @State private var hoveredMoreDay: Date? = nil
 
+    private static let dragSpace = "calendar-screen-month-drag"
+
     private var calendar: Calendar { context.calendar }
 
     var body: some View {
+        let _ = PerformanceCounters.count(.calendarMonthDrawing, scope: context.model.drag.scope)
         let month = CalendarScreenMonth.make(
             anchor: context.span.anchor, now: context.now, data: context.data, calendar: calendar)
         GeometryReader { proxy in
@@ -166,6 +169,13 @@ struct CalendarScreenMonthView: View {
                             row(week, month: month, gutter: gutter, columnWidth: columnWidth,
                                 height: rowHeight, countOnly: countOnly)
                         }
+                    }
+                    .calendarDragSurface(.month, space: Self.dragSpace, context: context) { point in
+                        // A count has no line to take hold of.
+                        countOnly ? nil : CalendarMonthBoard(
+                            month: month, gutter: gutter, columnWidth: columnWidth, rowHeight: rowHeight,
+                            numberHeight: rem(CalendarScreenMonthMetrics.numberHeight),
+                            pitch: rem(CalendarScreenBarMetrics.pitch), context: context).track(at: point)
                     }
                 }
                 .scrollBounceBehavior(.basedOnSize)

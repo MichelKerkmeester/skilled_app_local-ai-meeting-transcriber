@@ -10,7 +10,8 @@ The narrow-window presentation of the sidebar as a scrim and a sliding panel.
 | Kind | Behaviour model with slots |
 | Swift type | `DashboardSidebarOverlay` |
 | Code | [`dashboard-sidebar-overlay.swift`](../../../../native/sources/native-app/design-system/organisms/dashboard-sidebar-overlay.swift) |
-| Follows | The overlay drawer pattern and shadcn/ui Sheet |
+| Based on | No Untitled UI part, shadcn/ui Sheet |
+| Made for this app | The sidebar over a narrow window. |
 
 ## When to use it
 

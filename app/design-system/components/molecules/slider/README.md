@@ -10,7 +10,8 @@ A slider with a track, fill, marks and thumb, in a step form and a continuous ra
 | Kind | Single part |
 | Swift type | `TranscriberSlider` |
 | Code | [`slider.swift`](../../../../native/sources/native-app/design-system/molecules/slider.swift) |
-| Follows | React Aria's Slider and Untitled UI's Slider, with Mantine's Slider for preset marks |
+| Based on | [Untitled UI sliders](https://www.untitledui.com/react/components/sliders), with React Aria Slider and Mantine marks |
+| Made for this app | Preset marks and a thumb that snaps, a click anywhere picks. |
 
 ## When to use it
 

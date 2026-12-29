@@ -10,7 +10,8 @@ The every-display Meeting now veil for a due calendar meeting.
 | Kind | Behaviour model with slots |
 | Swift type | `MeetingNowOverlay` |
 | Code | [`meeting-now-overlay.swift`](../../../../native/sources/native-app/design-system/organisms/meeting-now-overlay.swift) |
-| Follows | Untitled UI Modals and React Aria Dialog |
+| Based on | [Untitled UI modals](https://www.untitledui.com/react/components/modals), with React Aria Dialog |
+| Made for this app | Covers the screen for a starting meeting. No key joins or records before Tab. |
 
 ## When to use it
 

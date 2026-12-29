@@ -10,7 +10,8 @@ The one-line keyboard list item, the taller setup row and the display-only row.
 | Kind | Single part |
 | Swift type | `TranscriberListRow` |
 | Code | [`list-row.swift`](../../../../native/sources/native-app/design-system/molecules/list-row.swift) |
-| Follows | Raycast's `List.Item` accessories model and Untitled UI's table row |
+| Based on | [Untitled UI tables](https://www.untitledui.com/react/components/tables), with Raycast List.Item |
+| Made for this app | 36 and 44 point rows against their 56 and 72, one click selects, double click or Return opens. |
 
 ## When to use it
 

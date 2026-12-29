@@ -10,7 +10,8 @@ Section heading for a keyboard list in a quiet or prominent form.
 | Kind | Single part |
 | Swift type | `TranscriberListSectionHeader` |
 | Code | [`section-header.swift`](../../../../native/sources/native-app/design-system/molecules/section-header.swift) |
-| Follows | Raycast's `List.Section` header, Untitled UI's sidebar section subheadings and shadcn/ui's Sidebar group label |
+| Based on | No Untitled UI part, Raycast List.Section and shadcn/ui sidebar group label |
+| Made for this app | A foldable heading with count and total time of the group. |
 
 ## When to use it
 

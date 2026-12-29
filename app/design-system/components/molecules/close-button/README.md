@@ -10,6 +10,8 @@ The cross that closes a panel, drawn as the glyph alone at rest.
 | Kind | Single part |
 | Swift type | `TranscriberCloseButton` |
 | Code | [`close-button.swift`](../../../../native/sources/native-app/design-system/molecules/close-button.swift) |
+| Based on | [Untitled UI buttons](https://www.untitledui.com/react/components/buttons), with React Aria Button |
+| Made for this app | A bare cross with a plate under the pointer and a tooltip. |
 
 ## When to use it
 

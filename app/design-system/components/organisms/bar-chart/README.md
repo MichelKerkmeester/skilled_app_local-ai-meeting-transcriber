@@ -10,7 +10,8 @@ The shared vertical bar chart for one measure over time.
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberBarChart` |
 | Code | [`bar-chart.swift`](../../../../native/sources/native-app/design-system/organisms/bar-chart.swift) |
-| Follows | Untitled UI Bar charts and bklit for chrome and motion |
+| Based on | [Untitled UI line and bar charts](https://www.untitledui.com/react/components/line-bar-charts), with bklit chart motion |
+| Made for this app | Arrows walk the bars and Return pins one. |
 
 ## When to use it
 

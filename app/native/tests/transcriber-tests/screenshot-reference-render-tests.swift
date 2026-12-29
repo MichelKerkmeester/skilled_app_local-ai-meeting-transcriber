@@ -4600,7 +4600,7 @@ enum ScreenCatalog {
             page("31c-folders-search", "Meetings searched for Vantor: the match stands in its folder in the tree with Vantor opened, its week block ringed, and 2 matches in the search field") { fixture in
                 fixture.showDrawingFolders(choose: { _, _ in FoldersPageState() }, search: "Vantor")
             },
-            page("31d-folders-no-match", "Meetings searched for Ferncastle with no match: No matches for the word, searched in All meetings, with Clear search") { fixture in
+            page("31d-folders-no-match", "Meetings searched for Ferncastle with no match: No matches for the word, searched all meetings, with Clear search") { fixture in
                 fixture.showDrawingFolders(choose: { _, _ in FoldersPageState() }, search: "Ferncastle")
             },
             dragPage("31e-folders-drag", "A meeting dragged over Halvik on the Meetings page: the folder row lit with Drop here to move, the Halvik launch standup plate under the pointer, and Drop to move with Cancel in the bar",
@@ -5274,11 +5274,13 @@ enum ScreenCatalog {
                 fixture.chatPreviewChoices = fixture.chatPagePreviewChoices()
                 fixture.show(.meetingChat)
             },
-            page("chat-no-meetings", "The Chat start page with no meetings at all: the plain starters in place of meeting suggestions and no last chats", size: NSSize(width: 1120, height: 660)) { fixture in
+            page("chat-no-meetings", "The Chat start page with no meetings at all: Record a meeting first with Start meeting, the plain starters in place of meeting suggestions and no last chats", size: NSSize(width: 1120, height: 660)) { fixture in
                 fixture.todayNow = fixture.decemberDate(day: 10, hour: 13, minute: 35)
                 fixture.chatPreviewChoices = []
                 fixture.controller.meetingChatCoordinator.startDraft(scope: .init(selection: .all))
                 fixture.show(.meetingChat)
+                // Showing the page counts the fixture library again, so the empty count follows it.
+                fixture.appState.totalMeetingCount = 0
             },
             page("21-insights", "Insights page: the story with its weekly line chart, the page bar, four totals with their weekly trends, Daily activity beside Who you meet with, the app and meeting type breakdowns and the start of Achievements") { $0.showInsights(InsightsBoardFixture.wide) },
             page("21b-insights-board-wide", "Insights at the approved Wide board 1440 by 1200: the header bar reading All stats stay on this Mac with Ask and Actions, the Overview page bar with the date range, period control, Copy summary and the filled Save image, the story, the four period totals with their trends, Daily activity with the Dictated switch, busiest day footer and active days, Who you meet with beside the streak calendar coloured by streak, the app meter rows beside the Meetings by type donut, the Achievements tiles, the separate word chips, the All time row and the collapsed Curiosities row",

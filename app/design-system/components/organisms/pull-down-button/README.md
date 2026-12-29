@@ -10,7 +10,8 @@ A button with a trailing chevron that opens the Menu panel's List variant below 
 | Kind | Single part |
 | Swift type | `TranscriberMenuButton` |
 | Code | [`item-context-menu.swift`](../../../../native/sources/native-app/design-system/organisms/item-context-menu.swift) |
-| Follows | Untitled UI Dropdown and React Aria MenuTrigger |
+| Based on | [Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with React Aria MenuTrigger |
+| Made for this app | A button that opens the app's own menu panel. |
 
 ## When to use it
 

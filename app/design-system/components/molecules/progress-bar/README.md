@@ -10,7 +10,8 @@ A determinate progress bar for work with a known fraction done.
 | Kind | Single part |
 | Swift type | `TranscriberProgressBar` |
 | Code | [`progress-bar.swift`](../../../../native/sources/native-app/design-system/molecules/progress-bar.swift) |
-| Follows | Own design |
+| Based on | [Untitled UI progress indicators](https://www.untitledui.com/react/components/progress-indicators) |
+| Made for this app | 6 points and follows the zoom. |
 
 ## When to use it
 

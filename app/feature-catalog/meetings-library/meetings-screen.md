@@ -34,11 +34,11 @@ The side panel follows the chosen row. A meeting panel shows the title with its 
 
 A click on a checkbox in the panel flips that line of the notes and saves it only while the stored text is the one that was read. A refused save keeps the stored text and says so.
 
-The quiet copy button stands at the end of the faces line in the panel. Its tooltip reads "Copy summary (⇧⌘C)" when the notes have a summary section, else "Copy notes (⇧⌘C)". It puts the meeting's summary on the pasteboard as markdown. The button shows a check for a moment, and the action bar names what was copied for three seconds. It is dimmed when the meeting has no text yet. The Command-K panel action does the same with Shift-Command-C.
+The quiet copy button stands at the end of the faces line in the panel. A meeting without faces has no such line, and the button stands on the line of Open meeting. Its tooltip reads "Copy summary (⇧⌘C)" when the notes have a summary section, else "Copy notes (⇧⌘C)". It puts the meeting's summary on the pasteboard as markdown. The button shows a check for a moment, and the action bar names what was copied for three seconds. It is dimmed when the meeting has no text yet. The Command-K panel action does the same with Shift-Command-C.
 
 The keyboard, the action bar and the action panel are described in [meetings-list-keyboard.md](meetings-list-keyboard.md). Return or a double click runs the selected row's primary action, "Open meeting", which calls `showMeetingDocument` and replaces the list with the meeting page. Escape closes the panel first, and on the meeting page goes back to the list while no text input holds the keyboard.
 
-An empty list says why. A search without a match reads "No match" with "Clear search". An empty folder opens to no rows and its count stands at 0, with Start meeting and Import audio in Actions. Unfiled with everything filed reads the same no-match state only above its rows, which are none. With no meeting in the library, the area under the week shows the shared empty state: "No meetings yet" and "Record a meeting or use an audio file." with Start meeting and Import audio, both bordered. The search row, the column heads and the tree do not stand there, and the tree returns with the first meeting. An empty folder and a search with no match keep the states above. Dropping an audio file on the page calls `importAudioFileFromURL`.
+A meeting length reads in one short form everywhere, such as 25m or 1h 05m. While a search runs, a folder row states the count, the newest day and the length of the meetings shown under it, and a folder found by its name alone keeps its own figures. An empty list says why. A search without a match reads "No match" with "Clear search". An empty folder opens to no rows and its count stands at 0, with Start meeting and Import audio in Actions. Unfiled with everything filed reads the same no-match state only above its rows, which are none. With no meeting in the library, the area under the week shows the shared empty state: "No meetings yet" and "Record a meeting or use an audio file." with Start meeting and Import audio, both bordered. The search row, the column heads and the tree do not stand there, and the tree returns with the first meeting. An empty folder and a search with no match keep the states above. Dropping an audio file on the page calls `importAudioFileFromURL`.
 
 ---
 
@@ -48,7 +48,7 @@ An empty list says why. A search without a match reads "No match" with "Clear se
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/folders-page.swift` | View | line 719: MeetingsView holds the one page in its foldersPage |
+| `native/sources/native-app/folders-page.swift` | View | line 731: MeetingsView holds the one page in its foldersPage |
 | `native/sources/native-app/folders-tree.swift` | Shared | The tree rows, first use, scope and columns |
 | `native/sources/native-app/folders-panel.swift` | Shared | The folder panel facts |
 | `native/sources/native-app/meetings-week.swift` | Shared | The week strip rules |

@@ -10,7 +10,8 @@ The one month of the app: arrows and title, weekday row, weeks and day cells, on
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberMonthGrid` |
 | Code | [`month-grid.swift`](../../../../native/sources/native-app/design-system/organisms/month-grid.swift) |
-| Follows | Untitled UI Calendar and Range calendar (MIT, `github.com/untitleduico/react`) |
+| Based on | [Untitled UI date pickers](https://www.untitledui.com/react/components/date-pickers) |
+| Made for this app | Week numbers, meeting marks and a coral dot for today. |
 
 ## When to use it
 

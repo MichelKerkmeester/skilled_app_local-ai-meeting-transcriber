@@ -10,7 +10,8 @@ A host-supplied transient file preview that never reads files.
 | Kind | Single part |
 | Swift type | `TranscriberAttachmentPreview` |
 | Code | [`attachment-preview.swift`](../../../../native/sources/native-app/design-system/molecules/attachment-preview.swift) |
-| Follows | Own design |
+| Based on | [Untitled UI file uploaders](https://www.untitledui.com/react/components/file-uploaders) |
+| Made for this app | A larger preview of an attached file. |
 
 ## When to use it
 

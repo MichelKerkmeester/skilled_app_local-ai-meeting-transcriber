@@ -63,8 +63,8 @@ The example is built from the draft alone. It starts on one of the two invented 
 |---|---|---|
 | `native/sources/transcriber-core/meeting-templates.swift` | Shared | line 173: MeetingTemplates declares the auto template, the built-ins, the skeletons and the resolution rules |
 | `native/sources/transcriber-core/meeting-template-skeleton.swift` | Shared | line 373: MeetingTemplateSkeleton owns the placeholder engine, validation, instruction block and fixture preview |
-| `native/sources/native-app/meeting-summary-client.swift` | Shared | line 775: summaryInstructions places the prompt or the structured skeleton block in the summary instructions |
-| `native/sources/native-app/controller.swift` | Handler | line 4405: createCustomMeetingTemplate stores a new template with its optional skeleton |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | line 785: summaryInstructions places the prompt or the structured skeleton block in the summary instructions |
+| `native/sources/native-app/controller.swift` | Handler | line 4453: createCustomMeetingTemplate stores a new template with its optional skeleton |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | Covers the template menu on eligible recording and finished meetings |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Declares the `meeting_template` default setting |
 

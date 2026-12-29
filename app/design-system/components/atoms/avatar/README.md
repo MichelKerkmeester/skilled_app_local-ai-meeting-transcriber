@@ -10,7 +10,8 @@ A person's initials in a neutral Iron circle at one of four size steps.
 | Kind | Single part |
 | Swift type | `TranscriberAvatar` |
 | Code | [`avatar.swift`](../../../../native/sources/native-app/design-system/atoms/avatar.swift) |
-| Follows | Untitled UI Avatar fallback, with the app's single Iron fill |
+| Based on | [Untitled UI avatars](https://www.untitledui.com/react/components/avatars) |
+| Made for this app | One neutral fill, so a face colour never means anything. Hidden beside the name. |
 
 ## When to use it
 

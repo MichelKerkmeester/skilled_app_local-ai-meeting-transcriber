@@ -10,7 +10,8 @@ A date entry control with its own calendar panel and a typed date entry.
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberDateField` |
 | Code | [`date-field.swift`](../../../../native/sources/native-app/design-system/organisms/date-field.swift) |
-| Follows | Untitled UI Date picker and React Aria DateField |
+| Based on | [Untitled UI date pickers](https://www.untitledui.com/react/components/date-pickers), with React Aria DateField |
+| Made for this app | A date typed as text in the local form, with a calendar beside it. |
 
 ## When to use it
 
@@ -103,6 +104,7 @@ A date entry control with its own calendar panel and a typed date entry.
 ### Keyboard
 
 - Native text entry with date parsing. The calendar button opens the panel, arrows move days and Page Up and Page Down change month.
+- In the range calendar, Home and End go to the first and last day of the week.
 - While the grid holds the keys, Up and Down move a week and Tab is ignored.
 - Return chooses and closes. Escape or Command-period closes.
 - A click outside the panel keeps a readable date typed in it.

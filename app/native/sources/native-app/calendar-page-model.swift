@@ -28,6 +28,15 @@ enum CalendarCardPrimary: Equatable {
         case .openMeeting: return "Open"
         }
     }
+
+    var glyph: TranscriberPhosphorName? {
+        switch self {
+        case .none: return nil
+        case .join(let action): return action.glyph
+        case .addToMeetings: return .plus
+        case .openMeeting: return .arrowSquareOut
+        }
+    }
 }
 
 /// One open task a card shows, from the notes of the meeting it belongs to. The line is the
@@ -855,6 +864,16 @@ enum CalendarPageModel {
     }
 
     /// The open tasks of a meeting's notes, with the owner and due words they carry.
+    /// The line that holds this task now: its own line while the words there still match, else the
+    /// one open task with those words. Nil when none or several could be meant.
+    static func taskLine(in notes: String, near line: Int, title: String?) -> Int? {
+        guard let title else { return line }
+        let same = MeetingNotesStructure.parse(notes).actions.filter { $0.text == title }
+        if same.contains(where: { $0.line == line }) { return line }
+        let open = same.filter { !$0.isDone }
+        return open.count == 1 ? open[0].line : nil
+    }
+
     static func openTasks(of meeting: MeetingRecord) -> [CalendarTaskLine] {
         MeetingNotesStructure.parse(meeting.formattedNotes).actions
             .filter { !$0.isDone }
@@ -1308,9 +1327,7 @@ enum CalendarPageModel {
 
     /// A length in the words of the facts line and the blocks, such as 25 min or 1h 11m.
     static func durationLabel(seconds: Double) -> String {
-        let minutes = Int((seconds / 60).rounded())
-        guard minutes >= 60 else { return "\(minutes) min" }
-        return "\(minutes / 60)h \(minutes % 60)m"
+        MeetingsListFormatting.recordingLength(seconds) ?? "0m"
     }
 
     static func relativeLabel(start: Date, now: Date) -> String? {

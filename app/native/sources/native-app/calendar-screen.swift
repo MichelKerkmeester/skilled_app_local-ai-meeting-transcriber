@@ -133,6 +133,7 @@ struct CalendarScreen: View {
     }
 
     var body: some View {
+        let _ = PerformanceCounters.count(.calendarPageDrawing, scope: model.drag.scope)
         let _ = nowTick
         let now = renderNow ?? renderInput?.now ?? Date()
         GeometryReader { proxy in
@@ -227,6 +228,8 @@ struct CalendarScreen: View {
                     typedText: text, segment: model.mode.keySegment, pickerOpen: model.isPickerOpen) else { return false }
             return perform(action, context: context, root: root)
         }) { command, _ in
+            // Escape puts a dragged block back and does nothing else, whoever saw the key first.
+            if command == .escape, model.drag.cancel() { return true }
             if panel.isOpen { return handlePanelKey(command, root: root) }
             guard let action = CalendarPageKeyLogic.action(
                 command: command, segment: model.mode.keySegment, pickerOpen: model.isPickerOpen,

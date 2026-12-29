@@ -15,6 +15,8 @@ struct CalendarScreenPanelView: View {
 
     @Environment(\.calendarPageRenderInput) private var renderInput
     @State private var player = SpeakerSamplePlayer()
+    @State private var tickFailure: String?
+    @State private var failedTick: CalendarTaskLine?
     @State private var allGuestsOf: TodayCardID? = nil
     /// The earlier meetings of the next event's series, when that event lies past the shown range.
     @State private var nextSeries: [MeetingRecord] = []
@@ -776,6 +778,11 @@ struct CalendarScreenPanelView: View {
                 TranscriberActionItemRow(text: task.title, isDone: task.isDone, onToggle: { tick(task) },
                                          keepsEmptyColumns: false)
             }
+            if let tickFailure {
+                TranscriberNotice(style: .failure, message: tickFailure,
+                                  actionTitle: MeetingCopy.Shared.tryAgain,
+                                  action: { if let failedTick { tick(failedTick) } })
+            }
         }
     }
 
@@ -783,9 +790,10 @@ struct CalendarScreenPanelView: View {
 
     private func tick(_ task: CalendarTaskLine) {
         Task { @MainActor in
-            if await controller.toggleCalendarTask(meetingID: task.meetingID, line: task.line) {
-                model.reload()
-            }
+            // A failure stays until another try or another tick answers it.
+            tickFailure = await controller.toggleCalendarTask(task)
+            failedTick = tickFailure == nil ? nil : task
+            model.reload()
         }
     }
 

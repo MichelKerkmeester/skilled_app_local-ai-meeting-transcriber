@@ -43,6 +43,8 @@ struct CalendarDrag: Equatable {
     private let grabbedMinute: Double
     private(set) var current: CalendarSlot
     private(set) var isCancelled = false
+    /// The column a block being made began in. Dragged to the left, the block starts earlier than that.
+    private var anchorDay = 0
 
     /// The block the drag ends with. Escape on a block being made leaves nothing.
     var result: CalendarSlot? { isCancelled ? original : current }
@@ -50,9 +52,11 @@ struct CalendarDrag: Equatable {
     static func make(day: Int, minute: Double, dayCount: Int) -> CalendarDrag {
         let last = CalendarDayLayout.minutesPerDay
         let start = min(max(CalendarPointer.stepBelow(minute), 0), last - CalendarPointer.step)
-        return CalendarDrag(
+        var drag = CalendarDrag(
             kind: .make, original: nil, dayCount: dayCount, grabbedMinute: Double(start),
             current: CalendarSlot(day: day, start: start, end: min(start + pressLength, last)))
+        drag.anchorDay = day
+        return drag
     }
 
     static func move(_ slot: CalendarSlot, grabbedAt minute: Double, dayCount: Int) -> CalendarDrag {
@@ -71,14 +75,18 @@ struct CalendarDrag: Equatable {
         let column = min(max(day, 0), max(dayCount - 1, 0))
         switch kind {
         case .make:
-            // A block being made stays in the column it began in.
+            // Over several columns it becomes one long block, from the earlier point to the later.
             let anchor = Int(grabbedMinute)
-            if minute >= grabbedMinute {
+            let offset = column - anchorDay
+            if Double(offset * lastDay) + minute >= grabbedMinute {
+                current.day = anchorDay
                 current.start = anchor
-                current.end = min(max(CalendarPointer.stepAbove(minute), anchor + step), lastDay)
+                let end = offset * lastDay + CalendarPointer.stepAbove(minute)
+                current.end = min(max(end, anchor + step), max(offset + 1, 1) * lastDay)
             } else {
+                current.day = anchorDay + min(offset, 0)
                 current.start = max(CalendarPointer.stepBelow(minute), 0)
-                current.end = anchor + step
+                current.end = -min(offset, 0) * lastDay + anchor + step
             }
         case .move:
             guard let original else { return }

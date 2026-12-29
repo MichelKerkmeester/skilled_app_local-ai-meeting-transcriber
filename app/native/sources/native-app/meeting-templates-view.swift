@@ -1643,7 +1643,7 @@ struct TemplatesPage: View {
                     Button {
                         blocksState.showsFoldedExample.toggle()
                     } label: {
-                        TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall)
+                        TranscriberIcon(.eye, size: TranscriberTheme.glyphSmall)
                             .frame(width: rem(TranscriberControlSize.regular.height),
                                    height: rem(TranscriberControlSize.regular.height))
                             .contentShape(Rectangle())

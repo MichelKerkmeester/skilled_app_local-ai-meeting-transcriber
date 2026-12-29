@@ -299,6 +299,18 @@ public final class GlobalSearchIndex: @unchecked Sendable {
                         try execute("DROP TRIGGER IF EXISTS \(name)")
                         try execute(Self.sourceTrigger(source, table: "meeting_participants", key: "meeting_id", event: "UPDATE"))
                     }
+                    // Upgrade the meetings UPDATE trigger the same way. A move, a status or a saved
+                    // path changes no indexed column, and a notes save rewrites the document once.
+                    let meetingsName = "\(source.view)_meetings_UPDATE"
+                    let meetingsStatement = try prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?")
+                    bind(meetingsName, meetingsStatement, 1)
+                    let meetingsSQL = sqlite3_step(meetingsStatement) == SQLITE_ROW
+                        ? sqlite3_column_text(meetingsStatement, 0).map { String(cString: $0) } ?? "" : ""
+                    sqlite3_finalize(meetingsStatement)
+                    if !meetingsSQL.contains("UPDATE OF \(Self.meetingsIndexedColumns)") {
+                        try execute("DROP TRIGGER IF EXISTS \(meetingsName)")
+                        try execute(Self.sourceTrigger(source, table: "meetings", key: "id", event: "UPDATE"))
+                    }
                 }
                 guard !complete else { continue }
                 // Dropping a source table removes its triggers, but leaves its view and indexed text.
@@ -502,7 +514,21 @@ public final class GlobalSearchIndex: @unchecked Sendable {
         }
         var primaryKey: String { prefix == "meeting" ? "m.id" : prefix == "chat" ? "c.id" : "id" }
     }
+    /// The meetings columns the meeting document reads. Any other column, such as the folder,
+    /// the status or a saved path, leaves the document as it is.
+    static let meetingsIndexedColumns = "id, start_time, title, raw_transcript, manual_notes, formatted_notes, deleted_at"
     private static func sourceTrigger(_ source: Source, table: String, key: String, event: String) -> String {
+        if source.prefix == "meeting" && table == "meetings" && event == "UPDATE" {
+            // One rewrite of the document. Both identities leave first, so a changed id cannot
+            // keep its old document, and a row that is gone or deleted inserts nothing.
+            return """
+                CREATE TRIGGER IF NOT EXISTS \(source.view)_meetings_UPDATE AFTER UPDATE OF \(meetingsIndexedColumns) ON meetings BEGIN
+                    DELETE FROM global_search_documents WHERE identity IN ('meeting:' || OLD.id, 'meeting:' || NEW.id);
+                    INSERT INTO global_search_documents(identity,kind,source_id,timestamp,title,text,app_name,bundle_id)
+                        \(source.select) AND \(source.primaryKey)=NEW.id;
+                END
+                """
+        }
         let rows = event == "INSERT" ? ["NEW"] : event == "DELETE" ? ["OLD"] : ["OLD", "NEW"]
         let refresh = rows.map { row in
             let identity = "'\(source.prefix):' || \(row).\(key)"

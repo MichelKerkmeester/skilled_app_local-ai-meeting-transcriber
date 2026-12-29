@@ -10,7 +10,8 @@ A reading-type sample card naming an invented meeting, its date, people and sect
 | Kind | Single part |
 | Swift type | `TranscriberSampleNotesPreview` |
 | Code | [`sample-notes-preview.swift`](../../../../native/sources/native-app/design-system/molecules/sample-notes-preview.swift) |
-| Follows | Untitled UI card and list patterns on the app's tokens |
+| Based on | No Untitled UI part |
+| Made for this app | Shows what a note template gives before it is used. |
 
 ## When to use it
 

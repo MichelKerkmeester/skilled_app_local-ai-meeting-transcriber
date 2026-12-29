@@ -10,7 +10,8 @@ The one empty state of the main window, with a glyph, title, detail and optional
 | Kind | Single part |
 | Swift type | `TranscriberEmptyState` |
 | Code | [`empty-state.swift`](../../../../native/sources/native-app/design-system/molecules/empty-state.swift) |
-| Follows | Untitled UI's empty state slots and Raycast's list empty view |
+| Based on | [Untitled UI empty states](https://www.untitledui.com/react/components/empty-states), with Raycast list empty view |
+| Made for this app | Placed at 45 percent of the free height, one part for empty, no results and error. No background pattern. |
 
 ## When to use it
 
@@ -86,6 +87,7 @@ The one empty state of the main window, with a glyph, title, detail and optional
 ### VoiceOver
 
 - VoiceOver reads the title, detail and action in order.
+- The title of the stacked and leading layouts is a heading.
 - The glyph is decorative and hidden.
 - The title states what is empty. The detail names the way forward.
 

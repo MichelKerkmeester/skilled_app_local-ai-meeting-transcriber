@@ -53,7 +53,7 @@ enum OnboardingCopy {
     enum Checklist {
         static let setUpInThreeMinutes = "Set up in three minutes"
         static let selectStepToChange = "Select a step to change it."
-        static let everythingStaysOnThisMac = "Everything stays on this Mac."
+        static let onlyServicesYouSetUp = "Your audio and text go only to services you set up."
         static let setupProgress = "Setup progress"
         static let startMeeting = "Start meeting"
         static let openTranscriber = "Open Transcriber"
@@ -122,7 +122,7 @@ enum OnboardingCopy {
         static let inputMonitoringPurpose = "Notice your dictation shortcut in any app."
         static let callAudioPurpose = "Capture other speakers’ audio in calls."
         static let microphoneCardTitle = "Record your voice"
-        static let microphoneCardBody = "Transcriber uses the microphone to write down your side of the meeting. Your audio stays on this Mac."
+        static let microphoneCardBody = "Transcriber uses the microphone to write down your side of the meeting. Your audio stays on this Mac unless you choose a hosted model."
         static let microphoneCardHint = "When macOS asks for microphone access, choose Allow."
         static let microphoneRefusedMessage = "Microphone access was refused. Open Settings to turn it on, or skip this step."
         static let waitingForMacOS = "Waiting for macOS. If no question appears, open Settings."

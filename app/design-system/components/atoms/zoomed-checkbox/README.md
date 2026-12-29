@@ -10,7 +10,8 @@ The square check box of the app, which follows the zoom.
 | Kind | Single part |
 | Swift type | `ZoomedCheckboxStyle` |
 | Code | [`screen-control-styles.swift`](../../../../native/sources/native-app/design-system/atoms/screen-control-styles.swift) |
-| Follows | Own design |
+| Based on | [Untitled UI checkboxes](https://www.untitledui.com/react/components/checkboxes) |
+| Made for this app | Dark fill with a white tick (owner), grows with the zoom. Mixed state for a partly marked set. |
 
 ## When to use it
 

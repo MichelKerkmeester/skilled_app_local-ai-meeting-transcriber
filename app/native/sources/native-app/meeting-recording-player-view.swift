@@ -38,13 +38,16 @@ struct RecordingWaveformData: Equatable {
         let capacity: AVAudioFrameCount = 8_192
         var peaks = Array(repeating: Double(0), count: bucketCount)
         var globalFrame = 0
+        // One buffer for the whole file, refilled block by block.
+        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else {
+            throw CocoaError(.fileReadUnknown)
+        }
 
         while file.framePosition < file.length {
+            // A reader that left stops here, before the next block, and keeps no partial peaks.
+            try Task.checkCancellation()
             let remaining = Int(file.length - file.framePosition)
             let framesToRead = AVAudioFrameCount(min(Int(capacity), remaining))
-            guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: framesToRead) else {
-                break
-            }
             try file.read(into: buffer, frameCount: framesToRead)
             guard buffer.frameLength > 0 else { break }
 
@@ -319,7 +322,9 @@ actor RecordingWaveformCache {
             return cached
         }
 
+        try Task.checkCancellation()
         let waveform = try RecordingWaveformData.load(from: url)
+        try Task.checkCancellation()
         keep(waveform, for: cacheKey)
         persist(waveform, to: cacheURL)
         return waveform
@@ -517,9 +522,12 @@ private struct MeetingRecordingPlayerContent: View {
         HStack(spacing: spacing) {
             if showsControls { transport }
             waveArea(minimum: waveMinimum)
-            if showsTime { timeReadout }
-            speedMenu
-            if showsKeyCap { spaceKeyCap }
+            // A file that cannot be played has no time, speed or key to offer.
+            if !isUnavailable {
+                if showsTime { timeReadout }
+                speedMenu
+                if showsKeyCap { spaceKeyCap }
+            }
         }
     }
 
@@ -528,9 +536,11 @@ private struct MeetingRecordingPlayerContent: View {
         HStack(spacing: TranscriberTheme.spacing8) {
             if showsControls { transport }
             Spacer(minLength: 0)
-            timeReadout
-            speedMenu
-            if showsKeyCap { spaceKeyCap }
+            if !isUnavailable {
+                timeReadout
+                speedMenu
+                if showsKeyCap { spaceKeyCap }
+            }
         }
     }
 
@@ -581,6 +591,8 @@ private struct MeetingRecordingPlayerContent: View {
     /// The time where the playhead is, in white, and the length behind it in gray. A hidden copy at
     /// the full length reserves the widest readout, so the waveform never shifts when the current
     /// time gains a digit.
+    private var isUnavailable: Bool { loadFailed || isMissing }
+
     private var timeReadout: some View {
         ZStack(alignment: .trailing) {
             HStack(spacing: TranscriberTheme.spacing4) {
@@ -655,9 +667,8 @@ private struct MeetingRecordingPlayerContent: View {
         loadFailed = false
 
         do {
-            let loadedWaveform = try await Task.detached(priority: .utility) { [waveformLoader] in
-                try await waveformLoader(url)
-            }.value
+            // Awaited from this task, so leaving the recording cancels the read as well.
+            let loadedWaveform = try await waveformLoader(url)
             guard !Task.isCancelled, recordingPath == expectedPath else { return }
             if !alreadyLoaded { try playback.load(url: url, hold: hold) }
             guard !Task.isCancelled, recordingPath == expectedPath else { return }

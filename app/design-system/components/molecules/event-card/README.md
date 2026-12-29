@@ -10,7 +10,8 @@ One meeting or event on a timeline. A calendar draws it as a coloured line or as
 | Kind | Single part |
 | Swift type | `TranscriberEventCard` |
 | Code | [`event-card.swift`](../../../../native/sources/native-app/design-system/molecules/event-card.swift) |
-| Follows | Own design |
+| Based on | No Untitled UI part |
+| Made for this app | A calendar block with a line form for short events. |
 
 ## When to use it
 

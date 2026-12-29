@@ -10,7 +10,8 @@ An invisible layer behind an overlay that closes it on an outside click or Escap
 | Kind | Single part |
 | Swift type | `TranscriberOverlayDismissLayer` |
 | Code | [`overlay-dismiss-layer.swift`](../../../../native/sources/native-app/design-system/molecules/overlay-dismiss-layer.swift) |
-| Follows | Radix DismissableLayer |
+| Based on | No Untitled UI part, Radix DismissableLayer |
+| Made for this app | Takes Escape and outside clicks and gives the keyboard back. |
 
 ## When to use it
 

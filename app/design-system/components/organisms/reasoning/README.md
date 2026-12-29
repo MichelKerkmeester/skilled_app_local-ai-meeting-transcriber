@@ -10,7 +10,8 @@ A disclosure that shows only the provider-visible reasoning summary the host sup
 | Kind | Single part |
 | Swift type | `TranscriberReasoning` |
 | Code | [`reasoning.swift`](../../../../native/sources/native-app/design-system/organisms/reasoning.swift) |
-| Follows | Own design |
+| Based on | No Untitled UI part |
+| Made for this app | The thinking of a chat answer. |
 
 ## When to use it
 

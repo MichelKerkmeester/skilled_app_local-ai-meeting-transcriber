@@ -10,7 +10,8 @@ The filled plate behind a selected or hovered keyboard list row.
 | Kind | Single part |
 | Swift type | `TranscriberSelectionPlate` |
 | Code | [`list-row.swift`](../../../../native/sources/native-app/design-system/molecules/list-row.swift) |
-| Follows | Raycast's selected item plate |
+| Based on | No Untitled UI part, Raycast selected item |
+| Made for this app | A plate with no accent colour that stays visible with Increase Contrast. |
 
 ## When to use it
 

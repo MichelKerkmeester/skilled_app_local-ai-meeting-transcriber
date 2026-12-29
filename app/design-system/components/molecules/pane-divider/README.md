@@ -10,7 +10,8 @@ The lower edge of a pane and the vertical edge between two panels, each pulled t
 | Kind | Single part |
 | Swift type | `TranscriberPaneDivider` |
 | Code | [`pane-divider.swift`](../../../../native/sources/native-app/design-system/molecules/pane-divider.swift) |
-| Follows | Own design |
+| Based on | No Untitled UI part, the Mac split view |
+| Made for this app | Drag, arrows and double click to size a pane. No page uses it (lane ds list). |
 
 ## When to use it
 

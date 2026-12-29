@@ -10,7 +10,8 @@ A numbered calendar of daily counts with five steps, a tooltip and month paging.
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberCalendarHeatmap` |
 | Code | [`calendar-heatmap.swift`](../../../../native/sources/native-app/design-system/organisms/calendar-heatmap.swift) |
-| Follows | Untitled UI calendar grid and bklit heatmap for sweep, scale and dimming |
+| Based on | Bklit heatmap, [Untitled UI date pickers](https://www.untitledui.com/react/components/date-pickers) |
+| Made for this app | A year of words per day, walked with arrows. |
 
 ## When to use it
 

@@ -10,7 +10,8 @@ A row that shows an explicit execution state supplied by the host.
 | Kind | Single part |
 | Swift type | `TranscriberActivityRow` |
 | Code | [`activity-row.swift`](../../../../native/sources/native-app/design-system/molecules/activity-row.swift) |
-| Follows | Own design |
+| Based on | No Untitled UI part |
+| Made for this app | One step of the chat's research. |
 
 ## When to use it
 

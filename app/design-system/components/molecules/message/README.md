@@ -10,7 +10,8 @@ A message layout with a restrained surface for the user and flat content for the
 | Kind | Single part |
 | Swift type | `TranscriberMessage` |
 | Code | [`message.swift`](../../../../native/sources/native-app/design-system/molecules/message.swift) |
-| Follows | Own design |
+| Based on | [Untitled UI messaging](https://www.untitledui.com/react/components/messaging) |
+| Made for this app | The frame of a chat message. |
 
 ## When to use it
 

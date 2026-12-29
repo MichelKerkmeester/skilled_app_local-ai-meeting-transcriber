@@ -10,7 +10,8 @@ The fixed footer bar at the bottom of a sheet, holding leading status and traili
 | Kind | Single part |
 | Swift type | `TranscriberSheetFooter` |
 | Code | [`sheet-footer.swift`](../../../../native/sources/native-app/design-system/molecules/sheet-footer.swift) |
-| Follows | The app's action bar and dialog footer pattern |
+| Based on | [Untitled UI modals](https://www.untitledui.com/react/components/modals), with the app's dialog footer |
+| Made for this app | Cancel left of the main button, as on a Mac. |
 
 ## When to use it
 

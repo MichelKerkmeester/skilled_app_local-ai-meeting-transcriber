@@ -492,9 +492,8 @@ private struct MeetingTranscriptPlayerContent: View {
         loadFailed = false
 
         do {
-            let loadedWaveform = try await Task.detached(priority: .utility) { [waveformLoader] in
-                try await waveformLoader(url)
-            }.value
+            // Awaited from this task, so leaving the recording cancels the read as well.
+            let loadedWaveform = try await waveformLoader(url)
             guard !Task.isCancelled, recordingPath == expectedPath else { return }
             if !alreadyLoaded { try playback.load(url: url, hold: hold) }
             guard !Task.isCancelled, recordingPath == expectedPath else { return }

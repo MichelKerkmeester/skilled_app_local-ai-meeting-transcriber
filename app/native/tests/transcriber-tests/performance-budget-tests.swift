@@ -649,6 +649,32 @@ private final class PerformanceBudget {
             await panel.refresh(GlobalSearchRequest(text: String("agenda".prefix(index + 1))), using: worker, typed: true)
         }
 
+        // Two writes to the longest meeting once the search index and its triggers stand: a move
+        // to a folder, which changes no searched text, and a notes save, which does.
+        _ = try await step("move the longest meeting to a folder", budget: nil) { index in
+            try store.moveMeeting(id: longest, toFolder: folders[index % 2])
+        }
+        try store.moveMeeting(id: longest, toFolder: nil)
+        _ = try await step("save notes of the longest meeting", budget: nil) { index in
+            try store.updateMeetingManualNotes(id: longest, manualNotes: "Invented typed note \(index)")
+        }
+        try store.updateMeetingManualNotes(id: longest, manualNotes: "")
+
+        // Leaving a recording whose waveform is not read yet for a short one. The reader of the
+        // ten minute recording has left before its read, as the player cancels it, and the short
+        // recording reads after it on the same cold cache.
+        let longRecording = try Self.silentRecording(seconds: 600)
+        _ = try await step("leave a cold long recording for a short one", budget: nil) { index in
+            let cache = RecordingWaveformCache(supportDirectory: home.appendingPathComponent("waves-\(index)", isDirectory: true))
+            let left = Task {
+                withUnsafeCurrentTask { $0?.cancel() }
+                return try await cache.waveform(for: longRecording)
+            }
+            _ = await left.result
+            _ = try await cache.waveform(for: recording)
+        }
+        try? FileManager.default.removeItem(at: longRecording)
+
         try await showList()
         func arrowDown() -> Bool {
             let monitor = views(host).compactMap { $0 as? TranscriberKeyMonitor.MonitorView }

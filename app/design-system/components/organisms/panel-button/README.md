@@ -10,7 +10,8 @@ The trigger that opens a Menu panel from a chip, a filter or a bar action.
 | Kind | Single part |
 | Swift type | `TranscriberPanelButton` |
 | Code | [`item-context-menu.swift`](../../../../native/sources/native-app/design-system/organisms/item-context-menu.swift) |
-| Follows | Untitled UI Dropdowns and React Aria MenuTrigger |
+| Based on | [Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with React Aria MenuTrigger |
+| Made for this app | A menu button for the app's panel. No page uses it (lane ds list). |
 
 ## When to use it
 

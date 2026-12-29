@@ -10,7 +10,8 @@ The one header row of a browsing page: back and forward, the full path, a quiet 
 | Kind | Single part |
 | Swift type | `TranscriberPathBar` |
 | Code | [`path-bar.swift`](../../../../native/sources/native-app/design-system/organisms/path-bar.swift) |
-| Follows | Untitled UI breadcrumbs and React Aria Breadcrumbs, with the folder list in a Menu panel |
+| Based on | [Untitled UI's public breadcrumbs page](https://www.untitledui.com/react/components/breadcrumbs) and React Aria Breadcrumbs |
+| Made for this app | Carets list sibling folders, Command and the brackets go back and forward. |
 
 ## When to use it
 

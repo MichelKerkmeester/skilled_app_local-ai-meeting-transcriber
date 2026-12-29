@@ -10,7 +10,8 @@ The anchored Menu panel trigger around any custom label, such as a scope chip or
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberMenuTrigger` |
 | Code | [`item-context-menu.swift`](../../../../native/sources/native-app/design-system/organisms/item-context-menu.swift) |
-| Follows | Untitled UI Dropdown trigger and React Aria MenuTrigger |
+| Based on | [Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with React Aria MenuTrigger |
+| Made for this app | One trigger with three faces for form, filter and table row. |
 
 ## When to use it
 

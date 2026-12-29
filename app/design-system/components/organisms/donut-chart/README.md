@@ -10,7 +10,8 @@ A donut of shares with its legend and a centre figure.
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberDonutChart` |
 | Code | [`donut-chart.swift`](../../../../native/sources/native-app/design-system/organisms/donut-chart.swift) |
-| Follows | Untitled UI Pie charts and bklit for the sweep, tick ring and growth |
+| Based on | [Untitled UI pie charts](https://www.untitledui.com/react/components/pie-charts) |
+| Made for this app | Legend rows carry count and share in words. |
 
 ## When to use it
 

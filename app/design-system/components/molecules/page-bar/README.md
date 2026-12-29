@@ -10,7 +10,8 @@ The bar under a page's window title, with the page content at the left and contr
 | Kind | Single part |
 | Swift type | `TranscriberPageBar` |
 | Code | [`page-bar.swift`](../../../../native/sources/native-app/design-system/molecules/page-bar.swift) |
-| Follows | Untitled UI Page headers for a title with supporting text beside its actions |
+| Based on | [Untitled UI's public page headers page](https://www.untitledui.com/react/components/page-headers) |
+| Made for this app | A 38 point bar that stays at one height and drops facts before controls. |
 
 ## When to use it
 

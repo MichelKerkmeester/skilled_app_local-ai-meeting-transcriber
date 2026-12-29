@@ -10,7 +10,8 @@ The closed value control that opens the Menu panel's List variant with the chose
 | Kind | Single part |
 | Swift type | `TranscriberPopUpButton` |
 | Code | [`menu-panel.swift`](../../../../native/sources/native-app/design-system/organisms/menu-panel.swift) |
-| Follows | Untitled UI Select, React Aria Select and Base UI Select |
+| Based on | [Untitled UI select](https://www.untitledui.com/react/components/select), with React Aria and Base UI Select |
+| Made for this app | A value in a form that opens the app's menu under its field. |
 
 ## When to use it
 

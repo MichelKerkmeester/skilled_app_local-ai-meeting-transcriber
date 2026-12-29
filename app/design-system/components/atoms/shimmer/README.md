@@ -10,7 +10,8 @@ A readable status label with a subtle highlight sweep.
 | Kind | Single part |
 | Swift type | `TranscriberShimmer` |
 | Code | [`shimmer.swift`](../../../../native/sources/native-app/design-system/atoms/shimmer.swift) |
-| Follows | Own design |
+| Based on | [Untitled UI loading indicators](https://www.untitledui.com/react/components/loading-indicators) |
+| Made for this app | One clock for every waiting text. |
 
 ## When to use it
 

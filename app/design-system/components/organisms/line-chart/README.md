@@ -10,7 +10,8 @@ The shared line chart for a measure over time, one dot per point.
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberLineChart` |
 | Code | [`line-chart.swift`](../../../../native/sources/native-app/design-system/organisms/line-chart.swift) |
-| Follows | bklit's chart chrome and motion |
+| Based on | [Untitled UI line and bar charts](https://www.untitledui.com/react/components/line-bar-charts), with bklit chart motion |
+| Made for this app | Arrows walk the points. |
 
 ## When to use it
 

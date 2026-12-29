@@ -10,7 +10,8 @@ A small label that names a status, a source or a tag beside the content it descr
 | Kind | Single part |
 | Swift type | `TranscriberBadge` |
 | Code | [`badge.swift`](../../../../native/sources/native-app/design-system/atoms/badge.swift) |
-| Follows | Untitled UI Badge, with one size and the app's own hues |
+| Based on | [Untitled UI badges](https://www.untitledui.com/react/components/badges) |
+| Made for this app | One size, so rows keep one height. Status hues carry a word or dot beside them (colour ledger). |
 
 ## When to use it
 

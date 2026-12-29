@@ -1527,14 +1527,15 @@ struct MeetingsView: View {
     @ViewBuilder
     var meetingStartNotices: some View {
         if appState.isMeetingStarting {
+            let words = MeetingStartCopy.banner(isImporting: appState.activeAudioImportCount > 0)
             TranscriberNotice(
                 style: .progress,
                 presentation: .banner,
-                title: MeetingStartCopy.startingTitle,
-                message: appState.meetingStartStatus ?? "Meeting transcription will start shortly.",
+                title: words.title,
+                message: appState.meetingStartStatus ?? words.message,
                 actionTitle: "Cancel",
                 action: { controller.cancelMeetingPreparation() },
-                dismissHelp: "Cancel meeting preparation"
+                dismissHelp: words.cancelHelp
             )
             .padding(.horizontal, TranscriberTheme.spacing16)
             .padding(.vertical, TranscriberTheme.spacing8)

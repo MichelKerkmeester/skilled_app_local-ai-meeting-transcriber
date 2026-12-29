@@ -32,7 +32,7 @@ Every row carries a check box at all times. A press on a row box marks that word
 
 Entries that share a written word stand in one row. The match ignores case. Heard as lists the heard forms with commas. A plain word has no heard form and the cell stays empty. Each heard form keeps its own entry. It keeps its match strength, its tags and its date. The pane shows them form by form.
 
-A word has an optional category. The choices are Company, Person, Product and Term. No model guesses it. The category stands in the config file. It stands in export and import too. A command line edit keeps it. A config without a category opens with no category.
+A word has an optional category. The choices are Company, Person, Product and Term, and a word without one reads No category in the table, the pane and the edit menu. No model guesses it. The category stands in the config file. It stands in export and import too. A command line edit keeps it. A config without a category opens with no category.
 
 The pane follows the chosen row. It shows the word and its category. Under them it reads the count of corrections and the last use. It reads the day counting began too. A word without corrections reads "0 corrections since" with that day, in the short wording of the page foot. The Details section shows Category and Tags rows and the Matching section shows Heard as and Match rows, each row one button over the panel width with a hover plate. A hairline stands under the head and between the groups, and a Tags value draws as tag chips. With several heard forms chips choose which one the rows stand on and an add chip adds another. A press on a row opens the edit on that field. The section "In your meetings" shows up to five sentences. Each sentence shows the meeting title and its date. The sentence holds the written word marked. Under it stands the heard form struck through. A click on the title opens the meeting at that line. A meeting without line times shows its title alone. Edit stands at the head beside the close button, and the panel edge pulls to a width the page remembers.
 
@@ -72,7 +72,7 @@ A press on a row of the word pane opens that row ready to use. Heard as takes th
 | `native/sources/transcriber-core/custom-word-matcher.swift` | Shared | line 17: CustomWord carries its optional category |
 | `native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | line 16: CustomWordDictionaryCodec keeps the category in import and export |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 144: migrateIfNeeded runs the migration of the correction table in its chain |
-| `native/sources/native-app/controller.swift` | Handler | line 8719: DictionaryCorrectionWriter records the corrections of saved meetings and dictations |
+| `native/sources/native-app/controller.swift` | Handler | line 8788: DictionaryCorrectionWriter records the corrections of saved meetings and dictations |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1139: DictionaryView takes the `dictionary` destination |
 | `native/sources/native-app/sidebar-order.swift` | Shared | line 138: Dictionary names the destination and gives it a sidebar icon |
 

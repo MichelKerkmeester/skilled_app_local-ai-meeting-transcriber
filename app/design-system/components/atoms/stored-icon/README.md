@@ -10,7 +10,8 @@ A Phosphor glyph for an SF Symbol name that comes from stored data.
 | Kind | Single part |
 | Swift type | `TranscriberStoredIcon` |
 | Code | [`icon.swift`](../../../../native/sources/native-app/design-system/atoms/icon.swift) |
-| Follows | The same references as [Icon](../icon/README.md) |
+| Based on | No Untitled UI part, the Icon part |
+| Made for this app | Translates a stored symbol name of an older library on read. |
 
 ## When to use it
 

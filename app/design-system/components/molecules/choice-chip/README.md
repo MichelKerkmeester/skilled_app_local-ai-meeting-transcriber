@@ -10,7 +10,8 @@ One choice out of a row of filters or values, such as a dictionary word category
 | Kind | Single part |
 | Swift type | `TranscriberChoiceChip` |
 | Code | [`choice-chip.swift`](../../../../native/sources/native-app/design-system/molecules/choice-chip.swift) |
-| Follows | Untitled UI's Tags for a small rounded choice with its own chosen state |
+| Based on | [Untitled UI tags](https://www.untitledui.com/react/components/tags) |
+| Made for this app | Filter chips with their count in one box. A row holds one choice. |
 
 ## When to use it
 

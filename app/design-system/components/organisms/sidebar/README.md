@@ -10,7 +10,8 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | Kind | Behaviour model with slots |
 | Swift type | `SidebarView` |
 | Code | [`sidebar-view.swift`](../../../../native/sources/native-app/design-system/organisms/sidebar-view.swift) |
-| Follows | Own design |
+| Based on | [Untitled UI sidebar navigations](https://www.untitledui.com/react/components/sidebar-navigations) |
+| Made for this app | Folder tree with drag and drop, inline rename and a rail and overlay form. Shortcuts show on hover. |
 
 ## When to use it
 

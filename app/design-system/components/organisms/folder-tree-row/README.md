@@ -10,7 +10,8 @@ One tree row of folders and meetings with table columns.
 | Kind | Single part |
 | Swift type | `TranscriberFolderTreeRow` |
 | Code | [`folder-tree-row.swift`](../../../../native/sources/native-app/design-system/organisms/folder-tree-row.swift) |
-| Follows | Own design |
+| Based on | [Untitled UI's public tree views page](https://www.untitledui.com/react/components/tree-views) |
+| Made for this app | A table row that folds, takes drops and says why it refuses one. |
 
 ## When to use it
 
@@ -26,7 +27,7 @@ One tree row of folders and meetings with table columns.
 
 | Slot | Holds | Optional |
 |---|---|---|
-| Disclosure | Folder arrow | Yes |
+| Disclosure | Folder arrow, only on a folder with `hasContent` | Yes |
 | Glyph | Folder, tray, meeting or caret glyph | No |
 | Name | Folder or meeting name | No |
 | Count | Folder count | Yes |
@@ -40,6 +41,8 @@ One tree row of folders and meetings with table columns.
 
 - One level steps in by `spacing24`, each guide line under the arrow above.
 - Rows are 28 points high.
+- A folder with no meeting and no folder inside draws no arrow and keeps its room.
+- From a hundred hours on, a total reads in whole hours such as `179h`, so the Length column keeps its width.
 
 ### Text and lines
 

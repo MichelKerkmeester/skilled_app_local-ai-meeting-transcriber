@@ -10,7 +10,8 @@ The one-row formatting bar that floats over selected text in the notes document.
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberNotesToolbar` |
 | Code | [`notes-toolbar.swift`](../../../../native/sources/native-app/design-system/organisms/notes-toolbar.swift) |
-| Follows | Untitled UI Button Group and Radix Toolbar |
+| Based on | [Untitled UI button groups](https://www.untitledui.com/react/components/button-groups), with Radix Toolbar |
+| Made for this app | Formatting over a selection with a key on every mark. |
 
 ## When to use it
 

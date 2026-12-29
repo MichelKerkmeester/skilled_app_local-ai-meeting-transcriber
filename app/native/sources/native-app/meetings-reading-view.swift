@@ -117,18 +117,29 @@ struct MeetingsReadingArea: View {
                     TranscriberCloseButton(action: onClosePanel)
                 }
             }
+            // Without faces the copy button has nothing to share a line with, so it stands at
+            // the end of the line of the main action.
+            let sharesActionLine = links.isEmpty && panelActionTitle != nil && onPanelAction != nil
             if let panelActionTitle, let onPanelAction {
-                Button(action: onPanelAction) {
-                    TranscriberButtonLabel(panelActionTitle)
-                        .padding(.horizontal, TranscriberTheme.spacing14)
+                HStack(spacing: TranscriberTheme.spacing12) {
+                    Button(action: onPanelAction) {
+                        TranscriberButtonLabel(panelActionTitle)
+                            .padding(.horizontal, TranscriberTheme.spacing14)
+                    }
+                    .buttonStyle(.transcriber(.secondary, size: .regular))
+                    .accessibilityIdentifier("folders.openMeeting")
+                    if sharesActionLine {
+                        Spacer(minLength: 0)
+                        copyButton
+                    }
                 }
-                .buttonStyle(.transcriber(.secondary, size: .regular))
-                .accessibilityIdentifier("folders.openMeeting")
             }
-            HStack(spacing: TranscriberTheme.spacing12) {
-                faces
-                Spacer(minLength: 0)
-                copyButton
+            if !sharesActionLine {
+                HStack(spacing: TranscriberTheme.spacing12) {
+                    faces
+                    Spacer(minLength: 0)
+                    copyButton
+                }
             }
             if !MeetingsReadingMarks.drawn(marks).isEmpty {
                 HStack(spacing: TranscriberTheme.spacing6) { MeetingsReadingMarks(marks: marks) }

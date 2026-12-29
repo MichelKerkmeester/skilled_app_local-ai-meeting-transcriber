@@ -1,6 +1,6 @@
 # Drag hand cursor
 
-The pointer hand and resize cursors over drag grips, headings and panel edges.
+The pointer hand and resize cursors over drag grips, headings, panel edges and block edges.
 
 | Fact | Value |
 |---|---|
@@ -23,6 +23,7 @@ The pointer hand and resize cursors over drag grips, headings and panel edges.
 | `openHand` | A handle under the pointer. |
 | `closedHand` | A handle being dragged. |
 | `resizeLeftRight` | A panel edge under the pointer or pulled for a resize. |
+| `resizeUpDown` | An edge pulled up or down, such as the lower edge of a calendar block. |
 
 ### Claims
 

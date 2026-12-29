@@ -30,8 +30,13 @@ struct CalendarTimeDragTests {
     func make() {
         var drag = CalendarDrag.make(day: 2, minute: 607, dayCount: 7)
         #expect(drag.result == slot(2, 600, 630))
-        drag.drag(toDay: 4, minute: 676)
+        drag.drag(toDay: 2, minute: 676)
         #expect(drag.result == slot(2, 600, 690))
+        // Over later days it becomes one long block, and over earlier ones it starts there.
+        drag.drag(toDay: 4, minute: 676)
+        #expect(drag.result == slot(2, 600, 2 * 1440 + 690))
+        drag.drag(toDay: 0, minute: 676)
+        #expect(drag.result == slot(0, 675, 2 * 1440 + 615))
         drag.drag(toDay: 2, minute: 530)
         #expect(drag.result == slot(2, 525, 615))
         #expect(CalendarDrag.make(day: 0, minute: 1440, dayCount: 7).result == slot(0, 1425, 1440))

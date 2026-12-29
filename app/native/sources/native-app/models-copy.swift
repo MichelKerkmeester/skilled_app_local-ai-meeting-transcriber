@@ -183,6 +183,9 @@ enum ModelsCopy {
         static let compareTwoOnRecording = "Compare two on my recording"
         static let showFewer = "Show fewer"
         static let detailsWidth = "Details width"
+        static func downloadFailed(_ names: [String]) -> String {
+            names.count == 1 ? "\(names[0]) download failed" : "\(names.count) downloads failed"
+        }
         static let fourJobs = "4 jobs"
         static let detailsLabel = "Details"
         static let notInUse = "not in use"

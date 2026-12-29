@@ -976,6 +976,11 @@ link back to that folder. The README carries the sections of the README template
 generated Properties, Tokens and Where it is used blocks. It names each file by the path
 where the file really stands, so GitHub opens it. The Swift files stay in the SwiftPM target, and
 the package target excludes Markdown files so the pages never warn as unhandled sources.
+
+Untitled UI React is the foundation of the shared parts and not their limit. A part may differ
+where the app needs more, and it may not be weaker. Each README says both in two rows of its
+fact table, **Based on** and **Made for this app**. The words stand in `references.json`, the page
+script writes them and its check names a part that has none.
 ### Pane widths and the stats line
 
 `MeetingsPaneWidths.resolve(pane:)` splits the Meetings page: the list gets its room first, a small page takes the narrow preview and only a page with room to spare lets the preview grow. A narrow page drops the preview before it would squeeze a title. The Meetings preview wraps code, while the meeting page and the chat keep code as written with their sideways scroll.

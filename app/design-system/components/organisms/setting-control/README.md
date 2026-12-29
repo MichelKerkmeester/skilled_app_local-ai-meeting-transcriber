@@ -10,7 +10,8 @@ The rendered control for one persistent setting definition in Settings and relat
 | Kind | Single part |
 | Swift type | `TranscriberSettingControl` |
 | Code | [`setting-control.swift`](../../../../native/sources/native-app/design-system/organisms/setting-control.swift) |
-| Follows | The app's setting definition contract, Untitled UI Inputs and Untitled UI Toggles |
+| Based on | No Untitled UI part, the settings row of macOS |
+| Made for this app | One row that picks the switch, menu or slider a setting needs and says why it is off. |
 
 ## When to use it
 

@@ -905,7 +905,8 @@ struct PeopleView: View {
                 tableWidth: tableWidth,
                 scale: rem(1),
                 editingEmail: editingEmail,
-                panelOpen: panelOpen)
+                panelOpen: panelOpen,
+                hidesContact: model.recentTotal == 0)
                 .applying(columnDraft ?? TranscriberColumnWidths.read(columnWidths), least: PeopleTable.leastWidths)
             let unnamedCount = state.sections.first { $0.id == "unnamed" }?.items.count ?? 0
             let showsGroupHint = PeopleTable.groupHintFits(
@@ -1430,7 +1431,6 @@ struct PeopleView: View {
                     let text = PeopleCopy.List.detailsNotSaved(name: savedPersonName ?? PeopleCopy.List.defaultPersonName,
                                                              reason: failureText)
                     list.showToast(text)
-                    AccessibilityNotification.Announcement(text).post()
                 }
             }
         }

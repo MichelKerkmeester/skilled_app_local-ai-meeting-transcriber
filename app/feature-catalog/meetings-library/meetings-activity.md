@@ -47,8 +47,8 @@ A failed recording stands folded until its caret is pressed, and the list keeps 
 |---|---|---|
 | `native/sources/native-app/activity-feed-view.swift` | Handler | line 24: ActivityFeedView declares the search row, the figure line, the day-grouped rows and the bar content |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 772: scopeMenu lists the activity scopes beside the folders and sources |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1220: MeetingsActivityScope names the scopes and the activity each asks the store for |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1253: MeetingsActivityActions builds Ask, Show activity, Date range and Open insights for both faces |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1233: MeetingsActivityScope names the scopes and the activity each asks the store for |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1266: MeetingsActivityActions builds Ask, Show activity, Date range and Open insights for both faces |
 | `native/sources/native-app/app-state.swift` | Shared | line 11: DashboardTab.restored opens Meetings for a stored or typed Timeline name |
 | `native/sources/native-app/activity-list-layout.swift` | Shared | line 14: ActivityShortcuts names the list keys |
 | `native/sources/native-app/activity-list-layout.swift` | Shared | line 75: ActivityListLogic builds one row per activity and groups rows by day |
@@ -57,7 +57,7 @@ A failed recording stands folded until its caret is pressed, and the list keeps 
 | `native/sources/native-app/activity-list-layout.swift` | Shared | line 580: ActivityStatsLogic writes the figures of the gray line |
 | `native/sources/native-app/activity-list-layout.swift` | Shared | line 605: ActivityNotice picks the notice of the action bar |
 | `native/sources/native-app/activity-list-components.swift` | Shared | line 17: ActivityListModel keeps the selection, the panel, the toast and the delete confirmation |
-| `native/sources/native-app/activity-list-components.swift` | Shared | line 155: ActivityRowView draws one row and its details |
+| `native/sources/native-app/activity-list-components.swift` | Shared | line 154: ActivityRowView draws one row and its details |
 | `native/sources/native-app/controller.swift` | Handler | `searchTimeline`, `loadMoreTimelineEntries`, `filterTimeline` and `pasteToFrontApp` fill, filter and paste |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | `timelineEntries` reads dictations and meetings rows |
 | `native/sources/transcriber-core/storage-models.swift` | Shared | `TimelineEntry` defines the row cases |

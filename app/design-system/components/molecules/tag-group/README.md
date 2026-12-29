@@ -10,7 +10,8 @@ A titled group of tags in insert, removable or count-trigger style.
 | Kind | Single part |
 | Swift type | `TranscriberTagGroup` |
 | Code | [`form-parts.swift`](../../../../native/sources/native-app/design-system/molecules/form-parts.swift) |
-| Follows | Untitled UI's Tags and the React Aria TagGroup contract |
+| Based on | [Untitled UI tags](https://www.untitledui.com/react/components/tags), with React Aria TagGroup |
+| Made for this app | Tags wrap and none is hidden. A tag takes the keyboard only from a person, so Delete never removes by surprise. |
 
 ## When to use it
 
@@ -86,7 +87,7 @@ A titled group of tags in insert, removable or count-trigger style.
 ### Keyboard
 
 - Left and Right move focus between removable tags, clamped at the ends.
-- Delete removes the focused tag.
+- Delete or forward Delete removes the focused tag.
 - An insert tag is a native button.
 - A tag takes the keyboard only from a person, by Tab or by pressing it. Delete never removes a tag nobody chose.
 

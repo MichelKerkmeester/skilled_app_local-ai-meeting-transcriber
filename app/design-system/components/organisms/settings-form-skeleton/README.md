@@ -10,7 +10,8 @@ The loading placeholder of a Settings pane: the shape of its first two groups wh
 | Kind | Single part |
 | Swift type | `SettingsFormSkeleton` |
 | Code | [`setting-row.swift`](../../../../native/sources/native-app/design-system/organisms/setting-row.swift) |
-| Follows | Untitled UI Loading indicators and shadcn/ui Skeleton |
+| Based on | [Untitled UI loading indicators](https://www.untitledui.com/react/components/loading-indicators), with shadcn/ui Skeleton |
+| Made for this app | The shape of the form that comes, with one shared shimmer clock. |
 
 ## When to use it
 

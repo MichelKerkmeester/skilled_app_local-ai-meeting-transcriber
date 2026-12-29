@@ -10,7 +10,8 @@ The wave of the logo beside the app name.
 | Kind | Single part |
 | Swift type | `TranscriberBrandMark` |
 | Code | [`brand-mark.swift`](../../../../native/sources/native-app/design-system/atoms/brand-mark.swift) |
-| Follows | The logo files in [brand artwork](../../../assets/brand/README.md) |
+| Based on | No Untitled UI part, the brand artwork |
+| Made for this app | The logo. |
 
 ## When to use it
 

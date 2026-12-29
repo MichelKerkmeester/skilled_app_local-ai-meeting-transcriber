@@ -20,22 +20,22 @@ Work in order after the entry condition. Check each item against recorded eviden
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Write the drag behaviour tests and the frame probe.
+- [x] T001 Write the drag behaviour tests and the frame probe. Proof: `calendar-screen-drag-tests.swift` and the multi column case in `calendar-time-drag-tests.swift`.
 <!-- /ANCHOR:phase-1 -->
 
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Build the SwiftUI layer and measure it.
-- [ ] T003 Move the layer to AppKit only if the measure fails.
-- [ ] T004 Record both readings.
+- [x] T002 Build the SwiftUI layer and measure it. Proof: SwiftUI layer built; times in the implementation summary.
+- [ ] T003 Move the layer to AppKit only if the measure fails. Open: the measure that decides, a Release build, was not taken.
+- [ ] T004 Record both readings. Open: only the SwiftUI layer in a Debug build was read.
 <!-- /ANCHOR:phase-2 -->
 
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T005 Run the named checks and record proof and gaps.
-- [ ] T006 Write the implementation summary and validate this folder.
+- [x] T005 Run the named checks and record proof and gaps. Proof: run `joined-caldrag-10`, 49 suites.
+- [x] T006 Write the implementation summary and validate this folder. Proof: `implementation-summary.md` and `validate.sh` on this folder.
 <!-- /ANCHOR:phase-3 -->
 
 <!-- ANCHOR:completion -->
@@ -61,42 +61,42 @@ Use the [shared gates](../spec.md#shared-gates).
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] Record that the entry condition holds.
+- [x] CHK-001 [P0] Record that the entry condition holds. Proof: the grid, strip and month of phases 003 and 004 are in the code.
 <!-- /ANCHOR:pre-impl -->
 
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] Only the named files changed, or the extra one is reported.
+- [x] CHK-010 [P0] Only the named files changed, or the extra one is reported. Proof: extra files are listed in the implementation summary.
 <!-- /ANCHOR:code-quality -->
 
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every requirement has its proof.
-- [ ] CHK-021 [P0] Name the tests that did not run.
+- [ ] CHK-020 [P0] Every requirement has its proof. Open: REQ-001 and REQ-002 have no Release proof.
+- [x] CHK-021 [P0] Name the tests that did not run. Proof: listed in the implementation summary.
 <!-- /ANCHOR:testing -->
 
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] Invented data and fakes only; no real account, calendar or library.
+- [x] CHK-030 [P0] Invented data and fakes only; no real account, calendar or library. Proof: invented events in hidden windows; no provider client is called.
 <!-- /ANCHOR:security -->
 
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Design records of changed parts are updated in the same commit.
+- [x] CHK-040 [P1] Design records of changed parts are updated in the same commit. Proof: `design-system/components/atoms/drag-hand-cursor/README.md`.
 <!-- /ANCHOR:docs -->
 
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Keep evidence names in the implementation summary.
+- [x] CHK-050 [P1] Keep evidence names in the implementation summary. Proof: run names in the implementation summary.
 <!-- /ANCHOR:file-org -->
 
 <!-- ANCHOR:summary -->
 ## Verification Summary
 
-Nothing verified yet.
+Behaviour is verified. The frame budget is not: see AC-001.
 <!-- /ANCHOR:summary -->

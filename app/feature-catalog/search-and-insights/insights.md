@@ -91,7 +91,7 @@ The chart footer names its peak by what a bar holds: Busiest day, Busiest week w
 | `native/sources/native-app/insights-ranking.swift` | Handler | line 97: InsightsStory builds the headline, line and week buckets, and line 228: InsightsRanking builds the ranking rows, talk time, tasks and details |
 | `native/sources/native-app/insights-ranking-view.swift` | Handler | line 175: InsightsRankingView draws the ranking card page with its list and details |
 | `native/sources/native-app/insights-card-editing.swift` | Handler | line 480: InsightsCardFlowLayout keeps card identity through a reorder, and line 596: InsightsEditableCard draws the grip, Hide, drag and drop controls |
-| `native/sources/native-app/design-system/atoms/drag-hand-cursor.swift` | Shared | line 29: DragHandCursorOwner coalesces pointer states and clears them, and line 210: TranscriberDragHandCursorModifier tracks hover without redrawing the cards |
+| `native/sources/native-app/design-system/atoms/drag-hand-cursor.swift` | Shared | line 31: DragHandCursorOwner coalesces pointer states and clears them, and line 210: TranscriberDragHandCursorModifier tracks hover without redrawing the cards |
 | `native/sources/native-app/insights-share-view.swift` | Handler | line 89: InsightsShareRenderer draws the local aggregate PNG and the file writer saves it |
 | `native/sources/native-app/controller.swift` | Handler | `insightsSnapshot` loads the data off the main actor and `closeInsights` returns to the origin tab |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 3424: insightsSnapshot builds the totals, meeting type usage, first dictation and word rankings, and insightsRankingSource reads the ranking meetings off the record cache |

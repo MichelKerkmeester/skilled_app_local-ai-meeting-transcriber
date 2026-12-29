@@ -10,7 +10,8 @@ The shared figures line of the meetings area, with the Privacy switch and its ex
 | Kind | Single part |
 | Swift type | `TranscriberStatsLine` |
 | Code | [`stats-line.swift`](../../../../native/sources/native-app/design-system/molecules/stats-line.swift) |
-| Follows | The app's Notice and Switch references, keeping the activity feed's gray line |
+| Based on | No Untitled UI part, the Notice and Switch parts |
+| Made for this app | Figures of the library and the privacy switch. |
 
 ## When to use it
 

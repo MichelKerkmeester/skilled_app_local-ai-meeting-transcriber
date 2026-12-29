@@ -10,7 +10,8 @@ The look of a card that can be chosen, such as a use or a model in setup and Set
 | Kind | Single part |
 | Swift type | `TranscriberSelectableCardStyle` |
 | Code | [`selectable-card.swift`](../../../../native/sources/native-app/design-system/molecules/selectable-card.swift) |
-| Follows | Own design |
+| Based on | [Untitled UI radio buttons](https://www.untitledui.com/react/components/radio-buttons) |
+| Made for this app | A whole card is the choice, with the reason when it is off. |
 
 ## When to use it
 

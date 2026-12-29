@@ -125,7 +125,7 @@ struct PageCopyTests {
     func calendarPageWords() {
         let copy = CalendarCopy.Page.self
         #expect([copy.moveByDay, copy.backToToday, copy.chooseADay]
-            == ["Move by day", "Back to today", "Choose a day"])
+            == ["Previous or next day", "Back to today", "Choose a day"])
         #expect(copy.finishedLabel(1) == "Finished today, 1 meeting")
         #expect(copy.finishedLabel(2) == "Finished today, 2 meetings")
         #expect(copy.dayPickerLabel(title: "Friday", facts: "2 meetings") == "Friday, 2 meetings. Choose a day")

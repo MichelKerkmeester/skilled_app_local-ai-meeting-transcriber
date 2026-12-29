@@ -42,6 +42,19 @@ enum MeetingJoinDefaultAction: String, Codable, CaseIterable {
         }
     }
 
+    /// The sign of the action on a button. Only the joins that open the meeting wear a sign of
+    /// opening it, so a join that records nothing never shows a microphone.
+    var glyph: TranscriberPhosphorName {
+        switch self {
+        case .joinAndRecord:
+            return .videoCamera
+        case .joinOnly:
+            return .arrowSquareOut
+        case .recordOnly:
+            return .waveform
+        }
+    }
+
     var symbolName: String {
         switch self {
         case .joinAndRecord:

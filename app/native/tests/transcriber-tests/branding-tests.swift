@@ -97,7 +97,7 @@ struct ForkVisibleBrandTests {
         ("about-view.swift", ["AppIdentity.displayName", "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app", "https://www.buymeacoffee.com/michelkerkmeester"]),
         ("about-copy.swift", ["Based on work by Pranav Hari"]),
         ("app-delegate.swift", ["AppIdentity.displayName"]),
-        ("onboarding-copy.swift", ["Set up in three minutes", "Everything stays on this Mac.", "What will you use it for?"]),
+        ("onboarding-copy.swift", ["Set up in three minutes", "Your audio and text go only to services you set up.", "What will you use it for?"]),
         ("onboarding-window-controller.swift", ["Welcome to \\(AppIdentity.displayName)"]),
         ("settings-view.swift", ["AppIdentity.displayName"]),
         ("settings-copy.swift", ["Pro Cleanup uses its trained cleanup instructions", "Override the detected Claude Code CLI", "App-managed HTTP headers cannot be overridden", "Only affects the app", "See a reminder on every display before a calendar meeting."]),

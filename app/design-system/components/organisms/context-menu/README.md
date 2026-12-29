@@ -10,7 +10,8 @@ The right-click context menu of a row or region, drawn by the Menu panel at the 
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberItemContextMenuPresenter` |
 | Code | [`item-context-menu.swift`](../../../../native/sources/native-app/design-system/organisms/item-context-menu.swift) |
-| Follows | React Aria context menu trigger, Untitled UI Dropdowns, Base UI and Radix Context Menu |
+| Based on | [Untitled UI context menus](https://www.untitledui.com/react/components/context-menus), with React Aria, Base UI and Radix Context Menu |
+| Made for this app | Right click and the menu key open the same panel as the actions button. Row keys work in it. |
 
 ## When to use it
 

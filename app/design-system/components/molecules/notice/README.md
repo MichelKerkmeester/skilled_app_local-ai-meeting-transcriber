@@ -10,7 +10,8 @@ One notice model for inline updates, errors, success and progress states, for an
 | Kind | Single part |
 | Swift type | `TranscriberNotice` |
 | Code | [`notice.swift`](../../../../native/sources/native-app/design-system/molecules/notice.swift) |
-| Follows | Untitled UI Alert and Toast primitives, in the app's own surface roles |
+| Based on | [Untitled UI's public alerts and notifications pages](https://www.untitledui.com/react/components/alerts) |
+| Made for this app | One part for panel, bar, banner, toast and blocker notes in the app's surfaces. |
 
 ## When to use it
 
@@ -151,7 +152,7 @@ One notice model for inline updates, errors, success and progress states, for an
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 18 properties</b></summary>
+<summary><b>All 19 properties</b></summary>
 
 | Property | Type | Default | Meaning |
 |---|---|---|---|
@@ -160,6 +161,7 @@ One notice model for inline updates, errors, success and progress states, for an
 | `title` | `String?` | `nil` | The title shown. |
 | `message` | `String` | - | The message words shown. |
 | `detail` | `String?` | `nil` | The detail words under the main words. |
+| `disclosure` | `String?` | `nil` | Words for the few who want them, such as the raw error of a service, folded behind a Details line of a panel. |
 | `statusRows` | `[ProgressStatusRow]` | `[]` | The progress rows the notice lists. |
 | `symbol` | `String?` | `nil` | The glyph the part draws. |
 | `glyph` | `TranscriberPhosphorName?` | `nil` | A mark other than the style's own, for a panel or outcome card that keeps its style's inks and needs a warning's shape. |
@@ -244,6 +246,7 @@ One notice model for inline updates, errors, success and progress states, for an
 ### Screens
 
 - Activity feed screen: `activity-feed-view.swift`
+- Calendar screen panel screen: `calendar-screen-panel-view.swift`
 - Calendar screen: `calendar-page-view.swift`
 - Components screen: `design-system/components-screen.swift`
 - Dictations screen: `dictations-view.swift`

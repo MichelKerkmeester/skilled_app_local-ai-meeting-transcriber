@@ -10,7 +10,8 @@ A compact chip that names the active sort and opens the shared Menu panel for so
 | Kind | Single part |
 | Swift type | `TranscriberSortChip` |
 | Code | [`sort-chip.swift`](../../../../native/sources/native-app/design-system/organisms/sort-chip.swift) |
-| Follows | Raycast's Dropdown chip, Untitled UI's Dropdown trigger and React Aria's Menu |
+| Based on | [Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with Raycast Dropdown chip and React Aria Menu |
+| Made for this app | Sort key and order in one menu. |
 
 ## When to use it
 

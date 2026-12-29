@@ -402,6 +402,24 @@ struct ModelsJobsTests {
         }
     }
 
+    @Test("A card with a failed download names the download, not the model in use")
+    func failedDownloadIsNamed() async throws {
+        let id = BackendOption.whisperSmall.model
+        // Whisper is not on this Mac here, or its row would read Downloaded.
+        let (probe, fixture) = try await jobsProbe(preview: jobsPreview(),
+                                                   onDisk: [.parakeetUnified, .appleSpeechAnalyzer]) { controller in
+            let library = controller.appState.modelLibrary
+            library.downloadMessages[id] = "Not enough disk space"
+            library.downloadSnapshots[id] = ModelDownloadProgress(
+                modelID: id, phase: .failed, currentFile: "weights.bin", completedBytes: 1, totalBytes: 2,
+                currentFileCompletedBytes: 1, currentFileTotalBytes: 2, bytesPerSecond: 0,
+                estimatedSecondsRemaining: nil, retryCount: 1, completedFileCount: 0, totalFileCount: 1,
+                message: "Not enough disk space")
+        }
+        defer { closeProbe(probe, fixture: fixture) }
+        #expect(probe.strings.contains { $0.contains("Whisper download failed") }, "\(probe.strings)")
+    }
+
     private func jobsPreview() -> ModelsRenderPreview {
         func runs(ratio: Double) -> [ModelSpeedRun] {
             (0..<5).map { _ in ModelSpeedRun(audioSeconds: 30, processingSeconds: 30 / ratio) }
@@ -429,10 +447,13 @@ struct ModelsJobsTests {
             ])
     }
 
-    private func jobsProbe(preview: ModelsRenderPreview) async throws -> (probe: RenderedViewProbe<AnyView>, fixture: JobsFixture) {
-        let fixture = try jobsFixture()
+    private func jobsProbe(preview: ModelsRenderPreview,
+                           onDisk: [BackendOption] = [.parakeetUnified, .whisperSmall, .appleSpeechAnalyzer],
+                           prepare: (TranscriberController) -> Void = { _ in }) async throws
+        -> (probe: RenderedViewProbe<AnyView>, fixture: JobsFixture) {
+        let fixture = try jobsFixture(onDisk: onDisk)
         let availability = SettingsModelAvailability(
-            backendIDs: Set((BackendOption.systemManaged + [.parakeetUnified, .whisperSmall])
+            backendIDs: Set((BackendOption.systemManaged + onDisk)
                 .map { $0.backend + ":" + $0.model }))
         fixture.controller.settingsAvailabilityScan = { _ in availability }
         fixture.controller.settingsAvailabilityFolderLook = { [:] }
@@ -442,6 +463,7 @@ struct ModelsJobsTests {
         fixture.controller.syncAppState()
         fixture.controller.appState.settingsModelAvailability = availability
         fixture.controller.appState.modelLibrary.reconcile(availability)
+        prepare(fixture.controller)
         TranscriberTheme.zoom.set(.actualSize)
         TranscriberTheme.zoom.setScale(1)
         let host = JobsPageHost(controller: fixture.controller)
@@ -461,7 +483,8 @@ struct ModelsJobsTests {
         let directory: URL
     }
 
-    private func jobsFixture() throws -> JobsFixture {
+    private func jobsFixture(onDisk: [BackendOption] = [.parakeetUnified, .whisperSmall, .appleSpeechAnalyzer])
+        throws -> JobsFixture {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("models-jobs-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -472,7 +495,7 @@ struct ModelsJobsTests {
         let controller = TranscriberController(
             runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
             dictationStore: store, configStore: configStore,
-            downloadedBackendOptions: { [.parakeetUnified, .whisperSmall, .appleSpeechAnalyzer] })
+            downloadedBackendOptions: { onDisk })
         controller.meetingModels.makesVoicePrints = false
         return JobsFixture(controller: controller, directory: directory)
     }

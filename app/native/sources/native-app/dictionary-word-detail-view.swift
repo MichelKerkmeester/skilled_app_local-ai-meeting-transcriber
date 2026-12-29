@@ -125,7 +125,8 @@ struct DictionaryWordDetailView: View {
         TranscriberDetailSection(title: DictionaryPageCopy.WordDetail.details, quietHeading: true) {
             VStack(alignment: .leading, spacing: 0) {
                 propertyRow(label: DictionaryPageCopy.WordDetail.category,
-                            value: group.category?.title, cell: Self.writtenCell, opens: .category)
+                            value: group.category?.title, cell: Self.writtenCell, opens: .category,
+                            empty: DictionaryPageCopy.noCategory)
                 if let entry, !entry.tags.isEmpty {
                     DictionaryPaneTags(tags: entry.tags, allTags: allTags,
                                        onAdd: { onAddTag(entry.id, $0) }, onRemove: { onRemoveTag(entry.id, $0) })
@@ -201,7 +202,8 @@ struct DictionaryWordDetailView: View {
     /// so its plate covers the panel width.
     private func propertyRow(label: String, value: String?, cell: DictionaryCell?,
                              addWhenEmpty: (() -> Void)? = nil,
-                             opens: DictionaryPaneChoice? = nil) -> some View {
+                             opens: DictionaryPaneChoice? = nil,
+                             empty: String = DictionaryPageCopy.WordDetail.add) -> some View {
         Button {
             arrival = opens
             if value == nil, let addWhenEmpty {
@@ -219,10 +221,10 @@ struct DictionaryWordDetailView: View {
                     .frame(width: DictionaryWordRowMetrics.labelWidth, alignment: .leading)
                     .transcriberCut(label)
                     .fixedSize()
-                Text(value ?? DictionaryPageCopy.WordDetail.add)
+                Text(value ?? empty)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .transcriberCut(value ?? DictionaryPageCopy.WordDetail.add)
+                    .transcriberCut(value ?? empty)
                 Spacer(minLength: 0)
                 TranscriberIcon(value == nil ? .plus : .caretRight, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textRow)

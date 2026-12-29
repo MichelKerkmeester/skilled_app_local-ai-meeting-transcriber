@@ -10,7 +10,8 @@ A glyph and a title set as one label from a shared control size.
 | Kind | Single part |
 | Swift type | `TranscriberIconLabelStyle` |
 | Code | [`icon-button.swift`](../../../../native/sources/native-app/design-system/atoms/icon-button.swift) |
-| Follows | Untitled UI `iconLeading` slot pattern and the SwiftUI `LabelStyle` contract |
+| Based on | [Untitled UI buttons](https://www.untitledui.com/react/components/buttons), with SwiftUI LabelStyle |
+| Made for this app | One gap and glyph size for a glyph before a word. |
 
 ## When to use it
 

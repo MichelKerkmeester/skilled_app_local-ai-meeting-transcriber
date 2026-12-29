@@ -10,7 +10,8 @@ The label and chrome of a scope menu or pull-down trigger in a search bar.
 | Kind | Single part |
 | Swift type | `TranscriberScopeChipLabel` |
 | Code | [`scope-chip.swift`](../../../../native/sources/native-app/design-system/molecules/scope-chip.swift) |
-| Follows | Raycast dropdown chip and Untitled UI Dropdown trigger |
+| Based on | [Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with Raycast dropdown chip |
+| Made for this app | A filter trigger of 28 points that shows its value in white. |
 
 ## When to use it
 

@@ -10,7 +10,8 @@ Progressive disclosure for tool activity, provider summaries or sources, without
 | Kind | Single part |
 | Swift type | `TranscriberDisclosure` |
 | Code | [`disclosure.swift`](../../../../native/sources/native-app/design-system/molecules/disclosure.swift) |
-| Follows | Own design |
+| Based on | No Untitled UI part, Mac outline rows |
+| Made for this app | Right opens and Left closes, as in Finder, beside Space and Return. Untitled UI has no open disclosure part. |
 
 ## When to use it
 
@@ -69,6 +70,7 @@ Progressive disclosure for tool activity, provider summaries or sources, without
 ### Keyboard
 
 - The trigger is a plain button with the hand, the shared focus ring, and Space and Return.
+- Right opens a closed row and Left closes an open one.
 
 ### A row that does something else
 

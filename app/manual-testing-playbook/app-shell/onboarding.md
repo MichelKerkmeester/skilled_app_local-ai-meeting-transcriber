@@ -43,7 +43,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: a dark window opens on one page. The top bar shows the Transcriber mark and **Finish setup later**. The title reads **Set up in three minutes**, the count reads **0 of 5 done** with **Everything stays on this Mac.** at the right, the bar is empty, and five rows follow for the default Dictation use case with circled numbers.
+- Step 1: a dark window opens on one page. The top bar shows the Transcriber mark and **Finish setup later**. The title reads **Set up in three minutes**, the count reads **0 of 5 done** with **Your audio and text go only to services you set up.** at the right, the bar is empty, and five rows follow for the default Dictation use case with circled numbers.
 - Step 2: **Change** opens the name field and the four use cards. The **Dictation** and **Meetings** cards show selected. **Done** closes the editor and the list still shows seven steps.
 - Step 3: the Speech model card shows **Parakeet Unified** and **Parakeet v3** with sizes and features, and the download block shows the ready state.
 - Step 4: the Microphone card shows **Record your voice**, its reason, **Allow microphone**, **Skip for now** and the line about the macOS question. **Skip for now** closes the card, the Microphone row says **Skipped**, and the count does not rise for it.

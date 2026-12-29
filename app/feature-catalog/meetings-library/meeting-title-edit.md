@@ -23,7 +23,7 @@ A user meets it at the top of the meeting detail, above the start time and the d
 
 The header holds `MarqueeTitleTextField` in both the wide and the compact layout. The field shows the text "Meeting Title" while the title is empty. A click on the text starts editing.
 
-Each change caches the text and schedules the save, so typing does not write on every key. Pressing Return saves at once. The "Stop" recording button saves a pending title before it stops the recording.
+Each change caches the text and schedules the save, so typing does not write on every key. Pressing Return saves at once. The "Stop" recording button saves a pending title before it stops the recording. Command-Z takes a rename back in one step, however often the field saved while the name was typed.
 
 A title wider than its column scrolls while the pointer rests on it. Reduce Motion keeps the title still. `updateMeetingTitle` writes the new name to the meeting and schedules a sync after the local change. The "Rename meeting" dialog of the Meetings list and the Folders page says "Renamed to" the title only when the store took it, and "Not saved" when it did not. A delete the app refuses shows its error and no "Deleted" line.
 
@@ -35,8 +35,8 @@ A title wider than its column scrolls while the pointer rests on it. Reduce Moti
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 5782: MarqueeTitleTextField shows and edits the title in the page header |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 5782: MarqueeTitleTextField shows and edits the title, in the header and in the compact header |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 5813: MarqueeTitleTextField shows and edits the title in the page header |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 5813: MarqueeTitleTextField shows and edits the title, in the header and in the compact header |
 | `native/sources/native-app/controller.swift` | Handler | `updateMeetingTitle` writes the new name while `cacheMeetingTitle` holds the pending text |
 
 ### Validation And Tests

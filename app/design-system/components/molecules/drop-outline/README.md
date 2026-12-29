@@ -10,7 +10,8 @@ The faint fill and accent outline of the one row that takes a drop.
 | Kind | Single part |
 | Swift type | `TranscriberDropOutline` |
 | Code | [`drag-feedback.swift`](../../../../native/sources/native-app/design-system/molecules/drag-feedback.swift) |
-| Follows | Own design |
+| Based on | No Untitled UI part |
+| Made for this app | Names the place a drop goes to, and draws nothing where it is refused. |
 
 ## When to use it
 

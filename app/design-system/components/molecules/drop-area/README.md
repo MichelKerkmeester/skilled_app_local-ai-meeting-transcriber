@@ -10,7 +10,8 @@ The place where files are dropped, with a button that does the same without drag
 | Kind | Single part |
 | Swift type | `TranscriberDropArea` |
 | Code | [`drop-area.swift`](../../../../native/sources/native-app/design-system/molecules/drop-area.swift) |
-| Follows | Untitled UI's File upload for a dashed place with its own button |
+| Based on | [Untitled UI file uploaders](https://www.untitledui.com/react/components/file-uploaders) |
+| Made for this app | A dashed place with its own button that takes files from Finder, so nothing needs a drag. |
 
 ## When to use it
 

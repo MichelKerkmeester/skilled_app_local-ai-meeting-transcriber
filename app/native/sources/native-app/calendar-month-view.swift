@@ -152,7 +152,11 @@ struct CalendarMonthView: View {
                         .frame(width: rem(CalendarMonthMetrics.todayDiscSide), alignment: .center)
                 }
             } else {
-                ForEach(Array(cell.entries.prefix(3))) { entry in
+                // The lines are counted from the height of the row, so no line is cut and the
+                // more line always stands with what it counts.
+                let shown = CalendarMonthMetrics.shownEntries(cell.entries.count, rowHeight: rowHeight)
+                let hidden = cell.entries.count - shown
+                ForEach(Array(cell.entries.prefix(shown))) { entry in
                     let palette = CalendarBlockPalette.resolve(
                         kind: entry.kind, started: CalendarBlockPalette.hasStarted(entry, at: snapshot.now),
                         folderColour: entry.folderColour, chosen: false, hovered: false)
@@ -179,14 +183,14 @@ struct CalendarMonthView: View {
                         onSelect: { onChooseMeeting(entry) },
                         onActivate: { onChooseMeeting(entry) })
                 }
-                if cell.moreCount > 0 {
+                if hidden > 0 {
                     // The more line carries its own hover, apart from the hover of its day.
                     let moreHovered = hoveredMoreDay == cell.date || forcedHoverMoreDay == cell.date
                     Button { onOpenDay(cell.date) } label: {
-                        Text(CalendarCopy.Month.more(cell.moreCount))
+                        Text(CalendarCopy.Month.more(hidden))
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textPrimary)
-                            .transcriberCut(CalendarCopy.Month.more(cell.moreCount))
+                            .transcriberCut(CalendarCopy.Month.more(hidden))
                             .padding(.horizontal, TranscriberTheme.spacing4)
                             .padding(.vertical, TranscriberTheme.spacing2)
                             .background(moreHovered ? TranscriberTheme.surfaceSelected : Color.clear,
@@ -201,7 +205,7 @@ struct CalendarMonthView: View {
                             hoveredMoreDay = nil
                         }
                     }
-                    .accessibilityLabel(CalendarCopy.Month.more(cell.moreCount))
+                    .accessibilityLabel(CalendarCopy.Month.more(hidden))
                     .transcriberHelp(dayLabel(cell.date))
                 }
             }
@@ -316,4 +320,16 @@ private enum CalendarMonthMetrics {
     static let todayDiscSide: CGFloat = 20
     /// The least height of one week row, so a six week month scrolls instead of crushing.
     static let rowFloorHeight: CGFloat = 84
+    /// One entry or the more line with the gap over it.
+    static let linePitch: CGFloat = 22
+    static let mostEntries = 3
+
+    /// How many entries a cell of `rowHeight` draws out of `count`. Under the padding and the
+    /// number line the lines share what is left, and a more line takes one of them.
+    @MainActor static func shownEntries(_ count: Int, rowHeight: CGFloat) -> Int {
+        let room = rowHeight - 2 * TranscriberTheme.spacing4 - rem(todayDiscSide)
+        let lines = max(Int((room / rem(linePitch)).rounded(.down)), 0)
+        if count <= min(lines, mostEntries) { return count }
+        return max(min(lines - 1, mostEntries), 0)
+    }
 }

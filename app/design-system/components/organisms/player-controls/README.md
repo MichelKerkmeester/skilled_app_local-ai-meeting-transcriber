@@ -10,7 +10,8 @@ The transport row of the recording player: skip back, the play or pause circle a
 | Kind | Single part |
 | Swift type | `TranscriberPlayerControls` |
 | Code | [`player-controls.swift`](../../../../native/sources/native-app/design-system/organisms/player-controls.swift) |
-| Follows | Untitled UI's media control group and the app's primary button treatment |
+| Based on | [Untitled UI video players](https://www.untitledui.com/react/components/video-players) |
+| Made for this app | Back and forward 15 seconds and Space for play over a meeting recording. |
 
 ## When to use it
 

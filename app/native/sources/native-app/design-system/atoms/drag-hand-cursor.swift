@@ -12,6 +12,7 @@ enum DragHandCursorPointer: Equatable, Sendable {
     case openHand
     case closedHand
     case resizeLeftRight
+    case resizeUpDown
 
     // AppKit has both hands on macOS 14.2, while the SwiftUI grab styles need macOS 15.
     var appKitCursor: NSCursor {
@@ -20,6 +21,7 @@ enum DragHandCursorPointer: Equatable, Sendable {
         case .openHand: NSCursor.openHand
         case .closedHand: NSCursor.closedHand
         case .resizeLeftRight: NSCursor.resizeLeftRight
+        case .resizeUpDown: NSCursor.resizeUpDown
         }
     }
 }

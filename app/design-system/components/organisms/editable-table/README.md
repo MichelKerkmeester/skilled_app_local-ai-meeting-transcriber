@@ -10,7 +10,8 @@ The inline editable table of the Dictionary and People pages: sortable header, i
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberEditableTable` |
 | Code | [`editable-table.swift`](../../../../native/sources/native-app/design-system/organisms/editable-table.swift) |
-| Follows | Untitled UI Tables and the WAI-ARIA grid pattern |
+| Based on | [Untitled UI tables](https://www.untitledui.com/react/components/tables), with WAI-ARIA grid |
+| Made for this app | Cells edit in place, Tab moves and commits, columns fit their words. 36 point rows. |
 
 ## When to use it
 

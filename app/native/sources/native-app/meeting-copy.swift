@@ -22,6 +22,13 @@ enum MeetingCopy {
     enum Start {
         static let startingTitle = "Starting"
         static let startingMessage = "Nothing is recorded yet."
+        /// The words of the banner over the list while something is on its way. An import records
+        /// nothing, so it is not called a meeting that starts.
+        static func banner(isImporting: Bool) -> (title: String, message: String, cancelHelp: String) {
+            isImporting
+                ? ("Importing audio", "The transcript follows.", "Cancel import")
+                : (startingTitle, "Meeting transcription will start shortly.", "Cancel meeting preparation")
+        }
         static let startQuestion = "Answer the macOS question to start recording. Nothing is recorded yet."
         static let microphoneQuestion = "macOS asks if the microphone may be used. Recording starts after your answer."
 
@@ -289,6 +296,10 @@ enum MeetingCopy {
         static let recordsAgain = "this meeting records again"
         static let beingProcessed = "this meeting is being processed"
         static let stopTranscriptionHelp = "Stop the new transcription and keep the present transcript"
+        static let summaryFailedTitle = "Summary failed"
+        static let summaryFailedMessage = "The transcript is kept below. Try again to write the notes."
+        static let summaryRetryingMessage = "Writing the notes again."
+        static let tryAgain = "Try again"
         static let transcriptionFailedTitle = "Transcription failed"
         static let transcriptionFailedMessage = "The recording is saved. Transcribe it again to get the transcript and notes."
         static let chooseModelHelp = "Choose a model for the saved recording"

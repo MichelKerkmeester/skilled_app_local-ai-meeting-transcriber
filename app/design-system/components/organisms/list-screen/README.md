@@ -10,7 +10,8 @@ The shell of a keyboard list screen: a search bar slot, the list content and an 
 | Kind | Single part |
 | Swift type | `TranscriberListScreen` |
 | Code | [`list-screen.swift`](../../../../native/sources/native-app/design-system/organisms/list-screen.swift) |
-| Follows | Raycast's List screen composition |
+| Based on | No Untitled UI part, Raycast List screen |
+| Made for this app | Search, list and action bar in one frame. |
 
 ## When to use it
 

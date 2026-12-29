@@ -10,7 +10,8 @@ A text-only secondary action beside a message.
 | Kind | Single part |
 | Swift type | `TranscriberTextButton` |
 | Code | [`text-button.swift`](../../../../native/sources/native-app/design-system/atoms/text-button.swift) |
-| Follows | Untitled UI link style button and the app's quiet button |
+| Based on | [Untitled UI buttons](https://www.untitledui.com/react/components/buttons), with the app's quiet button |
+| Made for this app | Their link button without the underline, with a neutral hover plate that a dark page can show. |
 
 ## When to use it
 
@@ -90,6 +91,10 @@ A text-only secondary action beside a message.
 ### Parts
 
 - [Notice](../../molecules/notice/README.md)
+
+### Other files
+
+- Meeting audio warning notice file: `meeting-audio-warning-notice.swift`
 <!-- component-pages:where-used:end -->
 
 ## Notes for engineers

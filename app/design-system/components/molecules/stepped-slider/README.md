@@ -10,7 +10,8 @@ A slider that picks one of a small set of named steps, with an optional unset st
 | Kind | Single part |
 | Swift type | `TranscriberSteppedSlider` |
 | Code | [`stepped-slider.swift`](../../../../native/sources/native-app/design-system/molecules/stepped-slider.swift) |
-| Follows | Untitled UI's Slider and React Aria's Slider marks |
+| Based on | [Untitled UI sliders](https://www.untitledui.com/react/components/sliders), with React Aria Slider marks |
+| Made for this app | Named steps that a click anywhere picks. An unset state has its own thumb. |
 
 ## When to use it
 

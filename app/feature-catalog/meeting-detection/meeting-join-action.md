@@ -21,7 +21,7 @@ A person sets it in Settings, on the "Notifications" pane under "When a meeting 
 
 ## 2. HOW IT WORKS
 
-`MeetingJoinDefaultAction` holds `joinAndRecord`, `joinOnly` and `recordOnly`. `buttonLabel` gives the labels "Join & transcribe", "Join only" and "Transcribe only", and `symbolName` gives the icon of each action. `fallback` is `joinAndRecord`, and `meetingJoinDefaultAction` on `AppConfig` starts from it, so an install without a saved value keeps "Join & transcribe".
+`MeetingJoinDefaultAction` holds `joinAndRecord`, `joinOnly` and `recordOnly`. `buttonLabel` gives the labels "Join & transcribe", "Join only" and "Transcribe only", and `symbolName` gives the icon of each action. `glyph` gives the same sign to the Join buttons of the Calendar page: a camera for Join & transcribe, an open arrow for Join only and a waveform for Transcribe only, so a join that records nothing shows no microphone. `fallback` is `joinAndRecord`, and `meetingJoinDefaultAction` on `AppConfig` starts from it, so an install without a saved value keeps "Join & transcribe".
 
 `resolved` picks the action that the prompt can run, from the two availability flags the panel passes. A prompt without a join link falls back to `recordOnly`, because a calendar event without a meeting link can still be transcribed. `availableAlternatives` returns the other actions that the prompt can run, and the panel puts them behind the chevron next to the primary button. An empty list leaves a plain single button.
 
@@ -41,7 +41,7 @@ Transcribe only wears the waveform of a meeting, in the prompt's menu as on Meet
 |---|---|---|
 | `native/sources/native-app/meeting-join-default-action.swift` | Shared | line 10: MeetingJoinDefaultAction declares the three actions, their labels and the fallbacks |
 | `native/sources/native-app/meeting-join-link.swift` | Shared | Puts the Google account of the meeting in a Meet link before it opens |
-| `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 89: show arms the primary button and fills the chevron dropdown |
+| `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 92: show arms the primary button and fills the chevron dropdown |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 916: eventPrimary arms an upcoming card and the folded Today header with the resolved action |
 | `native/sources/native-app/meetings-today-overview.swift` | Shared | line 565: TodayEventPrimary picks the card's action from the default and the recording state |
 | `native/sources/native-app/models.swift` | Shared | line 2246: meetingJoinDefaultAction stores the chosen action |

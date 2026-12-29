@@ -14,7 +14,8 @@
       "calendar drag spec",
       "calendar drag plan",
       "calendar drag tasks",
-      "calendar drag acceptance criteria"
+      "calendar drag acceptance criteria",
+      "calendar drag implementation summary"
     ],
     "key_topics": [
       "calendar",
@@ -24,40 +25,46 @@
       "tasks",
       "acceptance",
       "criteria",
+      "implementation",
+      "summary",
       "redraws",
       "week",
-      "whole",
-      "view",
-      "tree"
+      "whole"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "scripts/gate-config.sh",
-      "app/scripts/run_ci_test_shard.sh"
+      "implementation-summary.md",
+      "app/native/sources/native-app/calendar-screen-drag-layer.swift",
+      "app/native/tests/transcriber-tests/calendar-screen-drag-tests.swift",
+      "app/native/sources/native-app/calendar-screen-grid-view.swift",
+      "app/native/sources/native-app/calendar-screen-strip-view.swift",
+      "scripts/gate-config.sh"
     ],
     "entities": [],
     "causal_summary": "A drag that redraws the week through the whole view tree can miss frames",
     "created_at": "2026-12-29T05:12:34.076Z",
-    "last_save_at": "2026-12-29T06:01:44.164Z",
+    "last_save_at": "2026-12-29T20:51:21.589Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:712673d20866b6f18156f621a72884391ff9afd2c780f1b0672c1bfe7247f077",
+    "source_fingerprint": "sha256:ef15b5d6f4ac47985096e835103643ed2aa59488fa0cbee6424a757f193888c3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "086dca20442c6005dc452ba5bb6230291be8fec657a8511e0b768ccfb4c78cfa",
+      "spec.md": "703e857934845704b9cb7826595ec26d5e27ff53c5dc99799b557b9a3ddd5daf",
       "plan.md": "a68acd0cf59199460eae718707c6acf39f80ecb9c3c3e9d82b96f6f0b980c718",
-      "tasks.md": "dd4322e20571fdf8ac768132818325375bcf077a06d3960f505714911d238b6a"
+      "tasks.md": "daf8c548d2d4b8f575c79ac7746ec0fcaad389c3eb39d06be1e3dbbd1d03bf35",
+      "implementation-summary.md": "e50b368e358aa48033d5c389f7dd9b9d3c7be0e0a1f5bbb67ac3955865e79b42"
     },
     "last_active_child_id": null,
     "last_active_at": null

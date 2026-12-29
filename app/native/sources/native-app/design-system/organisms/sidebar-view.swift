@@ -2978,7 +2978,8 @@ private struct SidebarScrollFade: View {
     var onlyCutRows = false
 
     var body: some View {
-        if edge == .top ? reach.above : reach.below && (!onlyCutRows || reach.cutsRow) {
+        // A list too low for the cue above takes no fade either: the two would grey its one row.
+        if edge == .top ? reach.cuedAbove : reach.below && reach.roomAbove && (!onlyCutRows || reach.cutsRow) {
             LinearGradient(colors: [surface, Color.clear], startPoint: edge == .top ? .top : .bottom,
                            endPoint: edge == .top ? .bottom : .top)
                 .frame(height: TranscriberTheme.spacing24)
@@ -3024,7 +3025,9 @@ private struct SidebarMoreAbove: View {
     let cue: SidebarMoreCue
 
     var body: some View {
-        if reach.above {
+        // A list too low for the cue over its rows shows none, or the cue would lie on the
+        // only row it has room for.
+        if reach.cuedAbove {
             SidebarCueMark(cue: cue, words: Text("More above"), glyph: .caretUp)
                 .sidebarCueBand()
                 .allowsHitTesting(false)

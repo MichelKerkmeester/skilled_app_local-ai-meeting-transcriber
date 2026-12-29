@@ -10,7 +10,8 @@ The held thing under the pointer while a meeting or folder is dragged.
 | Kind | Single part |
 | Swift type | `TranscriberDragPlate` |
 | Code | [`drag-feedback.swift`](../../../../native/sources/native-app/design-system/molecules/drag-feedback.swift) |
-| Follows | React Aria's useDrag drag preview: a small raised copy of what is held |
+| Based on | No Untitled UI part, React Aria useDrag preview |
+| Made for this app | A small raised copy of what is held. |
 
 ## When to use it
 

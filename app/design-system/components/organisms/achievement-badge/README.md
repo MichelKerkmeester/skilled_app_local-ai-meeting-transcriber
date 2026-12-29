@@ -10,7 +10,8 @@ The round badge of one achievement track, with a glyph and a progress ring.
 | Kind | Single part |
 | Swift type | `AchievementBadge` |
 | Code | [`achievement-card.swift`](../../../../native/sources/native-app/design-system/organisms/achievement-card.swift) |
-| Follows | Untitled UI Progress circles for the ring and Featured icons for the glyph |
+| Based on | [Untitled UI progress indicators](https://www.untitledui.com/react/components/progress-indicators), with [Untitled UI featured icons](https://www.untitledui.com/react/components/featured-icons) |
+| Made for this app | A ring toward the next tier. |
 
 ## When to use it
 

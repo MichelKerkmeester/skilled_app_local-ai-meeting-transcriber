@@ -10,7 +10,8 @@ Loading rows that hold the place of list rows until their content arrives, so no
 | Kind | Single part |
 | Swift type | `TranscriberSkeletonRows` |
 | Code | [`skeleton-row.swift`](../../../../native/sources/native-app/design-system/molecules/skeleton-row.swift) |
-| Follows | Own design |
+| Based on | [Untitled UI loading indicators](https://www.untitledui.com/react/components/loading-indicators) |
+| Made for this app | Rows of 36 and 44 points, the heights of the list that comes. |
 
 ## When to use it
 

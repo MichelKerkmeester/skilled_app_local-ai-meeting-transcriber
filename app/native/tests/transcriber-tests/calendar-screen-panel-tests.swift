@@ -141,7 +141,7 @@ struct CalendarScreenPanelTests {
         #expect(detail.kind == .coming)
         #expect(detail.joins == [.joinAndRecord, .joinOnly, .recordOnly])
         #expect(detail.canAdd)
-        #expect(detail.facts == "Thu 10 Dec · 15:00–16:00 · 1h 0m · in 85 minutes")
+        #expect(detail.facts == "Thu 10 Dec · 15:00–16:00 · 1h · in 85 minutes")
         #expect(detail.answerSentence == CalendarScreenPanelCopy.invited(by: "Riley Hart"))
         #expect(detail.footLabel == CalendarScreenPanelCopy.invitation)
         #expect(!detail.canEdit && detail.canCopy && !detail.viewOnly)

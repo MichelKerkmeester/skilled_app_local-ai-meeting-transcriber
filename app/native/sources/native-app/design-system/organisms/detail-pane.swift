@@ -146,9 +146,10 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
         VStack(alignment: .leading, spacing: 0) {
             // The close control stands on the title line, so the facts under it take the
             // full width of the pane head.
+            // The facts stand nowhere else in the pane, so they wrap whole.
             TranscriberPaneHeader(title: title, subtitle: facts, titleBottomPadding: titleGap,
                                   trailing: headTrailing, trailingOnTitleLine: true,
-                                  trailingWrapsUnderTitle: headAccessory != nil, subtitleLines: 2,
+                                  trailingWrapsUnderTitle: headAccessory != nil, subtitleLines: .max,
                                   titleFont: titleFont, titleSize: titleSize, titleField: titleField,
                                   leading: leading,
                                   accessory: { if let badge { TranscriberBadge(text: badge) } })

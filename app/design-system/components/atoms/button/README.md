@@ -10,7 +10,8 @@ The one primary, secondary, tertiary or destructive action control of the app.
 | Kind | Single part |
 | Swift type | `TranscriberButtonStyle` |
 | Code | [`button-style.swift`](../../../../native/sources/native-app/design-system/atoms/button-style.swift) |
-| Follows | Untitled UI Button for its variant and size ladder plus React Aria Button for the native contract |
+| Based on | [Untitled UI buttons](https://www.untitledui.com/react/components/buttons), with React Aria Button |
+| Made for this app | Solid gray main button (owner). 22, 28 and 36 points for dense rows. Recording and positive kinds for a running meeting. |
 
 ## When to use it
 

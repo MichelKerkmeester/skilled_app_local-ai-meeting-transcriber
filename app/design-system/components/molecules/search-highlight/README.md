@@ -10,7 +10,8 @@ The one search highlight of the app. It marks every query match with one ink, we
 | Kind | Single part |
 | Swift type | `TranscriberSearchHighlight` |
 | Code | [`search-highlight.swift`](../../../../native/sources/native-app/design-system/molecules/search-highlight.swift) |
-| Follows | Untitled UI's text highlight treatment and Raycast's search result tint, in the app's neutral palette |
+| Based on | No Untitled UI part, Raycast search result tint |
+| Made for this app | Neutral tint that shows in rows, transcripts and notes alike. |
 
 ## When to use it
 

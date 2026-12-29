@@ -237,7 +237,7 @@ Choose which model does which job: meetings, dictation, summaries and live capti
 - **Local by default** - models such as Parakeet, Whisper and Voxtral Mini run on your Mac
 - **Many languages** - choose a model for your language, or let it detect the language
 - **Notes from the model you like** - Gemma on your Mac, Ollama, LM Studio, ChatGPT, OpenAI, Claude or your own server
-- **Hosted only when you say so** - the app asks before any audio leaves your Mac
+- **Hosted only when you say so** - audio leaves your Mac only for a hosted model you choose
 - **Compare first** - run two models on the same minute and see which words differ
 
 &nbsp;
@@ -380,7 +380,8 @@ Settings and templates are written only with `--yes`, and the folder commands sh
 
 ## 5. 🔒 PRIVACY AND ON-DEVICE PROCESSING
 
-- **On your Mac** - speech recognition runs on the device by default, and recordings and transcripts stay there
+- **On your Mac** - speech recognition runs on the device by default, and recordings and the library are stored there
+- **Summaries** - ChatGPT writes meeting notes by default. Once you sign in it receives the transcript, your written notes and the names of the people. Choose Gemma to keep that on your Mac
 - **No bot** - nothing joins your call
 - **No tracking** - the app sends no analytics, and Insights counts from the database on your Mac
 - **Hosted models are optional** - if you choose one, the app sends only what that task needs, under the terms of that provider
@@ -402,7 +403,7 @@ Changes the CLI cannot make wait until the app is closed. They take a dated back
 
 ### Is my meeting content sent anywhere?
 
-No, not by default. Transcription runs on your Mac and the library stays in the support folder above. A hosted provider you choose gets only the content its task needs.
+Transcription runs on your Mac by default and the library is stored in the support folder above. Meeting notes are written by ChatGPT by default, so once you sign in, the transcript goes to ChatGPT for the title and the summary, with your written notes and the names of the people. Choose Gemma on your Mac as the summary model to keep that on your Mac. Chat sends what it reads to the model you choose for it. A hosted model, iCloud sync and a calendar account get only the content their task needs.
 
 ### Does it join calls with a bot?
 

@@ -10,7 +10,8 @@ A native disclosure card for a real tool invocation.
 | Kind | Single part |
 | Swift type | `TranscriberTool` |
 | Code | [`tool.swift`](../../../../native/sources/native-app/design-system/molecules/tool.swift) |
-| Follows | Own design |
+| Based on | No Untitled UI part |
+| Made for this app | A tool call of the chat that opens. |
 
 ## When to use it
 

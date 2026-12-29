@@ -14,7 +14,7 @@ version: 1.0.0.0
 
 The Terminal page is a page of the main window. At the left stands the list of recorded meetings, newest first under their month headings. At the right stands the shell under **Shell** and **Agent** tabs, so `claude`, `opencode` or `pi` runs beside the library with the Skilled Transcriber skill linked in. Three guardrails surround every tab: the shell starts only when the operator clicks Start, a permanent notice says where the content an agent reads goes, and the terminal is off while private mode is on.
 
-A user meets it in the sidebar as the **Terminal** row under **Chat**, which opens the Terminal page. Dragging a meeting row into the shell inserts its number, and Option-dragging inserts its quoted title. Nothing inserted ends with a newline, so only the person runs a command.
+A user meets it in the sidebar as the **Terminal** row under **Chat**, which opens the Terminal page. Dragging a meeting row into the shell inserts its number, and Option-dragging inserts its quoted title. The line that says so stands only under rows. Nothing inserted ends with a newline, so only the person runs a command.
 
 ---
 

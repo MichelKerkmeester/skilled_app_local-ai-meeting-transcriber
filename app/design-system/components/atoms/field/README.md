@@ -10,7 +10,8 @@ The native text field chrome for boxed, bare and search fields, with a matching 
 | Kind | Single part |
 | Swift type | `TranscriberFieldStyle` |
 | Code | [`field-style.swift`](../../../../native/sources/native-app/design-system/atoms/field-style.swift) |
-| Follows | Untitled UI Inputs for label and helper rhythm plus React Aria TextField for the native input |
+| Based on | [Untitled UI inputs](https://www.untitledui.com/react/components/inputs), with React Aria TextField |
+| Made for this app | Native AppKit input, so selection, input methods and dictation work. Ring only for keyboard users. |
 
 ## When to use it
 
@@ -86,6 +87,7 @@ The native text field chrome for boxed, bare and search fields, with a matching 
 
 - The field is named through `accessibilityLabel` or its placeholder.
 - The resting text is hidden from VoiceOver.
+- A field error is read with the word Error before its message.
 - A helper or validation message sits beside the control and links to it through the shared validation state.
 
 ## Properties

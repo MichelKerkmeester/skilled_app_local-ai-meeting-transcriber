@@ -34,7 +34,6 @@ final class ActivityListModel {
         toast = text
         toastGeneration &+= 1
         let generation = toastGeneration
-        AccessibilityNotification.Announcement(text).post()
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(3))
             if toastGeneration == generation { toast = nil }

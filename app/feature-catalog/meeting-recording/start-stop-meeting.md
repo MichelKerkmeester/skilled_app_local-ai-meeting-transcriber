@@ -35,6 +35,8 @@ The microphone has 20 seconds to start. `MeetingPermissionQuestion` finds an ope
 
 A failed start shows a notice with the cause in one sentence, "Try again" and "Record with the microphone only". It stands on the meeting when that meeting holds notes and is kept as failed. When nothing was kept, an open page of another meeting closes and the notice stands on the Meetings page, also over All activity and People. The buttons wait until the failed capture has let go of the audio device. A system audio start that never answers does not hold them back, because it closes by itself later.
 
+A stop whose processing fails raises "The meeting could not be transcribed", which names what is kept, the audio, the text so far or the written notes, and then the reason.
+
 A failed start leaves no meeting with the status recording. `settleDeletedLiveMeetings` also ends that status at launch on deleted rows an earlier version left behind, and only when they hold no audio and no text.
 
 ### Stop
@@ -55,8 +57,8 @@ When the live system chunks leave speech uncovered, the stop compares them with 
 |---|---|---|
 | `native/sources/native-app/meeting-capture-lifecycle.swift` | Shared | line 26: MeetingCaptureLifecycle owns the capture lifetime and orders the two drivers |
 | `native/sources/native-app/meeting-session.swift` | Shared | line 655: start prepares the audio pipeline and calls the lifecycle |
-| `native/sources/native-app/controller.swift` | Handler | line 10371: startMeetingRecording creates the live meeting and installs capture |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4904: recordingBar sends the "Stop" control of TranscriberRecordingBar to the controller |
+| `native/sources/native-app/controller.swift` | Handler | line 10480: startMeetingRecording creates the live meeting and installs capture |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4935: recordingBar sends the "Stop" control of TranscriberRecordingBar to the controller |
 | `native/sources/native-app/meeting-capture-status.swift` | Shared | line 42: MeetingPermissionQuestion finds an open macOS question, in the file that also holds the texts of a start |
 | `native/sources/native-app/meeting-start-notices.swift` | Component | line 8: MeetingStartFailureNotice offers the two ways on after a failed start |
 | `native/sources/native-app/design-system/molecules/starting-bar.swift` | Component | line 10: TranscriberStartingBar stands where the recording bar comes until sound is recorded |

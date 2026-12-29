@@ -10,7 +10,8 @@ The side panel of the chat window: a titled trailing panel with a close button, 
 | Kind | Single part |
 | Swift type | `TranscriberSidePanel` |
 | Code | [`side-panel.swift`](../../../../native/sources/native-app/design-system/organisms/side-panel.swift) |
-| Follows | Untitled UI Drawers, Radix Dialog and React Aria Dialog |
+| Based on | [Untitled UI slideout menus](https://www.untitledui.com/react/components/slideout-menus), with Radix Dialog and React Aria Dialog |
+| Made for this app | Docks beside the page where there is room and overlays where there is not. |
 
 ## When to use it
 

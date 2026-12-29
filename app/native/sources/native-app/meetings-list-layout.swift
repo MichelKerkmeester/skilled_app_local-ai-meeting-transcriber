@@ -273,11 +273,24 @@ enum MeetingsListLogic {
     static func icon(for meeting: MeetingRecord, recordingIsLive: Bool, isStarting: Bool = false,
                      isPaused: Bool = false) -> TranscriberListIcon {
         if let state = MeetingsStateLabel.of(meeting, liveMeetingID: recordingIsLive ? meeting.id : nil,
-                                             isStarting: isStarting, isPaused: isPaused) {
+                                             isStarting: isStarting, isPaused: isPaused),
+           state.text != MeetingCopy.Detail.summaryFailedTitle {
             return .status(state.symbol, state.tone)
         }
         if meeting.status == .noteOnly { return .symbol("note.text") }
         return .symbol(meeting.source == .audioImport ? "square.and.arrow.down" : "waveform")
+    }
+
+    /// The glyph of a row that draws the state of its meeting as a badge as well. A failed summary
+    /// is said by the badge in words, so the glyph stays the plain one.
+    static func rowGlyph(for meeting: MeetingRecord, recordingIsLive: Bool, isStarting: Bool = false,
+                         isPaused: Bool = false) -> TranscriberListIcon {
+        let glyph = namedGlyph(for: meeting, recordingIsLive: recordingIsLive, isStarting: isStarting,
+                               isPaused: isPaused)
+        if case .status(_, _, let label) = glyph, label == MeetingCopy.Detail.summaryFailedTitle {
+            return .symbol("waveform")
+        }
+        return glyph
     }
 
     /// The glyph of a meeting that a preview or a table lists by name. One that is not simply done
@@ -1363,7 +1376,12 @@ struct MeetingsStateLabel: Equatable {
                 : MeetingsStateLabel(text: "Recording", tone: .destructive, symbol: "record.circle")
         case .processing: return MeetingsStateLabel(text: "Processing", tone: .warning, symbol: "hourglass")
         case .failed: return MeetingsStateLabel(text: "Failed", tone: .destructive, symbol: "exclamationmark.triangle")
-        case .completed, .noteOnly: return nil
+        // A meeting whose summary never arrived is finished, and still needs a person.
+        case .completed, .noteOnly:
+            return MeetingSummaryClient.isSummaryFailureNotes(meeting.formattedNotes)
+                ? MeetingsStateLabel(text: MeetingCopy.Detail.summaryFailedTitle, tone: .destructive,
+                                     symbol: "exclamationmark.triangle")
+                : nil
         }
     }
 }
@@ -2976,7 +2994,7 @@ enum MeetingsEmptyCause: Equatable {
 
     var detail: String? {
         switch self {
-        case .query(_, let scope, _, _): return "Searched in \(scope)."
+        case .query(_, let scope, _, _): return Self.searched(scope)
         case .filters, .source: return nil
         case .unfiled: return "Every meeting is in a folder."
         case .folder: return "Drag a meeting here or start one in this folder."
@@ -2988,9 +3006,14 @@ enum MeetingsEmptyCause: Equatable {
     /// meeting say where they looked, as a search does.
     func detail(in scope: String) -> String? {
         switch self {
-        case .filters, .source: return "Searched in \(scope)."
+        case .filters, .source: return Self.searched(scope)
         default: return detail
         }
+    }
+
+    /// "All meetings" is the whole library and no place to search in.
+    private static func searched(_ scope: String) -> String {
+        scope == "All meetings" ? "Searched all meetings." : "Searched in \(scope)."
     }
 
     var actions: [Action] {

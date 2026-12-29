@@ -10,7 +10,8 @@ One list of every feature that shares a downloaded model file, with each state i
 | Kind | Single part |
 | Swift type | `TranscriberModelUseList` |
 | Code | [`model-use-list.swift`](../../../../native/sources/native-app/design-system/molecules/model-use-list.swift) |
-| Follows | Models inspector shared download card |
+| Based on | No Untitled UI part, the models inspector |
+| Made for this app | Which feature uses a model. |
 
 ## When to use it
 

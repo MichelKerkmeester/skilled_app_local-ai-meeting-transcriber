@@ -41,6 +41,8 @@ struct TranscriberFolderTreeRowContent: Equatable {
     let name: String
     /// The meetings of a folder, beside its name.
     var count: Int?
+    /// False for a folder with no meeting and no folder inside, which draws no arrow.
+    var hasContent = true
     var dateTime = ""
     var length = ""
     var openTasks = 0
@@ -377,7 +379,7 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
 
     @ViewBuilder
     private var arrow: some View {
-        if case .folder(let isOpen, _) = content.kind {
+        if case .folder(let isOpen, _) = content.kind, content.hasContent {
             TranscriberTableDisclosure(isExpanded: isOpen, label: content.name, onToggle: onToggle)
         } else {
             Color.clear.frame(width: TranscriberTableDisclosure.width, height: 1)

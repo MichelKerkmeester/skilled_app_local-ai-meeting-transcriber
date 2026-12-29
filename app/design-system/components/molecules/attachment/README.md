@@ -10,7 +10,8 @@ A compact removable context attachment, with removal semantics owned by the host
 | Kind | Single part |
 | Swift type | `TranscriberAttachment` |
 | Code | [`attachment.swift`](../../../../native/sources/native-app/design-system/molecules/attachment.swift) |
-| Follows | Own design |
+| Based on | [Untitled UI file uploaders](https://www.untitledui.com/react/components/file-uploaders) |
+| Made for this app | A small chip for a file in the composer. |
 
 ## When to use it
 

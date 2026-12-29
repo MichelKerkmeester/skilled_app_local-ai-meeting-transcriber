@@ -10,7 +10,8 @@ The one hairline rule between sections, rows and columns.
 | Kind | Single part |
 | Swift type | `TranscriberDivider` |
 | Code | [`divider.swift`](../../../../native/sources/native-app/design-system/atoms/divider.swift) |
-| Follows | Raycast hairline rule, one point of a semantic border role rather than a shadow |
+| Based on | Raycast hairline, [Untitled UI's public content dividers page](https://www.untitledui.com/react/components/content-dividers) |
+| Made for this app | One point hairline on three edge roles. |
 
 ## When to use it
 

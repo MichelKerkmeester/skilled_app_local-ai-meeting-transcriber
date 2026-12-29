@@ -1192,6 +1192,21 @@ struct MeetingDetailView: View {
         }
     }
 
+    /// A summary that failed reads as a failure with its way on, and not as notes.
+    private func summaryFailureNotice(for meeting: MeetingRecord, notes: String, isSummarizing: Bool) -> some View {
+        TranscriberNotice(
+            style: .failure,
+            title: MeetingCopy.Detail.summaryFailedTitle,
+            message: isSummarizing ? MeetingCopy.Detail.summaryRetryingMessage : MeetingCopy.Detail.summaryFailedMessage,
+            disclosure: MeetingSummaryClient.summaryFailureReason(in: notes),
+            actionTitle: MeetingCopy.Detail.tryAgain,
+            actionIsEnabled: !isSummarizing,
+            action: { beginSummary(for: controller.meeting(id: meeting.id) ?? meeting) }
+        )
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("meeting.summaryFailure")
+    }
+
     static func showsRecordingRecoveryAction(for meeting: MeetingRecord) -> Bool {
         meeting.status == .failed && meeting.savedRecordingPath?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
     }
@@ -1648,7 +1663,7 @@ struct MeetingDetailView: View {
         let title = editableTitle
         let c = controller
         c.cacheMeetingTitle(id: meetingID, title: title)
-        let item = DispatchWorkItem { c.updateMeetingTitle(id: meetingID, title: title) }
+        let item = DispatchWorkItem { c.updateMeetingTitle(id: meetingID, title: title, typing: true) }
         titleSaveTask = item
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: item)
     }
@@ -1656,7 +1671,8 @@ struct MeetingDetailView: View {
     private func flushTitleSave(meetingID: Int64) {
         titleSaveTask?.cancel()
         titleSaveTask = nil
-        controller.updateMeetingTitle(id: meetingID, title: editableTitle)
+        controller.updateMeetingTitle(id: meetingID, title: editableTitle, typing: true)
+        controller.endTitleRename()
     }
 
     /// Every note edit marks the local draft as saving at once, persists it through the
@@ -1907,6 +1923,7 @@ struct MeetingDetailView: View {
         loadedMeetingID = meeting?.id
         editableTitle = meeting.map { controller.typedMeetingTitle(for: $0) } ?? ""
         if meetingChanged {
+            controller.endTitleRename()
             leaveNotesSave()
             // Each visit opens on the summary, or on the notes a chat source stands in, so the text
             // below is read for that side.
@@ -2865,7 +2882,10 @@ extension MeetingDetailView {
                         titleWeight: .medium,
                         titleTracking: MeetingPageMetrics.titleTracking,
                         verticalPadding: MeetingPageMetrics.titleVerticalPadding,
-                        onSubmit: { controller.updateMeetingTitle(id: meeting.id, title: editableTitle) },
+                        onSubmit: {
+                            controller.updateMeetingTitle(id: meeting.id, title: editableTitle, typing: true)
+                            controller.endTitleRename()
+                        },
                         onTextChange: { debounceSaveTitle(meetingID: meeting.id) }
                     )
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -3084,7 +3104,10 @@ extension MeetingDetailView {
                     titleWeight: .medium,
                     titleTracking: MeetingPageMetrics.titleTracking,
                     verticalPadding: MeetingPageMetrics.titleVerticalPadding,
-                    onSubmit: { controller.updateMeetingTitle(id: meeting.id, title: editableTitle) },
+                    onSubmit: {
+                            controller.updateMeetingTitle(id: meeting.id, title: editableTitle, typing: true)
+                            controller.endTitleRename()
+                        },
                     onTextChange: { debounceSaveTitle(meetingID: meeting.id) }
                 )
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -4353,6 +4376,7 @@ extension MeetingDetailView {
             showsMyNotes: showsMyNotes,
             summaryEdited: summaryEdited,
             addingNotes: addingNotes,
+            isSummarizing: isSummarizing,
             showsImportedNotes: showsImportedNotes,
             notesSearchTerms: notesSearchTerms,
             notesSaveStatus: notesSaveStatus,
@@ -4486,7 +4510,9 @@ extension MeetingDetailView {
         // The chapter lines of a summary are not prose: the outline lists them, beside the
         // note or as a menu over it. Notes a person typed show every line.
         let hidesChapters = editorSource == .summary
-        let outlineEntries = MeetingNotesOutline.entries(in: storedMarkdown)
+        // The heading over a failed summary is out of sight, so the outline has nowhere to take a person.
+        let isFailure = MeetingSummaryClient.isSummaryFailureNotes(storedMarkdown)
+        let outlineEntries = MeetingNotesOutline.entries(in: storedMarkdown).filter { !(isFailure && $0.line == 0) }
         // While proof lines stand beside the note, the outline chooses the section of the open
         // time. Elsewhere it follows the heading at the top of the reader's view.
         let outlineCurrentID: String? = inputs.proofSeconds.flatMap {
@@ -4518,6 +4544,11 @@ extension MeetingDetailView {
         let notesPane = VStack(alignment: .leading, spacing: headerRowSpacing) {
             notesHeaderRow(for: meeting, outlineEntries: showsOutlineMenu ? outlineEntries : [],
                            showsMyNotes: inputs.showsMyNotes, summaryEdited: inputs.summaryEdited)
+            if editorSource == .summary, MeetingSummaryClient.isSummaryFailureNotes(storedMarkdown) {
+                summaryFailureNotice(for: meeting, notes: storedMarkdown, isSummarizing: inputs.isSummarizing)
+                    .frame(width: editorColumnWidth, alignment: .leading)
+                    .frame(maxWidth: .infinity)
+            }
             if emptySummary && emptyManual && !inputs.addingNotes && inputs.notesEditorRender == nil {
                 let add: () -> Void = {
                     showsMyNotes = meeting.source == .meeting

@@ -10,7 +10,8 @@ The title line of a popover or panel header, with an optional detail line.
 | Kind | Single part |
 | Swift type | `TranscriberPopoverTitle` |
 | Code | [`form-parts.swift`](../../../../native/sources/native-app/design-system/molecules/form-parts.swift) |
-| Follows | Untitled UI popover header and React Aria Popover, whose Dialog heading names it |
+| Based on | No Untitled UI part, React Aria Dialog heading |
+| Made for this app | A title with a detail line over a popover. |
 
 ## When to use it
 

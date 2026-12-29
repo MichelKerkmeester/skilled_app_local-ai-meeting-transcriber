@@ -504,6 +504,8 @@ struct TranscriberRangeCalendarPage: View {
                 .onKeyPress(.downArrow) { move(days: 7) }
                 .onKeyPress(.pageUp) { move(months: -1) }
                 .onKeyPress(.pageDown) { move(months: 1) }
+                .onKeyPress(.home) { move(days: -daysIntoWeek) }
+                .onKeyPress(.end) { move(days: 6 - daysIntoWeek) }
                 .onKeyPress(.return) { pick(focusDay); return .handled }
             }
             .padding(TranscriberMonthGridMetrics.inset)
@@ -585,6 +587,11 @@ struct TranscriberRangeCalendarPage: View {
         fromText = written(selection.first)
         toText = written(selection.last)
         if let first = selection.first, let last = selection.last { onPick(first, last) }
+    }
+
+    /// How many days the keyboard's day stands after the first day of its week.
+    private var daysIntoWeek: Int {
+        (calendar.component(.weekday, from: focusDay) - calendar.firstWeekday + 7) % 7
     }
 
     private func move(days: Int = 0, months: Int = 0) -> KeyPress.Result {

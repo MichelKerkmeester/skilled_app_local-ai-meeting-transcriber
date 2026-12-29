@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-Below the compact breakpoint the dashboard sidebar starts as the 68 point icon rail. Opening it shows the full 196 point sidebar as an overlay above the detail, on a raised surface with a shadow and a scrim. The overlay closes on an outside click or tap, the close button, Escape, Control-Command-S, choosing a destination and the window growing past the breakpoint. Control-Command-S also opens it from the rail, and in a regular window it switches the inline column between expanded and the rail.
+Below the compact breakpoint the dashboard sidebar starts as the 68 point icon rail. A rail or list too low to hold the current row under the cue More above draws no cue and no fade over it. Opening it shows the full 196 point sidebar as an overlay above the detail, on a raised surface with a shadow and a scrim. The overlay closes on an outside click or tap, the close button, Escape, Control-Command-S, choosing a destination and the window growing past the breakpoint. Control-Command-S also opens it from the rail, and in a regular window it switches the inline column between expanded and the rail.
 
 A person meets it on every dashboard screen in a narrow window. In a regular window the sidebar keeps the inline column and its remembered collapse choice.
 

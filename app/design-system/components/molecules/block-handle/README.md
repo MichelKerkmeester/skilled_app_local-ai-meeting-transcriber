@@ -10,7 +10,8 @@ The hover and keyboard-focus strip at the left of a notes block.
 | Kind | Single part |
 | Swift type | `TranscriberBlockHandle` |
 | Code | [`block-handle.swift`](../../../../native/sources/native-app/design-system/molecules/block-handle.swift) |
-| Follows | React Aria drag and drop |
+| Based on | No Untitled UI part, React Aria drag and drop |
+| Made for this app | Plus and grip beside a note block. |
 
 ## When to use it
 

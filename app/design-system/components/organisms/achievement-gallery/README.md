@@ -10,7 +10,8 @@ The Achievements section of Insights, with one tile per track and its badge.
 | Kind | Single part |
 | Swift type | `AchievementGallery` |
 | Code | [`achievement-card.swift`](../../../../native/sources/native-app/design-system/organisms/achievement-card.swift) |
-| Follows | Untitled UI metric cards for the icon, title and line in an even grid |
+| Based on | No Untitled UI part |
+| Made for this app | Tiles of all achievements. |
 
 ## When to use it
 

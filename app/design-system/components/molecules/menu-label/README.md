@@ -10,7 +10,8 @@ The shared menu trigger label, with an optional trailing caret.
 | Kind | Single part |
 | Swift type | `TranscriberMenuLabel` |
 | Code | [`menu-label.swift`](../../../../native/sources/native-app/design-system/molecules/menu-label.swift) |
-| Follows | Untitled UI Dropdown trigger and React Aria MenuTrigger |
+| Based on | [Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with React Aria MenuTrigger |
+| Made for this app | The chip or inline face of a menu trigger. |
 
 ## When to use it
 

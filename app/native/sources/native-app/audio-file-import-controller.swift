@@ -248,8 +248,8 @@ enum AudioFileImportController {
             SpeakerStopNaming.previewTranscript(namingTranscript, routes: namingRoutes, config: config,
                                                 store: controller.speakerIdentityStore)
         }
-        let now = Date()
-        let startTime = now.addingTimeInterval(-duration)
+        let startTime = await recordedStart(of: sourceURL, duration: duration, now: Date())
+        let endTime = startTime.addingTimeInterval(duration)
         let formattedNotes: String
         // With automatic summaries off, an import writes no summary and sends nothing. The
         // title above was already asked for, because a new meeting still needs its name.
@@ -288,7 +288,7 @@ enum AudioFileImportController {
                 title: generatedTitle,
                 calendarEventID: nil,
                 startTime: startTime,
-                endTime: now,
+                endTime: endTime,
                 rawTranscript: diarizedTranscript,
                 formattedNotes: formattedNotes,
                 micAudioPath: nil,
@@ -321,6 +321,28 @@ enum AudioFileImportController {
     }
 
     // MARK: - 4. HELPERS
+
+    /// When the imported recording was made, so an old one stands on its own day in the list and the
+    /// calendar. The date inside the file is asked first, then the date of the file. Without one that
+    /// can be true, the recording counts as having ended now.
+    static func recordedStart(of sourceURL: URL, duration: TimeInterval, now: Date) async -> Date {
+        var embedded: Date?
+        if let item = try? await AVURLAsset(url: sourceURL).load(.creationDate) {
+            embedded = try? await item.load(.dateValue)
+        }
+        // The link's target carries the date of the recording, the link only its own.
+        let file = try? sourceURL.resolvingSymlinksInPath().resourceValues(forKeys: [.creationDateKey]).creationDate
+        return recordedStart(embedded: embedded, fileCreated: file, duration: duration, now: now)
+    }
+
+    /// A date counts when the whole recording lies behind now and it is no older than digital
+    /// recorders, which rules out the zero dates of 1904 and 1970 that unset clocks write.
+    static func recordedStart(embedded: Date?, fileCreated: Date?, duration: TimeInterval, now: Date) -> Date {
+        // 1 January 1995.
+        let earliest = Date(timeIntervalSince1970: 788_918_400)
+        let latest = now.addingTimeInterval(-duration)
+        return [embedded, fileCreated].compactMap { $0 }.first { $0 >= earliest && $0 <= latest } ?? latest
+    }
 
     /// The folder of the converted copy while an import runs, swept at launch after a crash. It carries
     /// the app identity, so the launch of one variant never takes the file of another one's import.
