@@ -3086,7 +3086,7 @@ Granola import reads a Granola CSV or ZIP export and adds each document as a mee
 
 #### Current Reality
 
-Upstream feature. It starts at `GranolaImportView` in `granola-import-view.swift`.
+Upstream feature. It starts at `ImportMeetingsView` in `import-meetings-view.swift`.
 
 #### Source Files
 
@@ -3260,7 +3260,7 @@ See [`command-line/meetings-search.md`](command-line/meetings-search.md) for ful
 
 #### Description
 
-The meetings update-notes command replaces the stored notes of one meeting with text supplied on standard input or in a file.
+The meetings update-notes command replaces the stored notes of one meeting with text supplied on standard input or in a file. Stored text colors stay on words that did not change.
 
 #### Current Reality
 

@@ -139,7 +139,7 @@ struct TranscriberActionItemRow: View {
     var due: String? = nil
     var highlightTerms: [String] = []
     var onToggle: (() -> Void)? = nil
-    /// The editable block variant draws the 120 point owner chip, 90 point due chip and a
+    /// The editable block variant draws the 136 point owner chip, 90 point due chip and a
     /// timestamp chip that opens its choice through the action panel.
     var showsEditableChips = false
     var timestampLabel: String? = nil
@@ -425,7 +425,7 @@ struct TranscriberTaskChips: View {
                 TranscriberIcon(.calendarBlank, size: rem(NotesEditorMetrics.dueChipGlyphSize))
                     .foregroundStyle(TranscriberTheme.textRow)
                 Text(due ?? "Due date")
-                    .font(TranscriberTheme.font(size: NotesEditorMetrics.dueChipFontSize, weight: .medium))
+                    .font(TranscriberTheme.font(size: NotesEditorMetrics.ownerNameSize, weight: .medium))
                     .foregroundStyle(due == nil ? TranscriberTheme.textTertiary
                                                : TranscriberActionItemRowLogic.dueInk(isDone: isDone))
                     .transcriberCut(due ?? "Due date")

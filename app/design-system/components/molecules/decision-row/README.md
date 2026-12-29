@@ -82,6 +82,7 @@ A numbered decision in the meeting notes reading surface with an optional source
 | `highlightTerms` | `[String]` | `[]` | The words to highlight in the text. |
 | `onSeek` | `(() -> Void)?` | `nil` | Called when the reader seeks to the decision. |
 | `showsRule` | `Bool` | `true` | False for a plain list, whose rows stand without a hairline between them. |
+| `isCompact` | `Bool` | `false` | True for a small preview, whose other words stand at the callout step. |
 <!-- component-pages:properties:end -->
 
 ## Tokens
@@ -91,11 +92,11 @@ A numbered decision in the meeting notes reading surface with an optional source
 |---|---|---|
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
-| `MeetingPageMetrics.decisionIndexSize` | `TranscriberStep.text13` | The font size of a decision row index. |
+| `MeetingPageMetrics.decisionIndexSize` | `TranscriberStep.text16` | The font size of a decision row index. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `MeetingPageMetrics.decisionIndexWidth` | `22` | The width of a decision row index column. |
-| `MeetingPageMetrics.decisionTextSize` | `TranscriberStep.text13` | The font size of decision text. |
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
+| `MeetingPageMetrics.decisionTextSize` | `TranscriberStep.text16` | The font size of decision text. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `MeetingPageMetrics.decisionRowMinHeight` | `40` | The least height of a decision row. |
 | `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |

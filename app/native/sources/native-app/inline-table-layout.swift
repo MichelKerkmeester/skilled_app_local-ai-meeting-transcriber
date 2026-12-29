@@ -23,6 +23,10 @@ enum TranscriberInlineTableMetrics {
     /// The row's text inset from the page edge: the list's 6 point margin and the row's 10,
     /// less the cell's own inset, so a cell's text lines up with the header label above it.
     static let horizontalInset: CGFloat = TranscriberStep.space8
+    /// The line the heads and cells of a page's table start on, the same on every such page.
+    static let pageLeading: CGFloat = 22
+    /// The room after a page's table, where the page bar's last control ends too.
+    static let pageTrailing: CGFloat = TranscriberStep.space16
     static let columnGap: CGFloat = TranscriberStep.space8
     static let cellInset: CGFloat = TranscriberStep.space8
     static let headerLabelSize: CGFloat = TranscriberStep.text11

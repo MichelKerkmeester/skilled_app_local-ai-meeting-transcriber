@@ -55,6 +55,11 @@ final class DashboardSidebarPresentation {
     /// True when the overlay last closed without a choice in it, so the keyboard goes back to the
     /// toggle. A chosen destination takes the reader to its page instead.
     private(set) var returnsFocusToToggle = false
+    /// True while the shown page takes the side nav as its rail. It is never stored, and the
+    /// remembered collapse choice stays as it is under it.
+    private(set) var requiresRail = false
+    /// True while a person has pulled that rail open on such a page. Leaving the page forgets it.
+    private(set) var isRailPulledOpen = false
     /// Counts the openings. An overlay reopened while it still slides out would otherwise keep the
     /// leaving view, which never appears again and so never takes the keyboard.
     private(set) var overlayOpenings = 0
@@ -219,21 +224,28 @@ final class DashboardSidebarPresentation {
         _ = styleRevision
         switch mode {
         case .regular:
-            return isWideCollapsed ? .rail : .inline
+            return regularStyle(requiresRail: requiresRail)
         case .compact:
             return isOverlayOpen ? .overlay : .rail
         }
+    }
+
+    private func regularStyle(requiresRail: Bool) -> DashboardSidebarPresentationStyle {
+        if requiresRail { return isRailPulledOpen ? .inline : .rail }
+        return isWideCollapsed ? .rail : .inline
     }
 
     /// The form to draw for the width reported in this pass. Nil keeps the model-driven behavior
     /// for hosts that do not report a width. The form is computed from the mode the catch-up will
     /// reach and the choices that decide it, never from the observed style, so a layout that draws
     /// from this answer is not woken again when the catch-up writes the mode.
-    func drawnStyle(isCompact: Bool?) -> DashboardSidebarPresentationStyle {
+    func drawnStyle(isCompact: Bool?, requiresRail: Bool? = nil) -> DashboardSidebarPresentationStyle {
         let effective: DashboardSidebarMode = isCompact.map { $0 ? .compact : .regular } ?? mode
         switch effective {
         case .regular:
-            return isWideCollapsed ? .rail : .inline
+            // The page reports its need for the rail in the same pass that first draws it, so
+            // the side nav never stands wide for one frame.
+            return regularStyle(requiresRail: requiresRail ?? self.requiresRail)
         case .compact:
             // A catch-up into compact closes the overlay, so its form is the rail. Only a page
             // already compact keeps an open overlay. The overlay value is read in the catch-up
@@ -282,6 +294,16 @@ final class DashboardSidebarPresentation {
         }
     }
 
+    /// Records whether the shown page needs the rail. A page that stops needing it gets the
+    /// person's own choice back.
+    func update(requiresRail next: Bool) {
+        guard next != requiresRail else { return }
+        changingStyle {
+            requiresRail = next
+            if isRailPulledOpen { isRailPulledOpen = false }
+        }
+    }
+
     /// Records whether the layout hides the whole sidebar. Hiding it closes the overlay, so an
     /// overlay can never be open behind a layout that does not draw it.
     func update(isHidden: Bool) {
@@ -307,7 +329,13 @@ final class DashboardSidebarPresentation {
         guard canToggle else { return }
         switch mode {
         case .regular:
-            changingStyle { isWideCollapsed.toggle() }
+            changingStyle {
+                if requiresRail {
+                    isRailPulledOpen.toggle()
+                } else {
+                    isWideCollapsed.toggle()
+                }
+            }
         case .compact:
             if isOverlayOpen {
                 closeOverlay()

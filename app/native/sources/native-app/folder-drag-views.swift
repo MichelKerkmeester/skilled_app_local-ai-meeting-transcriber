@@ -219,7 +219,7 @@ struct FolderDragBar<Content: View>: View {
         if session.isHeld {
             // The close slot stands last with its Escape key, after what a release does.
             TranscriberActionBar(title: title, titleSymbol: titleSymbol, hintLabel: "Drop to move",
-                                 showsActions: false,
+                                 hintIsNote: true, showsActions: false,
                                  onClose: { session.cancelForEscape() }, closeLabel: "Cancel")
                 .transcriberWindowDragArea()
         } else {

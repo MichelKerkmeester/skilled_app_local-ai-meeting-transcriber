@@ -330,11 +330,30 @@ struct TerminalMeetingList: View {
             .padding(.top, TranscriberTheme.spacing12)
     }
 
+    /// The month and its count on one line. A narrow list puts the count under the month
+    /// instead of cutting the month.
+    private func monthHeading(_ section: TerminalMeetingSection) -> some View {
+        ViewThatFits(in: .horizontal) {
+            TranscriberListSectionHeader(title: section.title, facts: section.recordingsText)
+            VStack(alignment: .leading, spacing: 0) {
+                TranscriberListSectionHeader(title: section.title)
+                Text(section.recordingsText)
+                    // One line, so a sliver of a list never breaks the word apart.
+                    .transcriberCut(section.recordingsText)
+                    .font(TranscriberTheme.metadata())
+                    .textCase(.uppercase)
+                    .monospacedDigit()
+                    .foregroundStyle(TranscriberTheme.textLabel)
+                    .padding(.horizontal, TranscriberTheme.spacing10)
+            }
+        }
+    }
+
     private func scrollList(_ sections: [TerminalMeetingSection]) -> some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(sections) { section in
-                    TranscriberListSectionHeader(title: section.title, facts: section.recordingsText)
+                    monthHeading(section)
                         .padding(.bottom, TranscriberTheme.spacing6)
                     ForEach(section.items) { item in
                         TerminalMeetingRow(item: item,

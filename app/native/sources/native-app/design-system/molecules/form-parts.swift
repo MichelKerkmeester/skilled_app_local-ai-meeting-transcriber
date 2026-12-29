@@ -388,6 +388,7 @@ struct TranscriberTagGroup: View {
 struct TranscriberTagFace<Remove: View>: View {
     let label: String
     var symbol: String? = nil
+    var size: TranscriberControlSize = .compact
     @ViewBuilder var remove: Remove
 
     var body: some View {
@@ -404,7 +405,7 @@ struct TranscriberTagFace<Remove: View>: View {
             remove
         }
         .padding(.horizontal, TranscriberTheme.spacing8)
-        .frame(height: rem(TranscriberControlSize.compact.height))
+        .frame(height: rem(size.height))
         .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerTag))
         .overlay {
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerTag)

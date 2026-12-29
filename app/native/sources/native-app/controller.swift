@@ -19361,7 +19361,9 @@ extension TranscriberController {
             groups,
             hiddenIDs: appState.hiddenCalendarEventIDs,
             linksOnly: appState.config.calendarMeetingLinksOnly)
-        return CalendarRangeAnswer(events: events, failures: failures)
+        // The meeting links filter is about joining, which an all day event is not for.
+        let allDayEvents = CalendarRangeMerger.merge(groups, hiddenIDs: appState.hiddenCalendarEventIDs, allDay: true)
+        return CalendarRangeAnswer(events: events, failures: failures, allDayEvents: allDayEvents)
     }
 
     /// One account's events for the Calendar page range, in the page's own read: Google
@@ -19601,5 +19603,11 @@ extension TranscriberController {
     func adoptStoredFolderOrder(_ order: [Int64]) {
         config.folderOrder = order
         appState.config.folderOrder = order
+    }
+}
+
+extension TranscriberController {
+    func importedGranolaIDs(_ records: [GranolaImportRecord]) -> Set<String> {
+        (try? dictationStore.importedGranolaIDs(records)) ?? []
     }
 }

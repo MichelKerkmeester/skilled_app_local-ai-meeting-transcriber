@@ -284,16 +284,17 @@ enum ChatPageScopeLogic {
     }
 
     /// The drawn width of one start chip: its padding, glyph, words at the caption
-    /// size capped as the chip caps them, and its remove cross, with a step of slack
-    /// so the plan never promises more room than the chip takes.
-    static func startChipWidth(title: String, showsIcon: Bool, scale: CGFloat) -> CGFloat {
+    /// size and its remove cross, with a step of slack so the plan never promises more
+    /// room than the chip takes. A chip is never wider than its row.
+    static func startChipWidth(title: String, showsIcon: Bool, scale: CGFloat,
+                               rowWidth: CGFloat = .infinity) -> CGFloat {
         guard scale > 0 else { return 0 }
         // token-exempt(fontCall): the chip width check measures titles in the system face at the caption size
         let font = NSFont.systemFont(ofSize: 11 * scale, weight: .medium)
-        let words = min((title as NSString).size(withAttributes: [.font: font]).width, 160 * scale)
+        let words = (title as NSString).size(withAttributes: [.font: font]).width
         let icon = showsIcon ? TranscriberTheme.glyphSmall + TranscriberTheme.spacing6 : 0
-        return TranscriberTheme.spacing8 + icon + words
-            + TranscriberTheme.spacing6 + 24 * scale + TranscriberTheme.spacing2 + 4 * scale
+        return min(rowWidth, TranscriberTheme.spacing8 + icon + words
+            + TranscriberTheme.spacing6 + 24 * scale + TranscriberTheme.spacing2 + 4 * scale)
     }
 
     /// The drawn width of the +N chip for a hidden count.

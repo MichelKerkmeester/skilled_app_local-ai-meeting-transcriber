@@ -45,7 +45,7 @@ The app's "Split recording" action calls the same service and reports the kept a
 | `native/sources/native-app/meeting-silence-scanner.swift` | Shared | line 28: MeetingSilenceScanner proposes cuts at long quiet stretches |
 | `native/sources/native-app/meeting-detail-chrome.swift` | Handler | line 184: MeetingDetailActionLogic adds the Split recording action item |
 | `native/sources/native-app/controller.swift` | Handler | line 19007: applyMeetingSplit runs the service for the app action, after previewMeetingSplit, which offers the undo of an earlier split, and before undoMeetingSplit |
-| `native/sources/transcriber-cli/cli.swift` | Script | line 973: MeetingsSplitCommand declares meetings split and its options |
+| `native/sources/transcriber-cli/cli.swift` | Script | line 976: MeetingsSplitCommand declares meetings split and its options |
 | `native/sources/transcriber-cli/meetings-end-command.swift` | Script | MeetingsSplitRunner builds the payload for dry run and apply |
 
 ### Validation And Tests

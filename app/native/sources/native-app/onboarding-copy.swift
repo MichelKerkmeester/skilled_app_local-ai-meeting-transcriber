@@ -7,7 +7,7 @@ import Foundation
 /// The visible words of the first-start pages, grouped by the part that speaks them.
 enum OnboardingCopy {
     static let skip = "Skip"
-    static let skipStep = "Skip step"
+    static let skipForNow = "Skip for now"
     static let tryAgain = "Try again"
     static let resumeWord = "Resume"
     static let resumeDownload = "Resume download"
@@ -97,7 +97,6 @@ enum OnboardingCopy {
         static let resumeToFinishDownload = "Resume to finish the download."
         static let thisMacCannotRunSelected = "This Mac cannot run the selected model."
         static let downloadContinuation = "The download will continue while you finish setup."
-        static let skipForNow = "Skip for now"
     }
 
     enum Shortcut {
@@ -127,7 +126,6 @@ enum OnboardingCopy {
         static let microphoneCardHint = "When macOS asks for microphone access, choose Allow."
         static let microphoneRefusedMessage = "Microphone access was refused. Open Settings to turn it on, or skip this step."
         static let waitingForMacOS = "Waiting for macOS. If no question appears, open Settings."
-        static let skipMicrophone = "Skip microphone"
         static let skipsMicrophoneHint = "Skips the microphone step for now. It stays on the list."
         static let allowMicrophone = "Allow microphone"
         static let noMicrophoneAvailable = "No microphone is available."
@@ -196,7 +194,6 @@ enum OnboardingCopy {
         static let googleOrExchange = "Google or Exchange"
         static let addAccountCalendars = "Add the account in macOS and turn on Calendars."
         static let openAccounts = "Open accounts"
-        static let skipCalendar = "Skip calendar"
         static let waitingForMacOSStatus = "Waiting for macOS"
     }
 

@@ -22,10 +22,10 @@ enum TerminalCopy {
         static let tabsLabel = "Terminal tabs"
         static let insertNumber = "Insert number"
         static let insertTitle = "Insert title"
-        static let privateTitle = "Terminal is off while Privacy is on"
-        static let privateDetail = "A shell can read files and send them outside the app."
-        static let turnPrivacyOff = "Turn Privacy off"
-        static let openMistralSettings = "Open Mistral settings"
+        static let privateTitle = AgentTerminalScreenPolicy.disabledTitle
+        static let privateDetail = AgentTerminalScreenPolicy.unavailableDetail
+        static let turnPrivacyOff = "Turn Privacy mode off"
+        static let openMistralSettings = "Open Privacy mode setting"
 
         static func newTabHelp(_ shortcut: String) -> String { "New tab (\(shortcut))" }
 
@@ -74,11 +74,12 @@ enum TerminalCopy {
         static let exited = "The shell ended."
         static let restart = "Restart"
         static let restartLabel = "Restart the agent terminal"
-        static let showPrivacySwitch = "Show Privacy switch"
+        static let showPrivacySwitch = "Show Privacy mode switch"
         static let shellTitle = "Shell"
-        static let shellDetail = "Opens a plain login shell in your home folder. No agent folder is needed."
+        static let shellDetail = "Opens a plain login shell in your home folder. "
+            + "No agent folder is needed. "
+            + "You choose which agent to run, if any."
         static let shellStartLabel = "Start shell in the home folder"
-        static let shellFooter = "Opens a login shell in your home folder. You choose which agent to run, if any."
 
         static func exitedWithCode(_ code: Int32) -> String { "The shell ended with exit code \(code)." }
 

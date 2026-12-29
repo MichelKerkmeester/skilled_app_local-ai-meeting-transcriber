@@ -10,6 +10,8 @@ import Foundation
 struct CalendarRangeAnswer: Equatable {
     var events: [UnifiedCalendarEvent] = []
     var failures: [String] = []
+    /// The all day events of the range, apart from `events`, which only holds timed ones.
+    var allDayEvents: [UnifiedCalendarEvent] = []
 }
 
 /// Merges the copies of one range from the Mac and the connected accounts into one entry per
@@ -19,11 +21,12 @@ enum CalendarRangeMerger {
     static func merge(
         _ groups: [[UnifiedCalendarEvent]],
         hiddenIDs: Set<String> = [],
-        linksOnly: Bool = false
+        linksOnly: Bool = false,
+        allDay: Bool = false
     ) -> [UnifiedCalendarEvent] {
         var merged: [UnifiedCalendarEvent] = []
         for event in groups.flatMap({ $0 }) {
-            guard !event.isAllDay,
+            guard event.isAllDay == allDay,
                   !hiddenIDs.contains(event.id),
                   !hiddenIDs.contains(CalendarAnswers.key(event)),
                   !linksOnly || event.meetingURL != nil else { continue }
@@ -70,6 +73,11 @@ enum CalendarRangeMerger {
         if event.accountID == nil { event.accountID = second.accountID }
         if event.calendarName == nil { event.calendarName = second.calendarName }
         if event.calendarColorHex == nil { event.calendarColorHex = second.calendarColorHex }
+        event.availability = first.availability ?? second.availability
+        // One copy that says private is enough.
+        event.isPrivate = first.isPrivate == true || second.isPrivate == true ? true : first.isPrivate ?? second.isPrivate
+        event.reminders = first.reminders ?? second.reminders
+        event.repeatRule = first.repeatRule ?? second.repeatRule
         return event
     }
 }

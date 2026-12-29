@@ -406,7 +406,7 @@ struct TranscriberRecordingBar: View {
             if showsWords {
                 Text(captureMode)
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.recordingModeSize, weight: .medium))
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                     .transcriberCut(captureMode)
                     .fixedSize()
             }

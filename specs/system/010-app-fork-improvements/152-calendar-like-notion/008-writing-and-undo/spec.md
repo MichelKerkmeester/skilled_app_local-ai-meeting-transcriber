@@ -59,6 +59,8 @@ N/A: nothing is built or timed yet, so there is no command output to record.
 ### In Scope
 Draft fields and the request shapes of 001. Span for a repeating event: this, this and following, all, with the two-step series split where a provider has no single call. Mail choice where a provider has one. Move between calendars where possible. A Mac writer over EventKit under the access already held, and a new usage sentence that says the app also changes events. A capability table per calendar that says what is missing and the sentence to show. A journal of the last writes with the inverse of each.
 
+**From the [provider facts](../001-provider-checks/provider-facts.md).** Build against section 1 and 2 of the facts. This and following is built from two writes on Google and Microsoft and stays off until the owner's trials pass; the Mac uses its own span. Send only changed fields to Outlook, keep the body's formatting and meeting part, and treat its delete by an organizer with guests as mail. Answer on Google with `attendeesOmitted`. Name `sendUpdates` on every Google write. Give each create an id. Keep the series time zone when a series changes. Mark a Mac event changeable from its calendar. Offer Meet only where the calendar allows it, and read the link again while it is pending. Restore on Google, make a new event on Outlook and the Mac, and report the new id so the folder choice follows.
+
 ### Out of Scope
 Any view. Any new scope or permission. Any call to a real account or calendar.
 
@@ -75,6 +77,7 @@ Changed:
 - `app/native/sources/native-app/calendar-client.swift`
 - `app/native/sources/native-app/google-calendar-client.swift`
 - `app/native/sources/native-app/microsoft-calendar-client.swift`
+- `app/native/sources/native-app/calendar-monitor.swift` (changeable Mac events)
 - `app/scripts/build_native_app.sh` (the usage sentence only)
 
 **Shared parts changed:** The provider clients and the editing protocol, which the Settings event popover also uses. Its behaviour stays.
@@ -89,8 +92,10 @@ Changed:
 |---|---|
 | REQ-001 | CalendarWrite.requests — Each write sends exactly the invented request of 001 to a fake transport or a fake event store. No test reaches a network or a real calendar. |
 | REQ-002 | CalendarWrite.mail — No write mails a guest unless the caller passed the choice to send. Where the provider cannot hold back mail, the write refuses without that choice. |
-| REQ-003 | CalendarWrite.undo — Create, move, resize and field edits undo by the inverse write. A delete without guests is restored from the kept copy. A write that mailed guests is not silently undone: the caller is told the undo mails them again. |
+| REQ-003 | CalendarWrite.undo — Create, move, resize and field edits undo by the inverse write. After a delete without guests, Google restores the event and Outlook and the Mac make a new one from the kept copy. A write that mailed guests is not silently undone: the caller is told the undo mails them again. |
 | REQ-004 | A rule that the repeat value cannot hold is never rewritten. |
+| REQ-006 | CalendarWrite.keeps — A change sends only what changed. An Outlook body keeps its formatting and meeting part, its other locations stay, and a Google answer changes only the own guest entry. |
+| REQ-007 | CalendarWrite.retry — Try again after a lost answer makes no second event and mails nobody twice. |
 
 ### P1 - Required (complete OR user-approved deferral)
 

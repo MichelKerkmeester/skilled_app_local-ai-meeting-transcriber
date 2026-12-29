@@ -206,6 +206,9 @@ struct ScreenshotReferenceRenderTests {
     /// only under a run condition that hides the difference, so the byte check exempts exactly
     /// these pairs and stays strict for every other pair.
     private static let allowedSameBytes: Set<String> = [
+        // The week hides its empty days from the start, so the plain page shows that state at 1440.
+        // The picture with all days shown is the one that differs from both.
+        "meetings-1|meetings-week-hide-on",
         // The two 520 by 600 fixtures differ in the lower half of the window at 100 percent, and
         // at 150 percent that half stands below the fold, so only the small window at 150 and the
         // end run agree.
@@ -870,6 +873,8 @@ final class Fixture {
     /// Text typed into that panel as it opens, for a picture of a filtered panel.
     var openPanelQuery: String?
     var openPanelPage: MeetingDetailActionItem.ID?
+    var panelSteps: [String] = []
+    var pickedDates: MeetingDateRange?
     /// A seeded meeting marked failed for one picture, put back by reset.
     var failedMeetingID: Int64?
     /// Whether a failed start took the sample recording out of its recording status.
@@ -904,6 +909,7 @@ final class Fixture {
     var collapsedSections: Set<String>?
     /// What the folder browser renders pin: view, sort, icon size, selection and folds.
     var browserRender: MeetingsFolderBrowserRenderState?
+    var heldDrop: String?
     /// Folders and meetings seeded for the folder browser pictures, removed again by reset.
     private var browserSeededFolderIDs: [Int64] = []
     private var browserSeededMeetingIDs: [Int64] = []
@@ -1120,6 +1126,7 @@ final class Fixture {
         veilBlocked = false
         veilCaptureMode = nil
         state.selectedTab = .meetings
+        state.usesCalendarScreen = false
         state.chatPageMode = .chat
         state.selectedSettingsPane = .general
         state.selectedSettingsTab = .general
@@ -1249,9 +1256,12 @@ final class Fixture {
         renderSelection = nil
         weekRender = nil
         openPanel = .none
+        heldDrop = nil
         chatPanelExpanded = false
         openPanelQuery = nil
         openPanelPage = nil
+        panelSteps = []
+        pickedDates = nil
         if endedRecordingMeeting {
             try? store.updateMeetingStatus(id: recordingMeetingID, status: .recording)
             endedRecordingMeeting = false
@@ -2039,10 +2049,13 @@ final class Fixture {
                 .environment(\.meetingsListRenderSelection, renderSelection)
                 .environment(\.meetingsListCollapsedSections, collapsedSections)
                 .environment(\.meetingsFolderBrowserRender, browserRender)
+                .environment(\.meetingsHeldDrop, heldDrop)
                 .environment(\.meetingsListOpenPanel, openPanel)
                 .environment(\.chatPanelRenderExpanded, chatPanelExpanded)
                 .environment(\.meetingsListOpenPanelQuery, openPanelQuery)
                 .environment(\.meetingsListOpenPanelPage, openPanelPage)
+                .environment(\.meetingsListPanelSteps, panelSteps)
+                .environment(\.meetingsListPickedDates, pickedDates)
                 .environment(\.peopleInitialSelection, peopleSelection)
                 .environment(\.peopleInitialEdit, peopleEdit)
                 .environment(\.peopleInitialPanel, peoplePanel)
@@ -3846,6 +3859,15 @@ enum ScreenCatalog {
         UserDefaults.standard.setVolatileDomain(domain, forName: UserDefaults.argumentDomain)
     }
 
+    /// Picks sidebar order for one picture, in the same domain as the panel widths.
+    private static func pickSidebarOrder() {
+        let picked = MeetingsFolderBrowserMemory.sortingFolders(FolderBrowserStore(), by: nil)
+        UserDefaults.standard.setVolatileDomain(
+            ["AppleLocale": "en_150", "AppleLanguages": ["en"],
+             MeetingsFolderBrowserMemory.storageKey: MeetingsFolderBrowserMemory.encode(picked)],
+            forName: UserDefaults.argumentDomain)
+    }
+
     private static func page(_ name: String, _ state: String, size: NSSize = window, zoom: TranscriberZoomStep? = nil,
                              scalesHeightWithZoom: Bool = false, levels: [CGFloat]? = nil,
                              prepare: @escaping (Fixture) -> Void) -> ScreenshotReferenceRenderTests.Shot {
@@ -4232,6 +4254,11 @@ enum ScreenCatalog {
         itemID.hasPrefix("meeting-") && !itemID.hasPrefix("meeting-page-")
     }
 
+    /// The speaker sheet is as wide as its longest row, so its picture takes that width too.
+    private static var speakerSheetWidth: CGFloat {
+        MeetingSpeakerAssignmentView.width(holding: ["Quillet design review · 08.10.2025"])
+    }
+
     private static func sheet(_ name: String, _ state: String, width: CGFloat, size: NSSize? = nil, prepare: @escaping (Fixture) -> Void = { _ in }, _ view: @escaping (Fixture) -> AnyView) -> ScreenshotReferenceRenderTests.Shot {
         .init(name: name, state: state, size: size, fitWidth: width, prepare: prepare, view: { fixture in
             // A fixed size taller than the sheet fills below it with the page, never the host's white.
@@ -4266,9 +4293,71 @@ enum ScreenCatalog {
         "settings-general", "settings-dictation", "settings-meetings", "settings-appearance", "settings-experimental",
     ]
 
+    /// Pick dates in Filter and in Command-K with nothing, one day, a range and a range over the
+    /// turn of a month, and the week with Join standing at rest.
+    private static func pickDatesShots() -> [ScreenshotReferenceRenderTests.Shot] {
+        func day(_ month: Int, _ number: Int) -> Date {
+            Calendar.current.date(from: DateComponents(year: 2026, month: month, day: number)) ?? SampleLibrary.base
+        }
+        let states: [(name: String, words: String, dates: MeetingDateRange?)] = [
+            ("empty", "with no days picked", nil),
+            ("day", "with one day picked", MeetingDateRange(day(12, 8), day(12, 8))),
+            ("range", "with a range picked", MeetingDateRange(day(12, 7), day(12, 16))),
+            ("turn", "with a range over the turn of a month", MeetingDateRange(day(11, 26), day(12, 3))),
+        ]
+        var shots: [ScreenshotReferenceRenderTests.Shot] = []
+        for state in states {
+            shots.append(page("pick-filter-\(state.name)", "Filter turned into the Pick dates calendar, \(state.words)") { fixture in
+                fixture.showDrawingDay()
+                fixture.pickedDates = state.dates
+            }.opening { fixture, window in
+                fixture.openItemContextMenu(in: window, where: { $0 == "meetings.filter" })
+                Task { @MainActor in
+                    for id in ["range", "range-pick"] {
+                        var tries = 0
+                        while !TranscriberMenuPanelHost.shared.run(actionID: id), tries < 10 {
+                            tries += 1
+                            try? await Task.sleep(for: .milliseconds(20))
+                        }
+                        if tries == 10 { Issue.record("the Filter menu has no \(id) row") }
+                    }
+                }
+            })
+            shots.append(page("pick-k-\(state.name)", "Command-K turned into the Pick dates calendar, \(state.words)") { fixture in
+                fixture.showDrawingDay()
+                fixture.pickedDates = state.dates
+                fixture.openPanel = .actions
+                fixture.panelSteps = ["range", "range-pick"]
+            })
+        }
+        for size in [NSSize(width: 1024, height: 760), NSSize(width: 1440, height: 900)] {
+            shots.append(page("week-join-\(Int(size.width))", "The week with a coming meeting whose link offers Join at rest",
+                              size: size) { fixture in
+                // No meeting this morning, so both coming events stand as cards of the day.
+                let calendar = Calendar.current
+                let today = calendar.date(from: DateComponents(year: 2026, month: 12, day: 10)) ?? SampleLibrary.base
+                fixture.todayNow = today.addingTimeInterval(13.5 * 3_600)
+                fixture.controller.updateConfig { $0.meetingJoinDefaultAction = .joinAndRecord }
+                fixture.show(.meetings)
+                fixture.appState.calendarAccess = CalendarAccessSnapshot(status: .fullAccess, accountReadable: false)
+                fixture.appState.upcomingCalendarEvents = [("Quillet sync", 14.0), ("Team sync", 16.0)].map { title, hour in
+                    let start = today.addingTimeInterval(hour * 3_600)
+                    return UnifiedCalendarEvent(id: "join-\(title)", title: title, startDate: start,
+                                                endDate: start.addingTimeInterval(1_800), isAllDay: false, source: .eventKit,
+                                                meetingURL: URL(string: "https://meet.example.com/abc-defg-hij"))
+                }
+            })
+        }
+        return shots
+    }
+
     static func shots(empty: Fixture) -> [ScreenshotReferenceRenderTests.Shot] {
         var shots: [ScreenshotReferenceRenderTests.Shot] = [
             page("01-meetings-list", "Meetings at All meetings: the week timeline over the folders, meetings grouped by folder with their open tasks, and no panel open") { $0.showToday() },
+            page("01n-meetings-held-file", "Meetings while files are held over the page: the white outline and the folder they will go to") { fixture in
+                fixture.showToday()
+                fixture.heldDrop = "Drop to import into Imported"
+            },
             page("01b-meetings-action-panel", "Meetings with the Actions panel open for the selected meeting, over the week timeline and folders") { fixture in
                 fixture.showToday()
                 fixture.openPanel = .actions
@@ -4354,6 +4443,7 @@ enum ScreenCatalog {
                 }
             },
             page("01r-folder-browser-sort-menu", "Meetings with the Filter menu opened under the Filter chip: the sort keys under Sort by with Sidebar order checked, the two directions under Order, Date range, and the scope rows") { fixture in
+                Self.pickSidebarOrder()
                 fixture.showFolderBrowser()
             }.opening { fixture, window in
                 fixture.openItemContextMenu(in: window, where: { $0 == "meetings.filter" })
@@ -4405,7 +4495,7 @@ enum ScreenCatalog {
             veil("56b-meeting-now-started", "Meeting now veil after the start: the same clock row reads Started 2 min ago in place, with the same capture block and actions") { fixture in
                 fixture.showMeetingNowOverlay(started: true)
             },
-            veil("56c-meeting-now-no-link", "Meeting now veil for an event without a link: the No meeting link badge beside the countdown, no platform row, Capture with In person on its line and Microphone only., and Transcribe only with no chevron") { fixture in
+            veil("56c-meeting-now-no-link", "Meeting now veil for an event without a link: the gray No meeting link words beside the countdown, no platform row, Capture with In person on its line and Microphone only., and Transcribe only with no chevron") { fixture in
                 fixture.showMeetingNowOverlay(started: false, noLink: true)
             },
             veil("56d-meeting-now-narrow", "Meeting now veil on a 420 point wide surface, where the actions no longer fit one row of the card: Join & transcribe spans its row with the chevron, and Snooze 1 min and Dismiss group below", size: narrowVeil) { fixture in
@@ -4670,6 +4760,24 @@ enum ScreenCatalog {
                 var render = NotesEditorRenderState()
                 render.selectionBubbleIndex = 1
                 render.selectionBubbleRange = NSRange(location: 62, length: 12)
+                fixture.meetingNotesEditorRender = render
+            },
+            page("04y5-notes-related-1440", "The related meetings of the details pane: each title whole, its day, time and length under it",
+                 size: NSSize(width: 1440, height: 1500)) { fixture in
+                _ = try? fixture.prepareBoardNotesMeeting()
+                fixture.meetingNotesEditorRender = NotesEditorRenderState()
+            },
+            page("04y6-notes-short-740", "A short note in a narrow window: Details follows it at the gap of the page",
+                 size: NSSize(width: 740, height: 900)) { fixture in
+                _ = try? fixture.prepareBoardNotesMeeting(notes: "## Summary\nFriday works for the beta.")
+                fixture.meetingNotesEditorRender = NotesEditorRenderState()
+            },
+            page("04y7-notes-slash-typed-1440", "A slash typed on its own line: in place of the colors the menu says to choose words first",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                _ = try? fixture.prepareBoardNotesMeeting(notes: Fixture.slashBoardNotes)
+                var render = NotesEditorRenderState()
+                render.slashIndex = 1
+                render.slashIsTyped = true
                 fixture.meetingNotesEditorRender = render
             },
             sheet("04x-notes-actions-840", "Approved notes Actions board at 840 by 540: the 792 point Transcript and All meetings cards with 48 point headers, each led by its 38 point header action bar, page actions, find and search rows and 42 point rows",
@@ -5236,7 +5344,7 @@ enum ScreenCatalog {
                 fixture.show(.shortcuts)
             },
             page("23-about", "About in the main window with its sidebar: the Settings page open on its About section with the side list of sections beside it") { $0.show(.about) },
-            page("23h-sidebar-live-meeting", "Sidebar while a meeting records: the Start meeting button becomes the live pill, the meeting title over the red dot, Recording and the elapsed clock, which opens the live meeting, with Stop beside it, on the Insights page") { fixture in
+            page("23h-sidebar-live-meeting", "Sidebar while a meeting records: the Start meeting button becomes the live pill, one container with the red dot, the meeting title over Recording and the elapsed clock, which opens the live meeting, and Stop inside it, on the Insights page") { fixture in
                 fixture.showInsights(InsightsBoardFixture.wide)
                 fixture.startLiveCapture()
             },
@@ -5750,7 +5858,7 @@ enum ScreenCatalog {
             ("38-onboarding-shortcut", OnboardingFlow.Step.hotkey.rawValue, "Checklist with the dictation key card open at 1120 by 1400: the recording panel with the enlarged keyboard preview, Right Option pressed and named, Release to set this key and the Supported keys chips, with the practice section below them", shortcutFixture, NSSize(width: 1120, height: 1400)),
             ("38b-onboarding-practice", OnboardingFlow.Step.hotkey.rawValue, "Checklist with the dictation key card open at 1120 by 1400: Hold Right Option and say a sentence in the practice section below the recorder, the practice card listening at 00:04 with the MacBook Pro Microphone, the live coral waveform, the provisional Halvik sentence, the held Right Option cap and the discard notice", practiceFixture, NSSize(width: 1120, height: 1400)),
             ("39-onboarding-access", OnboardingFlow.permissionsStep, "Checklist at 1120 by 900 with the microphone, dictation key and write in other apps steps done, the sound of the call still off in its row and the microphone card open on its allowed state", accessFixture, onboardingSize),
-            ("39b-onboarding-try", OnboardingFlow.dictationTestStep, "Checklist with the voice test card checking at 1120 by 900: Try saying with the Avery sentence and the MacBook microphone menu, Recording 0:04 with the coral waveform, the heard words with Fri dimmed, Loud enough and Checking for a match, Pause after speaking with Skip, Again and That works disabled", tryFixture, onboardingSize),
+            ("39b-onboarding-try", OnboardingFlow.dictationTestStep, "Checklist with the voice test card checking at 1120 by 900: Try saying with the Avery sentence and the MacBook microphone menu, Recording 0:04 with the coral waveform, the heard words with Fri dimmed, Loud enough and Checking for a match, Pause after speaking with Skip for now, Again and That works disabled", tryFixture, onboardingSize),
             ("39e-onboarding-voice-quiet", OnboardingFlow.dictationTestStep, "Checklist with the voice test card too quiet at 1120 by 900: Recording 0:07, the heard Avery words, Speak a bit louder or move closer, That works disabled", quietFixture, onboardingSize),
             ("39f-onboarding-voice-match", OnboardingFlow.dictationTestStep, "Checklist with the voice test card matched at 1120 by 900: Recording 0:09, the full Avery sentence, Loud enough and That matches, That works enabled", matchFixture, onboardingSize),
             ("39g-onboarding-voice-nomatch", OnboardingFlow.dictationTestStep, "Checklist with the voice test card not matched at 1120 by 900: Recording 0:11, the heard mail sentence, Loud enough and That did not match, That works disabled", noMatchFixture, onboardingSize),
@@ -5794,8 +5902,8 @@ enum ScreenCatalog {
                 AnyView(NewMeetingContactView(onCreated: { _ in }))
             },
             // The list loads after the first layout, so the sheet gets the height it settles at.
-            sheet("43-sheet-speaker-assignment", "Name a speaker sheet, two namesakes told apart by meeting cue and an explicit choice", width: 300,
-                  size: NSSize(width: 300, height: 300), prepare: { $0.seedSpeakerPickerBoard() }) { fixture in
+            sheet("43-sheet-speaker-assignment", "Name a speaker sheet, two namesakes told apart by meeting cue and an explicit choice", width: speakerSheetWidth,
+                  size: NSSize(width: speakerSheetWidth, height: 300), prepare: { $0.seedSpeakerPickerBoard() }) { fixture in
                 AnyView(MeetingSpeakerAssignmentView(
                     label: "Speaker 3",
                     currentPersonID: nil,
@@ -5805,8 +5913,8 @@ enum ScreenCatalog {
                     initialExplicitPersonID: fixture.speakerPickerSelectedPersonID
                 ))
             },
-            sheet("44-sheet-granola-import", "Granola import sheet with the three scalable export steps and the footer actions", width: 0) { fixture in
-                AnyView(GranolaImportView(controller: fixture.controller))
+            sheet("44-sheet-granola-import", "Import meetings, empty: the drop area, the folded Granola steps and the footer actions", width: 0) { fixture in
+                AnyView(ImportMeetingsView(controller: fixture.controller))
             },
             sheet("45-sheet-iphone-pairing", "iPhone pairing sheet with an invented code, waiting for the device and copied feedback", width: 0) { _ in
                 AnyView(IPhoneBridgeQRCodeSheet(
@@ -6263,6 +6371,7 @@ enum ScreenCatalog {
                 fixture.openPanel = .chat
             },
         ]
+        shots += pickDatesShots()
         shots += readmeShots()
         shots += NotchCatalog.shots()
         shots += NoticeCatalog.shots()
@@ -8861,6 +8970,19 @@ enum ComponentCatalog {
                 return AnyView(VStack(spacing: rem(12)) {
                     TranscriberDropArea(model: words, onChoose: {}, onDrop: { _ in })
                     TranscriberDropArea(model: wrong, onChoose: {}, onDrop: { _ in })
+                })
+            },
+            gallery("drop-area-filled", "Drop area with chosen files and the outline over a page", width: 420) { _ in
+                let words = TranscriberDropAreaModel(prompt: "Drop files or a folder here", heldPrompt: "Let go to add them",
+                                                     hint: "ZIP, CSV, MD, TXT, VTT, SRT or a folder",
+                                                     chooseTitle: "Add another…")
+                return AnyView(VStack(spacing: rem(12)) {
+                    TranscriberDropArea(model: words,
+                                        files: [TranscriberDropAreaFile(name: "granola-export.zip", size: "240 KB"),
+                                                TranscriberDropAreaFile(name: "a-very-long-invented-meeting-file-name-for-the-cut.md", size: "12 KB")],
+                                        onChoose: {}, onDrop: { _ in })
+                    TranscriberPageDropOutline(label: "Drop to import into Client projects")
+                        .frame(height: rem(120))
                 })
             },
             gallery("section-header", "List section header plain, with count and collapsed, and with facts at the end", width: 420) { _ in

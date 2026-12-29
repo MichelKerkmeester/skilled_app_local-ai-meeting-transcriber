@@ -14,7 +14,8 @@
       "calendar page frame spec",
       "calendar page frame plan",
       "calendar page frame tasks",
-      "calendar page frame acceptance criteria"
+      "calendar page frame acceptance criteria",
+      "calendar page frame implementation summary"
     ],
     "key_topics": [
       "calendar",
@@ -25,18 +26,25 @@
       "tasks",
       "acceptance",
       "criteria",
+      "implementation",
+      "summary",
       "new",
-      "four",
-      "areas",
-      "several"
+      "four"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scripts/app.sh",
+      "app/native/sources/native-app/calendar-screen.swift",
+      "app/native/sources/native-app/calendar-screen-head.swift",
+      "app/native/sources/native-app/calendar-screen-seams.swift",
+      "app/native/sources/native-app/calendar-screen-copy.swift",
+      "app/native/tests/transcriber-tests/calendar-screen-frame-tests.swift",
       "app/native/sources/native-app/dashboard-root-view.swift",
       "app/native/sources/native-app/dashboard-sidebar-presentation.swift",
       "app/native/sources/native-app/design-system/tokens/theme.swift",
@@ -48,21 +56,23 @@
     "entities": [],
     "causal_summary": "The new page has four areas that several builders make at once",
     "created_at": "2026-12-29T05:12:33.075Z",
-    "last_save_at": "2026-12-29T05:17:55.804Z",
+    "last_save_at": "2026-12-29T07:16:32.378Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3d166bbe1f4dd95635aeb57a3e70006fcef9d616d330e57717df99ff0222d555",
+    "source_fingerprint": "sha256:d78b58821583fc55b5c92266accd9b6939f7c0d917d67ac3501a5309a0c2c59a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f5bbfcf9adbcf780ad78b47e525df9554091b37eee71178f64865a180340318c",
+      "spec.md": "70bf8b2e69b75927b0b74201e7264618c7deb4aad573bd0438504843b1314e37",
       "plan.md": "b484730f98fe75e159257e13a21aa98a344969a676f406f91ccfc60f5a89ab45",
-      "tasks.md": "bed7040cf41c3dd2d86853509dea150c09a5f53c932d1f707c93acd8eaf2d260"
+      "tasks.md": "ad3cef367cc3db4da9f67e09ea4c1e2e003a7f4963e152fdab9ffe38d84c24ca",
+      "implementation-summary.md": "141ea3ab2d6c417004bc5e3fe9c92ba38bf096ee3634d09a9b05699e527a827f"
     },
     "last_active_child_id": null,
     "last_active_at": null

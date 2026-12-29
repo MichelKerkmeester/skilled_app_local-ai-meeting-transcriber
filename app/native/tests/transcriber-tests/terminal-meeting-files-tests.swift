@@ -450,14 +450,18 @@ struct TerminalMeetingFilesTests {
         #expect(TerminalPageLayoutLogic.showsListInline(contentWidth: 1920, zoomFactor: 2))
     }
 
-    @Test("The folded list leaves the terminal its least width at every content width")
+    @Test("The folded list leaves the terminal its least width once its own titles can be read")
     func overlayKeepsTerminalWidth() {
-        for content: CGFloat in stride(from: 500, through: 1920, by: 20) {
+        for content: CGFloat in stride(from: 660, through: 1920, by: 20) {
             let overlay = TerminalPageLayoutLogic.overlayListWidthUnzoomed(contentWidthUnzoomed: content)
             #expect(content - overlay >= TerminalPageLayoutLogic.minimumTerminalUnzoomed - 0.5)
             #expect(overlay <= TerminalPageLayoutLogic.sidePanelUnzoomed(contentWidthUnzoomed: content) + 0.5)
         }
-        #expect(TerminalPageLayoutLogic.overlayListWidthUnzoomed(contentWidthUnzoomed: 640) == 220)
+        for content: CGFloat in stride(from: 260, to: 660, by: 20) {
+            #expect(TerminalPageLayoutLogic.overlayListWidthUnzoomed(contentWidthUnzoomed: content)
+                    == TerminalPageLayoutLogic.minimumOverlayListUnzoomed)
+        }
+        #expect(TerminalPageLayoutLogic.overlayListWidthUnzoomed(contentWidthUnzoomed: 200) == 200)
         #expect(TerminalPageLayoutLogic.sidePanelUnzoomed(contentWidthUnzoomed: 900) == 284)
         #expect(TerminalPageLayoutLogic.sidePanelUnzoomed(contentWidthUnzoomed: 1000) == 300)
         #expect(TerminalPageLayoutLogic.sidePanelUnzoomed(contentWidthUnzoomed: 1200) == 344)

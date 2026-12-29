@@ -75,6 +75,12 @@ enum DictionaryThresholdPreset: String, CaseIterable, Identifiable {
 
 // MARK: - 4. LIST LOGIC
 enum DictionaryListLogic {
+    /// Whether the row of views, search and chips stands. With no word and nothing to review it
+    /// has nothing to search or count.
+    static func showsViewsRow(hasWords: Bool, hasSuggestions: Bool, page: DictionaryPageView) -> Bool {
+        hasWords || hasSuggestions || page != .words
+    }
+
     /// A row shows every tag up to this many, then a count of the rest.
     static let visibleTagLimit = 3
     static let suggestionPageSize = 10
@@ -899,6 +905,8 @@ struct DictionaryColumns: Equatable {
         /// The least Tags width that shows one whole chip per word and, where a word holds more
         /// tags than that chip, the count behind it. Zero falls back to the standing floor.
         var tagsMinimum: CGFloat = 0
+        /// The widest list of heard forms. Zero falls back to the standing floor.
+        var heard: CGFloat = 0
         var corrections: CGFloat
     }
 
@@ -920,7 +928,8 @@ struct DictionaryColumns: Equatable {
         let minimums: [CGFloat] = [
             min(max(measured.word, wordMinimum * scale), wordMaximum * scale),
             max(measured.category, categoryMinimum * scale),
-            heardMinimum * scale,
+            // Short forms need less than the floor, so they keep their column in a narrow page.
+            measured.heard > 0 ? min(measured.heard, heardMinimum * scale) : heardMinimum * scale,
             measured.tagsMinimum > 0 ? measured.tagsMinimum : tagsMinimum * scale,
         ]
         // A column leaves only when the least widths of the columns that stay no longer fit,

@@ -79,9 +79,11 @@ The cross that closes a panel, drawn as the glyph alone at rest.
 ### Parts
 
 - [Detail pane](../../organisms/detail-pane/README.md)
+- [Drop area](../drop-area/README.md)
 
 ### Other files
 
+- Chat popover chrome file: `chat-popover-chrome.swift`
 - Folders panel file: `folders-panel.swift`
 - Iphone bridge card file: `iphone-bridge-card.swift`
 <!-- component-pages:where-used:end -->

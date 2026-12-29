@@ -331,7 +331,7 @@ struct DictionaryWordDetailView: View {
                         .onAppear { openArrivingCategory() }
                 }
                 if let form = shownDraftForm {
-                    editRow(label: DictionaryPageCopy.WordDetail.tags) {
+                    editRow(label: DictionaryPageCopy.WordDetail.tags, alignsTop: true) {
                         DictionaryTagsFieldEditor(
                             form: binding(form), focus: focus, allTags: allTags,
                             opensAtOnce: arrival == .tags, onOpened: { arrival = nil })
@@ -405,12 +405,14 @@ struct DictionaryWordDetailView: View {
     }
 
     /// One edit row in the reading rows places: its label on one line, its field beside it.
-    private func editRow<Content: View>(label: String, @ViewBuilder content: () -> Content) -> some View {
-        HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+    private func editRow<Content: View>(label: String, alignsTop: Bool = false,
+                                        @ViewBuilder content: () -> Content) -> some View {
+        HStack(alignment: alignsTop ? .top : .center, spacing: TranscriberTheme.spacing8) {
             Text(label)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: DictionaryWordRowMetrics.labelWidth, alignment: .leading)
+                .frame(height: alignsTop ? rem(TranscriberControlSize.compact.height) : nil)
                 .transcriberCut(label)
                 .fixedSize()
             content()
@@ -531,14 +533,10 @@ private struct DictionaryPaneTags: View {
                 .frame(width: DictionaryWordRowMetrics.labelWidth, alignment: .leading)
                 .frame(height: rem(TranscriberControlSize.compact.height))
                 .fixedSize()
-            TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing4) {
-                ForEach(tags, id: \.self) { tag in
-                    TranscriberRemovableTag(tag: TranscriberTagGroup.Tag(id: tag, label: tag), isFocused: false) {
-                        onRemove(tag)
-                    }
-                }
-                TranscriberAddTagButton { isAdding = true }
-            }
+            // The shared group gives the keyboard its way to each tag and Delete to take it off.
+            TranscriberTagGroup(title: DictionaryPageCopy.WordDetail.tags,
+                                tags: tags.map { TranscriberTagGroup.Tag(id: $0, label: $0) }, style: .removable,
+                                onRemove: { onRemove($0.id) }, onAdd: { isAdding = true })
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, TranscriberTheme.spacing4)

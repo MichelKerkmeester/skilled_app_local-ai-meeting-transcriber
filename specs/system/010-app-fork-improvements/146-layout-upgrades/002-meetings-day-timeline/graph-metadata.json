@@ -60,7 +60,7 @@
     "entities": [],
     "causal_summary": "The Today band shows the day as equal cards side by side with a thin line under them",
     "created_at": "2026-12-26T06:51:52Z",
-    "last_save_at": "2026-12-28T10:43:38.131Z",
+    "last_save_at": "2026-12-29T07:15:09.064Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -72,14 +72,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9ea67fb10d739f53706b931bfca5cda71e69b9b985e88cbee43c21ced7331eac",
+    "source_fingerprint": "sha256:49333cbc3df44284645d77d2f2e313328ed1e9ea3aa5ab1d1d3fc68c45e92130",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "89deb03f66419d9ded066ba7e446612c88ff63567a9aab8ee960961c05a5dfd4",
       "plan.md": "cf42b792bca72599fdf9ed2609d6b244360fc25322c9f51fd153d6422035de66",
       "tasks.md": "8f378d4b1c4467c74725628a0c318dce9b552adb4c56e1c9fe6ff4db87d06e4a",
       "decision-record.md": "edec225811988c67bf70c423abdf07ea48bcb4413af12c233c0ff47eaa63e273",
-      "implementation-summary.md": "e9d7e3f5fb22a290ea274099e38bb3d187a3d54af6a970b70464faa6f1d55cda"
+      "implementation-summary.md": "60113c32f75e0e99fdefb1242c390ca79043243dc1d730ee90cedc655b347813"
     },
     "last_active_child_id": null,
     "last_active_at": null

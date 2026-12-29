@@ -240,7 +240,7 @@ struct ChatSkillsManagerView: View {
                         .fixedSize(horizontal: false, vertical: true)
                     TranscriberCard(style: .inset, inset: 0) {
                         HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
-                            TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphSmall)
+                            TranscriberIcon(.info, size: TranscriberTheme.glyphSmall)
                                 .foregroundStyle(TranscriberTheme.textTertiary)
                                 .accessibilityHidden(true)
                             Text(ChatSkillsMenu.visibilityNote(for: skill, isHidden: hidden.contains(skill.id)))

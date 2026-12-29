@@ -183,6 +183,24 @@ Every picture of the [Meeting](../README.md) page, drawn from invented data.
 
 `04y4-notes-bubble-edge-840.png`
 
+## Notes related 1440
+
+![notes related 1440](04y5-notes-related-1440.png)
+
+`04y5-notes-related-1440.png`
+
+## Notes short 740
+
+![notes short 740](04y6-notes-short-740.png)
+
+`04y6-notes-short-740.png`
+
+## Notes slash typed 1440
+
+![notes slash typed 1440](04y7-notes-slash-typed-1440.png)
+
+`04y7-notes-slash-typed-1440.png`
+
 ## Meeting transcript
 
 ![meeting transcript](05-meeting-transcript.png)

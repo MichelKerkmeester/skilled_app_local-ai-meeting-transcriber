@@ -628,7 +628,7 @@ struct PersonDetailsView: View {
             HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
                 Text(label)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(width: PersonDetailsMetrics.labelWidth, alignment: .leading)
                     .transcriberCut(label)
                     .transcriberHelp(label)
@@ -1076,7 +1076,7 @@ private struct PersonDetailsEditor: View {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                     Text(PeopleCopy.DetailsTab.value)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .transcriberCut(PeopleCopy.DetailsTab.value)
                     TextField("", text: customBinding(custom.id, \.value))
                         .textFieldStyle(.plain)
@@ -1163,7 +1163,7 @@ private struct PersonDetailsEditor: View {
                 Button(action: undoRemoval) {
                     Text(PeopleCopy.DetailsTab.undoRemove)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
                         .transcriberCut(PeopleCopy.DetailsTab.undoRemove)
                 }
                 .buttonStyle(.transcriber(.quiet, size: .compact))

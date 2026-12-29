@@ -385,6 +385,16 @@ enum TranscriberTokenCatalog {
               meaning: "A strong plain opacity step."),
         .init(name: "opacityHeavy", family: .opacity, value: .number(Double(TranscriberTheme.opacityHeavy)),
               meaning: "The heaviest plain opacity step."),
+        .init(name: "eventTint", family: .opacity, value: .number(Double(TranscriberTheme.eventTint)),
+              meaning: "A calendar event block and all day bar, as a share of the calendar's hue over the page."),
+        .init(name: "eventTintPast", family: .opacity, value: .number(Double(TranscriberTheme.eventTintPast)),
+              meaning: "The tint of a past event block, half of the event tint."),
+        .init(name: "eventTintActive", family: .opacity, value: .number(Double(TranscriberTheme.eventTintActive)),
+              meaning: "The tint of a block that is being made or dragged."),
+        .init(name: "eventTintPending", family: .opacity, value: .number(Double(TranscriberTheme.eventTintPending)),
+              meaning: "The tint of an invitation that is not answered yet."),
+        .init(name: "eventBarPast", family: .opacity, value: .number(Double(TranscriberTheme.eventBarPast)),
+              meaning: "The strength of the bar at the left of a past event block."),
 
         // FLOATING CONTROLS  ────────────────────────────────────
         // The pill, bar and notices that float over other apps.

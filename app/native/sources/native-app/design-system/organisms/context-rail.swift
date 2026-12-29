@@ -229,9 +229,9 @@ struct ContextRailModel: Equatable {
         return padMinutes ? String(format: "%02d:%02d", minutes, secs) : String(format: "%d:%02d", minutes, secs)
     }
 
-    /// The date a related meeting row shows, in the one form of every list.
+    /// The day and time a related meeting row shows, in the one form of every list.
     static func dateLabel(for rawStart: String, calendar: Calendar = .current) -> String {
-        parseStart(rawStart).map { TranscriberDateFormatting.listDate($0, timeZone: calendar.timeZone) } ?? ""
+        parseStart(rawStart).map { TranscriberDateFormatting.listDateTime($0, timeZone: calendar.timeZone) } ?? ""
     }
 
     static func durationLabel(seconds: Double) -> String {
@@ -567,8 +567,11 @@ private struct TranscriberRelatedMeetingRow: View {
         TranscriberListRow(
             icon: .symbol("waveform"),
             title: related.title,
-            accessories: [related.whenLabel, related.durationLabel].filter { !$0.isEmpty }.map { .text($0) },
+            // Day, time and length stand under the title, which then has the whole row.
+            subtitle: [related.whenLabel, related.durationLabel].filter { !$0.isEmpty }.joined(separator: " · "),
+            stacksSubtitle: true,
             titleInk: TranscriberTheme.textPrimary,
+            titleLineLimit: 2,
             isSelected: false,
             accessibilityHint: "Open meeting",
             horizontalInset: MeetingPageMetrics.railPlateOutset,

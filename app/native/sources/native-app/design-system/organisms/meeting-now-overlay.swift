@@ -487,7 +487,6 @@ enum MeetingNowMetrics {
     static let gap20: CGFloat = TranscriberStep.space20
     static let statusRowHeight: CGFloat = 18
     static let peopleRowHeight: CGFloat = 22
-    static let badgeHeight: CGFloat = 26
     static let keyboardHintHeight: CGFloat = 30
 
     /// Whether a display this wide holds the card grown by the window zoom with its clearance.
@@ -1326,14 +1325,8 @@ struct MeetingNowOverlay: View {
         if let badge = MeetingNowLogic.noLinkBadge(for: candidate) {
             Text(badge)
                 .font(m.captionMedium())
-                .foregroundStyle(TranscriberTheme.textPrimary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .transcriberCut(badge)
-                .padding(.horizontal, m.spacing8)
-                .frame(minHeight: m.rem(MeetingNowMetrics.badgeHeight))
-                .overlay {
-                    RoundedRectangle(cornerRadius: m.cornerSmall)
-                        .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: m.hairline)
-                }
                 .fixedSize()
         }
     }

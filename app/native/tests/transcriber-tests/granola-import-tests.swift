@@ -25,38 +25,44 @@ struct GranolaImportTests {
     }
 
     @Test func returnImportsAndEscapeClosesOnceMeetingsAreListed() {
-        let copy = MeetingsCopy.GranolaImportCopy.self
-        let listed = GranolaImportFooter.resolve(recordCount: 1, hasReport: false, isBusy: false)
-        #expect(listed.trailing.map(\.title) == [MeetingsCopy.Shared.cancel, copy.importRecords(1)])
-        #expect(listed.trailing.first { $0.key == .returnKey }?.action == .importRecords)
+        let copy = MeetingsCopy.ImportCopy.self
+        let one = ImportPreview(granola: [record("1")])
+        let listed = ImportFooter.resolve(hasFiles: true, preview: one, isDone: false, isBusy: false)
+        #expect(listed.trailing.map(\.title) == [MeetingsCopy.Shared.cancel, copy.importButton(1)])
+        #expect(listed.trailing.first { $0.key == .returnKey }?.action == .importMeetings)
         #expect(listed.trailing.first { $0.key == .escape }?.action == .cancel)
-        #expect(listed.leading?.action == .chooseDifferent && listed.leading?.key == nil)
+        #expect(listed.leading?.action == .back && listed.leading?.key == nil)
         #expect(!listed.showsPrivacyNote)
-        #expect(GranolaImportFooter.resolve(recordCount: 3, hasReport: false, isBusy: false)
-            .trailing.last?.title == copy.importRecords(3))
+        let three = ImportPreview(granola: ["1", "2", "3"].map(record))
+        #expect(ImportFooter.resolve(hasFiles: true, preview: three, isDone: false, isBusy: false)
+            .trailing.last?.title == copy.importButton(3))
 
-        let finished = GranolaImportFooter.resolve(recordCount: 1, hasReport: true, isBusy: false)
+        let finished = ImportFooter.resolve(hasFiles: true, preview: one, isDone: true, isBusy: false)
         #expect(finished.trailing.count == 1)
         #expect(finished.trailing.first?.action == .done)
         #expect(finished.trailing.first?.key == .returnKey)
         #expect(finished.trailing.first { $0.key == .escape } == nil)
 
-        #expect(GranolaImportFooter.resolve(recordCount: 128, hasReport: false, isBusy: true).leading == nil)
-        #expect(copy.subtitle(recordCount: 12, hasReport: false)
-            == "12 \(copy.meetingsWord) \(copy.foundPrompt)")
-        #expect(copy.subtitle(recordCount: 12, hasReport: true) == copy.importFinished)
-        #expect(copy.result(imported: 1) == "1 \(copy.meetingWord) \(copy.importedWord)")
+        #expect(ImportFooter.resolve(hasFiles: true, preview: one, isDone: false, isBusy: true).leading == nil)
+        #expect(copy.summary(found: 12, waiting: 0, before: 0) == "12 meetings found")
+        #expect(copy.result(imported: 1) == "1 meeting imported.")
 
-        let reading = GranolaImportFooter.resolve(recordCount: 0, hasReport: false, isBusy: true)
+        let reading = ImportFooter.resolve(hasFiles: true, preview: nil, isDone: false, isBusy: true)
         #expect(reading.showsProgress && !reading.showsPrivacyNote)
-        let empty = GranolaImportFooter.resolve(recordCount: 0, hasReport: false, isBusy: false)
+        let empty = ImportFooter.resolve(hasFiles: true, preview: nil, isDone: false, isBusy: false)
         #expect(empty.showsPrivacyNote && !empty.showsProgress)
-        #expect(empty.trailing.first { $0.key == .returnKey }?.action == .chooseExport)
+        #expect(empty.trailing.first { $0.key == .returnKey }?.action == .preview)
+    }
+
+    private func record(_ id: String) -> GranolaImportRecord {
+        GranolaImportRecord(id: id, title: "Sync", createdAt: Date(timeIntervalSince1970: 1_790_000_000),
+                            summary: "", notes: "", transcript: "", workspace: "Team",
+                            ownerEmail: "a@example.com")
     }
 
     @Test @MainActor func exportStepsAreScalableTextWithTheConfirmedSecondClick() {
-        let copy = MeetingsCopy.GranolaImportCopy.self
-        let steps = GranolaImportView.exportSteps
+        let copy = MeetingsCopy.ImportCopy.self
+        let steps = ImportMeetingsView.exportSteps
         #expect(steps.count == 3)
         #expect(steps.map(\.title) == [copy.exportOpenTitle, copy.exportRequestTitle, copy.exportSelectTitle])
         #expect(steps[0].detail == copy.exportOpenDetail)

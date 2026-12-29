@@ -46,6 +46,7 @@ Preconditions:
 - Step 6: exit status 0 and `data.formattedNotes` holds the sentence you saved.
 - Step 7: `data.rawTranscript` still holds the spoken transcript and `data.manualNotes` is unchanged.
 - Step 8: the **Notes** view shows `We keep the Kestrelite frames and drop the painted glass.` and no transcript.
+- Marked notes: if the fixture notes held a text color and the new body keeps that line, the same words stay colored in the **Notes** view. A changed word loses its own color and no other word gains one.
 
 ### Evidence
 

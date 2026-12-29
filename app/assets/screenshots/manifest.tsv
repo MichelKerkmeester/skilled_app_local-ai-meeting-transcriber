@@ -32,6 +32,7 @@ screens	01w-browser-rail	dark	screens/dark/01w-browser-rail.png	740	900	stable	C
 screens	01x-browser-person	dark	screens/dark/01x-browser-person.png	1440	900	stable	Person card open from a row's avatar inside Workshops: the initials avatar, name, meetings together, last meeting, shared folders, and Open in People, Meetings with the person and Rename speaker in the Menu panel
 screens	01e-meetings-pane-long-notes	dark	screens/dark/01e-meetings-pane-long-notes.png	330	760	stable	Meetings list detail pane: the Copy summary button beside the title, long notes drawn as markdown and scrolling under the pinned facts, a long people list folded to two names and a count
 screens	01g-meetings-pane-markdown	dark	screens/dark/01g-meetings-pane-markdown.png	330	2796	stable	Meetings list detail pane: notes with every markdown block, headings of all six levels, rules, nested lists, checkboxes, a table and code
+screens	01n-meetings-held-file	dark	screens/dark/01n-meetings-held-file.png	1225	800	stable	Meetings while files are held over the page: the white outline and the folder they will go to
 screens	02-meetings-today	dark	screens/dark/02-meetings-today.png	1225	800	stable	All meetings with the Today band across the full width: a processing, a live and three upcoming meetings as cards, the finished group and the day line above the list and the preview pane
 screens	02d-meetings-today-capture-mode	dark	screens/dark/02d-meetings-today-capture-mode.png	1225	800	stable	The Today band with the capture mode set per event: the switch on each upcoming card and on the live card
 screens	56-meeting-now-before-start	dark	screens/dark/56-meeting-now-before-start.png	1120	790	stable	Meeting now overlay before the start: an opaque field so only the meeting shows, title, time with the Google Meet platform, countdown, people, the Capture block with the named switch and its source explanation, then one row with the split action, Snooze 1 min and Dismiss with Escape
@@ -233,7 +234,7 @@ screens	40-sheet-meeting-templates	dark	screens/dark/40-sheet-meeting-templates.
 screens	41-sheet-cleanup-prompts	dark	screens/dark/41-sheet-cleanup-prompts.png	792	560	stable	Cleanup presets sheet, the built-in preset
 screens	42-sheet-new-contact	dark	screens/dark/42-sheet-new-contact.png	430	276	stable	New contact sheet, empty
 screens	43-sheet-speaker-assignment	dark	screens/dark/43-sheet-speaker-assignment.png	300	300	stable	Name a speaker sheet, two namesakes told apart by meeting cue and an explicit choice
-screens	44-sheet-granola-import	dark	screens/dark/44-sheet-granola-import.png	620	360	stable	Granola import sheet with the three scalable export steps and the footer actions
+screens	44-sheet-granola-import	dark	screens/dark/44-sheet-granola-import.png	620	520	stable	Import meetings, empty: the drop area, the folded Granola steps and the footer actions
 screens	45-sheet-iphone-pairing	dark	screens/dark/45-sheet-iphone-pairing.png	430	391	stable	iPhone pairing sheet with an invented code, waiting for the device and copied feedback
 screens	46-panel-global-search	dark	screens/dark/46-panel-global-search.png	620	265	stable	Global search panel, nothing typed: the search field with its scope chip and the ways to start, Dictations, Meetings, People, Commands and Chats
 screens	46b-panel-global-search-results	dark	screens/dark/46b-panel-global-search-results.png	620	256	stable	Global search panel, one-line results for a typed word with shared title and excerpt highlights
@@ -414,6 +415,7 @@ components	tokens-status-tone	dark	components/dark/tokens-status-tone.png	900	20
 components	tokens-step	dark	components/dark/tokens-step.png	900	434	stable	Step spacing and corners: the spacing steps as bars and the corner steps as rounded swatches, each named by its token
 components	tokens-theme	dark	components/dark/tokens-theme.png	900	1066	stable	Theme colours and type: surface, text, accent, status and chart colours in named swatches, then every type role in its own font
 screens	meetings-week-hide-on	dark	screens/dark/meetings-week-hide-on.png	1440	900	stable	Meetings with empty days hidden: Monday to Friday stand and share the width
+screens	meetings-week-all-days	dark	screens/dark/meetings-week-all-days.png	1440	900	stable	Meetings with all days shown: Saturday and Sunday stand empty beside the busy days
 screens	meetings-week-three-days	dark	screens/dark/meetings-week-three-days.png	1440	900	stable	Meetings with empty days hidden in the next week: Monday, Tuesday and Wednesday stand
 screens	meetings-week-one-day	dark	screens/dark/meetings-week-one-day.png	1440	900	stable	Meetings with one busy day hidden to it: the block stands as a capped card
 screens	meetings-week-none-hide-on	dark	screens/dark/meetings-week-none-hide-on.png	1440	900	stable	Meetings with empty days hidden in an empty week: all seven days stand

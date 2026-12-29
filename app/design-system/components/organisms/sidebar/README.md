@@ -101,13 +101,17 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 ### Capture control
 
 - The capture control is pinned under the header on every page. At rest it is a quiet full-width Start meeting row with the Command-N key cap, and its plate comes with the pointer.
-- While a meeting records, a two line live pill takes its place. It shows the meeting title over a dot, Recording or Paused and the clock.
-- A Stop button on the secondary plate stands beside the live pill.
-- A meeting that only processes leaves the button in place and adds a pill under it. The pill shows an amber dot, Processing and a spinner, without Stop.
-- With `pausedAndProcessing`, the disabled Start meeting button stays in place. The paused live pill shows Stop and a processing pill appears below it.
-- The spinner takes the height of its line, so this pill is as high as the paused one.
+- While a meeting records, a two line live pill takes its place. It is one container with the meeting title over Recording or Paused and the clock.
+- The pill keeps the columns and the text size of the rows under it. The dot stands where their icons stand, and the words where their names stand.
+- Stop is a coral icon inside the pill. It ends where shortcuts and counts end, and its own plate comes with the pointer.
 - The pill uses a red dot while recording and amber while paused or processing. The dot never carries the state alone.
 - The pill label and its accessibility value say Recording or Paused in words.
+
+### Processing pill
+
+- A meeting that only processes leaves the button in place and adds a pill under it. The pill shows an amber dot, Processing and a spinner, without Stop.
+- With `pausedAndProcessing`, the disabled Start meeting button stays in place. The paused live pill shows Stop and a processing pill appears below it.
+- The spinner stands where Stop stands, so this pill is as high as the paused one.
 
 ### Rail
 
@@ -201,6 +205,11 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 - Move up and Move down use the same ordering rule. A successful move offers Undo in the shared notice.
 - A failed write offers Try again. If the destination disappeared, the picker opens with the remaining paths.
 
+### Narrow rows
+
+- A rail too low for a row under the upper cue drops that cue, so the selected page keeps its icon. The lower cue stays.
+- Without folders the Meetings row keeps no caret slot, so its icon stands on the line of the other rows.
+
 ## Keyboard and VoiceOver
 
 ### Keyboard
@@ -282,17 +291,14 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `largeControlHeight` | `36 px` | The height of a large control. |
 | `controlHeight` | `28 px` | The height of a regular control. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
-| `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `cornerNavRow` | `6 px` | The corner of a side navigation row. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
 | `transcribing` | `#FFC531` | Transcriber extension amber: transcribing and processing. |
 | `recording` | `#FF6363` | Live state, recording dots, waveforms and badges. |
+| `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `metadataMonospaced` | `fontSize 11 px, fontWeight 500, fontDesign monospaced` | The metadataMonospaced type role at 11 points with medium weight in a monospaced design. |
-| `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
-| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
 | `warningText` | `#FFC531` | Warning labels and the call countdown strip. |
-| `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
 | `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
 | `SidebarViewMetrics.railRuleWidth` | `rem(22)` | The width of the rule under a rail group. |
@@ -302,6 +308,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 | `SidebarViewMetrics.railDotSide` | `rem(7)` | The side of a rail status dot. |
 | `SidebarViewMetrics.railDotInset` | `rem(TranscriberStep.space6)` | How far a rail item's dot stands in from the item's top trailing corner. |
+| `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 | `SidebarViewMetrics.headingTopInset` | `TranscriberTheme.spacing4` | The room over a label or heading, which parts it from the rows above. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `SidebarViewMetrics.groupActionsWidth` | `rem(24)` | - |
@@ -309,9 +316,10 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `paneTitle` | `fontSize 16 px, fontWeight 600` | The paneTitle type role at 16 points with semibold weight. |
 | `SidebarViewMetrics.folderDisclosureTarget` | `rem(24)` | The arrow's own target, which reaches past its slot so the row keeps its columns. |
 | `SidebarViewMetrics.folderDisclosureOverhang` | `(folderDisclosureTarget - folderDisclosureWidth) / 2` | - |
-| `SidebarViewMetrics.folderDisclosureWidth` | `rem(20)` | The width of the folder disclosure slot. |
 | `SidebarViewMetrics.meetingsHeaderActionWidth` | `rem(24)` | The width of the meetings header action in the sidebar. |
+| `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 | `TranscriberBrowserMetrics.hoverDelay` | `.milliseconds(500)` | Long enough that a pointer crossing a row does not open a card, short enough to feel direct. Radix HoverCard opens at 700 ms, which is slow for a dense list. |
+| `SidebarViewMetrics.folderDisclosureWidth` | `rem(20)` | The width of the folder disclosure slot. |
 | `SidebarViewMetrics.folderDisclosureHeight` | `rem(TranscriberRowHeight.sidebar.height)` | The height of the folder disclosure slot. |
 | `successText` | `#59D499` | Success status labels, legible on cards and success tints. |
 | `SidebarViewMetrics.preparationStatusLineSpacing` | `rem(1)` | The line spacing of the preparation status text. |
@@ -324,6 +332,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 | `SidebarViewMetrics.heldSelectionGlyph` | `TranscriberTheme.glyphMicro` | The size of the held-selection glyph in a folded folder row. |
 | `SidebarViewMetrics.heldSelectionWidth` | `rem(10)` | The width of the held-selection caret slot in a folded folder row. |
+| `spacing20` | `20 px` | A gap or inset of 20 points on the shared spacing scale. |
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `SidebarViewMetrics.dragChipMaxWidth` | `rem(320)` | The most width a dragged sidebar chip takes. |
 | `glyphMicro` | `10 px` | A glyph inside a chip or a metadata mark. |

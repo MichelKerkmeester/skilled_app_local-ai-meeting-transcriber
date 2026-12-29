@@ -810,11 +810,6 @@ struct TerminalShellIdleView: View {
             .buttonStyle(.transcriber(.primary, size: .large))
             .fixedSize()
             .accessibilityLabel(TerminalCopy.Screen.shellStartLabel)
-            Text(TerminalCopy.Screen.shellFooter)
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textRow)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: Self.columnWidth)
         .padding(.horizontal, TranscriberTheme.pageInset)

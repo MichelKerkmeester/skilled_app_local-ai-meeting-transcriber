@@ -37,6 +37,9 @@ Preconditions:
 5. In a temporary library, import one invented file twice and check the second run reports it as already imported.
 6. Change the file text under the same file name and check the preview warns and the import adds a new meeting without changing the first.
 7. Delete the imported meeting and run the same import again and check it does not return.
+8. Preview a markdown file with its own transcript beside a `.vtt` of the same name, and read the notes and warnings with the paired transcript on and off.
+9. Import that pair, then preview each of the two files alone.
+10. Preview a `.srt` with a broken line, a frontmatter `people` value continued on two lines and two files with one text whose names carry different dates.
 
 ### Expected Signals
 
@@ -47,6 +50,9 @@ Preconditions:
 - Step 5: the first import adds one meeting in the top Imported folder with source file_import; the second adds nothing and reports the skip.
 - Step 6: the changed file is ready, carries the same-name warning and becomes a second meeting while the first keeps its text.
 - Step 7: the deleted meeting stays gone and the same content is skipped again.
+- Step 8: the transcript that is not chosen stands in the notes under its file name, with a warning.
+- Step 9: each file alone is marked as imported before.
+- Step 10: the broken file keeps its raw text and warns, both people are listed, and the two dated files are two ready meetings.
 
 ### Evidence
 

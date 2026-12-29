@@ -344,7 +344,7 @@ struct TranscriberNotice: View {
 
     private func panelWords(tone: TranscriberStatusTone?, holdsActions: Bool) -> some View {
         VStack(alignment: .leading, spacing: m.spacing2) {
-            // With a title the hue names the fault there and the sentence steps down a size.
+            // With a title the hue names the fault there and the sentence takes the regular weight.
             let inkedTitle = titleTakesInk || !Self.panelIsBoxed(style)
             if let title {
                 Text(title)
@@ -353,7 +353,7 @@ struct TranscriberNotice: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !message.isEmpty {
-                messageText(font: title == nil ? m.captionSemibold() : m.metadataRegular(),
+                messageText(font: title == nil ? m.captionSemibold() : m.caption(),
                             ink: title == nil ? tone?.ink ?? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
             }
             if let detail {

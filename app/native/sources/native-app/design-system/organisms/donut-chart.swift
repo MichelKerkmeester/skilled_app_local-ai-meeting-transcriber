@@ -129,6 +129,33 @@ struct TranscriberDonutChart<Footer: View>: View {
     private var stretchesRows: Bool { !stacked && footer != nil && rowHeight == nil }
 
     var body: some View {
+        Group {
+            // Beside the ring a name would be cut, so the legend goes under it. A legend paired
+            // with a ranked list keeps its place, because its rows end with that list's rows.
+            if stacked {
+                arranged(stacked: true, ring: size)
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    arranged(stacked: false, ring: size, wholeNames: true)
+                    arranged(stacked: false, ring: TranscriberChartMetrics.donutSizeNarrow, wholeNames: true)
+                    if rowHeight == nil {
+                        arranged(stacked: true, ring: size)
+                    } else {
+                        arranged(stacked: false, ring: TranscriberChartMetrics.donutSizeNarrow)
+                    }
+                }
+            }
+        }
+        .onAppear {
+            guard !revealed else { return }
+            if reduceMotion { revealed = true; return }
+            withAnimation(TranscriberChartMotion.curve(duration: TranscriberChartMotion.pieTick)) {
+                revealed = true
+            }
+        }
+    }
+
+    private func arranged(stacked: Bool, ring: CGFloat, wholeNames: Bool = false) -> some View {
         let layout = stacked
             ? AnyLayout(VStackLayout(spacing: TranscriberTheme.spacing16))
             // Rows that pair with a list start where it starts, however few they are.
@@ -136,28 +163,23 @@ struct TranscriberDonutChart<Footer: View>: View {
                                      spacing: TranscriberTheme.spacing24))
         return layout {
             VStack(alignment: .leading, spacing: 0) {
-                donut
+                donut(size: ring)
                 if !stacked, let footer {
                     Spacer(minLength: 0)
                     footer
                 }
             }
-            legend
+            legend(wholeNames: wholeNames)
             if stacked, let footer {
                 footer.frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         // With a footer, the ring's column and the legend take the height of the taller one.
         .fixedSize(horizontal: false, vertical: !stacked && footer != nil)
-        .onAppear {
-            guard !revealed else { return }
-            if reduceMotion { revealed = true; return }
-            withAnimation(TranscriberChartMotion.curve(duration: TranscriberChartMotion.pieTick)) { revealed = true }
-        }
     }
 
     // MARK: - 4a. Donut
-    private var donut: some View {
+    private func donut(size: CGFloat) -> some View {
         let spans = TranscriberDonutLogic.spans(slices.map(\.value))
         let thickness = TranscriberChartMetrics.donutThickness
         let ringInset = TranscriberChartMetrics.donutHoverGrowth + TranscriberTheme.spacing4
@@ -178,7 +200,7 @@ struct TranscriberDonutChart<Footer: View>: View {
                     .opacity(TranscriberDonutLogic.opacity(id: slice.id, highlighted: highlighted))
                     .animation(TranscriberChartMotion.crosshairAnimation(reduceMotion: reduceMotion), value: highlighted)
             }
-            centre
+            centre(ring: size)
         }
         .frame(width: size, height: size)
         .contentShape(Circle())
@@ -199,7 +221,7 @@ struct TranscriberDonutChart<Footer: View>: View {
         .accessibilityValue(slices.map { "\($0.label) \($0.value)" }.joined(separator: ", "))
     }
 
-    private var centre: some View {
+    private func centre(ring size: CGFloat) -> some View {
         let slice = slices.first { $0.id == highlighted }
         return VStack(spacing: TranscriberTheme.spacing2) {
             Text((slice?.value ?? total).formatted())
@@ -217,7 +239,7 @@ struct TranscriberDonutChart<Footer: View>: View {
     }
 
     // MARK: - 4b. Legend
-    private var legend: some View {
+    private func legend(wholeNames: Bool) -> some View {
         VStack(alignment: .leading, spacing: rowHeight == nil ? TranscriberTheme.spacing4 : 0) {
             ForEach(slices) { slice in
                 HStack(spacing: TranscriberTheme.spacing8) {
@@ -229,6 +251,8 @@ struct TranscriberDonutChart<Footer: View>: View {
                         .font(TranscriberTheme.calloutMedium())
                         .foregroundStyle(TranscriberDonutLogic.legendInk(id: slice.id, highlighted: highlighted))
                         .transcriberCut(slice.label)
+                        // A form on trial asks for the whole name, so a narrow card refuses it.
+                        .fixedSize(horizontal: wholeNames, vertical: false)
                     Spacer(minLength: TranscriberTheme.spacing8)
                     Text(slice.value.formatted())
                         .font(TranscriberTheme.calloutMedium())

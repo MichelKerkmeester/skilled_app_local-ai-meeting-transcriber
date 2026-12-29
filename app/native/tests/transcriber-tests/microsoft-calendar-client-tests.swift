@@ -397,6 +397,35 @@ struct MicrosoftCalendarClientTests {
         #expect(recorder.requests.isEmpty)
     }
 
+    @Test("an all day event keeps its days when only its title changes", arguments: [1, 3], [0, -1])
+    func allDayEventKeepsItsLength(days: Int, endOffset: TimeInterval) throws {
+        let cal = Calendar.current
+        let first = cal.startOfDay(for: date("2026-12-18T12:00:00Z"))
+        let after = try #require(cal.date(byAdding: .day, value: days, to: first))
+        let event = UnifiedCalendarEvent(id: "all-day", title: "Offsite", startDate: first,
+                                         endDate: after.addingTimeInterval(endOffset), isAllDay: true,
+                                         source: .microsoftCalendar)
+        let client = MicrosoftCalendarClient(
+            transport: { _ in CalendarHTTPResponse(data: Data("{}".utf8), statusCode: 200) },
+            tokenProvider: { _, _ in "fixture-token" })
+        let editor = CalendarEventEditorModel(event: event, calendar: calendar, account: account,
+                                              client: client, isWriteConsented: true)
+        editor.draft.title = "Offsite in Utrecht"
+        // The form names the last day itself.
+        #expect(editor.draft.end == cal.date(byAdding: .day, value: days - 1, to: first))
+
+        let day = DateFormatter()
+        day.calendar = Calendar(identifier: .gregorian)
+        day.locale = Locale(identifier: "en_US_POSIX")
+        day.dateFormat = "yyyy-MM-dd"
+        let google = editor.draft.googleBody
+        #expect((google["start"] as? [String: Any])?["date"] as? String == day.string(from: first))
+        #expect((google["end"] as? [String: Any])?["date"] as? String == day.string(from: after))
+        let graph = editor.draft.graphBody()
+        #expect((graph["start"] as? [String: Any])?["dateTime"] as? String == day.string(from: first) + "T00:00:00")
+        #expect((graph["end"] as? [String: Any])?["dateTime"] as? String == day.string(from: after) + "T00:00:00")
+    }
+
     @Test("write operations round-trip through Graph requests with consent")
     func writeOperationsRoundTripWithConsent() async throws {
         let recorder = RequestRecorder()

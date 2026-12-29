@@ -18,7 +18,7 @@ contextType: "implementation"
 |---|---|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Ready |
+| **Status** | Complete |
 | **Created** | 2026-12-29 |
 | **Branch** | `layout-calspec` |
 | **Parent Spec** | `../spec.md` |
@@ -48,7 +48,7 @@ Give every provider fact a status and a source before phases 008, 009 and 010 re
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 
-N/A: nothing is built or timed yet, so there is no command output to record.
+N/A: documents only, so there is no command output to record.
 
 **Read in the code at `4b155fec1`, not timed.** Google writes ask for `calendar.events` and Microsoft for `Calendars.ReadWrite`. A Google edit sends `sendUpdates=none` and an answer sends `all`. A Microsoft answer always sends `sendResponse: true`. Source paths are under `app/native/sources/native-app/`.
 <!-- /ANCHOR:measured-behavior -->
@@ -57,7 +57,7 @@ N/A: nothing is built or timed yet, so there is no command output to record.
 ## 3. SCOPE
 
 ### In Scope
-Read the published interface documents of Google Calendar, Microsoft Graph and EventKit. Fill `provider-facts.md` in this folder, one row per function and provider: Documented with its page, Open, or Not possible. Write one invented request and answer for each call the app will send.
+Read the published interface documents of Google Calendar, Microsoft Graph and EventKit. Fill `provider-facts.md` in this folder, one row per function and provider: Yes, No or Not documented, with its page and date. Write one invented request and answer for each call the app will send.
 
 ### Out of Scope
 No call to any provider. No account, no calendar, no sign-in and no code change.
@@ -82,19 +82,19 @@ Changed:
 | ID | Requirement |
 |---|---|
 | REQ-001 | Every row of the provider table in the proposal has a status, a source and the sentence the page shows when the function is missing. |
-| REQ-002 | These start as Open and stay Open until a document settles them: save without mail on Microsoft create, change and delete; mail Google may still send with `sendUpdates=none`; this and following on Google and Microsoft; focus time and out of office by account type; move between calendars; restore of a deleted Google event; reminders count on Microsoft; the Mac's span choices for a repeating event. |
+| REQ-002 | These start as open and stay Not documented until a document settles them: save without mail on Microsoft create, change and delete; mail Google may still send with `sendUpdates=none`; this and following on Google and Microsoft; focus time and out of office by account type; move between calendars; restore of a deleted Google event; reminders count on Microsoft; the Mac's span choices for a repeating event. |
 
 ### P1 - Required (complete OR user-approved deferral)
 
 | ID | Requirement |
 |---|---|
-| REQ-003 | A row that stays Open names the safe behaviour: the control is off or the question says mail may go out. |
+| REQ-003 | A row that is Not documented names the safe behaviour: the control is off or the question says mail may go out. |
 <!-- /ANCHOR:requirements -->
 
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-SC-001. A reader check: no row lacks a status, every Documented row has a page address, every Open row has a safe behaviour.
+SC-001. A reader check: no row lacks a status, every Yes or No has a page, every Not documented has a safe behaviour.
 <!-- /ANCHOR:success-criteria -->
 
 <!-- ANCHOR:risks -->

@@ -40,6 +40,7 @@
       "app/native/sources/native-app/calendar-client.swift",
       "app/native/sources/native-app/google-calendar-client.swift",
       "app/native/sources/native-app/microsoft-calendar-client.swift",
+      "app/native/sources/native-app/calendar-monitor.swift",
       "app/scripts/build_native_app.sh",
       "scripts/gate-config.sh",
       "app/scripts/run_ci_test_shard.sh"
@@ -47,7 +48,7 @@
     "entities": [],
     "causal_summary": "The draft has no guests, repeat, busy, private or reminders, the Mac's calendars are read only, and a wrong drag cannot be taken back",
     "created_at": "2026-12-29T05:12:34.606Z",
-    "last_save_at": "2026-12-29T05:16:42.361Z",
+    "last_save_at": "2026-12-29T06:01:44.239Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -56,10 +57,10 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:e7396327dd1e0e1da348fc2d9050ddb7fd6b623eba93feb971ac386e2bd0934a",
+    "source_fingerprint": "sha256:5533ef226f1b32a6e56df2baeca6078e612b55ce061ed9b54eac24b3e17b835d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ab0d3cbaf3dc73070825b56957860b4070d862aad73c121bad49dd555d792cf5",
+      "spec.md": "1e07d396423f8112bc00c48b2d7bfbff24cd50ccda21bb5b2608e2a27046eddc",
       "plan.md": "790263c9f0009e95b889a78fcb6b83c5ea2af1947e609cc0737c8cd9af540d70",
       "tasks.md": "f2949ac85aa352c60389000ba144b62e95e008dffab0953fd7be8aa703b594ff"
     },

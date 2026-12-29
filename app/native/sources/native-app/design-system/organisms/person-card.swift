@@ -34,7 +34,7 @@ struct TranscriberPersonCard: View {
                 }
             }
             if let last {
-                Text("Last meeting · \(last.formatted(date: .abbreviated, time: .shortened))")
+                Text("Last meeting · \(TranscriberDateFormatting.listDateTime(last))")
             }
             Text("Shared folders").font(TranscriberTheme.metadata()).foregroundStyle(TranscriberTheme.textTertiary)
             if folders.isEmpty { Text("None") }

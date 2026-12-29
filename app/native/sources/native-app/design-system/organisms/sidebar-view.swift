@@ -245,7 +245,7 @@ struct SidebarView: View {
 
     /// The capture control pinned under the sidebar header on every page: the primary Start
     /// meeting button at rest, or a live pill for the meeting that records, which opens that
-    /// meeting in one click and keeps Stop beside it. A meeting that only processes leaves the
+    /// meeting in one click and keeps Stop inside it. A meeting that only processes leaves the
     /// microphone free, so its pill sits under the button instead of replacing it.
     @ViewBuilder private var captureControl: some View {
         let state = SidebarCaptureLogic.state(
@@ -311,16 +311,17 @@ struct SidebarView: View {
         .padding(.vertical, TranscriberTheme.spacing6)
     }
 
-    /// Two lines, because one line of the sidebar cannot hold a meeting title and its state: the
-    /// title over the dot, the state in words and the elapsed clock. The rail keeps the dot alone,
+    /// One container in the columns of the rows under it: the dot where their icons stand, the words
+    /// where their names stand and Stop where their shortcuts and counts end. Two lines, because one
+    /// line of the sidebar cannot hold a meeting title and its state. The rail keeps the dot alone,
     /// and its tooltip carries both lines.
     private func livePill(id: Int64, live: Bool, paused: Bool) -> some View {
         let title = SidebarCaptureLogic.pillTitle(
             meetingTitle: appState.folderBrowserMeetings.first { $0.id == id }?.title, live: live)
         let status = SidebarCaptureLogic.pillStatus(live: live, paused: paused)
-        // On the rail Stop stands well clear of the pill, since a press on the wrong one of the two
-        // ends the recording.
-        let layout = isCollapsed ? AnyLayout(VStackLayout(spacing: TranscriberTheme.spacing12)) : AnyLayout(HStackLayout(spacing: TranscriberTheme.spacing4))
+        // On the rail Stop stands well clear of the dot, since a press on the wrong one of the two
+        // ends the recording. In the container it lies over the room the words leave for it.
+        let layout = isCollapsed ? AnyLayout(VStackLayout(spacing: TranscriberTheme.spacing12)) : AnyLayout(ZStackLayout(alignment: .trailing))
         return layout {
             Button {
                 onDestinationChosen()
@@ -349,27 +350,33 @@ struct SidebarView: View {
             if live {
                 Button { controller.requestStopMeetingRecording() } label: {
                     // The filled red stop stays in the recording bar alone; here the coral glyph
-                    // sits on the secondary plate.
+                    // is an icon of the menu like the others.
                     TranscriberIcon(.stop, size: TranscriberTheme.glyphMedium)
                         .foregroundStyle(TranscriberTheme.destructiveText)
                         // The rail's target is that of its other items.
-                        .frame(width: isCollapsed ? SidebarViewMetrics.railItem.width : TranscriberTheme.controlHeight,
-                               height: isCollapsed ? SidebarViewMetrics.railItem.height : nil)
-                        // Beside the pill it is as high as the pill, whatever the text size makes that.
-                        .frame(maxHeight: isCollapsed ? nil : .infinity)
+                        .frame(width: isCollapsed ? SidebarViewMetrics.railItem.width : pillStopSide,
+                               height: isCollapsed ? SidebarViewMetrics.railItem.height : pillStopSide)
+                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.transcriber(.secondary, shape: .rounded(TranscriberTheme.cornerNavRow), usesDefaultHeight: isCollapsed))
+                .buttonStyle(SidebarRowButtonStyle())
                 .transcriberHelp("Stop meeting")
                 .accessibilityLabel("Stop meeting")
                 .interfaceFact("button", element: "Stop meeting",
                                inkColor: TranscriberTheme.textPrimary, semantic: "buttonLabel",
                                pointer: "arrow", container: "sidebar.livePill", enabled: true)
+                .padding(.trailing, isCollapsed ? 0 : pillStopInset)
             }
         }
-        // The pill sets the height of the row, and Stop fills it.
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, sidebarRowOuterPadding)
         .padding(.vertical, TranscriberTheme.spacing6)
+    }
+
+    private var pillStopSide: CGFloat { TranscriberTheme.controlHeight }
+
+    /// Puts the glyph, not its wider click area, on the edge where shortcuts and counts end.
+    private var pillStopInset: CGFloat {
+        max(0, sidebarRowHorizontalPadding - (pillStopSide - TranscriberTheme.glyphMedium) / 2)
     }
 
     @ViewBuilder
@@ -388,33 +395,36 @@ struct SidebarView: View {
             .padding(.vertical, TranscriberTheme.spacing6)
             .frame(maxWidth: .infinity, minHeight: TranscriberTheme.controlHeight)
         } else {
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-                Text(title)
-                    .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .transcriberCut(title)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background { nameProbe(for: .liveMeeting, name: title, font: TranscriberTheme.nativeCaptionMedium) }
-                HStack(spacing: TranscriberTheme.spacing6) {
-                    dot
-                    // Whole beside any title, which alone gives way to the pill edge.
-                    Text(status)
-                        .foregroundStyle(paused ? TranscriberTheme.warningText : TranscriberTheme.textRow)
-                        .fixedSize()
-                    Spacer(minLength: 0)
-                    if live {
-                        pillClock
-                    } else {
-                        // The line gives the pill its height, so the spinner takes no more
-                        // than the line and the processing pill is as high as the paused one.
-                        ProgressView().transcriberSpinner().frame(height: TranscriberTheme.spacing12)
+            HStack(spacing: TranscriberTheme.spacing8) {
+                dot.frame(width: sidebarIconColumnWidth)
+                // No gap between the lines, so a recording takes no more height from the list below.
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .transcriberCut(title)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background { nameProbe(for: .liveMeeting, name: title, font: TranscriberTheme.nativeCallout) }
+                    HStack(spacing: TranscriberTheme.spacing6) {
+                        // Whole beside any title, which alone gives way to Stop.
+                        Text(status)
+                            .foregroundStyle(paused ? TranscriberTheme.warningText : TranscriberTheme.textRow)
+                            .fixedSize()
+                        if live { pillClock }
+                        Spacer(minLength: 0)
                     }
                 }
-                .font(TranscriberTheme.metadata())
+                .font(TranscriberTheme.callout())
+                if live {
+                    Color.clear.frame(width: TranscriberTheme.glyphMedium, height: TranscriberTheme.glyphMedium)
+                } else {
+                    ProgressView().transcriberSpinner()
+                        .frame(width: TranscriberTheme.glyphMedium, height: TranscriberTheme.glyphMedium)
+                }
             }
             .padding(.horizontal, sidebarRowHorizontalPadding)
             .padding(.vertical, TranscriberTheme.spacing6)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         }
     }
 
@@ -454,7 +464,8 @@ struct SidebarView: View {
                 .featureTourTarget(.searchSidebar)
 
             ScrollViewReader { proxy in
-                SidebarFadingScroll(surface: surface, cue: .caret, cuesAbove: true) {
+                SidebarFadingScroll(surface: surface, cue: .caret, cuesAbove: true,
+                                    cuedRowHeight: SidebarViewMetrics.railItem.height) {
                     // The rows of the full sidebar in the same order, each group under a short rule.
                     // A folded group shows every icon, since the rail has no heading to open it.
                     VStack(spacing: TranscriberTheme.spacing8) {
@@ -1276,8 +1287,9 @@ struct SidebarView: View {
                     .transcriberHelp(meetingsExpanded ? "Collapse meeting folders" : "Expand meeting folders")
                     .accessibilityLabel(meetingsExpanded ? "Collapse meeting folders" : "Expand meeting folders")
                 } else {
+                    // Without folders no caret stands here, so the row keeps the line of the others.
                     Color.clear
-                        .frame(width: SidebarViewMetrics.folderDisclosureWidth)
+                        .frame(width: sidebarRowHorizontalPadding)
                         .frame(maxHeight: .infinity)
                 }
                 Button {
@@ -1301,7 +1313,8 @@ struct SidebarView: View {
                             .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
                             .transcriberCut("Meetings")
                             .fixedSize()
-                            .padding(.leading, TranscriberTheme.spacing6)
+                            // With folders the name stands over their names, without them over the other rows'.
+                            .padding(.leading, appState.folders.isEmpty ? TranscriberTheme.spacing8 : TranscriberTheme.spacing6)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         // The New folder button is drawn over this gap, so it stands before the count.
                         Color.clear
@@ -2438,7 +2451,9 @@ struct FilingNoticeBar: View {
                                   notice.perform()
                               },
                               onDismiss: { appState.filingNotice = nil }, help: notice.message)
-                .padding(TranscriberTheme.spacing8)
+                // The sides stand on the edges of the search row and the table under the card.
+                .padding(.horizontal, TranscriberTheme.spacing20)
+                .padding(.vertical, TranscriberTheme.spacing8)
                 .background(TranscriberTheme.backgroundBase)
                 .task(id: notice.id) {
                     AccessibilityNotification.Announcement(
@@ -2771,6 +2786,12 @@ enum SidebarScrollFadeLogic {
         return (content.minY < -0.5, content.maxY - bottomInset > viewportHeight + 0.5)
     }
 
+    /// A centred row stands clear of the upper cue only in a list that holds the row, the cue
+    /// twice and the band under it.
+    static func roomForCueAbove(listHeight: CGFloat, rowHeight: CGFloat, cueHeight: CGFloat) -> Bool {
+        rowHeight <= 0 || listHeight <= 0 || listHeight >= rowHeight + 3 * cueHeight
+    }
+
     /// Whether a row is drawn: a list shows no row that one of its edges would cut, or that the
     /// cue over its top would cover. The top inset is the height of that cue while it shows. A row
     /// taller than the room left is drawn anyway, since it could never stand whole.
@@ -2806,7 +2827,7 @@ struct SidebarWholeRow: ViewModifier {
         let keepsDrawn = keepsDrawn
         let cutOpacity = SidebarViewMetrics.cutRowOpacity
         let cueHeight = SidebarViewMetrics.scrollFadeHeight
-        let topInset = cuedReach?.above == true ? cueHeight : 0
+        let topInset = cuedReach?.cuedAbove == true ? cueHeight : 0
         // Read from the geometry of each drawing and never kept. A kept answer can stay "cut"
         // after a search shortens the list or the window grows, and the row is then missing.
         return content.visualEffect { effect, proxy in
@@ -2876,6 +2897,9 @@ struct SidebarFadingScroll<Content: View>: View {
     /// The room the content keeps under its last row, already scaled. That room is not a row, so
     /// it never counts as more below.
     var bottomInset: CGFloat = 0
+    /// The height of a row the list centres, already scaled. A list too low to hold such a row
+    /// under its upper cue drops that cue, or the row would be drawn under it and not at all.
+    var cuedRowHeight: CGFloat = 0
     @ViewBuilder let content: () -> Content
     /// Read by the fades and the bands alone, so scrolling never builds the rows again.
     @State private var reach = SidebarScrollReach()
@@ -2906,6 +2930,9 @@ struct SidebarFadingScroll<Content: View>: View {
         .onChange(of: bottomInset, initial: true) { _, inset in
             reach.bottomInset = inset
         }
+        .onChange(of: cuedRowHeight, initial: true) { _, height in
+            reach.cuedRowHeight = height
+        }
     }
 }
 
@@ -2923,6 +2950,10 @@ final class SidebarScrollReach {
     @ObservationIgnored var listHeight: CGFloat = 0 { didSet { update() } }
     /// The content's own room under its last row.
     @ObservationIgnored var bottomInset: CGFloat = 0 { didSet { update() } }
+    @ObservationIgnored var cuedRowHeight: CGFloat = 0 { didSet { update() } }
+    /// Whether the list is high enough for a cue over its rows.
+    private(set) var roomAbove = true
+    var cuedAbove: Bool { above && roomAbove }
 
     func setCut(_ isCut: Bool, row: UUID) {
         if isCut { cutRows.insert(row) } else { cutRows.remove(row) }
@@ -2933,6 +2964,9 @@ final class SidebarScrollReach {
         let hidden = SidebarScrollFadeLogic.hidden(content: content, viewportHeight: listHeight, bottomInset: bottomInset)
         if hidden.above != above { above = hidden.above }
         if hidden.below != below { below = hidden.below }
+        let room = SidebarScrollFadeLogic.roomForCueAbove(listHeight: listHeight, rowHeight: cuedRowHeight,
+                                                          cueHeight: SidebarViewMetrics.scrollFadeHeight)
+        if room != roomAbove { roomAbove = room }
     }
 }
 

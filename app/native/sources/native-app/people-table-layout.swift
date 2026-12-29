@@ -310,6 +310,15 @@ enum PeopleTable {
             let need = max(measurements.typedEmailWidth, emailWholeWidth * scale)
             if emailWidth < need.rounded(.down) {
                 shown.removeAll { $0 == .email }
+                // Source and Contact left to make room for the address, so without it each comes
+                // back where the table holds it and the name keeps a meeting title whole.
+                for key in [PeopleSortKey.source, .contact]
+                where !shown.contains(key) && !(panelOpen && panelHiddenColumns.contains(key)) {
+                    let before = shown
+                    shown = base.filter { shown.contains($0) || $0 == key }
+                    let cuts = shown.contains(.meetings) && (columnWidths()[.name] ?? 0) < measurements.titleWidth
+                    if required(shown) > tableWidth || cuts { shown = before }
+                }
                 widths = columnWidths()
             }
         }

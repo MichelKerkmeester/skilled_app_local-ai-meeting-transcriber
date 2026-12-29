@@ -835,6 +835,17 @@ enum TranscriberTheme {
     static let opacityStrong: Double = TranscriberStep.opacityStrong
     static let opacityHeavy: Double = TranscriberStep.opacityHeavy
 
+    // Calendar events: the calendar's hue over the page at these strengths.
+    static let eventTint: Double = 0.26
+    /// A past event keeps half of its tint.
+    static let eventTintPast: Double = eventTint / 2
+    /// A block that is being made or dragged.
+    static let eventTintActive: Double = 0.42
+    /// An invitation that is not answered yet.
+    static let eventTintPending: Double = 0.08
+    /// The strength of the bar at the left of a past block.
+    static let eventBarPast: Double = 0.60
+
     // ═══════════════════════════════════════════════════════════
     // MARK: - 8. CORNER RADII - Corner sizes for controls, fields, panels and cards
     // ═══════════════════════════════════════════════════════════

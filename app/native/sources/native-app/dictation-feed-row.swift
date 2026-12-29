@@ -301,7 +301,8 @@ struct DictationFeedRowView<Detail: View, Card: View>: View {
     }
 
     private var chosenActions: some View {
-        HStack(spacing: TranscriberTheme.spacing8) {
+        // A narrow feed gives the buttons a second line instead of cutting a name.
+        TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing8) {
             Button(action: onImprove) {
                 TranscriberButtonLabel(DictationsCopy.Row.improve, leading: .sparkle)
             }

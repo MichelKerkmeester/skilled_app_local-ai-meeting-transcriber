@@ -59,6 +59,8 @@ N/A: nothing is built or timed yet, so there is no command output to record.
 ### In Scope
 Question card. Mail: asked each time a create, change, delete or answer concerns guests, after a form save and after a drag: send, save without mail or cancel. Repeat: this event, this and following, all events, asked first. Delete question. Capability sentences such as Microsoft always mails guests, with the button off. Read only and no account states, access notice with Allow access or Open System Settings, the line that recorded meetings still show. Failure with Try again, and the block going back. Undo notice and Command-Z. Right click menu: answer, calendar, copy, delete.
 
+**From the [provider facts](../001-provider-checks/provider-facts.md).** The mail card has no quiet button for an Outlook create, delete or guest change. It warns that mail may go out for an own-field change on Outlook and for every Mac change with guests. On Google the quiet button says guests outside Google may not get the change. This and following is off on Google and Outlook until the trials pass. Making one occurrence private on Google, and changing all events of an Outlook series with changed occurrences, say what else happens. The sentences are in section 3 of the facts.
+
 ### Out of Scope
 Client code, which is 008.
 
@@ -73,7 +75,9 @@ Changed:
 
 - `app/native/sources/native-app/design-system/molecules/sheet-footer.swift`, only if the choices do not fit it
 
-**Shared parts changed:** Sheet footer, only if needed.
+- `app/native/sources/native-app/calendar-event-editing.swift` and `calendar-copy.swift` (the Outlook delete question only)
+
+**Shared parts changed:** Sheet footer, only if needed. The Settings event popover's delete question.
 <!-- /ANCHOR:scope -->
 
 <!-- ANCHOR:requirements -->
@@ -85,8 +89,9 @@ Changed:
 |---|---|
 | REQ-001 | CalendarCommit.mail — No proposal for an event with guests reaches a client before the person answers. There is no remembered answer. |
 | REQ-002 | CalendarCommit.cancel — Cancel and Escape write nothing and put the block back. |
-| REQ-003 | CalendarCommit.limits — Each row the facts table marks Not possible or Open shows its sentence and never offers the control. |
+| REQ-003 | CalendarCommit.limits — Each function the facts mark No or Not documented takes the safe behaviour they give and shows its sentence. |
 | REQ-004 | Return takes the named default and never a choice that is off. |
+| REQ-006 | CalendarCommit.outlookDelete — An organizer's delete on Outlook with guests is never presented as quiet, on this page or in the Settings popover. |
 
 ### P1 - Required (complete OR user-approved deferral)
 

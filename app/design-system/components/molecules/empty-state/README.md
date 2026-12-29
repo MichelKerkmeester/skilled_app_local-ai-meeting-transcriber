@@ -75,6 +75,7 @@ The one empty state of the main window, with a glyph, title, detail and optional
 - In a low pane, the room above gives way so the whole block stays in view. This happens under a banner at a large zoom.
 - A pane lower than the block scrolls.
 - A page with another board place passes `centre`.
+- The note form draws its `detail` under the title and wraps it, also where the caller holds the title to one line.
 
 ## Keyboard and VoiceOver
 
@@ -109,6 +110,7 @@ The one empty state of the main window, with a glyph, title, detail and optional
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
 | `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `glyphMedium` | `16 px` | A glyph in the sidebar and fields. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |

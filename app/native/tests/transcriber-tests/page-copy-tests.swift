@@ -849,11 +849,13 @@ struct PageCopyTests {
             == ["The shell is shown on the Terminal page.", "The shell is shown in the chat window."])
         #expect(screen.exitedWithCode(1) == "The shell ended with exit code 1.")
         #expect([screen.exited, screen.restart, screen.restartLabel, screen.showPrivacySwitch]
-            == ["The shell ended.", "Restart", "Restart the agent terminal", "Show Privacy switch"])
-        #expect([screen.shellTitle, screen.shellDetail, screen.shellStartLabel, screen.shellFooter]
-            == ["Shell", "Opens a plain login shell in your home folder. No agent folder is needed.",
-                "Start shell in the home folder",
-                "Opens a login shell in your home folder. You choose which agent to run, if any."])
+            == ["The shell ended.", "Restart", "Restart the agent terminal",
+                "Show Privacy mode switch"])
+        #expect([screen.shellTitle, screen.shellDetail, screen.shellStartLabel]
+            == ["Shell", "Opens a plain login shell in your home folder. "
+                    + "No agent folder is needed. "
+                    + "You choose which agent to run, if any.",
+                "Start shell in the home folder"])
         #expect(screen.error("No folder") == "Error: No folder")
     }
 
@@ -1437,29 +1439,25 @@ struct PageCopyTests {
 
     // MARK: Meetings
 
-    @Test("the Import from Granola sheet says its states in plain words")
-    func granolaImportWords() {
-        let copy = MeetingsCopy.GranolaImportCopy.self
+    @Test("the Import meetings sheet says its states in plain words")
+    func importMeetingsWords() {
+        let copy = MeetingsCopy.ImportCopy.self
         #expect([MeetingsCopy.Shared.cancel, MeetingsCopy.Shared.delete, copy.done,
-                 copy.chooseDifferentFiles, copy.chooseExport]
-            == ["Cancel", "Delete", "Done", "Choose different files…", "Choose ZIP or CSV…"])
-        #expect(copy.importFinished == "Import finished")
-        #expect(copy.subtitle(recordCount: 1, hasReport: false)
-            == "1 meeting found. Check the list, then import.")
-        #expect(copy.subtitle(recordCount: 12, hasReport: false)
-            == "12 meetings found. Check the list, then import.")
-        #expect(copy.subtitle(recordCount: 0, hasReport: false)
-            == "Already have an export? Choose your files below to preview the meetings.")
-        #expect(copy.subtitle(recordCount: 12, hasReport: true) == "Import finished")
+                 copy.changeFiles, copy.chooseFiles, copy.previewButton]
+            == ["Cancel", "Delete", "Done", "Change files", "Choose files…", "Preview meetings"])
+        #expect(copy.finished == "Import finished")
+        #expect(copy.summary(found: 1, waiting: 0, before: 0) == "1 meeting found")
+        #expect(copy.summary(found: 12, waiting: 1, before: 2)
+            == "12 meetings found · 1 needs a date · 2 imported before")
         #expect(copy.result(imported: 0) == "These meetings are already in \(AppIdentity.displayName).")
         #expect(copy.result(imported: 1) == "1 meeting imported.")
         #expect(copy.result(imported: 3) == "3 meetings imported.")
-        #expect(copy.importRecords(1) == "Import 1 meeting")
-        #expect(copy.importRecords(3) == "Import 3 meetings")
-        #expect([copy.title, copy.previewHeading, copy.previewLimit, copy.processingExport,
+        #expect(copy.importButton(1) == "Import 1 meeting")
+        #expect(copy.importButton(3) == "Import 3 meetings")
+        #expect([copy.title, copy.filesHeading, copy.granolaLimit, copy.reading,
                  copy.privacyNote, copy.exportAccessibility, copy.untitledDocument]
-            == ["Import from Granola", "Preview", "Previewing the first 50 meetings",
-                "Processing export…", "Imported meetings stay on this Mac",
+            == ["Import meetings", "Files", "Previewing the first 50 Granola meetings",
+                "Reading the files…", "Imported meetings stay on this Mac",
                 "How to export from Granola in three steps", "Untitled document"])
         #expect(copy.exportOpenTitle == "Open your workspace in Granola")
         #expect(copy.exportOpenDetail == "From the workspace menu, go to Settings → Profile.")

@@ -52,6 +52,10 @@ One tree row of folders and meetings with table columns.
 - Column widths come from the longest value. Name takes the rest.
 - Cells follow the header columns.
 
+### Free room
+
+- A name runs on into the empty cells that follow it. A filled cell stops it and keeps its own column.
+
 ## Variants
 
 ### Kind

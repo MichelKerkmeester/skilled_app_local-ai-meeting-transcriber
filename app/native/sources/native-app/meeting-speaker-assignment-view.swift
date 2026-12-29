@@ -329,7 +329,8 @@ struct MeetingSpeakerAssignmentView: View {
         var cueText: String {
             guard let cue else { return "" }
             let date = TranscriberDateFormatting.listDate(cue.startTime)
-            return cue.title.isEmpty ? date : cue.title + " · " + date
+            // The date leads, so a narrow row cuts the title and never the date.
+            return cue.title.isEmpty ? date : date + " · " + cue.title
         }
 
         /// The fuller context read by VoiceOver and shown when the pointer rests on a row.
@@ -342,6 +343,16 @@ struct MeetingSpeakerAssignmentView: View {
     }
 
     static var width: CGFloat { rem(300) }
+    static var widestWidth: CGFloat { rem(440) }
+    /// What a row holds beside its words: the sheet's padding, the face, the tick and their gaps.
+    private static var rowChrome: CGFloat { rem(112) }
+
+    /// As wide as its longest row, so a name or a meeting with its date is not cut while the
+    /// sheet can still grow.
+    static func width(holding lines: [String]) -> CGFloat {
+        let widest = lines.map { NotesEditorLayout.textWidth($0, size: TranscriberStep.text13) }.max() ?? 0
+        return min(max(width, widest + rowChrome), widestWidth)
+    }
     static var rowHeight: CGFloat { rem(44) }
     /// Rows shown before the list scrolls, so a long list keeps the popover about one screen tall.
     static let visibleRowLimit = 8
@@ -405,7 +416,7 @@ struct MeetingSpeakerAssignmentView: View {
             Spacer(minLength: 0)
             footer
         }
-        .frame(width: Self.width)
+        .frame(width: Self.width(holding: rows.flatMap { [$0.displayName, $0.cueText] }))
         .background(TranscriberTheme.backgroundBase)
         .task(id: query) { await loadRows() }
         .onChange(of: query) { _, _ in addError = nil }

@@ -36,6 +36,7 @@ case "${shard}" in
       GlobalSearchWorkerTests
       GlobalSearchPresentationTests
       GranolaImportTests
+      ImportMeetingsTests
       FileImportReadingTests
       FileImportExportTests
       FileImportStoreTests
@@ -233,6 +234,10 @@ case "${shard}" in
       CohereTranscribeCancellationTests
       CustomWordCorpusTests
       CustomWordMetadataTests
+      PeoplePageRepairTests
+      DictionaryPageRepairTests
+      TemplatePageRepairTests
+      DictationPageRepairTests
       DictionaryApplyReportTests
       DictionaryBrowserTests
       DictionaryCLIBinaryTests
@@ -287,6 +292,7 @@ case "${shard}" in
       BufferedMeetingPartialEngineTests
       BufferedMicrophoneCaptureTests
       MeetingMicrophoneDeliveryTests
+      MicrophoneStallTests
       MemoryLastingCheckTests
       StreamingMicRecorderBufferTests
       AudioAttributionServiceTests
@@ -386,9 +392,14 @@ case "${shard}" in
       AgentTerminalGuardrailTests
       AgentTerminalLaunchPlanTests
       CalendarAccountLoopTests
+      CalendarDayLayoutTests
+      CalendarEventDetailsTests
+      CalendarScreenFrameTests
       CalendarMeetingsTests
       CalendarPageModelTests
       CalendarReaderTests
+      CalendarStripLayoutTests
+      CalendarTimeDragTests
       ChatAnswerMarkdownTests
       ChatComposerRowTests
       ChatModelPickerTests
@@ -407,6 +418,7 @@ case "${shard}" in
       ConnectorToolTests
       CustomMeetingTemplateCodecTests
       DateFieldCalendarTests
+      MeetingsAreaPickDatesTests
       DesignReviewExperimentalTests
       DesignPartsMenuTests
       DesignPartsSearchTests
@@ -477,6 +489,8 @@ case "${shard}" in
       MeetingDetailActionPanelTests
       MeetingDetailHeaderTests
       MeetingDetailKeyTests
+      MeetingDetailNoteSurroundingsTests
+      MeetingDetailPageFaultsTests
       MeetingDetailPrimaryActionTests
       MeetingDetectionServiceTests
       MeetingDiscardOrderTests
@@ -540,6 +554,7 @@ case "${shard}" in
       ListSearchTests
       SpeedWidthStepsTests
       MeetingsAreaDesignTests
+      MeetingsAreaHeadingTests
       MeetingsComposerPanelTests
       MeetingsFiguresLineTests
       MeetingsListGapTests
@@ -566,6 +581,7 @@ case "${shard}" in
       NotesBlockEditorTests
       NotesMarkdownCorpusTests
       NotesTemplateLayoutTests
+      UpdateNotesCommandTests
       NotificationChevronMenuTests
       OnboardingRedesignTests
       OverlayArtworkTests
@@ -625,6 +641,15 @@ case "${shard}" in
       SidebarShortcutTests
       SidebarToggleShortcutTests
       SidebarTreeAndRailTests
+      EventCardRepairTests
+      FolderTreeRowRepairTests
+      ActionBarRepairTests
+      SidebarRepairTests
+      PersonCardRepairTests
+      BadgeAndPartRepairTests
+      TableRepairTests
+      SettingsAndTagRepairTests
+      GlobalSearchRepairTests
       SizeLadderTests
       SpeakerAssignmentServiceTests
       SpeakerBackfillAlignmentTests

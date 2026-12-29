@@ -84,13 +84,11 @@ private struct TranscriberPointerModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         let resolved = TranscriberPointerKind.resolved(kind, isEnabled: isEnabled)
-        TranscriberPointerLog.observer?(resolved)
-        return Group {
-            if #available(macOS 15.0, *), !byHover {
-                content.pointerStyle(resolved.style)
-            } else {
-                content.modifier(TranscriberHoverPointer(kind: resolved))
-            }
+        let _ = TranscriberPointerLog.observer?(resolved)
+        if #available(macOS 15.0, *), !byHover {
+            content.pointerStyle(resolved.style)
+        } else {
+            content.modifier(TranscriberHoverPointer(kind: resolved))
         }
     }
 }
@@ -172,6 +170,12 @@ enum TranscriberCutTextLog {
     static var observer: ((_ full: String, _ help: String) -> Void)?
 }
 
+private struct TranscriberCutState {
+    var isHovered = false
+    var shown: CGSize = .zero
+    var whole: CGSize = .zero
+}
+
 private struct TranscriberCutText: ViewModifier {
     let full: String
     let lines: Int
@@ -179,38 +183,47 @@ private struct TranscriberCutText: ViewModifier {
     @Environment(\.transcriberExplanation) private var explanation
     @Environment(\.transcriberMeasuresCut) private var isAskedAround
     @Environment(\.transcriberCutIsSpokenAround) private var isSpokenAround
-    @State private var isHovered = false
-    @State private var shown: CGSize = .zero
-    @State private var whole: CGSize = .zero
+    @State private var state = TranscriberCutState()
 
     func body(content: Content) -> some View {
-        let measures = !isSpokenAround && (isAskedAround || isHovered)
-        let isCut = measures && TranscriberCutTextLogic.isCut(shown: shown, whole: whole, lines: lines)
-        let help = TranscriberCutTextLogic.help(full: full, isCut: isCut, explanation: explanation)
-        if measures { TranscriberCutTextLog.observer?(full, help) }
-        return content
+        let measures = !isSpokenAround && (isAskedAround || state.isHovered)
+        if measures {
+            let isCut = TranscriberCutTextLogic.isCut(shown: state.shown, whole: state.whole, lines: lines)
+            let help = TranscriberCutTextLogic.help(full: full, isCut: isCut, explanation: explanation)
+            let _ = TranscriberCutTextLog.observer?(full, help)
+            measured(content, isCut: isCut, help: help)
+        } else if isSpokenAround {
+            content
+                .lineLimit(lines)
+                .truncationMode(truncation)
+        } else {
+            content
+                .lineLimit(lines)
+                .truncationMode(truncation)
+                .onHover { inside in
+                    if inside, !state.isHovered { state.isHovered = true }
+                }
+        }
+    }
+
+    @ViewBuilder
+    private func measured(_ content: Content, isCut: Bool, help: String) -> some View {
+        content
             .lineLimit(lines)
             .truncationMode(truncation)
-            .onHover { inside in
-                if inside, !isHovered { isHovered = true }
-            }
             // A hidden copy at its ideal size says what the whole text would take. It is laid out
             // only once the pointer has asked, and again only when the text or the width changes.
             .background(alignment: .topLeading) {
-                if measures {
-                    content
-                        .lineLimit(nil)
-                        .fixedSize(horizontal: lines == 1, vertical: true)
-                        .onGeometryChange(for: CGSize.self) { $0.size } action: { whole = $0 }
-                        .hidden()
-                        .accessibilityHidden(true)
-                        .allowsHitTesting(false)
-                }
+                content
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: lines == 1, vertical: true)
+                    .onGeometryChange(for: CGSize.self) { $0.size } action: { state.whole = $0 }
+                    .hidden()
+                    .accessibilityHidden(true)
+                    .allowsHitTesting(false)
             }
             .background {
-                if measures {
-                    Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { shown = $0 }
-                }
+                Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { state.shown = $0 }
             }
             .modifier(TranscriberOptionalHelp(text: isCut ? help : nil))
             .preference(key: TranscriberCutTextKey.self, value: isCut ? [full] : [])
@@ -238,6 +251,8 @@ private struct TranscriberCutHelp: ViewModifier {
     @State private var isHovered = false
 
     func body(content: Content) -> some View {
+        // One chain for both states. A branch here would give the control a new identity on the
+        // first hover, and a field someone types in would lose its focus and its cursor.
         content
             .environment(\.transcriberMeasuresCut, isAskedAround || isHovered)
             .onHover { inside in

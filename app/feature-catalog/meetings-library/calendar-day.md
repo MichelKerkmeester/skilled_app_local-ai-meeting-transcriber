@@ -49,9 +49,9 @@ Below 760 unzoomed points the meeting pane covers the whole page until closed, a
 | `native/sources/native-app/calendar-month-view.swift` | Handler | line 14: CalendarMonthView draws the week rows with at most three meetings a day and a count of the rest |
 | `native/sources/native-app/calendar-detail-pane.swift` | Handler | line 14: CalendarDetailPaneView draws the chosen meeting in the shared detail pane with its action at the top |
 | `native/sources/native-app/calendar-page-model.swift` | Shared | line 637: CalendarPageModel builds the blocks, cards, counts, facts, week columns, month rows and pane data from pure rules |
-| `native/sources/native-app/calendar-range-query.swift` | Shared | line 18: CalendarRangeMerger merges the copies of one range into one entry per meeting |
+| `native/sources/native-app/calendar-range-query.swift` | Shared | line 20: CalendarRangeMerger merges the copies of one range into one entry per meeting |
 | `native/sources/native-app/controller.swift` | Service | `calendarPageEvents(in:disabledIDs:)` reads one range from the Mac and the accounts apart from the upcoming lists, `joinCalendarEvent(_:action:)` joins from the page and `toggleCalendarTask(meetingID:line:)` writes a ticked task to its notes |
-| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 744: TranscriberMonthPickerView draws the month grid with week numbers and dots |
+| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 794: TranscriberMonthPickerView draws the month grid with week numbers and dots |
 | `native/sources/native-app/sidebar-order.swift` | Shared | Supplies the Calendar row after Meetings, its Library section and its fixed key Command 8 outside the row count |
 
 ### Validation And Tests

@@ -48,7 +48,7 @@ The every-display Meeting now veil for a due calendar meeting.
 
 ### Status
 
-- The status line holds the clock glyph and countdown or elapsed label. It holds the No meeting link badge when there is none and the time range.
+- The status line holds the clock glyph and countdown or elapsed label. It holds the No meeting link words, in gray without a box, when there is none and the time range.
 - A narrower card stacks the countdown, time range and badge on their own lines.
 - The full card picks one status layout for the whole event, from the longest line the clock can show.
 - When the badge does not fit beside the time on the full card, it takes its own line below. If that still does not fit, the time range takes its own line too.
@@ -66,7 +66,7 @@ The every-display Meeting now veil for a due calendar meeting.
 
 | Case | Shows | Use it for |
 |---|---|---|
-| No meeting link | The badge, In person on the Capture line, Microphone only and Transcribe only as the primary action | An event without a join link |
+| No meeting link | The gray words, In person on the Capture line, Microphone only and Transcribe only as the primary action | An event without a join link |
 | Microphone blocked | The warning notice `Microphone access is off.` with Review access, Nothing is recorded until access is on and Join only as the primary action | A card with blocked microphone |
 
 - The no-link case has no platform row or chevron menu. It keeps Snooze 1 min and Dismiss.
@@ -160,7 +160,7 @@ The every-display Meeting now veil for a due calendar meeting.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 45 tokens</b></summary>
+<summary><b>All 44 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -198,7 +198,6 @@ The every-display Meeting now veil for a due calendar meeting.
 | `MeetingNowMetrics.gap20` | `TranscriberStep.space20` | A 20 point gap on the Meeting now card. |
 | `MeetingNowMetrics.statusRowHeight` | `18` | The height of the status row on the Meeting now card. |
 | `body` | `fontSize 13 px, fontWeight 400` | The body type role at 13 points with regular weight. |
-| `MeetingNowMetrics.badgeHeight` | `26` | The height of the no-link badge on the Meeting now card. |
 | `title1` | `fontSize 20 px, fontWeight 500` | The title1 type role at 20 points with medium weight. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |

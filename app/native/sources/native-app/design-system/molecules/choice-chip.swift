@@ -20,6 +20,8 @@ struct TranscriberChoiceChip: View {
     /// The room between this chip and its neighbours in plain points. Its click area takes half
     /// of it on every side, so the areas of a row or a wrapped block touch.
     var gap: CGFloat = 0
+    /// Regular beside a field or a button of that height.
+    var size: TranscriberControlSize = .compact
     let action: () -> Void
     @State private var isHovered = false
     @FocusState private var isFocused: Bool
@@ -62,7 +64,7 @@ struct TranscriberChoiceChip: View {
             .font(TranscriberTheme.captionMedium())
             .foregroundStyle(ink)
             .padding(.horizontal, TranscriberTheme.spacing10)
-            .frame(height: rem(TranscriberControlSize.compact.height))
+            .frame(height: rem(size.height))
             .background(isChosen ? TranscriberTheme.surfaceSelected
                          : (isHovered ? TranscriberTheme.backgroundHover : .clear),
                         in: TranscriberControlShape.rounded(TranscriberTheme.cornerTag))

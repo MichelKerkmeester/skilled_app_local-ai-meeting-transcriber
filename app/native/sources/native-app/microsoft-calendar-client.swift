@@ -15,7 +15,8 @@ struct MicrosoftCalendarClient: CalendarEventEditingClient, CalendarEventLookupC
     let isWriteConsented: (CalendarAccount) -> Bool
     private let base = "https://graph.microsoft.com/v1.0"
     private static let eventFields = "id,iCalUId,subject,body,start,end,isAllDay,isCancelled,location,attendees,"
-        + "organizer,isOrganizer,responseStatus,onlineMeeting,webLink,showAs,type,seriesMasterId"
+        + "organizer,isOrganizer,responseStatus,onlineMeeting,webLink,showAs,type,seriesMasterId,"
+        + "sensitivity,isReminderOn,reminderMinutesBeforeStart,recurrence"
 
     init(
         transport: @escaping CalendarHTTPTransport = CalendarHTTP.urlSession,
@@ -331,6 +332,26 @@ struct MicrosoftGraphEvent: Decodable {
         let joinUrl: String?
     }
 
+    struct Recurrence: Decodable {
+        struct Pattern: Decodable {
+            let type: String?
+            let interval: Int?
+            let month: Int?
+            let dayOfMonth: Int?
+            let daysOfWeek: [String]?
+            let index: String?
+        }
+
+        struct Bounds: Decodable {
+            let type: String?
+            let endDate: String?
+            let numberOfOccurrences: Int?
+        }
+
+        let pattern: Pattern?
+        let range: Bounds?
+    }
+
     let id: String?
     let iCalUId: String?
     let subject: String?
@@ -349,6 +370,10 @@ struct MicrosoftGraphEvent: Decodable {
     let showAs: String?
     let type: String?
     let seriesMasterId: String?
+    let sensitivity: String?
+    let isReminderOn: Bool?
+    let reminderMinutesBeforeStart: Int?
+    let recurrence: Recurrence?
 }
 
 extension CalendarEventResponse {
@@ -445,6 +470,10 @@ extension UnifiedCalendarEvent {
             return CalendarAttendee(identifier: email, displayName: guest.displayName, emailAddress: email)
         }
         let eventID = event.id ?? event.iCalUId ?? title
+        let reminders: [CalendarReminder]? = event.isReminderOn.flatMap { isOn in
+            guard isOn else { return [] }
+            return event.reminderMinutesBeforeStart.map { [CalendarReminder(minutesBefore: $0)] }
+        }
 
         self.init(
             id: "\(event.iCalUId ?? event.id ?? title)|\(start.timeIntervalSince1970)",
@@ -473,7 +502,11 @@ extension UnifiedCalendarEvent {
             myResponse: myResponse,
             isOrganizer: isOrganizer,
             canModify: calendar.canWrite && isOrganizer,
-            isRecurring: event.seriesMasterId != nil || event.type == "occurrence" || event.type == "exception"
+            isRecurring: event.seriesMasterId != nil || event.type == "occurrence" || event.type == "exception",
+            availability: CalendarAvailability(graphShowAs: event.showAs),
+            isPrivate: event.sensitivity.map { $0 == "private" || $0 == "confidential" },
+            reminders: reminders,
+            repeatRule: CalendarRepeatRule(graph: event.recurrence)
         )
     }
 

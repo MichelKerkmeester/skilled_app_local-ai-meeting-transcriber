@@ -1,6 +1,6 @@
 ---
 title: "MUE-247 -- Today overview"
-description: "This scenario checks Today overview for MUE-247: the week timeline above the Meetings page shows seven days of meetings and events, a busy day ends in a count that opens Calendar, an empty rest of the week opens the next busy week with its first day ringed, and the live meeting keeps Stop behind its warning."
+description: "This scenario checks Today overview for MUE-247: the week timeline above the Meetings page shows the days that hold meetings and events, a busy day ends in a count that opens Calendar, an empty rest of the week opens the next busy week with its first day ringed, and the live meeting keeps Stop behind its warning."
 version: 1.2.0.0
 ---
 
@@ -32,7 +32,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Meetings** in the sidebar. Open **Filter** beside the search field and choose **All meetings**.
-2. Read the week strip above the list. Click the block of `Lantern Orchard check-in` and read the panel, then press Esc.
+2. Read the week strip above the list, press the columns button in its header to show all seven days, and read it again. Click the block of `Lantern Orchard check-in` and read the panel, then press Esc.
 3. Press the right arrow of the week header, then **Today**, then open the month picker under the week label and pick a day of another week, then press **Today** again.
 4. Press Up and Down in the list and read the selection. Click a day block with a Join pill and read its menu without running it.
 5. Right-click the event's block, read the Menu panel, pick **Switch to In person** and right-click the block again.
@@ -46,11 +46,11 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the header names the week and its range. Today's column carries today's number in a filled circle. The event stands as a block at its start with the short word **Join** where a call can start, and the full armed action such as **Join and transcribe** in its tooltip. A click on the meeting block opens its panel, and Esc closes it. A click on the coming block opens its panel under the timeline with **Join & transcribe** at the top and the capture mode and the models under it. The menu of the coming block holds the same choices.
+- Step 2: the header names the week and its range. Before the button is pressed only the days with meetings stand, after it all seven days stand. Today's column carries today's number in a filled circle. The event stands as a block at its start with the short word **Join** where a call can start, and the full armed action such as **Join and transcribe** in its tooltip. A click on the meeting block opens its panel, and Esc closes it. A click on the coming block opens its panel under the timeline with **Join & transcribe** at the top and the capture mode and the models under it. The menu of the coming block holds the same choices.
 - Step 3: the arrows step whole weeks, **Today** returns to the opening week, and the month picker shows the chosen week as one plate with today filled. A pick moves the strip to that week.
 - Step 4: Up and Down walk the tree rows. The block menu is the app's own Menu panel, never a native menu.
 - Step 5: the app's own Menu panel opens with the event's join actions, **Add to meetings**, **Add to folder**, **Hide from Today** and the capture mode switch. After the switch the menu offers **Switch to Live meeting**.
-- Step 6: folded, the header alone remains with the week controls and the caret. While a recording runs its line stands under the header. It is still folded after the restart, and the caret brings the seven days back.
+- Step 6: folded, the header alone remains with the week controls and the caret. While a recording runs its line stands under the header. It is still folded after the restart, and the caret brings all seven days back.
 - Step 7: the strip stands while the search holds text, over the filtered tree. Unfiled shows the same strip with `Lantern Orchard check-in` in its day column. After the meeting moves to the folder, the strip is unchanged.
 - Step 8: the live meeting is a coral block with **Recording** on the line under the header, its live clock and **Stop**. The event's block offers **Join only** or **Add to meetings** while it runs. Command-T joins nothing while a recording runs.
 - Step 9: one warning sheet names `Fixture live check` and says the recording will be finalized. Cancel is the default button, Return leaves the recording running, and confirming stops it once.
@@ -64,7 +64,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the strip shows seven days in every scope, today is only its filled circle, a busy day ends in a count that opens Calendar, the picker and arrows move whole weeks, an empty rest of the week opens the next busy week ringed, the fold survives a restart, Stop opens one warning that cancels cleanly or stops once, and the event returns without a restart.
+- PASS when the strip hides the empty days until the columns button is pressed, shows seven days in every scope after it, today is only its filled circle, a busy day ends in a count that opens Calendar, the picker and arrows move whole weeks, an empty rest of the week opens the next busy week ringed, the fold survives a restart, Stop opens one warning that cancels cleanly or stops once, and the event returns without a restart.
 - FAIL when the strip is missing or shows the wrong event, a block stands on the wrong day, today takes a ring or another background, the ring reads as today, a block's action runs nothing or runs twice, a native menu opens from a block, the fold is forgotten, Stop finalizes without its warning, Cancel stops the recording, or the deleted event stays after a minute.
 
 ### Failure Triage

@@ -1252,7 +1252,7 @@ struct MeetingMicrophoneDeliveryTests {
         try producer.start()
         try producer.emit([1], at: 0)
         try await delayed.waitUntilEntered()
-        for frame in 1...70 { try producer.emit([1], at: Int64(frame)) }
+        for frame in 1...140 { try producer.emit([1], at: Int64(frame)) }
         // Overflow retires the entire native pool.
         #expect(producer.driver?.queuedBufferCount == 0)
         let failed = try await MeetingCaptureLifecycle.onDriverQueue { failure.wait(timeout: .now() + 60) }
@@ -1260,7 +1260,7 @@ struct MeetingMicrophoneDeliveryTests {
         delayed.release.signal()
         let url = try #require(try await MeetingCaptureLifecycle.onDriverQueue { producer.stop() })
         defer { try? FileManager.default.removeItem(at: url) }
-        #expect(try Data(contentsOf: url).count == 44 + 64 * 2)
+        #expect(try Data(contentsOf: url).count == 44 + 128 * 2)
         let duplicate = try await MeetingCaptureLifecycle.onDriverQueue { failure.wait(timeout: .now()) }
         #expect(duplicate == .timedOut)
     }

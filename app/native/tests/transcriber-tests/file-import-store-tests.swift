@@ -244,3 +244,101 @@ struct FileImportStoreTests {
         }
     }
 }
+
+// A file that was imported once must stay known by every way it can come back.
+extension FileImportStoreTests {
+    private func previewFiles(
+        _ files: [String: String], store: DictationStore
+    ) throws -> FileImportPreview {
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        for (name, content) in files {
+            try Data(content.utf8).write(to: directory.appendingPathComponent(name))
+        }
+        return try FileImportReader.read(
+            urls: [directory], library: try store.fileImportLibrarySnapshot(), timeZone: utc)
+    }
+
+    private func execute(_ store: DictationStore, _ sql: String) throws {
+        var db: OpaquePointer?
+        #expect(sqlite3_open(store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
+        defer { sqlite3_close(db) }
+        #expect(sqlite3_exec(db, sql, nil, nil, nil) == SQLITE_OK, "\(sql)")
+    }
+
+    private var pairFiles: [String: String] {
+        ["2026-12-28 call.md": "# Call\n\nNotes",
+         "2026-12-28 call.vtt": "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\n<v Ada>Hi"]
+    }
+
+    @Test("A file of an imported pair is known when it comes alone")
+    func pairRemembersItsFiles() throws {
+        try withStore { store in
+            #expect(try store.importFiles(try previewFiles(pairFiles, store: store).items).imported == 1)
+            for (name, content) in pairFiles {
+                let alone = try previewFiles([name: content], store: store)
+                #expect(alone.items.first?.alreadyImported == true, "\(name)")
+                #expect(try store.importFiles(alone.items).imported == 0)
+            }
+            #expect(try store.recentMeetings(limit: 10).count == 1)
+        }
+    }
+
+    @Test("A pair with one file already imported brings only the other")
+    func pairAfterOneFile() throws {
+        for first in pairFiles.keys.sorted() {
+            try withStore { store in
+                let one = [first: pairFiles[first]!]
+                #expect(try store.importFiles(try previewFiles(one, store: store).items).imported == 1)
+                let pair = try previewFiles(pairFiles, store: store)
+                #expect(pair.items.count == 2)
+                #expect(pair.readyCount == 1)
+                #expect(try store.importFiles(pair.items).imported == 1)
+                #expect(try previewFiles(pairFiles, store: store).readyCount == 0)
+            }
+        }
+    }
+
+    @Test("A deleted import stays skipped after its records are purged")
+    func deletedImportSurvivesThePurge() throws {
+        try withStore { store in
+            let report = try store.importFiles(try previewFiles(pairFiles, store: store).items)
+            try store.deleteMeeting(id: try #require(report.meetingIDs.first))
+            try execute(store, "UPDATE meetings SET sync_dirty = 0")
+            let purged = try store.purgeSoftDeletedTextRecords(
+                olderThan: 0, now: Date().addingTimeInterval(60))
+            #expect(purged.meetings == 1)
+            #expect(sqlCount(store, "SELECT count(*) FROM meeting_imports") == 0)
+            let again = try previewFiles(pairFiles, store: store)
+            #expect(again.readyCount == 0)
+            #expect(try store.importFiles(again.items).imported == 0)
+            for (name, content) in pairFiles {
+                #expect(try previewFiles([name: content], store: store).readyCount == 0)
+            }
+        }
+    }
+
+    // The rows an earlier build wrote: the bare content hash, one row for the whole item.
+    @Test("Meetings stored under the bare content hash are still known, also once purged")
+    func bareHashStaysKnown() throws {
+        let name = "2026-12-28 Old.md"
+        let content = "Old body"
+        let hash = FileImport.sha256Hex(content)
+        try withStore { store in
+            _ = try store.importFiles(try previewFiles(pairFiles, store: store).items)
+            try execute(store, """
+                INSERT INTO meetings (title, start_time, raw_transcript, formatted_notes, source,
+                    cloud_record_name, sync_dirty)
+                VALUES ('Old', '2026-12-28T12:00:00Z', '', 'Old body', 'file_import',
+                    'meeting-file-\(hash)', 0);
+                INSERT INTO meeting_imports VALUES
+                    (last_insert_rowid(), 'file', '\(hash)', '\(name)', '', 0)
+                """)
+            #expect(try previewFiles([name: content], store: store).readyCount == 0)
+            #expect(try previewFiles(["2026-12-29 Old.md": content], store: store).readyCount == 1)
+            try execute(store, "UPDATE meetings SET deleted_at = 1 WHERE title = 'Old'")
+            _ = try store.purgeSoftDeletedTextRecords(olderThan: 0)
+            #expect(try previewFiles([name: content], store: store).readyCount == 0)
+        }
+    }
+}

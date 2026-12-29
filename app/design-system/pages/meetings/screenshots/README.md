@@ -87,6 +87,12 @@ Every picture of the [Meetings](../README.md) page, drawn from invented data.
 
 `01n-folder-browser-inside.png`
 
+## Meetings held file
+
+![meetings held file](01n-meetings-held-file.png)
+
+`01n-meetings-held-file.png`
+
 ## Folder browser sort menu
 
 ![folder browser sort menu](01r-folder-browser-sort-menu.png)
@@ -422,6 +428,12 @@ Every picture of the [Meetings](../README.md) page, drawn from invented data.
 ![meetings privacy scrolled](meetings-privacy-scrolled.png)
 
 `meetings-privacy-scrolled.png`
+
+## Meetings week all days
+
+![meetings week all days](meetings-week-all-days.png)
+
+`meetings-week-all-days.png`
 
 ## Meetings week folded new
 

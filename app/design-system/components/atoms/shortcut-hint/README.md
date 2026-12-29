@@ -124,6 +124,7 @@ A key cap naming one shortcut in tooltips, bar hints, menu rows and onboarding.
 ### Other files
 
 - About acknowledgements file: `about-acknowledgements.swift`
+- Calendar screen head file: `calendar-screen-head.swift`
 - Compositions file: `overlay-artwork/compositions.swift`
 - Meetings today line file: `meetings-today-line.swift`
 <!-- component-pages:where-used:end -->

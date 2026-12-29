@@ -1078,7 +1078,7 @@ struct ModelsView: View {
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             ModelsPaneText(entry.summary)
             if let jobFacts {
-                ModelsJobFactsGrid(facts: jobFacts, variantText: nil, hasVariantControl: false) { EmptyView() }
+                ModelsJobFactsGrid(facts: jobFacts, variantText: nil)
             } else {
                 ModelsPaneFacts(rows: [
                     (ModelsCopy.Pane.statusLabel, entry.status.paneLabel),
@@ -1732,11 +1732,12 @@ struct ModelsView: View {
                     }
                     Spacer(minLength: 0)
                     if more > 0 {
+                        let moreLabel = more == 1 ? "1 more model" : "\(more) more models"
                         Button { expandedJobs.insert(job) } label: {
                             HStack(spacing: TranscriberTheme.spacing4) {
-                                Text("\(more) more models")
+                                Text(moreLabel)
                                     .font(TranscriberTheme.captionMedium())
-                                    .transcriberCut("\(more) more models")
+                                    .transcriberCut(moreLabel)
                                 TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
                                     .accessibilityHidden(true)
                             }
@@ -1804,7 +1805,8 @@ struct ModelsView: View {
                 Button { selectJobRow(row, job: job, opensDetails: opensDetails) } label: {
                     HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
                         jobRowName(row, isSelected: isSelected)
-                        if !compactScores {
+                        // A row with no score at all gives both columns to its name.
+                        if !compactScores && (speedBar != nil || accuracyBar != nil) {
                             if showsSpeed {
                                 jobScoreCell(bar: speedBar)
                                     .frame(width: rem(ModelsJobsMetrics.scoreColumn), alignment: .leading)
@@ -1972,7 +1974,7 @@ struct ModelsView: View {
                                                       size: nil,
                                                       usedFor: ModelsJobsLogic.usedForValue(row, snapshot: jobSnapshot),
                                                       extraLabel: nil, extraValue: nil),
-                                   variantText: nil, hasVariantControl: false) { EmptyView() }
+                                   variantText: nil)
             case .summary(let provider, _):
                 jobSimplePaneHeader(title: row.title, subtitle: provider.label)
                 ModelsPaneText(ModelsCopy.Pane.summaryProviderText)
@@ -1981,7 +1983,7 @@ struct ModelsView: View {
                                                       usedFor: ModelsJobsLogic.usedForValue(row, snapshot: jobSnapshot),
                                                       extraLabel: ModelsCopy.Pane.textGoesTo,
                                                       extraValue: provider == .gemmaMLX ? ModelsCopy.Pane.thisMac : provider.label),
-                                   variantText: nil, hasVariantControl: false) { EmptyView() }
+                                   variantText: nil)
             }
             jobScoresSection(row, job: job)
         }
@@ -2733,7 +2735,7 @@ struct ModelsView: View {
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             ModelsPaneText(ModelsCopy.Pane.liveCaptionCardText)
             if let jobFacts {
-                ModelsJobFactsGrid(facts: jobFacts, variantText: nil, hasVariantControl: false) { EmptyView() }
+                ModelsJobFactsGrid(facts: jobFacts, variantText: nil)
             } else {
                 paneFacts(entry, extra: [(ModelsCopy.Chips.language, ModelsCopy.Pane.english)])
             }
@@ -3181,13 +3183,11 @@ struct ModelsView: View {
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             ModelsPaneText(selectedOption.description.isEmpty ? subtitle : selectedOption.description)
             if let jobFacts {
-                ModelsJobFactsGrid(facts: jobFacts, variantText: nil, hasVariantControl: true) {
-                    variantPopup().frame(maxWidth: .infinity, alignment: .leading)
-                }
+                ModelsJobFactsGrid(facts: jobFacts, variantText: nil)
             } else {
                 paneFacts(variantEntry(entry, selectedOption), extra: [(ModelsCopy.Pane.defaultLabel, defaultBadge)])
-                inspectorField("variant", isLocked: incompatibilityReason != nil) { variantPopup() }
             }
+            inspectorField("variant", isLocked: incompatibilityReason != nil) { variantPopup() }
 
             if selectedOption == .parakeetRedux {
                 Text(ModelsCopy.Pane.parakeetReduxAttribution)
@@ -3595,7 +3595,7 @@ struct ModelsView: View {
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             ModelsPaneText(description ?? option.description, muted: incompatibilityReason != nil)
             if let jobFacts {
-                ModelsJobFactsGrid(facts: jobFacts, variantText: variantText, hasVariantControl: false) { EmptyView() }
+                ModelsJobFactsGrid(facts: jobFacts, variantText: variantText)
             } else {
                 paneFacts(entry, statusText: downloadedLabel)
             }
@@ -4614,12 +4614,11 @@ private struct JobPaneFacts {
 }
 
 /// The facts of the jobs pane in two columns between two hairlines: Status and Size,
-/// then Used for and Variant. A family draws its variant choice in the fourth cell.
-private struct ModelsJobFactsGrid<Variant: View>: View {
+/// then Used for and a fixed variant. A variant to choose stands under them in a field row,
+/// where its whole name fits.
+private struct ModelsJobFactsGrid: View {
     let facts: JobPaneFacts
     let variantText: String?
-    let hasVariantControl: Bool
-    @ViewBuilder let variant: () -> Variant
 
     var body: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: TranscriberTheme.spacing16, alignment: .leading),
@@ -4628,16 +4627,7 @@ private struct ModelsJobFactsGrid<Variant: View>: View {
             cell(ModelsCopy.Pane.statusLabel, facts.status)
             if let size = facts.size { cell(ModelsCopy.Pane.sizeLabel, size) }
             cell(ModelsCopy.Pane.usedForLabel, facts.usedFor)
-            if hasVariantControl {
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                    Text(ModelsCopy.Chips.variant)
-                        .font(TranscriberTheme.captionMedium())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .transcriberCut(ModelsCopy.Chips.variant)
-                    variant()
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            } else if let variantText {
+            if let variantText {
                 cell(ModelsCopy.Chips.variant, variantText)
             }
             if let label = facts.extraLabel, let value = facts.extraValue {

@@ -49,6 +49,14 @@ struct TranscriberEmptyState<Action: View>: View {
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textRow)
                 .transcriberCut(title)
+            if let detail {
+                // A caller may hold the title to one line. The explanation still wraps.
+                Text(detail)
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textRow)
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             HStack(spacing: TranscriberTheme.spacing8) { action }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

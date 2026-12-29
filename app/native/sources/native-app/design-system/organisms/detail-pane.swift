@@ -49,6 +49,9 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
     var titleGap: CGFloat = TranscriberStep.space2
     /// The width on screen a host stored. Nil takes the fluid side panel width of the page.
     var storedWidth: CGFloat? = nil
+    /// True for a pane under the page's own column instead of beside it: no rule at its side
+    /// and no side padding, so its words stand on the column's edge.
+    var standsBelow = false
     var actions: [TranscriberDetailPaneAction] = []
     /// True stands the actions under the facts at the top, each at its own width, in place
     /// of the shared foot, so a pane whose main action belongs at the top needs no foot.
@@ -84,7 +87,8 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
                     ScrollView {
                         VStack(alignment: .leading, spacing: TranscriberTheme.spacing24, content: content)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(TranscriberTheme.spacing20)
+                            .padding(.vertical, TranscriberTheme.spacing20)
+                            .padding(.horizontal, sidePadding)
                     }
                     .scrollBounceBehavior(.basedOnSize)
                     .focusSection()
@@ -104,12 +108,16 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
         .background(TranscriberTheme.backgroundBase)
         // The edge takes no clicks, so a host can lay a resize edge over it.
         .overlay(alignment: .leading) {
-            TranscriberDivider(orientation: .vertical)
-                .allowsHitTesting(false)
+            if !standsBelow {
+                TranscriberDivider(orientation: .vertical)
+                    .allowsHitTesting(false)
+            }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title ?? "Details")
     }
+
+    private var sidePadding: CGFloat { standsBelow ? 0 : TranscriberTheme.spacing20 }
 
     /// The trailing controls of the head, standing on the title line.
     private var headTrailing: AnyView? {
@@ -162,7 +170,7 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
                 .padding(.top, TranscriberTheme.spacing12)
             }
         }
-        .padding(.horizontal, TranscriberTheme.spacing20)
+        .padding(.horizontal, sidePadding)
         .padding(.top, TranscriberTheme.spacing20)
         .onPreferenceChange(TranscriberDetailPaneTopHeightKey.self) { height in
             if abs(height - topHeight) > TranscriberDetailPaneMetrics.topHeightTolerance { topHeight = height }
@@ -187,11 +195,11 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
 
 extension TranscriberDetailPane where Leading == EmptyView, Top == EmptyView {
     init(title: String?, facts: String? = nil, badge: String? = nil, storedWidth: CGFloat? = nil,
-         actions: [TranscriberDetailPaneAction] = [], actionsAtTop: Bool = false, onClose: (() -> Void)? = nil, headAccessory: AnyView? = nil,
+         standsBelow: Bool = false, actions: [TranscriberDetailPaneAction] = [], actionsAtTop: Bool = false, onClose: (() -> Void)? = nil, headAccessory: AnyView? = nil,
          titleFont: Font? = nil, titleSize: CGFloat = TranscriberStep.text16, titleField: AnyView? = nil,
          @ViewBuilder content: @escaping () -> Content, @ViewBuilder empty: @escaping () -> Empty) {
         self.init(title: title, facts: facts, badge: badge, titleFont: titleFont, titleSize: titleSize,
-                  storedWidth: storedWidth, actions: actions, actionsAtTop: actionsAtTop, onClose: onClose, headAccessory: headAccessory,
+                  storedWidth: storedWidth, standsBelow: standsBelow, actions: actions, actionsAtTop: actionsAtTop, onClose: onClose, headAccessory: headAccessory,
                   titleField: titleField,
                   leading: { EmptyView() }, top: { EmptyView() }, content: content, empty: empty)
     }

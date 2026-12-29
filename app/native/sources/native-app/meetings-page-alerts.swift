@@ -9,19 +9,11 @@ import TranscriberCore
 extension MeetingsView {
     func pageAlerts(_ content: some View, importsInto folder: Int64?) -> some View {
         content
-        .onDrop(of: ["public.file-url"], isTargeted: nil) { providers in
-            guard let provider = providers.first else { return false }
-            provider.loadItem(forTypeIdentifier: "public.file-url", options: nil) { item, _ in
-                guard let data = item as? Data,
-                      let urlString = String(data: data, encoding: .utf8),
-                      let url = URL(string: urlString) else { return }
-                guard AudioFileImportController.isSupportedFileURL(url) else { return }
-                DispatchQueue.main.async {
-                    controller.importAudioFileFromURL(url, folderID: folder)
-                }
-            }
-            return true
-        }
+        .modifier(MeetingsPageDrop(
+            folderName: folder.flatMap { id in appState.folders.first { $0.id == id }?.name }
+                ?? MeetingsCopy.ImportCopy.unfiled,
+            importAudio: { controller.importAudioFileFromURL($0, folderID: folder) },
+            openImport: { importRequest = ImportRequest(urls: $0) }))
         .transcriberDeleteDialog(
             isPresented: Binding(get: { folderToDelete != nil }, set: { if !$0 { folderToDelete = nil } }),
             title: MeetingsCopy.Alerts.deleteFolderTitle(folderToDelete?.name ?? ""),
@@ -67,5 +59,45 @@ extension MeetingsView {
         } message: {
             Text(MeetingsCopy.Alerts.newFolderMessage)
         }
+    }
+}
+
+/// Files held over the page draw an outline that names where they go. A recording imports as it
+/// did, and text files, folders and Granola exports open the import sheet with them.
+private struct MeetingsPageDrop: ViewModifier {
+    let folderName: String
+    let importAudio: (URL) -> Void
+    let openImport: ([URL]) -> Void
+    @State private var heldLabel: String?
+    @Environment(\.meetingsHeldDrop) private var drawnLabel
+
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                if let label = heldLabel ?? drawnLabel { TranscriberPageDropOutline(label: label) }
+            }
+            .dropDestination(for: URL.self) { urls, _ in
+                let drop = MeetingsDrop(urls)
+                if !drop.sheetURLs.isEmpty { openImport(drop.sheetURLs) }
+                if let audio = drop.audioURLs.first { importAudio(audio) }
+                return !drop.sheetURLs.isEmpty || !drop.audioURLs.isEmpty
+            } isTargeted: { held in
+                // A drop target is not told what is held, but the drag pasteboard names it.
+                let urls = NSPasteboard(name: .drag)
+                    .readObjects(forClasses: [NSURL.self]) as? [URL] ?? []
+                heldLabel = held ? MeetingsDrop.outlineLabel(urls, folderName: folderName) : nil
+            }
+    }
+}
+
+private struct MeetingsHeldDropKey: EnvironmentKey {
+    static let defaultValue: String? = nil
+}
+
+extension EnvironmentValues {
+    /// The outline's words in a picture, where nothing can be held over the page. Nil in the app.
+    var meetingsHeldDrop: String? {
+        get { self[MeetingsHeldDropKey.self] }
+        set { self[MeetingsHeldDropKey.self] = newValue }
     }
 }

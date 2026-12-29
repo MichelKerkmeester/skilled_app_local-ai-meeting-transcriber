@@ -251,7 +251,8 @@ struct FileImportReadingTests {
         unpaired.usePairedTranscript = false
         #expect(unpaired.transcript.isEmpty)
         #expect(unpaired.durationSeconds == 0)
-        #expect(unpaired.identity == unpaired.ownIdentity)
+        // A preview choice must not change what a later import compares against.
+        #expect(unpaired.identity == paired.identity)
 
         let onlyMarkdown = try FileImportReader.read(urls: [directory.appendingPathComponent("notes.md")], timeZone: utc)
         #expect(onlyMarkdown.items.count == 1)
@@ -419,5 +420,181 @@ struct FileImportExportTests {
         let markdown = MeetingExporter.buildMarkdown(meeting: meeting, content: .fullMeeting)
         let item = try readBack(markdown, content: .fullMeeting)
         #expect(item.notes == notes)
+    }
+}
+
+// Each case below is one way a file's words or names could vanish or come in twice.
+extension FileImportReadingTests {
+    private func pairedItem(_ markdown: String, _ vtt: String) throws -> FileImportPreviewItem {
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try write(markdown, to: directory.appendingPathComponent("notes.md"))
+        try write(vtt, to: directory.appendingPathComponent("notes.vtt"))
+        return try #require(try FileImportReader.read(urls: [directory], timeZone: utc).items.first)
+    }
+
+    @Test("The transcript that is not chosen stays in the notes with a warning")
+    func bothTranscriptsKept() throws {
+        var item = try pairedItem(
+            "Body\n\n## Transcript\n\n[00:00:01] Own line",
+            "WEBVTT\n\n00:00:01.000 --> 00:00:04.000\n<v Ada>Paired line")
+        #expect(item.transcript.contains("Paired line"))
+        #expect(item.notes.contains("## Transcript from notes.md"))
+        #expect(item.notes.contains("Own line"))
+        #expect(item.warnings.contains { $0.code.rawValue == "otherTranscriptInNotes" })
+        item.usePairedTranscript = false
+        #expect(item.transcript.contains("Own line"))
+        #expect(!item.notes.contains("Own line"))
+        #expect(item.notes.contains("## Transcript from notes.vtt"))
+        #expect(item.notes.contains("Paired line"))
+    }
+
+    @Test("Lines that continue a value in the head of the file are kept")
+    func continuedValuesKept() {
+        let record = parse("""
+        ---
+        title: >
+          Folded title
+        date: 2026-12-28
+        summary: >
+          first line
+          second line
+        plain: first
+          second
+        quoted: |
+          # not a comment
+          ---
+          after the rule
+        ---
+        Body
+        """)
+        #expect(record.title == "Folded title")
+        for words in ["first line", "second line", "first second", "# not a comment",
+                      "after the rule"] {
+            #expect(record.notes.contains(words), "\(words)")
+        }
+        #expect(record.notes.contains("Body"))
+        #expect(!record.notes.contains("**summary:** >"))
+    }
+
+    @Test("A list or a continued value of people becomes people")
+    func continuedPeople() {
+        func people(_ head: String) -> FileImportRecord {
+            parse("---\ntitle: T\ndate: 2026-12-28\n\(head)\n---\nBody")
+        }
+        #expect(people("people:\n  Ada Synthetic").people == ["Ada Synthetic"])
+        #expect(people("people: Ada Synthetic,\n  Bo Sample").people
+            == ["Ada Synthetic", "Bo Sample"])
+        #expect(people("people: >\n  Ada Synthetic\n  Bo Sample").people
+            == ["Ada Synthetic", "Bo Sample"])
+        #expect(people("people: [Ada Synthetic,\n  Bo Sample]").people
+            == ["Ada Synthetic", "Bo Sample"])
+        #expect(people("people:\n- Ada Synthetic\n- Bo\n  Sample").people
+            == ["Ada Synthetic", "Bo Sample"])
+        let mapped = people("people:\n- name: Ada Synthetic\n  email: ada@example.test")
+        #expect(mapped.people == ["Ada Synthetic"])
+        #expect(mapped.notes.contains("ada@example.test"))
+        #expect(people("people:\n  - Ada Synthetic: host").people == ["Ada Synthetic: host"])
+        let unknown = people("people:\n  host: Ada Synthetic")
+        #expect(unknown.notes.contains("Ada Synthetic"))
+        let twice = people("people: Ada Synthetic\npeople: Bo Sample")
+        #expect(twice.people == ["Ada Synthetic", "Bo Sample"])
+    }
+
+    @Test("A broken subtitle file keeps its raw text and says so")
+    func brokenCueFiles() {
+        for name in ["2026-12-28 call.srt", "2026-12-28 call.vtt"] {
+            let broken = parse("not a cue\nstill text", name: name)
+            #expect(broken.transcript == "not a cue\nstill text")
+            #expect(broken.warnings.contains { $0.code.rawValue == "brokenTranscript" })
+        }
+        let half = parse(
+            "1\n00:00:01,000 --> 00:00:02,000\nGood\n\n00:00:0x --> bad\nLost words",
+            name: "call.srt")
+        #expect(half.transcript.contains("Lost words"))
+        #expect(half.transcript.contains("Good"))
+        #expect(half.warnings.contains { $0.code.rawValue == "brokenTranscript" })
+        let fine = parse(
+            "WEBVTT\nKind: captions\nLanguage: en\n\nintro\n00:00:01.000 --> 00:00:02.000\nHi",
+            name: "call.vtt")
+        #expect(fine.transcript == "[00:00:01] Hi")
+        #expect(!fine.warnings.contains { $0.code.rawValue == "brokenTranscript" })
+    }
+
+    @Test("UTF-16 without a mark is read when sure and warned about when not")
+    func utf16WithoutMark() throws {
+        for text in ["Привет", "Привет мир\nещё раз", "Plain words\nnext", "Καλημέρα σας"] {
+            for encoding in [String.Encoding.utf16LittleEndian, .utf16BigEndian] {
+                let data = try #require(text.data(using: encoding))
+                #expect(FileImport.decodeText(data) == text, "\(text) \(encoding)")
+            }
+        }
+        #expect(FileImport.decodeText(Data("café\n".data(using: .windowsCP1252)!)) == "café\n")
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let unsure = directory.appendingPathComponent("2026-12-28 unsure.txt")
+        try #require("中文会议\n记录".data(using: .utf16LittleEndian)).write(to: unsure)
+        let item = try #require(try FileImportReader.read(urls: [unsure], timeZone: utc).items.first)
+        #expect(item.warnings.contains { $0.code.rawValue == "unsureEncoding" })
+    }
+
+    @Test("The same text under another name or date is another meeting")
+    func sameTextOtherName() throws {
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        for name in ["2026-12-28 A.md", "2026-12-29 B.md", "2026-12-29 A.md",
+                     "2026-12-28 call.vtt", "2026-12-29 call.vtt"] {
+            let body = name.hasSuffix("vtt")
+                ? "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHi" : "Body"
+            try write(body, to: directory.appendingPathComponent(name))
+        }
+        let preview = try FileImportReader.read(urls: [directory], timeZone: utc)
+        #expect(preview.items.count == 5)
+        #expect(preview.readyCount == 5)
+        #expect(Set(preview.items.map(\.identity)).count == 5)
+    }
+
+    @Test("A name that does not supply title or date does not change the identity")
+    func contentDecidesIdentity() {
+        let text = "---\ntitle: T\ndate: 2026-12-28\n---\nBody"
+        #expect(parse(text, name: "one.md").identity == parse(text, name: "two.md").identity)
+        #expect(parse(text).identity == FileImport.sha256Hex(text))
+    }
+
+    @Test("Preview edits never change the identity")
+    func editsKeepIdentity() throws {
+        var item = try pairedItem("Body", "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHi")
+        let identity = item.identity
+        item.usePairedTranscript = false
+        item.title = "Changed"
+        item.setDate(Date(timeIntervalSince1970: 1_800_000_000))
+        #expect(item.identity == identity)
+    }
+
+    @Test("Files of another kind do not count towards the file limit")
+    func otherFilesDoNotCount() throws {
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        for index in 0...FileImport.maximumFiles {
+            try Data().write(to: directory.appendingPathComponent("picture-\(index).png"))
+        }
+        try write("Body", to: directory.appendingPathComponent("2026-12-28 notes.md"))
+        let preview = try FileImportReader.read(urls: [directory], timeZone: utc)
+        #expect(preview.items.count == 1)
+        #expect(preview.skippedCount == FileImport.maximumFiles + 1)
+    }
+}
+
+extension FileImportReadingTests {
+    @Test("A walk stops at its own limit, whatever the files are")
+    func walkHasALimit() throws {
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        for index in 0..<4 { try write("", to: directory.appendingPathComponent("\(index).png")) }
+        #expect(throws: FileImportError.self) {
+            try FileImportReader.read(urls: [directory], library: .empty, timeZone: utc, walkLimit: 3)
+        }
+        #expect(try FileImportReader.read(
+            urls: [directory], library: .empty, timeZone: utc, walkLimit: 4).skippedCount == 4)
     }
 }

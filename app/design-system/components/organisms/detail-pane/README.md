@@ -44,6 +44,7 @@ The pane at the trailing side of a page for the chosen item and its actions.
 - The top row stands 4 points under the head. No top row leaves no gap.
 - A section holds a `calloutMedium` title, an optional count and an optional fact at its end. A section of plain rows may pass `quietHeading` for the quiet header step.
 - The pane stands on the page background `backgroundBase` with a `surfaceBorder` hairline along its leading edge, also while it covers the page.
+- A host that stands the pane under its own column passes `standsBelow`. The pane then has no hairline and no side padding, so its words stand on the column's edge.
 - A host whose item name is drawn a step larger passes `titleFont` and `titleSize` for its own pane only. The Dictionary word pane uses 20 point semibold, and every other pane keeps the shared title.
 
 ## Sizes
@@ -78,7 +79,7 @@ The pane at the trailing side of a page for the chosen item and its actions.
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 17 properties</b></summary>
+<summary><b>All 18 properties</b></summary>
 
 | Property | Type | Default | Meaning | Set by |
 |---|---|---|---|---|
@@ -86,6 +87,7 @@ The pane at the trailing side of a page for the chosen item and its actions.
 | `facts` | `String?` | `nil` | The facts line the part shows, when one stands. | extension init |
 | `badge` | `String?` | `nil` | A short word beside the title that says what kind of item it is. | extension init |
 | `storedWidth` | `CGFloat?` | `nil` | The width on screen a host stored. Nil takes the fluid side panel width of the page. | extension init |
+| `standsBelow` | `Bool` | `false` | True for a pane under the page's own column instead of beside it: no rule at its side and no side padding, so its words stand on the column's edge. | extension init |
 | `actions` | `[TranscriberDetailPaneAction]` | `[]` | The actions the part offers. | extension init |
 | `actionsAtTop` | `Bool` | `false` | True stands the actions under the facts at the top, each at its own width, in place of the shared foot, so a pane whose main action belongs at the top needs no foot. | extension init |
 | `onClose` | `(() -> Void)?` | `nil` | Called when the reader closes the part. | extension init |

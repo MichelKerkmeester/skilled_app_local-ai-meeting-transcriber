@@ -29,7 +29,9 @@ Before the write, the command calls `ensureDatabaseAvailable` and reads the meet
 
 ### Write and response
 
-`--stdin` reads all of standard input and decodes it as UTF8. `--file` reads the path as UTF8. The command trims the body only to test it. A body of whitespace alone fails with "Meeting notes cannot be empty." Otherwise `updateMeetingNotes` stores the body as given, `postDataDidChange` posts the data-change notification and the success envelope carries a fresh `MeetingDetailPayload`.
+`--stdin` reads all of standard input and decodes it as UTF8. `--file` reads the path as UTF8. The command trims the body only to test it. A body of whitespace alone fails with "Meeting notes cannot be empty." Otherwise the command merges the body over the stored notes before `updateMeetingNotes` saves it, `postDataDidChange` posts the data-change notification and the success envelope carries a fresh `MeetingDetailPayload`.
+
+Stored notes can hold text colors as `<span data-color="...">` tags and other inline marks. The CLI prints notes without color tags. On a write, a line whose words did not change keeps its stored colors, wherever it stands in the new body. A changed line keeps the stored colors of words that stayed the same in the same order, and drops the colors of changed words instead of guessing. Bold, links and every other mark follow the new body. A deleted line takes its colors with it. A new line keeps the marks in the body. Code fence lines stay literal. The command still refuses an empty body and leaves the stored notes unchanged.
 
 The command reads the meeting's applied speaker names and the fresh payload resolves `rawTranscript` through `SpeakerNameLayer.resolve`. The response reports the same names as `meetings get`.
 
@@ -41,7 +43,8 @@ The command reads the meeting's applied speaker names and the fresh payload reso
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/cli.swift` | Handler | line 728: MeetingsUpdateNotesCommand declares the command, its ID argument and its notes source options and emits a fresh payload with the meeting's applied speaker names |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 728: MeetingsUpdateNotesCommand declares the command, its ID argument and its notes source options, merges stored colors and emits a fresh payload with the meeting's applied speaker names |
+| `native/sources/native-app/notes-markup-merge.swift` | Shared | NotesMarkupMerge keeps stored colors on unchanged lines and unchanged words of a changed line |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 4686: updateMeetingNotes writes `formatted_notes` for the meeting row |
 | `native/sources/transcriber-core/paths.swift` | Shared | line 78: postDataDidChange posts the local data-change notification after the write |
 
@@ -50,6 +53,7 @@ The command reads the meeting's applied speaker names and the fresh payload reso
 | File | Type | Role |
 |---|---|---|
 | `native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Checks that `updateMeetingNotes` changes `formattedNotes` and keeps the meeting title |
+| `native/tests/transcriber-tests/update-notes-command-tests.swift` | Automated test | Runs the built CLI on a temporary library: reads notes, changes one line, writes back and compares every mark; covers a repeated word, a moved line, a deleted line and an empty note |
 
 ---
 

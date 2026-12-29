@@ -155,6 +155,7 @@ struct NotesEditorRenderState: Equatable {
     var activeBlockMenuIndex: Int? = nil
     var turnIntoOpen = false
     var slashIndex: Int? = nil
+    var slashIsTyped = false
     var selectionBubbleIndex: Int? = nil
     var selectionBubbleRange: NSRange? = nil
     var textColorOpen = false
@@ -573,6 +574,8 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     private(set) var taskHeadingID: UUID?
     /// Whether the switch, count and meter of that heading stand on a line under it.
     private(set) var taskHeadingAccessoryBelow = false
+    /// The first task, when the count and the switch stand on a line of their own over it.
+    private(set) var taskLineID: UUID?
     /// The block with the row that adds an action item under it.
     private(set) var addRowBlockID: UUID?
     private var styledScale = TranscriberTheme.zoom.factor
@@ -859,8 +862,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         case .rendered:
             switch block.kind {
             case .heading(let level): return level == 1 ? 20 : (level == 2 ? NotesEditorMetrics.headingSize : NotesEditorMetrics.minorHeadingSize)
-            case .bulletedList: return NotesEditorMetrics.bodySize
-            case .numberedList: return NotesEditorMetrics.decisionTextSize
+            case .bulletedList, .numberedList: return NotesEditorMetrics.bodySize
             case .task: return NotesEditorMetrics.taskTextSize
             case .quote, .callout: return NotesEditorMetrics.bodySize
             case .codeBlock: return 14
@@ -1044,6 +1046,8 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         taskHeadingAccessoryBelow = taskHeadingID != nil && NotesEditorLayout.taskHeadingAccessoryStandsBelow(
             columnWidth: textContainer.size.width, progress: document.taskProgress().label)
         if taskHeadingAccessoryBelow, let taskHeadingID { rooms[taskHeadingID]?.after += NotesEditorLayout.chipLineHeight() }
+        taskLineID = isLayoutDocument ? nil : NotesEditorLayout.taskLineID(in: blocks)
+        if let taskLineID { rooms[taskLineID]?.before += NotesEditorLayout.chipLineHeight() }
         if let addRowBlockID { rooms[addRowBlockID]?.after += addRowHeight }
         drawnBlockIDs = plannedDrawnBlockIDs(in: blocks)
         styledScale = scale
@@ -2185,6 +2189,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             tasksHaveTime: tasksHaveTime,
             taskHeadingID: taskHeadingID,
             taskHeadingAccessoryBelow: taskHeadingAccessoryBelow,
+            taskLineID: taskLineID,
             addRowBlockID: addRowBlockID)
         guard force || geometry != lastPublishedGeometry else { return }
         lastPublishedGeometry = geometry
@@ -2306,6 +2311,16 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
 }
 
 // MARK: - 5. NOTES EDITOR SESSION
+
+/// Whether a menu of the notes is open, so the page can stand the note over whatever the menu
+/// reaches across.
+struct NotesMenuOpenKey: PreferenceKey {
+    static var defaultValue = false
+
+    static func reduce(value: inout Bool, nextValue: () -> Bool) {
+        value = value || nextValue()
+    }
+}
 
 enum NotesEditorPanel: Equatable {
     case blockMenu(UUID)
@@ -3025,7 +3040,9 @@ final class NotesBlockEditorSession: ObservableObject {
         guard letters != slashLetters else { return }
         slashLetters = letters
         slashQuery = letters
-        if letters.first?.isWhitespace == true || letters.contains(where: \.isNewline) || slashSelectedID == nil { slashBlockID = nil }
+        // A line that only explains is a match too, so the menu stays to show it.
+        if letters.first?.isWhitespace == true || letters.contains(where: \.isNewline)
+            || slashColumns.allSatisfy({ $0.allSatisfy(\.actions.isEmpty) }) { slashBlockID = nil }
     }
 
     /// The rows of the menu, narrowed by what was typed.
@@ -3034,10 +3051,11 @@ final class NotesBlockEditorSession: ObservableObject {
         var columns = TranscriberSlashInserterModel.columns(timeLabel: NotesTimestampLink.format(seconds: playheadSeconds()),
                                                             people: people, query: slashQuery)
         // Only the menu beside a block with words lists colors. A typed slash stands on a new
-        // line, which has no words yet.
-        if let blockID = slashBlockID, !isSlashTyped, canColorText(blockID: blockID) {
-            columns[columns.count - 1] += TranscriberActionPanelLogic.filtered([textColorSection(blockID: blockID)],
-                                                                              query: slashQuery)
+        // line, which has no words yet, so there the menu says how to get them.
+        if let blockID = slashBlockID {
+            let colors = !isSlashTyped && canColorText(blockID: blockID)
+                ? textColorSection(blockID: blockID) : TranscriberBlockActionMenu.colorsNeedWordsSection
+            columns[columns.count - 1] += TranscriberActionPanelLogic.filtered([colors], query: slashQuery)
         }
         return columns
     }
@@ -3048,7 +3066,13 @@ final class NotesBlockEditorSession: ObservableObject {
         switch command {
         case #selector(NSResponder.moveUp(_:)): moveSlashSelection(by: -1)
         case #selector(NSResponder.moveDown(_:)): moveSlashSelection(by: 1)
-        case #selector(NSResponder.insertNewline(_:)): runSelectedSlashAction()
+        case #selector(NSResponder.insertNewline(_:)):
+            // With nothing to run, the key belongs to the note again.
+            guard slashSelectedID != nil else {
+                closeSlash()
+                return false
+            }
+            runSelectedSlashAction()
         case #selector(NSResponder.cancelOperation(_:)): closeSlash()
         default: return false
         }
@@ -3564,6 +3588,8 @@ struct NotesBlockEditor: View {
         }
         .frame(width: columnWidth, alignment: .leading)
         .overlay(alignment: .topLeading) { menus }
+        .preference(key: NotesMenuOpenKey.self,
+                    value: session.panel != nil || session.slashBlockID != nil || session.linkEntryRequested)
         .onAppear {
             session.people = people
             session.referenceDate = referenceDate
@@ -3745,7 +3771,7 @@ struct NotesBlockEditor: View {
             session.editInGroup(visible[index].id)
         }
         if let index = renderState.slashIndex, visible.indices.contains(index) {
-            session.openSlash(for: visible[index].id)
+            session.openSlash(for: visible[index].id, isTyped: renderState.slashIsTyped)
         }
         if let index = renderState.selectionBubbleIndex, visible.indices.contains(index) {
             let block = visible[index]
@@ -3993,7 +4019,7 @@ struct NotesBlockEditor: View {
                                         actions: decorationActions)
                 }
                 // Only the few blocks that draw more than the parts above, so the others cost nothing here.
-                ForEach(blocks.filter { $0.id == geometry.taskHeadingID || $0.kind == .toggle || geometry.drawnBlockIDs.contains($0.id) },
+                ForEach(blocks.filter { $0.id == geometry.taskHeadingID || $0.id == geometry.taskLineID || $0.kind == .toggle || geometry.drawnBlockIDs.contains($0.id) },
                         id: \.id) { block in
                     if let frame = frames[block.id] {
                         blockDecorations(block: block, frame: frame, width: width, geometry: geometry)
@@ -4213,6 +4239,12 @@ struct NotesBlockEditor: View {
                     .frame(width: width, height: rem(NotesEditorMetrics.chipHeight), alignment: isBelow ? .leading : .trailing)
                     .offset(y: isBelow ? text.maxY + TranscriberTheme.spacing8 : middle - rem(NotesEditorMetrics.chipHeight) / 2)
             }
+        } else if block.id == geometry.taskLineID {
+            let above = NotesEditorLayout.rowPadding(.task, font: session.controller.font(for: block)).above
+            taskHeadingAccessory(isGrouped: false)
+                .frame(width: width, height: rem(NotesEditorMetrics.chipHeight), alignment: .trailing)
+                .focusSection()
+                .offset(y: text.minY - above - rem(NotesEditorMetrics.chipHeight) - TranscriberTheme.spacing4)
         } else if block.kind == .toggle {
             // The body always shows below the summary, so the caret points down.
             TranscriberTriggerCaret(size: rem(NotesEditorMetrics.dueChipGlyphSize))

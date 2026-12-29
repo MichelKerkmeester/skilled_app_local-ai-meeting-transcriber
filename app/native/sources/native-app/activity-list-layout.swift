@@ -228,6 +228,12 @@ enum ActivityListLogic {
         return searching ? "\(shown) of \(total) \(noun)" : "\(total) \(noun)"
     }
 
+    /// Whether the bar names a count. A search that leaves every dictation says nothing by it,
+    /// and the search row already counts what was found.
+    static func showsBarCount(shown: Int, total: Int, searching: Bool, filtered: Bool) -> Bool {
+        searching ? shown != total : filtered
+    }
+
     /// The selected row: the stored one while it is still listed, else the first row.
     static func effectiveSelection(_ stored: String?, order: [String]) -> String? {
         if let stored, order.contains(stored) { return stored }
@@ -466,7 +472,7 @@ enum ActivityActionLogic {
             let hasText = !(row.text ?? "").isEmpty
             items.append(ActivityActionItem(id: .improve, title: "Improve writing", symbol: "sparkles",
                                             isEnabled: hasText))
-            items.append(ActivityActionItem(id: .note, title: "Into a note", symbol: "doc.text",
+            items.append(ActivityActionItem(id: .note, title: "Into a note", symbol: "square.and.pencil",
                                             isEnabled: hasText && !privacyMode))
             items.append(ActivityActionItem(id: .noteInFolder, title: "Into a note in folder…", symbol: "folder",
                                             isEnabled: hasText && !privacyMode))

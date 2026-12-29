@@ -16,8 +16,8 @@ enum TranscriberRecordingConfirmation {
         let message: String
     }
 
-    /// The optional alternative precedes discard. The Stop warning instead ends on a quiet
-    /// discard button, which acts at once and carries no key.
+    /// The optional alternative precedes discard. The Stop warning instead ends on a discard
+    /// button, which looks like a delete, acts at once and carries no key.
     enum Actions {
         case stop(StopRecordingWarning)
         case discard(MeetingDiscardSheet)
@@ -49,14 +49,14 @@ enum TranscriberRecordingConfirmation {
             buttons.last?.isEnabled = canConfirm
         }
         // AppKit assigns keys as buttons are added. Set the final roles only once
-        // the complete footer exists, including the quiet discard button.
+        // the complete footer exists, including the Stop warning's discard button.
         for button in buttons {
             button.keyEquivalent = ""
             button.keyEquivalentModifierMask = []
             button.hasDestructiveAction = false
         }
-        // Cancel always takes Return and Escape. The coral action takes Command-Delete:
-        // The Stop warning's confirm and the discard sheet's last button are both destructive.
+        // Cancel always takes Return and Escape. Command-Delete goes to the Stop warning's confirm,
+        // which hands have learned to press, and to the last button of the other two dialogs.
         buttons.first?.keyEquivalent = "\r"
         let destructive: NSButton?
         switch actions {
@@ -91,14 +91,14 @@ struct TranscriberConfirmationContent: Equatable {
     }
 
     enum Role: Equatable {
-        case cancel, secondary, destructive, quiet
+        case cancel, secondary, destructive
 
-        /// The key cap the button shows. The keys themselves are bound on the card.
+        /// The key cap of the role's usual key. A choice may give the delete key away or take it.
         var keyLabel: String? {
             switch self {
             case .cancel: return TranscriberShortcut.returnKey.label
             case .destructive: return TranscriberShortcut(key: .delete, .command).label
-            case .secondary, .quiet: return nil
+            case .secondary: return nil
             }
         }
     }
@@ -109,6 +109,15 @@ struct TranscriberConfirmationContent: Equatable {
         let response: NSApplication.ModalResponse
         var hint: String? = nil
         var isEnabled = true
+        /// Where Command-Delete belongs when it is not the choice that looks like a delete.
+        var holdsDeleteKey: Bool? = nil
+
+        var takesDeleteKey: Bool { holdsDeleteKey ?? (role == .destructive) }
+
+        var keyLabel: String? {
+            if role == .cancel { return role.keyLabel }
+            return takesDeleteKey ? Role.destructive.keyLabel : nil
+        }
     }
 
     let glyph: Glyph
@@ -154,10 +163,11 @@ struct TranscriberConfirmationContent: Equatable {
                 offersKeepNotes: false,
                 choices: [
                     Choice(title: StopRecordingWarning.cancelTitle, role: .cancel, response: .alertFirstButtonReturn),
-                    Choice(title: StopRecordingWarning.confirmTitle, role: .destructive,
-                           response: .alertSecondButtonReturn),
-                    Choice(title: StopRecordingWarning.discardTitle, role: .quiet,
-                           response: .alertThirdButtonReturn, hint: warning.discardOutcome),
+                    Choice(title: StopRecordingWarning.confirmTitle, role: .secondary,
+                           response: .alertSecondButtonReturn, holdsDeleteKey: true),
+                    Choice(title: StopRecordingWarning.discardTitle, role: .destructive,
+                           response: .alertThirdButtonReturn, hint: warning.discardOutcome,
+                           holdsDeleteKey: false),
                 ],
                 sideBySide: false
             )
@@ -356,14 +366,14 @@ struct TranscriberConfirmationCard: View {
         Button { onChoose(choice.response) } label: {
             HStack(spacing: TranscriberTheme.spacing8) {
                 TranscriberButtonLabel(choice.title)
-                if choice.role == .cancel, let key = choice.role.keyLabel {
+                if choice.role == .cancel, let key = choice.keyLabel {
                     TranscriberKeyCap(glyph: key)
                         .accessibilityHidden(true)
                 }
             }
         }
         .buttonStyle(.transcriber(buttonKind(choice.role), size: .regular))
-        .keyboardShortcut(keyboardShortcut(choice.role))
+        .keyboardShortcut(keyboardShortcut(choice))
         .disabled(!choice.isEnabled)
         .focused($focusedChoice, equals: choice.title)
         .transcriberPictureState(drawnFocus == choice.role ? .focused : nil)
@@ -451,7 +461,7 @@ struct TranscriberConfirmationCard: View {
             TranscriberButtonLabel(choice.title)
                 .frame(maxWidth: .infinity)
                 .overlay(alignment: .trailing) {
-                    if let key = choice.role.keyLabel {
+                    if let key = choice.keyLabel {
                         TranscriberKeyCap(glyph: key)
                             .padding(.trailing, TranscriberTheme.spacing8)
                             .accessibilityHidden(true)
@@ -459,7 +469,7 @@ struct TranscriberConfirmationCard: View {
                 }
         }
         .buttonStyle(.transcriber(buttonKind(choice.role), size: .regular))
-        .keyboardShortcut(keyboardShortcut(choice.role))
+        .keyboardShortcut(keyboardShortcut(choice))
         .focused($focusedChoice, equals: choice.title)
         .transcriberPictureState(drawnFocus == choice.role ? .focused : nil)
     }
@@ -468,16 +478,12 @@ struct TranscriberConfirmationCard: View {
         switch role {
         case .cancel, .secondary: return .secondary
         case .destructive: return .destructive
-        case .quiet: return .quiet
         }
     }
 
-    private func keyboardShortcut(_ role: TranscriberConfirmationContent.Role) -> KeyboardShortcut? {
-        switch role {
-        case .cancel: return .defaultAction
-        case .destructive: return KeyboardShortcut(.delete, modifiers: .command)
-        case .secondary, .quiet: return nil
-        }
+    private func keyboardShortcut(_ choice: TranscriberConfirmationContent.Choice) -> KeyboardShortcut? {
+        if choice.role == .cancel { return .defaultAction }
+        return choice.takesDeleteKey ? KeyboardShortcut(.delete, modifiers: .command) : nil
     }
 }
 

@@ -44,6 +44,7 @@ The Meetings page is one folders list under a week timeline, with a side panel t
 
 | State | What shows | Picture |
 |---|---|---|
+| Files held over | The white outline over the page and the folder the files go to. | [View](./screenshots/01n-meetings-held-file.png) |
 | Empty library | Under the week, No meetings yet with Start meeting and Import audio, both bordered. No search row or column heads stand. | [View](./screenshots/meetings-12.png) |
 | No calendar access | One quiet line under the week names the missing access with the Calendar page button. It never stands while the access is unknown or given. | [View](./screenshots/meetings-13.png) |
 | Empty folder | Empty folder with Start meeting and Import audio in the scope. | [View](./screenshots/60b-meetings-folder-empty.png) |
@@ -70,6 +71,7 @@ The Meetings page is one folders list under a week timeline, with a side panel t
 - An open folder shows its subfolders, its two newest meetings and a row for the older ones.
 - The first use sorts by name and opens the top folders. Later opening, closing and sorting is remembered.
 - Sorting by date stays possible through the Date and time head.
+- Every column head starts or ends on the line of its values.
 
 ### Week timeline
 
@@ -79,7 +81,12 @@ The Meetings page is one folders list under a week timeline, with a side panel t
 - Each block is the shared meeting line in its row form, coloured by its folder.
 - Join stands beside the whole title where both fit.
 - Where they do not, the title takes the whole row at rest and Join lies over its end under the pointer. It never changes length under the pointer.
-- The columns button hides the days without meetings, so shown days share the width evenly. A week without any meeting keeps all seven days, and one day only draws capped cards.
+
+### Days without meetings
+
+- Days without meetings are hidden from the start, so shown days share the width evenly.
+- The columns button shows all seven days and hides the empty ones again.
+- A week without any meeting keeps all seven days, and one day only draws capped cards.
 - With nothing left this week, the strip opens on the next busy week. With nothing coming at all, it shows this week and the list says so in quiet words.
 
 ### Fold and calendar access
@@ -99,6 +106,8 @@ The Meetings page is one folders list under a week timeline, with a side panel t
 
 - Drag a meeting onto a folder or choose Move to folder.
 - Dropping an audio file on the page imports it.
+- Dropping meeting files or a Granola export opens the sheet Import meetings with them.
+- While files are held over the page a white outline names the folder they go to.
 - Folder actions create, rename, move, reorder and delete folders.
 - The sidebar carries the same collapsible folder tree, and a folder click scopes this page.
 
@@ -112,6 +121,7 @@ The Meetings page is one folders list under a week timeline, with a side panel t
 - `Shift-Command-C`: copies the summary or notes.
 - `Return` or double click: opens the selected meeting. On a folder it opens or closes it in place.
 - `Escape`: closes the panel first, then clears the search.
+- The floating Ask panel without a header has a cross beside Send that closes it.
 - Arrow keys move the selection and letters select by title.
 
 ### Week and history keys

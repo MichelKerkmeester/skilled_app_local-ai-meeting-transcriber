@@ -106,7 +106,7 @@ The card chrome of the main window: a rounded surface with a hairline edge.
 - Components screen: `design-system/components-screen.swift`
 - Dictation formatting settings screen: `dictation-formatting-settings-view.swift`
 - Feature tour screen: `feature-tour-view.swift`
-- Granola import screen: `granola-import-view.swift`
+- Import meetings screen: `import-meetings-view.swift`
 - Insights ranking screen: `insights-ranking-view.swift`
 - Insights screen: `insights-view.swift`
 - Meeting detail screen: `meeting-detail-view.swift`

@@ -390,7 +390,9 @@ extension DictionaryBrowserTests {
         #expect(!cell.contains("onRemove"))
         let detail = try String(contentsOf: root
             .appendingPathComponent("sources/native-app/dictionary-word-detail-view.swift"), encoding: .utf8)
-        #expect(detail.contains("TranscriberRemovableTag"))
+        // The shared tag group draws the removable tag, so the keyboard reaches each one.
+        #expect(detail.contains("TranscriberTagGroup(title: DictionaryPageCopy.WordDetail.tags,"))
+        #expect(detail.contains("style: .removable,"))
     }
 
     @Test("Whole tag chips stand to the column width and the rest behind their count")

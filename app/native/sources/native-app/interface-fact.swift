@@ -114,8 +114,8 @@ struct InterfaceFactModifier: ViewModifier {
     let role: String
     let element: String
     let text: String?
-    let font: NSFont?
-    let textSize: Double
+    let font: () -> NSFont?
+    let textSize: () -> Double
     let ink: String
     let inkColor: Color?
     let semantic: String
@@ -154,15 +154,16 @@ struct InterfaceFactModifier: ViewModifier {
         guard center.isActive else { return }
         let width = max(0, Double(frame.width))
         let height = max(0, Double(frame.height))
+        let resolvedFont = font()
         var needed = 0.0
-        if let font, let text {
-            needed = Double((text as NSString).size(withAttributes: [.font: font]).width)
+        if let resolvedFont, let text {
+            needed = Double((text as NSString).size(withAttributes: [.font: resolvedFont]).width)
         }
         let isCut: Bool
         if let clipped {
             isCut = clipped
-        } else if let font, let text {
-            isCut = SidebarNameTip.isCut(text, room: CGFloat(width), font: font)
+        } else if let resolvedFont, let text {
+            isCut = SidebarNameTip.isCut(text, room: CGFloat(width), font: resolvedFont)
         } else {
             isCut = false
         }
@@ -176,7 +177,7 @@ struct InterfaceFactModifier: ViewModifier {
             page: center.page, role: role, element: element, text: text,
             neededWidth: needed, givenWidth: width,
             x: Double(frame.minX), y: Double(frame.minY), width: width, height: height,
-            textSize: textSize, pointer: pointer, reactive: reactive,
+            textSize: textSize(), pointer: pointer, reactive: reactive,
             hasWord: hasWord, hasTooltip: hasTooltip, hasAccessibleLabel: hasAccessibleLabel,
             ink: resolvedInk, semantic: semantic, row: row, container: container,
             clipped: isCut, focused: focused, enabled: enabled, detail: detail)
@@ -186,14 +187,15 @@ struct InterfaceFactModifier: ViewModifier {
 
 extension View {
     /// Reports what a shared part needs and what it got while the finder holds the gate open.
-    /// The parameters stay plain values so Release compiles the whole call to the view itself.
+    /// The fonts and the size are asked for only while the gate is open, so a closed finder pays
+    /// nothing for a value it never records.
     @ViewBuilder
     func interfaceFact(
         _ role: String,
         element: String,
         text: String? = nil,
-        font: NSFont? = nil,
-        textSize: Double = 0,
+        font: @autoclosure @escaping () -> NSFont? = nil,
+        textSize: @autoclosure @escaping () -> Double = 0,
         ink: String = "auto",
         inkColor: Color? = nil,
         semantic: String = "text",

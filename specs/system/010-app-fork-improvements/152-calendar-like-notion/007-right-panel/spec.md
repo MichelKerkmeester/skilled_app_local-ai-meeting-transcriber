@@ -59,6 +59,8 @@ N/A: nothing is built or timed yet, so there is no command output to record.
 ### In Scope
 Idle: live recording card with Live meeting and Stop, next meeting with time to start, the split Join button, last time, open tasks to tick, people, and the week facts. Meeting: open, play or stop when the file exists, Join and transcribe, Join only, Record only, Add to meetings, people, folder, summary. Event: guests with Show all, organizer and optional marks, answers Yes, Maybe, No, Join, Open in Google or Outlook, Edit, Delete and a copy in the foot, view-only sentence. Cross, Escape, hide button, remembered width, covers the page under 760 points. Month day list.
 
+**From the [provider facts](../001-provider-checks/provider-facts.md).** A Mac event has no answer buttons, since EventKit cannot change a participant.
+
 ### Out of Scope
 The form, which is 009. The questions and any write, which go through the gate of 010.
 

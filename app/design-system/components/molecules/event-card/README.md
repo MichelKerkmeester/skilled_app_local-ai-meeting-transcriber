@@ -105,6 +105,7 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 ### Selection
 
 - A click selects, a double click activates. The trailing action runs its own command and never selects.
+- A time gives way when it and the title's first letter cannot share the line. A short time counts with the least width it takes.
 
 ## Keyboard and VoiceOver
 

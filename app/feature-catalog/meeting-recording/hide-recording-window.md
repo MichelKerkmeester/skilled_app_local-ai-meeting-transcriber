@@ -38,7 +38,7 @@ The choice made during a meeting ends with that meeting. A change of the setting
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/floating-indicator-controller.swift` | Handler | line 2300: setRecorderHidden holds the choice of the meeting and opens the card for a warning |
-| `native/sources/native-app/meeting-recorder-view.swift` | Handler | line 164: dotFrame places the dot of a hidden recorder |
+| `native/sources/native-app/meeting-recorder-view.swift` | Handler | line 166: dotFrame places the dot of a hidden recorder |
 | `native/sources/native-app/status-bar-controller.swift` | Handler | line 488: hideWindow is the menu bar row of the live meeting |
 | `native/sources/native-app/settings-definitions.swift` | Handler | line 304: during_meeting writes the setting and refreshes the indicator |
 

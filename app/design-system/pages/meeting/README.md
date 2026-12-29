@@ -96,7 +96,14 @@ One meeting shows its notes, transcript, player and people.
 - The sheet always says that AI may send part of this meeting to the provider.
 - A result message names partial coverage when the reviewed text was cut.
 - Related meetings list shared people first and then the meeting folder.
+- A related meeting shows its whole title, with the day, time and length under it.
+
+### Notes beside the details
+
 - The details rail holds people, facts, chapters and the recording.
+- On a narrow page Details follows the note at the page's gap, however short the note is.
+- An open menu of the note lies over the right column and its drag handle.
+- A typed slash has no words to color, so the menu says Choose words first.
 
 ## Keyboard and VoiceOver
 

@@ -20,23 +20,23 @@ Work in order after the entry condition. Check each item against recorded eviden
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Write the failing frame tests.
+- [x] T001 Write the failing frame tests.
 <!-- /ANCHOR:phase-1 -->
 
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Add the tokens and their two changed design rules as proposed text.
-- [ ] T003 Add the seam types and stubs.
-- [ ] T004 Add the page, head and rail behind the preference.
-- [ ] T005 Run the named suites and both design checks.
+- [x] T002 Add the tokens and their two changed design rules as proposed text.
+- [x] T003 Add the seam types and stubs.
+- [x] T004 Add the page, head and rail behind the preference.
+- [x] T005 Run the named suites and both design checks.
 <!-- /ANCHOR:phase-2 -->
 
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T006 Run the named checks and record proof and gaps.
-- [ ] T007 Write the implementation summary and validate this folder.
+- [x] T006 Run the named checks and record proof and gaps.
+- [x] T007 Write the implementation summary and validate this folder.
 <!-- /ANCHOR:phase-3 -->
 
 <!-- ANCHOR:completion -->
@@ -62,42 +62,42 @@ Use the [shared gates](../spec.md#shared-gates).
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] Record that the entry condition holds.
+- [x] CHK-001 [P0] Record that the entry condition holds.
 <!-- /ANCHOR:pre-impl -->
 
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] Only the named files changed, or the extra one is reported.
+- [x] CHK-010 [P0] Only the named files changed, or the extra one is reported.
 <!-- /ANCHOR:code-quality -->
 
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every requirement has its proof.
-- [ ] CHK-021 [P0] Name the tests that did not run.
+- [x] CHK-020 [P0] Every requirement has its proof.
+- [x] CHK-021 [P0] Name the tests that did not run.
 <!-- /ANCHOR:testing -->
 
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] Invented data and fakes only; no real account, calendar or library.
+- [x] CHK-030 [P0] Invented data and fakes only; no real account, calendar or library.
 <!-- /ANCHOR:security -->
 
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Design records of changed parts are updated in the same commit.
+- [x] CHK-040 [P1] Design records of changed parts are updated in the same commit.
 <!-- /ANCHOR:docs -->
 
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Keep evidence names in the implementation summary.
+- [x] CHK-050 [P1] Keep evidence names in the implementation summary.
 <!-- /ANCHOR:file-org -->
 
 <!-- ANCHOR:summary -->
 ## Verification Summary
 
-Nothing verified yet.
+All checks ran at `5865b86ac`. Evidence stands in `implementation-summary.md`.
 <!-- /ANCHOR:summary -->

@@ -43,6 +43,7 @@ Insights tells the story of your meeting and dictation activity for a period.
 | Under 900 points | One column, totals in two by two and cards stack. |
 | From 900 points | Two columns, and three from 1112 points of content. |
 | Under 480 points of page width | Ranked rows keep their meters and the name truncates, and the donut stacks above its legend. |
+| A type name too long for its card | The ring narrows, or the legend goes under it, before the name is cut. |
 | Under 420 points of detail width | The Cards button loses its title and the page bar wraps. |
 | Under 760 points | A ranking list and detail show one at a time with Back. |
 | When achievement tiles do not fit | Four columns wrap to two and then one. |

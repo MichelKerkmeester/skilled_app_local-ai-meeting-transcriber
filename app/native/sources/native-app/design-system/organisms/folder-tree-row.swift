@@ -88,14 +88,28 @@ struct TranscriberFolderTreeRowLayout: Layout {
                        cache: inout ()) {
         guard !subviews.isEmpty else { return }
         let widths = columnWidths(totalWidth: bounds.width)
+        // The name runs on into the empty cells that follow it, so it is not cut beside free room.
+        // Every other cell keeps its own column.
+        let empty = subviews.dropFirst().map { cell in
+            cell[TranscriberFolderTreeCellEmptyKey.self] ?? (cell.sizeThatFits(.unspecified).width == 0)
+        }
         var x = bounds.minX + horizontalInset
         for (index, subview) in subviews.enumerated() {
             if index > 0 { x += gap }
             let width = widths[index]
-            subview.place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading,
-                          proposal: ProposedViewSize(width: width, height: nil))
+            let alignment = index > 0 && index <= trailing.count ? trailing[index - 1].alignment : .leading
+            let anchor: UnitPoint = alignment == .trailing ? .trailing : (alignment == .center ? .center : .leading)
+            let edge = anchor == .trailing ? x + width : (anchor == .center ? x + width / 2 : x)
+            subview.place(at: CGPoint(x: edge, y: bounds.midY), anchor: anchor,
+                          proposal: ProposedViewSize(width: index == 0 ? nameRoom(widths: widths, empty: empty) : width,
+                                                     height: nil))
             x += width
         }
+    }
+
+    /// The width of the name: its column, and each empty cell that follows it without a break.
+    func nameRoom(widths: [CGFloat], empty: [Bool]) -> CGFloat {
+        zip(widths.dropFirst(), empty).prefix { $0.1 }.reduce(widths.first ?? 0) { $0 + gap + $1.0 }
     }
 
     /// The remaining room after the fixed trailing cells and every gap, zero at the least.
@@ -106,6 +120,11 @@ struct TranscriberFolderTreeRowLayout: Layout {
         return [name] + trailing.map(\.width)
     }
 
+}
+
+/// Whether a trailing cell shows nothing. A cell that does not say is measured.
+private struct TranscriberFolderTreeCellEmptyKey: LayoutValueKey {
+    static let defaultValue: Bool? = nil
 }
 
 // MARK: - 3. EQUATABLE ROW TEXT
@@ -312,15 +331,18 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
                                           isSelected: isSelected, isHovering: isInteracting,
                                           zoom: TranscriberTheme.zoom.factor)
                 .equatable()
+                .layoutValue(key: TranscriberFolderTreeCellEmptyKey.self, value: content.openTasks == 0)
         case .people:
+            // Held to the faces alone, so a row without people measures as empty.
             ZStack { people().fixedSize() }
-                .frame(width: layout.width(column.key), alignment: column.alignment)
         case .dateTime, .length:
             let width = layout.width(column.key) ?? 0
             TranscriberFolderTreeRowFigure(content: content, column: column.key, width: width,
                                            isSelected: isSelected, isHovering: isInteracting,
                                            zoom: TranscriberTheme.zoom.factor)
                 .equatable()
+                .layoutValue(key: TranscriberFolderTreeCellEmptyKey.self,
+                             value: (column.key == .dateTime ? content.dateTime : content.length).isEmpty)
         case .name:
             EmptyView()
         }

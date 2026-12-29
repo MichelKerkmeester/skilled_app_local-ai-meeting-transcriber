@@ -242,29 +242,32 @@ enum TemplateBlocksLogic {
         var chips: [MeetingTemplatePlaceholder] = []
         for rawLine in TemplateBlockDocument.bodyLines(lead) {
             let line = rawLine.trimmingCharacters(in: .whitespaces)
-            for placeholder in MeetingTemplatePlaceholder.appFilled where line.contains(placeholder.token) {
-                let rest = line.replacingOccurrences(of: placeholder.token, with: "")
-                    .trimmingCharacters(in: CharacterSet(charactersIn: "#: "))
-                if rest.isEmpty || rest.lowercased() == placeholder.rawValue || rest == "Attendees" {
-                    if !chips.contains(placeholder) { chips.append(placeholder) }
-                }
+            for placeholder in chipCodes(in: line) where !chips.contains(placeholder) {
+                chips.append(placeholder)
             }
         }
         return chips
+    }
+
+    /// The codes a lead line stands for as chips, in the order written, or none when the line
+    /// holds words of its own. A line of several codes and the marks between them is all chips.
+    private static func chipCodes(in line: String) -> [MeetingTemplatePlaceholder] {
+        let found = MeetingTemplatePlaceholder.appFilled
+            .compactMap { code in line.range(of: code.token).map { (code, $0.lowerBound) } }
+            .sorted { $0.1 < $1.1 }
+            .map(\.0)
+        guard let first = found.first else { return [] }
+        let rest = found.reduce(line) { $0.replacingOccurrences(of: $1.token, with: "") }
+            .trimmingCharacters(in: CharacterSet(charactersIn: found.count > 1 ? "#: ·|,/-–" : "#: "))
+        let named = found.count == 1 && (rest.lowercased() == first.rawValue || rest == "Attendees")
+        return rest.isEmpty || named ? found : []
     }
 
     /// The lead lines that are not chip lines, with each code read as its place in the note.
     static func topLiteralLines(in lead: String) -> [String] {
         TemplateBlockDocument.bodyLines(lead).compactMap { rawLine in
             let line = rawLine.trimmingCharacters(in: .whitespaces)
-            if line.isEmpty { return nil }
-            for placeholder in MeetingTemplatePlaceholder.appFilled where line.contains(placeholder.token) {
-                let rest = line.replacingOccurrences(of: placeholder.token, with: "")
-                    .trimmingCharacters(in: CharacterSet(charactersIn: "#: "))
-                if rest.isEmpty || rest.lowercased() == placeholder.rawValue || rest == "Attendees" {
-                    return nil
-                }
-            }
+            if line.isEmpty || !chipCodes(in: line).isEmpty { return nil }
             var text = line
             for placeholder in MeetingTemplatePlaceholder.appFilled {
                 text = text.replacingOccurrences(of: placeholder.token, with: placeholder.rawValue)
@@ -1893,7 +1896,7 @@ struct TemplateBlockCardsColumn: View {
                     .foregroundStyle(TranscriberTheme.textTertiary)
                 Text(String(line.dropFirst(2)))
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
         } else {
@@ -2356,7 +2359,7 @@ struct TemplateBlockExamplePanel: View, Equatable {
                 // The title alone takes the remaining width, so it keeps one line while
                 // the date and chip stand at the trailing edge.
                 attributed(title)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let due {

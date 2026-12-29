@@ -48,6 +48,7 @@ struct MeetingPageProbe {
     /// remembered choice passes `choices`, so it never writes into the run's own defaults.
     static func make(width: CGFloat = 1_225, height: CGFloat = 790, recording: Bool = false,
                      choices: UserDefaults = .standard,
+                     notesRender: NotesEditorRenderState? = nil,
                      meeting pick: @MainActor (SampleLibrary) -> Int64 = { $0.openMeetingID },
                      prepare: @MainActor (SampleLibrary, Int64) async throws -> Void = { _, _ in }) async throws -> MeetingPageProbe {
         let support = FileManager.default.temporaryDirectory
@@ -70,6 +71,7 @@ struct MeetingPageProbe {
         let size = PageSize(height: height)
         let page = AnyView(Page(library: library, meetingID: id, chrome: chrome, width: width, size: size)
             .environment(\.meetingRecordingElapsedText, recording ? "1:21:09" : nil)
+            .environment(\.meetingNotesEditorRender, notesRender)
             .defaultAppStorage(choices))
         let probe = RenderedViewProbe(page, width: width, height: height)
         await probe.settle(20)
@@ -162,6 +164,15 @@ struct MeetingPageProbe {
             return view.subviews.lazy.compactMap(find).first
         }
         return probe.window.contentView.flatMap(find)
+    }
+
+    /// Where the last words of the note end, from the page's top.
+    var noteTextBottom: CGFloat? {
+        guard let editor, let manager = editor.textLayoutManager else { return nil }
+        manager.ensureLayout(for: manager.documentRange)
+        let used = manager.usageBoundsForTextContainer
+        let bottom = editor.convert(NSPoint(x: 0, y: editor.textContainerOrigin.y + used.maxY), to: nil)
+        return probe.window.frame.height - bottom.y
     }
 
     /// What the sheet over the page says.

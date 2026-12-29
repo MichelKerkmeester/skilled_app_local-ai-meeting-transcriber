@@ -172,10 +172,12 @@ enum TranscriberEventCardLineLayout {
         let firstLetter = title.first.map(String.init) ?? ""
         let fragmentWidth = textWidth(
             firstLetter + "…", size: titleSize, weight: titleWeight)
+        // A short time keeps a least width, so the fit is tested with the width it takes.
+        let timeWidth = max(startWidth, TranscriberStep.space32)
         let timeShown = startText != nil
             && (innerWidth <= 0
-                || startWidth + TranscriberStep.space6 + fragmentWidth <= innerWidth)
-        let shownTimeWidth = timeShown ? max(startWidth, TranscriberStep.space32) : 0
+                || timeWidth + TranscriberStep.space6 + fragmentWidth <= innerWidth)
+        let shownTimeWidth = timeShown ? timeWidth : 0
         let gapAfterTime: CGFloat = shownTimeWidth > 0 ? TranscriberStep.space6 : 0
         let trailingActionWidth = actionLabel.map {
             Self.actionWidth(label: $0, showsGlyph: showsGlyph)

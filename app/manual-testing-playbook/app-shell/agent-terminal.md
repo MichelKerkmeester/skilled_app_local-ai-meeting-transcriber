@@ -60,7 +60,7 @@ Preconditions:
 - Step 9: the Agent tab still shows its start face with **Start shell** and **Opens a shell in the agent folder. You choose which agent to run.** Preparing the folder alone never starts a shell.
 - Step 10: the Shell tab shows the same plain shell with its earlier output, because switching tabs keeps each process.
 - Step 11: the Privacy switch is lit.
-- Step 12: every tab's shell has ended. The whole page shows **Terminal is off while Privacy is on** with **A shell can read files and send them outside the app.** and the buttons **Turn Privacy off** and **Open Mistral settings** instead of the list and the shells. No setup or Start control remains in the tab order and no New tab button stands in the page bar. The **Terminal** row still stands selected in the sidebar.
+- Step 12: every tab's shell has ended. The whole page shows **Privacy mode is on** with **Terminal is unavailable. A shell can read files and send them outside the app.** and the buttons **Turn Privacy mode off** and **Open Privacy mode setting** instead of the list and the shells. No setup or Start control remains in the tab order and no New tab button stands in the page bar. The **Terminal** row still stands selected in the sidebar.
 - Step 13: the Privacy switch is no longer lit.
 - Step 14: the page shows the list and the start faces again with the notice and the **Terminal** row still stands in the sidebar.
 

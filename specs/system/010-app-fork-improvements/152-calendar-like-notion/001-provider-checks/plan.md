@@ -28,14 +28,14 @@ Give every provider fact a status and a source before phases 008, 009 and 010 re
 The [entry condition](spec.md#phase-context) holds.
 
 ### Definition of Done
-A reader check: no row lacks a status, every Documented row has a page address, every Open row has a safe behaviour.
+A reader check: no row lacks a status, every Yes or No has a page, every Not documented has a safe behaviour.
 <!-- /ANCHOR:quality-gates -->
 
 <!-- ANCHOR:architecture -->
 ## 3. ARCHITECTURE
 
 ### Pattern
-One table, one row per function and provider. A fact with no document is Open. Never turn Open into Documented from memory.
+One table, one row per function and provider. A fact with no document is Not documented. Never turn it into Yes or No from memory.
 
 ### Key Components
 See [Files to Change](spec.md#3-scope).

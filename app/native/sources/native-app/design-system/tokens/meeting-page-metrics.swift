@@ -156,8 +156,8 @@ struct MeetingPageMetrics {
     static let sectionSpacing: CGFloat = 20
     static let sectionHeaderGap: CGFloat = 10
     static let decisionRowMinHeight: CGFloat = 40
-    static let decisionIndexSize: CGFloat = TranscriberStep.text13
-    static let decisionTextSize: CGFloat = TranscriberStep.text13
+    static let decisionIndexSize: CGFloat = TranscriberStep.text16
+    static let decisionTextSize: CGFloat = TranscriberStep.text16
     static let decisionIndexWidth: CGFloat = 22
     static let actionItemRowMinHeight: CGFloat = 40
     static let actionTextSize: CGFloat = TranscriberStep.text13

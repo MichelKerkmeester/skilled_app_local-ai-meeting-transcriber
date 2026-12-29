@@ -45,7 +45,7 @@
     "entities": [],
     "causal_summary": "Event details live in a popover in another file and the pane is empty until a block is clicked",
     "created_at": "2026-12-29T05:12:34.331Z",
-    "last_save_at": "2026-12-29T05:16:42.241Z",
+    "last_save_at": "2026-12-29T06:01:44.076Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -54,10 +54,10 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:e045d7d1b9221bfb6e254715fef3f72045572b1f279b1c5d47773507b2524ff9",
+    "source_fingerprint": "sha256:ab932ee5af0d2641a6f0336e666c3b5d37d68cf9df311a28bb8fe52b6288dc48",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8ea274e7836ff13c936874a90e5e69d12ab58da11a3ba41982b7546aff58ae9c",
+      "spec.md": "11328566ff5c99c03f133f264f728b95967b32a7575c3c9c6b0a83f854513411",
       "plan.md": "ced66ea8ba0d0d72b96b285f34fd84c778e4197e682564eba12fa2d62f9be880",
       "tasks.md": "350720e091a6184250d365164ecec6206f2d46fc07730da422f8e39fab5e95ce"
     },

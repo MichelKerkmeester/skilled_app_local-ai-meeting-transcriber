@@ -296,7 +296,7 @@ struct TranscriberLineChart: View {
     private func axisLabels(width: CGFloat, centres: [CGFloat]) -> some View {
         let clear = TranscriberBarChartLogic.clearTicks(points.indices.map {
             ($0, centres[$0], Self.textWidth(points[$0].axisLabel, weight: .medium))
-        }, gap: TranscriberTheme.spacing8)
+        }, gap: TranscriberTheme.spacing8, widensBesideLast: false)
         return ZStack(alignment: .topLeading) {
             ForEach(points.indices.filter(clear.contains), id: \.self) { index in
                 Text(points[index].axisLabel)

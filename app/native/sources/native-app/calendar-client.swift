@@ -243,6 +243,18 @@ struct CalendarEventDraft: Equatable {
         notes = event.notes ?? ""
     }
 
+    /// The draft the event editor shows. It names the last day of an all day event, where the
+    /// providers name the day after it, and the save adds that day again.
+    static func editing(_ event: UnifiedCalendarEvent) -> CalendarEventDraft {
+        var draft = CalendarEventDraft(event)
+        guard event.isAllDay else { return draft }
+        let cal = Calendar.current
+        let first = cal.startOfDay(for: event.startDate)
+        // One second back, so an end at midnight and one just before it name the same last day.
+        draft.end = max(first, cal.startOfDay(for: event.endDate.addingTimeInterval(-1)))
+        return draft
+    }
+
     /// A new event on `day`: the next half hour if it's today, otherwise 9:00; half an hour long.
     static func new(on day: Date, now: Date = Date()) -> CalendarEventDraft {
         let cal = Calendar.current

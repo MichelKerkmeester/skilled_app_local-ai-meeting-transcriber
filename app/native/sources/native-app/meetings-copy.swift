@@ -21,26 +21,25 @@ enum MeetingsCopy {
         static func plusCount(_ count: Int) -> String { "+\(count)" }
     }
 
-    /// The Import from Granola sheet: its header, result, footer, steps and errors.
-    enum GranolaImportCopy {
+    /// The Import meetings sheet and the drop on the Meetings page.
+    enum ImportCopy {
+        static let title = "Import meetings"
+        static let actionTitle = "Import meetings…"
+        static let actionSearchTerms = "Import from Granola ZIP CSV Markdown text vtt srt folder"
+        static let chooseSubtitle = "A Granola export, or Markdown, text, VTT and SRT files."
+        static let dropPrompt = "Drop files or a folder here"
+        static let dropHeld = "Let go to add them"
+        static let dropHint = "ZIP, CSV, MD, TXT, VTT, SRT or a folder"
+        static let chooseFiles = "Choose files…"
+        static let addAnother = "Add another…"
+        static let previewButton = "Preview meetings"
+        static let changeFiles = "Change files"
         static let done = "Done"
-        static let chooseDifferentFiles = "Choose different files…"
-        static let chooseExport = "Choose ZIP or CSV…"
-        static let dropPrompt = "Drop the ZIP or CSV here"
-        static let dropHeld = "Let go to add it"
-        static let dropHint = "From a Granola export"
-        static let importFinished = "Import finished"
-        static let alreadyHaveExport = "Already have an export? Choose your files below to preview the meetings."
-        static let foundPrompt = "found. Check the list, then import."
-        static let meetingWord = "meeting"
-        static let meetingsWord = "meetings"
-        static let importedWord = "imported."
-        static let title = "Import from Granola"
-        static let previewHeading = "Preview"
-        static let previewLimit = "Previewing the first 50 meetings"
-        static let untitledDocument = "Untitled document"
-        static let processingExport = "Processing export…"
+        static let finished = "Import finished"
+        static let reading = "Reading the files…"
+        static let importing = "Importing…"
         static let privacyNote = "Imported meetings stay on this Mac"
+        static let exportDisclosure = "How to export from Granola"
         static let exportAccessibility = "How to export from Granola in three steps"
         static let exportOpenTitle = "Open your workspace in Granola"
         static let exportOpenDetail = "From the workspace menu, go to Settings → Profile."
@@ -48,33 +47,71 @@ enum MeetingsCopy {
         static let exportRequestDetail = "Under Export historical data, choose Generate CSV."
         static let exportSelectTitle = "Select your workspaces"
         static let exportSelectDetail = "Choose Generate CSV again to confirm, then wait for the export."
+        static let granolaFolder = "Granola"
+        static let importedFolder = "Imported"
+        static let unfiled = "Unfiled"
+        static let granolaHeading = "Granola export"
+        static let filesHeading = "Files"
+        static let skippedHeading = "Not read"
+        static let granolaLimit = "Previewing the first 50 Granola meetings"
+        static let untitledDocument = "Untitled document"
+        static let titlePlaceholder = "Meeting title"
+        static let datePlaceholder = "Date"
+        static let check = "Check"
+        static let importedBefore = "Imported before"
+        static let importThis = "Import this meeting"
+        static let dropMixed = "Drop to import these files"
+        static let dropRefused = "This file cannot be imported"
+        static let nothingFound = "No meetings were found in these files."
 
-        static func subtitle(recordCount: Int, hasReport: Bool) -> String {
-            if hasReport { return importFinished }
-            if recordCount > 0 {
-                let noun = recordCount == 1 ? meetingWord : meetingsWord
-                return "\(recordCount) \(noun) \(foundPrompt)"
-            }
-            return alreadyHaveExport
+        static func removeFile(_ name: String) -> String { "Remove \(name)" }
+
+        static func meetings(_ count: Int) -> String {
+            count == 1 ? "1 meeting" : "\(count) meetings"
         }
 
-        static func result(imported: Int) -> String {
-            if imported == 0 { return "These meetings are already in \(AppIdentity.displayName)." }
-            let noun = imported == 1 ? meetingWord : meetingsWord
-            return "\(imported) \(noun) \(importedWord)"
+        static func refused(_ names: [String]) -> String {
+            let subject = names.count == 1 ? "\(names[0]) is" : "\(names.count) files are"
+            return "\(subject) not a ZIP, CSV, Markdown, text, VTT or SRT file."
         }
 
-        static func importRecords(_ count: Int) -> String {
-            let noun = count == 1 ? meetingWord : meetingsWord
-            return "Import \(count) \(noun)"
+        static func importButton(_ count: Int) -> String {
+            count == 0 ? "Import meetings" : "Import \(meetings(count))"
         }
+
+        static func summary(found: Int, waiting: Int, before: Int) -> String {
+            var parts = ["\(meetings(found)) found"]
+            if waiting > 0 { parts.append("\(waiting) \(waiting == 1 ? "needs" : "need") a date") }
+            if before > 0 { parts.append("\(before) imported before") }
+            return parts.joined(separator: " · ")
+        }
+
+        static func landing(_ folders: [String]) -> String {
+            if folders.count < 2 { return "Goes into the folder \(folders.first ?? importedFolder)." }
+            return "Files go into the folder \(folders[0]), Granola meetings into \(folders[1])."
+        }
+
+        static func useTranscript(_ name: String) -> String { "Use the transcript in \(name)" }
+
+        static func useChangeDate(_ date: String) -> String { "Use the file's change date, \(date)" }
+
+        static func dateError(_ example: String) -> String { "Type it like \(example)." }
 
         static func createdLine(_ created: String, _ workspace: String) -> String {
             "Created \(created) · \(workspace)"
         }
 
-        static func nothingImported(_ detail: String) -> String {
-            "Nothing was imported. \(detail)"
+        static func dropInto(_ folder: String) -> String { "Drop to import into \(folder)" }
+
+        static func result(imported: Int) -> String {
+            if imported == 0 { return "These meetings are already in \(AppIdentity.displayName)." }
+            return "\(meetings(imported)) imported."
+        }
+
+        static func nothingImported(_ detail: String) -> String { "Nothing was imported. \(detail)" }
+
+        static func partlyImported(_ count: Int, _ detail: String) -> String {
+            "\(meetings(count)) from Granola imported. The files were not. \(detail)"
         }
     }
 

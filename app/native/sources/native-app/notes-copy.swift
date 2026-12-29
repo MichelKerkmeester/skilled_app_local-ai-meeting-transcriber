@@ -81,6 +81,7 @@ enum NotesCopy {
         static let searchBlockTypes = "Search block types"
         static let blockType = "Block type"
         static let textColor = "Text color"
+        static let chooseWordsFirst = "Choose words first"
         static let formatting = "Formatting"
         static let searchFormatting = "Search formatting"
         static let applyLink = "Apply link"

@@ -29,6 +29,9 @@ final class AudioQueueInputRecorder: StreamingDictationRecording, StreamingDicta
     private static let sampleRate: Double = 16_000
     private static let framesPerBuffer: UInt32 = 512
     private static let bufferCount = 3
+    /// About four seconds of a stalled worker, 2 KiB each. The retained recording pads a side that
+    /// lags five seconds, so a longer wait would move this track against the call.
+    private static let pendingBufferLimit = 128
 
     /// Native boundary permits deterministic callback/teardown tests without HAL.
     struct NativeOperations {
@@ -418,7 +421,7 @@ final class AudioQueueInputRecorder: StreamingDictationRecording, StreamingDicta
                 guard end > firstFrame else { return (requeue, false) }
                 frameCount = Int(end - firstFrame)
             }
-            guard state.pendingBuffers < 64, byteCount <= 65_536 else {
+            guard state.pendingBuffers < Self.pendingBufferLimit, byteCount <= 65_536 else {
                 state.overloaded = true
                 return (false, true)
             }

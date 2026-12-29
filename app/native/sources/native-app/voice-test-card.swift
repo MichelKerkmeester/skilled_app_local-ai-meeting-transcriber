@@ -36,7 +36,7 @@ struct VoiceTestCard: View {
 
     /// Lengths this card owns, because no row of another page holds them.
     private enum Metrics {
-        static let microphoneMenuWidth: CGFloat = 155
+        static let microphoneMenuMaximum: CGFloat = 220
         static let headerStackWidth: CGFloat = 500
         static let actionsStackWidth: CGFloat = 480
         static let checksRowHeight: CGFloat = 20
@@ -136,12 +136,13 @@ struct VoiceTestCard: View {
             HStack(alignment: .center, spacing: TranscriberTheme.spacing6) {
                 TranscriberIcon(.microphone, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                Text(selectedMicrophoneLabel)
-                    .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .transcriberCut(selectedMicrophoneLabel, truncation: .middle)
+                MeetingsCappedLabel(maximum: rem(Metrics.microphoneMenuMaximum)) {
+                    Text(selectedMicrophoneLabel)
+                        .font(TranscriberTheme.captionMedium())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .transcriberCut(selectedMicrophoneLabel, truncation: .middle)
+                }
             }
-            .frame(width: rem(Metrics.microphoneMenuWidth), alignment: .leading)
         }
         .transcriberScopeChip(size: .regular)
         .accessibilityValue(selectedMicrophoneLabel)
@@ -357,9 +358,9 @@ struct VoiceTestCard: View {
             Button {
                 onSkip()
             } label: {
-                TranscriberButtonLabel(OnboardingCopy.skip)
+                TranscriberButtonLabel(OnboardingCopy.skipForNow)
             }
-            .buttonStyle(.transcriber(.secondary, size: .regular))
+            .buttonStyle(.transcriber(.quiet, size: .regular))
             .accessibilityHint(OnboardingCopy.VoiceTest.skipHint)
             Button {
                 onAgain()
@@ -378,6 +379,8 @@ struct VoiceTestCard: View {
             .disabled(!presentation.canAccept)
             .accessibilityHint(OnboardingCopy.VoiceTest.acceptHint)
         }
+        // The hint wraps before a button's words are cut.
+        .fixedSize()
     }
 }
 

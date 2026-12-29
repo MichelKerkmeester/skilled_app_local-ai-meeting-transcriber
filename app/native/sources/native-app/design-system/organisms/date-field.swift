@@ -428,6 +428,33 @@ struct TranscriberRangeSelection: Equatable {
     }
 }
 
+/// What one day of the range calendar draws over its number.
+struct TranscriberRangeDayMarks: Equatable {
+    /// An end of the range, a solid circle.
+    let disc: Bool
+    /// A day between the ends, on the band that joins them.
+    let band: Bool
+    /// Where the keyboard stands. An end carries it too, or the arrows would lose their place there.
+    let ring: Bool
+    /// Today, outlined unless the day already carries a stronger mark.
+    let today: Bool
+
+    init(isEnd: Bool, isInside: Bool, isKeyboardDay: Bool, isToday: Bool) {
+        disc = isEnd
+        band = isInside && !isEnd
+        ring = isKeyboardDay
+        today = isToday && !isEnd && !isKeyboardDay
+    }
+}
+
+/// The thin circle round today's number, the same in every calendar panel.
+private struct TranscriberTodayOutline: View {
+    var body: some View {
+        // token-exempt(focusRing): the today outline marks the current day and rings no focus
+        Circle().strokeBorder(TranscriberTheme.accentText, lineWidth: TranscriberTheme.hairline)
+    }
+}
+
 /// The calendar page of a panel that picks a range: the month, the band between the two ends and
 /// the two days as fields. Each pick applies at once. The arrows move a day, Page Up and Page
 /// Down a month, and Return picks.
@@ -467,7 +494,8 @@ struct TranscriberRangeCalendarPage: View {
 
     var body: some View {
         let columns = Array(repeating: GridItem(.fixed(TranscriberDateFieldMetrics.dayColumnWidth), spacing: 0), count: 7)
-        let cells = TranscriberCalendarLogic.cells(for: month, selected: focusDay, today: now(), calendar: calendar, range: nil)
+        let cells = TranscriberCalendarLogic.cells(for: month, selected: focusDay, today: now(), calendar: calendar,
+                                                   range: nil, fillsAdjacentDays: true)
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             HStack(spacing: TranscriberTheme.spacing4) {
                 arrow(.caretLeft, "Previous month", by: -1)
@@ -513,11 +541,13 @@ struct TranscriberRangeCalendarPage: View {
             fromText = written(selection.first)
             toText = written(selection.last)
             gridFocused = true
+            // A grid that is not in its window yet drops the first request.
+            Task { @MainActor in gridFocused = true }
         }
     }
 
     private func arrow(_ icon: TranscriberPhosphorName, _ label: String, by months: Int) -> some View {
-        Button { month = TranscriberCalendarLogic.addingMonths(months, to: month, calendar: calendar) } label: {
+        Button { turnMonth(by: months) } label: {
             TranscriberIcon(icon, size: TranscriberTheme.glyphSmall)
         }
         .buttonStyle(.transcriberIcon(size: .regular))
@@ -525,35 +555,56 @@ struct TranscriberRangeCalendarPage: View {
         .accessibilityLabel(label)
     }
 
+    /// The keyboard's day goes along into the month shown, or the next arrow key would jump back to the
+    /// month left and Return would pick a day nobody sees.
+    private func turnMonth(by months: Int) {
+        month = TranscriberCalendarLogic.addingMonths(months, to: month, calendar: calendar)
+        // Counted from the day's own month: a day clicked in the month beside is not in the shown one.
+        let own = TranscriberCalendarLogic.startOfMonth(focusDay, calendar: calendar)
+        let apart = calendar.dateComponents([.month], from: own, to: month).month ?? 0
+        focusDay = TranscriberCalendarLogic.movedByMonths(focusDay, byMonths: apart, calendar: calendar, range: nil)
+    }
+
     @ViewBuilder
     private func day(_ cell: TranscriberCalendarCell) -> some View {
         if let number = cell.day, let date = cell.date {
-            let isEnd = date == selection.first || date == selection.last
             let inside = selection.contains(date)
+            let marks = TranscriberRangeDayMarks(
+                isEnd: date == selection.first || date == selection.last, isInside: inside,
+                isKeyboardDay: gridFocused && date == focusDay, isToday: cell.isToday)
             Button { focusDay = date; pick(date) } label: {
                 Text("\(number)")
                     .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    // A day of the month beside this one reads quieter and still picks.
+                    .foregroundStyle(cell.isOutsideMonth && !inside ? TranscriberTheme.textTertiary
+                                     : TranscriberTheme.textPrimary)
                     .frame(width: TranscriberDateFieldMetrics.dayColumnWidth, height: TranscriberDateFieldMetrics.dayColumnWidth)
-                    .background {
-                        // The band joins the two ends, and each end stands as a solid dark circle on it.
-                        if inside && !isEnd { Rectangle().fill(TranscriberTheme.surfaceSelected) }
-                        if isEnd {
-                            Circle().fill(TranscriberTheme.surfaceMark)
-                                .overlay { Circle().strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline) }
-                        } else if gridFocused && date == focusDay {
-                            Color.clear.transcriberFocusRing(Circle(), isFocused: true, showsForPointer: true)
-                        }
-                    }
+                    .background { dayBackground(marks) }
                     .contentShape(Rectangle())
             }
             .buttonStyle(.transcriberPlain)
             .accessibilityLabel(TranscriberCalendarLogic.fullDateLabel(date, calendar: calendar, locale: locale))
+            .accessibilityValue(cell.isToday ? "Today" : "")
             .accessibilityAddTraits(inside ? .isSelected : [])
         } else {
             Color.clear.frame(width: TranscriberDateFieldMetrics.dayColumnWidth, height: TranscriberDateFieldMetrics.dayColumnWidth)
                 .accessibilityHidden(true)
         }
+    }
+
+    /// The band joins the two ends, and each end stands as a solid dark circle on it.
+    @ViewBuilder
+    private func dayBackground(_ marks: TranscriberRangeDayMarks) -> some View {
+        ZStack {
+            if marks.band { Rectangle().fill(TranscriberTheme.surfaceSelected) }
+            if marks.disc {
+                Circle().fill(TranscriberTheme.surfaceMark)
+                    .overlay { Circle().strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline) }
+            }
+            if marks.today { TranscriberTodayOutline() }
+        }
+        // The shared ring draws only after the keyboard was used, so a click leaves none behind.
+        .transcriberFocusRing(Circle(), isFocused: marks.ring, placement: .inside)
     }
 
     private func field(_ name: String, text: Binding<String>, isFirst: Bool) -> some View {
@@ -689,8 +740,7 @@ struct TranscriberCalendarPanelView: View {
                                     Circle().strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
                                 }
                         } else if cell.isToday {
-                            // token-exempt(focusRing): the today outline marks the current day and rings no focus
-                            Circle().strokeBorder(TranscriberTheme.accentText, lineWidth: TranscriberTheme.hairline)
+                            TranscriberTodayOutline()
                         }
                     }
                     .contentShape(Rectangle())

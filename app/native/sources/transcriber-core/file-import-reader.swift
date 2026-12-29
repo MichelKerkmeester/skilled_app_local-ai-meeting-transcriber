@@ -7,10 +7,22 @@ import Foundation
 
 // MARK: - 2. FILE IMPORT READER
 public enum FileImportReader {
+    /// Folders and files of every kind a walk may look at, so a huge tree stops early.
+    public static let maximumWalkEntries = 200_000
+
     public static func read(
         urls: [URL],
         library: FileImportLibrarySnapshot = .empty,
         timeZone: TimeZone = .current
+    ) throws -> FileImportPreview {
+        try read(urls: urls, library: library, timeZone: timeZone, walkLimit: maximumWalkEntries)
+    }
+
+    static func read(
+        urls: [URL],
+        library: FileImportLibrarySnapshot,
+        timeZone: TimeZone,
+        walkLimit: Int
     ) throws -> FileImportPreview {
         try checkCancellation()
         let fileManager = FileManager.default
@@ -18,6 +30,7 @@ public enum FileImportReader {
         var skipped: [FileImportSkippedFile] = []
         var totalBytes = 0
         var fileCount = 0
+        var walked = 0
         var seenPaths: Set<String> = []
         var visitedDirectories: Set<String> = []
 
@@ -29,14 +42,14 @@ public enum FileImportReader {
             try checkCancellation()
             let resolved = url.resolvingSymlinksInPath().standardizedFileURL
             guard seenPaths.insert(resolved.path).inserted else { return }
-            fileCount += 1
-            guard fileCount <= FileImport.maximumFiles else {
-                throw FileImportError.invalid("Import up to 10,000 files at a time.")
-            }
             let extensionName = url.pathExtension.lowercased()
             guard FileImport.supportedExtensions.contains(extensionName) else {
                 addSkipped(url, code: .skippedFile, reason: "Unsupported file type.")
                 return
+            }
+            fileCount += 1
+            guard fileCount <= FileImport.maximumFiles else {
+                throw FileImportError.invalid("Import up to 10,000 files at a time.")
             }
             let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
             let size = values?.fileSize ?? 0
@@ -54,19 +67,20 @@ public enum FileImportReader {
             guard totalBytes <= FileImport.maximumBytes else {
                 throw FileImportError.invalid("Choose files totaling no more than 50 MB.")
             }
-            guard let text = FileImport.decodeText(data) else {
+            guard let decoded = FileImport.decodeTextChecked(data) else {
                 addSkipped(url, code: .unreadable, reason: "The file is not UTF-8, UTF-16 or Windows-1252 text.")
                 return
             }
             let modifiedDate = values?.contentModificationDate
             let kind = FileImportKind.from(fileName: url.lastPathComponent)
             let record = FileImport.parse(
-                content: text,
+                content: decoded.text,
                 fileName: url.lastPathComponent,
                 sourcePath: url.standardizedFileURL.path,
                 kind: kind,
                 modifiedDate: modifiedDate,
-                timeZone: timeZone
+                timeZone: timeZone,
+                unsureEncoding: decoded.unsure
             )
             records.append(record)
         }
@@ -88,6 +102,10 @@ public enum FileImportReader {
             }
             for entry in contents.sorted(by: { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }) {
                 try checkCancellation()
+                walked += 1
+                guard walked <= walkLimit else {
+                    throw FileImportError.invalid("This folder holds too much to look through. Choose a smaller one.")
+                }
                 let values = try? entry.resourceValues(forKeys: [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey])
                 let attributes = try? fileManager.attributesOfItem(atPath: entry.path)
                 let isLink = (values?.isSymbolicLink ?? false) || ((attributes?[.type] as? FileAttributeType) == .typeSymbolicLink)

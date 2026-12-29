@@ -60,7 +60,7 @@
     "entities": [],
     "causal_summary": "A person can only judge a model by switching to it and transcribing a whole meeting again, which replaces the stored transcript",
     "created_at": "2026-12-26T06:52:12Z",
-    "last_save_at": "2026-12-28T05:56:36.830Z",
+    "last_save_at": "2026-12-29T07:15:09.406Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -71,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ef5791d6fb99cdfe38f3294e8e80e6b802fe463d789657435572b88c5c277ac8",
+    "source_fingerprint": "sha256:4b5d774e198cb509c9b696b070db0c3000ee17291b69528405b26ad751c326f7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "e6c6b4c03f8f9a3332a1735d9829db0e0fec441d01c55e9641f94c5bb394070f",
       "plan.md": "51bf47fb3a26e6c9e0a3560181ff1791f0227a4b7cd8a23de3b352a208a6c20e",
       "tasks.md": "02eaf9b34b1c1e3bd289dbbb67da6edc1f4857d54e1b8b291ce8cd55a230af17",
-      "implementation-summary.md": "31498720a87f502f863fbc8564ce1e266798994f602b103b778ebc19b025a63c"
+      "implementation-summary.md": "fe65a0526d2d21cca173a03323749b406fbcdd1e70d1c267d9ebd68312622d80"
     },
     "last_active_child_id": null,
     "last_active_at": null

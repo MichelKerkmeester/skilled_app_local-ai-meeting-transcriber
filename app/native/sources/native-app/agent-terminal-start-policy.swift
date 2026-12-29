@@ -104,7 +104,11 @@ enum AgentTerminalScreenPolicy {
     /// The lead of the private-mode face: private mode is on and the app never turns it off by itself.
     static let disabledTitle = "Privacy mode is on"
     /// The second line: Terminal is unavailable and where private mode is turned off.
-    static let disabledDetail = "Terminal is unavailable. Turn Privacy mode off with the switch on Meetings."
+    static let disabledDetail = unavailableDetail
+        + " Turn Privacy mode off with the switch on Meetings."
+    /// Why no shell runs, in the words both faces of the Terminal share.
+    static let unavailableDetail = "Terminal is unavailable. "
+        + "A shell can read files and send them outside the app."
     /// What the screen shows instead of the terminal while private mode is on. It names
     /// private mode first, so the reason is never ambiguous.
     static let disabledMessage = disabledTitle + ". " + disabledDetail

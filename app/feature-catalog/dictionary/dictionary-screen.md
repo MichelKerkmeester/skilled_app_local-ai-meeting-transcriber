@@ -22,7 +22,7 @@ A person opens the page from the "Dictionary" item in the sidebar. Every change 
 
 ## 2. HOW IT WORKS
 
-The page bar holds the view switch "All words" and "To review" with their counts. It also holds the search field. The category chips stand at the right of the bar. They read "All", "Company", "Person", "Product" and "Term" with their counts. A chip "No category" stands there too when a word has no category. One chip is chosen at a time. Search matches the written word and every heard form. The view switch takes its own line in the narrowest page. The chips wrap below the search when the page is narrow.
+The page bar holds the view switch "All words" and "To review" with their counts. It also holds the search field. The category chips stand at the right of the bar. They read "All", "Company", "Person", "Product" and "Term" with their counts. A chip "No category" stands there too when a word has no category. One chip is chosen at a time. Search matches the written word and every heard form. The view switch takes its own line in the narrowest page. The chips wrap below the search when the page is narrow. With no word and nothing to review, the row of views, search and chips does not show.
 
 The table has five columns. They are "Word", "Category", "Heard as", "Tags" and "Corrections". The headings sort the list. A second click on a heading reverses the order. Words without a category stand last in a category sort. Words without a heard form stand last in a heard form sort. Words without tags stand last in a tags sort.
 
@@ -63,7 +63,7 @@ A press on a row of the word pane opens that row ready to use. Heard as takes th
 | `native/sources/native-app/dictionary-view.swift` | Handler | line 53: DictionaryView renders the page, its bar, the grouped table, the actions and the keys |
 | `native/sources/native-app/dictionary-word-detail-view.swift` | Handler | line 18: DictionaryWordDetailView draws the pane with the heard forms, the sentences and the edit of one word |
 | `native/sources/native-app/dictionary-page-model.swift` | Handler | line 51: DictionaryPageModel builds the grouped index, the counts and the sentences once per change |
-| `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 886: DictionaryColumns plans the columns of the grouped table, and DictionaryPageCopy holds its words |
+| `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 892: DictionaryColumns plans the columns of the grouped table, and DictionaryPageCopy holds its words |
 | `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 39: DictionaryBrowserState keeps the shared page state, the open drafts and the bulk calls beside it |
 | `native/sources/native-app/design-system/molecules/choice-chip.swift` | Shared | line 12: TranscriberChoiceChip draws one choice of a row of choices |
 | `native/sources/transcriber-core/dictionary-groups.swift` | Shared | line 122: DictionaryGroups builds the groups by written word, their sorts and the edit draft of a word |
@@ -73,7 +73,7 @@ A press on a row of the word pane opens that row ready to use. Heard as takes th
 | `native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | line 16: CustomWordDictionaryCodec keeps the category in import and export |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 144: migrateIfNeeded runs the migration of the correction table in its chain |
 | `native/sources/native-app/controller.swift` | Handler | line 8717: DictionaryCorrectionWriter records the corrections of saved meetings and dictations |
-| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1122: DictionaryView takes the `dictionary` destination |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1142: DictionaryView takes the `dictionary` destination |
 | `native/sources/native-app/sidebar-order.swift` | Shared | line 138: Dictionary names the destination and gives it a sidebar icon |
 
 ### Validation And Tests

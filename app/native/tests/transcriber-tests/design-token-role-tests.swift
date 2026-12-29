@@ -312,7 +312,8 @@ struct DesignTokenRoleTests {
         "listDate", "listDateTime", "maximumHeight", "models", "neutral", "outside",
         "primaryProminence", "prompt", "quietName", "ready", "regular", "rem", "secondRowHeightThreshold",
         "setup", "setupControlRowHeight", "showMore", "singularUnitName", "size", "state",
-        "subtitleLine", "subtitleLineHighlights", "titleWeight", "trailing", "transcriberZoomExempt",
+        "subtitleLine", "subtitleLineHighlights", "titleWeight", "trailing", "trailingInset",
+        "transcriberZoomExempt",
         "unitName", "warning",
     ]
 

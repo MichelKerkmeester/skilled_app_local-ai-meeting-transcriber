@@ -1160,7 +1160,7 @@ struct InsightsView: View {
             kind: .secondary,
             alignsTrailing: true
         ) {
-            TranscriberButtonLabel(InsightsPageLogic.rangeLabel(range), leading: .caretDown)
+            TranscriberButtonLabel(InsightsPageLogic.rangeLabel(range), trailing: .caretDown)
         }
         .fixedSize()
         .accessibilityLabel(InsightsCopy.Page.timeRange)
@@ -1585,7 +1585,8 @@ struct InsightsView: View {
                 if let detail = story.detail {
                     if (viewportWidth ?? 0) >= InsightsPageMetrics.storyRowMinimum {
                         HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing12) {
-                            panelCaption(detail).lineLimit(1)
+                            // A larger zoom wraps the sentence onto a second line instead of cutting it.
+                            panelCaption(detail).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
                             if !folded { panelCaption(story.caption).fixedSize() }
                         }

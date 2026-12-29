@@ -63,7 +63,7 @@ enum DictationsCopy {
         static let stopSound = "Stop sound"
         static let copy = "Copy"
         static let copyHelp = "Copy this dictation"
-        static let improve = "Improve"
+        static let improve = "Improve writing"
         static let improveHelp = "Improve writing with a model"
         static let intoNote = "Into a note"
         static let noteHelp = "Make a note from this dictation"

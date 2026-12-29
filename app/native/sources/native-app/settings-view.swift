@@ -2504,7 +2504,7 @@ struct SettingsView: View {
             ) {
                 settingsControl("meeting_hook")
             }
-            settingsDetails(SettingsCopy.Meetings.hookDetails) {
+            settingsDetails(SettingsCopy.Meetings.hookDetails, showsAsRow: true) {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                     SettingsNote(SettingsCopy.Meetings.hookDetailsNote)
                     Text(verbatim: #"{"schemaVersion":1,"event":"meeting.completed","kind":"meeting","id":42,"completedAt":"2026-01-01T12:00:00Z"}"#)
@@ -3957,7 +3957,7 @@ struct SettingsView: View {
                 .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriberPlain)
+        .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet, disabledPlate: false))
         .disabled(!enabled)
         .accessibilityLabel(label)
         .transcriberHelp(label)

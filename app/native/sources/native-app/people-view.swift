@@ -322,7 +322,7 @@ struct PeopleView: View {
             // The search row spans the whole page over the table and the panel, from the
             // table's left text edge to the same inset at the right, where the page bar ends.
             let searchWidth = PeoplePanelLayout.searchTableWidth(page: measuredWidth)
-            let searchInset = TranscriberTheme.spacing12 + rem(TranscriberInlineTableMetrics.horizontalInset)
+            let searchInset = rem(TranscriberInlineTableMetrics.pageLeading)
             TranscriberListScreen(search: {
                 // Nothing is filtered or sorted before a first person exists, and the page is
                 // already named by its bar.
@@ -592,6 +592,7 @@ struct PeopleView: View {
                         onQueryChanged: { list.panel.selection = nil },
                         onRun: { runPanelAction($0) },
                         onDismiss: { list.panel.close() },
+                        onBack: { list.panel.back() },
                         listedSections: list.panel.currentSections(root: state.root)
                     )
                 }
@@ -826,6 +827,8 @@ struct PeopleView: View {
                     .transcriberScopeChip()
             }
         })
+        // The bar has one inset for both sides, so the right side reaches out to the page's edge.
+        .padding(.trailing, rem(TranscriberInlineTableMetrics.pageTrailing) - inset)
     }
 
     @ViewBuilder
@@ -857,10 +860,11 @@ struct PeopleView: View {
     /// What the contact bars mean, pinned under the table while the bars show.
     private var footnote: some View {
         Text(PeopleTable.contactFootnote(total: model.recentTotal))
-            .font(TranscriberTheme.metadata())
+            .font(TranscriberTheme.caption())
             .foregroundStyle(TranscriberTheme.textRow)
             .transcriberCut(PeopleTable.contactFootnote(total: model.recentTotal), lines: 2)
-            .padding(.horizontal, TranscriberTheme.spacing20)
+            .padding(.leading, rem(TranscriberInlineTableMetrics.pageLeading))
+            .padding(.trailing, rem(TranscriberInlineTableMetrics.pageTrailing))
             .frame(maxWidth: .infinity, minHeight: rem(TranscriberRowHeight.sidebar.height), alignment: .leading)
             .padding(.bottom, TranscriberTheme.spacing20)
     }
@@ -888,7 +892,11 @@ struct PeopleView: View {
             }
             // The columns stand between the page insets, inside the outer padding and the row
             // chrome inset, so the headings, the rows and their lines share both edges.
-            let tableWidth = max(proxy.size.width - 2 * TranscriberTheme.spacing20, 0)
+            let leading = rem(TranscriberInlineTableMetrics.pageLeading)
+            let trailing = rem(TranscriberInlineTableMetrics.pageTrailing)
+            let rowInset = rem(TranscriberInlineTableMetrics.horizontalInset)
+            let outer = EdgeInsets(top: 0, leading: leading - rowInset, bottom: 0, trailing: trailing - rowInset)
+            let tableWidth = max(proxy.size.width - leading - trailing, 0)
             let layout = tableWidthMemory.layout(
                 for: rows,
                 tableWidth: tableWidth,
@@ -909,12 +917,12 @@ struct PeopleView: View {
                     let next = TranscriberInlineTableLayout.headerClick(column, activeKey: sort.key, ascending: sort.ascending)
                     sort = PeopleSort(key: next.key, ascending: next.ascending)
                 }
-                .padding(.horizontal, TranscriberTheme.spacing12)
+                .padding(outer)
                 .padding(.top, TranscriberTheme.spacing4)
                 .transcriberPinnedPageColumn(maxWidth: .infinity, gutter: 0)
                 // The words under the list start where the columns do.
                 tableRows(state, layout: layout, showsGroupHint: showsGroupHint,
-                          cueInset: TranscriberTheme.spacing20)
+                          cueInset: leading, outer: outer)
                 if PeopleTable.showsBarFootnote(layout) {
                     footnote
                 }
@@ -925,7 +933,7 @@ struct PeopleView: View {
     }
 
     private func tableRows(_ state: ListState, layout: TranscriberTableColumnLayout<PeopleSortKey>,
-                           showsGroupHint: Bool, cueInset: CGFloat) -> some View {
+                           showsGroupHint: Bool, cueInset: CGFloat, outer: EdgeInsets) -> some View {
         let chosen = ActivityListLogic.chosenRow(list.selection, order: state.order, query: search)
         return ScrollViewReader { scroller in
             SidebarFadingScroll(surface: TranscriberTheme.backgroundBase, cue: .words(leadingInset: cueInset),
@@ -954,7 +962,7 @@ struct PeopleView: View {
                         }
                     }
                 }
-                .padding(.horizontal, TranscriberTheme.spacing12)
+                .padding(outer)
                 .padding(.bottom, TranscriberTheme.spacing12)
             }
             .contentMargins(.horizontal, 0, for: .scrollContent)

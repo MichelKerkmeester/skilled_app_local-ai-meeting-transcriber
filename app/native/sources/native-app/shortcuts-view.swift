@@ -463,9 +463,9 @@ struct ShortcutsView: View {
             guard rowState.offersRecovery, let assignment else { return nil }
             return permissionRequest(for: assignment, definitions: state.definitions)
         }()
-        // A blocked shortcut names its missing access in its line of help, with the full
-        // reason on the word for anyone who needs it whole.
-        let blockedWord = rowState.kind == .blocked ? rowState.availability : nil
+        // A row that asks for access names the grant in its line of help, with the full reason
+        // on the word for anyone who needs it whole.
+        let blockedWord = rowState.offersRecovery ? rowState.missingWord : nil
         let line = ShortcutsTableRow(
             title: entry.title,
             help: entry.help,
@@ -1406,22 +1406,13 @@ struct ShortcutsTableRow<Trailing: View>: View {
                 .truncationMode(.tail)
                 .fixedSize(horizontal: false, vertical: true)
                 .transcriberHelp(title)
-            // The blocked word and its button share the help line while they fit beside it,
-            // and take a line of their own when the page is too narrow for all three.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: TranscriberTheme.spacing8) {
-                    helpText
-                    blockedText
-                }
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-                    helpText
-                    // In a column too narrow for both, the button goes under the word, so the
-                    // warning is never cut.
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: TranscriberTheme.spacing8) { blockedText }
-                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) { blockedText }
-                    }
-                }
+            // The blocked word and its button share the help line while they fit beside it. In a
+            // page too narrow for all three they stand under it, the button under the word where
+            // needed, so the warning is never cut.
+            TranscriberLineElseLayout(fallback: .firstAlone, spacing: TranscriberTheme.spacing8,
+                                      lineSpacing: TranscriberTheme.spacing2) {
+                helpText
+                blockedText
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

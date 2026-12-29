@@ -277,8 +277,6 @@ enum MeetingDocumentTabsPolicy {
 
 enum MeetingHeaderText {
     /// Formatter construction loads ICU symbol tables, so the page keeps one for each locale and zone.
-    private static let formatterLock = NSLock()
-    nonisolated(unsafe) private static var formatters: [String: DateFormatter] = [:]
 
     /// The header metadata date and time, such as `9 Oct 2025 at 10:23`. Falls back to the stored
     /// start text when the value cannot be parsed.
@@ -290,20 +288,7 @@ enum MeetingHeaderText {
         guard let date = MeetingBrowserLogic.parseDate(startTime) else {
             return MeetingBrowserLogic.formatStartTime(startTime, locale: locale, timeZone: timeZone)
         }
-        let key = "\(locale.identifier)|\(timeZone.identifier)"
-        formatterLock.lock()
-        defer { formatterLock.unlock() }
-        let formatter: DateFormatter
-        if let cached = formatters[key] {
-            formatter = cached
-        } else {
-            formatter = DateFormatter()
-            formatter.locale = locale
-            formatter.timeZone = timeZone
-            formatter.dateFormat = "d MMM yyyy 'at' HH:mm"
-            formatters[key] = formatter
-        }
-        return formatter.string(from: date)
+        return TranscriberDateFormatting.listDateTime(date, locale: locale, timeZone: timeZone)
     }
 
     /// The header duration line, such as `32 min`. A whole minute and more reads in words, because

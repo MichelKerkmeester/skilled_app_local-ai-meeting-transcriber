@@ -1637,7 +1637,7 @@ struct TemplatesPage: View {
             }
             .transcriberMenuAnchor(iconAnchor)
         }, controls: {
-            defaultSwitchControl(width: width)
+            defaultSwitchControl
             if !TemplateBlocksLogic.panels(width: width, mode: .blocks).showsExampleInline {
                 if TranscriberPageGrid.isBelow(520, width: width) {
                     Button {
@@ -1849,48 +1849,22 @@ struct TemplatesPage: View {
     }
 
     @ViewBuilder
-    private func defaultSwitchControl(width: CGFloat) -> some View {
+    private var defaultSwitchControl: some View {
         if let starter = selectedDefinition, draft == nil {
-            HStack(spacing: TranscriberTheme.spacing8) {
-                if !TranscriberPageGrid.isBelow(520, width: width) {
-                    Text(MeetingTemplatesPageLogic.defaultSwitchTitle)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .transcriberCut(MeetingTemplatesPageLogic.defaultSwitchTitle)
-                }
-                Toggle(MeetingTemplatesPageLogic.defaultSwitchTitle, isOn: Binding(
-                    get: { defaultID == starter.id },
-                    set: { on in
-                        controller.updateDefaultMeetingTemplate(
-                            id: on ? starter.id : MeetingTemplates.autoID)
-                    }))
-                    .labelsHidden()
-                    .toggleStyle(.transcriberSwitch)
-                    .controlSize(.small)
-            }
-            .transcriberHelp(MeetingTemplatesPageLogic.defaultSwitchHelp)
-            .accessibilityElement(children: .contain)
+            MeetingTemplateDefaultSwitch(isOn: Binding(
+                get: { defaultID == starter.id },
+                set: { on in
+                    controller.updateDefaultMeetingTemplate(
+                        id: on ? starter.id : MeetingTemplates.autoID)
+                }))
         } else if let current = draft {
             let storedID = current.id.flatMap { id in
                 customTemplates.contains(where: { $0.id == id }) ? id : nil
             }
             let original = storedID == defaultID
-            HStack(spacing: TranscriberTheme.spacing8) {
-                if !TranscriberPageGrid.isBelow(520, width: width) {
-                    Text(MeetingTemplatesPageLogic.defaultSwitchTitle)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .transcriberCut(MeetingTemplatesPageLogic.defaultSwitchTitle)
-                }
-                Toggle(MeetingTemplatesPageLogic.defaultSwitchTitle, isOn: Binding(
-                    get: { draftDefault ?? original },
-                    set: { draftDefault = $0 == original ? nil : $0 }))
-                    .labelsHidden()
-                    .toggleStyle(.transcriberSwitch)
-                    .controlSize(.small)
-            }
-            .transcriberHelp(MeetingTemplatesPageLogic.defaultSwitchHelp)
-            .accessibilityElement(children: .contain)
+            MeetingTemplateDefaultSwitch(isOn: Binding(
+                get: { draftDefault ?? original },
+                set: { draftDefault = $0 == original ? nil : $0 }))
         }
     }
 
@@ -2275,6 +2249,7 @@ struct TemplatesPage: View {
                 sections: panel.visibleSections(root: root),
                 selectedID: panel.selectedID(root: root),
                 query: $panel.query,
+                onBack: { panel.back() },
                 listedSections: panel.currentSections(root: root),
                 onRun: runPanelAction
             )
@@ -2350,7 +2325,7 @@ struct TemplatesPage: View {
                         .padding(.top, TranscriberTheme.spacing16)
                 }
 
-                libraryGroupLabel(TemplatesCopy.Page.yours)
+                if !libraryTemplates.isEmpty { libraryGroupLabel(TemplatesCopy.Page.yours) }
                 ForEach(Array(libraryTemplates.enumerated()), id: \.element.id) { _, template in
                     libraryRow(
                         id: template.id, name: template.name,
@@ -2491,7 +2466,7 @@ struct TemplatesPage: View {
                     Button { continueKeptDraft() } label: {
                         TranscriberButtonLabel(TemplatesCopy.Page.continueDraft)
                     }
-                    .buttonStyle(.transcriber(.quiet, size: .regular))
+                    .buttonStyle(.transcriber(.quiet, size: .regular, hangs: .leading))
                     Button { confirmingDiscardDraft = true } label: {
                         TranscriberButtonLabel(TemplatesCopy.Page.discardDraft)
                     }
@@ -5099,4 +5074,32 @@ private func datedKeptDraftFile(for url: URL) -> URL {
     formatter.dateFormat = "yyyy-MM-dd-HH-mm-ss"
     let name = "templates-unsaved-draft-\(formatter.string(from: Date()))-\(UUID().uuidString).json"
     return url.deletingLastPathComponent().appendingPathComponent(name)
+}
+
+/// The switch that makes a template the default for new meetings. Its words stay while the row
+/// holds them whole, and the tooltip and VoiceOver keep them when they leave.
+struct MeetingTemplateDefaultSwitch: View {
+    @Binding var isOn: Bool
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                Text(MeetingTemplatesPageLogic.defaultSwitchTitle)
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .fixedSize()
+                toggle
+            }
+            toggle
+        }
+        .transcriberHelp(MeetingTemplatesPageLogic.defaultSwitchHelp)
+        .accessibilityElement(children: .contain)
+    }
+
+    private var toggle: some View {
+        Toggle(MeetingTemplatesPageLogic.defaultSwitchTitle, isOn: $isOn)
+            .labelsHidden()
+            .toggleStyle(.transcriberSwitch)
+            .controlSize(.small)
+    }
 }

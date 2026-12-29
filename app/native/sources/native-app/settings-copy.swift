@@ -476,7 +476,7 @@ enum SettingsCopy {
         static let restartApp = "Restart app…"
         static let retries = "retries"
         static let retry = "retry"
-        static let screenContextAccessibilityRequired = "Grant Accessibility, then toggle again if needed."
+        static let screenContextAccessibilityRequired = "Grant Accessibility to use this."
         static let screenContextOCRDetail = "Adds nearby app text for post-processing. Screen Recording enables OCR context."
         static let screenContextOCROnlyDetail = "Adds nearby app text and OCR context."
         static let screenContextPlainDetail = "Adds nearby app text for post-processing."

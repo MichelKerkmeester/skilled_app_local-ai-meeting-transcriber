@@ -742,7 +742,7 @@ struct MeetingsUpdateNotesCommand: ParsableCommand {
         let context = CLIContext(options: global)
         try ensureDatabaseAvailable(context, command: "transcriber-cli meetings update-notes")
         let (existing, warnings) = try withMigration(context) { try context.store.meeting(id: id) }
-        guard existing != nil else {
+        guard let existing else {
             throw CLIError.notFound("No meeting exists with id \(id).", fix: "Run `transcriber-cli meetings list` to find a valid ID.")
         }
 
@@ -761,7 +761,10 @@ struct MeetingsUpdateNotesCommand: ParsableCommand {
             throw CLIError.invalidInput("Meeting notes cannot be empty.", fix: "Provide a non-empty markdown or plain text notes body.")
         }
 
-        try context.store.updateMeetingNotes(id: id, formattedNotes: notes)
+        // The command prints notes without color tags, so a body written back from that
+        // output gets its stored colors back on the words that stayed.
+        let merged = NotesMarkupMerge.merging(incoming: notes, over: existing.formattedNotes)
+        try context.store.updateMeetingNotes(id: id, formattedNotes: merged)
         TranscriberNotifications.postDataDidChange()
 
         guard let updated = try context.store.meeting(id: id) else {

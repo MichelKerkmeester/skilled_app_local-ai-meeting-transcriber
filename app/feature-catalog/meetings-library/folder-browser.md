@@ -16,7 +16,7 @@ version: 1.1.0.0
 
 ## 1. OVERVIEW
 
-Meetings in the sidebar opens this page. The week timeline stands on top, described in [today-overview.md](today-overview.md). Under it the tools row holds the search field, the count and total length of the scope, the set filters as chips, Filter and New folder. The list holds Unfiled first and then the folders, each opening in place with its subfolders, its two newest meetings and a row for the older ones.
+Meetings in the sidebar opens this page. The week timeline stands on top, described in [today-overview.md](today-overview.md). Under it the tools row holds the search field, the count and total length of the scope, the set filters as chips, Filter and New folder. The list holds Unfiled first and then the folders, each opening in place with its subfolders, its two newest meetings and a row for the older ones. Sidebar order, picked under Filter, lists the folders as the sidebar does, marks no column head and stays picked after a relaunch.
 
 The first use sorts the folders by name and opens the top folders. Child folders start closed. What a person later opens, closes or sorts is remembered. Sorting by date stays possible through the Date and time column head, and every sort key stays in Filter and Actions.
 

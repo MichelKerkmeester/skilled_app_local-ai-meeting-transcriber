@@ -38,7 +38,7 @@ On a completed meeting, the Command-K panel lists "Start a follow-up" under "Res
 | `native/sources/native-app/meeting-follow-up-policy.swift` | Shared | line 25: canStartFollowUp allows a follow-up only from a completed meeting |
 | `native/sources/native-app/controller.swift` | Handler | startFollowUpMeeting creates the linked meeting and carries the notes |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | The "Start a follow-up" menu item starts the new meeting |
-| `native/sources/native-app/meeting-links-line.swift` | Handler | line 72: MeetingLinksLine draws the thread under the date line |
+| `native/sources/native-app/meeting-links-line.swift` | Handler | line 75: MeetingLinksLine draws the thread under the date line |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | createLiveMeeting stores follow_up_to_id and the predecessor record name |
 
 ### Validation And Tests

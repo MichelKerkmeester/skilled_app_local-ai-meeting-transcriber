@@ -1181,37 +1181,38 @@ struct GlobalSearchPanel: View {
     }
 
     private func errorView(_ reason: String) -> some View {
-        emptyBlock(symbol: "exclamationmark.circle", title: reason + " " + SearchCopy.Empty.errorDetail,
-                   button: SearchCopy.tryAgain) { request.retry += 1 }
+        emptyBlock(symbol: "exclamationmark.circle", title: GlobalSearchRowLogic.errorTitle(reason),
+                   detail: SearchCopy.Empty.errorDetail, button: SearchCopy.tryAgain) { request.retry += 1 }
     }
 
     /// A complete search with nothing left names the words, and a narrowed one offers to clear.
     private var noMatchesView: some View {
         let narrowed = hasActiveFilters
         return emptyBlock(symbol: "magnifyingglass", title: GlobalSearchRowLogic.noMatchMessage(query: request.text),
+                          detail: narrowed ? SearchCopy.Empty.noMatchFilteredDetail : SearchCopy.Empty.noMatchDetail,
                           button: narrowed ? SearchCopy.clearFilters : SearchCopy.clearSearch) {
             if narrowed { clearFilters() } else { request.text = "" }
         }
     }
 
     private var noPeopleView: some View {
-        emptyBlock(symbol: "person.2", title: SearchCopy.Empty.noPeopleTitle + ". " + SearchCopy.Empty.noPeopleDetail,
+        emptyBlock(symbol: "person.2", title: SearchCopy.Empty.noPeopleTitle, detail: SearchCopy.Empty.noPeopleDetail,
                    button: SearchCopy.clearFilters) { clearFilters() }
     }
 
     private var unavailableView: some View {
-        emptyBlock(symbol: "magnifyingglass", title: SearchCopy.Empty.unavailableMessage,
-                   button: SearchCopy.tryAgain) { request.retry += 1 }
+        emptyBlock(symbol: "magnifyingglass", title: SearchCopy.Empty.unavailableTitle,
+                   detail: SearchCopy.Empty.unavailableMessage, button: SearchCopy.tryAgain) { request.retry += 1 }
     }
 
     /// The one empty, no results and error part of the app, at the top of the panel.
-    private func emptyBlock(symbol: String, title: String, button: String,
+    private func emptyBlock(symbol: String, title: String, detail: String, button: String,
                             action: @escaping () -> Void) -> some View {
-        TranscriberEmptyState(symbol: symbol, title: title, layout: .note) {
+        TranscriberEmptyState(symbol: symbol, title: title, detail: detail, layout: .note) {
             Button(action: action) { TranscriberButtonLabel(button) }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
         }
-        // One line each, so a long query ends in dots and the button stays in sight.
+        // A long query ends in dots on the title's one line, so the button stays in sight.
         .lineLimit(1)
         .modifier(GlobalSearchNoteFrame(height: $noteHeight))
     }
@@ -1375,6 +1376,7 @@ struct GlobalSearchPanel: View {
                 sections: actions.visibleSections(root: root),
                 selectedID: actions.selectedID(root: root),
                 query: $actions.query,
+                onBack: { actions.back() },
                 maximumHeight: GlobalSearchPanelLayout.actionPanelMaximumHeight(panelHeight: drawnHeight / TranscriberTheme.zoom.factor),
                 listedSections: actions.currentSections(root: root),
                 onRun: { run($0) }

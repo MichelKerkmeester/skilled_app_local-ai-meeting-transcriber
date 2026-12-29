@@ -535,7 +535,22 @@ struct ModelsCompareView: View {
         bothDone ? ModelsCopy.Compare.bothRan : ModelsCopy.Compare.bothRun
     }
 
+    /// The fact stands at the right of the way back, or under it where one line has no room for both.
     private var header: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                crumbs
+                Spacer(minLength: TranscriberTheme.spacing12)
+                ranOnThisMacFact
+            }
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                crumbs
+                ranOnThisMacFact
+            }
+        }
+    }
+
+    private var crumbs: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
             Button { exit() } label: {
                 HStack(spacing: TranscriberTheme.spacing4) {
@@ -549,6 +564,7 @@ struct ModelsCompareView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet))
+            .fixedSize()
             .accessibilityLabel(ModelsCopy.Compare.modelsBackLabel)
             .accessibilityIdentifier("models.compare.back")
             TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
@@ -557,16 +573,18 @@ struct ModelsCompareView: View {
             Text(ModelsCopy.Compare.heading)
                 .font(TranscriberTheme.paneTitle())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .transcriberCut(ModelsCopy.Compare.heading)
+                .transcriberCut(ModelsCopy.Compare.heading, lines: 2)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Compare for meetings. \(ranOnThisMacText)")
-            Spacer(minLength: TranscriberTheme.spacing12)
-            Text(ranOnThisMacText)
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .transcriberCut(ranOnThisMacText)
-                .accessibilityHidden(true)
         }
+    }
+
+    private var ranOnThisMacFact: some View {
+        Text(ranOnThisMacText)
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(TranscriberTheme.textTertiary)
+            .transcriberCut(ranOnThisMacText)
+            .accessibilityHidden(true)
     }
 
     private func missingCard(_ missing: ModelsCompareMissing) -> some View {
@@ -619,7 +637,8 @@ struct ModelsCompareView: View {
     private var rowPlayer: some View {
         HStack(spacing: TranscriberTheme.spacing12) {
             playButton
-            titleBlock
+            titleBlock(menuWidth: rem(ModelsCompareMetrics.titleWidth))
+                .layoutPriority(1)
             waveform
             otherMinuteButton
         }
@@ -629,7 +648,7 @@ struct ModelsCompareView: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             HStack(spacing: TranscriberTheme.spacing12) {
                 playButton
-                titleBlock
+                titleBlock(menuWidth: .infinity)
             }
             waveform
             HStack {
@@ -651,13 +670,16 @@ struct ModelsCompareView: View {
         .accessibilityIdentifier("models.compare.play")
     }
 
-    private var titleBlock: some View {
+    /// The date and minute always read whole, on a second line where the card is too narrow,
+    /// and the waveform takes what is left.
+    private func titleBlock(menuWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
             meetingMenu
+                .frame(maxWidth: menuWidth, alignment: .leading)
             Text(subtitle)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .transcriberCut(subtitle)
+                .fixedSize(horizontal: false, vertical: true)
             if let words = progressWords {
                 Text(words)
                     .font(TranscriberTheme.caption())
@@ -665,7 +687,6 @@ struct ModelsCompareView: View {
                     .transcriberCut(words)
             }
         }
-        .frame(maxWidth: rem(ModelsCompareMetrics.titleWidth), alignment: .leading)
     }
 
     /// With Reduce Motion the playhead stays still and the progress stands

@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: e7e2af2577b77be412f5e7e5a8446ed4ea66bcd0
+Head: ea3ee154f3e0fc83a18a602689911aa6f0134d75
 tree: drawn at e3cf4b31d on 2026-12-29 in the test host with the fixture harness
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom unless a picture names its own, 1x pixels
 font: Inter, bundled with the app; Phosphor icons for glyphs
@@ -56,6 +56,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 01l-meetings-grouped-collapsed | Meetings with Workshops chosen: its folder panel beside the list under the week timeline, with Meetings per week and Recent meetings | 1225x800 | - | [dark](../../../design-system/pages/meetings/screenshots/01l-meetings-grouped-collapsed.png) |
 | 01m-meetings-folder-filter-grouped | Inside Client projects: the header path through Meetings, its subfolder Workshops folded over its direct meetings, and no panel open | 1225x800 | - | [dark](../../../design-system/pages/meetings/screenshots/01m-meetings-folder-filter-grouped.png) |
 | 01n-folder-browser-inside | Inside Client projects with Brennix Labs onboarding chosen: its row selected, its panel beside the list with summary, decisions and action items, and the Tuesday week block ringed | 1225x800 | - | [dark](../../../design-system/pages/meetings/screenshots/01n-folder-browser-inside.png) |
+| 01n-meetings-held-file | Meetings while files are held over the page: the white outline and the folder they will go to | 1225x800 | - | [dark](../../../design-system/pages/meetings/screenshots/01n-meetings-held-file.png) |
 | 01r-folder-browser-sort-menu | Meetings with the Filter menu opened under the Filter chip: the sort keys under Sort by with Sidebar order checked, the two directions under Order, Date range, and the scope rows | 1225x800 | - | [dark](../../../design-system/pages/meetings/screenshots/01r-folder-browser-sort-menu.png) |
 | 01s-sidebar-compact-rail-600 | Meetings list at a 600 point compact width: the sidebar is the 68 point icon rail, the week blocks show their times, and the list keeps one level with no panel | 600x760 | - | [dark](../../../design-system/pages/sidebar/screenshots/01s-sidebar-compact-rail-600.png) |
 | 01t-sidebar-compact-overlay-600 | Meetings list at a 600 point compact width with the sidebar opened as the overlay: the full sidebar on a raised surface with a shadow, the esc key cap and a close mark in its header, and a scrim over the page | 600x760 | - | [dark](../../../design-system/pages/sidebar/screenshots/01t-sidebar-compact-overlay-600.png) |
@@ -108,6 +109,9 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 04y2-notes-color-menu-1440 | Notes at 1440 by 900: the bar over selected words with its text color list open, Default marked | 1440x900 | - | [dark](../../../design-system/pages/meeting/screenshots/04y2-notes-color-menu-1440.png) |
 | 04y3-notes-block-color-1440 | Notes at 1440 by 900: the text colors in the menu beside a block | 1440x900 | - | [dark](../../../design-system/pages/meeting/screenshots/04y3-notes-block-color-1440.png) |
 | 04y4-notes-bubble-edge-840 | Notes in a narrow column: the one row bar stays inside the page edge | 1120x660 | - | [dark](../../../design-system/pages/meeting/screenshots/04y4-notes-bubble-edge-840.png) |
+| 04y5-notes-related-1440 | The related meetings of the details pane: each title whole, its day, time and length under it | 1440x1500 | - | [dark](../../../design-system/pages/meeting/screenshots/04y5-notes-related-1440.png) |
+| 04y6-notes-short-740 | A short note in a narrow window: Details follows it at the gap of the page | 740x900 | - | [dark](../../../design-system/pages/meeting/screenshots/04y6-notes-short-740.png) |
+| 04y7-notes-slash-typed-1440 | A slash typed on its own line: in place of the colors the menu says to choose words first | 1440x900 | - | [dark](../../../design-system/pages/meeting/screenshots/04y7-notes-slash-typed-1440.png) |
 | 05-meeting-transcript | A finished meeting with no notes, open on its transcript | 1225x800 | - | [dark](../../../design-system/pages/meeting/screenshots/05-meeting-transcript.png) |
 | 05-transcript-1000 | The transcript in a window 1000 points wide, with the lanes open | 1000x660 | - | [dark](../../../design-system/pages/meeting/screenshots/05-transcript-1000.png) |
 | 05-transcript-1920 | The transcript in a window 1920 points wide, with the lanes open | 1920x1080 | - | [dark](../../../design-system/pages/meeting/screenshots/05-transcript-1920.png) |
@@ -212,7 +216,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 23e-sidebar-settings-update | Sidebar with an app update waiting: Chat and Terminal under App, then the Settings row on one line with the compact text-only Update badge beside it | 1225x800 | - | [dark](../../../design-system/pages/sidebar/screenshots/23e-sidebar-settings-update.png) |
 | 23f-settings-window-about-update | About in the main window with its sidebar, opened from the sidebar Update badge: the About section open with its dot in the section navigation, the pane header and the single version block naming Version 9.9.9 available and Open updater | 1225x800 | - | [dark](../../../design-system/pages/settings/screenshots/23f-settings-window-about-update.png) |
 | 23g-settings-page | Settings as a regular main window page in a window past the 1024 point threshold: the sidebar Settings row selected, the Settings header with Find, Ask and Actions, the side list of sections with its search field on General and the General form in cards in the centred column | 1225x800 | - | [dark](../../../design-system/pages/settings/screenshots/23g-settings-page.png) |
-| 23h-sidebar-live-meeting | Sidebar while a meeting records: the Start meeting button becomes the live pill, the meeting title over the red dot, Recording and the elapsed clock, which opens the live meeting, with Stop beside it, on the Insights page | 1225x800 | - | [dark](../../../design-system/pages/sidebar/screenshots/23h-sidebar-live-meeting.png) |
+| 23h-sidebar-live-meeting | Sidebar while a meeting records: the Start meeting button becomes the live pill, one container with the red dot, the meeting title over Recording and the elapsed clock, which opens the live meeting, and Stop inside it, on the Insights page | 1225x800 | - | [dark](../../../design-system/pages/sidebar/screenshots/23h-sidebar-live-meeting.png) |
 | 23i-sidebar-drop | Move a meeting into Hiring with a destination outline and label | 1225x800 | - | [dark](../../../design-system/pages/sidebar/screenshots/23i-sidebar-drop.png) |
 | 23j-sidebar-reorder | Reorder a folder with the grip visible and an insertion rule below a sibling | 1225x800 | - | [dark](../../../design-system/pages/sidebar/screenshots/23j-sidebar-reorder.png) |
 | 23k-sidebar-blocked | Reordering across parents is refused and the plate says why | 1225x800 | - | [dark](../../../design-system/pages/sidebar/screenshots/23k-sidebar-blocked.png) |
@@ -288,7 +292,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 41-sheet-cleanup-prompts | Cleanup presets sheet, the built-in preset | 792x560 | - | [dark](../../../design-system/pages/settings/screenshots/41-sheet-cleanup-prompts.png) |
 | 42-sheet-new-contact | New contact sheet, empty | 430x292 | - | [dark](../../../design-system/pages/people/screenshots/42-sheet-new-contact.png) |
 | 43-sheet-speaker-assignment | Name a speaker sheet, two namesakes told apart by meeting cue and an explicit choice | 300x300 | - | [dark](../../../design-system/pages/meeting/screenshots/43-sheet-speaker-assignment.png) |
-| 44-sheet-granola-import | Granola import sheet with the three scalable export steps and the footer actions | 620x360 | - | [dark](../../../design-system/pages/meetings/screenshots/44-sheet-granola-import.png) |
+| 44-sheet-granola-import | Import meetings, empty: the drop area, the folded Granola steps and the footer actions | 620x520 | - | [dark](../../../design-system/pages/meetings/screenshots/44-sheet-granola-import.png) |
 | 45-sheet-iphone-pairing | iPhone pairing sheet with an invented code, waiting for the device and copied feedback | 430x420 | - | [dark](../../../design-system/pages/settings/screenshots/45-sheet-iphone-pairing.png) |
 | 46-panel-global-search | Global search panel, nothing typed: the search field with its scope chip and the ways to start, Dictations, Meetings, People, Commands and Chats | 620x265 | - | [dark](../../../design-system/pages/search/screenshots/46-panel-global-search.png) |
 | 46b-panel-global-search-results | Global search panel, one-line results for a typed word with shared title and excerpt highlights | 620x292 | - | [dark](../../../design-system/pages/search/screenshots/46b-panel-global-search-results.png) |
@@ -397,6 +401,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | meetings-13 | Meetings without calendar access: the week holds the recorded meetings only and stands unfolded, with one quiet line under it naming the missing access with its button | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-13.png) |
 | meetings-2-150 | Meetings at 150 percent with the meeting panel covering the search and list under the week | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-2-150.png) |
 | meetings-week-hide-on | Meetings with empty days hidden: Monday to Friday stand and share the width | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-week-hide-on.png) |
+| meetings-week-all-days | Meetings with all days shown: Saturday and Sunday stand empty beside the busy days | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-week-all-days.png) |
 | meetings-week-three-days | Meetings with empty days hidden in the next week: Monday, Tuesday and Wednesday stand | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-week-three-days.png) |
 | meetings-week-one-day | Meetings with one busy day hidden to it: the block stands as a capped card | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-week-one-day.png) |
 | meetings-week-none-hide-on | Meetings with empty days hidden in an empty week: all seven days stand | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-week-none-hide-on.png) |

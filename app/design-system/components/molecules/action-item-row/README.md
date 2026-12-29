@@ -112,7 +112,7 @@ One action item in the meeting notes reading surface, with a checkbox, owner and
 | `due` | `String?` | `nil` | The due words shown on the action item. |
 | `highlightTerms` | `[String]` | `[]` | The words to highlight in the text. |
 | `onToggle` | `(() -> Void)?` | `nil` | Called when the reader toggles the part. |
-| `showsEditableChips` | `Bool` | `false` | The editable block variant draws the 120 point owner chip, 90 point due chip and a timestamp chip that opens its choice through the action panel. |
+| `showsEditableChips` | `Bool` | `false` | The editable block variant draws the 136 point owner chip, 90 point due chip and a timestamp chip that opens its choice through the action panel. |
 | `timestampLabel` | `String?` | `nil` | The timestamp words shown on the item, when one stands. |
 | `onOwner` | `(() -> Void)?` | `nil` | Called when the owner is tapped. |
 | `onDue` | `(() -> Void)?` | `nil` | Called when the due date is tapped. |
@@ -127,7 +127,7 @@ One action item in the meeting notes reading surface, with a checkbox, owner and
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 29 tokens</b></summary>
+<summary><b>All 28 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -148,9 +148,9 @@ One action item in the meeting notes reading surface, with a checkbox, owner and
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
 | `MeetingPageMetrics.actionTextSize` | `TranscriberStep.text13` | The font size of action item text. |
 | `NotesEditorMetrics.taskRowGap` | `8` | The gap between task row parts. |
-| `NotesEditorMetrics.taskOwnerChipWidth` | `120` | The width of a task owner chip column. |
+| `NotesEditorMetrics.taskOwnerChipWidth` | `136` | The width of a task owner chip column. |
 | `NotesEditorMetrics.taskDueChipWidth` | `90` | The width of a task due chip column. |
-| `NotesEditorMetrics.ownerNameSize` | `TranscriberStep.text11` | The font size of a task owner name. |
+| `NotesEditorMetrics.ownerNameSize` | `TranscriberStep.text13` | The words of the owner and due chips, one size with the task they belong to. |
 | `NotesEditorMetrics.dueChipGlyphSize` | `10` | The size of a due chip glyph. |
 | `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `NotesEditorMetrics.ownerChipPaddingX` | `6` | The horizontal padding of a task owner chip. |
@@ -158,7 +158,6 @@ One action item in the meeting notes reading surface, with a checkbox, owner and
 | `NotesEditorMetrics.chipHeight` | `22` | The height of a task owner or due chip in the notes editor. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `NotesEditorMetrics.ownerChipCorner` | `12` | The corner radius of a task owner chip. |
-| `NotesEditorMetrics.dueChipFontSize` | `TranscriberStep.text11` | The font size of a due chip label. |
 | `NotesEditorMetrics.dueChipCorner` | `6` | The corner radius of a due chip. |
 
 </details>

@@ -27,9 +27,10 @@ The place where files are dropped, with a button that does the same without drag
 | Slot | Holds | Optional |
 |---|---|---|
 | Prompt | What to drop, and the release while a file is held over the area | No |
-| Button | Opens the file chooser. Left out where the host has its own, and then a click on the area opens it | Yes |
+| Button | Opens the file chooser. A click anywhere on the empty area opens it too | Yes |
 | Hint | Where the files come from | No |
 | Error | Why a file cannot be taken | Yes |
+| Files | Chosen files, each with its size and a cross | Yes |
 
 ## States
 
@@ -38,7 +39,10 @@ The place where files are dropped, with a button that does the same without drag
 | Rest | A dashed edge |
 | Held over | A solid edge, a raised fill and the release words |
 | Wrong file | A dashed edge in the error role and the reason under the hint |
+| Filled | The prompt and hint give way to one row for each file, and a click on the area does nothing |
 | Disabled | Fades and takes no drop |
+
+`TranscriberPageDropOutline` in the same file is the white outline over a whole page while files are held over it. It names the place they go to and takes no click.
 
 ## Keyboard and VoiceOver
 
@@ -56,6 +60,8 @@ The place where files are dropped, with a button that does the same without drag
 | Property | Type | Default | Meaning |
 |---|---|---|---|
 | `model` | `TranscriberDropAreaModel` | - | The model that holds the part's state and rules. |
+| `files` | `[TranscriberDropAreaFile]` | `[]` | - |
+| `onRemove` | `(Int) -> Void` | `{ _ in }` | Called when the reader removes the item. |
 | `onChoose` | `() -> Void` | - | - |
 | `onDrop` | `([URL]) -> Void` | - | - |
 <!-- component-pages:properties:end -->
@@ -64,7 +70,7 @@ The place where files are dropped, with a button that does the same without drag
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 15 tokens</b></summary>
+<summary><b>All 19 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -81,8 +87,12 @@ The place where files are dropped, with a button that does the same without drag
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
 | `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
+| `glyphSmall` | `14 px` | A glyph in menus and rows. |
+| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
+| `headline` | `fontSize 13 px, fontWeight 600` | The headline type role at 13 points with semibold weight. |
+| `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 
 </details>
 <!-- component-pages:tokens:end -->
@@ -93,5 +103,5 @@ The place where files are dropped, with a button that does the same without drag
 ### Screens
 
 - Components screen: `design-system/components-screen.swift`
-- Granola import screen: `granola-import-view.swift`
+- Import meetings screen: `import-meetings-view.swift`
 <!-- component-pages:where-used:end -->

@@ -50,16 +50,16 @@
     "entities": [],
     "causal_summary": "The Calendar page shows meetings but cannot make or move them, shows no all day events and keeps event details in a popover elsewhere",
     "created_at": "2026-12-29T05:12:32.609Z",
-    "last_save_at": "2026-12-29T05:17:55.510Z",
+    "last_save_at": "2026-12-29T06:01:44.213Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:3e097abba49fba4222a653e97e2498ec68edeba7a3d0000967bf9b1b3f6253e0",
+    "source_fingerprint": "sha256:1140eab5987f72a4faf9870be715c9904c04a724dd7ffeecca06fbc1e98bafe1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "80d78d52d153b075269f043fecdde56f72c8dd9c86827316e9beb5e303d2bdda"
+      "spec.md": "8098083fd5f24e9044045fae550a1dfbe939b11cfe73882b2a4ee53f65edd30e"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -75,9 +75,15 @@
    "axes": [],
    "slots": [
     "prompt",
-    "hint"
+    "hint",
+    "page outline"
    ],
-   "parts": [],
+   "parts": [
+    {
+     "slot": "page outline",
+     "swiftType": "TranscriberPageDropOutline"
+    }
+   ],
    "model": [],
    "html": "design-system.html#drop-area",
    "page": "design-system/molecules/drop-area.md",

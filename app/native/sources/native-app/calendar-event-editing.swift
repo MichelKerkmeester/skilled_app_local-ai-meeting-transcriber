@@ -103,7 +103,7 @@ final class CalendarEventEditorModel {
         self.account = account
         self.client = client
         self.isWriteConsented = isWriteConsented
-        self.draft = CalendarEventDraft(event)
+        self.draft = .editing(event)
     }
 
     var currentEvent: UnifiedCalendarEvent { updatedEvent ?? event }
@@ -116,7 +116,7 @@ final class CalendarEventEditorModel {
 
     func startEditing() {
         guard showsEditActions else { return }
-        draft = CalendarEventDraft(currentEvent)
+        draft = .editing(currentEvent)
         typed = CalendarTypedDates()
         refusedTyping = false
         error = nil

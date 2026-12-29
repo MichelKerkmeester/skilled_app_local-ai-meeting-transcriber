@@ -42,10 +42,6 @@ enum MeetingsStateShots {
                 fixture.showFolderBrowser()
                 fixture.seedTodayEvents()
             },
-            page("60y2-meetings-rest-quiet", "The Meetings page at rest with nothing coming: the week over the grouped folders with no panel open and no keyboard mark on a row") { fixture in
-                fixture.showFolderBrowser()
-                fixture.controller.openFolderBrowser(.all)
-            },
             page("60y3-meetings-first-arrow", "The Meetings page after one arrow down: the first row on its plate") { fixture in
                 fixture.showFolderBrowser()
                 fixture.seedTodayEvents()
@@ -274,6 +270,10 @@ enum MeetingsStateShots {
             own("meetings-2-150", "Meetings at 150 percent with the meeting panel covering the search and list under the week", size: NSSize(width: 1440, height: 900), zoom: .percent150) { fixture in
                 seedDrawingMeetings(fixture)
                 chooseDrawingMeeting(fixture, "Zorvane quarterly planning")
+            },
+            own("meetings-week-all-days", "Meetings with all days shown: Saturday and Sunday stand empty beside the busy days", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                fixture.weekRender = MeetingsWeekRenderState(hideEmptyDays: false)
             },
             own("meetings-week-hide-on", "Meetings with empty days hidden: Monday to Friday stand and share the width", size: NSSize(width: 1440, height: 900)) { fixture in
                 seedDrawingMeetings(fixture)

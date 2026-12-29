@@ -130,8 +130,8 @@ struct AppearanceThemesView: View {
             }
             HStack(spacing: TranscriberTheme.spacing12) {
                 Text(SettingsCopy.AppearanceView.artworkQuality)
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textRow)
+                    .font(TranscriberTheme.headline())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                 Spacer(minLength: TranscriberTheme.spacing8)
                 TranscriberSegmentedControl(
                     options: OverlayArtworkQuality.allCases,

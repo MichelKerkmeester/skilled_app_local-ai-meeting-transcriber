@@ -787,7 +787,8 @@ struct InsightsBklitChartTests {
         #expect(TranscriberChartMetrics.heatmapCardHeightNarrow < TranscriberChartMetrics.heatmapCardHeight)
         let view = try Self.source("insights-view.swift")
         #expect(view.contains("TranscriberMenuTrigger(\n            itemID: \"insights.range\""))
-        #expect(view.contains("TranscriberButtonLabel(InsightsPageLogic.rangeLabel(range), leading: .caretDown)"))
+        #expect(view.contains(
+            "TranscriberButtonLabel(InsightsPageLogic.rangeLabel(range), trailing: .caretDown)"))
         #expect(!view.contains("TranscriberScopeChipLabel(title: InsightsPageLogic.rangeLabel(range))"))
         #expect(view.contains("size: narrow ? .compact : .regular"))
         #expect(view.contains("gap: inputs.cardGap"))
@@ -1101,7 +1102,7 @@ struct InsightsBklitChartTests {
     @Test("a highlighted slice dims only its legend dot, never the legend words")
     func donutLegendWordsStayFullStrength() throws {
         let chart = try Self.source("design-system/organisms/donut-chart.swift")
-        let legend = try #require(chart.components(separatedBy: "private var legend").last)
+        let legend = try #require(chart.components(separatedBy: "private func legend").last)
         // One dimming in the legend, on its dot. The row and its words take none.
         #expect(legend.components(separatedBy: ".opacity(TranscriberDonutLogic.opacity").count == 2)
         #expect(legend.contains("TranscriberDonutLogic.legendInk"))

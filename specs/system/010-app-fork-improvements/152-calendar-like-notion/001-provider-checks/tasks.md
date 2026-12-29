@@ -20,22 +20,22 @@ Work in order after the entry condition. Check each item against recorded eviden
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 List the calls and fields phases 008 to 010 need.
+- [x] T001 List the calls and fields phases 008 to 010 need. [EVIDENCE: facts section 2 headings]
 <!-- /ANCHOR:phase-1 -->
 
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Fill the facts table from the published documents.
-- [ ] T003 Write the invented requests and answers.
-- [ ] T004 Mark what only the owner can try with an own account.
+- [x] T002 Fill the facts table from the published documents. [EVIDENCE: facts section 2]
+- [x] T003 Write the invented requests and answers. [EVIDENCE: facts section 4]
+- [x] T004 Mark what only the owner can try with an own account. [EVIDENCE: facts section 5]
 <!-- /ANCHOR:phase-2 -->
 
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T005 Run the named checks and record proof and gaps.
-- [ ] T006 Write the implementation summary and validate this folder.
+- [x] T005 Run the named checks and record proof and gaps. [EVIDENCE: reader check of every row; no tests, documents only]
+- [x] T006 Write the implementation summary and validate this folder. [EVIDENCE: implementation-summary.md and strict validation]
 <!-- /ANCHOR:phase-3 -->
 
 <!-- ANCHOR:completion -->
@@ -61,42 +61,42 @@ Use the [shared gates](../spec.md#shared-gates).
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] Record that the entry condition holds.
+- [x] CHK-001 [P0] Record that the entry condition holds. [EVIDENCE: the phase waits for nothing]
 <!-- /ANCHOR:pre-impl -->
 
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] Only the named files changed, or the extra one is reported.
+- [x] CHK-010 [P0] Only the named files changed, or the extra one is reported. [EVIDENCE: provider-facts.md added; later phases corrected as ordered]
 <!-- /ANCHOR:code-quality -->
 
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every requirement has its proof.
-- [ ] CHK-021 [P0] Name the tests that did not run.
+- [x] CHK-020 [P0] Every requirement has its proof. [EVIDENCE: acceptance-criteria.md]
+- [x] CHK-021 [P0] Name the tests that did not run. [EVIDENCE: no test suite ran, documents only]
 <!-- /ANCHOR:testing -->
 
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] Invented data and fakes only; no real account, calendar or library.
+- [x] CHK-030 [P0] Invented data and fakes only; no real account, calendar or library. [EVIDENCE: only public documentation pages were read]
 <!-- /ANCHOR:security -->
 
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Design records of changed parts are updated in the same commit.
+- [x] CHK-040 [P1] Design records of changed parts are updated in the same commit. [EVIDENCE: no part a person can see changed]
 <!-- /ANCHOR:docs -->
 
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Keep evidence names in the implementation summary.
+- [x] CHK-050 [P1] Keep evidence names in the implementation summary. [EVIDENCE: implementation-summary.md]
 <!-- /ANCHOR:file-org -->
 
 <!-- ANCHOR:summary -->
 ## Verification Summary
 
-Nothing verified yet.
+All items checked on 29 December 2026 by reading. No code or test ran.
 <!-- /ANCHOR:summary -->

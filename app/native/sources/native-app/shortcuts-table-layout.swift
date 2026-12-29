@@ -641,6 +641,8 @@ struct ShortcutRowState: Equatable {
     let recoveryTitle: String?
     let conflictNote: String?
     let replacementTitle: String?
+    /// The missing grant's word, kept also for a switched off row, whose availability reads Off.
+    var missingWord: String? = nil
 
     /// Whether the row offers a working access recovery action.
     var offersRecovery: Bool { recoveryTitle != nil }
@@ -680,7 +682,8 @@ enum ShortcutRowStateLogic {
                                 reason: availability?.reason,
                                 recoveryTitle: availability?.recoveryTitle,
                                 conflictNote: conflictNote,
-                                replacementTitle: replacementTitle)
+                                replacementTitle: replacementTitle,
+                                missingWord: availability?.word)
     }
 }
 

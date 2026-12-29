@@ -36,7 +36,7 @@ The question this guide answers: what Privacy mode stops and what still leaves t
 ## On other pages
 
 - The Sidebar hides the Terminal row and ends a running shell.
-- Terminal reads `Privacy mode is on` and offers `Show Privacy switch`.
+- Terminal reads `Privacy mode is on` and offers `Show Privacy mode switch`.
 - Global search keeps nothing new and hides both recent lists.
 - Turning privacy mode on while the search panel is open reads the recent lists again at once.
 - Skilled Transcriber sends no usage analytics, so there is no separate analytics preference.

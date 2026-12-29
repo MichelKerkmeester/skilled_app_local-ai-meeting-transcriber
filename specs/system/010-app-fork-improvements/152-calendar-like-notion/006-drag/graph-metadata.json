@@ -43,7 +43,7 @@
     "entities": [],
     "causal_summary": "A drag that redraws the week through the whole view tree can miss frames",
     "created_at": "2026-12-29T05:12:34.076Z",
-    "last_save_at": "2026-12-29T05:16:42.084Z",
+    "last_save_at": "2026-12-29T06:01:44.164Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -52,10 +52,10 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:6123ed07d947dd2fb89e2ad2b68c8c02d23a869f51ee6add81bf37e78a357b98",
+    "source_fingerprint": "sha256:712673d20866b6f18156f621a72884391ff9afd2c780f1b0672c1bfe7247f077",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "4e1c864c7c65c106d22d889064b387784cb6b08dd1e51368fa7c662e57192075",
+      "spec.md": "086dca20442c6005dc452ba5bb6230291be8fec657a8511e0b768ccfb4c78cfa",
       "plan.md": "a68acd0cf59199460eae718707c6acf39f80ecb9c3c3e9d82b96f6f0b980c718",
       "tasks.md": "dd4322e20571fdf8ac768132818325375bcf077a06d3960f505714911d238b6a"
     },

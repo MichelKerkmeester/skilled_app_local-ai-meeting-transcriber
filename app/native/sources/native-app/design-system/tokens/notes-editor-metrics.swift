@@ -81,8 +81,9 @@ struct NotesEditorMetrics {
     static let sourceGap: CGFloat = 8
     static let decisionRowHeight: CGFloat = 40
     static let decisionIndexWidth: CGFloat = 22
-    static let decisionIndexSize: CGFloat = TranscriberStep.text13
-    static let decisionTextSize: CGFloat = TranscriberStep.text13
+    /// A numbered line reads in the size of every other line of the note.
+    static let decisionIndexSize: CGFloat = TranscriberStep.text16
+    static let decisionTextSize: CGFloat = TranscriberStep.text16
     /// With the number column it puts the words of a decision on the text line of the tasks.
     static let decisionTimeGap: CGFloat = 6
 
@@ -102,7 +103,7 @@ struct NotesEditorMetrics {
     static let tickGlyphInset: CGFloat = 2
     /// With less room than this left for the words, the chips of a task go on a line below them.
     static let taskTextMinimumWidth: CGFloat = 200
-    static let taskOwnerChipWidth: CGFloat = 120
+    static let taskOwnerChipWidth: CGFloat = 136
     static let taskDueChipWidth: CGFloat = 90
     static let chipHeight: CGFloat = 22
     static let ownerChipCorner: CGFloat = 12
@@ -110,7 +111,8 @@ struct NotesEditorMetrics {
     static let ownerChipPaddingRight: CGFloat = 2
     static let ownerAvatarSize: CGFloat = TranscriberStep.text20
     static let ownerAvatarFontSize: CGFloat = 8
-    static let ownerNameSize: CGFloat = TranscriberStep.text11
+    /// The words of the owner and due chips, one size with the task they belong to.
+    static let ownerNameSize: CGFloat = TranscriberStep.text13
     static let dueChipCorner: CGFloat = 6
     static let dueChipFontSize: CGFloat = TranscriberStep.text11
     static let dueChipGlyphSize: CGFloat = 10

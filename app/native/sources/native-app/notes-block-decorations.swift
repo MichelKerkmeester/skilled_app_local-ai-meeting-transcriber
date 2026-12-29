@@ -23,6 +23,7 @@ struct NotesEditorGeometry: Equatable {
     let tasksHaveTime: Bool
     let taskHeadingID: UUID?
     let taskHeadingAccessoryBelow: Bool
+    let taskLineID: UUID?
     let addRowBlockID: UUID?
 
     init(frames: [UUID: CGRect] = [:], width: CGFloat = 0, scale: CGFloat = 1,
@@ -31,6 +32,7 @@ struct NotesEditorGeometry: Equatable {
          addRowTop: CGFloat? = nil, drawnBlockIDs: Set<UUID> = [],
          chipPlacement: NotesEditorLayout.ChipPlacement = .trailing, tasksHaveTime: Bool = false,
          taskHeadingID: UUID? = nil, taskHeadingAccessoryBelow: Bool = false,
+         taskLineID: UUID? = nil,
          addRowBlockID: UUID? = nil) {
         self.frames = frames
         self.width = width
@@ -45,6 +47,7 @@ struct NotesEditorGeometry: Equatable {
         self.tasksHaveTime = tasksHaveTime
         self.taskHeadingID = taskHeadingID
         self.taskHeadingAccessoryBelow = taskHeadingAccessoryBelow
+        self.taskLineID = taskLineID
         self.addRowBlockID = addRowBlockID
     }
 

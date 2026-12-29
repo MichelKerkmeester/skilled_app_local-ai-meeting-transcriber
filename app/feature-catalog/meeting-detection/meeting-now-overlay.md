@@ -45,9 +45,9 @@ A split button is one face with one hairline between its halves, which are squar
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | Shared | line 19: MeetingNowLeadTime defines the lead choices; line 56: MeetingNowCandidate holds the due event and its lines; line 102: MeetingNowLogic selects the candidate and next boundary; line 183: peopleLine caps names and hides emails |
-| `native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | Handler | line 947: MeetingNowOverlay draws the approved card, status line, platform, attendee stack, named Capture block, microphone notice and action group over the selected theme's artwork layer |
-| `native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | Handler | line 1599: MeetingDisplayPanel covers one display of the set above every app |
-| `native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | Handler | line 1857: MeetingDisplayContent feeds the card from the app state and the microphone access |
+| `native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | Handler | line 946: MeetingNowOverlay draws the approved card, status line, platform, attendee stack, named Capture block, microphone notice and action group over the selected theme's artwork layer |
+| `native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | Handler | line 1592: MeetingDisplayPanel covers one display of the set above every app |
+| `native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | Handler | line 1850: MeetingDisplayContent feeds the card from the app state and the microphone access |
 | `native/sources/native-app/veil-displays.swift` | Shared | VeilDisplays owns one panel per display, the key panel, the shared clock, one sound and the display observers; VeilDisplay holds a display frame as a value |
 | `native/sources/native-app/veil-keyboard.swift` | Shared | VeilKeyboardRule picks the window that has the keyboard against every veil frame; VeilKeyboardReader reads the windows, the clicked window and the Accessibility focus |
 | `native/sources/native-app/overlay-artwork/animated-backgrounds.swift` | Shared | OverlayBackgroundView, OverlayAnimatedLayer and OverlayArtworkQuality draw the theme backgrounds, Canvas effects and quality tiers |
@@ -56,9 +56,9 @@ A split button is one face with one hairline between its halves, which are squar
 | `native/sources/native-app/appearance-view.swift` | Handler | AppearanceThemeThumbnail draws the Settings theme thumbnails |
 | `native/sources/native-app/overlay-theme-preview.swift` | Handler | OverlayThemePreview renders MeetingNowOverlay directly for connector previews |
 | `native/sources/native-app/overlay-artwork/urgency-motion.swift` | Shared | OverlayUrgency, OverlayMoment and OverlayMotion run the urgency clock, entrance effects and Reduce Motion rules |
-| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1221: transcriberKeyMonitorsSuspended and accessibilityHidden quiet the dashboard while the veil is up |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1241: transcriberKeyMonitorsSuspended and accessibilityHidden quiet the dashboard while the veil is up |
 | `native/sources/native-app/controller.swift` | Handler | line 5178: checkMeetingNowOverlay evaluates the policy and schedules one timer; presentMeetingNowOverlay, dismissMeetingNowOverlay, snoozeMeetingNowOverlay and meetingNowOverlayDidAct own the lifecycle and panel suppression |
-| `native/sources/native-app/app-state.swift` | Shared | line 391: meetingNowOverlay publishes the candidate to the window |
+| `native/sources/native-app/app-state.swift` | Shared | line 393: meetingNowOverlay publishes the candidate to the window |
 | `native/sources/native-app/models.swift` | Shared | line 2247: showMeetingNowOverlay and line 2426: meetingNowLeadTime store the settings with their coding keys and defaults |
 | `native/sources/native-app/settings-definitions.swift` | Shared | line 172: toggle declares `meeting_now_overlay`; line 675: menu declares `meeting_now_lead_time` |
 | `native/sources/native-app/settings-view.swift` | Handler | line 3531: settingsControl shows the "Show a full-screen notice" switch and the "Reminder time" menu in "Before a meeting" |

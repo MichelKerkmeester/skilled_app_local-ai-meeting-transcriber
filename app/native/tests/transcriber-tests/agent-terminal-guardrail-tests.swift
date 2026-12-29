@@ -163,10 +163,11 @@ struct AgentTerminalGuardrailTests {
 
     @Test("The Terminal page names why it is off while private mode is on and turns the mode off through the setting")
     func terminalPagePrivateFace() throws {
-        #expect(TerminalCopy.Page.privateTitle == "Terminal is off while Privacy is on")
-        #expect(TerminalCopy.Page.privateDetail == "A shell can read files and send them outside the app.")
-        #expect(TerminalCopy.Page.turnPrivacyOff == "Turn Privacy off")
-        #expect(TerminalCopy.Page.openMistralSettings == "Open Mistral settings")
+        #expect(TerminalCopy.Page.privateTitle == "Privacy mode is on")
+        #expect(TerminalCopy.Page.privateDetail
+            == "Terminal is unavailable. A shell can read files and send them outside the app.")
+        #expect(TerminalCopy.Page.turnPrivacyOff == "Turn Privacy mode off")
+        #expect(TerminalCopy.Page.openMistralSettings == "Open Privacy mode setting")
         let page = try Self.appSource("terminal-page-view.swift")
         #expect(page.contains("TranscriberEmptyState(symbol: \"eye.slash\", title: TerminalCopy.Page.privateTitle"))
         #expect(page.contains("controller.setPrivateMode(false)"))
@@ -244,8 +245,13 @@ struct AgentTerminalGuardrailTests {
     @Test("Private mode leads the face, announces the change and leaves no hidden setup control in the tab order")
     func privateModeLeadsAndAnnounces() throws {
         #expect(AgentTerminalScreenPolicy.disabledTitle == "Privacy mode is on")
-        #expect(AgentTerminalScreenPolicy.disabledDetail == "Terminal is unavailable. Turn Privacy mode off with the switch on Meetings.")
-        #expect(AgentTerminalScreenPolicy.disabledMessage == "Privacy mode is on. Terminal is unavailable. Turn Privacy mode off with the switch on Meetings.")
+        #expect(AgentTerminalScreenPolicy.disabledDetail
+            == AgentTerminalScreenPolicy.unavailableDetail
+                + " Turn Privacy mode off with the switch on Meetings.")
+        #expect(AgentTerminalScreenPolicy.disabledMessage
+            == "Privacy mode is on. Terminal is unavailable. "
+                + "A shell can read files and send them outside the app. "
+                + "Turn Privacy mode off with the switch on Meetings.")
         let screen = try Self.appSource("agent-terminal-screen.swift")
         #expect(screen.contains("title: AgentTerminalScreenPolicy.disabledTitle"))
         #expect(screen.contains("AgentTerminalScreenPolicy.disabledDetail"))

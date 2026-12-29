@@ -160,6 +160,8 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
     let usesCompactQuickNotes: Bool
     /// The compact form computed from this window width. Nil lets other hosts use the model alone.
     var usesCompactSidebar: Bool? = nil
+    /// Whether the shown page takes the side nav as its rail. Nil lets the model answer.
+    var requiresRail: Bool? = nil
     /// Whether the rail's toggle can take the keyboard. Nil reads macOS Keyboard navigation, the only
     /// time a button takes it. Without it SwiftUI hands the request to the first text field of the
     /// page, such as the meeting title, and selects all its text.
@@ -241,7 +243,7 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
     // Every other screen keeps the titlebar's height clear above its first line, and the sidebar
     // always does. The cleared strips move the window like a titlebar.
     private func columns(titlebarHeight: CGFloat, windowSize: CGSize) -> some View {
-        let style = presentation.drawnStyle(isCompact: usesCompactSidebar)
+        let style = presentation.drawnStyle(isCompact: usesCompactSidebar, requiresRail: requiresRail)
         let showsSidebar = !usesCompactQuickNotes
         let inlineStyle: DashboardSidebarPresentationStyle = style == .overlay ? .rail : style
         let chosenSidebarWidth = sidebarWidthPreview
@@ -541,11 +543,13 @@ struct DashboardRootView: View {
                 hasOpenMeeting: hasOpenMeeting
             )
             let usesCompactSidebar = DashboardWindowLayout.usesCompactSidebar(width: proxy.size.width)
+            let requiresRail = showsCalendarScreen
 
             DashboardContentLayout(
                 presentation: sidebarPresentation,
                 usesCompactQuickNotes: usesCompactQuickNotes,
                 usesCompactSidebar: usesCompactSidebar,
+                requiresRail: requiresRail,
                 onSidebarResizeFocus: { focused in meetingsChrome.panelResizeFocused = focused }
             ) { style, focus in
                 EquatableSidebarView(content: sidebarContent(style, focus: focus),
@@ -583,6 +587,9 @@ struct DashboardRootView: View {
             }
             .onChange(of: usesCompactSidebar, initial: true) { _, isCompact in
                 sidebarPresentation.update(isCompact: isCompact)
+            }
+            .onChange(of: requiresRail, initial: true) { _, requires in
+                sidebarPresentation.update(requiresRail: requires)
             }
             .onChange(of: usesCompactQuickNotes, initial: true) { _, hidesSidebar in
                 sidebarPresentation.update(isHidden: hidesSidebar)
@@ -667,6 +674,12 @@ struct DashboardRootView: View {
             return true
         }
         return false
+    }
+
+    /// Whether the new Calendar page is what the detail shows, which takes the side nav as its rail.
+    private var showsCalendarScreen: Bool {
+        appState.usesCalendarScreen && appState.selectedTab == .calendar
+            && !(appState.isSearchActive && hasOpenMeeting)
     }
 }
 
@@ -962,7 +975,10 @@ private struct DashboardHeaderView: View {
                 editSession: bar.editSession,
                 onSave: { meetingsChrome.primaryRequest &+= 1 },
                 onCancel: { meetingsChrome.cancelRequest &+= 1 },
-                onShowError: { meetingsChrome.showErrorRequest &+= 1 }
+                onShowError: { meetingsChrome.showErrorRequest &+= 1 },
+                // The Meetings rows end 20 from the edge. The last button pads its own 4.
+                trailingInset: appState.selectedTab == .meetings
+                    ? TranscriberStep.space20 - TranscriberStep.space4 : nil
             )
             // The bar hangs in a safe area inset, so without this a click between two buttons
             // would reach the row that has scrolled under it.
@@ -1109,7 +1125,11 @@ private struct DashboardDetailContentView: View {
             case .meetings:
                 MeetingsView(appState: appState, controller: controller, chrome: meetingsChrome)
             case .calendar:
-                CalendarPageView(appState: appState, controller: controller)
+                if appState.usesCalendarScreen {
+                    CalendarScreen(appState: appState, controller: controller)
+                } else {
+                    CalendarPageView(appState: appState, controller: controller)
+                }
             case .templates:
                 TemplatesPage(appState: appState, controller: controller)
             case .meetingChat:

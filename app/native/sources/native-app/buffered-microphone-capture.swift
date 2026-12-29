@@ -39,8 +39,8 @@ final class BufferedMicrophoneCapture: @unchecked Sendable {
         nativeStopDrainRange: (() -> Range<Int64>?)? = nil,
         consume: @escaping (AVAudioPCMBuffer, Int64) -> Void
     ) throws {
-        // Bound storage even for pathological device formats. The normal stereo
-        // Float32 pool is 2 MiB; all slots are allocated before engine.start().
+        // Bound storage even for pathological device formats. A stereo Float32
+        // pool at 48 kHz is under 6 MiB; all slots are allocated before engine.start().
         let bytesPerSlot = Double(format.streamDescription.pointee.mBytesPerFrame)
             * Double(format.isInterleaved ? 1 : format.channelCount)
             * Double(maximumFrames)

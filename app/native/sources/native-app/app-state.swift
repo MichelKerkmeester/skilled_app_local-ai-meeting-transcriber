@@ -261,6 +261,8 @@ final class AppState {
     /// The day the Calendar page shows. It stands beside the navigation so leaving and returning
     /// to the page keeps the day, while the Today header button and the Actions row reset it.
     var calendarPageDay: Date = Calendar.current.startOfDay(for: Date())
+    /// Whether the Calendar tab draws the new page. Read once at start, off unless stored.
+    var usesCalendarScreen = CalendarScreenPreference.isOn()
     var dictationStats: DictationStats = DictationStats(
         totalWords: 0, totalSessions: 0, averageWordsPerSession: 0,
         averageWPM: 0, currentStreakDays: 0, longestStreakDays: 0

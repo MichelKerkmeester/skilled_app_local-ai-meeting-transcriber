@@ -52,7 +52,7 @@
     "entities": [],
     "causal_summary": "Children 001 to 010 remove the inherited name from the final tree, paths and current content included, child 012 later deletes the one-time migration code and encoded legacy table before the final head, but the public repository history still carries the name in every earlier commit path, blob and commit message",
     "created_at": "2026-12-20T07:30:00.000Z",
-    "last_save_at": "2026-12-29T07:20:28.958Z",
+    "last_save_at": "2026-12-29T07:33:06.059Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -62,13 +62,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2dfffc53cbd1577da2be6057d55ecd0af71519444fc5cef4135ee3ee68d34ffd",
+    "source_fingerprint": "sha256:cf1edd7958380066ca418babed6be5beac10ac90e13e8ae1b2820065cd371e65",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "944be715dbf38cf66c66510282ff03b24f753bcc25a8073932be90bb6550c50f",
       "plan.md": "619714aa1747796158b5829e98b00a73b866a6d96bdb2c042205fb9951dfb052",
       "tasks.md": "d32bf283ff1df6fb0739ec3c42c90654ba6c37dedf40a4038a8e41fbf6fd01ea",
-      "implementation-summary.md": "bb0f6a83748ac3da507a60f31c804ff1a839f2e27fbe3c939878ba116715e8df"
+      "implementation-summary.md": "4a57e0fbfd0a49b4fdfe9dd552e0e1383d9fb572acf77e316c42efa56c11874c"
     },
     "last_active_child_id": null,
     "last_active_at": null

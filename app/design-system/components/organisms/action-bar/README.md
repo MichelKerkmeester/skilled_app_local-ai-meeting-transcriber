@@ -178,6 +178,8 @@ The header row of a page, the foot of a panel or the onboarding footer.
 - `setupLeadingShowsArrow` adds the back arrow and `setupPrimaryShowsArrow` the forward arrow.
 - `setupPrimaryKind` chooses the kind of the primary button.
 - `setupPrimaryIsDefault` lets Return run the setup button with no key cap beside it.
+- `trailingInset` ends the bar on the edge of a page's rows. The Meetings page takes 16, so its last key cap ends 20 from the edge.
+- `hintIsNote` draws the hint as gray words with no button, for what nothing can press, such as Drop to move.
 
 ## Keyboard and VoiceOver
 
@@ -198,7 +200,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 69 properties</b></summary>
+<summary><b>All 71 properties</b></summary>
 
 | Property | Type | Default | Meaning |
 |---|---|---|---|
@@ -215,6 +217,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 | `onToastAction` | `() -> Void` | `{}` | Called when the toast action runs. |
 | `notice` | `AnyView?` | `nil` | A standing invitation with its own buttons, shown after the page label while no toast shows. It is the first thing a narrow header gives up. |
 | `hintLabel` | `String?` | `nil` | A standing key hint the screen offers before its item actions, such as a label and its key. Without a key it keeps its word and draws no cap, as while a recorder would swallow it. |
+| `hintIsNote` | `Bool` | `false` | True draws the hint as quiet words, for one that nothing can press. |
 | `hintShortcut` | `TranscriberShortcut?` | `nil` | The shortcut shown on the hint action. |
 | `onHint` | `() -> Void` | `{}` | Called when the hint action runs. |
 | `secondaryLabel` | `String?` | `nil` | The second action. It shows whenever it has a label, with a key cap only when it has a key. |
@@ -269,6 +272,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 | `pictureFocusedSlot` | `TranscriberActionBarFocusedSlot?` | `nil` | Picks the one action a picture's forced focus rings. Nil rings the main action. |
 | `barHeight` | `CGFloat` | `TranscriberActionBar.height` | The bar height in unzoomed points. The chat history footer keeps its compact 36 point bar. |
 | `leadingInset` | `CGFloat?` | `nil` | The leading inset in unzoomed points, for a surface whose other lines start at another edge. Nil keeps the page bar inset of every page header. |
+| `trailingInset` | `CGFloat?` | `nil` | The trailing inset in unzoomed points, for a page whose rows end at another edge. Nil keeps the page bar inset of every page header. |
 | `showsQuietLeadingLabel` | `Bool` | `false` | True draws a footer label that stands in place of the name in the quiet caption face, for a panel whose foot only names a count. A header name keeps the standing semibold face either way. |
 | `separatesSharedActions` | `Bool` | `false` | True puts a divider between the shared actions too, as a panel foot does between its Open, Actions and Close. The one divider after the page's own actions stays. |
 
@@ -313,8 +317,8 @@ The header row of a page, the foot of a panel or the onboarding footer.
 | `NotesEditorMetrics.savedStatusGlyphSize` | `10` | The size of the saved status glyph. |
 | `NotesEditorMetrics.savedStatusSize` | `TranscriberStep.text11` | The font size of the saved status words. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
-| `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
+| `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
 | `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
 

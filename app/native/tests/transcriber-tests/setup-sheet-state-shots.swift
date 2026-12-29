@@ -178,7 +178,6 @@ enum SetupSheetStateShots {
             drawn(onboarding("37h-onboarding-model-pressed", OnboardingFlow.modelStep, "The speech model step with every control pressed")) {
                 $0.forced = .pressed
             },
-            onboarding("39d-onboarding-calendar-allowed", OnboardingFlow.calendarStep, "Checklist with the calendar card after access was given") { $0.calendarGranted = true },
             onboarding("39e-onboarding-try-ready", practice, "Checklist practice card at rest", practising(.idle)),
             onboarding("39f-onboarding-try-downloading", practice, "Checklist practice card while the model still downloads") {
                 $0.practicePhase = .unavailable("Downloading Parakeet Unified...")
@@ -351,7 +350,7 @@ enum SetupSheetStateShots {
                 AnyView(IPhoneBridgeQRCodeSheet(deepLinkURL: URL(string: "transcriber://pair?code=FIXTURE")!, isWaitingForDevice: true,
                                                 onRetry: {}, initialElapsedSeconds: 3_600))
             },
-            sheet("60-stop-warning", "Stop recording: Stop and process, Cancel with the focus ring and the quiet Discard recording, which acts at once",
+            sheet("60-stop-warning", "Stop recording: Stop and process, Cancel with the focus ring and Discard recording with the look of a delete, which acts at once",
                   prepare: keyboardModality) {
                 let warning = StopRecordingWarning(meetingTitle: "Planning walk through")
                 return AnyView(TranscriberConfirmationCard(
@@ -502,21 +501,32 @@ enum SetupSheetStateShots {
                   "New contact while it saves: the spinner and Saving to Contacts stand in the footer, the typed values stay, the fields and Cancel are dimmed, and no field keeps its focus ring") {
                 AnyView(NewMeetingContactView(previewState: NewContactPreviewState(draft: longContactDraft, isSaving: true)) { _ in })
             },
-            granolaSheet("44b-granola-import-one-meeting",
-                         "Import from Granola with one meeting found: the subtitle reads 1 meeting found, the preview holds one row and the footer offers Import 1 meeting",
-                         GranolaImportPreviewState(records: granolaRecords(1))),
-            granolaSheet("44b-granola-import-128-meetings",
-                         "Import from Granola with 128 meetings found: the preview rests on whole rows of the first 50 with More below, and the footer offers Import 128 meetings",
-                         GranolaImportPreviewState(records: granolaRecords(128))),
-            granolaSheet("44c-granola-import-busy",
-                         "Import from Granola while the 128 meetings import: the progress line takes the place of Choose different files and both footer buttons are dimmed over the list",
-                         GranolaImportPreviewState(records: granolaRecords(128), isBusy: true)),
-            granolaSheet("44d-granola-import-result",
-                         "Import from Granola after the run: Import finished in the header, the check with 128 meetings imported and Done in the footer",
-                         GranolaImportPreviewState(report: GranolaImportReport(imported: 128, skipped: 0))),
-            granolaSheet("44e-granola-import-error",
-                         "Import from Granola after a failed run: an error long enough to wrap to three lines stands between the list and the footer, which offers the import again",
-                         GranolaImportPreviewState(records: granolaRecords(3), errorMessage: granolaImportError)),
+            importSheet("44b-import-files-chosen",
+                        "Import meetings with three files chosen: each stands as a row with its name and cross, Add another stays and Preview meetings is ready",
+                        ImportMeetingsPreviewState(files: importFiles)),
+            importSheet("44b-import-wrong-file",
+                        "Import meetings after a picture was chosen: the drop area says in red which file it does not take",
+                        ImportMeetingsPreviewState(files: importFiles + [URL(fileURLWithPath: "/tmp/fixture/photo.png")])),
+            importSheet("44b-import-reading",
+                        "Import meetings while the files are read: the progress line stands in the footer and Cancel stays",
+                        ImportMeetingsPreviewState(files: importFiles, isBusy: true)),
+            importSheet("44c-import-preview",
+                        "The preview with a dated file, one that needs a date, one with an unclear date and one imported before: the button names only what will be taken",
+                        ImportMeetingsPreviewState(files: importFiles, preview: importPreview)),
+            importSheet("44c-import-preview-200-files",
+                        "The preview with 200 files: the rows scroll over a More below cue and the footer offers Import 200 meetings",
+                        ImportMeetingsPreviewState(files: importFiles, preview: longImportPreview)),
+            importSheet("44c-import-granola-128-meetings",
+                        "The preview of a Granola export with 128 meetings: the first 50 are listed and the footer offers Import 128 meetings",
+                        ImportMeetingsPreviewState(files: importFiles,
+                                                   preview: ImportPreview(granola: granolaRecords(128)))),
+            importSheet("44d-import-result",
+                        "Import meetings after the run: the check with 128 meetings imported and Done in the footer",
+                        ImportMeetingsPreviewState(imported: 128)),
+            importSheet("44e-import-error",
+                        "Import meetings after a failed run: an error long enough to wrap stands between the list and the footer, which offers the import again",
+                        ImportMeetingsPreviewState(files: importFiles, preview: importPreview,
+                                                   errorMessage: granolaImportError)),
             drawn(sheet("45h-iphone-pairing-hover",
                         "The pairing sheet with every control under the pointer: the close button and Copy setup link show their hover face while the sheet waits for the device") {
                 AnyView(IPhoneBridgeQRCodeSheet(deepLinkURL: pairingURL, isWaitingForDevice: true))
@@ -548,12 +558,37 @@ enum SetupSheetStateShots {
     }
 
     /// The import sheet alone, and over a window of a named size, where it caps itself.
-    private static func granolaSheet(_ name: String, _ state: String, _ preview: GranolaImportPreviewState) -> Shot {
-        func importSheet(_ fixture: Fixture) -> AnyView {
-            AnyView(GranolaImportView(controller: fixture.controller, previewState: preview))
+    private static func importSheet(_ name: String, _ state: String,
+                                    _ preview: ImportMeetingsPreviewState) -> Shot {
+        func sheetView(_ fixture: Fixture) -> AnyView {
+            AnyView(ImportMeetingsView(controller: fixture.controller, previewState: preview))
         }
-        return fixtureSheet(name, state) { importSheet($0) }
-            .overSizedWindow { fixture, size in overMainWindow(fixture, size, sheet: importSheet(fixture)) }
+        return fixtureSheet(name, state) { sheetView($0) }
+            .overSizedWindow { fixture, size in overMainWindow(fixture, size, sheet: sheetView(fixture)) }
+    }
+
+    private static let importFiles = ["quillet-sync.md", "silparth-hiring-loop.txt", "zorvane-planning.vtt"]
+        .map { URL(fileURLWithPath: "/tmp/fixture/\($0)") }
+
+    /// Four invented files: dated, without a date, with an unclear date and imported before.
+    private static var importPreview: ImportPreview {
+        let texts = [
+            ("quillet-sync.md", "---\ndate: 2026-03-02 10:30\n---\n# Quillet sync\nNotes."),
+            ("silparth-loop.md", "# Silparth hiring loop\nNotes."),
+            ("zorvane-planning.md", "---\ndate: 03/04/2026\n---\n# Zorvane quarterly planning\nNotes."),
+            ("brennix-review.md", "---\ndate: 2026-02-11\n---\n# Brennix Labs review\nNotes."),
+        ]
+        let records = texts.map { FileImport.parse(content: $0.1, fileName: $0.0) }
+        let library = FileImportLibrarySnapshot(importedIdentities: [records[3].identity])
+        return ImportPreview(files: FileImport.preview(records: records, library: library))
+    }
+
+    private static var longImportPreview: ImportPreview {
+        let records = (1...200).map { number in
+            FileImport.parse(content: "---\ndate: 2026-03-02\n---\n# Invented meeting \(number)\nNotes.",
+                             fileName: "meeting-\(number).md")
+        }
+        return ImportPreview(files: FileImport.preview(records: records))
     }
 
     /// Six invented custom presets for the list picture: four with prompts long enough to clip at

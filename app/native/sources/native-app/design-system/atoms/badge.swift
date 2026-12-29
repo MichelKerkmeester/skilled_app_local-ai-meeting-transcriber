@@ -15,7 +15,7 @@ typealias TranscriberBadgeTone = TranscriberStatusTone
 struct TranscriberBadge: View {
     private static let dotSide: CGFloat = 6
     /// The one height of every badge, at 100 percent.
-    static let height: CGFloat = 20
+    static let height: CGFloat = TranscriberStep.space20
 
     let text: String
     var tone: TranscriberBadgeTone = .neutral

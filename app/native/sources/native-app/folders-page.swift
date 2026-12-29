@@ -738,6 +738,9 @@ extension MeetingsView {
                     meetingsWeekTimeline(
                         resolvedFoldersContext(context, selection: search.selectionState))
                 }
+                // The week picker hangs under its strip, so the strip stands over the search
+                // row and the list.
+                .zIndex(TranscriberLayer.cover.zIndex)
                 calendarAccessLine(context)
                 HStack(spacing: 0) {
                     VStack(spacing: 0) {
@@ -955,7 +958,7 @@ extension MeetingsView {
             appState.foldersPage.choose(chosen)
         }
         appState.foldersPage.panelOpen = panelOpen
-        if folderBrowserStore.foldersSort == nil {
+        if folderBrowserStore.foldersSort == nil, folderBrowserStore.foldersSortPicked != true {
             setFoldersSort(MeetingsFolderBrowserMemory.firstUseSort(
                 store: folderBrowserStore, storedText: folderBrowserStored))
         }
@@ -973,7 +976,7 @@ extension MeetingsView {
             todayBandEvents: appState.todayBandEvents,
             calendarMeetingNames: appState.calendarMeetingNames,
             recordingID: appState.recordingMeetingID,
-            storedSort: folderBrowserStore.foldersSort,
+            storedSort: folderBrowserStore.shownFoldersSort,
             selectedFilter: selectedFilter,
             personFilterID: personFilter?.personID,
             state: appState.foldersPage,
@@ -1084,7 +1087,7 @@ extension MeetingsView {
         PerformanceCounters.count(.foldersContentBuild)
         let now = input.nowMinute
         let state = input.state
-        let sort = input.storedSort ?? FolderSort(key: .name, ascending: true)
+        let sort = input.storedSort
         let meetings = foldersFilteredMeetings(now: now)
         let calendar = FoldersFormatting.calendar(for: input)
         let locale = FoldersFormatting.locale(for: input)
@@ -1629,7 +1632,8 @@ extension MeetingsView {
         var action = TranscriberAction(id: "range-pick", title: MeetingsCopy.Controls.pickDates, symbol: "calendar",
                                        isChosen: picked != nil)
         action.customPage = TranscriberActionCustomPage(width: TranscriberRangeCalendarPage.width) {
-            AnyView(TranscriberRangeCalendarPage(first: picked?.first, last: picked?.last) { first, last in
+            AnyView(TranscriberRangeCalendarPage(first: picked?.first, last: picked?.last,
+                                                 now: { [fixedNow] in fixedNow ?? Date() }) { first, last in
                 selectedFilter = .dates(MeetingDateRange(first, last))
             })
         }
@@ -1691,9 +1695,12 @@ extension MeetingsView {
     private func foldersList(_ base: FoldersContext, search: BrowserSearch) -> some View {
         let result = search.result
         let context = resolvedFoldersContext(base, rows: result.rows, selection: search.selectionState)
+        // The head starts three points left of the rows' own inset, so its name column is that much
+        // wider and every heading after it ends where its values end.
+        let headWidths = context.layout.widths.merging([.name: TranscriberTheme.spacing3], uniquingKeysWith: +)
         VStack(spacing: 0) {
             TranscriberTableHeader(
-                layout: context.layout,
+                layout: TranscriberTableColumnLayout(columns: context.layout.columns, widths: headWidths),
                 hairlineInset: -rem(TranscriberPageGrid.listPlateInset),
                 activeKey: FoldersColumn.allCases.first { $0.sortKey != nil && $0.sortKey == context.sort?.key },
                 ascending: context.sort?.ascending ?? false,
@@ -1703,7 +1710,7 @@ extension MeetingsView {
                 }
             )
             // The leading inset is three points narrower, so the Name heading stands on the
-            // title row edge. The trailing inset keeps the Length heading on the Length edge.
+            // title row edge.
             .padding(.leading, rem(TranscriberPageGrid.listPlateInset) - TranscriberTheme.spacing3)
             .padding(.trailing, rem(TranscriberPageGrid.listPlateInset))
             if context.rows.isEmpty {
@@ -2079,10 +2086,10 @@ extension MeetingsView {
                 if peopleLine != nil || folderName != nil {
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                         if let peopleLine {
-                            comingLabelledLine(.users, peopleLine)
+                            MeetingsComingFactLine(symbol: .users, text: peopleLine)
                         }
                         if let folderName {
-                            comingLabelledLine(.folderSimple, folderName)
+                            MeetingsComingFactLine(symbol: .folderSimple, text: folderName)
                         }
                     }
                 }
@@ -2128,22 +2135,6 @@ extension MeetingsView {
         .background(TranscriberTheme.backgroundBase)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(card.title) details")
-    }
-
-    /// One labelled fact line of the coming panel: its glyph and its words whole, as the
-    /// Calendar panel writes its people and folder lines.
-    private func comingLabelledLine(_ symbol: TranscriberPhosphorName, _ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
-            TranscriberIcon(symbol, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .accessibilityHidden(true)
-            Text(text)
-                .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .transcriberCut(text)
-                .transcriberHelp(text)
-            Spacer(minLength: 0)
-        }
     }
 
     @ViewBuilder
@@ -2744,7 +2735,30 @@ struct FoldersLiveClock: View {
     }
 }
 
-// MARK: - 5. FILTER CHIP
+// MARK: - 5. COMING FACT LINE
+/// One labelled fact line of the coming panel: its glyph and its words whole, as the
+/// Calendar panel writes its people and folder lines.
+struct MeetingsComingFactLine: View {
+    let symbol: TranscriberPhosphorName
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
+            TranscriberIcon(symbol, size: TranscriberTheme.glyphSmall)
+                .foregroundStyle(TranscriberTheme.textTertiary)
+                .accessibilityHidden(true)
+            // Names are read, so they stand in the ink of text that is read.
+            Text(text)
+                .font(TranscriberTheme.callout())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .transcriberCut(text)
+                .transcriberHelp(text)
+            Spacer(minLength: 0)
+        }
+    }
+}
+
+// MARK: - 6. FILTER CHIP
 /// A set filter with the cross that clears it.
 struct MeetingsFilterChip: View {
     let title: String
@@ -2754,7 +2768,8 @@ struct MeetingsFilterChip: View {
 
     var body: some View {
         Button(action: onClear) {
-            TranscriberTagFace(label: title, symbol: symbol) {
+            // The chip stands between the search field and Filter, so it takes their height.
+            TranscriberTagFace(label: title, symbol: symbol, size: .regular) {
                 TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textLabel)
                     .accessibilityHidden(true)

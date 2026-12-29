@@ -550,8 +550,8 @@ struct SidebarTreeAndRailTests {
     }
 
     @MainActor
-    @Test("Stop stands as high as the meeting beside it, running and paused")
-    func stopIsAsHighAsTheLiveMeeting() async throws {
+    @Test("Stop is a whole control inside the recording row, centred on it, running and paused")
+    func stopStandsInsideTheLiveMeeting() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("sidebar-stop-\(UUID())")
         defer { try? FileManager.default.removeItem(at: directory) }
         let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
@@ -571,7 +571,8 @@ struct SidebarTreeAndRailTests {
             let meeting = try #require(probe.nodes.first {
                 $0.identifier == "dashboard.sidebar.liveMeeting" }).frame
             let stop = try #require(probe.node(label: "Stop meeting")).frame
-            #expect(abs(stop.height - meeting.height) <= 0.5, "Stop is \(stop.height) high, the meeting \(meeting.height)")
+            #expect(abs(stop.height - TranscriberTheme.controlHeight) <= 0.5, "Stop is \(stop.height) high")
+            #expect(meeting.insetBy(dx: -0.5, dy: -0.5).contains(stop), "Stop at \(stop) leaves the row at \(meeting)")
             #expect(abs(stop.midY - meeting.midY) <= 0.5)
             #expect(meeting.height < 80, "the row grew to \(meeting.height)")
             #expect(stop.width >= 28)
@@ -802,7 +803,7 @@ struct SidebarTreeAndRailTests {
         let site = "SidebarFadingScroll(surface: surface, cue: moreBelowWords, cuesAbove: true,"
         #expect(source.components(separatedBy: site).count == 3)
         #expect(source.components(separatedBy: "fadesOnlyCutRows: true").count == 3)
-        #expect(source.contains("SidebarFadingScroll(surface: surface, cue: .caret, cuesAbove: true)"))
+        #expect(source.contains("SidebarFadingScroll(surface: surface, cue: .caret, cuesAbove: true,"))
         #expect(source.contains("if cuesAbove { SidebarMoreAbove(reach: reach, cue: cue) }"))
         #expect(source.contains("SidebarMoreAbove(reach: reach, cue: cue)"))
         #expect(source.contains("SidebarCueMark(cue: cue, words: Text(\"More above\"), glyph: .caretUp)"))
@@ -813,7 +814,9 @@ struct SidebarTreeAndRailTests {
         // The drawing decisions live in the view, so this reads the source for them.
         let source = try sourceOfSidebar()
         #expect(source.contains(".modifier(SidebarWholeRow(room: TranscriberTheme.spacing8 + SidebarViewMetrics.railItem.height))"))
-        #expect(source.contains("ProgressView().transcriberSpinner().frame(height: TranscriberTheme.spacing12)"))
+        let spinner = try #require(source.range(of: "ProgressView().transcriberSpinner()\n"))
+        #expect(source[spinner.upperBound...].drop { $0 == " " }.hasPrefix(
+            ".frame(width: TranscriberTheme.glyphMedium, height: TranscriberTheme.glyphMedium)"))
     }
 
     @Test("A recovery block that rests on a whole row takes no fade over it")

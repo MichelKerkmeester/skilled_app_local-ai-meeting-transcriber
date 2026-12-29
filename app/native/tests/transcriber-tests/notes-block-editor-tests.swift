@@ -1612,7 +1612,7 @@ struct NotesBlockEditorTests {
         #expect(TranscriberActionItemRowLogic.dueLabel(isoDate: "2025-10-09", reference: reference, calendar: calendar, locale: Locale(identifier: "en_150")) == "Today")
         #expect(TranscriberActionItemRowLogic.dueLabel(isoDate: "2025-10-10", reference: reference, calendar: calendar, locale: Locale(identifier: "en_150")) == "Fri 10 Oct")
         #expect(TranscriberActionItemRowLogic.dueLabel(isoDate: "2025-10-08", reference: reference, calendar: calendar, locale: Locale(identifier: "en_150")) == "8 Oct")
-        #expect(NotesEditorMetrics.taskOwnerChipWidth == 120)
+        #expect(NotesEditorMetrics.taskOwnerChipWidth == 136)
         #expect(NotesEditorMetrics.taskDueChipWidth == 90)
         #expect(NotesEditorMetrics.chipHeight == 22)
     }

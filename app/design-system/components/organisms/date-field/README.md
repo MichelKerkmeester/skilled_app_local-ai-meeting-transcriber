@@ -59,6 +59,17 @@ A date entry control with its own calendar panel and a typed date entry.
 
 - `alongside` takes other dates of fields as wide as this one, so all write in one form. The longest form that holds every date wins.
 
+### Pick dates
+
+`TranscriberRangeCalendarPage` picks a range in one panel, as Filter and Command-K do.
+
+- The first pick is a range of one day. The next pick stretches it, and an earlier day swaps the ends.
+- The ends are solid circles joined by a band. Days of the months beside stand quieter and can be picked.
+- Today carries the 1 point outline unless an end or the keyboard ring stands on it.
+- The arrows move a day or a week, Page Up and Page Down a month, and Return picks.
+- Escape steps back. A month arrow takes the keyboard's day into the month it shows.
+- The shared focus ring shows once the keyboard is in use, also on an end.
+
 ## States
 
 | State | What changes |
@@ -128,6 +139,8 @@ A date entry control with its own calendar panel and a typed date entry.
 
 | Role | Value | Meaning |
 |---|---|---|
+| `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
+| `hairline` | `1 px` | A one point rule at every zoom. |
 | `TranscriberDateFieldMetrics.dayColumnWidth` | `rem(32)` | The width of a calendar day column. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
@@ -144,12 +157,10 @@ A date entry control with its own calendar panel and a typed date entry.
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `surfaceMark` | `#454647` | Initials, an icon square and a label on a Mist fill. |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
-| `hairline` | `1 px` | A one point rule at every zoom. |
 | `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `controlHeight` | `28 px` | The height of a regular control. |
 | `TranscriberDateFieldMetrics.weekdayRowHeight` | `rem(20)` | The height of the calendar weekday row. |
 | `TranscriberDateFieldMetrics.panelWidth` | `rem(260)` | The width of the calendar panel. |
-| `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `TranscriberDateFieldMetrics.panelCorner` | `TranscriberTheme.cornerDatePanel` | The corner radius of the calendar panel. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |

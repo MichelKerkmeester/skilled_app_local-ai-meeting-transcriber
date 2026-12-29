@@ -31,7 +31,7 @@ The right rail of a finished meeting page for people, chapters and related meeti
 | Talk-time label | The words Talk time at the end of the People heading | Yes |
 | Person row | Avatar, name, a 68 by 4 point talk meter and a right-aligned time | No |
 | Chapter row | A glyph, name and time | No |
-| Related meeting row | A 44 point `TranscriberListRow` | No |
+| Related meeting row | A `TranscriberListRow` of at least 44 points: title in up to two lines, then day, time and length | No |
 
 - Every heading stands on one 24 point line.
 - A list hairline separates the rail from the page. One with 16 points above and below separates People, Chapters and the other meetings.

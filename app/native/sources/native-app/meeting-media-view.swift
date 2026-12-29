@@ -45,31 +45,19 @@ struct MeetingScreenVideoCard: View {
     var body: some View {
         TranscriberCard(style: .inset, inset: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: TranscriberTheme.spacing8) {
-                    TranscriberStoredIcon(symbol: "video", size: TranscriberTheme.glyphMedium)
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .accessibilityHidden(true)
-                    Text(MeetingPlayerCopy.Media.screenRecording)
-                        .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                        .transcriberCut(MeetingPlayerCopy.Media.screenRecording)
-                    if let detail = MeetingScreenMedia.detail(clips) {
-                        Text(detail)
-                            .font(TranscriberTheme.caption())
-                            .monospacedDigit()
-                            .foregroundStyle(TranscriberTheme.textRow)
-                            .transcriberCut(detail)
-                            .fixedSize()
+                // A narrow card gives the button a line of its own before it cuts the title.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: TranscriberTheme.spacing8) {
+                        heading
+                        Spacer(minLength: TranscriberTheme.spacing8)
+                        videoButton(hangs: [])
                     }
-                    Spacer(minLength: TranscriberTheme.spacing8)
-                    Button {
-                        isOpen.toggle()
-                        if isOpen { onOpen() } else { onClose() }
-                    } label: {
-                        TranscriberButtonLabel(isOpen ? MeetingPlayerCopy.Media.hideVideo : MeetingPlayerCopy.Media.showVideo)
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                        HStack(spacing: TranscriberTheme.spacing8) { heading }
+                        videoButton(hangs: .leading)
                     }
-                    .buttonStyle(.transcriber(.quiet))
-                    .fixedSize()
+                    .padding(.vertical, TranscriberTheme.spacing8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(.horizontal, rem(MeetingPageMetrics.playerCardPadding))
                 .frame(minHeight: rem(MeetingPageMetrics.videoRowHeight))
@@ -85,6 +73,37 @@ struct MeetingScreenVideoCard: View {
         .onDisappear { player?.pause(); player = nil }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("meeting.screenRecording")
+    }
+
+    @ViewBuilder
+    private var heading: some View {
+        TranscriberStoredIcon(symbol: "video", size: TranscriberTheme.glyphMedium)
+            .foregroundStyle(TranscriberTheme.textTertiary)
+            .accessibilityHidden(true)
+        Text(MeetingPlayerCopy.Media.screenRecording)
+            .font(TranscriberTheme.callout())
+            .foregroundStyle(TranscriberTheme.textPrimary)
+            .transcriberCut(MeetingPlayerCopy.Media.screenRecording)
+            .fixedSize()
+        if let detail = MeetingScreenMedia.detail(clips) {
+            Text(detail)
+                .font(TranscriberTheme.caption())
+                .monospacedDigit()
+                .foregroundStyle(TranscriberTheme.textRow)
+                .transcriberCut(detail)
+                .fixedSize()
+        }
+    }
+
+    private func videoButton(hangs: Edge.Set) -> some View {
+        Button {
+            isOpen.toggle()
+            if isOpen { onOpen() } else { onClose() }
+        } label: {
+            TranscriberButtonLabel(isOpen ? MeetingPlayerCopy.Media.hideVideo : MeetingPlayerCopy.Media.showVideo)
+        }
+        .buttonStyle(.transcriber(.quiet, hangs: hangs))
+        .fixedSize()
     }
 
     private var video: some View {

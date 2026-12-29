@@ -480,6 +480,7 @@ struct MeetingDetailView: View {
     @State private var railWidthPreview: CGFloat? = nil
     /// True while the rail edge holds the keyboard, so the page monitor leaves the side arrows to it.
     @State private var railResizeFocused = false
+    @State private var notesMenuIsOpen = false
 
     /// The rail width the page follows: the pull's width while held, else the stored one.
     private var railChosenWidth: CGFloat? {
@@ -2410,6 +2411,7 @@ extension MeetingDetailView {
                 pagePlaceholder: search?.placeholder ?? MeetingCopy.Detail.panelSearchPlaceholder,
                 pageQueryLabel: search?.label,
                 emptyMessage: search?.emptyMessage ?? TranscriberActionPanelEmpty.defaultMessage,
+                onBack: { panel.back() },
                 listedSections: panel.currentSections(root: root),
                 onRun: { run($0) }
             )
@@ -2959,8 +2961,8 @@ extension MeetingDetailView {
         }
     }
 
-    /// The folder name of the date line as a quiet choice, so moving the meeting to a folder
-    /// stays one press away.
+    /// The folder name of the date line in the ink of a choice with a caret, so it reads as
+    /// the way to move the meeting and not as one more fact.
     private func finishedFolderControl(_ meeting: MeetingRecord, folderName: String) -> some View {
         TranscriberMenuTrigger(
             itemID: "meeting.folder-pill.\(meeting.id)",
@@ -2971,11 +2973,15 @@ extension MeetingDetailView {
             emptyMessage: MeetingCopy.Shared.noMatchingFolders,
             help: meeting.folderID == nil ? MeetingCopy.Detail.addToFolder : MeetingCopy.Detail.changeFolderNow(folderName)
         ) {
-            Text(folderName)
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .transcriberCut(folderName)
-                .contentShape(Rectangle())
+            HStack(spacing: TranscriberTheme.spacing4) {
+                Text(folderName)
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .transcriberCut(folderName)
+                TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(TranscriberTheme.textRow)
+            }
+            .contentShape(Rectangle())
         }
         .fixedSize(horizontal: false, vertical: true)
         .alert(MeetingCopy.Shared.newFolder, isPresented: $showNewFolderPrompt) {
@@ -3554,11 +3560,12 @@ extension MeetingDetailView {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .modifier(MeetingFinishedPageColumn(status: meeting.status, railIsKnownEmpty: followerRailIsKnownEmpty))
                 // The menus of the notes reach over the right column, which would else draw on them
-                // and take their clicks.
-                .zIndex(TranscriberLayer.raised.zIndex)
+                // and take their clicks. The edge of that column stands over the note, so that it
+                // can be grabbed whole, until a menu is open and has to lie over the edge too.
+                .onPreferenceChange(NotesMenuOpenKey.self) { notesMenuIsOpen = $0 }
+                .zIndex((notesMenuIsOpen ? TranscriberLayer.panel : TranscriberLayer.raised).zIndex)
                 if plan.showsRail {
-                    // The edge stands over both sides of its boundary, so it can be grabbed whole
-                    // while the menus of the notes still draw over the rail.
+                    // The edge stands over both sides of its boundary, so it can be grabbed whole.
                     MeetingFinishedPaneWidth(status: meeting.status, railIsKnownEmpty: followerRailIsKnownEmpty) { paneWidth in
                         if paneWidth > 0 {
                             railWidthDivider(paneWidth: paneWidth, plan: plan)
@@ -3859,7 +3866,7 @@ extension MeetingDetailView {
                 HStack(spacing: TranscriberTheme.spacing4) {
                     Text(title)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
                         .transcriberCut(title)
                     TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textRow)
@@ -3929,7 +3936,7 @@ extension MeetingDetailView {
     /// of the meeting and the recording, with its screen recording and the related meetings
     /// under it.
     private func detailsPane(_ meeting: MeetingRecord, model: ContextRailModel,
-                             storedWidth: CGFloat? = nil) -> some View {
+                             storedWidth: CGFloat? = nil, standsBelow: Bool = false) -> some View {
         let links = personLinks(for: meeting)
         let personLink: (ContextRailModel.Person) -> TranscriberPersonLink? = { person in
             links.first { $0.person.displayName == person.name }
@@ -3951,7 +3958,8 @@ extension MeetingDetailView {
         let peopleCount = max(model.people.count, headerPeople(for: meeting).count)
         let openTasks = MeetingNotesStructure.parse(shownNotes(for: meeting)).actions.filter { !$0.isDone }.count
         let factsLine = MeetingCopy.Detail.detailsFactsLine(people: MeetingHeaderText.peopleCount(peopleCount), openTasks: openTasks)
-        return TranscriberDetailPane(title: MeetingCopy.Detail.detailsTitle, facts: factsLine, storedWidth: storedWidth) {
+        return TranscriberDetailPane(title: MeetingCopy.Detail.detailsTitle, facts: factsLine, storedWidth: storedWidth,
+                                     standsBelow: standsBelow) {
             if !model.people.isEmpty {
                 TranscriberDetailSection(title: MeetingCopy.Detail.peopleSection, facts: model.hasTalkTime ? MeetingCopy.Detail.talkTime : nil) {
                     TranscriberDetailsPeopleRows(model: model, totalSeconds: meeting.durationSeconds,
@@ -3972,7 +3980,7 @@ extension MeetingDetailView {
                                             selection: MeetingRecordingSelection(recordingParts: recordingParts,
                                                                                  chosenPart: chosenRecordingPart))
                         MeetingRecordingPlayerView(recordingPath: path ?? "", playback: playback, showsChrome: false,
-                                                   keepsOneRow: true, isMissing: isMissing,
+                                                   isMissing: isMissing,
                                                    waveHeight: MeetingPageMetrics.detailsWaveHeight,
                                                    keepsPlaybackLoaded: true,
                                                    onRead: { readPath, isReadable in
@@ -4007,7 +4015,8 @@ extension MeetingDetailView {
         return [
             (MeetingCopy.Detail.detailDate, start.map { TranscriberDateFormatting.listDate($0) } ?? meeting.startTime),
             (MeetingCopy.Detail.detailStarted, started),
-            (MeetingCopy.Detail.detailLength, ContextRailModel.clockLabel(seconds: meeting.durationSeconds, padMinutes: true)),
+            (MeetingCopy.Detail.detailLength, MeetingHeaderText.duration(seconds: meeting.durationSeconds)
+                ?? ContextRailModel.clockLabel(seconds: meeting.durationSeconds, padMinutes: true)),
             (MeetingCopy.Detail.detailFolder, folderName),
         ]
     }
@@ -4619,12 +4628,15 @@ extension MeetingDetailView {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         } else if meeting.status == .completed && inputs.documentMode == .notes && pageIsNarrow {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
+                // On a page that scrolls the note takes its own length and no share of the spare
+                // height, so the pane under it follows at the page's gap.
                 documentStack
+                    .fixedSize(horizontal: false, vertical: scrollsAsWhole)
                 if let proofSeconds = inputs.proofSeconds {
                     proofPane(meeting, seconds: proofSeconds, storedWidth: editorColumnWidth)
                 } else {
                     detailsPane(meeting, model: loadedContextRail(for: meeting) ?? ContextRailModel(),
-                                storedWidth: editorColumnWidth)
+                                storedWidth: editorColumnWidth, standsBelow: true)
                 }
             }
             .frame(width: editorColumnWidth, alignment: .leading)

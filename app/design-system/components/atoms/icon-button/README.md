@@ -139,6 +139,7 @@ A square icon-only control with a shared hit target and the shared button chrome
 ### Other files
 
 - Calendar event editing file: `calendar-event-editing.swift`, through .transcriberIcon(...)
+- Calendar screen head file: `calendar-screen-head.swift`
 - Chat docked column file: `chat-docked-column.swift`, through .transcriberIcon(...)
 - Chat popover chrome file: `chat-popover-chrome.swift`, through .transcriberIcon(...)
 - Meeting chat scope picker file: `meeting-chat-scope-picker.swift`, through .transcriberIcon(...)

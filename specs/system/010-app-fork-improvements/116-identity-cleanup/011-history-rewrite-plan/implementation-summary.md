@@ -59,7 +59,7 @@ The rewrite itself ran on 29 December 2026, after the operator said yes to it.
 
 - 1,430 commits before and after, with the same authors, dates, messages apart from the name, and the same number of files in every commit.
 - A scan of every object finds the inherited name only in the ten blocked model addresses.
-- A bundle of the old history stands on two drives with the same checksum, and the rollback tag stays on this Mac.
+- A backup bundle and a rollback tag covered the rewrite itself. The operator does not want the old history kept, so neither is part of the result.
 - The pinned hashes of rewritten commits were changed in one commit after the rewrite.
 <!-- /ANCHOR:what-built -->
 

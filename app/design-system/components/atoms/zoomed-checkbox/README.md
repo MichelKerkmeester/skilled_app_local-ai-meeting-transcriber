@@ -105,6 +105,7 @@ The square check box of the app, which follows the zoom.
 - Components screen: `design-system/components-screen.swift`
 - Dictionary review screen: `dictionary-review-view.swift`
 - Dictionary screen: `dictionary-view.swift`
+- Import meetings screen: `import-meetings-view.swift`
 - Person card screen: `person-card-view.swift`
 
 ### Other files

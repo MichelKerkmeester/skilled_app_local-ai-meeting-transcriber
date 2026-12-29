@@ -157,6 +157,7 @@ struct ActivityFeedView: View {
                         onQueryChanged: { list.panel.selection = nil },
                         onRun: { list.run($0) },
                         onDismiss: { list.panel.close() },
+                        onBack: { list.panel.back() },
                         listedSections: list.panel.currentSections(root: state.root)
                     )
                 }

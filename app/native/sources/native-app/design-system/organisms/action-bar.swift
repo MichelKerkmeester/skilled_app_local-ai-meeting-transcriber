@@ -212,6 +212,8 @@ struct TranscriberActionBar: View {
     /// A standing key hint the screen offers before its item actions, such as a label and its key.
     /// Without a key it keeps its word and draws no cap, as while a recorder would swallow it.
     var hintLabel: String? = nil
+    /// True draws the hint as quiet words, for one that nothing can press.
+    var hintIsNote = false
     var hintShortcut: TranscriberShortcut? = nil
     var onHint: () -> Void = {}
     /// The second action. It shows whenever it has a label, with a key cap only when it has a key.
@@ -349,6 +351,9 @@ struct TranscriberActionBar: View {
     /// The leading inset in unzoomed points, for a surface whose other lines start at
     /// another edge. Nil keeps the page bar inset of every page header.
     var leadingInset: CGFloat? = nil
+    /// The trailing inset in unzoomed points, for a page whose rows end at another edge. Nil keeps
+    /// the page bar inset of every page header.
+    var trailingInset: CGFloat? = nil
     /// True draws a footer label that stands in place of the name in the quiet caption
     /// face, for a panel whose foot only names a count. A header name keeps the standing
     /// semibold face either way.
@@ -530,7 +535,7 @@ struct TranscriberActionBar: View {
     private func surface(@ViewBuilder _ lines: () -> some View) -> some View {
         lines()
             .padding(.leading, rem(leadingInset ?? TranscriberPageGrid.barTitleInset))
-            .padding(.trailing, TranscriberTheme.spacing12)
+            .padding(.trailing, trailingInset.map { rem($0) } ?? TranscriberTheme.spacing12)
             .frame(maxWidth: .infinity)
             // A header bar lets a press on its empty parts through to the strip that moves the window.
             .background(placement.fill.allowsHitTesting(!placement.isHeader))
@@ -736,7 +741,14 @@ struct TranscriberActionBar: View {
                         .disabled(!secondaryEnabled)
                 }
             }
-            if drawsHint, let hintLabel {
+            if drawsHint, let hintLabel, hintIsNote {
+                Text(hintLabel)
+                    .font(TranscriberTheme.captionMedium())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .transcriberCut(hintLabel)
+                    .fixedSize()
+                    .padding(.horizontal, TranscriberTheme.spacing4)
+            } else if drawsHint, let hintLabel {
                 focusedSlot(.hint, active: active) {
                     barButton(hintLabel, shortcut: hintShortcut, showsKey: keys, ink: hintInk, action: onHint)
                 }

@@ -59,7 +59,7 @@ Each phase lists its new files, changed files, shared parts, what it waits for a
 
 | Phase | Folder | Focus | Status |
 |---|---|---|---|
-| 1 | 001-provider-checks/ | Settle what Google, Microsoft and the Mac can do before code promises it | Ready |
+| 1 | 001-provider-checks/ | Settle what Google, Microsoft and the Mac can do before code promises it. The result is [provider facts](001-provider-checks/provider-facts.md) | Complete |
 | 2 | 002-page-frame/ | The new page shell, the rail, the head row, the columns, the tokens and the contracts the other phases fill | Planned |
 | 3 | 003-day-week-grid/ | Hours, blocks, overlaps, the line of now and the block states | Planned |
 | 4 | 004-all-day-and-month/ | Bars over several days and the month view | Planned |
@@ -146,21 +146,23 @@ Every function of the present page and its popover, its new place and the phase 
 <!-- ANCHOR:questions -->
 ## 4. OPEN QUESTIONS
 
-Each has a proposed answer. The builders use it unless the owner says otherwise.
+The first nine are **decided by advice on 29 December 2026 and open to the owner**. The builders follow them.
 
-| Question | Proposed answer |
-|---|---|
-| Undo after guests got mail | Ask again, since undo mails them again. Never undo silently. |
-| Undo of a delete | Restore from the kept copy when no guests; with guests, the delete question says there is no quiet way back. |
-| Add everyone from last time, drawn but not asked for | Keep it. It is small and reads People only. |
-| Focus time and Out of office types | Show them only for accounts that 001 finds able; otherwise only Event, with no switch. |
-| Search glyph in the column | It searches the shown events. Command-F stays global search. |
-| Folder choice for an event made elsewhere | The Folder field also shows when editing any event, since it is stored in our library and writes nothing to the provider. |
-| Calendar access sentence says the app reads events | Change it to say it reads and changes events. The permission is the same. |
-| Default calendar | The provider's primary one until the person picks another. |
-| Does the eye also silence reminders and automatic recording | No. It hides on the page only. Turning a calendar off stays in Settings. |
+| Question | Decided by advice | What the [provider facts](001-provider-checks/provider-facts.md) change |
+|---|---|---|
+| Undo after guests got mail | Ask again, since undo mails them again. Never undo silently. | Nothing. |
+| Undo of a delete | Restore from the kept copy when no guests; with guests, the delete question says there is no quiet way back. | Only Google restores the event. Outlook and the Mac get a new event with a new id. |
+| Add everyone from last time, drawn but not asked for | Keep it. It is small and reads People only. | Hidden on a Mac calendar, which takes no guests. |
+| Focus time and Out of office types | Show them only for accounts able to make them; otherwise only Event, with no switch. | No document says which Google accounts are able, so the switch stays hidden until trial O8. |
+| Search glyph in the column | It searches the shown events. Command-F stays global search. | Nothing. |
+| Folder choice for an event made elsewhere | The Folder field also shows when editing any event, since it is stored in our library and writes nothing to the provider. | The choice moves along when a restore or a Mac move gives a new id. |
+| Calendar access sentence says the app reads events | Change it to say it reads and changes events. The permission is the same. | Confirmed: full access covers both. |
+| Default calendar | The provider's primary one until the person picks another. | Depends on the Google calendar list, see below. |
+| Does the eye also silence reminders and automatic recording | No. It hides on the page only. Turning a calendar off stays in Settings. | Nothing. |
 
-Only the owner can judge how the drag feels on a real display, spoken VoiceOver, and behaviour with an own account: mail that providers really send, this and following on a real series, and whether a deleted event comes back.
+**Open for the owner, not decided.** By Google's page the calendar list cannot be read with the two permissions the app asks for (D1 in the provider facts). If trial O1 confirms it, listing Google calendars needs one more read permission, `calendar.calendarlist.readonly`. That breaks the rule of no new permission. Advice: run O1 first, and add the permission only if the list is really refused.
+
+The trials O1 to O12 in the provider facts need the owner's own account. Only the owner can also judge how the drag feels on a real display and spoken VoiceOver.
 
 ## RELATED DOCUMENTS
 

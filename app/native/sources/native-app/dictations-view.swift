@@ -270,6 +270,7 @@ struct DictationsView: View {
                         onQueryChanged: { list.panel.selection = nil },
                         onRun: { list.run($0) },
                         onDismiss: { list.panel.close() },
+                        onBack: { list.panel.back() },
                         listedSections: list.panel.currentSections(root: state.root)
                     )
                 }
@@ -988,8 +989,9 @@ struct DictationsView: View {
         // The plain total stands in the sidebar, so the bar names a count only while a
         // search or a filter makes it differ from that total.
         var parts: [String] = []
-        if isSearching || selectedFilter != .all || appState.dictationOriginFilter != .all
-            || appState.dictationApplicationFilter != nil {
+        let filtered = selectedFilter != .all || appState.dictationOriginFilter != .all
+            || appState.dictationApplicationFilter != nil
+        if ActivityListLogic.showsBarCount(shown: count, total: total, searching: isSearching, filtered: filtered) {
             parts.append(ActivityListLogic.barCountLabel(shown: count, total: total, searching: isSearching))
         }
         if selectedFilter != .all { parts.append(selectedFilter.label) }

@@ -23,6 +23,7 @@ One choice out of a row of filters or values, such as a dictionary word category
 
 - A mode switch that changes the whole page: [Segmented control](../segmented-control/README.md).
 - A value that opens a menu: [Scope chip](../scope-chip/README.md).
+- A chip that stands beside a field or a button takes `size: .regular`, so the row has one height.
 
 ## Anatomy
 
@@ -73,6 +74,7 @@ One choice out of a row of filters or values, such as a dictionary word category
 | `spokenTitle` | `String?` | `nil` | The spoken title, when it differs from the drawn label. |
 | `count` | `Int?` | `nil` | How many things the choice holds, drawn in its own small box. |
 | `gap` | `CGFloat` | `0` | The room between this chip and its neighbours in plain points. Its click area takes half of it on every side, so the areas of a row or a wrapped block touch. |
+| `size` | `TranscriberControlSize` | `.compact` | Regular beside a field or a button of that height. |
 | `action` | `() -> Void` | - | Called when the action runs. |
 <!-- component-pages:properties:end -->
 

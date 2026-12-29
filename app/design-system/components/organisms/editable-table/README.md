@@ -124,6 +124,7 @@ The inline editable table of the Dictionary and People pages: sortable header, i
 ### Refused value
 
 - A reason a value was refused stands inside the row's own plate.
+- A sortable head says on hover what a press sorts by.
 
 ## Keyboard and VoiceOver
 

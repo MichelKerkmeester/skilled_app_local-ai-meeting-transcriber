@@ -120,6 +120,9 @@ final class DictionaryPageModel {
             guard let first = chips.first else { return nil }
             return first + (chips.count > 1 ? TranscriberTheme.spacing4 + tagData.overflow : 0)
         }.max() ?? 0
+        // A word row draws no cell inset, only the gap between columns, so a column that gives
+        // way on a narrow page is measured without one.
+        let undrawn = 2 * rem(TranscriberInlineTableMetrics.cellInset)
         let value = DictionaryColumns.Measured(
             word: TranscriberTableMeasurement.preferredWidth(
                 header: DictionaryGroupSortKey.word.title, values: index.groups.map(\.word),
@@ -127,11 +130,14 @@ final class DictionaryPageModel {
             category: TranscriberTableMeasurement.preferredWidth(
                 header: DictionaryGroupSortKey.category.title,
                 values: CustomWordCategory.allCases.map(\.title) + [DictionaryPageCopy.noCategory],
-                cellSize: TranscriberListMetrics.titleSize, sortable: true),
+                cellSize: TranscriberListMetrics.titleSize, sortable: true) - undrawn,
             tags: tagData.widths.map {
                 DictionaryColumns.tagsFullWidth(chipWidths: $0, spacing: TranscriberTheme.spacing4)
             }.max() ?? 0,
             tagsMinimum: tagsMinimum,
+            heard: TranscriberTableMeasurement.preferredWidth(
+                header: DictionaryGroupSortKey.heard.title, values: index.groups.map(\.heardText),
+                cellSize: TranscriberListMetrics.titleSize, sortable: true) - undrawn,
             corrections: TranscriberTableMeasurement.preferredWidth(
                 header: DictionaryGroupSortKey.corrections.title,
                 values: index.groups.map { "\(DictionaryGroups.count(of: $0, in: counts))" },

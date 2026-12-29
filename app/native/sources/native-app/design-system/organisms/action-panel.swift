@@ -755,6 +755,13 @@ struct TranscriberActionPanelState {
         case alternate(TranscriberActionAlternate)
     }
 
+    /// Whether a key press belongs to the open panel. A page that draws itself takes its own
+    /// keys, so only Escape stays with the panel there.
+    func keeps(_ command: TranscriberListCommand) -> Bool {
+        if command == .escape { return true }
+        return pages.last?.custom == nil
+    }
+
     /// Routes one list key of a panel drawn inside its page: the arrows move the mark, Return and
     /// Space run it, Right opens its page, Left and Escape step back, Command-K closes, and the
     /// key a row shows runs that row.
@@ -844,6 +851,7 @@ extension TranscriberActionPanelState {
                 resolved?.perform()
             },
             onDismiss: { panel.wrappedValue.close() },
+            onBack: { panel.wrappedValue.back() },
             trailingInset: trailingInset,
             listedSections: panel.wrappedValue.currentSections(root: root)
         )
@@ -1957,6 +1965,8 @@ struct TranscriberActionPanelOverlay: View {
     var onQueryChanged: () -> Void = {}
     let onRun: (TranscriberAction) -> Void
     var onDismiss: () -> Void = {}
+    /// Where the back row goes when a page is open.
+    var onBack: (() -> Void)? = nil
     /// The bar that opened the panel, which decides the corner it opens from.
     var placement: TranscriberActionBarPlacement = .header
     /// The most height the panel may take in unzoomed points, or nil for the shared list cap.
@@ -1994,6 +2004,7 @@ struct TranscriberActionPanelOverlay: View {
                     selectedID: selectedID,
                     query: $query,
                     width: width,
+                    onBack: onBack,
                     maximumHeight: maximumHeight,
                     roomCap: TranscriberActionPanelLogic.room(surfaceHeight: surface.size.height),
                     listedSections: listedSections,
@@ -2072,6 +2083,15 @@ enum TranscriberBlockActionMenu {
             row(.color($0), id: "color-\($0.rawValue)", title: $0.title, sample: $0.ink)
         }
         return TranscriberActionSection(id: "color-page", title: "Text color", actions: [standard] + colors, kind: .radio)
+    }
+
+    /// What stands in place of the colors where there is nothing to color: a color lands on words
+    /// that are there, never on words typed afterwards.
+    static var colorsNeedWordsSection: TranscriberActionSection {
+        var row = TranscriberAction(id: "needs-words", title: NotesCopy.Editor.chooseWordsFirst, symbol: "paintbrush",
+                                    searchTerms: "color " + NotesTextColor.allCases.map(\.rawValue).joined(separator: " "))
+        row.isEnabled = false
+        return TranscriberActionSection(id: "color-needs-words", title: NotesCopy.Editor.textColor, actions: [row])
     }
 
     /// The color a row of the list asks for, or nil for any other row.

@@ -72,6 +72,23 @@ struct NotesTextColorTests {
         #expect(NotesBlockDocument.parse(source).serialized() == source)
     }
 
+    // MARK: - A line without words
+
+    @Test("A typed slash says to choose words first, and typing for a color keeps the line in sight")
+    func typedSlashSaysToChooseWords() throws {
+        let session = NotesBlockEditorSession(markdown: "one\n", width: 720)
+        let textView = session.controller.textView
+        textView.setSelectedRange(NSRange(location: textView.string.utf16.count, length: 0))
+        for key in "\n/" { textView.insertText(String(key), replacementRange: textView.selectedRange()) }
+        func rows() -> [TranscriberAction] { TranscriberActionPanelLogic.flattened(session.slashColumns.flatMap { $0 }) }
+        let line = try #require(rows().first { $0.title == "Choose words first" })
+        #expect(!line.isEnabled)
+        #expect(session.slashSelectedID != line.id)
+        for key in "amber" { textView.insertText(String(key), replacementRange: textView.selectedRange()) }
+        #expect(session.slashBlockID != nil)
+        #expect(rows().map(\.title) == ["Choose words first"])
+    }
+
     // MARK: - The list
 
     @Test("The list marks the present color and says where Default is gray")

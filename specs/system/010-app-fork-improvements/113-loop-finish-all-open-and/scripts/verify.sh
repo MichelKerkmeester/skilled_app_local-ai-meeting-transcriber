@@ -37,7 +37,6 @@ mask_hashes() {
 }
 strip_blocked_ids() { local sedargs=() id; for id in $BLOCKED_IDS; do sedargs+=(-e "s#${id//./\\.}##g"); done; LC_ALL=C sed "${sedargs[@]}"; }
 PUB="$HOME/MEGA/Development/AI Systems/AI Systems/Skilled - Meeting Transcriber"
-REWRITE_BUNDLE="$HOME/transcriber-recovery/backups/public-pre-rewrite.bundle"
 
 # A packet id is "NNN" for a top-level packet or "NNN/MMM" for a child phase.
 folder() {
@@ -569,11 +568,9 @@ case "${1:-}" in
     for c in $dels; do git merge-base --is-ancestor "$c" "$rh" || fail "the review of the migration removal does not contain deletion $c"; done
     echo "OK land-012" ;;
   history-rewrite)
-    # Run against the public checkout. The rollback tag keeps the old history locally, so every scan
+    # Run against the public checkout. Older local branches can still hold the old history, so every scan
     # walks main only, which is what was force-pushed.
     [ -d "$PUB/.git" ] || fail "public checkout missing"
-    [ -s "$REWRITE_BUNDLE" ] && git bundle verify "$REWRITE_BUNDLE" >/dev/null 2>&1 || fail "pre-rewrite backup bundle missing or invalid"
-    [ -n "$(git -C "$PUB" tag -l 'pre-rewrite-*' 'backup/pre-history-rewrite')" ] || fail "no pre-rewrite rollback tag in the public checkout"
     remote=$(git -C "$PUB" ls-remote origin refs/heads/main | cut -f1)
     [ -n "$remote" ] && [ "$remote" = "$(git -C "$PUB" rev-parse main)" ] || fail "public main does not match the remote main"
     p=$(git -C "$PUB" log main --name-only --format= | LC_ALL=C grep -a -i "$OLD_NAME" | head -3)

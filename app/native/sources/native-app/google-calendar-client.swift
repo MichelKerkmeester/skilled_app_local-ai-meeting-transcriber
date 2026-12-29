@@ -36,6 +36,12 @@ struct UnifiedCalendarEvent: Identifiable, Equatable, Sendable {
     var isOrganizer: Bool = false
     var canModify: Bool = false
     var isRecurring: Bool = false
+    /// What the source says about these. Nil is a source that does not say, not a "no".
+    var availability: CalendarAvailability? = nil
+    var isPrivate: Bool? = nil
+    var reminders: [CalendarReminder]? = nil
+    /// Only a series' own entry lists the rule, so an occurrence of a connected account has none.
+    var repeatRule: CalendarRepeatRule? = nil
 
     enum CalendarSource: String, Sendable {
         case eventKit
@@ -680,6 +686,16 @@ final class GoogleCalendarClient {
         }
         let htmlLink = (item["htmlLink"] as? String).flatMap(URL.init(string:))
 
+        // Google leaves `transparency` out of a busy event, and `visibility` out of one that
+        // follows its calendar's setting.
+        let availability: CalendarAvailability = item["transparency"] as? String == "transparent" ? .free : .busy
+        let isPrivate: Bool?
+        switch item["visibility"] as? String {
+        case "private", "confidential": isPrivate = true
+        case "public": isPrivate = false
+        default: isPrivate = nil
+        }
+
         return UnifiedCalendarEvent(
             id: id,
             title: summary,
@@ -699,7 +715,11 @@ final class GoogleCalendarClient {
             myResponse: myResponse,
             isOrganizer: isOrganizer,
             canModify: canWrite && isOrganizer,
-            isRecurring: recurringEventID != nil
+            isRecurring: recurringEventID != nil,
+            availability: availability,
+            isPrivate: isPrivate,
+            reminders: CalendarReminder.google(item["reminders"] as? [String: Any]),
+            repeatRule: CalendarRepeatRule(recurrence: item["recurrence"] as? [String])
         )
     }
 }

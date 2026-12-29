@@ -312,6 +312,16 @@ struct FolderPanelDetail: View {
 
     private var subfolderCount: Int { stats?.subfolders.count ?? summary.subfolderCount }
 
+    /// The facts under the folder name. A count of nothing is left out, unless it is all there is.
+    static func countsLine(folders: Int, meetings: Int) -> String {
+        var parts: [String] = []
+        if folders > 0 { parts.append("\(folders) folder\(folders == 1 ? "" : "s")") }
+        if meetings > 0 || folders == 0 {
+            parts.append("\(meetings) direct meeting\(meetings == 1 ? "" : "s")")
+        }
+        return parts.joined(separator: " · ")
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
@@ -325,7 +335,8 @@ struct FolderPanelDetail: View {
                                 .foregroundStyle(TranscriberTheme.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .accessibilityAddTraits(.isHeader)
-                            Text("\(subfolderCount) folders · \(summary.directCount) direct meetings")
+                            Text(Self.countsLine(folders: subfolderCount,
+                                                 meetings: summary.directCount))
                                 .font(TranscriberTheme.callout())
                                 .foregroundStyle(TranscriberTheme.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -565,7 +576,8 @@ struct FolderPanelDetail: View {
                         .foregroundStyle(TranscriberTheme.textTertiary)
                 }
                 .frame(maxWidth: .infinity)
-                .accessibilityLabel("Week \(week.week), \(week.count) meetings")
+                .accessibilityLabel(
+                    "Week \(week.week), \(week.count) meeting\(week.count == 1 ? "" : "s")")
             }
         }
     }
@@ -583,14 +595,16 @@ private struct FolderPanelRowButton<Content: View>: View {
         Button(action: action) {
             content()
                 .frame(maxWidth: .infinity, minHeight: rem(FolderPanelMetrics.rowHeight), alignment: .leading)
-                .padding(.horizontal, TranscriberTheme.spacing4)
                 .overlay(alignment: .bottom) {
                     if showsHairline {
                         Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1)
                     }
                 }
+                .padding(.horizontal, TranscriberTheme.spacing4)
         }
         .buttonStyle(.transcriber(.quiet))
+        // The glyph and hairline stand on the heading edges, and the plate hangs past them.
+        .padding(.horizontal, -TranscriberTheme.spacing4)
         .transcriberHelp(help)
         .accessibilityLabel(help)
     }

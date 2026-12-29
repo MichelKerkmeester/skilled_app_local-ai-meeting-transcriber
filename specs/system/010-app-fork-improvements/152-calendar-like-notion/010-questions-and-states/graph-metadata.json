@@ -38,13 +38,14 @@
       "tasks.md",
       "acceptance-criteria.md",
       "app/native/sources/native-app/design-system/molecules/sheet-footer.swift",
+      "app/native/sources/native-app/calendar-event-editing.swift",
       "scripts/gate-config.sh",
       "app/scripts/run_ci_test_shard.sh"
     ],
     "entities": [],
     "causal_summary": "A change can mail guests or touch a whole series without anyone meaning it",
     "created_at": "2026-12-29T05:12:35.083Z",
-    "last_save_at": "2026-12-29T05:16:42.604Z",
+    "last_save_at": "2026-12-29T06:02:31.237Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -53,10 +54,10 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:bcbb6a5c11263247df9d85c65c8c86ef1a9f6b2c3d5a767a3a150a9942f7fa0e",
+    "source_fingerprint": "sha256:9e8fbbbebbf7caf80fce8185408fb3fcfb569b387a47706bd65d3fead83f6e1b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "df73e69e3661c78513f530ad1868bbebc3d8b0cff3814589988a66bba46c6173",
+      "spec.md": "2a5656a1b258977ca9e22ae92612cd54decf4ebbbd50e2db98fd897a476c9876",
       "plan.md": "d591937b0f97cc31ea21993dbfb430af3a42cda52ed42e4594e914341217a471",
       "tasks.md": "91b52f0892dae58a22dc4743a30ec71d07f374a0701a619d906bd68e355ac372"
     },

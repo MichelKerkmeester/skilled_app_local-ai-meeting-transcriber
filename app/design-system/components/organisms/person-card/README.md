@@ -73,6 +73,7 @@ A hover card for one person: who they are, what they share with the library and 
 
 - A hover resting on a trigger for `hoverDelay` (500 ms) opens the card, unless another panel is open.
 - A plain click on a trigger opens the person on the People page without the card.
+- The last meeting reads as a row date does, such as 25.12.2026 9:53.
 
 ## Keyboard and VoiceOver
 

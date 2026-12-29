@@ -214,11 +214,12 @@ enum TranscriberBarChartLogic {
     /// label, and an earlier one gives way to the kept label after it. Beside the last day it
     /// takes a whole label's width of room, because the end of the period falls off the even
     /// step and a nearer date reads as one with it.
-    static func clearTicks(_ labels: [(index: Int, centre: CGFloat, width: CGFloat)], gap: CGFloat) -> Set<Int> {
+    static func clearTicks(_ labels: [(index: Int, centre: CGFloat, width: CGFloat)], gap: CGFloat,
+                           widensBesideLast: Bool = true) -> Set<Int> {
         var kept: Set<Int> = []
         var edge = CGFloat.greatestFiniteMagnitude
         for label in labels.sorted(by: { $0.centre > $1.centre }) {
-            let room = kept.count == 1 ? max(gap, label.width) : gap
+            let room = widensBesideLast && kept.count == 1 ? max(gap, label.width) : gap
             guard label.centre + label.width / 2 + room <= edge else { continue }
             kept.insert(label.index)
             edge = label.centre - label.width / 2

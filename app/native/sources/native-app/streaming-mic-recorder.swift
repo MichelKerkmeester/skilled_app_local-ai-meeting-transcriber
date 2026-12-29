@@ -141,6 +141,12 @@ final class StreamingMicRecorder: StreamingDictationRecording, StreamingDictatio
     // 256ms at 16kHz
     private static let bufferSize: AVAudioFrameCount = 4096
 
+    /// Slots for about four seconds of a stalled worker at any sample rate. The retained recording
+    /// pads a side that lags five seconds, so a longer wait would move this track against the call.
+    private static func poolCapacity(sampleRate: Double) -> Int {
+        max(16, Int((4 * sampleRate / Double(bufferSize)).rounded(.up)))
+    }
+
     init(
         directoryName: String = "transcriber-meeting-mic",
         recoversFromInputConfigurationChanges: Bool = false,
@@ -391,7 +397,8 @@ final class StreamingMicRecorder: StreamingDictationRecording, StreamingDictatio
             }
         }
         let capture = try BufferedMicrophoneCapture(
-            format: hwFormat, queue: processingQueue, maximumFrames: maximumFrames,
+            format: hwFormat, queue: processingQueue,
+            capacity: Self.poolCapacity(sampleRate: hwFormat.sampleRate), maximumFrames: maximumFrames,
             shouldAdmitSamples: shouldAdmitSamples ?? { true },
             nativeStopDrainRange: { [weak self] in self?.nativeStopDrainRange?() }
         ) { buffer, start in

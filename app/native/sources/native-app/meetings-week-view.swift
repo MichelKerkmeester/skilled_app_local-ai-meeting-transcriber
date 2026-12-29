@@ -139,6 +139,7 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
     @ViewBuilder let nextLine: () -> NextLine
     @Environment(\.meetingsWeekRender) private var renderState
     @State private var pickerOpen = false
+    @State private var pickerAreas = MeetingsWeekPickerAreas()
     @State private var pickerMonth: Date = Date()
 
     private var weekStart: Date { week.weekStart }
@@ -188,12 +189,15 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
                     .transcriberElevation(.floating)
                     .padding(.leading, TranscriberTheme.spacing20)
                     .padding(.top, rem(MeetingsWeekMetrics.headerHeight) + TranscriberTheme.spacing8)
-                    .zIndex(TranscriberLayer.cover.zIndex)
             }
         }
-        // The whole strip stands over the rows under it, so the picker plate covers the
-        // search row and the list instead of ending at the strip edge.
-        .zIndex(TranscriberLayer.cover.zIndex)
+        // Escape closes the picker before any key of the page under it is read.
+        .transcriberKeyMonitor(isActive: pickerOpen, editorShortcuts: [.escape],
+                               ownsKeys: pickerOpen) { command, _ in
+            guard command == .escape else { return false }
+            pickerOpen = false
+            return true
+        }
         .onAppear {
             if let renderState {
                 pickerOpen = renderState.pickerOpen
@@ -232,12 +236,13 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .transcriberCut(shortRange ? week.shortRangeTitle : week.rangeTitle)
                         .fixedSize()
-                    TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
+                    TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall, isOpen: pickerOpen)
                         .foregroundStyle(TranscriberTheme.textRow)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet))
+            .background(MeetingsWeekPickerArea(areas: pickerAreas))
             .transcriberHelp("Choose a week")
             .accessibilityLabel("\(week.weekTitle), \(week.rangeTitle). Choose a week")
             Spacer(minLength: TranscriberTheme.spacing8)
@@ -408,6 +413,8 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
         .padding(TranscriberTheme.spacing12)
         .frame(width: rem(MeetingsWeekMetrics.pickerWidth))
         .background(TranscriberTheme.backgroundRaised)
+        .background(MeetingsWeekPickerArea(areas: pickerAreas,
+                                           onOutsideClick: { pickerOpen = false }))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Choose a week")
     }
@@ -445,7 +452,70 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
     }
 }
 
-// MARK: - 4. DAY PRESENTATION
+// MARK: - 4. PICKER CLICKS
+/// The places a click does not close the week picker from: its plate and the title that opens it.
+@MainActor
+final class MeetingsWeekPickerAreas {
+    private let views = NSHashTable<NSView>.weakObjects()
+
+    func add(_ view: NSView) { views.add(view) }
+
+    func contains(_ event: NSEvent) -> Bool {
+        views.allObjects.contains { view in
+            view.window === event.window
+                && view.bounds.contains(view.convert(event.locationInWindow, from: nil))
+        }
+    }
+}
+
+/// Marks one of those places. The plate's mark also watches for a press anywhere else in the
+/// window, and lets that press go on to what it landed on, as a press beside a menu does.
+private struct MeetingsWeekPickerArea: NSViewRepresentable {
+    let areas: MeetingsWeekPickerAreas
+    var onOutsideClick: (() -> Void)? = nil
+
+    final class AreaView: NSView {
+        var areas: MeetingsWeekPickerAreas?
+        var onOutsideClick: (() -> Void)?
+        private var monitor: Any?
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            removeMonitor()
+            guard window != nil, onOutsideClick != nil else { return }
+            let presses: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown]
+            monitor = NSEvent.addLocalMonitorForEvents(matching: presses) { [weak self] event in
+                MainActor.assumeIsolated {
+                    if let self, event.window === self.window, self.areas?.contains(event) == false {
+                        self.onOutsideClick?()
+                    }
+                }
+                return event
+            }
+        }
+
+        func removeMonitor() {
+            if let monitor { NSEvent.removeMonitor(monitor) }
+            monitor = nil
+        }
+    }
+
+    func makeNSView(context: Context) -> AreaView {
+        let view = AreaView()
+        view.areas = areas
+        view.onOutsideClick = onOutsideClick
+        areas.add(view)
+        return view
+    }
+
+    func updateNSView(_ view: AreaView, context: Context) { view.onOutsideClick = onOutsideClick }
+
+    static func dismantleNSView(_ view: AreaView, coordinator: ()) { view.removeMonitor() }
+}
+
+// MARK: - 5. DAY PRESENTATION
 /// The display choices of one day column. Its equality carries the label, the card form, the
 /// content, the current day, the colour, hover, selection and join state, and no width.
 struct WeekBlockPresentation: Identifiable, Equatable {

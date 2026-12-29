@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import Foundation
+import HeadlessPresentationTestSupport
 import SwiftUI
 import Testing
 import TranscriberCore
@@ -1005,6 +1006,8 @@ private final class MeetingsListPage {
     /// The meetings are a day apart and listed newest first, in the order of `titles` and then of
     /// `older`.
     init(width: CGFloat, search: String? = nil, older: [String] = [],
+         week: MeetingsWeekRenderState? = nil, defaults: UserDefaults = .standard,
+         takesClicks: Bool = false,
          prepare: (TranscriberController) -> Void = { _ in }) throws {
         root = FileManager.default.temporaryDirectory
             .appendingPathComponent("meetings-list-page-\(UUID().uuidString)", isDirectory: true)
@@ -1038,7 +1041,11 @@ private final class MeetingsListPage {
                 // suits.
                 .environment(\.meetingsFolderBrowserRender, MeetingsFolderBrowserRenderState(
                     ))
-        ), width: width, height: 760)
+                .environment(\.meetingsWeekRender, week)
+                .defaultAppStorage(defaults)
+        ), width: width, height: 760, actsAsKey: takesClicks)
+        // A window that is not key and ordered in ignores a press, so a test that clicks asks for one.
+        if takesClicks { TranscriberHeadlessPresentationOrderInTransparent(probe.window) }
     }
 
     func close() {
@@ -1639,6 +1646,8 @@ extension MeetingsAreaDesignTests {
         #expect(week.contains("MeetingsCopy.Week.hideEmptyDays"))
         let scopeSource = try Self.source(
             "app/native/sources/native-app/meetings-view.swift")
+        // Empty days stay hidden until the person asks for them.
+        #expect(scopeSource.contains("@AppStorage(\"meetings.week.hideEmptyDays\") var hideEmptyDays = true"))
         guard let at = scopeSource.range(of: "\"scope-all\"") else {
             Issue.record("no scope-all action")
             return
@@ -1841,5 +1850,242 @@ extension MeetingsAreaDesignTests {
         let second = probe.strings.first { $0.contains(":") }
         #expect(first != nil)
         #expect(second != nil && second != first)
+    }
+}
+
+// MARK: - THE HEADINGS OF THE PAGE
+@MainActor
+@Suite("MeetingsArea headings", .serialized)
+struct MeetingsAreaHeadingTests {
+    @Test("The Length heading ends on the line of its values")
+    func lengthHeadingEndsWithItsValues() async throws {
+        let page = try MeetingsListPage(width: 1_243)
+        defer { page.close() }
+        let shown = await page.reaches { page.probe.node(label: "Sort by Length") != nil }
+        try #require(shown)
+        await page.probe.settle(10)
+        let head = page.probe.window.convertFromScreen(try #require(page.probe.node(label: "Sort by Length")).frame)
+        let height = page.probe.window.frame.height
+        let top = height - head.maxY, bottom = height - head.minY
+        let image = try #require(page.probe.snapshot())
+        let scale = CGFloat(image.pixelsWide) / 1_243
+        /// The right end of the text drawn between two heights, near the heading.
+        func end(_ band: ClosedRange<CGFloat>) -> CGFloat {
+            for x in stride(from: Int((head.maxX + 16) * scale), to: Int((head.maxX - 60) * scale), by: -1) {
+                for y in Int(band.lowerBound * scale)..<Int(band.upperBound * scale) {
+                    let color = image.colorAt(x: x, y: y)?.usingColorSpace(.sRGB)
+                    if (color?.brightnessComponent ?? 0) > 0.35 { return CGFloat(x) / scale }
+                }
+            }
+            return -1
+        }
+        let heading = end((top + 4)...(bottom - 4))
+        // Far enough down to hold a row under the notice that may stand first in the list.
+        let value = end((bottom + 4)...(bottom + 100))
+        #expect(heading > 0 && value > 0)
+        #expect(abs(heading - value) <= 1.5, "the heading ends at \(heading), its values at \(value)")
+    }
+}
+
+// MARK: - THE WEEK PICKER, THE STORED ORDER AND THE PANEL LINES
+private extension MeetingsListPage {
+    /// A click through the application, the path the page's own monitors read.
+    func click(at frame: NSRect) async throws {
+        let point = probe.window.convertPoint(fromScreen: NSPoint(x: frame.midX, y: frame.midY))
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            NSApp.sendEvent(try #require(NSEvent.mouseEvent(
+                with: type, location: point, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: probe.window.windowNumber,
+                context: nil, eventNumber: 0, clickCount: 1, pressure: 1)))
+        }
+        await probe.settle(30)
+    }
+
+    func escape() async throws {
+        NSApp.sendEvent(try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+            windowNumber: probe.window.windowNumber, context: nil, characters: "\u{1b}",
+            charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53)))
+        await probe.settle(20)
+    }
+
+    var picker: RenderedAccessibilityNode? { probe.node(label: "Choose a week") }
+    var weekTitle: RenderedAccessibilityNode? {
+        probe.nodes.first { $0.role == "AXButton" && $0.label?.hasSuffix(". Choose a week") == true }
+    }
+
+    /// The day of the picker that stands lowest, so it lies over whatever is under the week.
+    var lowestPickerDay: RenderedAccessibilityNode? {
+        let calendar = Calendar.current
+        let labels = Set((-70...70).compactMap { offset in
+            calendar.date(byAdding: .day, value: offset, to: Date())?
+                .formatted(.dateTime.weekday(.wide).day().month().year())
+        })
+        return probe.nodes.filter { $0.role == "AXButton" && labels.contains($0.label ?? "") }
+            .min { $0.frame.midY < $1.frame.midY }
+    }
+
+    /// How wide the caret at the right end of a trigger is in its top row and in its bottom row.
+    /// A caret that points down is wide on top, one that points up is wide at its foot.
+    func caretEnds(_ node: RenderedAccessibilityNode) throws -> (top: Int, bottom: Int) {
+        let host = try #require(probe.window.contentView)
+        let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        var frame = host.convert(probe.window.convertFromScreen(node.frame), from: nil)
+        if !host.isFlipped { frame.origin.y = host.bounds.height - frame.maxY }
+        let scale = CGFloat(bitmap.pixelsWide) / host.bounds.width
+        let rows = Int(frame.minY * scale)..<Int(frame.maxY * scale)
+        func lit(_ x: Int, _ y: Int) -> Bool {
+            (bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB)?.brightnessComponent ?? 0) > 0.45
+        }
+        // The caret is the last run of lit columns, so the dates before it are left out.
+        var columns: [Int] = []
+        for x in stride(from: Int(frame.maxX * scale) - 1, to: Int(frame.minX * scale), by: -1) {
+            if rows.contains(where: { lit(x, $0) }) { columns.append(x) } else if !columns.isEmpty { break }
+        }
+        let drawn = rows.filter { y in columns.contains { lit($0, y) } }
+        func span(_ ys: some Sequence<Int>) throws -> Int {
+            let found = columns.filter { x in ys.contains { lit(x, $0) } }
+            return try #require(found.max()) - (try #require(found.min())) + 1
+        }
+        return (try span(drawn.prefix(2)), try span(drawn.suffix(2)))
+    }
+}
+
+extension MeetingsAreaDesignTests {
+    private static let openPicker = MeetingsWeekRenderState(pickerOpen: true)
+
+    @Test("A day of the week picker is clicked where it lies over the list")
+    func theWeekPickerStandsOverTheList() async throws {
+        let page = try MeetingsListPage(width: rem(900), week: Self.openPicker, takesClicks: true)
+        defer { page.close() }
+        #expect(await page.reaches { page.lowestPickerDay != nil })
+        let day = try #require(page.lowestPickerDay)
+        let tools = try #require(page.probe.node(label: FoldersCopy.newFolder))
+        #expect(day.frame.midY < tools.frame.maxY, "day \(day.frame) is not over the list \(tools.frame)")
+        try await page.click(at: day.frame)
+        #expect(page.picker == nil, "the click did not reach the day")
+    }
+
+    @Test("The week picker closes by Escape, by a click beside it and by its title",
+          arguments: ["escape", "outside", "title"])
+    func theWeekPickerCloses(way: String) async throws {
+        let page = try MeetingsListPage(width: rem(900), week: Self.openPicker, takesClicks: true)
+        defer { page.close() }
+        #expect(await page.reaches { page.picker != nil && page.weekTitle != nil })
+        switch way {
+        case "escape": try await page.escape()
+        case "outside":
+            // A press on the plate's own month name keeps the picker.
+            let plate = try #require(page.picker).frame
+            try await page.click(at: NSRect(x: plate.minX + 24, y: plate.maxY - 24, width: 2, height: 2))
+            #expect(page.picker != nil, "a press inside closed the picker")
+            let window = page.probe.window.frame
+            try await page.click(at: NSRect(x: window.maxX - 12, y: window.minY + 12, width: 2, height: 2))
+        default: try await page.click(at: try #require(page.weekTitle).frame)
+        }
+        #expect(page.picker == nil, "\(way) left the picker open")
+    }
+
+    @Test("The caret of the week title turns while its picker is open", arguments: [false, true])
+    func theWeekCaretTurns(isOpen: Bool) async throws {
+        let page = try MeetingsListPage(width: rem(900), week: isOpen ? Self.openPicker : nil)
+        defer { page.close() }
+        await page.show()
+        #expect(await page.reaches { page.weekTitle != nil && (page.picker != nil) == isOpen })
+        await page.probe.settle(20)
+        let ends = try page.caretEnds(try #require(page.weekTitle))
+        #expect(isOpen ? ends.bottom > ends.top : ends.top > ends.bottom, "\(ends)")
+    }
+
+    @Test("A picked sidebar order stays when the page opens and lists folders as the sidebar does")
+    func theSidebarOrderStays() async throws {
+        let suite = "meetings-sidebar-order-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let picked = MeetingsFolderBrowserMemory.sortingFolders(FolderBrowserStore(), by: nil)
+        defaults.set(MeetingsFolderBrowserMemory.encode(picked), forKey: MeetingsFolderBrowserMemory.storageKey)
+        let page = try MeetingsListPage(width: rem(900), defaults: defaults) { controller in
+            _ = controller.createFolder(name: "Zorvane")
+            _ = controller.createFolder(name: "Brennix clients")
+        }
+        defer { page.close() }
+        await page.show()
+        func top(_ name: String) -> CGFloat? {
+            page.probe.nodes.filter { $0.role == "AXButton" && $0.label?.hasPrefix(name) == true }
+                .map(\.frame.midY).max()
+        }
+        #expect(await page.reaches { top("Zorvane") != nil && top("Brennix clients") != nil })
+        let first = try #require(top("Zorvane"))
+        let second = try #require(top("Brennix clients"))
+        #expect(first > second, "Zorvane was made first, so it stands first")
+        let stored = defaults.string(forKey: MeetingsFolderBrowserMemory.storageKey) ?? ""
+        #expect(MeetingsFolderBrowserMemory.decode(stored).foldersSort == nil)
+    }
+
+    @Test("A library with no pick shows by name, a picked sidebar order shows as picked")
+    func theShownSort() {
+        #expect(FolderBrowserStore().shownFoldersSort == FolderSort(key: .name, ascending: true))
+        #expect(MeetingsFolderBrowserMemory.sortingFolders(FolderBrowserStore(), by: nil).shownFoldersSort == nil)
+    }
+
+    @Test("A set filter is as high as the controls beside it")
+    func theFilterChipHasTheControlHeight() async throws {
+        let probe = RenderedViewProbe(MeetingsFilterChip(title: "Last week", onClear: {}).fixedSize(),
+                                      width: 300, height: 80)
+        defer { probe.close() }
+        await probe.settle()
+        let chip = try #require(probe.node(label: MeetingsCopy.Controls.removeFilter("Last week")))
+        #expect(abs(chip.frame.height - rem(TranscriberControlSize.regular.height)) <= 0.5,
+                "\(chip.frame)")
+    }
+
+    @Test("The folder panel counts name one thing once and leave out what is not there",
+          arguments: [(0, 3, "3 direct meetings"), (1, 1, "1 folder · 1 direct meeting"),
+                      (2, 0, "2 folders"), (0, 0, "0 direct meetings")])
+    func theFolderPanelCounts(folders: Int, meetings: Int, line: String) {
+        #expect(FolderPanelDetail.countsLine(folders: folders, meetings: meetings) == line)
+    }
+
+    @Test("The people and folder of a coming meeting are read in white")
+    func theComingLinesAreWhite() async throws {
+        let probe = RenderedViewProbe(
+            MeetingsComingFactLine(symbol: .folderSimple, text: "Brennix clients")
+                .frame(width: 260, height: 24),
+            width: 260, height: 24)
+        defer { probe.close() }
+        await probe.settle()
+        let host = try #require(probe.window.contentView)
+        let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        let scale = CGFloat(bitmap.pixelsWide) / host.bounds.width
+        // The glyph stays gray, so only the words after it are read.
+        let brightest = (Int(30 * scale)..<bitmap.pixelsWide).flatMap { x in
+            (0..<bitmap.pixelsHigh).map { y in
+                bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB)?.brightnessComponent ?? 0
+            }
+        }.max() ?? 0
+        #expect(brightest > 0.85, "\(brightest)")
+    }
+
+    @Test("A folder panel row stands its glyph on the heading edge and hangs its plate outward")
+    func thePanelRowsStandOnTheHeadingEdge() async throws {
+        let now = Date()
+        let summary = FolderSummary(
+            id: 1, name: "Brennix clients", directCount: 1, count: 1, subfolderCount: 1, newestDate: nil,
+            totalDuration: 0, people: [], newestMeetings: [], recentMeetings: [],
+            timelineWindow: DateInterval(start: now, duration: 1))
+        var stats = FolderPanelStats()
+        stats.subfolders = [(id: 2, name: "Zorvane", count: 1)]
+        let probe = RenderedViewProbe(
+            FolderPanelDetail(summary: summary, stats: stats, now: now, onClose: {},
+                              onOpenFolder: { _ in }, onOpenMeeting: { _ in }),
+            width: 340, height: 600)
+        defer { probe.close() }
+        await probe.settle()
+        let heading = try #require(probe.node(label: "Folders"))
+        let row = try #require(probe.node(label: "Open Zorvane"))
+        #expect(abs(row.frame.minX - (heading.frame.minX - TranscriberTheme.spacing4)) <= 0.5,
+                "row \(row.frame) heading \(heading.frame)")
     }
 }

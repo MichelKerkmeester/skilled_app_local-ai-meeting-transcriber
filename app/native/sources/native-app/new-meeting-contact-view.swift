@@ -117,8 +117,8 @@ struct NewMeetingContactView: View {
         GridRow {
             Text(label)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .frame(width: NewMeetingContactMetrics.labelColumn, alignment: .trailing)
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .frame(width: NewMeetingContactMetrics.labelColumn, alignment: .leading)
             TextField("", text: text)
                 .textFieldStyle(.plain)
                 .focused($focusedField, equals: field)
@@ -167,7 +167,8 @@ struct NewMeetingContactView: View {
 // MARK: - SHEET METRICS
 private enum NewMeetingContactMetrics {
     static var sheetWidth: CGFloat { rem(430) }
-    /// As wide as the longest label, so it starts on the line of the title and the footer words.
+    /// As wide as the longest label, so the labels stand on the line of the title and the fields
+    /// start on one line.
     static var labelColumn: CGFloat {
         ceil(TranscriberTableMeasurement.textWidth(MeetingPeopleCopy.NewMeetingContactCopy.emailLabel,
                                                    size: TranscriberStep.text13, weight: .regular))

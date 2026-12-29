@@ -138,7 +138,7 @@ enum NotesEditorLayout {
     }
 
     /// The heading that carries the count and the owner switch: the one named Action items above a
-    /// task, or else the last heading before the first task.
+    /// task, or else a heading that stands directly above the first task.
     static func taskHeadingID(in blocks: [NotesBlock]) -> UUID? {
         guard let firstTask = blocks.firstIndex(where: { $0.kind == .task }) else { return nil }
         let named = blocks.indices.first { index in
@@ -147,7 +147,22 @@ enum NotesEditorLayout {
                     .caseInsensitiveCompare(taskHeadingTitle) == .orderedSame
                 && blocks[(index + 1)...].prefix(while: { !isHeading($0) }).contains { $0.kind == .task }
         }
-        return (named ?? blocks[..<firstTask].lastIndex(where: isHeading)).map { blocks[$0].id }
+        let above = blocks[..<firstTask].lastIndex { !isBlankLine($0) }.flatMap { isHeading(blocks[$0]) ? $0 : nil }
+        return (named ?? above).map { blocks[$0].id }
+    }
+
+    private static func isBlankLine(_ block: NotesBlock) -> Bool {
+        guard case .paragraph = block.kind else { return false }
+        return block.renderedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// The task that carries the count and the switch on a line over it, where the headings above
+    /// the tasks head other words and so none of them may carry them.
+    static func taskLineID(in blocks: [NotesBlock]) -> UUID? {
+        guard taskHeadingID(in: blocks) == nil,
+              let firstTask = blocks.firstIndex(where: { $0.kind == .task }),
+              blocks[..<firstTask].contains(where: isHeading) else { return nil }
+        return blocks[firstTask].id
     }
 
     /// The block that the row for a new action item stands under: the last task below the heading

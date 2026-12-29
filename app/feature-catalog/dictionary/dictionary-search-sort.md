@@ -42,9 +42,9 @@ An empty result shows "No words match" with the search text when a search emptie
 | `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 125: DictionaryQuery holds the search text and the entry filters |
 | `native/sources/transcriber-core/dictionary-groups.swift` | Shared | line 122: DictionaryGroups builds the groups, their sorts and their category counts |
 | `native/sources/native-app/dictionary-page-model.swift` | Handler | line 51: DictionaryPageModel builds the groups and counts once and filters them per keystroke |
-| `native/sources/native-app/dictionary-view.swift` | Handler | line 1562: filterActions builds the Show, Tag, Threshold and Sort pages of Actions |
-| `native/sources/native-app/dictionary-view.swift` | Handler | line 728: headerButton draws a sortable heading of the grouped table |
-| `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 886: DictionaryColumns plans the widths of the grouped table |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 1574: filterActions builds the Show, Tag, Threshold and Sort pages of Actions |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 752: headerButton draws a sortable heading of the grouped table |
+| `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 892: DictionaryColumns plans the widths of the grouped table |
 | `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 39: DictionaryBrowserState keeps the query, the page, the category and the sort |
 
 ### Validation And Tests

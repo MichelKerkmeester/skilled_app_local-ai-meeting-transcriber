@@ -233,6 +233,7 @@ struct TranscriberTableHeader<Key: Hashable>: View {
                 .focused($focusedColumn, equals: column.key)
                 .focusEffectDisabled()
                 .transcriberPointer()
+                .transcriberHelp("Sort by \(column.title.lowercased())")
                 .onHover { inside in
                     if inside { hoveredColumn = column.key } else if hoveredColumn == column.key { hoveredColumn = nil }
                 }

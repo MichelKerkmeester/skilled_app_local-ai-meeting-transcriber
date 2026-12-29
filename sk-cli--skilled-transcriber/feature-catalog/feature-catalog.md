@@ -197,7 +197,7 @@ Changes to a meeting's notes that keep the rest of the document intact, with the
 
 #### Current Reality
 
-The summary (`formatted_notes`) changes through `transcriber-cli meetings update-notes`, which replaces the whole document, so the session starts from `formattedNotes` in `transcriber-cli meetings get ID` and changes only the asked line. The written notes (`manual_notes`) have no CLI path. The session asks the operator to change them in the app. With the operator's go-ahead, it writes them with Skilled Transcriber closed and a backup taken.
+The summary (`formatted_notes`) changes through `transcriber-cli meetings update-notes`, which replaces the whole document, so the session starts from `formattedNotes` in `transcriber-cli meetings get ID` and changes only the asked line. Stored text colors stay on unchanged words; changed words drop their color. Other marks follow the written body. The written notes (`manual_notes`) have no CLI path. The session asks the operator to change them in the app. With the operator's go-ahead, it writes them with Skilled Transcriber closed and a backup taken.
 
 #### Source Files
 

@@ -775,13 +775,13 @@ struct OnboardingView: View {
         }
     }
 
-    private func skipRow(for step: TranscriberSetupChecklistStep, title: String = OnboardingCopy.skipStep) -> some View {
+    private func skipRow(for step: TranscriberSetupChecklistStep) -> some View {
         HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
             Spacer(minLength: 0)
             Button {
                 skipStep(step)
             } label: {
-                TranscriberButtonLabel(title, size: .compact)
+                TranscriberButtonLabel(OnboardingCopy.skipForNow, size: .compact)
             }
             .buttonStyle(.transcriber(.quiet, size: .compact, extendsHitArea: true))
             .accessibilityHint(OnboardingCopy.Practice.skipsStepHint)
@@ -1128,7 +1128,7 @@ struct OnboardingView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 Color.clear.frame(height: TranscriberTheme.spacing24)
                 downloadBlock
-                skipRow(for: .speechModel, title: OnboardingCopy.ModelSetup.skipForNow)
+                skipRow(for: .speechModel)
             }
         }
         .onAppear {
@@ -2017,21 +2017,23 @@ struct OnboardingView: View {
                         Button {
                             skipStep(.microphone)
                         } label: {
-                            TranscriberButtonLabel(OnboardingCopy.Permissions.skipMicrophone)
+                            TranscriberButtonLabel(OnboardingCopy.skipForNow)
                         }
-                        .buttonStyle(.transcriber(.secondary, size: .regular))
+                        .buttonStyle(.transcriber(.quiet, size: .regular))
                         .accessibilityHint(OnboardingCopy.Permissions.skipsMicrophoneHint)
                     }
                     .modifier(SidebarWholeRow())
                 }
-                Color.clear.frame(height: TranscriberTheme.spacing12)
-                Text(waitingPermissionKind == .microphone && !micGranted
-                    ? OnboardingCopy.Permissions.waitingForMacOS
-                    : OnboardingSetupState.microphoneCardHint)
-                    .font(TranscriberTheme.captionSemibold())
-                    .foregroundStyle(TranscriberTheme.textRow)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .modifier(SidebarWholeRow())
+                if !micGranted {
+                    Color.clear.frame(height: TranscriberTheme.spacing12)
+                    Text(waitingPermissionKind == .microphone
+                        ? OnboardingCopy.Permissions.waitingForMacOS
+                        : OnboardingSetupState.microphoneCardHint)
+                        .font(TranscriberTheme.captionSemibold())
+                        .foregroundStyle(TranscriberTheme.textRow)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .modifier(SidebarWholeRow())
+                }
             }
         }
         .animation(TranscriberMotion.animation(TranscriberMotion.reveal, reduceMotion: reduceMotion), value: permissionRows)
@@ -2975,7 +2977,7 @@ struct OnboardingView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !calendarPermission.granted {
-                skipRow(for: .calendar, title: OnboardingCopy.CalendarStep.skipCalendar)
+                skipRow(for: .calendar)
             }
         }
         .onAppear {

@@ -26,7 +26,7 @@ struct ChatHeaderIconButton<Label: View>: View {
         let metrics = ChatPopoverMetrics.live
         Button(action: action) {
             label()
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(isEnabled ? TranscriberTheme.textRow : TranscriberTheme.textTertiary)
                 .frame(width: metrics.controlSize, height: metrics.controlSize)
                 .contentShape(Rectangle())
         }
@@ -424,6 +424,8 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
     var editorMinimumHeight: CGFloat? = nil
     let onSend: () -> Void
     let onStop: () -> Void
+    /// The cross of a floating panel that has no header. It stands in the row, level with Send.
+    var onClose: (() -> Void)? = nil
     let leading: Leading
     let editor: Editor
 
@@ -439,6 +441,7 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
         editorMinimumHeight: CGFloat? = nil,
         onSend: @escaping () -> Void,
         onStop: @escaping () -> Void,
+        onClose: (() -> Void)? = nil,
         @ViewBuilder leading: () -> Leading,
         @ViewBuilder editor: () -> Editor
     ) {
@@ -453,6 +456,7 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
         self.editorMinimumHeight = editorMinimumHeight
         self.onSend = onSend
         self.onStop = onStop
+        self.onClose = onClose
         self.leading = leading()
         self.editor = editor()
     }
@@ -491,6 +495,11 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
                 }
                 if showsSend {
                     ChatComposerSendControl(isBusy: isBusy, canSend: canSend, onSend: onSend, onStop: onStop)
+                        .padding(.bottom, metrics.composerButtonBottomInset)
+                }
+                if let onClose {
+                    TranscriberCloseButton(action: onClose)
+                        .frame(width: metrics.plusButtonSize, height: metrics.plusButtonSize)
                         .padding(.bottom, metrics.composerButtonBottomInset)
                 }
             }
@@ -571,9 +580,55 @@ extension PerformanceCounters.Name {
     static let chatHistorySidebarBodyRuns = PerformanceCounters.Name(rawValue: "chatHistorySidebarBodyRuns")
     /// The chat history sidebar built its sections and rows again.
     static let chatHistorySectionsBuilds = PerformanceCounters.Name(rawValue: "chatHistorySectionsBuilds")
+    /// One chat history row was described again.
+    static let chatHistoryRowBodyRuns = PerformanceCounters.Name(rawValue: "chatHistoryRowBodyRuns")
 }
 
 // MARK: - 5. HISTORY SIDEBAR
+/// One row of the chat history. A row whose chat, selection, search words, message count and
+/// pending change stand still keeps its drawn body while another row is selected.
+private struct ChatHistoryIndexRow: View, Equatable {
+    let chat: MeetingChatSession
+    let selected: Bool
+    let terms: [String]
+    let messages: Int?
+    let pending: MeetingChatPendingMutation?
+    let pageRows: Bool
+    let onSelect: () -> Void
+    let onActivate: () -> Void
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.chat.id == rhs.chat.id && lhs.chat.title == rhs.chat.title
+            && lhs.chat.updatedAt == rhs.chat.updatedAt && lhs.selected == rhs.selected
+            && lhs.terms == rhs.terms && lhs.messages == rhs.messages
+            && lhs.pending == rhs.pending && lhs.pageRows == rhs.pageRows
+    }
+
+    var body: some View {
+        let _ = PerformanceCounters.count(.chatHistoryRowBodyRuns)
+        let trailing = ChatIndexLogic.trailingWord(updatedAt: chat.updatedAt, pending: pending)
+        let spoken = ChatIndexLogic.rowSpoken(title: chat.title, messages: messages, trailing: trailing)
+        return TranscriberListRow(
+            icon: nil,
+            title: chat.title,
+            metaLine: pageRows ? nil : ChatIndexLogic.metaLine(messages: messages, trailing: trailing, showsMessageCount: true),
+            titleHighlights: terms,
+            accessories: pageRows ? [.text(trailing)] : [],
+            titleInk: pageRows && !selected ? TranscriberTheme.textPrimary : TranscriberTheme.textPrimary,
+            rowHeight: pageRows ? TranscriberRowHeight.menu.height : nil,
+            titleWeight: pageRows ? .medium : .semibold,
+            isSelected: selected,
+            accessibilityHint: ChatCopy.ChatPopoverCopy.openChat,
+            onRaisedSurface: true,
+            onSelect: onSelect,
+            onActivate: onActivate
+        )
+        .transcriberHelp(spoken)
+        .accessibilityLabel(spoken)
+        .disabled(pending != nil)
+    }
+}
+
 /// The day sections, row order and highlight words of the chat list, kept while the chats, the
 /// query, the day and the calendar's zone stand unchanged so a row selection or a redraw reads
 /// them instead of grouping every chat through the calendar again.
@@ -777,6 +832,7 @@ struct ChatHistorySidebar: View {
                     onQueryChanged: { index.panel.selection = nil },
                     onRun: { index.run($0) },
                     onDismiss: { index.panel.close() },
+                    onBack: { index.panel.back() },
                     placement: .footer,
                     listedSections: index.panel.currentSections(root: state.root)
                 ) }
@@ -809,33 +865,24 @@ struct ChatHistorySidebar: View {
     }
 
     private func indexRow(_ chat: MeetingChatSession, selected: Bool, terms: [String]) -> some View {
-        let pending = coordinator.pendingChatMutations[chat.id]
         // On the page the row shows title and time on one line. The message count stands in
         // its tooltip and in what VoiceOver reads. Page titles take the medium weight in the
         // quieter ink, and only the open chat stands white.
-        let trailing = ChatIndexLogic.trailingWord(updatedAt: chat.updatedAt, pending: pending)
-        let spoken = ChatIndexLogic.rowSpoken(title: chat.title, messages: messageCounts[chat.id], trailing: trailing)
-        return TranscriberListRow(
-            icon: nil,
-            title: chat.title,
-            metaLine: pageRows ? nil : ChatIndexLogic.metaLine(messages: messageCounts[chat.id], trailing: trailing, showsMessageCount: true),
-            titleHighlights: terms,
-            accessories: pageRows ? [.text(trailing)] : [],
-            titleInk: pageRows && !selected ? TranscriberTheme.textPrimary : TranscriberTheme.textPrimary,
-            rowHeight: pageRows ? TranscriberRowHeight.menu.height : nil,
-            titleWeight: pageRows ? .medium : .semibold,
-            isSelected: selected,
-            accessibilityHint: ChatCopy.ChatPopoverCopy.openChat,
-            onRaisedSurface: true,
+        let pending = coordinator.pendingChatMutations[chat.id]
+        return ChatHistoryIndexRow(
+            chat: chat,
+            selected: selected,
+            terms: terms,
+            messages: messageCounts[chat.id],
+            pending: pending,
+            pageRows: pageRows,
             onSelect: { index.selection = ChatIndexLogic.itemID(chat.id) },
             onActivate: {
                 index.selection = ChatIndexLogic.itemID(chat.id)
                 openIndexChat(chat)
             }
         )
-        .transcriberHelp(spoken)
-        .accessibilityLabel(spoken)
-        .disabled(pending != nil)
+        .equatable()
         .transcriberItemContextMenu(
             itemID: ChatIndexLogic.itemID(chat.id),
             title: chat.title,

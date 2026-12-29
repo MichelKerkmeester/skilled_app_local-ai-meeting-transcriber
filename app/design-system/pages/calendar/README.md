@@ -10,6 +10,8 @@ Calendar shows recorded meetings and events by day, week and month.
 | Main code | [`calendar-page-view.swift`](../../../native/sources/native-app/calendar-page-view.swift) |
 | Words | [`calendar-copy.swift`](../../../native/sources/native-app/calendar-copy.swift) |
 
+A new page is being built beside this one, in `calendar-screen*.swift`. It stands behind a stored choice that is off and that no screen offers, so nothing on this page is about it.
+
 ## What you can do
 
 - Move to the previous or next day, week or month.

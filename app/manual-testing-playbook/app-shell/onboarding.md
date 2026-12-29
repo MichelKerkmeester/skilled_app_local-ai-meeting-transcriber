@@ -34,7 +34,7 @@ Preconditions:
 1. Start Skilled Transcriber and look at the checklist page that opens.
 2. Click **Change** beside **What you use it for**. Type `Captain Teasel` into **Your name**, click the **Meetings** card so that **Dictation** and **Meetings** are selected, then click **Done**.
 3. Open the **Speech model** row and look at the two model cards and the download block.
-4. Open the **Microphone** row. Click **Skip microphone**.
+4. Open the **Microphone** row. Click **Skip for now**.
 5. Press **Finish setup later** in the top bar and look at the dashboard. Quit the app.
 6. Start Skilled Transcriber again. Open Settings, General, and click **Open** beside **Set up again**. Check that the Speech model row is done and the Microphone row says Skipped.
 7. Open the **Dictation key** row, look at the keyboard preview, press and release **Right Option**, then hold **Right Option** and say a sentence in the practice section below the recorder, then open each other row once.
@@ -46,7 +46,7 @@ Preconditions:
 - Step 1: a dark window opens on one page. The top bar shows the Transcriber mark and **Finish setup later**. The title reads **Set up in three minutes**, the count reads **0 of 5 done** with **Everything stays on this Mac.** at the right, the bar is empty, and five rows follow for the default Dictation use case with circled numbers.
 - Step 2: **Change** opens the name field and the four use cards. The **Dictation** and **Meetings** cards show selected. **Done** closes the editor and the list still shows seven steps.
 - Step 3: the Speech model card shows **Parakeet Unified** and **Parakeet v3** with sizes and features, and the download block shows the ready state.
-- Step 4: the Microphone card shows **Record your voice**, its reason, **Allow microphone**, **Skip microphone** and the line about the macOS question. **Skip microphone** closes the card, the Microphone row says **Skipped**, and the count does not rise for it.
+- Step 4: the Microphone card shows **Record your voice**, its reason, **Allow microphone**, **Skip for now** and the line about the macOS question. **Skip for now** closes the card, the Microphone row says **Skipped**, and the count does not rise for it.
 - Step 5: the dashboard opens. Nothing asks for a permission on its own.
 - Step 6: setup reopens on the same page. The Speech model row shows its check and result, the Microphone row says **Skipped**, and the count matches the done rows.
 - Step 7: the Dictation key card shows the recorder panel, the enlarged key caps and the supported keys. Pressing **Right Option** fills its cap and names it.

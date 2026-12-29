@@ -261,6 +261,12 @@ struct MeetingChatView: View {
             .font(TranscriberTheme.body())
     }
 
+    /// The floating panel closes by the control in its header. Without a header it needs a cross
+    /// of its own, or only Escape closes it.
+    static func showsPanelClose(floats: Bool, showsHeader: Bool, isFoldedAway: Bool) -> Bool {
+        floats && !showsHeader && !isFoldedAway
+    }
+
     private var showsHeader: Bool {
         guard !isFoldedAway else { return false }
         return (surface == .window || surface == .panel)
@@ -696,10 +702,6 @@ struct MeetingChatView: View {
                          maximumWidth: metrics.startColumnMaximumWidth)
                 startScopeRow(scope: scope)
                     .padding(.top, TranscriberTheme.spacing8)
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.startSurfaceSpace)) } action: { frame in
-                        let bottom = frame.maxY.rounded()
-                        if measured.scopeRowBottom != bottom { measured.scopeRowBottom = bottom }
-                    }
                 startSuggestions(scope: scope)
                     .padding(.top, TranscriberTheme.spacing32)
                 recentChats
@@ -786,7 +788,15 @@ struct MeetingChatView: View {
             .accessibilityLabel("\(ChatCopy.ScopePicker.inScope), \(trigger.label)")
             .accessibilityValue(trigger.count ?? "")
             .accessibilityHint(ChatCopy.ScopePicker.scopeChooser)
+            // The chooser hangs from the button that opens it, over the chips that repeat its ticks.
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.startSurfaceSpace)) } action: { frame in
+                let bottom = frame.maxY.rounded()
+                if measured.scopeRowBottom != bottom { measured.scopeRowBottom = bottom }
+            }
+            // The open chooser covers the chips, so their edges do not show at its round corners.
             startScopeChips(scope: scope, choices: choices)
+                .opacity(showScopeChooser ? 0 : 1)
+                .accessibilityHidden(showScopeChooser)
         }
     }
 
@@ -805,7 +815,9 @@ struct MeetingChatView: View {
             let spacing = TranscriberTheme.spacing6
             let available = min(ChatPopoverMetrics.live.startColumnMaximumWidth,
                                 max(0, effectiveSurfaceWidth - 2 * ChatPopoverMetrics.live.messagePadding))
-            let widths = chips.map { ChatPageScopeLogic.startChipWidth(title: $0.title, showsIcon: true, scale: scale) }
+            let widths = chips.map {
+                ChatPageScopeLogic.startChipWidth(title: $0.title, showsIcon: true, scale: scale, rowWidth: available)
+            }
             let plan = ChatPageScopeLogic.startChipPlan(
                 widths: widths, availableWidth: available, spacing: spacing,
                 overflowWidth: ChatPageScopeLogic.startOverflowWidth(hidden: max(1, chips.count), scale: scale))
@@ -853,7 +865,7 @@ struct MeetingChatView: View {
     }
 
     private func startChipView(_ chip: ChatPageScopeLogic.Chip) -> some View {
-        TranscriberAttachment(title: chip.title, icon: chipIcon(chip), showsIcon: true, maximumTitleWidth: 160,
+        TranscriberAttachment(title: chip.title, icon: chipIcon(chip), showsIcon: true,
                               onRemove: { removeScopeChip(chip) })
             .transcriberHelp(chip.title)
             .disabled(footerControlsDisabled)
@@ -1714,6 +1726,8 @@ struct MeetingChatView: View {
                     drawsField: false,
                     onSend: { send() },
                     onStop: { coordinator.stop() },
+                    onClose: Self.showsPanelClose(floats: floats, showsHeader: showsHeader,
+                                                  isFoldedAway: isFoldedAway) ? onEscape : nil,
                     leading: { composerPlusMenu(metrics: metrics) },
                     editor: { chatEditor }
                 )
@@ -2327,28 +2341,17 @@ struct MeetingChatView: View {
                                     // One row while the column holds it, as drawn. At the
                                     // narrowest column the waiting word takes its own row
                                     // over Copy and Try again instead of clipping theirs.
-                                    ViewThatFits(in: .horizontal) {
-                                        HStack(spacing: 0) {
-                                            intoNoteButton(turn)
-                                            Spacer(minLength: TranscriberTheme.spacing2)
-                                            answerActions
-                                        }
-                                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                                            intoNoteButton(turn)
-                                            answerActions
-                                        }
+                                    TranscriberLineElseLayout(fallback: .stack, spacing: TranscriberTheme.spacing2,
+                                                              lineSpacing: TranscriberTheme.spacing8, pushesLast: true) {
+                                        intoNoteButton(turn)
+                                        answerActions
                                     }
                                 } else {
                                     // A narrow answer moves the note button under the other two.
-                                    ViewThatFits(in: .horizontal) {
-                                        HStack(spacing: TranscriberTheme.spacing8) {
-                                            answerActions
-                                            intoNoteButton(turn)
-                                        }
-                                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                                            answerActions
-                                            intoNoteButton(turn)
-                                        }
+                                    TranscriberLineElseLayout(fallback: .stack, spacing: TranscriberTheme.spacing8,
+                                                              lineSpacing: TranscriberTheme.spacing8) {
+                                        answerActions
+                                        intoNoteButton(turn)
                                     }
                                 }
                                 if let followUps = turn.followUps, !ChatPageStepLogic.followUpsShown(followUps).isEmpty {

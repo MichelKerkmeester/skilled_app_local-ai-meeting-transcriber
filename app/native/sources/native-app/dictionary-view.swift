@@ -235,7 +235,11 @@ struct DictionaryView: View {
             }
             // The panel covers the views and the list, so it hangs under the Actions button.
             VStack(spacing: 0) {
-                topBar(state, width: size.width)
+                if DictionaryListLogic.showsViewsRow(hasWords: !state.index.groups.isEmpty,
+                                                     hasSuggestions: !reviewVisibleSuggestions.isEmpty,
+                                                     page: browser.page) {
+                    topBar(state, width: size.width)
+                }
                 switch browser.page {
                 case .words: wordsArea(state, width: size.width)
                 case .review: reviewArea(width: size.width)
@@ -388,23 +392,25 @@ struct DictionaryView: View {
     // MARK: - 4. VIEWS, SEARCH AND CATEGORIES
 
     private func topBar(_ state: ListState, width: CGFloat) -> some View {
-        let inset = TranscriberFluidLength.pageGutter.points(width: width)
+        let leading = rem(TranscriberInlineTableMetrics.pageLeading)
+        let trailing = rem(TranscriberInlineTableMetrics.pageTrailing)
         let isWords = browser.page == .words
         let searchLeast = rem(TranscriberPageBarMetrics.searchMinimum)
         // In the narrowest page the switch takes its own line, so the field keeps its room.
         let ownLine = isWords && switchWidth > 0
-            && width - 2 * inset < switchWidth + TranscriberTheme.spacing12 + searchLeast
+            && width - leading - trailing < switchWidth + TranscriberTheme.spacing12 + searchLeast
         let least: CGFloat = !isWords ? switchWidth
             : (ownLine ? searchLeast : switchWidth + TranscriberTheme.spacing12 + searchLeast)
         return VStack(alignment: .leading, spacing: 0) {
             if ownLine {
                 viewSwitch(state)
-                    .padding(.horizontal, inset)
+                    .padding(.leading, leading)
+                    .padding(.trailing, trailing)
                     .padding(.top, TranscriberTheme.spacing8)
             }
             // The review bar takes the page bar's own inset, so its switch and count stand on
             // the title's edges. The word list keeps its gutter, as its rows do.
-            TranscriberPageBar(least: least, inset: isWords ? inset : nil, search: {
+            TranscriberPageBar(least: least, inset: isWords ? leading : nil, search: {
                 HStack(spacing: TranscriberTheme.spacing12) {
                     if !ownLine { viewSwitch(state) }
                     if isWords {
@@ -430,6 +436,8 @@ struct DictionaryView: View {
                         .accessibilityIdentifier("dictionary.review.today")
                 }
             })
+            // The bar has one inset for both sides, so the right side reaches out to the page's edge.
+            .padding(.trailing, isWords ? trailing - leading : 0)
         }
     }
 
@@ -495,14 +503,14 @@ struct DictionaryView: View {
             ForEach(state.index.categoryCounts, id: \.filter) { entry in
                 TranscriberChoiceChip(title: entry.filter.title,
                                       isChosen: browser.category == entry.filter, count: entry.count,
-                                      gap: TranscriberStep.space4) {
+                                      gap: TranscriberStep.space4, size: .regular) {
                     browser.category = entry.filter
                 }
             }
             if DictionaryListLogic.hasFilters(browser.query) {
                 TranscriberChoiceChip(
                     title: DictionaryListLogic.scopeLabel(browser.query, tagCounts: state.index.tagCounts),
-                    symbol: .x, isChosen: true, spokenTitle: DictionaryPageCopy.List.clearFilters, gap: TranscriberStep.space4) {
+                    symbol: .x, isChosen: true, spokenTitle: DictionaryPageCopy.List.clearFilters, gap: TranscriberStep.space4, size: .regular) {
                     browser.query.replacement = .all
                     browser.query.threshold = .all
                     browser.query.tag = .all
@@ -642,11 +650,11 @@ struct DictionaryView: View {
 
     private func listColumn(_ state: ListState, width: CGFloat, pageWidth: CGFloat,
                             selectedPlateID: UUID? = nil) -> some View {
-        // The gutter follows the whole page, not the list beside the pane, so the boxes, the
-        // header and the search row keep one left edge with and without the pane.
-        let gutter = TranscriberFluidLength.pageGutter.points(width: pageWidth)
+        // The boxes, the header and the search row keep one left edge with and without the pane.
+        let gutter = rem(TranscriberInlineTableMetrics.pageLeading)
+        let trailing = rem(TranscriberInlineTableMetrics.pageTrailing)
         let markRoom = DictionaryBrowserMetrics.markRoom
-        let columns = DictionaryColumns.plan(width: max(width - 2 * gutter - markRoom, 0),
+        let columns = DictionaryColumns.plan(width: max(width - gutter - trailing - markRoom, 0),
                                              measured: model.measured(state.index, scale: rem(1)),
                                              gap: TranscriberTheme.spacing16, scale: rem(1))
         let tagWidths = model.tagWidths(of: state.index, scale: rem(1))
@@ -656,14 +664,15 @@ struct DictionaryView: View {
             } else {
                 if !state.words.isEmpty {
                     header(columns, state: state)
-                        .padding(.horizontal, gutter - TranscriberTheme.spacing8)
+                        .padding(.leading, gutter - TranscriberTheme.spacing8)
+                        .padding(.trailing, trailing - TranscriberTheme.spacing8)
                 }
                 ScrollViewReader { scroller in
                     SidebarFadingScroll(surface: TranscriberTheme.backgroundBase, cue: .words(leadingInset: gutter),
                                         keepsSystemScroller: true) {
                         LazyVStack(alignment: .leading, spacing: 0) {
                             if isAdding {
-                                newWordBlock(state, width: width - 2 * gutter)
+                                newWordBlock(state, width: width - gutter - trailing)
                                     .id(DictionaryTable.newRowID)
                             }
                             if let addFilterNotice { addNotice(addFilterNotice) }
@@ -680,7 +689,8 @@ struct DictionaryView: View {
                                 }
                             }
                         }
-                        .padding(.horizontal, gutter - TranscriberTheme.spacing8)
+                        .padding(.leading, gutter - TranscriberTheme.spacing8)
+                        .padding(.trailing, trailing - TranscriberTheme.spacing8)
                         .keepsPlaceThroughZoom()
                     }
                     .onChange(of: scrollTarget) { _, target in
@@ -699,7 +709,8 @@ struct DictionaryView: View {
                                                corrections: model.total(of: state.index),
                                                since: model.summary.since))
                     .frame(maxWidth: .infinity, minHeight: rem(DictionaryRowMetrics.footerHeight), alignment: .leading)
-                    .padding(.horizontal, gutter)
+                    .padding(.leading, gutter)
+                    .padding(.trailing, trailing)
                     .padding(.bottom, TranscriberTheme.spacing12)
             }
         }
@@ -1406,6 +1417,7 @@ struct DictionaryView: View {
                 sections: panel.visibleSections(root: root),
                 selectedID: panel.selectedID(root: root),
                 query: $panel.query,
+                onBack: { panel.back() },
                 listedSections: panel.currentSections(root: root),
                 onRun: run
             )

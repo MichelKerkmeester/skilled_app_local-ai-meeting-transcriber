@@ -1102,6 +1102,32 @@ struct ChatPageLayoutTests {
         #expect(PerformanceCounters.value(.chatIndexSections) == before,
                 "selecting a chat grouped the unchanged chats into sections again")
     }
+
+    @Test("a chat selection redraw describes only the row whose selection changed")
+    func selectionRunsOnlyChangedChatRow() async throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("chat-rows-\(UUID()).db")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let meetings = DictationStore(databaseURL: url)
+        try meetings.migrateIfNeeded()
+        let chats = MeetingChatStore(databaseURL: url)
+        for title in ["First chat", "Second chat", "Third chat"] {
+            _ = try chats.createSession(scope: .init(), title: title)
+        }
+        let coordinator = MeetingChatCoordinator(databaseURL: url)
+        await coordinator.waitForIdle()
+        coordinator.reload()
+        let view = ChatHistorySidebar(coordinator: coordinator)
+            .frame(width: 320, height: 480)
+        let probe = RenderedViewProbe(AnyView(view), width: 320, height: 480)
+        defer { probe.close() }
+        await probe.settle(30, milliseconds: 20)
+        let second = try #require(coordinator.sessions.first { $0.title == "Second chat" })
+        let before = PerformanceCounters.value(.chatHistoryRowBodyRuns)
+        coordinator.selectChat(id: second.id)
+        await probe.settle(30, milliseconds: 20)
+        #expect(PerformanceCounters.value(.chatHistoryRowBodyRuns) == before + 1,
+                "selecting a chat described unchanged history rows again")
+    }
 }
 
 // MARK: - Hosted views

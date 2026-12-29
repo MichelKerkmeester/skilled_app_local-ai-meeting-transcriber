@@ -57,6 +57,8 @@ enum MeetingRecorderLayout {
     static let openWidth: CGFloat = 72
     static let markWidth: CGFloat = 66
     static let noteWidth: CGFloat = 64
+    /// Mark has no edge, so its glyph stands on the card's left line and its padding hangs over it.
+    static let markHang = gap
     static let cardHeight = 2 * padding + headingHeight + partGap + waveHeight + partGap + controlHeight
     static let noteRowHeight = gap + controlHeight
     /// The plate of the hidden recorder, and the area that takes the pointer.
@@ -614,7 +616,8 @@ struct MeetingRecorderView: View {
 
     private var actions: some View {
         HStack(spacing: Layout.gap) {
-            button(.mark, width: Layout.markWidth, kind: .quiet, label: LiveTranscriptCopy.Recorder.markLabel) {
+            button(.mark, width: Layout.markWidth, kind: .quiet,
+                   label: LiveTranscriptCopy.Recorder.markLabel, hang: Layout.markHang) {
                 label(LiveTranscriptCopy.Recorder.mark, icon: model.isMarked ? .check : .bookmarkSimple)
             }
             button(.note, width: Layout.noteWidth, kind: .quiet, label: LiveTranscriptCopy.Recorder.noteLabel) {
@@ -655,10 +658,13 @@ struct MeetingRecorderView: View {
 
     private func button<Label: View>(_ control: MeetingRecorderControl, width: CGFloat,
                                      kind: TranscriberButtonStyle.Kind, bordered: Bool? = nil,
-                                     label spoken: String,
+                                     label spoken: String, hang: CGFloat = 0,
                                      @ViewBuilder _ content: () -> Label) -> some View {
         Button { model.perform(control) } label: {
-            content().frame(width: width, height: Layout.controlHeight)
+            content()
+                .padding(.leading, hang)
+                .frame(width: width, height: Layout.controlHeight,
+                       alignment: hang > 0 ? .leading : .center)
         }
         .buttonStyle(.transcriber(kind, size: .regular, bordered: bordered))
         .disabled(!model.isEnabled(control))
@@ -666,6 +672,7 @@ struct MeetingRecorderView: View {
                               showsForPointer: true)
         .transcriberHelp(spoken)
         .accessibilityLabel(spoken)
+        .padding(.leading, -hang)
     }
 
     private var noteField: some View {

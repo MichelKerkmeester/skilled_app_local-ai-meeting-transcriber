@@ -280,14 +280,14 @@ final class CalendarMonitor {
         let predicate = freshStore.predicateForEvents(withStart: now, end: future, calendars: nil)
         let events = freshStore.events(matching: predicate)
         return UnifiedCalendarEvent
-            .filter(events.compactMap(Self.unified), disabledCalendarIDs: disabledCalendarIDs)
+            .filter(events.compactMap { Self.unified($0) }, disabledCalendarIDs: disabledCalendarIDs)
             .filter { $0.endDate > now && $0.startDate < future }
             .sorted { $0.startDate < $1.startDate }
     }
 
-    /// The timed events that overlap one range, with the disabled calendars left out and all-day
-    /// events dropped by the shared mapping. It reads a fresh store, as the upcoming read does, so
-    /// a moved event is read at its new time.
+    /// The events that overlap one range, all day ones included, with the disabled calendars left
+    /// out. It reads a fresh store, as the upcoming read does, so a moved event is read at its
+    /// new time.
     static func events(
         in range: DateInterval,
         disabledCalendarIDs: Set<String> = []
@@ -296,21 +296,30 @@ final class CalendarMonitor {
         let predicate = freshStore.predicateForEvents(withStart: range.start, end: range.end, calendars: nil)
         let events = freshStore.events(matching: predicate)
         return UnifiedCalendarEvent
-            .filter(events.compactMap(Self.unified), disabledCalendarIDs: disabledCalendarIDs)
+            .filter(events.compactMap { Self.unified($0, includingAllDay: true) }, disabledCalendarIDs: disabledCalendarIDs)
             .filter { $0.endDate > range.start && $0.startDate < range.end }
             .sorted { $0.startDate < $1.startDate }
     }
 
-    private static func unified(_ event: EKEvent) -> UnifiedCalendarEvent? {
-        guard let startDate = event.startDate, let endDate = event.endDate else { return nil }
-        guard !event.isAllDay else { return nil }
+    /// All day events come only to a caller that asks: the reads behind reminders, recording and
+    /// Settings act on timed meetings.
+    static func unified(_ event: EKEvent, includingAllDay: Bool = false) -> UnifiedCalendarEvent? {
+        guard let startDate = event.startDate, var endDate = event.endDate else { return nil }
+        if event.isAllDay {
+            guard includingAllDay else { return nil }
+            // EventKit ends an all day event inside its last day. The connected accounts end it
+            // at the midnight after, and one rule has to hold for both.
+            let calendar = Calendar.current
+            let lastDay = calendar.startOfDay(for: max(startDate, endDate.addingTimeInterval(-1)))
+            endDate = calendar.date(byAdding: .day, value: 1, to: lastDay) ?? endDate
+        }
         let eventID = event.eventIdentifier ?? UUID().uuidString
         return UnifiedCalendarEvent(
             id: eventID,
             title: event.title ?? "Meeting",
             startDate: startDate,
             endDate: endDate,
-            isAllDay: false,
+            isAllDay: event.isAllDay,
             source: .eventKit,
             calendarID: event.calendar?.calendarIdentifier,
             calendarOccurrence: Self.occurrenceReference(
@@ -325,7 +334,10 @@ final class CalendarMonitor {
                 calendarTitle: event.calendar?.title,
                 sourceTitle: event.calendar?.source?.title
             ),
-            attendees: Self.attendees(from: event)
+            attendees: Self.attendees(from: event),
+            availability: CalendarAvailability(event.availability),
+            reminders: CalendarReminder.eventKit(event.alarms, start: startDate),
+            repeatRule: CalendarRepeatRule(event.recurrenceRules?.first)
         )
     }
 
@@ -336,13 +348,13 @@ final class CalendarMonitor {
         let store = EKEventStore()
         let isSeries = { (event: UnifiedCalendarEvent) in event.resolvedCalendarOccurrence.seriesID != nil }
         let single = missing.filter { !isSeries($0) }.compactMap { event in
-            store.event(withIdentifier: event.id).flatMap(Self.unified)
+            store.event(withIdentifier: event.id).flatMap { Self.unified($0) }
         }
         let wanted = Set(missing.filter(isSeries).map(CalendarAnswers.key))
         guard !wanted.isEmpty else { return single }
         let weeks: TimeInterval = 60 * 86_400
         let nearby = store.predicateForEvents(withStart: now.addingTimeInterval(-weeks), end: now.addingTimeInterval(weeks), calendars: nil)
-        return single + store.events(matching: nearby).compactMap(Self.unified).filter { wanted.contains(CalendarAnswers.key($0)) }
+        return single + store.events(matching: nearby).compactMap { Self.unified($0) }.filter { wanted.contains(CalendarAnswers.key($0)) }
     }
 
     static func occurrenceReference(

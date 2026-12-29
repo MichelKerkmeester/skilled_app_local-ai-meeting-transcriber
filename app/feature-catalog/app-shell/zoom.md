@@ -78,7 +78,7 @@ A sheet or popover the main window opens is capped by `sheetContentSize` at 90 p
 | `native/sources/native-app/zoom.swift` | Shared | line 224: TranscriberZoomWindowSizing scales a window minimum and caps it at 90 percent of the screen |
 | `native/sources/native-app/zoom.swift` | Shared | line 241: sheetContentSize caps a zoomed sheet at the screen share and at the presenting window |
 | `native/sources/native-app/dashboard-root-view.swift` | Shared | line 144: presentingContentSize carries the main window's content size to its sheets |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 767: pinnedFooterMinimumHeight is the column height below which the sidebar scrolls as one |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 778: pinnedFooterMinimumHeight is the column height below which the sidebar scrolls as one |
 | `native/sources/native-app/design-system/tokens/chat-theme.swift` | Shared | line 34: metric maps a design size of the message bubble to the host's zoomed size |
 | `native/sources/native-app/design-system/tokens/theme.swift` | Shared | TranscriberMetrics scales the type, spacing, corner, control-height and icon tokens by the zoom factor |
 | `native/sources/native-app/design-system/tokens/theme.swift` | Shared | controlSize steps a native control through the control sizes |
@@ -87,7 +87,7 @@ A sheet or popover the main window opens is capped by `sheetContentSize` at 90 p
 | `native/sources/native-app/recent-history-window-controller.swift` | Handler | line 289: reportContentWidth passes the main window's content width to the zoom model |
 | `native/sources/native-app/agent-terminal-view.swift` | Handler | line 141: applyZoom resizes the terminal font and keeps the view and its shell |
 | `native/sources/native-app/insights-share-view.swift` | Handler | line 161: InsightsShareCard draws the exported card at fixed sizes |
-| `native/sources/native-app/notes-block-editor.swift` | Handler | line 842: scale restyles the notes editor at the live zoom factor while keeping its text, selection and undo stack |
+| `native/sources/native-app/notes-block-editor.swift` | Handler | line 845: scale restyles the notes editor at the live zoom factor while keeping its text, selection and undo stack |
 | `native/sources/native-app/floating-meeting-transcript-panel.swift` | Handler | line 461: transcriberZoomExempt keeps the floating transcript panel at 100 percent |
 
 ### Validation And Tests

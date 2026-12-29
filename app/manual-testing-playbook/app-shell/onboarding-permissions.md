@@ -35,7 +35,7 @@ Preconditions:
 2. Open the **Microphone** row and read the card.
 3. Click **Allow microphone** and allow the one macOS prompt.
 4. Read the card while the prompt is open and after it settles.
-5. Open the **Dictation key** row and read **Input Monitoring**. Skip the step with **Skip step**.
+5. Open the **Dictation key** row and read **Input Monitoring**. Skip the step with **Skip for now**.
 6. Open **Write in other apps** and read **Accessibility**. Leave it off.
 7. Open **Try your voice** and read what the card says about the missing steps. Open the Dictation key step from its button.
 8. Click **Skip test** in the practice card state that offers it, or **Finish setup later** in the top bar. Reopen setup from Settings, General, and open the Dictation key row again.
@@ -44,10 +44,10 @@ Preconditions:
 ### Expected Signals
 
 - Step 1: the list shows five steps for dictation alone.
-- Step 2: the card shows **Record your voice**, the reason, **Allow microphone**, **Skip microphone** and the line **When macOS asks for microphone access, choose Allow.**
+- Step 2: the card shows **Record your voice**, the reason, **Allow microphone**, **Skip for now** and the line **When macOS asks for microphone access, choose Allow.**
 - Step 3: a macOS dialog asks for microphone access.
 - Step 4: the card waits while the prompt is open, then shows **Microphone access allowed**, the Microphone row turns done with that result, and the count rises by one. The next waiting step opens.
-- Step 5: the Dictation key card shows **Input Monitoring** with **Notice your dictation shortcut in any app.**, **Off** and **Allow access**. **Skip step** closes the card and the row says **Skipped**.
+- Step 5: the Dictation key card shows **Input Monitoring** with **Notice your dictation shortcut in any app.**, **Off** and **Allow access**. **Skip for now** closes the card and the row says **Skipped**.
 - Step 6: the Write in other apps card shows **Accessibility** with **Insert dictated text into other apps.** and its action.
 - Step 7: **Try your voice** names the step that grants what the practice needs and its button opens that step.
 - Step 8: the reopened Dictation key card is the same card as before, and the skipped mark still stands until the permission is granted.

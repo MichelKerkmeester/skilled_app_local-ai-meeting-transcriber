@@ -603,7 +603,7 @@ struct FoldersOnePageTreeTests {
         #expect(pageSource.contains("controller.importAudioFile(folderID: appState.selectedFolderID)"))
         #expect(pageSource.contains("pageAlerts("))
         let alerts = try appSource("native/sources/native-app/meetings-page-alerts.swift")
-        #expect(alerts.contains(".onDrop(of: [\"public.file-url\"]"))
-        #expect(alerts.contains("controller.importAudioFileFromURL(url, folderID: folder)"))
+        #expect(alerts.contains(".dropDestination(for: URL.self)"))
+        #expect(alerts.contains("controller.importAudioFileFromURL($0, folderID: folder)"))
     }
 }

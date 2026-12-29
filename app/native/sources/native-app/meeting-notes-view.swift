@@ -273,7 +273,8 @@ struct MeetingNotesView: View {
             text: decision.text,
             time: time,
             highlightTerms: searchTerms,
-            onSeek: seek
+            onSeek: seek,
+            isCompact: alignsToPageEdge && compact
         )
         .padding(.leading, listIndent(depth: item.depth))
     }

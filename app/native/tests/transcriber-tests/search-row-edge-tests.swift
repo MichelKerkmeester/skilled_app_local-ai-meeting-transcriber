@@ -38,12 +38,14 @@ struct SearchRowEdgeTests {
         defer { probe.close() }
         await probe.settle(30)
         let end = try searchRowEnd(probe, search: PeopleCopy.List.searchLabel)
-        #expect(abs(end - (width - rem(20))) <= 1, "the row ends at \(end) of \(width)")
+        // The row ends where the table does, on the right inset that every table page shares.
+        let edge = width - rem(TranscriberInlineTableMetrics.pageTrailing)
+        #expect(abs(end - edge) <= 1, "the row ends at \(end) of \(width), the inset at \(edge)")
     }
 
     @Test("The People columns fill the table between the page insets", arguments: edgeWidths)
     func peopleColumnsFill(width: CGFloat) {
-        let table = width - 40
+        let table = width - TranscriberInlineTableMetrics.pageLeading - TranscriberInlineTableMetrics.pageTrailing
         let layout = PeopleTable.layout(for: [], tableWidth: table, scale: 1)
         let columns = layout.columns.reduce(CGFloat(0)) { $0 + (layout.width($1.key) ?? 0) }
         let used = columns + PeopleTable.columnGap * CGFloat(layout.columns.count - 1)

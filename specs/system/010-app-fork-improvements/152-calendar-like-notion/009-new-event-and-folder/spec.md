@@ -59,6 +59,8 @@ N/A: nothing is built or timed yet, so there is no command output to record.
 ### In Scope
 Form with type where the account has types, title, start, end with length, date, all day, time zone line, repeat, guests from People or by address with optional marks and remove, add everyone from last time, meeting link, place, description, calendar, Folder, busy or free, visibility, reminders. Only what the calendar supports shows. Save with Command-Return, Cancel with Escape, errors for unreadable time and end before start, Try again. The folder choice is stored by event and series in the library and used when a recording starts from that event, by any route.
 
+**From the [provider facts](../001-provider-checks/provider-facts.md).** A Mac calendar shows no guests, meeting link or private. Reminders are at most five on Google and one on Outlook. The meeting link switch is fixed once an Outlook event has it. The calendar of an existing Outlook event is fixed. No type switch until trial O8. The folder choice follows an event to a new id.
+
 ### Out of Scope
 The mail and repeat questions, which are 010. Provider contacts, which need a new permission.
 

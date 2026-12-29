@@ -135,7 +135,7 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - Dictionary word detail screen: `dictionary-word-detail-view.swift`
 - Feature tour screen: `feature-tour-view.swift`
 - Folders screen: `folders-page.swift`
-- Granola import screen: `granola-import-view.swift`
+- Import meetings screen: `import-meetings-view.swift`
 - Insights ranking screen: `insights-ranking-view.swift`
 - Insights screen: `insights-view.swift`
 - Live transcript screen: `live-transcript-view.swift`
@@ -228,6 +228,7 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - Calendar detail pane file: `calendar-detail-pane.swift`
 - Calendar event editing file: `calendar-event-editing.swift`
 - Calendar integration views file: `calendar-integration-views.swift`
+- Calendar screen head file: `calendar-screen-head.swift`
 - Chat answer parts file: `chat-answer-parts.swift`
 - Chat docked column file: `chat-docked-column.swift`
 - Chat note suggestion file: `chat-note-suggestion.swift`

@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the Granola import sheet reads a CSV export and adds its document as one meeting in a folder named **Granola**. It also checks that importing the same file again reports the meeting as already present. The import is the way a Granola document reaches the library.
+This scenario checks that the Granola import sheet reads a CSV export and adds its document as one meeting in a folder named **Granola**. It also checks that the same file, chosen again, is marked as imported before. The import is the way a Granola document reaches the library.
 
 ---
 
@@ -33,19 +33,19 @@ Preconditions:
 1. In TextEdit choose Format, then Make Plain Text and type the first line `document_id,user_email,document_title,workspace_name,document_created,summary,notes,transcript`.
 2. On the second line type `11111111-2222-3333-4444-555555555555,,Lantern Orchard check-in,Lantern Orchard,DATE,We keep the Kestrelite frames and move to the south path.,,` and put a past date and time in place of `DATE`, written as `YYYY-MM-DDTHH:MM:SSZ`.
 3. Save the file on your Desktop as `lantern-orchard.csv`.
-4. Open Skilled Transcriber, click **Meetings** in the sidebar, press Command-K and choose **Import from Granola…**.
-5. In the sheet titled **Import from Granola**, click **Choose ZIP or CSV…** and pick `lantern-orchard.csv`.
+4. Open Skilled Transcriber, click **Meetings** in the sidebar, press Command-K and choose **Import meetings…**.
+5. In the sheet titled **Import meetings**, click **Choose files…**, pick `lantern-orchard.csv` and click **Preview meetings**.
 6. Check the preview and click **Import 1 meeting**.
-7. Click **Done**, then press Command-K again and choose **Import from Granola…**.
-8. Click **Choose ZIP or CSV…**, pick the same file and click **Import 1 meeting**.
-9. Read the message at the top of the sheet.
+7. Click **Done**, then press Command-K again and choose **Import meetings…**.
+8. Click **Choose files…**, pick the same file and click **Preview meetings**.
+9. Read the preview and its button.
 
 ### Expected Signals
 
 - Step 5: the sheet lists one document named `Lantern Orchard check-in` with `Lantern Orchard` under it. A button reading **Import 1 meeting** appears at the bottom.
 - Step 6: the sheet reports **1 meeting imported.** and the only button left reads **Done**.
 - Step 7: the sidebar shows a **Granola** folder and the **Meetings** list holds the new row.
-- Step 9: the sheet reports **These meetings are already in Skilled Transcriber.**
+- Step 9: the preview row reads **Imported before** and the button reads **Import meetings** and cannot be clicked.
 
 ### Evidence
 
@@ -53,8 +53,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the first import adds one meeting in the **Granola** folder and the second import reports that the meeting is already there.
-- FAIL when the first import reports nothing imported or the second import adds a second copy of the meeting.
+- PASS when the first import adds one meeting in the **Granola** folder and the second preview marks it as imported before.
+- FAIL when the first import reports nothing imported or the second preview offers to import it again.
 
 ### Failure Triage
 

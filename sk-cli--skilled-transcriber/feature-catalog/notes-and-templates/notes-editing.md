@@ -23,7 +23,7 @@ Each meeting holds two notes documents: the summary Skilled Transcriber generate
 
 ### The Summary
 
-`transcriber-cli meetings update-notes ID --file notes.md` replaces the whole summary (`formatted_notes`). The session reads `formattedNotes` from `transcriber-cli meetings get ID`, saves that copy as the rollback, changes only the asked line and writes the full document back. The CLI is Skilled Transcriber's supported write path, so this works while the app runs, as long as the meeting is not open in the notes editor. The sections and their order from the template stay as they were.
+`transcriber-cli meetings update-notes ID --file notes.md` replaces the whole summary (`formatted_notes`). The session reads `formattedNotes` from `transcriber-cli meetings get ID`, saves that copy as the rollback, changes only the asked line and writes the full document back. The CLI is Skilled Transcriber's supported write path, so this works while the app runs, as long as the meeting is not open in the notes editor. The sections and their order from the template stay as they were. Notes text colors live as stored markup and `meetings get` prints plain words without the color tags. On a write, a line whose words did not change keeps its stored colors, and a changed line keeps the colors of words that stayed the same in the same order. Bold, links and other marks follow the written body. A changed word loses its color instead of guessing where it should move, a deleted line takes its colors with it and an empty body is still refused.
 
 ### The Written Notes
 

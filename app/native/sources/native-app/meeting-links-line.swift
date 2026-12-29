@@ -50,9 +50,12 @@ enum MeetingRelatedMenu {
     /// The rail's two groups as menu rows, with the rest behind Show more, a page of its own.
     static func sections(model: ContextRailModel, open: @escaping (Int64) -> Void) -> [TranscriberActionSection] {
         func section(_ group: ContextRailModel.RelatedGroup, prefix: String) -> TranscriberActionSection {
-            TranscriberActionSection(id: "\(prefix)-\(group.id)", title: group.title, actions: group.rows.map { row in
-                TranscriberAction(id: "\(prefix)-\(row.meetingID)", title: row.title, symbol: "waveform",
-                                  valueText: row.whenLabel.isEmpty ? nil : row.whenLabel) { open(row.meetingID) }
+            TranscriberActionSection(id: "\(prefix)-\(group.id)", title: group.title, actions: group.rows.map { row -> TranscriberAction in
+                var action = TranscriberAction(id: "\(prefix)-\(row.meetingID)", title: row.title,
+                                               symbol: "waveform") { open(row.meetingID) }
+                // Under the title, so the day and time never cut it.
+                action.subtitle = row.whenLabel.isEmpty ? nil : row.whenLabel
+                return action
             })
         }
         let first = ContextRailModel.relatedPageStep

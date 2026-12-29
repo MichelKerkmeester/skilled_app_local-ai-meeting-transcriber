@@ -130,6 +130,7 @@ One notice model for inline updates, errors, success and progress states, for an
 ### Zoom
 
 - On a zoom exempt surface the whole panel, its action and its Dismiss keep actual size.
+- In a titled panel the message is 13 regular under the 13 semibold title. No sentence a person has to read is 11.
 
 ## Keyboard and VoiceOver
 
@@ -179,7 +180,7 @@ One notice model for inline updates, errors, success and progress states, for an
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 50 tokens</b></summary>
+<summary><b>All 49 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -191,7 +192,6 @@ One notice model for inline updates, errors, success and progress states, for an
 | `TranscriberNoticeMetrics.panelWordsMinimum` | `200` | The narrowest the words of a panel may stand beside its button, in points at 100 percent. |
 | `captionSemibold` | `fontSize 13 px, fontWeight 600` | The captionSemibold type role at 13 points with semibold weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `metadataRegular` | `fontSize 11 px, fontWeight 400` | The metadataRegular type role at 11 points with regular weight. |
 | `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `TranscriberNoticeMetrics.panelMinimumHeight` | `40` | - |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |

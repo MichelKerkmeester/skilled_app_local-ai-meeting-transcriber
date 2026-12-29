@@ -7598,6 +7598,7 @@ public final class DictationStore {
         let cutoff = now.addingTimeInterval(-max(retentionInterval, 0)).timeIntervalSince1970
         try exec("BEGIN IMMEDIATE", db: db)
         do {
+            try rememberFileImports(db: db)
             let dictations = try purgeSoftDeletedRows(table: "dictations", deletedBefore: cutoff, db: db)
             try detachFollowUpSuccessorsOfPurgeableMeetings(deletedBefore: cutoff, db: db)
             let meetings = try purgeSoftDeletedRows(table: "meetings", deletedBefore: cutoff, db: db)
@@ -8740,21 +8741,57 @@ extension DictationStore {
     public func fileImportLibrarySnapshot() throws -> FileImportLibrarySnapshot {
         let db = try openDatabase()
         defer { sqlite3_close(db) }
-        let hasTable = try MeetingChatSQL.rows(
-            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'meeting_imports'",
-            db: db
-        ) { _ in true }.first ?? false
-        guard hasTable else { return .empty }
+        return try fileImportLibrarySnapshot(db: db)
+    }
+
+    private func fileImportLibrarySnapshot(db: OpaquePointer?) throws -> FileImportLibrarySnapshot {
         var identities: Set<String> = []
         var names: [String: Set<String>] = [:]
-        for row in try MeetingChatSQL.rows(
-            "SELECT document_id, workspace_name FROM meeting_imports WHERE provider = 'file'",
-            db: db
-        ) { (MeetingChatSQL.text($0, 0), MeetingChatSQL.text($0, 1)) } {
-            identities.insert(row.0)
-            if !row.1.isEmpty { names[row.1, default: []].insert(row.0) }
+        if try hasTable("meeting_imports", db: db) {
+            for row in try MeetingChatSQL.rows(
+                "SELECT document_id, workspace_name FROM meeting_imports WHERE provider = 'file'",
+                db: db
+            ) { (MeetingChatSQL.text($0, 0), MeetingChatSQL.text($0, 1)) } {
+                identities.insert(row.0)
+                if !row.1.isEmpty { names[row.1, default: []].insert(row.0) }
+            }
         }
+        if try hasTable("file_import_identities", db: db) {
+            identities.formUnion(try MeetingChatSQL.rows(
+                "SELECT identity FROM file_import_identities", db: db
+            ) { MeetingChatSQL.text($0, 0) })
+        }
+        // A meeting that came through sync has no import row, only its record name.
+        identities.formUnion(try MeetingChatSQL.rows(
+            "SELECT substr(cloud_record_name, 14) FROM meetings WHERE cloud_record_name LIKE 'meeting-file-%'",
+            db: db
+        ) { MeetingChatSQL.text($0, 0) })
         return FileImportLibrarySnapshot(importedIdentities: identities, identitiesByFileName: names)
+    }
+
+    /// Hashes only, with no tie to a meeting, so a deleted import stays known after its purge.
+    private func createFileImportIdentities(db: OpaquePointer?) throws {
+        try exec("""
+            CREATE TABLE IF NOT EXISTS file_import_identities (
+                identity TEXT PRIMARY KEY,
+                imported_at REAL NOT NULL
+            )
+            """, db: db)
+    }
+
+    /// Takes over the identities of meetings stored before the hash table existed. It runs
+    /// before a purge removes the last trace of them.
+    private func rememberFileImports(db: OpaquePointer?) throws {
+        let records = try MeetingChatSQL.rows(
+            "SELECT 1 FROM meetings WHERE cloud_record_name LIKE 'meeting-file-%' LIMIT 1", db: db
+        ) { _ in true }
+        guard !records.isEmpty else { return }
+        try createFileImportIdentities(db: db)
+        try exec("""
+            INSERT OR IGNORE INTO file_import_identities (identity, imported_at)
+            SELECT substr(cloud_record_name, 14), updated_at FROM meetings
+            WHERE cloud_record_name LIKE 'meeting-file-%'
+            """, db: db)
     }
 
     /// Stores accepted file import items and their provenance in one transaction.
@@ -8779,6 +8816,8 @@ extension DictationStore {
                 PRIMARY KEY (provider, document_id)
             )
             """, db: db)
+        try createFileImportIdentities(db: db)
+        var known = try fileImportLibrarySnapshot(db: db)
         func prepare(_ sql: String) throws -> OpaquePointer? {
             var statement: OpaquePointer?
             guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { throw lastError(db) }
@@ -8808,11 +8847,6 @@ extension DictationStore {
             destinationFolderID = id
             return id
         }
-        let exists = try prepare("""
-            SELECT 1 FROM meetings WHERE cloud_record_name = ?
-            UNION ALL SELECT 1 FROM meeting_imports WHERE provider = 'file' AND document_id = ? LIMIT 1
-            """)
-        defer { sqlite3_finalize(exists) }
         let insert = try prepare("""
             INSERT INTO meetings (title, start_time, end_time, duration_seconds, raw_transcript,
                 formatted_notes, manual_notes, word_count, source, folder_id, meeting_status,
@@ -8821,20 +8855,22 @@ extension DictationStore {
             """)
         defer { sqlite3_finalize(insert) }
         let provenance = try prepare("""
-            INSERT INTO meeting_imports (meeting_id, provider, document_id, workspace_name, owner_email, imported_at)
+            INSERT OR IGNORE INTO meeting_imports
+                (meeting_id, provider, document_id, workspace_name, owner_email, imported_at)
             VALUES (?, 'file', ?, ?, '', ?)
             """)
         defer { sqlite3_finalize(provenance) }
+        let remember = try prepare(
+            "INSERT OR IGNORE INTO file_import_identities (identity, imported_at) VALUES (?, ?)")
+        defer { sqlite3_finalize(remember) }
         var imported = 0, skipped = 0
         var meetingIDs: [Int64] = []
         for item in items {
-            guard item.isReadyToImport else { skipped += 1; continue }
+            guard item.isReadyToImport, !item.identityKeys.contains(where: known.contains) else {
+                skipped += 1
+                continue
+            }
             let syncIdentity = "meeting-file-\(item.identity)"
-            sqlite3_reset(exists); sqlite3_clear_bindings(exists)
-            text(syncIdentity, 1, exists); text(item.identity, 2, exists)
-            let step = sqlite3_step(exists)
-            if step == SQLITE_ROW { skipped += 1; continue }
-            guard step == SQLITE_DONE else { throw lastError(db) }
             let meetingDate = item.date ?? Date()
             let duration = item.durationSeconds
             let endDate = duration > 0 ? meetingDate.addingTimeInterval(duration) : nil
@@ -8854,12 +8890,19 @@ extension DictationStore {
             text(syncIdentity, 10, insert)
             guard try GlobalSearchIndex.stepSourceWrite(insert) == SQLITE_DONE else { throw lastError(db) }
             let meetingID = sqlite3_last_insert_rowid(db)
-            sqlite3_reset(provenance); sqlite3_clear_bindings(provenance)
-            sqlite3_bind_int64(provenance, 1, meetingID)
-            text(item.identity, 2, provenance)
-            text(item.sourceName, 3, provenance)
-            sqlite3_bind_double(provenance, 4, Date().timeIntervalSince1970)
-            guard try GlobalSearchIndex.stepSourceWrite(provenance) == SQLITE_DONE else { throw lastError(db) }
+            for key in item.identityKeys {
+                sqlite3_reset(provenance); sqlite3_clear_bindings(provenance)
+                sqlite3_bind_int64(provenance, 1, meetingID)
+                text(key.identity, 2, provenance)
+                text(key.fileName, 3, provenance)
+                sqlite3_bind_double(provenance, 4, Date().timeIntervalSince1970)
+                guard try GlobalSearchIndex.stepSourceWrite(provenance) == SQLITE_DONE else { throw lastError(db) }
+                sqlite3_reset(remember); sqlite3_clear_bindings(remember)
+                text(key.identity, 1, remember)
+                sqlite3_bind_double(remember, 2, Date().timeIntervalSince1970)
+                guard sqlite3_step(remember) == SQLITE_DONE else { throw lastError(db) }
+                known.insert(key)
+            }
             let people = item.people.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
             if !people.isEmpty {
                 let drafts = people.enumerated().map { index, name in
@@ -8870,7 +8913,6 @@ extension DictationStore {
             imported += 1
             meetingIDs.append(meetingID)
         }
-        sqlite3_reset(exists)
         try exec("COMMIT", db: db)
         committed = true
         return FileImportReport(imported: imported, skipped: skipped, meetingIDs: meetingIDs, folderName: imported > 0 ? "Imported" : nil)
@@ -8956,5 +8998,27 @@ extension DictationStore {
                                         [.integer(id)], db: db) { MeetingChatSQL.text($0, 0) }
             }
         }
+    }
+}
+
+extension DictationStore {
+    /// The ids among these Granola records that an import would skip, as `importGranola` decides
+    /// it, so the import button can name the number that will be stored. Reads only.
+    public func importedGranolaIDs(_ records: [GranolaImportRecord]) throws -> Set<String> {
+        let db = try openDatabase()
+        defer { sqlite3_close(db) }
+        let hasTable = try MeetingChatSQL.rows(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'meeting_imports'",
+            db: db
+        ) { _ in true }.first ?? false
+        let syncIDs = Set(try MeetingChatSQL.rows(
+            "SELECT cloud_record_name FROM meetings WHERE cloud_record_name LIKE 'meeting-granola-%'",
+            db: db
+        ) { MeetingChatSQL.text($0, 0) })
+        let documentIDs: Set<String> = hasTable ? Set(try MeetingChatSQL.rows(
+            "SELECT document_id FROM meeting_imports WHERE provider = 'granola'",
+            db: db
+        ) { MeetingChatSQL.text($0, 0) }) : []
+        return Set(records.filter { documentIDs.contains($0.id) || syncIDs.contains($0.syncIdentity) }.map(\.id))
     }
 }

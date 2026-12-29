@@ -63,6 +63,9 @@ public enum FileImportWarningCode: String, Codable, Sendable {
     case unreadable
     case skippedFile
     case outsideFolder
+    case otherTranscriptInNotes
+    case brokenTranscript
+    case unsureEncoding
 }
 
 public struct FileImportWarning: Equatable, Sendable, Codable {
@@ -93,6 +96,10 @@ public struct FileImportRecord: Sendable, Equatable {
     public let tags: [String]
     public let identity: String
     public let warnings: [FileImportWarning]
+    /// The hash of the text alone. Earlier imports are stored under it.
+    public let contentHash: String
+    public let usesFileNameTitle: Bool
+    public let usesFileNameDate: Bool
 
     public init(
         sourceName: String,
@@ -110,8 +117,14 @@ public struct FileImportRecord: Sendable, Equatable {
         people: [String],
         tags: [String],
         identity: String,
-        warnings: [FileImportWarning]
+        warnings: [FileImportWarning],
+        contentHash: String? = nil,
+        usesFileNameTitle: Bool = false,
+        usesFileNameDate: Bool = false
     ) {
+        self.contentHash = contentHash ?? identity
+        self.usesFileNameTitle = usesFileNameTitle
+        self.usesFileNameDate = usesFileNameDate
         self.sourceName = sourceName
         self.sourcePath = sourcePath
         self.kind = kind
@@ -144,15 +157,57 @@ public struct FileImportSkippedFile: Sendable, Equatable {
     }
 }
 
+/// How one file, or one pair of files, is recognized when it comes again.
+public struct FileImportKey: Sendable, Equatable {
+    public let identity: String
+    public let contentHash: String
+    public let fileName: String
+    public let usesFileNameTitle: Bool
+    public let usesFileNameDate: Bool
+
+    public init(
+        identity: String,
+        contentHash: String? = nil,
+        fileName: String = "",
+        usesFileNameTitle: Bool = false,
+        usesFileNameDate: Bool = false
+    ) {
+        self.identity = identity
+        self.contentHash = contentHash ?? identity
+        self.fileName = fileName
+        self.usesFileNameTitle = usesFileNameTitle
+        self.usesFileNameDate = usesFileNameDate
+    }
+}
+
 public struct FileImportLibrarySnapshot: Sendable, Equatable {
-    public let importedIdentities: Set<String>
-    public let identitiesByFileName: [String: Set<String>]
+    public private(set) var importedIdentities: Set<String>
+    public private(set) var identitiesByFileName: [String: Set<String>]
 
     public static let empty = FileImportLibrarySnapshot()
 
     public init(importedIdentities: Set<String> = [], identitiesByFileName: [String: Set<String>] = [:]) {
         self.importedIdentities = importedIdentities
         self.identitiesByFileName = identitiesByFileName
+    }
+
+    public func contains(_ key: FileImportKey) -> Bool {
+        if importedIdentities.contains(key.identity) { return true }
+        // Earlier imports are stored under the text alone. Where the file name now counts too,
+        // such a row is the same meeting only if its file name says the same title and date.
+        guard key.identity != key.contentHash, importedIdentities.contains(key.contentHash) else {
+            return false
+        }
+        let names = identitiesByFileName.filter { $0.value.contains(key.contentHash) }.map(\.key)
+        let facts = { (name: String) in
+            FileImport.fileNameFacts(name, title: key.usesFileNameTitle, date: key.usesFileNameDate)
+        }
+        return names.isEmpty || names.contains { facts($0) == facts(key.fileName) }
+    }
+
+    public mutating func insert(_ key: FileImportKey) {
+        importedIdentities.insert(key.identity)
+        if !key.fileName.isEmpty { identitiesByFileName[key.fileName, default: []].insert(key.identity) }
     }
 }
 
@@ -168,7 +223,7 @@ public struct FileImportPreviewItem: Identifiable, Sendable, Equatable {
     public let dateSource: FileImportDateSource
     public var hasKnownTime: Bool
     public let suggestedDate: Date?
-    public let notes: String
+    private let fileNotes: String
     public let ownTranscript: String
     public let pairedTranscript: String?
     public let pairedTranscriptFile: String?
@@ -180,7 +235,9 @@ public struct FileImportPreviewItem: Identifiable, Sendable, Equatable {
     public var isIncluded: Bool
     public let people: [String]
     public let tags: [String]
-    public let warnings: [FileImportWarning]
+    private let fileWarnings: [FileImportWarning]
+    /// The item's own key first, then one for each file of a pair.
+    public let identityKeys: [FileImportKey]
     public let alreadyImported: Bool
     public let sameNameOtherContent: Bool
 
@@ -209,7 +266,8 @@ public struct FileImportPreviewItem: Identifiable, Sendable, Equatable {
         tags: [String] = [],
         warnings: [FileImportWarning] = [],
         alreadyImported: Bool = false,
-        sameNameOtherContent: Bool = false
+        sameNameOtherContent: Bool = false,
+        identityKeys: [FileImportKey] = []
     ) {
         self.id = id
         self.sourceName = sourceName
@@ -221,7 +279,7 @@ public struct FileImportPreviewItem: Identifiable, Sendable, Equatable {
         self.dateSource = dateSource
         self.hasKnownTime = hasKnownTime
         self.suggestedDate = suggestedDate
-        self.notes = notes
+        fileNotes = notes
         self.ownTranscript = ownTranscript
         self.pairedTranscript = pairedTranscript
         self.pairedTranscriptFile = pairedTranscriptFile
@@ -233,19 +291,49 @@ public struct FileImportPreviewItem: Identifiable, Sendable, Equatable {
         self.isIncluded = isIncluded
         self.people = people
         self.tags = tags
-        self.warnings = warnings
+        fileWarnings = warnings
+        self.identityKeys = identityKeys.isEmpty
+            ? [FileImportKey(identity: pairedIdentity ?? ownIdentity, fileName: sourceName)]
+            : identityKeys
         self.alreadyImported = alreadyImported
         self.sameNameOtherContent = sameNameOtherContent
     }
 
-    public var transcript: String {
-        guard usePairedTranscript, let pairedTranscript else { return ownTranscript }
-        return pairedTranscript
+    private var takesPairedTranscript: Bool {
+        guard usePairedTranscript, let pairedTranscript else { return false }
+        return !pairedTranscript.isEmpty || ownTranscript.isEmpty
     }
 
+    public var transcript: String {
+        takesPairedTranscript ? pairedTranscript ?? "" : ownTranscript
+    }
+
+    /// The transcript that was not chosen, with the file it came from.
+    private var otherTranscript: (file: String, text: String)? {
+        guard let pairedTranscript, let pairedTranscriptFile else { return nil }
+        let other = takesPairedTranscript
+            ? (sourceName, ownTranscript) : (pairedTranscriptFile, pairedTranscript)
+        return other.1.isEmpty || other.1 == transcript ? nil : other
+    }
+
+    public var notes: String {
+        guard let other = otherTranscript else { return fileNotes }
+        // The heading is not plain "Transcript", or a later export would read it as the transcript.
+        let section = "## Transcript from \(other.file)\n\n\(other.text)"
+        return fileNotes.isEmpty ? section : fileNotes + "\n\n" + section
+    }
+
+    public var warnings: [FileImportWarning] {
+        guard otherTranscript != nil else { return fileWarnings }
+        return fileWarnings + [FileImportWarning(
+            code: .otherTranscriptInNotes,
+            message: "The other transcript is kept in the notes under its file name."
+        )]
+    }
+
+    /// Fixed by what the files say, so no choice in the preview can make a later import differ.
     public var identity: String {
-        guard usePairedTranscript, let pairedIdentity else { return ownIdentity }
-        return pairedIdentity
+        pairedIdentity ?? ownIdentity
     }
 
     public var durationSeconds: Double {
@@ -316,33 +404,68 @@ public enum FileImport {
     }
 
     public static func decodeText(_ data: Data) -> String? {
-        if data.isEmpty { return "" }
-        let bytes = [UInt8](data.prefix(4))
-        if bytes.count >= 3, bytes[0] == 0xEF, bytes[1] == 0xBB, bytes[2] == 0xBF {
-            guard let value = String(data: data.dropFirst(3), encoding: .utf8) else { return nil }
-            return normalize(value)
-        }
-        if bytes.count >= 2, bytes[0] == 0xFF, bytes[1] == 0xFE {
-            guard let value = String(data: data.dropFirst(2), encoding: .utf16LittleEndian) else { return nil }
-            return normalize(value)
-        }
-        if bytes.count >= 2, bytes[0] == 0xFE, bytes[1] == 0xFF {
-            guard let value = String(data: data.dropFirst(2), encoding: .utf16BigEndian) else { return nil }
-            return normalize(value)
-        }
-        if let value = String(data: data, encoding: .utf8) {
-            return normalize(value)
-        }
-        if let value = decodeUTF16WithoutBOM(data) {
-            return normalize(value)
-        }
-        if let value = String(data: data, encoding: .windowsCP1252) {
-            return normalize(value)
-        }
-        return nil
+        decodeTextChecked(data)?.text
     }
 
-    private static func decodeUTF16WithoutBOM(_ data: Data) -> String? {
+    /// The text, and whether another encoding might have been meant.
+    static func decodeTextChecked(_ data: Data) -> (text: String, unsure: Bool)? {
+        if data.isEmpty { return ("", false) }
+        let bytes = [UInt8](data.prefix(4))
+        func marked(_ length: Int, _ encoding: String.Encoding) -> (text: String, unsure: Bool)? {
+            String(data: data.dropFirst(length), encoding: encoding).map { (normalize($0), false) }
+        }
+        if bytes.count >= 3, bytes[0] == 0xEF, bytes[1] == 0xBB, bytes[2] == 0xBF {
+            return marked(3, .utf8)
+        }
+        if bytes.count >= 2, bytes[0] == 0xFF, bytes[1] == 0xFE { return marked(2, .utf16LittleEndian) }
+        if bytes.count >= 2, bytes[0] == 0xFE, bytes[1] == 0xFF { return marked(2, .utf16BigEndian) }
+        let utf8 = String(data: data, encoding: .utf8)
+        if let utf8, !hasControlCharacters(utf8) { return (normalize(utf8), false) }
+        // Unmarked UTF-16 of many scripts is valid UTF-8 full of control characters.
+        if let value = sureUTF16(data) { return (normalize(value), false) }
+        guard let value = utf8 ?? decodeUTF16ByZeros(data)
+            ?? String(data: data, encoding: .windowsCP1252) else { return nil }
+        return (normalize(value), hasControlCharacters(value))
+    }
+
+    private static func hasControlCharacters(_ text: String) -> Bool {
+        text.unicodeScalars.contains { scalar in
+            switch scalar.value {
+            case 0x09, 0x0A, 0x0C, 0x0D: return false
+            case 0..<0x20, 0x7F...0x9F: return true
+            default: return false
+            }
+        }
+    }
+
+    /// Text only when exactly one byte order reads as one alphabet beside punctuation.
+    private static func sureUTF16(_ data: Data) -> String? {
+        guard data.count >= 4, data.count % 2 == 0 else { return nil }
+        let readings = [String.Encoding.utf16LittleEndian, .utf16BigEndian]
+            .compactMap { String(data: data, encoding: $0) }
+            .filter(readsAsOneScript)
+        return readings.count == 1 ? readings[0] : nil
+    }
+
+    private static func readsAsOneScript(_ text: String) -> Bool {
+        guard !hasControlCharacters(text) else { return false }
+        // Latin, Greek, Cyrillic, Armenian and Hebrew, Arabic, then the Indic and Thai blocks.
+        let alphabets: Set<UInt32> = [0x00, 0x01, 0x03, 0x04, 0x05, 0x06, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E]
+        var pages: [UInt32: Int] = [:]
+        var total = 0
+        for scalar in text.unicodeScalars {
+            if scalar.value == 0xFFFD || scalar.properties.generalCategory == .unassigned
+                || scalar.properties.generalCategory == .privateUse { return false }
+            pages[scalar.value >> 8, default: 0] += 1
+            total += 1
+        }
+        let main = pages.filter { $0.key != 0x00 && $0.key != 0x20 }.max { $0.value < $1.value }
+        if let main, !alphabets.contains(main.key) { return false }
+        let fitting = (pages[0x00] ?? 0) + (pages[0x20] ?? 0) + (main?.value ?? 0)
+        return total > 0 && fitting * 10 >= total * 9
+    }
+
+    private static func decodeUTF16ByZeros(_ data: Data) -> String? {
         guard data.count >= 2, data.count % 2 == 0 else { return nil }
         var evenZero = 0
         var oddZero = 0
@@ -368,6 +491,30 @@ public enum FileImport {
         sha256Hex(first + ":" + second)
     }
 
+    /// What the name of a file says about the meeting, written the same in every time zone.
+    static func fileNameFacts(_ name: String, title: Bool, date: Bool) -> String {
+        var facts: [String] = []
+        if title { facts.append("title " + titleFromFileName(name)) }
+        if date, let utc = TimeZone(secondsFromGMT: 0) {
+            switch findDateInFileName(name, timeZone: utc) {
+            case .parsed(let day, let hasTime)?:
+                let format = ISO8601DateFormatter()
+                format.formatOptions = hasTime ? [.withInternetDateTime] : [.withFullDate]
+                facts.append("date " + format.string(from: day))
+            case .unclear?, nil:
+                facts.append("date " + URL(fileURLWithPath: name).deletingPathExtension().lastPathComponent)
+            }
+        }
+        return facts.joined(separator: "\n")
+    }
+
+    private static func identity(
+        _ contentHash: String, fileName: String, title: Bool, date: Bool
+    ) -> String {
+        let facts = fileNameFacts(fileName, title: title, date: date)
+        return facts.isEmpty ? contentHash : sha256Hex(contentHash + "\n" + facts)
+    }
+
     // MARK: 8.2 Entry
     public static func parse(
         content: String,
@@ -375,11 +522,16 @@ public enum FileImport {
         sourcePath: String = "",
         kind: FileImportKind? = nil,
         modifiedDate: Date? = nil,
-        timeZone: TimeZone = .current
+        timeZone: TimeZone = .current,
+        unsureEncoding: Bool = false
     ) -> FileImportRecord {
         let resolvedKind = kind ?? FileImportKind.from(fileName: fileName) ?? .text
         let normalized = normalize(content)
         let identity = sha256Hex(normalized)
+        let warnings = unsureEncoding ? [FileImportWarning(
+            code: .unsureEncoding,
+            message: "The text encoding is unclear. Check the text before importing."
+        )] : []
         if resolvedKind == .vtt || resolvedKind == .srt {
             return parseCueFile(
                 normalized: normalized,
@@ -388,7 +540,8 @@ public enum FileImport {
                 kind: resolvedKind,
                 modifiedDate: modifiedDate,
                 timeZone: timeZone,
-                identity: identity
+                contentHash: identity,
+                warnings: warnings
             )
         }
         return parseTextFile(
@@ -398,7 +551,8 @@ public enum FileImport {
             kind: resolvedKind,
             modifiedDate: modifiedDate,
             timeZone: timeZone,
-            identity: identity
+            contentHash: identity,
+            warnings: warnings
         )
     }
 
@@ -406,16 +560,28 @@ public enum FileImport {
     private struct FrontmatterEntry {
         let key: String
         let lowered: String
-        let value: String
-        let items: [String]
-        let rawLines: [String]
+        /// What follows the colon on the key's own line.
+        let head: String
+        /// The indented or wrapped lines that belong to the value.
+        let continuation: [String]
+
+        var isInlineList: Bool {
+            head.hasPrefix("[") && joinedInline.hasSuffix("]")
+        }
+        var joinedInline: String { ([head] + continuation).joined(separator: " ") }
+        /// A marker such as `>` or `|-` that says how the following lines read.
+        var isBlockMarker: Bool {
+            head.range(of: #"^[|>][+-]?\d*$"#, options: .regularExpression) != nil
+        }
 
         var displayValue: String {
-            if items.count > 1 { return items.joined(separator: ", ") }
-            if !value.isEmpty { return value }
-            if !items.isEmpty { return items.joined(separator: ", ") }
-            let rest = rawLines.dropFirst().map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-            return rest.isEmpty ? "" : rest.joined(separator: " ")
+            if isInlineList { return splitList(String(joinedInline.dropFirst().dropLast())).joined(separator: ", ") }
+            if continuation.isEmpty { return unquote(head) }
+            if head.isEmpty, continuation.allSatisfy({ $0.hasPrefix("- ") }) {
+                return continuation.map { unquote(String($0.dropFirst(2))) }.joined(separator: ", ")
+            }
+            let parts = (head.isEmpty || isBlockMarker ? [] : [head]) + continuation
+            return unquote(parts.joined(separator: head.hasPrefix("|") ? "\n  " : " "))
         }
     }
 
@@ -439,6 +605,7 @@ public enum FileImport {
         let transcript: String
         let warnings: [FileImportWarning]
         let dateLine: DateLineHit?
+        let titleFromName: Bool
     }
 
     private static func parseTextFile(
@@ -448,9 +615,10 @@ public enum FileImport {
         kind: FileImportKind,
         modifiedDate: Date?,
         timeZone: TimeZone,
-        identity: String
+        contentHash: String,
+        warnings initialWarnings: [FileImportWarning]
     ) -> FileImportRecord {
-        var warnings: [FileImportWarning] = []
+        var warnings = initialWarnings
         if normalized.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             warnings.append(FileImportWarning(code: .emptyFile, message: "The file is empty."))
         }
@@ -468,8 +636,15 @@ public enum FileImport {
         }
 
         let frontmatterEntries = frontmatter.entries
-        let titleEntry = firstEntry(in: frontmatterEntries, keys: ["title"])
-        let frontmatterTitle = titleEntry?.value.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        // Entries are tracked by place, so a key written twice keeps its second value in the notes.
+        var usedEntries: Set<Int> = []
+        let titleIndex = frontmatterEntries.firstIndex { $0.lowered == "title" }
+        let frontmatterTitle = titleIndex.map {
+            frontmatterEntries[$0].displayValue
+                .replacingOccurrences(of: #"\s*\n\s*"#, with: " ", options: .regularExpression)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+        } ?? ""
+        if let titleIndex, !frontmatterTitle.isEmpty { usedEntries.insert(titleIndex) }
         let extracted = extractMarkdown(
             body: body,
             fileName: fileName,
@@ -479,12 +654,12 @@ public enum FileImport {
         warnings.append(contentsOf: extracted.warnings)
 
         // Date priority: frontmatter, Date line, file name.
-        var usedKeys: Set<String> = []
-        if let titleEntry { usedKeys.insert(titleEntry.key) }
         var dateResult: DateResult?
         for key in dateKeys {
-            guard let entry = frontmatterEntries.first(where: { $0.lowered == key }) else { continue }
-            if let parsed = parseDateText(entry.value, timeZone: timeZone) {
+            guard let index = frontmatterEntries.firstIndex(where: { $0.lowered == key }) else { continue }
+            let entry = frontmatterEntries[index]
+            let onKeyLine = parseDateText(unquote(entry.head), timeZone: timeZone)
+            if let parsed = onKeyLine ?? parseDateText(entry.displayValue, timeZone: timeZone) {
                 switch parsed {
                 case .parsed(let date, let hasTime):
                     dateResult = DateResult(
@@ -500,10 +675,11 @@ public enum FileImport {
                         confidence: .unclear,
                         source: .frontmatter,
                         hasKnownTime: false,
-                        warning: FileImportWarning(code: .unclearDate, message: "The date in the frontmatter is unclear. Choose the date before importing.")
+                        warning: FileImportWarning(code: .unclearDate, message: "The date in the file is unclear. Choose the date before importing.")
                     )
                 }
-                usedKeys.insert(entry.key)
+                // A date followed by further lines stays in the notes with them.
+                if onKeyLine == nil || entry.continuation.isEmpty { usedEntries.insert(index) }
                 break
             }
         }
@@ -576,16 +752,31 @@ public enum FileImport {
             }
         }
 
-        let people = knownValues(entries: frontmatterEntries, keys: peopleKeys, usedKeys: &usedKeys)
+        var people: [String] = []
+        var tags: [String] = []
+        for key in peopleKeys {
+            for (index, entry) in frontmatterEntries.enumerated() where entry.lowered == key {
+                let found = names(in: entry)
+                people += found.names
+                if found.complete, !found.names.isEmpty { usedEntries.insert(index) }
+            }
+        }
         // A meeting has no tags of its own, so the tags of a file also stay readable in the notes.
-        var keysWithTags = usedKeys
-        let tags = knownValues(entries: frontmatterEntries, keys: tagKeys, usedKeys: &keysWithTags)
-        let fileDetails = frontmatterEntries.filter { !usedKeys.contains($0.key) && !$0.displayValue.isEmpty }
+        for key in tagKeys {
+            for entry in frontmatterEntries where entry.lowered == key {
+                tags += listValues(of: entry)
+            }
+        }
+        let fileDetails = frontmatterEntries.enumerated()
+            .filter { !usedEntries.contains($0.offset) && !$0.element.displayValue.isEmpty }
+            .map(\.element)
         let notesWithDetails = appendFileDetails(fileDetails, to: extracted.notes)
         if let pictureWarning = embeddedPictureWarning(in: notesWithDetails + "\n" + extracted.transcript) {
             warnings.append(pictureWarning)
         }
         let title = extracted.title.isEmpty ? titleFromFileName(fileName) : extracted.title
+        let namesTitle = extracted.titleFromName
+        let namesDate = finalSource == .fileName
         return FileImportRecord(
             sourceName: fileName,
             sourcePath: sourcePath,
@@ -601,30 +792,64 @@ public enum FileImport {
             durationSeconds: 0,
             people: people,
             tags: tags,
-            identity: identity,
-            warnings: warnings
+            identity: identity(contentHash, fileName: fileName, title: namesTitle, date: namesDate),
+            warnings: warnings,
+            contentHash: contentHash,
+            usesFileNameTitle: namesTitle,
+            usesFileNameDate: namesDate
         )
     }
 
-    private static func firstEntry(in entries: [FrontmatterEntry], keys: [String]) -> FrontmatterEntry? {
-        for key in keys {
-            if let found = entries.first(where: { $0.lowered == key }) { return found }
+    private static func listValues(of entry: FrontmatterEntry) -> [String] {
+        let values: [String]
+        if entry.isInlineList {
+            values = splitList(String(entry.joinedInline.dropFirst().dropLast()))
+        } else if entry.continuation.isEmpty {
+            values = [unquote(entry.head)]
+        } else {
+            values = entry.continuation.map {
+                unquote(String($0.hasPrefix("- ") ? $0.dropFirst(2) : Substring($0)))
+            }
         }
-        return nil
+        return values.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
     }
 
-    private static func knownValues(entries: [FrontmatterEntry], keys: [String], usedKeys: inout Set<String>) -> [String] {
-        var values: [String] = []
-        for key in keys {
-            guard let entry = entries.first(where: { $0.lowered == key }) else { continue }
-            let items = entry.items.isEmpty ? [entry.value] : entry.items
-            for item in items {
-                let trimmed = item.trimmingCharacters(in: .whitespacesAndNewlines)
-                if !trimmed.isEmpty { values.append(trimmed) }
-            }
-            usedKeys.insert(entry.key)
+    /// The people an entry names. `complete` is false when a line says more than a name, and the
+    /// entry then stays in the notes so that line is not lost.
+    private static func names(in entry: FrontmatterEntry) -> (names: [String], complete: Bool) {
+        if entry.isInlineList || entry.continuation.isEmpty {
+            return (listValues(of: entry), true)
         }
-        return values
+        var names: [String] = []
+        var complete = true
+        var inList = false
+        // The name on the key's line or a plain wrapped line each stand for one person.
+        let first = entry.isBlockMarker || entry.head.isEmpty ? [] : [entry.head]
+        for line in first + entry.continuation {
+            var text = line
+            if text.hasPrefix("#") { complete = false; continue }
+            let isItem = text == "-" || text.hasPrefix("- ")
+            if isItem {
+                inList = true
+                text = String(text.dropFirst()).trimmingCharacters(in: .whitespaces)
+            }
+            // A field is one word, so "Ada Synthetic: host" stays a person.
+            if let field = text.range(of: #"^[A-Za-z_-]+:(\s+|$)"#, options: .regularExpression) {
+                if text[field].lowercased().hasPrefix("name:") {
+                    text = String(text[field.upperBound...])
+                } else {
+                    complete = false
+                    continue
+                }
+            } else if !isItem, inList {
+                // A wrapped line of the item above.
+                if let last = names.popLast() { text = last + " " + text } else { complete = false; continue }
+            }
+            while text.hasSuffix(",") { text.removeLast() }
+            let name = unquote(text)
+            if !name.isEmpty { names.append(name) }
+        }
+        return (names, complete)
     }
 
     private static func appendFileDetails(_ entries: [FrontmatterEntry], to notes: String) -> String {
@@ -650,7 +875,9 @@ public enum FileImport {
         var closing: Int?
         for index in 1..<lines.count {
             let trimmed = lines[index].trimmingCharacters(in: .whitespaces)
-            if trimmed == "---" || trimmed == "..." {
+            // An indented rule is part of a value, not the end of the head.
+            let indented = lines[index].hasPrefix(" ") || lines[index].hasPrefix("\t")
+            if !indented, trimmed == "---" || trimmed == "..." {
                 closing = index
                 break
             }
@@ -672,15 +899,15 @@ public enum FileImport {
         }
         for line in fmLines {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
-            if trimmed.isEmpty || trimmed.hasPrefix("#") { continue }
+            if trimmed.isEmpty { continue }
             if line.hasPrefix(" ") || line.hasPrefix("\t") {
-                if currentKey != nil { currentRaw.append(line) } else { malformed = true }
+                if currentKey != nil { currentRaw.append(line) } else if !trimmed.hasPrefix("#") { malformed = true }
                 continue
             }
-            if let colon = line.firstIndex(of: ":") {
+            if trimmed.hasPrefix("#") { continue }
+            let isListItem = line.hasPrefix("- ")
+            if !isListItem, let colon = line.firstIndex(of: ":") {
                 let key = String(line[..<colon]).trimmingCharacters(in: .whitespaces)
-                let value = String(line[line.index(after: colon)...]).trimmingCharacters(in: .whitespaces)
-                if !key.isEmpty, value.hasPrefix("[") && !value.hasSuffix("]") { malformed = true }
                 if !key.isEmpty {
                     flush()
                     currentKey = key
@@ -695,6 +922,7 @@ public enum FileImport {
             }
         }
         flush()
+        if entries.contains(where: { $0.head.hasPrefix("[") && !$0.isInlineList }) { malformed = true }
         if malformed {
             return FrontmatterResult(body: text, entries: [], broken: true)
         }
@@ -703,26 +931,14 @@ public enum FileImport {
 
     private static func makeEntry(key: String, rawLines: [String]) -> FrontmatterEntry {
         let first = rawLines.first ?? ""
-        let remainder: String
-        if let colon = first.firstIndex(of: ":") {
-            remainder = String(first[first.index(after: colon)...]).trimmingCharacters(in: .whitespaces)
-        } else {
-            remainder = ""
-        }
-        var items: [String] = []
-        if remainder.hasPrefix("[") && remainder.hasSuffix("]") {
-            let inside = remainder.dropFirst().dropLast()
-            items = splitList(String(inside))
-        } else if remainder.isEmpty {
-            for line in rawLines.dropFirst() {
-                let trimmed = line.trimmingCharacters(in: .whitespaces)
-                if trimmed.hasPrefix("- ") {
-                    items.append(unquote(String(trimmed.dropFirst(2))))
-                }
-            }
-        }
-        let scalar = items.isEmpty ? unquote(remainder) : ""
-        return FrontmatterEntry(key: key, lowered: key.lowercased(), value: scalar, items: items, rawLines: rawLines)
+        let head = first.firstIndex(of: ":").map {
+            String(first[first.index(after: $0)...]).trimmingCharacters(in: .whitespaces)
+        } ?? ""
+        let continuation = rawLines.dropFirst()
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        return FrontmatterEntry(
+            key: key, lowered: key.lowercased(), head: head, continuation: continuation)
     }
 
     private static func splitList(_ text: String) -> [String] {
@@ -789,6 +1005,7 @@ public enum FileImport {
         let exportHeader = exportHeaderEnd(in: lines)
         var removedIndices: Set<Int> = []
         var title: String?
+        var titleFromName = false
         if let frontmatterTitle {
             title = frontmatterTitle
         } else if let heading = firstTitleHeading(in: lines) {
@@ -798,6 +1015,7 @@ public enum FileImport {
             }
         } else {
             title = titleFromFileName(fileName)
+            titleFromName = true
         }
         if let exportHeader {
             for index in 0..<exportHeader { removedIndices.insert(index) }
@@ -831,7 +1049,8 @@ public enum FileImport {
             notes: notes,
             transcript: transcript,
             warnings: warnings,
-            dateLine: dateHit
+            dateLine: dateHit,
+            titleFromName: titleFromName
         )
     }
 
@@ -967,16 +1186,24 @@ public enum FileImport {
         kind: FileImportKind,
         modifiedDate: Date?,
         timeZone: TimeZone,
-        identity: String
+        contentHash: String,
+        warnings initialWarnings: [FileImportWarning]
     ) -> FileImportRecord {
-        var warnings: [FileImportWarning] = []
+        var warnings = initialWarnings
         if normalized.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             warnings.append(FileImportWarning(code: .emptyFile, message: "The file is empty."))
         }
-        let cues = kind == .vtt ? parseVTT(normalized) : parseSRT(normalized)
-        let joined = joinCues(cues)
+        let parsed = kind == .vtt ? parseVTT(normalized) : parseSRT(normalized)
+        let cues = parsed.cues
         let duration = cues.map(\.end).max() ?? 0
-        let transcript = joined.joined(separator: "\n")
+        var transcript = joinCues(cues).joined(separator: "\n")
+        if parsed.unread {
+            transcript = normalized.trimmingCharacters(in: .newlines)
+            warnings.append(FileImportWarning(
+                code: .brokenTranscript,
+                message: "Parts of this subtitle file cannot be read, so its raw text is the transcript."
+            ))
+        }
         if let pictureWarning = embeddedPictureWarning(in: transcript) { warnings.append(pictureWarning) }
         var dateResult: DateResult?
         if let fileDate = findDateInFileName(fileName, timeZone: timeZone) {
@@ -1039,17 +1266,28 @@ public enum FileImport {
             durationSeconds: duration,
             people: [],
             tags: [],
-            identity: identity,
-            warnings: warnings
+            identity: identity(
+                contentHash, fileName: fileName, title: true, date: finalSource == .fileName),
+            warnings: warnings,
+            contentHash: contentHash,
+            usesFileNameTitle: true,
+            usesFileNameDate: finalSource == .fileName
         )
     }
 
-    private static func parseVTT(_ text: String) -> [Cue] {
+    /// `unread` says that some line with words is in none of the cues.
+    private static func parseVTT(_ text: String) -> (cues: [Cue], unread: Bool) {
         let lines = text.components(separatedBy: "\n")
         var cues: [Cue] = []
         var index = 0
+        var unread = false
         if let first = lines.first?.trimmingCharacters(in: .whitespaces), first.uppercased().hasPrefix("WEBVTT") {
             index = 1
+            let metadata = #"^(Kind|Language|X-TIMESTAMP-MAP)\s*[:=]"#
+            while index < lines.count,
+                  lines[index].range(of: metadata, options: [.regularExpression, .caseInsensitive]) != nil {
+                index += 1
+            }
         }
         while index < lines.count {
             let trimmed = lines[index].trimmingCharacters(in: .whitespaces)
@@ -1068,32 +1306,33 @@ public enum FileImport {
                     index += 1
                 }
                 let parsed = cueText(from: textLines)
-                if !parsed.text.isEmpty {
-                    cues.append(Cue(start: timeline.start, end: timeline.end, speaker: parsed.speaker, text: parsed.text))
-                } else {
-                    cues.append(Cue(start: timeline.start, end: timeline.end, speaker: parsed.speaker, text: ""))
-                }
+                cues.append(Cue(start: timeline.start, end: timeline.end, speaker: parsed.speaker, text: parsed.text))
                 continue
             }
-            // Cue identifier or header metadata before a timeline.
+            // Only a cue identifier may stand on its own, right above a timeline.
             index += 1
+            if index >= lines.count || parseTimeline(lines[index].trimmingCharacters(in: .whitespaces)) == nil {
+                unread = true
+            }
         }
-        return cues
+        return (cues, unread)
     }
 
-    private static func parseSRT(_ text: String) -> [Cue] {
+    private static func parseSRT(_ text: String) -> (cues: [Cue], unread: Bool) {
         let lines = text.components(separatedBy: "\n")
         var cues: [Cue] = []
         var index = 0
+        var unread = false
         while index < lines.count {
             let trimmed = lines[index].trimmingCharacters(in: .whitespaces)
             if trimmed.isEmpty { index += 1; continue }
             // Skip a numeric cue index.
-            if Int(trimmed) != nil {
+            if Int(trimmed) != nil, index + 1 < lines.count,
+               parseTimeline(lines[index + 1].trimmingCharacters(in: .whitespaces)) != nil {
                 index += 1
-                if index < lines.count, parseTimeline(lines[index].trimmingCharacters(in: .whitespaces)) == nil { continue }
             }
-            guard index < lines.count, let timeline = parseTimeline(lines[index].trimmingCharacters(in: .whitespaces)) else {
+            guard let timeline = parseTimeline(lines[index].trimmingCharacters(in: .whitespaces)) else {
+                unread = true
                 index += 1
                 continue
             }
@@ -1106,7 +1345,7 @@ public enum FileImport {
             let parsed = cueText(from: textLines)
             cues.append(Cue(start: timeline.start, end: timeline.end, speaker: parsed.speaker, text: parsed.text))
         }
-        return cues
+        return (cues, unread)
     }
 
     private static func parseTimeline(_ line: String) -> (start: Double, end: Double)? {
@@ -1508,39 +1747,48 @@ public enum FileImport {
             pairedTranscriptByMarkdown[record.sourcePath] = candidate
         }
         var items: [FileImportPreviewItem] = []
-        var seenIdentities: Set<String> = []
-        var seenFileNames: [String: Set<String>] = [:]
+        var known = library
+        func add(_ record: FileImportRecord, _ paired: FileImportRecord?) {
+            let item = makePreviewItem(record: record, paired: paired, known: known)
+            items.append(item)
+            item.identityKeys.forEach { known.insert($0) }
+        }
         for record in records {
             if record.kind == .vtt || record.kind == .srt, consumed.contains(record.sourcePath) { continue }
-            if record.kind == .markdown, let paired = pairedTranscriptByMarkdown[record.sourcePath] {
-                let identity = combinedIdentity(record.identity, paired.identity)
-                let item = makePreviewItem(
-                    record: record,
-                    paired: paired,
-                    identity: identity,
-                    library: library,
-                    seenIdentities: seenIdentities,
-                    seenFileNames: seenFileNames
-                )
-                items.append(item)
-                seenIdentities.insert(identity)
-                seenFileNames[record.sourceName, default: []].insert(identity)
-                seenFileNames[paired.sourceName, default: []].insert(identity)
+            guard record.kind == .markdown, let paired = pairedTranscriptByMarkdown[record.sourcePath] else {
+                add(record, nil)
                 continue
             }
-            let item = makePreviewItem(
-                record: record,
-                paired: nil,
-                identity: record.identity,
-                library: library,
-                seenIdentities: seenIdentities,
-                seenFileNames: seenFileNames
-            )
-            items.append(item)
-            seenIdentities.insert(record.identity)
-            seenFileNames[record.sourceName, default: []].insert(record.identity)
+            // With one file of a pair already in the library, only the other one is new.
+            if !known.contains(pairedKey(record, paired)),
+               known.contains(key(for: record)) || known.contains(key(for: paired)) {
+                add(record, nil)
+                add(paired, nil)
+            } else {
+                add(record, paired)
+            }
         }
         return FileImportPreview(items: items, skipped: skipped)
+    }
+
+    private static func key(for record: FileImportRecord) -> FileImportKey {
+        FileImportKey(
+            identity: record.identity,
+            contentHash: record.contentHash,
+            fileName: record.sourceName,
+            usesFileNameTitle: record.usesFileNameTitle,
+            usesFileNameDate: record.usesFileNameDate
+        )
+    }
+
+    private static func pairedKey(_ record: FileImportRecord, _ paired: FileImportRecord) -> FileImportKey {
+        FileImportKey(
+            identity: combinedIdentity(record.identity, paired.identity),
+            contentHash: combinedIdentity(record.contentHash, paired.contentHash),
+            fileName: record.sourceName,
+            usesFileNameTitle: record.usesFileNameTitle,
+            usesFileNameDate: record.usesFileNameDate
+        )
     }
 
     private static func pairKey(for record: FileImportRecord) -> String {
@@ -1553,12 +1801,10 @@ public enum FileImport {
     private static func makePreviewItem(
         record: FileImportRecord,
         paired: FileImportRecord?,
-        identity: String,
-        library: FileImportLibrarySnapshot,
-        seenIdentities: Set<String>,
-        seenFileNames: [String: Set<String>]
+        known: FileImportLibrarySnapshot
     ) -> FileImportPreviewItem {
         var warnings = record.warnings
+        var keys = [key(for: record)]
         if let paired {
             warnings.append(contentsOf: paired.warnings.filter {
                 $0.code != .noDate && $0.code != .suggestedDate && $0.code != .unclearDate && $0.code != .noTime
@@ -1567,13 +1813,15 @@ public enum FileImport {
                 code: .pairedTranscript,
                 message: "A transcript file beside this markdown is included as one meeting."
             ))
+            keys = [pairedKey(record, paired), key(for: record), key(for: paired)]
         }
-        let alreadyImported = library.importedIdentities.contains(identity) || seenIdentities.contains(identity)
+        let identity = keys[0].identity
+        let alreadyImported = known.contains(keys[0])
         if alreadyImported {
             warnings.append(FileImportWarning(code: .duplicate, message: "This file was imported before and is skipped."))
         }
-        let knownIdentities = (library.identitiesByFileName[record.sourceName] ?? []).union(seenFileNames[record.sourceName] ?? [])
-        let sameNameOtherContent = knownIdentities.contains(where: { $0 != identity })
+        let sameNameOtherContent = !alreadyImported
+            && !(known.identitiesByFileName[record.sourceName] ?? []).isEmpty
         if sameNameOtherContent {
             warnings.append(FileImportWarning(
                 code: .sameNameOtherContent,
@@ -1599,14 +1847,15 @@ public enum FileImport {
             pairedTranscriptDurationSeconds: paired?.durationSeconds,
             ownDurationSeconds: record.durationSeconds,
             ownIdentity: record.identity,
-            pairedIdentity: paired.map { combinedIdentity(record.identity, $0.identity) },
+            pairedIdentity: paired == nil ? nil : identity,
             usePairedTranscript: paired != nil,
             isIncluded: true,
             people: record.people,
             tags: record.tags,
             warnings: warnings,
             alreadyImported: alreadyImported,
-            sameNameOtherContent: sameNameOtherContent
+            sameNameOtherContent: sameNameOtherContent,
+            identityKeys: keys
         )
     }
 

@@ -31,7 +31,7 @@ Changes notes, templates and vocabulary without breaking the app's view of them 
 
 ## 2. NOTES
 
-- `transcriber-cli meetings update-notes ID --file notes.md` replaces the whole summary (`formatted_notes`). Start from `formattedNotes` in `transcriber-cli meetings get ID` and change only what was asked.
+- `transcriber-cli meetings update-notes ID --file notes.md` replaces the whole summary (`formatted_notes`). Start from `formattedNotes` in `transcriber-cli meetings get ID` and change only what was asked. The command prints notes without color tags and puts the stored colors back on the way in. A line whose words did not change keeps its colors wherever it stands. A changed line keeps the colors of words that stayed the same in the same order and drops the colors of changed words. Bold, links and other marks follow what you write. No new flag or field is needed.
 - The operator's written notes (`manual_notes`) have no CLI path; change them per `data-model.md` with Skilled Transcriber closed, or leave them to the operator.
 - Keep the sections and their order from the template the meeting uses. Never put the transcript in the notes. Never edit `raw_transcript` directly. Only approved app re-transcription or guarded `transcriber-cli meetings repair-transcript` may replace it. CLI repair needs the operator's yes, a dry run before apply, the sidecar backup and the compare-and-swap guard. It leaves the summary and recording untouched. App re-transcription replaces the transcript and regenerates the summary while keeping written notes.
 - Skilled Transcriber can also regenerate the summary in the app (pick a template, then summarize). That replaces the whole summary; the operator does it, or asks for it. Written notes are kept.

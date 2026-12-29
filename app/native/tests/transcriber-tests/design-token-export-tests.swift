@@ -193,6 +193,9 @@ struct DesignTokenExportTests {
         ("opacityFaint", TranscriberTheme.opacityFaint), ("opacitySubtle", TranscriberTheme.opacitySubtle),
         ("opacityLight", TranscriberTheme.opacityLight), ("opacityMedium", TranscriberTheme.opacityMedium),
         ("opacityStrong", TranscriberTheme.opacityStrong), ("opacityHeavy", TranscriberTheme.opacityHeavy),
+        ("eventTint", TranscriberTheme.eventTint), ("eventTintPast", TranscriberTheme.eventTintPast),
+        ("eventTintActive", TranscriberTheme.eventTintActive), ("eventTintPending", TranscriberTheme.eventTintPending),
+        ("eventBarPast", TranscriberTheme.eventBarPast),
     ]
 
     /// Lengths at actual size. Figma has no zoom, so the export is the 100 percent scale.

@@ -42,6 +42,7 @@ The held thing under the pointer while a meeting or folder is dragged.
 
 - With a `detail` the plate says what a drop would do over a row that has no cells for the words.
 - Those rows are a sidebar folder and the free room of an empty folder.
+- The plate is never wider than 320. A detail too long for one line wraps to a second, and the tooltip holds the whole words.
 
 ## Keyboard and VoiceOver
 

@@ -82,7 +82,9 @@ struct MeetingPageTests {
         let utc = TimeZone(identifier: "UTC")!
         let date = MeetingHeaderText.dateAndTime(startTime: "2025-10-09T10:23:00Z",
                                                  locale: Locale(identifier: "en_GB"), timeZone: utc)
-        #expect(date == "9 Oct 2025 at 10:23")
+        #expect(date == TranscriberDateFormatting.listDateTime(
+            Date(timeIntervalSince1970: 1_760_005_380), locale: Locale(identifier: "en_GB"), timeZone: utc))
+        #expect(date == "09.10.2025 10:23")
         #expect(MeetingHeaderText.duration(seconds: 1_920) == "32 min")
         #expect(MeetingHeaderText.peopleCount(4) == "4 people")
         #expect(MeetingHeaderText.peopleCount(1) == "1 person")
@@ -327,7 +329,11 @@ struct MeetingPageTests {
         let related = ContextRailModel.relatedRows(from: siblings, calendar: calendar)
         #expect(related.map(\.title) == ["Quillet partner check-in", "Beta readiness review", "Third sibling"])
         #expect(related.map(\.durationLabel) == ["24m", "41m", "10m"])
-        #expect(related.map(\.whenLabel) == ["07.10.2025", "03.10.2025", "02.10.2025"])
+        #expect(related.map(\.whenLabel) == siblings.map { sibling in
+            ContextRailModel.parseStart(sibling.startTime).map {
+                TranscriberDateFormatting.listDateTime($0, timeZone: calendar.timeZone)
+            } ?? ""
+        })
         let withRelated = ContextRailModel(folderTitle: "Product launch", chapters: chapters, related: related)
         #expect(withRelated.relatedTitle == "In Product launch")
         #expect(withRelated.showsFolderLink)
@@ -1305,7 +1311,9 @@ struct MeetingPageTests {
         let column = try #require(page.range(
             of: ".modifier(MeetingFinishedPageColumn(status: meeting.status, railIsKnownEmpty: followerRailIsKnownEmpty))"))
         let rail = try #require(page.range(of: "if plan.showsRail {", range: column.upperBound..<page.endIndex))
-        #expect(page[column.upperBound..<rail.lowerBound].contains(".zIndex(TranscriberLayer.raised.zIndex)"))
+        // An open menu lifts the column over the edge of the rail too.
+        #expect(page[column.upperBound..<rail.lowerBound].contains(
+            ".zIndex((notesMenuIsOpen ? TranscriberLayer.panel : TranscriberLayer.raised).zIndex)"))
         // The edge stands before the rail in the row, so it lies on their boundary. Only the edge
         // stands over the notes, never the rail itself.
         let edge = try #require(page.range(of: "railWidthDivider(paneWidth:", range: rail.upperBound..<page.endIndex))

@@ -47,7 +47,7 @@ The question this guide answers: how a live or processing recording is stopped w
 - A processing discard cancels the stop task and stops at the first gate it has not passed.
 - The gates are before audio save, diarization, title and summary. The persist gate runs with the save.
 - Once the meeting is saved, discard is refused and Delete meeting takes over.
-- The Stop warning keeps Cancel on Return and adds `Discard recording` as a plain third button. A line says what is deleted and that typed notes stay.
+- The Stop warning keeps Cancel on Return and adds `Discard recording` as a third button with the red edge of a delete. A line says what is deleted and that typed notes stay.
 
 ## Related
 

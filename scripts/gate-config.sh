@@ -246,6 +246,10 @@ GATE_TEST_FILTERS=(
   SpeakerBackfillLastReviewTests
   SpeakerSurfaceStateTests
   DictionaryConfigFileTests
+  PeoplePageRepairTests
+  DictionaryPageRepairTests
+  TemplatePageRepairTests
+  DictationPageRepairTests
   DictionaryApplyReportTests
   DictionaryExternalChangeTests
   FoldersCommandTests
@@ -301,6 +305,7 @@ GATE_TEST_FILTERS=(
   NotesBlockEditorTests
   NotesBlockEditorRandomTests
   NotesMarkdownCorpusTests
+  UpdateNotesCommandTests
   ZoomDashboardWindowTests
   ZoomSheetFitTests
   SpeakerPickerKeyboardTests
@@ -319,6 +324,7 @@ GATE_TEST_FILTERS=(
   WhileRecordingPerformanceTests
   LaunchAtLoginManagerTests
   MeetingMicrophoneDeliveryTests
+  MicrophoneStallTests
   MemoryLastingCheckTests
   MLXSpeechBackendTests
   MLXSpeechWiringTests
@@ -380,6 +386,7 @@ GATE_TEST_FILTERS=(
   FolderPanelFactsTests
   MeetingsOnePageNavigationTests
   MeetingsAreaDesignTests
+  MeetingsAreaHeadingTests
   FolderSummaryTests
   FolderBrowserTests
   FolderMeetingRowsStoreTests
@@ -389,6 +396,8 @@ GATE_TEST_FILTERS=(
   MeetingDetailPrimaryActionTests
   MeetingDetailActionPanelTests
   MeetingDetailKeyTests
+  MeetingDetailNoteSurroundingsTests
+  MeetingDetailPageFaultsTests
   MeetingDetailHeaderTests
   MeetingsComposerPanelTests
   TranscriberActionPanelStateTests
@@ -419,6 +428,15 @@ GATE_TEST_FILTERS=(
   SidebarRetiredRowTests
   SidebarShortcutTests
   SidebarTreeAndRailTests
+  EventCardRepairTests
+  FolderTreeRowRepairTests
+  ActionBarRepairTests
+  SidebarRepairTests
+  PersonCardRepairTests
+  BadgeAndPartRepairTests
+  TableRepairTests
+  SettingsAndTagRepairTests
+  GlobalSearchRepairTests
   PeopleListLayoutTests
   PeopleTableTests
   PersonPanelTests
@@ -507,6 +525,7 @@ GATE_TEST_FILTERS=(
   SettingsDefinitionOrderTests
   ExportFormatTests
   DateFieldCalendarTests
+  MeetingsAreaPickDatesTests
   FolderSectionsTests
   FolderDragRulesTests
   FolderDragSessionTests
@@ -516,6 +535,7 @@ GATE_TEST_FILTERS=(
   TranscriberBridgeDeviceIdentityTests
   MeetingContactIdentityTests
   GranolaImportTests
+  ImportMeetingsTests
   FileImportReadingTests
   FileImportExportTests
   FileImportStoreTests
@@ -534,6 +554,11 @@ GATE_TEST_FILTERS=(
   CalendarAccountLoopTests
   CalendarMeetingsTests
   CalendarPageModelTests
+  CalendarDayLayoutTests
+  CalendarStripLayoutTests
+  CalendarTimeDragTests
+  CalendarEventDetailsTests
+  CalendarScreenFrameTests
   OverlaySoundsTests
   MusicControlTests
   ConnectorProtocolTests

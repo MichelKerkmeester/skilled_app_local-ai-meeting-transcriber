@@ -163,7 +163,7 @@ enum FeatureTourCatalog {
                 id: "granola-import",
                 eyebrow: "Granola import",
                 title: "Import your Granola conversations",
-                message: "Bring meeting notes, summaries and transcripts from a Granola ZIP or CSV export into \(AppIdentity.displayName). Open Meetings → Import → Granola… to preview your meetings before importing.",
+                message: "Bring meeting notes, summaries and transcripts from a Granola ZIP or CSV export into \(AppIdentity.displayName). Open Meetings → Actions → Import meetings… to preview your meetings before importing.",
                 icon: .symbol("square.and.arrow.down"),
                 target: .granolaImport
             ),

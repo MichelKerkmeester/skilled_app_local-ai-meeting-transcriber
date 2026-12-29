@@ -45,7 +45,7 @@
     "entities": [],
     "causal_summary": "A new event is made in Settings, has no guests or repeat, and nothing says where its recording goes",
     "created_at": "2026-12-29T05:12:34.854Z",
-    "last_save_at": "2026-12-29T05:16:42.479Z",
+    "last_save_at": "2026-12-29T06:01:44.095Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -54,10 +54,10 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:d64b1170d1ee32293e3f252ef8e6c59ca9dd8b89257136c462786d7b5387e1bd",
+    "source_fingerprint": "sha256:ea35af523188788d64339ee5e9fcf974d8c467034f25dc2b7f80816ae1b697ba",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "64d2545c55417e152f49b6c80b0ec750fff93b8cd04cb887849ed3d68b9ddc64",
+      "spec.md": "0a59840b0aa101e98fcdbc1291b6e252c62db6f1a65357bf0f6faff723c1e48d",
       "plan.md": "4fa7233b26519852f4e2f6549afaa516d999240d133d06a72da10b67ba9d8821",
       "tasks.md": "dfaca527b62420a854417e5391f0b608be7095f03dbe5867c647557491727e14"
     },

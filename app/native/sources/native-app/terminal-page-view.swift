@@ -106,6 +106,9 @@ enum TerminalPageLayoutLogic {
     static let foldBelowUnzoomed: CGFloat = 704
     /// The least width, in unzoomed points, the terminal keeps visible beside the folded list.
     static let minimumTerminalUnzoomed: CGFloat = 420
+    /// The least width of the folded list, in unzoomed points. Below it no title can be read, and
+    /// the list lies over the shell only until it is closed.
+    static let minimumOverlayListUnzoomed: CGFloat = 240
     /// The width of the page bar's trailing edge the Actions menu anchors to: the divider and
     /// the Actions button with its key cap.
     static let actionsMenuRegionWidth: CGFloat = 112
@@ -127,11 +130,18 @@ enum TerminalPageLayoutLogic {
             : role.minimum
     }
 
+    /// Where the folded list starts against the shell's top, so it stands `gap` under the
+    /// Meetings button, which sits centred in the tab head.
+    static func overlayListTop(barHeight: CGFloat, buttonHeight: CGFloat, gap: CGFloat) -> CGFloat {
+        gap - (barHeight - buttonHeight) / 2
+    }
+
     /// The folded list's width in unzoomed points: the side panel width, cut so the terminal
-    /// behind it keeps its least width.
+    /// behind it keeps its least width, but never below what its titles need.
     static func overlayListWidthUnzoomed(contentWidthUnzoomed: CGFloat) -> CGFloat {
         min(sidePanelUnzoomed(contentWidthUnzoomed: contentWidthUnzoomed),
-            max(contentWidthUnzoomed - minimumTerminalUnzoomed, 0))
+            max(contentWidthUnzoomed - minimumTerminalUnzoomed, minimumOverlayListUnzoomed),
+            max(contentWidthUnzoomed, 0))
     }
 }
 
@@ -331,6 +341,10 @@ struct TerminalPageView: View {
                                         .allowsHitTesting(false)
                                 }
                                 .transcriberElevation(.floating)
+                                .padding(.top, TerminalPageLayoutLogic.overlayListTop(
+                                    barHeight: rem(TranscriberPageGrid.pageBarHeight),
+                                    buttonHeight: rem(TranscriberControlSize.regular.height),
+                                    gap: TranscriberTheme.spacing8))
                         }
                     }
                     .onDrop(of: [terminalMeetingDragType], delegate: dropDelegate(for: tab.session))

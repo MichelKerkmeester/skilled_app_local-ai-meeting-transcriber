@@ -42,6 +42,10 @@ struct TranscriberDragPlate: View {
     static var maxWidth: CGFloat { rem(320) }
 
     var body: some View {
+        TranscriberDragPlateLayout(maximum: Self.maxWidth) { plate }
+    }
+
+    private var plate: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
             TranscriberIcon(glyph, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
@@ -55,7 +59,9 @@ struct TranscriberDragPlate: View {
                     Text(detail)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textRow)
-                        .transcriberCut(detail)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .transcriberHelp(detail)
                 }
             }
         }
@@ -66,8 +72,20 @@ struct TranscriberDragPlate: View {
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
                 .strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
         }
-        .frame(maxWidth: Self.maxWidth, alignment: .leading)
-        .fixedSize()
+    }
+}
+
+/// As wide as the plate's words and never wider than the maximum. A width offered to the words
+/// lets the second line wrap, where a fixed size would lay it on one line and cut it.
+private struct TranscriberDragPlateLayout: Layout {
+    let maximum: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        subviews.first?.sizeThatFits(ProposedViewSize(width: maximum, height: nil)) ?? .zero
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }
 

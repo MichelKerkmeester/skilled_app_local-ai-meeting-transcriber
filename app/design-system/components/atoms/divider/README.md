@@ -88,6 +88,7 @@ The one hairline rule between sections, rows and columns.
 ### Screens
 
 - Calendar screen: `calendar-page-view.swift`
+- Calendar screen: `calendar-screen.swift`
 - Chat screen: `chat-page-view.swift`
 - Components screen: `design-system/components-screen.swift`
 - Dictation row screen: `dictation-row-view.swift`
@@ -95,7 +96,7 @@ The one hairline rule between sections, rows and columns.
 - Dictionary screen: `dictionary-view.swift`
 - Dictionary word detail screen: `dictionary-word-detail-view.swift`
 - Folders screen: `folders-page.swift`
-- Granola import screen: `granola-import-view.swift`
+- Import meetings screen: `import-meetings-view.swift`
 - Insights ranking screen: `insights-ranking-view.swift`
 - Meeting media screen: `meeting-media-view.swift`
 - Meeting participants screen: `meeting-participants-view.swift`

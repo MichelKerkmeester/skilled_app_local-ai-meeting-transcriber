@@ -299,6 +299,7 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 ### Screens
 
 - Calendar screen: `calendar-page-view.swift`
+- Calendar screen: `calendar-screen.swift`
 - Dictionary screen: `dictionary-view.swift`
 - Insights screen: `insights-view.swift`
 - Meeting chat screen: `meeting-chat-view.swift`

@@ -161,7 +161,7 @@ struct MeetingConfirmationCardTests {
         #expect(card.message == "Recording will end and processing will begin. You can’t resume this recording.")
         #expect(card.choices.map(\.title) == ["Cancel", "Stop and process", "Discard recording"])
         #expect(card.choices.map(\.response) == [.alertFirstButtonReturn, .alertSecondButtonReturn, .alertThirdButtonReturn])
-        #expect(card.choices.map(\.role) == [.cancel, .destructive, .quiet])
+        #expect(card.choices.map(\.role) == [.cancel, .secondary, .destructive])
         #expect(card.choices.last?.hint == "Deletes the audio and the live transcript.")
         #expect(TranscriberConfirmationContent.Role.cancel.keyLabel == "↵")
         #expect(TranscriberConfirmationContent.Role.destructive.keyLabel == "⌘⌫")

@@ -457,11 +457,13 @@ struct MeetingsView: View {
     @Environment(\.meetingsListOpenPanel) var openPanelOnAppear
     @Environment(\.meetingsListOpenPanelQuery) var openPanelQuery
     @Environment(\.meetingsListOpenPanelPage) var openPanelPage
+    @Environment(\.meetingsListPanelSteps) var panelSteps
+    @Environment(\.meetingsListPickedDates) var pickedDatesPreset
     @Environment(\.meetingsFolderBrowserRender) var folderRenderState
     @Environment(\.meetingsWeekRender) var weekRenderState
     @Environment(\.transcriberPresetSearch) var presetSearch
     @Environment(\.accessibilityReduceMotion) var reduceMotion
-    @State var isGranolaImportPresented = false
+    @State var importRequest: ImportRequest?
     @State var selectedFilter: MeetingBrowserFilter = .all
     @State var titleQuery = ""
     @State var selectedSort: MeetingBrowserSort = .newestFirst
@@ -550,9 +552,10 @@ struct MeetingsView: View {
     /// The week the person picked on the strip, or nil while it stands on the week the
     /// opening rule chooses.
     @State var weekStartOverride: Date?
-    /// Whether the week strip hides its days without meetings. The choice is
-    /// remembered, and it changes no content of the page.
-    @AppStorage("meetings.week.hideEmptyDays") var hideEmptyDays = false
+    /// Whether the week strip hides its days without meetings. They are hidden from the start, so
+    /// the titles of the busy days get their width. The choice is remembered, and it changes no
+    /// content of the page.
+    @AppStorage("meetings.week.hideEmptyDays") var hideEmptyDays = true
     /// The folder panel facts already computed. Only the newest read stands.
     @State var folderStatsEntry: FolderStatsEntry?
     @State var folderStatsLoading: Set<String> = []
@@ -630,8 +633,8 @@ struct MeetingsView: View {
                 weekStartOverride = nil
             }
         }
-        .sheet(isPresented: $isGranolaImportPresented) {
-            GranolaImportView(controller: controller)
+        .sheet(item: $importRequest) { request in
+            ImportMeetingsView(controller: controller, urls: request.urls)
         }
     }
 
@@ -1134,10 +1137,11 @@ struct MeetingsView: View {
             MeetingsActivityActions.ask(scope: .meetings) { controller.showMeetingChatWindow() },
             TranscriberAction(id: "import-audio", title: "Import audio file…", symbol: "square.and.arrow.down",
                          isEnabled: !busy) { controller.importAudioFile(folderID: appState.selectedFolderID) },
-            TranscriberAction(id: "import-granola", title: "Import from Granola…", symbol: "tray.and.arrow.down",
-                         isEnabled: !busy) {
+            TranscriberAction(id: "import-meetings", title: MeetingsCopy.ImportCopy.actionTitle,
+                         symbol: "tray.and.arrow.down", isEnabled: !busy,
+                         searchTerms: MeetingsCopy.ImportCopy.actionSearchTerms) {
                 NewFeatureDiscovery.shared.markUsed(.granolaImport)
-                isGranolaImportPresented = true
+                importRequest = ImportRequest()
             },
             TranscriberAction(id: "templates", title: "Meeting templates…", symbol: "square.and.pencil") {
                 controller.showMeetingTemplatesManager()
@@ -1223,6 +1227,7 @@ struct MeetingsView: View {
 
     /// Opens the panel a picture asks for, on every width and layout the page draws.
     func openPresetPanel() {
+        if let pickedDatesPreset { selectedFilter = .dates(pickedDatesPreset) }
         switch openPanelOnAppear {
         case .actions: openActionPanel()
         case .chat: if !chrome.chatPanelOpen { toggleChatPanel() }
@@ -1273,6 +1278,7 @@ struct MeetingsView: View {
     }
 
     func handlePanelKey(_ command: TranscriberListCommand, root: () -> [TranscriberActionSection]) -> Bool {
+        guard panel.keeps(command) else { return false }
         switch command {
         case .moveUp, .moveDown:
             panel.move(by: command == .moveUp ? -1 : 1, root: root())
@@ -1674,6 +1680,7 @@ struct MeetingsView: View {
                     header: AnyView(TranscriberActionSectionHeader(title: title)),
                     pageContent: panel.pages.last?.custom?.content(),
                     showsFilterField: panel.pages.last?.custom == nil,
+                    onBack: { panel.back() },
                     listedSections: panel.currentSections(root: root),
                     onRun: { run($0) }
                 )
@@ -1681,10 +1688,22 @@ struct MeetingsView: View {
             }
         }
         .onChange(of: panel.query) { _, _ in panel.selection = nil }
+        .onAppear { openPanelSteps(root: root) }
     }
 
 
 
+
+    /// Walks an open panel down the pages a picture or a test names, one row after another.
+    private func openPanelSteps(root: [TranscriberActionSection]) {
+        guard !panelSteps.isEmpty, panel.pages.isEmpty else { return }
+        var walked = panel
+        for id in panelSteps {
+            guard let action = TranscriberActionPanelLogic.action(id: id, in: walked.currentSections(root: root)) else { break }
+            _ = walked.run(action)
+        }
+        panel = walked
+    }
 
     // MARK: FOLDER KEYBOARD
 

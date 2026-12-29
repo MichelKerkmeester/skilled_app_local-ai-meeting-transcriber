@@ -59,6 +59,8 @@ N/A: nothing is built or timed yet, so there is no command output to record.
 ### In Scope
 Press and drag on a free slot makes a block, a drag over several days makes one long event, a drag in the strip makes an all day event. Drag moves, the lower edge resizes, Option drag copies, Escape restores. 15 minute snapping from `CalendarDrag`. The block being dragged is one layer over a still grid. Only the organizer's writable events drag. Autoscroll at the top and bottom edge. Pointer shapes. A click on free space makes a block with the cursor in its title.
 
+**From the [provider facts](../001-provider-checks/provider-facts.md).** A Mac event drags only when its calendar allows changes and the person is its organizer (D10). Outlook refuses an occurrence that passes its neighbour, and 010 puts the block back with the reason.
+
 ### Out of Scope
 Writing. The layer only proposes.
 

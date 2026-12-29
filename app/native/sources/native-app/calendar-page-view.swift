@@ -650,6 +650,7 @@ struct CalendarPageView: View {
                 sections: panel.visibleSections(root: root),
                 selectedID: panel.selectedID(root: root),
                 query: $panel.query,
+                onBack: { panel.back() },
                 listedSections: panel.currentSections(root: root),
                 onRun: runPanelAction
             )

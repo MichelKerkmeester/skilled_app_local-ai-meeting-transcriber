@@ -59,6 +59,8 @@ N/A: nothing is built or timed yet, so there is no command output to record.
 ### In Scope
 Search of the shown events and new event buttons. Small month with week numbers, chosen week band, coral today square, recorded and coming dots and VoiceOver. Calendars per account with colour square, eye to hide, default mark, read-only lock. Add calendar account, which opens the present Settings place. The title opens the month picker when the column is folded.
 
+**From the [provider facts](../001-provider-checks/provider-facts.md).** Google's calendar list may be refused with the present permissions (D1). The column then shows that sentence for the account and no empty list. A new permission is the owner's choice.
+
 ### Out of Scope
 Meet with, Scheduling links, rooms and any per event colour. A calendar colour chooser. Folding by width, which is 011.
 

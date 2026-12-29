@@ -709,6 +709,16 @@ private struct MeetingsListOpenPanelQueryKey: EnvironmentKey {
     static let defaultValue: String? = nil
 }
 
+/// The rows the action panel runs as it appears, down to a page deeper than the first, and the
+/// days already picked in Filter. The screenshot reference and tests set them; the app never does.
+private struct MeetingsListPanelStepsKey: EnvironmentKey {
+    static let defaultValue: [String] = []
+}
+
+private struct MeetingsListPickedDatesKey: EnvironmentKey {
+    static let defaultValue: MeetingDateRange? = nil
+}
+
 private struct MeetingsListRenderSelectionKey: EnvironmentKey {
     static let defaultValue: MeetingsListItemID? = nil
 }
@@ -726,6 +736,16 @@ extension EnvironmentValues {
     var meetingsListOpenPanelPage: MeetingDetailActionItem.ID? {
         get { self[MeetingsListOpenPanelPageKey.self] }
         set { self[MeetingsListOpenPanelPageKey.self] = newValue }
+    }
+
+    var meetingsListPanelSteps: [String] {
+        get { self[MeetingsListPanelStepsKey.self] }
+        set { self[MeetingsListPanelStepsKey.self] = newValue }
+    }
+
+    var meetingsListPickedDates: MeetingDateRange? {
+        get { self[MeetingsListPickedDatesKey.self] }
+        set { self[MeetingsListPickedDatesKey.self] = newValue }
     }
 
     var meetingsListOpenPanelQuery: String? {
@@ -1778,6 +1798,13 @@ struct FolderBrowserStore: Equatable, Codable, Sendable {
     var folders: [String: FolderBrowserSettings] = [:]
     /// The sort of the Folders page, nil while it keeps the order of the sidebar.
     var foldersSort: FolderSort?
+    /// Set by any pick, so a picked sidebar order, a nil sort, reads apart from no pick yet.
+    var foldersSortPicked: Bool?
+
+    /// The sort the page shows. Before any pick it is by name, as a first use stores it.
+    var shownFoldersSort: FolderSort? {
+        foldersSort == nil && foldersSortPicked != true ? FolderSort(key: .name, ascending: true) : foldersSort
+    }
 }
 
 extension PerformanceCounters.Name {
@@ -1854,6 +1881,7 @@ enum MeetingsFolderBrowserMemory {
     static func sortingFolders(_ store: FolderBrowserStore, by sort: FolderSort?) -> FolderBrowserStore {
         var next = store
         next.foldersSort = sort
+        next.foldersSortPicked = true
         return next
     }
 

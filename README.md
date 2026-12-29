@@ -146,7 +146,7 @@ Every meeting has one place: your folders, with this week above them. Click a me
   <img src="app/design-system/pages/meetings/screenshots/meetings-2.png" alt="The Meetings page with the Zorvane quarterly planning chosen in its folder, and a panel with its summary, two decisions and two open action items" width="900" />
 </p>
 
-- **Your week at a glance** - each meeting in the colour of its folder. Hide the empty days and join the next one from there
+- **Your week at a glance** - each meeting in the colour of its folder. Empty days stay out of the way, and you join the next one from there
 - **Folders inside folders** - drag meetings and folders where they belong, or choose one in the sidebar to see only that folder
 - **Folder facts** - total time, meetings per week, who is there most often and what is still open
 - **Search and filter** - find a meeting by its title, its words or the people in it

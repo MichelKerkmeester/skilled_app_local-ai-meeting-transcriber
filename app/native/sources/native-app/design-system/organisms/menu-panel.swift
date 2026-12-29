@@ -715,7 +715,7 @@ final class TranscriberMenuPanelModel {
     func run(_ action: TranscriberAction) {
         guard action.isEnabled else { return }
         let section = visibleSections.first { section in section.actions.contains { $0.id == action.id } }
-        if action.children != nil {
+        if action.children != nil || action.customPage != nil {
             _ = state.run(action)
             treeChanged()
             return

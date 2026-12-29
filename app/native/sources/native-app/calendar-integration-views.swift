@@ -432,6 +432,11 @@ struct CalendarEventFormCard: View {
     let forms: CalendarEventForms
 
     var body: some View {
+        // The card ends on the hairlines of the settings rows above and below it.
+        form.padding(.horizontal, rem(SettingsFormMetrics.formRowInset))
+    }
+
+    @ViewBuilder private var form: some View {
         if let editor = forms.editor {
             CalendarEventPopover(model: editor, dismiss: forms.close, onClose: forms.close, inline: true)
                 .onChange(of: editor.didDelete) { _, deleted in

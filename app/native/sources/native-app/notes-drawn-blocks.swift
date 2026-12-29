@@ -142,6 +142,12 @@ struct NotesDrawnBlockView: View, Equatable {
         return { TemplateLayoutText.chipped(MeetingNotesView.inline($0)) }
     }
 
+    /// A nested numbered line reads as large as every other line of the note, a nested task as
+    /// large as a task.
+    static func nestedTextSize(isTask: Bool) -> CGFloat {
+        isTask ? NotesEditorMetrics.taskTextSize : NotesEditorMetrics.bodySize
+    }
+
     @ViewBuilder
     private func nestedRow(_ row: NotesDrawnNestedRow) -> some View {
         let item = row.item
@@ -180,7 +186,7 @@ struct NotesDrawnBlockView: View, Equatable {
                             .frame(width: column, alignment: .leading)
                     }
                     words
-                        .font(TranscriberTheme.font(size: NotesEditorMetrics.taskTextSize))
+                        .font(TranscriberTheme.font(size: Self.nestedTextSize(isTask: task != nil)))
                         .strikethrough(isDone, color: TranscriberTheme.textTertiary)
                         .foregroundStyle(isDone ? TranscriberTheme.textTertiary : TranscriberTheme.textRow)
                         .fixedSize(horizontal: false, vertical: true)

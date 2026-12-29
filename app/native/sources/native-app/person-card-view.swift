@@ -842,16 +842,10 @@ struct PersonPanelView: View {
                                    accessibilityLabel: PeopleCopy.Timeline.searchLabel,
                                    chrome: .search)
             // A narrow panel wraps the periods onto a second line rather than cut their names.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: TranscriberTheme.spacing6) {
-                    timelinePeriodChips
-                    Spacer(minLength: 0)
-                    timelineMonthButton
-                }
-                TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing6) {
-                    timelinePeriodChips
-                    timelineMonthButton
-                }
+            TranscriberLineElseLayout(fallback: .wrap, spacing: TranscriberTheme.spacing6,
+                                      lineSpacing: TranscriberTheme.spacing6, pushesLast: true) {
+                timelinePeriodChips
+                timelineMonthButton
             }
             if timelinePickerOpen.wrappedValue {
                 let chosen = period ?? .thisMonth
@@ -979,21 +973,11 @@ struct PersonPanelView: View {
     /// trailing side, over a hairline.
     private func timelineWeekHead(_ week: PersonTimelineWeek) -> some View {
         // A narrow panel puts the dates on their own line rather than cut them.
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: TranscriberTheme.spacing8) {
-                timelineWeekNumber(week)
-                timelineWeekRange(week)
-                Spacer(minLength: TranscriberTheme.spacing8)
-                timelineWeekCount(week)
-            }
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-                HStack(spacing: TranscriberTheme.spacing8) {
-                    timelineWeekNumber(week)
-                    Spacer(minLength: TranscriberTheme.spacing8)
-                    timelineWeekCount(week)
-                }
-                timelineWeekRange(week)
-            }
+        TranscriberLineElseLayout(fallback: .secondToLastBelow, spacing: TranscriberTheme.spacing8,
+                                  lineSpacing: TranscriberTheme.spacing2, pushesLast: true) {
+            timelineWeekNumber(week)
+            timelineWeekRange(week)
+            timelineWeekCount(week)
         }
         .padding(.top, TranscriberTheme.spacing24)
         .padding(.bottom, TranscriberTheme.spacing12)
