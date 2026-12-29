@@ -7,7 +7,7 @@ metadata:
   family: sk-code
 ---
 
-<!-- Keywords: Skilled Transcriber, sk-code-skilled-transcriber, sk-code, TRANSCRIBER, Swift, SwiftUI, TranscriberTheme, transcriber-cli, transcriber-cli folders, GATE_TEST_FILTERS, LocalVQE, app.sh, privacy, docs alignment -->
+<!-- Keywords: Skilled Transcriber, sk-code-skilled-transcriber, sk-code, TRANSCRIBER, Swift, SwiftUI, TranscriberTheme, transcriber-cli, transcriber-cli folders, GATE_SPEED_SUITES, LocalVQE, app.sh, privacy, docs alignment -->
 
 # Skilled Transcriber Surface - App Evidence
 
@@ -18,7 +18,7 @@ Read-only evidence for the Skilled Transcriber app fork in this repository. This
 ## 1. WHEN TO USE
 
 - A task touches the Skilled Transcriber app fork, its packages, its input method sources or its build wrapper.
-- The change touches `TranscriberTheme`, `transcriberSettingDefinitions`, `transcriber-cli` or `GATE_TEST_FILTERS`.
+- The change touches `TranscriberTheme`, `transcriberSettingDefinitions`, `transcriber-cli` or `scripts/gate-config.sh`.
 - The change touches `transcriber-cli folders`, its checked folder store, `folder_order` writer or open-app relay.
 - The task needs Skilled Transcriber build, install, privacy, docs alignment or verification rules.
 
@@ -72,11 +72,11 @@ The frontmatter allows `Read`, `Bash`, `Grep` and `Glob` only. The surface never
 - Read the target source and its folder `README.md` before changing it.
 - Use the design-system tokens and the shared settings definitions.
 - Update `app/design-system/` in the same commit as every change a person can see, and with every new, renamed or removed part or page: README, picture and lists. Follow [`design-system-folder.md`](./references/swiftui/design-system-folder.md).
-- Add a new test suite to `GATE_TEST_FILTERS` in `scripts/gate-config.sh` and to one shard's filter list in `app/scripts/run_ci_test_shard.sh` in the same commit.
+- A new test suite needs no list: the gate runs every suite but the speed group of `GATE_SPEED_SUITES` in `scripts/gate-config.sh`.
 - Keep fixtures synthetic and never commit meeting content, names or email addresses.
 - Verify against the commit and app lane that actually ran.
-- Run the interface finder for a UI rule check: `InterfaceFinderTests` stays outside
-  `GATE_TEST_FILTERS` until the pages are clean. Set `TRANSCRIBER_FINDER=1` and run it through
+- Run the interface finder for a UI rule check: `InterfaceFinderTests` walks the pages
+  only on request, until the pages are clean. Set `TRANSCRIBER_FINDER=1` and run it through
   the shared pool with `TRANSCRIBER_FINDER_PAGE` for one surface or without it for the full walk.
   Read `findings.json` and `findings.md` in the folder of `TRANSCRIBER_FINDER_OUT`. Weight
   P0 is a function out of reach, P1 a broken rule and P2 taste. Open every P1 picture and mark
@@ -102,7 +102,7 @@ The frontmatter allows `Read`, `Bash`, `Grep` and `Glob` only. The surface never
 
 ## 5. SUCCESS CRITERIA
 
-- The changed behaviour has tests in `GATE_TEST_FILTERS` and the filtered gate passes twice.
+- The changed behaviour has tests and the gate passes twice.
 - The build prints its `ok` line and the checkers stay at baseline.
 - `app/design-system/` shows the change, and its two checks print `issues 0`.
 - The feature catalog, playbook and changelog match the changed behaviour.

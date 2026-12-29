@@ -31,6 +31,7 @@ actor GlobalSearchWorker {
     }
 
     func people(matching query: String) throws -> [MeetingParticipantDraft] {
+        try Task.checkCancellation()
         _ = try mainMonitor.revision()
         if mainIdentity != mainMonitor.fileIdentity {
             service = nil; peopleIndex = nil; mainIdentity = mainMonitor.fileIdentity
@@ -42,6 +43,7 @@ actor GlobalSearchWorker {
 
     /// The people `people(matching:)` finds, each with the number of meetings they are in.
     func peopleWithMeetingCounts(matching query: String) throws -> [MeetingPersonSearchHit] {
+        try Task.checkCancellation()
         _ = try mainMonitor.revision()
         if mainIdentity != mainMonitor.fileIdentity {
             service = nil; peopleIndex = nil; mainIdentity = mainMonitor.fileIdentity
@@ -55,6 +57,7 @@ actor GlobalSearchWorker {
     /// list that filters by its own rules, such as the Meetings title filter, shows the same
     /// counts as global search this way.
     func matchSummaries(text: String, resultIDs: [String]) throws -> [String: GlobalSearchMatchSummary] {
+        try Task.checkCancellation()
         _ = try mainMonitor.revision()
         if service == nil || mainIdentity != mainMonitor.fileIdentity {
             if mainIdentity != mainMonitor.fileIdentity { peopleIndex = nil }
@@ -67,6 +70,7 @@ actor GlobalSearchWorker {
     /// A page of results with each match count and sentence filled in from one index read, for
     /// the panel's second pass after the page is already on screen.
     func summarized(_ results: [GlobalSearchResult], text: String) throws -> [GlobalSearchResult] {
+        try Task.checkCancellation()
         _ = try mainMonitor.revision()
         if service == nil || mainIdentity != mainMonitor.fileIdentity {
             if mainIdentity != mainMonitor.fileIdentity { peopleIndex = nil }
@@ -99,6 +103,9 @@ actor GlobalSearchWorker {
     }
 
     func searchResponse(_ query: GlobalSearchQuery) throws -> GlobalSearchResponse {
+        // Each letter starts a search at once, so the ones typed over while the worker was busy
+        // reach it already cancelled. They leave without touching the database.
+        try Task.checkCancellation()
         PerformanceCounters.countWithThread(.globalSearch, scope: databaseURL.path)
         guard !query.kinds.isEmpty, query.from < query.until,
               (!query.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || query.person != nil),

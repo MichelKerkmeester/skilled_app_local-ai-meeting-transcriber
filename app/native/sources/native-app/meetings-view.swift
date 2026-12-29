@@ -556,6 +556,9 @@ struct MeetingsView: View {
     /// the titles of the busy days get their width. The choice is remembered, and it changes no
     /// content of the page.
     @AppStorage("meetings.week.hideEmptyDays") var hideEmptyDays = true
+    /// The column widths of the list as a person pulled them, and the ones of a pull that still runs.
+    @AppStorage("meetings.list.columnWidths") var meetingsColumnWidths = ""
+    @State var meetingsColumnDraft: [FoldersColumn: CGFloat]?
     /// The folder panel facts already computed. Only the newest read stands.
     @State var folderStatsEntry: FolderStatsEntry?
     @State var folderStatsLoading: Set<String> = []
@@ -822,7 +825,9 @@ struct MeetingsView: View {
         })
         let paths = MeetingsListLogic.folderPaths(folders: appState.folders)
         for folder in appState.folders {
-            let title = paths[folder.id] ?? folder.name
+            // The path only tells two folders of one name apart.
+            let isShared = appState.folders.contains { $0.id != folder.id && $0.name == folder.name }
+            let title = isShared ? paths[folder.id] ?? folder.name : folder.name
             let chosen = showsMeetings && appState.selectedFolderID == folder.id
             meetingRows.append(TranscriberAction(id: "scope-folder-\(folder.id)", title: title, symbol: "folder",
                                             mark: chosen ? .on : .off) {

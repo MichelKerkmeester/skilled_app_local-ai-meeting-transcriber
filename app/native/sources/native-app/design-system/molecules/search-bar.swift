@@ -280,11 +280,9 @@ struct TranscriberSearchField: View {
         .interfaceFact("searchField", element: accessibilityLabel ?? placeholder,
                        text: text.isEmpty ? placeholder : text,
                        font: font.nativeFont(scale: TranscriberTheme.zoom.factor),
-                       textSize: Double(TranscriberTheme.textSize(font.size)),
-                       inkColor: text.isEmpty ? TranscriberFieldStyle.placeholderColor : TranscriberFieldStyle.valueColor,
-                       semantic: text.isEmpty ? "hint" : "value", pointer: "text",
-                       container: accessibilityIdentifier, focused: isFocused.wrappedValue,
-                       enabled: true)
+                       textStep: TranscriberTextStep.named(points: font.size) ?? .text13,
+                       semantic: text.isEmpty ? "hint" : "value",
+                       container: accessibilityIdentifier, focused: isFocused.wrappedValue)
     }
 
     private func escapeField() {

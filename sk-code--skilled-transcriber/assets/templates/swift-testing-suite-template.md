@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Swift Testing Suite Template
 
-Copy this shape for a new suite under `app/native/tests/transcriber-tests/`. Add the suite type name to `GATE_TEST_FILTERS` in `scripts/gate-config.sh` and to one shard's filter list in `app/scripts/run_ci_test_shard.sh` in the same commit.
+Copy this shape for a new suite under `app/native/tests/transcriber-tests/`. The gate finds it by itself: no list to update.
 
 ---
 
@@ -24,7 +24,7 @@ Provide a swift-testing skeleton with `@Suite`, `@Test`, `#expect` and `#require
 
 ### Usage
 
-Copy the Swift block into a kebab-case `*-tests.swift` file, rename the suite and type, then add the type name to `GATE_TEST_FILTERS` in `scripts/gate-config.sh` and to one shard's filter list in `app/scripts/run_ci_test_shard.sh`.
+Copy the Swift block into a kebab-case `*-tests.swift` file, rename the suite and type. The gate runs it with no list to update.
 
 ---
 
@@ -58,4 +58,4 @@ struct <FeatureName>Tests {
 }
 ```
 
-Write invented fixture data only. Never call a network provider from the suite. A file with more than one `@Suite` needs one `GATE_TEST_FILTERS` line per suite type name.
+Write invented fixture data only. Never call a network provider from the suite.

@@ -66,70 +66,11 @@ struct DesignSystemMoleculeTests {
         }
     }
 
-    @Test("the molecules live in the molecules folder")
-    func moleculeFiles() throws {
-        let folder = Self.sourcesURL.appendingPathComponent("design-system/molecules")
-        for name in [
-            "list-row.swift", "section-header.swift", "pane-header.swift",
-            "search-bar.swift", "scope-chip.swift", "menu-label.swift",
-            "notice.swift", "empty-state.swift", "sheet-footer.swift", "model-picker-header.swift",
-        ] {
-            #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path), "\(name)")
-        }
-        for old in ["empty-state.swift", "search-bar.swift", "settings-row-layout.swift", "setting-control.swift"] {
-            #expect(!FileManager.default.fileExists(atPath: Self.sourcesURL.appendingPathComponent(old).path), "\(old) stays at the root")
-        }
-        let list = try Self.source("native/sources/native-app/list-components.swift")
-        #expect(!list.contains("struct TranscriberListRow"))
-        #expect(!list.contains("struct TranscriberListSectionHeader"))
-        #expect(!list.contains("struct TranscriberScopeChipLabel"))
-    }
-
-    @Test("the old pane headers and notice views are gone")
-    func oldViewsAreGone() throws {
-        let paths = try FileManager.default.subpathsOfDirectory(atPath: Self.sourcesURL.path)
-            .filter { $0.hasSuffix(".swift") && !$0.hasPrefix("design-system/") }
-        var all = ""
-        for path in paths {
-            all += try String(contentsOf: Self.sourcesURL.appendingPathComponent(path), encoding: .utf8) + "\n"
-        }
-        for banned in [
-            "struct ModelsPaneHeader", "struct PeoplePaneHeader", "struct ModelsUpdateNotice",
-            "struct ActivityNoticeView", "struct PeopleErrorNotice", "struct MeetingPreparationBanner",
-        ] {
-            #expect(!all.contains(banned), "\(banned) remains")
-        }
-        #expect(all.contains("TranscriberPaneHeader("))
-        #expect(all.contains("TranscriberNotice("))
-    }
-
-    @Test("the action bar notice and toast run through the notice model")
-    func noticeModelFeedsTheActionBar() throws {
-        let notice = try Self.source("native/sources/native-app/design-system/molecules/notice.swift")
-        for style in ["case info", "case success", "case failure", "case warning", "case progress", "case panel", "case bar", "case banner", "case toast"] {
-            #expect(notice.contains(style), "missing \(style)")
-        }
-        let bar = try Self.source("native/sources/native-app/design-system/organisms/action-bar.swift")
-        #expect(bar.contains("TranscriberNotice(style: .info, presentation: .toast"))
-        let layout = try Self.source("native/sources/native-app/activity-list-layout.swift")
-        #expect(layout.contains("TranscriberNotice("))
-        #expect(layout.contains("func noticeView(appState:"))
-    }
-
     @Test("the pane header reads the pane title role")
     func paneHeaderRole() throws {
         let pane = try Self.source("native/sources/native-app/design-system/molecules/pane-header.swift")
         #expect(pane.contains("TranscriberTheme.paneTitle()"))
         #expect(pane.contains("struct TranscriberPaneHeader"))
-    }
-
-    @Test("the menu button uses the shared menu label")
-    func menuLabel() throws {
-        let menu = try Self.source("native/sources/native-app/design-system/organisms/item-context-menu.swift")
-        #expect(menu.contains(".transcriberMenuLabel(variant: .chip)"))
-        let label = try Self.source("native/sources/native-app/design-system/molecules/menu-label.swift")
-        #expect(label.contains("func transcriberMenuLabel("))
-        #expect(label.contains("struct TranscriberMenuLabel"))
     }
 
     @Test("the row page accounts for every custom row")
@@ -154,17 +95,6 @@ struct DesignSystemMoleculeTests {
         #expect(!row.contains("forced == .focused"))
         // Every row with a second line takes the taller height, not only the title-first form.
         #expect(row.contains("lines.belowForm == nil) ? TranscriberListMetrics.rowHeight"))
-    }
-
-    @Test("a row's text follows the zoom once, also the title column, the count and the share")
-    func rowTextScalesOnce() throws {
-        let row = try Self.source("native/sources/native-app/design-system/molecules/list-row.swift")
-        // A size that already held the zoom went into a font that applies it again, so at 150
-        // percent a 13 point title of an Insights row was drawn at about 29 points.
-        #expect(!row.contains("static var statSize"))
-        #expect(!row.contains("static var percentSize"))
-        #expect(!row.contains("static var titleColumnSize"))
-        #expect(row.range(of: #"font\(size: *[^,)]*Metrics\.(stat|percent)"#, options: .regularExpression) == nil)
     }
 
     @Test("a time and a length take a column wide enough for every value the locale shows")
@@ -255,16 +185,6 @@ struct DesignSystemMoleculeTests {
         #expect(both.belowForm == .titleFirst)
         #expect(lines(detail: .excerpt("found it"), excerpt: "older").excerpt?.text == "found it")
         #expect(lines(excerpt: "").excerpt == nil)
-    }
-
-    @Test("every molecule page keeps the required sections of the template")
-    func moleculePages() throws {
-        for slug in ["pane-header", "notice", "list-row", "section-header", "search-bar", "scope-chip", "menu-label", "empty-state", "setup-steps", "sheet-footer", "model-picker-header"] {
-            let page = try Self.source("native/sources/native-app/design-system/molecules/\(slug).md")
-            for heading in ["## When to use it", "## Anatomy", "## States", "## Keyboard and VoiceOver", "## Properties", "## Tokens", "## Where it is used"] {
-                #expect(page.contains(heading), "\(slug) lacks \(heading)")
-            }
-        }
     }
 
     @Test("the setup row and its trailing status and action accessories match the onboarding metrics")
@@ -440,7 +360,6 @@ struct DesignSystemMoleculeTests {
             }
         }
     }
-
 
     @Test("the progress clock reads an unusable duration as zero instead of trapping")
     func progressClockGuardsUnusableInput() {

@@ -5,10 +5,10 @@
 import Foundation
 import Testing
 
-/// The component page contract: every generated block on every page and folder list is current
-/// with the Swift code, every page stands beside its Swift file and names its real Swift type,
-/// the links and the document shape hold, and a planted drift of each block kind fails the
-/// generator check by name.
+/// The component page contract: every page stands beside its Swift file and names its real Swift
+/// type, and a planted drift of each block kind fails the generator check by name. Whether the
+/// generated blocks, links and document shape are current is checked by component-pages.py
+/// --check and check-readme-shape.py at every join and on GitHub, not here.
 @Suite("Component pages")
 struct ComponentPagesTests {
     struct Manifest: Decodable {
@@ -30,8 +30,6 @@ struct ComponentPagesTests {
 
     static var sourcesRoot: URL { repoApp.appendingPathComponent("native/sources/native-app") }
     static var generator: URL { repoApp.appendingPathComponent("design-system/scripts/component-pages.py") }
-    static var linker: URL { repoApp.appendingPathComponent("design-system/scripts/component-links.py") }
-    static var shaper: URL { repoApp.appendingPathComponent("design-system/scripts/check-readme-shape.py") }
 
     static func manifest() throws -> Manifest {
         try JSONDecoder().decode(Manifest.self, from: Data(contentsOf: repoApp.appendingPathComponent("design-system/components.json")))
@@ -56,98 +54,6 @@ struct ComponentPagesTests {
 
     static func runGenerator(root: URL, arguments: [String]) -> (Int32, String) {
         runScript(generator, root: root, arguments: arguments)
-    }
-
-    static func makeStage() throws -> URL {
-        // A copied app tree has no folder above it, so a staging folder links the app in.
-        let stage = FileManager.default.temporaryDirectory
-            .appendingPathComponent("component-pages-live-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: stage, withIntermediateDirectories: true)
-        try FileManager.default.createSymbolicLink(
-            at: stage.appendingPathComponent("app"), withDestinationURL: Self.repoApp)
-        return stage
-    }
-
-    static func copyTree(from source: URL, to target: URL) throws {
-        let fileManager = FileManager.default
-        try fileManager.createDirectory(at: target, withIntermediateDirectories: true)
-        for name in try fileManager.contentsOfDirectory(atPath: source.path) {
-            let from = source.appendingPathComponent(name)
-            let to = target.appendingPathComponent(name)
-            if let destination = try? fileManager.destinationOfSymbolicLink(atPath: from.path) {
-                try fileManager.createSymbolicLink(atPath: to.path, withDestinationPath: destination)
-            } else {
-                var isDirectory: ObjCBool = false
-                if fileManager.fileExists(atPath: from.path, isDirectory: &isDirectory), isDirectory.boolValue {
-                    try copyTree(from: from, to: to)
-                } else {
-                    try fileManager.copyItem(at: from, to: to)
-                }
-            }
-        }
-    }
-
-    static func makeShapeStage() throws -> URL {
-        // The shape check follows relative links, so its tree keeps the documents as real files.
-        let fileManager = FileManager.default
-        let stage = fileManager.temporaryDirectory
-            .appendingPathComponent("component-shape-live-\(UUID().uuidString)")
-        let app = stage.appendingPathComponent("app")
-        try fileManager.createDirectory(at: app, withIntermediateDirectories: true)
-        try copyTree(from: Self.repoApp.appendingPathComponent("design-system"),
-                     to: app.appendingPathComponent("design-system"))
-        try fileManager.createSymbolicLink(at: app.appendingPathComponent("assets"),
-                                           withDestinationURL: Self.repoApp.appendingPathComponent("assets"))
-        try fileManager.createSymbolicLink(at: app.appendingPathComponent("native"),
-                                           withDestinationURL: Self.repoApp.appendingPathComponent("native"))
-        // The guides and page documents link to the skill recipes beside the app folder
-        // in the repository. A gate copies the app folder alone, so the staged tree gives
-        // those sibling targets a place when the repository folder is absent.
-        let sibling = Self.repoApp.deletingLastPathComponent().appendingPathComponent("sk-code--skilled-transcriber")
-        let staged = stage.appendingPathComponent("sk-code--skilled-transcriber")
-        if fileManager.fileExists(atPath: sibling.path) {
-            try fileManager.createSymbolicLink(at: staged, withDestinationURL: sibling)
-        } else {
-            // Every skill file a design system document links to gets a stand-in
-            // at the place the link names, so the shape check can judge the link.
-            for name in ["recipes/add-a-part.md", "recipes/change-a-token.md",
-                         "recipes/change-words.md", "recipes/change-a-picture.md",
-                         "recipes/change-a-card.md", "references/swiftui/design-system.md",
-                         "references/swiftui/design-system-folder.md"] {
-                let standIn = staged.appendingPathComponent(name)
-                try fileManager.createDirectory(
-                    at: standIn.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try Data().write(to: standIn)
-            }
-        }
-        return stage
-    }
-
-    @Test("the generated blocks on every page and folder list are current")
-    func generatedBlocksAreCurrent() throws {
-        let stage = try Self.makeStage()
-        defer { try? FileManager.default.removeItem(at: stage) }
-        let (status, output) = Self.runGenerator(root: stage, arguments: ["--check"])
-        #expect(status == 0, "component-pages.py --check failed:\n\(output)")
-        #expect(output.contains("issues 0"), "\(output)")
-    }
-
-    @Test("the links of every part, token, helper and page resolve to their source")
-    func componentLinksAreCurrent() throws {
-        let stage = try Self.makeStage()
-        defer { try? FileManager.default.removeItem(at: stage) }
-        let (status, output) = Self.runScript(Self.linker, root: stage, arguments: ["--check"])
-        #expect(status == 0, "component-links.py --check failed:\n\(output)")
-        #expect(output.contains("issues 0"), "\(output)")
-    }
-
-    @Test("every design system document stays inside the shape template")
-    func readmeShapeIsClean() throws {
-        let stage = try Self.makeShapeStage()
-        defer { try? FileManager.default.removeItem(at: stage) }
-        let (status, output) = Self.runScript(Self.shaper, root: stage, arguments: [])
-        #expect(status == 0, "check-readme-shape.py failed:\n\(output)")
-        #expect(output.contains("issues 0"), "\(output)")
     }
 
     @Test("every page stands beside its Swift file and names its real Swift type")

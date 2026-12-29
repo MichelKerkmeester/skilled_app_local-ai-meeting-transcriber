@@ -836,7 +836,7 @@ struct TodayOverviewTests {
     func stopWarningPresenterConfirmsOnce() {
         let warning = StopRecordingWarning(meetingTitle: "Fixture standup")
         #expect(StopRecordingWarning.title == "Stop recording?")
-        #expect(StopRecordingWarning.confirmTitle == "Stop and process")
+        #expect(StopRecordingWarning.confirmTitle == "Save & Process")
         #expect(StopRecordingWarning.cancelTitle == "Cancel")
         #expect(warning.message.contains("Fixture standup"))
         #expect(warning.message.contains("Recording will end and processing will begin."))
@@ -849,19 +849,19 @@ struct TodayOverviewTests {
         #expect(spy.stopCount == 1)
     }
 
-    @Test("Cancel is the default stop warning button and Stop takes Command-Delete")
+    @Test("Return keeps the recording, Escape cancels and the discard has no key")
     @MainActor
-    func stopWarningAlertDefaultsToCancel() {
+    func stopWarningAlertDefaultsToSaving() {
         let warning = StopRecordingWarning(meetingTitle: "Fixture standup")
         let alert = TranscriberController.stopRecordingAlert(for: warning)
         #expect(alert.messageText == StopRecordingWarning.title)
         #expect(alert.informativeText == warning.message)
-        #expect(alert.buttons.map(\.title) == ["Cancel", "Stop and process", "Discard recording"])
-        #expect(alert.buttons[0].keyEquivalent == "\r")
+        #expect(alert.buttons.map(\.title) == ["Cancel", "Save & Process", "Discard recording"])
+        #expect(alert.buttons[0].keyEquivalent == "\u{1b}")
         #expect(alert.buttons[0].hasDestructiveAction == false)
-        #expect(alert.buttons[1].keyEquivalent == "\u{8}")
-        #expect(alert.buttons[1].keyEquivalentModifierMask == [.command])
-        #expect(alert.buttons[1].hasDestructiveAction == true)
+        #expect(alert.buttons[1].keyEquivalent == "\r")
+        #expect(alert.buttons[1].keyEquivalentModifierMask.isEmpty)
+        #expect(alert.buttons[1].hasDestructiveAction == false)
         #expect(alert.buttons[2].keyEquivalent.isEmpty && !alert.buttons[2].hasDestructiveAction)
         #expect(alert.buttons[2].toolTip == "Deletes the audio and the live transcript.")
         #expect(TranscriberController.stopWarningConfirmation(for: .alertFirstButtonReturn) == .cancel)

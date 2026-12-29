@@ -145,8 +145,8 @@ struct TranscriberPaneDivider: View {
             .onKeyPress(.downArrow) { step(by: 1) }
             .onHover { hovering in
                 isHovering = hovering
-                if dragIndex == nil { (hovering ? NSCursor.resizeUpDown : NSCursor.arrow).set() }
             }
+            .transcriberPointer(.resizeUpDown)
             .transcriberHelp(helpText)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityLabel ?? "Resize pane")
@@ -249,7 +249,6 @@ struct TranscriberPaneDivider: View {
                     isFocused = true
                     dragStartY = dragLocationY(value)
                     dragStartOffset = stops[shownIndex].offset
-                    NSCursor.resizeUpDown.set()
                 }
                 guard let startY = dragStartY else { return }
                 let offset = dragStartOffset + (dragLocationY(value) - startY)
@@ -264,7 +263,6 @@ struct TranscriberPaneDivider: View {
                 dragIndex = nil
                 dragStartY = nil
                 onPreview?(nil)
-                NSCursor.arrow.set()
                 commit(index)
             }
     }
@@ -399,12 +397,14 @@ enum TranscriberPanelWidthID {
     static let dictionaryPanel = "dictionaryPanel"
     static let templatesLibrary = "templatesLibrary"
     static let calendarDetail = "calendarDetail"
+    static let calendarColumn = "calendarColumn"
 
     /// Every panel a store reads once when it opens.
     static let all: [String] = [sidebar, meetingsDeskList, meetingsPreview,
                                 meetingRail, modelsDetails, settingsList, chatHistory,
                                 chatInspector, chatPagePane, chatPanel, templatesBlocks,
-                                templatesExample, peoplePanel, dictionaryPanel, templatesLibrary, calendarDetail]
+                                templatesExample, peoplePanel, dictionaryPanel, templatesLibrary, calendarDetail,
+                                calendarColumn]
 }
 
 /// The chosen width per panel, held in memory by one observable owner. Every reader follows a

@@ -665,6 +665,7 @@ struct ModelsCompareView: View {
         }
         .buttonStyle(.transcriberIcon(size: .regular, tone: .secondary))
         .disabled(pageMissing != nil || (preview == nil && owner.heldClip == nil))
+        .transcriberHelp(isPlayingShown ? ModelsCopy.pause : ModelsCopy.Compare.play)
         .accessibilityLabel(isPlayingShown ? ModelsCopy.pause : ModelsCopy.Compare.play)
         .accessibilityValue(subtitle)
         .accessibilityIdentifier("models.compare.play")

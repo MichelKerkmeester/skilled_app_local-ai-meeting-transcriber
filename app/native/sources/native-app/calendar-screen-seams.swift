@@ -225,11 +225,17 @@ protocol CalendarCommitGate: AnyObject {
 @MainActor
 final class CalendarScreenModel {
     static let hiddenCalendarsKey = "calendar.screen.hiddenCalendars"
+    static let columnHiddenKey = "calendar.screen.columnHidden"
+    static let panelHiddenKey = "calendar.screen.panelHidden"
 
     var mode: CalendarScreenMode = .week
     private(set) var panelContent: CalendarScreenPanelContent = .idle
     /// The person's own press on the panel button. Nil lets the room and the choice decide.
     private(set) var panelRequest: Bool? = nil
+    /// The person hid the calendar column, which stays so until they show it again.
+    private(set) var isColumnHidden: Bool
+    /// The person hid the panel, so it opens only for a chosen item and closes after it.
+    @ObservationIgnored private var panelRestsHidden: Bool
     /// The calendar column opened over the grid of a window too narrow to keep it.
     var isColumnOpen = false
     /// The month picker opened from the title.
@@ -250,6 +256,9 @@ final class CalendarScreenModel {
     init(store: UserDefaults? = .standard) {
         self.store = store
         hiddenCalendarIDs = Set(store?.stringArray(forKey: Self.hiddenCalendarsKey) ?? [])
+        isColumnHidden = store?.bool(forKey: Self.columnHiddenKey) ?? false
+        panelRestsHidden = store?.bool(forKey: Self.panelHiddenKey) ?? false
+        panelRequest = panelRestsHidden ? false : nil
     }
 
     var chosenBlockID: TodayCardID? {
@@ -271,15 +280,30 @@ final class CalendarScreenModel {
     /// Back to the idle panel. A panel that stood open only for the choice closes by itself.
     func clearChoice() {
         panelContent = .idle
+        if panelRestsHidden { panelRequest = false }
     }
 
     func showPanel() {
         panelRequest = true
+        rememberPanel(hidden: false)
     }
 
-    func hidePanel() {
+    /// Hides the panel and forgets its item. Over a narrow page that only uncovers the grid, so
+    /// `remembers` is false there and a wide page keeps its panel.
+    func hidePanel(remembers: Bool = true) {
         panelContent = .idle
         panelRequest = false
+        if remembers { rememberPanel(hidden: true) }
+    }
+
+    private func rememberPanel(hidden: Bool) {
+        panelRestsHidden = hidden
+        store?.set(hidden, forKey: Self.panelHiddenKey)
+    }
+
+    func setColumnHidden(_ hidden: Bool) {
+        isColumnHidden = hidden
+        store?.set(hidden, forKey: Self.columnHiddenKey)
     }
 
     func setCalendar(_ id: String, hidden: Bool) {

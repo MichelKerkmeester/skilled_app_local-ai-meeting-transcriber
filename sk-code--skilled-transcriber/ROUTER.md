@@ -40,7 +40,7 @@ The router answers one question: given a request, which skill-local resources lo
 - **`CODE_QUALITY`** fires on quality gate, code quality, comment rules, kebab case, header comment and convention. It loads the Swift reference and the Python and shell reference.
 - **`DEBUGGING`** fires on debug, broken, crash, bug, fix, failing, failing test, slow, gate failure, flake and build error. It loads the debugging reference, the debugging checklist and the debug workflow.
 - **`VERIFICATION`** fires on verify, done, completion claim, gate twice, checker and proof. It loads the verification reference, the verification checklist and the verify workflow.
-- **`TESTING`** fires on swift testing, test, tests, unit test, test suite, GATE_TEST_FILTERS, screenshot render and fixture. It loads the Swift testing, gate and screenshot references.
+- **`TESTING`** fires on swift testing, test, tests, unit test, test suite, GATE_SPEED_SUITES, screenshot render and fixture. It loads the Swift testing, gate and screenshot references.
 - **`BUILD_AND_LAND`** fires on app.sh, build the app, install the app, store, LocalVQE, xcodebuild and land the change. It loads the build and land reference and the Python and shell reference.
 - **`UI_DESIGN_SYSTEM`** fires on TranscriberTheme, design system, rem token, dark only, component, SettingsRow and action panel. It loads the design-system, components and design-system-folder references.
 - **`SETTINGS`** fires on Skilled Transcriber setting, settings definition, TranscriberSettingControl, SettingsPresentationCatalog, voice restriction and Finite Settings. It loads the settings reference and the components reference.
@@ -76,7 +76,7 @@ INTENT_SIGNALS = {
     "CODE_QUALITY":        {"weight": 1, "keywords": ["quality gate", "code quality", "comment rules", "kebab case", "header comment", "convention"]},
     "DEBUGGING":           {"weight": 1, "keywords": ["debug", "broken", "crash", "bug", "fix", "failing", "failing test", "slow", "gate failure", "flake", "build error"]},
     "VERIFICATION":        {"weight": 1, "keywords": ["verify", "done", "completion claim", "gate twice", "checker", "proof"]},
-    "TESTING":             {"weight": 1, "keywords": ["swift testing", "test", "tests", "unit test", "test suite", "GATE_TEST_FILTERS", "screenshot render", "fixture"]},
+    "TESTING":             {"weight": 1, "keywords": ["swift testing", "test", "tests", "unit test", "test suite", "GATE_SPEED_SUITES", "screenshot render", "fixture"]},
     "BUILD_AND_LAND":      {"weight": 1, "keywords": ["app.sh", "build the app", "install the app", "store", "LocalVQE", "xcodebuild", "land the change"]},
     "UI_DESIGN_SYSTEM":    {"weight": 1, "keywords": ["TranscriberTheme", "design system", "rem token", "dark only", "component", "SettingsRow", "action panel", "design system folder", "app/design-system", "component page", "logo"]},
     "SETTINGS":            {"weight": 1, "keywords": ["Skilled Transcriber setting", "settings definition", "TranscriberSettingControl", "SettingsPresentationCatalog", "voice restriction", "Finite Settings"]},

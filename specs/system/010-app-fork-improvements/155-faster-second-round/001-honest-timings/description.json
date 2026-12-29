@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/155-faster-second-round/001-honest-timings",
+  "description": "Prove a gain on a busy Mac",
+  "keywords": [
+    "honest",
+    "timings"
+  ],
+  "lastUpdated": "2026-12-29T07:30:00.000Z",
+  "specId": "001",
+  "folderSlug": "honest-timings",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "155-faster-second-round"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

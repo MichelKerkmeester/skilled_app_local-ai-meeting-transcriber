@@ -39,9 +39,8 @@ Distilled from `app/AGENTS.md` lines 3-66 before the app contract became a point
 
 - Use swift-testing: `import Testing`, `@Suite("Display name")`, `@Test("behaviour sentence")` and `#expect` or `#require` from the `Testing` module.
 - Test files live under `app/native/tests/`, in `transcriber-tests/` and `gemma-audio-evaluation-tests/`. Suite files use kebab-case names, usually ending `-tests.swift`. The shot catalogs live in the `*-state-shots.swift` and `*-render-shots.swift` files as enums such as `MeetingsStateShots` and `MeetingModelShots`, and `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` reads them. The rows and forms files also hold a `@Suite` with `@Test` methods beside their catalog.
-- A filter in `GATE_TEST_FILTERS` matches a suite by its type name, not its display name. A file with multiple suites needs one filter line per suite.
-- A new suite is added to `GATE_TEST_FILTERS` in `scripts/gate-config.sh` in the same commit as the test file.
-- A new suite is also assigned to one shard's filter list in `app/scripts/run_ci_test_shard.sh` in the same commit as the test file. `app/scripts/test_ci_test_shards.sh` refuses a discovered suite that sits in no shard and is not in the legacy list `app/scripts/ci_unsharded_test_suites.txt`.
+- A `--filter` or `--skip` pattern matches a suite by its type name, not its display name.
+- A new suite needs no list: the gate runs every suite `swift test` finds except the speed group, whose pattern `GATE_SPEED_SUITES` stands in `scripts/gate-config.sh`.
 - Suites named after their file or behaviour make the gate log readable. The current suites read `@Suite("App release version")` with a matching `AppReleaseVersionTests` type.
 - Use `#require` for unwrapping and preconditions that make the rest of the test meaningless. Use `#expect` for behaviour checks.
 
@@ -70,25 +69,24 @@ Distilled from `app/AGENTS.md` lines 3-66 before the app contract became a point
 
 ## 5. RUN COMMANDS
 
-`bash scripts/app.sh build` builds and verifies the app but runs no tests. The filtered gate runs by hand from the repository root, as `app/maintenance/README.md` section 3 describes:
+`bash scripts/app.sh build` builds and verifies the app but runs no tests. The gate runs by hand from the repository root, as `app/maintenance/README.md` section 3 describes:
 
 ```bash
 source scripts/gate-config.sh
 C="${TRANSCRIBER_CACHE:-$HOME/Library/Caches/transcriber/$(basename "$PWD" | tr -cs 'A-Za-z0-9._-' '-')$(printf '%s' "$PWD" | shasum -a 256 | cut -c1-12)}"
-F=$(printf '%s|' "${GATE_TEST_FILTERS[@]}"); F=${F%|}
+M="$C/spm/test/out/Products/Debug/transcriber-test.metallib"
 rsync -a --delete --filter='P native/local-vqe/lib/' --exclude=/maintenance/ app/ "$C/src/" \
-  && swift test --package-path "$C/src/${GATE_PACKAGE_PATH#app/}" --scratch-path "$C/spm/test" --filter "$F"
+  && TRANSCRIBER_MLX_EVAL_METALLIB="$M" swift test --package-path "$C/src/${GATE_PACKAGE_PATH#app/}" \
+    --scratch-path "$C/spm/test" --skip "$GATE_SPEED_SUITES"
 ```
 
-From `app/` a single package run or a CI shard is:
+From `app/` a single suite or every suite but speed is:
 
 ```bash
 swift test --package-path native --filter AppReleaseVersionTests
-./scripts/run_ci_test_shard.sh core
-./scripts/run_ci_test_shard.sh dictation-transcription
-./scripts/run_ci_test_shard.sh meetings
+./scripts/run_ci_tests.sh
 ```
 
-Substitute the desired suite type for `AppReleaseVersionTests`. An unfiltered package run includes MLX evaluation suites and needs the metallib setup provided by `app/scripts/run_ci_test_shard.sh` through `TRANSCRIBER_MLX_EVAL_METALLIB`. Use a filtered run or a CI shard instead.
+Substitute the desired suite type for `AppReleaseVersionTests`. A run of every suite includes the MLX evaluation suites and needs the metallib that `app/scripts/run_ci_tests.sh` builds and passes through `TRANSCRIBER_MLX_EVAL_METALLIB`.
 
 Pass `--scratch-path "$HOME/Library/Caches/transcriber-spm/test"` or set `TRANSCRIBER_SWIFTPM_SCRATCH_PATH` for a hand run so two builds never share a scratch path. The gate itself is described in `references/testing/gate.md`.

@@ -168,6 +168,7 @@ One action item in the meeting notes reading surface, with a checkbox, owner and
 <!-- component-pages:where-used:start -->
 ### Screens
 
+- Calendar screen panel screen: `calendar-screen-panel-view.swift`
 - Meeting notes screen: `meeting-notes-view.swift`
 - Meetings reading screen: `meetings-reading-view.swift`
 <!-- component-pages:where-used:end -->

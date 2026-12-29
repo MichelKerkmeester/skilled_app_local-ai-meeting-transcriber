@@ -102,8 +102,10 @@ struct FoldersPageState: Equatable {
     /// of a gone folder or meeting falls with it. Open state survives only
     /// for folders that still stand, and Unfiled always stands.
     mutating func reconcile(folderIDs: Set<Int64>, meetingIDs: Set<Int64>?) {
-        open = open.filter { $0.map { folderIDs.contains($0) } ?? true }
-        showsAll = showsAll.filter { $0.map { folderIDs.contains($0) } ?? true }
+        // The Meetings folder of the app always stands, as Unfiled does.
+        let standing = folderIDs.union([FoldersTree.libraryKey])
+        open = open.filter { $0.map { standing.contains($0) } ?? true }
+        showsAll = showsAll.filter { $0.map { standing.contains($0) } ?? true }
         if case .folder(let id) = scope, !folderIDs.contains(id) {
             scope = .all
             clearChoice()
@@ -113,14 +115,14 @@ struct FoldersPageState: Equatable {
         guard let chosen else { return }
         let gone: Bool
         switch chosen {
-        case .unfiled:
+        case .unfiled, .library:
             gone = false
         case .folder(let id):
             gone = !folderIDs.contains(id)
-        case .meeting(let id):
+        case .meeting(let id), .recent(let id):
             gone = meetingIDs.map { !$0.contains(id) } ?? false
         case .older(let key):
-            gone = key.map { !folderIDs.contains($0) } ?? false
+            gone = key.map { !standing.contains($0) } ?? false
         }
         if gone {
             clearChoice()
@@ -137,7 +139,7 @@ struct FoldersPageState: Equatable {
         reveals &+= 1
     }
 
-    /// The state of a first use: Unfiled and the top folders open, child folders closed,
+    /// The state of a first use: Meetings, Unfiled and the top folders open, child folders closed,
     /// nothing chosen and no panel. The sort of a first use is by name and stands in the
     /// stored sort, not here.
     static func firstUse(folders: [MeetingFolder]) -> FoldersPageState {
@@ -147,6 +149,7 @@ struct FoldersPageState: Equatable {
             .filter { $0.parentID.flatMap { known.contains($0) ? $0 : nil } == nil }
             .map { $0.id as Int64? })
         state.open.insert(nil)
+        state.open.insert(FoldersTree.libraryKey)
         return state
     }
 }
@@ -170,6 +173,10 @@ extension PerformanceCounters.Name {
 enum FoldersTree {
     /// One thing a row of the list stands for.
     enum Item: Hashable {
+        /// The Meetings folder of the app: every meeting, newest first, whatever folder holds it.
+        case library
+        /// A meeting as the Meetings folder lists it. The same meeting has its own row in its folder.
+        case recent(Int64)
         case unfiled
         case folder(Int64)
         case meeting(Int64)
@@ -181,17 +188,26 @@ enum FoldersTree {
             switch self {
             case .unfiled: return .unfiled
             case .folder(let id): return .folder(id)
-            case .meeting(let id): return .meeting(id)
-            case .older: return nil
+            case .meeting(let id), .recent(let id): return .meeting(id)
+            case .library, .older: return nil
+            }
+        }
+
+        /// The meeting a row stands for, in its folder or in the Meetings folder.
+        var meetingID: Int64? {
+            switch self {
+            case .meeting(let id), .recent(let id): return id
+            case .library, .unfiled, .folder, .older: return nil
             }
         }
 
         /// The key of the folder this row opens, for a folder row only.
         var folderKey: Int64?? {
             switch self {
+            case .library: return .some(FoldersTree.libraryKey)
             case .unfiled: return .some(nil)
             case .folder(let id): return .some(id)
-            case .meeting, .older: return nil
+            case .meeting, .recent, .older: return nil
             }
         }
     }
@@ -212,6 +228,28 @@ enum FoldersTree {
 
     /// An open folder shows this many of its newest meetings before the row for the older ones.
     static let newestShown = 2
+    /// The Meetings folder shows this many of the newest meetings before the row for the older ones.
+    static let libraryShown = 5
+    /// The key the Meetings folder keeps its open state under. No stored folder has a negative id.
+    static let libraryKey: Int64 = -1
+
+    static func folderItem(for key: Int64?) -> Item {
+        guard let key else { return .unfiled }
+        return key == libraryKey ? .library : .folder(key)
+    }
+
+    /// The meetings in the order the list steps through them. A meeting stands in Meetings and in
+    /// its folder, so the order follows the one the choice stands in.
+    static func meetingOrder(_ rows: [Row], from item: Item?) -> [Int64] {
+        let inLibrary = if case .recent? = item { true } else { false }
+        return rows.compactMap { row -> Int64? in
+            switch row.item {
+            case .recent(let id): return inLibrary ? id : nil
+            case .meeting(let id): return inLibrary ? nil : id
+            default: return nil
+            }
+        }
+    }
 
     static func olderTitle(_ count: Int) -> String {
         "Show \(count) older meeting\(count == 1 ? "" : "s")"
@@ -241,7 +279,7 @@ enum FoldersTree {
         }
         next.open.remove(key)
         next.showsAll.remove(key)
-        let folder: Item = key.map(Item.folder) ?? .unfiled
+        let folder = folderItem(for: key)
         if let chosen = next.chosen, isInside(chosen, folder: folder, rows: rows) {
             next.choose(folder)
         }

@@ -41,7 +41,7 @@
     "entities": [],
     "causal_summary": "Opening Chat can leave the owner waiting for controls and history",
     "created_at": "2026-12-28T20:05:43Z",
-    "last_save_at": "2026-12-28T20:12:55.337Z",
+    "last_save_at": "2026-12-29T09:31:32.140Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -50,12 +50,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:81025988ce44524a8d0d598d45c609274222fe86eead0ff199d6f6917069bfac",
+    "source_fingerprint": "sha256:98bdf1d54b3c1390b7439a273a37fa66c6dcfb695ab6ff8bf42b735fca552bd5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6cefd21b4fb50720864c13a693ae1b2a32b1eef42e7720b946eb30ebc2848678",
-      "plan.md": "a34f4256a46ded5d60141f22ada146fc2a1770b1d5a83deae8ca272d502fef99",
-      "tasks.md": "acc8e0376770a3abc5eaf8fff0c0ca49bdcf8e07eaf1e6d61c32d0cf9a69c0ad"
+      "spec.md": "1093cc8ca63ec4cb00e965d7d191e22c223e0c73270321a50ceb4125f401ab64",
+      "plan.md": "46e0954905e00a17032ad81f20fedb588baec81bd77933932fded0b87317915d",
+      "tasks.md": "8763ebe27693f882b8ce59027a7e3b05126c6dac9b80b12da1c17c3fce2b71a2"
     },
     "last_active_child_id": null,
     "last_active_at": null

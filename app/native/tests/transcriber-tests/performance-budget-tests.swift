@@ -23,6 +23,15 @@ import TranscriberCore
 
 /// The environment key that marks the process that measures. Its value is that process's home.
 private let budgetHomeKey = "TRANSCRIBER_BUDGET_HOME"
+/// Names one step for `app/scripts/speed/pair.py`. The process measures that step alone, skips the
+/// waits before it and ends right after it. Nothing before it is measured, so nothing is lost.
+private let budgetOnlyKey = "TRANSCRIBER_BUDGET_ONLY"
+/// Thousands of loop turns added inside the measured window of that one step. The comparison must
+/// find this known slowdown, so it proves it can see one.
+private let budgetPlantKey = "TRANSCRIBER_BUDGET_PLANT"
+
+/// Ends the measuring process after its one named step.
+private struct BudgetStepMeasured: Error {}
 
 @Suite("Performance budget", .serialized)
 struct PerformanceBudgetTests {
@@ -30,7 +39,11 @@ struct PerformanceBudgetTests {
     @MainActor
     func budgetHolds() async throws {
         if let home = ProcessInfo.processInfo.environment[budgetHomeKey] {
-            try await PerformanceBudget(home: URL(fileURLWithPath: home, isDirectory: true)).run()
+            do {
+                try await PerformanceBudget(home: URL(fileURLWithPath: home, isDirectory: true)).run()
+            } catch is BudgetStepMeasured {
+                print("BUDGET done, one step")
+            }
         } else {
             try await runAlone()
         }
@@ -178,6 +191,11 @@ private enum Budget {
 @MainActor
 private final class PerformanceBudget {
     private let home: URL
+    private let only = ProcessInfo.processInfo.environment[budgetOnlyKey]
+    private let plant = Int(ProcessInfo.processInfo.environment[budgetPlantKey] ?? "") ?? 0
+    /// True once the one named step begins. Before that a wait returns at once.
+    private var reachedOnly = false
+    private var planted = 0
     private var controller: TranscriberController!
     private var store: DictationStore!
     private var window: NSWindow!
@@ -343,6 +361,10 @@ private final class PerformanceBudget {
     // MARK: Measuring
 
     private func settle(_ milliseconds: Int = 500) async throws {
+        if only != nil && !reachedOnly {
+            await Task.yield()
+            return
+        }
         try await Task.sleep(for: .milliseconds(milliseconds))
     }
 
@@ -395,6 +417,10 @@ private final class PerformanceBudget {
         arrived: (Int) -> Bool? = { _ in nil },
         action: (Int) async throws -> Void
     ) async throws -> Counts {
+        // With one named step, the others still act six times, as the checks between steps
+        // expect, but without waits or arrival checks.
+        let measured = only == nil || only == name
+        if only == name { reachedOnly = true }
         var counts = Counts()
         var instructions: [Double] = []
         var times: [Double] = []
@@ -402,7 +428,7 @@ private final class PerformanceBudget {
             try await reset()
             draw()
             try await settle()
-            if let already = arrived(repeatIndex) {
+            if measured, let already = arrived(repeatIndex) {
                 try #require(!already, "\(name): already there before repeat \(repeatIndex)")
             }
             let connectionsBefore = connections()
@@ -413,11 +439,12 @@ private final class PerformanceBudget {
             let time = Self.milliseconds()
             let start = Self.instructions()
             try await action(repeatIndex)
+            if only == name, plant > 0 { planted &+= Self.spin(thousands: plant) }
             draw()
             let used = Self.instructions() - start
             let waited = Self.milliseconds() - time
             try await settle()
-            if let there = arrived(repeatIndex) {
+            if measured, let there = arrived(repeatIndex) {
                 try #require(there, "\(name): did not get there in repeat \(repeatIndex)")
             }
             guard repeatIndex > 0 else { continue }
@@ -435,7 +462,19 @@ private final class PerformanceBudget {
         print("BUDGET milliseconds \(name) \(String(format: "%.1f", Self.median(times)))")
         print("BUDGET counts \(name) connections=\(counts.connections) refreshes=\(counts.refreshes) "
             + "list drawings=\(counts.drawings) width measurements=\(counts.measurements) transcripts=\(counts.transcripts)")
+        if only == name {
+            func joined(_ values: [Double]) -> String { values.map { String(format: "%.2f", $0) }.joined(separator: ",") }
+            print("BUDGET samples \(name) instructions=\(joined(instructions)) milliseconds=\(joined(times)) plant=\(plant) check=\(planted & 1)")
+            throw BudgetStepMeasured()
+        }
         return counts
+    }
+
+    /// Work of a known size, for the planted slowdown.
+    private static func spin(thousands: Int) -> Int {
+        var value = 0
+        for turn in 0..<(thousands * 1_000) { value = value &+ (turn & 0xFF) }
+        return value
     }
 
     /// Warns at 10 percent and fails at 20 percent above the stored value. A step of a few million
@@ -443,7 +482,7 @@ private final class PerformanceBudget {
     private func judge(_ name: String, _ value: Double, budget: Double?) {
         let stored = budget.map { String(format: "%.1f", $0) } ?? "nothing"
         print("BUDGET instructions \(name) \(String(format: "%.1f", value)) stored \(stored), \(Budget.origin)")
-        guard let budget else { return }
+        guard let budget, only == nil else { return }
         if value > max(budget * 1.2, budget + 5) {
             failures += 1
             print("BUDGET FAIL instructions \(name)")
@@ -592,6 +631,20 @@ private final class PerformanceBudget {
         try #require(PerformanceCounters.value(.globalSearch, scope: library) - searchesBefore == 6)
         limit("searches on the main thread",
               PerformanceCounters.value(.globalSearch, scope: mainThread) - onMainBefore, atMost: 0)
+
+        // A letter typed into the global panel, from the edit to its first page, through the
+        // panel's own typed refresh. Outside the measured window each page prints its rows in
+        // order, so two versions are compared on what they find as well as on time.
+        let panel = GlobalSearchPresentation()
+        _ = try await step("letter in the global search panel", budget: nil, arrived: { index in
+            guard panel.typedAnswers > index else { return false }
+            var digest: UInt64 = 0xcbf2_9ce4_8422_2325
+            for byte in panel.results.map(\.id).joined(separator: ",").utf8 { digest = (digest ^ UInt64(byte)) &* 0x100_0000_01b3 }
+            print("BUDGET results letter in the global search panel \(index) rows=\(panel.results.count) digest=\(String(digest, radix: 16))")
+            return true
+        }) { index in
+            await panel.refresh(GlobalSearchRequest(text: String("agenda".prefix(index + 1))), using: worker, typed: true)
+        }
 
         try await showList()
         func arrowDown() -> Bool {
@@ -906,6 +959,7 @@ private final class PerformanceBudget {
         draw()
         try await settle()
 
+        if let only { Issue.record("no step is named \(only)") }
         print("BUDGET done, \(failures) instruction failures")
     }
 }

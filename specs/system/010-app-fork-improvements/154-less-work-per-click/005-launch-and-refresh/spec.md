@@ -32,7 +32,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-After the parent timing gate, open if a missed navigation goal includes redundant refresh work or repeated derivation or serial independent reads consume at least 10% of hidden first-page time. Otherwise cancel. May overlap 003 and 004. See [shared gates](../spec.md#shared-gates).
+After the combined gate, open only for a missed navigation budget with refresh cost, or if duplicate derivation or serial independent reads take at least 10% of hidden first-page time. Require the work in the measured interval. May overlap 003 and 004. See [shared gates](../spec.md#shared-gates).
 <!-- /ANCHOR:phase-context -->
 
 <!-- ANCHOR:problem -->
@@ -48,18 +48,18 @@ Refresh only changed library sections.
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 
-**Proven.** Marks, before repairs, in ms (median/p95/worst unless labelled). Meetings 64.1/85.2/87.9, folder 52.6/70.4/91.2, Chat 75.1/142.9/166.7. No cold launch time was recorded.
+**29 December change.** Keep the nine read slots and guarded folder reconciliation. Target remaining derivation and the first uncached reads.
+
+**Proven.** K reports 8.4 M instructions per unchanged refresh against 9.2 M stored. Meetings, folder, Back and Chat each call sync once. A zero new-connection count allows statements on a kept handle. No production launch time follows from these readings.
 
 ```text
-$ sed -n '13,15p' specs/system/010-app-fork-improvements/151-speed-and-memory/reports/speed.md
-| go to Meetings | 50.0 | 64.1 | 85.2 | 87.9 | 10 | 13 | 13 | 85.2 | 35.2 |
-| back to the list | 50.0 | 92.5 | 136.8 | 143.0 | 14 | 20 | 21 | 136.7 | 86.8 |
-| open a folder | 50.0 | 52.6 | 70.4 | 91.2 | 8 | 11 | 14 | 70.4 | 20.4 |
+$ sed -n '2123p' app/native/sources/native-app/controller.swift
+        appState.meetingPeopleByMeeting = appState.browserPeople.mapValues { $0.map(\.displayName) }
 ```
 
-**Estimate.** 5–15% for navigation and 5–20% for launch. 12–20 hours, medium risk.
+**Source at 5c8ea36bc.** controller.swift:1929–1935,2080–2154 maps people, sorts folders, guards page reconciliation and may fetch the selected record separately. library-read-cache.swift:25–48,98–111 already keys nine slots. Navigation enters sync directly (controller.swift:7443,7467,7498,7598). LaunchProfiling covers database and library in start (1052–1069,1278). app-entry.swift:15–17 bypasses normal start. speed-walk.swift:285–301,329–401 seeds, opens, primes and syncs before the walk.
 
-**Source check at 7aeab0ac7.** controller.swift:1346,1980–1986,2131–2176 calls refreshUI and syncAppState. It assigns timeline, dictation and meeting data and maps participant names every refresh. library-read-cache.swift:98–110 already reuses SQL results by version and key. app-entry.swift:15–16 diverts speed mode. speed-walk.swift:260–268 prepares and refreshes before timing actions. Production launch impact needs measurement.
+**Needs measurement.** Distinguish assignments from actual observer invalidations. Time first visits per destination separately from repeated switches. **Estimate** 5–15% where refresh contributes, 12–20 hours, medium risk.
 <!-- /ANCHOR:measured-behavior -->
 
 <!-- ANCHOR:scope -->
@@ -92,14 +92,14 @@ app/scripts/speed/run.sh
 
 | ID | Requirement |
 |---|---|
-| REQ-001 | LibraryRefresh.unchanged — Prime a version then call syncAppState ten times. Expect zero name maps and zero unchanged section assignments. Count setter attempts separately from observer calls. |
-| REQ-002 | LibraryRefresh.filters — Change folder only. Require zero participant remaps and one fresh meeting section. Remove the version and verify real reads and fresh changed data. |
+| REQ-001 | LibraryRefresh.unchanged: Prime a version then call syncAppState ten times. Require zero remaps and unchanged section assignments, retaining one refresh per navigation. Mutate a section directly and require restoration on a hit. |
+| REQ-002 | LibraryRefresh.filters: Change only selectedFolderID. Require one recentMeetings miss, no participant remap and unchanged all-folder results. Remove the version and verify fresh reads and results. |
 
 ### P1 - Required (complete OR user-approved deferral)
 
 | ID | Requirement |
 |---|---|
-| REQ-003 | At least 10% lower affected navigation or first-page p95. Use fresh hidden processes with preseeded identical fixtures. Time process start through first usable rows and controls. Split fixture setup and LaunchProfiling library time. |
+| REQ-003 | At least 10% lower targeted navigation or hidden first-page p95. Use fresh processes and identical preseeded fixtures. Report process start to controls and rows, first visits and warm navigation separately. Exclude fixture creation. |
 <!-- /ANCHOR:requirements -->
 
 <!-- ANCHOR:success-criteria -->
@@ -118,7 +118,7 @@ Stale filters or mixed snapshots. See [rollback](plan.md#7-rollback-plan).
 ## L2: NON-FUNCTIONAL REQUIREMENTS
 
 ### Performance
-Use REQ-003 and record the worst sample as well as p95.
+Record p95 and worst.
 
 ### Security
 Use the isolated fixture in the parent.
@@ -142,5 +142,5 @@ Inject slow old reads, missing versions, failures, empty pages and live addition
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-Needs measurement. Which refreshes run inside navigation rather than setup? The measured gate decides.
+No owner decision. Use the measured gate.
 <!-- /ANCHOR:questions -->

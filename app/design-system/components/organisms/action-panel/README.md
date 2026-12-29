@@ -230,7 +230,7 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 | `TranscriberListMetrics.actionPanelScrollCap` | `340` | The scroll list cap of an action panel before it grows into available room. |
 | `TranscriberListMetrics.actionPanelSearchHeight` | `34` | The height of the action panel search field. |
 | `TranscriberListMetrics.actionPanelHairline` | `1` | The hairline width in an action panel. |
-| `TranscriberListMetrics.actionPanelBackRowHeight` | `28` | The back row of a panel child page, matching its 28 point minimum height. |
+| `TranscriberListMetrics.actionPanelBackRowHeight` | `36` | The back row of a panel child page, tall enough that its words stand clear of the top edge. |
 | `TranscriberListMetrics.actionPanelPreviewHeight` | `58` | The preview part under the list before it is measured: two lines of text and padding. |
 | `TranscriberListMetrics.minimumActionPanelListHeight` | `96` | The shortest a bounded command list may become while its filter and footer stay visible. |
 | `TranscriberListMetrics.actionPanelRoomCap` | `560` | The most a list grows to where its panel has the room, and the fade at an edge that cuts a scrolled list. |

@@ -344,9 +344,8 @@ struct SidebarView: View {
             .accessibilityIdentifier("dashboard.sidebar.liveMeeting")
             .interfaceFact("row", element: "live pill", text: title,
                            font: TranscriberTheme.nativeFont(size: TranscriberStep.text13),
-                           textSize: Double(TranscriberTheme.textSize(TranscriberStep.text13)),
-                           inkColor: TranscriberTheme.textPrimary, semantic: "name",
-                           pointer: "arrow", container: "sidebar.livePill", enabled: true)
+                           textStep: .text13, semantic: "name",
+                           container: "sidebar.livePill")
             if live {
                 Button { controller.requestStopMeetingRecording() } label: {
                     // The filled red stop stays in the recording bar alone; here the coral glyph
@@ -362,8 +361,7 @@ struct SidebarView: View {
                 .transcriberHelp("Stop meeting")
                 .accessibilityLabel("Stop meeting")
                 .interfaceFact("button", element: "Stop meeting",
-                               inkColor: TranscriberTheme.textPrimary, semantic: "buttonLabel",
-                               pointer: "arrow", container: "sidebar.livePill", enabled: true)
+                               semantic: "buttonLabel", container: "sidebar.livePill")
                 .padding(.trailing, isCollapsed ? 0 : pillStopInset)
             }
         }
@@ -929,6 +927,7 @@ struct SidebarView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(SidebarRowButtonStyle())
+                .transcriberHelp(SidebarWords.groupActions)
                 .accessibilityLabel(SidebarWords.groupActions)
             }
         }
@@ -1250,11 +1249,10 @@ struct SidebarView: View {
 
     /// The count column of the Meetings row. The held caret stands inside it before the count, and
     /// the column grows only when the two no longer fit, so the New folder button stays put.
-    private func meetingsCount(heldSelection: String?) -> SidebarCount {
+    private var meetingsCount: SidebarCount {
         SidebarCount(text: SidebarCount.formatted(appState.totalMeetingCount),
                      spoken: "\(appState.totalMeetingCount) meetings",
-                     holdsSelection: heldSelection != nil,
-                     minWidth: rem(SidebarRowAccessory.trailingColumnWidth))
+                     minWidth: SidebarViewMetrics.treeCountWidth)
     }
 
     @ViewBuilder
@@ -1270,28 +1268,10 @@ struct SidebarView: View {
                 ? appState.folders.first { $0.id == appState.selectedFolderID }?.name
                 : nil
             HStack(spacing: 0) {
-                // The tree's leading slot, inside the plate. Every folder row has the same one.
-                if !appState.folders.isEmpty {
-                    Button {
-                        withAnimation(navigationAnimation) {
-                            meetingsExpanded.toggle()
-                        }
-                    } label: {
-                        TranscriberIcon(meetingsExpanded ? .caretDown : .caretRight, size: TranscriberTheme.glyphSmall)
-                            .foregroundStyle(isSelected ? TranscriberTheme.textRow : TranscriberTheme.textTertiary)
-                            .frame(width: SidebarViewMetrics.folderDisclosureTarget)
-                            .frame(maxHeight: .infinity)
-                    }
-                    .buttonStyle(SidebarRowButtonStyle())
-                    .padding(.horizontal, -SidebarViewMetrics.folderDisclosureOverhang)
-                    .transcriberHelp(meetingsExpanded ? "Collapse meeting folders" : "Expand meeting folders")
-                    .accessibilityLabel(meetingsExpanded ? "Collapse meeting folders" : "Expand meeting folders")
-                } else {
-                    // Without folders no caret stands here, so the row keeps the line of the others.
-                    Color.clear
-                        .frame(width: sidebarRowHorizontalPadding)
-                        .frame(maxHeight: .infinity)
-                }
+                // The icon stands on the line of the icons over and under this row.
+                Color.clear
+                    .frame(width: sidebarRowHorizontalPadding)
+                    .frame(maxHeight: .infinity)
                 Button {
                     onDestinationChosen()
                     withAnimation(navigationAnimation) {
@@ -1313,14 +1293,15 @@ struct SidebarView: View {
                             .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
                             .transcriberCut("Meetings")
                             .fixedSize()
-                            // With folders the name stands over their names, without them over the other rows'.
-                            .padding(.leading, appState.folders.isEmpty ? TranscriberTheme.spacing8 : TranscriberTheme.spacing6)
+                            .padding(.leading, TranscriberTheme.spacing8)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        // The New folder button is drawn over this gap, so it stands before the count.
+                        // The New folder button and the arrow of the tree are drawn over this gap, so
+                        // they stand before the count.
                         Color.clear
-                            .frame(width: SidebarViewMetrics.meetingsHeaderActionWidth, height: TranscriberTheme.hairline)
-                        // A folded tree's held caret stands before the count, as on a folded parent.
-                        meetingsCount(heldSelection: heldSelection)
+                            .frame(width: SidebarViewMetrics.meetingsHeaderActionWidth
+                                   + (appState.folders.isEmpty ? 0 : SidebarViewMetrics.folderArrowRoom),
+                                   height: TranscriberTheme.hairline)
+                        meetingsCount
                     }
                     .padding(.trailing, sidebarRowHorizontalPadding)
                     .frame(maxWidth: .infinity, minHeight: sidebarRowHeight, maxHeight: .infinity, alignment: .leading)
@@ -1345,9 +1326,27 @@ struct SidebarView: View {
                         .buttonStyle(SidebarRowButtonStyle())
                         .transcriberHelp("New Meeting Folder")
                         .accessibilityLabel("New meeting folder")
+                        if !appState.folders.isEmpty {
+                            Button {
+                                withAnimation(navigationAnimation) {
+                                    meetingsExpanded.toggle()
+                                }
+                            } label: {
+                                TranscriberIcon(meetingsExpanded ? .caretDown : .caretRight, size: TranscriberTheme.glyphSmall)
+                                    // The arrow of a folded tree turns bright while it hides the open folder.
+                                    .foregroundStyle(heldSelection != nil ? TranscriberTheme.accentText
+                                                     : isSelected ? TranscriberTheme.textRow : TranscriberTheme.textTertiary)
+                                    .frame(width: SidebarViewMetrics.folderDisclosureTarget)
+                                    .frame(maxHeight: .infinity)
+                            }
+                            .buttonStyle(SidebarRowButtonStyle())
+                            .padding(.horizontal, -SidebarViewMetrics.folderArrowOverhang)
+                            .transcriberHelp(meetingsExpanded ? "Collapse meeting folders" : "Expand meeting folders")
+                            .accessibilityLabel(meetingsExpanded ? "Collapse meeting folders" : "Expand meeting folders")
+                        }
                         // An unseen copy of the count column, so the button keeps to the gap the
                         // row leaves for it however wide the count is.
-                        meetingsCount(heldSelection: heldSelection)
+                        meetingsCount
                             .hidden()
                             .accessibilityHidden(true)
                     }
@@ -1487,10 +1486,10 @@ struct SidebarView: View {
                 close: { folds.closeFolder(id, in: appState.folders) }))
     }
 
-    /// One tree row inside its plate: the indent, the leading slot the chevron or the grip is
-    /// drawn over, the icon, the name and the count.
+    /// One tree row inside its plate: the indent, the leading slot the grip is drawn over, the icon,
+    /// the name, the room of a parent's arrow and the count.
     private func meetingFilterRowContent(id: Int64, depth: Int, icon: String, label: String, count: Int,
-                                         isSelected: Bool, holdsSelection: Bool) -> some View {
+                                         isSelected: Bool, hasArrow: Bool) -> some View {
         HStack(spacing: 0) {
             Color.clear
                 .frame(width: SidebarTreeLayout.iconLeading(depth: depth), height: TranscriberTheme.hairline)
@@ -1499,21 +1498,12 @@ struct SidebarView: View {
                 .frame(width: sidebarIconColumnWidth)
             // 13 point like the other sidebar rows; the count takes only its own width at the
             // trailing edge, so a folder name keeps its room in the 196 point column.
-            if holdsSelection {
-                // The name comes before the caret: where both do not fit, the held plate and the
-                // tooltip say which folder is open inside, and the caret leaves.
-                ViewThatFits(in: .horizontal) {
-                    meetingFilterRowWords(id: id, label: label, count: count, isSelected: isSelected, drawsHeldCaret: true)
-                    meetingFilterRowWords(id: id, label: label, count: count, isSelected: isSelected, drawsHeldCaret: false)
-                }
-            } else {
-                meetingFilterRowWords(id: id, label: label, count: count, isSelected: isSelected, drawsHeldCaret: false)
-            }
+            meetingFilterRowWords(id: id, label: label, count: count, isSelected: isSelected, hasArrow: hasArrow)
         }
         .padding(.trailing, sidebarRowHorizontalPadding)
         .frame(minHeight: sidebarRowHeight)
         .overlay(alignment: .leading) {
-            // A hairline under each parent's chevron marks the rows nested below it.
+            // A hairline under each parent's leading slot marks the rows nested below it.
             ForEach(SidebarTreeLayout.guideOffsets(depth: depth), id: \.self) { offset in
                 Rectangle()
                     .fill(TranscriberTheme.listHairline)
@@ -1525,9 +1515,9 @@ struct SidebarView: View {
     }
 
     /// The name and the count of a folder row. The count takes its own width and ends on the count
-    /// edge of every row, so the name has all the room up to it. The held caret stands before the
-    /// count inside the clear space of its own box.
-    private func meetingFilterRowWords(id: Int64, label: String, count: Int, isSelected: Bool, drawsHeldCaret: Bool) -> some View {
+    /// edge of every row, so the name has all the room up to it. A parent keeps room for its arrow
+    /// between the two.
+    private func meetingFilterRowWords(id: Int64, label: String, count: Int, isSelected: Bool, hasArrow: Bool) -> some View {
         HStack(spacing: 0) {
             Text(label)
                 .font(TranscriberTheme.callout())
@@ -1536,8 +1526,13 @@ struct SidebarView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background { nameProbe(for: .folder(id), name: label, font: TranscriberTheme.nativeCallout) }
                 .padding(.leading, TranscriberTheme.spacing6)
-            SidebarCount(text: SidebarCount.formatted(count), holdsSelection: drawsHeldCaret)
-                .padding(.leading, drawsHeldCaret ? TranscriberTheme.spacing2 : TranscriberTheme.spacing4)
+            if hasArrow {
+                Color.clear
+                    .frame(width: SidebarViewMetrics.folderArrowRoom, height: TranscriberTheme.hairline)
+            }
+            // A parent's count stands in the column of the Meetings count, so the arrows line up.
+            SidebarCount(text: SidebarCount.formatted(count), minWidth: hasArrow ? SidebarViewMetrics.treeCountWidth : 0)
+                .padding(.leading, hasArrow ? 0 : TranscriberTheme.spacing4)
         }
     }
 
@@ -1624,7 +1619,8 @@ struct SidebarView: View {
         // Two folders may share a leaf name, so the tooltip and VoiceOver name the whole path.
         let path = MeetingsListLogic.folderPath(folder.id, folders: appState.folders) ?? label
         let row = meetingFilterRowContent(id: folder.id, depth: depth, icon: icon, label: label, count: count,
-                                isSelected: isSelected, holdsSelection: heldSelection != nil)
+                                isSelected: isSelected,
+                                hasArrow: disclosureIcon != nil)
             .frame(maxWidth: .infinity, alignment: .leading)
             .modifier(SidebarRowFeedback(isSelected: isSelected,
                                          isPressed: pressedFolder == folder.id,
@@ -1657,13 +1653,12 @@ struct SidebarView: View {
             }
             .onKeyPress(keys: SidebarTreeKeys.keys) { press in handleTreeKey(press, on: folder.id) }
             .overlay(alignment: .leading) {
-                // The grip takes the empty leading slot on hover, on focus and while the row drags,
-                // so a parent keeps its chevron until the drag starts. It opens the folder panel and
+                // The grip takes the empty leading slot on hover, on focus and while the row drags. It opens the folder panel and
                 // starts the reorder drag, the same treatment the notes block handle uses.
                 let isDragSource = appState.folderDrag.heldMark(.folder(folder.id)).isHeld
                 let cursorHandle = "folder-grip-\(folder.id)"
                 let hasFocus = focusedFolder == folder.id || focusedGrip == folder.id || renderState?.focusedFolderID == folder.id
-                let showsGrip = isDragSource || (disclosureIcon == nil && (hoveredFolder == folder.id || renderState?.hoveredFolderID == folder.id || hasFocus))
+                let showsGrip = isDragSource || hoveredFolder == folder.id || renderState?.hoveredFolderID == folder.id || hasFocus
                 if showsGrip {
                     Button {
                         // The release of a drag that ends over the grip is not its click.
@@ -1689,18 +1684,31 @@ struct SidebarView: View {
                     .onHover { hoverFolder(folder.id, $0) }
                     .transcriberHelp("Folder actions or drag to reorder")
                     .accessibilityLabel("Folder actions for \(label)")
-                } else if let disclosureIcon, let disclosureAction {
-                    // Stands in the row's leading slot, over the row's own target.
-                    Button(action: disclosureAction) {
-                        TranscriberStoredIcon(symbol: disclosureIcon, size: TranscriberTheme.glyphSmall)
-                            .foregroundStyle(TranscriberTheme.textTertiary)
-                            .frame(width: SidebarViewMetrics.folderDisclosureTarget, height: SidebarViewMetrics.folderDisclosureHeight)
-                            .contentShape(Rectangle())
+                }
+            }
+            .overlay(alignment: .trailing) {
+                if let disclosureIcon, let disclosureAction {
+                    // Stands before the count, over the row's own target.
+                    HStack(spacing: 0) {
+                        Button(action: disclosureAction) {
+                            TranscriberStoredIcon(symbol: disclosureIcon, size: TranscriberTheme.glyphSmall)
+                                // The arrow of a folded parent turns bright while it hides the open folder.
+                                .foregroundStyle(heldSelection != nil ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
+                                .frame(width: SidebarViewMetrics.folderDisclosureTarget, height: SidebarViewMetrics.folderDisclosureHeight)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(SidebarRowButtonStyle())
+                        .padding(.horizontal, -SidebarViewMetrics.folderArrowOverhang)
+                        .onHover { hoverFolder(folder.id, $0) }
+                        .transcriberHelp(disclosureIcon == "chevron.right" ? "Show subfolders" : "Hide subfolders")
+                        .accessibilityLabel(disclosureIcon == "chevron.right" ? "Show subfolders of \(label)" : "Hide subfolders of \(label)")
+                        // An unseen copy of the count, so the arrow keeps to the room the row leaves.
+                        SidebarCount(text: SidebarCount.formatted(count),
+                                     minWidth: SidebarViewMetrics.treeCountWidth)
+                            .hidden()
+                            .accessibilityHidden(true)
                     }
-                    .buttonStyle(SidebarRowButtonStyle())
-                    .offset(x: SidebarTreeLayout.slotLeading(depth: depth) - SidebarViewMetrics.folderDisclosureOverhang)
-                    .transcriberHelp(disclosureIcon == "chevron.right" ? "Show subfolders" : "Hide subfolders")
-                    .accessibilityLabel(disclosureIcon == "chevron.right" ? "Show subfolders of \(label)" : "Hide subfolders of \(label)")
+                    .padding(.trailing, sidebarRowHorizontalPadding)
                 }
             }
         let hasFocus = focusedFolder == folder.id || focusedGrip == folder.id || renderState?.focusedFolderID == folder.id
@@ -1713,7 +1721,7 @@ struct SidebarView: View {
             isPressed: pressedFolder == folder.id,
             isCutNamed: cutName == .folder(folder.id),
             hasFocus: hasFocus,
-            showsGrip: isDragSource || (disclosureIcon == nil && (hoveredFolder == folder.id || renderState?.hoveredFolderID == folder.id || hasFocus)),
+            showsGrip: isDragSource || hoveredFolder == folder.id || renderState?.hoveredFolderID == folder.id || hasFocus,
             holdsSelection: heldSelection != nil || renderState?.hoveredFolderID == folder.id,
             drawsFocus: renderState?.focusedFolderID == folder.id,
             showsNameProbe: asksForName(.folder(folder.id)),
@@ -2249,8 +2257,7 @@ struct SidebarView: View {
 }
 
 // MARK: - 4a. SIDEBAR COUNT
-/// The count of a tree row, with the caret of a hidden selection before it. The caret's box keeps
-/// clear space around the mark, so the pair never reads as one.
+/// The count of a tree row.
 struct SidebarCount: View {
     /// Shortens a large count so it keeps the trailing column's width: 1.2k, then 12k.
     static func formatted(_ count: Int) -> String {
@@ -2265,26 +2272,18 @@ struct SidebarCount: View {
     let text: String
     /// What VoiceOver reads for the number, where the row is not read as one element.
     var spoken: String? = nil
-    var holdsSelection = false
-    /// The least room the pair takes, for a row whose count stands in a column.
+    /// The least room the count takes, for a row whose count stands in a column.
     var minWidth: CGFloat = 0
 
     var body: some View {
-        HStack(spacing: TranscriberTheme.spacing2) {
-            if holdsSelection {
-                TranscriberIcon(.caretRight, size: SidebarViewMetrics.heldSelectionGlyph)
-                    .foregroundStyle(TranscriberTheme.accentText)
-                    .frame(width: SidebarViewMetrics.heldSelectionWidth)
-            }
-            Text(text)
-                .font(TranscriberTheme.metadata())
-                .monospacedDigit()
-                .foregroundStyle(TranscriberTheme.textRow)
-                .accessibilityLabel(spoken ?? text)
-        }
-        .frame(minWidth: minWidth, alignment: .trailing)
-        // Keeps the pair at its own width, or the column's, whatever the row offers.
-        .fixedSize()
+        Text(text)
+            .font(TranscriberTheme.metadata())
+            .monospacedDigit()
+            .foregroundStyle(TranscriberTheme.textRow)
+            .accessibilityLabel(spoken ?? text)
+            .frame(minWidth: minWidth, alignment: .trailing)
+            // Keeps the count at its own width, or the column's, whatever the row offers.
+            .fixedSize()
     }
 }
 
@@ -2746,7 +2745,7 @@ private struct SidebarFooterHeightHost<Pinned: View, Scrolling: View>: View {
 // MARK: - 10. SIDEBAR VIEW METRICS
 /// Local lengths for the sidebar header, brand mark and status rows. The theme applies the window
 /// zoom when it reads a length.
-private enum SidebarViewMetrics {
+enum SidebarViewMetrics {
     /// Half the point between two rows, in plain points.
     static let rowClickOutset: CGFloat = 0.5
     /// The room over a label or heading, which parts it from the rows above.
@@ -2755,12 +2754,14 @@ private enum SidebarViewMetrics {
     static var meetingsHeaderActionWidth: CGFloat { rem(24) }
     static var folderDepthIndent: CGFloat { rem(TranscriberStep.space12) }
     static var folderDisclosureWidth: CGFloat { rem(20) }
-    /// The arrow's own target, which reaches past its slot so the row keeps its columns.
+    /// The arrow's own target, which reaches past its room so the row keeps its columns.
     static var folderDisclosureTarget: CGFloat { rem(24) }
-    static var folderDisclosureOverhang: CGFloat { (folderDisclosureTarget - folderDisclosureWidth) / 2 }
+    /// The room the arrow takes between a name and its count.
+    static var folderArrowRoom: CGFloat { rem(16) }
+    static var folderArrowOverhang: CGFloat { (folderDisclosureTarget - folderArrowRoom) / 2 }
+    /// The column of a count behind an arrow. It holds two digits, so the arrows line up.
+    static var treeCountWidth: CGFloat { rem(16) }
     static var folderDisclosureHeight: CGFloat { rem(TranscriberRowHeight.sidebar.height) }
-    static var heldSelectionGlyph: CGFloat { TranscriberTheme.glyphMicro }
-    static var heldSelectionWidth: CGFloat { rem(10) }
     static var preparationStatusLineSpacing: CGFloat { rem(1) }
     static var dragChipMaxWidth: CGFloat { rem(320) }
     static var railRuleWidth: CGFloat { rem(22) }
@@ -3286,7 +3287,7 @@ private struct SidebarRowReveal: ViewModifier {
 /// Where a tree row puts its parts, measured from the leading edge of its plate. A root folder
 /// lines up with the Meetings row, and each level below moves in by one step.
 enum SidebarTreeLayout {
-    /// The leading edge of the chevron or grip slot.
+    /// The leading edge of the grip slot.
     static func slotLeading(depth: Int) -> CGFloat {
         CGFloat(depth) * SidebarViewMetrics.folderDepthIndent
     }

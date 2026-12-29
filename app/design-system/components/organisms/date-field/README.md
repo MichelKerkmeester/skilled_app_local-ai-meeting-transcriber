@@ -38,7 +38,7 @@ A date entry control with its own calendar panel and a typed date entry.
 - The calendar button is a 24 point square with the quiet button's hover, press and focus ring. A gallery's forced focus draws no ring or plate on it, because the field owns the one ring.
 - The panel opens under the field on the Menu panel surface. It keeps to its window where it fits beside the field, else takes the screen.
 - The panel reads the person's locale calendar for month names, weekday symbols and first weekday.
-- The panel header holds the previous button, month title and next button.
+- The panel draws the [Month grid](../month-grid/README.md) over its date entry.
 
 ## Variants
 
@@ -64,10 +64,12 @@ A date entry control with its own calendar panel and a typed date entry.
 `TranscriberRangeCalendarPage` picks a range in one panel, as Filter and Command-K do.
 
 - The first pick is a range of one day. The next pick stretches it, and an earlier day swaps the ends.
+- It draws the [Month grid](../month-grid/README.md), 256 points wide, over the two date fields.
 - The ends are solid circles joined by a band. Days of the months beside stand quieter and can be picked.
 - Today carries the 1 point outline unless an end or the keyboard ring stands on it.
 - The arrows move a day or a week, Page Up and Page Down a month, and Return picks.
 - Escape steps back. A month arrow takes the keyboard's day into the month it shows.
+- Today carries a small coral dot under its number, also on an end of the range.
 - The shared focus ring shows once the keyboard is in use, also on an end.
 
 ## States
@@ -80,10 +82,10 @@ A date entry control with its own calendar panel and a typed date entry.
 | Open | Panel shows, calendar glyph takes `textSecondary`. |
 | Invalid | Edge takes `destructiveText`, or `marksInvalid` forces it for a known wrong date. |
 | Disabled | Date takes `textTertiary`, edge `listBorder` and glyph no plate. |
-| Panel selected | Chosen day on a `surfaceSelected` circle with the strong edge and `textPrimary` text. |
-| Panel today | A 1 point `accentText` ring outlines today. |
+| Panel selected | Chosen day on a `surfaceMark` circle with the strong edge. |
+| Panel today | A 4 point `recording` dot stands under today. |
 | Panel disabled day | `textTertiary`, no action and no focus. |
-| Panel outside month | Days of other months stay blank. |
+| Panel outside month | Days of other months read `textTertiary` and can be picked. |
 
 ## Behaviour
 
@@ -135,61 +137,43 @@ A date entry control with its own calendar panel and a typed date entry.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 51 tokens</b></summary>
+<summary><b>All 33 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
-| `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
-| `hairline` | `1 px` | A one point rule at every zoom. |
-| `TranscriberDateFieldMetrics.dayColumnWidth` | `rem(32)` | The width of a calendar day column. |
+| `TranscriberMonthGridMetrics.plateWidthPoints` | - | - |
+| `TranscriberMonthGridMetrics.blockGap` | `TranscriberTheme.spacing8` | - |
+| `TranscriberMonthGridMetrics.inset` | `TranscriberTheme.spacing16` | The one padding of a calendar plate, the same on all four sides and round its footer. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
-| `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
-| `calloutSemibold` | `fontSize 13 px, fontWeight 600` | The calloutSemibold type role at 13 points with semibold weight. |
-| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `TranscriberDateFieldMetrics.dayGridSpacing` | `TranscriberTheme.spacing2` | The gap between calendar day cells. |
-| `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
-| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
-| `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
-| `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
-| `glyphSmall` | `14 px` | A glyph in menus and rows. |
-| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
-| `surfaceMark` | `#454647` | Initials, an icon square and a label on a Mist fill. |
-| `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
-| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
-| `controlHeight` | `28 px` | The height of a regular control. |
-| `TranscriberDateFieldMetrics.weekdayRowHeight` | `rem(20)` | The height of the calendar weekday row. |
-| `TranscriberDateFieldMetrics.panelWidth` | `rem(260)` | The width of the calendar panel. |
-| `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
-| `TranscriberDateFieldMetrics.panelCorner` | `TranscriberTheme.cornerDatePanel` | The corner radius of the calendar panel. |
-| `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
-| `TranscriberListMetrics.topHighlightOpacity` | `0.07` | The white line along the top edge of a raised surface. |
-| `TranscriberDateFieldMetrics.highlightInset` | `1` | The inset of the panel top highlight line. |
-| `TranscriberDateFieldMetrics.monthPickerWidth` | `rem(290)` | The lengths of the month picker a page opens under its date title. The seven day columns share what the panel padding and the week column leave, so no empty strip stands at the trailing edge and the chosen week band reaches it. |
-| `TranscriberDateFieldMetrics.monthPickerWeekWidth` | `rem(24)` | The width of the month picker week number column. |
-| `TranscriberDateFieldMetrics.monthPickerDayWidth` | `(monthPickerWidth - TranscriberTheme.spacing12 * 2 - monthPickerWeekWidth) / 7` | The width of a month picker day column. |
-| `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
-| `TranscriberDateFieldMetrics.monthPickerRowHeight` | `rem(32)` | The height of a month picker week row. |
-| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
-| `backgroundHover` | `#1C1916` | A row or control under the pointer. |
-| `captionSemibold` | `fontSize 13 px, fontWeight 600` | The captionSemibold type role at 13 points with semibold weight. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+| `TranscriberDateFieldMetrics.panelWidth` | `TranscriberMonthGridMetrics.plateWidth(showsWeekNumbers: false)` | The width of the calendar panel. |
+| `TranscriberMonthGridMetrics.weekNumberRoomPoints` | `216` | The narrowest side column that still has room for the week numbers, in plain points. |
+| `TranscriberMonthGridMetrics.widestColumnCellPoints` | `36` | The widest a day grows in a side column, in plain points. |
+| `TranscriberMonthGridMetrics.plateWidth` | - | - |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
+| `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
 | `upcoming` | `#E8C9A0` | A meeting that is still to come. |
-| `TranscriberDateFieldMetrics.dotSide` | `3` | The side of a month picker day dot. |
-| `TranscriberDateFieldMetrics.ringSide` | `5` | The open ring stands a little larger than the dot, so its middle stays open at every zoom. |
-| `TranscriberDateFieldMetrics.ringWidth` | `1` | The width of the month picker upcoming-day ring. |
-| `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
-| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
+| `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `TranscriberDateFieldMetrics.minimumPanelHeight` | `rem(340)` | The least height the floating calendar is placed with. |
+| `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `cornerField` | `8 px` | The corner of a field and a text area. |
 | `cornerTrigger` | `8 px` | The corner of a closed pop-up, menu trigger or chip that opens a list. |
+| `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
+| `hairline` | `1 px` | A one point rule at every zoom. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
+| `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
+| `backgroundHover` | `#1C1916` | A row or control under the pointer. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
+| `TranscriberListMetrics.topHighlightOpacity` | `0.07` | The white line along the top edge of a raised surface. |
+| `TranscriberDateFieldMetrics.highlightInset` | `1` | The inset of the panel top highlight line. |
+| `glyphSmall` | `14 px` | A glyph in menus and rows. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `TranscriberDateFieldMetrics.calendarButton` | `rem(24)` | The least square a pointer target may have, inside the closed field's height. |
-| `cornerDatePanel` | `16 px` | The corner of the date field panel. |
+| `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 
 </details>
 <!-- component-pages:tokens:end -->

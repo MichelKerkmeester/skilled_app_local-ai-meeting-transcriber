@@ -41,7 +41,7 @@
     "entities": [],
     "causal_summary": "Opening notes can stall",
     "created_at": "2026-12-28T20:05:45Z",
-    "last_save_at": "2026-12-28T20:12:55.346Z",
+    "last_save_at": "2026-12-29T09:31:33.459Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -50,12 +50,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:304e4914d948ec5d731cce4e8568d663b0644e8111c2c05860f2f3e1c396ef1f",
+    "source_fingerprint": "sha256:758fb80ba7f21d943d273dd8c24c58778501821b8c34617a44dca8b4c48da168",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b94ac6791cbf4d4b8524334d5b3e80eda417d987cddb817d4eecaf830520dd62",
-      "plan.md": "a614c8f05e87a1a3b2a6b469570e7d7cf6cf2cac49707d08653a357af70545e2",
-      "tasks.md": "47ca9af93fd8fadcc67a92b724cbcfaa6f9ed191ac5c08ed7bd4015e1fd303e9"
+      "spec.md": "f18bc69796696b4113c4106278af237942cdd0b6583130aceee3f22a57c34f02",
+      "plan.md": "7c73cf8b6ae8fa030d0f1bdd96cf4d8990611c60fa161515d15030e6da0cd84f",
+      "tasks.md": "5b8df0de6d072a15eafd9be5b27b5ccc105ff6950a140d814ae010e8defeab27"
     },
     "last_active_child_id": null,
     "last_active_at": null

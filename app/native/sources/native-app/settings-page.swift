@@ -1329,6 +1329,7 @@ struct SettingsSectionsList<Header: View>: View {
                         TranscriberListRow(icon: nil, title: tab.title,
                                            accessories: accessories(tab),
                                            titleInk: emphasis.ink,
+                                           titleSemantic: "choice",
                                            rowHeight: SettingsPageMetrics.sectionHeight,
                                            titleWeight: emphasis.weight,
                                            // Results span every section, so no row wears the plate while searching.

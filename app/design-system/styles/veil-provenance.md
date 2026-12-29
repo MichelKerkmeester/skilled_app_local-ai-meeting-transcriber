@@ -92,12 +92,12 @@ A phase that adds a ported file adds one row here, with the path relative to the
 
 ## 5. CHECKED BY
 
-- `app/native/tests/transcriber-tests/veil-provenance-tests.swift` (`VeilProvenanceTests`), registered in `scripts/gate-config.sh` `GATE_TEST_FILTERS`.
+- `app/native/tests/transcriber-tests/veil-provenance-tests.swift` (`VeilProvenanceTests`).
 - `app/native/tests/transcriber-tests/design-token-role-tests.swift` (`DesignTokenRoleTests`), which resolves the Veil token rows in `styles/mapping.md`.
 - `app/native/tests/transcriber-tests/overlay-theme-conformance-tests.swift` (`OverlayThemeConformanceTests`), which resolves the theme role table in `styles/mapping.md` and checks the bundled fonts sit beside their OFL texts.
-- `app/native/tests/transcriber-tests/overlay-theme-codec-tests.swift` (`OverlayThemeCodecTests`), registered in `scripts/gate-config.sh` `GATE_TEST_FILTERS`.
+- `app/native/tests/transcriber-tests/overlay-theme-codec-tests.swift` (`OverlayThemeCodecTests`).
 - `app/native/tests/transcriber-tests/overlay-artwork-tests.swift` (`OverlayArtworkTests`), which renders every background and composition at the fixed snapshot sizes and checks the shader compile, fallback, quality tiers and Reduce Motion.
-- `app/native/tests/transcriber-tests/overlay-sounds-tests.swift` (`OverlaySoundsTests`), registered in `scripts/gate-config.sh` `GATE_TEST_FILTERS`, which checks every chime preset renders audio, the sound choices and custom file persist and play, the theme sound lookup and the overlay music pause flag.
-- `app/native/tests/transcriber-tests/music-control-tests.swift` (`MusicControlTests`), registered in `scripts/gate-config.sh` `GATE_TEST_FILTERS`, which checks the Spotify start and the pause and resume state machine through the controller seam.
-- `app/native/tests/transcriber-tests/connector-protocol-tests.swift` (`ConnectorProtocolTests`), registered in `scripts/gate-config.sh` `GATE_TEST_FILTERS`, which checks the stdio JSON-RPC server's initialize, ping, notifications, tools list, tools call, errors, line framing, command registration and built binary.
-- `app/native/tests/transcriber-tests/connector-tool-tests.swift` (`ConnectorToolTests`), registered in `scripts/gate-config.sh` `GATE_TEST_FILTERS`, which checks the theme tool schemas and refusals, built-in copy, apply and delete rules, sample-data previews, the source guard, the sync-off no-network proof and the format guide.
+- `app/native/tests/transcriber-tests/overlay-sounds-tests.swift` (`OverlaySoundsTests`), which checks every chime preset renders audio, the sound choices and custom file persist and play, the theme sound lookup and the overlay music pause flag.
+- `app/native/tests/transcriber-tests/music-control-tests.swift` (`MusicControlTests`), which checks the Spotify start and the pause and resume state machine through the controller seam.
+- `app/native/tests/transcriber-tests/connector-protocol-tests.swift` (`ConnectorProtocolTests`), which checks the stdio JSON-RPC server's initialize, ping, notifications, tools list, tools call, errors, line framing, command registration and built binary.
+- `app/native/tests/transcriber-tests/connector-tool-tests.swift` (`ConnectorToolTests`), which checks the theme tool schemas and refusals, built-in copy, apply and delete rules, sample-data previews, the source guard, the sync-off no-network proof and the format guide.

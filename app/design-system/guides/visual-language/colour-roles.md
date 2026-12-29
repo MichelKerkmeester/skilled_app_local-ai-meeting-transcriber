@@ -41,7 +41,7 @@ Each step reads at 4.5:1 or more on every surface.
 - Every switch draws through `TranscriberSwitchStyle`.
 - On, its track is Success Green `#59D499`. Off, it stays gray.
 - Coral `#FF6363` marks live state and destructive actions.
-- Amber, green and blue mark status. Green also fills the track of a switch that is on.
+- Amber, green and blue mark status. Green also fills the track of a switch that is on, and the `positive` button.
 - [mapping.md](../../styles/mapping.md) holds every value and its contrast.
 - `TranscriberModeStyleTests` and `TranscriberColorRolesTests` check the values.
 

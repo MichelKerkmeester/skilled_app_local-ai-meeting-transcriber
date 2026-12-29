@@ -16,7 +16,7 @@ import TranscriberCore
 // list open in a window far outside every screen that is never ordered in.
 
 @Suite("WidthSteps", .serialized)
-struct SpeedWidthStepsTests {
+struct QuietWidthStepsTests {
     @Test("twenty one-point steps each way rebuild no unchanged row or day content")
     @MainActor
     func stableRange() async throws {

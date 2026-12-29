@@ -106,16 +106,9 @@ struct TranscriberZoomGlobalTests {
         #expect(view.fittingSize == actualSize)
     }
 
+    // No source scales a length twice: scripts/checks/check_design_source.py reads that.
     @Test("the shared atoms and molecules scale every length once")
     func foundationFilesScaleOnce() throws {
-        let sources = try DesignSystemConventionTests.mainWindowSources()
-        let named = try DesignSystemConventionTests.ScaledNames(in: try DesignSystemConventionTests.allSources())
-        let twice = try DesignSystemConventionTests.scan(sources, named: named)["doubleScale"] ?? [:]
-        for path in ["atoms/time-link", "molecules/action-item-row", "molecules/notice", "molecules/pane-header"] {
-            let file = "design-system/\(path).swift"
-            #expect(sources[file] != nil, "\(file) left the scan")
-            #expect(twice[file] == nil, "\(file) scales \(twice[file] ?? 0) lengths twice")
-        }
         // Sizes that go into a font stay the same at every zoom, the font does the scaling.
         defer { setGlobalZoom(.actualSize) }
         setGlobalZoom(.percent200)

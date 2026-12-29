@@ -32,7 +32,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-After the parent timing gate and 002, open only for entry above 100 ms or Back above 50 ms p95 with matching work inside that action. Cancel passing paths. Can overlap 003 and 005. See [shared gates](../spec.md#shared-gates).
+After the combined gate, open entry only above 50 ms first layout or 100 ms ready, or Back above 50 ms p95, with matching work in that interval. Treat middle, longest, long notes and Back separately. May overlap 003 and 005. See [shared gates](../spec.md#shared-gates).
 <!-- /ANCHOR:phase-context -->
 
 <!-- ANCHOR:problem -->
@@ -48,32 +48,31 @@ Open a meeting and return to the same place.
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 
-**Proven.** Marks, before repairs, in ms (median/p95/worst unless labelled). Meeting 82.2/112.8/139.5, longest 79.3/95.2/108.9, Back 92.5/136.8/143.0. Pace §1 counts three page bodies and 38 tree row bodies on Back. These are not mount counts.
+**29 December change.** Reuse the joined search and browser caches, preserve colour and undo, and separate scroll movement from duplicate frame work.
+
+**Proven.** Width §3 candidate ready p95 was 64.0/69.9 ms for middle, 62.0/65.9 for longest and 64.3/66.0 for Back. K measured 712.9 and 778.3 M instructions per open and 933.1 M on Back. No transcript builds on those notes opens. This counter does not rule out rail parsing. Back reset opens a meeting (speed-walk.swift:540–544). Its profile cannot assign the editor to Back.
 
 ```text
-$ sed -n '14,17p' specs/system/010-app-fork-improvements/151-speed-and-memory/reports/speed.md
-| back to the list | 50.0 | 92.5 | 136.8 | 143.0 | 14 | 20 | 21 | 136.7 | 86.8 |
-| open a folder | 50.0 | 52.6 | 70.4 | 91.2 | 8 | 11 | 14 | 70.4 | 20.4 |
-| open a meeting | 100.0 | 82.2 | 112.8 | 139.5 | 12 | 17 | 21 | 112.8 | 62.8 |
-| open the longest meeting | 100.0 | 79.3 | 95.2 | 108.9 | 12 | 14 | 16 | 95.2 | 45.2 |
+$ sed -n '2107p' app/native/sources/native-app/notes-block-editor.swift
+        manager.ensureLayout(for: manager.documentRange)
 ```
 
-**Estimate.** 10–25% for entry and Back, 5–20% for longest. 20–32 hours, high risk.
+**Source at 5c8ea36bc.** meetings-view.swift:545–563,579–622 retains BrowserSearch and FoldersContentCacheBox, swaps document and browser and clears reading memory on entry. controller.swift:1638–1645,7567–7573 can read outside the loaded 200. meeting-detail-view.swift:674–675,5354–5419 keys by lengths or counts, reads thread, names and prints, derives chapters and siblings. It already rejects cancelled or wrong-ID completion. Related SQL already runs off main after attendance (controller.swift:8840–8846).
 
-**Source check at 7aeab0ac7.** meetings-view.swift:530–591 switches documents and browser. meeting-detail-view.swift:673 uses note length and folder count. Lines 5330–5395 read threads, names and voiceprints, parse speakers, derive chapters and sort siblings. controller.swift:9032–9038 already waits for attendees and runs related SQL off main. notes-block-editor.swift:1289–1293,2055–2067 requests whole-document layout. Marks §3 includes opening during Back reset. Actual Back cost needs separate timing.
+**Likely.** notes-block-editor.swift:2108–2147 walks every fragment. Lines 1295–1313 deliberately recompute visible coordinates after scrolling. The longest fixture has long transcript and short notes (speed-walk.swift:348–359). **Estimate** 5–20% on affected intervals, 20–32 hours, high risk.
 <!-- /ANCHOR:measured-behavior -->
 
 <!-- ANCHOR:scope -->
 ## 3. SCOPE
 
 ### In Scope
-Fail rail and frames. Count mounts separately from bodies. Move reads and replace length keys. Guard identical editor passes and verify undo. Attach one browser model and restore offsets.
+Count mounts separately from bodies. Test rail reads, editor frames and offset restoration independently.
 
 ### Out of Scope
-Leave controller.swift to 005 and folder results to 006. Reuse the search owner.
+Leave controller.swift to 005 and any results container trial to 006. Serialize the anchor with 006 and 155 width work.
 
 ### Files to Change
-meeting-detail-view.swift, notes-block-editor.swift, new meeting-context-worker.swift and browser-presentation.swift, meetings-view.swift after 002 and new MeetingEntry tests.
+meeting-detail-view.swift, notes-block-editor.swift, new meeting-context-worker.swift and browser-presentation.swift, meetings-view.swift and folders-page.swift for the anchor only and new MeetingEntry tests.
 <!-- /ANCHOR:scope -->
 
 <!-- ANCHOR:watch-set -->
@@ -83,6 +82,7 @@ meeting-detail-view.swift, notes-block-editor.swift, new meeting-context-worker.
 app/native/sources/native-app/meeting-detail-view.swift
 app/native/sources/native-app/notes-block-editor.swift
 app/native/sources/native-app/meetings-view.swift
+app/native/sources/native-app/folders-page.swift
 app/scripts/speed/run.sh
 ```
 <!-- /ANCHOR:watch-set -->
@@ -94,15 +94,15 @@ app/scripts/speed/run.sh
 
 | ID | Requirement |
 |---|---|
-| REQ-001 | MeetingEntry.rail — Open then replace notes with equal-length text and switch meetings during reads. Require zero synchronous rail store reads on main and zero stale chapters. |
-| REQ-002 | MeetingEntry.frames — Request identical frames twice. Require one full pass and another after a width or font change. |
-| REQ-003 | MeetingEntry.back — Repeat entry and Back from a scrolled folder. Require one browser mount per return and zero anchor drift or extra mounts on rail completion. |
+| REQ-001 | MeetingEntry.rail: Open then replace notes with equal-length text and switch meetings during reads. Require zero synchronous rail store reads on main and zero stale chapters. |
+| REQ-002 | MeetingEntry.frames: With unchanged text, origin and scroll, request identical frames twice. Require one full pass. Invalidate for changed width, font or block layout. Require correct moved frames on scroll. |
+| REQ-003 | MeetingEntry.back: Return to a scrolled folder. Require at most one browser mount per return, no anchor drift and no extra mount on rail completion. Test explicit reveals separately. |
 
 ### P1 - Required (complete OR user-approved deferral)
 
 | ID | Requirement |
 |---|---|
-| REQ-004 | At least 12% lower p95 on each targeted entry or Back interval. End on usable editor and rail or restored interactive rows. Record editor, rail and restoration separately. |
+| REQ-004 | At least 12% lower p95 on each targeted entry or Back interval. Check first layout, usable editor, current rail and restored interactive rows individually. Reject any later result. |
 <!-- /ANCHOR:requirements -->
 
 <!-- ANCHOR:success-criteria -->
@@ -121,7 +121,7 @@ Stale rail, broken caret or jumping list. See [rollback](plan.md#7-rollback-plan
 ## L2: NON-FUNCTIONAL REQUIREMENTS
 
 ### Performance
-Use REQ-004 and record the worst sample as well as p95.
+Record p95 and worst.
 
 ### Security
 Use the isolated fixture in the parent.
@@ -145,5 +145,5 @@ Check citations, attendance, deleted targets, Chat return, unsaved edits, undo a
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-Needs measurement. How much of the apparent return cost belongs to opening the document? The measured gate decides.
+No owner decision. Use the measured gate.
 <!-- /ANCHOR:questions -->

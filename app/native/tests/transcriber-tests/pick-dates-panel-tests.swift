@@ -242,10 +242,10 @@ struct MeetingsAreaPickDatesTests {
         #expect(checked >= 12)
     }
 
-    @Test("An end of the range keeps the keyboard ring, and today is outlined only when nothing else marks it")
+    @Test("An end of the range keeps the keyboard ring, and today keeps its dot on every day")
     func dayMarks() {
         let end = TranscriberRangeDayMarks(isEnd: true, isInside: true, isKeyboardDay: true, isToday: true)
-        #expect(end.disc && end.ring && !end.band && !end.today)
+        #expect(end.disc && end.ring && !end.band && end.today)
         let between = TranscriberRangeDayMarks(isEnd: false, isInside: true, isKeyboardDay: false, isToday: true)
         #expect(between.band && between.today && !between.ring && !between.disc)
     }

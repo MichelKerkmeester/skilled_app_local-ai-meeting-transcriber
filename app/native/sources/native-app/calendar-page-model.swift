@@ -366,6 +366,27 @@ final class CalendarSnapshotCache {
 struct CalendarMonthDots: Equatable {
     let recorded: Set<Date>
     let upcoming: Set<Date>
+
+    /// A stored meeting marks its day as recorded, and the event it was made from no longer
+    /// marks it as coming. An all day event marks nothing.
+    static func make(recorded: [MeetingRecord], events: [UnifiedCalendarEvent], calendar: Calendar) -> CalendarMonthDots {
+        var recordedDays = Set<Date>()
+        for meeting in recorded {
+            if let start = MeetingBrowserLogic.parseDate(meeting.startTime) {
+                recordedDays.insert(calendar.startOfDay(for: start))
+            }
+        }
+        var upcomingDays = Set<Date>()
+        for event in events where !event.isAllDay {
+            let stored = recorded.contains { meeting in
+                guard let occurrence = meeting.calendarOccurrence else { return meeting.calendarEventID == event.id }
+                return occurrence.identityKey == event.resolvedCalendarOccurrence.identityKey
+                    || meeting.calendarEventID == event.id
+            }
+            if !stored { upcomingDays.insert(calendar.startOfDay(for: event.startDate)) }
+        }
+        return CalendarMonthDots(recorded: recordedDays, upcoming: upcomingDays)
+    }
 }
 
 /// The month dots the Calendar page keeps while its picker opens and closes. A key names

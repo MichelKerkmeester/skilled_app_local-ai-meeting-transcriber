@@ -328,7 +328,7 @@ struct TranscriberTextFont: Equatable {
 /// for hairlines (0.5 and 1 point), opacities, durations, counts, weights or any other number that
 /// is not a length. One rule tells which length needs it: a `static let` metric is in plain points
 /// and needs `rem`, a `static var` is already scaled. Never wrap a theme token or a `TranscriberTheme.font(size:)` size, and never
-/// hand that font a size that already holds `rem`. The `doubleScale` ratchet counts both.
+/// hand that font a size that already holds `rem`. scripts/checks/check_design_source.py finds both.
 func rem(_ points: CGFloat) -> CGFloat { points * TranscriberTheme.zoom.factor }
 
 private struct TranscriberZoomExemptKey: EnvironmentKey {

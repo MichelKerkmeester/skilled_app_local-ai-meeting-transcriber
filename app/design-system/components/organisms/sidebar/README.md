@@ -88,8 +88,8 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 - The Meetings folder tree starts with every folder that holds folders closed. A new folder or one that gains its first subfolder later also starts closed.
 - The opened folders are remembered between starts under `dashboard.sidebar.openFolders.v1`.
 - A folded folder that holds the selected one rests on the quiet `backgroundHover` plate.
-- It shows a 10 point `caretRight` in `accentText` between its name and count, with `spacing2` (2 points) clear on both sides.
-- The Meetings row takes the same plate while the whole tree is folded.
+- Its arrow turns to `accentText`, the sign that the open folder is inside.
+- The Meetings row takes the same plate and arrow while the whole tree is folded.
 
 ### Rename
 
@@ -162,12 +162,16 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 ### Tree columns
 
 - Every tree row, Meetings included, is one full-width plate with its indent inside.
-- A 20 point leading slot in the plate holds the chevron or the grip. Each level moves in by 12 points.
+- A 20 point leading slot in the plate holds the grip. Each level moves in by 12 points.
 - A folder one level deep keeps a name such as Design reviews whole. Folders step 29 points like the pages.
-- Chevrons share one edge at each level and a root folder lines up with Meetings.
-- A folder's count takes its own width, 4 points after the name's room, so no fixed column cuts a name.
-- Counts end on one edge. New folder stands before the Meetings count.
-- A `listHairline` guide under each parent's chevron marks the rows nested below it.
+- The Meetings icon and name stand on the line of the rows above and below it.
+### Tree arrows and counts
+
+- A row that holds folders draws its arrow just before its count, Meetings included.
+- The arrow takes 16 points and its target is 24. The count behind it stands in a column of 16, so the arrows line up.
+- The count of a folder without subfolders takes its own width, 4 points after the name's room.
+- Counts end on one edge. New folder stands before the arrow of the Meetings row.
+- A `listHairline` guide under each parent's leading slot marks the rows nested below it.
 
 ### Edges and cues
 
@@ -208,7 +212,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 ### Narrow rows
 
 - A rail too low for a row under the upper cue drops that cue, so the selected page keeps its icon. The lower cue stays.
-- Without folders the Meetings row keeps no caret slot, so its icon stands on the line of the other rows.
+- Without folders the Meetings row draws no arrow.
 
 ## Keyboard and VoiceOver
 
@@ -274,7 +278,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 62 tokens</b></summary>
+<summary><b>All 61 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -314,10 +318,11 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `SidebarViewMetrics.groupActionsWidth` | `rem(24)` | - |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
 | `paneTitle` | `fontSize 16 px, fontWeight 600` | The paneTitle type role at 16 points with semibold weight. |
-| `SidebarViewMetrics.folderDisclosureTarget` | `rem(24)` | The arrow's own target, which reaches past its slot so the row keeps its columns. |
-| `SidebarViewMetrics.folderDisclosureOverhang` | `(folderDisclosureTarget - folderDisclosureWidth) / 2` | - |
+| `SidebarViewMetrics.treeCountWidth` | `rem(16)` | The column of a count behind an arrow. It holds two digits, so the arrows line up. |
 | `SidebarViewMetrics.meetingsHeaderActionWidth` | `rem(24)` | The width of the meetings header action in the sidebar. |
-| `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
+| `SidebarViewMetrics.folderArrowRoom` | `rem(16)` | The room the arrow takes between a name and its count. |
+| `SidebarViewMetrics.folderDisclosureTarget` | `rem(24)` | The arrow's own target, which reaches past its room so the row keeps its columns. |
+| `SidebarViewMetrics.folderArrowOverhang` | `(folderDisclosureTarget - folderArrowRoom) / 2` | - |
 | `TranscriberBrowserMetrics.hoverDelay` | `.milliseconds(500)` | Long enough that a pointer crossing a row does not open a card, short enough to feel direct. Radix HoverCard opens at 700 ms, which is slow for a dense list. |
 | `SidebarViewMetrics.folderDisclosureWidth` | `rem(20)` | The width of the folder disclosure slot. |
 | `SidebarViewMetrics.folderDisclosureHeight` | `rem(TranscriberRowHeight.sidebar.height)` | The height of the folder disclosure slot. |
@@ -330,12 +335,10 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
 | `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
-| `SidebarViewMetrics.heldSelectionGlyph` | `TranscriberTheme.glyphMicro` | The size of the held-selection glyph in a folded folder row. |
-| `SidebarViewMetrics.heldSelectionWidth` | `rem(10)` | The width of the held-selection caret slot in a folded folder row. |
 | `spacing20` | `20 px` | A gap or inset of 20 points on the shared spacing scale. |
+| `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `SidebarViewMetrics.dragChipMaxWidth` | `rem(320)` | The most width a dragged sidebar chip takes. |
-| `glyphMicro` | `10 px` | A glyph inside a chip or a metadata mark. |
 | `SidebarViewMetrics.cutRowOpacity` | `0.001` | - |
 | `SidebarViewMetrics.scrollFadeHeight` | `rem(24)` | The height of the sidebar scroll fade band. |
 | `spacing24` | `24 px` | A gap or inset of 24 points on the shared spacing scale. |

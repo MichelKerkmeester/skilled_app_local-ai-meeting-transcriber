@@ -12,7 +12,7 @@ import TranscriberCore
 /// Resize proofs for the notes overlay. Every window is far off screen and is never ordered in.
 /// The note and all of its values are invented, and no speech model or network is involved.
 @Suite("Notes editor resize", .serialized)
-struct NotesEditorResizeTests {
+struct QuietNotesEditorResizeTests {
     @Test("width steps in one chip placement run no drawn block body or parse")
     @MainActor
     func drawnBlocksStandStillWithinOneChipPlacement() async throws {

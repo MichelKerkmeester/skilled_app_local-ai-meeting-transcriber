@@ -70,7 +70,7 @@ bash scripts/check_licenses.sh
 scripts/checks/check_notes_page.sh
 ```
 
-The Swift test gate runs the suite list `GATE_TEST_FILTERS` in `scripts/gate-config.sh`. The hand-written gate command and build details live in [the maintenance records README](maintenance/README.md). The database schema guide is [database-schema.md](database-schema.md).
+The Swift test gate runs every suite but the speed group named by `GATE_SPEED_SUITES` in `scripts/gate-config.sh`. The hand-written gate command and build details live in [the maintenance records README](maintenance/README.md). The database schema guide is [database-schema.md](database-schema.md).
 
 The app design system style reference is [design-system/DESIGN.md](design-system/DESIGN.md), reachable from the app root through [DESIGN.md](DESIGN.md). It records the token tiers, motion values, component tiers, the shared search highlight and the review contract for every lane.
 

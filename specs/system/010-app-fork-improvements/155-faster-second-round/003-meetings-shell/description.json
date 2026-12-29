@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/155-faster-second-round/003-meetings-shell",
+  "description": "Keep width changes in the Meetings layout",
+  "keywords": [
+    "meetings",
+    "shell"
+  ],
+  "lastUpdated": "2026-12-29T07:30:00.000Z",
+  "specId": "003",
+  "folderSlug": "meetings-shell",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "155-faster-second-round"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

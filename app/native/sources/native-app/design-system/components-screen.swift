@@ -205,6 +205,15 @@ struct ComponentsScreen: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            sampleRow("Event block") {
+                TranscriberEventCard(
+                    title: "Fixture standup", form: .block, timeRangeText: "14:00–14:45", startText: "14:00",
+                    availableWidth: 160,
+                    fill: TranscriberEventCardFill(hue: TranscriberTheme.chartCategory5,
+                                                   strength: CalendarScreenTint.fill(isPast: false)),
+                    availableHeight: 49)
+                    .frame(width: rem(160), height: rem(49))
+            }
             sampleRow("Meeting line, day") {
                 TranscriberEventCard(
                     title: "Fixture standup", isSelected: true,
@@ -296,6 +305,21 @@ struct ComponentsScreen: View {
                     Text("Inset card").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textRow)
                 }
             }
+            sampleRow("Month grid") {
+                VStack(spacing: TranscriberMonthGridMetrics.blockGap) {
+                    TranscriberMonthHeader(title: "December 2026") { _ in }
+                    TranscriberMonthGrid(cells: TranscriberCalendarLogic.cells(
+                        for: componentDay(month: 12, day: 1), selected: componentDay(month: 12, day: 10),
+                        today: componentDay(month: 12, day: 8), calendar: Calendar(identifier: .gregorian),
+                        fillsAdjacentDays: true), calendar: Calendar(identifier: .gregorian),
+                        day: { cell in
+                            TranscriberMonthDay(isChosen: cell.isSelected, isToday: cell.isToday,
+                                                isQuiet: cell.isOutsideMonth, label: "\(cell.day ?? 0)")
+                        }, onPick: { _ in })
+                }
+                .padding(TranscriberMonthGridMetrics.inset)
+                .modifier(TranscriberCalendarSurface())
+            }
             sampleRow("Month picker") {
                 TranscriberMonthPickerView(
                     month: .constant(componentDay(month: 12, day: 1)),
@@ -308,6 +332,20 @@ struct ComponentsScreen: View {
                     locale: Locale(identifier: "en_150"),
                     onPick: { _ in },
                     onToday: {})
+            }
+            sampleRow("Month in a column") {
+                TranscriberMonthPickerView(
+                    month: .constant(componentDay(month: 12, day: 1)),
+                    selected: componentDay(month: 12, day: 15),
+                    focusDay: componentDay(month: 12, day: 15),
+                    today: componentDay(month: 12, day: 10),
+                    recordedDays: Set([9].map { componentDay(month: 12, day: $0) }),
+                    upcomingDays: [componentDay(month: 12, day: 11)],
+                    calendar: Calendar(identifier: .gregorian),
+                    locale: Locale(identifier: "en_150"),
+                    onPick: { _ in },
+                    form: .column)
+                    .frame(width: rem(216))
             }
             sampleRow("Choice chip") {
                 HStack(spacing: TranscriberTheme.spacing8) {

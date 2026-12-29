@@ -110,6 +110,8 @@ A square icon-only control with a shared hit target and the shared button chrome
 <!-- component-pages:where-used:start -->
 ### Screens
 
+- Calendar screen panel screen: `calendar-screen-panel-view.swift`, through .transcriberIcon(...)
+- Calendar screen strip screen: `calendar-screen-strip-view.swift`, through .transcriberIcon(...)
 - Calendar screen: `calendar-page-view.swift`, through .transcriberIcon(...)
 - Chat screen: `chat-page-view.swift`, through .transcriberIcon(...)
 - Components screen: `design-system/components-screen.swift`, through .transcriberIcon(...)
@@ -133,7 +135,7 @@ A square icon-only control with a shared hit target and the shared button chrome
 ### Parts
 
 - [Close button](../../molecules/close-button/README.md), through .transcriberIcon(...)
-- [Date field](../../organisms/date-field/README.md), [Calendar](../../organisms/calendar/README.md), through .transcriberIcon(...)
+- [Month grid](../../organisms/month-grid/README.md), through .transcriberIcon(...)
 - [Transcript turn](../../molecules/transcript-turn/README.md), through .transcriberIcon(...)
 
 ### Other files

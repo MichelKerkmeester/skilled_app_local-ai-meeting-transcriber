@@ -72,6 +72,7 @@ The cross that closes a panel, drawn as the glyph alone at rest.
 <!-- component-pages:where-used:start -->
 ### Screens
 
+- Calendar screen panel screen: `calendar-screen-panel-view.swift`
 - Components screen: `design-system/components-screen.swift`
 - Folders screen: `folders-page.swift`
 - Meetings reading screen: `meetings-reading-view.swift`

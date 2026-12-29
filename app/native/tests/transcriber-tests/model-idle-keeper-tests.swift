@@ -125,6 +125,16 @@ struct ModelIdleKeeperTests {
         )
     }
 
+    /// The release runs in a task of its own, so a count read right after `checkIdle` can come
+    /// before it. This waits until no release is running, then reads the count.
+    private func settled(_ releases: LockedCounter, of keeper: ModelIdleKeeper) async -> Int {
+        let deadline = Date().addingTimeInterval(5)
+        while await keeper.snapshot().isReleasing, Date() < deadline {
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+        return releases.read()
+    }
+
     @Test("releases after thirty minutes without a use")
     @MainActor
     func releasesAfterThirtyMinutes() async {
@@ -136,7 +146,7 @@ struct ModelIdleKeeperTests {
         await keeper.endUse()
         clock.advance(by: 1_800)
         await keeper.checkIdle()
-        #expect(releases.read() == 1)
+        #expect(await settled(releases, of: keeper) == 1)
         #expect(await keeper.snapshot().releaseCount == 1)
         await keeper.cancelScheduledCheck()
     }
@@ -152,7 +162,7 @@ struct ModelIdleKeeperTests {
         await keeper.endUse()
         clock.advance(by: 1_799)
         await keeper.checkIdle()
-        #expect(releases.read() == 0)
+        #expect(await settled(releases, of: keeper) == 0)
         #expect(await keeper.snapshot().releaseCount == 0)
         await keeper.cancelScheduledCheck()
     }
@@ -167,15 +177,15 @@ struct ModelIdleKeeperTests {
         await keeper.beginUse()
         clock.advance(by: 3_600)
         await keeper.checkIdle()
-        #expect(releases.read() == 0)
+        #expect(await settled(releases, of: keeper) == 0)
         #expect(await keeper.snapshot().activeUseCount == 1)
         await keeper.endUse()
         clock.advance(by: 1_799)
         await keeper.checkIdle()
-        #expect(releases.read() == 0)
+        #expect(await settled(releases, of: keeper) == 0)
         clock.advance(by: 1)
         await keeper.checkIdle()
-        #expect(releases.read() == 1)
+        #expect(await settled(releases, of: keeper) == 1)
         await keeper.cancelScheduledCheck()
     }
 
@@ -192,13 +202,13 @@ struct ModelIdleKeeperTests {
         foreground.busy = true
         clock.advance(by: 1_800)
         await keeper.checkIdle()
-        #expect(releases.read() == 0)
+        #expect(await settled(releases, of: keeper) == 0)
         // The next ask waits longer than the first retry of one minute.
         #expect(await keeper.snapshot().busyRetryDelay == 120)
         foreground.busy = false
         clock.advance(by: 120)
         await keeper.checkIdle()
-        #expect(releases.read() == 1)
+        #expect(await settled(releases, of: keeper) == 1)
         await keeper.cancelScheduledCheck()
     }
 
@@ -245,7 +255,7 @@ struct ModelIdleKeeperTests {
         // the first check after the wake sees the full pause on the wall clock.
         clock.advance(by: 4 * 3_600)
         await keeper.checkIdle()
-        #expect(releases.read() == 1)
+        #expect(await settled(releases, of: keeper) == 1)
         await keeper.cancelScheduledCheck()
     }
 }

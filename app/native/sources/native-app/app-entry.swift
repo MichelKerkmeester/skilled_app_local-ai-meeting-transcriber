@@ -84,6 +84,7 @@ public enum TranscriberAppEntry {
         let appDelegate = AppDelegate()
         application.delegate = appDelegate
         application.setActivationPolicy(.accessory)
+        TranscriberHoverTipOwner.putOffSystemTips()
         _ = NSApplicationMain(CommandLine.argc, CommandLine.unsafeArgv)
     }
 }

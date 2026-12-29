@@ -66,7 +66,7 @@ The anchored Menu panel trigger around any custom label, such as a scope chip or
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 24 properties</b></summary>
+<summary><b>All 25 properties</b></summary>
 
 | Property | Type | Default | Meaning |
 |---|---|---|---|
@@ -79,6 +79,7 @@ The anchored Menu panel trigger around any custom label, such as a scope chip or
 | `footer` | `String?` | `nil` | The footer the caller supplies, when one stands. |
 | `footerActions` | `AnyView?` | `nil` | A fixed footer of clickable actions. |
 | `width` | `CGFloat?` | `nil` | A wider panel in unzoomed points. |
+| `maxWidth` | `CGFloat?` | `nil` | The most a list that fits its content may take, in unzoomed points. |
 | `notice` | `TranscriberActionPanelNotice?` | `nil` | A first-run tip above the list. |
 | `selectedID` | `String?` | `nil` | The row highlighted when the panel opens, such as the chat's current model. |
 | `header` | `AnyView?` | `nil` | A header part above the list, such as the chat model picker's pinned current model. |

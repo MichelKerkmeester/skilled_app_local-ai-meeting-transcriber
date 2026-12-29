@@ -209,6 +209,8 @@ struct ScreenshotReferenceRenderTests {
         // The week hides its empty days from the start, so the plain page shows that state at 1440.
         // The picture with all days shown is the one that differs from both.
         "meetings-1|meetings-week-hide-on",
+        "meetings-1-150|meetings-week-hide-on-150",
+        "meetings-1-small|meetings-week-hide-on-small",
         // The two 520 by 600 fixtures differ in the lower half of the window at 100 percent, and
         // at 150 percent that half stands below the fold, so only the small window at 150 and the
         // end run agree.
@@ -2230,7 +2232,8 @@ final class Fixture {
     /// folder ids by title.
     /// The Folders page under a drag, with Unfiled and Client projects open.
     func showDrawingDrag() {
-        showDrawingFolders { _, folders in FoldersPageState(open: [nil, folders["Client projects"]]) }
+        // Meetings stands folded, so the folders a drag goes to are in view at every zoom.
+        showDrawingFolders { _, folders in FoldersPageState(open: [nil, folders["Client projects"]], seeded: true) }
     }
 
     /// An unfiled meeting by its title, as the source of a drag.
@@ -4607,9 +4610,9 @@ enum ScreenCatalog {
                      zoom: .percent150,
                      over: { FolderDropSpot(surface: .page, folderID: $0.folderID("Halvik")) },
                      held: { ($0.drawingHeld("Halvik launch standup"), "Halvik launch standup") }) { $0.showDrawingDrag() },
-            dragPage("31e-folders-drag-200", "A meeting dragged over Brennix Labs at 200 percent zoom: the folder row lit with Drop here to move, the Halvik launch standup plate under the pointer, and Drop to move with Cancel in the bar",
+            dragPage("31e-folders-drag-200", "A meeting dragged over Client projects at 200 percent zoom: the folder row lit with Drop here to move, the Halvik launch standup plate under the pointer, and Drop to move with Cancel in the bar",
                      zoom: .percent200,
-                     over: { FolderDropSpot(surface: .page, folderID: $0.folderID("Brennix Labs")) },
+                     over: { FolderDropSpot(surface: .page, folderID: $0.folderID("Client projects")) },
                      held: { ($0.drawingHeld("Halvik launch standup"), "Halvik launch standup") }) { $0.showDrawingDrag() },
             dragPage("31f-folders-drag-order", "Workshops dragged over Client projects on the Meetings page: the Workshops plate under the pointer, the line above Client projects showing where it lands, and Drop to move with Cancel in the bar",
                      over: { FolderDropSpot(surface: .page, folderID: $0.folderID("Client projects")) },
@@ -5354,11 +5357,11 @@ enum ScreenCatalog {
                 fixture.showInsights(InsightsBoardFixture.wide)
                 fixture.startLiveCapture()
             },
-            page("23q-sidebar-folded-parent", "A folded folder holding the selected Workshops folder: the closed parent rests on a quiet plate with a chevron between its name and its count, the sign that the open folder sits inside") { fixture in
+            page("23q-sidebar-folded-parent", "A folded folder holding the selected Workshops folder: the closed parent rests on a quiet plate and its arrow turns bright, the sign that the open folder sits inside") { fixture in
                 fixture.showFolderBrowser(folder: "Workshops")
                 fixture.sidebarRenderState = SidebarRenderState(collapsedFolderIDs: Set(fixture.appState.folders.compactMap(\.parentID)))
             },
-            page("23u-sidebar-focused-folder", "A sidebar folder holding the keyboard while the page stays in Workshops: the ring around Hiring and the grip in its empty disclosure slot, which opens the folder's panel") { fixture in
+            page("23u-sidebar-focused-folder", "A sidebar folder holding the keyboard while the page stays in Workshops: the ring around Hiring and the grip in its empty leading slot, which opens the folder's panel") { fixture in
                 fixture.showFolderBrowser(folder: "Workshops")
                 fixture.sidebarRenderState = SidebarRenderState(focusedFolderID: fixture.folderID("Hiring"))
             },
@@ -7150,6 +7153,73 @@ private struct GalleryDateField: View {
 }
 
 @MainActor
+private struct GalleryMonthGrid: View {
+    private let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = Locale(identifier: "en_GB")
+        calendar.firstWeekday = 2
+        return calendar
+    }()
+
+    private func day(_ month: Int, _ number: Int) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: month, day: number))!
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: rem(24)) {
+            month(showsWeekNumbers: false)
+            month(showsWeekNumbers: true)
+        }
+    }
+
+    private func month(showsWeekNumbers: Bool) -> some View {
+        let cells = TranscriberCalendarLogic.cells(for: day(12, 1), selected: day(12, 1), today: day(12, 10),
+                                                   calendar: calendar, fillsAdjacentDays: true)
+        return VStack(spacing: TranscriberMonthGridMetrics.blockGap) {
+            TranscriberMonthHeader(title: "December 2026", showsWeekNumbers: showsWeekNumbers) { _ in }
+            TranscriberMonthGrid(cells: cells, calendar: calendar, showsWeekNumbers: showsWeekNumbers,
+                                 day: { cell in
+                let date = cell.date!
+                let inRange = date >= day(12, 14) && date <= day(12, 23)
+                let isEnd = date == day(12, 14) || date == day(12, 23)
+                return TranscriberMonthDay(
+                    isChosen: isEnd, isBanded: inRange, isToday: cell.isToday, isQuiet: cell.isOutsideMonth,
+                    isEnabled: date != day(12, 25), hasRecorded: date == day(12, 8) || date == day(12, 23),
+                    hasUpcoming: date == day(12, 23) || date == day(12, 29), label: "\(cell.day ?? 0)")
+            }, onPick: { _ in })
+        }
+        .padding(TranscriberMonthGridMetrics.inset)
+        .modifier(TranscriberCalendarSurface())
+    }
+}
+
+@MainActor
+private struct GalleryCalendarPlaces: View {
+    private static func day(_ number: Int) -> Date {
+        Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: number))!
+    }
+
+    @State private var model = TranscriberDatePickerModel(selection: GalleryCalendarPlaces.day(15),
+                                                          locale: Locale(identifier: "en_GB"),
+                                                          now: { GalleryCalendarPlaces.day(10) })
+
+    var body: some View {
+        HStack(alignment: .top, spacing: rem(24)) {
+            TranscriberCalendarPanelView(model: model)
+            TranscriberRangeCalendarPage(first: Self.day(7), last: Self.day(16), locale: Locale(identifier: "en_GB"),
+                                         now: { Self.day(10) }, onPick: { _, _ in })
+                .background(TranscriberTheme.backgroundRaised,
+                            in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerDatePanel))
+            TranscriberMonthPickerView(
+                month: .constant(Self.day(1)), selected: Self.day(15), focusDay: Self.day(15), today: Self.day(10),
+                recordedDays: [Calendar.current.startOfDay(for: Self.day(8)), Calendar.current.startOfDay(for: Self.day(15))],
+                upcomingDays: [Calendar.current.startOfDay(for: Self.day(11)), Calendar.current.startOfDay(for: Self.day(22))],
+                calendar: Calendar.current, locale: Locale(identifier: "en_GB"), onPick: { _ in }, onToday: {})
+        }
+    }
+}
+
+@MainActor
 private struct GalleryCalendarPanel: View {
     @State private var model = TranscriberDatePickerModel(selection: Date(timeIntervalSince1970: 1_760_000_000),
                                                      locale: Locale(identifier: "en_150"),
@@ -7158,8 +7228,6 @@ private struct GalleryCalendarPanel: View {
     var body: some View {
         HStack(alignment: .top, spacing: rem(16)) {
             TranscriberCalendarPanelView(model: model)
-                .padding(TranscriberTheme.spacing12)
-                .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             TranscriberMonthPickerView(
                 month: $pickerMonth,
                 selected: Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 10))!,
@@ -7171,6 +7239,20 @@ private struct GalleryCalendarPanel: View {
                 locale: Locale(identifier: "en_150"),
                 onPick: { _ in },
                 onToday: {})
+            TranscriberMonthPickerView(
+                month: $pickerMonth,
+                selected: Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 15))!,
+                focusDay: Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 15))!,
+                today: Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 10))!,
+                recordedDays: [Calendar(identifier: .gregorian).startOfDay(for: Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 9))!)],
+                upcomingDays: [Calendar(identifier: .gregorian).startOfDay(for: Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 11))!)],
+                calendar: Calendar(identifier: .gregorian),
+                locale: Locale(identifier: "en_150"),
+                onPick: { _ in },
+                form: .column)
+                .frame(width: rem(216))
+                .padding(TranscriberTheme.spacing12)
+                .background(TranscriberTheme.backgroundRaised)
         }
     }
 }
@@ -8008,7 +8090,7 @@ enum ComponentCatalog {
     static func shots() -> [ScreenshotReferenceRenderTests.Shot] {
         let kinds: [(TranscriberButtonStyle.Kind, String)] = [
             (.primary, "primary"), (.secondary, "secondary"),
-            (.recording, "recording"), (.destructive, "destructive"),
+            (.recording, "recording"), (.positive, "positive"), (.destructive, "destructive"),
             (.quiet, "quiet"),
         ]
         return [
@@ -9033,7 +9115,11 @@ enum ComponentCatalog {
             gallery("stepped-slider", "Stepped slider at its middle step and in its unset Provider default state") { _ in AnyView(GallerySteppedSlider()) },
             gallery("pop-up-button", "Pop-up button closed at its current value and disabled") { _ in AnyView(GalleryPopUpButton()) },
             gallery("date-field", "Date field with its calendar button, at its own width and filling a form column") { _ in AnyView(GalleryDateField()) },
-            gallery("calendar", "Calendar panel with month header, weekday row and day grid") { _ in AnyView(GalleryCalendarPanel()) },
+            gallery("calendar", "Calendar panel, the month picker of a date title and the month of a side column") { _ in AnyView(GalleryCalendarPanel()) },
+            gallery("month-grid", "One month with and without week numbers: chosen, banded, today, outside and marked days",
+                    width: 640) { _ in AnyView(GalleryMonthGrid()) },
+            gallery("calendar-places", "The date field calendar, Pick dates and the month picker side by side",
+                    width: 960) { _ in AnyView(GalleryCalendarPlaces()) },
             gallery("sidebar-overlay", "The sidebar overlay as the window draws it: the full sidebar in its overlay form with the esc key cap and close mark in its title, Start meeting and the fixture rows, over the page dimmed by the scrim, starting below the titlebar", width: 640) { fixture in
                 fixture.show(.meetings)
                 return AnyView(GallerySidebarOverlay(fixture: fixture))
@@ -10312,6 +10398,23 @@ private struct GalleryEventCards: View {
                 titleTextWeight: .regular, titleInk: TranscriberTheme.textPrimary,
                 timeInk: TranscriberTheme.textRow)
                 .frame(width: rem(220))
+            TranscriberEventCard(
+                title: "Silparth hiring loop", form: .block, timeRangeText: "14:00–14:45", startText: "14:00",
+                availableWidth: 160,
+                fill: TranscriberEventCardFill(hue: TranscriberTheme.chartCategory5,
+                                               strength: CalendarScreenTint.fill(isPast: false)),
+                availableHeight: 49)
+                .frame(width: rem(160), height: rem(49))
+            TranscriberEventCard(
+                title: "Brennix onboarding", form: .block, timeRangeText: "10:30–12:00", startText: "10:30",
+                availableWidth: 420,
+                fill: TranscriberEventCardFill(
+                    hue: TranscriberTheme.chartCategory1, strength: CalendarScreenTint.fill(isPast: true),
+                    barStrength: CalendarScreenTint.bar(isPast: true), titleInk: TranscriberTheme.textRow,
+                    detailInk: TranscriberTheme.textTertiary, showsRecordedMark: true),
+                details: [.init(text: "2 open tasks"), .init(text: "Brennix", symbol: .folderSimple)],
+                availableHeight: 76)
+                .frame(width: rem(420), height: rem(76))
         }
     }
 }

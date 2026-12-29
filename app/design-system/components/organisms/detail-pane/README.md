@@ -37,6 +37,7 @@ The pane at the trailing side of a page for the chosen item and its actions.
 | Content | A scrolling stack of sections | No |
 | Actions | Buttons of one width at the foot, or at their own widths under the facts with `actionsAtTop` | Yes |
 | Own foot | A host foot in place of actions, with words beside its button | Yes |
+| Foot rule | A hairline above the own foot, in closer insets, with `footRule` | Yes |
 | Empty | The host's empty state with nothing chosen | Yes |
 
 - One form at full height.
@@ -45,6 +46,7 @@ The pane at the trailing side of a page for the chosen item and its actions.
 - A section holds a `calloutMedium` title, an optional count and an optional fact at its end. A section of plain rows may pass `quietHeading` for the quiet header step.
 - The pane stands on the page background `backgroundBase` with a `surfaceBorder` hairline along its leading edge, also while it covers the page.
 - A host that stands the pane under its own column passes `standsBelow`. The pane then has no hairline and no side padding, so its words stand on the column's edge.
+- A host that gives the pane its width, ground and edge passes `fillsHost`, and the pane draws none of the three. The right panel of the new Calendar page does.
 - A host whose item name is drawn a step larger passes `titleFont` and `titleSize` for its own pane only. The Dictionary word pane uses 20 point semibold, and every other pane keeps the shared title.
 
 ## Sizes
@@ -79,7 +81,7 @@ The pane at the trailing side of a page for the chosen item and its actions.
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 18 properties</b></summary>
+<summary><b>All 20 properties</b></summary>
 
 | Property | Type | Default | Meaning | Set by |
 |---|---|---|---|---|
@@ -99,6 +101,8 @@ The pane at the trailing side of a page for the chosen item and its actions.
 | `empty` | `() -> Empty` | - | A row that stays under the title, such as the tabs of the pane. | extension init |
 | `titleGap` | `CGFloat` | `TranscriberStep.space2` | The room between the title line, with its controls, and the facts under it. | stored property |
 | `ownFoot` | `AnyView?` | `nil` | A foot of the host's own in place of the actions, for a tab that sets a line of words beside its button. | stored property |
+| `fillsHost` | `Bool` | `false` | True where the host gives the pane its width, its ground and its edge, so the pane draws none of the three. | stored property |
+| `footRule` | `Bool` | `false` | Draws a hairline across the pane above the host's own foot, in closer insets. | stored property |
 | `leading` | `() -> Leading` | - | A face or a glyph before the title. | stored property |
 | `top` | `() -> Top` | - | A row that stays under the title, such as the tabs of the pane. | stored property |
 
@@ -116,10 +120,10 @@ The pane at the trailing side of a page for the chosen item and its actions.
 | `sidePanel` | `.fluid(TranscriberFluidLength.sidePanel)` | A preview, rail or inspector beside the page. |
 | `spacing24` | `24 px` | A gap or inset of 24 points on the shared spacing scale. |
 | `spacing20` | `20 px` | A gap or inset of 20 points on the shared spacing scale. |
+| `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
-| `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `TranscriberDetailPaneMetrics.topHeightTolerance` | `0.5` | A height change under half a point redraws the head for no visible gain. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `sectionHeading` | `fontSize 13 px, fontWeight 600` | The sectionHeading type role at 13 points with semibold weight. |
@@ -136,6 +140,7 @@ The pane at the trailing side of a page for the chosen item and its actions.
 <!-- component-pages:where-used:start -->
 ### Screens
 
+- Calendar screen panel screen: `calendar-screen-panel-view.swift`
 - Components screen: `design-system/components-screen.swift`
 - Dictionary word detail screen: `dictionary-word-detail-view.swift`
 - Meeting detail screen: `meeting-detail-view.swift`

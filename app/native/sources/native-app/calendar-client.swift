@@ -231,6 +231,13 @@ struct CalendarEventDraft: Equatable {
     var location = ""
     var notes = ""
     var addMeet = false
+    /// Every guest address the event is to have. Nil leaves the guest list as it is, and so does
+    /// nil or `.unchanged` in each field below.
+    var guests: [CalendarDraftGuest]? = nil
+    var repeats: CalendarDraftRepeat = .unchanged
+    var availability: CalendarAvailability? = nil
+    var isPrivate: Bool? = nil
+    var reminders: [CalendarReminder]? = nil
 
     init() {}
 

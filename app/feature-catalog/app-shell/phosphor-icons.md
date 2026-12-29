@@ -49,8 +49,8 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 | `native/sources/native-app/design-system/atoms/icon.swift` | Shared | line 10: TranscriberGlyphWeight names the line, state and display weights |
 | `native/sources/native-app/design-system/atoms/icon.swift` | Shared | line 25: TranscriberIconBadge names none plus the twelve composed badges |
 | `native/sources/native-app/design-system/atoms/icon.swift` | Shared | line 64: TranscriberIcon draws a literal Phosphor glyph at a glyph token size |
-| `native/sources/native-app/design-system/atoms/icon.swift` | Shared | line 113: TranscriberStoredIcon translates a stored SF name on read with an SF fallback |
-| `native/sources/native-app/design-system/atoms/icon.swift` | Shared | line 146: TranscriberGlyphImage returns a template NSImage for literal and stored names |
+| `native/sources/native-app/design-system/atoms/icon.swift` | Shared | line 112: TranscriberStoredIcon translates a stored SF name on read with an SF fallback |
+| `native/sources/native-app/design-system/atoms/icon.swift` | Shared | line 145: TranscriberGlyphImage returns a template NSImage for literal and stored names |
 | `native/sources/native-app/glyph-translation.swift` | Shared | line 8: TranscriberGlyphDescriptor holds the translated name, weight and badge |
 | `native/sources/native-app/glyph-translation.swift` | Shared | line 24: TranscriberGlyphTranslation maps 255 SF names to their Phosphor descriptors |
 | `native/sources/native-app/design-system/tokens/theme.swift` | Shared | line 236: glyphMicro starts the five Phosphor glyph size roles |
@@ -59,7 +59,7 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 1372: TranscriberActionRow routes TranscriberAction.symbol through TranscriberStoredIcon |
 | `native/sources/native-app/menu-bar-icon-renderer.swift` | Shared | line 9: MenuBarIconRenderer.make translates the stored menu bar choice to an 18 point template |
 | `native/sources/native-app/about-acknowledgements.swift` | Shared | line 38: AboutAcknowledgement lists Phosphor Icons with its MIT notice |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1497: TranscriberStoredIcon draws the sidebar row glyph for its icon string |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1496: TranscriberStoredIcon draws the sidebar row glyph for its icon string |
 
 ### Validation And Tests
 

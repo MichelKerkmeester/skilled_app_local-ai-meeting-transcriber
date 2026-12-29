@@ -59,6 +59,9 @@ struct FoldersTreeIndex {
     let sort: FolderSort?
     let known: Set<Int64>
     let summariesByID: [Int64?: FolderSummary]
+    /// Every meeting as one folder over the others, nil where the page shows none.
+    let library: FolderSummary?
+    let newestFirst: [FolderMeetingRow]
     let children: [Int64?: [MeetingFolder]]
     let direct: [Int64?: [FolderMeetingRow]]
     let newestDirect: [Int64?: [FolderMeetingRow]]
@@ -73,8 +76,8 @@ struct FoldersTreeIndex {
     let timeZoneIdentifier: String
     let formattingRevision: Int
 
-    init(folders: [MeetingFolder], summaries: [FolderSummary], meetings: [FolderMeetingRow],
-         sort: FolderSort?, revision: Int, localeIdentifier: String = "",
+    init(folders: [MeetingFolder], summaries: [FolderSummary], library: FolderSummary? = nil,
+         meetings: [FolderMeetingRow], sort: FolderSort?, revision: Int, localeIdentifier: String = "",
          calendarIdentifier: Calendar.Identifier = .gregorian, firstWeekday: Int = 2,
          timeZoneIdentifier: String = "", formattingRevision: Int = 0) {
         self.revision = revision
@@ -92,6 +95,10 @@ struct FoldersTreeIndex {
         self.known = known
         let byID = Dictionary(summaries.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         summariesByID = byID
+        // Without a folder every meeting stands in one list already.
+        let shownLibrary = folders.isEmpty || meetings.isEmpty ? nil : library
+        self.library = shownLibrary
+        newestFirst = shownLibrary == nil ? [] : FolderBrowserLogic.sortedMeetings(meetings, by: .default)
 
         func ordered(_ list: [MeetingFolder]) -> [MeetingFolder] {
             guard let sort else { return list }
@@ -206,7 +213,8 @@ struct FoldersTreeIndex {
         let selection = chosen ?? rows.first
         return FoldersProjection(
             rows: rows, matchIDs: matchIDs, trimmedQuery: words, chosen: chosen,
-            selection: selection, meetingOrder: rows.compactMap { $0.meeting?.id })
+            selection: selection,
+            meetingOrder: FoldersTree.meetingOrder(rows, from: selection?.item))
     }
 
     private func emptyRows(state: FoldersPageState, scope: FoldersScope) -> [FoldersTree.Row] {
@@ -239,6 +247,24 @@ struct FoldersTreeIndex {
             }
             return rows
         }
+        /// Meetings stands over every folder and keeps the newest first under every sort.
+        func libraryRows() -> [FoldersTree.Row] {
+            guard let library else { return [] }
+            let key = FoldersTree.libraryKey
+            let isOpen = state.open.contains(key)
+            var rows = [FoldersTree.Row(item: .library, depth: 0, parent: nil, folder: library, isOpen: isOpen)]
+            guard isOpen else { return rows }
+            let shown = state.showsAll.contains(key)
+                ? newestFirst[...] : newestFirst.prefix(FoldersTree.libraryShown)
+            rows += shown.map {
+                FoldersTree.Row(item: .recent($0.id), depth: 1, parent: .library, meeting: $0)
+            }
+            if shown.count < newestFirst.count {
+                rows.append(FoldersTree.Row(item: .older(key), depth: 1, parent: .library,
+                                            hiddenCount: newestFirst.count - shown.count))
+            }
+            return rows
+        }
         func directRows(_ key: Int64?, parent: FoldersTree.Item) -> [FoldersTree.Row] {
             let all = direct[key] ?? []
             var hidden = 0
@@ -258,7 +284,7 @@ struct FoldersTreeIndex {
         }
         switch scope {
         case .all:
-            var rows: [FoldersTree.Row] = []
+            var rows = libraryRows()
             for entry in rootOrder {
                 switch entry {
                 case .unfiled:

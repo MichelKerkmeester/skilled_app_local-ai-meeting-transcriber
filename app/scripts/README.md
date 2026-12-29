@@ -5,7 +5,7 @@ trigger_phrases:
   - "build native app script"
   - "release pipeline scripts"
   - "dev lane build script"
-  - "ci test shard runner"
+  - "full test runner"
 version: 1.0.0.0
 ---
 
@@ -33,7 +33,7 @@ scripts/
 +-- release-alpha.sh          # alpha prerelease pipeline
 +-- create_dmg.sh             # signed DMG creation
 +-- verify_update_flow.sh     # appcast and DMG checks
-+-- run_ci_test_shard.sh      # CI test shard runner
++-- run_ci_tests.sh           # every suite but speed
 +-- spm_cache.sh       # SwiftPM scratch path helpers
 +-- localvqe_runtime.sh       # LocalVQE runtime checks
 +-- assets/                   # DMG background images
@@ -75,10 +75,7 @@ The code subfolders hold inputs that scripts in this folder compile or compare. 
 | `localvqe_runtime.sh` | Collects the LocalVQE and ggml libraries and checks the set with `otool -L`. |
 | `build_localvqe.sh` | Clones the pinned LocalVQE ref, builds it with cmake and copies the dylibs into `native/local-vqe/lib`. |
 | `build_mlx_test_metallib.sh` | Compiles the pinned MLX metal sources into a `metallib` for tests. |
-| `run_ci_test_shard.sh` | Runs one shard of Swift tests by filter. Shard names are `core`, `dictation-transcription` and `meetings`. Exports `TRANSCRIBER_MLX_EVAL_METALLIB`. |
-| `diagnose_core_crash.py` | Splits the core shard into groups and runs them one at a time to find a crash. |
-| `ci_unsharded_test_suites.txt` | Lists suites that no shard runs. |
-| `test_ci_test_shards.sh` | Compares the suites it discovers with the shard filters, `ci_unsharded_test_suites.txt` and the crash diagnostic groups. |
+| `run_ci_tests.sh` | Runs every Swift suite but the speed group of `scripts/gate-config.sh`, then the zoom suites one by one and the video encoding test. Exports `TRANSCRIBER_MLX_EVAL_METALLIB`. |
 | `sample_core_test_hang.sh` | Waits for a test process and emits a `sample` of it before a CI timeout. |
 | `dev-seed-from-prod.sh` | Stages the dev support directory, overlays the production database and config without the dev journal, turns off a post-meeting hook and a Markdown auto export that point at production, then swaps it in. Refuses while Skilled Transcriber or a dev app runs. |
 | `dev-reset-permissions.sh` | Resets TCC permissions for the dev bundle with `tccutil`. |
@@ -108,7 +105,7 @@ The test scripts below each drive one script, build artifact or runtime path.
 - `test_meeting_video_encoding.py` compiles the production recorder sources and checks the AAC settings with synthetic audio.
 - `test_update_feed_publication.sh` stubs `gh` and checks that a feed is uploaded, read back and refused when it differs, that the feed step works on an empty app folder and on the next release, that both release scripts publish it and that the feed address of the preproduction build is the one the script writes to.
 - `test_dev_seed_from_prod.sh` stubs `ps`, seeds an invented library in a home folder of its own and checks the refusal, the dry run and the seeded rows.
-- `test_merge_appcast_item.py` tests `merge_appcast_item.py` and the release notes of `update_appcast_release_notes.py`, and `test_diagnose_core_crash.py` tests `diagnose_core_crash.py`.
+- `test_merge_appcast_item.py` tests `merge_appcast_item.py` and the release notes of `update_appcast_release_notes.py`.
 
 ---
 

@@ -34,13 +34,6 @@ enum MeetingsWeekMetrics {
     static let dayNameHeight: CGFloat = 24
     /// The least height of the day columns, so an empty week keeps the strip's shape.
     static let daysMinHeight: CGFloat = 116
-    /// The size of a month picker day cell, in unzoomed points.
-    static let pickerCell: CGFloat = 36
-    static let pickerCellHeight: CGFloat = 32
-    /// The width of the month picker plate, in unzoomed points.
-    static let pickerWidth: CGFloat = 280
-    /// The disc of a picker day number, in unzoomed points.
-    static let pickerDisc: CGFloat = 24
     /// The disc of a day number in the strip header, in unzoomed points.
     static let dayDisc: CGFloat = 20
 }
@@ -180,13 +173,7 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
         .overlay(alignment: .topLeading) {
             if pickerOpen {
                 monthPicker
-                    .background(TranscriberTheme.backgroundRaised,
-                                in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                            .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-                    }
-                    .transcriberElevation(.floating)
+                    .modifier(TranscriberCalendarSurface())
                     .padding(.leading, TranscriberTheme.spacing20)
                     .padding(.top, rem(MeetingsWeekMetrics.headerHeight) + TranscriberTheme.spacing8)
             }
@@ -375,80 +362,45 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
             singleDayCard: singleDay, zoom: TranscriberTheme.zoom.factor, blocks: blocks)
     }
 
+    /// The month under the week label. Weeks start on Monday as the week under it does, and a
+    /// press on any day chooses its week.
     private var monthPicker: some View {
-        let calendar = Calendar.current
-        let grid = MeetingsWeekLogic.monthDays(containing: pickerMonth, calendar: calendar)
-        let chosen = MeetingsWeekLogic.days(of: weekStart, calendar: calendar)
-        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            HStack {
-                Text(pickerMonth.formatted(.dateTime.year().month(.wide)))
-                    .font(TranscriberTheme.headline())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                Spacer(minLength: 0)
-                Button {
-                    pickerMonth = calendar.date(byAdding: .month, value: -1, to: pickerMonth) ?? pickerMonth
-                } label: { TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphMedium) }
-                .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
-                .accessibilityLabel("Previous month")
-                Button {
-                    pickerMonth = calendar.date(byAdding: .month, value: 1, to: pickerMonth) ?? pickerMonth
-                } label: { TranscriberIcon(.caretRight, size: TranscriberTheme.glyphMedium) }
-                .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
-                .accessibilityLabel("Next month")
+        var calendar = Calendar.current
+        calendar.firstWeekday = 2
+        let chosen = Set(MeetingsWeekLogic.days(of: weekStart, calendar: calendar))
+        let cells = MeetingsWeekLogic.monthDays(containing: pickerMonth, calendar: calendar).map { day in
+            TranscriberCalendarCell(
+                day: calendar.component(.day, from: day), date: day, isEnabled: true, isSelected: false,
+                isToday: calendar.isDate(day, inSameDayAs: today),
+                isOutsideMonth: !calendar.isDate(day, equalTo: pickerMonth, toGranularity: .month))
+        }
+        return VStack(spacing: TranscriberMonthGridMetrics.blockGap) {
+            TranscriberMonthHeader(title: TranscriberCalendarLogic.monthTitle(pickerMonth, calendar: calendar,
+                                                                             locale: calendar.locale ?? .current)) {
+                pickerMonth = TranscriberCalendarLogic.addingMonths($0, to: pickerMonth, calendar: calendar)
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(rem(MeetingsWeekMetrics.pickerCell)), spacing: 0), count: 7),
-                      spacing: 0) {
-                ForEach(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], id: \.self) { name in
-                    Text(name)
-                        .font(TranscriberTheme.metadata())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .frame(height: rem(MeetingsWeekMetrics.pickerCellHeight))
-                }
-                ForEach(grid, id: \.self) { day in
-                    pickerDay(day, inChosenWeek: chosen.contains { calendar.isDate($0, inSameDayAs: day) },
-                              inMonth: calendar.isDate(day, equalTo: pickerMonth, toGranularity: .month))
-                }
+            TranscriberMonthGrid(cells: cells, calendar: calendar, day: { pickerDay($0, chosen: chosen) }) { day in
+                pickerOpen = false
+                onPickWeek(day)
             }
         }
-        .padding(TranscriberTheme.spacing12)
-        .frame(width: rem(MeetingsWeekMetrics.pickerWidth))
-        .background(TranscriberTheme.backgroundRaised)
+        .padding(TranscriberMonthGridMetrics.inset)
+        .frame(width: TranscriberMonthGridMetrics.plateWidth(showsWeekNumbers: false))
         .background(MeetingsWeekPickerArea(areas: pickerAreas,
                                            onOutsideClick: { pickerOpen = false }))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Choose a week")
     }
 
-    private func pickerDay(_ day: Date, inChosenWeek: Bool, inMonth: Bool) -> some View {
-        let calendar = Calendar.current
-        let isToday = calendar.isDate(day, inSameDayAs: today)
-        let isRinged = firstBusyDay.map { calendar.isDate($0, inSameDayAs: day) } ?? false
-        let number = calendar.component(.day, from: day)
-        return Button {
-            pickerOpen = false
-            onPickWeek(day)
-        } label: {
-            Text("\(number)")
-                .font(TranscriberTheme.calloutMedium())
-                .foregroundStyle(isToday ? TranscriberTheme.backgroundBase
-                                 : inMonth ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
-                .frame(width: rem(MeetingsWeekMetrics.pickerDisc), height: rem(MeetingsWeekMetrics.pickerDisc))
-                .background {
-                    if isToday {
-                        Circle().fill(TranscriberTheme.textPrimary)
-                    } else if isRinged {
-                        Circle().stroke(TranscriberTheme.textLabel, lineWidth: TranscriberTheme.hairline)
-                    }
-                }
-                .frame(maxWidth: .infinity, minHeight: rem(MeetingsWeekMetrics.pickerCellHeight))
-                // The chosen week takes the strongest neutral plate token, so its band
-                // reads on the raised picker plate.
-                .background(inChosenWeek && !isToday ? TranscriberTheme.listBorder : Color.clear)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(MeetingsWeekPickerDayStyle())
-        .accessibilityLabel(day.formatted(.dateTime.weekday(.wide).day().month().year()))
-        .accessibilityAddTraits(isToday ? [.isSelected] : [])
+    private func pickerDay(_ cell: TranscriberCalendarCell, chosen: Set<Date>) -> TranscriberMonthDay {
+        guard let day = cell.date else { return TranscriberMonthDay() }
+        // The first coming day of the week shown takes the mark of a coming meeting.
+        let isComing = firstBusyDay.map { Calendar.current.isDate($0, inSameDayAs: day) } ?? false
+        return TranscriberMonthDay(
+            isBanded: chosen.contains(day), isToday: cell.isToday, isQuiet: cell.isOutsideMonth,
+            hasUpcoming: isComing,
+            label: day.formatted(.dateTime.weekday(.wide).day().month().year()),
+            value: isComing ? "Upcoming meeting" : "", isSelectedForVoiceOver: cell.isToday)
     }
 }
 

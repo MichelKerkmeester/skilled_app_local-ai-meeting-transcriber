@@ -425,7 +425,7 @@ cat > "$STAGED_APP_DIR/Contents/Info.plist" <<PLIST
   <key>NSScreenCaptureUsageDescription</key>
   <string>$APP_DISPLAY_NAME captures screen content for meeting screen recording and on-screen context.</string>
   <key>NSCalendarsFullAccessUsageDescription</key>
-  <string>$APP_DISPLAY_NAME reads calendar events to help with meeting recordings.</string>
+  <string>$APP_DISPLAY_NAME reads and changes calendar events to help with meeting recordings.</string>
   <key>NSContactsUsageDescription</key>
   <string>$APP_DISPLAY_NAME lets you add people from Contacts to meeting notes.</string>
   <key>SUFeedURL</key>

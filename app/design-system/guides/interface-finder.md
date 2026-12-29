@@ -7,13 +7,13 @@ trigger_phrases:
   - "read finder findings"
 importance_tier: "important"
 contextType: "reference"
-version: 1.0.0.0
+version: 1.1.0.0
 ---
 
 # Interface finder
 
-The finder opens every reachable page and surface in a hidden window. It uses invented data and
-measures the seven interface rules.
+The finder opens every page and surface in a hidden window with invented data. It measures the
+seven interface rules.
 
 1. Content sets the size. No label is cut while free room stands beside it.
 2. One edge, one height. Peers share edges, heights and centre lines.
@@ -28,32 +28,77 @@ measures the seven interface rules.
 ## Facts in Debug only
 
 Shared parts wear `interfaceFact` from `app/native/sources/native-app/interface-fact.swift`.
-It records needed width, given width, text size, frame, pointer, reactive area, role, ink and row.
+A fact adds only what the rendered view cannot tell by itself:
 
-The finder alone opens `InterfaceFactCenter.shared`. Release compiles the record and store out,
-and the modifier stands as the view itself.
+- its role and its group
+- its semantic kind
+- its named `TranscriberStep` text step
+
+The rest is measured. `transcriberPointer` reports the cursor it sets. `transcriberCut` reports its
+words and their room.
+
+The hosted accessibility tree gives the frame and the reactive area of a control.
+
+The finder alone opens `InterfaceFactCenter.shared`. Release compiles the records and their store
+out, so every shared part compiles to itself.
 
 The finder builds on `RenderedViewProbe`, `MeetingPageProbe` and `StateShotCatalog`. It also uses
 the cut check in `SidebarNameTip.isCut`.
 
-There is no second probe.
+## Drawn text
+
+Every visible text is measured from the drawn picture inside its text node. The colour a part
+promised is never trusted.
+
+- The background is the most common colour in the node frame.
+- The ink is the colour of its furthest pixels.
+- The size comes from the glyph box against the named Inter steps.
+- Cut text is checked from the visible words, the node width and the tooltip.
+
+The same rule reads dark, raised, selected, light and disabled plates. Each text carries its ink
+role, the nearest theme role and a confidence.
+
+The unit tests host each kind of plate and check the ink role and its confidence.
+
+## Menus and fields
+
+Every menu trigger, item context menu and picker is opened, measured and closed again. The menu
+window stays hidden.
+
+A menu may be 24 points and 1.5 times wider than its fitted width. When only the row titles are
+known, it may be 160 points and 2.5 times wider.
+
+Every control that opens a field is pressed in a fresh view of the same page. When a text field
+appears, the window must hold the keyboard at once.
+
+## The gap above content
+
+The finder measures the empty height between the page head and the first content. A gap larger
+than the normal gap of the page is a fault.
 
 ## Run it
 
-The suite is `InterfaceFinderTests`. It stays outside `GATE_TEST_FILTERS` while pages are cleaned.
+The suite is `InterfaceFinderTests`. Its page walk runs only with `TRANSCRIBER_FINDER=1` while pages are cleaned.
 
 Set `TRANSCRIBER_FINDER=1` so the walk runs. Set `TRANSCRIBER_FINDER_PAGE` for one surface.
 
 ```bash
+TRANSCRIBER_FINDER=1 TRANSCRIBER_FINDER_OUT=live/finder python3 pool.py run finder/tests -- \
+  python3 batch.py <build-cache> <run-output> 'InterfaceFinderTests' -
 TRANSCRIBER_FINDER=1 TRANSCRIBER_FINDER_OUT=/tmp/finder swift test --package-path app/native --filter InterfaceFinderTests
 ```
 
 A surface id looks like `people` or `menu:menu-lists`. A page run takes under a minute.
 
 The full walk covers a greedy covering array over six data dimensions. Those are week fill,
-privacy, feature switches, panel state, width and zoom.
+privacy, all feature switches, panel state, width and zoom.
+
+It also walks every page scrolled to its end with the action panel closed. It opens every menu and
+switches on every feature a setting can add.
 
 Every pair of values meets at least once. The report names the row count and the full product.
+
+A surface that cannot be opened fails the suite. There is no silent unreachable list.
 
 ## Read the output
 
@@ -66,7 +111,8 @@ Each finding gives the page, element, rule, measured values, state, picture and 
 - **P1** a rule is broken.
 - **P2** taste.
 
-The same cause in many places is one finding with a list.
+A finding groups by the shared part and the page, with every element listed. A new fault on one page
+is a new line even when another page shares the same cause.
 
 Exceptions live in `app/native/tests/transcriber-tests/finder-exceptions.json`. Each exception
 gives a reason, and an exception that matches no finding fails as stale.
@@ -75,8 +121,3 @@ Open the picture of every P1 finding before you report it. Mark each picture tru
 report.
 
 A false P1 find costs more than a miss.
-
-The reach list names every surface the finder opened. Any surface it cannot open stands in the
-unreachable list with a reason.
-
-No gap stays silent.

@@ -55,18 +55,21 @@ enum TranscriberRecordingConfirmation {
             button.keyEquivalentModifierMask = []
             button.hasDestructiveAction = false
         }
-        // Cancel always takes Return and Escape. Command-Delete goes to the Stop warning's confirm,
-        // which hands have learned to press, and to the last button of the other two dialogs.
-        buttons.first?.keyEquivalent = "\r"
-        let destructive: NSButton?
+        // Return takes the safe answer: Save & Process on the Stop warning, which keeps the
+        // recording, and Cancel on the other two. Escape always cancels. Command-Delete goes to the
+        // button that deletes, and the discard of the Stop warning has no key at all.
         switch actions {
-        case .stop: destructive = buttons.dropFirst().first
-        case .discard, .delete: destructive = buttons.last
+        case .stop:
+            buttons.first?.keyEquivalent = "\u{1b}"
+            buttons.last?.keyEquivalent = "\r"
+            alert.window.initialFirstResponder = buttons.last
+        case .discard, .delete:
+            buttons.first?.keyEquivalent = "\r"
+            buttons.last?.keyEquivalent = "\u{8}"
+            buttons.last?.keyEquivalentModifierMask = [.command]
+            buttons.last?.hasDestructiveAction = true
+            alert.window.initialFirstResponder = buttons.first
         }
-        destructive?.keyEquivalent = "\u{8}"
-        destructive?.keyEquivalentModifierMask = [.command]
-        destructive?.hasDestructiveAction = true
-        alert.window.initialFirstResponder = buttons.first
         return alert
     }
 
@@ -92,11 +95,13 @@ struct TranscriberConfirmationContent: Equatable {
 
     enum Role: Equatable {
         case cancel, secondary, destructive
+        /// The answer that keeps the recording, green and first.
+        case positive
 
         /// The key cap of the role's usual key. A choice may give the delete key away or take it.
         var keyLabel: String? {
             switch self {
-            case .cancel: return TranscriberShortcut.returnKey.label
+            case .cancel, .positive: return TranscriberShortcut.returnKey.label
             case .destructive: return TranscriberShortcut(key: .delete, .command).label
             case .secondary: return nil
             }
@@ -109,14 +114,16 @@ struct TranscriberConfirmationContent: Equatable {
         let response: NSApplication.ModalResponse
         var hint: String? = nil
         var isEnabled = true
-        /// Where Command-Delete belongs when it is not the choice that looks like a delete.
-        var holdsDeleteKey: Bool? = nil
-
-        var takesDeleteKey: Bool { holdsDeleteKey ?? (role == .destructive) }
+        /// False on a delete that takes no key, so no habit deletes a recording.
+        var takesKey = true
+        /// Cancel beside a positive answer leaves Return to it and names its Escape.
+        var yieldsReturn = false
+        /// A line stands over this choice and parts it from the others.
+        var standsApart = false
 
         var keyLabel: String? {
-            if role == .cancel { return role.keyLabel }
-            return takesDeleteKey ? Role.destructive.keyLabel : nil
+            guard takesKey else { return nil }
+            return yieldsReturn ? TranscriberShortcut.escape.label : role.keyLabel
         }
     }
 
@@ -162,12 +169,13 @@ struct TranscriberConfirmationContent: Equatable {
                 message: split.map { String(header.message[$0.upperBound...]) } ?? header.message,
                 offersKeepNotes: false,
                 choices: [
-                    Choice(title: StopRecordingWarning.cancelTitle, role: .cancel, response: .alertFirstButtonReturn),
-                    Choice(title: StopRecordingWarning.confirmTitle, role: .secondary,
-                           response: .alertSecondButtonReturn, holdsDeleteKey: true),
+                    Choice(title: StopRecordingWarning.confirmTitle, role: .positive,
+                           response: .alertSecondButtonReturn),
+                    Choice(title: StopRecordingWarning.cancelTitle, role: .cancel,
+                           response: .alertFirstButtonReturn, yieldsReturn: true),
                     Choice(title: StopRecordingWarning.discardTitle, role: .destructive,
                            response: .alertThirdButtonReturn, hint: warning.discardOutcome,
-                           holdsDeleteKey: false),
+                           takesKey: false, standsApart: true),
                 ],
                 sideBySide: false
             )
@@ -308,7 +316,7 @@ struct TranscriberConfirmationCard: View {
                 .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         }
-        // Escape cancels as Return does, also where no caller watches for it.
+        // Escape always cancels, also where no caller watches for it.
         .background {
             Button(MeetingDiscardSheet.cancelTitle) { onChoose(.alertFirstButtonReturn) }
                 .keyboardShortcut(.cancelAction)
@@ -442,6 +450,9 @@ struct TranscriberConfirmationCard: View {
         } else {
             VStack(spacing: TranscriberTheme.spacing16) {
                 ForEach(content.choices, id: \.title) { choice in
+                    if choice.standsApart {
+                        TranscriberDivider(tone: .list)
+                    }
                     VStack(spacing: TranscriberTheme.spacing4) {
                         choiceButton(choice)
                         if let hint = choice.hint {
@@ -462,7 +473,7 @@ struct TranscriberConfirmationCard: View {
                 .frame(maxWidth: .infinity)
                 .overlay(alignment: .trailing) {
                     if let key = choice.keyLabel {
-                        TranscriberKeyCap(glyph: key)
+                        TranscriberKeyCap(glyph: key, ink: choice.role == .positive ? TranscriberTheme.successText : nil)
                             .padding(.trailing, TranscriberTheme.spacing8)
                             .accessibilityHidden(true)
                     }
@@ -478,12 +489,19 @@ struct TranscriberConfirmationCard: View {
         switch role {
         case .cancel, .secondary: return .secondary
         case .destructive: return .destructive
+        case .positive: return .positive
         }
     }
 
     private func keyboardShortcut(_ choice: TranscriberConfirmationContent.Choice) -> KeyboardShortcut? {
-        if choice.role == .cancel { return .defaultAction }
-        return choice.takesDeleteKey ? KeyboardShortcut(.delete, modifiers: .command) : nil
+        guard choice.takesKey else { return nil }
+        switch choice.role {
+        // The hidden button of the card takes Escape.
+        case .cancel: return choice.yieldsReturn ? nil : .defaultAction
+        case .positive: return .defaultAction
+        case .destructive: return KeyboardShortcut(.delete, modifiers: .command)
+        case .secondary: return nil
+        }
     }
 }
 

@@ -200,6 +200,7 @@ let package = Package(
             "design-system/organisms/meeting-model-control.md",
             "design-system/organisms/meeting-now-overlay.md",
             "design-system/organisms/menu-trigger.md",
+            "design-system/organisms/month-grid.md",
             "design-system/organisms/notch-instruction.md",
             "design-system/organisms/notes-toolbar.md",
             "design-system/organisms/panel-button.md",
@@ -299,7 +300,7 @@ let package = Package(
             name: "TranscriberTests",
             dependencies: ["GemmaAudioEvaluation", .product(name: "MLXNN", package: "mlx-swift"), "TranscriberApp", "TranscriberLLM", "TranscriberCore", "TranscriberCLI", "AudioGraphExceptionBridge", "AudioGraphTestSupport", "HeadlessPresentationTestSupport", "LocalVQEBridge", .product(name: "ZIPFoundation", package: "ZIPFoundation")],
             path: "tests/transcriber-tests",
-            exclude: ["README.md", "design-system-baseline.tsv"],
+            exclude: ["README.md"],
             sources: cleanupEvaluationOnly ? ["backend-tests.swift", "cleanup-v2-tests.swift", "writing-transformation-tests.swift", "computer-use-local-planner-benchmark-tests.swift", "cleanup-mlx-evaluation-tests.swift", "gemma-audio-end-to-end-tests.swift", "gemma-native-audio-tests.swift", "bodhan-backend-tests.swift", "bodhan-artifact-validation-tests.swift", "bodhan-lifecycle-tests.swift"] : nil,
             linkerSettings: [
                 .linkedLibrary("sqlite3"),

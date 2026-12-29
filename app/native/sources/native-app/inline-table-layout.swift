@@ -87,6 +87,73 @@ struct TranscriberTableColumnLayout<Key: Hashable>: Equatable {
 
     func width(_ key: Key) -> CGFloat? { widths[key] }
     func shows(_ key: Key) -> Bool { widths[key] != nil }
+
+    /// The same table with the widths a person pulled. The first column takes what the others leave,
+    /// so the table keeps its whole width. Where the window has no room for the pulled widths, the
+    /// others give way toward `least` together.
+    func applying(_ chosen: [Key: CGFloat], least: [Key: CGFloat]) -> Self {
+        guard !chosen.isEmpty, let first = columns.first?.key else { return self }
+        let others = columns.dropFirst().map(\.key)
+        guard others.contains(where: { chosen[$0] != nil }) else { return self }
+        let total = columns.reduce(0) { $0 + (widths[$1.key] ?? 0) }
+        var next = widths
+        for key in others { next[key] = max(chosen[key] ?? widths[key] ?? 0, least[key] ?? 0) }
+        let room = max(total - (least[first] ?? 0), 0)
+        let need = others.reduce(0) { $0 + (next[$1] ?? 0) }
+        if need > room {
+            let floor = others.reduce(0) { $0 + min(least[$1] ?? 0, next[$1] ?? 0) }
+            let kept = need > floor ? max(room - floor, 0) / (need - floor) : 0
+            for key in others {
+                let low = min(least[key] ?? 0, next[key] ?? 0)
+                next[key] = (low + ((next[key] ?? 0) - low) * kept).rounded(.down)
+            }
+        }
+        next[first] = max(total - others.reduce(0) { $0 + (next[$1] ?? 0) }, 0)
+        return Self(columns: columns, widths: next)
+    }
+
+    /// The same table after a pull of the edge behind the column at `index`. That column takes the
+    /// room, first from its neighbour and then from the ones behind it, none below `least`.
+    func pulled(edge index: Int, by delta: CGFloat, least: [Key: CGFloat]) -> Self {
+        let keys = columns.map(\.key)
+        guard keys.indices.contains(index), keys.indices.contains(index + 1) else { return self }
+        var next = widths
+        var open = abs(delta.rounded())
+        let giving = delta > 0 ? Array(keys[(index + 1)...]) : Array(keys[...index].reversed())
+        for key in giving {
+            let take = min(open, max((next[key] ?? 0) - (least[key] ?? 0), 0))
+            next[key] = (next[key] ?? 0) - take
+            open -= take
+        }
+        let taker = delta > 0 ? keys[index] : keys[index + 1]
+        next[taker] = (next[taker] ?? 0) + abs(delta.rounded()) - open
+        return Self(columns: columns, widths: next)
+    }
+}
+
+/// The widths a person gave the columns of one table, stored as words in unzoomed points so a
+/// table keeps its shape at every zoom.
+enum TranscriberColumnWidths {
+    static func read<Key: RawRepresentable & Hashable>(_ stored: String) -> [Key: CGFloat]
+        where Key.RawValue == String {
+        guard let data = stored.data(using: .utf8),
+              let values = try? JSONDecoder().decode([String: Double].self, from: data) else { return [:] }
+        var widths: [Key: CGFloat] = [:]
+        for (name, value) in values where value.isFinite && value > 0 {
+            if let key = Key(rawValue: name) { widths[key] = rem(CGFloat(value)) }
+        }
+        return widths
+    }
+
+    /// Nil, after a double click on an edge, forgets the widths.
+    static func write<Key: RawRepresentable & Hashable>(_ widths: [Key: CGFloat]?) -> String
+        where Key.RawValue == String {
+        guard let widths else { return "" }
+        let unit = rem(1)
+        let values = Dictionary(uniqueKeysWithValues: widths.map { ($0.key.rawValue, Double($0.value / unit)) })
+        guard let data = try? JSONEncoder().encode(values) else { return "" }
+        return String(decoding: data, as: UTF8.self)
+    }
 }
 
 // MARK: - 4. MEASUREMENT

@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/155-faster-second-round/008-speaker-lookup",
+  "spec_folder": "system/010-app-fork-improvements/155-faster-second-round/008-speaker-lookup",
+  "parent_id": "system/010-app-fork-improvements/155-faster-second-round",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "speaker lookup spec",
+      "speaker lookup plan",
+      "speaker lookup tasks",
+      "speaker lookup acceptance criteria"
+    ],
+    "key_topics": [
+      "speaker",
+      "lookup",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "stop",
+      "long",
+      "conversation",
+      "spend",
+      "time"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "entities": [],
+    "causal_summary": "After Stop, a long conversation can spend time matching every turn against every speaker interval before the summary can start",
+    "created_at": "2026-12-29T07:47:52.745Z",
+    "last_save_at": "2026-12-29T09:31:26.847Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:aa9d4807a16f0299025c69077385c20afbb86ba6c05fe87c874b0bff752aab17",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8adc95855ff299ef81761e6441582071a7f34f304d132e679485154bf54fb11a",
+      "plan.md": "c0f51eafa22567c001c6569567a8a1fe869a5c15fae361ceaea351b05bc06253",
+      "tasks.md": "e14112c624a0b12d19e98e6cbab0842c74292ebd655e4a51c5c1cffa1907a766"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

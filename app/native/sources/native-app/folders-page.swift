@@ -12,6 +12,8 @@ import TranscriberCore
 
 // MARK: - 1. METRICS
 enum FoldersPageMetrics {
+    /// The most the Filter menu takes, so one long folder name never widens the short rows.
+    static let filterMenuMaxWidth: CGFloat = 260
     /// Under this page width, in unzoomed points, the count leaves the tools row.
     static let countLeavesBelow: CGFloat = 700
     /// The height of the tools row, in unzoomed points.
@@ -354,6 +356,7 @@ struct FoldersRowsInput: Equatable {
     let meetings: [FolderMeetingRow]
     let browserPeople: [Int64: [MeetingParticipantDraft]]
     let summaries: [FolderSummary]
+    var library: FolderSummary? = nil
     let localeIdentifier: String
     let timeZoneIdentifier: String
     let calendarIdentifier: Calendar.Identifier
@@ -396,6 +399,7 @@ struct FoldersWeekInput: Equatable {
 struct FoldersTreeIndexInput: Equatable {
     let folders: [MeetingFolder]
     let summaries: [FolderSummary]
+    let library: FolderSummary
     let meetings: [FolderMeetingRow]
     let sort: FolderSort?
     let localeIdentifier: String
@@ -1022,6 +1026,7 @@ extension MeetingsView {
                 dateTime: newest.map { FoldersPageText.dateTime($0, locale: locale, timeZone: timeZone) },
                 length: summary.flatMap { FolderBrowserLogic.recordedLabel($0.totalDuration) } ?? "")
         }
+        preparePlace(.library, name: FoldersCopy.meetings, summary: input.library)
         preparePlace(.unfiled, name: FoldersCopy.List.unfiled, summary: summaries[nil])
         for folder in input.folders {
             preparePlace(.folder(folder.id), name: folder.name, summary: summaries[folder.id])
@@ -1091,17 +1096,17 @@ extension MeetingsView {
         let meetings = foldersFilteredMeetings(now: now)
         let calendar = FoldersFormatting.calendar(for: input)
         let locale = FoldersFormatting.locale(for: input)
-        let (summaries, _) = folderSummaries.summaries(
+        let (summaries, library) = folderSummaries.summaries(
             meetings: meetings, folders: input.folders,
             participants: input.meetingPeopleByMeeting, now: now, calendar: calendar, locale: locale)
         let indexInput = FoldersTreeIndexInput(
-            folders: input.folders, summaries: summaries, meetings: meetings, sort: sort,
+            folders: input.folders, summaries: summaries, library: library, meetings: meetings, sort: sort,
             localeIdentifier: input.localeIdentifier, calendarIdentifier: input.calendarIdentifier,
             firstWeekday: input.firstWeekday, timeZoneIdentifier: input.timeZoneIdentifier,
             formattingRevision: input.formattingRevision)
         let index = foldersContentBox.index(for: indexInput) { revision in
             FoldersTreeIndex(
-                folders: input.folders, summaries: summaries, meetings: meetings, sort: sort,
+                folders: input.folders, summaries: summaries, library: library, meetings: meetings, sort: sort,
                 revision: revision, localeIdentifier: input.localeIdentifier,
                 calendarIdentifier: input.calendarIdentifier, firstWeekday: input.firstWeekday,
                 timeZoneIdentifier: input.timeZoneIdentifier,
@@ -1116,7 +1121,7 @@ extension MeetingsView {
         }
         let rowsInput = FoldersRowsInput(
             folders: input.folders, meetings: meetings,
-            browserPeople: input.browserPeople, summaries: summaries,
+            browserPeople: input.browserPeople, summaries: summaries, library: library,
             localeIdentifier: input.localeIdentifier,
             timeZoneIdentifier: input.timeZoneIdentifier,
             calendarIdentifier: input.calendarIdentifier,
@@ -1147,7 +1152,7 @@ extension MeetingsView {
                 scope: state.scope, query: ""),
             calendarAccessNotice: input.calendarAccessNotice,
             seriesRecords: week.seriesRecords,
-            meetingOrder: rows.compactMap { $0.meeting?.id },
+            meetingOrder: base.meetingOrder,
             preparedRows: preparedRows,
             meetingCount: meetings.count,
             totalDuration: meetings.reduce(0) { $0 + $1.durationSeconds },
@@ -1222,7 +1227,7 @@ extension MeetingsView {
         // through the memory after the content was built, and a loaded one changes
         // its notes without changing the content.
         var selectedMeeting: MeetingRecord?
-        if case .meeting(let id)? = content.selection?.item {
+        if let id = content.selection?.item.meetingID {
             selectedMeeting = appState.meetingRows.first { $0.id == id }
                 ?? readingMemory.record(id: id)
         }
@@ -1278,7 +1283,7 @@ extension MeetingsView {
     func resolvedFoldersContext(_ base: FoldersContext, rows: [FoldersTree.Row]? = nil,
                                 selection state: BrowserSelection) -> FoldersContext {
         var selectedMeeting: MeetingRecord?
-        if case .meeting(let id)? = state.selection?.item {
+        if let id = state.selection?.item.meetingID {
             selectedMeeting = appState.meetingRows.first { $0.id == id }
                 ?? readingMemory.record(id: id)
         }
@@ -1341,7 +1346,17 @@ extension MeetingsView {
         }
     }
 
-    /// Name takes what the other columns leave.
+    /// How narrow a person can pull each column, in points on screen. The air around the faces and
+    /// the dates may go, their content may not be cut.
+    private func foldersLeastWidths(_ widths: [FoldersColumn: CGFloat]) -> [FoldersColumn: CGFloat] {
+        var least = widths
+        least[.name] = rem(FoldersPageMetrics.nameLeast)
+        least[.people] = (widths[.people] ?? 0) - TranscriberTheme.spacing32
+        least[.dateTime] = (widths[.dateTime] ?? 0) - TranscriberTheme.spacing32 - TranscriberTheme.spacing16
+        return least
+    }
+
+    /// Name takes what the other columns leave, and a width a person pulled wins over the measured one.
     private func foldersLayout(plan: FoldersPagePlan, widths: [FoldersColumn: CGFloat],
                                table: CGFloat) -> TranscriberTableColumnLayout<FoldersColumn> {
         let gaps = CGFloat(plan.columns.count - 1) * rem(TranscriberInlineTableMetrics.columnGap)
@@ -1357,16 +1372,15 @@ extension MeetingsView {
                 headerInset: $0 == .name ? 0 : -TranscriberInlineTableMetrics.cellInset)
         }
         return TranscriberTableColumnLayout(columns: columns, widths: shown)
+            .applying(meetingsColumnDraft ?? TranscriberColumnWidths.read(meetingsColumnWidths),
+                      least: foldersLeastWidths(widths))
     }
 
     // MARK: WEEK TIMELINE
 
     private func meetingsWeekTimeline(_ context: FoldersContext) -> some View {
         let today = Calendar.current.startOfDay(for: context.now)
-        let chosenMeetingID: Int64? = context.chosen.flatMap { row in
-            if case .meeting(let id) = row.item { return id }
-            return nil
-        }
+        let chosenMeetingID: Int64? = context.chosen?.item.meetingID
         // Only a block standing in this week wears the chosen plate, so a choice elsewhere
         // changes nothing the strip draws.
         func weekShows(_ id: TodayCardID) -> Bool {
@@ -1587,6 +1601,7 @@ extension MeetingsView {
                                        sections: [],
                                        sectionsProvider: { foldersFilterSections(context) },
                                        keepsSectionTitles: true,
+                                       maxWidth: FoldersPageMetrics.filterMenuMaxWidth,
                                        help: MeetingsCopy.Controls.filterMeetingsHelp, variant: .list) {
                     TranscriberScopeChipLabel(title: MeetingsCopy.Controls.filter).transcriberScopeChip()
                 }
@@ -1702,6 +1717,11 @@ extension MeetingsView {
             TranscriberTableHeader(
                 layout: TranscriberTableColumnLayout(columns: context.layout.columns, widths: headWidths),
                 hairlineInset: -rem(TranscriberPageGrid.listPlateInset),
+                leastWidths: foldersLeastWidths(foldersColumnWidths()),
+                onResize: { widths, ended in
+                    meetingsColumnDraft = ended ? nil : widths
+                    if ended { meetingsColumnWidths = TranscriberColumnWidths.write(widths) }
+                },
                 activeKey: FoldersColumn.allCases.first { $0.sortKey != nil && $0.sortKey == context.sort?.key },
                 ascending: context.sort?.ascending ?? false,
                 onSort: { column in
@@ -1799,9 +1819,9 @@ extension MeetingsView {
     @ViewBuilder
     private func foldersRow(_ row: FoldersTree.Row, context: FoldersContext) -> some View {
         switch row.item {
-        case .unfiled, .folder:
+        case .library, .unfiled, .folder:
             foldersPlaceRow(row, context: context)
-        case .meeting:
+        case .meeting, .recent:
             if let meeting = row.meeting { foldersMeetingRow(row, meeting: meeting, context: context) }
         case .older:
             let title = FoldersTree.olderTitle(row.hiddenCount)
@@ -1820,11 +1840,12 @@ extension MeetingsView {
     private func foldersPlaceRow(_ row: FoldersTree.Row, context: FoldersContext) -> some View {
         let id: Int64? = if case .folder(let value) = row.item { value } else { nil }
         let prepared = context.preparedRows.places[row.item]
-        let name = prepared?.name ?? id.flatMap { key in appState.folders.first { $0.id == key }?.name } ?? FoldersCopy.List.unfiled
+        let name = prepared?.name ?? id.flatMap { key in appState.folders.first { $0.id == key }?.name } 
+            ?? (row.item == .library ? FoldersCopy.meetings : FoldersCopy.List.unfiled)
         let count = prepared?.count ?? row.folder?.count ?? 0
         let stamp = prepared?.dateTime
         let content = TranscriberFolderTreeRowContent(
-            kind: .folder(isOpen: row.isOpen, symbol: id == nil ? .tray : .folderSimple), depth: row.depth, name: name,
+            kind: .folder(isOpen: row.isOpen, symbol: row.item == .library ? .userSound : id == nil ? .tray : .folderSimple), depth: row.depth, name: name,
             count: count, dateTime: stamp ?? "",
             length: prepared?.length ?? "",
             spoken: FoldersTree.spoken(folder: name, count: count, newest: stamp, isOpen: row.isOpen,
@@ -1840,8 +1861,9 @@ extension MeetingsView {
             onOpen: { activateFolders(row.item, context: context) },
             onToggle: { toggleFoldersFolder(row.item, context: context) },
             marks: { EmptyView() }, people: { EmptyView() }, editor: editor,
-            drop: appState.folderDrag.spotMark(FolderDropSpot(surface: .page, folderID: id)))
-        if editor != nil {
+            drop: row.item == .library ? nil : appState.folderDrag.spotMark(FolderDropSpot(surface: .page, folderID: id)))
+        // Meetings holds every meeting already, so it takes no drop and has no folder menu.
+        if editor != nil || row.item == .library {
             view
         } else {
             managedFolder(id.map(FolderBrowserItem.folder) ?? .unfiled) { view }
@@ -1905,7 +1927,7 @@ extension MeetingsView {
             },
             editor: EmptyView?.none)
         .transcriberItemContextMenu(
-            itemID: folderGridID(.meeting(meeting.id)), title: meeting.title,
+            itemID: (row.parent == .library ? "recent-" : "") + folderGridID(.meeting(meeting.id)), title: meeting.title,
             // Read at the click, so a row whose notes still load has its menu too.
             lazySections: {
                 (appState.meetingRows.first { $0.id == meeting.id } ?? readingMemory.record(id: meeting.id))
@@ -1987,7 +2009,9 @@ extension MeetingsView {
             FolderPanelDetail(summary: folder, stats: shownStats, now: context.now,
                               closeForceHover: context.panelCloseHovered,
                               onClose: { closePanel() },
-                              onOpenFolder: { id in scopeToFolder(id) },
+                              onOpenFolder: { id in
+                                  scopeToFolder(folder.isLibrary && id == nil ? FoldersTree.libraryKey : id)
+                              },
                               onOpenMeeting: { id in controller.showMeetingDocument(id: id) })
             .task(id: key) { await loadFolderStats(key: key, root: root, context: context) }
         } else {
@@ -2204,6 +2228,14 @@ extension MeetingsView {
     /// search of the wider form ends.
     private func scopeToFolder(_ id: Int64?) {
         foldersQuery = ""
+        // Meetings is the page itself, so opening it shows all its meetings in place.
+        if id == FoldersTree.libraryKey {
+            appState.foldersPage.open.insert(id)
+            appState.foldersPage.showsAll.insert(id)
+            appState.foldersPage.choose(.library)
+            appState.foldersPage.panelOpen = false
+            return
+        }
         appState.foldersPage.scope = id.map(FoldersScope.folder) ?? .unfiled
         appState.foldersPage.panelOpen = false
         appState.foldersPage.clearChoice()
@@ -2277,9 +2309,9 @@ extension MeetingsView {
     /// the row of older meetings shows them.
     private func activateFolders(_ item: FoldersTree.Item, context: FoldersContext) {
         switch item {
-        case .meeting(let id):
+        case .meeting(let id), .recent(let id):
             controller.showMeetingDocument(id: id)
-        case .unfiled, .folder:
+        case .library, .unfiled, .folder:
             appState.foldersPage.choose(item)
             toggleFoldersFolder(item, context: context)
         case .older(let key):
@@ -2491,9 +2523,10 @@ extension MeetingsView {
         folderTypePrefix += characters
         let titles = context.rows.map { row -> String in
             switch row.item {
+            case .library: return FoldersCopy.meetings
             case .unfiled: return FoldersCopy.List.unfiled
             case .folder(let id): return appState.folders.first { $0.id == id }?.name ?? ""
-            case .meeting: return row.meeting?.title ?? ""
+            case .meeting, .recent: return row.meeting?.title ?? ""
             case .older: return FoldersTree.olderTitle(row.hiddenCount)
             }
         }

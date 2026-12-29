@@ -45,8 +45,7 @@ final class DragHandCursorOwner {
     private var lastPointer: DragHandCursorPointer?
 
     init(setPointer: @escaping @MainActor @Sendable (DragHandCursorPointer) -> Void = { pointer in
-        let cursor = pointer.appKitCursor
-        if NSCursor.current !== cursor { cursor.set() }
+        TranscriberPointerOwner.shared.setDrag(pointer)
     }) {
         self.setPointer = setPointer
     }

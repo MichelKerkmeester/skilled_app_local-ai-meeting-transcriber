@@ -436,7 +436,7 @@ struct MeetingRecorderView: View {
             .accessibilityLabel(LiveTranscriptCopy.Recorder.hiddenLabel)
             .accessibilityValue(model.isStarting ? "" : model.clock(at: timeline.date))
         }
-        .help(LiveTranscriptCopy.Recorder.showWindow)
+        .transcriberHelp(LiveTranscriptCopy.Recorder.showWindow)
         .environment(\.transcriberZoomExempt, true)
     }
 
@@ -581,7 +581,7 @@ struct MeetingRecorderView: View {
                 .buttonStyle(.transcriber(.quiet, size: .compact, bordered: true))
                 .transcriberFocusRing(RoundedRectangle(cornerRadius: m.cornerMedium),
                                       isFocused: model.focus == .transcript, showsForPointer: true)
-                .help(LiveTranscriptCopy.Recorder.showTranscript)
+                .transcriberHelp(LiveTranscriptCopy.Recorder.showTranscript)
             }
         }
     }

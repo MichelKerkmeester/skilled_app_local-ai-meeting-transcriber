@@ -41,7 +41,7 @@
     "entities": [],
     "causal_summary": "A long conversation may open slowly or catch while the owner scrolls",
     "created_at": "2026-12-28T20:05:48Z",
-    "last_save_at": "2026-12-28T20:12:55.336Z",
+    "last_save_at": "2026-12-29T09:31:36.128Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -50,12 +50,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:ebb6d91e28e7d599246da4944004b1b58704a153e0cd2523d806ebf570405575",
+    "source_fingerprint": "sha256:985dd0b54671bc9521610148de5a90af73d513662bed5bc1dc73006597e66cc9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8c5563722b45b0a2c7877fef9fdcc0b7c20d9c717be5a253da3caaf7c258466a",
-      "plan.md": "565ea398e6ab0ee11dd19f8a02b388f98da48db0a3319ba8265aea6445ab7efd",
-      "tasks.md": "7c17999ee9a5630498682ef49edb32cf1406bf4c0b659f1dd246b400a45231bb"
+      "spec.md": "a376e14faf787b1f695cf86acd55e1be05a9135c11e1af434dcaf3ae580249f8",
+      "plan.md": "ccad3192bf35d3e3fe698699286fe835680c3d84afc762728601b41a909b13ba",
+      "tasks.md": "a7633403d025cd8aa09ff0cf170987adcbf6ae5b34ef66cb9c292729e40161d3"
     },
     "last_active_child_id": null,
     "last_active_at": null

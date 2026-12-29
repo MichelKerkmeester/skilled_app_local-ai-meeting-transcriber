@@ -123,6 +123,9 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 
 - About screen: `about-view.swift`
 - Agent terminal screen: `agent-terminal-screen.swift`
+- Calendar screen column screen: `calendar-screen-column-view.swift`
+- Calendar screen panel screen: `calendar-screen-panel-view.swift`
+- Calendar screen strip screen: `calendar-screen-strip-view.swift`
 - Calendar screen: `calendar-page-view.swift`
 - Chat screen: `chat-page-view.swift`
 - Chat skills manager screen: `chat-skills-manager-view.swift`
@@ -195,6 +198,7 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - [Folder tile](../../organisms/folder-tile/README.md)
 - [Folder tree row](../../organisms/folder-tree-row/README.md)
 - [Form section header](../../molecules/form-section-header/README.md), [Callout](../../molecules/callout/README.md), [Tag group](../../molecules/tag-group/README.md), [Popover title](../../molecules/popover-title/README.md), [Text area](../../molecules/text-area/README.md)
+- [Month grid](../../organisms/month-grid/README.md)
 - [Notch instruction](../../organisms/notch-instruction/README.md)
 - [Notes toolbar](../../organisms/notes-toolbar/README.md)
 - [Notice](../../molecules/notice/README.md)

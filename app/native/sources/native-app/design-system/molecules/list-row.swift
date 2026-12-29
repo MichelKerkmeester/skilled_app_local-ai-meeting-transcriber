@@ -43,8 +43,8 @@ enum TranscriberListMetrics {
     /// the measured panel and its placement cannot drift apart.
     static let actionPanelWidth: CGFloat = 330
     static let actionPanelSearchHeight: CGFloat = 34
-    /// The back row of a panel child page, matching its 28 point minimum height.
-    static let actionPanelBackRowHeight: CGFloat = 28
+    /// The back row of a panel child page, tall enough that its words stand clear of the top edge.
+    static let actionPanelBackRowHeight: CGFloat = 36
     /// The shortest a bounded command list may become while its filter and footer stay visible.
     static let minimumActionPanelListHeight: CGFloat = 96
     /// The key line under a panel's list, the height of a compact control.
@@ -423,6 +423,9 @@ struct TranscriberListRow: View {
     var avatars: AnyView? = nil
     /// The title ink. A row inside a detail pane takes the pane's softer text, as Raycast draws it.
     var titleInk: Color = TranscriberTheme.textPrimary
+    /// What the row's words stand for. A navigation or choice row is not a value, so its
+    /// unchosen gray follows rule 7 and is not reported as gray value ink.
+    var titleSemantic: String = "value"
     /// The row's height in unzoomed points when a surface needs a taller row than the list default.
     var rowHeight: CGFloat? = nil
     /// The title weight. Rows keep the shared medium default unless a surface such as the chat
@@ -601,8 +604,7 @@ struct TranscriberListRow: View {
         .interfaceFact("row", element: String(title), text: String(title),
                        font: TranscriberTheme.nativeFont(size: TranscriberListMetrics.titleSize,
                                                          weight: .medium, scale: TranscriberTheme.zoom.factor),
-                       textSize: Double(TranscriberTheme.textSize(TranscriberListMetrics.titleSize)),
-                       inkColor: ink(titleInk), semantic: "value", pointer: "arrow",
+                       textStep: .text13, semantic: titleSemantic,
                        container: "listRow", enabled: !looksDisabled,
                        detail: isInteractive ? "interactive" : "static")
     }
@@ -666,8 +668,8 @@ struct TranscriberListRow: View {
                         .interfaceFact("rowTitle", element: String(title), text: String(title),
                                        font: TranscriberTheme.nativeFont(size: size, weight: .medium,
                                                                          scale: TranscriberTheme.zoom.factor),
-                                       textSize: Double(TranscriberTheme.textSize(size)),
-                                       inkColor: ink(titleInk), semantic: "value")
+                                       textStep: TranscriberTextStep.named(points: size) ?? .text13,
+                                       semantic: titleSemantic, enabled: !looksDisabled)
                     lineText(lines.below, font: belowFont)
                         .font(belowFont)
                         .foregroundStyle(ink(TranscriberTheme.textTertiary))
@@ -686,8 +688,8 @@ struct TranscriberListRow: View {
                                    font: TranscriberTheme.nativeFont(size: TranscriberListMetrics.titleSize,
                                                                      weight: .medium,
                                                                      scale: TranscriberTheme.zoom.factor),
-                                   textSize: Double(TranscriberTheme.textSize(TranscriberListMetrics.titleSize)),
-                                   inkColor: ink(titleInk), semantic: "value")
+                                   textStep: .text13, semantic: titleSemantic,
+                                   enabled: !looksDisabled)
                     .frame(width: titleColumnWidth, alignment: .leading)
                     .transcriberAsksAtMost(folderName == nil ? nil : rem(TranscriberListMetrics.leastTitleWidth))
                     .layoutPriority(2)
@@ -953,8 +955,8 @@ struct TranscriberListRow: View {
                                font: TranscriberTheme.nativeFont(size: TranscriberListMetrics.titleSize,
                                                                  weight: .medium,
                                                                  scale: TranscriberTheme.zoom.factor),
-                               textSize: Double(TranscriberTheme.textSize(TranscriberListMetrics.titleSize)),
-                               inkColor: ink(titleInk), semantic: "value")
+                               textStep: .text13, semantic: titleSemantic,
+                               enabled: !looksDisabled)
             inlineText(lines.inline)
         }
     }

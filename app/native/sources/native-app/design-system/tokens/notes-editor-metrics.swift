@@ -54,9 +54,9 @@ struct NotesEditorMetrics {
     static let ownerMenuWidth: CGFloat = 220
     static let formattingMenuWidth: CGFloat = 220
     /// The width of the shared month grid, which the due menu holds.
-    static let dueMenuWidth: CGFloat = 252
+    static let dueMenuWidth: CGFloat = TranscriberMonthGridMetrics.plateWidthPoints(showsWeekNumbers: false)
     /// The due menu with its three short choices, a month of six weeks and Remove date.
-    static let dueMenuHeight: CGFloat = 453
+    static let dueMenuHeight: CGFloat = 535
 
     // ═══════════════════════════════════════════════════════════
     // MARK: - 2. PROSE RHYTHM - Prose rhythm in the notes

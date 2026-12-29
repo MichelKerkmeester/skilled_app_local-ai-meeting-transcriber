@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/155-faster-second-round/010-paused-clocks",
+  "description": "Let paused recording clocks rest",
+  "keywords": [
+    "paused",
+    "clocks"
+  ],
+  "lastUpdated": "2026-12-29T07:30:00.000Z",
+  "specId": "010",
+  "folderSlug": "paused-clocks",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "155-faster-second-round"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

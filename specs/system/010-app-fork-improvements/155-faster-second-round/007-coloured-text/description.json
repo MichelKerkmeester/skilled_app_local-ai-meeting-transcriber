@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/155-faster-second-round/007-coloured-text",
+  "description": "Edit a coloured line in one pass",
+  "keywords": [
+    "coloured",
+    "text"
+  ],
+  "lastUpdated": "2026-12-29T07:30:00.000Z",
+  "specId": "007",
+  "folderSlug": "coloured-text",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "155-faster-second-round"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

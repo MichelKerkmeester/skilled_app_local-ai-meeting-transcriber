@@ -41,7 +41,7 @@ Hold the post-076 build and land rules: the `app.sh` commands `status`, `build`,
 
 ## 2. APP.SH COMMANDS
 
-- `bash scripts/app.sh status` reports the maintenance marker count, the shared filter suite count and package path, the installed app and any staged build. It writes no files and returns 0 after the required inspections. Marker-map, gate-config, installed-version PlistBuddy or codesign failures can terminate it nonzero, potentially after earlier status lines were printed.
+- `bash scripts/app.sh status` reports the maintenance marker count, the speed group pattern and package path, the installed app and any staged build. It writes no files and returns 0 after the required inspections. Marker-map, gate-config, installed-version PlistBuddy or codesign failures can terminate it nonzero, potentially after earlier status lines were printed.
 - `bash scripts/app.sh build` runs the README image check, syncs the build copy, builds and signs to the cache staging folder, then verifies the staged app. It runs no tests.
 - `bash scripts/app.sh previews` builds the Debug SwiftUI previews with xcodebuild.
 - `bash scripts/app.sh install` replaces the app in `TRANSCRIBER_APPLICATIONS_DIR` (default `/Applications`) with the staged build after dated backups and launches it unless `TRANSCRIBER_NO_OPEN=1`. Initial refusals happen before changes. A second running-app check after the install record and backups can also exit 2. In that case the app is not replaced and the record and backups already written remain. `--dry-run` checks and changes nothing.

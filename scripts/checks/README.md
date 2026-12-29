@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-`scripts/checks/` holds five Python checkers with their tests, and one shell checker for the notes page. The checkers guard the app tree in `app/` and the records in `app/maintenance/`, which `app/maintenance/README.md` describes. The build wrapper `scripts/app.sh` runs `check_readme_images.py` in `cmd_build` and `run_tests`, but not in `cmd_previews`, and `scripts/gate-config.sh` holds the shared package path and suite filter the gate runs. `convention_check.py` counts header and comment violations in the source tree. `check_catalog_anchors.py` checks that the feature catalog names files, lines and symbols the source holds. `check_playbook_scenarios.py` checks that the manual testing playbook has one well-formed scenario for every catalog entry. `check_readme_images.py` checks that every local image in the root `README.md` and `app/README.md` resolves directly inside the screenshot library, is listed in its index and is not moving. It also checks the index `Head:` commit for staleness. `check_notice_lines.py` checks that no third-party copyright line credits this product and that every recognized path before the Appendix in `THIRD-PARTY-NOTICES` exists. `scripts/check_licenses.sh` runs it. Each checker runs on its own from the command line. `convention_check.py` reads comments with its own small tokenizer.
+`scripts/checks/` holds six Python checkers with their tests, and one shell checker for the notes page. The checkers guard the app tree in `app/` and the records in `app/maintenance/`, which `app/maintenance/README.md` describes. The build wrapper `scripts/app.sh` runs `check_readme_images.py` in `cmd_build` and `run_tests`, but not in `cmd_previews`, and `scripts/gate-config.sh` holds the shared package path and the speed group the gate skips. `convention_check.py` counts header and comment violations in the source tree. `check_catalog_anchors.py` checks that the feature catalog names files, lines and symbols the source holds. `check_playbook_scenarios.py` checks that the manual testing playbook has one well-formed scenario for every catalog entry. `check_readme_images.py` checks that every local image in the root `README.md` and `app/README.md` resolves directly inside the screenshot library, is listed in its index and is not moving. It also checks the index `Head:` commit for staleness. `check_design_source.py` checks two source rules of the design system: no atom or molecule names a type of a higher tier, and no length is scaled twice. `check_notice_lines.py` checks that no third-party copyright line credits this product and that every recognized path before the Appendix in `THIRD-PARTY-NOTICES` exists. `scripts/check_licenses.sh` runs it. Each checker runs on its own from the command line. `convention_check.py` reads comments with its own small tokenizer.
 
 `exclusions.txt` holds the paths that `convention_check.py` leaves out. Every Python checker runs with `python3 -I` from the repository root.
 
@@ -29,12 +29,14 @@ version: 1.0.0.0
 | `check_catalog_anchors.py` | Checks that each feature catalog entry names files, lines and symbols the tree holds. |
 | `check_playbook_scenarios.py` | Checks that the manual testing playbook holds one well-formed scenario per catalog entry. |
 | `check_readme_images.py` | Checks README image paths, index rows, moving marks and the index `Head:` commit against the newest UI commit. |
+| `check_design_source.py` | Fails on an upward tier dependency in the design system and on a length or switch scaled twice. Reads the Swift sources in seconds. |
 | `check_notice_lines.py` | Checks the copyright lines, paths and section references of the licence notices. |
 | `check_notes_page.sh` | Compiles the notes page without the app and runs its named cases, seeded random edits over every command and a time limit for a long list. |
 | `test_convention_check.py` | Unit tests for `convention_check.py`, built with `unittest`. |
 | `test_check_catalog_anchors.py` | Unit tests for `check_catalog_anchors.py`, built with `unittest`. |
 | `test_check_playbook_scenarios.py` | Unit tests for `check_playbook_scenarios.py`, built with `unittest`. |
 | `test_check_readme_images.py` | Unit tests for `check_readme_images.py`, built with `unittest` in temporary git repositories. |
+| `test_check_design_source.py` | Planted faults the source check must find and correct code it must pass, built with `unittest`. |
 | `test_check_notice_lines.py` | Unit tests for `check_notice_lines.py`, built with `unittest` in temporary folders. |
 | `test_design_skill_router.py` | Unit tests for the design skill router in `sk-code--skilled-transcriber/ROUTER.md`, run on the router file in the repository tree. |
 | `exclusions.txt` | Paths that `convention_check.py` leaves out. |
@@ -58,6 +60,14 @@ The last line is `violations=<n>`.
 Only real comments count. A `//` inside a string literal, a raw string, a multi-line string or a regex literal is not a comment. The rules are `header-missing`, `spdx-missing`, `comment-lowercase`, `comment-trailing` and `comment-issue-id`. `spdx-missing` reports a file with no SPDX-License-Identifier comment line, with more than one or with one whose identifier is not the expected one for its path. It is counted in `violations=<n>`. `comment-issue-id` also rejects task, requirement and check ids, packet ids and `specs/` paths. `comment-history` is printed as advice and is not counted. An exempt comment starts with an identifier, a URL or a directive. It can also continue a sentence from the line above. A trailing comment that starts with a directive, such as `// swiftlint:disable:this`, is not counted as `comment-trailing`. A trailing `#` comment in a Python file is not counted either. `--verbose` prints `<path>:<line>: <rule>` before the totals.
 
 Without `--scope` the tool walks `<root>` and takes `.swift`, `.m`, `.h`, `.c`, `.sh` and `.py` files, never under `.git/`, `.build/` or `fork/`. Paths in `exclusions.txt` are skipped. A shell file is checked for its header only. A shell file whose line 1 does not start with `#` is reported as `skipped <path>: line 1 is code`.
+
+**`check_design_source.py`**
+
+```bash
+python3 -I scripts/checks/check_design_source.py app
+```
+
+The last line is `design-source files <n> issues <n>`. Each finding stands on a line before it.
 
 **`check_catalog_anchors.py`**
 

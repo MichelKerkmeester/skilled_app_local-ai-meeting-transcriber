@@ -14,7 +14,8 @@
       "calendar calendar column spec",
       "calendar calendar column plan",
       "calendar calendar column tasks",
-      "calendar calendar column acceptance criteria"
+      "calendar calendar column acceptance criteria",
+      "calendar column implementation summary"
     ],
     "key_topics": [
       "calendar",
@@ -24,19 +25,23 @@
       "tasks",
       "acceptance",
       "criteria",
+      "implementation",
+      "summary",
       "page",
       "place",
-      "see",
-      "hide",
-      "calendars"
+      "see"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/calendar-screen-column-view.swift",
+      "app/native/sources/native-app/calendar-screen-column-model.swift",
+      "app/native/tests/transcriber-tests/calendar-screen-column-tests.swift",
       "app/native/sources/native-app/design-system/organisms/date-field.swift",
       "app/design-system/components/organisms/date-field/README.md",
       "scripts/gate-config.sh",
@@ -45,21 +50,23 @@
     "entities": [],
     "causal_summary": "The page has no place to see or hide calendars, and the month picker opens only from the title",
     "created_at": "2026-12-29T05:12:33.823Z",
-    "last_save_at": "2026-12-29T06:01:44.161Z",
+    "last_save_at": "2026-12-29T08:16:11.905Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:14e0c131b9a81e31e0eec2c437f8afaca16cafa784d1c08ebe4364bc726b7d77",
+    "source_fingerprint": "sha256:f1689f2f015f594b2b548da9f57d593ba8b14611730af6ec8b44f2cf5cffa399",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e463f51dc32ffb6215efaefeb5450a6d19100807be85ceb7be0d649f26955981",
+      "spec.md": "8c47f7c9533ba1c9995465273cacbdf2cfd7fa3cba529675ddac5d732c05ddd0",
       "plan.md": "f60cffc5352b372bcbc6523e144ca38a113ad3edbd7b319f43fbf6fff11752eb",
-      "tasks.md": "e6735529b39e3cf2f1e984ae2a3a0beef2d85a0404a6b99ff97da28cb62b7791"
+      "tasks.md": "e5683b53c384103295908f36a64a197b885e59d04ca208ff72005489af3367ef",
+      "implementation-summary.md": "6a49c05d0ceec08316a9e54138189058b67d96ffe39d367f65417de619159873"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -65,6 +65,11 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
     /// A foot of the host's own in place of the actions, for a tab that sets a line of words
     /// beside its button.
     var ownFoot: AnyView? = nil
+    /// True where the host gives the pane its width, its ground and its edge, so the pane draws
+    /// none of the three.
+    var fillsHost = false
+    /// Draws a hairline across the pane above the host's own foot, in closer insets.
+    var footRule = false
     /// A face or a glyph before the title.
     @ViewBuilder let leading: () -> Leading
     /// A row that stays under the title, such as the tabs of the pane.
@@ -92,7 +97,12 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
                     }
                     .scrollBounceBehavior(.basedOnSize)
                     .focusSection()
-                    if let ownFoot {
+                    if let ownFoot, footRule {
+                        TranscriberDivider()
+                        ownFoot
+                            .padding(.horizontal, TranscriberTheme.spacing20)
+                            .padding(.vertical, TranscriberTheme.spacing12)
+                    } else if let ownFoot {
                         ownFoot.padding(TranscriberTheme.spacing20)
                     } else if !actions.isEmpty, !actionsAtTop {
                         foot
@@ -104,11 +114,11 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: title == nil ? .center : .topLeading)
-        .frame(width: Self.width(page: pageWidth, stored: storedWidth))
-        .background(TranscriberTheme.backgroundBase)
+        .frame(width: fillsHost ? nil : Self.width(page: pageWidth, stored: storedWidth))
+        .background(fillsHost ? Color.clear : TranscriberTheme.backgroundBase)
         // The edge takes no clicks, so a host can lay a resize edge over it.
         .overlay(alignment: .leading) {
-            if !standsBelow {
+            if !standsBelow, !fillsHost {
                 TranscriberDivider(orientation: .vertical)
                     .allowsHitTesting(false)
             }

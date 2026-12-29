@@ -85,7 +85,7 @@ The full contract is in `sk-cli--skilled-transcriber/references/app/meeting-chat
 - Dismissing UI or pressing Escape must not stop an established meeting. Meeting stop actions remain explicit.
 - Suppress late preview updates after cancellation.
 - Use manual native checks for focus, hit testing, dictation and undo. Unit tests alone do not establish those interactions.
-- For affected behaviour, run the relevant navigation, presentation, storage, transport or recording lifecycle regressions and maintain CI shard registration.
+- For affected behaviour, run the relevant navigation, presentation, storage, transport or recording lifecycle regressions.
 - Report validation against the actual tested commit and app lane. Distinguish pending or skipped review checks from approvals.
 
 ---
@@ -94,7 +94,7 @@ The full contract is in `sk-cli--skilled-transcriber/references/app/meeting-chat
 
 - `TRANSCRIBER_CLEANUP_EVALUATION_ONLY=1` narrows the application test target to the optimized runtime evaluation suites. It does not change runtime dependencies or package pins.
 - Use it only for explicit local release-mode benchmarks with a worktree-specific cache.
-- `run_ci_test_shard.sh` clears `TRANSCRIBER_CLEANUP_EVALUATION_ONLY` so CI always builds the full test target.
+- `run_ci_tests.sh` clears `TRANSCRIBER_CLEANUP_EVALUATION_ONLY` so a full run always builds the full test target.
 - `GemmaAudioEvaluation` contains the shipping native encoder. Its historical name and the `mlx-evaluation` cache directory are retained to avoid invalidating existing verified multi-GB artifacts.
 - Reference and model tests need explicit fixture flags. Ordinary CI exercises synthetic, frontend and guard tests.
 - Packaged apps disable MLX TF32 process-wide to preserve the encoder's evaluated FP32 behaviour. Bodhan uses FP16 activations and has regression coverage, but that is not evidence of unchanged throughput on every GPU.

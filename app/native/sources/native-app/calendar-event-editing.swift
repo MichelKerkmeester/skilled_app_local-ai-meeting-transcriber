@@ -468,6 +468,7 @@ struct CalendarEventPopover: View {
                     TranscriberIcon(.arrowSquareOut, size: TranscriberTheme.glyphSmall)
                 }
                 .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
+                .transcriberHelp(event.source == .microsoftCalendar ? CalendarCopy.EventEditor.openInOutlook : CalendarCopy.EventEditor.openInGoogleCalendar)
                 .accessibilityLabel(event.source == .microsoftCalendar ? CalendarCopy.EventEditor.openInOutlook : CalendarCopy.EventEditor.openInGoogleCalendar)
             }
             Spacer()

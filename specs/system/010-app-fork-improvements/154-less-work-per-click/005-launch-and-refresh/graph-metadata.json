@@ -41,7 +41,7 @@
     "entities": [],
     "causal_summary": "The owner can wait for unrelated lists while opening the first page or changing folders",
     "created_at": "2026-12-28T20:05:46Z",
-    "last_save_at": "2026-12-28T20:12:55.340Z",
+    "last_save_at": "2026-12-29T09:31:34.783Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -50,12 +50,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:71b07495506d916d45eab069220c3aa4e8039405cf0db97ede1e4836c36a24cd",
+    "source_fingerprint": "sha256:ba543ff2951dd3e8fe9407c17fa2cbe81f1bc51ec55d89d8cfafb5166acd33ff",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "58b05b2134d06eb6d9b8cc7d51303b8aca7811c515fb21d65f83b0b508d29bfd",
-      "plan.md": "f8edabdc9a78383bc9fb5636b0ba149acb24ad9cd263e0a1aa28d777e7f8ad7f",
-      "tasks.md": "5393bab15cac0ccec38e9bf97f6327c91830fcf6ec8d8440c2c17edb8e8f7992"
+      "spec.md": "ba6002e313b3712f40f6ee47a1ae54345de4713859fd0d3be4fb3d5dd29cd5a1",
+      "plan.md": "b8fe705edc14219dbfdf21ff19432a964dd520d21766838b3a114c67a0a2edb8",
+      "tasks.md": "c5fac47d08eefe4745dce356cb3609fc7ef80c6dc267c590e59b905bbfe51a00"
     },
     "last_active_child_id": null,
     "last_active_at": null

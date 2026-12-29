@@ -83,7 +83,7 @@ enum FoundationStateShots {
     // MARK: - BUTTON STATES
     private static let buttonKinds: [(name: String, kind: TranscriberButtonStyle.Kind)] = [
         ("primary", .primary), ("secondary", .secondary),
-        ("recording", .recording), ("destructive", .destructive), ("quiet", .quiet),
+        ("recording", .recording), ("positive", .positive), ("destructive", .destructive), ("quiet", .quiet),
     ]
 
     private static let controlStates: [(name: String, state: TranscriberForcedInteractionState)] = [

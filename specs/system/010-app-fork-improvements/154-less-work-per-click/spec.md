@@ -38,7 +38,9 @@ Typing, opening Chat and returning to the list took longer than their goals in t
 ### Purpose
 Keep only changes that make the same result available sooner. Preserve every function and repair three proven list faults independently of speed.
 
-**Evidence.** Marks means `live/marks/report.md` lines 57–76 and §3, with [the original measurements](../151-speed-and-memory/reports/speed.md) at `8ac05a010`. Pace means `live/pace/report.md` §1 on the synthetic 320-meeting library. Its counts show work avoided. They establish no elapsed gain. Source lines refer to `7aeab0ac7` under `app/native/sources/native-app/`. Estimates are relative to the repaired build and cannot be added.
+**Evidence.** Marks means `live/marks/report.md` lines 57–76 and §3, with [the original measurements](../151-speed-and-memory/reports/speed.md) at `8ac05a010`. Pace means `live/pace/report.md` §1 on the synthetic 320-meeting library. Its counts show work avoided. They establish no elapsed gain. The first two phases keep their original references. Estimates are separate and cannot be added.
+
+**29 December change.** Rechecked 003–008 at `1e95377f3` on `layout-speed2`, then again at `5c8ea36bc`, the newest joined version. Between those two only line numbers in 004, 006 and 008 moved. No cause changed. File lines start in `app/native/sources/native-app/`, tests in `app/native/tests/transcriber-tests/`. Width means `live/width/report.md`. In `runs/joined/`, **57** is `joined-57-speed/PerformanceBudgetTests.log` at `5933e0f85` and **K** is `joined-longchat-keepid/PerformanceBudgetTests.log` at `562b3b1af` (see `runs/longchat/keepid/result.txt`). M means millions of Debug process instructions through first flush, 210 meetings and 11 folders. Release uses 320 meetings and 40 folders. No elapsed claim for this revision follows. `runs/pace57.log` repeats two suites without producing Release times.
 <!-- /ANCHOR:problem -->
 
 <!-- ANCHOR:scope -->
@@ -72,8 +74,9 @@ Each child lists its source files and tests. Coordinate shared hidden probes in 
 
 - **001-width-steps:** built and joined. Commits end at `414dd825e`. The joined
   width work is `43a88ae87` and the later pass is in `6415f0519`. AC-001 and
-  AC-002 are Met. AC-003 is Unmet. The clean pair fell 21.2% on drag p95 and
-  14.1% on resize p95. Resize missed the 20% gate. The second pair was noisy.
+  AC-002 are Met. AC-003 is Unmet. Pair 3 fell 21.2% on drag p95 and
+  14.1% on resize p95. Its baseline recorded one build. Resize missed 20%.
+  Pair 4 rose 24.3% on drag and 51.5% on resize. Neither gain is proven.
   The report keeps the layout split because it is the P0 count repair. The named
   suites, `PerformanceBudget|WindowResize` and the design checks are recorded in
   `live/width/report.md`.
@@ -84,24 +87,23 @@ Each child lists its source files and tests. Coordinate shared hidden probes in 
   claimed. The `PerformanceBudget|WindowResize` run is also open in the report.
   The count proof and named suites are recorded in `live/find/report.md`.
 - **003 to 008:** stay Planned and wait on the timing gate. No clean low-load
-  paired Release readings exist for all ten actions after 001 and 002. State at
-  28 December 22:31 records that steps 003 to 008 need a quiet before and after
-  pair after find and width. No child of 003 to 008 has a build, join or timing
-  decision in the sources used here.
+  paired Release readings exist for all ten actions after 001 and 002. The newer work counts do not settle this gate.
+
+The verification dates in 001 and 002 belong to the recorded builds. Watched files have changed since then. Repeat the two sets of count, image and interaction checks on the combined baseline before using them as current evidence.
 
 ### Phase Transition Rules
-Start 001 and 002 together from the latest measured Pace revision. Recheck nearby row, note and group changes before editing. Keep their public interfaces stable. Use the latest report as context and take fresh readings for each comparison. The first two reports go to `live/width/report.md` and `live/find/report.md`. Both use the spec reference `system/010-app-fork-improvements/151-speed-and-memory`.
+Keep the joined width and search repairs. Take a new baseline including both. See [155](../155-faster-second-round/spec.md) for shared measurement fixes. Its busy-machine comparison cannot clear this quiet gate.
 
-**Timing gate for 003–008.** Keep all six Planned until the current speed work has actual Release milliseconds for all ten actions, including a combined run after 001 and 002. Apply each child's open or cancel rule to that revision. Collect missing hidden baseline probes before deciding. Missing evidence leaves work planned. Cancel a path already meeting its goals unless repeated continuous steps miss their frame budget. Record the reason. No speculative performance edits.
+**Timing gate for 003–008.** Keep all six Planned until the current speed work has actual Release milliseconds for all ten actions, including quiet paired readings after 001 and 002 together. Apply each child's open or cancel rule to that revision. Collect missing hidden baseline probes before deciding. Missing evidence leaves work planned. Cancel a path already meeting its goals unless repeated continuous steps miss their frame budget. Record the reason. No speculative performance edits.
 
 Take 003, 004 and 005 in that order of priority. Independent files can proceed together. Next take 006 measurement, then decide its simpler changes and finally its optional trial. Serialize controller edits in order 005, 007, 008. A cancelled predecessor releases its files. Run timed comparisons separately and recheck the combined build.
 
 ### Shared gates
 1. Add the named regression check first. Record its failure before repair. The checks are proposed, never reported as run here. Where a suspected cost fails to reproduce, omit that change. Run the child suite filters. Run `PerformanceBudget|WindowResize` once at the end across the combined work.
-2. Use the hidden Release app in an isolated temporary home, activation prohibited, no frontmost or visible window. Use 150% zoom, 2160 × 1269 points, list view and open history. Use the same invented fixture, power, display and comparable load below eight with no competing builds. Run `bash app/scripts/speed/run.sh walk --app "$APP" --out "$OUT" --iterations 30` with a distinct output directory per run. Alternate baseline, candidate, baseline, candidate. Record revision, load, power and build count. Use `run.sh compare` on each pair.
-3. Save median, p95 and worst milliseconds for first layout and usable content, body and measurement counts, and missed intervals at 60 and 144 Hz. For each elapsed sample use `max(0, ceil(ms * Hz / 1000) - 1)`. The flush at speed-walk.swift:443–446 cannot prove presentation. Exclude reset from measurements and profile attribution (507–525,742–759). Keep original stops for comparison and add readiness predicates on both versions (600–649). Use completion signals. For new probes, use OSSignposter (macOS 12) with numeric data only. Timeout is failure.
-4. For divider steps use stored width adjusted for zoom and for resize use window frame changes. Drive consecutive one-point steps and draw each. For search use the hidden field editor and a burst of six letters ending at correct rows and final counts. Never synthesize hardware input.
-5. Ready p95 goals in ms are 50 for Meetings, Back and folder, 100 for both meeting and both Chat opens, 33 for a letter and one display interval per width step. First layout goals are 50 for navigation and opens, 33 for typing and 16.7 for width (speed-signposts.swift:23–38). Log both. If the baseline is zero, a percentage saving cannot be established. Choose the affected metric before editing. For each pair calculate 100 × (baseline − candidate) / baseline. Require both gains to meet the child threshold and both absolute savings to exceed the absolute difference between baseline readings. Reject later results, regressions or inconclusive comparisons. Revert failed performance edits and remeasure. Keep proven fault fixes.
+2. Use the hidden Release app in an isolated temporary home, activation prohibited, no frontmost or visible window. Use 150% zoom, 2160 × 1269 points, list view and open history. Use the same invented fixture, power, display and comparable load below eight with zero competing builds throughout. Run `bash app/scripts/speed/run.sh walk --app "$APP" --out "$OUT" --iterations 30` with a distinct output directory per run. Alternate baseline, candidate, baseline, candidate. Record revision, load, power and build count. Use `run.sh compare` on each pair.
+3. Save median, p95 and worst milliseconds for first layout and usable content, body and measurement counts, and missed intervals at 60 and 144 Hz. For each elapsed sample use `max(0, ceil(ms * Hz / 1000) - 1)`. The flush at speed-walk.swift:473–477 cannot prove presentation. Exclude reset from attribution (536–564,821–867). Keep original stops and add readiness predicates on both versions (507–534,682–756). Use completion signals. For new probes, use OSSignposter (macOS 12) with numeric data only. Timeout is failure.
+4. Require twenty consecutive one-point changes in drawn width. Check preview and window geometry after each draw. The current drag writes one stored point per step at 150% and the profile repeats step zero (speed-walk.swift:625–674,821–867). Keep that series separate. For search keep the hidden editor burst and time each prefix separately. Check exact rows and counts. Lines 615–621,734–740 give one interval for six inserts and only check for matches. Never synthesize hardware input.
+5. Ready p95 goals in ms are 50 for Meetings, Back and folder, 100 for both meeting and both Chat opens, 33 for a letter and one display interval per width step. First layout goals are 50 for navigation and opens, 33 for typing and 16.7 for width (speed-signposts.swift:25–59). Log both. If the baseline is zero, a percentage saving cannot be established. Choose the affected metric before editing. For each pair calculate 100 × (baseline − candidate) / baseline. Require both gains to meet the child threshold and both absolute savings to exceed the absolute difference between baseline readings. Reject later results, regressions or inconclusive comparisons. Revert failed performance edits and remeasure. Keep proven fault fixes.
 6. Compare hidden images and accessibility trees at narrow, wide and boundary sizes with fluid zoom. Preserve focus, selection, scroll place, keyboard actions, drag, undo, drafts, VoiceOver labels and order, live events and recording safety. Exercise state changes directly. For memory compare footprint and leaks at start, after the walk, after 50 visits and with `--idle-minutes 10`. Follow [151](../151-speed-and-memory/acceptance-criteria.md) AC-004, 006 and 010–012.
 
 ### Phase Handoff Criteria

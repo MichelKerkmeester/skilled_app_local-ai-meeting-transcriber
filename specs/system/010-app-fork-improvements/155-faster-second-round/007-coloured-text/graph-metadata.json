@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/155-faster-second-round/007-coloured-text",
+  "spec_folder": "system/010-app-fork-improvements/155-faster-second-round/007-coloured-text",
+  "parent_id": "system/010-app-fork-improvements/155-faster-second-round",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "coloured text spec",
+      "coloured text plan",
+      "coloured text tasks",
+      "coloured text acceptance criteria"
+    ],
+    "key_topics": [
+      "coloured",
+      "text",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "one",
+      "letter",
+      "densely",
+      "paragraph",
+      "editor"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "entities": [],
+    "causal_summary": "One more letter in a densely coloured paragraph can make the editor revisit every mark for every piece of text",
+    "created_at": "2026-12-29T07:47:52.339Z",
+    "last_save_at": "2026-12-29T09:31:25.525Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:4f0c52827e9831ac4b4f8c892ff47a80f916e2aaa99056ce94625ae7b87ffe93",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e4e432b85224708d8840c990bf6d454f06ba6dce282efd0192396b7fbd7f4025",
+      "plan.md": "9814386d46c40af212ab206889089e41b5d92aa741bebd9b2c1c71c54a1f05ba",
+      "tasks.md": "71692ad39d552aea69e1c48284a864ee7bc8f2ee17adbf2d36bbddc01f361e00"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

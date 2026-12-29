@@ -32,7 +32,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-After the parent timing gate and 005 and 007 decisions, open only if ten hidden idle minutes show repeated equal assignments or duplicate reads with measurable CPU or wakeup cost above noise. Otherwise cancel. Can overlap 006 outside measurement. See [shared gates](../spec.md#shared-gates).
+After the combined gate and 005 and 007 decisions, require equal assignments or overlapping reads with measurable cost over ten hidden idle minutes. The default walk alone cannot qualify this phase. Cancel below noise. May overlap 006 away from timing. See [shared gates](../spec.md#shared-gates).
 <!-- /ANCHOR:phase-context -->
 
 <!-- ANCHOR:problem -->
@@ -48,18 +48,18 @@ Avoid repeating work while the app rests.
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 
-**Proven.** Marks, before repairs, in ms (median/p95/worst unless labelled). Marks measured 77.939 MB at start, 117.157 after the walk and 110.126 after 50 visits. Zero leaks at each point. No ten-minute idle sample, CPU time or wakeup count.
+**29 December change.** Exercise the real minute and change handlers with invented answers, separate from the idle driver's own wake-ups.
+
+**Proven.** K reports 0.2 M instructions/s at list rest and 0.3 M paused. Its five short samples (performance-budget-tests.swift:480–486) omit a minute cycle. Width §3 reports 112.3–114.7 MB after fifty visits, zero detected leaks. Neither measures idle energy.
 
 ```text
-$ sed -n '26,28p' specs/system/010-app-fork-improvements/151-speed-and-memory/reports/speed.md
-| start | 77.939 | 0 | 0 |
-| after_walk | 117.157 | 0 | 0 |
-| after_50_meetings | 110.126 | 0 | 0 |
+$ sed -n '4585p' app/native/sources/native-app/controller.swift
+        appState.availableEventKitCalendars = calendars
 ```
 
-**Estimate.** 0–5% for clicks and 10–30% fewer idle UI updates. 4–8 hours, low risk.
+**Source at 5c8ea36bc.** controller.swift:4579–4585 assigns detached answers. Lines 4593–4651 publish local and account events separately. Lines 4863–4913 distinguish changes, timer, launch and permission. calendar-monitor.swift:66–89 defines ordered equatable values and injected readers. app-state.swift:184–186,411 uses Observation. An equal setter attempt need not redraw.
 
-**Source check at 7aeab0ac7.** controller.swift:4694–4700 reads calendars on a detached task then assigns every uncancelled answer. Lines 4996–5018 run a 60-second timer and a separate change path. Lines 4713–4756 guard event freshness and run callbacks. calendar-monitor.swift:66 makes AvailableCalendar Equatable. app-state.swift:191–192,413 uses Observation. Equal assignments are proven. Observer invalidation and wakeup cost need measurement.
+**Needs measurement.** speed-walk.swift:391–400 injects empty readers without production start. Lines 309–311,483–490 wake each second in the idle helper. **Estimate** 10–30% fewer redundant UI updates if observed, 4–8 hours, low risk.
 <!-- /ANCHOR:measured-behavior -->
 
 <!-- ANCHOR:scope -->
@@ -72,7 +72,7 @@ Fail same and overlap with an injected reader. Guard equal assignments and verif
 Leave syncAppState to 005 and recording to 007. Keep calendar-monitor.swift, account queries and notification scheduling unchanged.
 
 ### Files to Change
-controller.swift calendar refresh functions and new calendar refresh tests and new IdleCalendar tests.
+controller.swift calendar refresh functions and new IdleCalendar tests. Leave range reads and Calendar page work to 152.
 <!-- /ANCHOR:scope -->
 
 <!-- ANCHOR:watch-set -->
@@ -91,8 +91,8 @@ app/scripts/speed/run.sh
 
 | ID | Requirement |
 |---|---|
-| REQ-001 | IdleCalendar.same — Deliver ten equal nonempty answers starting empty. Require one assignment and ten notification checks with one successful event publication per tick. |
-| REQ-002 | IdleCalendar.overlap — Overlap two identical requests. Require one reader call. Cancel one waiter, change permissions and reverse completion. Require zero stale writes and no missed reconciliations. |
+| REQ-001 | IdleCalendar.same: Starting empty, deliver ten equal nonempty lists with ten successful local-only event ticks. Require one list assignment and ten prompt checks. Separately match every account callback, monitor refresh and attendee reconciliation to the reference. |
+| REQ-002 | IdleCalendar.overlap: For two identical simultaneous list reads require one reader call. Advance permissions or change generation and require a new read. Cancel one waiter and reverse completions. No stale writes or missed event checks. |
 
 ### P1 - Required (complete OR user-approved deferral)
 
@@ -117,7 +117,7 @@ A changed event can arrive with an unchanged calendar list. See [rollback](plan.
 ## L2: NON-FUNCTIONAL REQUIREMENTS
 
 ### Performance
-Use REQ-003 and record the worst sample as well as p95.
+Record p95 and worst.
 
 ### Security
 Use the isolated fixture in the parent.
@@ -141,5 +141,5 @@ Replay moves, account disablement, midnight and access loss with invented events
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-Needs measurement. Do equal assignments cause measurable idle work? The measured gate decides.
+No owner decision. Use the measured gate.
 <!-- /ANCHOR:questions -->

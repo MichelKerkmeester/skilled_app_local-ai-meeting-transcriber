@@ -115,37 +115,36 @@ final class GlobalSearchPresentation {
     private var generation = UUID()
     private var displayedRevision: [Int64]?
 
-    func refresh(_ request: GlobalSearchRequest, using worker: GlobalSearchWorker, debounce: Bool) async {
+    func refresh(_ request: GlobalSearchRequest, using worker: GlobalSearchWorker, typed: Bool) async {
         if request.showsPeople && request.person == nil {
             let text = request.text
-            await refreshPeopleCounted(debounce: debounce) { try await worker.peopleWithMeetingCounts(matching: text) }
+            await refreshPeopleCounted(typed: typed) { try await worker.peopleWithMeetingCounts(matching: text) }
             return
         }
         let revision: (@Sendable () async throws -> [Int64])?
         if request.person != nil { revision = { try await worker.changeToken() } }
         else { revision = nil }
-        await refreshResponse(request, debounce: debounce, revision: revision,
+        await refreshResponse(request, typed: typed, revision: revision,
                               summarize: { try await worker.summarized($0, text: $1) }) { try await worker.searchResponse($0) }
     }
 
-    func refreshPeople(debounce: Bool, search: @Sendable () async throws -> [MeetingParticipantDraft]) async {
-        await refreshPeopleCounted(debounce: debounce) {
+    func refreshPeople(typed: Bool, search: @Sendable () async throws -> [MeetingParticipantDraft]) async {
+        await refreshPeopleCounted(typed: typed) {
             try await search().map { MeetingPersonSearchHit(person: $0, meetingCount: 0) }
         }
     }
 
     /// Lists the people a search finds with the number of meetings each is in.
-    func refreshPeopleCounted(debounce: Bool, search: @Sendable () async throws -> [MeetingPersonSearchHit]) async {
+    func refreshPeopleCounted(typed: Bool, search: @Sendable () async throws -> [MeetingPersonSearchHit]) async {
         let token = UUID()
         let listedPeople = showingPeople
         generation = token; showingPeople = true; error = nil; unavailableKinds = []; hasMore = false
         // Typing keeps the people on screen until the next answer. Coming from results, none are.
-        if debounce && !listedPeople { people = []; peopleMeetingCounts = [:]; selection = nil }
-        answersEarlierQuery = debounce && !people.isEmpty
+        if typed && !listedPeople { people = []; peopleMeetingCounts = [:]; selection = nil }
+        answersEarlierQuery = typed && !people.isEmpty
         setRanked([]); listedRequest = nil; isLoading = true
         defer { if generation == token { isLoading = false } }
         do {
-            if debounce { try await Task.sleep(for: .milliseconds(200)) }
             let hits = try await search()
             try Task.checkCancellation()
             guard generation == token else { return }
@@ -156,10 +155,10 @@ final class GlobalSearchPresentation {
             peopleMeetingCounts = Dictionary(hits.filter { $0.meetingCount > 0 }.map { ($0.person.participantIdentifier, $0.meetingCount) },
                                              uniquingKeysWith: { first, _ in first })
             // A typed query takes its own best match. Only a live refresh keeps the choice.
-            if debounce || !found.contains(where: { $0.participantIdentifier == selection }) {
+            if typed || !found.contains(where: { $0.participantIdentifier == selection }) {
                 selection = found.first?.participantIdentifier
             }
-            if debounce { typedAnswers += 1 }
+            if typed { typedAnswers += 1 }
         } catch is CancellationError {} catch {
             guard generation == token, !Task.isCancelled else { return }
             people = []; peopleMeetingCounts = [:]; selection = nil; answersEarlierQuery = false
@@ -167,15 +166,15 @@ final class GlobalSearchPresentation {
         }
     }
 
-    func refresh(_ request: GlobalSearchRequest, debounce: Bool,
+    func refresh(_ request: GlobalSearchRequest, typed: Bool,
                  search: @Sendable (GlobalSearchQuery) async throws -> [GlobalSearchResult]) async {
-        await refreshResponse(request, debounce: debounce) { .init(results: try await search($0)) }
+        await refreshResponse(request, typed: typed) { .init(results: try await search($0)) }
     }
 
     /// Fills in the match counts and sentences of a page that is already on screen.
     typealias Summarize = @Sendable ([GlobalSearchResult], String) async throws -> [GlobalSearchResult]
 
-    func refreshResponse(_ request: GlobalSearchRequest, debounce: Bool,
+    func refreshResponse(_ request: GlobalSearchRequest, typed: Bool,
                          revision: (@Sendable () async throws -> [Int64])? = nil,
                          summarize: Summarize? = nil,
                          search: @Sendable (GlobalSearchQuery) async throws -> GlobalSearchResponse) async {
@@ -184,7 +183,7 @@ final class GlobalSearchPresentation {
         let countsFirst = sort == .matches
         // A live refresh of one person's meetings reads as far as the list already reaches, so a
         // change in the library never shortens a list the user paged through.
-        let listedCount = !debounce && request.person != nil && listedRequest == request ? ranked.count : 0
+        let listedCount = !typed && request.person != nil && listedRequest == request ? ranked.count : 0
         showingPeople = false; people = []; peopleMeetingCounts = [:]; hasMore = false; displayedRevision = nil
         error = nil
         if request.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && request.person == nil {
@@ -193,7 +192,7 @@ final class GlobalSearchPresentation {
             return
         }
         isLoading = true
-        if debounce {
+        if typed {
             // Typing keeps the rows on screen until the next answer. Another kind or person is
             // another list, so its old rows leave at once.
             if listedRequest.map({ $0.kind != request.kind || $0.person != request.person }) ?? true {
@@ -203,7 +202,6 @@ final class GlobalSearchPresentation {
         }
         defer { if generation == token { isLoading = false } }
         do {
-            if debounce { try await Task.sleep(for: .milliseconds(200)) }
             try Task.checkCancellation()
             func read() async throws -> (rows: [GlobalSearchResult], hasMore: Bool, unavailable: Set<GlobalSearchKind>) {
                 var response = try await search(request.query())
@@ -251,8 +249,8 @@ final class GlobalSearchPresentation {
             unavailableKinds = response.unavailable
             // The order is ranked per query, so a row picked for the words before is not the best hit
             // for these. Only a live refresh keeps the choice.
-            if debounce || !results.contains(where: { $0.id == selection }) { selection = results.first?.id }
-            if debounce { typedAnswers += 1 }
+            if typed || !results.contains(where: { $0.id == selection }) { selection = results.first?.id }
+            if typed { typedAnswers += 1 }
         } catch is CancellationError { return } catch {
             guard generation == token, !Task.isCancelled else { return }
             setRanked([]); selection = nil; unavailableKinds = []
@@ -303,7 +301,7 @@ final class GlobalSearchPresentation {
             let revision = try await worker.changeToken()
             guard !Task.isCancelled, generation == token else { return }
             guard displayedRevision == revision else {
-                await refresh(request, using: worker, debounce: false)
+                await refresh(request, using: worker, typed: false)
                 return
             }
             var query = request.query(); query.offset = results.count
@@ -312,7 +310,7 @@ final class GlobalSearchPresentation {
             let currentRevision = try await worker.changeToken()
             guard !Task.isCancelled, generation == token else { return }
             guard currentRevision == revision else {
-                await refresh(request, using: worker, debounce: false)
+                await refresh(request, using: worker, typed: false)
                 return
             }
             let added = Array(response.results.prefix(100))
@@ -793,7 +791,7 @@ struct GlobalSearchPanel: View {
             if let renderState { draw(renderState); return }
             var partialRetryAt = Date().addingTimeInterval(30)
             var revision = try? await controller.globalSearchWorker.changeToken()
-            await model.refresh(request, using: controller.globalSearchWorker, debounce: true)
+            await model.refresh(request, using: controller.globalSearchWorker, typed: true)
             // Refresh only this bounded, visible query; preserve selection across new captures.
             while !Task.isCancelled {
                 do { try await Task.sleep(for: .seconds(5)) } catch { return }
@@ -805,7 +803,7 @@ struct GlobalSearchPanel: View {
                 if updated != revision { recentsVersion += 1 }
                 revision = updated
                 partialRetryAt = Date().addingTimeInterval(30)
-                await model.refresh(request, using: controller.globalSearchWorker, debounce: false)
+                await model.refresh(request, using: controller.globalSearchWorker, typed: false)
                 let refreshed = await preview.refresh { try await controller.globalSearchWorker.destination(for: $0) }
                 if !refreshed { revision = nil }
                 if preview.text == nil, let error = preview.error { navigationError = error }

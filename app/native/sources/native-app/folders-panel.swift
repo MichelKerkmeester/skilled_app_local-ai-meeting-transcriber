@@ -58,6 +58,7 @@ enum FolderPanelLogic {
     /// is unknown counts as Unfiled.
     static func subtreeIDs(of root: Int64?, in folders: [MeetingFolder]) -> Set<Int64?> {
         guard let root else { return [nil] }
+        if root == FoldersTree.libraryKey { return Set(folders.map { $0.id as Int64? }).union([nil]) }
         var ids: Set<Int64?> = [root]
         var frontier = [root]
         while let parent = frontier.popLast() {
@@ -92,6 +93,8 @@ enum FolderPanelLogic {
             switch root {
             case nil:
                 return owner == nil
+            case FoldersTree.libraryKey?:
+                return true
             case let id?:
                 var current = owner
                 var seen = Set<Int64>()

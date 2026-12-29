@@ -14,7 +14,8 @@
       "calendar day week grid spec",
       "calendar day week grid plan",
       "calendar day week grid tasks",
-      "calendar day week grid acceptance criteria"
+      "calendar day week grid acceptance criteria",
+      "calendar day week grid implementation summary"
     ],
     "key_topics": [
       "calendar",
@@ -26,17 +27,21 @@
       "tasks",
       "acceptance",
       "criteria",
-      "today",
-      "columns",
-      "stretch"
+      "implementation",
+      "summary",
+      "today"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/calendar-screen-grid-view.swift",
+      "app/native/sources/native-app/calendar-screen-grid-model.swift",
+      "app/native/tests/transcriber-tests/calendar-screen-grid-tests.swift",
       "app/native/sources/native-app/design-system/molecules/event-card.swift",
       "app/design-system/components/molecules/event-card/README.md",
       "scripts/gate-config.sh",
@@ -45,21 +50,23 @@
     "entities": [],
     "causal_summary": "Today's columns stretch with the window and cannot take a drag, and blocks never overlap",
     "created_at": "2026-12-29T05:12:33.309Z",
-    "last_save_at": "2026-12-29T05:16:41.638Z",
+    "last_save_at": "2026-12-29T08:18:24.040Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c9ee8251a383ab76693d644b27f7e6a241545c6f8788fbc41802d4b33fd6b71d",
+    "source_fingerprint": "sha256:9bc663fc8f09547f872531491f248cca14934d27299f6bad0f954317c53fb3a7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "89258e44ed06ba921c1518babfbcb54f12b7d256836092d5365ea308799d124d",
+      "spec.md": "09094e020bfa53834962bf584da25ed2b9cc0e8dfb4ae5fdbd29b61d91d0cd89",
       "plan.md": "9fdee8e0a11add17b0bc35984680debef2d6fd952640c88b91ced31831a2245b",
-      "tasks.md": "fe19cb5a276bfbdf16bff9e9cf4a1dda3eda98745a6271699b05b03878787d44"
+      "tasks.md": "1d211ae7a17e9b51996f8b2464b5f2e0b45d6444315ba812707ae93bb0d7feed",
+      "implementation-summary.md": "5ce684ecb301af3697a203d72960fb5e37d47fd8fbc4ddde9d6194caed686128"
     },
     "last_active_child_id": null,
     "last_active_at": null

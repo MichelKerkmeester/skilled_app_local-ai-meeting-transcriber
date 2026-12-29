@@ -32,8 +32,8 @@ struct RecordingConfirmationLooksTests {
         let warning = StopRecordingWarning(meetingTitle: "Fixture standup")
         let alert = TranscriberController.stopRecordingAlert(for: warning)
         let card = try #require((alert as? TranscriberConfirmationAlert)?.content)
-        #expect(card.choices.map(\.role) == [.cancel, .secondary, .destructive])
-        #expect(card.choices.map(\.title) == ["Cancel", "Stop and process", "Discard recording"])
+        #expect(card.choices.map(\.role) == [.positive, .cancel, .destructive])
+        #expect(card.choices.map(\.title) == ["Save & Process", "Cancel", "Discard recording"])
     }
 }
 

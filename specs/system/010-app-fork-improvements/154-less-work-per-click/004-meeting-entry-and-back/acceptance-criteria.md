@@ -25,10 +25,10 @@ contextType: "implementation"
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |---|---|---|---|---|---|---|
-| AC-001 | REQ-001 | Given the hidden fixture, when MeetingEntry.rail runs, then apply REQ-001. Open then replace notes with equal-length text and switch meetings during reads. Require zero synchronous rail store reads on main and zero stale chapters. | MeetingEntry.rail counters | Unmet | - | - |
-| AC-002 | REQ-002 | Given the hidden fixture, when MeetingEntry.frames runs, then apply REQ-002. Request identical frames twice. Require one full pass and another after a width or font change. | MeetingEntry.frames counters | Unmet | - | - |
-| AC-003 | REQ-003 | Given the hidden fixture, when MeetingEntry.back runs, then apply REQ-003. Repeat entry and Back from a scrolled folder. Require one browser mount per return and zero anchor drift or extra mounts on rail completion. | MeetingEntry.back counters | Unmet | - | - |
-| AC-004 | REQ-004 | Given the hidden fixture, when the paired runs finish, then apply REQ-004. At least 12% lower p95 on each targeted entry or Back interval. End on usable editor and rail or restored interactive rows. Record editor, rail and restoration separately. | run.sh comparison and readiness log | Unmet | - | - |
+| AC-001 | REQ-001 | Given equal-length edits, when MeetingEntry.rail switches documents, then no reads block main or leave stale chapters. | MeetingEntry.rail counters | Unmet | - | - |
+| AC-002 | REQ-002 | Given two identical passes, when MeetingEntry.frames scrolls, then one full pass covered the duplicate and moved frames remain exact. | MeetingEntry.frames counters | Unmet | - | - |
+| AC-003 | REQ-003 | Given a scrolled folder, when MeetingEntry.back returns, then one mount restores the offset unless an explicit reveal wins. | MeetingEntry.back counters | Unmet | - | - |
+| AC-004 | REQ-004 | Given an affected path, when paired readings finish, then its p95 falls ≥12% without delaying editor, rail or rows. | run.sh comparison and readiness log | Unmet | - | - |
 <!-- /ANCHOR:criteria -->
 
 <!-- ANCHOR:closure -->

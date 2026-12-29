@@ -41,7 +41,7 @@
     "entities": [],
     "causal_summary": "The app can keep doing work between meetings even when calendars have not changed",
     "created_at": "2026-12-28T20:05:50Z",
-    "last_save_at": "2026-12-28T20:12:55.327Z",
+    "last_save_at": "2026-12-29T09:31:39.013Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -50,12 +50,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:1d3e965bf5b1c18183362ab415089c0601fb74db21d9cbf2a4d7b425f73eec95",
+    "source_fingerprint": "sha256:5ee3e549a6ea3ef983959e90755f825d4316962aedd19ffaa925fa3ed9c15a43",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "4c8e0ae35d196f889bd9cee7cb30d63f9289642469545f17c4ca10c4d7fa172b",
-      "plan.md": "7d1725d1154631eb8408c4eca1cc4c613e386bdc3e4f2f75389c97ca2e30195e",
-      "tasks.md": "810828d487883f656d9460e95341557513bd0a4425f43f0b94d6763d41e558dc"
+      "spec.md": "e8d2ca3a19c9a2961cb6315f746ab084745da64531acb15a466544386ac58f30",
+      "plan.md": "ce8625fa0e9b792707804d91c303644e107dd377bca46bd86f8c6be0be75e2c2",
+      "tasks.md": "16804fac040373d02fa36dab0b2cb44c4fba7d49d3a4e517ec6b139203e2e7bc"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -35,5 +35,9 @@ The main session proves each item with the scripts under `scripts/`. `receipt.py
 | rules-and-docs | sweep | DeepSeek flash high through opencode builds the documents, the main session joins | yes | Do the seven rules stand in `app/design-system/DESIGN.md` and the code skill, with catalog, README, playbook and pictures current? | python3 specs/system/010-app-fork-improvements/149-ui-quality-loop/scripts/verify_item.py rules-and-docs |
 | version-3 | version-2, parts-build, sweep, rules-and-docs | the main session joins, tests and installs | yes | Are version 3 joined, the full test and speed test green, the install done while no meeting records, and the push question asked? | python3 specs/system/010-app-fork-improvements/149-ui-quality-loop/scripts/verify_item.py version-3 |
 
+Workers: Until 05:00 on 30 December 2026 every worker is Sonnet 5.6 medium, except the two approved Opus medium workers, one for speed and one for tests, which stay (owner, 2026-12-29). At most 8 workers in parallel, from 19:00 on 29 December at most 12, the two Opus workers included. This goes before the executor column.
+
+Until 05:00 on 30 December 2026 the child loop `011-refinement-rounds` leads: interface, design system, speed, logic and tests run side by side in rounds, without waiting for the owner. Its `goal.md` says what stays with the owner.
+
 protected: specs/system/010-app-fork-improvements/149-ui-quality-loop/scripts/receipt.py, specs/system/010-app-fork-improvements/149-ui-quality-loop/scripts/verify_item.py, specs/system/010-app-fork-improvements/149-ui-quality-loop/scripts/finder-heldout.json, specs/system/010-app-fork-improvements/149-ui-quality-loop/007-sweep/scripts/sweep-proof.py, specs/system/010-app-fork-improvements/148-remove-quill-and-cotypist/scripts/check-removal.py
 failure cap: 3

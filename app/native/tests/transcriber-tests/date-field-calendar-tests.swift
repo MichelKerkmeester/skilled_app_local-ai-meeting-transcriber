@@ -161,8 +161,47 @@ struct DateFieldCalendarTests {
         for month in 1...12 {
             let model = TranscriberDatePickerModel(selection: date(2026, month, 15, calendar: cal), locale: Locale(identifier: "en_GB"))
             #expect(model.gridCells.count == 42)
-            #expect(model.gridCells.compactMap(\.day) == model.cells.compactMap(\.day))
+            #expect(model.gridCells.allSatisfy { $0.date != nil })
+            #expect(model.gridCells.filter { !$0.isOutsideMonth }.compactMap(\.day) == model.cells.compactMap(\.day))
         }
+    }
+
+    @Test("the date panel, Pick dates and the due menu are one width")
+    func oneCalendarWidth() {
+        let plate = TranscriberMonthGridMetrics.plateWidthPoints(showsWeekNumbers: false)
+        #expect(plate == CGFloat(256))
+        #expect(TranscriberRangeCalendarPage.width == plate)
+        #expect(NotesEditorMetrics.dueMenuWidth == plate)
+    }
+
+    // Fails when the grid stands off centre in its plate or an arrow leaves its outer column.
+    @Test("the month keeps one padding left and right and its arrows stand over the outer columns")
+    func balancedMonth() async throws {
+        let cal = calendar("en_GB")
+        let locale = Locale(identifier: "en_GB")
+        let day = date(2026, 12, 15, calendar: cal)
+        let width = TranscriberMonthGridMetrics.plateWidth(showsWeekNumbers: false)
+        let probe = RenderedViewProbe(
+            TranscriberCalendarPanelView(model: TranscriberDatePickerModel(selection: day, locale: locale,
+                                                                           now: { day })),
+            width: width, height: rem(400))
+        defer { probe.close() }
+        await probe.settle()
+        func cell(_ month: Int, _ number: Int, _ year: Int) throws -> CGRect {
+            let label = TranscriberCalendarLogic.fullDateLabel(date(year, month, number, calendar: cal),
+                                                               calendar: cal, locale: locale)
+            return try #require(probe.node(label: label)).frame
+        }
+        // The first and last day of the first week: the month before fills its start.
+        let monday = try cell(11, 30, 2026)
+        let sunday = try cell(12, 6, 2026)
+        let window = probe.window.frame
+        #expect(abs((monday.minX - window.minX) - TranscriberMonthGridMetrics.inset) <= 1)
+        #expect(abs((window.maxX - sunday.maxX) - TranscriberMonthGridMetrics.inset) <= 1)
+        let previous = try #require(probe.node(label: "Previous month")).frame
+        let next = try #require(probe.node(label: "Next month")).frame
+        #expect(abs(previous.midX - monday.midX) <= 1)
+        #expect(abs(next.midX - sunday.midX) <= 1)
     }
 
     @Test("A day typed in the open calendar stays pending until a click elsewhere keeps it")
@@ -384,11 +423,11 @@ struct DateFieldCalendarTests {
             return (pair[1] + 0.05) / (pair[0] + 0.05)
         }
         for ink in [TranscriberTheme.upcoming, TranscriberTheme.textLabel] {
-            let chosen = TranscriberMonthPickerView.dotInk(ink, onChosenDay: true)
+            let chosen = TranscriberMonthGrid.dotInk(ink, onChosenDay: true)
             #expect(try contrast(chosen, TranscriberTheme.surfaceSelected) >= 3)
-            #expect(TranscriberMonthPickerView.dotInk(ink, onChosenDay: false) == ink)
+            #expect(TranscriberMonthGrid.dotInk(ink, onChosenDay: false) == ink)
         }
         // The middle of the ring stays open and wide enough to see.
-        #expect(TranscriberMonthPickerView.ringOpening >= 3)
+        #expect(TranscriberMonthGrid.ringOpening >= 3)
     }
 }

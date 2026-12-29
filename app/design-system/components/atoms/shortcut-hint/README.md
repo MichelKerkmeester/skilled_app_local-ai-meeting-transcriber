@@ -74,7 +74,7 @@ A key cap naming one shortcut in tooltips, bar hints, menu rows and onboarding.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 17 tokens</b></summary>
+<summary><b>All 18 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -91,6 +91,7 @@ A key cap naming one shortcut in tooltips, bar hints, menu rows and onboarding.
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 | `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
 | `spacing5` | `5 px` | A gap or inset of 5 points on the shared spacing scale. |
+| `statusBorder` | `0.3` | The edge strength of every status surface. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `onAccent` | `#454647` | Text and glyphs drawn on an `accent` mark: Iron, or white when white contrasts more. |
 | `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |

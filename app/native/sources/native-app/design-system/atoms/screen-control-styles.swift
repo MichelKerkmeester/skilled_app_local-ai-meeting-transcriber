@@ -347,15 +347,3 @@ struct ShortcutRecorderChrome: View {
             .focusEffectDisabled()
     }
 }
-
-/// A picker day at rest with no plate apart from its week, and a quiet plate under the pointer.
-struct MeetingsWeekPickerDayStyle: ButtonStyle {
-    @State private var hovering = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .background(hovering || configuration.isPressed ? TranscriberTheme.backgroundHover : Color.clear)
-            .onHover { hovering = $0 }
-            .transcriberClickable()
-    }
-}

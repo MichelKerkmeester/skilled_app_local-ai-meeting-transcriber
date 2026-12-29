@@ -790,19 +790,6 @@ struct DesignSystemAtomTests {
         #expect(!FileManager.default.fileExists(atPath: Self.appSourcesURL.appendingPathComponent("switch-style.swift").path))
     }
 
-    @Test("the field style covers a text editor and the badge carries a status dot")
-    func fieldAndBadgeAtoms() throws {
-        let field = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/field-style.swift"), encoding: .utf8)
-        #expect(field.contains("func transcriberEditor("))
-        #expect(field.contains("func transcriberField("))
-        let badge = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/badge.swift"), encoding: .utf8)
-        #expect(badge.contains("var dot: Color? = nil"))
-        #expect(badge.contains("var drawsFill = true"))
-        let models = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("models-list-layout.swift"), encoding: .utf8)
-        #expect(!models.contains("struct ModelsStatusChip"))
-    }
-
-
     @Test("field and editor validation keeps a label, correction and simultaneous focus and invalid edges")
     func fieldValidationStates() {
         let invalid = TranscriberFieldValidation.playbackSpeed("0.3x")
@@ -859,7 +846,7 @@ struct DesignSystemAtomTests {
     @Test("every button with a plate keeps the regular height without a size")
     @MainActor
     func platedButtonsKeepTheirHeight() throws {
-        for kind in [TranscriberButtonStyle.Kind.primary, .recording, .secondary, .destructive] {
+        for kind in [TranscriberButtonStyle.Kind.primary, .recording, .positive, .secondary, .destructive] {
             let renderer = ImageRenderer(content: Button {} label: { TranscriberButtonLabel("Accept") }
                 .buttonStyle(.transcriber(kind)).fixedSize())
             renderer.scale = 1

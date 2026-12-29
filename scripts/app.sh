@@ -86,9 +86,7 @@ sync_build_src() {
   rsync -a --delete --filter='P native/local-vqe/lib/' --exclude=/maintenance/ "${APP_SRC}/" "${BUILD_SRC}/"
 }
 
-# The shared gate definition owns the package path and the suite filter.
-# Sourcing it fails closed on an empty filter and on a suite name that no
-# test declaration in the package provides.
+# The shared gate definition owns the package path and the rule that skips the speed group.
 # shellcheck source=scripts/gate-config.sh
 source "${SKILL_ROOT}/scripts/gate-config.sh"
 
@@ -97,15 +95,16 @@ run_checkers() {
 }
 
 run_tests() {
-  local filter pkg
-  filter="$(printf '%s|' "${GATE_TEST_FILTERS[@]}")"
-  filter="${filter%|}"
+  local pkg
   pkg="${GATE_PACKAGE_PATH#app/}"
   run_checkers
   sync_build_src
-  echo "== tests: ${filter}"
+  echo "== tests: every suite but ${GATE_SPEED_SUITES}"
+  # The MLX suites need the compiled metal library, as in app/scripts/run_ci_tests.sh.
+  local metallib="${CACHE}/spm/test/out/Products/Debug/transcriber-test.metallib"
+  [[ -f "${metallib}" ]] && export TRANSCRIBER_MLX_EVAL_METALLIB="${metallib}"
   swift test --package-path "${BUILD_SRC}/${pkg}" \
-    --scratch-path "${CACHE}/spm/test" --filter "${filter}"
+    --scratch-path "${CACHE}/spm/test" --skip "${GATE_SPEED_SUITES}"
 }
 
 # Any process that runs a program from inside either app bundle. An earlier build can sit at the
@@ -219,7 +218,7 @@ cmd_status() {
   markers="$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))))' "${MARKERS_FILE}" 2>/dev/null)" \
     || die "cannot read the marker map ${MARKERS_FILE}"
   echo "app       tree is the source, ${markers} maintenance marker(s)"
-  echo "gate      ${#GATE_TEST_FILTERS[@]} suites in the shared filter, package ${GATE_PACKAGE_PATH}"
+  echo "gate      every suite but ${GATE_SPEED_SUITES}, package ${GATE_PACKAGE_PATH}"
   if [[ -d "${APP}" ]]; then
     version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "${APP}/Contents/Info.plist")"
     team="$(codesign -dv "${APP}" 2>&1 | sed -n 's/^TeamIdentifier=//p')"

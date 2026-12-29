@@ -17,9 +17,12 @@ struct TranscriberButtonStyle: ButtonStyle {
         /// The one solid button: the mark gray with white content, a neutral edge and a light top
         /// line. It is for the main action of a place.
         case primary
-        /// `recordingFill` with dark ink, for labelled stop/record actions: the one control that
-        /// carries a hue, because it is the live state. Success is a status, never a button fill.
+        /// `recordingFill` with dark ink, for labelled stop/record actions, because it is the
+        /// live state.
         case recording
+        /// Green words on a soft green tint with a green edge, for the one answer that keeps what
+        /// was made, such as Save & Process. No other button is green.
+        case positive
         /// The raised page tone with a neutral edge, one tone up under the pointer.
         case secondary
         /// Red text with a red edge and a red tint on hover. Drawn without its edge it is the
@@ -38,7 +41,7 @@ struct TranscriberButtonStyle: ButtonStyle {
     var size: Size? = nil
     /// Nil takes the 6 point button corner, at actual size on a zoom exempt surface.
     var shape: TranscriberControlShape? = nil
-    /// Defaults to bordered for primary, secondary, raised and destructive kinds.
+    /// Defaults to bordered for primary, positive, secondary, raised and destructive kinds.
     var bordered: Bool?
     /// Full-width list rows stay flat, without resting depth, and rely on the pressed fill alone.
     var compresses = true
@@ -82,7 +85,7 @@ struct TranscriberButtonStyle: ButtonStyle {
             kind: Self.resolvedKind(kind, role: configuration.role),
             size: size,
             shape: shape,
-            bordered: bordered ?? (kind == .primary || kind == .secondary || kind == .destructive),
+            bordered: bordered ?? (kind == .primary || kind == .positive || kind == .secondary || kind == .destructive),
             compresses: compresses,
             disabledPlate: disabledPlate,
             hitOutset: Self.hitOutset(size: size, extendsHitArea: extendsHitArea) + clickOutset,
@@ -215,9 +218,7 @@ struct TranscriberButtonLabel: View {
         .interfaceFact("buttonLabel", element: title, text: title,
                        font: TranscriberTheme.nativeFont(size: TranscriberStep.text13, weight: .semibold,
                                                          scale: m.factor),
-                       textSize: Double(TranscriberTheme.textSize(TranscriberStep.text13, factor: m.factor)),
-                       ink: "primary", semantic: "buttonLabel", pointer: "arrow",
-                       focused: false, enabled: true)
+                       textStep: .text13, semantic: "buttonLabel")
     }
 }
 
@@ -300,7 +301,7 @@ struct TranscriberButtonChrome: View {
         switch kind {
         case .recording: return .lifted
         case .primary: return .edge
-        case .secondary, .destructive, .quiet: return .none
+        case .positive, .secondary, .destructive, .quiet: return .none
         }
     }
 
@@ -387,9 +388,8 @@ struct TranscriberButtonChrome: View {
             .contentShape(TranscriberButtonHitShape(face: face, outset: m.rem(hitOutset),
                                                     verticalOutset: m.rem(verticalHitOutset)))
             .onHover { isHovered = $0 }
-            .interfaceFact("button", element: "button", inkColor: foreground,
-                           semantic: "buttonLabel", pointer: "arrow",
-                           reactiveInset: Double(m.rem(hitOutset)),
+            .interfaceFact("button", element: "button",
+                           semantic: "buttonLabel",
                            focused: showsFocus, enabled: isStyleEnabled,
                            detail: String(describing: kind))
     }
@@ -415,13 +415,18 @@ struct TranscriberButtonChrome: View {
     private var foreground: Color {
         switch kind {
         case .recording: return TranscriberTheme.onRecordingFill
+        case .positive: return TranscriberTheme.successText
         case .primary, .secondary, .quiet: return TranscriberTheme.textPrimary
         case .destructive: return TranscriberTheme.destructiveText
         }
     }
 
     private var edgeColor: Color {
-        kind == .destructive ? TranscriberTheme.recording.opacity(TranscriberTheme.statusBorder) : TranscriberTheme.surfaceBorder
+        switch kind {
+        case .destructive: return TranscriberTheme.recording.opacity(TranscriberTheme.statusBorder)
+        case .positive: return TranscriberTheme.success.opacity(TranscriberTheme.statusBorder)
+        case .primary, .recording, .secondary, .quiet: return TranscriberTheme.surfaceBorder
+        }
     }
 
     /// Depth shows at rest and on hover/focus only; pressed, open and disabled controls are flat.
@@ -458,6 +463,8 @@ struct TranscriberButtonChrome: View {
             return TranscriberTheme.surfaceMark
         case (.recording, _):
             return TranscriberTheme.recordingFill
+        case (.positive, _):
+            return TranscriberTheme.success.opacity(TranscriberTheme.statusFill)
         case (.secondary, .pressed), (.secondary, .highlighted):
             return TranscriberTheme.surfacePrimary
         case (.secondary, _):
@@ -479,9 +486,9 @@ struct TranscriberButtonChrome: View {
             return TranscriberTheme.shadow.opacity(TranscriberTheme.stateOverlayPressed)
         case (.recording, .highlighted):
             return TranscriberTheme.shadow.opacity(TranscriberTheme.stateOverlayHover)
-        case (.primary, .pressed), (.secondary, .pressed), (.quiet, .pressed):
+        case (.primary, .pressed), (.positive, .pressed), (.secondary, .pressed), (.quiet, .pressed):
             return TranscriberTheme.textPrimary.opacity(TranscriberTheme.stateOverlayPressed)
-        case (.primary, .highlighted), (.quiet, .highlighted):
+        case (.primary, .highlighted), (.positive, .highlighted), (.quiet, .highlighted):
             return TranscriberTheme.textPrimary.opacity(TranscriberTheme.stateOverlayHover)
         default:
             return .clear

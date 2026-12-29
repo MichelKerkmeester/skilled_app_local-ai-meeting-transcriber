@@ -330,7 +330,7 @@ struct PageCopyTests {
         #expect(MeetingDiscardSheet(kind: .live, meetingTitle: "Budget review").title == "Stop and discard?")
         #expect(MeetingDiscardSheet(kind: .processing, meetingTitle: "Budget review").title == "Discard “Budget review”?")
         #expect(MeetingDiscardSheet(kind: .live, meetingTitle: "Budget review").buttonTitles
-            == ["Cancel", "Stop and process instead", "Stop and discard"])
+            == ["Cancel", "Save & Process instead", "Stop and discard"])
         #expect(MeetingDiscardSheet(kind: .processing, meetingTitle: "Budget review").buttonTitles
             == ["Cancel", "Discard and stop processing"])
         let links = MeetingCopy.Links.self
@@ -1567,8 +1567,11 @@ struct PageCopyTests {
         #expect(TodayOverviewLogic.statusLabel(for: .recording) == "Recording")
         #expect(TodayOverviewLogic.statusLabel(for: .noteOnly) == "Note")
         #expect(TodayOverviewLogic.statusLabel(for: .failed) == "Failed")
-        // Noon, because a meeting of ten minutes ago stands on the day before just after midnight.
-        let now = try #require(Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: Date()))
+        // A fixed noon in a fixed zone, so the clock and zone of the Mac never move the meeting of
+        // ten minutes ago to another day.
+        var noonCalendar = Calendar(identifier: .gregorian)
+        noonCalendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+        let now = try #require(noonCalendar.date(from: DateComponents(year: 2026, month: 6, day: 15, hour: 12)))
         let live = TodayCard(id: .meeting(1), kind: .live, title: "Standup", start: now, end: now)
         let upcoming = TodayCard(id: .event("e1"), kind: .upcoming, title: "Review", start: now, end: now)
         #expect(live.statusLabel == "Recording")
@@ -1598,7 +1601,7 @@ struct PageCopyTests {
                                     action: "Open System Settings"))
         #expect(CalendarAccessSnapshot(status: .denied, accountReadable: false).notice
             == CalendarAccessNotice(message: "Calendar access is off", action: "Open System Settings"))
-        let empty = TodayOverviewLogic.overview(meetings: [], upcoming: [], now: now, calendar: .current)
+        let empty = TodayOverviewLogic.overview(meetings: [], upcoming: [], now: now, calendar: noonCalendar)
         #expect(empty.emptyLine == "Nothing today yet")
         #expect(empty.statusLine(calendar: CalendarAccessSnapshot(status: .denied, accountReadable: false))
             == "Nothing recorded today")
@@ -1606,7 +1609,7 @@ struct PageCopyTests {
         let done = MeetingRecord(id: 1, title: "Standup", startTime: start, durationSeconds: 300,
                                  rawTranscript: "", formattedNotes: "", wordCount: 0,
                                  folderID: nil, status: .completed)
-        let today = TodayOverviewLogic.overview(meetings: [done], upcoming: [], now: now, calendar: .current)
+        let today = TodayOverviewLogic.overview(meetings: [done], upcoming: [], now: now, calendar: noonCalendar)
         #expect(today.closingLine(calendar: CalendarAccessSnapshot(status: .fullAccess, accountReadable: false))
             == "No more meetings today")
         #expect(TodayNextLine(title: "Standup", time: ", tomorrow 9:30").line == "Next: Standup, tomorrow 9:30")

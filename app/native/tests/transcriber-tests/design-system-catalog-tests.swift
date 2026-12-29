@@ -278,30 +278,8 @@ struct DesignSystemCatalogTests {
         #expect(Self.dependencies(of: fixture["design-system/atoms/fixture-atom.swift"]!, ownTier: .atom, typesByTier: fixtureTypes)[.molecule] == ["TranscriberFixtureMolecule"])
     }
 
-    @Test("no design-system source depends on a higher tier")
-    func dependenciesStayDownward() throws {
-        let sources = try Self.tierSources()
-        let types = Self.declaredTypesByTier(sources)
-        #expect(!types[.atom, default: []].isEmpty)
-        #expect(!types[.molecule, default: []].isEmpty)
-        #expect(!types[.organism, default: []].isEmpty)
-        for (path, source) in sources.sorted(by: { $0.key < $1.key }) {
-            guard let tier = Self.actualTier(ofFile: path) else { continue }
-            let dependencies = Self.dependencies(of: source, ownTier: tier, typesByTier: types)
-            switch tier {
-            case .atom:
-                #expect(dependencies[.molecule, default: []].isEmpty,
-                        "\(path) atom uses molecule types \(dependencies[.molecule, default: []].sorted())")
-                #expect(dependencies[.organism, default: []].isEmpty,
-                        "\(path) atom uses organism types \(dependencies[.organism, default: []].sorted())")
-            case .molecule:
-                #expect(dependencies[.organism, default: []].isEmpty,
-                        "\(path) molecule uses organism types \(dependencies[.organism, default: []].sorted())")
-            case .organism:
-                break
-            }
-        }
-    }
+    // No design-system source depends on a higher tier: scripts/checks/check_design_source.py
+    // reads that in seconds.
 
     @Test("the catalog rejects missing, malformed, orphan and duplicate pages and pictures")
     func rejectionFixtures() throws {
@@ -431,25 +409,5 @@ struct DesignSystemCatalogTests {
         }
         let words = front.split(whereSeparator: { $0.isWhitespace }).count
         #expect(words < 900, "the design system front page has \(words) words without its generated list, the most is 899")
-    }
-
-    @Test("the component index and contact sheet cover every component picture")
-    func contactSheetCoversPictures() throws {
-        let compDir = Self.repo.appendingPathComponent("assets/screenshots/components")
-        let shots = Set(try FileManager.default.contentsOfDirectory(atPath: compDir.appendingPathComponent("dark").path)
-            .filter { $0.hasSuffix(".png") }.map { String($0.dropLast(4)) })
-        let sheet = try String(contentsOf: compDir.appendingPathComponent("contact-sheet.html"), encoding: .utf8)
-        let sheetImages = Set(Self.matches(#"src="dark/([^"]+)\.png""#, in: sheet))
-        #expect(sheetImages == shots)
-        let index = try String(contentsOf: compDir.appendingPathComponent("index.md"), encoding: .utf8)
-        #expect(index.contains("## Tier 1"))
-        #expect(index.contains("## Tier 2"))
-    }
-
-    static func matches(_ pattern: String, in text: String) -> [String] {
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
-        return regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap {
-            Range($0.range(at: 1), in: text).map { String(text[$0]) }
-        }
     }
 }

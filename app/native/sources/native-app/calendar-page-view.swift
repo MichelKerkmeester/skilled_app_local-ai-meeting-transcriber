@@ -258,9 +258,16 @@ struct CalendarPageView: View {
                 Color.clear
                     .contentShape(Rectangle())
                     .onTapGesture { pickerOpen = false }
-                picker(now: now, snapshot: snapshot)
+                // A page too low for the whole picker scrolls it, so Today stays within reach.
+                ViewThatFits(in: .vertical) {
+                    picker(now: now, snapshot: snapshot)
+                    ScrollView { picker(now: now, snapshot: snapshot) }
+                        .scrollBounceBehavior(.basedOnSize)
+                        .fixedSize(horizontal: true, vertical: false)
+                }
                     .padding(.leading, TranscriberTheme.spacing20)
                     .padding(.top, actionBarHeight + barHeight + TranscriberTheme.spacing8)
+                    .padding(.bottom, TranscriberTheme.spacing8)
                     .zIndex(TranscriberLayer.raised.zIndex)
             }
         }
@@ -1149,29 +1156,11 @@ struct CalendarPageView: View {
 
     private func monthDots(now: Date) -> CalendarMonthDots {
         if let renderInput {
-            return dots(recorded: renderInput.monthRecorded, events: renderInput.monthEvents, now: now)
+            return CalendarMonthDots.make(
+                recorded: renderInput.monthRecorded, events: renderInput.monthEvents, calendar: calendar)
         }
         return monthDotsCache.dots(for: monthDotsKey(for: pickerMonth))
             ?? CalendarMonthDots(recorded: [], upcoming: [])
-    }
-
-    private func dots(recorded: [MeetingRecord], events: [UnifiedCalendarEvent], now: Date) -> CalendarMonthDots {
-        var recordedDays = Set<Date>()
-        for meeting in recorded {
-            if let start = MeetingBrowserLogic.parseDate(meeting.startTime) {
-                recordedDays.insert(calendar.startOfDay(for: start))
-            }
-        }
-        var upcomingDays = Set<Date>()
-        for event in events where !event.isAllDay {
-            let dayStart = calendar.startOfDay(for: event.startDate)
-            let stored = recorded.contains { meeting in
-                guard let occurrence = meeting.calendarOccurrence else { return meeting.calendarEventID == event.id }
-                return occurrence.identityKey == event.resolvedCalendarOccurrence.identityKey || meeting.calendarEventID == event.id
-            }
-            if !stored { upcomingDays.insert(dayStart) }
-        }
-        return CalendarMonthDots(recorded: recordedDays, upcoming: upcomingDays)
     }
 
     private func openPicker() {
@@ -1473,7 +1462,8 @@ struct CalendarPageView: View {
             return (try? store.meetings(startingFrom: range.start, to: range.end)) ?? []
         }.value
         let events = await answer.events
-        monthDotsCache.store(dots(recorded: recorded, events: events, now: now), for: key)
+        monthDotsCache.store(
+            CalendarMonthDots.make(recorded: recorded, events: events, calendar: calendar), for: key)
     }
 }
 

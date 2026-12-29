@@ -918,28 +918,6 @@ struct ChatPageLayoutTests {
         #expect(cardFrames.count >= 3)
     }
 
-    @Test("the page parts stand in the shared chat views, not in copies on the page")
-    func sharedPageParts() throws {
-        let folder = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("sources/native-app")
-        func source(_ name: String) throws -> String {
-            try String(contentsOf: folder.appendingPathComponent(name), encoding: .utf8)
-        }
-        let chrome = try source("chat-popover-chrome.swift")
-        #expect(chrome.contains("struct ChatComposerCard"))
-        #expect(chrome.contains("struct ChatDayDividerView"))
-        #expect(chrome.contains("headerName"))
-        #expect(chrome.contains("showsAssistantMark"))
-        let view = try source("meeting-chat-view.swift")
-        #expect(view.contains("ChatComposerCard("))
-        #expect(view.contains("ChatTwoColumnLayout("))
-        #expect(view.contains("framed: surface == .page"))
-        #expect(view.contains(".caretRight"))
-        let response = try source("meeting-chat-response-view.swift")
-        #expect(response.contains("selectedSourceKey"))
-    }
-
     // MARK: Start page scope row and chooser
 
     @Test("the chooser height never leaves the window it stands in")

@@ -25,9 +25,9 @@ contextType: "implementation"
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |---|---|---|---|---|---|---|
-| AC-001 | REQ-001 | Given the hidden fixture, when BarMeasure.pair runs, then apply REQ-001. Size then place at matching constraints. Count one measurement per child per distinct proposal. Change a label, font, zoom or width and require fresh affected sizes. | BarMeasure.pair counters | Unmet | - | - |
-| AC-002 | REQ-002 | Given the hidden fixture, when BarMeasure.counts runs, then apply REQ-002. Publish a changed count. Require zero sidebar body runs and one updated row with current help and spoken text. | BarMeasure.counts counters | Unmet | - | - |
-| AC-003 | REQ-003 | Given the hidden fixture, when the paired runs finish, then apply REQ-003. At least 10% lower Chat ready p95. Split first appearance from reopen. Require correct laid-out controls, history and count readiness in both. | run.sh comparison and readiness log | Unmet | - | - |
+| AC-001 | REQ-001 | Given matched proposals, when BarMeasure.pair sizes and places, then each child receives each distinct proposal once and wrapping stays exact. | BarMeasure.pair counters | Unmet | - | - |
+| AC-002 | REQ-002 | Given one new count, when BarMeasure.counts publishes, then only its row updates with current help and VoiceOver text. | BarMeasure.counts counters | Unmet | - | - |
+| AC-003 | REQ-003 | Given a missed Chat target, when paired readings finish, then its p95 falls ≥10% with no later controls, focus or counts. | run.sh comparison and readiness log | Unmet | - | - |
 <!-- /ANCHOR:criteria -->
 
 <!-- ANCHOR:closure -->

@@ -218,7 +218,7 @@ enum MeetingCopy {
     /// The words of the sheet that asks before a recording is discarded.
     enum DiscardSheet {
         static let cancel = "Cancel"
-        static let processInstead = "Stop and process instead"
+        static let processInstead = "Save & Process instead"
         static let discard = "Stop and discard"
         static let processingDiscard = "Discard and stop processing"
         static let keepNotes = "Keep my written notes as a note-only meeting"

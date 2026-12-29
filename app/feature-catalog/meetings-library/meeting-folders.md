@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Meeting folders group meetings into a tree of named folders.
 
-The user meets folders on the Folders page, reached by All folders on the Meetings page or by a folder in the sidebar. Folders open in place in one list with Unfiled first. Each folder row shows its name, its meeting count and a chevron for its subfolders. The sidebar's Meetings row also shows the nested, collapsible folder tree under it.
+The user meets folders on the Folders page, reached by All folders on the Meetings page or by a folder in the sidebar. Folders open in place in one list, under the fixed Meetings folder that holds every meeting from the newest to the oldest. Each folder row shows its name, its meeting count and a chevron for its subfolders. The sidebar's Meetings row also shows the nested, collapsible folder tree under it.
 
 ---
 
@@ -37,12 +37,12 @@ The Meetings page shows every place in one folders tree, described in [folder-br
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 6476: createFolder inserts a folder row with an optional parent |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 2010: createFolder makes a folder in the browsed place and starts its inline name field |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2015: createFolder makes a folder in the browsed place and starts its inline name field |
 | `native/sources/native-app/controller.swift` | Handler | `createFolder`, `createSubfolder`, `moveMeeting` and `deleteFolder` call the store and refresh app state |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 1167: folderSections lists the folders a meeting can move to and offers a new folder |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 2039: placeActions lists a folder's open, subfolder, rename, top-level and delete actions |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 2666: sections groups a place's meetings by day, or by week and month inside a folder |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 2052: managedFolder adds the rename field, the context menu, reordering and meeting drops to a folder row |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 1172: folderSections lists the folders a meeting can move to and offers a new folder |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2044: placeActions lists a folder's open, subfolder, rename, top-level and delete actions |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 2668: sections groups a place's meetings by day, or by week and month inside a folder |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2057: managedFolder adds the rename field, the context menu, reordering and meeting drops to a folder row |
 | `native/sources/native-app/design-system/molecules/section-header.swift` | Shared | line 13: TranscriberListSectionHeader draws one section header per date group |
 
 ### Validation And Tests

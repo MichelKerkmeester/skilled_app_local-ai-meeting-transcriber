@@ -43,6 +43,14 @@ struct ButtonRestFillTests {
         #expect(abs(color.blue - expected.blue) < 0.02, "primary blue is \(color.blue), mark gray is \(expected.blue)")
     }
 
+    @Test("the positive kind rests on a soft tint of the success green")
+    func positiveRestsOnSuccessTint() throws {
+        let color = try Self.centerColor(of: .positive)
+        let expected = try Self.plainColor(TranscriberTheme.success.opacity(TranscriberTheme.statusFill))
+        #expect(abs(color.red - expected.red) < 0.03 && abs(color.green - expected.green) < 0.03
+            && abs(color.blue - expected.blue) < 0.03, "positive is \(color), the tint is \(expected)")
+    }
+
     @Test("hover and press lift the primary face one step at a time")
     func primaryHoverAndPressLift() throws {
         let rest = Self.luminance(of: try Self.centerColor(of: .primary))
@@ -214,6 +222,6 @@ struct ButtonRestFillTests {
 
 private extension TranscriberButtonStyle.Kind {
     static var allRestKinds: [TranscriberButtonStyle.Kind] {
-        [.primary, .recording, .secondary, .destructive, .quiet]
+        [.primary, .recording, .positive, .secondary, .destructive, .quiet]
     }
 }

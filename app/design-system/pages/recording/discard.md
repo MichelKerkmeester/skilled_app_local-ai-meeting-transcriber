@@ -31,7 +31,7 @@ The question this guide answers: how a live or processing recording is stopped w
 
 - The live sheet title is `Stop and discard?`, with the meeting name at the head of its message. The header glyph takes the state ink: coral, destructive or secondary.
 - The processing sheet title is `Discard “<meeting>”?`.
-- Its buttons come in order: Cancel, `Stop and process instead`, then `Stop and discard` last with Command-Delete.
+- Its buttons come in order: Cancel, `Save & Process instead`, then `Stop and discard` last with Command-Delete.
 - Cancel answers Return and Escape.
 - With written notes the sheet adds one checkbox, `Keep my written notes as a note-only meeting`, unticked by default.
 - The message explains that unchecked written notes are deleted too.
@@ -47,7 +47,12 @@ The question this guide answers: how a live or processing recording is stopped w
 - A processing discard cancels the stop task and stops at the first gate it has not passed.
 - The gates are before audio save, diarization, title and summary. The persist gate runs with the save.
 - Once the meeting is saved, discard is refused and Delete meeting takes over.
-- The Stop warning keeps Cancel on Return and adds `Discard recording` as a third button with the red edge of a delete. A line says what is deleted and that typed notes stay.
+
+## The Stop warning
+
+- The Stop warning puts a green `Save & Process` on top, which answers Return. Cancel comes next and answers Escape.
+- `Discard recording` stands last under a line, with the red edge of a delete and no key.
+- A line under it says what is deleted and that typed notes stay.
 
 ## Related
 

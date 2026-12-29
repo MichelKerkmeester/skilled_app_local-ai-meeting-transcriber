@@ -9,6 +9,8 @@ import TranscriberCore
 /// How the new page shares its width, in unzoomed points.
 enum CalendarScreenLayout {
     static let columnWidth: CGFloat = 240
+    static let columnMinimumWidth: CGFloat = 216
+    static let columnMaximumWidth: CGFloat = 360
     static let panelWidth: CGFloat = 296
     static let panelMinimumWidth: CGFloat = 240
     static let panelMaximumWidth: CGFloat = 480
@@ -30,21 +32,48 @@ enum CalendarScreenLayout {
 
     /// The panel stands beside the grid, or over the page in a narrow window. It shows by itself
     /// for a chosen item, and idle only where a whole week still fits beside it. The person's own
-    /// press on its button goes before both.
+    /// press on its button goes before both. The standard widths decide, so pulling an edge never
+    /// hides an area under the pointer.
     static func panelShows(
-        request: Bool?, hasChoice: Bool, pageWidth: CGFloat, columnShows: Bool, panelWidth: CGFloat, factor: CGFloat
+        request: Bool?, hasChoice: Bool, pageWidth: CGFloat, columnShows: Bool, factor: CGFloat
     ) -> Bool {
         if let request { return request }
         if hasChoice { return true }
         let column = columnShows ? columnWidth * factor : 0
-        return pageWidth - column - panelWidth >= weekWidth * factor
+        return pageWidth - column - panelWidth * factor >= weekWidth * factor
+    }
+
+    /// The most an area takes, in unzoomed points: its own limit, and less where a whole week
+    /// would otherwise lose a day. `beside` is the drawn width of the area at the other side.
+    /// Where a week does not fit in any case, only the limit counts.
+    static func mostWidth(_ limit: CGFloat, least: CGFloat, beside: CGFloat, pageWidth: CGFloat, factor: CGFloat) -> CGFloat {
+        guard factor > 0 else { return limit }
+        let room = (pageWidth - beside) / factor - weekWidth
+        return room >= least ? min(limit, room) : limit
+    }
+
+    /// The widest panel beside a column of `column` drawn points.
+    static func mostPanelWidth(pageWidth: CGFloat, column: CGFloat, factor: CGFloat) -> CGFloat {
+        mostWidth(panelMaximumWidth, least: panelMinimumWidth, beside: column, pageWidth: pageWidth, factor: factor)
+    }
+
+    /// The widest column. A panel beside it gives way down to its least width.
+    static func mostColumnWidth(pageWidth: CGFloat, besidePanel: Bool, factor: CGFloat) -> CGFloat {
+        mostWidth(columnMaximumWidth, least: columnMinimumWidth, beside: besidePanel ? panelMinimumWidth * factor : 0,
+                  pageWidth: pageWidth, factor: factor)
     }
 
     /// The panel's drawn width: the remembered one inside its limits, else the standard one,
     /// and never more than the page.
-    static func drawnPanelWidth(stored: CGFloat?, pageWidth: CGFloat, factor: CGFloat) -> CGFloat {
-        let wanted = min(max(stored ?? panelWidth, panelMinimumWidth), panelMaximumWidth) * factor
-        return min(wanted, pageWidth)
+    static func drawnPanelWidth(stored: CGFloat?, pageWidth: CGFloat, column: CGFloat = 0, factor: CGFloat) -> CGFloat {
+        let most = mostPanelWidth(pageWidth: pageWidth, column: column, factor: factor)
+        return min(min(max(stored ?? panelWidth, panelMinimumWidth), most) * factor, pageWidth)
+    }
+
+    /// The column's drawn width, by the same rule.
+    static func drawnColumnWidth(stored: CGFloat?, pageWidth: CGFloat, besidePanel: Bool, factor: CGFloat) -> CGFloat {
+        let most = mostColumnWidth(pageWidth: pageWidth, besidePanel: besidePanel, factor: factor)
+        return min(max(stored ?? columnWidth, columnMinimumWidth), most) * factor
     }
 }
 
@@ -69,6 +98,8 @@ struct CalendarScreen: View {
     @State private var panel = TranscriberActionPanelState()
     @State private var panelWidthPreview: CGFloat? = nil
     @State private var panelResizeFocused = false
+    @State private var columnWidthPreview: CGFloat? = nil
+    @State private var columnResizeFocused = false
 
     /// Tests hand in a model of their own, so they never read or write stored choices.
     init(appState: AppState, controller: TranscriberController, model: CalendarScreenModel? = nil) {
@@ -106,8 +137,11 @@ struct CalendarScreen: View {
         .dashboardReachesTopEdge()
         .task(id: "\(rangeKey)-\(model.reloadToken)") { await load() }
         .task(id: nowTick) { await tickMinute() }
-        .onChange(of: day) { _, _ in
-            model.clearChoice()
+        .onChange(of: day) { _, day in
+            // Another day forgets the chosen item, unless the choice is that day itself.
+            if case .day(let chosen) = model.panelContent, calendar.isDate(chosen, inSameDayAs: day) {} else {
+                model.clearChoice()
+            }
             model.isPickerOpen = false
             panel.close()
         }
@@ -120,46 +154,57 @@ struct CalendarScreen: View {
         let folds = CalendarScreenLayout.columnFolds(
             pageWidth: width, factor: factor, railPulledOpen: sidebar?.isRailPulledOpen ?? false)
         let covers = CalendarPageLayout.paneCovers(pageWidth: width, factor: factor)
-        let panelWidth = CalendarScreenLayout.drawnPanelWidth(
-            stored: panelWidthPreview
-                ?? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.calendarDetail),
-            pageWidth: width, factor: factor)
-        let columnWidth = folds ? 0 : rem(CalendarScreenLayout.columnWidth)
+        let columnStands = !folds && !model.isColumnHidden
         let shows = CalendarScreenLayout.panelShows(
             request: model.panelRequest, hasChoice: model.panelContent != .idle, pageWidth: width,
-            columnShows: !folds, panelWidth: panelWidth, factor: factor)
+            columnShows: columnStands, factor: factor)
+        let widths = TranscriberPanelWidthStore.live
+        let drawnColumn = CalendarScreenLayout.drawnColumnWidth(
+            stored: columnWidthPreview ?? widths.storedWidth(panel: TranscriberPanelWidthID.calendarColumn),
+            pageWidth: width, besidePanel: shows && !covers, factor: factor)
+        let columnWidth = columnStands ? drawnColumn : 0
+        let panelWidth = CalendarScreenLayout.drawnPanelWidth(
+            stored: panelWidthPreview ?? widths.storedWidth(panel: TranscriberPanelWidthID.calendarDetail),
+            pageWidth: width, column: columnWidth, factor: factor)
+        let mostColumn = CalendarScreenLayout.mostColumnWidth(
+            pageWidth: width, besidePanel: shows && !covers, factor: factor) * factor
+        let mostPanel = CalendarScreenLayout.mostPanelWidth(
+            pageWidth: width, column: columnWidth, factor: factor) * factor
         let gridWidth = max(0, width - columnWidth - (shows && !covers ? panelWidth : 0))
         let span = CalendarScreenSpan.make(
             mode: model.mode, anchor: day, gridWidth: Double(gridWidth / factor), calendar: calendar)
         let context = CalendarScreenContext(
             appState: appState, controller: controller, model: model, gate: gate, span: span,
             data: data, now: now, calendar: calendar)
-        let root = actionSections(context: context, panelShows: shows)
+        let columnShows = columnStands || (folds && model.isColumnOpen)
+        let root = actionSections(context: context, folds: folds, columnShows: columnShows, panelShows: shows,
+                                  panelCovers: covers)
 
         return HStack(spacing: 0) {
-            if !folds {
-                columnView(context)
-                    .frame(width: columnWidth)
+            if columnStands {
+                resizableColumn(context, width: columnWidth, most: mostColumn)
+                    // The edge hangs over the grid beside it.
+                    .zIndex(TranscriberLayer.raised.zIndex)
                 divider
             }
             VStack(spacing: 0) {
-                head(context, folds: folds, panelShows: shows, root: root)
+                head(context, folds: folds, columnShows: columnShows, panelShows: shows, panelCovers: covers)
                 Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
                 CalendarScreenNoticeView(context: context)
                 content(context)
                     .overlay(alignment: .topLeading) {
-                        if folds && model.isColumnOpen { columnOverlay(context) }
+                        if folds && model.isColumnOpen { columnOverlay(context, width: drawnColumn) }
                     }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             if shows && !covers {
                 divider
-                panelView(context, width: panelWidth, pageWidth: width)
+                panelView(context, width: panelWidth, most: mostPanel, pageWidth: width)
             }
         }
         .overlay(alignment: .trailing) {
             if shows && covers {
-                panelView(context, width: width, pageWidth: width)
+                panelView(context, width: width, most: width, pageWidth: width)
             }
         }
         .overlay(alignment: .topLeading) {
@@ -169,7 +214,7 @@ struct CalendarScreen: View {
             if panel.isOpen { actionPanel(root: root) }
         }
         .overlay { CalendarScreenQuestionView(context: context) }
-        .transcriberKeyMonitor(isActive: true, takesSideArrows: !panelResizeFocused, onTypeSelect: { text in
+        .transcriberKeyMonitor(isActive: true, takesSideArrows: !panelResizeFocused && !columnResizeFocused, onTypeSelect: { text in
             guard !panel.isOpen,
                   let action = CalendarPageKeyLogic.action(
                     typedText: text, segment: model.mode.keySegment, pickerOpen: model.isPickerOpen) else { return false }
@@ -187,31 +232,62 @@ struct CalendarScreen: View {
         TranscriberDivider(orientation: .vertical)
     }
 
-    private func columnView(_ context: CalendarScreenContext) -> some View {
-        CalendarScreenColumnView(context: context)
+    private func columnView(_ context: CalendarScreenContext, width: CGFloat) -> some View {
+        CalendarScreenColumnView(context: context, width: width)
+            .frame(width: width)
             .frame(maxHeight: .infinity)
             .background(TranscriberTheme.backgroundRaised)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(CalendarScreenCopy.columnAreaLabel)
     }
 
-    private func head(_ context: CalendarScreenContext, folds: Bool, panelShows: Bool,
-                      root: [TranscriberActionSection]) -> some View {
+    /// The column beside the grid with the edge that pulls it wider or narrower.
+    private func resizableColumn(_ context: CalendarScreenContext, width: CGFloat, most: CGFloat) -> some View {
+        let factor = TranscriberTheme.zoom.factor
+        let store = TranscriberPanelWidthStore.live
+        return columnView(context, width: width)
+            .overlay(alignment: .trailing) {
+                TranscriberPanelWidthDivider(
+                    value: width,
+                    minimum: rem(CalendarScreenLayout.columnMinimumWidth),
+                    maximum: most,
+                    standard: rem(CalendarScreenLayout.columnWidth),
+                    side: .leading,
+                    label: CalendarScreenCopy.columnWidth,
+                    onPreview: { drawn in
+                        columnWidthPreview = drawn.map { factor > 0 ? $0 / factor : $0 }
+                    },
+                    onCommit: { drawn in
+                        if factor > 0 { store.setWidth(drawn / factor, panel: TranscriberPanelWidthID.calendarColumn) }
+                        columnWidthPreview = nil
+                    },
+                    onReset: {
+                        store.clear(panel: TranscriberPanelWidthID.calendarColumn)
+                        columnWidthPreview = nil
+                    },
+                    onFocusChange: { columnResizeFocused = $0 })
+                .offset(x: rem(TranscriberPaneDividerMetrics.verticalEdgeWidth) / 2)
+            }
+            .onDisappear { columnResizeFocused = false }
+    }
+
+    private func head(_ context: CalendarScreenContext, folds: Bool, columnShows: Bool, panelShows: Bool,
+                      panelCovers: Bool) -> some View {
         CalendarScreenHead(
             title: context.span.anchor.formatted(.dateTime.month(.wide).year()),
             shortTitle: context.span.anchor.formatted(.dateTime.month(.abbreviated).year()),
             week: model.mode == .month ? nil : context.span.days.first.map {
                 TranscriberCalendarLogic.weekNumber(of: $0, calendar: calendar)
             },
-            mode: model.mode, foldsColumn: folds, columnOpen: model.isColumnOpen, panelShown: panelShows,
-            onColumn: { model.isColumnOpen.toggle() },
-            onTitle: { if folds { model.isPickerOpen.toggle() } },
+            mode: model.mode, columnShown: columnShows, panelShown: panelShows,
+            onColumn: { toggleColumn(folds: folds) },
+            onTitle: { if !columnShows || folds { model.isPickerOpen.toggle() } },
             onAsk: { controller.showMeetingChatWindow() },
             onActions: { togglePanel() },
             onMode: { setMode($0) },
             onToday: { goToday(now: context.now) },
             onStep: { step($0) },
-            onPanel: { togglePanelShown(panelShows) })
+            onPanel: { togglePanelShown(panelShows, covers: panelCovers) })
     }
 
     @ViewBuilder
@@ -221,19 +297,24 @@ struct CalendarScreen: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             VStack(spacing: 0) {
+                // The day names stand over the all day bars as well as over the hours.
+                CalendarScreenDayHeadView(context: context, days: CalendarScreenGridModel.days(
+                    context.span.days, inputs: context.data.inputs, now: context.now,
+                    proposals: model.pending, draft: nil, calendar: context.calendar))
+                Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
+                    .accessibilityHidden(true)
                 CalendarScreenStripView(context: context)
-                CalendarScreenGridView(context: context)
+                CalendarScreenGridView(context: context, showsHead: false)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
     }
 
-    private func columnOverlay(_ context: CalendarScreenContext) -> some View {
+    private func columnOverlay(_ context: CalendarScreenContext, width: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
             clickAway { model.isColumnOpen = false }
             HStack(spacing: 0) {
-                columnView(context)
-                    .frame(width: rem(CalendarScreenLayout.columnWidth))
+                columnView(context, width: width)
                 divider
             }
             .transcriberElevation(.floating)
@@ -257,7 +338,7 @@ struct CalendarScreen: View {
         }
     }
 
-    private func panelView(_ context: CalendarScreenContext, width: CGFloat, pageWidth: CGFloat) -> some View {
+    private func panelView(_ context: CalendarScreenContext, width: CGFloat, most: CGFloat, pageWidth: CGFloat) -> some View {
         let factor = TranscriberTheme.zoom.factor
         let store = TranscriberPanelWidthStore.live
         return CalendarScreenPanelView(context: context)
@@ -271,7 +352,7 @@ struct CalendarScreen: View {
                     TranscriberPanelWidthDivider(
                         value: width,
                         minimum: rem(CalendarScreenLayout.panelMinimumWidth),
-                        maximum: rem(CalendarScreenLayout.panelMaximumWidth),
+                        maximum: most,
                         standard: rem(CalendarScreenLayout.panelWidth),
                         side: .trailing,
                         label: CalendarCopy.Page.detailPaneWidth,
@@ -319,8 +400,18 @@ struct CalendarScreen: View {
         appState.calendarPageDay = calendar.startOfDay(for: moved)
     }
 
-    private func togglePanelShown(_ shows: Bool) {
-        if shows { model.hidePanel() } else { model.showPanel() }
+    private func togglePanelShown(_ shows: Bool, covers: Bool) {
+        if shows { model.hidePanel(remembers: !covers) } else { model.showPanel() }
+    }
+
+    /// Beside the grid the choice is kept. In a narrow window the column only opens over the grid.
+    private func toggleColumn(folds: Bool) {
+        if folds {
+            model.isColumnOpen.toggle()
+        } else {
+            model.isPickerOpen = false
+            model.setColumnHidden(!model.isColumnHidden)
+        }
     }
 
     private func togglePanel() {
@@ -387,7 +478,8 @@ struct CalendarScreen: View {
         .padding(.top, rem(CalendarScreenLayout.headHeight))
     }
 
-    private func actionSections(context: CalendarScreenContext, panelShows: Bool) -> [TranscriberActionSection] {
+    private func actionSections(context: CalendarScreenContext, folds: Bool, columnShows: Bool, panelShows: Bool,
+                                panelCovers: Bool) -> [TranscriberActionSection] {
         let mode = model.mode
         let previous: String
         let next: String
@@ -402,9 +494,12 @@ struct CalendarScreen: View {
             TranscriberAction(id: "next", title: next, symbol: "chevron.right", shortcut: .rightArrow) { step(1) },
             TranscriberAction(id: "back-to-today", title: CalendarCopy.Page.backToToday, symbol: "arrow.uturn.backward",
                               shortcut: TranscriberShortcut("t", [])) { goToday(now: context.now) },
+            TranscriberAction(id: "toggle-column",
+                              title: columnShows ? CalendarScreenCopy.hideColumn : CalendarScreenCopy.showColumn,
+                              symbol: "sidebar.left") { toggleColumn(folds: folds) },
             TranscriberAction(id: "toggle-panel",
                               title: panelShows ? CalendarScreenCopy.hidePanel : CalendarScreenCopy.showPanel,
-                              symbol: "sidebar.right") { togglePanelShown(panelShows) },
+                              symbol: "sidebar.right") { togglePanelShown(panelShows, covers: panelCovers) },
         ]
         var sections = [TranscriberActionSection(id: "calendar", title: CalendarCopy.Shared.calendar, actions: calendarActions)]
         sections.append(contentsOf: DashboardSidebarCommand.panelSections(sidebar, setUpAgain: { controller.showOnboardingAgain() }))

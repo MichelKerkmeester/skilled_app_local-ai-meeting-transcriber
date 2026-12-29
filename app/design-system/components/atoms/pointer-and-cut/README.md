@@ -36,7 +36,9 @@ The pointer over a control, and the whole text of a line that is cut.
 
 ## Rules
 
-- A tooltip shows only while the text is really cut at this width and zoom.
+- The hand and the tooltip come from the hover. The pointer styles and the tooltip of the system show nothing in the main window.
+- A button that is only an icon always takes `transcriberHelp(_:)` with what it does.
+- A tooltip of a cut text shows only while the text is really cut at this width and zoom.
 - The whole text comes first, then the explanation.
 - Drag grips and panel edges keep their own owner, the drag hand cursor.
 - Nothing runs a page body again when the pointer moves.

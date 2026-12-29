@@ -199,7 +199,7 @@ The one-line keyboard list item, the taller setup row and the display-only row.
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 41 properties</b></summary>
+<summary><b>All 42 properties</b></summary>
 
 | Property | Type | Default | Meaning |
 |---|---|---|---|
@@ -224,6 +224,7 @@ The one-line keyboard list item, the taller setup row and the display-only row.
 | `accessories` | `[TranscriberListAccessory]` | `[]` | The trailing accessories the row draws. |
 | `avatars` | `AnyView?` | `nil` | The trailing avatar slot, type-erased so the row stays a molecule and never names the browser's person views. |
 | `titleInk` | `Color` | `TranscriberTheme.textPrimary` | The title ink. A row inside a detail pane takes the pane's softer text, as Raycast draws it. |
+| `titleSemantic` | `String` | `"value"` | What the row's words stand for. A navigation or choice row is not a value, so its unchosen gray follows rule 7 and is not reported as gray value ink. |
 | `rowHeight` | `CGFloat?` | `nil` | The row's height in unzoomed points when a surface needs a taller row than the list default. |
 | `titleWeight` | `Font.Weight` | `.medium` | The title weight. Rows keep the shared medium default unless a surface such as the chat history asks for the stronger semibold title. |
 | `titleLineLimit` | `-` | `1` | The lines a stacked row's title may take before it is cut. |

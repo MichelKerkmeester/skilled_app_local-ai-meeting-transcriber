@@ -28,14 +28,14 @@ Avoid repeating work while the app rests.
 Confirm the [entry condition](spec.md#phase-context) and capture the unchanged path.
 
 ### Definition of Done
-At least 10% fewer process CPU seconds or wakeups over ten idle minutes. Select the affected counter before changes. Record both and compare footprint and leaks after 50 visits and idle.
+Apply the [requirements](spec.md#4-requirements) separately to each affected path.
 <!-- /ANCHOR:quality-gates -->
 
 <!-- ANCHOR:architecture -->
 ## 3. ARCHITECTURE
 
 ### Pattern
-Compare ordered arrays before writing on MainActor (Swift concurrency, macOS 12). Count attempted assignments separately from downstream body runs. Share only overlapping identical available-calendar reads using one Task per reader, permission state and change generation. Clear by task identity on completion or error. A new calendar change starts a fresh generation even within a minute. Check cancellation per caller and reject stale publication.
+Compare ordered arrays before writing on MainActor (Swift concurrency, macOS 12). Count attempted assignments separately from downstream body runs. If duplicates are costly, share only overlapping available-calendar reads. Key by an explicit reader revision, permission and change generation. CalendarReader contains closures, so compare no closures. Clear by task identity on completion or error. A new calendar change starts a fresh generation even within a minute. Check cancellation per caller and reject stale publication.
 
 Retain the minute timer, start checks and all event query freshness tests. Never return early from the caller on an equal calendar list. Each required notification check, monitor refresh and attendee reconciliation must still run at its existing deadline.
 
@@ -48,8 +48,9 @@ if appState.availableEventKitCalendars != calendars {
     appState.availableEventKitCalendars = calendars
 }
 
-Sample process CPU time and interrupt wakeups at the walk’s after_50_meetings and after_idle checkpoints with task_info and TASK_POWER_INFO (available on macOS 14.2). Use end minus start for each. Supply only synthetic minute ticks and calendar answers. Measure the existing timer over real idle minutes without polling.
 ```
+
+Use process CPU and interrupt wakeup deltas from proc_pid_rusage (RUSAGE_INFO_V4 as in performance-budget-tests.swift:355–362). In the hidden walk inject the timer handler with fake calendars, account answers, reminders and monitors. Never start EventKit. Bracket ten minutes inside the app between checkpoint acknowledgements and the next marker. Exclude memory tools, polling and the one-second idle loop. Record a timer-free control separately. Use the same boundaries on both builds.
 
 ### Data Flow
 Each caller awaits its answer and continues its own event checks.
@@ -58,7 +59,7 @@ Each caller awaits its answer and continues its own event checks.
 <!-- ANCHOR:affected-surfaces -->
 ## FIX ADDENDUM: AFFECTED SURFACES
 
-controller.swift calendar refresh functions and new calendar refresh tests.
+controller.swift available-calendar refresh and IdleCalendar tests. Coordinate the hidden measurement with the common driver.
 <!-- /ANCHOR:affected-surfaces -->
 
 <!-- ANCHOR:phases -->
@@ -73,7 +74,7 @@ controller.swift calendar refresh functions and new calendar refresh tests.
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-Run the named checks in [the spec](spec.md#4-requirements) with suite filter `IdleCalendar|Calendar|Notification|Speed`. A changed event can arrive with an unchanged calendar list. Replay moves, account disablement, midnight and access loss with invented events. Compare reminder IDs, order and deadlines.
+Run the named checks in [the spec](spec.md#4-requirements) with suite filter `IdleCalendar|Calendar|Notification|Speed`. Repeat the [edge cases](spec.md#l2-edge-cases).
 <!-- /ANCHOR:testing -->
 
 <!-- ANCHOR:dependencies -->
@@ -85,11 +86,11 @@ Leave syncAppState to 005 and recording to 007. Keep calendar-monitor.swift, acc
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-Remove task sharing first. Restore independent reads and assignments if needed. Leave timer cadence intact. Repeat the same hidden cases on the restored path.
+Remove task sharing first. Restore independent reads and assignments if needed. Leave timer cadence intact. Remeasure after rollback.
 <!-- /ANCHOR:rollback -->
 
 <!-- ANCHOR:phase-deps -->
 ## L2: PHASE DEPENDENCIES
 
-Follow the [phase map](../spec.md#phase-documentation-map) and the entry condition above.
+Follow the [phase map](../spec.md#phase-documentation-map).
 <!-- /ANCHOR:phase-deps -->

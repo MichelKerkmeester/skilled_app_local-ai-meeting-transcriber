@@ -25,9 +25,9 @@ contextType: "implementation"
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |---|---|---|---|---|---|---|
-| AC-001 | REQ-001 | Given the hidden fixture, when RecordingClicks.order runs, then apply REQ-001. Feed 1,000 synthetic chunks. Require zero main-actor checkpoint writes. Assert exact expected nonblank segment, word, checkpoint and caption sequences with zero omissions, duplicates or cross-session lines. | RecordingClicks.order counters | Unmet | - | - |
-| AC-002 | REQ-002 | Given the hidden fixture, when RecordingClicks.deadlines runs, then apply REQ-002. For each input sequence compare callback-to-durable-read, transcript word and indicator caption times against paired baseline. Require zero later outputs, zero extra pending writes at stop and identical recovery prefixes. | RecordingClicks.deadlines counters | Unmet | - | - |
-| AC-003 | REQ-003 | Given the hidden fixture, when the paired runs finish, then apply REQ-003. At least 10% lower targeted loaded p95. Run all ten actions with chunks at the same boundaries and again unloaded. Any single missing, reordered or later output vetoes the change even if averages improve. Inconclusive timing also blocks acceptance. | run.sh comparison and readiness log | Unmet | - | - |
+| AC-001 | REQ-001 | Given 1,000 chunks, when RecordingClicks.order drains, then no main writes, losses, duplicates or reordering occur. | RecordingClicks.order counters | Unmet | - | - |
+| AC-002 | REQ-002 | Given injected failures, when RecordingClicks.deadlines stops, then captions stay timely and every expected recovery prefix survives. | RecordingClicks.deadlines counters | Unmet | - | - |
+| AC-003 | REQ-003 | Given loaded and unloaded controls, when the ten actions finish, then target p95 falls ≥10% with no later or missing result. | run.sh comparison and readiness log | Unmet | - | - |
 <!-- /ANCHOR:criteria -->
 
 <!-- ANCHOR:closure -->

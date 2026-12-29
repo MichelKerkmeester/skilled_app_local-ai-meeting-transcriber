@@ -212,6 +212,7 @@ Open [design-system.html](design-system.html) in a browser. For a local preview,
 - [Pop-up button](components/organisms/pop-up-button/README.md) (`TranscriberPopUpButton`)
 - [Date field](components/organisms/date-field/README.md) (`TranscriberDateField`)
 - [Calendar](components/organisms/calendar/README.md) (`TranscriberCalendarPanelView`)
+- [Month grid](components/organisms/month-grid/README.md) (`TranscriberMonthGrid`)
 - [Sidebar](components/organisms/sidebar/README.md) (`SidebarView`)
 - [Sidebar overlay](components/organisms/sidebar-overlay/README.md) (`DashboardSidebarOverlay`)
 - [Panel button](components/organisms/panel-button/README.md) (`TranscriberPanelButton`)

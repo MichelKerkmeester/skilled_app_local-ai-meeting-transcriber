@@ -99,12 +99,33 @@ struct PathBarNavigationTests {
             try? FileManager.default.removeItem(at: support)
         }
 
+        /// Lets the page lay out and answer. It waits four rounds at least, so a change a click or
+        /// key started has begun, then stops once the path row, the place, the chosen row, the
+        /// list's scroll and the Menu panel stood still for three rounds in a row. It never waits
+        /// longer than `rounds`, the fixed wait it replaces.
         func settle(_ rounds: Int = 12) async {
-            for _ in 0..<rounds {
+            var last = ""
+            var still = 0
+            for round in 0..<rounds {
                 host.layoutSubtreeIfNeeded()
                 await Task.yield()
                 try? await Task.sleep(for: .milliseconds(25))
+                guard round >= 3 else { continue }
+                let mark = quietMark
+                still = mark == last ? still + 1 : 0
+                last = mark
+                if still >= 3 { return }
             }
+        }
+
+        /// What the tests read after a settle, in one line.
+        private var quietMark: String {
+            let parts = row
+            let words = parts.map { $0.label ?? $0.value ?? "" }
+            let edges = parts.map { Self.frame($0) }
+            return "\(words) \(edges) \(state.meetingsNavigationState) \(state.folderBrowserLocation) "
+                + "\(String(describing: state.foldersPage.chosen)) \(state.foldersPage.open.map { "\($0 ?? -1)" }.sorted()) "
+                + "\(TranscriberMenuPanelHost.shared.isOpen) \(listOffset ?? -1)"
         }
 
         /// Waits until the page answers yes. The deadline is generous because a loaded machine lays

@@ -28,16 +28,16 @@ Refresh only changed library sections.
 Confirm the [entry condition](spec.md#phase-context) and capture the unchanged path.
 
 ### Definition of Done
-At least 10% lower affected navigation or first-page p95. Use fresh hidden processes with preseeded identical fixtures. Time process start through first usable rows and controls. Split fixture setup and LaunchProfiling library time.
+Apply the [requirements](spec.md#4-requirements) separately to each affected path.
 <!-- /ANCHOR:quality-gates -->
 
 <!-- ANCHOR:architecture -->
 ## 3. ARCHITECTURE
 
 ### Pattern
-Use LibrarySnapshot sections for timeline, dictations, meetings, browser and participants. Key each on kept version plus applicable dates, page size, offset, origin, application and folder. Derive names once per changed participant set. Keep rows and pagination flags consistent. Missing version forces a read. Compare actual results before assigning changed values. Never cache failure as successful emptiness.
+Use LibrarySnapshot sections for timeline, dictations, meetings, browser and participants. Extend existing keys with applicable dates, page size, offset, origin, application, folder, order and locale. Include direct state changes. A hit must still repair a divergent section and reconcile selection. Derive names once per changed participant set. Keep rows and pagination flags consistent. Missing version forces a read. Compare actual results before assigning changed values. Never cache failure as successful emptiness.
 
-On cold paths only, use worker actors (macOS 12) with separate safe store handles for independent sections. Keep mutable cache access isolated. Recheck version, filters and request generation before main-actor publication. Repeat invalidated reads. Preserve status, device filters, source refresh and capture updates even on hits.
+Measure per-slot misses with syncAppStateStoreRead. Count SQL statements, rows and main-actor time separately, including selected-row fallback and version reads. On cold paths only, use worker actors (macOS 12) with separate safe store handles for independent sections. Keep mutable cache access isolated. Recheck version, filters and request generation before main-actor publication. Repeat invalidated reads. Preserve status, device filters, source refresh and capture updates even on hits.
 
 ### Key Components
 
@@ -48,7 +48,7 @@ guard generation == currentGeneration else { return }
 ```
 
 ### Data Flow
-Read sections feed a versioned snapshot and then the main actor.
+Read sections feed a versioned snapshot and then the main actor. Use a preseeded hidden home to isolate process to first page. Replay only safe startup phases with injected services. Never invoke production start. Separate setup, database, first sync, controls and each first visit. Record skipped services.
 <!-- /ANCHOR:architecture -->
 
 <!-- ANCHOR:affected-surfaces -->
@@ -69,7 +69,7 @@ controller.swift refreshUI and syncAppState, library-read-cache.swift, new libra
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-Run the named checks in [the spec](spec.md#4-requirements) with suite filter `LibraryRefresh|LibraryReadCache|Meetings|Speed`. Stale filters or mixed snapshots. Inject slow old reads, missing versions, failures, empty pages and live additions. Verify selection and recording indicators.
+Run the named checks in [the spec](spec.md#4-requirements) with suite filter `LibraryRefresh|LibraryReadCache|Meetings|Speed`. Repeat the [edge cases](spec.md#l2-edge-cases).
 <!-- /ANCHOR:testing -->
 
 <!-- ANCHOR:dependencies -->
@@ -81,11 +81,11 @@ Leave recording and calendar functions to 007 and 008. Serialize all three edits
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-Return each section to synchronous refresh with the existing read cache. Remove concurrent reads first if ordering fails. Repeat the same hidden cases on the restored path.
+Return each section to synchronous refresh with the existing read cache. Remove concurrent reads first if ordering fails. Remeasure after rollback.
 <!-- /ANCHOR:rollback -->
 
 <!-- ANCHOR:phase-deps -->
 ## L2: PHASE DEPENDENCIES
 
-Follow the [phase map](../spec.md#phase-documentation-map) and the entry condition above.
+Follow the [phase map](../spec.md#phase-documentation-map).
 <!-- /ANCHOR:phase-deps -->

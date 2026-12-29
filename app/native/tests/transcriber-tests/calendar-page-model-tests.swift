@@ -672,7 +672,7 @@ struct CalendarPageModelTests {
         }
         let panel = try #require(pickerProbe.node(label: CalendarCopy.Page.chooseADay)).frame
         let sunday = try #require(pickerCell(20)).frame
-        #expect(abs((panel.maxX - sunday.maxX) - rem(12)) <= rem(2))
+        #expect(abs((panel.maxX - sunday.maxX) - rem(16)) <= rem(2))
         for (day, upcoming) in [(14, true), (15, true), (16, false), (17, true), (18, true), (21, true), (22, true)] {
             let cell = try #require(pickerCell(day))
             #expect((cell.value ?? "").contains("Upcoming meeting") == upcoming, "day \(day) carries an upcoming dot")

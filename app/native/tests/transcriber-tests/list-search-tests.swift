@@ -250,6 +250,70 @@ struct ListSearchTests {
         #expect(search.result.matchIDs.isEmpty)
     }
 
+    @Test("ListSearch.series keys the panel statistics by the effective loaded records")
+    @MainActor
+    func series() {
+        let box = FoldersContentCacheBox()
+        let place = folder(1, "Client projects")
+        let browserRow = row(7, "Weekly sync", folder: 1, event: "evt")
+        let startA = Date(timeIntervalSince1970: 1_790_000_000)
+        let occurrenceA = CalendarOccurrenceReference(
+            provider: .eventKit, calendarID: "cal", eventID: "evt", seriesID: "series",
+            originalStartTime: startA)
+        let occurrenceB = CalendarOccurrenceReference(
+            provider: .eventKit, calendarID: "cal", eventID: "evt", seriesID: "series",
+            originalStartTime: startA.addingTimeInterval(86_400))
+        let loadedA = record(7, "Weekly sync", folder: 1, event: "evt", occurrence: occurrenceA)
+        let loadedB = record(7, "Weekly sync", folder: 1, event: "evt", occurrence: occurrenceB)
+        let seriesA = FoldersSeriesLogic.effective(folderBrowserMeetings: [browserRow], loaded: [loadedA])
+        let seriesB = FoldersSeriesLogic.effective(folderBrowserMeetings: [browserRow], loaded: [loadedB])
+        #expect(seriesA.first?.calendarOccurrence == occurrenceA)
+        #expect(seriesB.first?.calendarOccurrence == occurrenceB)
+        let meetings = [browserRow]
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let calendar = FoldersFormatting.calendar(
+            calendarIdentifier: .gregorian, firstWeekday: 2, timeZoneIdentifier: "UTC")
+        func statsInput(_ keys: [FoldersSeriesKey]) -> FoldersStatsKeyInput {
+            FoldersStatsKeyInput(
+                root: 1, meetings: meetings, folders: [place], peopleByMeeting: [:],
+                todayBandEvents: [], calendarMeetingNames: [:],
+                folderBrowserMeetings: [browserRow], personFilterID: nil,
+                readingRevision: 0, libraryAnnouncements: 0, nowMinute: now,
+                timeZoneIdentifier: "UTC", series: keys)
+        }
+        let inputA = statsInput(FoldersSeriesLogic.keys(seriesA))
+        let inputB = statsInput(FoldersSeriesLogic.keys(seriesB))
+        #expect(inputA != inputB)
+        var builds = 0
+        let keyA = box.statsKey(for: inputA) {
+            builds += 1
+            return FolderPanelLogic.statsKey(
+                root: 1, subtree: meetings, folders: [place], peopleByMeeting: [:],
+                upcoming: [], seriesMeetings: seriesA, knownAs: [:], personFilterID: nil,
+                readingRevision: 0, libraryAnnouncements: 0, day: now, calendar: calendar)
+        }
+        #expect(builds == 1)
+        let keyB = box.statsKey(for: inputB) {
+            builds += 1
+            return FolderPanelLogic.statsKey(
+                root: 1, subtree: meetings, folders: [place], peopleByMeeting: [:],
+                upcoming: [], seriesMeetings: seriesB, knownAs: [:], personFilterID: nil,
+                readingRevision: 0, libraryAnnouncements: 0, day: now, calendar: calendar)
+        }
+        #expect(builds == 2, "the changed loaded occurrence kept the old statistics key")
+        #expect(keyB != keyA)
+        let uncached = FolderPanelLogic.statsKey(
+            root: 1, subtree: meetings, folders: [place], peopleByMeeting: [:],
+            upcoming: [], seriesMeetings: seriesB, knownAs: [:], personFilterID: nil,
+            readingRevision: 0, libraryAnnouncements: 0, day: now, calendar: calendar)
+        #expect(keyB == uncached)
+    }
+}
+
+/// The burst counts rebuilds while six letters are typed with short settles between them, and a
+/// busy Mac stretches the settles, so it runs with the speed group on a quiet Mac.
+@Suite("List search burst", .serialized)
+struct QuietListSearchBurstTests {
     @Test("ListSearch.burst updates the search with counts without rebuilding the browser")
     @MainActor
     func burst() async throws {
@@ -322,65 +386,6 @@ struct ListSearchTests {
         fixture.draw()
         try await fixture.settle(200)
         #expect(editor.string == "")
-    }
-
-    @Test("ListSearch.series keys the panel statistics by the effective loaded records")
-    @MainActor
-    func series() {
-        let box = FoldersContentCacheBox()
-        let place = folder(1, "Client projects")
-        let browserRow = row(7, "Weekly sync", folder: 1, event: "evt")
-        let startA = Date(timeIntervalSince1970: 1_790_000_000)
-        let occurrenceA = CalendarOccurrenceReference(
-            provider: .eventKit, calendarID: "cal", eventID: "evt", seriesID: "series",
-            originalStartTime: startA)
-        let occurrenceB = CalendarOccurrenceReference(
-            provider: .eventKit, calendarID: "cal", eventID: "evt", seriesID: "series",
-            originalStartTime: startA.addingTimeInterval(86_400))
-        let loadedA = record(7, "Weekly sync", folder: 1, event: "evt", occurrence: occurrenceA)
-        let loadedB = record(7, "Weekly sync", folder: 1, event: "evt", occurrence: occurrenceB)
-        let seriesA = FoldersSeriesLogic.effective(folderBrowserMeetings: [browserRow], loaded: [loadedA])
-        let seriesB = FoldersSeriesLogic.effective(folderBrowserMeetings: [browserRow], loaded: [loadedB])
-        #expect(seriesA.first?.calendarOccurrence == occurrenceA)
-        #expect(seriesB.first?.calendarOccurrence == occurrenceB)
-        let meetings = [browserRow]
-        let now = Date(timeIntervalSince1970: 1_800_000_000)
-        let calendar = FoldersFormatting.calendar(
-            calendarIdentifier: .gregorian, firstWeekday: 2, timeZoneIdentifier: "UTC")
-        func statsInput(_ keys: [FoldersSeriesKey]) -> FoldersStatsKeyInput {
-            FoldersStatsKeyInput(
-                root: 1, meetings: meetings, folders: [place], peopleByMeeting: [:],
-                todayBandEvents: [], calendarMeetingNames: [:],
-                folderBrowserMeetings: [browserRow], personFilterID: nil,
-                readingRevision: 0, libraryAnnouncements: 0, nowMinute: now,
-                timeZoneIdentifier: "UTC", series: keys)
-        }
-        let inputA = statsInput(FoldersSeriesLogic.keys(seriesA))
-        let inputB = statsInput(FoldersSeriesLogic.keys(seriesB))
-        #expect(inputA != inputB)
-        var builds = 0
-        let keyA = box.statsKey(for: inputA) {
-            builds += 1
-            return FolderPanelLogic.statsKey(
-                root: 1, subtree: meetings, folders: [place], peopleByMeeting: [:],
-                upcoming: [], seriesMeetings: seriesA, knownAs: [:], personFilterID: nil,
-                readingRevision: 0, libraryAnnouncements: 0, day: now, calendar: calendar)
-        }
-        #expect(builds == 1)
-        let keyB = box.statsKey(for: inputB) {
-            builds += 1
-            return FolderPanelLogic.statsKey(
-                root: 1, subtree: meetings, folders: [place], peopleByMeeting: [:],
-                upcoming: [], seriesMeetings: seriesB, knownAs: [:], personFilterID: nil,
-                readingRevision: 0, libraryAnnouncements: 0, day: now, calendar: calendar)
-        }
-        #expect(builds == 2, "the changed loaded occurrence kept the old statistics key")
-        #expect(keyB != keyA)
-        let uncached = FolderPanelLogic.statsKey(
-            root: 1, subtree: meetings, folders: [place], peopleByMeeting: [:],
-            upcoming: [], seriesMeetings: seriesB, knownAs: [:], personFilterID: nil,
-            readingRevision: 0, libraryAnnouncements: 0, day: now, calendar: calendar)
-        #expect(keyB == uncached)
     }
 }
 

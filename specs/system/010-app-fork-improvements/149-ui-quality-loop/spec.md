@@ -123,6 +123,7 @@ The loop repairs broken rules by itself, shows changes of look or place and remo
 | 8 | 008-rules-and-docs/ | The seven rules move into DESIGN.md and the code skill; catalog, playbook, README and pictures follow | Planned |
 | 9 | 009-hide-recording-window/ | The floating recorder hides to a small dot during a meeting, from a hide button and a setting, with warnings still shown | In Progress |
 | 10 | 010-veil-every-monitor/ | The full screen meeting reminder covers every monitor: one panel per display, one keyboard owner, shared state and clean display changes | In Progress |
+| 11 | 011-refinement-rounds/ | Night loop until 05:00 on 30 December: interface, design system, speed, logic and tests side by side, each round joined, tested, installed and published | In Progress |
 
 ### Phase Transition Rules
 

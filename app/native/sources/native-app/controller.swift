@@ -9933,7 +9933,7 @@ public final class TranscriberController: NSObject {
                 appState.meetingsNavigationState = .browser
             }
         }
-        if appState.foldersPage.chosen == .meeting(id) {
+        if appState.foldersPage.chosen?.meetingID == id {
             appState.foldersPage.clearChoice()
             appState.foldersPage.panelOpen = false
         }
@@ -18578,7 +18578,7 @@ public final class TranscriberController: NSObject {
 
     /// Asks before finalizing the live recording. Every user-started Stop comes through here,
     /// so one warning names the meeting and Cancel or Escape leaves the recording running until
-    /// the person confirms. Cancel is the default button; Stop takes a click or Command-Delete.
+    /// the person confirms. Return takes Save & Process and Escape cancels.
     func requestStopMeetingRecording() {
         guard let session = activeMeetingSession, session.isRecording,
               !isPresentingDiscardWarning, !isPresentingStopRecordingWarning else { return }
@@ -19241,7 +19241,7 @@ extension TranscriberController {
                     isPrimary: summary.isPrimary,
                     colorHex: summary.colorHex,
                     accessRole: summary.accessRole,
-                    onlineMeetingProvider: nil
+                    onlineMeetingProvider: summary.meetingProvider
                 )
             }
             let disabled = Set(calendars.filter { !isEnabled($0) }.map(\.id))
@@ -19386,7 +19386,7 @@ extension TranscriberController {
                     isPrimary: summary.isPrimary,
                     colorHex: summary.colorHex,
                     accessRole: summary.accessRole,
-                    onlineMeetingProvider: nil
+                    onlineMeetingProvider: summary.meetingProvider
                 )
             }
             let fetched = try await client.fetchEvents(in: range, from: summaries, disabledCalendarIDs: disabledIDs)

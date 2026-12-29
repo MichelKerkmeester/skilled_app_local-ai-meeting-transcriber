@@ -63,6 +63,11 @@ enum PeopleTable {
     /// Name and Voice always show. In a narrow window the contact bar gives way first, then
     /// Source, Email, Last met and Meetings, so the name that renames and the voice that plays stay
     /// at every width. Headings stand flush with their column, as the cells do.
+    /// How narrow a person can pull each column, in points on screen.
+    @MainActor static var leastWidths: [PeopleSortKey: CGFloat] {
+        Dictionary(uniqueKeysWithValues: columns.map { ($0.key, rem($0.minWidth)) })
+    }
+
     static let columns: [TranscriberTableColumn<PeopleSortKey>] = [
         TranscriberTableColumn(key: .name, title: PeopleSortKey.name.title, minWidth: 200,
                           headerInset: -TranscriberInlineTableMetrics.cellInset),

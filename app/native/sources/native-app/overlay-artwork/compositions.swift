@@ -113,7 +113,7 @@ struct OverlayTitleText: View {
             .lineLimit(lineLimit)
             .truncationMode(.tail)
             .fixedSize(horizontal: false, vertical: true)
-            .help(context.title)
+            .transcriberHelp(context.title)
             .accessibilityLabel(context.title)
             .accessibilityAddTraits(.isHeader)
         if let titleFocus {

@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/155-faster-second-round/003-meetings-shell",
+  "spec_folder": "system/010-app-fork-improvements/155-faster-second-round/003-meetings-shell",
+  "parent_id": "system/010-app-fork-improvements/155-faster-second-round",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "meetings shell spec",
+      "meetings shell plan",
+      "meetings shell tasks",
+      "meetings shell acceptance criteria"
+    ],
+    "key_topics": [
+      "meetings",
+      "shell",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "divider",
+      "trail",
+      "hand",
+      "even",
+      "meeting"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "entities": [],
+    "causal_summary": "A divider can trail the hand even when no meeting row changes",
+    "created_at": "2026-12-29T07:47:50.224Z",
+    "last_save_at": "2026-12-29T09:31:20.373Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:60e53d2347497e7236b3c0a1124b671637f209974383ebf24d77bc8f53e74c8b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "5503b15ede363e93f9047d0b3aab4850c288cbf60341c81cde9284cc19bf0a92",
+      "plan.md": "fb72c5a5ebb668782269623bf59e18204f21f4441b307fc3cbf5158a8cb76b79",
+      "tasks.md": "28120b42b587718cfb10ba862b66a29b3cc33b058d6fea8a4cdb154cfe0bcc66"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

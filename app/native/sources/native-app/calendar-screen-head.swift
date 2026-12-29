@@ -13,8 +13,8 @@ struct CalendarScreenHead: View {
     /// Nil for a month, which holds many weeks.
     let week: Int?
     let mode: CalendarScreenMode
-    let foldsColumn: Bool
-    let columnOpen: Bool
+    /// The column stands beside the grid or over it.
+    let columnShown: Bool
     let panelShown: Bool
     let onColumn: () -> Void
     let onTitle: () -> Void
@@ -44,10 +44,8 @@ struct CalendarScreenHead: View {
 
     private func row(_ form: Form) -> some View {
         HStack(spacing: TranscriberTheme.spacing8) {
-            if foldsColumn {
-                iconButton(.sidebarSimple, label: columnOpen ? CalendarScreenCopy.hideColumn
-                           : CalendarScreenCopy.showColumn, tone: .secondary, action: onColumn)
-            }
+            sideButton(label: columnShown ? CalendarScreenCopy.hideColumn : CalendarScreenCopy.showColumn,
+                       edge: .leading, action: onColumn)
             titleButton(form == .short ? shortTitle : title)
             if let week, form != .short {
                 Text(CalendarScreenCopy.week(week))
@@ -76,7 +74,8 @@ struct CalendarScreenHead: View {
             if form.folds {
                 iconButton(.dotsThree, label: CalendarScreenCopy.actions, tone: .secondary, action: onActions)
             }
-            panelButton
+            sideButton(label: panelShown ? CalendarScreenCopy.hidePanel : CalendarScreenCopy.showPanel,
+                       edge: .trailing, action: onPanel)
         }
     }
 
@@ -108,20 +107,19 @@ struct CalendarScreenHead: View {
         .accessibilityLabel(word)
     }
 
-    /// The last control of the row. It has no fill, so its mark ends on the line the row's inset
-    /// draws and its padding hangs over it.
-    private var panelButton: some View {
-        let label = panelShown ? CalendarScreenCopy.hidePanel : CalendarScreenCopy.showPanel
-        return Button(action: onPanel) {
+    /// The first and the last control of the row, one for each side area. They have no fill, so
+    /// their marks end on the line the row's inset draws and their padding hangs over it.
+    private func sideButton(label: String, edge: HorizontalEdge, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
             TranscriberIcon(.sidebarSimple, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textRow)
                 // The panel stands on the right, so its mark is the side nav's mark turned over.
-                .scaleEffect(x: -1)
+                .scaleEffect(x: edge == .trailing ? -1 : 1)
                 .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
                 .frame(height: rem(TranscriberControlSize.regular.height))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriber(.quiet, size: .regular, hangs: .trailing))
+        .buttonStyle(.transcriber(.quiet, size: .regular, hangs: edge == .trailing ? .trailing : .leading))
         .transcriberHelp(label)
         .accessibilityLabel(label)
     }

@@ -420,9 +420,10 @@ struct PersonDetailsViewTests {
                          "no name field in \(probe.strings)")
         let valueField = try #require(fields.first { $0.label == label.fieldValue(label: "Team") },
                                       "no value field in \(probe.strings)")
-        // The field element stands inside its face by the face side padding, and the face
-        // ends on the edge the reading rows' words end on, inside their plate's bleed.
-        let faceEdge = valueField.frame.maxX + rem(TranscriberFieldStyle.sidePadding(.regular))
+        // The field element covers its whole face, since the text cursor does too, and the ring of
+        // the field being typed in stands four points outside it. The face ends on the edge the
+        // reading rows' words end on, inside their plate's bleed.
+        let faceEdge = valueField.frame.maxX - TranscriberTheme.spacing4
         let rowsEdge = rowAbove.frame.maxX - TranscriberTheme.spacing12
         #expect(abs(faceEdge - rowsEdge) <= 2,
                 "Value face ends at \(faceEdge), the rows end at \(rowsEdge)")
@@ -603,8 +604,8 @@ struct PersonDetailsViewTests {
         let valueOffset = fieldNode.frame.minX - editHeading.minX
         #expect(abs(editInset - readInset) <= 2 * factor,
                 "edit labels stand \(editInset) inside the heading, at rest \(readInset); candidates \(candidates.map { "\($0.label ?? "nil")/\($0.value ?? "nil")@\($0.frame.minX)" })")
-        // The words stand one side padding inside the input, which starts at the value column.
-        #expect(abs(valueOffset - rem(140) - TranscriberTheme.spacing8) <= 2.5 * factor,
+        // The field element covers its whole face, which starts at the value column.
+        #expect(abs(valueOffset - rem(140)) <= 2.5 * factor,
                 "edit values stand \(valueOffset) from the heading")
     }
 

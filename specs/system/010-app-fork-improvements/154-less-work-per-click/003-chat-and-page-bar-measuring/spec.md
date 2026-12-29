@@ -32,7 +32,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-After the parent timing gate, open only for Chat p95 above 100 ms with repeated measurements or count-driven sidebar work. Otherwise cancel. Can overlap 004 and 005. See [shared gates](../spec.md#shared-gates).
+After the quiet combined comparison, split first Chat from reopen. Open only a path missing 50 ms first layout or 100 ms ready at p95 with duplicate sizing or count publication in that interval. Cancel a passing path. May overlap 004 and 005. See [shared gates](../spec.md#shared-gates).
 <!-- /ANCHOR:phase-context -->
 
 <!-- ANCHOR:problem -->
@@ -48,23 +48,25 @@ Measure Chat and page bars once.
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 
-**Proven.** Marks, before repairs, in ms (median/p95/worst unless labelled). Chat 75.1/142.9/166.7. Marks §3 found 10 samples in two-column sizing. Pace §1 counts one history build and two sidebar bodies.
+**29 December change.** Keep the new equatable rows and measure only remaining layout or count work.
+
+**Proven.** Width §3 reports Chat ready p95 74.2 and 63.9 ms on two earlier candidates. The old 142.9 ms in Marks predates the repairs. Debug Chat entry fell from 1,477.5 M in 57 to 1,317.0 M in K, stored 1,460 M. A conversation selection is a different action. The existing three-row selection test expects one changed body (chat-page-layout-tests.swift:1107–1128).
 
 ```text
-$ sed -n '18,18p' specs/system/010-app-fork-improvements/151-speed-and-memory/reports/speed.md
-| open Chat | 100.0 | 75.1 | 142.9 | 166.7 | 11 | 21 | 25 | 142.9 | 92.9 |
+$ sed -n '784p' app/native/sources/native-app/chat-popover-chrome.swift
+        .task(id: coordinator.sessions.map(\.updatedAt)) { messageCounts = await coordinator.messageCounts() }
 ```
 
-**Estimate.** 10–25% for Chat and 5–12% for Meetings. 8–14 hours, medium risk.
+**Source at 5c8ea36bc.** chat-popover-metrics.swift:488–508 calls the grid twice with different placement rules. Lines 539–560 request cell heights again. design-system/molecules/page-bar.swift:47–81 repeats the plan. Wrapped control height uses a distinct proposal. chat-popover-chrome.swift:590–629,698,784,866–892 already compares counts in row equality. The sidebar still owns the dictionary. speed-walk.swift:290–292,722–724 can see preloaded sessions before counts or controls.
 
-**Source check at 7aeab0ac7.** chat-popover-metrics.swift:488–508 repeats intrinsic measurements but places at bounds.width + 0.5 with minimum zero. Lines 539–560 repeat constrained heights. design-system/molecules/page-bar.swift:47–71 repeats plan and measures wrapped controls at a second proposal. chat-popover-chrome.swift:643,726,808–818 installs counts on the sidebar and reads them for individual rows. Their share of the delay needs measurement.
+**Needs measurement.** The ten old grid samples in Marks §3 concern two-column sizing. They include reset in the profile. Count actual subview work separately from size requests and isolate focus. **Estimate** 5–15% for a qualifying Chat interval, 8–14 hours, medium risk.
 <!-- /ANCHOR:measured-behavior -->
 
 <!-- ANCHOR:scope -->
 ## 3. SCOPE
 
 ### In Scope
-Fail pair on all three layouts and trace count publication. Cache intrinsic sizes and verify column rounding. Reuse constrained heights and bar plans. Move count reads to rows where the trace warrants it.
+Probe all three layouts and trace count publication. Fail only the qualifying checks. Cache intrinsic sizes and verify column rounding. Reuse constrained heights and bar plans. Move count reads to rows where the trace warrants it.
 
 ### Out of Scope
 Leave meeting-chat-view.swift to 006 and meeting-detail-view.swift to 004.
@@ -91,14 +93,14 @@ app/scripts/speed/run.sh
 
 | ID | Requirement |
 |---|---|
-| REQ-001 | BarMeasure.pair — Size then place at matching constraints. Count one measurement per child per distinct proposal. Change a label, font, zoom or width and require fresh affected sizes. |
-| REQ-002 | BarMeasure.counts — Publish a changed count. Require zero sidebar body runs and one updated row with current help and spoken text. |
+| REQ-001 | BarMeasure.pair: Count one explicit request per child per distinct proposal across matched sizing and placement. Change label, font, zoom or constraints and verify fresh affected geometry. Do not merge intrinsic and wrapped sizes. |
+| REQ-002 | BarMeasure.counts: After focus settles, change one visible count with selection fixed. Require no sidebar body, exactly one updated row, fresh help and spoken text. Discard reversed completions. Retain the existing selection test. |
 
 ### P1 - Required (complete OR user-approved deferral)
 
 | ID | Requirement |
 |---|---|
-| REQ-003 | At least 10% lower Chat ready p95. Split first appearance from reopen. Require correct laid-out controls, history and count readiness in both. |
+| REQ-003 | At least 10% lower targeted Chat p95 for first layout or ready. Split first appearance and reopen. Check controls, focus, history, latest counts and help separately. No later result. |
 <!-- /ANCHOR:requirements -->
 
 <!-- ANCHOR:success-criteria -->
@@ -117,7 +119,7 @@ Wrong wrapping near half points. See [rollback](plan.md#7-rollback-plan).
 ## L2: NON-FUNCTIONAL REQUIREMENTS
 
 ### Performance
-Use REQ-003 and record the worst sample as well as p95.
+Record p95 and worst.
 
 ### Security
 Use the isolated fixture in the parent.
@@ -141,5 +143,5 @@ Compare empty, single and odd grids, long labels, wrapped controls and narrow to
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-Needs measurement. Do count updates actually invalidate the sidebar shell? The measured gate decides.
+No owner decision. Use the measured gate.
 <!-- /ANCHOR:questions -->

@@ -28,6 +28,7 @@ The largest parts of the design system, placed whole on a page.
 - [`pop-up-button.md`](pop-up-button/README.md): Pop-up button (`TranscriberPopUpButton`) in `menu-panel.swift`.
 - [`date-field.md`](date-field/README.md): Date field (`TranscriberDateField`) in `date-field.swift`.
 - [`calendar.md`](calendar/README.md): Calendar (`TranscriberCalendarPanelView`) in `date-field.swift`.
+- [`month-grid.md`](month-grid/README.md): Month grid (`TranscriberMonthGrid`) in `month-grid.swift`.
 - [`sidebar.md`](sidebar/README.md): Sidebar (`SidebarView`) in `sidebar-view.swift`.
 - [`sidebar-overlay.md`](sidebar-overlay/README.md): Sidebar overlay (`DashboardSidebarOverlay`) in `dashboard-sidebar-overlay.swift`.
 - [`panel-button.md`](panel-button/README.md): Panel button (`TranscriberPanelButton`) in `item-context-menu.swift`.

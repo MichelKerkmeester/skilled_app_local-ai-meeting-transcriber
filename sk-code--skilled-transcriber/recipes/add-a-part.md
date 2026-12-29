@@ -20,7 +20,7 @@ For a new small part that a page uses. A designer asks for this. An engineer bui
 2. Open [the README template](../assets/templates/design-system-readme-template.md). Copy the Part form of section 3 for the new page.
 3. Open a worked page beside its Swift file. The badge page stands at `app/design-system/components/atoms/badge/README.md`. Search `## Where it is used` in that file for the last block.
 4. Pick the tier folder of the part. Atoms stand in `app/native/sources/native-app/design-system/atoms`. Molecules and organisms have their own folders beside it.
-5. Search `GATE_TEST_FILTERS` in `scripts/gate-config.sh`. A new test suite stands there and in one shard under `app/scripts`.
+5. Open the tests of a worked part under `app/native/tests/transcriber-tests`. A new suite runs in the gate with no list to update.
 
 ## Change
 
@@ -29,7 +29,7 @@ For a new small part that a page uses. A designer asks for this. An engineer bui
 3. Write the part page beside the Swift file from the README template. Run its three checks. Never edit inside a generated marker by hand.
 4. Draw a gallery sample of the part for its picture. An engineer files the picture and its index rows.
 5. Use the part on its page. Words stand in the page copy file. Lengths come from tokens or the part Metrics.
-6. Add the suites of the part to `scripts/gate-config.sh` and to one shard in `app/scripts/run_ci_test_shard.sh` in the same change.
+6. Write the tests of the part in the same change. The gate finds the new suite by itself.
 7. Add the feature catalog line and the changelog entry. An engineer confirms both.
 
 ## Look

@@ -32,7 +32,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-After the parent timing gate and 005 or its cancellation, open only if synthetic chunks push an action over goal with a repeatable extra cost beyond spread attributable to callback work. Otherwise cancel. May overlap 006. Finish before 008. See [shared gates](../spec.md#shared-gates).
+After the combined gate and 005 decision, compare all ten actions with and without synthetic callbacks. Open only when callback cost beyond spread causes a goal miss. Separate meter, sidebar and audio queue costs. May overlap 006. Finish before 008. See [shared gates](../spec.md#shared-gates).
 <!-- /ANCHOR:phase-context -->
 
 <!-- ANCHOR:problem -->
@@ -48,29 +48,31 @@ Keep clicks responsive while recording.
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 
-**Proven.** Marks, before repairs, in ms (median/p95/worst unless labelled). Unloaded search p95 was 128.8 ms and Back 136.8 ms. Marks measured no coincident chunks. Loaded latency and impact need measurement.
+**29 December change.** Account for two producers, the larger audio reserves and the actual persistence and shutdown order. A microphone handoff after a long worker hold can turn up to about 4 s of captured speech into silence ([155 analysis](../../155-faster-second-round/reports/analysis.md#new-faults-since-28-december)). That repair comes first. Nothing here may lengthen a worker hold.
+
+**Proven.** K has 0.3 M instructions per second on paused playback. It exercises no active capture. The Release fixture has no audio (speed-walk.swift:358–359).
 
 ```text
-$ sed -n '14,14p' specs/system/010-app-fork-improvements/151-speed-and-memory/reports/speed.md
-| back to the list | 50.0 | 92.5 | 136.8 | 143.0 | 14 | 20 | 21 | 136.7 | 86.8 |
+$ sed -n '11246p' app/native/sources/native-app/controller.swift
+                            try self.dictationStore.appendLiveTranscriptCheckpoints(meetingID: meetingID, entries: entries)
 ```
 
-**Estimate.** 10–30% lower loaded p95 across the ten actions. No expected idle gain. 16–24 hours, high risk.
+**Source at 5c8ea36bc.** meeting-session.swift:1905–1919,2013–2032 calls back from separate tasks. controller.swift:11214–11259 checks generation, formats, appends synchronously and continues after logging a write error. Lines 11261–11325 handle speakers, pauses and ownership. ../transcriber-core/dictation-store.swift:4852–4906 opens and writes per nonempty batch. Verify before final persistence (controller.swift:12543–12552), cleanup (12625) and owner clearing (2590–2605).
 
-**Source check at 7aeab0ac7.** controller.swift:11421–11465 starts a MainActor task, checks session, trims segments, adjusts timestamps for pauses, appends checkpoints, then updates transcript and indicator. Lines 11468–11532 handle other callbacks and generation. Lines 2657 and 11681 guard or clear ownership. Main-thread work is proven. Its click cost is unknown.
+**Needs measurement.** AudioQueue now allows 128 pending buffers (audio-queue-input-recorder.swift:32–34,424–443). The engine requests about four seconds (streaming-mic-recorder.swift:144–149). Neither proves delivery under every stall. Keep the five-second writer lead (meeting-recording-writer.swift:142). **Estimate** 10–30% on loaded misses only, 16–24 hours, high risk.
 <!-- /ANCHOR:measured-behavior -->
 
 <!-- ANCHOR:scope -->
 ## 3. SCOPE
 
 ### In Scope
-Fail order on main-actor writes. Capture reference timelines and recovery prefixes. Add ordered intake and immutable inputs. Move append and formatting together. Guard every publication. Seal and drain on stop. Replay interruption and failure cases.
+Move checkpoint writes off main. Check ordered intake, guarded publication, Stop, recovery and failures.
 
 ### Out of Scope
 Leave refresh and calendar sections to 005 and 008. Do not change audio capture, transcription models, schema or recovery format.
 
 ### Files to Change
-controller.swift recording callbacks and session shutdown, new live-transcript-worker.swift and new RecordingClicks tests.
+controller.swift callbacks and shutdown, meeting-session.swift delivery completion only, new live-transcript-worker.swift and new RecordingClicks tests.
 <!-- /ANCHOR:scope -->
 
 <!-- ANCHOR:watch-set -->
@@ -78,6 +80,7 @@ controller.swift recording callbacks and session shutdown, new live-transcript-w
 
 ```text
 app/native/sources/native-app/controller.swift
+app/native/sources/native-app/meeting-session.swift
 app/scripts/speed/run.sh
 ```
 <!-- /ANCHOR:watch-set -->
@@ -89,8 +92,8 @@ app/scripts/speed/run.sh
 
 | ID | Requirement |
 |---|---|
-| REQ-001 | RecordingClicks.order — Feed 1,000 synthetic chunks. Require zero main-actor checkpoint writes. Assert exact expected nonblank segment, word, checkpoint and caption sequences with zero omissions, duplicates or cross-session lines. |
-| REQ-002 | RecordingClicks.deadlines — For each input sequence compare callback-to-durable-read, transcript word and indicator caption times against paired baseline. Require zero later outputs, zero extra pending writes at stop and identical recovery prefixes. |
+| REQ-001 | RecordingClicks.order: Feed 1,000 synthetic chunks. Require zero main-actor checkpoint writes. Assert exact expected nonblank segment, word, checkpoint and caption sequences with zero omissions, duplicates or cross-session lines. |
+| REQ-002 | RecordingClicks.deadlines: Compare callback to committed read, word and caption per input against the paired reference. Require no late output, no new backlog on Stop, identical recovery prefixes and uninterrupted captions on write failure. |
 
 ### P1 - Required (complete OR user-approved deferral)
 
@@ -115,7 +118,7 @@ Reentrancy, storage failure or shutdown races. See [rollback](plan.md#7-rollback
 ## L2: NON-FUNCTIONAL REQUIREMENTS
 
 ### Performance
-Use REQ-003 and record the worst sample as well as p95.
+Record p95 and worst.
 
 ### Security
 Use the isolated fixture in the parent.
@@ -139,5 +142,5 @@ Inject out-of-order task arrival and cancellation at each await. Compare against
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-Needs measurement. Can an ordered worker meet every existing delivery time? The measured gate decides.
+No owner decision. Use the measured gate.
 <!-- /ANCHOR:questions -->

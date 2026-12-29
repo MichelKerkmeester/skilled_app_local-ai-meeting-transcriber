@@ -29,7 +29,7 @@ The records move between folders only with `git mv` and stay byte-identical in t
 | [`markers.json`](./markers.json) | A map from a feature name in `features.tsv` to one string literal of 16 bytes or more that only that feature adds. The build check fails when a marker is in no file of `Contents/MacOS/` of the staged app, which proves each recorded feature is still in the binary after every build. 32 entries at this head. | `scripts/app.sh` build, install and status |
 | [`settings.json`](./settings.json) | The settings the app needs in its config, today `auto_record_detected_meeting_platforms` and `meeting_recording_file_format`. `install` adds a key only when the config does not set it yet, and `build` and `install` check that the binary knows every key. | `scripts/app.sh` build and install |
 | [`../../scripts/app.sh`](../../scripts/app.sh) | The build wrapper: status, build, previews and install. | People and the external runners |
-| [`../../scripts/gate-config.sh`](../../scripts/gate-config.sh) | The shared package path and test suite filter the wrapper and the external gate runners source. | `scripts/app.sh` and the gate runners |
+| [`../../scripts/gate-config.sh`](../../scripts/gate-config.sh) | The shared package path and the speed group pattern the wrapper and the external gate runners source. | `scripts/app.sh` and the gate runners |
 | [`../../scripts/checks/README.md`](../../scripts/checks/README.md) | The four checkers and their tests. | People and the workflows |
 | [`../../sk-cli--skilled-transcriber/references/code-conventions.md`](../../sk-cli--skilled-transcriber/references/code-conventions.md) | A pointer to the local mode's Swift, Objective-C, C, shell and Python conventions. | People |
 
@@ -50,17 +50,18 @@ bash scripts/app.sh install
 
 `build` drives two upstream scripts in `app/scripts/`. It always runs `build_native_app.sh release`, and it runs `build_localvqe.sh` when the runtime is missing. Read both before changing build behavior. The build signs with `app/scripts/LocalOnly.entitlements`, so the staged app carries no iCloud or APNs entitlement.
 
-The gate is the suite list `GATE_TEST_FILTERS` in `scripts/gate-config.sh`, which also names the package path and fails closed on an empty filter or a suite name no test declaration provides. To run it by hand, from the repository root:
+The gate runs every suite but the speed group named by `GATE_SPEED_SUITES` in `scripts/gate-config.sh`, which also names the package path. To run it by hand, from the repository root:
 
 ```bash
 source scripts/gate-config.sh
 C="${TRANSCRIBER_CACHE:-$HOME/Library/Caches/transcriber/$(basename "$PWD" | tr -cs 'A-Za-z0-9._-' '-')$(printf '%s' "$PWD" | shasum -a 256 | cut -c1-12)}"
-F=$(printf '%s|' "${GATE_TEST_FILTERS[@]}"); F=${F%|}
+M="$C/spm/test/out/Products/Debug/transcriber-test.metallib"
 rsync -a --delete --filter='P native/local-vqe/lib/' --exclude=/maintenance/ app/ "$C/src/" \
-  && swift test --package-path "$C/src/${GATE_PACKAGE_PATH#app/}" --scratch-path "$C/spm/test" --filter "$F"
+  && TRANSCRIBER_MLX_EVAL_METALLIB="$M" swift test --package-path "$C/src/${GATE_PACKAGE_PATH#app/}" \
+    --scratch-path "$C/spm/test" --skip "$GATE_SPEED_SUITES"
 ```
 
-Always pass the filter. A run without it fails on an MLX error that is no regression.
+The MLX suites need the metal library. Without it they fail on an MLX error that is no regression.
 
 The check after a build covers seven things: the deep signature, the bundle ID `com.skilled.transcriber`, an empty `SUFeedURL`, a complete LocalVQE runtime, every setting known to the binary, the markers of `markers.json` and the Shortcuts metadata with the six actions of `SHORTCUT_ACTIONS` in `scripts/app.sh`. The ok line it prints ends with `maintenance settings, maintenance markers, Shortcuts metadata`.
 

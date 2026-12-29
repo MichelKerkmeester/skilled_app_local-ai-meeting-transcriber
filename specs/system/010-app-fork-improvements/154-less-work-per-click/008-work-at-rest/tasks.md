@@ -14,13 +14,13 @@ contextType: "implementation"
 <!-- ANCHOR:notation -->
 ## Task Notation
 
-Work in order after the entry gate. Check each item against recorded evidence.
+Start after the timing gate.
 <!-- /ANCHOR:notation -->
 
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Fail same and overlap with an injected reader. Verify the failure on unchanged code.
+- [ ] T001 Fail same and overlap with injected answers. First show ten handler calls on both versions.
 <!-- /ANCHOR:phase-1 -->
 
 <!-- ANCHOR:phase-2 -->
@@ -34,8 +34,8 @@ Work in order after the entry gate. Check each item against recorded evidence.
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T005 Run the named suites and compare the hidden measurements. Record removals and remaining gaps.
-- [ ] T006 Update the report, design records and packet. Validate the documents.
+- [ ] T005 Compare suites and paired measurements. Record removals.
+- [ ] T006 Update report and design records. Validate.
 <!-- /ANCHOR:phase-3 -->
 
 <!-- ANCHOR:completion -->
@@ -67,14 +67,14 @@ Use the [shared gates](../spec.md#shared-gates).
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] Review the file boundary and rollback.
+- [ ] CHK-010 [P0] Verify scope and rollback.
 <!-- /ANCHOR:code-quality -->
 
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Replay moves, account disablement, midnight and access loss with invented events. Compare reminder IDs, order and deadlines.
-- [ ] CHK-021 [P0] Attach both baseline and both candidate readings.
+- [ ] CHK-020 [P0] Check the [edge cases](spec.md#l2-edge-cases).
+- [ ] CHK-021 [P0] Attach both pairs.
 <!-- /ANCHOR:testing -->
 
 <!-- ANCHOR:security -->
@@ -86,17 +86,17 @@ Use the [shared gates](../spec.md#shared-gates).
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Record the decision and the remaining uncertainty.
+- [ ] CHK-040 [P1] Record gaps and decisions.
 <!-- /ANCHOR:docs -->
 
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Keep the evidence with the phase report.
+- [ ] CHK-050 [P1] Link the evidence.
 <!-- /ANCHOR:file-org -->
 
 <!-- ANCHOR:summary -->
 ## Verification Summary
 
-P0 verified 0 of 5. P1 verified 0 of 2. No verification yet.
+Verified 0/5 P0 and 0/2 P1.
 <!-- /ANCHOR:summary -->

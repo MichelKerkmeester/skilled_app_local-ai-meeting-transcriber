@@ -15,7 +15,7 @@ import Testing
 @Suite("Meeting discard sheet")
 @MainActor
 struct MeetingDiscardSheetTests {
-    @Test("The live sheet names the meeting and lists Cancel, Stop and process instead, then Stop and discard")
+    @Test("The live sheet names the meeting and lists Cancel, Save & Process instead, then Stop and discard")
     func liveButtons() {
         let sheet = MeetingDiscardSheet(kind: .live, meetingTitle: "Fixture standup")
         #expect(sheet.title == "Stop and discard?")
@@ -24,14 +24,14 @@ struct MeetingDiscardSheetTests {
         #expect(sheet.message.contains("We\u{2019}ll skip the summary, notes export and meeting hook."))
         #expect(sheet.title == "Stop and discard?")
         #expect(MeetingDiscardSheet.footerHint.contains("Command Delete"))
-        #expect(sheet.buttonTitles == ["Cancel", "Stop and process instead", "Stop and discard"])
+        #expect(sheet.buttonTitles == ["Cancel", "Save & Process instead", "Stop and discard"])
     }
 
     @Test("Cancel takes Return and only the last button needs Command-Delete")
     func liveKeys() {
         let built = TranscriberController.discardAlert(for: MeetingDiscardSheet(kind: .live, meetingTitle: "Fixture standup"))
         let buttons = built.alert.buttons
-        #expect(buttons.map(\.title) == ["Cancel", "Stop and process instead", "Stop and discard"])
+        #expect(buttons.map(\.title) == ["Cancel", "Save & Process instead", "Stop and discard"])
         #expect(buttons[0].keyEquivalent == "\r")
         #expect(buttons[0].hasDestructiveAction == false)
         #expect(buttons[1].keyEquivalent.isEmpty)
@@ -84,10 +84,10 @@ struct MeetingDiscardSheetTests {
         #expect(TranscriberController.discardResolution(for: .processInstead, keepWrittenNotes: nil) == nil)
     }
 
-    @Test("Both warnings focus Cancel even with an accessory and explain the draft only when present")
+    @Test("The Stop warning focuses Save & Process and a discard focuses Cancel, also with an accessory and explain the draft only when present")
     func safeInitialFocus() {
         let stop = TranscriberController.stopRecordingAlert(for: StopRecordingWarning(meetingTitle: "Fixture"))
-        #expect(stop.window.initialFirstResponder === stop.buttons[0])
+        #expect(stop.window.initialFirstResponder === stop.buttons[1])
         for kind in [MeetingDiscardSheet.Kind.live, .processing] {
             for hasNotes in [false, true] {
                 let sheet = MeetingDiscardSheet(kind: kind, meetingTitle: "Fixture", hasWrittenNotes: hasNotes)
@@ -122,10 +122,11 @@ struct MeetingDiscardSheetTests {
     @Test("The Stop warning's plain Discard button names what it deletes and discards once")
     func stopWarningDiscardInstead() {
         let alert = TranscriberController.stopRecordingAlert(for: StopRecordingWarning(meetingTitle: "Fixture standup"))
-        #expect(alert.buttons.map(\.title) == ["Cancel", "Stop and process", "Discard recording"])
-        #expect(alert.buttons[1].keyEquivalent == "\u{8}")
-        #expect(alert.buttons[1].keyEquivalentModifierMask == [.command])
-        #expect(alert.buttons[1].hasDestructiveAction == true)
+        #expect(alert.buttons.map(\.title) == ["Cancel", "Save & Process", "Discard recording"])
+        #expect(alert.buttons[0].keyEquivalent == "\u{1b}")
+        #expect(alert.buttons[1].keyEquivalent == "\r")
+        #expect(alert.buttons[1].keyEquivalentModifierMask.isEmpty)
+        #expect(alert.buttons[1].hasDestructiveAction == false)
         #expect(alert.buttons[2].keyEquivalent.isEmpty)
         #expect(alert.buttons[2].hasDestructiveAction == false)
         #expect(alert.buttons[2].toolTip == "Deletes the audio and the live transcript.")
@@ -159,9 +160,11 @@ struct MeetingConfirmationCardTests {
         #expect(card.title == "Stop recording?")
         #expect(card.meetingName == "Fixture standup")
         #expect(card.message == "Recording will end and processing will begin. You can’t resume this recording.")
-        #expect(card.choices.map(\.title) == ["Cancel", "Stop and process", "Discard recording"])
-        #expect(card.choices.map(\.response) == [.alertFirstButtonReturn, .alertSecondButtonReturn, .alertThirdButtonReturn])
-        #expect(card.choices.map(\.role) == [.cancel, .secondary, .destructive])
+        #expect(card.choices.map(\.title) == ["Save & Process", "Cancel", "Discard recording"])
+        #expect(card.choices.map(\.response) == [.alertSecondButtonReturn, .alertFirstButtonReturn, .alertThirdButtonReturn])
+        #expect(card.choices.map(\.role) == [.positive, .cancel, .destructive])
+        #expect(card.choices.map(\.keyLabel) == ["↵", TranscriberShortcut.escape.label, nil])
+        #expect(card.choices.map(\.standsApart) == [false, false, true])
         #expect(card.choices.last?.hint == "Deletes the audio and the live transcript.")
         #expect(TranscriberConfirmationContent.Role.cancel.keyLabel == "↵")
         #expect(TranscriberConfirmationContent.Role.destructive.keyLabel == "⌘⌫")

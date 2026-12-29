@@ -102,6 +102,7 @@ The card chrome of the main window: a rounded surface with a hairline edge.
 ### Screens
 
 - Agent terminal screen: `agent-terminal-screen.swift`
+- Calendar screen panel screen: `calendar-screen-panel-view.swift`
 - Chat skills manager screen: `chat-skills-manager-view.swift`
 - Components screen: `design-system/components-screen.swift`
 - Dictation formatting settings screen: `dictation-formatting-settings-view.swift`

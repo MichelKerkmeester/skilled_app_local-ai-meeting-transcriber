@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/155-faster-second-round/002-global-search",
+  "spec_folder": "system/010-app-fork-improvements/155-faster-second-round/002-global-search",
+  "parent_id": "system/010-app-fork-improvements/155-faster-second-round",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "global search spec",
+      "global search plan",
+      "global search tasks",
+      "global search acceptance criteria",
+      "global search implementation summary"
+    ],
+    "key_topics": [
+      "global",
+      "search",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "finished",
+      "sit",
+      "behind"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/global-search-panel.swift",
+      "app/native/sources/native-app/global-search-worker.swift",
+      "app/native/sources/transcriber-core/global-search-index.swift",
+      "app/native/tests/transcriber-tests/search-start-tests.swift",
+      "app/native/tests/transcriber-tests/performance-budget-tests.swift",
+      "scripts/gate-config.sh"
+    ],
+    "entities": [],
+    "causal_summary": "A finished search can sit behind a fifth of a second of deliberate waiting",
+    "created_at": "2026-12-29T07:47:49.847Z",
+    "last_save_at": "2026-12-29T16:32:44.817Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:eec7aa30636228086f4d40d044eb563acee5757b44d17bd21421939d8877cd3b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e027e8c12219321aefdb54a7f107700e4487b25b8c517914c7122c04c5a8a21a",
+      "plan.md": "c8a29d9d637feaaa7ff631758af27ad416d0895595a91173e1378370f1cd43b9",
+      "tasks.md": "f1a3a49e5fee343933a26853cd79e8281d4a38b652dea73179a34d715edfd399",
+      "implementation-summary.md": "8cc0deedf06be85baa70d35986d77b9a3cd1c9a7e22e547d10caccb1fb730a85"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

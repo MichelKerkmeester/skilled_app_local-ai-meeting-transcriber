@@ -164,8 +164,7 @@ struct CalendarScreenFrameTests {
     func panelShows() {
         func shows(_ request: Bool?, choice: Bool, page: CGFloat, column: Bool, factor: CGFloat) -> Bool {
             CalendarScreenLayout.panelShows(
-                request: request, hasChoice: choice, pageWidth: page, columnShows: column,
-                panelWidth: 296 * factor, factor: factor)
+                request: request, hasChoice: choice, pageWidth: page, columnShows: column, factor: factor)
         }
         #expect(shows(nil, choice: false, page: 1372, column: true, factor: 1))
         #expect(!shows(nil, choice: false, page: 956, column: false, factor: 1))
@@ -180,6 +179,65 @@ struct CalendarScreenFrameTests {
         #expect(CalendarScreenLayout.drawnPanelWidth(stored: 900, pageWidth: 1372, factor: 1) == 480)
         #expect(CalendarScreenLayout.drawnPanelWidth(stored: 100, pageWidth: 1372, factor: 1.5) == 360)
         #expect(CalendarScreenLayout.drawnPanelWidth(stored: nil, pageWidth: 200, factor: 1) == 200)
+    }
+
+    @Test("a pulled side area stops where the week would lose a day, and gives way down to its least width")
+    func areasShareTheWidth() {
+        // A 1440 point window: the page is 1372, a whole week takes 680.
+        let column = CalendarScreenLayout.drawnColumnWidth(stored: 900, pageWidth: 1372, besidePanel: true, factor: 1)
+        #expect(column == CalendarScreenLayout.columnMaximumWidth)
+        let panel = CalendarScreenLayout.drawnPanelWidth(stored: 480, pageWidth: 1372, column: column, factor: 1)
+        #expect(1372 - column - panel == CalendarScreenLayout.weekWidth)
+        #expect(CalendarScreenLayout.drawnColumnWidth(stored: 10, pageWidth: 1372, besidePanel: true, factor: 1) == 216)
+        #expect(CalendarScreenLayout.drawnColumnWidth(stored: nil, pageWidth: 1372, besidePanel: true, factor: 1) == 240)
+        // Where no week fits, only the limits of the area count.
+        #expect(CalendarScreenLayout.mostPanelWidth(pageWidth: 700, column: 0, factor: 1) == 480)
+    }
+
+    @Test("a hidden column and a hidden panel stay hidden, and an item opens the panel only for itself")
+    func hiddenAreasStay() {
+        let store = Self.store()
+        let model = CalendarScreenModel(store: store)
+        #expect(!model.isColumnHidden && model.panelRequest == nil)
+        model.setColumnHidden(true)
+        model.hidePanel()
+        let again = CalendarScreenModel(store: store)
+        #expect(again.isColumnHidden && again.panelRequest == false)
+        again.choose(.block(.meeting(1)))
+        #expect(again.panelRequest == nil)
+        again.clearChoice()
+        #expect(again.panelRequest == false)
+        again.showPanel()
+        again.setColumnHidden(false)
+        let shown = CalendarScreenModel(store: store)
+        #expect(!shown.isColumnHidden && shown.panelRequest == nil)
+        // Over a narrow page hiding only uncovers the grid.
+        shown.hidePanel(remembers: false)
+        #expect(CalendarScreenModel(store: store).panelRequest == nil)
+    }
+
+    @Test("the head hides and shows the column and the panel")
+    func headHidesBothSides() async throws {
+        let fixture = try Fixture.make()
+        fixture.appState.calendarPageDay = Self.date(10)
+        let model = CalendarScreenModel(store: nil)
+        let probe = RenderedViewProbe(
+            CalendarScreen(appState: fixture.appState, controller: fixture.controller, model: model)
+                .environment(\.calendarPageNow, Self.input.now)
+                .environment(\.calendarPageRenderInput, Self.input),
+            width: 1372, height: 900)
+        defer { probe.close() }
+        await probe.settle()
+        #expect(try #require(probe.node(label: CalendarScreenCopy.hideColumn)).press())
+        #expect(try #require(probe.node(label: CalendarScreenCopy.hidePanel)).press())
+        await probe.settle()
+        #expect(model.isColumnHidden && model.panelRequest == false)
+        #expect(probe.node(label: CalendarScreenCopy.columnWidth) == nil)
+        #expect(try #require(probe.node(label: CalendarScreenCopy.showColumn)).press())
+        #expect(try #require(probe.node(label: CalendarScreenCopy.showPanel)).press())
+        await probe.settle()
+        #expect(!model.isColumnHidden && model.panelRequest == true)
+        #expect(probe.node(label: CalendarScreenCopy.hideColumn) != nil)
     }
 
     @Test("choosing opens a hidden panel and hiding forgets the choice")

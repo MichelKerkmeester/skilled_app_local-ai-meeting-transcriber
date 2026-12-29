@@ -14,6 +14,7 @@ enum CalendarScreenCopy {
     static let hidePanel = "Hide details panel"
     static let showColumn = "Show calendar column"
     static let hideColumn = "Hide calendar column"
+    static let columnWidth = "Calendar column width"
     static let columnAreaLabel = "Calendar column"
     static let panelAreaLabel = "Details panel"
 

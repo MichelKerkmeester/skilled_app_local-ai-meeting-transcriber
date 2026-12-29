@@ -9,10 +9,14 @@ import SwiftUI
 
 // MARK: - 1. POINTER KIND
 
-enum TranscriberPointerKind: Equatable, Sendable {
+enum TranscriberPointerKind: String, Equatable, Sendable {
     case hand
     case text
     case arrow
+    /// The edge between two panes, one above the other.
+    case resizeUpDown
+    /// The edge between two columns of a table.
+    case resizeLeftRight
 
     /// A control that takes no click shows the arrow, whatever it would show otherwise.
     static func resolved(_ kind: TranscriberPointerKind, isEnabled: Bool) -> TranscriberPointerKind {
@@ -24,15 +28,8 @@ enum TranscriberPointerKind: Equatable, Sendable {
         case .hand: NSCursor.pointingHand
         case .text: NSCursor.iBeam
         case .arrow: NSCursor.arrow
-        }
-    }
-
-    @available(macOS 15.0, *)
-    var style: PointerStyle {
-        switch self {
-        case .hand: .link
-        case .text: .horizontalText
-        case .arrow: .default
+        case .resizeUpDown: NSCursor.resizeUpDown
+        case .resizeLeftRight: NSCursor.resizeLeftRight
         }
     }
 }
@@ -43,53 +40,113 @@ enum TranscriberPointerLog {
     static var observer: ((TranscriberPointerKind) -> Void)?
 }
 
-// MARK: - 2. POINTER MODIFIER
+// MARK: - 2. POINTER OWNER
 
-/// Set inside a floating panel that may never take the keyboard, where the pointer has to be set
-/// from the hover because the window manages no pointer styles of its own.
-private struct TranscriberPointerByHoverKey: EnvironmentKey {
-    static let defaultValue = false
-}
+/// The one place that sets the pointer. The pointer styles of SwiftUI showed nothing in the main
+/// window of the installed app, so every control claims its pointer from the hover instead. The
+/// control entered last is the innermost one and wins, and leaving it gives the one around it back.
+@MainActor
+final class TranscriberPointerOwner {
+    static let shared = TranscriberPointerOwner()
 
-extension EnvironmentValues {
-    var transcriberPointerByHover: Bool {
-        get { self[TranscriberPointerByHoverKey.self] }
-        set { self[TranscriberPointerByHoverKey.self] = newValue }
+    private let setCursor: @MainActor (NSCursor) -> Void
+    private let watchesEvents: Bool
+    private var claims: [(id: ObjectIdentifier, kind: TranscriberPointerKind)] = []
+    /// A drag grip or a panel edge goes before every control.
+    private var dragCursor: NSCursor?
+    private var monitor: Any?
+    private var resignObserver: NSObjectProtocol?
+
+    init(watchesEvents: Bool = true, setCursor: @escaping @MainActor (NSCursor) -> Void = { $0.set() }) {
+        self.watchesEvents = watchesEvents
+        self.setCursor = setCursor
+    }
+
+    private var claimed: NSCursor? { dragCursor ?? claims.last?.kind.cursor }
+
+    func enter(_ id: ObjectIdentifier, kind: TranscriberPointerKind) {
+        claims.removeAll { $0.id == id }
+        claims.append((id, kind))
+        apply()
+    }
+
+    /// A control that is switched off or on under the pointer changes it at once.
+    func update(_ id: ObjectIdentifier, kind: TranscriberPointerKind) {
+        guard let index = claims.firstIndex(where: { $0.id == id }), claims[index].kind != kind else { return }
+        claims[index].kind = kind
+        apply()
+    }
+
+    func leave(_ id: ObjectIdentifier) {
+        guard claims.contains(where: { $0.id == id }) else { return }
+        claims.removeAll { $0.id == id }
+        apply()
+    }
+
+    func setDrag(_ pointer: DragHandCursorPointer) {
+        dragCursor = pointer == .arrow ? nil : pointer.appKitCursor
+        apply()
+    }
+
+    /// Another app has the pointer now, and a missed exit may not keep the hand.
+    func releaseAll() {
+        claims.removeAll()
+        dragCursor = nil
+        apply()
+    }
+
+    private func apply() {
+        setCursor(claimed ?? .arrow)
+        claimed == nil ? stopWatching() : startWatching()
+    }
+
+    /// AppKit chooses its own cursor as the mouse moves, so the claim is set again after it did.
+    private func startWatching() {
+        guard watchesEvents, monitor == nil else { return }
+        monitor = NSEvent.addLocalMonitorForEvents(
+            matching: [.mouseMoved, .cursorUpdate, .leftMouseDragged, .leftMouseUp]) { event in
+            Task { @MainActor in TranscriberPointerOwner.shared.reassert() }
+            return event
+        }
+        resignObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { TranscriberPointerOwner.shared.releaseAll() }
+        }
+    }
+
+    func reassert() {
+        if let claimed { setCursor(claimed) }
+    }
+
+    private func stopWatching() {
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        if let resignObserver { NotificationCenter.default.removeObserver(resignObserver) }
+        monitor = nil
+        resignObserver = nil
     }
 }
 
-/// Sets the pointer from the hover, without any state, so no view runs again as it moves.
-private struct TranscriberHoverPointer: ViewModifier {
-    private final class Hover { var isInside = false }
-    let kind: TranscriberPointerKind
-    @State private var hover = Hover()
+// MARK: - 3. POINTER MODIFIER
 
-    func body(content: Content) -> some View {
-        content
-            .onHover { inside in
-                hover.isInside = inside
-                (inside ? kind.cursor : NSCursor.arrow).set()
-            }
-            .onDisappear {
-                if hover.isInside { NSCursor.arrow.set() }
-                hover.isInside = false
-            }
-    }
-}
-
+/// Claims the pointer from the hover without any drawn state, so no view runs again as it moves.
 private struct TranscriberPointerModifier: ViewModifier {
+    private final class Claim {}
     let kind: TranscriberPointerKind
     @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.transcriberPointerByHover) private var byHover
+    @State private var claim = Claim()
 
     func body(content: Content) -> some View {
         let resolved = TranscriberPointerKind.resolved(kind, isEnabled: isEnabled)
+        let id = ObjectIdentifier(claim)
         let _ = TranscriberPointerLog.observer?(resolved)
-        if #available(macOS 15.0, *), !byHover {
-            content.pointerStyle(resolved.style)
-        } else {
-            content.modifier(TranscriberHoverPointer(kind: resolved))
-        }
+        content
+            .onHover { inside in
+                let owner = TranscriberPointerOwner.shared
+                if inside { owner.enter(id, kind: resolved) } else { owner.leave(id) }
+            }
+            .onChange(of: resolved) { _, next in TranscriberPointerOwner.shared.update(id, kind: next) }
+            .onDisappear { TranscriberPointerOwner.shared.leave(id) }
+            .interfacePointerReport(resolved.rawValue, enabled: isEnabled)
     }
 }
 
@@ -101,7 +158,7 @@ extension View {
     }
 }
 
-// MARK: - 3. CUT TEXT
+// MARK: - 4. CUT TEXT
 
 enum TranscriberCutTextLogic {
     /// One line is cut when its whole width is more than it got, and a wrapped text when its whole
@@ -185,8 +242,17 @@ private struct TranscriberCutText: ViewModifier {
     @Environment(\.transcriberCutIsSpokenAround) private var isSpokenAround
     @State private var state = TranscriberCutState()
 
+    /// While the finder measures, every text says what it needs.
+    private var isGateOpen: Bool {
+        #if DEBUG
+        InterfaceFactCenter.shared.isActive
+        #else
+        false
+        #endif
+    }
+
     func body(content: Content) -> some View {
-        let measures = !isSpokenAround && (isAskedAround || state.isHovered)
+        let measures = isGateOpen || (!isSpokenAround && (isAskedAround || state.isHovered))
         if measures {
             let isCut = TranscriberCutTextLogic.isCut(shown: state.shown, whole: state.whole, lines: lines)
             let help = TranscriberCutTextLogic.help(full: full, isCut: isCut, explanation: explanation)
@@ -227,19 +293,21 @@ private struct TranscriberCutText: ViewModifier {
             }
             .modifier(TranscriberOptionalHelp(text: isCut ? help : nil))
             .preference(key: TranscriberCutTextKey.self, value: isCut ? [full] : [])
+            .interfaceCutReport(full: full, lines: lines, shown: state.shown, whole: state.whole,
+                                isCut: isCut, help: isCut ? help : "")
     }
 }
 
-/// A tooltip only where there is something to say: an empty one would hide the one around it.
+/// A tooltip only where there is something to say: empty words leave the one around it.
 private struct TranscriberOptionalHelp: ViewModifier {
     let text: String?
 
     func body(content: Content) -> some View {
-        if let text {
-            content.help(text)
-        } else {
-            content
-        }
+        // One chain with and without words. They come while the pointer is inside, and a branch
+        // here would build the text anew and drop the hover the tip is shown for.
+        content
+            .help(text ?? "")
+            .transcriberHoverTip(text ?? "")
     }
 }
 
@@ -280,13 +348,17 @@ extension View {
 
     /// The tooltip of a control that explains itself. A cut name inside it is read first.
     func transcriberHelp(_ explanation: String) -> some View {
-        environment(\.transcriberExplanation, explanation).help(explanation)
+        environment(\.transcriberExplanation, explanation)
+            .help(explanation)
+            .transcriberHoverTip(explanation)
     }
 
     /// One tooltip over a whole element whose texts it already holds. A control inside that has
     /// its own explanation keeps it.
     func transcriberWholeHelp(_ text: String) -> some View {
-        environment(\.transcriberCutIsSpokenAround, true).help(text)
+        environment(\.transcriberCutIsSpokenAround, true)
+            .help(text)
+            .transcriberHoverTip(text)
     }
 
     /// Gives the cut texts inside this element over all of it, for one that takes no click.
@@ -300,7 +372,7 @@ extension View {
     }
 }
 
-// MARK: - 4. PLAIN BUTTON
+// MARK: - 5. PLAIN BUTTON
 
 /// The plain style of the system with the hand and the cut text, for a control that draws itself.
 struct TranscriberPlainButtonStyle: PrimitiveButtonStyle {

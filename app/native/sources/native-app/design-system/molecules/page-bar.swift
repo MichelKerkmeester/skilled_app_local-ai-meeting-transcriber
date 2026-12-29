@@ -128,7 +128,7 @@ struct TranscriberPageBar<Leading: View, Measure: View, Controls: View>: View {
                 .allowsHitTesting(false)
         }
         .accessibilityElement(children: .contain)
-        .interfaceFact("region", element: "pageBar", semantic: "pageBar", pointer: "arrow",
+        .interfaceFact("region", element: "pageBar", semantic: "pageBar",
                        container: "pageContent")
     }
 }

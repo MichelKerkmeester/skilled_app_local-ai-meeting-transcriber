@@ -17,6 +17,7 @@
      "values": [
       "primary",
       "recording",
+      "positive",
       "secondary",
       "destructive",
       "quiet"
@@ -1045,6 +1046,7 @@
      "values": [
       "primary",
       "recording",
+      "positive",
       "secondary",
       "destructive",
       "quiet"
@@ -1560,11 +1562,7 @@
    "file": "design-system/organisms/date-field.swift",
    "axes": [],
    "slots": [
-    "month header",
-    "weekday row",
-    "week number",
-    "day cell",
-    "day dots",
+    "month grid",
     "date entry",
     "error"
    ],
@@ -1585,6 +1583,39 @@
    "html": "design-system.html#calendar",
    "page": "design-system/organisms/calendar.md",
    "gallery": "calendar"
+  },
+  {
+   "name": "Month grid",
+   "tier": 2,
+   "swiftType": "TranscriberMonthGrid",
+   "file": "design-system/organisms/month-grid.swift",
+   "axes": [],
+   "slots": [
+    "month header",
+    "weekday row",
+    "week number",
+    "day cell",
+    "day marks",
+    "band",
+    "plate"
+   ],
+   "parts": [
+    {
+     "slot": "month header",
+     "swiftType": "TranscriberMonthHeader"
+    },
+    {
+     "slot": "plate",
+     "swiftType": "TranscriberCalendarSurface"
+    }
+   ],
+   "model": [
+    "TranscriberMonthDay",
+    "TranscriberMonthGridMetrics"
+   ],
+   "html": "design-system.html#month-grid",
+   "page": "design-system/organisms/month-grid.md",
+   "gallery": "month-grid"
   },
   {
    "name": "Sidebar",
@@ -1721,6 +1752,7 @@
      "values": [
       "primary",
       "recording",
+      "positive",
       "secondary",
       "destructive",
       "quiet"
@@ -3511,6 +3543,11 @@
  ],
  "internals": [
   {
+   "swiftType": "TranscriberHoverTip",
+   "file": "design-system/atoms/hover-tip.swift",
+   "reason": "The words of a tooltip in a small window of its own, shown from the hover by transcriberHelp and never placed by a page."
+  },
+  {
    "swiftType": "TranscriberPlainButtonStyle",
    "file": "design-system/atoms/pointer-and-cut.swift",
    "reason": "The plain style of the system with the hand and the cut text, which draws nothing of its own."
@@ -3654,11 +3691,6 @@
    "swiftType": "TranscriberTriggerButtonStyle",
    "file": "design-system/atoms/screen-control-styles.swift",
    "reason": "screen chrome style for menu panel triggers"
-  },
-  {
-   "swiftType": "MeetingsWeekPickerDayStyle",
-   "file": "design-system/atoms/screen-control-styles.swift",
-   "reason": "screen chrome style for the week picker day cells"
   },
   {
    "swiftType": "TranscriberActionPanelEmpty",

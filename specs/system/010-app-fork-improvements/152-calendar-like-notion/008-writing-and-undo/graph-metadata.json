@@ -14,7 +14,8 @@
       "calendar writing and undo spec",
       "calendar writing and undo plan",
       "calendar writing and undo tasks",
-      "calendar writing and undo acceptance criteria"
+      "calendar writing and undo acceptance criteria",
+      "calendar writing and undo implementation summary"
     ],
     "key_topics": [
       "calendar",
@@ -25,18 +26,23 @@
       "tasks",
       "acceptance",
       "criteria",
+      "implementation",
+      "summary",
       "draft",
-      "guests",
-      "repeat",
-      "busy"
+      "guests"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/calendar-write-capabilities.swift",
+      "app/native/sources/native-app/calendar-write-journal.swift",
+      "app/native/sources/native-app/calendar-mac-writer.swift",
+      "app/native/tests/transcriber-tests/calendar-write-tests.swift",
       "app/native/sources/native-app/calendar-client.swift",
       "app/native/sources/native-app/google-calendar-client.swift",
       "app/native/sources/native-app/microsoft-calendar-client.swift",
@@ -48,21 +54,23 @@
     "entities": [],
     "causal_summary": "The draft has no guests, repeat, busy, private or reminders, the Mac's calendars are read only, and a wrong drag cannot be taken back",
     "created_at": "2026-12-29T05:12:34.606Z",
-    "last_save_at": "2026-12-29T06:01:44.239Z",
+    "last_save_at": "2026-12-29T08:14:33.687Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5533ef226f1b32a6e56df2baeca6078e612b55ce061ed9b54eac24b3e17b835d",
+    "source_fingerprint": "sha256:ec904f7f189dc263ae44cc7f98226c17c21793f9f2574a7fab39470d6807a373",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "1e07d396423f8112bc00c48b2d7bfbff24cd50ccda21bb5b2608e2a27046eddc",
+      "spec.md": "dc5735104c529bed31cc970bed7b4f566e16048bb86693b8a20c6fd1d3e02048",
       "plan.md": "790263c9f0009e95b889a78fcb6b83c5ea2af1947e609cc0737c8cd9af540d70",
-      "tasks.md": "f2949ac85aa352c60389000ba144b62e95e008dffab0953fd7be8aa703b594ff"
+      "tasks.md": "f85b739ad7e23026ce9d6e75ae5f6744a6abb708d43cae0f36a26b65621f86ee",
+      "implementation-summary.md": "fdfaf92d01f0e2ce91b2fe771ac079ff441bc31a7ef0add59fa1215be4cbe899"
     },
     "last_active_child_id": null,
     "last_active_at": null

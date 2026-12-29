@@ -429,7 +429,7 @@ struct FoldersOnePageTreeTests {
     func firstUse() {
         let state = FoldersPageState.firstUse(folders: folders)
         #expect(state.seeded)
-        #expect(state.open == [nil, 1, 2])
+        #expect(state.open == [FoldersTree.libraryKey, nil, 1, 2])
         #expect(!state.panelOpen)
         let found = rows(state, sort: FolderSort(key: .name, ascending: true))
         #expect(found.map(\.item) == [.folder(1), .folder(4), .folder(3), .meeting(1), .meeting(2), .older(1),

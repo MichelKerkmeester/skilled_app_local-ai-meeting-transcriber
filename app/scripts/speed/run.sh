@@ -37,6 +37,10 @@ usage: run.sh <command> [options]
 
   profile [--app PATH] [--out DIR] [--action NAME] [--seconds N]
           Run one action in a loop and sample the process with Apple's sample tool.
+
+  pair    --base CACHE --candidate CACHE --step NAME --out DIR [--rounds 3] [--plant N]
+          Compare one performance budget step between two built test bundles, with the base
+          against itself as control. See pair.py. Old walk and compare results are descriptive only.
 USAGE
 }
 
@@ -517,6 +521,7 @@ case "$command" in
   walk) cmd_walk "$@" ;;
   compare) cmd_compare "$@" ;;
   profile) cmd_profile "$@" ;;
+  pair) exec python3 "$SCRIPT_DIR/pair.py" "$@" ;;
   --help|-h|"") usage ;;
   *) die "unknown command $command" ;;
 esac

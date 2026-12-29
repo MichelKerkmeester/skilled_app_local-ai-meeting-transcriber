@@ -49,6 +49,8 @@ Preconditions:
 12. Click an avatar once without waiting for the card and read where it goes. Return to Meetings.
 13. Press Command-K, read the Sort by and Order rows and confirm there is no Group by row, no view switch row and no All folders row. Pick **Sidebar order** and read the order.
 14. Turn VoiceOver on with Command-F5, move through a folder row, a meeting row's avatar and the panel close button, use the Actions rotor on the avatar to pick **Show person card**, then turn VoiceOver off.
+15. Read the first folder of the list, **Meetings**, and press its row for the older meetings. Right-click it and drag a meeting over it.
+16. Drag the edge between two column names, close the window and open it again. Double-click the same edge.
 
 ### Expected Signals
 
@@ -66,6 +68,8 @@ Preconditions:
 - Step 12: a single click opens that person on the People page without showing the card.
 - Step 13: the action panel has no Group by row and no view rows. New folder sits in its own New group. Sidebar order returns the folders to the sidebar order.
 - Step 14: VoiceOver reads a folder row's name, count and newest date, an avatar as Open and the person's name in People with a Show person card action, and the close button as Close. The card's header reads as one element followed by its three actions.
+- Step 15: Meetings stands above every folder and lists all meetings from the newest to the oldest, first five and then the rest. It has no menu and takes no drop.
+- Step 16: the pointer turns to the resize arrows and a line shows at the edge. The two columns trade room and the others stay. The width stands after the window opens again, and the double click brings the standard width back.
 - On a narrow page the panel is closed at rest, and a click opens it over the fitted width beside the list.
 
 ### Evidence

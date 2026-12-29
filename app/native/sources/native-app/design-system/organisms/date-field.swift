@@ -2,9 +2,9 @@
 // MODULE: Transcriber Date Field
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// The custom date field and calendar of the Menu panel family: a pure calendar model over the
-// person's locale calendar and first weekday, the day grid, keyboard entry and the floating
-// panel every date field and graphical calendar opens.
+// The custom date field and calendars of the Menu panel family: a pure calendar model over the
+// person's locale calendar and first weekday, keyboard entry, the three calendars that pick a
+// day, a range or a week, and the floating panel every date field opens.
 // MARK: - 1. IMPORTS
 import AppKit
 import Observation
@@ -48,7 +48,7 @@ enum TranscriberCalendarLogic {
     /// trailing blanks become the real days of the neighbouring months, marked as outside this
     /// month, so a picker grid has no empty holes at its corners.
     static func cells(for month: Date, selected: Date, today: Date, calendar: Calendar,
-                      range: ClosedRange<Date>? = nil, fillsAdjacentDays: Bool = false) -> [TranscriberCalendarCell] {
+                      range: ClosedRange<Date>? = nil, fillsAdjacentDays: Bool = false, leastWeeks: Int = 0) -> [TranscriberCalendarCell] {
         let start = startOfMonth(month, calendar: calendar)
         let dayRange = calendar.range(of: .day, in: .month, for: start) ?? 1..<1
         let firstWeekday = calendar.component(.weekday, from: start)
@@ -73,7 +73,7 @@ enum TranscriberCalendarLogic {
         if fillsAdjacentDays {
             guard let gridStart = calendar.date(byAdding: .day, value: -leading, to: start) else { return [] }
             let total = leading + dayRange.count
-            let gridCount = ((total + 6) / 7) * 7
+            let gridCount = max((total + 6) / 7, leastWeeks) * 7
             return (0..<gridCount).compactMap { index in
                 guard let date = calendar.date(byAdding: .day, value: index, to: gridStart) else { return nil }
                 let outside = index < leading || index >= leading + dayRange.count
@@ -308,12 +308,11 @@ final class TranscriberDatePickerModel {
                                   calendar: calendar, range: range)
     }
 
-    /// The cells with blank days up to six weeks. The panel's window takes its size once, as it opens,
-    /// so every month has the height of the longest and nothing moves from month to month.
+    /// Six whole weeks with the days of the months beside. The panel's window takes its size once,
+    /// as it opens, so every month has the height of the longest and nothing moves between months.
     var gridCells: [TranscriberCalendarCell] {
-        let days = cells
-        let blank = TranscriberCalendarCell(day: nil, date: nil, isEnabled: false, isSelected: false, isToday: false)
-        return days + Array(repeating: blank, count: max(0, 42 - days.count))
+        TranscriberCalendarLogic.cells(for: displayedMonth, selected: selected, today: now(), calendar: calendar,
+                                       range: range, fillsAdjacentDays: true, leastWeeks: 6)
     }
 
     var weekdaySymbols: [String] {
@@ -436,22 +435,14 @@ struct TranscriberRangeDayMarks: Equatable {
     let band: Bool
     /// Where the keyboard stands. An end carries it too, or the arrows would lose their place there.
     let ring: Bool
-    /// Today, outlined unless the day already carries a stronger mark.
+    /// Today, with its dot under the number whatever else marks the day.
     let today: Bool
 
     init(isEnd: Bool, isInside: Bool, isKeyboardDay: Bool, isToday: Bool) {
         disc = isEnd
         band = isInside && !isEnd
         ring = isKeyboardDay
-        today = isToday && !isEnd && !isKeyboardDay
-    }
-}
-
-/// The thin circle round today's number, the same in every calendar panel.
-private struct TranscriberTodayOutline: View {
-    var body: some View {
-        // token-exempt(focusRing): the today outline marks the current day and rings no focus
-        Circle().strokeBorder(TranscriberTheme.accentText, lineWidth: TranscriberTheme.hairline)
+        today = isToday
     }
 }
 
@@ -459,7 +450,7 @@ private struct TranscriberTodayOutline: View {
 /// the two days as fields. Each pick applies at once. The arrows move a day, Page Up and Page
 /// Down a month, and Return picks.
 struct TranscriberRangeCalendarPage: View {
-    static let width: CGFloat = 262
+    static var width: CGFloat { TranscriberMonthGridMetrics.plateWidthPoints(showsWeekNumbers: false) }
 
     var locale: Locale = .autoupdatingCurrent
     var now: () -> Date = Date.init
@@ -493,49 +484,45 @@ struct TranscriberRangeCalendarPage: View {
     }
 
     var body: some View {
-        let columns = Array(repeating: GridItem(.fixed(TranscriberDateFieldMetrics.dayColumnWidth), spacing: 0), count: 7)
         let cells = TranscriberCalendarLogic.cells(for: month, selected: focusDay, today: now(), calendar: calendar,
                                                    range: nil, fillsAdjacentDays: true)
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            HStack(spacing: TranscriberTheme.spacing4) {
-                arrow(.caretLeft, "Previous month", by: -1)
-                Text(TranscriberCalendarLogic.monthTitle(month, calendar: calendar, locale: locale))
-                    .font(TranscriberTheme.calloutSemibold())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityAddTraits(.isHeader)
-                arrow(.caretRight, "Next month", by: 1)
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(spacing: TranscriberMonthGridMetrics.blockGap) {
+                TranscriberMonthHeader(title: TranscriberCalendarLogic.monthTitle(month, calendar: calendar,
+                                                                                  locale: locale),
+                                       onTurn: turnMonth)
+                TranscriberMonthGrid(cells: cells, calendar: calendar, day: shown) { date in
+                    focusDay = date
+                    pick(date)
+                }
+                .focusable()
+                .focused($gridFocused)
+                .focusEffectDisabled()
+                .onKeyPress(.leftArrow) { move(days: -1) }
+                .onKeyPress(.rightArrow) { move(days: 1) }
+                .onKeyPress(.upArrow) { move(days: -7) }
+                .onKeyPress(.downArrow) { move(days: 7) }
+                .onKeyPress(.pageUp) { move(months: -1) }
+                .onKeyPress(.pageDown) { move(months: 1) }
+                .onKeyPress(.return) { pick(focusDay); return .handled }
             }
-            LazyVGrid(columns: columns, spacing: TranscriberDateFieldMetrics.dayGridSpacing) {
-                ForEach(Array(TranscriberCalendarLogic.weekdaySymbols(calendar: calendar).enumerated()), id: \.offset) { _, symbol in
-                    Text(symbol)
-                        .font(TranscriberTheme.metadata())
+            .padding(TranscriberMonthGridMetrics.inset)
+            TranscriberDivider(tone: .list)
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    field("From", text: $fromText, isFirst: true)
+                    Text("–")
+                        .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .accessibilityHidden(true)
+                    field("To", text: $toText, isFirst: false)
                 }
-                ForEach(Array(cells.enumerated()), id: \.offset) { _, cell in day(cell) }
+                if refused {
+                    TranscriberFieldError("Type it like \(written(selection.first ?? now())).")
+                }
             }
-            .focusable()
-            .focused($gridFocused)
-            .focusEffectDisabled()
-            .onKeyPress(.leftArrow) { move(days: -1) }
-            .onKeyPress(.rightArrow) { move(days: 1) }
-            .onKeyPress(.upArrow) { move(days: -7) }
-            .onKeyPress(.downArrow) { move(days: 7) }
-            .onKeyPress(.pageUp) { move(months: -1) }
-            .onKeyPress(.pageDown) { move(months: 1) }
-            .onKeyPress(.return) { pick(focusDay); return .handled }
-            TranscriberDivider(tone: .list)
-            HStack(spacing: TranscriberTheme.spacing6) {
-                field("From", text: $fromText, isFirst: true)
-                Text("to").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textTertiary)
-                field("To", text: $toText, isFirst: false)
-            }
-            if refused {
-                TranscriberFieldError("Type it like \(written(selection.first ?? now())).")
-            }
+            .padding(TranscriberMonthGridMetrics.inset)
         }
-        .padding(TranscriberTheme.spacing12)
         .frame(width: rem(Self.width))
         .onAppear {
             fromText = written(selection.first)
@@ -544,15 +531,6 @@ struct TranscriberRangeCalendarPage: View {
             // A grid that is not in its window yet drops the first request.
             Task { @MainActor in gridFocused = true }
         }
-    }
-
-    private func arrow(_ icon: TranscriberPhosphorName, _ label: String, by months: Int) -> some View {
-        Button { turnMonth(by: months) } label: {
-            TranscriberIcon(icon, size: TranscriberTheme.glyphSmall)
-        }
-        .buttonStyle(.transcriberIcon(size: .regular))
-        .transcriberHelp(label)
-        .accessibilityLabel(label)
     }
 
     /// The keyboard's day goes along into the month shown, or the next arrow key would jump back to the
@@ -565,46 +543,18 @@ struct TranscriberRangeCalendarPage: View {
         focusDay = TranscriberCalendarLogic.movedByMonths(focusDay, byMonths: apart, calendar: calendar, range: nil)
     }
 
-    @ViewBuilder
-    private func day(_ cell: TranscriberCalendarCell) -> some View {
-        if let number = cell.day, let date = cell.date {
-            let inside = selection.contains(date)
-            let marks = TranscriberRangeDayMarks(
-                isEnd: date == selection.first || date == selection.last, isInside: inside,
-                isKeyboardDay: gridFocused && date == focusDay, isToday: cell.isToday)
-            Button { focusDay = date; pick(date) } label: {
-                Text("\(number)")
-                    .font(TranscriberTheme.captionMedium())
-                    // A day of the month beside this one reads quieter and still picks.
-                    .foregroundStyle(cell.isOutsideMonth && !inside ? TranscriberTheme.textTertiary
-                                     : TranscriberTheme.textPrimary)
-                    .frame(width: TranscriberDateFieldMetrics.dayColumnWidth, height: TranscriberDateFieldMetrics.dayColumnWidth)
-                    .background { dayBackground(marks) }
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.transcriberPlain)
-            .accessibilityLabel(TranscriberCalendarLogic.fullDateLabel(date, calendar: calendar, locale: locale))
-            .accessibilityValue(cell.isToday ? "Today" : "")
-            .accessibilityAddTraits(inside ? .isSelected : [])
-        } else {
-            Color.clear.frame(width: TranscriberDateFieldMetrics.dayColumnWidth, height: TranscriberDateFieldMetrics.dayColumnWidth)
-                .accessibilityHidden(true)
-        }
-    }
-
-    /// The band joins the two ends, and each end stands as a solid dark circle on it.
-    @ViewBuilder
-    private func dayBackground(_ marks: TranscriberRangeDayMarks) -> some View {
-        ZStack {
-            if marks.band { Rectangle().fill(TranscriberTheme.surfaceSelected) }
-            if marks.disc {
-                Circle().fill(TranscriberTheme.surfaceMark)
-                    .overlay { Circle().strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline) }
-            }
-            if marks.today { TranscriberTodayOutline() }
-        }
-        // The shared ring draws only after the keyboard was used, so a click leaves none behind.
-        .transcriberFocusRing(Circle(), isFocused: marks.ring, placement: .inside)
+    /// The two ends are chosen days, and a band joins them across the days between.
+    private func shown(_ cell: TranscriberCalendarCell) -> TranscriberMonthDay {
+        guard let date = cell.date else { return TranscriberMonthDay() }
+        let inside = selection.contains(date)
+        let marks = TranscriberRangeDayMarks(
+            isEnd: date == selection.first || date == selection.last, isInside: inside,
+            isKeyboardDay: gridFocused && date == focusDay, isToday: cell.isToday)
+        return TranscriberMonthDay(
+            isChosen: marks.disc, isBanded: marks.band || (marks.disc && selection.first != selection.last),
+            isToday: marks.today, isKeyboardDay: marks.ring, isQuiet: cell.isOutsideMonth,
+            label: TranscriberCalendarLogic.fullDateLabel(date, calendar: calendar, locale: locale),
+            value: cell.isToday ? "Today" : "", isSelectedForVoiceOver: inside)
     }
 
     private func field(_ name: String, text: Binding<String>, isFirst: Bool) -> some View {
@@ -656,135 +606,60 @@ struct TranscriberCalendarPanelView: View {
     @FocusState private var fieldFocused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            HStack(spacing: TranscriberTheme.spacing4) {
-                Button { model.changeMonth(by: -1) } label: {
-                    TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textRow)
-                        .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.transcriberIcon(size: .regular))
-                .transcriberHelp("Previous month")
-                .accessibilityLabel("Previous month")
-                Text(model.title())
-                    .font(TranscriberTheme.calloutSemibold())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .accessibilityAddTraits(.isHeader)
-                Button { model.changeMonth(by: 1) } label: {
-                    TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textRow)
-                        .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.transcriberIcon(size: .regular))
-                .transcriberHelp("Next month")
-                .accessibilityLabel("Next month")
-            }
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(TranscriberDateFieldMetrics.dayColumnWidth), spacing: TranscriberDateFieldMetrics.dayGridSpacing), count: 7), spacing: TranscriberDateFieldMetrics.dayGridSpacing) {
-                ForEach(Array(model.weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
-                    Text(symbol)
-                        .font(TranscriberTheme.metadata())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .frame(width: TranscriberDateFieldMetrics.dayColumnWidth,
-                               height: TranscriberDateFieldMetrics.weekdayRowHeight)
-                        .accessibilityHidden(true)
-                }
-                ForEach(Array(model.gridCells.enumerated()), id: \.offset) { _, cell in
-                    dayCell(cell)
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(spacing: TranscriberMonthGridMetrics.blockGap) {
+                TranscriberMonthHeader(title: model.title()) { model.changeMonth(by: $0) }
+                TranscriberMonthGrid(cells: model.gridCells, calendar: model.calendar, day: shown) { date in
+                    model.commit(date)
                 }
             }
+            .padding(TranscriberMonthGridMetrics.inset)
             TranscriberDivider(tone: .list)
-            HStack(spacing: TranscriberTheme.spacing8) {
-                TextField("", text: Binding(get: { model.text }, set: { model.text = $0; model.isInvalid = false }))
-                    .textFieldStyle(.plain)
-                    .font(TranscriberTheme.callout().monospacedDigit())
-                    .focused($fieldFocused)
-                    .transcriberField("yyyy-MM-dd", value: model.text, isFocused: fieldFocused, isInvalid: model.isInvalid,
-                                 font: TranscriberTheme.callout(), accessibilityLabel: "Date", chrome: .boxed)
-                    .onSubmit {
-                        if model.commitTyped() { model.onClose() }
-                    }
-                    .accessibilityLabel("Date")
-                Button { model.commit(model.now()) } label: { TranscriberButtonLabel("Today") }
-                    .buttonStyle(.transcriber(.secondary))
-                    .fixedSize()
-                    .disabled(!TranscriberCalendarLogic.allows(model.now(), in: model.range, calendar: model.calendar))
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                entry
+                if model.isInvalid {
+                    TranscriberFieldError("Type it like \(TranscriberCalendarLogic.isoString(model.selected, calendar: model.calendar)).")
+                }
             }
-            if model.isInvalid {
-                TranscriberFieldError("Type it like \(TranscriberCalendarLogic.isoString(model.selected, calendar: model.calendar)).")
-            }
+            .padding(TranscriberMonthGridMetrics.inset)
         }
-        .padding(TranscriberTheme.spacing12)
         .frame(width: TranscriberDateFieldMetrics.panelWidth)
-        .modifier(CalendarPanelSurface(isDrawn: drawsSurface))
+        .modifier(TranscriberCalendarSurface(isDrawn: drawsSurface))
     }
 
-    @ViewBuilder
-    private func dayCell(_ cell: TranscriberCalendarCell) -> some View {
-        if let day = cell.day, let date = cell.date {
-            let label = TranscriberCalendarLogic.fullDateLabel(date, calendar: model.calendar, locale: model.locale)
-            Button {
-                model.commit(date)
-            } label: {
-                Text("\(day)")
-                    .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(cell.isSelected ? TranscriberTheme.textPrimary
-                                     : (cell.isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary))
-                    .frame(width: TranscriberDateFieldMetrics.dayColumnWidth, height: TranscriberDateFieldMetrics.dayColumnWidth)
-                    .background {
-                        if cell.isSelected {
-                            Circle().fill(TranscriberTheme.surfaceMark)
-                                .overlay {
-                                    Circle().strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
-                                }
-                        } else if cell.isToday {
-                            TranscriberTodayOutline()
-                        }
-                    }
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.transcriberPlain)
-            .disabled(!cell.isEnabled)
-            .accessibilityLabel(label)
-            .accessibilityValue(cell.isSelected ? "Selected" : (cell.isToday ? "Today" : ""))
-            .accessibilityAddTraits(cell.isSelected ? .isSelected : [])
-        } else {
-            Color.clear.frame(width: TranscriberDateFieldMetrics.dayColumnWidth, height: TranscriberDateFieldMetrics.dayColumnWidth)
-                .accessibilityHidden(true)
+    private var entry: some View {
+        HStack(spacing: TranscriberTheme.spacing8) {
+            TextField("", text: Binding(get: { model.text }, set: { model.text = $0; model.isInvalid = false }))
+                .textFieldStyle(.plain)
+                .font(TranscriberTheme.callout().monospacedDigit())
+                .focused($fieldFocused)
+                .transcriberField("yyyy-MM-dd", value: model.text, isFocused: fieldFocused, isInvalid: model.isInvalid,
+                             font: TranscriberTheme.callout(), accessibilityLabel: "Date", chrome: .boxed)
+                .onSubmit {
+                    if model.commitTyped() { model.onClose() }
+                }
+                .accessibilityLabel("Date")
+            Button { model.commit(model.now()) } label: { TranscriberButtonLabel("Today") }
+                .buttonStyle(.transcriber(.secondary))
+                .fixedSize()
+                .disabled(!TranscriberCalendarLogic.allows(model.now(), in: model.range, calendar: model.calendar))
         }
+    }
+
+    private func shown(_ cell: TranscriberCalendarCell) -> TranscriberMonthDay {
+        guard let date = cell.date else { return TranscriberMonthDay() }
+        return TranscriberMonthDay(
+            isChosen: cell.isSelected, isToday: cell.isToday, isQuiet: cell.isOutsideMonth, isEnabled: cell.isEnabled,
+            label: TranscriberCalendarLogic.fullDateLabel(date, calendar: model.calendar, locale: model.locale),
+            value: cell.isSelected ? "Selected" : (cell.isToday ? "Today" : ""),
+            isSelectedForVoiceOver: cell.isSelected)
     }
 }
 
-/// The fill, edge and shadow of the calendar panel, for a month that floats on its own.
-private struct CalendarPanelSurface: ViewModifier {
-    let isDrawn: Bool
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if isDrawn {
-            content
-                .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberDateFieldMetrics.panelCorner))
-                .overlay {
-                    RoundedRectangle(cornerRadius: TranscriberDateFieldMetrics.panelCorner)
-                        .strokeBorder(TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
-                        .allowsHitTesting(false)
-                }
-                .overlay(alignment: .top) {
-                    Rectangle()
-                        .fill(TranscriberTheme.textPrimary.opacity(TranscriberListMetrics.topHighlightOpacity))
-                        .frame(height: 1)
-                        .padding(.top, TranscriberDateFieldMetrics.highlightInset)
-                        .padding(.horizontal, TranscriberTheme.spacing12)
-                        .allowsHitTesting(false)
-                }
-                .transcriberElevation(.overlay)
-        } else {
-            content
-        }
-    }
-}
+/// Where a month picker stands. `floating` is the panel a date title opens, with its surface,
+/// legend and Today. `column` sits in a page's own side column: the same month in the denser size,
+/// without a legend or Today, because the page names the marks on hover and has a Today of its own.
+enum TranscriberMonthPickerForm { case floating, column }
 
 /// The month picker a page opens under its date title: the month with its arrows, one row per
 /// week with the week number at the leading edge, a dot under a day that holds a recorded or a
@@ -802,174 +677,89 @@ struct TranscriberMonthPickerView: View {
     var locale: Locale = .autoupdatingCurrent
     let onPick: (Date) -> Void
     var onToday: (() -> Void)? = nil
+    var form: TranscriberMonthPickerForm = .floating
 
-    private var weeks: [[TranscriberCalendarCell]] {
-        let cells = TranscriberCalendarLogic.cells(for: month, selected: focusDay, today: today,
-                                                   calendar: calendar, fillsAdjacentDays: true)
-        return stride(from: 0, to: cells.count, by: 7).map { Array(cells[$0..<min($0 + 7, cells.count)]) }
+    /// The room a column gives the month, in points as drawn. Too narrow for eight columns, the
+    /// month drops its week numbers. Wide, its cells grow up to a largest size.
+    var columnRoom: CGFloat = rem(TranscriberMonthGridMetrics.weekNumberRoomPoints)
+
+    private var inColumn: Bool { form == .column }
+    private var showsWeekNumbers: Bool { !inColumn || columnRoom >= rem(TranscriberMonthGridMetrics.weekNumberRoomPoints) - 0.5 }
+    private var size: TranscriberMonthGridSize {
+        guard inColumn else { return .regular }
+        return .column(cell: min(rem(TranscriberMonthGridMetrics.widestColumnCellPoints), columnRoom / (showsWeekNumbers ? 8 : 7)))
     }
 
-    private var selectedWeek: Int? {
-        weeks.firstIndex { row in
-            row.contains { cell in
-                guard let date = cell.date else { return false }
-                return calendar.isDate(date, inSameDayAs: selected)
-            }
-        }
+    private var cells: [TranscriberCalendarCell] {
+        TranscriberCalendarLogic.cells(for: month, selected: focusDay, today: today,
+                                       calendar: calendar, fillsAdjacentDays: true)
+    }
+
+    /// The days of the week row that holds the chosen day, which the band marks whole.
+    private func chosenWeek(of cells: [TranscriberCalendarCell]) -> Set<Date> {
+        let index = cells.firstIndex { $0.date.map { calendar.isDate($0, inSameDayAs: selected) } ?? false }
+        guard let index else { return [] }
+        let start = index - index % 7
+        return Set(cells[start..<min(start + 7, cells.count)].compactMap(\.date))
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            header
-            weekdayRow
-            grid
-            footer
+        Group {
+            if inColumn {
+                VStack(spacing: 0) { monthOnly }
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(spacing: TranscriberMonthGridMetrics.blockGap) {
+                        monthOnly
+                        legend
+                    }
+                    .padding(TranscriberMonthGridMetrics.inset)
+                    TranscriberDivider(tone: .list)
+                    footer
+                        .padding(TranscriberMonthGridMetrics.inset)
+                }
+                .frame(width: TranscriberMonthGridMetrics.plateWidth(showsWeekNumbers: true))
+                .modifier(TranscriberCalendarSurface())
+            }
         }
-        .padding(TranscriberTheme.spacing12)
-        .frame(width: TranscriberDateFieldMetrics.monthPickerWidth)
-        .modifier(CalendarPanelSurface(isDrawn: true))
+        .font(TranscriberTheme.caption())
+        .foregroundStyle(TranscriberTheme.textPrimary)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Choose a day")
+        // A month that only stands in a column is not the chooser a title opens, and says so.
+        .accessibilityLabel(inColumn ? "Month" : "Choose a day")
     }
 
-    private var header: some View {
-        HStack(spacing: TranscriberTheme.spacing4) {
-            Text(TranscriberCalendarLogic.monthTitle(month, calendar: calendar, locale: locale))
-                .font(TranscriberTheme.calloutSemibold())
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 0)
-            arrowButton(.caretLeft, label: "Previous month") {
-                month = TranscriberCalendarLogic.addingMonths(-1, to: month, calendar: calendar)
-            }
-            arrowButton(.caretRight, label: "Next month") {
-                month = TranscriberCalendarLogic.addingMonths(1, to: month, calendar: calendar)
-            }
-        }
-    }
-
-    private func arrowButton(_ icon: TranscriberPhosphorName, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            TranscriberIcon(icon, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textRow)
-                .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.transcriberIcon(size: .regular))
-        .transcriberHelp(label)
-        .accessibilityLabel(label)
-    }
-
-    private var weekdayRow: some View {
-        HStack(spacing: 0) {
-            Text("Wk")
-                .frame(width: TranscriberDateFieldMetrics.monthPickerWeekWidth)
-            ForEach(Array(TranscriberCalendarLogic.weekdaySymbols(calendar: calendar).enumerated()), id: \.offset) { _, symbol in
-                Text(String(symbol.prefix(2)))
-                    .frame(width: TranscriberDateFieldMetrics.monthPickerDayWidth)
-            }
-        }
-        .font(TranscriberTheme.metadata())
-        .foregroundStyle(TranscriberTheme.textTertiary)
-        .accessibilityHidden(true)
-    }
-
-    private var grid: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-            ForEach(Array(weeks.enumerated()), id: \.offset) { index, row in
-                HStack(spacing: 0) {
-                    Text(weekLabel(row))
-                        .font(TranscriberTheme.metadata())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .frame(width: TranscriberDateFieldMetrics.monthPickerWeekWidth, height: TranscriberDateFieldMetrics.monthPickerRowHeight)
-                        .accessibilityHidden(true)
-                    ForEach(Array(row.enumerated()), id: \.offset) { _, cell in
-                        dayCell(cell)
-                    }
-                }
-                .background {
-                    if index == selectedWeek {
-                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                            .fill(TranscriberTheme.backgroundHover)
-                    }
-                }
-            }
-        }
-    }
-
-    private func weekLabel(_ row: [TranscriberCalendarCell]) -> String {
-        guard let date = row.compactMap(\.date).first else { return "" }
-        return "\(TranscriberCalendarLogic.weekNumber(of: date, calendar: calendar))"
-    }
-
+    /// The arrows, the title and the weeks, which both forms draw with the shared month.
     @ViewBuilder
-    private func dayCell(_ cell: TranscriberCalendarCell) -> some View {
-        if let day = cell.day, let date = cell.date {
-            let dayStart = calendar.startOfDay(for: date)
-            let isSelected = calendar.isDate(dayStart, inSameDayAs: selected)
-            let isFocus = calendar.isDate(dayStart, inSameDayAs: focusDay)
-            let hasRecorded = !cell.isOutsideMonth && recordedDays.contains(dayStart)
-            let hasUpcoming = !cell.isOutsideMonth && upcomingDays.contains(dayStart)
-            Button { onPick(dayStart) } label: {
-                VStack(spacing: TranscriberTheme.spacing2) {
-                    Text("\(day)")
-                        .font(isSelected ? TranscriberTheme.captionSemibold() : TranscriberTheme.captionMedium())
-                    HStack(spacing: TranscriberTheme.spacing3) {
-                        if hasRecorded { dot(Self.dotInk(TranscriberTheme.textTertiary, onChosenDay: isSelected)) }
-                        if hasUpcoming { ring(Self.dotInk(TranscriberTheme.upcoming, onChosenDay: isSelected)) }
-                    }
-                    .frame(height: rem(TranscriberDateFieldMetrics.dotSide))
-                }
-                // The chosen day stands on the selected surface disc with the strong edge, so its
-                // number takes the primary ink and reads at a glance. A neighbouring month day rests dim.
-                .foregroundStyle(isSelected ? TranscriberTheme.textPrimary
-                                 : (cell.isOutsideMonth ? TranscriberTheme.textTertiary
-                                    : (cell.isToday ? TranscriberTheme.accentText : TranscriberTheme.textPrimary)))
-                .frame(width: TranscriberDateFieldMetrics.monthPickerDayWidth, height: TranscriberDateFieldMetrics.monthPickerRowHeight)
-                .background {
-                    if isSelected {
-                        Circle().fill(TranscriberTheme.surfaceSelected)
-                            .overlay {
-                                Circle().strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
-                            }
-                    } else if isFocus {
-                        Circle().fill(TranscriberTheme.backgroundHover)
-                    }
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.transcriber(.quiet, shape: .capsule, compresses: false))
-            .accessibilityLabel(TranscriberCalendarLogic.fullDateLabel(date, calendar: calendar, locale: locale))
-            .accessibilityValue(accessibilityDots(recorded: hasRecorded, upcoming: hasUpcoming, isToday: cell.isToday))
-            .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-        } else {
-            Color.clear
-                .frame(width: TranscriberDateFieldMetrics.monthPickerDayWidth, height: TranscriberDateFieldMetrics.monthPickerRowHeight)
-                .accessibilityHidden(true)
+    private var monthOnly: some View {
+        let cells = self.cells
+        let week = chosenWeek(of: cells)
+        TranscriberMonthHeader(title: TranscriberCalendarLogic.monthTitle(month, calendar: calendar, locale: locale),
+                               showsWeekNumbers: showsWeekNumbers, size: size) { delta in
+            month = TranscriberCalendarLogic.addingMonths(delta, to: month, calendar: calendar)
+        }
+        TranscriberMonthGrid(cells: cells, calendar: calendar, showsWeekNumbers: showsWeekNumbers, size: size,
+                             day: { shown($0, inChosenWeek: week) }) { date in
+            onPick(calendar.startOfDay(for: date))
         }
     }
 
-    /// Every mark keeps its own ink on the chosen day disc and on the page, since both are dark.
-    static func dotInk(_ ink: Color, onChosenDay: Bool) -> Color {
-        ink
-    }
-
-    private func dot(_ color: Color) -> some View {
-        Circle()
-            .fill(color)
-            .frame(width: rem(TranscriberDateFieldMetrics.dotSide), height: rem(TranscriberDateFieldMetrics.dotSide))
-            .accessibilityHidden(true)
-    }
-
-    /// The width of the open middle of a ring, which has to stay wide enough to see.
-    static let ringOpening = TranscriberDateFieldMetrics.ringSide - 2 * TranscriberDateFieldMetrics.ringWidth
-
-    /// A coming meeting is an open ring, so it reads apart from a recorded one without its colour.
-    private func ring(_ color: Color) -> some View {
-        Circle()
-            .strokeBorder(color, lineWidth: rem(TranscriberDateFieldMetrics.ringWidth))
-            .frame(width: rem(TranscriberDateFieldMetrics.ringSide), height: rem(TranscriberDateFieldMetrics.ringSide))
-            .accessibilityHidden(true)
+    private func shown(_ cell: TranscriberCalendarCell, inChosenWeek week: Set<Date>) -> TranscriberMonthDay {
+        guard let date = cell.date else { return TranscriberMonthDay() }
+        let dayStart = calendar.startOfDay(for: date)
+        let isSelected = calendar.isDate(dayStart, inSameDayAs: selected)
+        let hasRecorded = !cell.isOutsideMonth && recordedDays.contains(dayStart)
+        let hasUpcoming = !cell.isOutsideMonth && upcomingDays.contains(dayStart)
+        return TranscriberMonthDay(
+            isChosen: isSelected, isBanded: week.contains(date), isToday: cell.isToday,
+            isKeyboardDay: calendar.isDate(dayStart, inSameDayAs: focusDay), isQuiet: cell.isOutsideMonth,
+            hasRecorded: hasRecorded, hasUpcoming: hasUpcoming,
+            // A column has no legend, so a marked day says what its marks mean.
+            help: inColumn && (hasRecorded || hasUpcoming)
+                ? accessibilityDots(recorded: hasRecorded, upcoming: hasUpcoming, isToday: false) : nil,
+            label: TranscriberCalendarLogic.fullDateLabel(date, calendar: calendar, locale: locale),
+            value: accessibilityDots(recorded: hasRecorded, upcoming: hasUpcoming, isToday: cell.isToday),
+            isSelectedForVoiceOver: isSelected)
     }
 
     private func accessibilityDots(recorded: Bool, upcoming: Bool, isToday: Bool) -> String {
@@ -980,45 +770,37 @@ struct TranscriberMonthPickerView: View {
         return words.joined(separator: ", ")
     }
 
-    private var footer: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-            HStack(spacing: TranscriberTheme.spacing16) {
-                HStack(spacing: TranscriberTheme.spacing3) {
-                    dot(TranscriberTheme.textTertiary)
-                    Text("Recorded")
-                }
-                HStack(spacing: TranscriberTheme.spacing3) {
-                    ring(TranscriberTheme.upcoming)
-                    Text("Upcoming")
-                }
+    private var legend: some View {
+        HStack(spacing: TranscriberTheme.spacing16) {
+            HStack(spacing: TranscriberTheme.spacing3) {
+                TranscriberMonthGrid.dot(TranscriberTheme.textTertiary)
+                Text("Recorded")
             }
-            .frame(maxWidth: .infinity, alignment: .center)
-            HStack(spacing: TranscriberTheme.spacing8) {
-                Text("Pick a day or week")
-                Spacer(minLength: 0)
-                if let onToday {
-                    Button(action: onToday) {
-                        HStack(spacing: TranscriberTheme.spacing6) {
-                            Text("Today")
-                            TranscriberShortcutHint(shortcut: TranscriberShortcut("t", []))
-                        }
-                        .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
-                    }
-                    .buttonStyle(.transcriber(.secondary, size: .regular))
-                    .transcriberHelp("Back to today (T)")
-                    .accessibilityLabel("Back to today")
-                }
-            }
-            .padding(.top, TranscriberTheme.spacing12)
-            .overlay(alignment: .top) {
-                Rectangle()
-                    .fill(TranscriberTheme.listHairline)
-                    .frame(height: TranscriberTheme.hairline)
-                    .accessibilityHidden(true)
+            HStack(spacing: TranscriberTheme.spacing3) {
+                TranscriberMonthGrid.ring(TranscriberTheme.upcoming)
+                Text("Upcoming")
             }
         }
-        .font(TranscriberTheme.caption())
-        .foregroundStyle(TranscriberTheme.textPrimary)
+        .frame(maxWidth: .infinity, alignment: .center)
+    }
+
+    private var footer: some View {
+        HStack(spacing: TranscriberTheme.spacing8) {
+            Text("Pick a day or week")
+            Spacer(minLength: 0)
+            if let onToday {
+                Button(action: onToday) {
+                    HStack(spacing: TranscriberTheme.spacing6) {
+                        Text("Today")
+                        TranscriberShortcutHint(shortcut: TranscriberShortcut("t", []))
+                    }
+                    .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
+                }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+                .transcriberHelp("Back to today (T)")
+                .accessibilityLabel("Back to today")
+            }
+        }
     }
 }
 
@@ -1475,26 +1257,9 @@ struct TranscriberDateFieldStateGallery: View {
 private enum TranscriberDateFieldMetrics {
     static let highlightInset: CGFloat = 1
 
-    static var dayGridSpacing: CGFloat { TranscriberTheme.spacing2 }
-    static var panelCorner: CGFloat { TranscriberTheme.cornerDatePanel }
     /// The least square a pointer target may have, inside the closed field's height.
     static var calendarButton: CGFloat { rem(24) }
-    static var dayColumnWidth: CGFloat { rem(32) }
-    static var weekdayRowHeight: CGFloat { rem(20) }
-    static var panelWidth: CGFloat { rem(260) }
+    static var panelWidth: CGFloat { TranscriberMonthGridMetrics.plateWidth(showsWeekNumbers: false) }
     /// The least height the floating calendar is placed with.
     static var minimumPanelHeight: CGFloat { rem(340) }
-    /// The lengths of the month picker a page opens under its date title. The seven day columns
-    /// share what the panel padding and the week column leave, so no empty strip stands at the
-    /// trailing edge and the chosen week band reaches it.
-    static var monthPickerWidth: CGFloat { rem(290) }
-    static var monthPickerDayWidth: CGFloat {
-        (monthPickerWidth - TranscriberTheme.spacing12 * 2 - monthPickerWeekWidth) / 7
-    }
-    static var monthPickerWeekWidth: CGFloat { rem(24) }
-    static var monthPickerRowHeight: CGFloat { rem(32) }
-    static let dotSide: CGFloat = 3
-    /// The open ring stands a little larger than the dot, so its middle stays open at every zoom.
-    static let ringSide: CGFloat = 5
-    static let ringWidth: CGFloat = 1
 }

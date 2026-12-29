@@ -85,13 +85,72 @@ enum TranscriberEventCardMetrics {
     static let splitLeftShare: CGFloat = 0.42
 }
 
+/// The colours and marks of the filled block of an hour grid. The hue stands under the words at
+/// its strength and whole, or weakened, on the bar at the left.
+struct TranscriberEventCardFill: Equatable {
+    let hue: Color
+    let strength: Double
+    var barStrength: Double = 1
+    var titleInk: Color = TranscriberTheme.textPrimary
+    var detailInk: Color = TranscriberTheme.textRow
+    /// An edge in the hue, for an invitation that has no answer yet.
+    var isOutlined = false
+    var isStruck = false
+    /// The dot before the title of a meeting being recorded now.
+    var showsRecordDot = false
+    /// The mark in the lower corner of a meeting that has a recording.
+    var showsRecordedMark = false
+}
+
+/// One line of a filled block under its time, such as the folder or the open task count.
+struct TranscriberEventCardDetail: Equatable {
+    let text: String
+    var symbol: TranscriberPhosphorName? = nil
+    var isLive = false
+}
+
+/// How many lines a filled block holds at its height, in unzoomed points. A line is taken whole
+/// or not at all.
+enum TranscriberEventCardBlockLayout {
+    static let titleLine: CGFloat = 16
+    static let timeLine: CGFloat = 14
+    static let detailLine: CGFloat = 16
+    static let topInset: CGFloat = TranscriberStep.space2
+    static let leadingInset: CGFloat = TranscriberStep.space4
+    static let trailingInset: CGFloat = TranscriberStep.space4
+    static let mostTitleLines = 3
+
+    struct Plan: Equatable {
+        /// The title and the start stand side by side, as no second line fits.
+        let isOneLine: Bool
+        let titleLines: Int
+        let detailLines: Int
+        /// The height the planned lines take, with the room above them.
+        let used: CGFloat
+    }
+
+    static func plan(height: CGFloat, wantedTitleLines: Int, details: Int) -> Plan {
+        let room = height - topInset
+        guard room >= titleLine + timeLine else {
+            return Plan(isOneLine: true, titleLines: 1, detailLines: 0, used: topInset + titleLine)
+        }
+        let fitting = Int((room - timeLine) / titleLine)
+        let titles = max(1, min(wantedTitleLines, fitting, mostTitleLines))
+        let left = room - timeLine - CGFloat(titles) * titleLine
+        let shown = max(0, min(details, Int(left / detailLine)))
+        return Plan(isOneLine: false, titleLines: titles, detailLines: shown,
+                    used: topInset + timeLine + CGFloat(titles) * titleLine + CGFloat(shown) * detailLine)
+    }
+}
+
 /// The form an event card takes. The card form stands on a timeline strip with its length bar.
 /// The grid form stands in a calendar grid at the height of its time, and the row form stands
 /// on one line with its title and one action. The action stands at rest only beside the
 /// whole title. Elsewhere it lies over the row end under the pointer, so the title takes
-/// the whole row at rest and never moves.
+/// the whole row at rest and never moves. The block form is filled with its hue and holds its
+/// title over its time, as an hour grid with a fixed hour draws an event.
 enum TranscriberEventCardForm: Equatable {
-    case card, grid, row
+    case card, grid, row, block
 }
 
 /// How a grid block arranges its text. A stacked block stands in a narrow column with the time
@@ -408,6 +467,12 @@ struct TranscriberEventCard: View {
     /// stands in every row a host reserves it in, action or none, so the second column never
     /// moves when the action comes and goes.
     var actionReserveWidth: CGFloat = 0
+    /// The colours of the block form, which draws nothing without them.
+    var fill: TranscriberEventCardFill? = nil
+    /// The lines of a block under its time, in the order they give way from the last.
+    var details: [TranscriberEventCardDetail] = []
+    /// The height the host gives a block, in unzoomed points.
+    var availableHeight: CGFloat = 0
     /// The inks of a line form. Nil takes the primary ink of the title and the row ink of the time.
     var titleInk: Color? = nil
     var timeInk: Color? = nil
@@ -499,6 +564,8 @@ struct TranscriberEventCard: View {
             plate
         case .grid, .row:
             linePlate
+        case .block:
+            blockPlate
         }
     }
 
@@ -644,7 +711,7 @@ struct TranscriberEventCard: View {
                 } else {
                     stackedContent()
                 }
-            case .card:
+            case .card, .block:
                 plate
             }
         }
@@ -668,9 +735,166 @@ struct TranscriberEventCard: View {
         .interfaceFact("eventCard", element: title, text: title,
                        font: .systemFont(ofSize: TranscriberTheme.textSize(titleTextSize),
                                          weight: titleTextWeight),
-                       textSize: Double(TranscriberTheme.textSize(titleTextSize)),
-                       inkColor: lineTitleInk, semantic: "name", pointer: "arrow",
-                       hasTooltip: helpText != nil)
+                       textStep: TranscriberTextStep.named(points: titleTextSize) ?? .text13,
+                       semantic: "name")
+    }
+
+    // MARK: Block form
+
+    private var blockShape: RoundedRectangle { RoundedRectangle(cornerRadius: TranscriberTheme.cornerEventBlock) }
+
+    /// The filled block: an opaque face, so a block that lies over another hides it, then the
+    /// hue at its strength, the bar and the words.
+    private var blockPlate: some View {
+        let style = fill ?? TranscriberEventCardFill(hue: TranscriberTheme.textTertiary, strength: 0)
+        let inner = max(availableWidth - TranscriberEventCardMetrics.lineWidth
+            - TranscriberEventCardBlockLayout.leadingInset - TranscriberEventCardBlockLayout.trailingInset, 0)
+        let dotRoom = style.showsRecordDot ? TranscriberStep.glyph12 + TranscriberStep.space4 : 0
+        let wanted = TranscriberEventCardLineLayout.fittedLines(
+            title, availableWidth: max(inner - dotRoom, 0), maxLines: TranscriberEventCardBlockLayout.mostTitleLines,
+            size: titleTextSize, weight: titleTextWeight).count
+        let plan = TranscriberEventCardBlockLayout.plan(
+            height: availableHeight, wantedTitleLines: wanted, details: details.count)
+        let actionWidth = action.map {
+            TranscriberEventCardLineLayout.textWidth($0.label, size: TranscriberStep.text13, weight: .semibold)
+                + 2 * TranscriberControlSize.compact.sidePadding + TranscriberStep.glyph14 + TranscriberStep.space6
+        } ?? 0
+        let wholeTitle = TranscriberEventCardLineLayout.textWidth(title, size: titleTextSize, weight: titleTextWeight)
+        // The action stands only where the whole title fits beside it. The panel offers it too.
+        let showsAction = action != nil && wholeTitle + dotRoom + TranscriberStep.space8 + actionWidth <= inner
+            && availableHeight >= TranscriberControlSize.compact.height + 2 * TranscriberStep.space2
+        let textWidth = max(showsAction ? inner - actionWidth - TranscriberStep.space8 : inner, 0)
+        let lines = TranscriberEventCardLineLayout.fittedLines(
+            title, availableWidth: max(textWidth - dotRoom, 0), maxLines: plan.titleLines,
+            size: titleTextSize, weight: titleTextWeight)
+        return VStack(alignment: .leading, spacing: 0) {
+            if plan.isOneLine {
+                blockOneLine(style, line: lines.first ?? "", room: textWidth - dotRoom)
+            } else {
+                HStack(alignment: .top, spacing: TranscriberTheme.spacing4) {
+                    if style.showsRecordDot { recordDot }
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                            blockTitle(style, line)
+                        }
+                    }
+                }
+                if let time = timeTextFormed(in: textWidth) {
+                    blockTime(style, time)
+                }
+                ForEach(Array(details.prefix(plan.detailLines).enumerated()), id: \.offset) { _, detail in
+                    blockDetail(style, detail, width: textWidth)
+                }
+            }
+        }
+        .padding(.leading, rem(TranscriberEventCardMetrics.lineWidth + TranscriberEventCardBlockLayout.leadingInset))
+        .padding(.trailing, rem(TranscriberEventCardBlockLayout.trailingInset))
+        .padding(.top, rem(TranscriberEventCardBlockLayout.topInset))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background {
+            ZStack {
+                blockShape.fill(TranscriberTheme.backgroundBase)
+                blockShape.fill(style.hue.opacity(style.strength))
+                if showsHover { blockShape.fill(TranscriberTheme.textPrimary.opacity(TranscriberTheme.opacityFaint)) }
+            }
+        }
+        .overlay(alignment: .leading) {
+            Rectangle()
+                .fill(style.hue.opacity(style.barStrength))
+                .frame(width: rem(TranscriberEventCardMetrics.lineWidth))
+                .accessibilityHidden(true)
+        }
+        .overlay(alignment: .bottomTrailing) {
+            if style.showsRecordedMark, availableHeight - plan.used >= TranscriberStep.glyph14 {
+                TranscriberIcon(.waveform, size: TranscriberTheme.glyphMicro)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .padding(TranscriberTheme.spacing4)
+                    .accessibilityHidden(true)
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            if showsAction, let action {
+                actionButton(action)
+                    .padding(.top, TranscriberTheme.spacing6)
+                    .padding(.trailing, TranscriberTheme.spacing8)
+            }
+        }
+        .clipShape(blockShape)
+        .overlay {
+            // At rest the edge is the page's own colour, which parts a block from the one under it.
+            blockShape.strokeBorder(
+                isSelected ? TranscriberTheme.textPrimary
+                    : style.isOutlined ? style.hue : TranscriberTheme.backgroundBase,
+                lineWidth: isSelected ? TranscriberTheme.strokeStrong : TranscriberTheme.hairline)
+                .allowsHitTesting(false)
+        }
+        .interfaceFact("eventCard", element: title, text: title,
+                       font: .systemFont(ofSize: TranscriberTheme.textSize(titleTextSize),
+                                         weight: titleTextWeight),
+                       textStep: TranscriberTextStep.named(points: titleTextSize) ?? .text13,
+                       semantic: "name")
+    }
+
+    private var recordDot: some View {
+        TranscriberIcon(.record, size: TranscriberTheme.glyphMicro)
+            .foregroundStyle(TranscriberEventCardMetaTone.live.color)
+            .frame(height: rem(TranscriberEventCardBlockLayout.titleLine))
+            .accessibilityHidden(true)
+    }
+
+    private func blockTitle(_ style: TranscriberEventCardFill, _ line: String) -> some View {
+        Text(line)
+            .font(lineTitleFont)
+            .strikethrough(style.isStruck)
+            .foregroundStyle(style.titleInk)
+            .transcriberCut(line)
+            .frame(height: rem(TranscriberEventCardBlockLayout.titleLine))
+    }
+
+    private func blockTime(_ style: TranscriberEventCardFill, _ time: String) -> some View {
+        Text(time)
+            .font(TranscriberTheme.metadata())
+            .monospacedDigit()
+            .foregroundStyle(style.detailInk)
+            .transcriberCut(time)
+            .fixedSize()
+            .frame(height: rem(TranscriberEventCardBlockLayout.timeLine))
+    }
+
+    /// A block too low for a second line: the title, and the start where the whole title and
+    /// the start both fit.
+    private func blockOneLine(_ style: TranscriberEventCardFill, line: String, room: CGFloat) -> some View {
+        let start = startText.flatMap { text -> String? in
+            let need = TranscriberEventCardLineLayout.textWidth(title, size: titleTextSize, weight: titleTextWeight)
+                + TranscriberStep.space6
+                + TranscriberEventCardLineLayout.textWidth(text, size: TranscriberStep.text11, weight: .medium)
+            return need <= room ? text : nil
+        }
+        return HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing6) {
+            if style.showsRecordDot { recordDot }
+            blockTitle(style, line)
+            if let start { blockTime(style, start) }
+        }
+    }
+
+    private func blockDetail(_ style: TranscriberEventCardFill, _ detail: TranscriberEventCardDetail,
+                             width: CGFloat) -> some View {
+        let iconRoom = detail.symbol == nil ? 0 : TranscriberStep.glyph12 + TranscriberStep.space4
+        let fitted = TranscriberEventCardLineLayout.fittedLines(
+            detail.text, availableWidth: max(width - iconRoom, 0), maxLines: 1,
+            size: TranscriberStep.text13, weight: .regular).first ?? ""
+        return HStack(spacing: TranscriberTheme.spacing4) {
+            if let symbol = detail.symbol {
+                TranscriberIcon(symbol, size: TranscriberTheme.glyphMicro)
+                    .foregroundStyle(style.detailInk)
+                    .accessibilityHidden(true)
+            }
+            Text(fitted)
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(detail.isLive ? TranscriberEventCardMetaTone.live.color : style.detailInk)
+                .transcriberCut(fitted)
+        }
+        .frame(height: rem(TranscriberEventCardBlockLayout.detailLine))
     }
 
     /// The time text that stands in a manual room, range first and start second.
@@ -713,9 +937,8 @@ struct TranscriberEventCard: View {
                     .interfaceFact("eventTitle", element: title, text: title,
                                    font: .systemFont(ofSize: TranscriberTheme.textSize(titleTextSize),
                                                      weight: titleTextWeight),
-                                   textSize: Double(TranscriberTheme.textSize(titleTextSize)),
-                                   inkColor: lineTitleInk, semantic: "name", pointer: "arrow",
-                                   hasTooltip: helpText != nil, clipped: line != title)
+                                   textStep: TranscriberTextStep.named(points: titleTextSize) ?? .text13,
+                                   semantic: "name", clipped: line != title)
             }
         }
     }
@@ -967,7 +1190,7 @@ struct TranscriberEventCard: View {
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(lineTimeInk)
                 .transcriberCut(fitted)
-                .help(fitted == text ? blockHelp : blockHelp + "\n" + text)
+                .transcriberHelp(fitted == text ? blockHelp : blockHelp + "\n" + text)
         }
     }
 

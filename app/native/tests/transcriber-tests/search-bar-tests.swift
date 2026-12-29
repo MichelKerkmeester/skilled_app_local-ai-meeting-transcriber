@@ -206,7 +206,7 @@ struct TranscriberSearchBarTests {
     func presentationSort() async {
         let model = GlobalSearchPresentation()
         let found = [Self.result(.meeting, "a", count: 1), Self.result(.meeting, "b", count: 5)]
-        await model.refresh(GlobalSearchRequest(text: "alex"), debounce: false) { _ in found }
+        await model.refresh(GlobalSearchRequest(text: "alex"), typed: false) { _ in found }
         #expect(model.results.map(\.sourceID) == ["a", "b"])
         model.sort = .matches
         #expect(model.results.map(\.sourceID) == ["b", "a"])
@@ -219,7 +219,7 @@ struct TranscriberSearchBarTests {
         let model = GlobalSearchPresentation()
         let found = [Self.result(.meeting, "a", count: nil), Self.result(.meeting, "b", count: nil)]
         let counted = [Self.result(.meeting, "a", count: 1), Self.result(.meeting, "b", count: 5)]
-        await model.refreshResponse(GlobalSearchRequest(text: "alex"), debounce: false, summarize: { _, _ in
+        await model.refreshResponse(GlobalSearchRequest(text: "alex"), typed: false, summarize: { _, _ in
             // The user picks By matches after the date-sorted page shows and before its counts land.
             await MainActor.run { model.sort = .matches }
             return counted
@@ -232,7 +232,7 @@ struct TranscriberSearchBarTests {
     func peopleMeetingCounts() async {
         let model = GlobalSearchPresentation()
         let alex = MeetingParticipantDraft(participantIdentifier: "p1", displayName: "Alex Stone", personID: "p1")
-        await model.refreshPeopleCounted(debounce: false) { [MeetingPersonSearchHit(person: alex, meetingCount: 3)] }
+        await model.refreshPeopleCounted(typed: false) { [MeetingPersonSearchHit(person: alex, meetingCount: 3)] }
         #expect(model.people == [alex])
         #expect(model.peopleMeetingCounts == ["p1": 3])
         #expect(GlobalSearchRowLogic.meetingCountLabel(1) == SearchCopy.Row.meetingCount(1))

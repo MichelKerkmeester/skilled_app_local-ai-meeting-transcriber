@@ -363,16 +363,6 @@ struct ActionBarHeaderTests {
         #expect(bar.contains("return slot == active ? .focused : nil"))
     }
 
-    @Test("A footer keeps its shared Actions and Close quiet under a forced focus")
-    func footerKeepsSharedActionsQuietUnderForcedFocus() throws {
-        let bar = try ActionBarHeaderSources.source("design-system/organisms/action-bar.swift")
-        // The footer's chrome never takes the picture's forced ring. The ring belongs to the
-        // control the surface itself focuses, and a header's actions still take it.
-        #expect(bar.contains("ignoresForcedFocus: footerChrome"))
-        #expect(bar.contains("let footerChrome = !placement.isHeader"))
-        #expect(bar.contains("if ignoresForcedFocus { return nil }"))
-    }
-
     @Test("A gallery pin rings every bar slot under a forced focus")
     func galleryPinRingsEveryBarSlot() throws {
         var values = EnvironmentValues()

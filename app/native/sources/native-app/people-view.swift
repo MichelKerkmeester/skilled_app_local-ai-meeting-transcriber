@@ -107,6 +107,9 @@ struct PeopleView: View {
     @State private var search = ""
     @State private var scope: PeopleScope = .everyone
     @State private var sort = PeopleSort.load()
+    /// The column widths as a person pulled them, and the ones of a pull that still runs.
+    @AppStorage("people.list.columnWidths") private var columnWidths = ""
+    @State private var columnDraft: [PeopleSortKey: CGFloat]?
     @FocusState private var searchFocused: Bool
     /// The cell an Edit press opened, whose cursor goes to the end once it is there.
     @State private var endCursorCell: PeopleCell?
@@ -903,6 +906,7 @@ struct PeopleView: View {
                 scale: rem(1),
                 editingEmail: editingEmail,
                 panelOpen: panelOpen)
+                .applying(columnDraft ?? TranscriberColumnWidths.read(columnWidths), least: PeopleTable.leastWidths)
             let unnamedCount = state.sections.first { $0.id == "unnamed" }?.items.count ?? 0
             let showsGroupHint = PeopleTable.groupHintFits(
                 note: PeopleCopy.List.needsNameNote, title: PeopleCopy.List.needsNameTitle,
@@ -912,6 +916,11 @@ struct PeopleView: View {
                 // through them or stops behind them.
                 TranscriberTableHeader(layout: layout, spacing: TranscriberTheme.spacing16,
                                   hairlineInset: rem(TranscriberInlineTableMetrics.horizontalInset),
+                                  leastWidths: PeopleTable.leastWidths,
+                                  onResize: { widths, ended in
+                                      columnDraft = ended ? nil : widths
+                                      if ended { columnWidths = TranscriberColumnWidths.write(widths) }
+                                  },
                                   activeKey: sort.key, ascending: sort.ascending) { key in
                     guard let column = PeopleTable.columns.first(where: { $0.key == key }) else { return }
                     let next = TranscriberInlineTableLayout.headerClick(column, activeKey: sort.key, ascending: sort.ascending)

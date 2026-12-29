@@ -221,6 +221,15 @@ struct MeetingPageProbe {
 
     var allNodes: [RenderedAccessibilityNode] { probe.nodes }
 
+    /// The underlying rendered probe, for the finder's menu and field exploration.
+    var renderedProbe: RenderedViewProbe<AnyView> { probe }
+
+    /// The probe's nodes with whether each stands inside its window and scroll clips.
+    func nodesWithVisibility(strictClip: Bool = false)
+        -> [(node: RenderedAccessibilityNode, frame: CGRect?, visible: Bool)] {
+        probe.nodesWithVisibility(strictClip: strictClip)
+    }
+
     func snapshot() -> NSBitmapImageRep? { probe.snapshot() }
 
     var isTypingTarget: Bool { probe.isTypingTarget }

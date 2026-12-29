@@ -39,6 +39,8 @@ struct TranscriberMenuPanelRequest: Identifiable {
     var footer: String? = nil
     /// A fixed width in unzoomed points. A list fits its content when nil.
     var width: CGFloat? = nil
+    /// The most a list that fits its content may take, in unzoomed points. Longer names are cut.
+    var maxWidth: CGFloat? = nil
     /// The trigger's width in unzoomed points, which a list is never narrower than.
     var triggerWidth: CGFloat = 0
     var queryLabel: String = "Search for actions"
@@ -368,7 +370,7 @@ enum TranscriberMenuPanelLayout {
 extension TranscriberListMetrics {
     /// The side padding of every row, title and foot of a dropdown, and the back row height.
     static let menuRowSidePadding: CGFloat = TranscriberStep.space16
-    static let menuBackRowHeight: CGFloat = 28
+    static let menuBackRowHeight: CGFloat = 36
 }
 
 // MARK: - 4. KEYBOARD
@@ -656,6 +658,7 @@ final class TranscriberMenuPanelModel {
             sections: currentSections, width: request.width, triggerWidth: request.triggerWidth,
             pageTitle: pageTitle, placeholder: placeholder, footer: request.footer,
             footerActions: request.footerActions, exempt: request.staysActualSize)
+        if let most = request.maxWidth { panelWidth = min(panelWidth, max(most, request.triggerWidth)) }
     }
 
     private func treeChanged() {
@@ -921,6 +924,10 @@ final class TranscriberMenuPanelHost {
 
     var isOpen: Bool { window != nil }
     var currentRequestID: UUID? { model?.request.id }
+    /// The request the open panel shows, for a test that measures the panel it really built.
+    var currentRequest: TranscriberMenuPanelRequest? { model?.request }
+    /// The hosting view the panel draws in, for a test that reads the panel's own tree.
+    var currentHostingView: NSView? { hostingView }
 
     /// Runs the open panel's row with this id as a click would. False when no such row shows.
     func run(actionID: String) -> Bool {
@@ -1017,8 +1024,12 @@ final class TranscriberMenuPanelHost {
         self.hostingView = hosting
         self.accessibilityView = accessibility
         refreshAccessibility()
-        if let parent { parent.addChildWindow(panelWindow, ordered: .above) }
-        if ProcessInfo.processInfo.environment["TRANSCRIBER_SCREENSHOT_RENDER"] != "1" {
+        var keepsWindowHidden = ProcessInfo.processInfo.environment["TRANSCRIBER_SCREENSHOT_RENDER"] == "1"
+        #if DEBUG
+        keepsWindowHidden = keepsWindowHidden || InterfaceFactCenter.shared.isActive
+        #endif
+        if let parent, !keepsWindowHidden { parent.addChildWindow(panelWindow, ordered: .above) }
+        if !keepsWindowHidden {
             if request.takesKeyboard { panelWindow.makeKeyAndOrderFront(nil) } else { panelWindow.orderFrontRegardless() }
         }
         if let accessibilityView {
@@ -1117,6 +1128,11 @@ final class TranscriberMenuPanelHost {
     /// Gives the window the height its panel draws, so a longer page is never cut and a shorter
     /// one leaves no empty glass that swallows a click.
     private func fit(height: CGFloat) {
+        #if DEBUG
+        // The finder keeps the panel window off screen and only reads its laid-out view; a live
+        // height report there can drive an off-screen NSWindow into a resize loop.
+        if InterfaceFactCenter.shared.isActive { return }
+        #endif
         guard let window, let model, let placement, height > 0 else { return }
         let width = model.request.metrics.rem(model.drawnWidth)
         guard abs(placement.frame.size.height - height) > 0.5
@@ -1241,8 +1257,6 @@ struct TranscriberMenuPanelHostedView: View {
         // The panel holds the top of its window until the window has taken a new height.
         .frame(maxHeight: .infinity, alignment: .top)
         .environment(\.transcriberZoomExempt, model.request.staysActualSize)
-        // The window may never take the keyboard, so the pointer is set from the hover.
-        .environment(\.transcriberPointerByHover, true)
     }
 }
 

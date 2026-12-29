@@ -132,7 +132,7 @@ struct SidebarRepairTests {
     func sidebarEdges() throws {
         let source = try appSource("design-system/organisms/sidebar-view.swift")
         #expect(source.contains("cuedRowHeight: SidebarViewMetrics.railItem.height"))
-        #expect(source.contains("Color.clear\n                        .frame(width: sidebarRowHorizontalPadding)"))
+        #expect(source.contains("Color.clear\n                    .frame(width: sidebarRowHorizontalPadding)"))
         #expect(source.contains(".padding(.horizontal, TranscriberTheme.spacing20)\n                .padding(.vertical, TranscriberTheme.spacing8)"))
     }
 }

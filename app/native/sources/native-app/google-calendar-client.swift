@@ -91,6 +91,8 @@ struct GoogleCalendarSummary: Identifiable, Equatable {
     let isPrimary: Bool
     let colorHex: String?
     var accessRole: String = "reader"
+    /// The kind of meeting link this calendar allows to be made, when it names one.
+    var meetingProvider: String? = nil
 
     var canWrite: Bool { accessRole == "writer" || accessRole == "owner" }
 }
@@ -527,7 +529,9 @@ final class GoogleCalendarClient {
             summary: summary,
             isPrimary: isPrimary,
             colorHex: colorHex,
-            accessRole: entry["accessRole"] as? String ?? "reader"
+            accessRole: entry["accessRole"] as? String ?? "reader",
+            meetingProvider: ((entry["conferenceProperties"] as? [String: Any])?["allowedConferenceSolutionTypes"]
+                as? [String])?.first { $0 == "hangoutsMeet" }
         )
     }
 

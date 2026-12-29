@@ -1,6 +1,6 @@
 # Event card
 
-One meeting or event on a timeline, and as a coloured line in a calendar grid or row.
+One meeting or event on a timeline. A calendar draws it as a coloured line or as a filled block.
 
 ![Event card gallery](event-card.png)
 
@@ -55,6 +55,17 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 - A row time stands from its coloured line by the same room as grid text.
 - A split block shares one time column width and one trailing action slot across its rows. Its second column starts at the fixed share in `splitLeftShare`.
 
+### Block form
+
+- The face is opaque under the hue, so an upper block hides a lower one.
+- The bar at the left is the hue, weakened on a past block.
+- The title stands over the time and takes up to three lines, broken between words. Lines under the time show whole or not at all.
+- A block too low for two lines holds its title, then its start where the whole title and the start fit.
+- The action stands at the upper right only beside the whole title.
+- A dot marks a meeting being recorded, a small waveform marks one that has a recording.
+- Chosen takes a `textPrimary` edge at `strokeStrong`.
+- An invitation with no answer takes an edge in its hue. A declined one is struck through.
+
 ## Variants
 
 ### Form
@@ -64,6 +75,7 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 | `card` | A plate with a meta line and a length bar | A timeline strip |
 | `grid` | A coloured leading line, no plate at rest, stacked or split | A calendar day or week block |
 | `row` | One line with its start time and title | A calendar month line or a timeline row |
+| `block` | A filled face in the hue with its title over its time | An hour grid with a fixed hour |
 
 ### Arrangement
 
@@ -124,7 +136,7 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 34 properties</b></summary>
+<summary><b>All 37 properties</b></summary>
 
 | Property | Type | Default | Meaning |
 |---|---|---|---|
@@ -153,6 +165,9 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 | `taskText` | `String?` | `nil` | The open task count in words, such as "3 open tasks". |
 | `timeColumnWidth` | `CGFloat` | `0` | The width of the time column of a split block, in unzoomed points. Every block of a day shares one width, so every title starts on one edge. |
 | `actionReserveWidth` | `CGFloat` | `0` | The width of the trailing action slot of a split block, in unzoomed points. The slot stands in every row a host reserves it in, action or none, so the second column never moves when the action comes and goes. |
+| `fill` | `TranscriberEventCardFill?` | `nil` | The colours of the block form, which draws nothing without them. |
+| `details` | `[TranscriberEventCardDetail]` | `[]` | The lines of a block under its time, in the order they give way from the last. |
+| `availableHeight` | `CGFloat` | `0` | The height the host gives a block, in unzoomed points. |
 | `titleInk` | `Color?` | `nil` | The inks of a line form. Nil takes the primary ink of the title and the row ink of the time. |
 | `timeInk` | `Color?` | `nil` | - |
 | `helpText` | `String?` | `nil` | The tooltip of a line form, such as the title with its folder. |
@@ -170,7 +185,7 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 32 tokens</b></summary>
+<summary><b>All 36 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -200,9 +215,13 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 | `upcomingWash` | `0.08` | The wash a meeting still to come takes over its fill. |
 | `liveWash` | `0.08` | The wash a meeting in progress takes over its fill. |
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
-| `glyphSmall` | `14 px` | A glyph in menus and rows. |
-| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
+| `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
+| `opacityFaint` | `0.05` | The faintest plain opacity step. |
+| `glyphMicro` | `10 px` | A glyph inside a chip or a metadata mark. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
+| `strokeStrong` | `metrics.strokeStrong` | A two point stroke, for a rule that must stand apart from every fill. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
+| `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `TranscriberEventCardMetrics.splitLeftShare` | `0.42` | The share of a wide block the title column takes before the second column starts. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
@@ -216,6 +235,8 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 ### Screens
 
 - Calendar month screen: `calendar-month-view.swift`
+- Calendar screen grid screen: `calendar-screen-grid-view.swift`
+- Calendar screen month screen: `calendar-screen-month-view.swift`
 - Calendar screen: `calendar-page-view.swift`
 - Calendar week screen: `calendar-week-view.swift`
 - Components screen: `design-system/components-screen.swift`

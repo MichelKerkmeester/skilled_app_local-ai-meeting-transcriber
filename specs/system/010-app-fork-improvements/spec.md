@@ -314,7 +314,8 @@ This table is the audit trail across all phases. Each child's `plan.md` and `tas
 | 150 | 150-parts-on-untitled-ui/ | The shared parts rebuild on Untitled UI on our tokens, in four groups each drawn and answered before it builds | In Progress since 2026-12-28 |
 | 151 | 151-speed-and-memory/ | Release time marks and a hidden real-use script measure the ten most used actions; the ten memory findings are repaired behind failing tests | In Progress since 2026-12-28 |
 | 152 | 152-calendar-like-notion/ | Twelve phases rebuild the Calendar page close to Notion Calendar with drag, a right panel, guests, repeat and the mail question | Planned. Waits for the calendar value code of 146. |
-| 154 | 154-less-work-per-click/ | Eight phases reduce repeated work on clicks, search, resizing, scrolling, recording and idle refresh | Width and search next. Six planned after timing. |
+| 154 | 154-less-work-per-click/ | Eight phases reduce repeated work on clicks, search, resizing, scrolling, recording and idle refresh | Width and list search joined. Quiet timings pending for the other six. |
+| 155 | 155-faster-second-round/ | Prove speed changes on a busy Mac, then test nine ways to save time or energy across the app | Planned. Measurement comes first. |
 
 ### Phase Transition Rules
 

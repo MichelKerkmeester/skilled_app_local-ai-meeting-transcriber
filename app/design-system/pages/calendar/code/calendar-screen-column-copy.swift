@@ -1,0 +1,1 @@
+../../../../native/sources/native-app/calendar-screen-column-copy.swift

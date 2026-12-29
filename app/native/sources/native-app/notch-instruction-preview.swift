@@ -89,7 +89,8 @@ struct NotchInstructionPreview: View {
                             stateIcon
                             Button { expanded.toggle() } label: {
                                 TranscriberIcon(expanded ? .caretUp : .caretDown, size: TranscriberTheme.fixed.glyphSmall)
-                            }.accessibilityLabel(expanded ? FloatingCopy.Shared.collapseInstruction : FloatingCopy.Shared.expandInstruction)
+                            }.transcriberHelp(expanded ? FloatingCopy.Shared.collapseInstruction : FloatingCopy.Shared.expandInstruction)
+                            .accessibilityLabel(expanded ? FloatingCopy.Shared.collapseInstruction : FloatingCopy.Shared.expandInstruction)
                         }.frame(width: NotchPreviewMetrics.rightWing, height: NotchPreviewMetrics.barHeight)
                     }
                     .background(TranscriberTheme.hardwareBlack)

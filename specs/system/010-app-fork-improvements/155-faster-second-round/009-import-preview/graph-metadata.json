@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/155-faster-second-round/009-import-preview",
+  "spec_folder": "system/010-app-fork-improvements/155-faster-second-round/009-import-preview",
+  "parent_id": "system/010-app-fork-improvements/155-faster-second-round",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "import preview spec",
+      "import preview plan",
+      "import preview tasks",
+      "import preview acceptance criteria"
+    ],
+    "key_topics": [
+      "import",
+      "preview",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "cancel",
+      "close",
+      "while",
+      "mac",
+      "continues"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "entities": [],
+    "causal_summary": "Cancel can close Import while the Mac continues to unpack a large export",
+    "created_at": "2026-12-29T07:47:53.220Z",
+    "last_save_at": "2026-12-29T09:31:28.133Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:a8d5e3e5df350b767619a6caac6abf2935ccd68f30ef92fe2c8aec744a7b4451",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "cc15872a2cd991009ac3a74689185da62b4be6cd64829492ad184b550e203898",
+      "plan.md": "c814fb827d4d7cb3e303761d24a56023c5ba7e4613d612dc7fc26f429bc275b8",
+      "tasks.md": "7372de54efa9f360af9991c5bfce644285ecd8687a6c166e1b5ca0231f739c6e"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

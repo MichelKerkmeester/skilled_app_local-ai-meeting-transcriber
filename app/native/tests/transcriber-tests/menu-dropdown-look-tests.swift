@@ -166,6 +166,60 @@ struct CursorSharedControlTests {
         }
     }
 
+    @Test("The innermost control wins, and leaving it gives the pointer of the one around it back")
+    func owner() {
+        final class Control {}
+        let row = Control(), field = Control()
+        var set: [NSCursor] = []
+        let owner = TranscriberPointerOwner(watchesEvents: false) { set.append($0) }
+        owner.enter(ObjectIdentifier(row), kind: .hand)
+        owner.enter(ObjectIdentifier(field), kind: .text)
+        owner.leave(ObjectIdentifier(field))
+        owner.update(ObjectIdentifier(row), kind: .arrow)
+        owner.update(ObjectIdentifier(row), kind: .hand)
+        owner.setDrag(.openHand)
+        owner.setDrag(.arrow)
+        owner.leave(ObjectIdentifier(row))
+        #expect(set == [.pointingHand, .iBeam, .pointingHand, .arrow, .pointingHand,
+                        .openHand, .pointingHand, .arrow])
+        set.removeAll()
+        owner.leave(ObjectIdentifier(row))
+        owner.reassert()
+        #expect(set.isEmpty, "a control that left sets nothing")
+        owner.enter(ObjectIdentifier(row), kind: .hand)
+        owner.releaseAll()
+        #expect(set == [.pointingHand, .arrow])
+    }
+
+    @Test("A tooltip waits, follows the innermost control and ends with the hover")
+    func tips() async throws {
+        final class Control {}
+        let row = Control(), icon = Control()
+        var log: [String] = []
+        let owner = TranscriberHoverTipOwner(delay: .milliseconds(30), show: { log.append($0) }, hide: { log.append("-") })
+        owner.enter(ObjectIdentifier(row), text: "")
+        owner.enter(ObjectIdentifier(icon), text: "Next day")
+        #expect(log.isEmpty, "the tip waits")
+        for _ in 0..<200 where log.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(log == ["Next day"])
+        owner.update(ObjectIdentifier(icon), text: "Next week")
+        for _ in 0..<200 where log.count < 3 { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(log == ["Next day", "-", "Next week"])
+        owner.leave(ObjectIdentifier(icon))
+        #expect(owner.shown == nil && log.last == "-")
+        owner.enter(ObjectIdentifier(icon), text: "Next day")
+        owner.dismiss()
+        #expect(owner.shown == nil, "a click ends the tip")
+    }
+
+    @Test("A tip stays on the screen and never under the pointer")
+    func tipPlace() {
+        let screen = CGRect(x: 0, y: 0, width: 1000, height: 800), size = CGSize(width: 200, height: 30)
+        #expect(TranscriberHoverTipLayout.origin(pointer: CGPoint(x: 100, y: 400), size: size, screen: screen) == CGPoint(x: 100, y: 348))
+        #expect(TranscriberHoverTipLayout.origin(pointer: CGPoint(x: 990, y: 400), size: size, screen: screen).x == 792)
+        #expect(TranscriberHoverTipLayout.origin(pointer: CGPoint(x: 100, y: 20), size: size, screen: screen).y == 28)
+    }
+
     @Test("A field shows the text cursor over all of itself")
     func field() async throws {
         let seen = try await kinds(TextField("", text: .constant("x"))

@@ -20,6 +20,7 @@ The one primary, secondary, tertiary or destructive action control of the app.
 - The next actions, with `secondary`.
 - A tertiary action without fill or edge, with `quiet`.
 - A live stop or record action, only with `recording`.
+- The one answer that keeps what was made, such as Save & Process, with `positive`.
 - A destructive action, with `destructive` or `role: .destructive`.
 
 ### Use something else
@@ -51,6 +52,7 @@ The one primary, secondary, tertiary or destructive action control of the app.
 |---|---|---|
 | `primary` | Solid `surfaceMark` gray, `textPrimary` content, a `surfaceBorder` edge and a light top line | The one main action of a place |
 | `recording` | `recordingFill` with `onRecordingFill`, lifted depth | A live stop or record action |
+| `positive` | `successText` words on a `success` tint at `statusFill`, with a `success` edge at `statusBorder` | The one answer in a question that keeps what was made |
 | `secondary` | `backgroundRaised` fill with a `surfaceBorder` edge, one tone up under the pointer | The next action |
 | `destructive` | `destructiveText` with a red edge and a red tint on hover and press | A destructive action |
 | `quiet` | The tertiary button: no resting fill or edge, a neutral hover and press fill | A low-weight action |
@@ -137,7 +139,7 @@ The one primary, secondary, tertiary or destructive action control of the app.
 | `kind` | `TranscriberButtonStyle.Kind` | - | The button kind the part takes. | stored property, also .transcriber(...) |
 | `size` | `TranscriberButtonStyle.Size?` | `nil` | The size step the part takes. | stored property, also .transcriber(...) |
 | `shape` | `TranscriberControlShape?` | `nil` | Nil takes the 6 point button corner, at actual size on a zoom exempt surface. | stored property, also .transcriber(...) |
-| `bordered` | `Bool?` | - | Defaults to bordered for primary, secondary, raised and destructive kinds. | stored property, also .transcriber(...) |
+| `bordered` | `Bool?` | - | Defaults to bordered for primary, positive, secondary, raised and destructive kinds. | stored property, also .transcriber(...) |
 | `compresses` | `Bool` | `true` | Full-width list rows stay flat, without resting depth, and rely on the pressed fill alone. | stored property, also .transcriber(...) |
 | `disabledPlate` | `Bool` | `true` | False draws a disabled control with no fill and no edge, faded, for a history chevron or another icon beside its working twin. A text button keeps its face, unless it sits inside a boxed control that is the face. | stored property, also .transcriber(...) |
 | `extendsHitArea` | `Bool` | `false` | True for a compact recovery action in the main window: the hit area becomes as high as a regular control while the drawn size stays. Without it a compact one still takes the hit floor. | stored property, also .transcriber(...) |
@@ -155,7 +157,7 @@ The one primary, secondary, tertiary or destructive action control of the app.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 22 tokens</b></summary>
+<summary><b>All 25 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -169,12 +171,15 @@ The one primary, secondary, tertiary or destructive action control of the app.
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
 | `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
 | `onRecordingFill` | `#000000` | Dark ink on a recording fill. |
+| `successText` | `#59D499` | Success status labels, legible on cards and success tints. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
 | `recording` | `#FF6363` | Live state, recording dots, waveforms and badges. |
 | `statusBorder` | `0.3` | The edge strength of every status surface. |
+| `success` | `#59D499` | A finished, connected or installed state and a switch that is on. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `surfaceMark` | `#454647` | Initials, an icon square and a label on a Mist fill. |
 | `recordingFill` | `#FF6363` | Labelled stop/record buttons: coral, the one live color, with dark ink so the label reads. |
+| `statusFill` | `0.12` | The tint and the edge of every status surface: a badge, a notice or a status note. One strength for all of them, so the hue alone says how much a message matters. `TranscriberStatusTone` pairs them with the hue and its ink. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `destructiveTintPressed` | `0.16` | A red tint while pressed. |
@@ -194,6 +199,9 @@ The one primary, secondary, tertiary or destructive action control of the app.
 - Activity feed screen: `activity-feed-view.swift`, through .transcriber(...)
 - Agent terminal screen: `agent-terminal-screen.swift`, through .transcriber(...)
 - Appearance screen: `appearance-view.swift`, through .transcriber(...)
+- Calendar screen column screen: `calendar-screen-column-view.swift`, through .transcriber(...)
+- Calendar screen grid screen: `calendar-screen-grid-view.swift`, through .transcriber(...)
+- Calendar screen panel screen: `calendar-screen-panel-view.swift`, through .transcriber(...)
 - Calendar screen: `calendar-page-view.swift`, through .transcriber(...)
 - Calendar week screen: `calendar-week-view.swift`, through .transcriber(...)
 - Chat skills manager screen: `chat-skills-manager-view.swift`
@@ -268,6 +276,7 @@ The one primary, secondary, tertiary or destructive action control of the app.
 - [Icon button](../icon-button/README.md), [Icon label](../icon-label/README.md)
 - [Meeting now overlay](../../organisms/meeting-now-overlay/README.md), through .transcriber(...)
 - [Model uses](../../molecules/model-uses/README.md), through .transcriber(...)
+- [Month grid](../../organisms/month-grid/README.md), through .transcriber(...)
 - [Notch instruction](../../organisms/notch-instruction/README.md), through .transcriber(...)
 - [Notes toolbar](../../organisms/notes-toolbar/README.md), through .transcriber(...)
 - [Notice](../../molecules/notice/README.md)

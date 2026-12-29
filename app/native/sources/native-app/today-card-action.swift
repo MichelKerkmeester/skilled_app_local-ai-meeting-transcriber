@@ -168,7 +168,7 @@ struct StopRecordingWarning: Equatable {
     var hasWrittenNotes = false
 
     static let title = "Stop recording?"
-    static let confirmTitle = "Stop and process"
+    static let confirmTitle = "Save & Process"
     static let cancelTitle = "Cancel"
     static let discardTitle = "Discard recording"
     static let discardHint = "Deletes the audio and the live transcript."

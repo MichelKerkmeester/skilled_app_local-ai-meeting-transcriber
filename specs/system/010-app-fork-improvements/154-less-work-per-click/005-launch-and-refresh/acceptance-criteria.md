@@ -25,9 +25,9 @@ contextType: "implementation"
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |---|---|---|---|---|---|---|
-| AC-001 | REQ-001 | Given the hidden fixture, when LibraryRefresh.unchanged runs, then apply REQ-001. Prime a version then call syncAppState ten times. Expect zero name maps and zero unchanged section assignments. Count setter attempts separately from observer calls. | LibraryRefresh.unchanged counters | Unmet | - | - |
-| AC-002 | REQ-002 | Given the hidden fixture, when LibraryRefresh.filters runs, then apply REQ-002. Change folder only. Require zero participant remaps and one fresh meeting section. Remove the version and verify real reads and fresh changed data. | LibraryRefresh.filters counters | Unmet | - | - |
-| AC-003 | REQ-003 | Given the hidden fixture, when the paired runs finish, then apply REQ-003. At least 10% lower affected navigation or first-page p95. Use fresh hidden processes with preseeded identical fixtures. Time process start through first usable rows and controls. Split fixture setup and LaunchProfiling library time. | run.sh comparison and readiness log | Unmet | - | - |
+| AC-001 | REQ-001 | Given ten warm calls, when LibraryRefresh.unchanged runs, then no equal maps or sections are rewritten and divergence is repaired. | LibraryRefresh.unchanged counters | Unmet | - | - |
+| AC-002 | REQ-002 | Given a new folder, when LibraryRefresh.filters runs, then one filtered read misses and no participants remap. | LibraryRefresh.filters counters | Unmet | - | - |
+| AC-003 | REQ-003 | Given a missed target, when paired readings finish, then navigation or first-page p95 falls ≥10% without a later result. | run.sh comparison and readiness log | Unmet | - | - |
 <!-- /ANCHOR:criteria -->
 
 <!-- ANCHOR:closure -->

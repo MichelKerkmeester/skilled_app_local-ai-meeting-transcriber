@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/155-faster-second-round/006-chat-validation",
+  "spec_folder": "system/010-app-fork-improvements/155-faster-second-round/006-chat-validation",
+  "parent_id": "system/010-app-fork-improvements/155-faster-second-round",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chat validation spec",
+      "chat validation plan",
+      "chat validation tasks",
+      "chat validation acceptance criteria"
+    ],
+    "key_topics": [
+      "chat",
+      "validation",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "opening",
+      "long",
+      "conversation",
+      "showing",
+      "next"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "entities": [],
+    "causal_summary": "Opening a long conversation or showing its next progress update reads all its answers twice",
+    "created_at": "2026-12-29T07:47:51.851Z",
+    "last_save_at": "2026-12-29T09:31:24.220Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:a671e20ef9f330825b3cb78b15e23824335307969c5448a44882cdb2c1a1973a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d4c6c0de65a20f474184aaf52972789697f2876228a39f9600fa32da21e870cd",
+      "plan.md": "bbb6903553e2c523a477a56b8d036915a1b506a75feacf72c5e11b6c65490f63",
+      "tasks.md": "8f8a4ab03b53725b88890e721b01f1ade9493a531b0096d05d01e091f3441d51"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

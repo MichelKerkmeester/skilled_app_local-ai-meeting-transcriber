@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 8b50760d486d240a59b0871576476f3668cbf578
+Head: 918da8d8043b49fe4e43c17fc188d902365dcdb4
 tree: drawn at e3cf4b31d on 2026-12-29 in the test host with the fixture harness
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom unless a picture names its own, 1x pixels
 font: Inter, bundled with the app; Phosphor icons for glyphs
@@ -414,7 +414,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | meetings-privacy-scrolled | Meetings with Privacy on, the list scrolled: the note has scrolled away with the rows | 1225x800 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-privacy-scrolled.png) |
 | meetings-panel-recording | Meetings: a chosen meeting with a saved recording, its fact line says Recording saved | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-panel-recording.png) |
 | 31e-folders-drag-150 | A meeting dragged over Halvik at 150 percent zoom: the folder row lit with Drop here to move, the Halvik launch standup plate under the pointer, and Drop to move with Cancel in the bar | 1225x800 | - | [dark](../../../design-system/pages/folders/screenshots/31e-folders-drag-150.png) |
-| 31e-folders-drag-200 | A meeting dragged over Brennix Labs at 200 percent zoom: the folder row lit with Drop here to move, the Halvik launch standup plate under the pointer, and Drop to move with Cancel in the bar | 1225x800 | - | [dark](../../../design-system/pages/folders/screenshots/31e-folders-drag-200.png) |
+| 31e-folders-drag-200 | A meeting dragged over Client projects at 200 percent zoom: the folder row lit with Drop here to move, the Halvik launch standup plate under the pointer, and Drop to move with Cancel in the bar | 1225x800 | - | [dark](../../../design-system/pages/folders/screenshots/31e-folders-drag-200.png) |
 | meetings-2 | Meetings: a meeting chosen, its panel open with Open meeting at the top | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-2.png) |
 | meetings-3-150 | Meetings at 150 percent: the folder panel covering the search and list under the week | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-3-150.png) |
 | meetings-3-hover | Meetings: Client projects chosen, its folder panel open with the close cross under the pointer | 1440x900 | - | [dark](../../../design-system/pages/meetings/screenshots/meetings-3-hover.png) |

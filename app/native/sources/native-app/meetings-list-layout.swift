@@ -1622,13 +1622,14 @@ enum FolderSummaryLogic {
         meetings: [FolderMeetingRow],
         participants: [Int64: [String]] = [:],
         now: Date,
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        name: String = "All meetings"
     ) -> FolderSummary {
         let window = DateInterval(start: now.addingTimeInterval(-Double(timelineDays) * 86_400), end: now)
         let rows = meetings.map {
             DatedFolderRow(row: $0, date: MeetingBrowserLogic.parseDate($0.startTime, timeZone: calendar.timeZone))
         }
-        var summary = makeSummary(id: nil, name: "All meetings", directCount: rows.count, all: rows, subfolderCount: 0,
+        var summary = makeSummary(id: nil, name: name, directCount: rows.count, all: rows, subfolderCount: 0,
                                   participants: participants, window: window)
         summary.isLibrary = true
         return summary
@@ -1663,7 +1664,8 @@ enum FolderSummaryLogic {
                                                               participants: participants, now: now,
                                                               calendar: calendar),
                         library: FolderSummaryLogic.librarySummary(meetings: meetings, participants: participants,
-                                                                    now: now, calendar: calendar))
+                                                                    now: now, calendar: calendar,
+                                                                    name: FoldersCopy.meetings))
             self.key = key
             value = made
             return made

@@ -296,14 +296,18 @@ final class CalendarMonitor {
         let predicate = freshStore.predicateForEvents(withStart: range.start, end: range.end, calendars: nil)
         let events = freshStore.events(matching: predicate)
         return UnifiedCalendarEvent
-            .filter(events.compactMap { Self.unified($0, includingAllDay: true) }, disabledCalendarIDs: disabledCalendarIDs)
+            .filter(
+                events.compactMap { Self.unified($0, includingAllDay: true, markingChangeable: true) },
+                disabledCalendarIDs: disabledCalendarIDs)
             .filter { $0.endDate > range.start && $0.startDate < range.end }
             .sorted { $0.startDate < $1.startDate }
     }
 
     /// All day events come only to a caller that asks: the reads behind reminders, recording and
     /// Settings act on timed meetings.
-    static func unified(_ event: EKEvent, includingAllDay: Bool = false) -> UnifiedCalendarEvent? {
+    static func unified(
+        _ event: EKEvent, includingAllDay: Bool = false, markingChangeable: Bool = false
+    ) -> UnifiedCalendarEvent? {
         guard let startDate = event.startDate, var endDate = event.endDate else { return nil }
         if event.isAllDay {
             guard includingAllDay else { return nil }
@@ -314,7 +318,7 @@ final class CalendarMonitor {
             endDate = calendar.date(byAdding: .day, value: 1, to: lastDay) ?? endDate
         }
         let eventID = event.eventIdentifier ?? UUID().uuidString
-        return UnifiedCalendarEvent(
+        var unified = UnifiedCalendarEvent(
             id: eventID,
             title: event.title ?? "Meeting",
             startDate: startDate,
@@ -339,6 +343,19 @@ final class CalendarMonitor {
             reminders: CalendarReminder.eventKit(event.alarms, start: startDate),
             repeatRule: CalendarRepeatRule(event.recurrenceRules?.first)
         )
+        // Only the Calendar page offers to change a Mac event. The other reads leave it closed,
+        // since no editor of theirs can write it.
+        if markingChangeable {
+            unified.canModify = isChangeable(
+                calendarAllowsChanges: event.calendar?.allowsContentModifications ?? false,
+                organizerIsMe: event.organizer?.isCurrentUser)
+        }
+        return unified
+    }
+
+    /// An event without an organizer is the person's own.
+    static func isChangeable(calendarAllowsChanges: Bool, organizerIsMe: Bool?) -> Bool {
+        calendarAllowsChanges && (organizerIsMe ?? true)
     }
 
     /// Finds events that left the read window. An occurrence of a series has no ID of its own, so it

@@ -430,7 +430,7 @@ struct SidebarShortcutTests {
 @Suite("Sidebar tree, rail and fade")
 @MainActor
 struct SidebarTreeAndRailTests {
-    @Test("A tree row keeps the chevron slot inside its plate, one step further in per level")
+    @Test("A tree row keeps the grip slot inside its plate, one step further in per level")
     func treeColumns() {
         #expect(SidebarTreeLayout.slotLeading(depth: 0) == 0)
         #expect(SidebarTreeLayout.iconLeading(depth: 0) > 0)
@@ -439,7 +439,7 @@ struct SidebarTreeAndRailTests {
         #expect(SidebarTreeLayout.slotLeading(depth: 2) == step * 2)
         #expect(SidebarTreeLayout.iconLeading(depth: 2) - SidebarTreeLayout.slotLeading(depth: 2)
             == SidebarTreeLayout.iconLeading(depth: 0))
-        // A root row has no guide, and each level below adds one under its parent's chevron.
+        // A root row has no guide, and each level below adds one under its parent's slot.
         #expect(SidebarTreeLayout.guideOffsets(depth: 0).isEmpty)
         #expect(SidebarTreeLayout.guideOffsets(depth: 2)
             == [SidebarTreeLayout.iconLeading(depth: 0) / 2, step + SidebarTreeLayout.iconLeading(depth: 0) / 2])
@@ -676,36 +676,31 @@ struct SidebarTreeAndRailTests {
         let tree = try #require(source.range(of: "if meetingsExpanded {", range: header.upperBound..<source.endIndex))
         let row = source[header.lowerBound..<tree.lowerBound]
         // The row and the unseen copy that places the New folder button take the same column.
-        #expect(row.components(separatedBy: "meetingsCount(heldSelection: heldSelection)").count == 3)
+        #expect(row.components(separatedBy: "                        meetingsCount\n").count == 3)
         let settings = try #require(source.range(of: "private func settingsRowContent("))
         let rail = try #require(source.range(of: "private var collapsedSettingsItem"))
         #expect(source[settings.lowerBound..<rail.lowerBound].contains(".padding(.trailing, sidebarRowHorizontalPadding)\n            }"))
     }
 
-    /// Fails when the held caret takes its own room beside the count column again, which cuts a
-    /// name that the same row shows whole without it.
-    @Test("The held caret stands inside the count column and costs a folder name little")
-    func heldCaretInsideTheCountColumn() {
-        func width(_ count: String, held: Bool, column: CGFloat = 0) -> CGFloat {
-            NSHostingView(rootView: SidebarCount(text: count, holdsSelection: held, minWidth: column)).fittingSize.width
+    /// Fails when the arrow of a parent takes so much room that a common folder name is cut.
+    @Test("The arrow and the count of a parent folder leave its name whole")
+    func arrowLeavesTheFolderNameWhole() {
+        func width(_ count: String, column: CGFloat = 0) -> CGFloat {
+            NSHostingView(rootView: SidebarCount(text: count, minWidth: column)).fittingSize.width
         }
-        let column = rem(SidebarRowAccessory.trailingColumnWidth)
-        // Two digits and the caret fit the column of the Meetings row, three widen it.
-        #expect(abs(width("37", held: false, column: column) - column) <= 0.5)
-        #expect(abs(width("37", held: true, column: column) - column) <= 0.5)
-        #expect(width("128", held: true, column: column) > column + 0.5)
+        let column = SidebarViewMetrics.treeCountWidth
+        // One and two digits stand in one column, so the arrows line up. Three widen it.
+        #expect(abs(width("6", column: column) - column) <= 0.5)
+        #expect(abs(width("37", column: column) - column) <= 0.5)
+        #expect(width("128", column: column) > column + 0.5)
 
-        // A folder row leads its count by 4, or by 2 before the caret's own clear space.
-        let unheld = width("14", held: false) + TranscriberTheme.spacing4
-        let held = width("14", held: true) + TranscriberTheme.spacing2
-        #expect(held - unheld <= rem(10) + 1)
-
-        // "Design reviews" at the root keeps its whole name beside the caret. The row is the
-        // plate of 180 less the slot, the icon, the gap before the name and the trailing inset.
-        let name = ("Design reviews" as NSString).size(
-            withAttributes: [.font: AppFonts.font(size: 13, weight: .regular)]).width
+        // The row is the plate of 180 less the slot, the icon, the gap before the name and the
+        // trailing inset.
         let room = rem(180) - SidebarTreeLayout.iconLeading(depth: 0) - rem(20) - TranscriberTheme.spacing6 - rem(8)
-        #expect(name.rounded(.up) <= room - held)
+        for label in ["Client projects", "Design reviews", "Product launch"] {
+            let name = (label as NSString).size(withAttributes: [.font: AppFonts.font(size: 13, weight: .regular)]).width
+            #expect(name.rounded(.up) <= room - SidebarViewMetrics.folderArrowRoom - column, "\(label) is cut")
+        }
     }
 
     @Test("A cue above takes no room, so the list counts its whole height")

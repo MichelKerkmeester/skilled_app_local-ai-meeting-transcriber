@@ -102,7 +102,6 @@ private struct TranscriberIconAccessibility<Glyph: View>: View {
             }
         }
         .interfaceFact("icon", element: label ?? "decorative glyph", semantic: "icon",
-                       hasWord: false, hasAccessibleLabel: label != nil,
                        detail: label == nil ? "decorative" : "labelled")
     }
 }

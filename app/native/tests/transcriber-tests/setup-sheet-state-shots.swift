@@ -350,12 +350,12 @@ enum SetupSheetStateShots {
                 AnyView(IPhoneBridgeQRCodeSheet(deepLinkURL: URL(string: "transcriber://pair?code=FIXTURE")!, isWaitingForDevice: true,
                                                 onRetry: {}, initialElapsedSeconds: 3_600))
             },
-            sheet("60-stop-warning", "Stop recording: Stop and process, Cancel with the focus ring and Discard recording with the look of a delete, which acts at once",
+            sheet("60-stop-warning", "Stop recording: Save & Process in green on top with the focus ring, Cancel, and Discard recording under a line, which acts at once",
                   prepare: keyboardModality) {
                 let warning = StopRecordingWarning(meetingTitle: "Planning walk through")
                 return AnyView(TranscriberConfirmationCard(
                     content: TranscriberConfirmationContent.make(header: .init(title: StopRecordingWarning.title, message: warning.message), actions: .stop(warning)),
-                    width: rem(520), keepsNotes: false, drawnFocus: .cancel, onChoose: { _ in }))
+                    width: rem(520), keepsNotes: false, drawnFocus: .positive, onChoose: { _ in }))
             },
             sheet("60e-delete-folder", "Delete a folder: what goes and what stays, Cancel with the focus ring and Delete", prepare: keyboardModality) {
                 AnyView(TranscriberConfirmationCard(

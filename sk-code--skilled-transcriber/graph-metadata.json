@@ -18,7 +18,7 @@
       "TranscriberTheme",
       "transcriberSettingDefinitions",
       "transcriber-cli",
-      "GATE_TEST_FILTERS"
+      "GATE_SPEED_SUITES"
     ]
   },
   "fileLabels": [
@@ -65,7 +65,7 @@
     "Skilled Transcriber gate",
     "Skilled Transcriber",
     "swiftui view in the app",
-    "GATE_TEST_FILTERS",
+    "GATE_SPEED_SUITES",
     "TranscriberTheme",
     "LocalVQE",
     "transcriber-cli ui",
@@ -100,7 +100,7 @@
       "implement a Skilled Transcriber Swift change",
       "write a SwiftUI view with TranscriberTheme tokens",
       "add a settings definition and control",
-      "add a suite to GATE_TEST_FILTERS and run the gate",
+      "add a suite and run the gate",
       "build or install the app with app.sh",
       "verify the app change and check docs alignment"
     ],

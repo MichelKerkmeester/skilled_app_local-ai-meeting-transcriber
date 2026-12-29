@@ -637,7 +637,7 @@ private func makeWorkload() -> (text: String, words: [CustomWord], wordCount: In
 }
 
 @Suite("Custom word matcher performance", .serialized)
-struct CustomWordMatcherPerfTests {
+struct QuietCustomWordMatcherTests {
 
     /// The matcher reports exactly what the reference reports, replacements
     /// included, on generated sequences that hold several tokens per entry, equal

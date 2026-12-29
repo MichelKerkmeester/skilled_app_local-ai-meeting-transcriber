@@ -1,0 +1,296 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Calendar Screen Panel Tests
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+// The right panel of the new Calendar page: what it says in each state, and that every change
+// leaves it as a proposal to the gate. All events, meetings and people are invented.
+import Foundation
+import SwiftUI
+import Testing
+import TranscriberCore
+@testable import TranscriberApp
+
+@MainActor
+private final class SpyGate: CalendarCommitGate {
+    var proposals: [CalendarEditProposal] = []
+    func submit(_ proposal: CalendarEditProposal) { proposals.append(proposal) }
+    func undo() {}
+}
+
+@MainActor
+@Suite("Calendar screen panel", .serialized)
+struct CalendarScreenPanelTests {
+    private static func date(_ day: Int, _ hour: Int = 0, _ minute: Int = 0) -> Date {
+        Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
+    }
+
+    private static let now = date(10, 13, 35)
+
+    private static let notes = """
+    ## Summary
+    We chose the second layout.
+
+    ## Action items
+    - [ ] Send the second layout to Jordan
+    - [x] Draft the first layout
+    """
+
+    private static func meeting(_ id: Int64, _ title: String, day: Int, hour: Int, notes: String = "",
+                                eventID: String? = nil, series: String? = nil,
+                                status: MeetingStatus = .completed) -> MeetingRecord {
+        let occurrence = series.map {
+            CalendarOccurrenceReference(provider: .googleCalendar, calendarID: "work", eventID: eventID ?? "earlier",
+                                        seriesID: $0, originalStartTime: date(day, hour))
+        }
+        return MeetingRecord(
+            id: id, title: title, startTime: ISO8601DateFormatter().string(from: date(day, hour)),
+            durationSeconds: 1_800, rawTranscript: "", formattedNotes: notes, wordCount: 0, folderID: nil,
+            calendarEventID: eventID, calendarOccurrence: occurrence, micAudioPath: nil, systemAudioPath: nil,
+            status: status)
+    }
+
+    private static func event(
+        _ id: String, _ title: String, day: Int, hour: Int, response: CalendarEventResponse? = nil,
+        canModify: Bool = false, source: UnifiedCalendarEvent.CalendarSource = .googleCalendar,
+        link: Bool = true, series: String? = nil
+    ) -> UnifiedCalendarEvent {
+        var event = UnifiedCalendarEvent(
+            id: id, title: title, startDate: date(day, hour), endDate: date(day, hour + 1), isAllDay: false,
+            source: source, calendarID: "work")
+        if link { event.meetingURL = URL(string: "https://meet.google.com/aaa-bbbb-ccc") }
+        event.accountID = "account"
+        event.myResponse = response
+        event.canModify = canModify
+        event.htmlLink = URL(string: "https://calendar.example.com/\(id)")
+        event.guests = [
+            CalendarEventGuest(email: "riley@example.com", name: "Riley Hart", response: .accepted, isSelf: false,
+                               isOrganizer: true, isOptional: false),
+            CalendarEventGuest(email: "alex@example.com", name: "Alex", response: response ?? .accepted, isSelf: true,
+                               isOrganizer: false, isOptional: false),
+        ]
+        if let series {
+            event.calendarOccurrence = CalendarOccurrenceReference(
+                provider: .googleCalendar, calendarID: "work", eventID: id, seriesID: series,
+                originalStartTime: date(day, hour))
+        }
+        return event
+    }
+
+    private static func source(recorded: [MeetingRecord] = [], events: [UnifiedCalendarEvent] = [],
+                               consent: Bool = true, busy: Bool = false,
+                               playable: [Int64: String] = [:]) -> CalendarPanelSource {
+        var inputs = CalendarPageInputs(recorded: recorded, events: events, joinDefault: .joinAndRecord,
+                                        isRecordingBusy: busy)
+        inputs.playableRecordingPaths = playable
+        return CalendarPanelSource(inputs: inputs, consentedAccounts: consent ? ["account"] : [], now: now)
+    }
+
+    private static func key(_ event: UnifiedCalendarEvent) -> TodayCardID { .event(CalendarAnswers.key(event)) }
+
+    // MARK: Idle
+
+    @Test("idle shows the next event that is not declined, its last time, open tasks and the week")
+    func idleNext() throws {
+        let declined = Self.event("no", "Vendor lunch", day: 10, hour: 14, response: .declined)
+        let next = Self.event("next", "Quillet weekly sync", day: 10, hour: 15, series: "quillet")
+        let last = Self.meeting(1, "Quillet weekly sync", day: 3, hour: 14, notes: Self.notes,
+                                eventID: "earlier", series: "quillet")
+        var source = Self.source(recorded: [Self.meeting(2, "Planning", day: 9, hour: 9, notes: Self.notes)],
+                                 events: [declined, next])
+        source.inputs.seriesMeetings = [last]
+        let idle = CalendarScreenPanelModel.idle(anchor: Self.now, running: nil, in: source)
+        let shown = try #require(idle.next)
+        #expect(shown.event.id == "next")
+        #expect(shown.heading == CalendarScreenPanelCopy.nextIn("in 85 minutes"))
+        #expect(shown.time == "15:00")
+        #expect(shown.summary == "We chose the second layout.")
+        #expect(shown.people == "Riley")
+        #expect(idle.taskGroups.map(\.title) == ["Quillet weekly sync", "Planning · Wed 9 Dec"])
+        #expect(idle.openTaskCount == 2)
+        #expect(idle.week?.title == CalendarScreenPanelCopy.thisWeek)
+    }
+
+    @Test("with nothing to come and nothing open there are no empty sections")
+    func idleEmpty() {
+        let idle = CalendarScreenPanelModel.idle(anchor: Self.now, running: nil, in: Self.source())
+        #expect(idle == CalendarPanelIdle())
+    }
+
+    @Test("the next event may stand weeks past the shown range")
+    func idleFarAhead() {
+        var source = Self.source()
+        source.comingEvents = [Self.event("far", "Quarterly review", day: 28, hour: 9)]
+        let idle = CalendarScreenPanelModel.idle(anchor: Self.now, running: nil, in: source)
+        #expect(idle.next?.time == "Mon 28 Dec · 9:00")
+        #expect(idle.next?.heading == CalendarScreenPanelCopy.next)
+    }
+
+    @Test("a running recording heads the idle panel")
+    func idleLive() {
+        let live = Self.meeting(7, "Team standup", day: 10, hour: 13, status: .recording)
+        let idle = CalendarScreenPanelModel.idle(anchor: Self.now, running: nil, in: Self.source(recorded: [live]))
+        #expect(idle.live == CalendarPanelLive(meetingID: 7, title: "Team standup", start: Self.date(10, 13)))
+    }
+
+    // MARK: Chosen item
+
+    @Test("a coming event offers the default join first, then the others and the add")
+    func comingEvent() throws {
+        let event = Self.event("a", "Sync", day: 10, hour: 15, response: .needsAction)
+        let detail = try #require(CalendarScreenPanelModel.detail(of: Self.key(event), in: Self.source(events: [event])))
+        #expect(detail.kind == .coming)
+        #expect(detail.joins == [.joinAndRecord, .joinOnly, .recordOnly])
+        #expect(detail.canAdd)
+        #expect(detail.facts == "Thu 10 Dec · 15:00–16:00 · 1h 0m · in 85 minutes")
+        #expect(detail.answerSentence == CalendarScreenPanelCopy.invited(by: "Riley Hart"))
+        #expect(detail.footLabel == CalendarScreenPanelCopy.invitation)
+        #expect(!detail.canEdit && detail.canCopy && !detail.viewOnly)
+    }
+
+    @Test("while a recording runs only the plain join is offered")
+    func busyRecording() {
+        let event = Self.event("a", "Sync", day: 10, hour: 15)
+        #expect(CalendarScreenPanelModel.joins(for: event, inputs: Self.source(busy: true).inputs) == [.joinOnly])
+    }
+
+    @Test("an ended event has no join, a view only account no change, a Mac event no answer")
+    func limits() throws {
+        let past = Self.event("p", "Earlier", day: 9, hour: 9, response: .accepted, canModify: true)
+        let detail = try #require(CalendarScreenPanelModel.detail(
+            of: Self.key(past), in: Self.source(events: [past], consent: false)))
+        #expect(detail.kind == .past)
+        #expect(detail.joins.isEmpty && !detail.canAdd)
+        #expect(detail.viewOnly && !detail.canAnswer && !detail.canEdit && !detail.canCopy)
+
+        let mac = Self.event("m", "Home", day: 11, hour: 9, response: .needsAction, source: .eventKit)
+        let local = try #require(CalendarScreenPanelModel.detail(of: Self.key(mac), in: Self.source(events: [mac])))
+        #expect(!local.canAnswer && !local.canEdit && !local.viewOnly)
+    }
+
+    @Test("a stored meeting finds its event and plays only a recording that is on disk")
+    func recorded() throws {
+        let event = Self.event("e", "Planning", day: 10, hour: 9, canModify: true)
+        let meeting = Self.meeting(3, "Planning", day: 10, hour: 9, notes: Self.notes, eventID: "e")
+        let gone = try #require(CalendarScreenPanelModel.detail(
+            of: .meeting(3), in: Self.source(recorded: [meeting], events: [event])))
+        #expect(gone.event?.id == "e")
+        #expect(gone.accepted == 2)
+        #expect(gone.recordingPath == nil && gone.joins.isEmpty)
+        #expect(gone.tasks.map(\.title) == ["Send the second layout to Jordan"])
+        #expect(gone.summaryTitle == CalendarCopy.DetailPane.summary)
+        let kept = CalendarScreenPanelModel.detail(
+            of: .meeting(3), in: Self.source(recorded: [meeting], playable: [3: "/invented.m4a"]))
+        #expect(kept?.recordingPath == "/invented.m4a")
+    }
+
+    // MARK: Day list and words
+
+    @Test("a month day lists what ended, what comes and what lasts all day")
+    func dayList() {
+        var source = Self.source(events: [Self.event("p", "Earlier", day: 10, hour: 9),
+                                          Self.event("c", "Later", day: 10, hour: 16)])
+        var allDay = Self.event("d", "Release freeze", day: 10, hour: 0)
+        allDay = UnifiedCalendarEvent(id: allDay.id, title: allDay.title, startDate: Self.date(10),
+                                      endDate: Self.date(11), isAllDay: true, source: .googleCalendar)
+        source.allDayEvents = [allDay]
+        let day = CalendarScreenPanelModel.dayList(Self.date(10), in: source)
+        #expect(day.title == "Thursday 10 Dec")
+        #expect(day.rows.map(\.title) == ["Release freeze", "Earlier", "Later"])
+        #expect(day.facts == "2 events")
+    }
+
+    @Test("call links, reminders and repeats read in plain words")
+    func words() {
+        #expect(CalendarScreenPanelModel.callName(URL(string: "https://teams.microsoft.com/l/x")!) == "Microsoft Teams")
+        #expect(CalendarScreenPanelModel.callName(URL(string: "https://call.example.com/x")!) == "Video call")
+        #expect(CalendarScreenPanelModel.reminderWords([CalendarReminder(minutesBefore: 10)]) == "10 minutes before")
+        #expect(CalendarScreenPanelModel.reminderWords([CalendarReminder(minutesBefore: 60)]) == "1 hour before")
+        #expect(CalendarScreenPanelModel.reminderWords(nil) == nil)
+        var event = Self.event("r", "Weekly", day: 10, hour: 9)
+        event.isRecurring = true
+        #expect(CalendarScreenPanelModel.repeatWords(event, calendar: .current) == CalendarCopy.EventEditor.repeats)
+        event.repeatRule = CalendarRepeatRule(frequency: .weekly, weekdays: [.init(day: 5)])
+        #expect(CalendarScreenPanelModel.repeatWords(event, calendar: .current) == "Every Thursday")
+    }
+
+    @Test("the kept time of a new event reads as a day and its hours")
+    func keptTime() {
+        #expect(CalendarScreenPanelModel.keptTime(start: Self.date(11, 16), end: Self.date(11, 17), calendar: .current)
+                == "Fri 11 Dec, 16:00–17:00")
+    }
+
+    // MARK: Hosted
+
+    @MainActor
+    private struct Host {
+        let fixture: Fixture
+        let model = CalendarScreenModel(store: nil)
+        let gate = SpyGate()
+        let probe: RenderedViewProbe<AnyView>
+
+        init(_ input: CalendarPageRenderInput, choose content: CalendarScreenPanelContent,
+             fixture: Fixture) {
+            self.fixture = fixture
+            fixture.appState.calendarAccountWriteConsent = ["account": true]
+            model.choose(content)
+            let context = CalendarScreenContext(
+                appState: fixture.appState, controller: fixture.controller, model: model, gate: gate,
+                span: CalendarScreenSpan.make(mode: .week, anchor: input.now, gridWidth: 900, calendar: .current),
+                data: CalendarScreenData(inputs: input.inputs(), recordedLanded: true, eventsLanded: true),
+                now: input.now)
+            probe = RenderedViewProbe(
+                AnyView(CalendarScreenPanelView(context: context).environment(\.calendarPageRenderInput, input)),
+                width: 296, height: 900)
+        }
+    }
+
+    @Test("answer, edit, duplicate and delete each send one proposal and nothing else")
+    func proposals() async throws {
+        let event = Self.event("a", "Sync", day: 10, hour: 15, response: .needsAction, canModify: true)
+        let host = Host(CalendarPageRenderInput(now: Self.now, events: [event]), choose: .block(Self.key(event)),
+                        fixture: try Fixture.make())
+        defer { host.probe.close() }
+        await host.probe.settle()
+        for label in [CalendarCopy.EventEditor.yes, CalendarCopy.Shared.edit, CalendarScreenPanelCopy.duplicate,
+                      CalendarCopy.Shared.delete] {
+            let node = try #require(host.probe.node(label: label), "no control \(label)")
+            #expect(node.press())
+        }
+        #expect(host.gate.proposals.map(\.kind) == [.answer, .edit, .create, .delete])
+        #expect(host.gate.proposals.first?.response == .accepted)
+        #expect(host.gate.proposals[2].isCopy)
+        #expect(host.gate.proposals.allSatisfy { $0.event?.id == "a" })
+    }
+
+    @Test("the cross clears the choice")
+    func cross() async throws {
+        let event = Self.event("a", "Sync", day: 10, hour: 15)
+        let host = Host(CalendarPageRenderInput(now: Self.now, events: [event]), choose: .block(Self.key(event)),
+                        fixture: try Fixture.make())
+        defer { host.probe.close() }
+        await host.probe.settle()
+        #expect(try #require(host.probe.node(label: "Close")).press())
+        #expect(host.model.panelContent == .idle)
+    }
+
+    @Test("a tick writes to the meeting notes and reads the range again")
+    func tick() async throws {
+        let fixture = try Fixture.make()
+        let id = try fixture.store.insertMeeting(
+            title: "Planning", calendarEventID: nil, startTime: Self.date(10, 9), endTime: Self.date(10, 10),
+            rawTranscript: "", formattedNotes: Self.notes, micAudioPath: nil, systemAudioPath: nil)
+        let stored = try #require(try fixture.store.meeting(id: id))
+        let host = Host(CalendarPageRenderInput(now: Self.now, recorded: [stored]), choose: .block(.meeting(id)),
+                        fixture: fixture)
+        defer { host.probe.close() }
+        await host.probe.settle()
+        #expect(try #require(host.probe.node(label: "Mark as done")).press())
+        for _ in 0..<50 where host.model.reloadToken == 0 {
+            await host.probe.settle(1)
+        }
+        #expect(host.model.reloadToken == 1)
+        let after = try #require(try fixture.store.meeting(id: id)).formattedNotes
+        #expect(after.contains("- [x] Send the second layout to Jordan"))
+        try fixture.store.deleteMeeting(id: id)
+    }
+}

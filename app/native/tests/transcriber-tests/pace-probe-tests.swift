@@ -15,7 +15,7 @@ import TranscriberCore
 // release walk: 320 meetings in 40 folders, 240 dictations and 200 chats, at 150 percent.
 
 @Suite("Speed pace", .serialized)
-struct SpeedPaceTests {
+struct QuietPaceTests {
     @Test("the five actions against the counters")
     @MainActor
     func fiveActions() async throws {

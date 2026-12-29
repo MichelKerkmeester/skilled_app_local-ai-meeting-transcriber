@@ -29,7 +29,7 @@ struct GlobalSearchPresentationTests {
         let worker = GlobalSearchWorker(databaseURL: url)
         let model = GlobalSearchPresentation()
         let request = GlobalSearchRequest(person: person)
-        await model.refresh(request, using: worker, debounce: false)
+        await model.refresh(request, using: worker, typed: false)
         #expect(model.results.count == 100 && model.hasMore)
         let first = try #require(model.results.first)
         let removed = try #require(Int64(first.sourceID))
@@ -59,14 +59,14 @@ struct GlobalSearchPresentationTests {
         let worker = GlobalSearchWorker(databaseURL: url)
         let model = GlobalSearchPresentation()
         let request = GlobalSearchRequest(person: person)
-        await model.refresh(request, using: worker, debounce: false)
+        await model.refresh(request, using: worker, typed: false)
         await model.loadMore(request, using: worker)
         #expect(model.results.count == 150)
         let chosen = try #require(model.results.last)
         model.selection = chosen.id
         let changed = try #require(Int64(model.results[0].sourceID))
         try store.updateMeetingTitle(id: changed, title: "Harbour review")
-        await model.refresh(request, using: worker, debounce: false)
+        await model.refresh(request, using: worker, typed: false)
         #expect(model.results.count == 150 && !model.hasMore)
         #expect(model.selection == chosen.id)
     }
@@ -84,12 +84,12 @@ struct GlobalSearchPresentationTests {
 
         let sorted = GlobalSearchPresentation()
         sorted.sort = .matches
-        await sorted.refreshResponse(request, debounce: false, summarize: summarize) { _ in .init(results: rows) }
+        await sorted.refreshResponse(request, typed: false, summarize: summarize) { _ in .init(results: rows) }
         #expect(sorted.results.map(\.sourceID) == ["2", "3", "1"])
         #expect(sorted.selection == "meeting:2")
 
         let dated = GlobalSearchPresentation()
-        await dated.refreshResponse(request, debounce: false, summarize: summarize) { _ in .init(results: rows) }
+        await dated.refreshResponse(request, typed: false, summarize: summarize) { _ in .init(results: rows) }
         #expect(dated.results.map(\.sourceID) == ["1", "2", "3"])
         #expect(dated.results.map(\.matchCount) == [1, 5, 3])
         dated.sort = .matches
@@ -101,14 +101,14 @@ struct GlobalSearchPresentationTests {
         let model = GlobalSearchPresentation()
         let alice = MeetingParticipantDraft(participantIdentifier: "contact:alice", displayName: "Alice")
         let bob = MeetingParticipantDraft(participantIdentifier: "contact:bob", displayName: "Bob")
-        await model.refreshPeople(debounce: false) { [alice, bob] }
+        await model.refreshPeople(typed: false) { [alice, bob] }
         #expect(model.people == [alice, bob])
         #expect(model.selection == alice.participantIdentifier)
         model.move(1)
         #expect(model.selection == bob.participantIdentifier)
         let started = AsyncStream<Void>.makeStream()
         let old = Task { @MainActor in
-            await model.refreshPeople(debounce: false) {
+            await model.refreshPeople(typed: false) {
                 started.continuation.yield(())
                 try await Task.sleep(for: .milliseconds(80))
                 return [alice]
@@ -116,7 +116,7 @@ struct GlobalSearchPresentationTests {
         }
         var iterator = started.stream.makeAsyncIterator()
         await iterator.next()
-        await model.refreshPeople(debounce: false) { [bob] }
+        await model.refreshPeople(typed: false) { [bob] }
         await old.value
         #expect(model.people == [bob])
     }
@@ -151,17 +151,17 @@ struct GlobalSearchPresentationTests {
         let model = GlobalSearchPresentation()
         let hit = GlobalSearchResult(kind: .meeting, sourceID: "1", date: Date(), title: "Meeting", excerpt: "Text", appName: "", bundleID: "", mediaAvailable: false)
         let request = GlobalSearchRequest(text: "text")
-        await model.refreshResponse(request, debounce: false) { _ in
+        await model.refreshResponse(request, typed: false) { _ in
             .init(results: [hit], unavailableKinds: [.chat])
         }
         #expect(model.results == [hit] && model.selection == hit.id)
         #expect(model.error == nil && model.availabilityMessage != nil)
-        await model.refreshResponse(request, debounce: false) { _ in .init(results: [hit]) }
+        await model.refreshResponse(request, typed: false) { _ in .init(results: [hit]) }
         #expect(model.selection == hit.id && model.availabilityMessage == nil)
-        await model.refreshResponse(request, debounce: false) { _ in .init(unavailableKinds: [.meeting]) }
+        await model.refreshResponse(request, typed: false) { _ in .init(unavailableKinds: [.meeting]) }
         #expect(model.results.isEmpty && model.error == nil)
         #expect(model.unavailableKinds == [.meeting])
-        await model.refreshResponse(.init(), debounce: false) { _ in .init() }
+        await model.refreshResponse(.init(), typed: false) { _ in .init() }
         #expect(model.unavailableKinds.isEmpty)
     }
 
@@ -186,7 +186,7 @@ struct GlobalSearchPresentationTests {
         let model = GlobalSearchPresentation()
         let started = AsyncStream<Void>.makeStream()
         let slow = Task { @MainActor in
-            await model.refresh(.init(text: "old"), debounce: false) { _ in
+            await model.refresh(.init(text: "old"), typed: false) { _ in
                 started.continuation.yield(())
                 try await Task.sleep(for: .milliseconds(80))
                 throw CocoaError(.fileReadUnknown)
@@ -194,7 +194,7 @@ struct GlobalSearchPresentationTests {
         }
         var iterator = started.stream.makeAsyncIterator()
         await iterator.next()
-        await model.refresh(.init(text: "new"), debounce: false) { _ in [] }
+        await model.refresh(.init(text: "new"), typed: false) { _ in [] }
         await slow.value
         #expect(model.error == nil)
         #expect(!model.isLoading)
@@ -216,7 +216,7 @@ struct GlobalSearchPresentationTests {
         let worker = GlobalSearchWorker(databaseURL: url)
         let model = GlobalSearchPresentation()
         let request = GlobalSearchRequest(text: "orchid")
-        await model.refresh(request, using: worker, debounce: false)
+        await model.refresh(request, using: worker, typed: false)
         #expect(model.results.count == 2)
         model.move(100)
         let selected = try #require(model.selection)
@@ -224,7 +224,7 @@ struct GlobalSearchPresentationTests {
         _ = try store.insertMeeting(title: "Orchid new", calendarEventID: nil,
             startTime: Date().addingTimeInterval(-10), endTime: Date(),
             rawTranscript: "Notes", formattedNotes: "Notes", micAudioPath: nil, systemAudioPath: nil)
-        await model.refresh(request, using: worker, debounce: false)
+        await model.refresh(request, using: worker, typed: false)
         #expect(model.results.count == 3)
         #expect(model.selection == selected)
         model.move(-100)
@@ -237,9 +237,9 @@ struct GlobalSearchPresentationTests {
     @MainActor func rowsStayWhileLoading() async {
         let model = GlobalSearchPresentation()
         let first = GlobalSearchResult(kind: .meeting, sourceID: "1", date: Date(), title: "Orchid", excerpt: "", appName: "", bundleID: "", mediaAvailable: false)
-        await model.refreshResponse(.init(text: "orc"), debounce: true) { _ in .init(results: [first]) }
+        await model.refreshResponse(.init(text: "orc"), typed: true) { _ in .init(results: [first]) }
         #expect(model.results == [first] && !model.answersEarlierQuery)
-        await model.refreshResponse(.init(text: "orch"), debounce: true) { _ in
+        await model.refreshResponse(.init(text: "orch"), typed: true) { _ in
             await MainActor.run {
                 #expect(model.results == [first])
                 #expect(model.answersEarlierQuery)
@@ -247,8 +247,8 @@ struct GlobalSearchPresentationTests {
             return .init()
         }
         #expect(model.results.isEmpty && !model.answersEarlierQuery)
-        await model.refreshResponse(.init(text: "orc"), debounce: true) { _ in .init(results: [first]) }
-        await model.refreshResponse(.init(text: "orc", kind: .chat), debounce: true) { _ in
+        await model.refreshResponse(.init(text: "orc"), typed: true) { _ in .init(results: [first]) }
+        await model.refreshResponse(.init(text: "orc", kind: .chat), typed: true) { _ in
             await MainActor.run { #expect(model.results.isEmpty && !model.answersEarlierQuery) }
             return .init()
         }
@@ -260,12 +260,12 @@ struct GlobalSearchPresentationTests {
         let model = GlobalSearchPresentation()
         let first = GlobalSearchResult(kind: .meeting, sourceID: "a", date: Date(), title: "Orchid", excerpt: "", appName: "", bundleID: "", mediaAvailable: false)
         let second = GlobalSearchResult(kind: .meeting, sourceID: "b", date: Date(), title: "Orchid budget", excerpt: "", appName: "", bundleID: "", mediaAvailable: false)
-        await model.refreshResponse(.init(text: "orchid"), debounce: true) { _ in .init(results: [first]) }
+        await model.refreshResponse(.init(text: "orchid"), typed: true) { _ in .init(results: [first]) }
         #expect(model.selection == first.id && model.typedAnswers == 1)
-        await model.refreshResponse(.init(text: "orchid budget"), debounce: true) { _ in .init(results: [second, first]) }
+        await model.refreshResponse(.init(text: "orchid budget"), typed: true) { _ in .init(results: [second, first]) }
         #expect(model.selection == second.id && model.typedAnswers == 2)
         model.move(1)
-        await model.refreshResponse(.init(text: "orchid budget"), debounce: false) { _ in .init(results: [second, first]) }
+        await model.refreshResponse(.init(text: "orchid budget"), typed: false) { _ in .init(results: [second, first]) }
         #expect(model.selection == first.id && model.typedAnswers == 2)
     }
 
@@ -275,12 +275,12 @@ struct GlobalSearchPresentationTests {
         let model = GlobalSearchPresentation()
         let alice = MeetingParticipantDraft(participantIdentifier: "contact:alice", displayName: "Alice")
         let bob = MeetingParticipantDraft(participantIdentifier: "contact:bob", displayName: "Bob")
-        await model.refreshPeople(debounce: true) { [alice] }
+        await model.refreshPeople(typed: true) { [alice] }
         #expect(model.selection == alice.participantIdentifier && model.typedAnswers == 1)
-        await model.refreshPeople(debounce: true) { [bob, alice] }
+        await model.refreshPeople(typed: true) { [bob, alice] }
         #expect(model.selection == bob.participantIdentifier && model.typedAnswers == 2)
         model.move(1)
-        await model.refreshPeople(debounce: false) { [bob, alice] }
+        await model.refreshPeople(typed: false) { [bob, alice] }
         #expect(model.selection == alice.participantIdentifier && model.typedAnswers == 2)
     }
 
@@ -288,7 +288,7 @@ struct GlobalSearchPresentationTests {
     @MainActor func emptyQuery() async {
         let model = GlobalSearchPresentation()
         model.selection = "old"
-        await model.refresh(.init(text: "  \n"), debounce: false) { _ in
+        await model.refresh(.init(text: "  \n"), typed: false) { _ in
             Issue.record("Blank queries must not reach the store")
             return []
         }
@@ -305,11 +305,11 @@ struct GlobalSearchPresentationTests {
         #expect(!model.hasCompletedSearch)
         #expect(GlobalSearchRowLogic.countLine(count: 0, showsPeopleList: false, hasPerson: false, hasMore: false,
                                                hasCompleted: model.hasCompletedSearch) == SearchCopy.Foot.typeToSearch)
-        await model.refresh(.init(text: "orchid"), debounce: false) { _ in [] }
+        await model.refresh(.init(text: "orchid"), typed: false) { _ in [] }
         #expect(model.hasCompletedSearch)
         #expect(GlobalSearchRowLogic.countLine(count: 0, showsPeopleList: false, hasPerson: false, hasMore: false,
                                                hasCompleted: model.hasCompletedSearch) == SearchCopy.Foot.results(0))
-        await model.refresh(.init(text: " "), debounce: false) { _ in [] }
+        await model.refresh(.init(text: " "), typed: false) { _ in [] }
         #expect(!model.hasCompletedSearch)
     }
 
@@ -321,12 +321,12 @@ struct GlobalSearchPresentationTests {
         #expect(model.isSettled)
         let hit = GlobalSearchResult(kind: .meeting, sourceID: "a", date: Date(), title: "A", excerpt: "",
                                      appName: "", bundleID: "", mediaAvailable: false)
-        await model.refresh(.init(text: "orchid"), debounce: false) { _ in [hit] }
+        await model.refresh(.init(text: "orchid"), typed: false) { _ in [hit] }
         #expect(model.isSettled)
         model.isLoading = true
         #expect(model.isSettled, "a live refresh of the same rows keeps the count")
         model.isLoading = false
-        await model.refresh(.init(text: "orchids"), debounce: false) { _ in throw Failure() }
+        await model.refresh(.init(text: "orchids"), typed: false) { _ in throw Failure() }
         #expect(model.error == SearchCopy.Errors.searchLoad)
         #expect(!model.isSettled)
         model.draw(GlobalSearchRenderState(results: [hit], isLoading: true))
@@ -342,7 +342,7 @@ struct GlobalSearchPresentationTests {
                                         appName: "", bundleID: "", mediaAvailable: false)
         second.matchCount = 3
         var countedFirst = first; countedFirst.matchCount = 1
-        await model.refreshResponse(.init(text: "x"), debounce: false, summarize: { page, _ in
+        await model.refreshResponse(.init(text: "x"), typed: false, summarize: { page, _ in
             page.map { $0.id == "a" ? countedFirst : second }
         }) { _ in .init(results: [first, second]) }
         model.selection = model.results.first?.id

@@ -48,7 +48,7 @@ An empty list says why. A search without a match reads "No match" with "Clear se
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/folders-page.swift` | View | line 715: MeetingsView holds the one page in its foldersPage |
+| `native/sources/native-app/folders-page.swift` | View | line 719: MeetingsView holds the one page in its foldersPage |
 | `native/sources/native-app/folders-tree.swift` | Shared | The tree rows, first use, scope and columns |
 | `native/sources/native-app/folders-panel.swift` | Shared | The folder panel facts |
 | `native/sources/native-app/meetings-week.swift` | Shared | The week strip rules |

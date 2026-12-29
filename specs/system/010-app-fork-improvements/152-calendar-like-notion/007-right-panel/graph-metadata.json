@@ -14,7 +14,8 @@
       "calendar right panel spec",
       "calendar right panel plan",
       "calendar right panel tasks",
-      "calendar right panel acceptance criteria"
+      "calendar right panel acceptance criteria",
+      "calendar right panel implementation summary"
     ],
     "key_topics": [
       "calendar",
@@ -25,18 +26,22 @@
       "tasks",
       "acceptance",
       "criteria",
+      "implementation",
+      "summary",
       "event",
-      "details",
-      "live",
-      "popover"
+      "details"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/calendar-screen-panel-view.swift",
+      "app/native/sources/native-app/calendar-screen-panel-model.swift",
+      "app/native/tests/transcriber-tests/calendar-screen-panel-tests.swift",
       "app/native/sources/native-app/design-system/organisms/detail-pane.swift",
       "app/design-system/components/organisms/detail-pane/README.md",
       "scripts/gate-config.sh",
@@ -45,21 +50,23 @@
     "entities": [],
     "causal_summary": "Event details live in a popover in another file and the pane is empty until a block is clicked",
     "created_at": "2026-12-29T05:12:34.331Z",
-    "last_save_at": "2026-12-29T06:01:44.076Z",
+    "last_save_at": "2026-12-29T08:34:26.109Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ab932ee5af0d2641a6f0336e666c3b5d37d68cf9df311a28bb8fe52b6288dc48",
+    "source_fingerprint": "sha256:199a71195575dcf69b31fb938d699356cca71739ac4043f27e62be9b9f3c7b10",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "11328566ff5c99c03f133f264f728b95967b32a7575c3c9c6b0a83f854513411",
+      "spec.md": "37dc0b5c9d433e16e5db741ed1f2c5f303c9ed36e7ba1e93cb0c1432dd650eba",
       "plan.md": "ced66ea8ba0d0d72b96b285f34fd84c778e4197e682564eba12fa2d62f9be880",
-      "tasks.md": "350720e091a6184250d365164ecec6206f2d46fc07730da422f8e39fab5e95ce"
+      "tasks.md": "fcf99e0874848fbcb4497a5b9d1424443b9f3fb8270c8ca8aa3c4e36fae46a50",
+      "implementation-summary.md": "3bda71013d7bbbecc5a6a96873f9b031bb0c537443d4644bd5b2cf40b5522d95"
     },
     "last_active_child_id": null,
     "last_active_at": null

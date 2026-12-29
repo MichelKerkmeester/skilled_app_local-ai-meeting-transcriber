@@ -25,9 +25,9 @@ contextType: "implementation"
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |---|---|---|---|---|---|---|
-| AC-001 | REQ-001 | Given the hidden fixture, when IdleCalendar.same runs, then apply REQ-001. Deliver ten equal nonempty answers starting empty. Require one assignment and ten notification checks with one successful event publication per tick. | IdleCalendar.same counters | Unmet | - | - |
-| AC-002 | REQ-002 | Given the hidden fixture, when IdleCalendar.overlap runs, then apply REQ-002. Overlap two identical requests. Require one reader call. Cancel one waiter, change permissions and reverse completion. Require zero stale writes and no missed reconciliations. | IdleCalendar.overlap counters | Unmet | - | - |
-| AC-003 | REQ-003 | Given the hidden fixture, when the paired runs finish, then apply REQ-003. At least 10% fewer process CPU seconds or wakeups over ten idle minutes. Select the affected counter before changes. Record both and compare footprint and leaks after 50 visits and idle. | run.sh comparison and readiness log | Unmet | - | - |
+| AC-001 | REQ-001 | Given ten equal lists, when IdleCalendar.same runs, then one list assignment and ten prompt checks occur. | IdleCalendar.same counters | Unmet | - | - |
+| AC-002 | REQ-002 | Given identical simultaneous reads, when IdleCalendar.overlap runs, then one call suffices until a change invalidates it. | IdleCalendar.overlap counters | Unmet | - | - |
+| AC-003 | REQ-003 | Given ten idle minutes, when paired readings finish, then the chosen CPU or wake-up rate drops ≥10% and deadlines hold. | run.sh comparison and readiness log | Unmet | - | - |
 <!-- /ANCHOR:criteria -->
 
 <!-- ANCHOR:closure -->

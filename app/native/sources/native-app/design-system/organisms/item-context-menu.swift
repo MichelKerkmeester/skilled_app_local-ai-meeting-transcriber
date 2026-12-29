@@ -982,6 +982,8 @@ struct TranscriberMenuTrigger<Label: View>: View {
     var footerActions: AnyView? = nil
     /// A wider panel in unzoomed points.
     var width: CGFloat? = nil
+    /// The most a list that fits its content may take, in unzoomed points.
+    var maxWidth: CGFloat? = nil
     /// A first-run tip above the list.
     var notice: TranscriberActionPanelNotice? = nil
     /// The row highlighted when the panel opens, such as the chat's current model.
@@ -1051,6 +1053,7 @@ struct TranscriberMenuTrigger<Label: View>: View {
                                                  onClose?()
                                              })
         if let width { request.width = width }
+        request.maxWidth = maxWidth
         let panelAnchor: TranscriberMenuPanelAnchor = centersPanel
             ? anchorModel.centeredAnchor()
             : anchorModel.listAnchor(alignsTrailing: alignsTrailing)

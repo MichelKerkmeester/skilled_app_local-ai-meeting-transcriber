@@ -170,10 +170,8 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
                         .interfaceFact("segmentLabel", element: title(option), text: title(option),
                                        font: TranscriberTheme.nativeFont(size: TranscriberStep.text13, weight: .semibold,
                                                                          scale: m.factor),
-                                       textSize: Double(TranscriberTheme.textSize(TranscriberStep.text13, factor: m.factor)),
-                                       inkColor: isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textLabel,
-                                       semantic: isSelected ? "chosenTab" : "tabUnchosen",
-                                       pointer: "arrow", enabled: isControlEnabled)
+                                       textStep: .text13, semantic: isSelected ? "chosenTab" : "tabUnchosen",
+                                       enabled: isControlEnabled)
                 }
                 if let key {
                     TranscriberShortcutHint(shortcut: key)

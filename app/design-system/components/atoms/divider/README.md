@@ -87,6 +87,7 @@ The one hairline rule between sections, rows and columns.
 <!-- component-pages:where-used:start -->
 ### Screens
 
+- Calendar screen panel screen: `calendar-screen-panel-view.swift`
 - Calendar screen: `calendar-page-view.swift`
 - Calendar screen: `calendar-screen.swift`
 - Chat screen: `chat-page-view.swift`

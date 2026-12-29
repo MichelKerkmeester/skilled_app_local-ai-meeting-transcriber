@@ -152,3 +152,43 @@ The app repeats the named action in a tight profile loop, writes `profile-ready`
 samples the process for four seconds into `profile.sample.txt`. The output stays outside the
 tracked tree. A run with load above 8 is marked busy in `speed.json` and `speed.md`, and the
 report must carry that state beside the numbers.
+
+---
+
+## 6. PAIR: ONE STEP, TWO VERSIONS, ONE CONTROL
+
+`pair` compares one step of the performance budget test between two built test bundles on a
+busy Mac. A and B are lane caches, each with `src/native` and
+`spm/test/out/Products/Debug/TranscriberTests.xctest`:
+
+```bash
+bash app/scripts/speed/run.sh pair --base "$A" --candidate "$B" \
+  --step "go to the chat page" --out "$OUT"
+```
+
+Every round starts three fresh processes side by side, A, A and B, each in a home of its own, so
+all three meet the same load. `--one-by-one` runs them after each other in an order drawn from
+`--seed`, for a step that must be judged on time. `TRANSCRIBER_BUDGET_ONLY` makes each process skip the waits before the named step,
+measure that step six times and end. A process reports the median of the last five repeats, in
+millions of instructions and in milliseconds, with the work counts of the step beside them.
+
+The two A runs of a round give the control gap. B costs more or less only when every round puts B
+beyond the largest control gap, in the same direction. Otherwise the answer is "no difference
+shown". A busy moment widens the gap, so noise can hide a difference but never make one. Three
+rounds are the least: a version against itself then shows a difference about 1 time in 100 in a
+replay of random noise, and a difference of four control deviations is found about 8 times in 10.
+Instructions are the metric to decide on: at a load of 32 their control gaps stayed within 0.25%
+on `go to Meetings`. Milliseconds stand beside them and follow the load, with gaps up to 17%. A
+comparison alone took 55 s at a load of 19, about 16 to 21 s per round. Three comparisons at once
+took about seven minutes each, so start one at a time. A base built before this command runs the
+whole budget in each process, about four minutes, and still gives the same reading.
+
+`pair.json` keeps every reading, the load before and after each process, the running builds and
+the SHA-256 of both test executables. A bundle that changes during the run fails it, and so does
+a process that fails, times out or does not reach the step. `run.sh pair replay DIR/pair.json`
+decides again from the saved readings and fails when the verdict differs. `--plant N` adds N thousand loop turns
+inside B's measured step, which proves the comparison finds a known slowdown. `--pool FILE` waits,
+through the lanes' `pool.py quiet`, until no page build runs.
+
+Results of `walk` and `compare` from before this command are descriptive only: they lack a
+control and compare unmatched runs.

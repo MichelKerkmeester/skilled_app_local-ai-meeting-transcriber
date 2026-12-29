@@ -1256,7 +1256,7 @@ struct TranscriberActionPanel: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(pageTitle.map { "Back to \($0)" } ?? "Actions")
         .interfaceFact("menuPanel", element: pageTitle ?? "menu panel",
-                       semantic: "menuPanel", pointer: "arrow",
+                       semantic: "menuPanel",
                        detail: String(format: "%.2f", Double(m.rem(width))))
     }
 }
@@ -1432,8 +1432,7 @@ struct TranscriberActionRow: View {
         .transcriberCutArea()
         .modifier(TranscriberActionRowHelp(text: action.help))
         .interfaceFact("menuRow", element: action.title, text: action.title,
-                       inkColor: ink, semantic: "value", pointer: "arrow",
-                       enabled: action.isEnabled)
+                       semantic: "value", enabled: action.isEnabled)
     }
 
     /// The row's content. A described row with a step stands the step after both lines, centred
@@ -1504,8 +1503,7 @@ struct TranscriberActionRow: View {
                 .layoutPriority(2)
                 .interfaceFact("menuRowTitle", element: action.title, text: action.title,
                                font: TranscriberTheme.nativeFont(size: TranscriberStep.text13, weight: .medium, scale: m.factor),
-                               textSize: Double(TranscriberTheme.textSize(TranscriberStep.text13, factor: m.factor)),
-                               inkColor: ink, semantic: "value", pointer: "arrow",
+                               textStep: .text13, semantic: "value",
                                enabled: action.isEnabled)
             if action.subtitle != nil {
                 ForEach(action.badges, id: \.self) { badge in

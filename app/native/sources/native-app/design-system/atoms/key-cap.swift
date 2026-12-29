@@ -52,6 +52,8 @@ struct TranscriberKeyCap: View {
     var isPressed = false
     /// A preview cap that stands for the chosen key while no key is held: an accent edge, no fill.
     var isChosen = false
+    /// The hue of an inline cap on a tinted button. Nil draws the gray hint.
+    var ink: Color? = nil
     @Environment(\.transcriberZoomExempt) private var exempt
     @Environment(\.transcriberLooksEnabled) private var isEnabled
     /// Actual size on floating surfaces, the main window zoom elsewhere.
@@ -59,7 +61,7 @@ struct TranscriberKeyCap: View {
 
     init(glyph: String, name: String? = nil, width: CGFloat? = nil, fixedWidth: CGFloat? = nil,
          style: Style = .inline, isPressed: Bool = false,
-         size: Size = .inline, isChosen: Bool = false) {
+         size: Size = .inline, isChosen: Bool = false, ink: Color? = nil) {
         self.glyph = glyph
         self.name = name
         self.width = width
@@ -68,6 +70,7 @@ struct TranscriberKeyCap: View {
         self.isPressed = isPressed
         self.size = size
         self.isChosen = isChosen
+        self.ink = ink
     }
 
     var body: some View {
@@ -110,7 +113,7 @@ struct TranscriberKeyCap: View {
     private var inlineBody: some View {
         Text(glyph)
             .font(m.metadata())
-            .foregroundStyle(TranscriberTheme.textTertiary)
+            .foregroundStyle(ink ?? TranscriberTheme.textTertiary)
             .opacity(isEnabled ? 1 : TranscriberTheme.disabledGraphic)
             .transcriberCut(glyph)
             .multilineTextAlignment(.center)
@@ -120,7 +123,9 @@ struct TranscriberKeyCap: View {
                    minHeight: m.rem(Metrics.inlineMinHeight))
             .overlay {
                 RoundedRectangle(cornerRadius: m.cornerKeyCap)
-                    .strokeBorder(isEnabled ? TranscriberTheme.surfaceBorder : TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
+                    .strokeBorder(ink?.opacity(TranscriberTheme.statusBorder)
+                                  ?? (isEnabled ? TranscriberTheme.surfaceBorder : TranscriberTheme.listBorder),
+                                  lineWidth: TranscriberTheme.hairline)
             }
             .fixedSize()
     }

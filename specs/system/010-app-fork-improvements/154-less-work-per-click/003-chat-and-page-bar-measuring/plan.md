@@ -28,7 +28,7 @@ Measure Chat and page bars once.
 Confirm the [entry condition](spec.md#phase-context) and capture the unchanged path.
 
 ### Definition of Done
-At least 10% lower Chat ready p95. Split first appearance from reopen. Require correct laid-out controls, history and count readiness in both.
+Apply the [requirements](spec.md#4-requirements) separately to each affected path.
 <!-- /ANCHOR:quality-gates -->
 
 <!-- ANCHOR:architecture -->
@@ -39,7 +39,7 @@ Give ChatQuestionGridLayout, ChatTwoColumnLayout and TranscriberPageBarLayout on
 
 Share intrinsic sizes in the question grid but recompute placement columns with the existing rounding rule. Reuse two-column heights only for equal cell widths. For the bar keep intrinsic and wrapped control measurements separate. Always place relative to current origin.
 
-Keep stable per-session observable counts (Observation, 14). Read only in history row bodies for metadata, help and spoken text. Match results by ID and update revision. Drop removed sessions.
+Only if a changed count wakes unrelated readers, keep stable per-session observable counts (Observation, 14). Preserve ChatHistoryIndexRow equality for selection and the outer menu with current actions. Key requests on ordered IDs and updates. Reject cancelled or older answers. Read only in history row bodies for metadata, help and spoken text. Match results by ID and update revision. Drop removed sessions.
 
 ### Key Components
 
@@ -63,7 +63,7 @@ chat-popover-metrics.swift, chat-popover-chrome.swift, design-system/molecules/p
 <!-- ANCHOR:phases -->
 ## 4. IMPLEMENTATION PHASES
 
-1. Fail pair on all three layouts and trace count publication.
+1. Trace all three layouts. Reproduce duplicate requests or count invalidation separately.
 2. Cache intrinsic sizes and verify column rounding.
 3. Reuse constrained heights and bar plans.
 4. Move count reads to rows where the trace warrants it.
@@ -72,7 +72,7 @@ chat-popover-metrics.swift, chat-popover-chrome.swift, design-system/molecules/p
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-Run the named checks in [the spec](spec.md#4-requirements) with suite filter `Chat|PageBar|Zoom|DesignSystem|Speed`. Wrong wrapping near half points. Compare empty, single and odd grids, long labels, wrapped controls and narrow to wide changes.
+Run the named checks in [the spec](spec.md#4-requirements) with suite filter `Chat|PageBar|Zoom|DesignSystem|Speed`. Repeat the [edge cases](spec.md#l2-edge-cases).
 <!-- /ANCHOR:testing -->
 
 <!-- ANCHOR:dependencies -->
@@ -84,11 +84,11 @@ Leave meeting-chat-view.swift to 006 and meeting-detail-view.swift to 004.
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-Remove each cache separately and restore sidebar state ownership. Keep the existing folded composer. Repeat the same hidden cases on the restored path.
+Remove each cache separately and restore sidebar state ownership. Keep the existing folded composer. Remeasure after rollback.
 <!-- /ANCHOR:rollback -->
 
 <!-- ANCHOR:phase-deps -->
 ## L2: PHASE DEPENDENCIES
 
-Follow the [phase map](../spec.md#phase-documentation-map) and the entry condition above.
+Follow the [phase map](../spec.md#phase-documentation-map).
 <!-- /ANCHOR:phase-deps -->

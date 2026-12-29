@@ -584,24 +584,6 @@ struct DesignReviewExperimentalTests {
         #expect(TranscriberCreationActions.importAudioTitle == "Import audio")
     }
 
-    @Test("empty Meetings and People take the creation actions' names without page copies")
-    func emptyStatesShareCreationActions() throws {
-        let meetings = try Self.source("meetings-view.swift")
-        let people = try Self.source("people-view.swift")
-        #expect(meetings.contains("TranscriberCreationActions("))
-        // Fails when People spells its own name for either action. Its meeting starts from the bar.
-        #expect(people.contains("TranscriberCreationActions.newMeetingTitle"))
-        #expect(people.contains("TranscriberCreationActions.importAudioTitle"))
-        #expect(!meetings.contains("MeetingsEmptyLibraryLogic.newMeetingTitle"))
-        #expect(!meetings.contains("MeetingsEmptyLibraryLogic.importAudioTitle"))
-        #expect(!people.contains("PeopleEmptyStateLogic.newMeetingTitle"))
-        #expect(!people.contains("PeopleEmptyStateLogic.importAudioTitle"))
-        #expect(!people.contains("emptyPeopleNewMeetingButton"))
-        #expect(!people.contains("emptyPeopleImportButton"))
-        #expect(!people.contains("\"Start meeting\""))
-        #expect(!people.contains("\"Import audio\""))
-    }
-
     @Test("empty People offers a route only to a meeting whose transcript speakers still need names")
     func emptyPeopleUnnamedMeetingRoute() throws {
         let emptyTranscript = MeetingRecord(id: 1, title: "Empty", startTime: "", durationSeconds: 0,

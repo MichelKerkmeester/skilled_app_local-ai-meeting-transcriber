@@ -174,11 +174,19 @@ struct TranscriberTableHeader<Key: Hashable>: View {
     /// Room inside both ends of the hairline under the headings, for a table whose row lines
     /// stop short of the edges.
     var hairlineInset: CGFloat = 0
+    /// How narrow each column can be pulled, in points on screen.
+    var leastWidths: [Key: CGFloat] = [:]
+    /// Takes the widths while an edge is pulled and, with true, once it is let go. Nil widths ask for
+    /// the measured ones again. Without it the columns have no edges to pull.
+    var onResize: (([Key: CGFloat]?, Bool) -> Void)? = nil
     let activeKey: Key?
     let ascending: Bool
     let onSort: (Key) -> Void
     @FocusState private var focusedColumn: Key?
     @State private var hoveredColumn: Key?
+    @State private var isHovered = false
+    /// The widths as the pull began, so every step counts from there.
+    @State private var pullStart: TranscriberTableColumnLayout<Key>?
 
     var body: some View {
         HStack(spacing: spacing) {
@@ -199,6 +207,35 @@ struct TranscriberTableHeader<Key: Hashable>: View {
                 .padding(.horizontal, hairlineInset)
                 .allowsHitTesting(false)
         }
+        .overlay(alignment: .leading) {
+            if let onResize, layout.columns.count > 1 {
+                ZStack(alignment: .leading) {
+                    ForEach(0..<(layout.columns.count - 1), id: \.self) { index in
+                        edge(index, onResize: onResize)
+                    }
+                }
+            }
+        }
+        .onHover { isHovered = $0 }
+    }
+
+    /// The edge behind one column, in the middle of the gap to the next one.
+    private func edge(_ index: Int, onResize: @escaping ([Key: CGFloat]?, Bool) -> Void) -> some View {
+        let lead = leadingInset > 0
+            ? max(leadingInset - rem(TranscriberInlineTableMetrics.columnGap), 0) + spacing : 0
+        let widths = layout.columns.prefix(index + 1).reduce(0) { $0 + (layout.width($1.key) ?? 0) }
+        let middle = rem(TranscriberInlineTableMetrics.horizontalInset) + lead + widths
+            + CGFloat(index) * spacing + spacing / 2
+        return TranscriberColumnEdge(
+            title: layout.columns[index].title, showsLine: isHovered || pullStart != nil,
+            onPull: { delta, ended in
+                let start = pullStart ?? layout
+                pullStart = ended ? nil : start
+                onResize(start.pulled(edge: index, by: delta, least: leastWidths).widths, ended)
+            },
+            onReset: { onResize(nil, true) }
+        )
+        .offset(x: middle - TranscriberColumnEdge.width / 2)
     }
 
     @ViewBuilder
@@ -252,6 +289,54 @@ struct TranscriberTableHeader<Key: Hashable>: View {
             TranscriberIcon(ascending ? .arrowUp : .arrowDown, size: TranscriberTheme.glyphSmall)
                 .accessibilityHidden(true)
         }
+    }
+}
+
+/// The edge between two column names. It shows a thin line while the pointer is over the names, a
+/// pull moves it and a double click brings the measured widths back.
+private struct TranscriberColumnEdge: View {
+    static var width: CGFloat { rem(TranscriberStep.space8) }
+    /// One step of VoiceOver, in points at 100 percent zoom.
+    private static let step: CGFloat = TranscriberStep.space8
+
+    let title: String
+    let showsLine: Bool
+    let onPull: (CGFloat, Bool) -> Void
+    let onReset: () -> Void
+    @State private var isHovered = false
+    @State private var isPulled = false
+
+    var body: some View {
+        Rectangle()
+            .fill(isHovered || isPulled ? TranscriberTheme.textTertiary : TranscriberTheme.surfaceBorder)
+            .frame(width: TranscriberTheme.hairline, height: TranscriberTheme.spacing16)
+            .opacity(showsLine || isHovered || isPulled ? 1 : 0)
+            .frame(width: Self.width, height: rem(TranscriberInlineTableMetrics.headerHeight))
+            .contentShape(Rectangle())
+            .onHover { isHovered = $0 }
+            .onTapGesture(count: 2, perform: onReset)
+            .transcriberPointer(.resizeLeftRight)
+            .gesture(
+                DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                    .onChanged { value in
+                        if !isPulled {
+                            isPulled = true
+                            TranscriberPointerOwner.shared.setDrag(.resizeLeftRight)
+                        }
+                        onPull(value.translation.width, false)
+                    }
+                    .onEnded { value in
+                        isPulled = false
+                        TranscriberPointerOwner.shared.setDrag(.arrow)
+                        onPull(value.translation.width, true)
+                    }
+            )
+            .transcriberHelp("Drag to change the width. Double-click to reset.")
+            .accessibilityElement()
+            .accessibilityLabel("Width of the \(title) column")
+            .accessibilityAdjustableAction { direction in
+                onPull(rem(direction == .increment ? Self.step : -Self.step), true)
+            }
     }
 }
 

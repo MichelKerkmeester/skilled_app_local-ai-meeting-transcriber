@@ -331,10 +331,8 @@ extension View {
                 text: value.isEmpty ? (placeholder ?? "") : value,
                 font: TranscriberTheme.nativeFont(size: TranscriberStep.text13, weight: .regular,
                                                   scale: m.factor),
-                textSize: Double(TranscriberTheme.textSize(TranscriberStep.text13, factor: m.factor)),
-                inkColor: TranscriberFieldStyle.ink(isPlaceholder: value.isEmpty,
-                                                    looksEnabled: looksEnabled),
-                semantic: value.isEmpty ? "hint" : "value", pointer: "text",
+                textStep: .text13,
+                semantic: value.isEmpty ? "hint" : "value",
                 focused: isFocused && looksEnabled, enabled: looksEnabled)
             Group {
             if chrome == .bare {

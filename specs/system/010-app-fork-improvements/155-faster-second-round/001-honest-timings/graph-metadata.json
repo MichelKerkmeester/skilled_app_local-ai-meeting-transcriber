@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/155-faster-second-round/001-honest-timings",
+  "spec_folder": "system/010-app-fork-improvements/155-faster-second-round/001-honest-timings",
+  "parent_id": "system/010-app-fork-improvements/155-faster-second-round",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "honest timings spec",
+      "honest timings plan",
+      "honest timings tasks",
+      "honest timings acceptance criteria",
+      "honest timings implementation summary"
+    ],
+    "key_topics": [
+      "honest",
+      "timings",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "faster",
+      "run",
+      "simply"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/scripts/speed/pair.py",
+      "app/scripts/speed/run.sh",
+      "app/scripts/speed/README.md",
+      "app/native/tests/transcriber-tests/performance-budget-tests.swift"
+    ],
+    "entities": [],
+    "causal_summary": "A faster run can simply be the one that met less work from other apps",
+    "created_at": "2026-12-29T07:47:49.394Z",
+    "last_save_at": "2026-12-29T10:58:57.303Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:dc82b170b983be733da80cad9bb54562e417c0b1c597ff4fc50906ad11ecb45e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "697d0bb6684de918f574b36d71f7e54bdd66b489280af365704310fd961205ff",
+      "plan.md": "dcf552909802dbab2196d6d885ea46946befe544ad6b0668f6110737b1f54dd9",
+      "tasks.md": "e0a22e293d1a9b30d9949baed0db885040d88fb36fd142520e2ce7db99ae5da9",
+      "implementation-summary.md": "558428822c374f7efecf37ed3dd29fbdc3f681a86880128adbc83972c46444e8"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -48,6 +48,14 @@ The inline editable table of the Dictionary and People pages: sortable header, i
 - `hairlineInset` stops its hairline short of both ends, for a table whose rows gap wider and whose row lines stop short.
 - A sortable heading takes the shared focus ring inside its header, so Tab shows where the keyboard stands.
 
+### Column widths
+
+- With `onResize` the edge between two column names can be pulled. Its target is 8 points, and the hairline shows under the pointer and during the pull.
+- The pull trades room between the two neighbours. Each keeps its value in `leastWidths`, so no column leaves the page.
+- A double click on the edge brings back the standard width.
+- `TranscriberColumnWidths` stores the widths in unzoomed points, so they hold at every zoom.
+- VoiceOver changes a width with the adjust action.
+
 ### Cells
 
 - The 8 point inner inset is the same in every cell state, so text never moves.
@@ -165,7 +173,7 @@ The inline editable table of the Dictionary and People pages: sortable header, i
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 42 tokens</b></summary>
+<summary><b>All 43 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -193,6 +201,8 @@ The inline editable table of the Dictionary and People pages: sortable header, i
 | `compactControlHeight` | `22 px` | The height of a compact control. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
+| `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
+| `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
 | `TranscriberTableMarkMetrics.meterMinimumFill` | `rem(3)` | A value above zero still shows as a fill. |
 | `TranscriberTableMarkMetrics.meterWidth` | `rem(36)` | The width of a table value meter. |
 | `TranscriberTableMarkMetrics.meterHeight` | `rem(4)` | The height of a table value meter. |
@@ -209,7 +219,6 @@ The inline editable table of the Dictionary and People pages: sortable header, i
 | `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `calloutMedium` | `fontSize 13 px, fontWeight 500` | The calloutMedium type role at 13 points with medium weight. |
 | `cornerTag` | `6 px` | The corner of a tag and a filter chip. |
-| `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 
 </details>

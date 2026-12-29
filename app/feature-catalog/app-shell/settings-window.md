@@ -58,7 +58,7 @@ The side list has a draggable trailing edge between 180 and 320 points. A pull p
 | `native/sources/native-app/settings-view.swift` | Handler | line 138: SettingsView draws the selected pane content in the flat form and the speaker rows of the "During a meeting" group |
 | `native/sources/native-app/settings-definitions.swift` | Shared | line 90: add defines `speaker_voice_memory` with the label "Remember voices", plus `speaker_auto_naming` and `speaker_live_names` after it |
 | `native/sources/native-app/design-system/organisms/setting-row.swift` | Shared | Draws a settings row and group in the flat form or the card style |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 2110: settingsFootItem draws the Settings row at the foot of the sidebar with its selected state and update badge |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 2118: settingsFootItem draws the Settings row at the foot of the sidebar with its selected state and update badge |
 | `native/sources/native-app/app-state.swift` | Shared | Declares `SettingsPane`, `selectedSettingsPane`, `selectedSettingsTab`, `settingsSectionHistory` and the Settings page presenter |
 
 ### Validation And Tests

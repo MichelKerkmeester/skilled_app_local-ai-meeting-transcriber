@@ -19,7 +19,7 @@ version: 1.0.0.0
 
 `sources/` holds the target sources. `tests/` holds the test targets. `local-vqe/` holds the LocalVQE model folder. Each Swift target names its source folder with `path:`, so a file outside a target folder is not compiled by that target.
 
-Debug builds hold the interface finder fact layer in `sources/native-app/interface-fact.swift`. Shared parts report facts only while the finder opens its gate. Release compiles the fact record and store to a no-op. The finder suite is `InterfaceFinderTests` in `tests/transcriber-tests/ui-finder-tests.swift` and stays outside `GATE_TEST_FILTERS` until the pages are clean.
+Debug builds hold the interface finder fact layer in `sources/native-app/interface-fact.swift`. Shared parts report facts only while the finder opens its gate. Release compiles the fact record and store to a no-op. The finder suite is `InterfaceFinderTests` in `tests/transcriber-tests/ui-finder-tests.swift` and walks the pages only with `TRANSCRIBER_FINDER=1`, until the pages are clean.
 
 ---
 

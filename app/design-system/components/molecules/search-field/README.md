@@ -133,6 +133,7 @@ The bare search field behind a magnifying glass, with a clear button and Escape 
 <!-- component-pages:where-used:start -->
 ### Screens
 
+- Calendar screen column screen: `calendar-screen-column-view.swift`
 - Chat skills manager screen: `chat-skills-manager-view.swift`
 - Dictionary screen: `dictionary-view.swift`
 - Folders screen: `folders-page.swift`

@@ -73,6 +73,12 @@ public struct GlobalSearchResult: Identifiable, Sendable, Equatable {
     }
 }
 
+/// What a ranked read tells a test probe: the step it is about to take, and how that read ended.
+package enum GlobalSearchReadProbe: Sendable {
+    case willStep
+    case finished(status: Int32, virtualMachineSteps: Int32)
+}
+
 // MARK: - 6. GLOBAL SEARCH INDEX
 /// Incremental lexical index for transcriber.db. Construct and query on a worker, never in a view body.
 /// The application combines these typed results.
@@ -81,6 +87,10 @@ public final class GlobalSearchIndex: @unchecked Sendable {
     private let lock = NSRecursiveLock()
     private var installedSchemaVersion: Int64 = -1
     private let readOnly: Bool
+    /// Sees each ranked read of `search` and `matchSummaries` begin and end.
+    package var readProbe: ((GlobalSearchReadProbe) -> Void)?
+    /// How many cancellation callbacks are installed on the connection right now.
+    package private(set) var cancellationHandlers = 0
 
     public init(databaseURL: URL, readOnly: Bool = false) throws {
         self.readOnly = readOnly
@@ -136,6 +146,25 @@ public final class GlobalSearchIndex: @unchecked Sendable {
         var statement: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { throw Self.error }
         return statement
+    }
+    /// Runs one read so that cancelling its task stops SQLite inside a step, such as the ranking
+    /// sort before the first row, instead of after it. Installation and writers never run here.
+    private func cancellableRead<T>(_ read: () throws -> T) throws -> T {
+        if cancellationHandlers == 0 {
+            sqlite3_progress_handler(db, 1_000, { _ in Task.isCancelled ? 1 : 0 }, nil)
+        }
+        cancellationHandlers += 1
+        defer {
+            cancellationHandlers -= 1
+            if cancellationHandlers == 0 { sqlite3_progress_handler(db, 0, nil, nil) }
+        }
+        do {
+            return try read()
+        } catch {
+            // An interrupted step fails like any other, and a cancelled read is dropped anyway.
+            if Task.isCancelled { throw CancellationError() }
+            throw error
+        }
     }
     private func bind(_ value: String, _ statement: OpaquePointer?, _ slot: Int32) {
         SQLiteText.bind(value, at: slot, in: statement)
@@ -350,6 +379,10 @@ public final class GlobalSearchIndex: @unchecked Sendable {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let ids = Array(Set(resultIDs)).sorted().prefix(Self.maximumSummaryCount)
         guard !text.isEmpty, text.utf8.count <= 4096, !ids.isEmpty, try exists("global_search_fts") else { return [:] }
+        return try cancellableRead { try summaries(text: text, ids: Array(ids)) }
+    }
+
+    private func summaries(text: String, ids: [String]) throws -> [String: GlobalSearchMatchSummary] {
         let attendees = try exists("meeting_participants")
             ? "CASE WHEN d.kind='meeting' THEN (SELECT count(*) FROM meeting_participants p WHERE p.meeting_id=CAST(d.source_id AS INTEGER) AND p.is_suppressed=0) ELSE 0 END"
             : "0"
@@ -363,6 +396,7 @@ public final class GlobalSearchIndex: @unchecked Sendable {
         bind(Self.matchExpression(for: text), s, 1)
         for (offset, id) in ids.enumerated() { bind(id, s, Int32(offset + 2)) }
         var summaries: [String: GlobalSearchMatchSummary] = [:]
+        readProbe?(.willStep)
         var status = sqlite3_step(s)
         while status == SQLITE_ROW {
             try Task.checkCancellation()
@@ -373,6 +407,7 @@ public final class GlobalSearchIndex: @unchecked Sendable {
                 title: countsTitle ? string(2) : nil, text: string(3), attendeeLines: Int(sqlite3_column_int(s, 4)))
             status = sqlite3_step(s)
         }
+        readProbe?(.finished(status: status, virtualMachineSteps: sqlite3_stmt_status(s, SQLITE_STMTSTATUS_VM_STEP, 0)))
         guard status == SQLITE_DONE else { throw Self.error }
         return summaries
     }
@@ -416,6 +451,7 @@ public final class GlobalSearchIndex: @unchecked Sendable {
             sqlite3_bind_int(s, slot, Int32(batchSize))
             sqlite3_bind_int64(s, slot + 1, Int64(offset))
             var batch: [GlobalSearchResult] = []
+            readProbe?(.willStep)
             var status = sqlite3_step(s)
             while status == SQLITE_ROW {
                 func string(_ column: Int32) -> String { sqlite3_column_text(s, column).map { String(cString: $0) } ?? "" }
@@ -425,30 +461,33 @@ public final class GlobalSearchIndex: @unchecked Sendable {
                 }
                 status = sqlite3_step(s)
             }
+            readProbe?(.finished(status: status, virtualMachineSteps: sqlite3_stmt_status(s, SQLITE_STMTSTATUS_VM_STEP, 0)))
             guard status == SQLITE_DONE else { throw Self.error }
             return batch
         }
-        var result: [GlobalSearchResult] = []
-        var offset = query.person == nil ? 0 : max(0, query.offset)
-        while result.count < limit {
-            try Task.checkCancellation()
-            let batch = try candidates(offset: offset)
-            // Finalize each read before source validation. Rejected derived hits do
-            // not spend result slots: continue in rank order until full or exhausted.
-            for item in batch {
-                if try (item.kind != .chat ||
-                        (validateDerived?(item.kind, item.sourceID) ?? false)) {
-                    result.append(item)
-                    if result.count == limit { break }
+        return try cancellableRead {
+            var result: [GlobalSearchResult] = []
+            var offset = query.person == nil ? 0 : max(0, query.offset)
+            while result.count < limit {
+                try Task.checkCancellation()
+                let batch = try candidates(offset: offset)
+                // Finalize each read before source validation. Rejected derived hits do
+                // not spend result slots: continue in rank order until full or exhausted.
+                for item in batch {
+                    if try (item.kind != .chat ||
+                            (validateDerived?(item.kind, item.sourceID) ?? false)) {
+                        result.append(item)
+                        if result.count == limit { break }
+                    }
                 }
+                // OFFSET is valid only while the source set/ranking stays unchanged.
+                // Restart the entire query on mutation, including hits already accepted.
+                guard try dataVersion() == revision else { throw GlobalSearchError.changedSources }
+                if batch.count < batchSize { break }
+                offset += batch.count
             }
-            // OFFSET is valid only while the source set/ranking stays unchanged.
-            // Restart the entire query on mutation, including hits already accepted.
-            guard try dataVersion() == revision else { throw GlobalSearchError.changedSources }
-            if batch.count < batchSize { break }
-            offset += batch.count
+            return result
         }
-        return result
     }
 
     private struct Source {

@@ -50,6 +50,9 @@ jobs:
       - name: Check code conventions
         run: python3 -I scripts/checks/convention_check.py app
 
+      - name: Check the design system source rules
+        run: python3 -I scripts/checks/check_design_source.py app
+
       # Reported but not blocking until the root notices file credits every
       # pinned package. Updating that file is a licensing step held for review.
       - name: Check license and notice layout
@@ -57,4 +60,4 @@ jobs:
         run: bash scripts/check_licenses.sh
 
       - name: Check shell syntax
-        run: bash -n scripts/check_licenses.sh app/scripts/run_ci_test_shard.sh
+        run: bash -n scripts/check_licenses.sh app/scripts/run_ci_tests.sh

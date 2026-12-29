@@ -32,7 +32,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-After the parent timing gate, collect missing baseline scroll samples in A. Cancel B if long Chat meets 100 ms p95 and each scroll p95 fits a display interval. Can overlap 005 after 002. Wait for 004 before touching folder results. See [shared gates](../spec.md#shared-gates).
+After the quiet combined gate, measure each surface in A. Cancel B per passing path (long Chat ≤50 ms first layout and ≤100 ms ready, scroll within one interval at p95) or absent repeated work. C requires proven remaining folder cost. Can overlap 005. Coordinate with 003 and 004. See [shared gates](../spec.md#shared-gates).
 <!-- /ANCHOR:phase-context -->
 
 <!-- ANCHOR:problem -->
@@ -48,26 +48,28 @@ Measure scrolling before changing long lists.
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 
-**Proven.** Marks, before repairs, in ms (median/p95/worst unless labelled). Long Chat 106.1/133.5/137.8. Marks recorded 61.7 ms to first layout at p95 for 40 turns. There is no scroll trace.
+**29 December change.** Separate the repaired selection path from history reads and continuous scrolling. Keep the one-page table trial here.
+
+**Proven.** Long Chat fell from 373.8 M in 57 to 291.4 M at 5af8ed8f7 (live/longchat/report.md). K reads 296.6 M against 320 M. K's expanded list jump costs 289.5 M against 320 M. Its separate 60.5 M jump resets to the top and has no stored value. Neither times continuous Release scrolling (performance-budget-tests.swift:615–636,816–841).
 
 ```text
-$ sed -n '19,19p' specs/system/010-app-fork-improvements/151-speed-and-memory/reports/speed.md
-| open a long chat | 100.0 | 106.1 | 133.5 | 137.8 | 16 | 20 | 20 | 61.7 | 33.5 |
+$ sed -n '1060p' app/native/sources/native-app/meeting-chat-view.swift
+                    ForEach(Array(turns.enumerated()), id: \.element.id) { index, turn in
 ```
 
-**Estimate.** 10–20% for long Chat, 15–35% for scroll steps if repeated work matters. 12–20 hours plus 24–40 for a table trial, high risk.
+**Source at 5c8ea36bc.** meeting-chat-view.swift:1052–1098 uses a lazy stack, stable IDs and an anchor. It still copies enumeration and writes distinct end positions. meeting-transcript-view.swift:485–505,642–669 derives filtered messages and names for rows and the width key. folders-page.swift:1726–1775 uses a lazy stack with first-row reveal. chat-popover-chrome.swift:590–629,871–885 reuses unchanged rows. meeting-chat-coordinator.swift:91–122,674–704,751–759 validates files, reads, then publishes by generation. speed-walk.swift:725–728 stops at loaded turns.
 
-**Source check at 7aeab0ac7.** meeting-chat-view.swift:1037–1083 already identifies turns by ID but materializes enumeration and writes changing end coordinates. meeting-transcript-view.swift:477–504,642–654 derives visible messages and shared names in multiple places. folders-page.swift:1411–1454 already uses LazyVStack. meeting-chat-coordinator.swift:104–110,662–676 loads sessions and turns with a generation check. Which part dominates needs measurement.
+**Needs measurement.** Measure last-turn placement and moving rows independently. **Estimate** 10–20% for slow Chat, 15–35% for qualifying scroll. 12–20 hours plus 24–40 for a table trial, high risk.
 <!-- /ANCHOR:measured-behavior -->
 
 <!-- ANCHOR:scope -->
 ## 3. SCOPE
 
 ### In Scope
-Fail steady with moving geometry and add projection counters. A. Record hidden steps and history split. Document which surfaces qualify and stop for review of the numbers. B. Implement only qualifying projections and fade changes. Measure again. C. Record a separate decision. Trial both alternatives only on a proven folder bottleneck.
+Time continuous motion. Separate reads from drawing. Try both containers only on a qualifying folder list.
 
 ### Out of Scope
-Leave history loading in meeting-chat-coordinator.swift untouched. Leave folders-page.swift to 002 until a separate table decision. Leave Chat layouts to 003.
+Keep history reads unchanged here. Share timings with 155. Preserve 002 search, 003 layouts and 004 anchors. Reserve folders-page.swift for C only.
 
 ### Files to Change
 new scroll fixtures, meeting-chat-view.swift and meeting-transcript-view.swift in B, isolated folder results prototype in C only and new ScrollCost tests.
@@ -90,15 +92,15 @@ app/scripts/speed/run.sh
 
 | ID | Requirement |
 |---|---|
-| REQ-001 | ScrollCost.steady — Feed 100 distinct end positions on one side of the fade threshold. Count zero redundant observable writes. Cross twice and require exactly two changes. |
-| REQ-002 | ScrollCost.projection — Warm one transcript then redraw during unchanged scrolling. Require zero new projections and one on speaker edit. Count zero repeated divider builds on unchanged turns. |
-| REQ-003 | ScrollCost.folderTrial — If C opens, compare folder step p95 to the optimized stack and require at least 25% reduction with zero row identity errors. |
+| REQ-001 | ScrollCost.steady: Feed 100 distinct end positions on one side of the fade threshold. Count zero redundant observable writes. Cross twice and require exactly two changes. |
+| REQ-002 | ScrollCost.projection: Warm one transcript then redraw during unchanged scrolling. Require zero new projections and one on speaker edit. Count zero repeated divider builds on unchanged turns. |
+| REQ-003 | ScrollCost.folderTrial: If C opens, require ≥25% lower p95 than the best measured lazy stack and zero differences in row identity, anchor, rename, focus, menu, drag, search, first-row reveal or accessibility. |
 
 ### P1 - Required (complete OR user-approved deferral)
 
 | ID | Requirement |
 |---|---|
-| REQ-004 | At least 15% lower affected scroll-step or long Chat ready p95 for B. Require 25% lower folder p95 for C. Judge separately. |
+| REQ-004 | At least 15% lower affected p95 for B, measured through drawn offsets or usable long Chat. Require 25% lower folder p95 for C. Judge separately. |
 <!-- /ANCHOR:requirements -->
 
 <!-- ANCHOR:success-criteria -->
@@ -117,7 +119,7 @@ Cell reuse may lose rename focus or anchors. See [rollback](plan.md#7-rollback-p
 ## L2: NON-FUNCTIONAL REQUIREMENTS
 
 ### Performance
-Use REQ-004 and record the worst sample as well as p95.
+Record p95 and worst.
 
 ### Security
 Use the isolated fixture in the parent.
@@ -141,5 +143,5 @@ Compare first-row reveal, drag, context menu, selection, reading order, draft, b
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-Needs measurement. Does row layout dominate enough to justify a table trial? The measured gate decides.
+No owner decision. Use the measured gate.
 <!-- /ANCHOR:questions -->

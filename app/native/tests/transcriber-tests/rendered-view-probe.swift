@@ -37,6 +37,20 @@ struct RenderedAccessibilityNode {
         return unsafeBitCast(node.method(for: selector), to: (@convention(c) (AnyObject, Selector) -> Bool).self)(node, selector)
     }
 
+    /// Whether accessibility reports the control as enabled. A node without the selector counts
+    /// as enabled, since a view that is not disabled stays usable.
+    var isEnabledForAccessibility: Bool {
+        let selector = NSSelectorFromString("isAccessibilityEnabled")
+        guard node.responds(to: selector) else { return true }
+        return unsafeBitCast(node.method(for: selector), to: (@convention(c) (AnyObject, Selector) -> Bool).self)(node, selector)
+    }
+
+    /// The names of the custom actions a control offers, such as Rename on a person row.
+    var customActionNames: [String] {
+        let actions = object("accessibilityCustomActions") as? [NSAccessibilityCustomAction] ?? []
+        return actions.map(\.name)
+    }
+
     /// Moves the keyboard focus to the control, as an assistive app does.
     func focus() {
         let selector = NSSelectorFromString("setAccessibilityFocused:")
@@ -130,6 +144,65 @@ final class RenderedViewProbe<Content: View> {
     var nodes: [RenderedAccessibilityNode] {
         NSApp.accessibilitySetValue(true, forAttribute: enhancedAttribute)
         return RenderedAccessibilityNode.all(host)
+    }
+
+    /// The accessibility nodes with whether each stands whole inside the window and every
+    /// scroll area around it. A node scrolled out of its clip is laid out and exposed but not
+    /// drawn where its frame says, so a picture sample there would read other content.
+    func nodesWithVisibility(strictClip: Bool = false)
+        -> [(node: RenderedAccessibilityNode, frame: CGRect?, visible: Bool)] {
+        NSApp.accessibilitySetValue(true, forAttribute: enhancedAttribute)
+        let size = window.contentView?.bounds.size ?? host.frame.size
+        let bounds = CGRect(origin: .zero, size: size)
+        func walk(_ any: Any, clip: CGRect)
+            -> [(node: RenderedAccessibilityNode, frame: CGRect?, visible: Bool)] {
+            guard let object = any as? NSObject else { return [] }
+            let node = RenderedAccessibilityNode(node: object)
+            let local = localFrame(node)
+            var childClip = clip
+            if node.role == "AXScrollArea", let local, local.width > 0.5, local.height > 0.5 {
+                childClip = clip.intersection(local)
+                if childClip.isNull { childClip = .zero }
+            }
+            let visible: Bool
+            if let local {
+                let room = childClip.insetBy(dx: -1, dy: -1)
+                visible = local.width > 0.5 && local.height > 0.5
+                    && room.minX <= local.minX && room.minY <= local.minY
+                    && room.maxX >= local.maxX && room.maxY >= local.maxY
+            } else {
+                visible = true
+            }
+            var out: [(node: RenderedAccessibilityNode, frame: CGRect?, visible: Bool)] =
+                [(node, local, visible)]
+            for child in node.children {
+                out.append(contentsOf: walk(child, clip: childClip))
+            }
+            return out
+        }
+        let entries = walk(host, clip: bounds)
+        guard strictClip else { return entries }
+        // A gallery canvas clips its scrolled examples; SwiftUI lays the clipped rows beside the
+        // AXScrollArea rather than below it, so clip frames after a scroll area by its x span.
+        let areas: [(index: Int, frame: CGRect)] = entries.enumerated().compactMap { item in
+            guard item.element.node.role == "AXScrollArea", let frame = item.element.frame,
+                  frame.width > 0.5, frame.height > 0.5 else { return nil }
+            return (item.offset, frame)
+        }
+        return entries.enumerated().map { item in
+            guard item.element.visible, let frame = item.element.frame,
+                  frame.width > 0.5, frame.height > 0.5 else { return item.element }
+            if let area = areas.last(where: { area in
+                area.index < item.offset && frame.midX >= area.frame.minX
+                    && frame.midX <= area.frame.maxX
+            }) {
+                let room = area.frame.insetBy(dx: -1, dy: -1)
+                let inside = room.minX <= frame.minX && room.minY <= frame.minY
+                    && room.maxX >= frame.maxX && room.maxY >= frame.maxY
+                return (item.element.node, item.element.frame, inside)
+            }
+            return item.element
+        }
     }
     var strings: [String] { nodes.flatMap(\.text) }
 

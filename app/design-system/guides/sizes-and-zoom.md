@@ -58,13 +58,10 @@ How the main window zooms, how lengths scale and which sizes have a name.
 - Examples are the measured notch and a window's smallest size.
 - Border widths, hairlines of 1 point or less and corner radii may stay plain numbers.
 
-### Ratchet
+### Check
 
-- The convention ratchet counts the free numbers of each file in three rules.
-- `freeRem` counts a number inside `rem()` or a theme's `metric()`.
-- `freeFont` counts a font size at a font call.
-- `barePoints` counts a number in `frame`, `padding`, `offset` and spacing.
-- A count may fall and never rises.
+- `scripts/checks/check_design_source.py` fails on a length scaled twice and on a switch that takes a zoomed control size.
+- Free numbers are found in review. No count holds them back since the ratchet went on 2026-12-29.
 
 ## Size ladder
 
