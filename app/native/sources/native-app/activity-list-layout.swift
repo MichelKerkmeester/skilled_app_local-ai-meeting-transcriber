@@ -685,8 +685,7 @@ struct ActivityNoticeCloseButton: View {
                 .frame(width: m.rem(Self.size.height), height: m.rem(Self.size.height))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriberIcon(size: Self.size))
-        .transcriberHelp(help)
+        .transcriberIconButton(help: help, size: Self.size)
         .accessibilityLabel(help)
     }
 }

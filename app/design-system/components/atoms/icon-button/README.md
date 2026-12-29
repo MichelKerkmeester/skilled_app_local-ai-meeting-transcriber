@@ -141,6 +141,7 @@ A square icon-only control with a shared hit target and the shared button chrome
 
 ### Other files
 
+- Activity list layout file: `activity-list-layout.swift`, through .transcriberIconButton(...)
 - Calendar event editing file: `calendar-event-editing.swift`, through .transcriberIconButton(...)
 - Calendar screen event form file: `calendar-screen-event-form.swift`, through .transcriberIconButton(...)
 - Calendar screen guest field file: `calendar-screen-guest-field.swift`, through .transcriberIconButton(...)
