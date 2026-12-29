@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The capture mode switch: a pure mode model and ledger in transcriber-core, a gated system tap in the capture lifecycle, a live switch that keeps both halves on the meeting clock, the mode and ledger on the meeting row, the CLI fields, the UI control step built on the hook and four test suites. Landed in the fresh public history 6ebeae95, closed on 2026-12-18 in the recC lane with manual checks in the running app deferred to the operator."
+description: "The capture mode switch: a pure mode model and ledger in transcriber-core, a gated system tap in the capture lifecycle, a live switch that keeps both halves on the meeting clock, the mode and ledger on the meeting row, the CLI fields, the UI control step built on the hook and four test suites. Landed in the fresh public history 0c285112, closed on 2026-12-18 in the recC lane with manual checks in the running app deferred to the operator."
 trigger_phrases:
   - "capture mode switch implementation summary"
   - "in person meeting capture summary"
@@ -35,7 +35,7 @@ _memory:
 | **Packet** | system/010-app-fork-improvements/062-capture-mode-switch |
 | **Level** | 2 |
 | **Status** | Closed on 2026-12-18 in the recC lane. Manual checks in the running app deferred to the operator |
-| **Branch** | main, built on branch `capture-mode` in `~/transcriber-recovery/cm` on `db2ba09` and landed in the fresh public history `6ebeae95` |
+| **Branch** | main, built on branch `capture-mode` in `~/transcriber-recovery/cm` on `db2ba09` and landed in the fresh public history `0c285112` |
 | **Scope** | The engine half and the UI step built on the hook (`tasks.md` T030-T039, `checklist.md` UI section), both landed |
 
 ### Closure in the recC lane (2026-12-18)

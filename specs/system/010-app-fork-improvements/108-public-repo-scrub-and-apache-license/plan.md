@@ -85,7 +85,7 @@ The root `LICENSE` is the Apache text from the repository's first commit. The ro
 | Private term list `~/transcriber-recovery/private-terms/terms.txt` | External | Present outside the repository | Done-check leg 4 has no term list to scan |
 | Real filing rules `~/transcriber-recovery/builds/pub-local-settings.json` | External | Present outside every repository, mode 600 | The live hook finds no `filing_rules` and leaves new meetings unfiled |
 | Build and gate logs `logs/build.log`, `logs/gate1.log` and `logs/gate2.log` | Evidence | Kept in the build clone per `implementation-summary.md` | Done-check leg 9 cannot bind the build and gate results to a commit |
-| Committed tree at HEAD | Repository state | Landed in `6ebeae95` with fresh history | Done-check legs 4 to 8 and 10 to 12 cannot verify the tracked files |
+| Committed tree at HEAD | Repository state | Landed in `0c285112` with fresh history | Done-check legs 4 to 8 and 10 to 12 cannot verify the tracked files |
 
 No new external package is added.
 <!-- /ANCHOR:dependencies -->

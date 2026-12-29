@@ -54,6 +54,13 @@ The rewrite of the git history is planned in full and nothing ran.
 - The plan in `plan.md` and `scratch/history-rewrite-plan.md` names the tool with its checksum, the mirror clone, the backup, the restore drill, the rules and every check.
 - Two corrections: the rollback tag has one name and never goes to the public repository, and the rewrite also covers the loop record folder.
 - The inventory counts 184 pinned commits in this tree and 342 references in the parent repository.
+
+The rewrite itself ran on 29 December 2026, after the operator said yes to it.
+
+- 1,430 commits before and after, with the same authors, dates, messages apart from the name, and the same number of files in every commit.
+- A scan of every object finds the inherited name only in the ten blocked model addresses.
+- A bundle of the old history stands on two drives with the same checksum, and the rollback tag stays on this Mac.
+- The pinned hashes of rewritten commits were changed in one commit after the rewrite.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -69,7 +76,7 @@ The identity lane built it in its own clone, in commits that each name this pack
 <!-- ANCHOR:decisions -->
 ## Key Decisions
 
-- Every commit gets a new number, because 447 numbers are repeats from parallel lanes.
+- The commit numbers stay as they are. The plan wanted new ones because 447 were repeats, but on 29 December 2026 every number was unique and rising.
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -88,5 +95,5 @@ The identity lane built it in its own clone, in commits that each name this pack
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-- Running the rewrite and the force-push each need a fresh yes of the operator.
+- Old pictures can still show the name in their pixels, and GitHub can keep an old commit reachable by its full hash until it cleans up.
 <!-- /ANCHOR:limitations -->

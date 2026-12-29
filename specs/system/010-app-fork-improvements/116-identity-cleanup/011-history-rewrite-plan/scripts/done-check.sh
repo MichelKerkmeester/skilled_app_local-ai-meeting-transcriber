@@ -36,7 +36,7 @@ grep -qi 'backup/pre-history-rewrite' "$PKT/spec.md" || leg=0
 grep -qi 'pin-resolution' "$PKT/spec.md" || leg=0
 grep -qi 'one new commit on top of the rewritten head' "$PKT/spec.md" || leg=0
 grep -qi 'trailer-less initial commit' "$PKT/spec.md" || leg=0
-grep -q '7a448893' "$PKT/spec.md" || leg=0
+grep -q 'b62804d7' "$PKT/spec.md" || leg=0
 report "$leg" "plan names git filter-repo, backup bundle, rollback tag, pinned hash remap landed as one new commit with pin-resolution check, Commit-Id re-minting with the trailer-less initial commit rule, force-push fresh yes and the separate AI Systems question"
 
 leg=1

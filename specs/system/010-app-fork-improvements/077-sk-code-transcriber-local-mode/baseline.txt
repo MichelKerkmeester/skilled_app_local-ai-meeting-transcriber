@@ -1,6 +1,6 @@
 Lane l077 baseline, 2026-12-18
 Head before lane work: 2a15bfa945c34fbc1fe05f324bf35fa2f6dd240f
-Closure state before lane work: Planned, planning and scaffold only (packet Status), origin/main 6ebeae95
+Closure state before lane work: Planned, planning and scaffold only (packet Status), origin/main 0c285112
 
 Dependencies
 - 075 Track A: not landed. 075 implementation-summary.md:54 says Track A and Track B stay planned. Skilled sk-code-skilled references/swift and assets/checklists/swift-checklist.md are absent. The l077 brief directed the mode scaffold now, so the Swift reference points at the planned shared surface and records the gap.

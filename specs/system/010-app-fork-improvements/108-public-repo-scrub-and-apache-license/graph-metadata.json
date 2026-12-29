@@ -55,155 +55,10 @@
       "app/CONTRIBUTING.md",
       "scripts/check_licenses.sh"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "done-check.sh",
-        "kind": "script",
-        "path": "scripts/done-check.sh",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "app/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "CONTRIBUTING.md",
-        "kind": "doc",
-        "path": "app/CONTRIBUTING.md",
-        "source": "derived"
-      },
-      {
-        "name": "check_licenses.sh",
-        "kind": "script",
-        "path": "scripts/check_licenses.sh",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Headless Opus",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Operator Decisions",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement The",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Apache License",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "The Apache",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "The About",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "the",
-        "kind": "key_phrase",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "a",
-        "kind": "key_phrase",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "zero",
-        "kind": "key_phrase",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "The old public repository was deleted and replaced by `MichelKerkmeester/skilledmeeting-transcriber-app` with fresh history, so no personal detail leaks",
     "created_at": "2026-12-18T21:36:15.013Z",
-    "last_save_at": "2026-12-21T23:51:18.168Z",
+    "last_save_at": "2026-12-29T07:20:28.858Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -214,13 +69,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ff3a806ff209b77eb485c69aeb900db6c9ca61799cb60bbbb742a0f5aa357670",
+    "source_fingerprint": "sha256:b61430198d9f8cd0fde4bb9307aa3f44962e4816ab80ae795f4ee77d1e6a31c0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "5b1e534649df636c4862aae17c063e5aae99660c0b756cdfcbb28c2e7305ad12",
-      "plan.md": "e0464f2ec1847b933c9b7d7192964ebd0ca16f8ec5628df18e6bc378a7651bab",
-      "tasks.md": "c50f7f96198159defb8a8b7dceaef21a5a3dd204b8ed1374d1f73b0259a36fd6",
-      "implementation-summary.md": "db85038d74b8d46df7cc276471162aed99a9b4d478332b884c7c04a401d3527f"
+      "plan.md": "e1fc33df68e1163f31a5d0d2c5c187b155b8e95ba2dd88ef48f2d8f098304a0d",
+      "tasks.md": "d42d42315cf5a6b663f690b1c492caae33d7b9b017438c07b433bb8051db12d6",
+      "implementation-summary.md": "e257c11c196f371275de87b0a436cf39700142ee39b831c4ce1f4c71cc6f7a8a"
     },
     "last_active_child_id": null,
     "last_active_at": null

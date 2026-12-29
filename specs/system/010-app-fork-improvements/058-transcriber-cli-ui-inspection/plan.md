@@ -93,5 +93,5 @@ Rebase to `d81a564`, gate twice, build, checkers, patch with `git apply --check`
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-The patch `scratch/058.patch` was retired with the patch workflow by `014-fork-model-switch` and the code landed in the fresh public history `6ebeae95`, so rollback is a revert of the landed commit on the fork branch. In the app, `defaults delete com.skilled.transcriber TranscriberUIInspection` and a relaunch switch the feature off.
+The patch `scratch/058.patch` was retired with the patch workflow by `014-fork-model-switch` and the code landed in the fresh public history `0c285112`, so rollback is a revert of the landed commit on the fork branch. In the app, `defaults delete com.skilled.transcriber TranscriberUIInspection` and a relaunch switch the feature off.
 <!-- /ANCHOR:rollback -->

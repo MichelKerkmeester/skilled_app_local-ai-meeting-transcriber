@@ -139,7 +139,7 @@
     "entities": [],
     "causal_summary": "The app target has no `#Preview` blocks, so Xcode's canvas has nothing to draw",
     "created_at": "2026-12-17T12:00:00.000Z",
-    "last_save_at": "2026-12-28T13:05:45.663Z",
+    "last_save_at": "2026-12-29T07:20:27.542Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -150,12 +150,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e0d56af2c360f12ba573fa06d56eb0b6a654ae32611e14338d1c447e0a0d1cca",
+    "source_fingerprint": "sha256:4fd30a7774bd4683acd1be8d79790aea4f248b818ed5c003bd3e4bfdc552eb26",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "5e4b11c45149293fa27e3cb11a58e68b56d7ecede21a5d3e786a911e94403b16",
       "plan.md": "3db500f09f61643fa4d96cac478109ed7b37b04aed7287f393615a38f29137e7",
-      "tasks.md": "a451a59063536ca03bd719650e52f07ab4f3569422b469a7d6bafc36c51a7126",
+      "tasks.md": "b5c1ef790f92affda7353a65dfa55f3a692b8f1b77c342f053bc54f6a7b10c01",
       "implementation-summary.md": "8436f146b9cf9c505f59c6f620a3dcbab6757d7c3b0ebfcdf26e67a3f86ac926"
     },
     "last_active_child_id": null,

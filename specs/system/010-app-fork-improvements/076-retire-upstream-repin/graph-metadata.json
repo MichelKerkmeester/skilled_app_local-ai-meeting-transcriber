@@ -61,155 +61,10 @@
       "app/native/tests/transcriber-tests/query-plan-tests.swift",
       "specs/system/010-app-fork-improvements/wednesday-queue.md"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "scripts/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "done-check.sh",
-        "kind": "script",
-        "path": "scripts/done-check.sh",
-        "source": "derived"
-      },
-      {
-        "name": "PULL_REQUEST_TEMPLATE.md",
-        "kind": "doc",
-        "path": ".github/PULL_REQUEST_TEMPLATE.md",
-        "source": "derived"
-      },
-      {
-        "name": "conversion-tools.yml",
-        "kind": "config",
-        "path": ".github/workflows/conversion-tools.yml",
-        "source": "derived"
-      },
-      {
-        "name": "gate.sh",
-        "kind": "script",
-        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
-        "source": "derived"
-      },
-      {
-        "name": "LICENSE-Apache-2.0",
-        "kind": "file",
-        "path": "app/native/sources/transcriber-core/qwen3-asr/LICENSE-Apache-2.0",
-        "source": "derived"
-      },
-      {
-        "name": "query-plan-tests.swift",
-        "kind": "file",
-        "path": "app/native/tests/transcriber-tests/query-plan-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "wednesday-queue.md",
-        "kind": "doc",
-        "path": "specs/system/010-app-fork-improvements/wednesday-queue.md",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Skilled Transcriber",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "its",
-        "kind": "key_phrase",
-        "path": "plan.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "The fork still carries the machinery of a source it no longer merges",
     "created_at": "2026-12-14T20:30:00.000Z",
-    "last_save_at": "2026-12-21T23:51:07.134Z",
+    "last_save_at": "2026-12-29T07:20:24.043Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,10 +75,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0fc2be34741e57c5f9277d2628facefc489a586e34e912e68d3252574a05c3f7",
+    "source_fingerprint": "sha256:cd75272ffba64146089272c570b5df146831ba1e4716510d85b50529e8f01a7b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d25a315fea590fcdf21c42618acc22a296cfd9eb96017bcf8a792553fb2f6aed",
+      "spec.md": "ae4f18bf3fafffe7675e3c6a38aee6aa43c29ee38d57cb52ab7ef80cdb89af7a",
       "plan.md": "77cf8906822637d5b9b072a1540aeff45b9b8f7ae20be06f8e7ce9e0f56eb447",
       "tasks.md": "3926f3c85db48a8c0ce2fc91b608bda01afd267796e1a74ba50b948c4dc04c4e",
       "implementation-summary.md": "6925f1cdf0403fa57ac8d22a4f1c5f8bc7e8692bf9f4f03483f0b5b6dd27eb3f"

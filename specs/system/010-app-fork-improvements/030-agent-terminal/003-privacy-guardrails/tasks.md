@@ -120,7 +120,7 @@ A terminal build without this phase is not installed, so a P0 failure here also 
 ## Pre-Implementation
 
 - [x] CHK-001 [P0] The three operator answers are on file. Verify: `rg -c 'Only when you start it|Visible notice|Off in private mode' ../decision-record.md` prints 3 or more. [EVIDENCE: rg printed 3]
-- [x] CHK-002 [P0] Phase 002 is committed. Verify: `git log --oneline -1 -- app/native/sources/native-app/agent-terminal-launch-plan.swift` prints a commit. [EVIDENCE: commit 6ebeae95 is in history]
+- [x] CHK-002 [P0] Phase 002 is committed. Verify: `git log --oneline -1 -- app/native/sources/native-app/agent-terminal-launch-plan.swift` prints a commit. [EVIDENCE: commit 0c285112 is in history]
 - [ ] CHK-003 [P1] The notice wording is approved. Verify: `scratch/notice-draft.txt` exists and the chat holds the operator's yes. Deferred to the operator: the draft exists with the three facts and the no-enforcement line, and the final wording approval is a manual chat decision, not claimed done.
 <!-- /ANCHOR:pre-impl -->
 

@@ -61,7 +61,7 @@
     "entities": [],
     "causal_summary": "Today a person sees folders in three views",
     "created_at": "2026-12-26T06:51:57Z",
-    "last_save_at": "2026-12-28T09:03:35.406Z",
+    "last_save_at": "2026-12-29T07:20:32.489Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -73,12 +73,12 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d29424711fd85aaa0fb58bced6111a6bf18e903f54c198d2a26912ab33031f93",
+    "source_fingerprint": "sha256:777f037d7beb3c8e24deebca2514f044ab7d952c903564ca97a2abd2c50bc284",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "8c9e55349365538de7ec471578ba8036560b8d7402d8a34a97c9a3e247bede0b",
       "plan.md": "bd0549db5ead724c017ace2021d5fad98937dc11b36ad3a9ad01ff7cc461e282",
-      "tasks.md": "e55549cdc366f7acdb0ee921b6f01eae46b380c27b220b154e2b4e6b5bb3c048",
+      "tasks.md": "3d1cc25a3a1ad0f883e6d519553c13e1e41c884792c2fac0067405dda806ce34",
       "decision-record.md": "a5e66b01c042a9d24af419ace561aa5029db7ffc68ff2f3b16e877eea713cb49",
       "implementation-summary.md": "39bcf4cd1d9c7fa30924e691e9e12cf76b7ba4a0daa5e1ce9ad7da6683390cfb"
     },

@@ -54,155 +54,10 @@
       "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
       "app/changelog/v0.1.0.0.md"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "transcript-turns-tests.swift",
-        "kind": "file",
-        "path": "app/native/tests/transcriber-tests/transcript-turns-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "transcript-bubbles.png",
-        "kind": "file",
-        "path": "app/assets/screenshots/components/dark/transcript-bubbles.png",
-        "source": "derived"
-      },
-      {
-        "name": "transcript-view.md",
-        "kind": "doc",
-        "path": "app/feature-catalog/meetings-library/transcript-view.md",
-        "source": "derived"
-      },
-      {
-        "name": "gate.sh",
-        "kind": "script",
-        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
-        "source": "derived"
-      },
-      {
-        "name": "v0.1.0.0.md",
-        "kind": "doc",
-        "path": "app/changelog/v0.1.0.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Skilled Transcriber",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Swift Testing",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Build Splitter",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "the",
-        "kind": "key_phrase",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "A meeting being processed showed only a bare notes editor, with no Notes and Transcript tabs",
     "created_at": "2026-12-14T11:00:00.000Z",
-    "last_save_at": "2026-12-21T23:51:07.293Z",
+    "last_save_at": "2026-12-29T07:20:22.903Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,13 +68,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4dc7ddc098c3b1d10773597839875f9f91032b0b25f4dd063dfc3e7aa0068686",
+    "source_fingerprint": "sha256:85b5fda875302826fbff38e8031f93557d62058b3a33123fdc4ebcd1e9c700ca",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d77324a419ad27b2fdcc455e73be971d5bc0a58e6caea2ea1fffe2b932135707",
+      "spec.md": "42ed1a15404a0a12baf36c34caee8332c7cd42b1f37951abcd05c5d35ec3498d",
       "plan.md": "a8786d74dfb3e4d7270fc8b0ad141b728d2babeb8e04cf87d1f0a322268189d3",
       "tasks.md": "db11946592084cd3d42a3ac6c42409084429b5c6e4782894b3047f2062ef041e",
-      "implementation-summary.md": "d4f20d0268f3a6c7e941b12ed4f9a723b6909564e9a22e56a144818b5954591d"
+      "implementation-summary.md": "9fd75e2408dc2b3c664d387beb0f9cb7af8adb5a99f3df4b1b4b324031d06837"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -25,7 +25,7 @@ contextType: "general"
 | **Priority** | P1 |
 | **Status** | Done: closed on 2026-12-18 in the recC lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-14 |
-| **Branch** | main, built on branch `capture-mode` in the clone `~/transcriber-recovery/cm` on `db2ba09` and landed in the fresh public history `6ebeae95` |
+| **Branch** | main, built on branch `capture-mode` in the clone `~/transcriber-recovery/cm` on `db2ba09` and landed in the fresh public history `0c285112` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 62 of 62 |
 | **Predecessor** | 061-component-library |

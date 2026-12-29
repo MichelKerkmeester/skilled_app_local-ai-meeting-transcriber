@@ -149,7 +149,7 @@ resave_patch() {
 - [ ] T022 Operator step: run the user-visible check in the installed app. Verify: Open the Templates page and choose Export: a JSON file is written. Delete one custom template and choose Import with that file: the message reports it and the template is back. Deferred to the operator on 2026-12-18: manual checks in the running app are never ticked in this packet.
 - [x] T023 Add a dated line for this patch to the timeline (`references/history-and-open-items.md`). Verify: `grep -c '0006' references/history-and-open-items.md` prints 1 or more.
 - [x] T024 Validate this folder (`specs/system/010-app-fork-improvements/004-template-transfer-snapshot-fallback`). Verify: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/004-template-transfer-snapshot-fallback --strict --quiet | grep -c '^RESULT: PASSED'` prints 1. The validator may print a derived metadata repair line first. If `.skilled` is missing in the system folder, mark the task `[B]` and report. Never create a link. Observed at the close of this pass: `RESULT: PASSED` with 0 errors and 0 warnings after `repair-derived.cjs --folder ... --apply`.
-- [ ] T025 Operator item: the feature landed in the fresh history that packet 108 published at `6ebeae95`, and the push stays with the operator. The patch file named here was retired by packet 076. Deferred to the operator on 2026-12-18
+- [ ] T025 Operator item: the feature landed in the fresh history that packet 108 published at `0c285112`, and the push stays with the operator. The patch file named here was retired by packet 076. Deferred to the operator on 2026-12-18
 <!-- /ANCHOR:phase-3 -->
 
 ---

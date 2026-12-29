@@ -47,5 +47,5 @@ contextType: "implementation"
 
 **Closeable:** Yes
 
-Every row is met or deferred to the operator with its reason, the work is done and landed through commit `6ebeae95`, and the public push stays with the operator.
+Every row is met or deferred to the operator with its reason, the work is done and landed through commit `0c285112`, and the public push stays with the operator.
 <!-- /ANCHOR:closure -->

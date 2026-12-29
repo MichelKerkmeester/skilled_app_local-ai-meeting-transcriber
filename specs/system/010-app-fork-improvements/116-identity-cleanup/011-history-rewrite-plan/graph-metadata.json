@@ -46,164 +46,13 @@
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
-      "scratch/history-rewrite-plan.md",
       "scripts/done-check.sh",
-      "scratch/history-replacement-rules.tsv",
-      "scratch/commit-hash-remap.tsv",
-      "scratch/commit-id-remap.tsv",
-      "scratch/operator-push-yes.md",
-      "specs/system/010-app-fork-improvements/116-identity-cleanup/011-history-rewrite-plan/spec.md",
-      "scratch/history-rewrite-command-sequence.md"
+      "specs/system/010-app-fork-improvements/116-identity-cleanup/011-history-rewrite-plan/spec.md"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "specs/system/010-app-fork-improvements/116-identity-cleanup/011-history-rewrite-plan/spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-rewrite-plan.md",
-        "kind": "doc",
-        "path": "scratch/history-rewrite-plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "done-check.sh",
-        "kind": "script",
-        "path": "scripts/done-check.sh",
-        "source": "derived"
-      },
-      {
-        "name": "history-replacement-rules.tsv",
-        "kind": "file",
-        "path": "scratch/history-replacement-rules.tsv",
-        "source": "derived"
-      },
-      {
-        "name": "commit-hash-remap.tsv",
-        "kind": "file",
-        "path": "scratch/commit-hash-remap.tsv",
-        "source": "derived"
-      },
-      {
-        "name": "commit-id-remap.tsv",
-        "kind": "file",
-        "path": "scratch/commit-id-remap.tsv",
-        "source": "derived"
-      },
-      {
-        "name": "operator-push-yes.md",
-        "kind": "doc",
-        "path": "scratch/operator-push-yes.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-rewrite-command-sequence.md",
-        "kind": "doc",
-        "path": "scratch/history-rewrite-command-sequence.md",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Packet",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement Children",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Claude Project Sync Loop",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Write",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow No",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "Children 001 to 010 remove the inherited name from the final tree, paths and current content included, child 012 later deletes the one-time migration code and encoded legacy table before the final head, but the public repository history still carries the name in every earlier commit path, blob and commit message",
     "created_at": "2026-12-20T07:30:00.000Z",
-    "last_save_at": "2026-12-22T01:04:11.765Z",
+    "last_save_at": "2026-12-29T07:20:28.958Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,13 +62,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7b318d1c1d9226fa69e2341b7c57da912664fc85f107d55bd9889640dc9459ab",
+    "source_fingerprint": "sha256:2dfffc53cbd1577da2be6057d55ecd0af71519444fc5cef4135ee3ee68d34ffd",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0c009375b460d78e91df509b8bcb4cf264551ac6bfb173916345c3d7b72afbf5",
-      "plan.md": "49a2c25c45ecb9825b0ce390ecbd6d153baabddffd2f9e3765b4af546f3c0f21",
-      "tasks.md": "2a94ed594ad3123f94781feff0ed1e57dd7d747921b24d2f6554fb0eabf02767",
-      "implementation-summary.md": "86362bdfe775fedf914d592bcc2ba4af0ab3ab42d3984ab056306d12febd002c"
+      "spec.md": "944be715dbf38cf66c66510282ff03b24f753bcc25a8073932be90bb6550c50f",
+      "plan.md": "619714aa1747796158b5829e98b00a73b866a6d96bdb2c042205fb9951dfb052",
+      "tasks.md": "d32bf283ff1df6fb0739ec3c42c90654ba6c37dedf40a4038a8e41fbf6fd01ea",
+      "implementation-summary.md": "bb0f6a83748ac3da507a60f31c804ff1a839f2e27fbe3c939878ba116715e8df"
     },
     "last_active_child_id": null,
     "last_active_at": null

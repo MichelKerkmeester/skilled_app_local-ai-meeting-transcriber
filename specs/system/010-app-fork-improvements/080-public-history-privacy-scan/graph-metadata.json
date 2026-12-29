@@ -60,155 +60,10 @@
       "specs/system/privacy-scan.md",
       "specs/system/010-app-fork-improvements/wednesday-queue.md"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "decision-record.md",
-        "kind": "doc",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "done-check.sh",
-        "kind": "script",
-        "path": "scripts/done-check.sh",
-        "source": "derived"
-      },
-      {
-        "name": "google-calendar-tests.swift",
-        "kind": "file",
-        "path": "app/native/tests/transcriber-tests/google-calendar-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "calendar-monitor.swift",
-        "kind": "file",
-        "path": "app/native/sources/native-app/calendar-monitor.swift",
-        "source": "derived"
-      },
-      {
-        "name": "dictation-store-tests.swift",
-        "kind": "file",
-        "path": "app/native/tests/transcriber-tests/dictation-store-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "loop-done.sh",
-        "kind": "script",
-        "path": "specs/system/010-app-fork-improvements/scripts/loop-done.sh",
-        "source": "derived"
-      },
-      {
-        "name": "privacy-scan.md",
-        "kind": "doc",
-        "path": "specs/system/privacy-scan.md",
-        "source": "derived"
-      },
-      {
-        "name": "wednesday-queue.md",
-        "kind": "doc",
-        "path": "specs/system/010-app-fork-improvements/wednesday-queue.md",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Skilled Transcriber",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Only Boundary The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "The current tree was scrubbed in places, including two real meeting titles in `references/history-and-open-items.md` and colleague names replaced in commit `aa87809`",
     "created_at": "2026-12-14T23:00:00.000Z",
-    "last_save_at": "2026-12-21T23:51:12.676Z",
+    "last_save_at": "2026-12-29T07:20:24.332Z",
     "save_lineage": "graph_only",
     "last_accessed_at": "2026-12-14T23:00:00.000Z",
     "source_docs": [
@@ -220,14 +75,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5cccafcd32f67c6638f56df673e321709b74cc202c38d606313495e9242b066a",
+    "source_fingerprint": "sha256:e0c3f83d34bca93c6f315c7176fce54030149618caa5adc4ed87dbcf47a14734",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "737f47947cb1b3e0e57c217beeb52be09fe848d3785a6c1e5d8600db44e33e77",
+      "spec.md": "edcd523b6b78f5d86971cc6be20f85f0d6d2fd5c7731dec96089ac4e37d80aeb",
       "plan.md": "2da208c6bda509e3ba486712f333808d1ef4d48b7cee6bd8905c43fc8fbf459b",
       "tasks.md": "f9ac6da07069f098b51036602054874ffd1c0943cab469a62934cbcc562b75ea",
-      "decision-record.md": "7940910ce7a1f613b1f9a10bc7804dbd99fc4b4659692b10a1b84f47da9eae2b",
-      "implementation-summary.md": "981af8a7c2b728128e41f004be65224e6e25da4165ef259f1d5be7fe04ae5fe9"
+      "decision-record.md": "8fd4af6c90b38fa7414b1a652e8736ca6562ac517f7b85c5477394ec1a4175bf",
+      "implementation-summary.md": "796bc939535ae9f7a23e1eedc45ce9d4ebd84349695d0140bbd6d0d5eac370cb"
     },
     "last_active_child_id": null,
     "last_active_at": null

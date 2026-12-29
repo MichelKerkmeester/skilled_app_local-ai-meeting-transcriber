@@ -26,7 +26,7 @@ contextType: "implementation"
 | **Public repo** | `github.com/MichelKerkmeester/skilled_meeting-transcriber-app` named at `README.md:183` and `app-identity.swift:12` after path moves |
 | **Precondition** | Final 116 head after child 010 passes both whole-tree zero-hit commands with the named A10 exception and child 012 closes after operator migrated-library confirmation |
 | **Backup** | Full bundle with all refs, tags and notes copied off machine with SHA-256 and annotated rollback tag `backup/pre-history-rewrite` |
-| **Trailers** | Seven digit `Commit-Id` trailers re-minted in topological order, head `d0eb685a` at `0000571`, initial commit `7a448893` gains `0000001` or is excluded, counts re-verified at freeze head |
+| **Trailers** | Seven digit `Commit-Id` trailers re-minted in topological order, head `d0eb685a` at `0000571`, initial commit `b62804d7` gains `0000001` or is excluded, counts re-verified at freeze head |
 | **Operator gate** | Force-push waits for the operator's fresh yes in `scratch/operator-push-yes.md` |
 | **Branch** | `identity-011`, builds last in packet 116 and executes no rewrite |
 

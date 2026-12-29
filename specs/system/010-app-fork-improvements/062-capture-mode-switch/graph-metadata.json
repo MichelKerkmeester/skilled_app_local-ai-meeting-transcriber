@@ -55,155 +55,10 @@
       "specs/system/010-app-fork-improvements/062-capture-mode-switch/implementation-summary.md",
       "specs/system/010-app-fork-improvements/wednesday-queue.md"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "specs/system/010-app-fork-improvements/062-capture-mode-switch/implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "research.md",
-        "kind": "doc",
-        "path": "research.md",
-        "source": "derived"
-      },
-      {
-        "name": "capture-mode.md",
-        "kind": "doc",
-        "path": "app/feature-catalog/meeting-recording/capture-mode.md",
-        "source": "derived"
-      },
-      {
-        "name": "meeting-capture-mode-tests.swift",
-        "kind": "file",
-        "path": "app/native/tests/transcriber-tests/meeting-capture-mode-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "wednesday-queue.md",
-        "kind": "doc",
-        "path": "specs/system/010-app-fork-improvements/wednesday-queue.md",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement Every",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Swift Testing",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "no",
-        "kind": "key_phrase",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "defaults",
-        "kind": "key_phrase",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "Every meeting records the same way: the system audio tap plus the microphone",
     "created_at": "2026-12-14T09:48:12.718Z",
-    "last_save_at": "2026-12-21T23:51:06.864Z",
+    "last_save_at": "2026-12-29T07:20:19.645Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -215,13 +70,13 @@
       "implementation-summary.md",
       "research.md"
     ],
-    "source_fingerprint": "sha256:44015eb12225fe6bd7e880f7d7f6baa3ac9bdeb20e8c0891f1340aac2c203da9",
+    "source_fingerprint": "sha256:7919c317242cc6d1646446cd18fe55d262dc0b53b0815504634a63f948c082a3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5b9986f225e0f26a9deb14a2365f63804bd54fb8e5689ee19128c536cf40f5b5",
+      "spec.md": "c056cb1e9c118ababb9b0980a03eeeaade752e9c8441327e5369ff1541b356eb",
       "plan.md": "eef69500afec12364080a8e714aa4c99c3915f8b975569a431c755f53ba25d9b",
       "tasks.md": "8a41ff1a7be328c8f17eb059ffb24e0800d7817fbd445930a8fd270646a6600f",
-      "implementation-summary.md": "013edace4cec79ca0327e5ae49841bb86aa631156aafb7f23634f726fbaf5545",
+      "implementation-summary.md": "1db681282d9eb0eb66909573377644376e5e07eeda78e28d39797e8b0f10374f",
       "research.md": "73e9107def5dc6d9ef93abe52842ab34c70f767d8dcd7c2a2e041cc4c0b68e5e"
     },
     "last_active_child_id": null,

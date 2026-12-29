@@ -13,7 +13,7 @@ Scan run on 2026-12-18 in the recD lane closure of this packet. The scan read a 
 
 ## History proof
 
-- The history root is `7a448893` (`Initial commit`), the root of the fresh public history. The publish commit `6ebeae95` is its child and the origin/main tip, and the closure head descends from it.
+- The history root is `b62804d7` (`Initial commit`), the root of the fresh public history. The publish commit `0c285112` is its child and the origin/main tip, and the closure head descends from it.
 - The pre-restart commits `aa87809` and `fad49d6` still exist as objects, but no ref reaches them. The name supplement the 2026-12-16 scan built from the lines `aa87809` removed applied to that old history only, and this scan does not rebuild it.
 - The 272 commit header addresses at the scan head are all public forms, 0 outside them. The closure commits add only the same public GitHub noreply form.
 
@@ -91,7 +91,7 @@ TRACKED_FILES 4041
 TERMS_TOTAL 29
 TERMS_SINGLE 21
 TERMS_MULTI 8
-HISTORY_ROOT 7a448893d27841ba3aca464c6b24b3cd0399525e
+HISTORY_ROOT b62804d7c86c22142e4d89fe338b476b6216a042
 UNREACHABLE aa878097fead6d77c0db4e9cabd1ef8dae6c6e91
 UNREACHABLE fad49d6858e8adb9192033b08db059d06c930d79
 HISTORY_EMAIL_TOTAL 272

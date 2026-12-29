@@ -60,7 +60,7 @@
     "entities": [],
     "causal_summary": "Skilled Transcriber imports meetings from Granola CSV or ZIP exports and from audio files, but a person with Markdown notes, plain text notes, VTT or SRT transcripts cannot bring them into the library",
     "created_at": "2026-12-28T16:31:57Z",
-    "last_save_at": "2026-12-29T05:09:34.921Z",
+    "last_save_at": "2026-12-29T07:20:33.917Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -70,13 +70,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5420445dabd812bb248c732b2a78dd67c439722c406820b0af5683a3eb776267",
+    "source_fingerprint": "sha256:32680321504e15b8a4a949219acda87ba98d7b2fd7869b5d065003cfbc48b39b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "18db52bc2c2e569a8aaa1e48e01510ac6f34ddc2eba080aadd62b6c7b545de80",
-      "plan.md": "ab5cce5f69093f7cbc168125fda2a9dc1c18995617432416ff1eb1af1618f1b1",
-      "tasks.md": "e221d98c5557d329471b9862325e2d29e3361f596903a3d1b467a6df65a0eca9",
-      "implementation-summary.md": "faa0e89300b06a9cc36962f0e31726f2df1b7267788362869213d351cd5b6428"
+      "spec.md": "732bb3aaade9c2245cc73cf554a702dadfeb5c45653530eeb802a85fd1279002",
+      "plan.md": "d6fdb5b7d387dc6c424fbbfe6a436d6184e273138776b8b12fb0ed44a8c99bb3",
+      "tasks.md": "6e51cb7ac3c4dd2edb8c601498036c21cdcfc8c71e78815fbdddf77a4a331a70",
+      "implementation-summary.md": "76e76c1b07fcab22061fe65b80d3edf45033049669ee8660c56be383456ef9d0"
     },
     "last_active_child_id": null,
     "last_active_at": null

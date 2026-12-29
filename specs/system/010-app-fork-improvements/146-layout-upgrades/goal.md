@@ -122,7 +122,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Drawings | Done | 18 pages approved on 2026-12-26, 51 pictures in `mockups/approved/` |
-| Release 2 | Done | Version 1 installed at fbdd5268f (public 1dd53bbf2). Version 2 installed at 35dc9ee15 (public a75d47826), 226 meetings and 211 recordings unchanged. Full test 48 passed with 10,175 tests on 43a88ae87. Speed 48 passed. Later joins after 35dc9ee15 are not installed |
+| Release 2 | Done | Version 1 installed at fbdd5268f (public 7b00e0c42). Version 2 installed at 35dc9ee15 (public fb71499ec), 226 meetings and 211 recordings unchanged. Full test 48 passed with 10,175 tests on 43a88ae87. Speed 48 passed. Later joins after 35dc9ee15 are not installed |
 | 001 | In Progress | Joined in join-1225. Full test 48 passed on 43a88ae87 (10,175 tests), and version 2 was installed at 35dc9ee15. The try with keyboard and VoiceOver, review and answer stay open |
 | 011 | In Progress | Joined in c5aad973f. Full test 48 passed on 43a88ae87 (10,175 tests). Review and answer stay open |
 | 010 | In Progress | Joined, pictures fit both drawings in run repair2-a. Full test 48 passed on 43a88ae87 (10,175 tests). Review and answer stay open |

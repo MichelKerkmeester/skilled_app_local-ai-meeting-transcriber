@@ -141,7 +141,7 @@ Add the three skips (Recommended)
 
 Question:
 ```text
-The private mirror push is blocked by gate:mass-deletion: it removes 108 tracked files (ceiling 100). Every path is part of the Time Turner and Vidshots removal: 58 Swift source and test files, the captures and screen-memory catalog and playbook pages, the vidshot pill component and 6 renders. Public already has these deletions (pushed as 367a8b18 and e9a0678d). Allow a one-push override with SPECKIT_ALLOW_MASS_DELETION=1 for this push only?
+The private mirror push is blocked by gate:mass-deletion: it removes 108 tracked files (ceiling 100). Every path is part of the Time Turner and Vidshots removal: 58 Swift source and test files, the captures and screen-memory catalog and playbook pages, the vidshot pill component and 6 renders. Public already has these deletions (pushed as b1e998ae and 00895a36). Allow a one-push override with SPECKIT_ALLOW_MASS_DELETION=1 for this push only?
 ```
 
 Options:
@@ -507,7 +507,7 @@ Use astra 6.3 medium for those kind of tasks if available
 
 Question:
 ```text
-The private mirror push of commit ebded51b7 (11 Transcriber spec docs, no routing files, no Veil code) is blocked by [gate:compiled-routing]. The gate reads system-deep-loop as stale because a peer session has uncommitted edits to that hub in the shared Skilled tree. Public main is already pushed (129b166e). Allow SPECKIT_SKIP_PREPUSH_ROUTE_GATE=1 for this one private mirror push?
+The private mirror push of commit ebded51b7 (11 Transcriber spec docs, no routing files, no Veil code) is blocked by [gate:compiled-routing]. The gate reads system-deep-loop as stale because a peer session has uncommitted edits to that hub in the shared Skilled tree. Public main is already pushed (bbd48a02). Allow SPECKIT_SKIP_PREPUSH_ROUTE_GATE=1 for this one private mirror push?
 ```
 
 Options:

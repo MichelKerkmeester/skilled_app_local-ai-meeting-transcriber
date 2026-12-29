@@ -62,7 +62,7 @@ Frozen choices. Changing one is an amendment.
 - [x] This phase's `scratch/second-read.md` holds no open finding. Evidence: AC-002 records `Open findings: 0` observed on 2026-12-08. `scratch/` is gitignored (`.gitignore:41`), so the file is absent from a fresh clone by design
 - [x] `git status --short -- transcriber-app SKILL.md ROUTER.md references scripts` prints nothing before the timeline line is added. Evidence: AC-009 records the clean status observed on 2026-12-08 before the timeline line. Packet 074 later moved `transcriber-app/` to `app/`
 - [x] This phase's `scratch/sample.txt` holds 6 scenario ids. Evidence: AC-008 records the count 6 observed on 2026-12-08. `scratch/` is gitignored (`.gitignore:41`), so the file is absent from a fresh clone by design
-- [ ] This phase's `scratch/commit.txt` holds a commit id that `main` contains. Open at the recB head: the 2026-12-17 fresh-history rewrite orphaned the phase's commit id, so no commit id of this phase is an object `main` contains in this clone. The content is tracked at HEAD via `6ebeae95`
+- [ ] This phase's `scratch/commit.txt` holds a commit id that `main` contains. Open at the recB head: the 2026-12-17 fresh-history rewrite orphaned the phase's commit id, so no commit id of this phase is an object `main` contains in this clone. The content is tracked at HEAD via `0c285112`
 <!-- /ANCHOR:completion -->
 
 ---
@@ -79,7 +79,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Goal authored | Done | `create-goal-auto.yaml` run 2026-12-06 with operation `phase-add`, from this phase's spec.md, acceptance-criteria.md, plan.md and tasks.md |
-| Built | Done, tracked at HEAD via the 2026-12-17 fresh-history root `6ebeae95` | 12 scenarios, validator violations=0, sample of 6, second read with no open finding, review part 18, 2026-12-08 |
+| Built | Done, tracked at HEAD via the 2026-12-17 fresh-history root `0c285112` | 12 scenarios, validator violations=0, sample of 6, second read with no open finding, review part 18, 2026-12-08 |
 | Records closed | Done 2026-12-18 | recB lane: spec.md Status, this log, acceptance-criteria.md closure statement, tasks.md completion criteria and implementation-summary.md updated. Operator items listed there and never ticked |
 
 ### Deviations and findings

@@ -80,7 +80,7 @@ contextType: "implementation"
 
 - [x] All tasks marked `[x]`: T001 to T013 are ticked with their verification above.
 - [x] No `[B]` blocked tasks remaining.
-- [ ] Manual verification passed: the three `MANUAL` rows in `scripts/done-check.sh` stay with the operator and the main session. They are installing `pub-local-settings.json` as the live `local-settings.json`, pushing branch `pub` to the new public repository, and reading About with VoiceOver in the installed app. The work is done and landed through commit `6ebeae95`, which published the tree with fresh history, and the public push stays with the operator.
+- [ ] Manual verification passed: the three `MANUAL` rows in `scripts/done-check.sh` stay with the operator and the main session. They are installing `pub-local-settings.json` as the live `local-settings.json`, pushing branch `pub` to the new public repository, and reading About with VoiceOver in the installed app. The work is done and landed through commit `0c285112`, which published the tree with fresh history, and the public push stays with the operator.
 - [x] The artifact that proves the records: `scripts/done-check.sh` on the records commit reported 14 automatic legs OK, 0 FAIL and 3 MANUAL rows, per `implementation-summary.md` Verification.
 <!-- /ANCHOR:completion -->
 
@@ -188,5 +188,5 @@ contextType: "implementation"
 
 **Verification Date**: 2026-12-18
 
-The work is done and landed through commit `6ebeae95`, which published the tree with fresh history. The three manual rows in `scripts/done-check.sh` stay with the operator and the main session, and the public push stays with the operator.
+The work is done and landed through commit `0c285112`, which published the tree with fresh history. The three manual rows in `scripts/done-check.sh` stay with the operator and the main session, and the public push stays with the operator.
 <!-- /ANCHOR:summary -->

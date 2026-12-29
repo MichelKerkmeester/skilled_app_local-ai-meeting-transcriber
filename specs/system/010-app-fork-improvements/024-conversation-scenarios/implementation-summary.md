@@ -44,7 +44,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 024-conversation-scenarios |
-| **Completed** | Built and checked on 2026-12-08, tracked at HEAD via the 2026-12-17 fresh-history root `6ebeae95`, records closed on 2026-12-18 in the recB lane |
+| **Completed** | Built and checked on 2026-12-08, tracked at HEAD via the 2026-12-17 fresh-history root `0c285112`, records closed on 2026-12-18 in the recB lane |
 | **Status** | Done: closed on 2026-12-18 in the recB lane, the 6-sample conversation run at install point E deferred to the operator |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->

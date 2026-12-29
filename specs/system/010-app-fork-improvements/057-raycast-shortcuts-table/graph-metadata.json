@@ -48,155 +48,10 @@
       "app/feature-catalog/app-shell/shortcuts-screen.md",
       "app/manual-testing-playbook/app-shell/shortcuts-screen.md"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "shortcuts-table-layout.swift",
-        "kind": "file",
-        "path": "app/native/sources/native-app/shortcuts-table-layout.swift",
-        "source": "derived"
-      },
-      {
-        "name": "shortcuts-view.swift",
-        "kind": "file",
-        "path": "app/native/sources/native-app/shortcuts-view.swift",
-        "source": "derived"
-      },
-      {
-        "name": "shortcuts-table-tests.swift",
-        "kind": "file",
-        "path": "app/native/tests/transcriber-tests/shortcuts-table-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "shortcuts-screen.md",
-        "kind": "doc",
-        "path": "app/feature-catalog/app-shell/shortcuts-screen.md",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "The Shortcuts",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "How Shortcuts",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Swift Testing",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Table Layout",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "Shortcuts was a column of cards, one per feature, each with a badge, a \"Change…\" button, a switch and its own captions",
     "created_at": "2026-12-12T16:40:00.000Z",
-    "last_save_at": "2026-12-21T23:51:01.317Z",
+    "last_save_at": "2026-12-29T07:20:19.592Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,13 +61,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:74d74c2ebcaf0340ec199a757616f49fe0bbb1393a33df6141a78df650c68820",
+    "source_fingerprint": "sha256:c968a5fbe890f13f2100eb55c8bc4678c3319f35b64fbcaf5ca9b4446c3f254c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "90f9ebb3e3851f1b0837d560ba8e4b4dd8c417062e17db34804687ccf7f12a2b",
+      "spec.md": "ce2b87f18a7f1bf647d3b8471c7b249839475dae2f5b732cbe37468a3de7dc03",
       "plan.md": "728c7823f34f78b42f575e6b1707fdd4ea4082ff898b18a3df314ecf76f8f714",
       "tasks.md": "97b266a836f9c8ae607d11a36b94ad4fe45471cb7482873d914193a564755871",
-      "implementation-summary.md": "38deba735e6ce61b17a92e1c5924d92e624fa45a7218b8fbca09ae22c08f9b23"
+      "implementation-summary.md": "c5d3b6e438dac5fbe1a7fcac41a4677b0c78988916b9c7a50cf8655ba59d7ef7"
     },
     "last_active_child_id": null,
     "last_active_at": null

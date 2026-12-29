@@ -57,7 +57,7 @@ Markdown, text, VTT and SRT files now become meetings through one preview value.
 ### Joined and pushed
 
 Reading, storing and the command line are joined in `606f89fb2`. The push is
-public `f4f7b20dd`, which holds `606f89fb2` plus `995aafa78`. Test 54 passed
+public `4a0ac0984`, which holds `606f89fb2` plus `995aafa78`. Test 54 passed
 10,214 tests on `606f89fb2`, speed 54 passed and the release built. The joined
 build is not installed because the window is missing. The Import meetings window
 is being built in its own lane and is not joined at the handoff.
@@ -83,7 +83,7 @@ is being built in its own lane and is not joined at the handoff.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The pure parser, disk reader, store transaction, source value and CLI command were written with tests per requirement. The lane build compiled the app and new suites. The work joined in `606f89fb2` and entered public `f4f7b20dd` with `995aafa78`. Test 54 ran on the joined version and passed 10,214 tests. Speed 54 passed and the release built. The window comes in a later build. Granola import branches and its test source stay unchanged.
+The pure parser, disk reader, store transaction, source value and CLI command were written with tests per requirement. The lane build compiled the app and new suites. The work joined in `606f89fb2` and entered public `4a0ac0984` with `995aafa78`. Test 54 ran on the joined version and passed 10,214 tests. Speed 54 passed and the release built. The window comes in a later build. Granola import branches and its test source stay unchanged.
 <!-- /ANCHOR:how-delivered -->
 
 ---

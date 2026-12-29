@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Shortcuts became decision 4A: one table of every shortcut grouped by area with a plain search, key-cap recorder cells, fixed keys marked fixed, an amber conflict note and Reset to default in Command-K. Handed back as a patch on d81a564 and landed in the fresh public history 6ebeae95, closed on 2026-12-18 in the recC lane with manual checks in the running app deferred to the operator."
+description: "Shortcuts became decision 4A: one table of every shortcut grouped by area with a plain search, key-cap recorder cells, fixed keys marked fixed, an amber conflict note and Reset to default in Command-K. Handed back as a patch on d81a564 and landed in the fresh public history 0c285112, closed on 2026-12-18 in the recC lane with manual checks in the running app deferred to the operator."
 trigger_phrases:
   - "raycast shortcuts table implementation summary"
 importance_tier: "normal"
@@ -37,12 +37,12 @@ _memory:
 |-------|-------|
 | **Spec Folder** | 057-raycast-shortcuts-table |
 | **Status** | Closed on 2026-12-18 in the recC lane. Manual checks in the running app deferred to the operator |
-| **Completed** | 2026-12-18, closed in the recC lane. Built 2026-12-12 and landed in the fresh public history `6ebeae95`, manual checks in the running app deferred to the operator |
+| **Completed** | 2026-12-18, closed in the recC lane. Built 2026-12-12 and landed in the fresh public history `0c285112`, manual checks in the running app deferred to the operator |
 | **Level** | 2 |
 
 ### Closure in the recC lane (2026-12-18)
 
-The work is at HEAD under `app/`: `app/native/sources/native-app/shortcuts-table-layout.swift` defines the 11 areas and builds the rows from the five global shortcuts, the real main menu and the list-key enums, with the search by action, area, scope, key glyph or spelled chord ("command j"), `app/native/sources/native-app/shortcuts-view.swift` holds the search bar at `:165`, the conflict count chip at `:173`, fixed rows marked Fixed at `:310`, the recorder cell at `:994` with Press keys at `:1045` and Saving at `:1062`, the Options group at `:404` and the Command-K actions at `:599-621`, `hotkey-shortcut-recorder.swift:107,195-207` adds only `heldModifiers` and an optional Delete-to-clear that stays inert without a clear action, the shipped defaults are untouched at `models.swift:2110-2113` and `list-components.swift:606,609` keeps its old defaults. The suite `app/native/tests/transcriber-tests/shortcuts-table-tests.swift` holds 11 `@Test` cases at `:37` (menu collision check) through `:178` and is listed at `scripts/fork.sh:332`. The five pictures exist under `app/assets/screenshots/screens/dark/` and are indexed at `app/assets/screenshots/screens/index.md:137-141`, the catalog is `app/feature-catalog/app-shell/shortcuts-screen.md`, the playbook is `app/manual-testing-playbook/app-shell/shortcuts-screen.md` (MUE-216) and the changelog section is `app/changelog/v0.1.0.0.md:365`. The patch file `scratch/057.patch` no longer exists, the fork retired the patch workflow in `014-fork-model-switch` and landed the tree in the fresh public history `6ebeae95`, with later maintenance in b7091692, 368299bf, 8ee92889, 50b66dfb and 24d91d97. The open question about moving Shortcuts into Settings was answered by `093-settings-modal`: it is a Settings tab at `settings-window.swift:333-334`.
+The work is at HEAD under `app/`: `app/native/sources/native-app/shortcuts-table-layout.swift` defines the 11 areas and builds the rows from the five global shortcuts, the real main menu and the list-key enums, with the search by action, area, scope, key glyph or spelled chord ("command j"), `app/native/sources/native-app/shortcuts-view.swift` holds the search bar at `:165`, the conflict count chip at `:173`, fixed rows marked Fixed at `:310`, the recorder cell at `:994` with Press keys at `:1045` and Saving at `:1062`, the Options group at `:404` and the Command-K actions at `:599-621`, `hotkey-shortcut-recorder.swift:107,195-207` adds only `heldModifiers` and an optional Delete-to-clear that stays inert without a clear action, the shipped defaults are untouched at `models.swift:2110-2113` and `list-components.swift:606,609` keeps its old defaults. The suite `app/native/tests/transcriber-tests/shortcuts-table-tests.swift` holds 11 `@Test` cases at `:37` (menu collision check) through `:178` and is listed at `scripts/fork.sh:332`. The five pictures exist under `app/assets/screenshots/screens/dark/` and are indexed at `app/assets/screenshots/screens/index.md:137-141`, the catalog is `app/feature-catalog/app-shell/shortcuts-screen.md`, the playbook is `app/manual-testing-playbook/app-shell/shortcuts-screen.md` (MUE-216) and the changelog section is `app/changelog/v0.1.0.0.md:365`. The patch file `scratch/057.patch` no longer exists, the fork retired the patch workflow in `014-fork-model-switch` and landed the tree in the fresh public history `0c285112`, with later maintenance in b7091692, 2b44dc53, 8ee92889, 58224130 and 0e4f6582. The open question about moving Shortcuts into Settings was answered by `093-settings-modal`: it is a Settings tab at `settings-window.swift:333-334`.
 
 Operator items left unticked:
 
@@ -84,7 +84,7 @@ Built at `40385e5`, rebased onto `d81a564` (two conflicts resolved keeping both 
 <!-- ANCHOR:verification -->
 ## Verification
 
-Handed back as `scratch/057.patch` with `scratch/057.patch.files.txt` (25 files). The patch workflow was retired by `014-fork-model-switch` and the code is in the tree at HEAD (`6ebeae95` and later maintenance commits). Gate and build results below are the hand-back evidence, this recC closure re-ran no build or gate because no code, test or script changed.
+Handed back as `scratch/057.patch` with `scratch/057.patch.files.txt` (25 files). The patch workflow was retired by `014-fork-model-switch` and the code is in the tree at HEAD (`0c285112` and later maintenance commits). Gate and build results below are the hand-back evidence, this recC closure re-ran no build or gate because no code, test or script changed.
 
 | Check | Result |
 |-------|--------|

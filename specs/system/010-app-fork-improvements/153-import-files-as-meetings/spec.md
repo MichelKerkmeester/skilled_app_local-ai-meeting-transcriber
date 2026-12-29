@@ -41,7 +41,7 @@ One pure reader turns md, txt, vtt and srt files or a folder into a preview valu
 ### Built state
 
 Reading, storing and the command line are joined in `606f89fb2` and pushed in
-public `f4f7b20dd`. The push holds `606f89fb2` plus `995aafa78`. Test 54 passed
+public `4a0ac0984`. The push holds `606f89fb2` plus `995aafa78`. Test 54 passed
 10,214 tests on `606f89fb2`, speed 54 passed and the release built. The Import
 meetings window is being built in its own lane and is not joined at the handoff.
 The joined import build is not installed because the window is missing.

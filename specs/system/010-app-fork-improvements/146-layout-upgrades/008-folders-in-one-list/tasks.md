@@ -31,7 +31,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [x] T001 Confirm phases 030 and 003 are built with the open count and the guarded tick (`app/native/sources/native-app/meetings-list-layout.swift`). Verify: `git log` shows both phases and the names are written in `plan.md`. Proof: plan.md:43 names phases 030 and 003 with the open count and guarded tick, git log shows both phase summaries (029646717 and f9fe9e942)
+- [x] T001 Confirm phases 030 and 003 are built with the open count and the guarded tick (`app/native/sources/native-app/meetings-list-layout.swift`). Verify: `git log` shows both phases and the names are written in `plan.md`. Proof: plan.md:43 names phases 030 and 003 with the open count and guarded tick, git log shows both phase summaries (7eef28dd8 and 2d2d65e3b)
 - [ ] T002 Measure the cost of opening a folder, a letter in the list search and a list scroll on the present head (`app/native/tests/transcriber-tests/performance-budget-tests.swift`). Verify: the numbers stand in `implementation-summary.md`.
 <!-- /ANCHOR:phase-1 -->
 

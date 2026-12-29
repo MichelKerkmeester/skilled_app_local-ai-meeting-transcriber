@@ -24,7 +24,7 @@ contextType: "general"
 | **Priority** | P1 |
 | **Status** | Done: closed on 2026-12-18 in the recC lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-12 |
-| **Branch** | main, built in the clone `~/transcriber-recovery/057` at `40385e5`, rebased onto `d81a564`, handed back as `scratch/057.patch`, and landed in the fresh public history `6ebeae95` with later maintenance in b7091692, 368299bf, 8ee92889, 50b66dfb and 24d91d97 |
+| **Branch** | main, built in the clone `~/transcriber-recovery/057` at `40385e5`, rebased onto `d81a564`, handed back as `scratch/057.patch`, and landed in the fresh public history `0c285112` with later maintenance in b7091692, 2b44dc53, 8ee92889, 58224130 and 0e4f6582 |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 57 of 57 |
 | **Predecessor** | 049-raycast-layout-settings-models |

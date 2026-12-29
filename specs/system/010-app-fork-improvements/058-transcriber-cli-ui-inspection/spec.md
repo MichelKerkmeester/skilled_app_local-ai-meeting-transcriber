@@ -21,7 +21,7 @@ contextType: "general"
 | **Priority** | P1 |
 | **Status** | Done: closed on 2026-12-18 in the recC lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-12 |
-| **Branch** | main, built in the clone `~/transcriber-recovery/058`, rebased to `d81a564`, handed back as `scratch/058.patch`, and landed in the fresh public history `6ebeae95`, kept working by `093-settings-modal` in `7fc6926f` |
+| **Branch** | main, built in the clone `~/transcriber-recovery/058`, rebased to `d81a564`, handed back as `scratch/058.patch`, and landed in the fresh public history `0c285112`, kept working by `093-settings-modal` in `414de072` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 58 of 58 |
 | **Predecessor** | 056-raycast-models-list |

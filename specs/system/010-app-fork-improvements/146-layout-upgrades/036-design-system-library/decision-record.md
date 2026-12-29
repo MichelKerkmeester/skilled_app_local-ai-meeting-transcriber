@@ -35,17 +35,17 @@ _memory:
 
 | ID | Decided | Why | Supersedes | Carried by |
 |----|---------|-----|------------|------------|
-| Q001 | 2026-12-27. The logo is one wave of four bars in the app icon, menu bar mark, sidebar, setup pages, wordmarks and share pictures | Not stated. | - | f9d8cf457, 516838d05 |
+| Q001 | 2026-12-27. The logo is one wave of four bars in the app icon, menu bar mark, sidebar, setup pages, wordmarks and share pictures | Not stated. | - | f9d8cf457, 7eb18895c |
 | Q002 | 2026-12-27. On the icon the wave stands a little left of centre and takes 72 percent of the square height | Not stated. | - | f9d8cf457 |
-| Q003 | 2026-12-27. app/design-system/components/ returns with atoms, molecules, organisms and tokens folders, each with README, picture and code link | Not stated. | - | 29650e699, 210c4482e, 516838d05 |
+| Q003 | 2026-12-27. app/design-system/components/ returns with atoms, molecules, organisms and tokens folders, each with README, picture and code link | Not stated. | - | 29650e699, 210c4482e, 7eb18895c |
 | Q004 | 2026-12-27. Relative links to page, code and picture let every part be checked without moving or copying a source file | Not stated. | - | 29650e699 |
-| Q005 | 2026-12-27. app/design-system/pages/ holds a folder for each app page with screenshot, README and code link | Not stated. | - | 29650e699, d50bebfa6 |
+| Q005 | 2026-12-27. app/design-system/pages/ holds a folder for each app page with screenshot, README and code link | Not stated. | - | 29650e699, d1412d311 |
 | Q006 | 2026-12-27. Own Markdown files may stand in the design system folders where no source file holds that text | Not stated. | - | 210c4482e |
-| Q007 | 2026-12-27. One README template and shape check give every part, page and guide short scannable sections, lists and tables | Not stated. | - | 29650e699, e8e1530f0, fe019fad3, 558804ebc, c2a1fc36e |
+| Q007 | 2026-12-27. One README template and shape check give every part, page and guide short scannable sections, lists and tables | Not stated. | - | 29650e699, e8e1530f0, fe019fad3, 558804ebc, fb6a4fecb |
 | Q008 | 2026-12-27. Phase 036 implementation lanes run on DeepSeek v1214 flash at high effort; parent goal D7 names the workers since 28 December as DeepSeek v1214 flash max builds and Sonnet 5.6 medium reviews design | Not stated. | - | 29650e699 |
 | Q009 | 2026-12-27 morning. The first choice planned a copy of the README as a real file; replaced the same morning by Q010 and Q011 | Not stated. | - | spec.md |
-| Q010 | 2026-12-27. Design system READMEs and pictures live as real files in app/design-system and related source pages and picture lists link to them | Not stated. | Q009 | 9879060ee, d50bebfa6 |
-| Q011 | 2026-12-27. Only Swift code is a link in app/design-system; READMEs and screenshots stand as originals there and link from related source places | Not stated. | Q009 | 9879060ee, d50bebfa6 |
+| Q010 | 2026-12-27. Design system READMEs and pictures live as real files in app/design-system and related source pages and picture lists link to them | Not stated. | Q009 | 9879060ee, d1412d311 |
+| Q011 | 2026-12-27. Only Swift code is a link in app/design-system; READMEs and screenshots stand as originals there and link from related source places | Not stated. | Q009 | 9879060ee, d1412d311 |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
