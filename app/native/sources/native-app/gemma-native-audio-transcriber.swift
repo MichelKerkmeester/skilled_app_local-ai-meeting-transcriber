@@ -225,6 +225,8 @@ actor GemmaNativeAudioTranscriber {
         let directory = GemmaNativeAudioModels.directory(for: model)
         guard descriptor.isPresent(at: directory) else { throw GemmaNativeAudioError.modelMissing(path: directory.path) }
         try descriptor.validate(modelURL: directory.appendingPathComponent(descriptor.modelFilename))
+        // MLX ends the whole app when it finds no shader library, so look for it before the first call.
+        try MLXShaderLibrary.prepare()
         try Task.checkCancellation()
         if !model.isCleanupOnly, vad == nil { vad = try await GemmaNativeAudioModels.loadVAD() }
         let data = try Data(contentsOf: directory.appendingPathComponent("config.json"))

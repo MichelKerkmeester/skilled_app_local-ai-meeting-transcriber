@@ -202,9 +202,11 @@ verify_app() {
     # Read the binary directly: piping strings into grep -q dies of SIGPIPE under pipefail.
     grep -qaF -- "${key}" "${app}/Contents/MacOS/Transcriber" || die "binary does not know setting ${key}"
   done < <(python3 -c 'import json,sys; print("\n".join(json.load(open(sys.argv[1]))))' "${SETTINGS_FILE}")
+  [[ -s "${app}/Contents/Resources/mlx-swift_Cmlx.bundle/Contents/Resources/default.metallib" ]] \
+    || die "the MLX shader library is missing in ${app}; the app would close when a model loads"
   verify_markers "${app}" "${MARKERS_FILE}"
   verify_shortcuts "${app}"
-  echo "ok    ${app}: signature, ${BUNDLE_ID}, no update feed, LocalVQE, maintenance settings, maintenance markers, Shortcuts metadata"
+  echo "ok    ${app}: signature, ${BUNDLE_ID}, no update feed, LocalVQE, MLX shaders, maintenance settings, maintenance markers, Shortcuts metadata"
 }
 
 # ───────────────────────────────────────────────────────────────
@@ -245,11 +247,13 @@ cmd_build() {
   identity="${TRANSCRIBER_SIGN_IDENTITY:-$(security find-identity -v -p codesigning | sed -n 's/.*"\(Apple Development: .*\)"$/\1/p' | head -1)}"
   [[ -n "${identity}" ]] || refuse "no Apple Development signing identity found; set TRANSCRIBER_SIGN_IDENTITY"
   mkdir -p "${STAGE_DIR}"
-  # Two kinds of file stop the Xcode build. Xcode would copy both READMEs of the app shell folder to
+  # Two kinds of file can stop the Xcode build. Xcode would copy both READMEs of the app shell folder to
   # one Resources/README.md. The .metal files need the Metal Toolchain, which Xcode does not include.
-  # Without them the app carries no MLX shader library, as a SwiftPM build carries none.
+  # Without them the app carries no MLX shader library, and MLX ends the app at the first model it loads.
+  xcrun -sdk macosx metal --version >/dev/null 2>&1 \
+    || refuse "the Metal Toolchain is missing, so the app would close by itself; run: xcodebuild -downloadComponent MetalToolchain"
   xcconfig="${CACHE}/xcodebuild.xcconfig"
-  echo 'EXCLUDED_SOURCE_FILE_NAMES = *.metal */native-app-shell/*.md' > "${xcconfig}"
+  echo 'EXCLUDED_SOURCE_FILE_NAMES = */native-app-shell/*.md' > "${xcconfig}"
   echo "== build: release, signed locally, to ${STAGE_DIR}"
   # Local signing keeps a stable identity, so macOS permission grants survive rebuilds.
   # The xcodebuild path needs xcodegen and full Xcode. It is the only path that makes Metadata.appintents, which the Shortcuts app needs to find the actions.
