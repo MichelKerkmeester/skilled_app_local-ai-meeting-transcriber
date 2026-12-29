@@ -51,7 +51,7 @@ struct InsightsRankingRowLabel: View {
                 TranscriberAvatar(name: row.name, size: face.side, fontSize: face.initialsSize)
             } else {
                 TranscriberIcon(segment == .folders ? .folderSimple : .fileText, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(width: rem(face.side), height: rem(face.side))
             }
             Group {
@@ -158,7 +158,7 @@ struct InsightsRankingCard: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             Text(text)
                 .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
             Button(action: run) { TranscriberButtonLabel(action) }
                 .buttonStyle(.transcriber(.secondary))
@@ -248,7 +248,6 @@ struct InsightsRankingView<RangePicker: View>: View {
                     route = InsightsRankingRoute(segment: $0)
                 }),
                 accessibilityLabel: InsightsCopy.Ranking.rankedBy,
-                selectedKind: .tinted,
                 size: .control(.regular),
                 title: { $0.label },
                 symbol: { $0.symbol }
@@ -367,7 +366,7 @@ struct InsightsRankingView<RangePicker: View>: View {
                     .accessibilityAddTraits(.isHeader)
                 Text(InsightsRankingDetail.meetingsLine(figures.row.meetings, range: range))
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .transcriberCut(InsightsRankingDetail.meetingsLine(figures.row.meetings, range: range))
             }
             Spacer(minLength: TranscriberTheme.spacing8)
@@ -410,7 +409,7 @@ struct InsightsRankingView<RangePicker: View>: View {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                 Text(name)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                 Text(value)
                     .font(TranscriberTheme.title2())
                     .monospacedDigit()
@@ -457,7 +456,7 @@ struct InsightsRankingView<RangePicker: View>: View {
                 Button { onOpenMeeting(meeting.id) } label: {
                     HStack(spacing: TranscriberTheme.spacing8) {
                         TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall)
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
                         VStack(alignment: .leading, spacing: 0) {
                             Text(meeting.title)
                                 .font(TranscriberTheme.captionSemibold())
@@ -472,7 +471,7 @@ struct InsightsRankingView<RangePicker: View>: View {
                         Text(date)
                             .font(TranscriberTheme.captionMedium())
                             .monospacedDigit()
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
                             .fixedSize()
                     }
                     .frame(minHeight: InsightsRankingMetrics.meetingRowHeight)

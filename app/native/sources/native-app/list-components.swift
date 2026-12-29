@@ -226,7 +226,7 @@ struct TranscriberReorderableRow: View {
             highlightedTitle()
                 .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
                 // An unchecked row steps back one ink, so the box is never the only cue.
-                .foregroundStyle(isChecked ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                .foregroundStyle(isChecked ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .padding(.leading, TranscriberListComponentsMetrics.rowTitleLeadingInset)

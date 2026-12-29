@@ -12,8 +12,9 @@ struct TranscriberEmptyState<Action: View>: View {
     /// Stacked fills an empty screen. Inline is one quiet row for an empty part of a page that
     /// still has content around it, such as a meeting with no notes, so it never claims the page.
     /// Leading stands a short block at the top and the start edge of a panel as high as its content.
+    /// Note is the same place for one plain sentence and its button, in the size of the rows.
     enum Layout: Equatable {
-        case stacked, leading, inline
+        case stacked, leading, inline, note
     }
 
     let symbol: String
@@ -38,7 +39,20 @@ struct TranscriberEmptyState<Action: View>: View {
         switch layout {
         case .stacked, .leading: stacked
         case .inline: inline
+        case .note: note
         }
+    }
+
+    private var note: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+            Text(title)
+                .font(TranscriberTheme.callout())
+                .foregroundStyle(TranscriberTheme.textRow)
+                .transcriberCut(title)
+            HStack(spacing: TranscriberTheme.spacing8) { action }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
     }
 
     private var inline: some View {
@@ -50,7 +64,7 @@ struct TranscriberEmptyState<Action: View>: View {
             }
             Text(title)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .transcriberCut(title)
             action
                 .fixedSize()
@@ -70,7 +84,7 @@ struct TranscriberEmptyState<Action: View>: View {
             }
 
             Text(title)
-                .font(TranscriberTheme.title3())
+                .font(TranscriberTheme.title3Semibold())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .multilineTextAlignment(isLeading ? .leading : .center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -78,7 +92,7 @@ struct TranscriberEmptyState<Action: View>: View {
             if let detail {
                 Text(detail)
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .multilineTextAlignment(isLeading ? .leading : .center)
                     .frame(maxWidth: rem(Self.detailMaximumWidth), alignment: isLeading ? .leading : .center)
                     .fixedSize(horizontal: false, vertical: true)

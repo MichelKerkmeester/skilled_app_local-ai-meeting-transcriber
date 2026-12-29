@@ -126,7 +126,7 @@ The header row of a detail pane, a main-window page, a full-width library page o
 | `trailingWrapsUnderTitle` | `Bool` | `false` | True lets the trailing controls take their own line under a title that does not fit beside them, the way a pane head with actions beside its close reads at a narrow width or a large zoom step. | init |
 | `subtitleLines` | `Int` | `1` | The lines a pane's subtitle may take, more than one for facts that must stay whole. | init |
 | `titleFont` | `Font?` | `nil` | The title's type when a pane needs a step above the shared `paneTitle`, or nil for it. A host that sets this also sets `titleSize`, the line box the larger title stands in. | init |
-| `titleSize` | `CGFloat` | `15` | The title size in points, when the caller names one. | init |
+| `titleSize` | `CGFloat` | `TranscriberStep.text16` | The title size in points, when the caller names one. | init |
 | `titleField` | `AnyView?` | `nil` | A field in the title place while a pane edits, in place of the title words. | init |
 | `leading` | `() -> Leading` | - | The leading content the caller supplies. | init |
 | `accessory` | `() -> Accessory` | - | The trailing accessory the caller supplies. | init |
@@ -165,18 +165,18 @@ The header row of a detail pane, a main-window page, a full-width library page o
 | `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `TranscriberPaneHeaderMetrics.historyIconSize` | `TranscriberTheme.glyphSmall` | The size of a pane header history glyph. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `TranscriberPaneHeaderMetrics.currentCrumbSize` | `TranscriberStep.text13` | The font size of the current pane header crumb. |
-| `TranscriberPaneHeaderMetrics.crumbSize` | `TranscriberStep.text12` | The font size of a pane header crumb. |
+| `TranscriberPaneHeaderMetrics.crumbSize` | `TranscriberStep.text13` | The font size of a pane header crumb. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `TranscriberPaneHeaderMetrics.historyButtonSize` | `TranscriberTheme.controlHeight` | The size of a pane header history button. |
 | `TranscriberPaneHeaderSetupMetrics.subtitleSpacing` | `TranscriberStep.space8` | The spacing above a setup pane header subtitle. |
-| `TranscriberPaneHeaderSetupMetrics.titleSize` | `TranscriberStep.text24` | The font size of a setup pane header title. |
+| `TranscriberPaneHeaderSetupMetrics.titleSize` | `TranscriberStep.text20` | The font size of a setup pane header title. |
 | `TranscriberPaneHeaderSetupMetrics.titleTracking` | `-0.6` | The tracking of a setup pane header title. |
 | `TranscriberPaneHeaderSetupMetrics.titleLineHeight` | `30` | The line height of a setup pane header title. |
-| `TranscriberPaneHeaderSetupMetrics.subtitleSize` | `TranscriberStep.text14` | The font size of a setup pane header subtitle. |
+| `TranscriberPaneHeaderSetupMetrics.subtitleSize` | `TranscriberStep.text13` | The font size of a setup pane header subtitle. |
 | `TranscriberPaneHeaderSetupMetrics.subtitleLineHeight` | `20` | The line height of a setup pane header subtitle. |
-| `paneTitle` | `fontSize 15 px, fontWeight 600` | The paneTitle type role at 15 points with semibold weight. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
+| `paneTitle` | `fontSize 16 px, fontWeight 600` | The paneTitle type role at 16 points with semibold weight. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 
 </details>
 <!-- component-pages:tokens:end -->

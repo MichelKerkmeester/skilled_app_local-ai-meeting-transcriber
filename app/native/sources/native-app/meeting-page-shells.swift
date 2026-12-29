@@ -529,7 +529,6 @@ struct MeetingPathBarRecordingControls: View {
                 }
             ),
             accessibilityLabel: "Recording layout",
-            selectedKind: .tinted,
             size: .compact,
             title: { narrow ? $0.paneTitle : "" },
             symbol: { narrow ? nil : $0.symbol },

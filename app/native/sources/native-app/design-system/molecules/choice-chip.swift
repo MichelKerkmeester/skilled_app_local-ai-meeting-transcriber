@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import SwiftUI
 
-/// A pill that names one choice or one value: a filter with its count, a category to pick or a
+/// A chip that names one choice or one value: a filter with its count, a category to pick or a
 /// heard spelling. One chip of a row is chosen, which fills it and tells VoiceOver so. A chip
 /// with no title draws its glyph alone and takes its name from `spokenTitle`. A leading glyph
 /// stands before the title where the value belongs to a kind, such as a month, and `symbol`
@@ -15,9 +15,22 @@ struct TranscriberChoiceChip: View {
     var symbol: TranscriberPhosphorName? = nil
     var isChosen = false
     var spokenTitle: String? = nil
+    /// How many things the choice holds, drawn in its own small box.
+    var count: Int? = nil
+    /// The room between this chip and its neighbours in plain points. Its click area takes half
+    /// of it on every side, so the areas of a row or a wrapped block touch.
+    var gap: CGFloat = 0
     let action: () -> Void
     @State private var isHovered = false
     @FocusState private var isFocused: Bool
+
+    /// A choice that is not chosen is gray. A chip that adds or opens something is not a choice.
+    private var ink: Color {
+        if isChosen { return TranscriberTheme.textPrimary }
+        return title.isEmpty || symbol != nil ? TranscriberTheme.textRow : TranscriberTheme.textTertiary
+    }
+
+    private var spoken: String { count.map { "\(title) \($0)" } ?? title }
 
     var body: some View {
         Button(action: action) {
@@ -30,6 +43,15 @@ struct TranscriberChoiceChip: View {
                     Text(title)
                         .transcriberCut(title)
                 }
+                if let count {
+                    Text("\(count)")
+                        .font(TranscriberTheme.metadata())
+                        .monospacedDigit()
+                        .padding(.horizontal, TranscriberTheme.spacing4)
+                        .background(TranscriberTheme.surfaceSelected,
+                                    in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerTagCount))
+                        .fixedSize()
+                }
                 if symbol == .caretDown {
                     TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                 } else if let symbol {
@@ -38,28 +60,30 @@ struct TranscriberChoiceChip: View {
                 }
             }
             .font(TranscriberTheme.captionMedium())
-            .foregroundStyle(isChosen ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+            .foregroundStyle(ink)
             .padding(.horizontal, TranscriberTheme.spacing10)
             .frame(height: rem(TranscriberControlSize.compact.height))
             .background(isChosen ? TranscriberTheme.surfaceSelected
                          : (isHovered ? TranscriberTheme.backgroundHover : .clear),
-                        in: TranscriberControlShape.capsule)
+                        in: TranscriberControlShape.rounded(TranscriberTheme.cornerTag))
             .overlay {
-                TranscriberControlShape.capsule.strokeBorder(
+                TranscriberControlShape.rounded(TranscriberTheme.cornerTag).strokeBorder(
                     isChosen ? TranscriberTheme.borderStrong : TranscriberTheme.surfaceBorder,
                     lineWidth: TranscriberTheme.hairline)
                     .allowsHitTesting(false)
             }
-            .contentShape(TranscriberControlShape.capsule)
+            .contentShape(TranscriberControlShape.rounded(TranscriberTheme.cornerTag).inset(by: -rem(gap / 2)))
+            // VoiceOver outlines the chip as it is drawn, not the click room around it.
+            .contentShape(.accessibility, TranscriberControlShape.rounded(TranscriberTheme.cornerTag))
         }
         .buttonStyle(.transcriberPlain)
         .focused($isFocused)
         .focusEffectDisabled()
-        .transcriberFocusRing(TranscriberControlShape.capsule, isFocused: isFocused)
+        .transcriberFocusRing(TranscriberControlShape.rounded(TranscriberTheme.cornerTag), isFocused: isFocused)
         .onHover { isHovered = $0 }
         .preference(key: TranscriberTriggerSurfaceKey.self, value: true)
-        .transcriberHelp(spokenTitle ?? title)
-        .accessibilityLabel(spokenTitle ?? title)
+        .transcriberHelp(spokenTitle ?? spoken)
+        .accessibilityLabel(spokenTitle ?? spoken)
         .accessibilityAddTraits(isChosen ? .isSelected : [])
     }
 }

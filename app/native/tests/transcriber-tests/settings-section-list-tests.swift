@@ -529,7 +529,7 @@ struct SettingsFormStyleTests {
         #expect(row.contains("Text(label)\n                        .font(TranscriberTheme.headline())"))
         #expect(headingText.contains("Text(title.uppercased())"))
         #expect(headingText.contains(".accessibilityLabel(title)"))
-        #expect(headingText.contains(".foregroundStyle(TranscriberTheme.textSecondary)"))
+        #expect(headingText.contains(".foregroundStyle(TranscriberTheme.textTertiary)"))
         // Copy keeps the normal words, so search still finds a heading as typed.
         for entry in SettingsSearchIndex.entries where entry.heading.contains(" ") {
             #expect(entry.heading != entry.heading.uppercased(), "\(entry.heading)")

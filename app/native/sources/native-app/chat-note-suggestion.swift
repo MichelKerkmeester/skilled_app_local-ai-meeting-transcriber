@@ -320,7 +320,7 @@ struct ChatNoteSuggestionCard: View {
             Text(ChatCopy.NoteSuggestion.fromChat)
                 .font(TranscriberTheme.metadata())
         }
-        .foregroundStyle(TranscriberTheme.textSecondary)
+        .foregroundStyle(TranscriberTheme.textTertiary)
         .padding(.horizontal, TranscriberTheme.spacing6)
         .padding(.vertical, TranscriberTheme.spacing2)
         .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
@@ -344,7 +344,7 @@ struct ChatNoteSuggestionCard: View {
         if let timestamp = suggestion.timestamp {
             var plate = AttributedString("\u{00A0}\(timestamp)\u{00A0}")
             plate.font = TranscriberTheme.metadata()
-            plate.foregroundColor = TranscriberTheme.textSecondary
+            plate.foregroundColor = TranscriberTheme.textTertiary
             plate.backgroundColor = TranscriberTheme.surfacePrimary
             result.append(plate)
         }

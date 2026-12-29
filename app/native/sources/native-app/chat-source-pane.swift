@@ -102,7 +102,7 @@ enum ChatPageSourceLogic {
 
     /// The title size of a source card, in unzoomed points: one step under the callout, so
     /// the longest source titles stand whole in the pane at the narrowest pane width.
-    static let cardTitleSize: CGFloat = TranscriberStep.text12
+    static let cardTitleSize: CGFloat = TranscriberStep.text13
 
     /// Whether a title stands whole in a source card of `cardWidth` drawn points: the glyph,
     /// its gap and the number plate take their room, and the title may take the rest. The
@@ -132,7 +132,7 @@ struct ChatRecordingFileGlyph: View {
             HStack(alignment: .center, spacing: TranscriberTheme.spacing2) {
                 ForEach([7, 12, 17, 11, 14], id: \.self) { height in
                     Rectangle()
-                        .fill(TranscriberTheme.textSecondary)
+                        .fill(TranscriberTheme.textLabel)
                         .frame(width: TranscriberTheme.spacing2, height: rem(CGFloat(height)))
                 }
             }
@@ -146,7 +146,7 @@ struct ChatRecordingFileGlyph: View {
     private var documentOutline: some View {
         let drawnWidth = rem(Self.outlineSize.width)
         let drawnHeight = rem(Self.outlineSize.height)
-        let ink = TranscriberTheme.textSecondary
+        let ink = TranscriberTheme.textLabel
         return ZStack {
             Path { path in
                 path.move(to: CGPoint(x: drawnWidth * 0.05, y: drawnHeight * 0.03))
@@ -214,7 +214,7 @@ struct ChatSourcePane: View {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                     Text(pendingNote ?? ChatCopy.SourcePane.noSources)
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
@@ -229,7 +229,7 @@ struct ChatSourcePane: View {
                         if let pendingNote {
                             Text(pendingNote)
                                 .font(TranscriberTheme.callout())
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textRow)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -298,7 +298,7 @@ struct ChatSourcePane: View {
                             .fixedSize(horizontal: true, vertical: false)
                         if let time {
                             TranscriberIcon(.play, size: TranscriberTheme.glyphSmall)
-                                .foregroundStyle(TranscriberTheme.textTertiary)
+                                .foregroundStyle(TranscriberTheme.textRow)
                                 .accessibilityHidden(true)
                             Text(time)
                                 .font(TranscriberTheme.caption())
@@ -314,7 +314,7 @@ struct ChatSourcePane: View {
                         Text("\(passage.number)")
                             .font(TranscriberTheme.captionMedium())
                             .monospacedDigit()
-                            .foregroundStyle(passage.citation.sourceKey == selected?.sourceKey ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                            .foregroundStyle(passage.citation.sourceKey == selected?.sourceKey ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
                             .frame(minWidth: TranscriberTheme.spacing20, minHeight: TranscriberTheme.spacing20)
                             .background(passage.citation.sourceKey == selected?.sourceKey ? TranscriberTheme.surfaceSelected : TranscriberTheme.surfacePrimary,
                                         in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
@@ -361,7 +361,7 @@ struct ChatSourcePane: View {
                         .fixedSize(horizontal: true, vertical: false)
                     if let time {
                         TranscriberIcon(.play, size: TranscriberTheme.glyphSmall)
-                            .foregroundStyle(TranscriberTheme.textTertiary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                             .accessibilityHidden(true)
                         Text(time)
                             .font(TranscriberTheme.caption())
@@ -416,7 +416,7 @@ struct ChatSourcePane: View {
                         .accessibilityHidden(true)
                 }
                 Text(citation.title)
-                    .font(TranscriberTheme.headline())
+                    .font(TranscriberTheme.paneTitle())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .transcriberCut(citation.title)
                     .transcriberHelp(citation.title)
@@ -444,7 +444,7 @@ struct ChatSourcePane: View {
                     } else {
                         Text(citation.kind.label)
                             .font(TranscriberTheme.calloutMedium())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
                     }
                     Spacer(minLength: TranscriberTheme.spacing8)
                     if let time {
@@ -472,7 +472,7 @@ struct ChatSourcePane: View {
             if checked && !available {
                 Text(ChatCopy.Common.sourceUnavailable)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
             HStack(spacing: TranscriberTheme.spacing8) {
                 if showsPlay, let place {

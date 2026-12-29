@@ -134,7 +134,7 @@ A numbered calendar of daily counts with five steps, a tooltip and month paging.
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `TranscriberChartMetrics.cellGap` | `Double(TranscriberChartMetrics.cellGap)` | The cell gap of a chart. |
 | `TranscriberChartMetrics.cellCornerRadius` | `Double(TranscriberChartMetrics.cellCornerRadius)` | The cell corner radius of a chart. |
 | `TranscriberChartMetrics.cellHeight` | `Double(TranscriberChartMetrics.cellHeight)` | The cell height of a chart. |
@@ -156,7 +156,7 @@ A numbered calendar of daily counts with five steps, a tooltip and month paging.
 | `TranscriberCalendarHeatmapMetrics.tooltipPaddingVertical` | `TranscriberTheme.spacing4` | The vertical padding of the heatmap tooltip. |
 | `TranscriberCalendarHeatmapMetrics.legendGap` | `Double(TranscriberChartMetrics.legendGap)` | The legend gap of a chart. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
 | `TranscriberCalendarHeatmapMetrics.tooltipPaddingHorizontal` | `TranscriberTheme.spacing8` | The horizontal padding of the heatmap tooltip. |
 | `TranscriberChartMetrics.tooltipCornerRadius` | `Double(TranscriberChartMetrics.tooltipCornerRadius)` | The tooltip corner radius of a chart. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |

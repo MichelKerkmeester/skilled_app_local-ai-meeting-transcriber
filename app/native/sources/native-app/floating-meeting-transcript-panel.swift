@@ -492,7 +492,7 @@ struct FloatingMeetingTranscriptPanelView: View {
             .transcriberHelp(model.isPaused ? LiveTranscriptCopy.Shared.resumeMeeting : LiveTranscriptCopy.Shared.pauseMeeting)
             Button(action: onDismiss) {
                 TranscriberTriggerCaret(size: TranscriberTheme.fixed.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .frame(width: TranscriberTheme.fixed.spacing24, height: TranscriberTheme.fixed.spacing24)
                     .contentShape(Rectangle())
             }
@@ -501,7 +501,7 @@ struct FloatingMeetingTranscriptPanelView: View {
             .transcriberHelp(LiveTranscriptCopy.Panel.hideLiveTranscript)
             Button(action: copyTranscript) {
                 TranscriberIcon((model.didCopy) ? .check : .copy, size: TranscriberTheme.fixed.glyphSmall)
-                    .foregroundStyle(model.didCopy ? TranscriberTheme.success : TranscriberTheme.textSecondary)
+                    .foregroundStyle(model.didCopy ? TranscriberTheme.success : TranscriberTheme.textRow)
                     .frame(width: TranscriberTheme.fixed.spacing24, height: TranscriberTheme.fixed.spacing24)
                     .contentShape(Rectangle())
             }
@@ -540,7 +540,7 @@ struct FloatingMeetingTranscriptPanelView: View {
                     Spacer(minLength: 0)
                     Text(capture.trailingDetail ?? MeetingCaptureModeControl.sourceDetail(for: mode))
                         .font(TranscriberTheme.fixed.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                 }
                 .padding(.horizontal, TranscriberTheme.fixed.spacing16)
                 .padding(.vertical, TranscriberTheme.fixed.spacing6)
@@ -617,7 +617,7 @@ struct FloatingMeetingTranscriptPanelView: View {
             if showsWord {
                 Text(word)
                     .font(TranscriberTheme.fixed.caption())
-                    .foregroundStyle(model.isPaused ? TranscriberTheme.warningText : TranscriberTheme.textSecondary)
+                    .foregroundStyle(model.isPaused ? TranscriberTheme.warningText : TranscriberTheme.textTertiary)
                     .transcriberCut(word)
             }
             if let notice = model.captureMode.notice {

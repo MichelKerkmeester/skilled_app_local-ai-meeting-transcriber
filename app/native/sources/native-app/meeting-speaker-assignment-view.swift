@@ -397,7 +397,7 @@ struct MeetingSpeakerAssignmentView: View {
                 }
                 Text(MeetingPeopleCopy.SpeakerAssignment.choosePersonHint)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .padding(.vertical, TranscriberTheme.spacing8)
             }
             .padding(.horizontal, TranscriberTheme.spacing16)
@@ -464,7 +464,7 @@ struct MeetingSpeakerAssignmentView: View {
             message {
                 Text(text)
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
         case .rows:
@@ -910,7 +910,7 @@ struct MeetingSpeakerChipLabel: View {
                 .accessibilityHidden(true)
             Text(title)
                 .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(isNamed ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .transcriberCut(title)
             if isVoiceName {
                 TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall,
@@ -920,7 +920,7 @@ struct MeetingSpeakerChipLabel: View {
             }
             if isAssignable {
                 TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .accessibilityHidden(true)
             }
         }

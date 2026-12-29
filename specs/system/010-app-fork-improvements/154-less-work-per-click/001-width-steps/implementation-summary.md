@@ -40,8 +40,8 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 001-width-steps |
-| **Status** | Builder work complete; AC-003 remains Unmet |
-| **Completed** | 2026-12-29 builder handover |
+| **Status** | In Progress |
+| **Completed** | 2026-12-29 builder handover. AC-003 remains Unmet |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 

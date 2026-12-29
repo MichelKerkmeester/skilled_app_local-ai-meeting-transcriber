@@ -273,6 +273,10 @@ GATE_TEST_FILTERS=(
   SidebarNameTipTests
   DesignSystemManifestTests
   DesignSystemComponentsTests
+  DesignPartsMenuTests
+  DesignPartsSearchTests
+  DesignPartsTagTests
+  DesignPartsFieldTests
   DesignSystemAtomTests
   ButtonRestFillTests
   DesignSystemMoleculeTests
@@ -444,7 +448,6 @@ GATE_TEST_FILTERS=(
   SettingsWindowSearchTests
   SettingsActionsPanelTests
   SettingsPageRenderedTests
-  TranscriberToolbarTabsKeysTests
   SettingsFormStyleTests
   ShortcutsTableTests
   ShortcutsRowsTests

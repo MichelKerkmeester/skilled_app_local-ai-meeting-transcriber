@@ -117,6 +117,7 @@ enum TranscriberNoticeMetrics {
     static var rowGap: CGFloat { TranscriberTheme.spacing12 }
     static var actionHeight: CGFloat { TranscriberTheme.controlHeight }
     static var glyphSize: CGFloat { TranscriberTheme.glyphLarge }
+    static let panelMinimumHeight: CGFloat = 40
     /// The narrowest the words of a panel may stand beside its button, in points at 100 percent.
     static let panelWordsMinimum: CGFloat = 200
     /// The box the preparation banner's spinner turns in.
@@ -230,7 +231,7 @@ struct TranscriberNotice: View {
             TranscriberButtonLabel(title, size: .regular)
         }
         // The shared regular button: 28 points high at the 6 point corner.
-        .buttonStyle(.transcriber(kind, shape: .rounded(m.cornerSmall)))
+        .buttonStyle(.transcriber(kind))
         .fixedSize()
         .disabled(!actionIsEnabled)
     }
@@ -274,6 +275,12 @@ struct TranscriberNotice: View {
         }
     }
 
+    /// The tone a panel inks its mark and words with. A notice that reports what just happened
+    /// takes none, so only a warning or a failure carries a hue.
+    static func panelInk(_ style: Style) -> TranscriberStatusTone? {
+        style == .info ? nil : panelTone(style)
+    }
+
     static func panelGlyph(_ style: Style) -> TranscriberPhosphorName {
         switch style {
         case .info, .progress, .neutral: return .info
@@ -308,9 +315,9 @@ struct TranscriberNotice: View {
 
     /// The first baseline aligns a one-line message with its button.
     private func panelRow(actionTrails: Bool) -> some View {
-        let tone = Self.panelTone(style)
+        let tone = Self.panelInk(style)
         return HStack(alignment: .firstTextBaseline, spacing: m.spacing8) {
-            panelLeading(ink: tone?.ink ?? TranscriberTheme.textSecondary)
+            panelLeading(ink: tone?.ink ?? TranscriberTheme.textTertiary)
                 .alignmentGuide(.firstTextBaseline) { $0[.bottom] - m.spacing3 }
             if actionTrails {
                 // The ideal width is the least the words may take, so the row fits wherever that
@@ -337,20 +344,22 @@ struct TranscriberNotice: View {
 
     private func panelWords(tone: TranscriberStatusTone?, holdsActions: Bool) -> some View {
         VStack(alignment: .leading, spacing: m.spacing2) {
+            // With a title the hue names the fault there and the sentence steps down a size.
+            let inkedTitle = titleTakesInk || !Self.panelIsBoxed(style)
             if let title {
                 Text(title)
                     .font(m.captionSemibold())
-                    .foregroundStyle(titleTakesInk ? tone?.ink ?? TranscriberTheme.textPrimary : TranscriberTheme.textPrimary)
+                    .foregroundStyle(inkedTitle ? tone?.ink ?? TranscriberTheme.textPrimary : TranscriberTheme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !message.isEmpty {
-                messageText(font: m.caption(),
-                            ink: titleTakesInk ? TranscriberTheme.textPrimary : tone?.ink ?? TranscriberTheme.textSecondary)
+                messageText(font: title == nil ? m.captionSemibold() : m.metadataRegular(),
+                            ink: title == nil ? tone?.ink ?? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
             }
             if let detail {
                 Text(detail)
                     .font(m.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if holdsActions {
@@ -375,21 +384,32 @@ struct TranscriberNotice: View {
     private func panelCard(_ content: some View) -> some View {
         let tone = Self.panelTone(style)
         let shape = RoundedRectangle(cornerRadius: m.cornerPanel)
+        let boxed = Self.panelIsBoxed(style)
         return content
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(m.spacing12)
+            // One line with its button stands 40 points high: 6, the 28 point button, 6.
+            .padding(.leading, boxed ? m.spacing12 : 0)
+            // Without a box the Dismiss target still ends inside the column.
+            .padding(.trailing, boxed ? m.spacing12 : m.spacing2)
+            .padding(.vertical, boxed ? (holdsOneLine ? m.spacing6 : m.spacing12) : m.spacing4)
+            .frame(minHeight: boxed ? m.rem(TranscriberNoticeMetrics.panelMinimumHeight) : nil)
             .background {
-                // Opaque under the tint, so a panel over a floating surface keeps its contrast.
-                shape.fill(tone == nil ? TranscriberTheme.backgroundRaised : TranscriberTheme.backgroundBase)
-                if let tone {
-                    shape.fill(tone.fill)
-                }
+                if boxed { shape.fill(TranscriberTheme.backgroundRaised) }
             }
             .overlay {
-                shape.strokeBorder(tone?.border ?? TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-                    .allowsHitTesting(false)
+                if boxed {
+                    shape.strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
+                        .allowsHitTesting(false)
+                }
             }
     }
+
+    /// A warning or a failure reads in the page itself. Everything else keeps one neutral box.
+    static func panelIsBoxed(_ style: Style) -> Bool {
+        style != .warning && style != .failure
+    }
+
+    private var holdsOneLine: Bool { title == nil && detail == nil && !hasSecondAction }
 
     @ViewBuilder
     private func panelLeading(ink: Color) -> some View {
@@ -421,7 +441,7 @@ struct TranscriberNotice: View {
         }
         .foregroundStyle(blockerInk)
         .padding(m.spacing8)
-        .background(Self.panelTone(style)?.fill ?? TranscriberTheme.surfacePrimary,
+        .background(Self.panelTone(style).map { tone in tone.fill } ?? TranscriberTheme.surfacePrimary,
                     in: RoundedRectangle(cornerRadius: m.cornerPanel))
         .overlay {
             RoundedRectangle(cornerRadius: m.cornerPanel)
@@ -437,7 +457,7 @@ struct TranscriberNotice: View {
         HStack(spacing: TranscriberTheme.spacing8) {
             if let symbol {
                 TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(style == .failure || style == .warning ? TranscriberTheme.warningText : TranscriberTheme.textSecondary)
+                    .foregroundStyle(style == .failure || style == .warning ? TranscriberTheme.warningText : TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
             titleText
@@ -456,16 +476,16 @@ struct TranscriberNotice: View {
     private var titleText: Text {
         if let title {
             return Text(title + " ").foregroundStyle(TranscriberTheme.textPrimary).fontWeight(.medium)
-                + Text(message).foregroundStyle(TranscriberTheme.textSecondary)
+                + Text(message).foregroundStyle(TranscriberTheme.textRow)
         }
-        return Text(message).foregroundStyle(TranscriberTheme.textSecondary)
+        return Text(message).foregroundStyle(TranscriberTheme.textRow)
     }
 
     private var toast: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
             Text(message)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .transcriberCut(message)
                 .accessibilityAddTraits(.updatesFrequently)
             if let actionTitle, let action {
@@ -492,7 +512,7 @@ struct TranscriberNotice: View {
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                messageText(font: TranscriberTheme.caption(), ink: TranscriberTheme.textSecondary)
+                messageText(font: TranscriberTheme.caption(), ink: TranscriberTheme.textPrimary)
             }
             Spacer(minLength: TranscriberTheme.spacing8)
             blockerAction
@@ -522,7 +542,7 @@ struct TranscriberNotice: View {
         case .warning: return TranscriberTheme.warningText
         case .failure: return TranscriberTheme.destructiveText
         case .success: return TranscriberTheme.successText
-        case .info, .progress, .neutral: return TranscriberTheme.textSecondary
+        case .info, .progress, .neutral: return TranscriberTheme.textTertiary
         }
     }
 
@@ -563,7 +583,7 @@ struct TranscriberNotice: View {
                         .font(TranscriberTheme.calloutSemibold())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                 }
-                messageText(font: TranscriberTheme.caption(), ink: TranscriberTheme.textSecondary, lineLimit: 2)
+                messageText(font: TranscriberTheme.caption(), ink: TranscriberTheme.textRow, lineLimit: 2)
             }
 
             Spacer(minLength: TranscriberTheme.spacing12)
@@ -571,10 +591,10 @@ struct TranscriberNotice: View {
             if let actionTitle, let action {
                 Button(action: action) {
                     TranscriberButtonLabel(actionTitle, size: .regular, leading: .xCircle)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
                 }
                 // One action size in the whole notice family: the regular one.
-                .buttonStyle(.transcriber(.quiet, size: .regular, shape: .rounded(TranscriberTheme.cornerSmall)))
+                .buttonStyle(.transcriber(.quiet, size: .regular))
                 .fixedSize()
                 .disabled(!actionIsEnabled)
                 .transcriberHelp(dismissHelp ?? actionTitle)
@@ -605,7 +625,7 @@ struct TranscriberNotice: View {
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .transcriberCut(title)
                 }
-                messageText(font: TranscriberTheme.caption(), ink: tone?.ink ?? TranscriberTheme.textSecondary, lineLimit: 2)
+                messageText(font: TranscriberTheme.caption(), ink: tone?.ink ?? TranscriberTheme.textRow, lineLimit: 2)
             }
             .transcriberHelp(help ?? "")
             Spacer(minLength: TranscriberNoticeMetrics.rowGap)
@@ -657,7 +677,7 @@ struct TranscriberNotice: View {
                     }
                     Text(detail ?? message)
                         .font(TranscriberTheme.font(size: MeetingPageMetrics.processingDetailSize, weight: .medium))
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: TranscriberTheme.spacing12)
@@ -732,14 +752,14 @@ struct TranscriberNotice: View {
             Text(row.detail)
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.processingStatusLabelSize, weight: .medium))
                 .monospacedDigit()
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .transcriberCut(row.detail)
         case .waiting:
             Spacer(minLength: 0)
             Text(row.detail)
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.processingStatusLabelSize, weight: .medium))
                 .monospacedDigit()
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .transcriberCut(row.detail)
         case .active:
             Spacer(minLength: 0)

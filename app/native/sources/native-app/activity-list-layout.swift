@@ -675,11 +675,11 @@ struct ActivityNoticeCloseButton: View {
     var body: some View {
         Button(action: action) {
             TranscriberIcon(.x, size: m.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .frame(width: m.rem(Self.minimumSide), height: m.rem(Self.minimumSide))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriber(.quiet, shape: .rounded(m.cornerMedium)))
+        .buttonStyle(.transcriber(.quiet))
         .transcriberHelp(help)
         .accessibilityLabel(help)
     }

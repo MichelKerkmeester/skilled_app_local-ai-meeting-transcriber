@@ -114,13 +114,13 @@ struct TranscriberSetupSteps: View {
         static let brandSidePadding: CGFloat = TranscriberStep.space16
         static let brandSpacing: CGFloat = TranscriberStep.space10
         static let brandMarkSize: CGFloat = 28
-        static let brandTitleSize: CGFloat = TranscriberStep.text15
+        static let brandTitleSize: CGFloat = TranscriberStep.text16
         static let brandTitleLineHeight: CGFloat = 21
         static let brandToSetupSpacing: CGFloat = 48
         static let setupSidePadding: CGFloat = TranscriberStep.space20
         static let setupBottomPadding: CGFloat = TranscriberStep.space12
-        static let headerLabelSize: CGFloat = TranscriberStep.text12
-        static let headerCountSize: CGFloat = TranscriberStep.text12
+        static let headerLabelSize: CGFloat = TranscriberStep.text13
+        static let headerCountSize: CGFloat = TranscriberStep.text13
         static let rowHeight: CGFloat = 40
         static let compactRowHeight: CGFloat = 34
         static let rowSideMargin: CGFloat = TranscriberStep.space8
@@ -138,8 +138,8 @@ struct TranscriberSetupSteps: View {
         /// The foot under the privacy line, which gives way before the steps do.
         static let privacyLeastFoot: CGFloat = 8
         static let privacyFoot: CGFloat = 24
-        static let privacyTitleSize: CGFloat = TranscriberStep.text12
-        static let privacyBodySize: CGFloat = TranscriberStep.text12
+        static let privacyTitleSize: CGFloat = TranscriberStep.text13
+        static let privacyBodySize: CGFloat = TranscriberStep.text13
         static let privacyLineHeight: CGFloat = 18
         static let lockGlyphSize: CGFloat = TranscriberStep.glyph16
         static let lockSpacing: CGFloat = TranscriberStep.space8
@@ -206,7 +206,7 @@ struct TranscriberSetupSteps: View {
         HStack(spacing: TranscriberTheme.spacing8) {
             Text("Setup")
                 .font(TranscriberTheme.font(size: Metrics.headerLabelSize, weight: .semibold))
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             Text(model.countLabel)
@@ -276,7 +276,7 @@ struct TranscriberSetupSteps: View {
     private func rowLabelInk(_ status: TranscriberSetupStepStatus) -> Color {
         switch status {
         case .current: return TranscriberTheme.textPrimary
-        case .completed: return TranscriberTheme.textSecondary
+        case .completed: return TranscriberTheme.textLabel
         case .upcoming: return TranscriberTheme.textLabel
         }
     }
@@ -285,7 +285,7 @@ struct TranscriberSetupSteps: View {
         VStack(alignment: .leading, spacing: rem(Metrics.privacySpacing)) {
             HStack(spacing: rem(Metrics.lockSpacing)) {
                 TranscriberIcon(.lockSimple, size: rem(Metrics.lockGlyphSize))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
                 Text("On this Mac")
                     .font(TranscriberTheme.font(size: Metrics.privacyTitleSize, weight: .semibold))
@@ -293,7 +293,7 @@ struct TranscriberSetupSteps: View {
             }
             Text("Your audio and text stay on this device.")
                 .font(TranscriberTheme.font(size: Metrics.privacyBodySize))
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .lineSpacing(rem(Metrics.privacyLineHeight - Metrics.privacyBodySize))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -387,7 +387,7 @@ struct TranscriberSetupChecklistRow: View {
                     if let detail, !detail.isEmpty {
                         Text(detail)
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                             .multilineTextAlignment(.trailing)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -404,7 +404,7 @@ struct TranscriberSetupChecklistRow: View {
                     if let detail, !detail.isEmpty {
                         Text(detail)
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.leading, rem(Metrics.markSize) + rem(Metrics.rowSpacing))
                     }
@@ -448,7 +448,7 @@ struct TranscriberSetupChecklistRow: View {
                     .foregroundStyle(TranscriberStatusTone.success.ink)
             } else {
                 Circle()
-                    .strokeBorder(isOpen ? TranscriberTheme.textSecondary : TranscriberTheme.listBorder,
+                    .strokeBorder(isOpen ? TranscriberTheme.textLabel : TranscriberTheme.listBorder,
                                   lineWidth: TranscriberTheme.hairline)
                 Text("\(number)")
                     .font(TranscriberTheme.font(size: Metrics.markNumberSize, weight: .semibold))

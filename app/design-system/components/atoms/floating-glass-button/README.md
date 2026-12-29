@@ -41,6 +41,7 @@ The limited native Liquid Glass treatment for a floating navigation control on m
 | `rounded` | A rounded glass shape | A caller-chosen rounded shape |
 | `capsule` | A capsule around the label, the default | The default floating control |
 | `circle` | A circle around the label | A caller-chosen circle |
+| `joined` | Only the outer corners of its group are round | A button inside a joined bar |
 
 - There is no size axis. The label owns its geometry.
 

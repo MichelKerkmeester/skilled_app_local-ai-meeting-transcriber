@@ -236,7 +236,7 @@ struct LiveRecordingTranscriptPane: View {
                         stateDot.opacity(isStarting ? 0 : 1)
                     } else {
                         TranscriberIcon(.waveform, size: TranscriberTheme.glyphMedium)
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
                     }
                 }
                 .padding(.leading, headerLeadingOutset)
@@ -276,7 +276,7 @@ struct LiveRecordingTranscriptPane: View {
         } else {
             Text(LiveTranscriptCopy.Pane.followingLive)
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.railLabelSize, weight: .medium))
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .transcriberCut(LiveTranscriptCopy.Pane.followingLive)
                 .fixedSize()
         }

@@ -223,21 +223,21 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
             } label: {
                 HStack(spacing: TranscriberTheme.spacing4) {
                     Text(week.weekTitle)
-                        .font(TranscriberTheme.headline())
+                        .font(TranscriberTheme.paneTitle())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .transcriberCut(week.weekTitle)
                         .fixedSize()
                     Text(shortRange ? week.shortRangeTitle : week.rangeTitle)
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .transcriberCut(shortRange ? week.shortRangeTitle : week.rangeTitle)
                         .fixedSize()
                     TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall)))
+            .buttonStyle(.transcriber(.quiet))
             .transcriberHelp("Choose a week")
             .accessibilityLabel("\(week.weekTitle), \(week.rangeTitle). Choose a week")
             Spacer(minLength: TranscriberTheme.spacing8)
@@ -285,7 +285,7 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
                 }
             }
             .buttonStyle(.transcriber(.quiet, size: .compact))
-            .transcriberHelp(MeetingsCopy.Shared.calendar)
+            .transcriberHelp(words ? "" : MeetingsCopy.Shared.calendar)
             .accessibilityLabel(MeetingsCopy.Shared.calendar)
             Button(action: onToggleFold) {
                 // The eye stays in both forms, so the hidden state stands beside the mark.
@@ -430,7 +430,7 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
                     if isToday {
                         Circle().fill(TranscriberTheme.textPrimary)
                     } else if isRinged {
-                        Circle().stroke(TranscriberTheme.textSecondary, lineWidth: TranscriberTheme.hairline)
+                        Circle().stroke(TranscriberTheme.textLabel, lineWidth: TranscriberTheme.hairline)
                     }
                 }
                 .frame(maxWidth: .infinity, minHeight: rem(MeetingsWeekMetrics.pickerCellHeight))
@@ -547,7 +547,7 @@ private struct MeetingsWeekDayContent: View, Equatable {
             if showsName {
                 Text(day.weekdayShort)
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .transcriberCut(day.weekdayShort)
                     .fixedSize()
             }
@@ -559,7 +559,7 @@ private struct MeetingsWeekDayContent: View, Equatable {
                     if presentation.isToday {
                         Circle().fill(TranscriberTheme.textPrimary)
                     } else if presentation.ringed {
-                        Circle().stroke(TranscriberTheme.textSecondary, lineWidth: TranscriberTheme.hairline)
+                        Circle().stroke(TranscriberTheme.textLabel, lineWidth: TranscriberTheme.hairline)
                     }
                 }
         }
@@ -581,7 +581,7 @@ private struct MeetingsWeekDayOverflow: View {
             Text(MeetingsCopy.Shared.plusCount(overflow))
                 .font(TranscriberTheme.metadata())
                 .fontWeight(.semibold)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .padding(.horizontal, TranscriberTheme.spacing6)
                 .frame(height: rem(MeetingsWeekMetrics.blockHeight) * 0.75)
         }

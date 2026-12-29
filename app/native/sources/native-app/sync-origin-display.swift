@@ -44,7 +44,6 @@ struct RecordOriginPicker: View {
         TranscriberSegmentedControl(
             selection: $selection,
             accessibilityLabel: "Record source",
-            selectedKind: .tinted,
             title: \.label
         )
         .transcriberHelp(StatusCopy.recordingOriginFilterHelp)

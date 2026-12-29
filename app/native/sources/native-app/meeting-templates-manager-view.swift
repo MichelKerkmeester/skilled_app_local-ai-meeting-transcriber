@@ -180,26 +180,17 @@ struct MeetingTemplatesManagerView: View {
         } message: {
             Text(transferMessage ?? "")
         }
-        .alert(
-            TemplatesCopy.deleteTitle(templateToDelete?.name ?? ""),
-            isPresented: Binding(
-                get: { templateToDelete != nil },
-                set: { if !$0 { templateToDelete = nil } }
-            )
+        .transcriberDeleteDialog(
+            isPresented: Binding(get: { templateToDelete != nil }, set: { if !$0 { templateToDelete = nil } }),
+            title: TemplatesCopy.deleteTitle(templateToDelete?.name ?? ""),
+            message: TemplatesCopy.deleteMessage,
+            confirm: TemplatesCopy.delete
         ) {
-            Button(TemplatesCopy.cancel, role: .cancel) {
-                templateToDelete = nil
+            guard let template = templateToDelete else { return }
+            controller.deleteCustomMeetingTemplate(id: template.id)
+            if editingTemplateID == template.id {
+                resetTemplateEditor()
             }
-            Button(TemplatesCopy.delete, role: .destructive) {
-                guard let template = templateToDelete else { return }
-                controller.deleteCustomMeetingTemplate(id: template.id)
-                if editingTemplateID == template.id {
-                    resetTemplateEditor()
-                }
-                templateToDelete = nil
-            }
-        } message: {
-            Text(TemplatesCopy.deleteMessage)
         }
     }
 
@@ -279,7 +270,7 @@ struct MeetingTemplatesManagerView: View {
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     Text(draft.importNote ?? TemplatesCopy.Manager.availableInChat)
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                 }
                 Spacer()
                 actionButton(TemplatesCopy.cancel, systemImage: "xmark", action: onClose)
@@ -365,7 +356,7 @@ struct MeetingTemplatesManagerView: View {
                     }
                     Text(template.prompt)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .transcriberCut(template.prompt, lines: 2)
                 }
                 Spacer()
@@ -419,7 +410,7 @@ struct MeetingTemplatesManagerView: View {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                 Text(TemplatesCopy.Manager.name)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                 TextField("", text: $draftTemplateName)
                     .textFieldStyle(.plain)
                     .focused($nameFocused)
@@ -431,9 +422,7 @@ struct MeetingTemplatesManagerView: View {
                         }
                     }
                 if showNameValidationError {
-                    Text(TemplatesCopy.nameRequired)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.destructiveText)
+                    TranscriberFieldError(TemplatesCopy.nameRequired)
                 }
             }
 
@@ -441,7 +430,7 @@ struct MeetingTemplatesManagerView: View {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                     Text(TemplatesCopy.Manager.description)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                     TextField("", text: $draftTemplateSummary)
                         .textFieldStyle(.plain)
                         .focused($summaryFocused)
@@ -456,12 +445,12 @@ struct MeetingTemplatesManagerView: View {
             }
             .disclosureGroupStyle(TranscriberDisclosureStyle(metric: { rem($0) }))
             .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textRow)
 
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                 Text(TemplatesCopy.Manager.prompt)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                 TextEditor(text: $draftTemplatePrompt)
                     .font(TranscriberTheme.body())
                     .foregroundStyle(TranscriberTheme.textPrimary)
@@ -479,9 +468,7 @@ struct MeetingTemplatesManagerView: View {
                         }
                     }
                 if showPromptValidationError {
-                    Text(TemplatesCopy.Manager.promptRequired)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.destructiveText)
+                    TranscriberFieldError(TemplatesCopy.Manager.promptRequired)
                 }
             }
 
@@ -588,7 +575,7 @@ struct MeetingTemplatesManagerView: View {
                     .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                 Text(selectedIconLabel)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
             }
 
             LazyVGrid(columns: columns, alignment: .leading, spacing: TranscriberTheme.spacing6) {
@@ -600,11 +587,11 @@ struct MeetingTemplatesManagerView: View {
                             .foregroundStyle(
                                 draftTemplateIcon == icon.symbolName
                                     ? TranscriberTheme.accentText
-                                    : TranscriberTheme.textSecondary
+                                    : TranscriberTheme.textRow
                             )
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.transcriber(draftTemplateIcon == icon.symbolName ? .tinted : .raised, size: .regular,
+                    .buttonStyle(.transcriber(draftTemplateIcon == icon.symbolName ? .primary : .secondary, size: .regular,
                                               bordered: true))
                     .transcriberHelp(icon.label)
                     .accessibilityLabel(icon.label)
@@ -690,7 +677,7 @@ struct MeetingTemplatesManagerView: View {
         kind: TranscriberButtonStyle.Kind = .secondary,
         action: @escaping () -> Void
     ) -> some View {
-        let style: TranscriberButtonStyle.Kind = role == .destructive ? .destructiveTinted : kind
+        let style: TranscriberButtonStyle.Kind = role == .destructive ? .destructive : kind
         Button(action: action) {
             actionLabel(title, systemImage: systemImage)
         }

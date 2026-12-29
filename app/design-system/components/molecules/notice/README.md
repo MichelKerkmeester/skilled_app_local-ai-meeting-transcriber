@@ -121,7 +121,9 @@ One notice model for inline updates, errors, success and progress states, for an
 
 ### Actions
 
-- Every action uses one size, 28 points high with 12 point medium text.
+- Every action uses one size, 28 points high with 13 point medium text.
+- A panel of the info kind is one neutral box, 40 points high for one line.
+- A warning or failure panel has no box. Its title takes the hue and the sentence under it is 11 points.
 - Actions use the shared secondary button style. The banner is quiet and the blocker is primary.
 - A disabled action follows its button style.
 
@@ -184,13 +186,15 @@ One notice model for inline updates, errors, success and progress states, for an
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `controlHeight` | `28 px` | The height of a regular control. |
 | `glyphLarge` | `20 px` | A glyph in headers and sheet titles. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
 | `TranscriberNoticeMetrics.panelWordsMinimum` | `200` | The narrowest the words of a panel may stand beside its button, in points at 100 percent. |
-| `captionSemibold` | `fontSize 12 px, fontWeight 600` | The captionSemibold type role at 12 points with semibold weight. |
+| `captionSemibold` | `fontSize 13 px, fontWeight 600` | The captionSemibold type role at 13 points with semibold weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
+| `metadataRegular` | `fontSize 11 px, fontWeight 400` | The metadataRegular type role at 11 points with regular weight. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
+| `TranscriberNoticeMetrics.panelMinimumHeight` | `40` | - |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
-| `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
@@ -198,8 +202,8 @@ One notice model for inline updates, errors, success and progress states, for an
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `warningText` | `#FFC531` | Warning labels and the call countdown strip. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
 | `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
 | `glyphMedium` | `16 px` | A glyph in the sidebar and fields. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
@@ -215,22 +219,20 @@ One notice model for inline updates, errors, success and progress states, for an
 | `TranscriberNoticeMetrics.bannerSpinnerBox` | `18` | The box the preparation banner's spinner turns in. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 | `calloutSemibold` | `fontSize 13 px, fontWeight 600` | The calloutSemibold type role at 13 points with semibold weight. |
-| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 | `TranscriberNoticeMetrics.rowGap` | `TranscriberTheme.spacing12` | The gap between notice rows. |
 | `TranscriberNoticeMetrics.glyphSize` | `TranscriberTheme.glyphLarge` | The size of a notice status glyph. |
 | `TranscriberNoticeMetrics.actionHeight` | `TranscriberTheme.controlHeight` | The height of a notice action button. |
 | `MeetingPageMetrics.processingSpinnerSize` | `20` | The size of the processing banner spinner. |
-| `MeetingPageMetrics.processingTitleSize` | `15` | The font size of the processing banner title. |
-| `MeetingPageMetrics.processingDetailSize` | `12` | The font size of the processing banner detail line. |
+| `MeetingPageMetrics.processingTitleSize` | `TranscriberStep.text16` | The font size of the processing banner title. |
+| `MeetingPageMetrics.processingDetailSize` | `TranscriberStep.text13` | The font size of the processing banner detail line. |
 | `MeetingPageMetrics.processingActionHeight` | `28` | The height of the processing banner action. |
 | `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
 | `MeetingPageMetrics.processingBannerPaddingX` | `24` | The horizontal padding of the processing banner. |
 | `MeetingPageMetrics.processingBannerPaddingY` | `16` | The vertical padding of the processing banner. |
-| `MeetingPageMetrics.processingStatusSize` | `13` | The font size of processing status row text. |
+| `MeetingPageMetrics.processingStatusSize` | `TranscriberStep.text13` | The font size of processing status row text. |
 | `MeetingPageMetrics.processingLabelColumnWidth` | `140` | The width of the processing status label column. |
 | `MeetingPageMetrics.processingStatusRowHeight` | `32` | The height of a processing status row. |
-| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
-| `MeetingPageMetrics.processingStatusLabelSize` | `12` | The font size of a processing status label. |
+| `MeetingPageMetrics.processingStatusLabelSize` | `TranscriberStep.text13` | The font size of a processing status label. |
 
 </details>
 <!-- component-pages:tokens:end -->

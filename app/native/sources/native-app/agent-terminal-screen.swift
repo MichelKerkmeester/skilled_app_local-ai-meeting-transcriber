@@ -101,7 +101,7 @@ struct AgentTerminalScreen: View {
                         if hostedElsewhere {
                             Text(elsewhereText)
                                 .font(TranscriberTheme.caption())
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textRow)
                                 .padding(TranscriberTheme.spacing16)
                         }
                     }
@@ -114,7 +114,7 @@ struct AgentTerminalScreen: View {
                             if hostedElsewhere {
                                 Text(elsewhereText)
                                     .font(TranscriberTheme.caption())
-                                    .foregroundStyle(TranscriberTheme.textSecondary)
+                                    .foregroundStyle(TranscriberTheme.textRow)
                                     .padding(TranscriberTheme.spacing16)
                             }
                         }
@@ -319,7 +319,7 @@ struct AgentTerminalSetupView: View {
                     .accessibilityAddTraits(.isHeader)
                 Text(TerminalCopy.Setup.subtitle)
                     .font(TranscriberTheme.body())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -376,7 +376,7 @@ struct AgentTerminalSetupView: View {
                             .foregroundStyle(TranscriberTheme.textPrimary)
                         Text(TerminalCopy.Setup.libraryDetail)
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -436,7 +436,7 @@ struct AgentTerminalSetupView: View {
     /// so the words alone carry it even when accent and secondary text are close in lightness.
     private func rowIcon(_ symbol: String) -> some View {
         TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphMedium)
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
             .frame(width: Self.iconSize, height: Self.iconSize)
             .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             .accessibilityHidden(true)
@@ -450,7 +450,7 @@ struct AgentTerminalSetupView: View {
             if let detail, !detail.isEmpty {
                 Text(detail)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if case .path(let path) = value {
@@ -471,7 +471,7 @@ struct AgentTerminalSetupView: View {
         } else {
             Text((path as NSString).abbreviatingWithTildeInPath)
                 .font(TranscriberTheme.font(size: AgentTerminalScreenMetrics.pathFontSize, design: .monospaced))
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .transcriberCut((path as NSString).abbreviatingWithTildeInPath, truncation: .middle)
                 .transcriberHelp(path)
                 .accessibilityLabel(path)
@@ -484,7 +484,7 @@ struct AgentTerminalSetupView: View {
         Button(action: action) {
             TranscriberButtonLabel(path.isEmpty ? TerminalCopy.Setup.chooseEllipsis : TerminalCopy.Setup.changeEllipsis)
         }
-        .buttonStyle(.transcriber(isNextStep ? .tinted : .secondary, size: .regular))
+        .buttonStyle(.transcriber(isNextStep ? .primary : .secondary, size: .regular))
         .fixedSize()
         .accessibilityLabel(path.isEmpty ? TerminalCopy.Setup.chooseFolderLabel(folderName) : TerminalCopy.Setup.changeFolderLabel(folderName))
     }
@@ -535,7 +535,7 @@ struct AgentTerminalSetupView: View {
             .agentTerminalRestEdge()
             Text(AgentTerminalScreenPolicy.startCaption)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .agentTerminalRestEdge()
@@ -553,11 +553,11 @@ struct AgentTerminalExitedBar: View {
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
             TranscriberIcon(.stopCircle, size: TranscriberTheme.glyphMedium)
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .accessibilityHidden(true)
             Text(code.map { TerminalCopy.Screen.exitedWithCode($0) } ?? TerminalCopy.Screen.exited)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: TranscriberTheme.spacing12)
             Button(action: onRestart) {
@@ -600,7 +600,7 @@ struct AgentTerminalContentNoticeView: View {
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 Text(AgentTerminalContentNotice.detail)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -655,7 +655,7 @@ struct AgentTerminalDisabledView: View {
 // MARK: - 12. AGENT TERMINAL SCREEN METRICS
 /// The monospaced size of the chosen shell path, in unzoomed points for the theme to scale.
 private enum AgentTerminalScreenMetrics {
-    static let pathFontSize: CGFloat = TranscriberStep.text12
+    static let pathFontSize: CGFloat = TranscriberStep.text13
     /// The space the setup column's parts report their bottom edges in.
     static let columnSpace = "agentTerminal.column"
     /// The space the resting scroll measures the column against.
@@ -786,7 +786,7 @@ struct TerminalShellIdleView: View {
                     .accessibilityAddTraits(.isHeader)
                 Text(TerminalCopy.Screen.shellDetail)
                     .font(TranscriberTheme.body())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -812,7 +812,7 @@ struct TerminalShellIdleView: View {
             .accessibilityLabel(TerminalCopy.Screen.shellStartLabel)
             Text(TerminalCopy.Screen.shellFooter)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }

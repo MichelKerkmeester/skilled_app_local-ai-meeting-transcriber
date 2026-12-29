@@ -68,6 +68,14 @@ The speed lane plan cache for the card flow layout and its layout report guard s
 
 ---
 
+<!-- ANCHOR:how-delivered -->
+## How It Was Delivered
+
+Built on its own lane in two rounds. The pictures of the panel and Terminal face stand in `live/insights/round-2/` and the design system page. The joined run joined-36 holds the tests.
+<!-- /ANCHOR:how-delivered -->
+
+---
+
 <!-- ANCHOR:verification -->
 ## Verification
 
@@ -90,6 +98,18 @@ Proof round on 2026-12-28: the eight Cards panel pictures stand in app/design-sy
 - Strict validation ran in this pass with the strict validate script. Its result stands in the phase commit.
 
 <!-- /ANCHOR:verification -->
+
+---
+
+<!-- ANCHOR:decisions -->
+## Key Decisions
+
+| Decision | Why |
+|---|---|
+| The panel opens from the right over the page | The drawing shows a card panel with a shade and the page keeps its width |
+| The Terminal row always stands in the side nav | The person finds Terminal and reads on its page why a shell is off |
+| Open Mistral settings opens the Dictation settings pane | The Privacy pane holds macOS permissions and no Privacy mode control |
+<!-- /ANCHOR:decisions -->
 
 ---
 

@@ -905,10 +905,10 @@ struct TemplateBlocksWorkspace: View {
         }
         HStack(spacing: TranscriberTheme.spacing8) {
             TranscriberGripDots()
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
             if let kind {
                 TranscriberIcon(TemplateBlocksLogic.icon(for: kind), size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
             }
             Text(kindTitle)
                 .font(TranscriberTheme.calloutMedium())
@@ -1340,7 +1340,7 @@ struct TemplateBlockCardsColumn: View {
                     if instructionsLeadIsEmpty && !isReadOnly {
                         Text(TemplatesCopy.Page.noInstructions)
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                     }
                     if hasLayout {
                         wholeNoteEditor(text: promptLeadBinding, label: "Instructions", stored: instructionsLeadText)
@@ -1372,7 +1372,7 @@ struct TemplateBlockCardsColumn: View {
                    prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     Text("Add a block to start.")
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                 }
             }
             .padding(.top, TranscriberTheme.spacing20)
@@ -1442,11 +1442,11 @@ struct TemplateBlockCardsColumn: View {
                     set: { text.wrappedValue = TemplateBlocksLogic.withoutTrailingBreaks($0)
                         + TemplateBlocksLogic.trailingBreakRun(of: text.wrappedValue) }
                 )
-                TemplateBlockTextEditor(text: shown, fontSize: TranscriberStep.text14, isFocused: wholeNoteFocused,
+                TemplateBlockTextEditor(text: shown, fontSize: TranscriberStep.text13, isFocused: wholeNoteFocused,
                                         onFocusChange: { wholeNoteFocused = $0 },
                                         onTrailingBreaksChange: { wholeNoteTrailingBreaks = $0 },
                                         accessibilityLabel: label)
-                    .frame(height: TemplateBlocksLogic.editorBodyHeight(text: TemplateBlocksLogic.withoutTrailingBreaks(stored), width: wholeNoteWidth, fontSize: TranscriberStep.text14, trailingBreaks: wholeNoteTrailingBreaks))
+                    .frame(height: TemplateBlocksLogic.editorBodyHeight(text: TemplateBlocksLogic.withoutTrailingBreaks(stored), width: wholeNoteWidth, fontSize: TranscriberStep.text13, trailingBreaks: wholeNoteTrailingBreaks))
                     .padding(.vertical, rem(TemplateBlocksMetrics.wholeNoteVerticalInset))
                     .background(wholeNoteFocused ? TranscriberTheme.backgroundRaised : Color.clear, in: shape)
                     .overlay {
@@ -1536,7 +1536,7 @@ struct TemplateBlockCardsColumn: View {
             ForEach(Array(literals.enumerated()), id: \.offset) { _, line in
                 Text(line)
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -1566,7 +1566,7 @@ struct TemplateBlockCardsColumn: View {
             Text(label)
         }
         .font(primary ? TranscriberTheme.captionSemibold() : TranscriberTheme.caption())
-        .foregroundStyle(primary ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+        .foregroundStyle(primary ? TranscriberTheme.textPrimary : TranscriberTheme.textLabel)
         .padding(.horizontal, TranscriberTheme.spacing6)
         .padding(.vertical, TranscriberTheme.spacing2)
         .background(pictureTopHovered || topHovered ? TranscriberTheme.backgroundHover : TranscriberTheme.backgroundRaised,
@@ -1605,7 +1605,7 @@ struct TemplateBlockCardsColumn: View {
                 }
                 HStack(alignment: .center, spacing: TranscriberTheme.spacing4) {
                     TranscriberIcon(blockIcon(heading: block.title), size: TranscriberTheme.glyphMedium)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .accessibilityHidden(true)
                     if isReadOnly {
                         Text(block.title)
@@ -1620,7 +1620,7 @@ struct TemplateBlockCardsColumn: View {
                             // The field takes its font's one line height, so its height follows
                             // the zoom with the font at every step.
                             .frame(height: TranscriberFieldStyle.singleLineHeight(
-                                for: TranscriberTheme.nativeFont(size: TranscriberStep.text15, weight: .semibold)))
+                                for: TranscriberTheme.nativeFont(size: TranscriberStep.text16, weight: .semibold)))
                             .foregroundStyle(TranscriberTheme.textPrimary)
                             .accessibilityLabel("Heading")
                     }
@@ -1655,12 +1655,12 @@ struct TemplateBlockCardsColumn: View {
                     HStack(spacing: TranscriberTheme.spacing8) {
                         Text("Form")
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
                         formMenu(index: index, format: format)
                         if let length = TemplateBlocksLogic.length(ofDisplayedBody: shown) {
                             Text("Length")
                                 .font(TranscriberTheme.caption())
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textTertiary)
                             lengthMenu(index: index, length: length, format: format)
                         }
                         if narrowActions {
@@ -1671,7 +1671,7 @@ struct TemplateBlockCardsColumn: View {
                 } else if isReadOnly {
                     Text(TemplateBlocksLogic.withoutTrailingBlankLines(shown))
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .topLeading)
                         .textSelection(.enabled)
@@ -1776,7 +1776,7 @@ struct TemplateBlockCardsColumn: View {
                 TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
             }
             .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .padding(.horizontal, TranscriberTheme.spacing6)
             .frame(height: rem(TranscriberControlSize.compact.height))
             .contentShape(Rectangle())
@@ -1823,7 +1823,7 @@ struct TemplateBlockCardsColumn: View {
                 TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
             }
             .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .padding(.horizontal, TranscriberTheme.spacing6)
             .frame(height: rem(TranscriberControlSize.compact.height))
             .contentShape(Rectangle())
@@ -1880,10 +1880,10 @@ struct TemplateBlockCardsColumn: View {
         if line.hasPrefix("- [ ] ") || line.hasPrefix("- [x] ") || line.hasPrefix("- [X] ") {
             HStack(alignment: .center, spacing: TranscriberTheme.spacing6) {
                 NotesTickFace(isOn: line != "- [ ] " && !line.hasPrefix("- [ ] "))
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                 Text(String(line.dropFirst(6)))
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
         } else if line.hasPrefix("- ") || line.hasPrefix("* ") {
@@ -1899,7 +1899,7 @@ struct TemplateBlockCardsColumn: View {
         } else {
             Text(line)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -1969,7 +1969,7 @@ struct TemplateBlockCardsColumn: View {
             ])]
         ) {
             TranscriberGripDots()
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .frame(width: rem(TemplateBlocksMetrics.gripWidth),
                        height: rem(TemplateBlocksMetrics.gripHeight))
                 .contentShape(Rectangle().inset(by: -TranscriberTheme.spacing4))
@@ -2072,7 +2072,7 @@ struct TemplateBlockCardsColumn: View {
                 centersPanel: true
             ) {
                 TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .padding(.horizontal, TranscriberTheme.spacing6)
                     .background(TranscriberTheme.backgroundBase)
                     .contentShape(Rectangle())
@@ -2135,7 +2135,7 @@ struct TemplateBlockCardsColumn: View {
                 Text("Add a block")
                     .font(TranscriberTheme.callout())
             }
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textPrimary)
             .padding(.horizontal, TranscriberTheme.spacing8)
             .frame(height: rem(TranscriberControlSize.regular.height))
             .contentShape(Rectangle())
@@ -2240,7 +2240,7 @@ struct TemplateBlockExamplePanel: View, Equatable {
             if sections.isEmpty {
                 Text(MeetingTemplateSkeleton.modelWritesLine)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, rem(TemplateBlocksMetrics.exampleFirstSectionGap))
             } else {
@@ -2271,7 +2271,7 @@ struct TemplateBlockExamplePanel: View, Equatable {
         ) {
             HStack(spacing: TranscriberTheme.spacing6) {
                 TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                 Text(meetingTitle)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textPrimary)
@@ -2335,7 +2335,7 @@ struct TemplateBlockExamplePanel: View, Equatable {
         switch line {
         case .text(let text):
             attributed(text)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         case .bullet(let text):
@@ -2344,7 +2344,7 @@ struct TemplateBlockExamplePanel: View, Equatable {
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                 attributed(text)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -2356,7 +2356,7 @@ struct TemplateBlockExamplePanel: View, Equatable {
                 // The title alone takes the remaining width, so it keeps one line while
                 // the date and chip stand at the trailing edge.
                 attributed(title)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let due {
@@ -2381,7 +2381,7 @@ struct TemplateBlockExamplePanel: View, Equatable {
         case .note(let text):
             Text(text)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }

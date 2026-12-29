@@ -154,7 +154,10 @@
     "system/010-app-fork-improvements/148-remove-quill-and-cotypist",
     "system/010-app-fork-improvements/149-ui-quality-loop",
     "system/010-app-fork-improvements/150-parts-on-untitled-ui",
-    "system/010-app-fork-improvements/151-speed-and-memory"
+    "system/010-app-fork-improvements/151-speed-and-memory",
+    "system/010-app-fork-improvements/152-calendar-like-notion",
+    "system/010-app-fork-improvements/153-import-files-as-meetings",
+    "system/010-app-fork-improvements/154-less-work-per-click"
   ],
   "manual": {
     "depends_on": [],
@@ -199,7 +202,7 @@
     "entities": [],
     "causal_summary": "The app research in packet 009 ranked 15 improvements to the Skilled Transcriber macOS app and named three more: speaker labeling, words split mid-transcript and meeting chat's hidden excerpt cap with English-only stop words",
     "created_at": "2026-12-05T11:11:18Z",
-    "last_save_at": "2026-12-28T12:43:58.426Z",
+    "last_save_at": "2026-12-29T05:12:40.445Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -207,10 +210,10 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:97f5da059aec1c77f228fa58812b3d726adbee8c64cea1f1eefb3ba5722460e7",
+    "source_fingerprint": "sha256:31564dcfa6025d9f95a271db3b965e96e05695aa28eddb38a5d233f50d391997",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "afc8627575612169f399debb4c2fb63cc50c1e59cc2ecff22dc2ff69207f8e99",
+      "spec.md": "22f4677e80205bbf734ff3328aa0820a3cddf00e7e9945c311560e53b0378a93",
       "decision-record.md": "82e435cfc060e825305d660ad9e7002d89d4ce4cc2fc711b7022cb5d0e3d4baa"
     },
     "last_active_child_id": "system/010-app-fork-improvements/132-research-app-speed-and-memory",

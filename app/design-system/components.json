@@ -18,10 +18,7 @@
       "primary",
       "recording",
       "secondary",
-      "raised",
-      "tinted",
       "destructive",
-      "destructiveTinted",
       "quiet"
      ]
     },
@@ -31,7 +28,8 @@
      "values": [
       "rounded",
       "capsule",
-      "circle"
+      "circle",
+      "joined"
      ]
     },
     {
@@ -70,6 +68,22 @@
    "gallery": "buttons"
   },
   {
+   "name": "Drop area",
+   "tier": 1,
+   "swiftType": "TranscriberDropArea",
+   "file": "design-system/molecules/drop-area.swift",
+   "axes": [],
+   "slots": [
+    "prompt",
+    "hint"
+   ],
+   "parts": [],
+   "model": [],
+   "html": "design-system.html#drop-area",
+   "page": "design-system/molecules/drop-area.md",
+   "gallery": "drop-area"
+  },
+  {
    "name": "Floating glass button",
    "tier": 1,
    "swiftType": "TranscriberFloatingGlassButtonStyle",
@@ -81,7 +95,8 @@
      "values": [
       "rounded",
       "capsule",
-      "circle"
+      "circle",
+      "joined"
      ]
     }
    ],
@@ -592,6 +607,14 @@
     {
      "slot": "removable tag",
      "swiftType": "TranscriberRemovableTag"
+    },
+    {
+     "slot": "tag face",
+     "swiftType": "TranscriberTagFace"
+    },
+    {
+     "slot": "add tag button",
+     "swiftType": "TranscriberAddTagButton"
     }
    ],
    "model": [
@@ -624,34 +647,12 @@
    "file": "design-system/molecules/segmented-control.swift",
    "axes": [
     {
-     "property": "style",
-     "swiftEnum": "TranscriberSegmentedControl.Style",
-     "values": [
-      "switch",
-      "keyed"
-     ]
-    },
-    {
      "property": "size",
      "swiftEnum": "TranscriberSegmentedControl.Size",
      "values": [
       "regular",
       "compact",
       "control"
-     ]
-    },
-    {
-     "property": "selectedKind",
-     "swiftEnum": "TranscriberButtonStyle.Kind",
-     "values": [
-      "primary",
-      "recording",
-      "secondary",
-      "raised",
-      "tinted",
-      "destructive",
-      "destructiveTinted",
-      "quiet"
      ]
     },
     {
@@ -711,65 +712,6 @@
    "html": "design-system.html#underline-tabs",
    "page": "design-system/molecules/underline-tabs.md",
    "gallery": "underline-tabs"
-  },
-  {
-   "name": "Toolbar tabs",
-   "tier": 2,
-   "swiftType": "TranscriberToolbarTabs",
-   "file": "design-system/molecules/toolbar-tabs.swift",
-   "axes": [
-    {
-     "property": "badge",
-     "swiftEnum": "TranscriberToolbarTab.Badge",
-     "values": [
-      "count",
-      "dot"
-     ]
-    },
-    {
-     "property": "distributesWidth",
-     "swiftType": "Bool",
-     "values": [
-      "false",
-      "true"
-     ]
-    },
-    {
-     "property": "showsSelection",
-     "swiftType": "Bool",
-     "values": [
-      "true",
-      "false"
-     ]
-    },
-    {
-     "property": "scrolls",
-     "swiftType": "Bool",
-     "values": [
-      "false",
-      "true"
-     ]
-    }
-   ],
-   "slots": [
-    "tabs",
-    "tab icon",
-    "tab label",
-    "badge"
-   ],
-   "parts": [
-    {
-     "slot": "tab",
-     "swiftType": "TranscriberToolbarTabButton"
-    }
-   ],
-   "model": [
-    "TranscriberToolbarTabsKeys",
-    "TranscriberToolbarTabsLogic"
-   ],
-   "html": "design-system.html#toolbar-tabs",
-   "page": "design-system/molecules/toolbar-tabs.md",
-   "gallery": "toolbar-tabs"
   },
   {
    "name": "Stepped slider",
@@ -906,7 +848,12 @@
     "box",
     "label"
    ],
-   "parts": [],
+   "parts": [
+    {
+     "slot": "radio mark",
+     "swiftType": "TranscriberRadioMark"
+    }
+   ],
    "model": [],
    "html": "design-system.html#zoomed-checkbox",
    "page": "design-system/atoms/zoomed-checkbox.md",
@@ -1061,6 +1008,10 @@
     {
      "slot": "more below",
      "swiftType": "TranscriberActionPanelMore"
+    },
+    {
+     "slot": "hairline",
+     "swiftType": "TranscriberActionPanelRule"
     }
    ],
    "model": [
@@ -1089,10 +1040,7 @@
       "primary",
       "recording",
       "secondary",
-      "raised",
-      "tinted",
       "destructive",
-      "destructiveTinted",
       "quiet"
      ]
     }
@@ -1585,6 +1533,10 @@
     {
      "slot": "surface",
      "swiftType": "TranscriberFloatingPanelSurface"
+    },
+    {
+     "slot": "range page",
+     "swiftType": "TranscriberRangeCalendarPage"
     }
    ],
    "model": [
@@ -1764,10 +1716,7 @@
       "primary",
       "recording",
       "secondary",
-      "raised",
-      "tinted",
       "destructive",
-      "destructiveTinted",
       "quiet"
      ]
     }
@@ -1941,7 +1890,8 @@
      "values": [
       "rounded",
       "capsule",
-      "circle"
+      "circle",
+      "joined"
      ]
     }
    ],
@@ -2001,7 +1951,12 @@
     "text surface",
     "trailing overlay"
    ],
-   "parts": [],
+   "parts": [
+    {
+     "slot": "error line",
+     "swiftType": "TranscriberFieldError"
+    }
+   ],
    "model": [],
    "html": "design-system.html#field",
    "page": "design-system/atoms/field.md",
@@ -3549,21 +3504,21 @@
   }
  ],
  "internals": [
-    {
-      "swiftType": "TranscriberPlainButtonStyle",
-      "file": "design-system/atoms/pointer-and-cut.swift",
-      "reason": "The plain style of the system with the hand and the cut text, which draws nothing of its own."
-    },
-    {
-      "swiftType": "TranscriberTriggerCaret",
-      "file": "design-system/atoms/trigger-chrome.swift",
-      "reason": "The one caret of a control that opens a list, part of the trigger chrome and turned by the trigger's open state."
-    },
-    {
-      "swiftType": "TranscriberMenuWidthProbe",
-      "file": "design-system/organisms/action-panel.swift",
-      "reason": "The rows of one menu page laid out at their ideal size to measure its width, never drawn on screen."
-    },
+  {
+   "swiftType": "TranscriberPlainButtonStyle",
+   "file": "design-system/atoms/pointer-and-cut.swift",
+   "reason": "The plain style of the system with the hand and the cut text, which draws nothing of its own."
+  },
+  {
+   "swiftType": "TranscriberTriggerCaret",
+   "file": "design-system/atoms/trigger-chrome.swift",
+   "reason": "The one caret of a control that opens a list, part of the trigger chrome and turned by the trigger's open state."
+  },
+  {
+   "swiftType": "TranscriberMenuWidthProbe",
+   "file": "design-system/organisms/action-panel.swift",
+   "reason": "The rows of one menu page laid out at their ideal size to measure its width, never drawn on screen."
+  },
   {
    "swiftType": "TranscriberOverlayScroller",
    "file": "design-system/organisms/sidebar-view.swift",
@@ -3694,11 +3649,11 @@
    "file": "design-system/atoms/screen-control-styles.swift",
    "reason": "screen chrome style for menu panel triggers"
   },
-   {
-    "swiftType": "MeetingsWeekPickerDayStyle",
-    "file": "design-system/atoms/screen-control-styles.swift",
-    "reason": "screen chrome style for the week picker day cells"
-   },
+  {
+   "swiftType": "MeetingsWeekPickerDayStyle",
+   "file": "design-system/atoms/screen-control-styles.swift",
+   "reason": "screen chrome style for the week picker day cells"
+  },
   {
    "swiftType": "TranscriberActionPanelEmpty",
    "file": "design-system/organisms/action-panel.swift",

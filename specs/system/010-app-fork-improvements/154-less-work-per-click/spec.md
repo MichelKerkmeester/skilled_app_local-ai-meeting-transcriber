@@ -18,7 +18,7 @@ contextType: "implementation"
 |---|---|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Planned |
+| **Status** | In Progress |
 | **Created** | 2026-12-28 |
 | **Branch** | `layout-astra` |
 | **Parent Spec** | `../spec.md` |
@@ -59,14 +59,35 @@ Each child lists its source files and tests. Coordinate shared hidden probes in 
 
 | Phase | Folder | Focus | Status |
 |---|---|---|---|
-| 1 | 001-width-steps/ | Resize without rebuilding each row | Ready |
-| 2 | 002-list-search/ | Search without rebuilding the list structure | Ready |
+| 1 | 001-width-steps/ | Resize without rebuilding each row | In Progress |
+| 2 | 002-list-search/ | Search without rebuilding the list structure | In Progress |
 | 3 | 003-chat-and-page-bar-measuring/ | Measure Chat and page bars once | Planned |
 | 4 | 004-meeting-entry-and-back/ | Open a meeting and return to the same place | Planned |
 | 5 | 005-launch-and-refresh/ | Refresh only changed library sections | Planned |
 | 6 | 006-scrolling-and-long-chats/ | Measure scrolling before changing long lists | Planned |
 | 7 | 007-clicks-while-recording/ | Keep clicks responsive while recording | Planned |
 | 8 | 008-work-at-rest/ | Avoid repeating work while the app rests | Planned |
+
+### Answers and waiting steps
+
+- **001-width-steps:** built and joined. Commits end at `414dd825e`. The joined
+  width work is `43a88ae87` and the later pass is in `6415f0519`. AC-001 and
+  AC-002 are Met. AC-003 is Unmet. The clean pair fell 21.2% on drag p95 and
+  14.1% on resize p95. Resize missed the 20% gate. The second pair was noisy.
+  The report keeps the layout split because it is the P0 count repair. The named
+  suites, `PerformanceBudget|WindowResize` and the design checks are recorded in
+  `live/width/report.md`.
+- **002-list-search:** built and joined. Commits are `97703a965`,
+  `5be0b275b`, `f8f2be117`, `104a35560`, `8c83725bd` and `899ef9b6f`. It joined
+  in `8beb0d96d`. AC-001 to AC-004 are Met. AC-005 is Unmet. The paired Release
+  walks were not completed. No new milliseconds or missed-frame counts are
+  claimed. The `PerformanceBudget|WindowResize` run is also open in the report.
+  The count proof and named suites are recorded in `live/find/report.md`.
+- **003 to 008:** stay Planned and wait on the timing gate. No clean low-load
+  paired Release readings exist for all ten actions after 001 and 002. State at
+  28 December 22:31 records that steps 003 to 008 need a quiet before and after
+  pair after find and width. No child of 003 to 008 has a build, join or timing
+  decision in the sources used here.
 
 ### Phase Transition Rules
 Start 001 and 002 together from the latest measured Pace revision. Recheck nearby row, note and group changes before editing. Keep their public interfaces stable. Use the latest report as context and take fresh readings for each comparison. The first two reports go to `live/width/report.md` and `live/find/report.md`. Both use the spec reference `system/010-app-fork-improvements/151-speed-and-memory`.
@@ -91,6 +112,14 @@ Record before and after counts and times for all ten actions, residual cost by f
 ## 4. OPEN QUESTIONS
 
 Only the owner can judge actual displayed smoothness, held divider tracking, inertial scrolling, hardware typing and input composition, spoken VoiceOver behaviour, real launch and live recording feel in the app. Leave these open. No product decision is needed to start.
+
+**Answered:** 001 and 002 are built and joined. The 001 count checks are Met and
+its REQ-003 stays Unmet. The 002 fault repairs and count checks are Met and its
+REQ-005 stays unproven.
+
+**Open:** steps 003 to 008 wait on the parent timing gate. They stay Planned
+until actual Release milliseconds exist for all ten actions on the combined
+joined code.
 
 ## RELATED DOCUMENTS
 

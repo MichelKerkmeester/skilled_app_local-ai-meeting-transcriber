@@ -36,6 +36,9 @@ struct DictionaryWordDetailView: View {
     /// Opens the edit with the keyboard in one field, for a press on its row. Nil keeps the
     /// plain edit, which puts the keyboard in the word.
     var onEditField: ((DictionaryCell) -> Void)? = nil
+    /// Adds and takes off a tag of one heard form while the pane reads.
+    var onAddTag: (UUID, String) -> Void = { _, _ in }
+    var onRemoveTag: (UUID, String) -> Void = { _, _ in }
     /// The choice row a press asked for, which opens its list once the edit stands.
     @State private var arrival: DictionaryPaneChoice?
     /// The property row a picture holds hovered.
@@ -123,10 +126,13 @@ struct DictionaryWordDetailView: View {
             VStack(alignment: .leading, spacing: 0) {
                 propertyRow(label: DictionaryPageCopy.WordDetail.category,
                             value: group.category?.title, cell: Self.writtenCell, opens: .category)
-                propertyRow(label: DictionaryPageCopy.WordDetail.tags,
-                            value: entry.flatMap { $0.tags.isEmpty ? nil : $0.tags.joined(separator: ", ") },
-                            tags: entry?.tags ?? [],
-                            cell: entry.map { DictionaryCell(row: $0.id, column: .tags) }, opens: .tags)
+                if let entry, !entry.tags.isEmpty {
+                    DictionaryPaneTags(tags: entry.tags, allTags: allTags,
+                                       onAdd: { onAddTag(entry.id, $0) }, onRemove: { onRemoveTag(entry.id, $0) })
+                } else {
+                    propertyRow(label: DictionaryPageCopy.WordDetail.tags, value: nil,
+                                cell: entry.map { DictionaryCell(row: $0.id, column: .tags) }, opens: .tags)
+                }
             }
         }
         groupDivider
@@ -150,12 +156,12 @@ struct DictionaryWordDetailView: View {
                     TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing4) {
                         ForEach(group.heard) { form in
                             TranscriberChoiceChip(title: form.word, isChosen: shownForm == form.id,
-                                                  spokenTitle: DictionaryPageCopy.WordDetail.spokenForm(form.word, Self.formFacts(form))) {
+                                                  spokenTitle: DictionaryPageCopy.WordDetail.spokenForm(form.word, Self.formFacts(form)), gap: TranscriberStep.space4) {
                                 shownForm = shownForm == form.id ? nil : form.id
                             }
                         }
                         TranscriberChoiceChip(title: "", symbol: .plus, spokenTitle: DictionaryPageCopy.addForm,
-                                              action: onAddForm)
+                                              gap: TranscriberStep.space4, action: onAddForm)
                     }
                 }
             }
@@ -179,7 +185,7 @@ struct DictionaryWordDetailView: View {
             if sentences.isEmpty {
                 Text(DictionaryPageCopy.WordDetail.noSentences)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
@@ -193,7 +199,7 @@ struct DictionaryWordDetailView: View {
     /// or the Add word, and a chevron where a value stands or a plus where none does. A press
     /// opens the edit on that field. The row bleeds a step into the pane padding on each side,
     /// so its plate covers the panel width.
-    private func propertyRow(label: String, value: String?, tags: [String] = [], cell: DictionaryCell?,
+    private func propertyRow(label: String, value: String?, cell: DictionaryCell?,
                              addWhenEmpty: (() -> Void)? = nil,
                              opens: DictionaryPaneChoice? = nil) -> some View {
         Button {
@@ -209,34 +215,17 @@ struct DictionaryWordDetailView: View {
             HStack(spacing: TranscriberTheme.spacing8) {
                 Text(label)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(width: DictionaryWordRowMetrics.labelWidth, alignment: .leading)
                     .transcriberCut(label)
                     .fixedSize()
-                if tags.isEmpty {
-                    Text(value ?? DictionaryPageCopy.WordDetail.add)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(value == nil ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
-                        .transcriberCut(value ?? DictionaryPageCopy.WordDetail.add)
-                } else {
-                    // A tag reads as the chip the edit rows draw, not as plain words.
-                    HStack(spacing: TranscriberTheme.spacing4) {
-                        ForEach(Array(tags.prefix(DictionaryListLogic.visibleTagLimit)), id: \.self) { tag in
-                            TranscriberRemovableTag(tag: TranscriberTagGroup.Tag(id: tag, label: tag),
-                                                    isFocused: false)
-                        }
-                        if tags.count > DictionaryListLogic.visibleTagLimit {
-                            Text("+\(tags.count - DictionaryListLogic.visibleTagLimit)")
-                                .font(TranscriberTheme.metadata())
-                                .foregroundStyle(TranscriberTheme.textLabel)
-                                .transcriberCut("+\(tags.count - DictionaryListLogic.visibleTagLimit)")
-                        }
-                    }
-                    .accessibilityHidden(true)
-                }
+                Text(value ?? DictionaryPageCopy.WordDetail.add)
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .transcriberCut(value ?? DictionaryPageCopy.WordDetail.add)
                 Spacer(minLength: 0)
                 TranscriberIcon(value == nil ? .plus : .caretRight, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, TranscriberTheme.spacing12)
@@ -392,12 +381,12 @@ struct DictionaryWordDetailView: View {
                             TranscriberChoiceChip(
                                 title: form.spelling.isEmpty ? DictionaryPageCopy.WordDetail.newForm : form.spelling,
                                 isChosen: shownDraftForm?.id == form.id,
-                                spokenTitle: DictionaryPageCopy.WordDetail.spokenForm(form.spelling, "")) {
+                                spokenTitle: DictionaryPageCopy.WordDetail.spokenForm(form.spelling, ""), gap: TranscriberStep.space4) {
                                 shownForm = form.id
                             }
                         }
                         TranscriberChoiceChip(title: "", symbol: .plus, spokenTitle: DictionaryPageCopy.addForm,
-                                              action: onAddForm)
+                                              gap: TranscriberStep.space4, action: onAddForm)
                     }
                 }
                 Button(action: onAddForm) {
@@ -420,7 +409,7 @@ struct DictionaryWordDetailView: View {
         HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
             Text(label)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: DictionaryWordRowMetrics.labelWidth, alignment: .leading)
                 .transcriberCut(label)
                 .fixedSize()
@@ -456,7 +445,7 @@ struct DictionaryWordDetailView: View {
                     .transcriberCut(draft?.category?.title ?? DictionaryPageCopy.WordDetail.none)
                 Spacer(minLength: 0)
                 TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, TranscriberTheme.spacing10)
@@ -524,6 +513,40 @@ private struct DictionaryMatchFieldEditor: View {
     }
 }
 
+/// The tags of the shown form while the pane reads: every name whole, each with its cross, and
+/// the add button after them. Every line starts on the edge of the pane's other values.
+private struct DictionaryPaneTags: View {
+    let tags: [String]
+    let allTags: [String]
+    let onAdd: (String) -> Void
+    let onRemove: (String) -> Void
+    @State private var isAdding = false
+    @State private var anchor = TranscriberMenuAnchorModel()
+
+    var body: some View {
+        HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
+            Text(DictionaryPageCopy.WordDetail.tags)
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textTertiary)
+                .frame(width: DictionaryWordRowMetrics.labelWidth, alignment: .leading)
+                .frame(height: rem(TranscriberControlSize.compact.height))
+                .fixedSize()
+            TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing4) {
+                ForEach(tags, id: \.self) { tag in
+                    TranscriberRemovableTag(tag: TranscriberTagGroup.Tag(id: tag, label: tag), isFocused: false) {
+                        onRemove(tag)
+                    }
+                }
+                TranscriberAddTagButton { isAdding = true }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, TranscriberTheme.spacing4)
+        .transcriberTagPicker(isPresented: $isAdding, anchor: anchor, tags: tags, allTags: allTags,
+                              onAdd: onAdd, onRemove: onRemove)
+    }
+}
+
 /// The Tags field of one heard form in the edit, beside its label.
 private struct DictionaryTagsFieldEditor: View {
     @Binding var form: DictionaryGroupDraft.Form
@@ -539,14 +562,10 @@ private struct DictionaryTagsFieldEditor: View {
             if form.tags.isEmpty {
                 // With no tag to stand beside, the add control carries the name of what it
                 // adds instead of standing alone as a bare plus.
-                Button(action: { isAddingTag = true }) {
-                    TranscriberButtonLabel(DictionaryPageCopy.List.addTagTitle, leading: .plus)
-                }
-                .buttonStyle(.transcriber(.quiet, size: .compact))
-                .transcriberHelp(DictionaryPageCopy.WordDetail.addATag)
-                .accessibilityLabel(DictionaryPageCopy.List.addTagTitle)
+                TranscriberAddTagButton { isAddingTag = true }
+                    .transcriberHelp(DictionaryPageCopy.WordDetail.addATag)
             } else {
-                DictionaryTagsCell(tags: form.tags, showsAdd: true, onOpen: { isAddingTag = true },
+                DictionaryTagsCell(tags: form.tags, showsAdd: true, isInset: false, onOpen: { isAddingTag = true },
                                    onRemove: { tag in form.tags.removeAll { $0 == tag } })
             }
         }

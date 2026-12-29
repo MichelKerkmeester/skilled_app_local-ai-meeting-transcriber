@@ -1,0 +1,27 @@
+{
+  "specFolder": "system/010-app-fork-improvements/152-calendar-like-notion/004-all-day-and-month",
+  "description": "All day events are not shown anywhere today, and the month needs the new colours and states",
+  "keywords": [
+    "day",
+    "events",
+    "shown",
+    "anywhere",
+    "today",
+    "month",
+    "needs",
+    "new",
+    "colours",
+    "states"
+  ],
+  "lastUpdated": "2026-12-29T05:12:28.872Z",
+  "specId": "004",
+  "folderSlug": "all-day-and-month",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "152-calendar-like-notion"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

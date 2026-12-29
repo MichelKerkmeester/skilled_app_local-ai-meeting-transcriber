@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 // The live instruction panel under the notch and its behaviour model. Its working state keeps
-// the textSecondary spinner, one status word and a pinned Cancel, with the finished operations
+// the gray spinner, one status word and a pinned Cancel, with the finished operations
 // listed below. Its review state leads with "Review needed", says why, and gives Review in app
 // the sole primary action on one baseline with Dismiss. A finished outcome that needs no review shows its outcome glyph,
 // status and Dismiss instead of the working row.
@@ -138,11 +138,11 @@ struct NotchLiveInstructionView: View {
                     .frame(width: NotchInstructionMetrics.appIconSize, height: NotchInstructionMetrics.appIconSize)
             } else {
                 TranscriberStoredIcon(symbol: "square.and.pencil", size: TranscriberTheme.fixed.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
             }
             Text(appName.isEmpty ? "Instruction" : appName)
                 .font(TranscriberTheme.fixed.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
             Spacer()
             Button(action: onCollapse) {
                 TranscriberIcon(.caretUp, size: TranscriberTheme.fixed.glyphSmall)
@@ -150,20 +150,20 @@ struct NotchLiveInstructionView: View {
                            height: TranscriberTheme.fixed.compactControlHeight)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.transcriber(.quiet, size: .compact, shape: .rounded(TranscriberTheme.fixed.cornerSmall)))
+            .buttonStyle(.transcriber(.quiet, size: .compact, shape: .rounded(TranscriberTheme.fixed.cornerButton)))
             .focused($focusedControl, equals: .collapse)
             .accessibilityLabel(NotchInstructionLogic.collapseLabel)
             .transcriberHelp(NotchInstructionLogic.collapseLabel)
         }
     }
 
-    /// Working state: the textSecondary spinner stays legible on black, one status line says
+    /// Working state: the gray spinner stays legible on black, one status line says
     /// that work goes on and Cancel stays pinned beside it.
     private var workingRow: some View {
         HStack(spacing: TranscriberTheme.fixed.spacing8) {
             ProgressView()
                 .transcriberSpinner()
-                .tint(TranscriberTheme.textSecondary)
+                .tint(TranscriberTheme.textLabel)
                 .accessibilityLabel("Processing")
             Text(summaryLine)
                 .font(TranscriberTheme.fixed.caption())
@@ -236,7 +236,7 @@ struct NotchLiveInstructionView: View {
                 }
                 .buttonStyle(.transcriber(.quiet, size: .compact))
                 // Dismiss is a quiet word beside the one bright filled action.
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .focused($focusedControl, equals: .cancel)
                 .disabled(!NotchInstructionLogic.dismissActivationAllowed(heldSpaceFromCancel: spaceHeldFromCancel))
                 Button(action: onReview) {
@@ -316,7 +316,7 @@ private struct NotchToolResultRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .font(TranscriberTheme.fixed.font(size: NotchInstructionMetrics.toolResultSize))
-        .foregroundStyle(TranscriberTheme.textSecondary)
+        .foregroundStyle(TranscriberTheme.textRow)
         // The words stand in the middle of their row, so the panel does not end in an empty band.
         .frame(minHeight: NotchInstructionMetrics.toolResultMinHeight, alignment: .leading)
         .transcriberHelp("Full response available in Dictations")
@@ -364,7 +364,7 @@ private struct NotchReviewReasonText: View {
     var body: some View {
         Text(reason)
             .font(TranscriberTheme.fixed.caption())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .lineLimit(NotchInstructionMetrics.reviewReasonLines)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -535,7 +535,7 @@ enum NotchInstructionMetrics {
     static let accentBorderWidth: CGFloat = 0.75
     static let appIconSize: CGFloat = 18
     static let instructionSize: CGFloat = TranscriberStep.text13
-    static let toolResultSize: CGFloat = TranscriberStep.text12
+    static let toolResultSize: CGFloat = TranscriberStep.text13
     static let toolResultMinHeight: CGFloat = 28
     static let reviewLeadSize: CGFloat = TranscriberStep.text13
     /// The line of the lead: its 14 point glyph and 13 point words share 16 points.

@@ -319,7 +319,7 @@ struct TranscriberLineChart: View {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                 Text(point.axisLabel)
                     .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                 Text(point.valueText)
                     .font(TranscriberTheme.captionSemibold())
                     .monospacedDigit()

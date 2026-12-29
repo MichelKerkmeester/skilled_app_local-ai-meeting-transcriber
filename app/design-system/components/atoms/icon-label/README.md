@@ -75,7 +75,7 @@ A glyph and a title set as one label from a shared control size.
 | `stateOverlayPressed` | `0.11` | A neutral overlay over a filled face while pressed. |
 | `stateOverlayHover` | `0.06` | Shared neutral hover and pressed feedback steps for button fills, so every kind moves by the same two amounts. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+| `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |

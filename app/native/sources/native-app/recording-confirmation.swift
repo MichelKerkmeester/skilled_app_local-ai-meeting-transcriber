@@ -2,8 +2,8 @@
 // MODULE: Transcriber Recording Confirmation
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// Both recording warnings draw our own card as a window sheet and keep one safe keyboard
-// contract. The NSAlert still carries the buttons, keys and answers, so every caller and every
+// Both recording warnings and every delete question draw our own card as a window sheet and keep
+// one safe keyboard contract. The NSAlert still carries the buttons, keys and answers, so every caller and every
 // answer stays the same.
 import AppKit
 import SwiftUI
@@ -21,6 +21,8 @@ enum TranscriberRecordingConfirmation {
     enum Actions {
         case stop(StopRecordingWarning)
         case discard(MeetingDiscardSheet)
+        /// A question before something is deleted: Cancel, then the button that deletes.
+        case delete(cancel: String, confirm: String, canConfirm: Bool)
     }
 
     static func make(header: Header, actions: Actions) -> NSAlert {
@@ -42,6 +44,9 @@ enum TranscriberRecordingConfirmation {
             // no live recording choices and never shows the checkbox.
             if sheet.kind == .live, sheet.hasWrittenNotes { alert.accessoryView = keepNotesCheckbox() }
             buttons = sheet.buttonTitles.map { alert.addButton(withTitle: $0) }
+        case .delete(let cancel, let confirm, let canConfirm):
+            buttons = [cancel, confirm].map { alert.addButton(withTitle: $0) }
+            buttons.last?.isEnabled = canConfirm
         }
         // AppKit assigns keys as buttons are added. Set the final roles only once
         // the complete footer exists, including the quiet discard button.
@@ -56,7 +61,7 @@ enum TranscriberRecordingConfirmation {
         let destructive: NSButton?
         switch actions {
         case .stop: destructive = buttons.dropFirst().first
-        case .discard: destructive = buttons.last
+        case .discard, .delete: destructive = buttons.last
         }
         destructive?.keyEquivalent = "\u{8}"
         destructive?.keyEquivalentModifierMask = [.command]
@@ -81,6 +86,8 @@ enum TranscriberRecordingConfirmation {
 struct TranscriberConfirmationContent: Equatable {
     enum Glyph: Equatable {
         case stop, discard, processing
+        /// A delete question draws no glyph.
+        case delete
     }
 
     enum Role: Equatable {
@@ -101,6 +108,7 @@ struct TranscriberConfirmationContent: Equatable {
         let role: Role
         let response: NSApplication.ModalResponse
         var hint: String? = nil
+        var isEnabled = true
     }
 
     let glyph: Glyph
@@ -118,7 +126,7 @@ struct TranscriberConfirmationContent: Equatable {
         switch glyph {
         case .stop: return TranscriberTheme.recording
         case .discard: return TranscriberTheme.destructiveText
-        case .processing: return TranscriberTheme.textSecondary
+        case .processing, .delete: return TranscriberTheme.textRow
         }
     }
 
@@ -176,6 +184,20 @@ struct TranscriberConfirmationContent: Equatable {
                 choices: choices,
                 sideBySide: !live
             )
+        case .delete(let cancel, let confirm, let canConfirm):
+            return TranscriberConfirmationContent(
+                glyph: .delete,
+                title: header.title,
+                meetingName: nil,
+                message: header.message,
+                offersKeepNotes: false,
+                choices: [
+                    Choice(title: cancel, role: .cancel, response: .alertFirstButtonReturn),
+                    Choice(title: confirm, role: .destructive, response: .alertSecondButtonReturn,
+                           isEnabled: canConfirm),
+                ],
+                sideBySide: true
+            )
         }
     }
 }
@@ -195,7 +217,7 @@ final class TranscriberConfirmationAlert: NSAlert {
         let panel = window
         let checkbox = accessoryView as? NSButton
         let visible = (sheetWindow.screen ?? NSScreen.main)?.visibleFrame
-        let width = Self.cardWidth(hostWidth: sheetWindow.frame.width,
+        let width = Self.cardWidth(content: content, hostWidth: sheetWindow.frame.width,
                                    hostIsPanel: sheetWindow is NSPanel,
                                    screenWidth: visible?.width ?? .greatestFiniteMagnitude)
         let card = TranscriberConfirmationCard(
@@ -226,8 +248,11 @@ final class TranscriberConfirmationAlert: NSAlert {
     /// The card keeps its own width. Only a normal window at least as wide as the window minimum
     /// holds it in. A panel such as the recording pill can be narrower than one button, and a
     /// sheet may be wider than its host.
-    static func cardWidth(hostWidth: CGFloat, hostIsPanel: Bool, screenWidth: CGFloat) -> CGFloat {
-        let full = min(rem(TranscriberConfirmationMetrics.width), screenWidth - TranscriberTheme.spacing32)
+    static func cardWidth(content: TranscriberConfirmationContent? = nil, hostWidth: CGFloat,
+                          hostIsPanel: Bool, screenWidth: CGFloat) -> CGFloat {
+        let preferred = content?.glyph == .delete
+            ? TranscriberConfirmationMetrics.deleteWidth : TranscriberConfirmationMetrics.width
+        let full = min(rem(preferred), screenWidth - TranscriberTheme.spacing32)
         guard !hostIsPanel, hostWidth >= rem(DashboardWindowLayout.minimumContentWidth) else { return full }
         return min(full, hostWidth - TranscriberTheme.spacing32)
     }
@@ -261,26 +286,15 @@ struct TranscriberConfirmationCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-            header
-            TranscriberDivider(tone: .list)
-            // One sentence per line in the card; the alert text keeps its words.
-            Text(content.message.replacingOccurrences(of: ". ", with: ".\n"))
-                .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-            if content.offersKeepNotes {
-                keepNotesChoice
-            }
-            choiceButtons
-                .padding(.top, TranscriberTheme.spacing8)
+        Group {
+            if content.glyph == .delete { deleteQuestion } else { recordingQuestion }
         }
         .padding(TranscriberTheme.spacing24)
         .frame(width: width, alignment: .leading)
         .background(TranscriberTheme.backgroundRaised,
-                    in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel))
+                    in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerDialog))
         .overlay {
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel)
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerDialog)
                 .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         }
@@ -293,6 +307,66 @@ struct TranscriberConfirmationCard: View {
                 .accessibilityHidden(true)
         }
         .onAppear { focusedChoice = content.choices.first?.title }
+    }
+
+    private var recordingQuestion: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
+            header
+            TranscriberDivider(tone: .list)
+            // One sentence per line in the card; the alert text keeps its words.
+            Text(content.message.replacingOccurrences(of: ". ", with: ".\n"))
+                .font(TranscriberTheme.callout())
+                .foregroundStyle(TranscriberTheme.textRow)
+                .fixedSize(horizontal: false, vertical: true)
+            if content.offersKeepNotes {
+                keepNotesChoice
+            }
+            choiceButtons
+                .padding(.top, TranscriberTheme.spacing8)
+        }
+    }
+
+    /// The title, what goes and what stays, then the two buttons at the right with room between
+    /// them for the focus ring.
+    private var deleteQuestion: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(content.title)
+                .font(TranscriberTheme.title3Semibold())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if !content.message.isEmpty {
+                Text(content.message)
+                    .font(TranscriberTheme.callout())
+                    .foregroundStyle(TranscriberTheme.textRow)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, TranscriberTheme.spacing8)
+            }
+            HStack(spacing: TranscriberTheme.spacing12) {
+                Spacer(minLength: 0)
+                ForEach(content.choices, id: \.title) { choice in
+                    deleteButton(choice)
+                }
+            }
+            .padding(.top, TranscriberTheme.spacing20)
+        }
+    }
+
+    private func deleteButton(_ choice: TranscriberConfirmationContent.Choice) -> some View {
+        Button { onChoose(choice.response) } label: {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                TranscriberButtonLabel(choice.title)
+                if choice.role == .cancel, let key = choice.role.keyLabel {
+                    TranscriberKeyCap(glyph: key)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .buttonStyle(.transcriber(buttonKind(choice.role), size: .regular))
+        .keyboardShortcut(keyboardShortcut(choice.role))
+        .disabled(!choice.isEnabled)
+        .focused($focusedChoice, equals: choice.title)
+        .transcriberPictureState(drawnFocus == choice.role ? .focused : nil)
     }
 
     private var header: some View {
@@ -312,7 +386,7 @@ struct TranscriberConfirmationCard: View {
                 if let meetingName = content.meetingName {
                     Text(meetingName)
                         .font(TranscriberTheme.captionMedium())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .transcriberCut(meetingName, lines: 2)
                 }
             }
@@ -324,6 +398,7 @@ struct TranscriberConfirmationCard: View {
         case .stop: return .stop
         case .discard: return .trash
         case .processing: return .arrowClockwise
+        case .delete: return .trash
         }
     }
 
@@ -336,7 +411,7 @@ struct TranscriberConfirmationCard: View {
             ForEach(TranscriberConfirmationContent.keepNotesOutcome(checked: keepsNotes), id: \.self) { line in
                 Text(line)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, TranscriberTheme.spacing24)
             }
@@ -362,7 +437,7 @@ struct TranscriberConfirmationCard: View {
                         if let hint = choice.hint {
                             Text(hint)
                                 .font(TranscriberTheme.caption())
-                                .foregroundStyle(TranscriberTheme.textTertiary)
+                                .foregroundStyle(TranscriberTheme.textRow)
                                 .frame(maxWidth: .infinity)
                         }
                     }
@@ -392,7 +467,7 @@ struct TranscriberConfirmationCard: View {
     private func buttonKind(_ role: TranscriberConfirmationContent.Role) -> TranscriberButtonStyle.Kind {
         switch role {
         case .cancel, .secondary: return .secondary
-        case .destructive: return .destructiveTinted
+        case .destructive: return .destructive
         case .quiet: return .quiet
         }
     }
@@ -406,10 +481,107 @@ struct TranscriberConfirmationCard: View {
     }
 }
 
-// MARK: - 5. METRICS
+// MARK: - 5. DELETE QUESTION
+// Every question before a delete draws the card as a sheet of the window the asking view stands
+// in. Return and Escape both cancel, Command-Delete deletes.
+extension View {
+    /// Asks before a delete. `message` says what goes and what stays. The binding turns false
+    /// after either answer.
+    func transcriberDeleteDialog(
+        isPresented: Binding<Bool>,
+        title: String,
+        message: String = "",
+        cancel: String = "Cancel",
+        confirm: String,
+        canConfirm: Bool = true,
+        action: @escaping () -> Void
+    ) -> some View {
+        modifier(TranscriberDeleteDialogModifier(isPresented: isPresented, title: title, message: message,
+                                                 cancel: cancel, confirm: confirm, canConfirm: canConfirm,
+                                                 action: action))
+    }
+}
+
+/// Holds the window of the asking view and the sheet that stands on it.
+@MainActor
+final class TranscriberDeleteDialogHost {
+    weak var view: NSView?
+    private(set) var alert: NSAlert?
+
+    func present(title: String, message: String, cancel: String, confirm: String, canConfirm: Bool,
+                 answered: @escaping (Bool) -> Void) {
+        guard alert == nil, let window = view?.window else { return }
+        // A popover closes as soon as it loses the keyboard, so its sheet stands on the window under it.
+        let target = window.className.contains("Popover") ? window.parent ?? window : window
+        let alert = TranscriberRecordingConfirmation.make(
+            header: .init(title: title, message: message),
+            actions: .delete(cancel: cancel, confirm: confirm, canConfirm: canConfirm))
+        self.alert = alert
+        alert.beginSheetModal(for: target) { [weak self] response in
+            self?.alert = nil
+            answered(response == .alertSecondButtonReturn)
+        }
+    }
+
+    func dismiss() {
+        guard let sheet = alert?.window, let parent = sheet.sheetParent else { return }
+        parent.endSheet(sheet, returnCode: .alertFirstButtonReturn)
+    }
+}
+
+private struct TranscriberDeleteDialogModifier: ViewModifier {
+    @Binding var isPresented: Bool
+    let title: String
+    let message: String
+    let cancel: String
+    let confirm: String
+    let canConfirm: Bool
+    let action: () -> Void
+    @State private var host = TranscriberDeleteDialogHost()
+
+    func body(content: Content) -> some View {
+        content
+            .background(TranscriberDeleteDialogAnchor(host: host).accessibilityHidden(true))
+            .onChange(of: isPresented, initial: true) { _, shown in
+                guard shown else {
+                    host.dismiss()
+                    return
+                }
+                // One turn later the view stands in its window and the state the words read is set.
+                DispatchQueue.main.async { present() }
+            }
+            .onDisappear { host.dismiss() }
+    }
+
+    private func present() {
+        guard isPresented else { return }
+        host.present(title: title, message: message, cancel: cancel, confirm: confirm,
+                     canConfirm: canConfirm) { confirmed in
+            if confirmed { action() }
+            isPresented = false
+        }
+    }
+}
+
+private struct TranscriberDeleteDialogAnchor: NSViewRepresentable {
+    let host: TranscriberDeleteDialogHost
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        host.view = view
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        host.view = view
+    }
+}
+
+// MARK: - 6. METRICS
 /// The card's lengths in plain points, scaled where they are used.
 private enum TranscriberConfirmationMetrics {
     static let width: CGFloat = 520
+    static let deleteWidth: CGFloat = 420
     static let glyphTile: CGFloat = 36
     static let sideCancelWidth: CGFloat = 160
 }

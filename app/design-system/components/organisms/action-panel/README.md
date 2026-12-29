@@ -183,7 +183,7 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 26 properties</b></summary>
+<summary><b>All 27 properties</b></summary>
 
 | Property | Type | Default | Meaning |
 |---|---|---|---|
@@ -199,6 +199,7 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 | `width` | `CGFloat` | `TranscriberListMetrics.actionPanelWidth` | The panel's width in unzoomed points. |
 | `notice` | `TranscriberActionPanelNotice?` | `nil` | A first-run tip above the list. |
 | `header` | `AnyView?` | `nil` | The header view above the list, when one stands. |
+| `pageContent` | `AnyView?` | `nil` | A page that draws itself, in place of the list. |
 | `queryLabel` | `String` | `"Search for actions"` | The field's VoiceOver name, such as "Search skills". |
 | `pageQueryLabel` | `String?` | `nil` | The field's VoiceOver name on an opened page. Nil names it after the page. |
 | `emptyMessage` | `String` | `TranscriberActionPanelEmpty.defaultMessage` | What the empty list says, naming what was searched, such as "No matching skills". |
@@ -221,7 +222,7 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 62 tokens</b></summary>
+<summary><b>All 63 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -242,35 +243,36 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 | `TranscriberActionPanelMetrics.windowEdgeRoom` | `16` | What a capped panel keeps free on each side of the visible width. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
+| `destructiveTintHover` | `0.13` | A red tint under the pointer. |
 | `TranscriberListMetrics.actionPanelFooterHeight` | `26` | The key line under a panel's list, the height of a compact control. |
 | `TranscriberListMetrics.actionPanelNoticeHeight` | `76` | The notice part above the list before it is measured: a two-line callout and its margins. |
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
+| `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
+| `glyphSmall` | `14 px` | A glyph in menus and rows. |
+| `TranscriberActionPanelMetrics.iconColumnWidth` | `15` | The width of the icon column in panel rows. |
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
+| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
-| `cornerPanel` | `12 px` | The corner of a panel. |
+| `cornerMenu` | `8 px` | The corner of a menu and the command panel. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `TranscriberListMetrics.topHighlightOpacity` | `0.07` | The white line along the top edge of a raised surface. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `glyphMicro` | `10 px` | A glyph inside a chip or a metadata mark. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
 | `TranscriberListMetrics.menuRowSidePadding` | `TranscriberStep.space16` | The side padding of every row, title and foot of a dropdown, and the back row height. |
-| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
-| `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
+| `cornerMenuRow` | `6 px` | The corner of a row of a menu. |
 | `TranscriberListMetrics.actionPanelAvatarSize` | `TranscriberAvatarSize.row.side` | The initials of a person row in a panel, inside its 32 points. |
 | `TranscriberListMetrics.actionPanelAvatarFontSize` | `TranscriberAvatarSize.row.initialsSize` | The font size of a person avatar in an action panel row. |
 | `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
-| `TranscriberActionPanelMetrics.iconColumnWidth` | `15` | The width of the icon column in panel rows. |
-| `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
 | `calloutMedium` | `fontSize 13 px, fontWeight 500` | The calloutMedium type role at 13 points with medium weight. |
 | `TranscriberActionPanelMetrics.markColumnWidth` | `14` | The width of the mark column in panel rows. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
+| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
@@ -278,14 +280,14 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 | `TranscriberActionPanelMetrics.mixedMarkWidth` | `8` | The width of the mixed mark dash in panel rows. |
 | `TranscriberActionPanelMetrics.mixedMarkHeight` | `2` | The height of the mixed mark dash in panel rows. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
-| `metadataRegular` | `fontSize 11 px, fontWeight 400` | The metadataRegular type role at 11 points with regular weight. |
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `TranscriberActionPanelMetrics.dismissBoxSide` | `18` | The side of the dismiss box in a panel. |
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `spacing14` | `14 px` | A gap or inset of 14 points on the shared spacing scale. |
 | `NotesEditorMetrics.blockMenuWidth` | `268` | The width of the block menu panel. |
 | `NotesEditorMetrics.turnIntoPanelWidth` | `224` | The width of the Turn into panel. |
-| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
+| `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
 | `NotesEditorMetrics.slashPanelWidth` | `486` | The width of the slash inserter panel. |
 
 </details>

@@ -147,7 +147,7 @@ struct CalendarMonthView: View {
                     // width, so the two lines share one edge at every cell width.
                     Text("\(cell.entries.count)")
                         .font(TranscriberTheme.captionSemibold())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .transcriberCut("\(cell.entries.count)")
                         .frame(width: rem(CalendarMonthMetrics.todayDiscSide), alignment: .center)
                 }
@@ -185,7 +185,7 @@ struct CalendarMonthView: View {
                     Button { onOpenDay(cell.date) } label: {
                         Text(CalendarCopy.Month.more(cell.moreCount))
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(moreHovered ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
+                            .foregroundStyle(TranscriberTheme.textPrimary)
                             .transcriberCut(CalendarCopy.Month.more(cell.moreCount))
                             .padding(.horizontal, TranscriberTheme.spacing4)
                             .padding(.vertical, TranscriberTheme.spacing2)

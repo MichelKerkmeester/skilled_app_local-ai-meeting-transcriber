@@ -217,7 +217,7 @@ struct CalendarAccountsControl: View {
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     Text(CalendarCopy.Integration.connectDetail)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                 }
                 .padding(.vertical, CalendarCardMetrics.rowPadding)
             } else {
@@ -251,7 +251,7 @@ struct CalendarAccountsControl: View {
                 .foregroundStyle(TranscriberTheme.textPrimary)
             Text(CalendarCopy.Integration.permissionPrompt(account.provider.name))
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: TranscriberTheme.spacing8) {
                 Spacer(minLength: 0)
@@ -288,7 +288,7 @@ struct CalendarAccountsControl: View {
                 CalendarFittedLine(minimum: CalendarCardMetrics.setupHintWidth) {
                     Text(CalendarCopy.Integration.copyClientIDHint)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .fixedSize(horizontal: false, vertical: true)
                 } trailing: {
                     Button {
@@ -308,13 +308,13 @@ struct CalendarAccountsControl: View {
                 Spacer(minLength: 0)
                 Text(microsoftConfigured ? CalendarCopy.Integration.configured : CalendarCopy.Integration.notConfigured)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(microsoftConfigured ? TranscriberTheme.textSecondary : TranscriberTheme.warningText)
+                    .foregroundStyle(microsoftConfigured ? TranscriberTheme.textRow : TranscriberTheme.warningText)
             }
             .frame(height: CalendarCardMetrics.setupRowHeight)
         }
         .disclosureGroupStyle(TranscriberDisclosureStyle(
             metric: { rem($0) },
-            labelInk: setupExpanded ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary,
+            labelInk: setupExpanded ? TranscriberTheme.textPrimary : TranscriberTheme.textRow,
             showsHoverPlate: true))
     }
 
@@ -356,7 +356,7 @@ struct CalendarMacCard<Sources: View>: View {
                             .accessibilityHidden(true)
                         Text(CalendarCopy.Integration.accessGranted)
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                     }
                 } else {
                     TranscriberNotice(
@@ -483,7 +483,7 @@ struct CalendarAccountEvents: View {
             Button { onOpen(event, false) } label: {
                 HStack(spacing: TranscriberTheme.spacing10) {
                     TranscriberIcon(.calendarBlank, size: TranscriberTheme.glyphMedium)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                         Text(event.title)
@@ -492,7 +492,7 @@ struct CalendarAccountEvents: View {
                             .transcriberCut(event.title)
                         Text(detail(event))
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
                             .transcriberCut(detail(event))
                     }
                     Spacer(minLength: 0)
@@ -539,7 +539,7 @@ private struct CalendarAccountRowView: View {
                         .transcriberHelp(account.email)
                     Text(account.provider.name)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .transcriberCut(account.provider.name)
                 }
             }
@@ -554,7 +554,7 @@ private struct CalendarAccountRowView: View {
                         }
                         Text(isConsented ? CalendarCopy.Integration.canEdit : CalendarCopy.Integration.viewOnly)
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                     }
                     Button { onSetWriteConsent(!isConsented) } label: {
                         TranscriberButtonLabel(isConsented ? CalendarCopy.Integration.makeViewOnly : CalendarCopy.Integration.allowEditing)
@@ -718,7 +718,7 @@ struct CalendarCheck: View {
                 }
                 Text(title)
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                     .transcriberCut(title)
             }
             .contentShape(Rectangle())

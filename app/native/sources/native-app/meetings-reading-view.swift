@@ -46,7 +46,7 @@ struct MeetingsReadingArea: View {
                 if !notes.hasParts && notes.rest.isEmpty {
                     Text(MeetingsCopy.Reading.noNotesYet)
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if !notes.decisions.isEmpty { decisions }

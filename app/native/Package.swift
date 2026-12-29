@@ -129,6 +129,7 @@ let package = Package(
             "design-system/molecules/decision-row.md",
             "design-system/molecules/disclosure.md",
             "design-system/molecules/drag-plate.md",
+            "design-system/molecules/drop-area.md",
             "design-system/molecules/drop-outline.md",
             "design-system/molecules/empty-state.md",
             "design-system/molecules/event-card.md",

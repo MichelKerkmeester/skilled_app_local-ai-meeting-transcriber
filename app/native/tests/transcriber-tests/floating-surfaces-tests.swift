@@ -86,9 +86,9 @@ struct FloatingSurfacesTests {
         #expect(TranscriberCallNoticeMetrics.cornerRadius == 16)
         #expect(TranscriberCallNoticeMetrics.stripHeight == 3)
         #expect(TranscriberCallNoticeMetrics.actionHeight == 28)
-        #expect(TranscriberCallNoticeMetrics.titleSize == 14)
+        #expect(TranscriberCallNoticeMetrics.titleSize == 13)
         #expect(TranscriberCallNoticeMetrics.messageSize == 13)
-        #expect(TranscriberCallNoticeMetrics.cardWidth == 512)
+        #expect(TranscriberCallNoticeMetrics.cardWidth == 544)
         #expect(TranscriberCallNoticeMetrics.sideInset == 20)
         #expect(TranscriberCallNoticeMetrics.verticalInset == 16)
     }
@@ -202,7 +202,7 @@ struct FloatingSurfacesTests {
         let before = TranscriberCallNoticeLogic.startState(start: start, now: start.addingTimeInterval(-120))
         #expect(before.word == "in 2 min")
         #expect(before.tone == .upcoming)
-        #expect(before.tone.ink == TranscriberTheme.textSecondary)
+        #expect(before.tone.ink == TranscriberTheme.textRow)
         let atStart = TranscriberCallNoticeLogic.startState(start: start, now: start)
         #expect(atStart.word == "now")
         #expect(atStart.tone == .live)
@@ -289,7 +289,7 @@ struct FloatingSurfacesTests {
         #expect(MeetingNowLogic.announcement(previous: "Starts in 42 sec", current: "Starts in 41 sec") == "Starts in 41 sec")
         #expect(MeetingNowMetrics.cardWidth == 472)
         #expect(MeetingNowMetrics.inset == 28)
-        #expect(MeetingNowMetrics.cornerRadius == 20)
+        #expect(MeetingNowMetrics.cornerRadius == 16)
         #expect(MeetingNowMetrics.outerClearance == 24)
         #expect(MeetingNowMetrics.cardWidth + 2 * MeetingNowMetrics.outerClearance == 520)
         #expect(MeetingNowLogic.escapeOutcome(keyCode: 53, eventWindowNumber: 7, hostWindowNumber: 7, panelOpen: true) == .closePanel)
@@ -391,7 +391,7 @@ struct FloatingSurfacesTests {
     @Test("the notch bar draws the app's spinner")
     func notchBarSpinner() throws {
         let text = try source("notch-indicator-controller.swift")
-        #expect(text.contains("ProgressView().transcriberSpinner().tint(TranscriberTheme.textSecondary)"))
+        #expect(text.contains("ProgressView().transcriberSpinner().tint(TranscriberTheme.textLabel)"))
         #expect(!text.contains(".controlSize(.mini)"))
     }
 
@@ -517,8 +517,8 @@ struct FloatingSurfacesTests {
         #expect(RecordingIndicatorStyleMetrics.housingSize.height < RecordingIndicatorStyleMetrics.menuBarHeight)
         #expect(RecordingIndicatorStyleMetrics.notchBarSize.width > RecordingIndicatorStyleMetrics.housingSize.width)
         #expect(RecordingIndicatorStyleMetrics.notchBarSize.width < RecordingIndicatorStyleMetrics.previewFieldSize.width)
-        #expect(RecordingIndicatorStyleMetrics.rowTitleFontSize == 14)
-        #expect(RecordingIndicatorStyleMetrics.rowDetailFontSize == 12)
+        #expect(RecordingIndicatorStyleMetrics.rowTitleFontSize == 13)
+        #expect(RecordingIndicatorStyleMetrics.rowDetailFontSize == 13)
         #expect(RecordingIndicatorStyleMetrics.capsuleWidth == 52)
     }
 

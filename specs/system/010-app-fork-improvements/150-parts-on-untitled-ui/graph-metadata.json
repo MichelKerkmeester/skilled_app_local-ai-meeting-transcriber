@@ -52,7 +52,7 @@
     "entities": [],
     "causal_summary": "Our shared parts carry mixed shapes, corners, heights, inks and seven controls that do the same job",
     "created_at": "2026-12-28T12:25:01Z",
-    "last_save_at": "2026-12-28T21:18:21.471Z",
+    "last_save_at": "2026-12-29T05:14:40.897Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -63,14 +63,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:fbe502659bfea5d86aa8673da855ba93a5f86c31e47ff86a307648b270047663",
+    "source_fingerprint": "sha256:fb309daa0377583b431302de3f6106b2f602b76faf752a411044b1b9316396e9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "bae083fe443e10112a86a6b9099c1ebe81ac41ddd95078ad0e751374944e30f1",
-      "plan.md": "65ed8aabbad17de390f439a20dcf21bd5039e8551cbd60b47a992bb359d4d29e",
-      "tasks.md": "1d14281213995308117deb38d9f8e67c3dcf08d071c658c52ad2918b1925b5ea",
-      "decision-record.md": "93e601ac86cacff0d8ce1ae06bce3671d5f6f23ce74ac9842f5bab6736021c4b",
-      "implementation-summary.md": "d3bd4dcea913a0bb6bee3724df0698a8f0aa1573a98937ff5877b1a5baac0195"
+      "spec.md": "3443a540aeef892f04fb6b001f6ddd1e1c07bb9d0098fd990bda703a31f13eff",
+      "plan.md": "a1012773ac7017804af43c8fbe79dcaf93fd5aaf187fd501a06e3943a55c2dec",
+      "tasks.md": "5948e24b393ae9096e754cef00cf9be7ce28afb500642eb1836f4948992e3452",
+      "decision-record.md": "561c8b4b3352cc44160371817e38e94e8bb8c8597693d33301b4a8e0e2b0aec7",
+      "implementation-summary.md": "fb65dd56709abd7a08924ffe0e2b4ba5939d4b9cf1c9ce74fd103d3c2bbadc14"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -55,9 +55,9 @@ struct TranscriberSearchBarTests {
 
     @Test("The picker field and the shared chrome keep one type role size at every zoom")
     func pickerFieldFontMatchesSharedField() {
-        #expect(TranscriberTextFont.body.size == 14)
+        #expect(TranscriberTextFont.body.size == 13)
         #expect(TranscriberTextFont.callout.size == 13)
-        #expect(TranscriberTextFont.body.nativeFont(scale: 1).pointSize == 14)
+        #expect(TranscriberTextFont.body.nativeFont(scale: 1).pointSize == 13)
         #expect(TranscriberTextFont.callout.nativeFont(scale: 1).pointSize == 13)
         #expect(abs(TranscriberTextFont.callout.nativeFont(scale: 1.25).pointSize - 16.25) < 0.01)
         #expect(TranscriberTextFont.body.nativeFont(scale: 1).fontName == AppFonts.regular(14).fontName)
@@ -198,8 +198,8 @@ struct TranscriberSearchBarTests {
         ]
         #expect(GlobalSearchRowLogic.grouped(results, sort: .date).map(\.sourceID) == ["a", "b", "c", "e", "d"])
         #expect(GlobalSearchRowLogic.grouped(results, sort: .matches).map(\.sourceID) == ["b", "c", "a", "e", "d"])
-        #expect(GlobalSearchSort.chipTitle(scope: SearchCopy.Scope.allKinds, sort: .date) == SearchCopy.Sort.chipTitle(scope: SearchCopy.Scope.allKinds, sort: SearchCopy.Sort.date))
-        #expect(GlobalSearchSort.chipTitle(scope: SearchCopy.Scope.allKinds, sort: .matches) == SearchCopy.Sort.chipTitle(scope: SearchCopy.Scope.allKinds, sort: SearchCopy.Sort.matches))
+        #expect(GlobalSearchSort.buttonTitle(.date) == "By date")
+        #expect(GlobalSearchSort.buttonTitle(.matches) == "By matches")
     }
 
     @Test("Switching the sort reorders the listed results and switching back restores the search's order")

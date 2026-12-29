@@ -16,7 +16,7 @@ private enum DictionaryRowMetrics {
     static let headerHeight: CGFloat = 32
     static var iconBoxSize: CGFloat { rem(15) }
     static var percentColumnWidth: CGFloat { rem(48) }
-    static let percentTextSize: CGFloat = TranscriberStep.text12
+    static let percentTextSize: CGFloat = TranscriberStep.text13
 }
 
 /// Where the word panel stands beside the list. A chosen width in unzoomed points stands
@@ -475,7 +475,6 @@ struct DictionaryView: View {
             options: DictionaryPageView.allCases,
             selection: Binding(get: { browser.page }, set: { show($0) }),
             accessibilityLabel: DictionaryPageCopy.Page.viewLabel,
-            selectedKind: .tinted,
             size: .control(.regular),
             title: { "\($0.title) \($0 == .words ? words : waiting)" })
             .fixedSize()
@@ -494,15 +493,16 @@ struct DictionaryView: View {
     private func filterChips(_ state: ListState) -> some View {
         let chips = Group {
             ForEach(state.index.categoryCounts, id: \.filter) { entry in
-                TranscriberChoiceChip(title: "\(entry.filter.title) \(entry.count)",
-                                      isChosen: browser.category == entry.filter) {
+                TranscriberChoiceChip(title: entry.filter.title,
+                                      isChosen: browser.category == entry.filter, count: entry.count,
+                                      gap: TranscriberStep.space4) {
                     browser.category = entry.filter
                 }
             }
             if DictionaryListLogic.hasFilters(browser.query) {
                 TranscriberChoiceChip(
                     title: DictionaryListLogic.scopeLabel(browser.query, tagCounts: state.index.tagCounts),
-                    symbol: .x, isChosen: true, spokenTitle: DictionaryPageCopy.List.clearFilters) {
+                    symbol: .x, isChosen: true, spokenTitle: DictionaryPageCopy.List.clearFilters, gap: TranscriberStep.space4) {
                     browser.query.replacement = .all
                     browser.query.threshold = .all
                     browser.query.tag = .all
@@ -621,6 +621,8 @@ struct DictionaryView: View {
                     paneDismissedFor = group.id
                 },
                 onEditField: { cell in startEditing(group, focus: cell) },
+                onAddTag: { form, tag in controller.addTag(tag, toCustomWords: [form]) },
+                onRemoveTag: { form, tag in controller.removeTag(tag, fromCustomWords: [form]) },
                 pictureHoveredCell: panePictureHoveredCell)
                 .overlay(alignment: .leading) {
                     if let coveringWidth, coveringWidth < pageWidth - 1 {
@@ -751,7 +753,7 @@ struct DictionaryView: View {
                 }
             }
             .font(TranscriberTheme.metadata())
-            .foregroundStyle(isActive ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
             .frame(width: width, alignment: alignment)
             .contentShape(Rectangle())
         }
@@ -765,7 +767,7 @@ struct DictionaryView: View {
         HStack(spacing: TranscriberTheme.spacing8) {
             Text(notice)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
             Button {
                 browser.clearFilters()
                 addFilterNotice = nil
@@ -834,7 +836,7 @@ struct DictionaryView: View {
             )
             Text(DictionaryListLogic.blankReplacementHint)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, TranscriberTheme.spacing16)
                 .padding(.top, TranscriberTheme.spacing4)
@@ -1803,21 +1805,17 @@ struct DictionaryView: View {
             } message: {
                 Text(appState.dictionaryFileMessage ?? "")
             }
-            .confirmationDialog(
-                DictionaryPageCopy.deleteTitle(words: deleteTargets.count),
-                isPresented: Binding(get: { !deleteTargets.isEmpty }, set: { if !$0 { deleteTargets = [] } })
+            .transcriberDeleteDialog(
+                isPresented: Binding(get: { !deleteTargets.isEmpty }, set: { if !$0 { deleteTargets = [] } }),
+                title: DictionaryPageCopy.deleteTitle(words: deleteTargets.count),
+                message: DictionaryPageCopy.deleteMessage(words: deleteTargets.count, forms: forms.count),
+                confirm: DictionaryPageCopy.delete
             ) {
-                Button(DictionaryPageCopy.delete, role: .destructive) {
-                    let targets = deleteTargets
-                    if targets.contains(state.index.group(holding: editedEntry)?.id ?? UUID()) { clearWordEdit() }
-                    controller.removeCustomWords(ids: forms)
-                    marked.subtract(targets)
-                    deleteTargets = []
-                    showToast(DictionaryPageCopy.Actions.deletedWords(targets.count))
-                }
-                Button(DictionaryPageCopy.cancel, role: .cancel) {}
-            } message: {
-                Text(DictionaryPageCopy.deleteMessage(words: deleteTargets.count, forms: forms.count))
+                let targets = deleteTargets
+                if targets.contains(state.index.group(holding: editedEntry)?.id ?? UUID()) { clearWordEdit() }
+                controller.removeCustomWords(ids: forms)
+                marked.subtract(targets)
+                showToast(DictionaryPageCopy.Actions.deletedWords(targets.count))
             }
     }
 
@@ -1918,17 +1916,17 @@ struct DictionaryGroupRow: View {
             cell(group.word, width: columns.word, weight: .medium, ink: TranscriberTheme.textPrimary)
             if let width = columns.category {
                 cell(group.category?.title ?? DictionaryPageCopy.noCategory, width: width,
-                     ink: TranscriberTheme.textSecondary)
+                     ink: TranscriberTheme.textTertiary)
             }
             if let width = columns.heard {
-                cell(group.heardText, width: width, ink: TranscriberTheme.textSecondary)
+                cell(group.heardText, width: width, ink: TranscriberTheme.textPrimary)
             }
             if let width = columns.tags {
                 rowTagsCell(width: width)
             }
             Text("\(count)")
                 .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
-                .foregroundStyle(TranscriberTheme.textPrimary)
+                .foregroundStyle(count == 0 ? TranscriberTheme.textTertiary : TranscriberTheme.textRow)
                 .monospacedDigit()
                 .transcriberCut("\(count)")
                 .frame(width: columns.corrections, alignment: .trailing)
@@ -2000,6 +1998,7 @@ struct DictionaryGroupRow: View {
         return HStack(spacing: TranscriberTheme.spacing4) {
             ForEach(Array(tags.prefix(shown).enumerated()), id: \.element) { _, tag in
                 TranscriberBadge(text: tag)
+                    .fixedSize()
             }
             if shown < tags.count {
                 Text(DictionaryPageCopy.Table.moreTags(tags.count - shown))
@@ -2064,7 +2063,7 @@ struct DictionaryMatchCell: View {
             }
             Text(spec.percent)
                 .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .monospacedDigit()
                 .transcriberCut(spec.percent)
                 .fixedSize()
@@ -2080,7 +2079,7 @@ struct DictionaryMatchCell: View {
                 }
                 // The value opens its panel, and the caret says so at rest.
                 TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .accessibilityHidden(true)
             }
         }
@@ -2134,6 +2133,8 @@ struct DictionaryTagsCell: View {
     let showsAdd: Bool
     /// True while the panel the count trigger opens shows.
     var isOpen = false
+    /// False where the cell stands on the value edge of a panel and takes no table inset.
+    var isInset = true
     let onOpen: () -> Void
     var onRemove: (String) -> Void = { _ in }
 
@@ -2152,11 +2153,11 @@ struct DictionaryTagsCell: View {
                     onRemove: { onRemove($0.label) },
                     onAdd: showsAdd ? onOpen : nil,
                     showsAdd: showsAdd,
-                    visibleLimit: DictionaryListLogic.visibleTagLimit
+                    visibleLimit: columnWidth == nil ? nil : DictionaryListLogic.visibleTagLimit
                 )
             }
         }
-        .padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset))
+        .padding(.horizontal, isInset ? rem(TranscriberInlineTableMetrics.cellInset) : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
         .clipped()
     }
@@ -2244,7 +2245,7 @@ struct DictionaryNewWordRow: View {
     private func stackedLabel(_ title: String) -> some View {
         Text(title)
             .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
             .accessibilityHidden(true)
     }
 
@@ -2457,7 +2458,7 @@ private struct DictionaryMatchPanelHost: ViewModifier {
 /// The match panel: the exact percent as a field, the slider and the three presets.
 private struct DictionaryMatchPanel: View {
     /// In points at 100 percent. The panel surface applies the zoom.
-    static let width: CGFloat = 260
+    static let width: CGFloat = 288
 
     @Bindable var draft: DictionaryMatchDraft
     let onCommit: (Double) -> Void
@@ -2482,7 +2483,7 @@ private struct DictionaryMatchPanel: View {
                         .onSubmit { onCommit(draft.settle()) }
                     Text(DictionaryPageCopy.Match.percentSign)
                         .font(TranscriberTheme.captionMedium())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                 }
             }
 
@@ -2514,8 +2515,8 @@ private struct DictionaryMatchPanel: View {
             }
 
             Text(DictionaryPageCopy.Match.panelHelp)
-                .font(TranscriberTheme.metadata())
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(TranscriberTheme.spacing16)

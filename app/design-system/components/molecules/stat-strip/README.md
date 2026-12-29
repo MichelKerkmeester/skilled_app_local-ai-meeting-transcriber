@@ -110,7 +110,7 @@ One raised card of totals: equal cells, or a span name above its figures.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 34 tokens</b></summary>
+<summary><b>All 33 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -134,16 +134,15 @@ One raised card of totals: equal cells, or a span name above its figures.
 | `TranscriberStatStripMetrics.cellsHeight` | `rem(116)` | Label, figure and caption between two card insets. |
 | `TranscriberStatStripMetrics.inlineItemGap` | `TranscriberTheme.spacing8` | The gap between inline stat strip items. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `TranscriberChartMetrics.sparklineHeight` | `Double(TranscriberChartMetrics.sparklineHeight)` | The sparkline height of a chart. |
 | `calloutMedium` | `fontSize 13 px, fontWeight 500` | The calloutMedium type role at 13 points with medium weight. |
-| `title1` | `fontSize 24 px, fontWeight 500` | The title1 type role at 24 points with medium weight. |
+| `title1` | `fontSize 20 px, fontWeight 500` | The title1 type role at 20 points with medium weight. |
 | `TranscriberStatStripMetrics.valueTracking` | `-0.8` | The tracking of a stat strip value. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
-| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
-| `paneTitle` | `fontSize 15 px, fontWeight 600` | The paneTitle type role at 15 points with semibold weight. |
-| `bodyMedium` | `fontSize 14 px, fontWeight 500` | The bodyMedium type role at 14 points with medium weight. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
+| `paneTitle` | `fontSize 16 px, fontWeight 600` | The paneTitle type role at 16 points with semibold weight. |
+| `bodyMedium` | `fontSize 13 px, fontWeight 500` | The bodyMedium type role at 13 points with medium weight. |
 | `TranscriberStatStripMetrics.radius` | `TranscriberTheme.cornerLarge` | The corner radius of the stat strip card. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |

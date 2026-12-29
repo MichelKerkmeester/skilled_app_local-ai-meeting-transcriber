@@ -1,0 +1,26 @@
+{
+  "specFolder": "system/010-app-fork-improvements/152-calendar-like-notion/009-new-event-and-folder",
+  "description": "A new event is made in Settings, has no guests or repeat, and nothing says where its recording goes",
+  "keywords": [
+    "new",
+    "event",
+    "settings",
+    "guests",
+    "repeat",
+    "nothing",
+    "says",
+    "recording",
+    "goes"
+  ],
+  "lastUpdated": "2026-12-29T05:12:28.874Z",
+  "specId": "009",
+  "folderSlug": "new-event-and-folder",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "152-calendar-like-notion"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

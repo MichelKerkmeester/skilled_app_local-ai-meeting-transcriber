@@ -45,6 +45,15 @@ struct TranscriberFolderTreeRowContent: Equatable {
     var length = ""
     var openTasks = 0
     var spoken: String
+
+    var nameWeight: Font.Weight {
+        if case .folder = kind { return .semibold }
+        return .regular
+    }
+
+    var nameFont: Font {
+        nameWeight == .semibold ? TranscriberTheme.captionSemibold() : TranscriberTheme.caption()
+    }
 }
 
 // MARK: - 2b. ROW LAYOUT
@@ -113,11 +122,11 @@ private struct TranscriberFolderTreeRowNameText: View, Equatable {
     var body: some View {
         let _ = PerformanceCounters.count(.folderTreeRowBodyRuns)
         return HStack(spacing: TranscriberTheme.spacing8) {
-            // One type role for a folder, a meeting and the older row, so a name reads at the
-            // same step whatever stands above or below it.
+            // One size for every name. A folder is told apart by its weight, and the older row
+            // by its softer ink.
             Text(content.name)
-                .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(content.kind == .more ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
+                .font(content.nameFont)
+                .foregroundStyle(content.kind == .more ? TranscriberTheme.textRow : TranscriberTheme.textPrimary)
                 .transcriberCut(content.name)
             if let count = content.count {
                 Text("\(count)")
@@ -144,9 +153,9 @@ private struct TranscriberFolderTreeRowFigure: View, Equatable {
         let _ = PerformanceCounters.count(.folderTreeRowBodyRuns)
         let text = column == .dateTime ? content.dateTime : content.length
         return Text(text)
-            .font(TranscriberTheme.metadata())
+            .font(TranscriberTheme.caption())
             .monospacedDigit()
-            .foregroundStyle(isSelected ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
             .transcriberCut(text)
             .fixedSize()
             .frame(width: width, alignment: .trailing)
@@ -170,7 +179,7 @@ private struct TranscriberFolderTreeRowTasks: View, Equatable {
                 TranscriberBadge(text: "\(content.openTasks) open", tabularDigits: true).fixedSize()
             }
         }
-        .frame(width: width, alignment: .trailing)
+        .frame(width: width, alignment: .leading)
         .accessibilityHidden(true)
     }
 }
@@ -182,6 +191,8 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
     let isSelected: Bool
     /// Draws the hover plate without a pointer, for a gallery or a picture.
     var forceHover = false
+    /// Draws the line that parts one top folder and its rows from the block above.
+    var separatesAbove = false
     let onSelect: () -> Void
     let onOpen: () -> Void
     let onToggle: () -> Void
@@ -227,6 +238,14 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
             }
         }
         .background(alignment: .leading) { guides }
+        .overlay(alignment: .top) {
+            if separatesAbove {
+                TranscriberDivider(tone: .list)
+                    .padding(.horizontal, rem(TranscriberPageGrid.listPlateInset
+                        + TranscriberInlineTableMetrics.horizontalInset))
+                    .allowsHitTesting(false)
+            }
+        }
         // The outline and the plate stand inside the row edges, so the last column stays inside them
         // at every width and no edge of the list cuts them. One ground holds both, so a row builds
         // one background layer instead of two.
@@ -262,7 +281,7 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
     private func words(of light: TranscriberDropLight) -> some View {
         Text(light.words)
             .font(TranscriberTheme.metadata().weight(.semibold))
-            .foregroundStyle(light.takesDrop ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
+            .foregroundStyle(light.takesDrop ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
             .transcriberCut(light.words)
             .fixedSize()
     }
@@ -364,7 +383,7 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
             }
         case .more:
             TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .accessibilityHidden(true)
         }
     }

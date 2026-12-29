@@ -1,0 +1,26 @@
+{
+  "specFolder": "system/010-app-fork-improvements/152-calendar-like-notion/010-questions-and-states",
+  "description": "A change can mail guests or touch a whole series without anyone meaning it",
+  "keywords": [
+    "change",
+    "mail",
+    "guests",
+    "touch",
+    "whole",
+    "series",
+    "without",
+    "anyone",
+    "meaning"
+  ],
+  "lastUpdated": "2026-12-29T05:12:28.876Z",
+  "specId": "010",
+  "folderSlug": "questions-and-states",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "152-calendar-like-notion"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

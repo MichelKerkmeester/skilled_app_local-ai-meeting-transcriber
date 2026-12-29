@@ -135,6 +135,7 @@ Open [design-system.html](design-system.html) in a browser. For a local preview,
 
 ### molecules
 
+- [Drop area](components/molecules/drop-area/README.md) (`TranscriberDropArea`)
 - [Selection plate](components/molecules/selection-plate/README.md) (`TranscriberSelectionPlate`)
 - [List row](components/molecules/list-row/README.md) (`TranscriberListRow`)
 - [List section header](components/molecules/section-header/README.md) (`TranscriberListSectionHeader`)
@@ -147,7 +148,6 @@ Open [design-system.html](design-system.html) in a browser. For a local preview,
 - [Popover title](components/molecules/popover-title/README.md) (`TranscriberPopoverTitle`)
 - [Segmented control](components/molecules/segmented-control/README.md) (`TranscriberSegmentedControl`)
 - [Underline tabs](components/molecules/underline-tabs/README.md) (`TranscriberUnderlineTabs`)
-- [Toolbar tabs](components/molecules/toolbar-tabs/README.md) (`TranscriberToolbarTabs`)
 - [Stepped slider](components/molecules/stepped-slider/README.md) (`TranscriberSteppedSlider`)
 - [Search field](components/molecules/search-field/README.md) (`TranscriberSearchField`)
 - [Search bar](components/molecules/search-bar/README.md) (`TranscriberSearchBar`)

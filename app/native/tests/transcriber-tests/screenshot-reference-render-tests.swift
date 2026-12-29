@@ -6440,7 +6440,7 @@ enum ScreenCatalog {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
                 Text("Message to Avery Quinn")
                     .font(TranscriberTheme.font(size: 13, weight: .medium))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textLabel)
                 Text("Send the Zorvane notes before the standup, and keep the Quillet header exactly as it is.")
                     .font(TranscriberTheme.font(size: 17))
                     .foregroundStyle(TranscriberTheme.textPrimary)
@@ -6763,7 +6763,7 @@ enum NotchCatalog {
             surface("48-notch-computer-use-listening", "Notch instruction preview from Settings, Computer use listening: the Preview state trigger in the action panel, the sample-only caption, the stage top anchor and Selected text", width: 732, actualSize: true) {
                 AnyView(NotchInstructionPreview(accent: TranscriberTheme.accent))
             },
-            surface("49-notch-live-instruction", "Notch, a spoken instruction in progress: the textSecondary spinner, the latest operation summary and the pinned Cancel, at the instruction width the controller gives the panel", width: 472, actualSize: true) {
+            surface("49-notch-live-instruction", "Notch, a spoken instruction in progress: the gray spinner, the latest operation summary and the pinned Cancel, at the instruction width the controller gives the panel", width: 472, actualSize: true) {
                 let request = "Rewrite this paragraph in a friendlier tone"
                 let results = [NotchToolResult(ComputerUseTraceEvent(kind: "tool_result", title: "Tool result", body: "Replaced the paragraph", compactSummary: "Replaced the paragraph", status: "executed"))].compactMap { $0 }
                 return AnyView(NotchLiveInstructionView(
@@ -6964,7 +6964,7 @@ private struct GalleryKeyedSegments: View {
     @State private var selection = "Notes"
     var body: some View {
         TranscriberSegmentedControl(options: ["Notes", "Transcript"], selection: $selection,
-                               accessibilityLabel: "Pane", style: .keyed, title: { $0 },
+                               accessibilityLabel: "Pane", title: { $0 },
                                shortcut: { $0 == "Notes" ? TranscriberShortcut(key: .character("1"), .command) : TranscriberShortcut("2", .command) })
     }
 }
@@ -6984,29 +6984,6 @@ private struct GalleryUnderlineTabs: View {
                                 accessibilityLabel: "Scope tabs", title: { $0 },
                                 badge: { ["Meetings": "60", "Folders": "8", "People": "3"][$0] },
                                 badgeStyle: .plain)
-        }
-    }
-}
-
-@MainActor
-private struct GalleryToolbarTabs: View {
-    @State private var selection = "general"
-
-    private func tabs(distributesWidth: Bool = false, showsSelection: Bool = true) -> some View {
-        TranscriberToolbarTabs(tabs: [
-            TranscriberToolbarTab(id: "general", title: "General", symbol: "gear"),
-            // The Meetings tab carries the symbol of its real SettingsTab, the speaking person.
-            TranscriberToolbarTab(id: "meetings", title: "Meetings", symbol: SettingsTab.meetings.symbol, badge: .count(3)),
-            TranscriberToolbarTab(id: "dictation", title: "Dictation", symbol: "microphone", badge: .dot(accessibilityLabel: "Update available")),
-        ], selection: $selection, accessibilityLabel: "Settings tabs",
-            distributesWidth: distributesWidth, showsSelection: showsSelection)
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-            tabs()
-            tabs(distributesWidth: true)
-            tabs(distributesWidth: true, showsSelection: false)
         }
     }
 }
@@ -7496,7 +7473,7 @@ enum ComponentCatalog {
                         }
                     Text(entry.name)
                         .font(TranscriberTheme.metadataMonospaced())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textLabel)
                 }
                 .frame(width: rem(112), alignment: .leading)
             }
@@ -7529,9 +7506,7 @@ enum ComponentCatalog {
             .init(name: "smoke", hex: TranscriberPalette.smokeHex),
             .init(name: "liftedSmoke", hex: TranscriberPalette.liftedSmokeHex),
             .init(name: "white", hex: TranscriberPalette.whiteHex),
-            .init(name: "textSecondary", hex: TranscriberPalette.textSecondaryHex),
             .init(name: "mist", hex: TranscriberPalette.mistHex),
-            .init(name: "joinSecondary", hex: TranscriberPalette.joinSecondaryHex),
         ]
         let hues: [TokenPaletteSwatch] = [
             .init(name: "coral", hex: TranscriberPalette.coralHex),
@@ -7577,7 +7552,7 @@ enum ComponentCatalog {
                         }
                     Text(entry.name)
                         .font(TranscriberTheme.metadataMonospaced())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textLabel)
                 }
                 .frame(width: rem(112), alignment: .leading)
             }
@@ -7613,9 +7588,7 @@ enum ComponentCatalog {
             .init(name: "surfaceBorder", color: TranscriberTheme.surfaceBorder),
             .init(name: "borderStrong", color: TranscriberTheme.borderStrong),
             .init(name: "textPrimary", color: TranscriberTheme.textPrimary),
-            .init(name: "textSecondary", color: TranscriberTheme.textSecondary),
             .init(name: "textTertiary", color: TranscriberTheme.textTertiary),
-            .init(name: "textReading", color: TranscriberTheme.textReading),
             .init(name: "textRow", color: TranscriberTheme.textRow),
             .init(name: "textPlaceholder", color: TranscriberTheme.textPlaceholder),
             .init(name: "accent", color: TranscriberTheme.accent),
@@ -7725,7 +7698,7 @@ enum ComponentCatalog {
                             HStack(spacing: TranscriberTheme.spacing8) {
                                 Text(entry.name)
                                     .font(TranscriberTheme.metadataMonospaced())
-                                    .foregroundStyle(TranscriberTheme.textSecondary)
+                                    .foregroundStyle(TranscriberTheme.textLabel)
                                     .frame(width: rem(70), alignment: .leading)
                                 RoundedRectangle(cornerRadius: rem(TranscriberStep.corner2))
                                     .fill(TranscriberTheme.accentText)
@@ -7751,7 +7724,7 @@ enum ComponentCatalog {
                                     }
                                 Text(entry.name)
                                     .font(TranscriberTheme.metadataMonospaced())
-                                    .foregroundStyle(TranscriberTheme.textSecondary)
+                                    .foregroundStyle(TranscriberTheme.textLabel)
                             }
                         }
                     }
@@ -7860,7 +7833,7 @@ enum ComponentCatalog {
                         }
                         Text(sample.name)
                             .font(TranscriberTheme.metadataMonospaced())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textLabel)
                     }
                 }
             })
@@ -7898,7 +7871,7 @@ enum ComponentCatalog {
                                     }
                                 Text(entry.name)
                                     .font(TranscriberTheme.metadataMonospaced())
-                                    .foregroundStyle(TranscriberTheme.textSecondary)
+                                    .foregroundStyle(TranscriberTheme.textLabel)
                             }
                         }
                     }
@@ -7913,7 +7886,7 @@ enum ComponentCatalog {
                                 TranscriberAvatar(name: "Avery Quinn", size: entry.size.side, fontSize: entry.size.initialsSize)
                                 Text(entry.name)
                                     .font(TranscriberTheme.metadataMonospaced())
-                                    .foregroundStyle(TranscriberTheme.textSecondary)
+                                    .foregroundStyle(TranscriberTheme.textLabel)
                             }
                         }
                     }
@@ -7924,9 +7897,9 @@ enum ComponentCatalog {
 
     static func shots() -> [ScreenshotReferenceRenderTests.Shot] {
         let kinds: [(TranscriberButtonStyle.Kind, String)] = [
-            (.primary, "primary"), (.secondary, "secondary"), (.raised, "raised"), (.tinted, "tinted"),
+            (.primary, "primary"), (.secondary, "secondary"),
             (.recording, "recording"), (.destructive, "destructive"),
-            (.destructiveTinted, "destructiveTinted"), (.quiet, "quiet"),
+            (.quiet, "quiet"),
         ]
         return [
             gallery("buttons", "Every button kind at rest and disabled, the size ladder, and the rest, hover, pressed, focused, disabled and selected states on primary and secondary buttons") { _ in
@@ -7984,7 +7957,7 @@ enum ComponentCatalog {
                     row("invalid") { TextField("", text: .constant("0.3x")).textFieldStyle(.plain).transcriberField("Threshold", value: "0.3x", isFocused: false, isInvalid: true) }
                     row("leading symbol") { TextField("", text: .constant("")).textFieldStyle(.plain).transcriberField("Search", value: "", isFocused: false, leadingSymbol: "magnifyingglass") }
                     row("trailing aligned") { TextField("", text: .constant("250")).textFieldStyle(.plain).transcriberField(nil, value: "250", isFocused: false, trailingAligned: true, accessibilityLabel: "Delay").frame(width: rem(80)) }
-                    row("setup field") { TextField("", text: .constant("Avery")).textFieldStyle(.plain).transcriberField("Enter your name", value: "Avery", isFocused: false, leadingSymbol: "person", font: TranscriberTheme.bodyMedium(), accessibilityLabel: "Your name", leadingSymbolSize: TranscriberFieldStyle.SetupMetrics.leadingSymbolSize, leadingSymbolInk: TranscriberTheme.textSecondary, contentSpacing: TranscriberFieldStyle.SetupMetrics.contentSpacing, minHeight: TranscriberFieldStyle.SetupMetrics.fieldHeight, horizontalPadding: TranscriberFieldStyle.SetupMetrics.horizontalPadding).frame(width: rem(340)) }
+                    row("setup field") { TextField("", text: .constant("Avery")).textFieldStyle(.plain).transcriberField("Enter your name", value: "Avery", isFocused: false, leadingSymbol: "person", font: TranscriberTheme.bodyMedium(), accessibilityLabel: "Your name", leadingSymbolSize: TranscriberFieldStyle.SetupMetrics.leadingSymbolSize, leadingSymbolInk: TranscriberTheme.textLabel, contentSpacing: TranscriberFieldStyle.SetupMetrics.contentSpacing, minHeight: TranscriberFieldStyle.SetupMetrics.fieldHeight, horizontalPadding: TranscriberFieldStyle.SetupMetrics.horizontalPadding).frame(width: rem(340)) }
                 })
             },
             gallery("switch", "Switches: on, off, disabled on and off, small, compact on and off, and rest, hover, pressed, focused, disabled and selected states") { _ in
@@ -8004,10 +7977,10 @@ enum ComponentCatalog {
                     row("regular") { TranscriberSegmentedControl(options: ["Notes", "Transcript"], selection: .constant("Notes"), accessibilityLabel: "View", title: { $0 }) }
                     row("compact") { TranscriberSegmentedControl(options: ["Day", "Week", "Month"], selection: .constant("Week"), accessibilityLabel: "Range", size: .compact, title: { $0 }) }
                     row("symbols") { TranscriberSegmentedControl(options: ["chat", "terminal"], selection: .constant("chat"), accessibilityLabel: "Face", title: { $0.capitalized }, symbol: { $0 == "chat" ? "bubble.left" : "terminal" }) }
-                    row("tinted selection") { TranscriberSegmentedControl(options: ["Notes", "Live"], selection: .constant("Live"), accessibilityLabel: "Pane", selectedKind: .tinted, title: { $0 }) }
+                    row("second selection") { TranscriberSegmentedControl(options: ["Notes", "Live"], selection: .constant("Live"), accessibilityLabel: "Pane", title: { $0 }) }
                     row("provider default unset") { TranscriberSegmentedControl(options: ["Provider default", "Custom"], selection: .constant("Provider default"), accessibilityLabel: "Creativity", title: { $0 }, unset: { $0 == "Provider default" }) }
                     row("disabled") { TranscriberSegmentedControl(options: ["Notes", "Transcript"], selection: .constant("Notes"), accessibilityLabel: "View", title: { $0 }).disabled(true) }
-                    row("keyed") { TranscriberSegmentedControl(options: ["Notes", "Transcript"], selection: .constant("Notes"), accessibilityLabel: "Document", style: .keyed, title: { $0 },
+                    row("keyed") { TranscriberSegmentedControl(options: ["Notes", "Transcript"], selection: .constant("Notes"), accessibilityLabel: "Document", title: { $0 },
                                                                shortcut: { $0 == "Notes" ? TranscriberShortcut(key: .character("1"), .command) : TranscriberShortcut("2", .command) }) }
                     row("full width") { TranscriberSegmentedControl(options: ["Left", "Centre", "Right"], selection: .constant("Left"), accessibilityLabel: "Template alignment", size: .compact, fillsWidth: true, title: { $0 }).frame(width: rem(320)) }
                     row("focused") { TranscriberSegmentedControl(options: ["Notes", "Transcript"], selection: .constant("Notes"), accessibilityLabel: "View", title: { $0 }).environment(\.transcriberForcedInteractionState, .focused) }
@@ -8031,7 +8004,7 @@ enum ComponentCatalog {
                             TranscriberIcon(.microphone, size: TranscriberTheme.glyphLarge)
                             TranscriberIcon(.waveform, size: TranscriberTheme.glyphDisplay, weight: .display)
                         }
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textLabel)
                     }
                     row("weights") {
                         HStack(spacing: rem(16)) {
@@ -8055,13 +8028,13 @@ enum ComponentCatalog {
             },
             gallery("chip", "Filter chips on and off at the 28 point header size with the outline at half the height, and a dense row of chips at the 22 point step") { _ in
                 AnyView(VStack(alignment: .leading, spacing: rem(10)) {
-                    row("on") { Button {} label: { Text("Clients").padding(.horizontal, rem(10)).frame(minHeight: rem(28)) }.buttonStyle(.transcriber(.tinted, shape: .capsule)).overlay { TranscriberControlShape.capsule.strokeBorder(TranscriberTheme.textSecondary, lineWidth: 1).allowsHitTesting(false) } }
+                    row("on") { Button {} label: { Text("Clients").padding(.horizontal, rem(10)).frame(minHeight: rem(28)) }.buttonStyle(.transcriber(.primary, shape: .capsule)).overlay { TranscriberControlShape.capsule.strokeBorder(TranscriberTheme.textLabel, lineWidth: 1).allowsHitTesting(false) } }
                     row("off") { Button {} label: { Text("Team").padding(.horizontal, rem(10)).frame(minHeight: rem(28)) }.buttonStyle(.transcriber(.quiet, shape: .capsule)) }
                     row("row of chips") {
                         HStack(spacing: rem(6)) {
                             ForEach(["All", "Clients", "Product", "Team"], id: \.self) { tag in
                                 Button {} label: { Text(tag).padding(.horizontal, rem(10)).frame(minHeight: rem(22)) }
-                                    .buttonStyle(.transcriber(tag == "Clients" ? .tinted : .quiet, shape: .capsule))
+                                    .buttonStyle(.transcriber(tag == "Clients" ? .primary : .quiet, shape: .capsule))
                             }
                         }
                     }
@@ -8079,7 +8052,7 @@ enum ComponentCatalog {
                         TranscriberCard(style: .raised) {
                             VStack(alignment: .leading, spacing: rem(4)) {
                                 Text("Weekly recap").font(TranscriberTheme.headline()).foregroundStyle(TranscriberTheme.textPrimary)
-                                Text("Four meetings and twelve dictations this week.").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textSecondary)
+                                Text("Four meetings and twelve dictations this week.").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textLabel)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -8429,7 +8402,7 @@ enum ComponentCatalog {
                         }
                     }
                     row("source badges") {
-                        HStack { ForEach(MeetingPersonSource.allCases, id: \.self) { TranscriberBadge(text: PeopleTable.sourceLabel($0), neutralInk: TranscriberTheme.textSecondary) } }
+                        HStack { ForEach(MeetingPersonSource.allCases, id: \.self) { TranscriberBadge(text: PeopleTable.sourceLabel($0), neutralInk: TranscriberTheme.textLabel) } }
                     }
                     row("error line") { PeopleErrorLine(message: "The voice could not be saved.") }
                     row("error notice") { TranscriberNotice(style: .failure, message: "People could not be loaded.") }
@@ -8662,10 +8635,10 @@ enum ComponentCatalog {
                     footerSample("60 point, status and actions") {
                         TranscriberSheetFooter(height: 60) {
                             TranscriberIcon(.lockSimple, size: TranscriberTheme.glyphSmall)
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textLabel)
                             Text("Imported meetings stay on this Mac")
                                 .font(TranscriberTheme.caption())
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textLabel)
                             Spacer(minLength: TranscriberTheme.spacing8)
                             Button {} label: { TranscriberSheetActionLabel("Cancel") }
                                 .buttonStyle(.transcriber(.secondary))
@@ -8734,13 +8707,13 @@ enum ComponentCatalog {
                     TranscriberPaneHeader(
                         title: "Parakeet",
                         subtitle: "Downloaded · 660 MB",
-                        leading: { TranscriberIcon(.microphone, size: TranscriberTheme.glyphLarge).foregroundStyle(TranscriberTheme.textSecondary) },
-                        accessory: { TranscriberBadge(text: "Recommended", tone: .neutral, neutralInk: TranscriberTheme.textSecondary) }
+                        leading: { TranscriberIcon(.microphone, size: TranscriberTheme.glyphLarge).foregroundStyle(TranscriberTheme.textLabel) },
+                        accessory: { TranscriberBadge(text: "Recommended", tone: .neutral, neutralInk: TranscriberTheme.textLabel) }
                     )
                     TranscriberPaneHeader(title: "Unavailable model", subtitle: "Not available to download",
                                      titleInk: TranscriberTheme.textTertiary)
                     TranscriberPaneHeader(title: "Set up access on your Mac", subtitle: "You can change these permissions later in System Settings.",
-                                     subtitleInk: TranscriberTheme.textSecondary, style: .setup)
+                                     subtitleInk: TranscriberTheme.textLabel, style: .setup)
                     TranscriberPaneHeader(
                         title: "Dictations",
                         fixedHeight: TranscriberPaneHeaderMetrics.pageHeight,
@@ -8748,7 +8721,7 @@ enum ComponentCatalog {
                         showsBottomHairline: true,
                         trailing: AnyView(
                             TranscriberBadge(text: "Experimental", tone: .neutral,
-                                        neutralInk: TranscriberTheme.textSecondary)
+                                        neutralInk: TranscriberTheme.textLabel)
                         ),
                         leading: {
                             // A dictation draws the microphone, as the Dictations page bar does.
@@ -8871,12 +8844,22 @@ enum ComponentCatalog {
             gallery("choice-chip", "Choice chips: one chosen, one resting, one with a glyph after its words, one with a glyph alone and one with a glyph before its words", width: 420) { _ in
                 AnyView(VStack(alignment: .leading, spacing: rem(8)) {
                     HStack(spacing: rem(8)) {
-                        TranscriberChoiceChip(title: "All 7", isChosen: true) {}
-                        TranscriberChoiceChip(title: "Company 4") {}
+                        TranscriberChoiceChip(title: "All", isChosen: true, count: 7) {}
+                        TranscriberChoiceChip(title: "Company", count: 4) {}
                         TranscriberChoiceChip(title: "half week", symbol: .x) {}
                         TranscriberChoiceChip(title: "", symbol: .plus, spokenTitle: "Add a heard form") {}
                     }
                     TranscriberChoiceChip(title: "Dec 2026", leadingSymbol: .calendarBlank, symbol: .caretDown) {}
+                })
+            },
+            gallery("drop-area", "Drop area at rest and with a file of the wrong kind", width: 420) { _ in
+                let words = TranscriberDropAreaModel(prompt: "Drop the ZIP or CSV here", heldPrompt: "Let go to add it",
+                                                     hint: "From a Granola export", chooseTitle: "Choose files…")
+                var wrong = words
+                wrong.error = "photo.png is not a ZIP or CSV."
+                return AnyView(VStack(spacing: rem(12)) {
+                    TranscriberDropArea(model: words, onChoose: {}, onDrop: { _ in })
+                    TranscriberDropArea(model: wrong, onChoose: {}, onDrop: { _ in })
                 })
             },
             gallery("section-header", "List section header plain, with count and collapsed, and with facts at the end", width: 420) { _ in
@@ -8921,7 +8904,6 @@ enum ComponentCatalog {
             },
             gallery("keyed-segments", "Keyed segments with number key caps") { _ in AnyView(GalleryKeyedSegments()) },
             gallery("underline-tabs", "Underline tabs with a selected tab and shortcut cap") { _ in AnyView(GalleryUnderlineTabs()) },
-            gallery("toolbar-tabs", "Toolbar tabs with a count badge, a dot badge and selection: at their own width, sharing the row's width, and sharing it with the selection hidden during a search") { _ in AnyView(GalleryToolbarTabs()) },
             gallery("settings-form-skeleton", "Settings form skeleton: a heading bar over row bars for each of the first two groups, with a hairline after each group") { _ in
                 AnyView(SettingsFormSkeleton())
             },
@@ -8990,7 +8972,7 @@ enum ComponentCatalog {
                     row("subtitle below title") { TranscriberListRow(icon: .symbol("doc.text"), title: "Quillet structured review", subtitle: "Default for new meetings", subtitleBelowTitle: true, isSelected: true, onSelect: {}, onActivate: {}).frame(width: rem(520)) }
                     row("setup, allowed") { TranscriberListRow(icon: .symbol(OnboardingSetupState.permissionIcon(.microphone)), title: "Microphone", subtitle: "Hear your voice for dictation and meetings.", accessories: [.status("Allowed", symbol: "checkmark", tone: .success)], isSelected: false, layout: .setup, onSelect: {}, onActivate: {}).frame(width: rem(540)) }
                     row("setup, action") { TranscriberListRow(icon: .symbol(OnboardingSetupState.permissionIcon(.screenRecording)), title: "Screen Recording", subtitle: "Capture other speakers’ audio in calls.", accessories: [.status("Off", symbol: nil, tone: .neutral), .action("Allow access")], isSelected: false, layout: .setup, onAccessoryAction: {}, onSelect: {}, onActivate: {}).frame(width: rem(540)) }
-                    row("setup, trailing") { TranscriberListRow(icon: .symbol("keyboard"), title: "Dictate into any app", subtitle: "Hold to speak, then release to paste.", isSelected: false, layout: .setup, trailing: AnyView(HStack(spacing: rem(8)) { Text("Hold").font(TranscriberTheme.font(size: 12, weight: .medium)).foregroundStyle(TranscriberTheme.textSecondary); TranscriberKeyCap(glyph: "\u{2325} Right Option", style: .chip) }), onSelect: {}, onActivate: {}).frame(width: rem(540)) }
+                    row("setup, trailing") { TranscriberListRow(icon: .symbol("keyboard"), title: "Dictate into any app", subtitle: "Hold to speak, then release to paste.", isSelected: false, layout: .setup, trailing: AnyView(HStack(spacing: rem(8)) { Text("Hold").font(TranscriberTheme.font(size: 12, weight: .medium)).foregroundStyle(TranscriberTheme.textLabel); TranscriberKeyCap(glyph: "\u{2325} Right Option", style: .chip) }), onSelect: {}, onActivate: {}).frame(width: rem(540)) }
                     row("meter") { TranscriberListRow(icon: .symbol("note.text"), title: "Notes", titleColumnWidth: 136, accessories: [.meter(74.0 / 184.0, label: "Notes meter, 40%"), .stat("74"), .percent("40%")], isSelected: false, onSelect: {}, onActivate: {}).frame(width: rem(520)) }
                     row("folded") { TranscriberListRow(icon: .symbol("square.grid.2x2"), title: "Other apps", titleColumnWidth: 136, accessories: [.meter(11.0 / 184.0, label: "Other apps meter, 6%"), .stat("11"), .percent("6%")], isSelected: false, onSelect: {}, onActivate: {}).frame(width: rem(520)) }
 
@@ -9034,7 +9016,7 @@ enum ComponentCatalog {
                         TranscriberIcon(.folderSimple, size: TranscriberTheme.glyphMedium)
                         TranscriberIcon(.microphone, size: TranscriberTheme.glyphLarge)
                         TranscriberIcon(.waveform, size: TranscriberTheme.glyphDisplay, weight: .display)
-                    }.foregroundStyle(TranscriberTheme.textSecondary) }
+                    }.foregroundStyle(TranscriberTheme.textLabel) }
                     row("weights") { HStack(spacing: rem(16)) {
                         TranscriberIcon(.check, size: TranscriberTheme.glyphLarge)
                         TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphLarge, weight: .state)
@@ -9049,7 +9031,7 @@ enum ComponentCatalog {
                         TranscriberStoredIcon(symbol: "magnifyingglass", size: TranscriberTheme.glyphLarge)
                         TranscriberStoredIcon(symbol: "folder", size: TranscriberTheme.glyphLarge)
                         TranscriberStoredIcon(symbol: "trash", size: TranscriberTheme.glyphLarge)
-                    }.foregroundStyle(TranscriberTheme.textSecondary) }
+                    }.foregroundStyle(TranscriberTheme.textLabel) }
                     row("labelled") {
                         HStack(spacing: rem(8)) {
                             TranscriberStoredIcon(symbol: "mic", size: TranscriberTheme.glyphLarge, label: "Microphone")
@@ -9074,7 +9056,7 @@ enum ComponentCatalog {
                     }, onDismiss: { _ in })
                     VStack(alignment: .leading, spacing: rem(6)) {
                         Text("Overlay panel").font(TranscriberTheme.headline()).foregroundStyle(TranscriberTheme.textPrimary)
-                        Text("Escape or a click outside dismisses the overlay and returns focus to its opener.").font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary)
+                        Text("Escape or a click outside dismisses the overlay and returns focus to its opener.").font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textLabel)
                     }.padding(TranscriberTheme.spacing12).frame(width: rem(220), alignment: .leading).background(TranscriberTheme.backgroundRaised)
                 }.frame(width: rem(320), height: rem(140)).background(TranscriberTheme.backgroundBase))
             },
@@ -9132,6 +9114,7 @@ enum ComponentCatalog {
                 AnyView(VStack(alignment: .leading, spacing: rem(10)) {
                     row("app") { TranscriberTagGroup(title: "Filled by the app", tags: MeetingTemplatePlaceholder.appFilled.map { TranscriberTagGroup.Tag(id: $0.rawValue, label: $0.token) }) { _ in } }
                     row("model") { TranscriberTagGroup(title: "Written by the model", tags: MeetingTemplatePlaceholder.modelFilled.map { TranscriberTagGroup.Tag(id: $0.rawValue, label: $0.token, symbol: "sparkle") }) { _ in } }
+                    row("removable") { TranscriberTagGroup(title: "Tags", tags: ["Product", "Design partners", "Quarterly planning", "Hiring"].map { TranscriberTagGroup.Tag(id: $0, label: $0) }, style: .removable, onRemove: { _ in }, onAdd: {}).frame(width: rem(300)) }
                     row("count trigger") { TranscriberTagGroup(tags: ["Clients", "Product", "Team"].map { TranscriberTagGroup.Tag(id: $0, label: $0) }, onOpen: {}).frame(width: rem(260)) }
                 })
             },
@@ -9364,12 +9347,12 @@ enum ComponentCatalog {
                     TranscriberBarChart(points: points, accessibilityLabel: "Daily words dictated chart in one colour", unitName: "words",
                                    ramp: .solid(TranscriberTheme.chartCategory2), showsAxis: false)
                     HStack(spacing: rem(8)) {
-                        TranscriberIcon(.chartBar, size: TranscriberTheme.glyphSmall).foregroundStyle(TranscriberTheme.textSecondary)
-                        Text(footer.label).font(TranscriberTheme.captionMedium()).foregroundStyle(TranscriberTheme.textSecondary)
+                        TranscriberIcon(.chartBar, size: TranscriberTheme.glyphSmall).foregroundStyle(TranscriberTheme.textLabel)
+                        Text(footer.label).font(TranscriberTheme.captionMedium()).foregroundStyle(TranscriberTheme.textLabel)
                         Text(footer.value).font(TranscriberTheme.font(size: 12, weight: .semibold)).foregroundStyle(TranscriberTheme.textPrimary)
                         Spacer()
                         Text(InsightsPageLogic.activeDaysCaption(active: InsightsPageLogic.activeDays(snapshot.dailyActivity, metric: .words), total: snapshot.dailyActivity.count))
-                            .font(TranscriberTheme.captionMedium()).foregroundStyle(TranscriberTheme.textSecondary)
+                            .font(TranscriberTheme.captionMedium()).foregroundStyle(TranscriberTheme.textLabel)
                     }
                     TranscriberBarChart(points: meetings, accessibilityLabel: "Daily meetings recorded chart", unitName: "meetings",
                                    ramp: .cool, pinned: .constant(meetings[12].date))
@@ -9431,7 +9414,7 @@ enum ComponentCatalog {
                 return AnyView(VStack(alignment: .leading, spacing: rem(28)) {
                     ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                         HStack(spacing: rem(16)) {
-                            Text(item.label).font(TranscriberTheme.captionMedium()).foregroundStyle(TranscriberTheme.textSecondary)
+                            Text(item.label).font(TranscriberTheme.captionMedium()).foregroundStyle(TranscriberTheme.textLabel)
                                 .frame(width: rem(140), alignment: .leading)
                             TranscriberSparkline(points: item.trend, color: item.trendColor, restingIndex: index == 1 ? item.trend.count - 1 : nil)
                         }
@@ -9477,7 +9460,7 @@ enum ComponentCatalog {
                     TranscriberBlockHandle(blockName: "Draft release note", isVisible: true, isActive: true, onInsert: {}, onActions: {})
                     TranscriberBlockHandle(blockName: "Decision", showsInsert: false, onInsert: {}, onActions: {})
                     TranscriberBlockHandle(blockName: "Open question", isQuiet: true, onInsert: {}, onActions: {})
-                    TranscriberGripDots().foregroundStyle(TranscriberTheme.textSecondary)
+                    TranscriberGripDots().foregroundStyle(TranscriberTheme.textLabel)
                 }.background(TranscriberTheme.backgroundBase))
             },
             gallery("page-actions", "Page actions: a titled All meetings row with its tinted Ask button and the meeting tab row, whose Copy and Ask live once in the page header bar", width: 840) { _ in
@@ -9588,7 +9571,7 @@ enum ComponentCatalog {
                     }
                 })
             },
-            gallery("notch-instruction", "Notch instruction panels: the working state with the textSecondary spinner, latest operation summary and pinned Cancel, and the review state at the instruction width leading with Review needed, its reason and Review in app as the sole primary action", width: 700, actualSize: true) { _ in
+            gallery("notch-instruction", "Notch instruction panels: the working state with the gray spinner, latest operation summary and pinned Cancel, and the review state at the instruction width leading with Review needed, its reason and Review in app as the sole primary action", width: 700, actualSize: true) { _ in
                 AnyView(VStack(alignment: .leading, spacing: 16) {
                     row("working") {
                         let request = "Rewrite this paragraph in a friendlier tone"
@@ -9811,20 +9794,20 @@ private struct ActionsBoardPreview: View {
             Rectangle().fill(TranscriberTheme.listHairline).frame(height: rem(1))
             HStack(spacing: rem(8)) {
                 TranscriberIcon(.magnifyingGlass, size: rem(14)).foregroundStyle(TranscriberTheme.textTertiary)
-                Text("Find in transcript").font(TranscriberTheme.font(size: 13)).foregroundStyle(TranscriberTheme.textSecondary)
+                Text("Find in transcript").font(TranscriberTheme.font(size: 13)).foregroundStyle(TranscriberTheme.textLabel)
                 Spacer()
                 HStack(spacing: rem(4)) {
                     Text("All speakers").font(TranscriberTheme.font(size: 12, weight: .medium))
                     TranscriberIcon(.caretDown, size: rem(10))
                 }
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textLabel)
                 .padding(.horizontal, rem(10)).frame(height: rem(28))
                 .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: rem(6)))
                 HStack(spacing: rem(4)) {
                     TranscriberIcon(.waveform, size: rem(12))
                     Text("Follow playback").font(TranscriberTheme.font(size: 12, weight: .medium))
                 }
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textLabel)
                 .padding(.leading, rem(16))
             }
             .padding(.horizontal, rem(12)).frame(height: rem(44))
@@ -9849,7 +9832,7 @@ private struct ActionsBoardPreview: View {
                 TranscriberIcon(.play, size: rem(10), weight: .state)
                 Text(time).font(TranscriberTheme.font(size: 12, weight: .medium)).monospacedDigit()
             }
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textLabel)
             .padding(.horizontal, rem(6)).frame(height: rem(22))
             .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: rem(6)))
             TranscriberAvatar(name: name, size: 24, fontSize: 9)
@@ -9881,17 +9864,17 @@ private struct ActionsBoardPreview: View {
             Rectangle().fill(TranscriberTheme.listHairline).frame(height: rem(1))
             HStack(spacing: rem(8)) {
                 TranscriberIcon(.magnifyingGlass, size: rem(14)).foregroundStyle(TranscriberTheme.textTertiary)
-                Text("Search meetings and folders…").font(TranscriberTheme.font(size: 13)).foregroundStyle(TranscriberTheme.textSecondary)
+                Text("Search meetings and folders…").font(TranscriberTheme.font(size: 13)).foregroundStyle(TranscriberTheme.textLabel)
                 Spacer()
                 HStack(spacing: rem(4)) {
                     Text("Last meeting").font(TranscriberTheme.font(size: 12, weight: .medium))
                     TranscriberIcon(.caretDown, size: rem(10))
                 }
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textLabel)
                 .padding(.horizontal, rem(10)).frame(height: rem(28))
                 .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: rem(6)))
                 TranscriberSegmentedControl(options: ["Grid", "List", "Panel"], selection: .constant("List"),
-                                       accessibilityLabel: "View", selectedKind: .tinted, size: .compact,
+                                       accessibilityLabel: "View", size: .compact,
                                        title: { _ in "" },
                                        symbol: { $0 == "Grid" ? "square.grid.2x2" : ($0 == "List" ? "list.bullet" : "sidebar.right") },
                                        accessibilityTitle: { $0 })
@@ -9913,23 +9896,23 @@ private struct ActionsBoardPreview: View {
 
     private func meetingRow(title: String, folder: String, time: String, duration: String, selected: Bool) -> some View {
         HStack(spacing: rem(10)) {
-            TranscriberIcon(.waveform, size: rem(14)).foregroundStyle(TranscriberTheme.textSecondary)
+            TranscriberIcon(.waveform, size: rem(14)).foregroundStyle(TranscriberTheme.textLabel)
             Text(title).font(TranscriberTheme.font(size: 14)).foregroundStyle(TranscriberTheme.textPrimary)
             Spacer(minLength: 0)
             HStack(spacing: rem(4)) {
-                TranscriberIcon(.folderSimple, size: rem(12)).foregroundStyle(TranscriberTheme.textSecondary)
-                Text(folder).font(TranscriberTheme.font(size: 12)).foregroundStyle(TranscriberTheme.textSecondary)
+                TranscriberIcon(.folderSimple, size: rem(12)).foregroundStyle(TranscriberTheme.textLabel)
+                Text(folder).font(TranscriberTheme.font(size: 12)).foregroundStyle(TranscriberTheme.textLabel)
             }
             .frame(width: rem(118), alignment: .leading)
             HStack(spacing: rem(-4)) {
                 TranscriberAvatar(name: "Avery Quinn", size: 20, fontSize: 8)
                 TranscriberAvatar(name: "Jordan Vale", size: 20, fontSize: 8)
                 TranscriberAvatar(name: "Riley Park", size: 20, fontSize: 8)
-                Text("+1").font(TranscriberTheme.font(size: 9, weight: .medium)).foregroundStyle(TranscriberTheme.textSecondary)
+                Text("+1").font(TranscriberTheme.font(size: 9, weight: .medium)).foregroundStyle(TranscriberTheme.textLabel)
                     .frame(width: rem(20), height: rem(20)).background(TranscriberTheme.listIron, in: Circle())
             }
             .frame(width: rem(86), alignment: .leading)
-            Text(time).font(TranscriberTheme.font(size: 12)).monospacedDigit().foregroundStyle(TranscriberTheme.textSecondary)
+            Text(time).font(TranscriberTheme.font(size: 12)).monospacedDigit().foregroundStyle(TranscriberTheme.textLabel)
                 .frame(width: rem(44), alignment: .trailing)
             Text(duration).font(TranscriberTheme.font(size: 12)).monospacedDigit().foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: rem(30), alignment: .trailing)
@@ -10224,14 +10207,14 @@ private struct GalleryPaneDividers: View {
             HStack(spacing: 0) {
                 Text("Fixture panel")
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textLabel)
                     .frame(width: rem(200), alignment: .leading)
                 TranscriberPanelWidthDivider(value: rem(200), minimum: rem(140), maximum: rem(360),
                                              standard: rem(200), label: "Fixture panel width")
                 .frame(height: rem(120))
                 Text("Fixture page")
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textLabel)
                     .frame(width: rem(200), alignment: .leading)
                 TranscriberPanelWidthDivider(value: rem(200), minimum: rem(140), maximum: rem(360),
                                              standard: rem(200), label: "Fixture panel width",

@@ -105,7 +105,7 @@ struct VoiceTestCard: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
             Text(OnboardingCopy.VoiceTest.trySaying)
                 .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
             Text("“\(presentation.sentence)”")
                 .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
@@ -135,7 +135,7 @@ struct VoiceTestCard: View {
         ) {
             HStack(alignment: .center, spacing: TranscriberTheme.spacing6) {
                 TranscriberIcon(.microphone, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                 Text(selectedMicrophoneLabel)
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textPrimary)
@@ -150,13 +150,13 @@ struct VoiceTestCard: View {
     private var recordingRow: some View {
         HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
             TranscriberIcon(.microphone, size: TranscriberTheme.glyphMedium, weight: .state)
-                .foregroundStyle(presentation.isRecording ? TranscriberTheme.destructiveText : TranscriberTheme.textSecondary)
+                .foregroundStyle(presentation.isRecording ? TranscriberTheme.destructiveText : TranscriberTheme.textTertiary)
             Text(presentation.isRecording ? OnboardingCopy.VoiceTest.recording : OnboardingCopy.VoiceTest.ready)
                 .font(TranscriberTheme.calloutSemibold())
-                .foregroundStyle(presentation.isRecording ? TranscriberTheme.destructiveText : TranscriberTheme.textSecondary)
+                .foregroundStyle(presentation.isRecording ? TranscriberTheme.destructiveText : TranscriberTheme.textRow)
             Text(presentation.elapsedText)
                 .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .monospacedDigit()
             Spacer(minLength: TranscriberTheme.spacing8)
             waveform
@@ -213,17 +213,17 @@ struct VoiceTestCard: View {
                 if let percentage = presentation.percentageText {
                     Text(percentage)
                         .font(TranscriberTheme.captionMedium())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .monospacedDigit()
                 }
                 Text(presentation.byteProgressLine ?? "")
                     .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .monospacedDigit()
                 Spacer(minLength: TranscriberTheme.spacing8)
                 Text(presentation.timeLeftLine ?? "")
                     .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .monospacedDigit()
             }
         }
@@ -285,7 +285,7 @@ struct VoiceTestCard: View {
                 } else {
                     Text(loudLine)
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                 }
             }
             if let matchLine = presentation.matchLineText {
@@ -301,7 +301,7 @@ struct VoiceTestCard: View {
                 } else {
                     Text(matchLine)
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                 }
             }
             Spacer(minLength: 0)
@@ -348,7 +348,7 @@ struct VoiceTestCard: View {
     private var hintText: some View {
         Text(presentation.hintText)
             .font(TranscriberTheme.callout())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -387,6 +387,6 @@ private struct StyledWords: View {
 
     var body: some View {
         (Text(text.committedText).foregroundStyle(TranscriberTheme.textPrimary)
-            + Text(text.tailText).foregroundStyle(TranscriberTheme.textSecondary))
+            + Text(text.tailText).foregroundStyle(TranscriberTheme.textRow))
     }
 }

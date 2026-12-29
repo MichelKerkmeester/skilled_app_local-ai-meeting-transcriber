@@ -453,14 +453,13 @@ extension View {
     /// The confirmation every destructive row action waits for.
     func activityDeleteConfirmation(model: ActivityListModel, controller: TranscriberController) -> some View {
         let confirmation = model.deleteTarget.map(ActivityActionLogic.deleteConfirmation(for:))
-        return alert(
-            confirmation?.title ?? DictationsCopy.delete,
-            isPresented: Binding(get: { model.deleteTarget != nil }, set: { if !$0 { model.deleteTarget = nil } })
+        return transcriberDeleteDialog(
+            isPresented: Binding(get: { model.deleteTarget != nil }, set: { if !$0 { model.deleteTarget = nil } }),
+            title: confirmation?.title ?? DictationsCopy.delete,
+            message: confirmation?.message ?? "",
+            confirm: confirmation?.button ?? DictationsCopy.delete
         ) {
-            Button(confirmation?.button ?? DictationsCopy.delete, role: .destructive) { model.confirmDelete(controller: controller) }
-            Button(DictationsCopy.cancel, role: .cancel) { model.deleteTarget = nil }
-        } message: {
-            Text(confirmation?.message ?? "")
+            model.confirmDelete(controller: controller)
         }
     }
 }
@@ -496,7 +495,7 @@ struct StatlineDateMenu<Filter: Hashable>: View {
                 HStack(spacing: TranscriberTheme.spacing6) {
                     if showsGlyph {
                         TranscriberTheme.menuLabelSymbol("line.3.horizontal.decrease",
-                                                    ink: TranscriberTheme.textSecondary)
+                                                    ink: TranscriberTheme.textTertiary)
                             .font(TranscriberTheme.metadataRegular())
                     }
                     Text(label(current))
@@ -508,7 +507,7 @@ struct StatlineDateMenu<Filter: Hashable>: View {
             } else {
                 HStack(spacing: TranscriberTheme.spacing4) {
                     TranscriberTheme.menuLabelSymbol("line.3.horizontal.decrease",
-                                                ink: narrowed ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
+                                                ink: narrowed ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
                         .font(TranscriberTheme.metadataRegular())
                     if narrowed {
                         Text(label(current))

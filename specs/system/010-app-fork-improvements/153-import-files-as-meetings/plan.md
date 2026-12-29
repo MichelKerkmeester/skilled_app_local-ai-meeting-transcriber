@@ -41,8 +41,11 @@ TranscriberCore gains a pure parser and `FileImportPreview` value, plus a disk r
 
 ### Definition of Done
 - [ ] All acceptance criteria met
-- [ ] Lane build compiles the new suites and the app
-- [ ] Docs updated (spec/plan/tasks)
+- [x] Lane build compiles the new suites and the app
+- [x] Docs updated (spec/plan/tasks)
+
+Reading, storing and the command line are joined in `606f89fb2` and pushed in
+public `f4f7b20dd`. The window is open and is being built.
 <!-- /ANCHOR:quality-gates -->
 
 ---

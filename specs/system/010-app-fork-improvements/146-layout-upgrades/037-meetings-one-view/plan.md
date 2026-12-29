@@ -57,3 +57,70 @@ The function inventory stands first. The preview width metrics move to a neutral
 | Stored settings fail to decode | The old view name is still read and ignored, and a test pins it |
 | The panel facts block a click | They compute in a detached task, once per folder, and cache |
 <!-- /ANCHOR:risks -->
+
+---
+
+<!-- ANCHOR:quality-gates -->
+## 2. QUALITY GATES
+
+### Definition of Ready
+The function inventory stands in `live/mtg/functions.md`. The packet names every shared part and file.
+
+### Definition of Done
+The phase is joined, its suites pass on the joined version and every drawn state is compared with the filed picture.
+<!-- /ANCHOR:quality-gates -->
+
+---
+
+<!-- ANCHOR:architecture -->
+## 3. ARCHITECTURE
+
+### Pattern
+One Meetings page under a week timeline with a click-opened side panel.
+
+### Key Components
+- Week rules and the week timeline in `meetings-week.swift`
+- The one page with scope, first use and panel in `folders-page.swift` and `folders-tree.swift`
+- Folder facts in `folders-panel.swift`, read once per folder off the main thread
+- The shared close button in `design-system/molecules/close-button.swift`
+<!-- /ANCHOR:architecture -->
+
+---
+
+<!-- ANCHOR:phases -->
+## 4. IMPLEMENTATION PHASES
+
+The ordered steps stand in the existing steps section. The task list stands in `tasks.md`.
+<!-- /ANCHOR:phases -->
+
+---
+
+<!-- ANCHOR:testing -->
+## 5. TESTING STRATEGY
+
+| Test Type | Scope | Tools |
+|---|---|---|
+| Unit | Week rules, first use, scope and panel state | `MeetingsWeekTests`, `FoldersTreeTests` and `MeetingsNavigationTests` |
+| Visual | Five states plus narrow, wide and 150 percent | Picture runs and the design system page |
+| Checkers | Catalog anchors, playbook, convention and design pages | `bash check.sh . 6` |
+<!-- /ANCHOR:testing -->
+
+---
+
+<!-- ANCHOR:dependencies -->
+## 6. DEPENDENCIES
+
+| Dependency | Type | Status | Impact if Blocked |
+|---|---|---|---|
+| Phase 001 shared page parts | Internal | Joined | The page bar and detail pane wait |
+| Phase 008 folders in one list | Internal | Joined | The one page waits |
+| Packet 144 pane divider | Internal | Joined | The panel width waits |
+<!-- /ANCHOR:dependencies -->
+
+---
+
+<!-- ANCHOR:rollback -->
+## 7. ROLLBACK PLAN
+
+Restore the old Desk, Cards, Timeline and by-date views from the commits before the join. No meeting, recording or setting is deleted by the rollback.
+<!-- /ANCHOR:rollback -->

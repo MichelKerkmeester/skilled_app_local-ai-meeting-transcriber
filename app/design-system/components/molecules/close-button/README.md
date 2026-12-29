@@ -64,7 +64,7 @@ The cross that closes a panel, drawn as the glyph alone at rest.
 |---|---|---|
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
-| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
+| `cornerClose` | `8 px` | The corner of a close button. |
 <!-- component-pages:tokens:end -->
 
 ## Where it is used

@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The shared focus modality shows a focus ring only after keyboard navigation moved focus and clears every stuck ring on a pointer press.
 
-A person meets it on every custom control: buttons, icon buttons, player controls, the floating glass button, switches, sliders, menu triggers, tags, sidebar rows, underline tabs, toolbar tabs, recording indicator rows and the notch instruction controls.
+A person meets it on every custom control: buttons, icon buttons, player controls, the floating glass button, switches, sliders, menu triggers, tags, sidebar rows, underline tabs, recording indicator rows and the notch instruction controls.
 
 ---
 
@@ -42,11 +42,9 @@ The shared button chrome behind `TranscriberButtonStyle` and `TranscriberIconBut
 | `native/sources/native-app/design-system/atoms/person-given-focus.swift` | Shared | line 135: transcriberPersonGivenFocus gates a part that takes the keyboard only when a person gives it |
 | `native/sources/native-app/design-system/tokens/focus-modality.swift` | Shared | line 202: transcriberTabButtonFocus binds a tab button to its row's focus state |
 | `native/sources/native-app/app-delegate.swift` | Handler | line 39: TranscriberFocusModality installs the focus modality monitor at launch |
-| `native/sources/native-app/design-system/atoms/button-style.swift` | Shared | line 243: showsFocus gates the shared button ring on keyboard navigation |
-| `native/sources/native-app/design-system/atoms/screen-control-styles.swift` | Shared | line 166: TranscriberUnderlineTabButtonStyle routes each tab through its own focus chrome |
-| `native/sources/native-app/design-system/molecules/underline-tabs.swift` | Shared | line 397: TranscriberUnderlineTabButtonStyle rings the focused tab button or the selected tab while the row holds focus |
-| `native/sources/native-app/design-system/molecules/toolbar-tabs.swift` | Shared | line 390: TranscriberToolbarTabButtonStyle rings the focused tab button or the open tab while the row holds focus |
-| `native/sources/native-app/design-system/molecules/toolbar-tabs.swift` | Shared | line 390: TranscriberToolbarTabButtonStyle gates the toolbar tab ring on keyboard navigation |
+| `native/sources/native-app/design-system/atoms/button-style.swift` | Shared | line 253: showsFocus gates the shared button ring on keyboard navigation |
+| `native/sources/native-app/design-system/molecules/underline-tabs.swift` | Shared | line 500: TranscriberUnderlineTabButtonStyle routes each tab through its own focus chrome |
+| `native/sources/native-app/design-system/molecules/underline-tabs.swift` | Shared | line 395: TranscriberUnderlineTabButtonStyle rings the focused tab button or the selected tab while the row holds focus |
 
 ### Validation And Tests
 

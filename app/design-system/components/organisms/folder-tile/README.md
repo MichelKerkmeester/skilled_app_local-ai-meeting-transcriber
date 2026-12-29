@@ -118,17 +118,17 @@ The timeline tile of a folder, at three tiers with rest, hover and selected stat
 | `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 | `opacityMedium` | `0.4` | A medium plain opacity step. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `FolderBrowserViewMetrics.monthNameHalfWidth` | `rem(11)` | Half the width of a short month name, and how far under the axis its middle stands. |
 | `FolderBrowserViewMetrics.monthNameDrop` | `rem(7)` | How far a month name stands below the tile axis. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
-| `paneTitle` | `fontSize 15 px, fontWeight 600` | The paneTitle type role at 15 points with semibold weight. |
+| `paneTitle` | `fontSize 16 px, fontWeight 600` | The paneTitle type role at 16 points with semibold weight. |
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
 | `FolderBrowserViewMetrics.subtitleTopInset` | `TranscriberTheme.spacing3` | The inset above the folder summary subtitle. |
 | `FolderBrowserViewMetrics.sectionSpacing` | `TranscriberTheme.spacing14` | The spacing between sections of the folder summary pane. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `FolderBrowserViewMetrics.paneHorizontalInset` | `rem(18)` | The horizontal inset of the folder preview pane. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |

@@ -780,11 +780,11 @@ struct MeetingDetailView: View {
             } else {
                 VStack(spacing: TranscriberTheme.spacing12) {
                     Text(MeetingCopy.Detail.noMeetingSelected)
-                        .font(TranscriberTheme.title3())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .font(TranscriberTheme.title2())
+                        .foregroundStyle(TranscriberTheme.textRow)
                     Text(MeetingCopy.Detail.chooseMeetingDetail)
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(TranscriberTheme.backgroundBase)
@@ -838,11 +838,13 @@ struct MeetingDetailView: View {
                 Text(MeetingCopy.Detail.editsSavedMessage(appState.selectedMeetingSummaryBackend.label))
             }
         }
-        .alert(MeetingCopy.Delete.title, isPresented: $showDeleteConfirmation, presenting: meeting) { meeting in
-            Button(MeetingCopy.Delete.button, role: .destructive) { _ = controller.deleteMeeting(id: meeting.id) }
-            Button(MeetingCopy.Shared.cancel, role: .cancel) {}
-        } message: { meeting in
-            Text(MeetingCopy.Delete.message(meetingTitle: meeting.title))
+        .transcriberDeleteDialog(
+            isPresented: $showDeleteConfirmation,
+            title: MeetingCopy.Delete.title,
+            message: MeetingCopy.Delete.message(meetingTitle: meeting?.title ?? ""),
+            confirm: MeetingCopy.Delete.button
+        ) {
+            if let meeting { _ = controller.deleteMeeting(id: meeting.id) }
         }
     }
 
@@ -1104,7 +1106,7 @@ struct MeetingDetailView: View {
                     if !job.preview.isEmpty {
                         Text(job.preview)
                             .font(TranscriberTheme.callout())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                             .transcriberCut(job.preview, lines: 3)
                     }
                 } else {
@@ -1282,7 +1284,6 @@ struct MeetingDetailView: View {
                 options: [false, true],
                 selection: $showsMyNotes,
                 accessibilityLabel: MeetingCopy.Detail.notesShownLabel,
-                selectedKind: .tinted,
                 size: sharesRow ? .control(.regular) : .regular,
                 title: { $0 ? MeetingCopy.Detail.myNotes : MeetingCopy.Detail.aiNotes }
             )
@@ -3258,7 +3259,7 @@ extension MeetingDetailView {
         if let captureMode = captureModeText(meeting) {
             Text(captureMode)
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.metadataSize))
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .transcriberHelp(captureMode)
                 .layoutPriority(-2)
         }
@@ -3355,7 +3356,7 @@ extension MeetingDetailView {
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.metadataSize))
                 .monospacedDigit()
         }
-        .foregroundStyle(TranscriberTheme.textSecondary)
+        .foregroundStyle(TranscriberTheme.textTertiary)
     }
 
     @ViewBuilder
@@ -3377,7 +3378,7 @@ extension MeetingDetailView {
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.folderChipFontSize, weight: .medium))
                     .transcriberCut(current?.name ?? MeetingCopy.Detail.addToFolder)
             }
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textPrimary)
             .padding(.horizontal, rem(MeetingPageMetrics.folderChipPaddingX))
             .frame(height: rem(MeetingPageMetrics.folderChipHeight))
             // The bare face draws hover, open and the keyboard ring. The fill stands behind it,
@@ -3452,7 +3453,7 @@ extension MeetingDetailView {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                 Text(MeetingCopy.Detail.referencedPassage(kindLabel: target.citation.kind.label))
                     .font(TranscriberTheme.font(.caption))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                 Text(SpeakerNameCitationText.excerpt(
                     for: target.citation,
                     currentTranscript: meeting.rawTranscript,
@@ -3858,10 +3859,10 @@ extension MeetingDetailView {
                 HStack(spacing: TranscriberTheme.spacing4) {
                     Text(title)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .transcriberCut(title)
                     TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                 }
                 .padding(.horizontal, TranscriberTheme.spacing8)
                 .frame(minHeight: rem(MeetingPageMetrics.linksLineHeight))
@@ -4458,12 +4459,12 @@ extension MeetingDetailView {
         if meeting.source == .granolaImport, inputs.documentMode == .notes,
            meeting.formattedNotes.isEmpty, !inputs.summaryEdited {
             Text(MeetingCopy.Detail.noSummaryInExport)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .frame(width: widths.columnWidth, alignment: .leading)
         }
         if meeting.source == .granolaImport, inputs.documentMode == .transcript, meeting.rawTranscript.isEmpty {
             Text(MeetingCopy.Detail.noTranscriptInExport)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .frame(width: widths.columnWidth, alignment: .leading)
         }
         let displayMarkdown = Self.notesDisplayContent(
@@ -5002,7 +5003,7 @@ extension MeetingDetailView {
             showsBottomHairline: true,
             leading: {
                 TranscriberIcon(.fileText, size: TranscriberTheme.glyphMedium)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
             },
             accessory: { EmptyView() }
         )
@@ -5252,7 +5253,7 @@ extension MeetingDetailView {
             }
             Text(Self.emptyNotesDetail)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .disabled(!canEditManualNotes(for: meeting))
@@ -5625,9 +5626,9 @@ private struct HeaderPeopleControl: View {
                 HStack(spacing: TranscriberTheme.spacing4) {
                     Text(countText)
                         .font(TranscriberTheme.font(size: MeetingPageMetrics.headerCountSize))
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                    TranscriberTriggerCaret(size: rem(MeetingPageMetrics.metadataIconSize))
                         .foregroundStyle(TranscriberTheme.textTertiary)
+                    TranscriberTriggerCaret(size: rem(MeetingPageMetrics.metadataIconSize))
+                        .foregroundStyle(TranscriberTheme.textRow)
                 }
                 // The room inside the plate, given back outside it, so the words end on the page
                 // margin and the plate and its ring hang clear of the word.
@@ -5724,7 +5725,7 @@ private struct MeetingAudioRemovedLine: View {
     private var words: some View {
         Text(MeetingCopy.Detail.audioRemovedOn(TranscriberDateFormatting.listDate(removedDate)))
             .font(TranscriberTheme.callout())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -5770,7 +5771,7 @@ private struct MeetingPlayerCard: View {
 struct MarqueeTitleTextField: View {
     @Binding var text: String
     // A point size for TranscriberTheme.font(size:), which applies the zoom itself.
-    var titleSize: CGFloat = 30
+    var titleSize: CGFloat = TranscriberStep.text20
     var titleWeight: Font.Weight = .bold
     var titleTracking: CGFloat = 0
     /// Unzoomed room above and below the line, so the clipped field never cuts a descender.

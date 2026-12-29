@@ -52,7 +52,7 @@ struct FolderBrowserTodayLine: View {
             if let explanation, !explanation.isEmpty {
                 Text(explanation)
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -127,7 +127,7 @@ struct FolderBrowserTodayLine: View {
                 .font(TranscriberTheme.metadata())
                 .transcriberCut(text)
         }
-        .foregroundStyle(TranscriberTheme.textSecondary)
+        .foregroundStyle(TranscriberTheme.textTertiary)
         .fixedSize()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(MeetingsCopy.TodayLine.upNextLabel(card.start.formatted(date: .omitted, time: .shortened)))
@@ -156,7 +156,7 @@ struct FolderBrowserTodayLine: View {
     private func moreToday(form: MoreForm) -> some View {
         Text(form == .words ? MeetingsCopy.TodayLine.moreToday(more) : MeetingsCopy.Shared.plusCount(more))
             .font(TranscriberTheme.metadata())
-            .foregroundStyle(TranscriberTheme.textTertiary)
+            .foregroundStyle(TranscriberTheme.textPrimary)
             .fixedSize()
     }
 
@@ -181,7 +181,7 @@ struct FolderBrowserTodayLine: View {
                 captureTrigger(captureMode, select: onSelectCaptureMode).fixedSize()
             } else {
                 captureLabel(captureMode, showsCaret: false)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                     .fixedSize()
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Self.captureTitle(captureMode))
@@ -202,14 +202,14 @@ struct FolderBrowserTodayLine: View {
     private func captureLabel(_ mode: MeetingCaptureMode, showsCaret: Bool) -> some View {
         HStack(spacing: TranscriberTheme.spacing4) {
             TranscriberStoredIcon(symbol: MeetingCaptureModeControl.symbol(for: mode), size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
             Text(mode.label)
                 .font(TranscriberTheme.captionMedium())
                 .transcriberCut(mode.label)
             if showsCaret {
                 TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .accessibilityHidden(true)
             }
         }

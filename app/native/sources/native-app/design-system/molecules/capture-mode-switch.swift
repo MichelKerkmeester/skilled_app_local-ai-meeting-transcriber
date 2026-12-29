@@ -91,22 +91,9 @@ enum MeetingCaptureModeControl {
     static let inPersonExplanation = "Records your microphone only."
     static let microphoneOnlyExplanation = "Microphone only."
     static let noLinkLabel = "No meeting link"
-    /// A named segment beside another control in its line, and one alone in its row, which is
-    /// a step taller as every segmented control is. The track with its inset stands at the control
-    /// height, so a segment is that height less the two insets.
-    static let namedSegmentHeight: CGFloat = TranscriberControlSize.regular.height
-        - 2 * MeetingCaptureModeSwitchMetrics.inset
-    static let namedAloneSegmentHeight: CGFloat = 30 - 2 * MeetingCaptureModeSwitchMetrics.inset
-    static let namedLabelSize: CGFloat = TranscriberStep.text12
-
     /// The visible label of a named capture segment.
     static func segmentTitle(for mode: MeetingCaptureMode) -> String {
         mode == .call ? liveMeetingLabel : inPersonLabel
-    }
-
-    /// The fixed named segment widths: Live meeting is the wider label.
-    static func namedSegmentWidth(for mode: MeetingCaptureMode) -> CGFloat {
-        mode == .call ? 132 : 112
     }
 
     /// What the selected mode records, written under the named switch in the overlay.
@@ -118,18 +105,6 @@ enum MeetingCaptureModeControl {
     static func sourceExplanation(for mode: MeetingCaptureMode?, hasMeetingLink: Bool) -> String {
         guard hasMeetingLink, let mode else { return microphoneOnlyExplanation }
         return sourceExplanation(for: mode)
-    }
-
-    /// Whether the whole switch draws the focus ring. The ring stands around the track while a
-    /// segment holds keyboard focus or a picture forces focus, and never for a pointer press or
-    /// while disabled.
-    static func showsGroupFocusRing(isAnySegmentFocused: Bool,
-                                    forced: TranscriberForcedInteractionState?,
-                                    keyboardNavigation: Bool, isEnabled: Bool) -> Bool {
-        TranscriberFocusRingLogic.shows(isFocused: isAnySegmentFocused,
-                                        keyboardNavigation: keyboardNavigation,
-                                        forced: forced == .focused,
-                                        isEnabled: isEnabled && forced != .disabled)
     }
 
     static let pendingMessage = "Waiting for call audio."
@@ -154,22 +129,18 @@ enum MeetingCaptureModeControl {
     }
 }
 
-/// Component metrics of the capture mode switch. Lengths stay in points and scale through
-/// the live or fixed metrics at the call site.
+/// Component metrics of the capture mode switch, in plain points.
 enum MeetingCaptureModeSwitchMetrics {
-    static let inset: CGFloat = TranscriberStep.space2
-    /// Both icon forms stand with their track at the dense control height. The mini form is only
-    /// narrower, so a narrow card keeps room for its start time.
-    static let iconMiniSegment = CGSize(width: 20, height: TranscriberControlSize.compact.height - 2 * inset)
-    static let iconCompactSegment = CGSize(width: 26, height: TranscriberControlSize.compact.height - 2 * inset)
-    static let namedSpacing: CGFloat = TranscriberStep.space6
-    /// The least height of the area that takes a click, however low the segment is drawn.
-    static let minimumHitHeight: CGFloat = 24
+    /// The glyph room of an icon button. The mini form is narrower, so a narrow card keeps room
+    /// for its start time.
+    // token-exempt(stepValue): these are widths of the box around a glyph and no glyph size
+    static let miniGlyphWidth: CGFloat = 14
+    static let compactGlyphWidth: CGFloat = 18
 }
 
 struct MeetingCaptureModeSwitch: View {
     /// How the two modes are drawn. `icon` keeps the compact glyph pair. `named` writes the
-    /// mode labels beside the glyphs with fixed segment widths.
+    /// mode labels beside the glyphs.
     enum Style: Equatable {
         case icon
         case named
@@ -189,146 +160,23 @@ struct MeetingCaptureModeSwitch: View {
     /// flip of a hidden Live meeting segment.
     var modes: [MeetingCaptureMode] = MeetingCaptureModeControl.order
     var notice: String? = nil
-    /// False where a named switch shares its line with another control.
-    var standsAlone = true
     let onSelect: (MeetingCaptureMode) -> Void
-    @Environment(\.transcriberLooksEnabled) private var isEnabled
-    @Environment(\.transcriberForcedInteractionState) private var forcedInteraction
-    @Environment(\.transcriberZoomExempt) private var exempt
-    @FocusState private var focusedSegment: MeetingCaptureMode?
-    @State private var focusModality = TranscriberFocusModality.shared
-    private var m: TranscriberMetrics { exempt ? .fixed : .live }
-
-    private var inset: CGFloat { m.rem(MeetingCaptureModeSwitchMetrics.inset) }
-    private var radius: CGFloat { m.cornerSmall }
-    /// Concentric with the track so the ring and the track border share one outline.
-    private var trackRadius: CGFloat { radius + inset }
-
-    /// One ring for the whole track while any segment shows focus, after the shared focus rule.
-    private var showsGroupFocusRing: Bool {
-        MeetingCaptureModeControl.showsGroupFocusRing(
-            isAnySegmentFocused: focusedSegment != nil,
-            forced: forcedInteraction,
-            keyboardNavigation: focusModality.lastInput == .keyboard,
-            isEnabled: isEnabled)
-    }
-    private var namedHeight: CGFloat {
-        standsAlone ? MeetingCaptureModeControl.namedAloneSegmentHeight : MeetingCaptureModeControl.namedSegmentHeight
-    }
-    private var segmentSize: CGSize {
-        switch style {
-        case .named:
-            return m.rem(CGSize(width: MeetingCaptureModeControl.namedSegmentWidth(for: mode), height: namedHeight))
-        case .icon:
-            return m.rem(size == .mini ? MeetingCaptureModeSwitchMetrics.iconMiniSegment
-                                       : MeetingCaptureModeSwitchMetrics.iconCompactSegment)
-        }
-    }
 
     var body: some View {
-        HStack(spacing: inset) {
-            ForEach(modes, id: \.self) { option in
-                segment(option)
-            }
-        }
-        .padding(inset)
-        .background {
-            RoundedRectangle(cornerRadius: trackRadius).fill(TranscriberTheme.surfacePrimary)
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: trackRadius)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-                .allowsHitTesting(false)
-        }
-        .transcriberFocusRing(RoundedRectangle(cornerRadius: trackRadius), isFocused: showsGroupFocusRing)
-        .fixedSize()
-        .transcriberHelp(MeetingCaptureModeControl.controlHelp(current: mode, notice: notice))
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Capture mode")
-        .accessibilityValue(mode.label)
-    }
-
-    private func segment(_ option: MeetingCaptureMode) -> some View {
-        let isSelected = option == mode
-        return MeetingCaptureModeSegmentButton(
-            title: MeetingCaptureModeControl.segmentTitle(for: option),
-            help: MeetingCaptureModeControl.help(for: option),
-            isSelected: isSelected,
-            radius: radius,
-            hitOutset: hitOutset,
-            suppressesFocusRing: showsGroupFocusRing,
-            action: {
-                guard option != mode else { return }
-                onSelect(option)
-            },
-            label: {
-                Group {
-                    if style == .named {
-                        HStack(spacing: m.rem(MeetingCaptureModeSwitchMetrics.namedSpacing)) {
-                            TranscriberStoredIcon(symbol: MeetingCaptureModeControl.symbol(for: option), size: m.glyphSmall)
-                            Text(MeetingCaptureModeControl.segmentTitle(for: option))
-                                .font(m.font(size: MeetingCaptureModeControl.namedLabelSize, weight: .medium))
-                                .transcriberCut(MeetingCaptureModeControl.segmentTitle(for: option))
-                        }
-                        .frame(width: namedWidth(for: option), height: segmentSize.height)
-                    } else {
-                        TranscriberStoredIcon(symbol: MeetingCaptureModeControl.symbol(for: option), size: m.glyphSmall)
-                            .frame(width: segmentSize.width, height: segmentSize.height)
-                    }
-                }
-                .foregroundStyle(ink(selected: isSelected))
-                .transcriberSelectionOutline(isSelected, radius: radius)
-                .contentShape(Rectangle())
-            }
+        TranscriberSegmentedControl(
+            options: modes,
+            selection: Binding(get: { mode }, set: onSelect),
+            accessibilityLabel: "Capture mode",
+            size: style == .named ? .regular : .compact,
+            title: { style == .named ? MeetingCaptureModeControl.segmentTitle(for: $0) : "" },
+            symbol: { MeetingCaptureModeControl.symbol(for: $0) },
+            accessibilityTitle: { MeetingCaptureModeControl.segmentTitle(for: $0) },
+            help: { MeetingCaptureModeControl.help(for: $0) },
+            glyphWidth: size == .mini ? MeetingCaptureModeSwitchMetrics.miniGlyphWidth
+                : MeetingCaptureModeSwitchMetrics.compactGlyphWidth,
+            arrowsChoose: false
         )
-        .focused($focusedSegment, equals: option)
-    }
-
-    /// How far a segment's click area reaches over and under its drawn height, in plain points.
-    private var hitOutset: CGFloat {
-        let drawn: CGFloat
-        switch (style, size) {
-        case (.named, _): drawn = namedHeight
-        case (.icon, .mini): drawn = MeetingCaptureModeSwitchMetrics.iconMiniSegment.height
-        case (.icon, .compact): drawn = MeetingCaptureModeSwitchMetrics.iconCompactSegment.height
-        }
-        return max(0, MeetingCaptureModeSwitchMetrics.minimumHitHeight - drawn) / 2
-    }
-
-    private func namedWidth(for option: MeetingCaptureMode) -> CGFloat {
-        m.rem(MeetingCaptureModeControl.namedSegmentWidth(for: option))
-    }
-
-    private func ink(selected: Bool) -> Color {
-        guard isEnabled else { return TranscriberTheme.textTertiary }
-        return selected ? TranscriberTheme.accentText : TranscriberTheme.textSecondary
-    }
-}
-
-// MARK: - 5. SEGMENT BUTTON
-/// One selectable segment of the capture mode switch. It lives beside the control copy and
-/// rules so the icon and named styles share the same button style, tooltip and radio traits.
-struct MeetingCaptureModeSegmentButton<Label: View>: View {
-    let title: String
-    let help: String
-    let isSelected: Bool
-    let radius: CGFloat
-    /// Extra click room over and under the drawn segment, in plain points.
-    var hitOutset: CGFloat = 0
-    /// True leaves the ring to the switch, which draws one ring around the whole track.
-    var suppressesFocusRing = false
-    let action: () -> Void
-    @ViewBuilder let label: () -> Label
-
-    var body: some View {
-        Button(action: action) {
-            label()
-        }
-        .buttonStyle(.transcriber(isSelected ? .tinted : .quiet, shape: .rounded(radius),
-                                  usesDefaultHeight: false, verticalHitOutset: hitOutset,
-                                  suppressesFocusRing: suppressesFocusRing))
-        .transcriberHelp(help)
-        .accessibilityLabel(title)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .transcriberHelp(MeetingCaptureModeControl.controlHelp(current: mode, notice: notice))
+        .accessibilityValue(mode.label)
     }
 }

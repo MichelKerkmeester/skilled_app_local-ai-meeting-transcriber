@@ -313,6 +313,7 @@ This table is the audit trail across all phases. Each child's `plan.md` and `tas
 | 149 | 149-ui-quality-loop/ | The loop over the whole app that finds and repairs interface faults, with a phase parent, nine children and its own graph and sweep loops | In Progress since 2026-12-28 |
 | 150 | 150-parts-on-untitled-ui/ | The shared parts rebuild on Untitled UI on our tokens, in four groups each drawn and answered before it builds | In Progress since 2026-12-28 |
 | 151 | 151-speed-and-memory/ | Release time marks and a hidden real-use script measure the ten most used actions; the ten memory findings are repaired behind failing tests | In Progress since 2026-12-28 |
+| 152 | 152-calendar-like-notion/ | Twelve phases rebuild the Calendar page close to Notion Calendar with drag, a right panel, guests, repeat and the mail question | Planned. Waits for the calendar value code of 146. |
 | 154 | 154-less-work-per-click/ | Eight phases reduce repeated work on clicks, search, resizing, scrolling, recording and idle refresh | Width and search next. Six planned after timing. |
 
 ### Phase Transition Rules

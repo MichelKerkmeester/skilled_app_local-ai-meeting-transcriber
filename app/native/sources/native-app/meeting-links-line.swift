@@ -145,10 +145,10 @@ struct MeetingLinksLine: View {
         Button { onOpen(target.id) } label: {
             HStack(spacing: TranscriberTheme.spacing4) {
                 Text(words)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                     .fixedSize()
                 Text(target.title)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                     .truncationMode(.tail)
                     .frame(idealWidth: rem(MeetingPageMetrics.linkTitleWidth), alignment: .leading)
             }
@@ -171,10 +171,10 @@ struct MeetingLinksLine: View {
             HStack(spacing: TranscriberTheme.spacing4) {
                 Text(title)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                     .transcriberCut(title)
                 TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
             // The side padding sits inside the open plate, so the plate never touches the word or the caret.
             .padding(.horizontal, TranscriberTheme.spacing8)

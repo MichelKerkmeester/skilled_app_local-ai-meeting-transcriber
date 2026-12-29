@@ -40,6 +40,17 @@ Our shared parts carry mixed shapes, corners, heights, inks and seven controls t
 
 ### Purpose
 The parts are rebuilt in Swift in the present files and names on our tokens, following Untitled UI's dark theme order and shapes, so every page follows by itself.
+
+### Built state
+
+All four groups are built and joined in `4b155fec1`. Group 1 head is `d5c8842a1`.
+Group 2 head is `b0f141952`. Group 3 head is `33ccacdf7`. Group 4 head is
+`08307c7ea`. The groups 1 to 3 join is `3d199238d`. The group 4 join is
+`4b155fec1`. Round 56 on `84606f426` ran 10,215 tests with 7 failed tests and
+a passed speed test. Commit `ae6ef5e65` on `layout-parts` carries the repairs
+for the style, switch, label and manifest failures. The join of group 4 in
+`4b155fec1` had no conflicts, checks 0 and looked-at pictures. The full test
+after `4b155fec1` has not ended in the sources used here.
 <!-- /ANCHOR:problem -->
 
 ---
@@ -212,9 +223,13 @@ REQ ids run in one sequence across the P0 and P1 tables.
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- **Not decided:** the owner's answers to groups 2, 3 and 4. Group 1 is approved in its order; groups 2 to 4 are drawn and answered one at a time before each builds.
-- **Not decided:** the exact exceptions where a Mac habit or one of the seven rules beats their source. Each is chosen when its group is drawn and written with its reason in the component page.
-- **Not decided:** whether a part with no open Untitled UI example needs a new drawing of its own or follows the group drawing; the group drawing decides.
+- **Answered:** the owner's answers to groups 1 to 4 exist in `decision-record.md`. All four groups are built and joined in `4b155fec1`.
+- **Open:** the full test on `4b155fec1` has not ended in the sources used here. Round 56 on `84606f426` had 7 failed tests. Commit `ae6ef5e65` repaired them. That run is not a full passing run on the joined head.
+- **Open:** the new tests were not run against the old code in any group report.
+- **Open:** the group reports record partial suite reruns. Group 2 did not rerun all 86 suites after its last fixes. Group 4 ran all suites once before its fixes and then 139 suites. Group reports record the speed test passing before later small fixes.
+- **Open:** some pictures are not drawn or not looked at. Group 1 says six pictures show the old look and its picture look was a sample. Group 3 has no picture of the Pick dates panel and did not redraw filed page screenshots. Round 56 drew 1,311 pictures that were not looked at and not filed.
+- **Open:** the reports record differences from the drawings and items not built. Group 2 keeps chips with a sorting button. Group 3 point 3 is not built there. Group 4 has no loading or failed delete states and no full tooltip sweep. The reports list the remaining differences.
+- **Open:** the `verify_item.py parts-drawing` and `parts-build` checks are not recorded in the sources used here.
 <!-- /ANCHOR:questions -->
 
 ---

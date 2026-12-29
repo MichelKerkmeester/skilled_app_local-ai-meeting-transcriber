@@ -76,7 +76,7 @@ enum PeopleTable {
         TranscriberTableColumn(key: .meetings, title: PeopleSortKey.meetings.title, minWidth: 56,
                           dropOrder: 5, sortStyle: .number, alignsTrailing: true,
                           headerInset: -TranscriberInlineTableMetrics.cellInset),
-        TranscriberTableColumn(key: .lastMet, title: PeopleSortKey.lastMet.title, minWidth: 72,
+        TranscriberTableColumn(key: .lastMet, title: PeopleSortKey.lastMet.title, minWidth: 96,
                           dropOrder: 4, sortStyle: .date, alignsTrailing: true,
                           headerInset: -TranscriberInlineTableMetrics.cellInset),
         TranscriberTableColumn(key: .voice, title: PeopleSortKey.voice.title, minWidth: 96,
@@ -87,7 +87,7 @@ enum PeopleTable {
     static let columnGap: CGFloat = TranscriberStep.space16
 
     /// The point size of the table's cells: the caption role, so a two line row stays compact.
-    static let cellTextSize: CGFloat = TranscriberStep.text12
+    static let cellTextSize: CGFloat = TranscriberStep.text13
 
     /// The column the open panel covers, since it shows the address itself. The Voice
     /// column stands beside the panel, and the width plan folds other columns before it.
@@ -159,8 +159,8 @@ enum PeopleTable {
             .email: width(.email, emails),
             .source: width(.source, sources),
             .contact: width(.contact, [], extra: contactBarWidth),
-            .meetings: width(.meetings, meetings),
-            .lastMet: width(.lastMet, lastMets),
+            .meetings: width(.meetings, meetings, weight: .medium),
+            .lastMet: width(.lastMet, lastMets, weight: .medium),
             // The extra is scaled inside, so the button goes back to unzoomed points here.
             .voice: width(.voice, voices, extra: (TranscriberTheme.glyphLarge + TranscriberTheme.spacing6) / zoom),
         ]
@@ -268,7 +268,8 @@ enum PeopleTable {
             case .source: return 60 * scale
             case .contact: return contactBarWidth * scale
             case .meetings: return 56 * scale
-            case .lastMet: return 72 * scale
+            // Wide enough for a whole date in figures of one width.
+            case .lastMet: return 96 * scale
             case .voice: return 96 * scale
             }
         }

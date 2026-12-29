@@ -20,9 +20,14 @@ A keyboard table whose fields show and change where they sit.
 
 ## Header
 
-- The header is 28 points tall on `backgroundBase` with a `listHairline` rule under it.
-- Labels are 11 point medium `textTertiary`.
-- The sorted column reads `textSecondary` with a small arrow.
+- The header is 32 points tall on `backgroundBase` with a `listHairline` rule under it.
+- Labels are 11 point semibold `textTertiary`.
+- The sorted column and the label under the pointer read `textPrimary`.
+- The sorted column has a small arrow, which stands before the word in a column aligned to the right.
+
+### Sorting
+
+- The hover plate and the focus ring stand round the word, not the whole column.
 - A click sorts, and a second click reverses.
 - Text columns start A to Z. Numbers and dates start from the top.
 - The entire header cell is the sort target.

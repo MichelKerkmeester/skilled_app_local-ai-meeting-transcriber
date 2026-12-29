@@ -163,7 +163,7 @@ struct MeetingNotesProofPane: View {
             }
             Text(line.text)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, isSelected ? TranscriberTheme.spacing8 : 0)

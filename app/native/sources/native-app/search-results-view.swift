@@ -65,7 +65,7 @@ struct SearchResultsView: View {
             HStack(spacing: TranscriberTheme.spacing6) {
                 Text(tab.title)
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
+                    .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textLabel)
                 Text("\(count)")
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
@@ -147,7 +147,7 @@ struct SearchResultsView: View {
         VStack(spacing: TranscriberTheme.spacing8) {
             Text(title)
                 .font(TranscriberTheme.body())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -173,7 +173,7 @@ private struct SearchDictationRow: View {
                 Text(TranscriberSearchHighlightLogic.attributed(
                     GlobalSearchMatchText.excerptWindow(record.rawText, terms: terms),
                     terms: terms, font: TranscriberTheme.callout()))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .font(TranscriberTheme.callout())
                     .transcriberCut(GlobalSearchMatchText.excerptWindow(record.rawText, terms: terms), lines: 3)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -200,7 +200,7 @@ private struct SearchDictationRow: View {
 
                 Button(action: onCopy) {
                     TranscriberIcon(.copy, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                 }
                 .buttonStyle(.transcriber(.quiet))
@@ -255,7 +255,7 @@ private struct SearchMeetingRow: View {
                     GlobalSearchMatchText.excerptWindow(matchField, terms: terms),
                     terms: terms, font: TranscriberTheme.callout()))
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .transcriberCut(GlobalSearchMatchText.excerptWindow(matchField, terms: terms), lines: 2)
             }
         }

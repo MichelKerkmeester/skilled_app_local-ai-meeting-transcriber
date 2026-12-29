@@ -33,7 +33,7 @@ struct TranscriberCreationActions: View {
                 .padding(.horizontal, TranscriberTheme.spacing10)
                 .frame(minHeight: TranscriberTheme.controlHeight)
             }
-            .buttonStyle(.transcriber(.secondary))
+            .buttonStyle(.transcriber(.primary))
             .disabled(isNewMeetingDisabled)
             .accessibilityHint(newMeetingHint)
 

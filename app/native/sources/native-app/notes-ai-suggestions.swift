@@ -290,7 +290,7 @@ struct NotesSuggestionCard: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: TranscriberTheme.spacing6) {
                 TranscriberIcon(.sparkle, size: rem(NotesEditorMetrics.toolbarIconSize))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                 Text(skillTitle)
                     .font(TranscriberTheme.font(size: NotesEditorMetrics.suggestionTitleSize, weight: .medium))
                     .foregroundStyle(TranscriberTheme.textPrimary)
@@ -309,7 +309,7 @@ struct NotesSuggestionCard: View {
                             .transcriberSpinner()
                         Text(NotesSuggestionProvider.pendingText)
                             .font(TranscriberTheme.font(size: NotesEditorMetrics.taskTextSize))
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                     }
                 } else if let errorMessage {
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
@@ -322,7 +322,7 @@ struct NotesSuggestionCard: View {
                         }
                         Text(errorMessage)
                             .font(TranscriberTheme.font(size: NotesEditorMetrics.taskTextSize))
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .accessibilityElement(children: .combine)
@@ -339,7 +339,7 @@ struct NotesSuggestionCard: View {
                 Spacer(minLength: 0)
                 Button(action: onDiscard) {
                     TranscriberButtonLabel(isPending ? NotesCopy.Suggestions.stop : NotesCopy.Suggestions.discard)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                 }
                 .buttonStyle(.transcriber(.quiet, size: .regular))
                 .transcriberHelp(isPending ? NotesCopy.Suggestions.stopWriting : NotesCopy.Suggestions.closeAndKeep)

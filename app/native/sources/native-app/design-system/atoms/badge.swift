@@ -14,6 +14,8 @@ typealias TranscriberBadgeTone = TranscriberStatusTone
 /// fill rule. Text stays at the metadata size so a badge never competes with the content beside it.
 struct TranscriberBadge: View {
     private static let dotSide: CGFloat = 6
+    /// The one height of every badge, at 100 percent.
+    static let height: CGFloat = 20
 
     let text: String
     var tone: TranscriberBadgeTone = .neutral
@@ -29,9 +31,6 @@ struct TranscriberBadge: View {
     var drawsFill = true
     /// Fixed tabular digits for a status badge that reports a count or a percentage.
     var tabularDigits = false
-    /// A minimum pill height that the fill covers, for a fixed-column status badge. Nil keeps the
-    /// compact badge padding.
-    var minimumHeight: CGFloat? = nil
     /// The ink of a neutral badge. A list row's tags take the secondary ink, as Raycast's do.
     var neutralInk: Color = TranscriberTheme.textPrimary
     @Environment(\.transcriberZoomExempt) private var exempt
@@ -56,10 +55,9 @@ struct TranscriberBadge: View {
                 .transcriberCut(text)
         }
         .foregroundStyle(ink)
-        .padding(.horizontal, m.spacing6)
-        .padding(.vertical, minimumHeight == nil ? m.spacing2 : 0)
-        .frame(minHeight: minimumHeight.map { m.rem($0) })
-        .background(drawsFill ? tone.fill : Color.clear, in: RoundedRectangle(cornerRadius: m.cornerSmall))
+        .padding(.horizontal, m.spacing8)
+        .frame(height: m.rem(Self.height))
+        .background(drawsFill ? fill : Color.clear, in: RoundedRectangle(cornerRadius: m.cornerBadge))
         // A status badge keeps its whole label so a row never collapses it to an ellipsis. A
         // neutral tag or folder chip can truncate until the column runs out, so the row's title
         // and faces hold their room first.
@@ -69,6 +67,14 @@ struct TranscriberBadge: View {
 
     /// A neutral badge alone lets its place choose the ink.
     private var ink: Color { tone == .neutral ? neutralInk : tone.ink }
+
+    /// A badge that only names something takes a quiet white wash and no edge, so it never looks
+    /// like a button.
+    private var fill: Color { Self.fill(tone) }
+
+    static func fill(_ tone: TranscriberBadgeTone) -> Color {
+        tone == .neutral ? TranscriberTheme.textPrimary.opacity(TranscriberTheme.stateOverlayPressed) : tone.fill
+    }
 }
 
 

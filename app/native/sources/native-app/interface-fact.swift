@@ -95,9 +95,7 @@ enum InterfaceInkRole {
             ("primary", TranscriberTheme.textPrimaryHex),
             ("row", TranscriberTheme.textRowHex),
             ("tertiary", TranscriberTheme.textTertiaryHex),
-            ("label", TranscriberTheme.textLabelHex),
-            ("secondary", TranscriberTheme.textSecondaryHex),
-            ("reading", TranscriberTheme.textReadingHex)
+            ("label", TranscriberTheme.textLabelHex)
         ]
         for (role, hex) in tokens {
             let target = [(hex >> 16) & 0xFF, (hex >> 8) & 0xFF, hex & 0xFF]
@@ -109,7 +107,7 @@ enum InterfaceInkRole {
     /// Roles whose words a reader reads, does or opens, so rule seven keeps them white or off
     /// white. Captions, hints and disabled words are spared.
     static let strictSemantics: Set<String> = ["name", "task", "value", "running", "buttonLabel", "chosenTab"]
-    static let grayRoles: Set<String> = ["tertiary", "label", "secondary", "reading"]
+    static let grayRoles: Set<String> = ["tertiary", "label"]
 }
 
 struct InterfaceFactModifier: ViewModifier {

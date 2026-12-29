@@ -33,11 +33,11 @@ struct NotchInstructionPreview: View {
                 VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing4) {
                     Text(FloatingCopy.Notch.Preview.title).font(TranscriberTheme.fixed.headline())
                     Text(NotchInstructionLogic.sampleCaption)
-                        .font(TranscriberTheme.fixed.caption()).foregroundStyle(TranscriberTheme.textSecondary)
+                        .font(TranscriberTheme.fixed.caption()).foregroundStyle(TranscriberTheme.textRow)
                 }
                 Spacer()
                 Button(FloatingCopy.Shared.done) { dismiss() }
-                    .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.fixed.cornerSmall)))
+                    .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.fixed.cornerButton)))
                     .keyboardShortcut(.cancelAction)
             }
             HStack(alignment: .center) {
@@ -101,14 +101,14 @@ struct NotchInstructionPreview: View {
                     }
                 }
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.fixed.cornerSmall)))
+                .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.fixed.cornerButton)))
                 .frame(maxWidth: .infinity, alignment: .top)
                 .animation(reduceMotion ? nil : .easeInOut(duration: TranscriberMotion.revealDuration), value: expanded)
             }
             .frame(height: stageHeight)
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerLarge))
             Text(response ?? FloatingCopy.Notch.Preview.caption)
-                .font(TranscriberTheme.fixed.caption()).foregroundStyle(TranscriberTheme.textSecondary)
+                .font(TranscriberTheme.fixed.caption()).foregroundStyle(TranscriberTheme.textRow)
         }
         .padding(TranscriberTheme.fixed.spacing24).frame(width: NotchPreviewMetrics.pageWidth)
         .frame(maxHeight: .infinity, alignment: .top)

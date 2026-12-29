@@ -193,7 +193,7 @@ enum TodayStripLogic {
     /// caption and the card's two side insets. The zoom only multiplies it, so one row gets one
     /// answer at every step.
     static func cardWidth(holding title: String) -> CGFloat {
-        TodayHeaderLogic.textWidth(title, size: 12, weight: .medium) + 2 * TranscriberTheme.fixed.spacing12
+        TodayHeaderLogic.textWidth(title, size: TranscriberStep.text13, weight: .medium) + 2 * TranscriberTheme.fixed.spacing12
     }
 
     /// The width a card wants in plain points: its title whole, and beside it the action it
@@ -358,35 +358,35 @@ enum TodayHeaderLogic {
     static func rowWidth(date: String?, parts: [String], finished: String?, showsArrows: Bool,
                          shortcut: String?, hintWords: String?, showsFold: Bool,
                          next: TodayNextLine? = nil, shortensTitle: Bool = false, calendar: CalendarButton = .none) -> CGFloat {
-        var words = [textWidth(MeetingsCopy.Shared.today, size: 14, weight: .semibold)]
-        if let date { words.append(textWidth(date, size: 12)) }
+        var words = [textWidth(MeetingsCopy.Shared.today, size: TranscriberStep.text13, weight: .semibold)]
+        if let date { words.append(textWidth(date, size: TranscriberStep.text13)) }
         if let next {
-            var name = textWidth(nextLead(parts) + next.words, size: 12)
+            var name = textWidth(nextLead(parts) + next.words, size: TranscriberStep.text13)
             // A cut name still keeps enough of itself to say which meeting it is.
             if shortensTitle {
-                name = min(name, textWidth(MeetingsCopy.TodayOverview.nextPrefix, size: 12)
+                name = min(name, textWidth(MeetingsCopy.TodayOverview.nextPrefix, size: TranscriberStep.text13)
                     + TranscriberListMetrics.leastTitleWidth)
             }
-            words.append(name + textWidth(next.time, size: 12))
+            words.append(name + textWidth(next.time, size: TranscriberStep.text13))
         } else if !parts.isEmpty {
-            words.append(textWidth(parts.joined(separator: " · "), size: 12))
+            words.append(textWidth(parts.joined(separator: " · "), size: TranscriberStep.text13))
         }
 
         var controls: [CGFloat] = []
         let control = TranscriberBrowserMetrics.control
         if let finished {
             // Its side insets, the chevron's box and the label.
-            controls.append(2 * 4 + disclosureIconBox + spacing + textWidth(finished, size: 12, weight: .medium))
+            controls.append(2 * 4 + disclosureIconBox + spacing + textWidth(finished, size: TranscriberStep.text13, weight: .semibold))
         }
         if showsArrows { controls.append(2 * control) }
         if let shortcut {
             let cap = max(TranscriberKeyCap.Metrics.inlineMinWidth, textWidth(shortcut, size: 11, weight: .medium) + 2 * 5)
-            let label = hintWords.map { 6 + textWidth($0, size: 12) } ?? 0
+            let label = hintWords.map { 6 + textWidth($0, size: TranscriberStep.text13) } ?? 0
             controls.append(2 * 4 + cap + label)
         }
         if showsFold { controls.append(control) }
         if calendar != .none {
-            let label = calendar == .words ? 6 + textWidth(MeetingsCopy.Shared.calendar, size: 12, weight: .medium) : 0
+            let label = calendar == .words ? 6 + textWidth(MeetingsCopy.Shared.calendar, size: TranscriberStep.text13, weight: .semibold) : 0
             controls.append(2 * 4 + disclosureIconBox + label)
         }
 

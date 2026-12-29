@@ -27,15 +27,13 @@ The one control that picks how a meeting listens, Live meeting or In person.
 
 | Slot | Holds | Optional |
 |---|---|---|
-| Track | One segment per mode on `surfacePrimary` with a 1 point `surfaceBorder` edge | No |
-| Segment glyph | One symbol at every size | No |
-| Segment label | The mode label at 12 points medium | Yes |
-| Segment plate | The selected plate | No |
+| Bar | A [Segmented control](../segmented-control/README.md) with one button per mode | No |
+| Glyph | One symbol at every size | No |
+| Name | The mode name | Yes |
 
-- The track has a 2 point inset and 8 point corner.
 - Live meeting draws `person.2.wave.2` with sound arcs. In person draws `person.2` without arcs.
-- The named style puts `namedSpacing` between glyph and label.
 - Both icon forms use the 22 point compact control height.
+- The switch draws nothing of its own. It passes its choices to the segmented control.
 
 ## Variants
 
@@ -44,31 +42,28 @@ The one control that picks how a meeting listens, Live meeting or In person.
 | Value | Looks like | Use it for |
 |---|---|---|
 | `icon` | The glyph pair | Today cards and the floating transcript |
-| `named` | Fixed segments of 132 and 112 points with their mode labels | The Meeting now overlay |
+| `named` | Glyph and mode name | The Meeting now overlay |
 
 ### Size
 
 | Value | Looks like | Use it for |
 |---|---|---|
-| `mini` | A 20 by 18 point segment | A narrow Today card timeline |
-| `compact` | A 26 by 18 point segment | A card with room or a dense panel |
+| `mini` | A 14 point glyph box | A narrow Today card timeline |
+| `compact` | An 18 point glyph box | A card with room or a dense panel |
 
 ## States
 
 | State | What changes |
 |---|---|
-| Rest | The selected mode reads `accentText`, others `textSecondary` |
+| Rest | The chosen mode fills `surfaceSelected` and reads `textPrimary`, the other reads `textLabel` |
 | Hover | The shared button hover treatment |
 | Pressed | The shared button pressed treatment |
-| Focused | One shared focus ring around the whole track |
-| Selected | The segment fills `tinted` with its selection outline |
-| Disabled | Glyphs and labels take `textTertiary` |
+| Focused | The shared focus ring on the focused button |
+| Disabled | The whole bar fades to `disabledGraphic` |
 
 ## Behaviour
 
-### Named track
-
-- The named track is 30 points high with 26 point segments alone, or 28 high with 24 point segments beside another control.
+- Arrow keys do not switch the mode, because a change acts on a running recording.
 
 ## Keyboard and VoiceOver
 
@@ -94,33 +89,16 @@ The one control that picks how a meeting listens, Live meeting or In person.
 | `style` | `MeetingCaptureModeSwitch.Style` | `.icon` | The style step the part takes. |
 | `modes` | `[MeetingCaptureMode]` | `MeetingCaptureModeControl.order` | The modes the control offers. A no-link event offers In person alone, never a silent flip of a hidden Live meeting segment. |
 | `notice` | `String?` | `nil` | The notice words shown under the switch, when one stands. |
-| `standsAlone` | `Bool` | `true` | False where a named switch shares its line with another control. |
 | `onSelect` | `(MeetingCaptureMode) -> Void` | - | Called when the reader chooses. |
 <!-- component-pages:properties:end -->
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
-<details>
-<summary><b>All 13 tokens</b></summary>
-
 | Role | Value | Meaning |
 |---|---|---|
-| `MeetingCaptureModeSwitchMetrics.inset` | `TranscriberStep.space2` | The track inset of the capture mode switch. |
-| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
-| `MeetingCaptureModeSwitchMetrics.iconMiniSegment` | `CGSize(width: 20, height: TranscriberControlSize.compact.height - 2 * inset)` | Both icon forms stand with their track at the dense control height. The mini form is only narrower, so a narrow card keeps room for its start time. |
-| `MeetingCaptureModeSwitchMetrics.iconCompactSegment` | `CGSize(width: 26, height: TranscriberControlSize.compact.height - 2 * inset)` | The segment size of the compact icon capture mode switch. |
-| `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
-| `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
-| `hairline` | `1 px` | A one point rule at every zoom. |
-| `MeetingCaptureModeSwitchMetrics.namedSpacing` | `TranscriberStep.space6` | The gap between the named capture mode segments. |
-| `glyphSmall` | `14 px` | A glyph in menus and rows. |
-| `MeetingCaptureModeSwitchMetrics.minimumHitHeight` | `24` | The least height of the area that takes a click, however low the segment is drawn. |
-| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
-| `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
-
-</details>
+| `MeetingCaptureModeSwitchMetrics.miniGlyphWidth` | `14` | - |
+| `MeetingCaptureModeSwitchMetrics.compactGlyphWidth` | `18` | - |
 <!-- component-pages:tokens:end -->
 
 ## Where it is used
@@ -139,5 +117,5 @@ The one control that picks how a meeting listens, Live meeting or In person.
 ## Notes for engineers
 
 - Copy and metrics live in `MeetingCaptureModeControl`.
-- Both styles share `MeetingCaptureModeSegmentButton`.
+- Both styles render through `TranscriberSegmentedControl`.
 - States come from `TranscriberButtonStyle`.

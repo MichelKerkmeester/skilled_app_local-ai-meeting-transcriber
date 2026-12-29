@@ -92,14 +92,12 @@ A slider with a track, fill, marks and thumb, in a step form and a continuous ra
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
-| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
-| `TranscriberSliderMetrics.lowDotSide` | `4` | The dots at the two ends of a track, small for the low end and large for the high one. |
 | `compactControlHeight` | `22 px` | The height of a compact control. |
-| `TranscriberSliderMetrics.highDotSide` | `8` | The side of the large end dot of a slider track. |
 | `TranscriberSliderMetrics.thumbSide` | `14` | The side of a slider thumb. |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 <!-- component-pages:tokens:end -->

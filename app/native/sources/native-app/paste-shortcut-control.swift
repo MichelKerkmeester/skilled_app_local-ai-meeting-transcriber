@@ -165,7 +165,7 @@ struct PasteShortcutControl: View {
                                 leadingAligned: true)
                 Spacer(minLength: TranscriberTheme.spacing8)
                 TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(recorder.isRecording ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary)
+                    .foregroundStyle(recorder.isRecording ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
                     .accessibilityHidden(true)
             }
             .frame(height: rem(ShortcutsTableMetrics.recorderHeight))
@@ -193,7 +193,7 @@ struct PasteShortcutControl: View {
             if let message = recorder.message {
                 Text(message)
                     .font(TranscriberTheme.font(.caption))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .multilineTextAlignment(.trailing)
                     .accessibilityLabel(message)
             }

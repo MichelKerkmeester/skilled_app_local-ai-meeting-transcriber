@@ -762,11 +762,11 @@ struct CalendarPageView: View {
                             .foregroundStyle(TranscriberTheme.textPrimary)
                             .transcriberCut(title)
                         TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                            .foregroundStyle(TranscriberTheme.textTertiary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
+                .buttonStyle(.transcriber(.quiet, compresses: false))
                 .transcriberHelp(CalendarCopy.Page.chooseADay)
                 .accessibilityLabel(CalendarCopy.Page.dayPickerLabel(title: title, facts: facts))
                 if !facts.isEmpty {
@@ -790,6 +790,8 @@ struct CalendarPageView: View {
                     TranscriberShortcutHint(shortcut: TranscriberShortcut("t", []))
                 }
                 .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
+                // A narrow window shortens the title beside it and never breaks this word.
+                .fixedSize()
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
             .disabled(isTodayAnchor)
@@ -806,7 +808,6 @@ struct CalendarPageView: View {
                 }),
                 accessibilityLabel: CalendarCopy.Page.view,
                 size: .control(.regular),
-                style: .keyed,
                 title: { $0.title },
                 shortcut: { TranscriberShortcut($0.key, []) }
             )
@@ -817,7 +818,7 @@ struct CalendarPageView: View {
     private func arrowButton(_ icon: TranscriberPhosphorName, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             TranscriberIcon(icon, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .frame(width: rem(TranscriberBrowserMetrics.control), height: rem(TranscriberBrowserMetrics.control))
                 .contentShape(Rectangle())
         }
@@ -843,7 +844,7 @@ struct CalendarPageView: View {
                     .foregroundStyle(TranscriberTheme.textTertiary)
                 Text(CalendarCopy.Page.failureLine(failure))
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .transcriberCut(CalendarCopy.Page.failureLine(failure))
             }
             .transcriberHelp(failure)
@@ -1059,7 +1060,7 @@ struct CalendarPageView: View {
                 if snapshot.blocks.isEmpty {
                     Text(dayStatusLine(snapshot: snapshot))
                         .font(TranscriberTheme.body())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .frame(maxWidth: .infinity)
                         .padding(.top, rem(CalendarPageMetrics.emptyLineTop))
                         .offset(x: gutter / 2)

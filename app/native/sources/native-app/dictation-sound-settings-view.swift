@@ -23,7 +23,7 @@ struct DictationSoundSettingsRow: View {
                     Text(DictationsCopy.Sound.kept(LocalStorageUsageView.sizeText(bytes)))
                         .font(TranscriberTheme.caption())
                         .monospacedDigit()
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                     Button { confirmsDelete = true } label: { TranscriberButtonLabel(DictationsCopy.Sound.deleteKept) }
                         .buttonStyle(.transcriber(.secondary, size: .regular))
                         .disabled(bytes == 0)
@@ -31,11 +31,13 @@ struct DictationSoundSettingsRow: View {
                 }
             }
         }
-        .alert(DictationsCopy.Sound.deleteTitle, isPresented: $confirmsDelete) {
-            Button(DictationsCopy.delete, role: .destructive) { deleteKeptSound() }
-            Button(DictationsCopy.cancel, role: .cancel) {}
-        } message: {
-            Text(DictationsCopy.Sound.deleteMessage)
+        .transcriberDeleteDialog(
+            isPresented: $confirmsDelete,
+            title: DictationsCopy.Sound.deleteTitle,
+            message: DictationsCopy.Sound.deleteMessage,
+            confirm: DictationsCopy.delete
+        ) {
+            deleteKeptSound()
         }
         .task { await refreshSize() }
         .onChange(of: controller.appState.config.dictationSoundRetention) { _, _ in

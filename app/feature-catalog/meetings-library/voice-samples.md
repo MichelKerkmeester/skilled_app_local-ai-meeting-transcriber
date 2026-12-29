@@ -35,7 +35,7 @@ The play button, Space on the selected row and "Play sample" in the Command-K pa
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/people-table.swift` | Handler | line 398: PeopleVoiceCell shows the play button and the sample count of a row |
+| `native/sources/native-app/people-table.swift` | Handler | line 397: PeopleVoiceCell shows the play button and the sample count of a row |
 | `native/sources/native-app/people-view-model.swift` | Handler | line 788: firstSample finds the sample a row plays, from the open person's list or read on its own |
 | `native/sources/native-app/people-view-model.swift` | Handler | line 612: deleteSample removes one sample, reads the person's samples again and keeps a failure message for the page |
 | `native/sources/native-app/speaker-sample-player.swift` | Shared | line 91: playableRange decides from the kept recording whether a stored range can play |

@@ -329,7 +329,7 @@ struct CalendarEventPopover: View {
     private var details: some View {
         let event = model.currentEvent
         Text(event.title)
-            .font(TranscriberTheme.headline())
+            .font(TranscriberTheme.paneTitle())
             .strikethrough(event.isDeclined)
             .fixedSize(horizontal: false, vertical: true)
         detailLine(
@@ -349,7 +349,7 @@ struct CalendarEventPopover: View {
         }
         if let notes = event.notes {
             detailLine(.textAlignLeft, notes)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .lineLimit(4)
         }
         if !event.guests.isEmpty {
@@ -366,7 +366,7 @@ struct CalendarEventPopover: View {
         if !model.isWriteConsented {
             Text(CalendarCopy.CalendarEditingCopy.viewOnly)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -374,7 +374,7 @@ struct CalendarEventPopover: View {
     private func detailLine(_ icon: TranscriberPhosphorName, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
             TranscriberIcon(icon, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: CalendarEventFormMetrics.glyphColumn)
             Text(text)
                 .fixedSize(horizontal: false, vertical: true)
@@ -395,12 +395,12 @@ struct CalendarEventPopover: View {
                     if guest.isOrganizer {
                         Text(CalendarCopy.EventEditor.organizer)
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
                     }
                     if guest.isOptional {
                         Text(CalendarCopy.EventEditor.optional)
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
                     }
                 }
             }
@@ -428,7 +428,7 @@ struct CalendarEventPopover: View {
         case .accepted: return TranscriberTheme.successText
         case .tentative: return TranscriberTheme.warningText
         case .declined: return TranscriberTheme.destructiveText
-        case .needsAction: return TranscriberTheme.textSecondary
+        case .needsAction: return TranscriberTheme.textTertiary
         }
     }
 
@@ -436,7 +436,7 @@ struct CalendarEventPopover: View {
     private func rsvp(_ event: UnifiedCalendarEvent) -> some View {
         HStack(spacing: TranscriberTheme.spacing8) {
             Text(CalendarCopy.EventEditor.going)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
             Spacer()
             ForEach(
                 [(CalendarEventResponse.accepted, CalendarCopy.EventEditor.yes), (.tentative, CalendarCopy.EventEditor.maybe), (.declined, CalendarCopy.EventEditor.no)],
@@ -582,7 +582,7 @@ struct CalendarNewEventPopover: View {
                 } else {
                     Text(model.isWriteConsented ? CalendarCopy.EventEditor.noWritableCalendar : CalendarCopy.CalendarEditingCopy.viewOnly)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let error = model.error {
@@ -617,14 +617,14 @@ private struct CalendarFormHeader: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
             Text(title)
-                .font(TranscriberTheme.headline())
+                .font(TranscriberTheme.paneTitle())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: TranscriberTheme.spacing8)
             if let detail {
                 Text(detail)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
         }
         CalendarCardRule()
@@ -792,7 +792,7 @@ private struct CalendarEventForm: View {
             CalendarFormRow(label: CalendarCopy.Shared.calendar) {
                 if targets.count == 1, let target = targets.first {
                     Text(CalendarCopy.EventEditor.calendarChoice(target.calendar.displayName, target.account.email))
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .transcriberCut(CalendarCopy.EventEditor.calendarChoice(target.calendar.displayName, target.account.email), truncation: .middle)
                         // The one calendar stands in the box of the fields under it, with a quieter
                         // edge, because there is nothing to choose.
@@ -825,7 +825,7 @@ private struct CalendarEventForm: View {
                             .buttonStyle(.transcriber(.secondary, size: .regular))
                             .fixedSize()
                     } else if sharesDateRow {
-                        Text(CalendarCopy.EventEditor.to).foregroundStyle(TranscriberTheme.textSecondary)
+                        Text(CalendarCopy.EventEditor.to).foregroundStyle(TranscriberTheme.textTertiary)
                         endDateField
                     }
                 }
@@ -840,7 +840,7 @@ private struct CalendarEventForm: View {
                     HStack(spacing: TranscriberTheme.spacing8) {
                         if !draft.isAllDay {
                             CalendarTimeField(label: CalendarCopy.EventEditor.startTime, date: start, typed: $typed.startTime)
-                            Text(CalendarCopy.EventEditor.to).foregroundStyle(TranscriberTheme.textSecondary)
+                            Text(CalendarCopy.EventEditor.to).foregroundStyle(TranscriberTheme.textTertiary)
                             CalendarTimeField(label: CalendarCopy.EventEditor.endTime, date: $draft.end, typed: $typed.endTime)
                             if sharesTimeRow {
                                 zoneNameText
@@ -849,7 +849,7 @@ private struct CalendarEventForm: View {
                         Spacer(minLength: 0)
                         if sharesTimeRow {
                             Text(CalendarCopy.EventEditor.allDay)
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textPrimary)
                                 .fixedSize()
                             allDaySwitch
                         }
@@ -874,13 +874,13 @@ private struct CalendarEventForm: View {
                     Toggle(meetingLinkLabel, isOn: $draft.addMeet)
                         .labelsHidden()
                         .toggleStyle(.transcriberSwitch)
-                    Text(meetingLinkLabel).foregroundStyle(TranscriberTheme.textSecondary)
+                    Text(meetingLinkLabel).foregroundStyle(TranscriberTheme.textPrimary)
                 }
             }
             if isRecurring {
                 Text(CalendarCopy.EventEditor.changesOnlyThisOccurrence)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
         }
         // No row may widen what is measured here, or a form that is too wide would never turn narrow.
@@ -912,7 +912,7 @@ private struct CalendarEventForm: View {
     private var zoneNameText: some View {
         Text(Self.zoneName)
             .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
             .transcriberCut(Self.zoneName)
             .transcriberHelp(TimeZone.current.localizedName(for: .generic, locale: .current) ?? Self.zoneName)
     }

@@ -204,7 +204,7 @@ enum NotchStateShots {
                 .accessibilityHidden(true)
 
             HStack(spacing: TranscriberTheme.fixed.spacing4) {
-                ProgressView().transcriberSpinner().tint(TranscriberTheme.textSecondary)
+                ProgressView().transcriberSpinner().tint(TranscriberTheme.textLabel)
                     .frame(maxWidth: .infinity)
                     .accessibilityHidden(true)
                 TranscriberIcon(.x, size: TranscriberTheme.fixed.glyphSmall)

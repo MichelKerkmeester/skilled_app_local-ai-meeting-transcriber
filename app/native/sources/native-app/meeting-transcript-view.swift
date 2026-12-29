@@ -478,7 +478,7 @@ struct MeetingTranscriptView: View {
                         if messages.isEmpty {
                             Text(MeetingCopy.Transcript.noTranscriptAvailable)
                                 .font(TranscriberTheme.body())
-                                .foregroundStyle(TranscriberTheme.textTertiary)
+                                .foregroundStyle(TranscriberTheme.textRow)
                                 .frame(maxWidth: TranscriberTheme.readingWidth, alignment: .leading)
                                 .padding(TranscriberTheme.spacing24)
                         } else {
@@ -498,7 +498,7 @@ struct MeetingTranscriptView: View {
                                 // words, because an empty page reads as a fault.
                                 Text(MeetingCopy.Transcript.noMatches)
                                     .font(TranscriberTheme.body())
-                                    .foregroundStyle(TranscriberTheme.textTertiary)
+                                    .foregroundStyle(TranscriberTheme.textRow)
                                     .padding(TranscriberTheme.spacing24)
                             }
                             ForEach(shownMessages) { message in
@@ -927,11 +927,11 @@ struct MeetingTranscriptView: View {
                 HStack(spacing: TranscriberTheme.spacing4) {
                     Text(findSpeaker.map { speakerNames?.displayName(for: $0) ?? $0 } ?? MeetingCopy.Transcript.allSpeakers)
                         .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptFindCounterSize, weight: .medium))
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
                         .transcriberCut(findSpeaker.map { speakerNames?.displayName(for: $0) ?? $0 } ?? MeetingCopy.Transcript.allSpeakers)
                     if findSpeaker == nil {
                         TranscriberTriggerCaret(size: rem(MeetingPageMetrics.metadataIconSize))
-                            .foregroundStyle(TranscriberTheme.textTertiary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                     }
                 }
                 .contentShape(Rectangle())
@@ -941,7 +941,7 @@ struct MeetingTranscriptView: View {
                     findSpeaker = nil
                 } label: {
                     TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                         .contentShape(Rectangle())
                 }

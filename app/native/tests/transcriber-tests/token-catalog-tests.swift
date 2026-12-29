@@ -273,13 +273,58 @@ struct TranscriberTokenCatalogTests {
         return Self.foundEntry(.chart, String(swiftName))
     }
 
+    private static func appSources() throws -> [(name: String, text: String)] {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app")
+        let paths = try #require(FileManager.default.enumerator(atPath: root.path)).allObjects as? [String] ?? []
+        return try paths.filter { $0.hasSuffix(".swift") }.map {
+            ($0, try String(contentsOf: root.appendingPathComponent($0), encoding: .utf8))
+        }
+    }
+
+    private static func matches(_ pattern: String, in text: String) throws -> [String] {
+        let regex = try NSRegularExpression(pattern: pattern)
+        return regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap {
+            Range($0.range(at: 1), in: text).map { String(text[$0]) }
+        }
+    }
+
+    @Test("text comes in four sizes and no fifth")
+    func textComesInFourSizes() throws {
+        let allowed: Set<String> = ["11", "13", "16", "20"]
+        for file in try Self.appSources() {
+            // Printed pages, the shared image and the drawn avatar initials are pictures, not screen text.
+            var found = try Self.matches(#"font\(size: *([0-9]+(?:\.[0-9]+)?)[,)]"#, in: file.text)
+            found += try Self.matches(#"static let text([0-9]+): CGFloat"#, in: file.text)
+            found += try Self.matches(#"TranscriberTextFont\(size: *([0-9]+)"#, in: file.text)
+            #expect(found.allSatisfy(allowed.contains), "\(file.name) draws text at \(found)")
+        }
+    }
+
+    @Test("every corner is named, and each part's corner holds its length")
+    func cornersAreNamedByPart() throws {
+        for file in try Self.appSources() {
+            let raw = try Self.matches(#"(?:cornerRadius|LeadingRadius|TrailingRadius|\.rounded\()(?: *:)? *([1-9][0-9]*(?:\.[0-9]+)?)[,)]"#,
+                                       in: file.text)
+            // The drawn artwork and the outline of the notch hardware follow their own shapes.
+            #expect(raw.isEmpty || file.name.hasPrefix("overlay-artwork/") || file.name == "notch-completion-outline.swift", "\(file.name) draws corners \(raw)")
+        }
+        let m = TranscriberMetrics.fixed
+        #expect([m.cornerButton, m.cornerClose, m.cornerGroup, m.cornerMenu, m.cornerTrigger] == [8, 8, 8, 8, 8])
+        #expect([m.cornerTab, m.cornerNavRow, m.cornerTag, m.cornerBadge, m.cornerSelectedRow] == [6, 6, 6, 6, 6])
+        #expect([m.cornerCard, m.cornerTable, m.cornerBubble] == [12, 12, 12])
+        #expect([m.cornerDialog, m.cornerDatePanel, m.cornerFloatingPanel] == [16, 16, 16])
+        #expect([m.cornerLink, m.cornerKeyCap, m.cornerTagCount] == [4, 4, 3])
+    }
+
     @Test("the new families carry the values the code already drew with")
     func newFamiliesHoldStandingValues() {
         #expect(TranscriberStep.space12 == 12)
         #expect(TranscriberStep.corner8 == 8)
         #expect(TranscriberStep.corner2 == 2)
         #expect(TranscriberStep.corner14 == 14)
-        #expect(TranscriberStep.text14 == 14)
+        #expect(TranscriberStep.text13 == 13)
         #expect(TranscriberStep.glyph12 == 12)
         #expect(TranscriberStep.glyph16 == 16)
         #expect(TranscriberStep.glyph18 == 18)

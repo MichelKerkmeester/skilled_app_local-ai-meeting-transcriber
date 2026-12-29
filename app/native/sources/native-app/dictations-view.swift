@@ -868,7 +868,7 @@ struct DictationsView: View {
             Text(DictationsEmptyStateLogic.gestureSuffix(isToggle: isToggle))
         }
         .font(TranscriberTheme.body())
-        .foregroundStyle(TranscriberTheme.textSecondary)
+        .foregroundStyle(TranscriberTheme.textRow)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(DictationsEmptyStateLogic.gestureInstruction(bindingLabel: bindingLabel, isToggle: isToggle))
         .accessibilityIdentifier("dictations.gesture")

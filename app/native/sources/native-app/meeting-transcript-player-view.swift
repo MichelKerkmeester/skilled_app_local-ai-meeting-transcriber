@@ -346,7 +346,7 @@ private struct MeetingTranscriptPlayerContent: View {
         if isUnavailable {
             Text(MeetingPlayerCopy.TranscriptPlayer.unavailable)
                 .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .transcriberCut(MeetingPlayerCopy.TranscriptPlayer.unavailable)
                 .fixedSize()
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -422,7 +422,7 @@ private struct MeetingTranscriptPlayerContent: View {
                 }
                 Text(MeetingPlayerCopy.TranscriptPlayer.skipSilence)
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptFindCounterSize, weight: .medium))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
             }
             .padding(.horizontal, TranscriberTheme.spacing8)
             .frame(height: TranscriberTheme.controlHeight)
@@ -451,11 +451,11 @@ private struct MeetingTranscriptPlayerContent: View {
         } label: {
             HStack(spacing: TranscriberTheme.spacing4) {
                 TranscriberIcon(lanesShown ? .caretDown : .users, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                 Text(lanesShown ? MeetingPlayerCopy.TranscriptPlayer.hideLanes
                     : MeetingPlayerCopy.TranscriptPlayer.showLanes)
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptFindCounterSize, weight: .medium))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
             }
             .padding(.horizontal, TranscriberTheme.spacing8)
             .frame(height: TranscriberTheme.controlHeight)

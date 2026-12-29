@@ -95,13 +95,12 @@ The shared figures line of the meetings area, with the Privacy switch and its ex
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
-| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `glyphMedium` | `16 px` | A glyph in the sidebar and fields. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `TranscriberStatsMetrics.explanationWidth` | `300` | The width of the explanation panel under the Privacy control. Its height follows the text, so nothing may place the panel by a fixed distance to its bottom edge. |
@@ -109,6 +108,7 @@ The shared figures line of the meetings area, with the Privacy switch and its ex
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 
 </details>
 <!-- component-pages:tokens:end -->

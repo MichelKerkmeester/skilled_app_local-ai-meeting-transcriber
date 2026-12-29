@@ -173,12 +173,9 @@ struct MistralConnectionSection: View {
                 }
             }
         }
-        .confirmationDialog(SettingsCopy.Mistral.removeTitle, isPresented: $isConfirmingRemoval) {
-            Button(SettingsCopy.Mistral.remove, role: .destructive, action: onRemove)
-            Button(SettingsCopy.Common.cancel, role: .cancel) {}
-        } message: {
-            Text(SettingsCopy.Mistral.removeDetail)
-        }
+        .transcriberDeleteDialog(isPresented: $isConfirmingRemoval, title: SettingsCopy.Mistral.removeTitle,
+                                 message: SettingsCopy.Mistral.removeDetail, confirm: SettingsCopy.Mistral.remove,
+                                 action: onRemove)
     }
 
     /// One use with its switch, and the consent question under the switch that raised it.
@@ -241,7 +238,7 @@ struct MistralConnectionSection: View {
             if hasKey {
                 stateLabel
             } else {
-                label(SettingsCopy.Mistral.notConnected, dot: TranscriberTheme.textTertiary, ink: TranscriberTheme.textSecondary)
+                label(SettingsCopy.Mistral.notConnected, dot: TranscriberTheme.textTertiary, ink: TranscriberTheme.textTertiary)
             }
         }
     }
@@ -263,12 +260,12 @@ struct MistralConnectionSection: View {
     private var stateLabel: some View {
         switch state {
         case .idle:
-            label(SettingsCopy.Mistral.notTested, dot: TranscriberTheme.textTertiary, ink: TranscriberTheme.textSecondary)
+            label(SettingsCopy.Mistral.notTested, dot: TranscriberTheme.textTertiary, ink: TranscriberTheme.textTertiary)
         case .testing:
             ProgressView().transcriberSpinner()
             Text(SettingsCopy.Mistral.testing)
                 .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
         case .connected:
             label(SettingsCopy.Mistral.connected, dot: TranscriberTheme.success, ink: TranscriberTheme.successText)
         case .failed:
@@ -391,7 +388,7 @@ private struct MistralLanguageChecklist: View {
                 .foregroundStyle(selected.isEmpty || !looksEnabled ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .accessibilityHidden(true)
             }
             // The one field face every field of the form wears, at the key field's height, so this
@@ -468,7 +465,7 @@ struct MistralConsentNotice: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
                 TranscriberIcon(.cloud, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                     Text(MeetingCopy.Model.consentPageTitle)
@@ -477,7 +474,7 @@ struct MistralConsentNotice: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Text(MeetingCopy.Model.consentYesDetail)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

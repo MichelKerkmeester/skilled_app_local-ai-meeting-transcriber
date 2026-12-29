@@ -246,7 +246,7 @@ struct SettingsGroupedCardsTests {
         #expect(TranscriberMotion.animation(.default, reduceMotion: true) == nil)
         #expect(TranscriberMotion.animation(.default, reduceMotion: false) != nil)
         let view = try SettingsGroupedCardsSources.source("settings-view.swift")
-        #expect(view.contains("settingsDisclosureStyle(ink: TranscriberTheme.textSecondary)"))
+        #expect(view.contains("settingsDisclosureStyle(ink: TranscriberTheme.textPrimary)"))
     }
 
     // Fails when a stored last section from the present version stops opening its section.

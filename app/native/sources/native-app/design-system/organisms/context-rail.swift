@@ -394,7 +394,7 @@ struct TranscriberContextRail: View {
                          fontSize: MeetingPageMetrics.railPersonAvatarFontSize)
             Text(person.name)
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.railPersonNameSize))
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .transcriberCut(person.name)
             Spacer(minLength: TranscriberTheme.spacing8)
             if let fraction = model.talkFraction(for: person) {
@@ -404,7 +404,7 @@ struct TranscriberContextRail: View {
                 Text(person.timeLabel)
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.railTalkTimeSize, weight: .medium))
                     .monospacedDigit()
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .transcriberCut(person.timeLabel)
             }
         }
@@ -464,17 +464,17 @@ struct TranscriberContextRail: View {
                     }
                 }
                 .frame(width: rem(MeetingPageMetrics.railGlyphBox))
-                .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
+                .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
                 Text(chapter.title)
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.railChapterNameSize))
-                    .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                     .transcriberCut(chapter.title)
                 Spacer(minLength: TranscriberTheme.spacing8)
                 // The time stays without a recording: it still says where in the meeting the chapter was.
                 Text(chapter.timeLabel)
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.railLabelSize, weight: .medium))
                     .monospacedDigit()
-                    .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                    .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
             }
             .padding(.horizontal, rem(MeetingPageMetrics.railPlateOutset))
             .frame(height: rem(MeetingPageMetrics.railChapterRowHeight))
@@ -668,7 +668,7 @@ struct TranscriberDetailsPeopleRows: View {
                         Text(person.talkLabel)
                             .font(TranscriberTheme.font(size: MeetingPageMetrics.railLabelSize, weight: .medium))
                             .monospacedDigit()
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
                             .transcriberCut(person.talkLabel)
                     }
                 }

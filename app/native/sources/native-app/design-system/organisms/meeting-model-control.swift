@@ -101,7 +101,7 @@ struct MeetingModelControl: View {
     private var chip: some View {
         HStack(spacing: m.spacing4) {
             TranscriberStoredIcon(symbol: final.isHosted || live.isHosted ? "cloud" : "waveform", size: m.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
             names
                 .font(m.captionMedium())
@@ -109,7 +109,7 @@ struct MeetingModelControl: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
             TranscriberTriggerCaret(size: m.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .accessibilityHidden(true)
         }
         .padding(.horizontal, m.rem(MeetingModelControlMetrics.horizontalInset))

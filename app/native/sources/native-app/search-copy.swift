@@ -32,7 +32,6 @@ enum SearchCopy {
         static let all = "All"
         static let people = "People"
         static let everything = "everything"
-        static let allKinds = "All kinds"
         static let preSearchAll = "Search everything, or start with"
         static let placeholderAll = "Search meetings and dictations…"
 
@@ -45,9 +44,7 @@ enum SearchCopy {
         static let matches = "Matches"
         static let sortBy = "Sort by"
 
-        static func chipTitle(scope: String, sort: String) -> String {
-            scope + " · By " + sort.lowercased()
-        }
+        static func buttonTitle(_ sort: String) -> String { "By " + sort.lowercased() }
     }
 
     enum Period {
@@ -116,7 +113,6 @@ enum SearchCopy {
     enum Panel {
         static let filterByAppLabel = "Filter by app name or bundle ID"
         static let searchScope = "Search scope"
-        static let chooseWhatToSearch = "Choose what to search"
         static let searchForTheseWords = "Search for these words"
         static let actions = "Actions"
     }

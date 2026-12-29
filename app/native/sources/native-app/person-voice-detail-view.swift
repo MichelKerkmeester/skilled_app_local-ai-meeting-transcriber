@@ -38,7 +38,7 @@ struct PeoplePaneFacts: View {
                         .foregroundStyle(TranscriberTheme.textLabel)
                         .frame(width: PersonVoiceDetailMetrics.dateColumnWidth, alignment: .leading)
                     Text(value)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .font(TranscriberTheme.caption())
@@ -76,13 +76,13 @@ struct ForgetAllVoicesButton: View {
                 peopleEmpty: model.people.isEmpty,
                 unnamedEmpty: model.unnamedVoices.isEmpty
             ))
-            .confirmationDialog(PeopleCopy.Dialog.forgetAllTitle, isPresented: $confirm) {
-                Button(PeopleCopy.forgetAllVoices, role: .destructive) {
-                    Task { await model.forgetAllVoices() }
-                }
-                Button(PeopleCopy.cancel, role: .cancel) {}
-            } message: {
-                Text(PeopleCopy.Dialog.forgetAllMessage)
+            .transcriberDeleteDialog(
+                isPresented: $confirm,
+                title: PeopleCopy.Dialog.forgetAllTitle,
+                message: PeopleCopy.Dialog.forgetAllMessage,
+                confirm: PeopleCopy.forgetAllVoices
+            ) {
+                Task { await model.forgetAllVoices() }
             }
     }
 }

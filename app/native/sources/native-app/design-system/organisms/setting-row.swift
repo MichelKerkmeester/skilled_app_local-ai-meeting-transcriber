@@ -271,7 +271,7 @@ struct SettingsSectionHeading: View {
                 .accessibilityLabel(title)
             if let newFeature { NewFeatureBadge(feature: newFeature) }
         }
-        .foregroundStyle(TranscriberTheme.textSecondary)
+        .foregroundStyle(TranscriberTheme.textTertiary)
         .accessibilityAddTraits(.isHeader)
     }
 
@@ -290,7 +290,7 @@ struct SettingsSectionHeading: View {
                 .accessibilityLabel(title)
             if let newFeature { NewFeatureBadge(feature: newFeature) }
         }
-        .foregroundStyle(TranscriberTheme.textSecondary)
+        .foregroundStyle(TranscriberTheme.textTertiary)
         .padding(.leading, TranscriberTheme.spacing2)
         .accessibilityAddTraits(.isHeader)
     }
@@ -328,7 +328,7 @@ struct SettingsNote: View {
 
     private var color: Color {
         switch tone {
-        case .helper: TranscriberTheme.textSecondary
+        case .helper: TranscriberTheme.textRow
         case .warning: TranscriberTheme.warningText
         case .error: TranscriberTheme.destructiveText
         }

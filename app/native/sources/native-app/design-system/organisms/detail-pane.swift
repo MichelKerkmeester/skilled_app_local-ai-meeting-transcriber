@@ -44,7 +44,9 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
     /// The title's type and size when this pane needs a step above the shared pane title.
     /// Nil and 15 keep the shared title every other pane reads.
     var titleFont: Font? = nil
-    var titleSize: CGFloat = TranscriberStep.text15
+    var titleSize: CGFloat = TranscriberStep.text16
+    /// The room between the title line, with its controls, and the facts under it.
+    var titleGap: CGFloat = TranscriberStep.space2
     /// The width on screen a host stored. Nil takes the fluid side panel width of the page.
     var storedWidth: CGFloat? = nil
     var actions: [TranscriberDetailPaneAction] = []
@@ -80,7 +82,7 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
                 VStack(alignment: .leading, spacing: 0) {
                     head(title)
                     ScrollView {
-                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing20, content: content)
+                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing24, content: content)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(TranscriberTheme.spacing20)
                     }
@@ -126,7 +128,7 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
         VStack(alignment: .leading, spacing: 0) {
             // The close control stands on the title line, so the facts under it take the
             // full width of the pane head.
-            TranscriberPaneHeader(title: title, subtitle: facts,
+            TranscriberPaneHeader(title: title, subtitle: facts, titleBottomPadding: titleGap,
                                   trailing: headTrailing, trailingOnTitleLine: true,
                                   trailingWrapsUnderTitle: headAccessory != nil, subtitleLines: 2,
                                   titleFont: titleFont, titleSize: titleSize, titleField: titleField,
@@ -186,7 +188,7 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
 extension TranscriberDetailPane where Leading == EmptyView, Top == EmptyView {
     init(title: String?, facts: String? = nil, badge: String? = nil, storedWidth: CGFloat? = nil,
          actions: [TranscriberDetailPaneAction] = [], actionsAtTop: Bool = false, onClose: (() -> Void)? = nil, headAccessory: AnyView? = nil,
-         titleFont: Font? = nil, titleSize: CGFloat = TranscriberStep.text15, titleField: AnyView? = nil,
+         titleFont: Font? = nil, titleSize: CGFloat = TranscriberStep.text16, titleField: AnyView? = nil,
          @ViewBuilder content: @escaping () -> Content, @ViewBuilder empty: @escaping () -> Empty) {
         self.init(title: title, facts: facts, badge: badge, titleFont: titleFont, titleSize: titleSize,
                   storedWidth: storedWidth, actions: actions, actionsAtTop: actionsAtTop, onClose: onClose, headAccessory: headAccessory,
@@ -214,8 +216,9 @@ struct TranscriberDetailSection<Content: View>: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing6) {
                 Text(title)
-                    .font(quietHeading ? TranscriberTheme.metadata() : TranscriberTheme.calloutMedium())
-                    .foregroundStyle(quietHeading ? TranscriberTheme.textLabel : TranscriberTheme.textPrimary)
+                    .font(quietHeading ? TranscriberTheme.sectionHeading() : TranscriberTheme.calloutMedium())
+                    .textCase(quietHeading ? .uppercase : nil)
+                    .foregroundStyle(quietHeading ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
                     .transcriberCut(title)
                     .transcriberHelp(title)
                 if let count {

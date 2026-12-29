@@ -53,7 +53,7 @@ struct MeetingScreenSourcePicker: View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             Text(MeetingCopy.ScreenSource.title).font(TranscriberTheme.font(.title2))
-            Text(MeetingCopy.ScreenSource.detail).foregroundStyle(TranscriberTheme.textSecondary)
+            Text(MeetingCopy.ScreenSource.detail).foregroundStyle(TranscriberTheme.textRow)
             // Keep the filter in a small track beside its name: the settled switch row is 28 high.
             HStack(spacing: TranscriberTheme.spacing8) {
                 Text(MeetingCopy.ScreenSource.sourceLabel).accessibilityHidden(true)
@@ -61,7 +61,6 @@ struct MeetingScreenSourcePicker: View {
                     options: [false, true],
                     selection: $displays,
                     accessibilityLabel: MeetingCopy.ScreenSource.sourceLabel,
-                    selectedKind: .tinted,
                     size: .control(.regular),
                     title: { $0 ? MeetingCopy.ScreenSource.entireDisplays : MeetingCopy.ScreenSource.windows }
                 )
@@ -94,7 +93,7 @@ struct MeetingScreenSourcePicker: View {
             Toggle(MeetingCopy.ScreenSource.announceToggle, isOn: $announce)
                 .toggleStyle(ZoomedCheckboxStyle(showsLabel: true))
             Text(MeetingCopy.ScreenSource.announceDetail)
-                .font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
+                .font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textRow)
                 // The description starts where the label does, past the box and its gap.
                 .padding(.leading, MeetingScreenSourcePickerMetrics.checkLabelInset)
             }
@@ -137,7 +136,7 @@ struct MeetingScreenSourcePicker: View {
                                    height: MeetingScreenSourcePickerMetrics.sourceIconSide) }
                         Text(source.title).font(TranscriberTheme.font(.headline)).transcriberCut(source.title)
                     }
-                    Text(source.subtitle).font(TranscriberTheme.font(.caption)).transcriberCardInk(TranscriberTheme.textSecondary).transcriberCut(source.subtitle)
+                    Text(source.subtitle).font(TranscriberTheme.font(.caption)).transcriberCardInk(TranscriberTheme.textTertiary).transcriberCut(source.subtitle)
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { labelsHeight = $0 }
             }
@@ -188,7 +187,7 @@ private struct MeetingScreenThumbnail: View {
     var body: some View {
         Group {
             if let shownImage { Image(nsImage: shownImage).resizable().scaledToFit() }
-            else if showsFailure { Label { Text(MeetingCopy.ScreenSource.previewUnavailable) } icon: { TranscriberIcon(.cards, size: TranscriberTheme.glyphMedium) }.font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary) }
+            else if showsFailure { Label { Text(MeetingCopy.ScreenSource.previewUnavailable) } icon: { TranscriberIcon(.cards, size: TranscriberTheme.glyphMedium) }.font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textRow) }
             else { ProgressView().transcriberSpinner() }
         }
         .task(id: source.id) {

@@ -60,7 +60,7 @@
     "entities": [],
     "causal_summary": "Cards opens a menu with plain rows",
     "created_at": "2026-12-27T00:00:00Z",
-    "last_save_at": "2026-12-28T09:09:33.898Z",
+    "last_save_at": "2026-12-29T05:11:25.147Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -72,14 +72,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7470a57da3c1710a0cb6ce09ae2700dae45da884915495a8f6eaa4f027540f27",
+    "source_fingerprint": "sha256:f7047da44a430d40965f029b1692b01f25a3bc0fe892e7fc4af00c250669e1e0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "af04f7250aa61efb806769ba7a5b94a58016a9f73f99aa0eb1c75d0ee77d1ea9",
-      "plan.md": "088abd78d0b3db1992e28207dc783a7f20a316b56a240cf830c6adfad9d80087",
-      "tasks.md": "20895f6fee44de481fd792df975346b783509d9212268a5d1a812b7e43fbe1ef",
+      "spec.md": "5fff4cee3bed117d4d2bce2873ddd92a216f4435474a3815a2a2fdaf86cef6ca",
+      "plan.md": "270838b3ab3b056b71779116aa9f300a847d42ffd3c66ea80dbec0dfdd834041",
+      "tasks.md": "b91894f0843ace4063979fe40e3d795ae28500e88dbb14596288b77c544484d1",
       "decision-record.md": "1f5ed95139f5589bac2d96756d0bc102d9fa2af80266168be86ba7fd50ab3e95",
-      "implementation-summary.md": "c95a6d3dc4499d4051de536b20b8d318dbf6a7def56d3db2f4d5a0f2c4d133a5"
+      "implementation-summary.md": "36e0d770e289c9e9b48d2036826bfb05690bf956587308c09887a92e312fe9ee"
     },
     "last_active_child_id": null,
     "last_active_at": null

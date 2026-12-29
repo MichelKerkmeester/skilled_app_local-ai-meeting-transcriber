@@ -27,7 +27,7 @@ The two starting points an empty library offers to produce a transcript.
 | Import audio | A `trayArrowDown` glyph at `glyphSmall` and the title Import audio | No |
 
 - The pair sits in a horizontal row at `spacing8`, with its glyph, title and key cap at `spacing6`.
-- Both buttons use the secondary kind, because the sidebar keeps Start meeting in view on every page.
+- Start meeting is the one primary button. Import audio is secondary.
 - Both labels use `captionMedium` at the `controlHeight` minimum with `spacing10` horizontal padding.
 - The titles and shortcut are static members of the component.
 - The sidebar, the action panels and the Shortcuts page read the same title, so the action keeps one name.
@@ -71,7 +71,7 @@ The two starting points an empty library offers to produce a transcript.
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
 | `controlHeight` | `28 px` | The height of a regular control. |
 <!-- component-pages:tokens:end -->

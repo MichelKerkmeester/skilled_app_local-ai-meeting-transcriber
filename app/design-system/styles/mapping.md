@@ -46,7 +46,7 @@ Future UI work reads this file first. A new role takes its value from the Raycas
 | listBorder | #2F3031 |
 | listIron | #454647 |
 | textPrimary | #FFFFFF |
-| textSecondary | #B4B4B5 |
+| textRow | #E6E6E6 |
 | textTertiary | #8C8D8D |
 | defaultAccent | #E6E6E6 |
 | onAccent | #454647 |
@@ -69,7 +69,7 @@ The 086 Veil port research mapped Veil's UI and UX onto our tokens and component
 | --- | --- | --- | --- |
 | Popup row height 28, radius 7 | `Veil/Sources/Veil/Popups/UITokens.swift:8-9` | `TranscriberTheme.controlHeight` (28), `TranscriberTheme.cornerSmall` (6) or `TranscriberTheme.cornerMedium` (8) | Map, radius 7 becomes 6 or 8 |
 | List inset 5, header 24, divider 9, gap 6, screen inset 12 | `Veil/Sources/Veil/Popups/UITokens.swift:11-13,23-24` | `TranscriberTheme.spacing4`, `spacing6`, `spacing8`, `spacing12`, `spacing16` | Map to the 4-point scale |
-| Text opacities hover 0.1, hairline 0.12, secondary 0.55, track 0.15 | `Veil/Sources/Veil/Popups/UITokens.swift:16-19` | `TranscriberTheme.backgroundHover`, `surfaceBorder`, `textSecondary`, `surfacePrimary` and `listHairline` | Map to named roles, never raw opacities |
+| Text opacities hover 0.1, hairline 0.12, secondary 0.55, track 0.15 | `Veil/Sources/Veil/Popups/UITokens.swift:16-19` | `TranscriberTheme.backgroundHover`, `surfaceBorder`, `textRow`, `surfacePrimary` and `listHairline` | Map to named roles, never raw opacities |
 | Popup radius 12 or 5 by button shape, pop scale 0.965, pop in 0.2 s | `Veil/Sources/Veil/Popups/UITokens.swift:30-36` | `TranscriberTheme.cornerLarge` or `cornerSmall`, `TranscriberTheme.MotionTokens.popIn` and `popScale` | Radii map. Pop motion is new |
 | Menu surface glass, frosted blur behind popups | `Veil/Sources/Veil/Theme.swift:11`, `Veil/Sources/Veil/Popups/UITokens.swift:43-63` | `TranscriberTheme.ArtworkTokens.glassTintOpacity`, `glassFillOpacity` and `glassBorderOpacity` | New artwork tokens, overlay artwork only. Chrome stays opaque |
 | Fourteen overlay layouts and per-theme composition | `Veil/Sources/Veil/Theme.swift:25-69` | `MeetingNowOverlayView` and the new overlay layout system | New layout system inside the overlay, phase 100 |
@@ -162,7 +162,7 @@ The six surfaces are Raycast's ladder tinted warm. Raycast's Void Black `#040506
 | listBorder | Slate, kept neutral: a disabled control edge and a non-control track. Enabled buttons, triggers, key caps, chips and cards take `surfaceBorder`, and fields and check boxes take `borderStrong` |
 | listIron | Iron, kept neutral: the fill of initials and a meeting's icon square |
 | textPrimary | Pure White, the "text primary" of the style's color reference |
-| textSecondary | Ash `#9C9C9D`, lifted to `#B4B4B5` so the three steps stay apart (section 2) |
+| textRow | Mist `#E6E6E6`, the second ink: what is read under or beside a name (section 2) |
 | textTertiary | Smoke `#6A6B6C`, lifted 34 steps toward white to `#8C8D8D`, which reads 4.5:1 on the selected surface |
 | defaultAccent | Mist, the step behind selection marks (section 3) |
 | onAccent | Iron, the label on a Mist mark |
@@ -181,15 +181,15 @@ The six surfaces are Raycast's ladder tinted warm. Raycast's Void Black `#040506
 
 Raycast's text ladder is Pure White, Ash and Smoke. Smoke reads only 3.82:1 on the canvas and 2.84:1 on the selected surface, so the earlier restyle lifted it to `#8C8D8D`, the lowest gray at 4.5:1 on every Skilled Transcriber surface. That left Ash and the lifted Smoke only 1.21 times apart, so secondary and tertiary text read as one level.
 
-The tertiary step cannot go lower, so the other two moved up. Primary becomes Pure White, as the style names it, and secondary sits between the two:
+The tertiary step cannot go lower, so the inks a person reads stand far above it. There are two, and each has one task:
 
-| Step | Before | After | Lowest on the six surfaces | Against the next step |
-| --- | --- | --- | --- | --- |
-| textPrimary | `#E6E6E6` | `#FFFFFF` | 15.78:1 | 2.07 times secondary (was 2.20) |
-| textSecondary | `#9C9C9D` | `#B4B4B5` | 7.62:1 | 1.61 times tertiary (was 1.21) |
-| textTertiary | `#8C8D8D` | `#8C8D8D` | 4.74:1 | |
+| Step | Value | Lowest on the six surfaces | Task |
+| --- | --- | --- | --- |
+| textPrimary | `#FFFFFF` | 15.78:1 | What names a thing and what a person acts with: titles, names, tasks, values, button labels, the chosen tab or choice |
+| textRow | `#E6E6E6` | 12.6:1 | What is read under or beside that name: notes, transcript, descriptions, messages, empty states, and an icon that does something |
+| textTertiary | `#8C8D8D` | 4.74:1 | What may be skipped: captions, facts, hints, disabled controls and marks |
 
-The six surfaces are deep, base, raised, hover, primary and selected. A typed field value reads 3.33 times its placeholder. The app's own WCAG formula is the source of every number.
+`textLabel` `#9C9C9D` is the tab or choice that is not chosen. The six surfaces are deep, base, raised, hover, primary and selected. The app's own WCAG formula is the source of every number.
 
 ---
 
@@ -329,13 +329,13 @@ Each rule of the Raycast `DESIGN.md` that could touch an app screen, with what S
 | Edge-highlight card, as an inline callout | Adapted | `TranscriberCallout` is the card's Obsidian fill and `surfaceBorder` edge at the 8 point field corner, smaller than a card because it sits inside a form. No new color and no status hue |
 | Command menu, as a model picker | Adapted | The model picker is the Menu panel with its field (`TranscriberActionPanel`), grouped by provider like Raycast's command groups, with neutral `TranscriberBadge` tags for capabilities and a secondary-ink footer that names available keys inside the panel height limit. No new color: the rows keep the selection plate and the chosen check |
 | Badge tag, as a capability badge | Adapted | A model row's Thinking, Tools, Vision, On this Mac and context tags are neutral badges with a glyph each, so a capability never rests on a hue. At most two show on a row, so the name always reads |
-| Slider, as a stepped slider | Adapted | `TranscriberSteppedSlider` draws a 24 point target with a 4 point `surfacePrimary` track, a `textSecondary` fill and marks, and a 14 point `textPrimary` thumb with a `borderStrong` edge. The fill is neutral, like the table meter, and focus draws the thumb's edge in `accentText` |
+| Slider, as a stepped slider | Adapted | `TranscriberSteppedSlider` draws a 24 point target with a 4 point `surfacePrimary` track, a `textRow` fill and marks, and a 14 point `textPrimary` thumb with a `borderStrong` edge. The fill is neutral, like the table meter, and focus draws the thumb's edge in `accentText` |
 | Command menu, as a described list | Adapted | The skills menu is the Menu panel with its field, grouped by source like Raycast's command groups, with a description line per row, a quieter note after each group title, a first-run notice on `surfacePrimary` and a preview footer on `backgroundHover`. No new color: the rows keep the selection plate, and a hidden row is marked by a neutral badge with a glyph. Its reorderable sheet rows are `TranscriberReorderableRow`, after React Aria's GridList drag and drop, and an empty filter draws `TranscriberActionPanelEmpty` |
 | Settings page, as section navigation tabs | Adapted | Settings is a regular main window page with an in-page `backgroundDeep` section navigation row of icon-over-label tabs on the `surfaceSelected` plate when open and the `backgroundHover` fill under the pointer, a search field on `surfacePrimary`, count badges on `surfacePrimary` with a `surfaceBorder` edge and an `accent` dot for a pending update. After Untitled UI Tabs (button-gray), React Aria Tabs and Radix Tabs. No new color |
 | Destructive confirmation, as stop and discard | Adapted | `TranscriberRecordingConfirmation` builds the Stop warning and both discard sheets as one AppKit `NSAlert`, after Untitled UI's destructive modal, with Cancel first on Return and focus and the destructive button last on Command-Delete. In the panels the row leads a Delete group in `destructiveText`, apart from Stop. No new color |
 | Edge-highlight card, as a folder tile | Adapted | The folder browser's timeline tile (`FolderTile`) is the card's raised plate at the tier's radius (`cornerSmall`, `cornerMedium`, `cornerLarge`), with a white hairline at `opacitySubtle` at rest, `surfaceBorder` on hover and `borderStrong` when selected on `surfaceSelected`. Its timeline draws in white at `opacityMedium` with the newest bar in `accent`, over an axis at `opacitySubtle`. the selected name pill is `listIron`. Empty and Unfiled use a dashed edge. No new color: every value is an existing role |
 | Icons, as Phosphor glyphs | Adapted | Every changeable glyph draws a Phosphor vector at 1.2 times its old SF frame: Bold for line glyphs, Fill for state glyphs and Regular for display sizes of 24 points and up. A weak match composes a small badge glyph. Colour is the surrounding text role, never a new colour |
-| Slider, as the icon-size slider | Adapted | `TranscriberSlider` keeps the stepped slider's 4 point `surfacePrimary` track, `textSecondary` fill, `textTertiary` marks and 14 point `textPrimary` thumb for a generic list of steps, with an `accentText` focus ring. No new color |
+| Slider, as the icon-size slider | Adapted | `TranscriberSlider` keeps the stepped slider's 4 point `surfacePrimary` track, `textRow` fill, `textTertiary` marks and 14 point `textPrimary` thumb for a generic list of steps, with an `accentText` focus ring. No new color |
 | Inspector, as a side panel | Adapted | The shared `TranscriberSidePanel` docks on `backgroundBase` behind a `surfaceBorder` hairline in a wide window and overlays on `backgroundRaised` with the panel shadow elsewhere, with a 44 point header that holds the title and a close button |
 | Sidebar, as a compact overlay | Adapted | Below the 760 point compact breakpoint the sidebar starts as the 68 point rail. Opening it draws the full 196 point sidebar at the leading edge on `backgroundRaised` with a 1pt `listBorder` trailing edge, the list top highlight and the floating panel shadow (black at `opacityHeavy` 0.80, radius 25, y 18), over a full-window scrim of black at `opacityStrong` 0.60. The detail keeps the rail width and does not reflow. No new color: every value is an existing role or opacity token |
 | Selected row: a single coral highlight | Not applied | Coral means live here; a selected row sits on the `surfaceSelected` plate `#26221F`, one lighter step of the ladder, as in Raycast's list rows |
@@ -351,7 +351,7 @@ Every pair was computed with the app's own WCAG formula. Text needs 4.5:1, a fie
 | Pair | Lowest |
 | --- | --- |
 | textPrimary on the six surfaces | 15.78 |
-| textSecondary on the six surfaces | 7.62 |
+| textRow on the six surfaces | 12.6 |
 | textTertiary on the six surfaces | 4.74 |
 | borderStrong on raised, base and primary | 3.28 |
 | Iron on Mist, at rest, hover and pressed | 5.89 |
@@ -411,6 +411,6 @@ Call sites move onto these roles screen by screen in later phases, where each mo
 
 ## 9. CHART, WARNING AND FOCUS ROLES
 
-Four roles stand beside the table above. `textReading` is `#CDCDCE` for long text, `textRow` is `#E6E6E6` for the words of a row under its title, `textSelection` is `#454647` as the plate behind selected text and `chartTrack` is `#454647` as the empty length of a meter. With the macOS Increase Contrast setting on, `surfaceBorder` and `listBorder` resolve to `borderStrong` and `listHairline` to `surfaceBorder`. The table and `tokens.json` hold the values with the setting off.
+Two roles stand beside the table above. `textSelection` is `#454647` as the plate behind selected text and `chartTrack` is `#454647` as the empty length of a meter. With the macOS Increase Contrast setting on, `surfaceBorder` and `listBorder` resolve to `borderStrong` and `listHairline` to `surfaceBorder`. The table and `tokens.json` hold the values with the setting off.
 
 The chart roles `chartGrid`, `chartAxisLabel`, `chartCrosshair`, `chartSeries`, the five-step sequential scale `chartSequential1` to `chartSequential5` (warm graphite, deep teal, mid teal, meadow, lime) and the categorical set `chartCategory1` to `chartCategory7` with `chartCategoryRest` are roles drawn from palette primitives only, never a third-party chart hue. The deep teal, mid teal, meadow, teal, lime, violet and rose primitives exist for these chart roles, and neighbouring steps of the sequential scale are at least 1.6:1 apart. `TranscriberStatusTone` gives every status one fill, `statusFill` 0.12, and one edge, `statusBorder` 0.30, in its own hue. `warningTintRest` and `warningBorder` are the amber pair by its older names. The shared focus ring, `transcriberFocusRing`, uses `focusRingWidth` 2 and `focusRingGap` 2 on `accentText` outside a dark gap, or stands inside a full-width row, a table cell or a field, and `searchHighlight` is Mist at the hover tint over the palette replacing the earlier search match pair. `scrim` is black at `scrimOpacity` 0.30 behind a sheet or panel. The overlaid chat inspector uses that `scrim`, and the chat layout lengths (268 sidebar, 420 reading minimum, 300 inspector, 988 dock minimum, 42 search row, 36 footer, 44 composer and header) are exported under the chat metrics group. The Markdown answer rhythm roles (heading top spacing 16, 14, 12, 10, 8 and 6 by level, 6 block spacing and 4 blank height) are exported under the markdown metrics group and passed to the answer renderer through `TranscriberChatTheme`. All of them are exported in `tokens.json`.

@@ -404,7 +404,7 @@ struct TranscriberActionBar: View {
                     HStack(spacing: rem(SetupMetrics.arrowSpacing)) {
                         if setupLeadingShowsArrow {
                             TranscriberIcon(.arrowLeft, size: rem(SetupMetrics.backArrowSize))
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textRow)
                         }
                         Text(setupLeadingLabel)
                             .font(TranscriberTheme.font(size: SetupMetrics.buttonTextSize, weight: .semibold))
@@ -412,7 +412,7 @@ struct TranscriberActionBar: View {
                     .padding(.horizontal, TranscriberTheme.spacing12)
                     .frame(height: rem(SetupMetrics.controlHeight))
                 }
-                .buttonStyle(.transcriber(.secondary, shape: .rounded(TranscriberTheme.cornerMedium)))
+                .buttonStyle(.transcriber(.secondary))
                 .disabled(!setupLeadingEnabled)
             }
             Spacer(minLength: 0)
@@ -422,10 +422,10 @@ struct TranscriberActionBar: View {
                         Button(action: onSetupQuiet) {
                             Text(setupQuietLabel)
                                 .font(TranscriberTheme.font(size: SetupMetrics.quietTextSize, weight: .medium))
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textPrimary)
                                 .frame(minHeight: rem(SetupMetrics.controlHeight))
                         }
-                        .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerMedium)))
+                        .buttonStyle(.transcriber(.quiet))
                         .disabled(!setupQuietEnabled)
                     }
                     if let setupPrimaryLabel {
@@ -440,7 +440,7 @@ struct TranscriberActionBar: View {
                             .padding(.horizontal, TranscriberTheme.spacing12)
                             .frame(height: rem(SetupMetrics.controlHeight))
                         }
-                        .buttonStyle(.transcriber(setupPrimaryKind, shape: .rounded(TranscriberTheme.cornerMedium)))
+                        .buttonStyle(.transcriber(setupPrimaryKind))
                         .keyboardShortcut(setupPrimaryIsDefault ? .defaultAction : nil)
                         .disabled(!setupPrimaryEnabled)
                     }
@@ -596,7 +596,7 @@ struct TranscriberActionBar: View {
             }
             if let glyph = titleSymbol ?? detailSymbol {
                 TranscriberIcon(glyph, size: TranscriberTheme.glyphMedium)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
             // A page whose header below names it passes no title, and keeps no empty slot.
@@ -606,11 +606,11 @@ struct TranscriberActionBar: View {
                     if shimmersTitle {
                         // The secondary ink, since a light sweep does not show over white words.
                         TranscriberShimmer(shownName)
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
                     } else if quiet {
                         Text(shownName)
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textPrimary)
                     } else {
                         Text(shownName)
                             .foregroundStyle(TranscriberTheme.textPrimary)
@@ -631,7 +631,7 @@ struct TranscriberActionBar: View {
                     .accessibilityHidden(true)
                 Text(beside)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .transcriberCut(beside)
                     .fixedSize(horizontal: true, vertical: false)
                     // The name already reads a detail aloud.
@@ -697,7 +697,7 @@ struct TranscriberActionBar: View {
         return Button(action: action) {
             TranscriberIcon(.arrowUUpLeft, size: rem(size.glyph))
                 .scaleEffect(x: isMirrored ? -1 : 1)
-                .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                .foregroundStyle(isEnabled ? TranscriberTheme.textRow : TranscriberTheme.textTertiary)
                 .frame(width: rem(size.height), height: rem(size.height))
         }
         .buttonStyle(.transcriber(.quiet, size: size, disabledPlate: false, extendsHitArea: true))
@@ -847,7 +847,7 @@ struct TranscriberActionBar: View {
                             // The caret says the button opens where no key cap says how.
                             if cap == nil {
                                 TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                                    .foregroundStyle(TranscriberTheme.textSecondary)
+                                    .foregroundStyle(TranscriberTheme.textRow)
                             }
                         }
                         .padding(.horizontal, TranscriberTheme.spacing4)

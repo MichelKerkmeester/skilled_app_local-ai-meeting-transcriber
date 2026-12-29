@@ -75,7 +75,7 @@ private struct ICloudLinkedDeviceRow: View {
                     .transcriberCut(device.name)
                 Text("\(device.platformLabel) · Linked")
                     .font(TranscriberTheme.metadata())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
             }
 
             TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphMedium, weight: .state)
@@ -1087,7 +1087,7 @@ struct SettingsView: View {
                     VStack(alignment: .trailing, spacing: TranscriberTheme.spacing4) {
                         Text(SettingsCopy.Dictation.noCompatibleModelInstalled)
                             .font(TranscriberTheme.callout())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                         TranscriberSettingControl.AvailabilitySlots(
                             reason: SettingsCopy.Dictation.lockedModelRoute,
                             recoveryTitle: SettingsCopy.Mistral.downloadTitle,
@@ -1185,7 +1185,7 @@ struct SettingsView: View {
                     .transcriberSpinner()
                 Text(SettingsCopy.Dictation.openAITesting)
                     .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
         case .success:
             HStack(spacing: TranscriberTheme.spacing6) {
@@ -1240,7 +1240,7 @@ struct SettingsView: View {
                 if usesUnifiedMeetingTranscript, appState.config.meetingFinalHostedModel.isEmpty {
                     Text("\(appState.config.resolvedMeetingLiveCaptionBackend.label) (same model)")
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
                 } else {
                     settingsControl("meeting_model")
                 }
@@ -1254,7 +1254,7 @@ struct SettingsView: View {
                     } else {
                         Text(SettingsCopy.Meetings.setInModelsAppleSpeech)
                             .font(TranscriberTheme.callout())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                     }
                 }
             } else if appState.selectedMeetingTranscriptionBackend.backend == BackendOption.cohereTranscribe.backend {
@@ -1603,7 +1603,7 @@ struct SettingsView: View {
 
             Text(appState.config.postProcessorSystemPrompt)
                 .font(TranscriberTheme.font(size: SettingsViewMetrics.codeSampleSize, design: .monospaced))
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .transcriberCut(appState.config.postProcessorSystemPrompt, lines: 4)
                 .padding(SettingsViewMetrics.promptPreviewInset)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1633,7 +1633,7 @@ struct SettingsView: View {
         ) {
             Text(SettingsCopy.Dictation.builtIn)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
         }
     }
 
@@ -1684,7 +1684,7 @@ struct SettingsView: View {
                 HStack(spacing: TranscriberTheme.spacing8) {
                     Text(ChatCopy.ChatDefaultSettingsCopy.label(config: appState.config))
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .transcriberCut(ChatCopy.ChatDefaultSettingsCopy.label(config: appState.config))
                     if appState.config.chatDefault != nil {
                         Button(ChatCopy.ChatDefaultSettingsCopy.resetLabel) { controller.updateConfig { $0.chatDefault = nil } }
@@ -1812,7 +1812,7 @@ struct SettingsView: View {
                 } label: {
                     disclosureTitle(SettingsCopy.Meetings.advanced, font: TranscriberTheme.captionMedium())
                 }
-                .disclosureGroupStyle(settingsDisclosureStyle(ink: TranscriberTheme.textSecondary))
+                .disclosureGroupStyle(settingsDisclosureStyle(ink: TranscriberTheme.textPrimary))
                 }
             } else if appState.selectedMeetingSummaryBackend == .ollama {
                 settingsRow(SettingsCopy.Fields.ollamaURL, controlWidth: meetingControlWidth) {
@@ -1870,7 +1870,7 @@ struct SettingsView: View {
                 } label: {
                     disclosureTitle(SettingsCopy.Meetings.advanced, font: TranscriberTheme.captionMedium())
                 }
-                .disclosureGroupStyle(settingsDisclosureStyle(ink: TranscriberTheme.textSecondary))
+                .disclosureGroupStyle(settingsDisclosureStyle(ink: TranscriberTheme.textPrimary))
                 }
             }
             }
@@ -1961,7 +1961,7 @@ struct SettingsView: View {
                             removeCustomLLMHeader(id: header.id)
                         } label: {
                             TranscriberIcon(.trash, size: TranscriberTheme.glyphSmall)
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textRow)
                         }
                         .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
                         .accessibilityLabel(SettingsCopy.Meetings.removeHeader)
@@ -2509,7 +2509,7 @@ struct SettingsView: View {
                     SettingsNote(SettingsCopy.Meetings.hookDetailsNote)
                     Text(verbatim: #"{"schemaVersion":1,"event":"meeting.completed","kind":"meeting","id":42,"completedAt":"2026-01-01T12:00:00Z"}"#)
                         .font(TranscriberTheme.font(size: SettingsViewMetrics.codeSampleSize, design: .monospaced))
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -2569,7 +2569,7 @@ struct SettingsView: View {
                          ? CalendarAccountsPresentation.addEventNeedsEditing
                          : SettingsCopy.Calendar.chooseCalendarsDetail)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                     Spacer(minLength: TranscriberTheme.spacing8)
                     if !calendarForms.isOpen {
                         CalendarNewEventButton(
@@ -2892,7 +2892,7 @@ struct SettingsView: View {
                             TranscriberStoredIcon(symbol: option.id, size: TranscriberTheme.glyphSmall)
                         }
                     }
-                    .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
+                    .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textRow)
                     .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                     .overlay(
                         RoundedRectangle(cornerRadius: SettingsViewMetrics.menuBarIconCorner)
@@ -2902,7 +2902,7 @@ struct SettingsView: View {
                             )
                     )
                 }
-                .buttonStyle(.transcriber(isSelected ? .tinted : .quiet, shape: .rounded(SettingsViewMetrics.menuBarIconCorner)))
+                .buttonStyle(.transcriber(isSelected ? .primary : .quiet, shape: .rounded(SettingsViewMetrics.menuBarIconCorner)))
                 .transcriberHelp(option.label)
                 .accessibilityLabel(option.label)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -2918,14 +2918,14 @@ struct SettingsView: View {
                     .foregroundStyle(TranscriberTheme.successText)
             case .unavailable:
                 Label { Text(SettingsCopy.Account.claudeCodeUnavailable) } icon: { TranscriberIcon(.warningCircle, size: TranscriberTheme.glyphMedium) }
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             case .signedOut, .unknown:
                 if isWaitingForClaudeCodeSignIn {
                     HStack(spacing: TranscriberTheme.spacing6) {
                         ProgressView().transcriberSpinner()
                         Text(SettingsCopy.Account.finishSignInInTerminal)
                     }
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                 } else {
                     ClaudeCodeSignInButton(compact: true) { beginClaudeCodeSignIn() }
                 }
@@ -2935,7 +2935,7 @@ struct SettingsView: View {
                     ProgressView().transcriberSpinner()
                     Text(SettingsCopy.Account.checkingClaudeCode)
                 }
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
             }
             if let claudeCodeSignInError {
                 SettingsNote(claudeCodeSignInError, tone: .error)
@@ -3002,7 +3002,7 @@ struct SettingsView: View {
                     .transcriberSpinner()
                 Text(SettingsCopy.Account.signingIn)
                     .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
             // Occupies the sign-in button's frame so the row does not jump.
             .frame(maxWidth: .infinity)
@@ -3057,7 +3057,7 @@ struct SettingsView: View {
                 }
             } label: {
                 TranscriberIcon((isPreviewingClip) ? .stop : .play, size: TranscriberTheme.glyphSmall, weight: .state)
-                    .foregroundColor(TranscriberTheme.textSecondary)
+                    .foregroundColor(TranscriberTheme.textRow)
                     .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
             }
             .buttonStyle(.transcriber(.quiet))
@@ -3290,7 +3290,7 @@ struct SettingsView: View {
                     openPrivacyPane(pane)
                 } label: {
                     TranscriberIcon(.arrowSquareOut, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                         .contentShape(Rectangle())
                 }
@@ -3502,7 +3502,7 @@ struct SettingsView: View {
             disclosureTitle(title, font: showsAsRow ? TranscriberTheme.headline() : TranscriberTheme.captionMedium())
         }
         .disclosureGroupStyle(settingsDisclosureStyle(
-            ink: showsAsRow ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary,
+            ink: showsAsRow ? TranscriberTheme.textPrimary : TranscriberTheme.textLabel,
             rowInset: SettingsFormMetrics.formRowInset))
         .frame(minHeight: showsAsRow ? rem(SettingsFormMetrics.rowHeight) : nil)
         .padding(.leading, isIndented ? TranscriberTheme.spacing24 : 0)
@@ -3554,7 +3554,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: SettingsViewMetrics.mutedAppsSectionSpacing) {
                 Text(SettingsCopy.Meetings.mutedAppsSelection(count: muted.count))
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                 LazyVGrid(columns: [
                     GridItem(.flexible(), spacing: TranscriberTheme.spacing8),
                     GridItem(.flexible(), spacing: TranscriberTheme.spacing8),
@@ -3578,14 +3578,14 @@ struct SettingsView: View {
         } label: {
             HStack(spacing: TranscriberTheme.spacing8) {
                 TranscriberIcon((isMuted) ? .checkSquare : .square, size: TranscriberTheme.glyphMedium, weight: (isMuted) ? .state : .line)
-                    .foregroundStyle(isMuted ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
+                    .foregroundStyle(isMuted ? TranscriberTheme.accentText : TranscriberTheme.textRow)
                     .frame(width: SettingsViewMetrics.mutedCheckColumn)
                 TranscriberStoredIcon(symbol: app.icon, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(width: SettingsViewMetrics.mutedIconColumn)
                 Text(app.name)
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                     .transcriberCut(app.name)
                 Spacer(minLength: 0)
             }
@@ -3598,7 +3598,7 @@ struct SettingsView: View {
                 }
             }
         }
-        .buttonStyle(.transcriber(isMuted ? .tinted : .secondary, bordered: !isMuted))
+        .buttonStyle(.transcriber(isMuted ? .primary : .secondary))
         .accessibilityAddTraits(isMuted ? .isSelected : [])
     }
 
@@ -3708,7 +3708,7 @@ struct SettingsView: View {
                 .transcriberCut(group.title)
             Text(group.subtitle)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .transcriberCut(group.subtitle)
         }
     }
@@ -3767,7 +3767,7 @@ struct SettingsView: View {
                 if appState.config.autoExportMarkdownFolderPath.isEmpty {
                     Text(SettingsCopy.Meetings.chooseFolderPlaceholder)
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
                         .transcriberCut(SettingsCopy.Meetings.chooseFolderPlaceholder)
                 } else {
                     Text(appState.config.autoExportMarkdownFolderPath)
@@ -3822,7 +3822,7 @@ struct SettingsView: View {
                 if appState.config.meetingHookPath.isEmpty {
                     Text(SettingsCopy.Meetings.chooseScriptPlaceholder)
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
                         .transcriberCut(SettingsCopy.Meetings.chooseScriptPlaceholder)
                 } else {
                     Text(appState.config.meetingHookPath)
@@ -3896,41 +3896,68 @@ struct SettingsView: View {
             set: { value.wrappedValue = min(max($0, range.lowerBound), range.upperBound) }
         )
 
+        let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+        let edits = focusedIntegerLabel == label
         return HStack(spacing: TranscriberTheme.spacing8) {
-            TextField("", value: clampedBinding, format: .number)
-                .textFieldStyle(.plain)
-                .focused($focusedIntegerLabel, equals: label)
-                .transcriberField(nil, value: clampedValue.formatted(.number), isFocused: focusedIntegerLabel == label,
-                             trailingAligned: true, font: TranscriberTheme.body().monospacedDigit(), accessibilityLabel: label)
-                .multilineTextAlignment(.trailing)
-                .frame(width: SettingsViewMetrics.integerFieldWidth)
-
-            Text(unit(clampedValue))
-                .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .frame(width: SettingsViewMetrics.integerUnitWidth, alignment: .leading)
-
-            // The native stepper keeps its size at every zoom, so two buttons of the design
-            // system step the value and repeat while held.
-            HStack(spacing: TranscriberTheme.spacing4) {
-                stepButton(.minusCircle, label: "Decrease \(label)", enabled: clampedValue > range.lowerBound) {
+            // One box holds the step down, the number and the step up, so they read as one control.
+            HStack(spacing: 0) {
+                stepButton(nil, label: "Decrease \(label)", enabled: clampedValue > range.lowerBound) {
                     clampedBinding.wrappedValue = clampedValue - step
                 }
-                stepButton(.plusCircle, label: "Increase \(label)", enabled: clampedValue < range.upperBound) {
+                stepRule
+                TextField("", value: clampedBinding, format: .number)
+                    .textFieldStyle(.plain)
+                    .focused($focusedIntegerLabel, equals: label)
+                    .transcriberField(nil, value: clampedValue.formatted(.number), isFocused: edits,
+                                 font: TranscriberTheme.body().monospacedDigit(), accessibilityLabel: label,
+                                 chrome: .bare)
+                    .multilineTextAlignment(.center)
+                    .frame(width: SettingsViewMetrics.integerFieldWidth)
+                stepRule
+                stepButton(.plus, label: "Increase \(label)", enabled: clampedValue < range.upperBound) {
                     clampedBinding.wrappedValue = clampedValue + step
                 }
             }
+            // The native stepper keeps its size at every zoom, so the buttons of the box step
+            // the value and repeat while held.
             .buttonRepeatBehavior(.enabled)
+            .frame(height: TranscriberTheme.controlHeight)
+            .background(TranscriberTheme.backgroundRaised, in: shape)
+            .overlay {
+                shape.strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
+                    .allowsHitTesting(false)
+            }
+            .transcriberFocusRing(shape, isFocused: edits, showsForPointer: true)
+
+            Text(unit(clampedValue))
+                .font(TranscriberTheme.callout())
+                .foregroundStyle(TranscriberTheme.textTertiary)
+                .frame(width: SettingsViewMetrics.integerUnitWidth, alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
-    private func stepButton(_ glyph: TranscriberPhosphorName, label: String, enabled: Bool,
+    private var stepRule: some View {
+        Rectangle().fill(TranscriberTheme.borderStrong).frame(width: TranscriberTheme.hairline)
+            .accessibilityHidden(true)
+    }
+
+    /// A step of the box. No glyph draws the minus, which the icon set has only inside a circle.
+    private func stepButton(_ glyph: TranscriberPhosphorName?, label: String, enabled: Bool,
                             action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            TranscriberIcon(glyph, size: TranscriberTheme.glyphMedium)
+            Group {
+                if let glyph {
+                    TranscriberIcon(glyph, size: TranscriberTheme.glyphSmall)
+                } else {
+                    Capsule().frame(width: TranscriberTheme.spacing10, height: TranscriberTheme.hairline * 1.5)
+                }
+            }
+                .foregroundStyle(enabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
+                .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
+                .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriberIcon(size: .regular, tone: .secondary))
+        .buttonStyle(.transcriberPlain)
         .disabled(!enabled)
         .accessibilityLabel(label)
         .transcriberHelp(label)
@@ -3960,7 +3987,7 @@ struct SettingsView: View {
                 .frame(width: SettingsViewMetrics.statusDot, height: SettingsViewMetrics.statusDot)
             Text(key.isEmpty ? SettingsCopy.Dictation.noAPIKeyConfigured : SettingsCopy.Dictation.keyConfigured)
                 .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(key.isEmpty ? TranscriberTheme.textSecondary : TranscriberTheme.successText)
+                .foregroundStyle(key.isEmpty ? TranscriberTheme.textRow : TranscriberTheme.successText)
         }
         .frame(minHeight: SettingsViewMetrics.keyStatusHeight)
     }
@@ -4407,7 +4434,7 @@ private extension NSColor {
 /// Unzoomed point sizes and local lengths for the settings controls, previews and field insets.
 /// The theme applies the window zoom when it builds a font or reads a length.
 private enum SettingsViewMetrics {
-    static let codeSampleSize: CGFloat = TranscriberStep.text12
+    static let codeSampleSize: CGFloat = TranscriberStep.text13
 
     static var linkedDeviceLineSpacing: CGFloat { rem(1) }
     static var promptPreviewInset: CGFloat { rem(TranscriberStep.space10) }

@@ -105,14 +105,13 @@ struct ChatSkillsManagerView: View {
         } message: {
             Text(editorError ?? "")
         }
-        .alert(deleting.map { ChatCopy.SkillsManager.deleteTitle($0.title) } ?? "",
-               isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })) {
-            // Cancel is the default for a destructive choice; Delete takes Command-Backspace.
-            Button(ChatCopy.Common.cancel, role: .cancel) { deleting = nil }
-            Button(ChatCopy.Common.delete, role: .destructive) { deleteSelected() }
-                .keyboardShortcut(.delete, modifiers: .command)
-        } message: {
-            Text(ChatCopy.SkillsManager.deleteTemplateMessage)
+        .transcriberDeleteDialog(
+            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+            title: deleting.map { ChatCopy.SkillsManager.deleteTitle($0.title) } ?? "",
+            message: ChatCopy.SkillsManager.deleteTemplateMessage,
+            confirm: ChatCopy.Common.delete
+        ) {
+            deleteSelected()
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(ChatSkillsMenu.managerSheetTitle)
@@ -232,17 +231,17 @@ struct ChatSkillsManagerView: View {
                             .foregroundStyle(TranscriberTheme.textPrimary)
                             .transcriberCut(skill.title)
                             .accessibilityAddTraits(.isHeader)
-                        TranscriberBadge(text: ChatSkillsMenu.kind(of: skill), tone: .neutral, neutralInk: TranscriberTheme.textSecondary)
-                        TranscriberBadge(text: ChatSkillsMenu.origin(of: skill), tone: .neutral, neutralInk: TranscriberTheme.textSecondary)
+                        TranscriberBadge(text: ChatSkillsMenu.kind(of: skill), tone: .neutral, neutralInk: TranscriberTheme.textPrimary)
+                        TranscriberBadge(text: ChatSkillsMenu.origin(of: skill), tone: .neutral, neutralInk: TranscriberTheme.textPrimary)
                     }
                     Text(skill.summary)
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .fixedSize(horizontal: false, vertical: true)
                     TranscriberCard(style: .inset, inset: 0) {
                         HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
                             TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphSmall)
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textTertiary)
                                 .accessibilityHidden(true)
                             Text(ChatSkillsMenu.visibilityNote(for: skill, isHidden: hidden.contains(skill.id)))
                                 .font(TranscriberTheme.callout())
@@ -274,14 +273,14 @@ struct ChatSkillsManagerView: View {
                         Spacer(minLength: 0)
                         Text(ChatCopy.SkillsManager.readOnly)
                             .font(TranscriberTheme.metadata())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                     }
                     // A fixed box that scrolls, so long instructions can be read to the end without
                     // pushing the actions below out of the pane.
                     ScrollView {
                         Text((try? skill.loadInstructions()) ?? ChatCopy.SkillsManager.instructionsUnreadable)
                             .font(TranscriberTheme.font(size: ChatSkillsManagerMetrics.codeSize, design: .monospaced))
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                             .textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -309,7 +308,7 @@ struct ChatSkillsManagerView: View {
         } else {
             Text(ChatCopy.SkillsManager.noSkillSelected)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
@@ -447,6 +446,6 @@ enum ChatSkillsManagerMetrics {
     static let scrollCueHeight: CGFloat = 36
     /// The room under a group that takes a dropped skill.
     static let groupEndDropHeight: CGFloat = 6
-    static let detailTitleSize: CGFloat = 17
-    static let codeSize: CGFloat = TranscriberStep.text12
+    static let detailTitleSize: CGFloat = TranscriberStep.text16
+    static let codeSize: CGFloat = TranscriberStep.text13
 }

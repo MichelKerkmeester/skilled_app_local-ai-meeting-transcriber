@@ -512,7 +512,7 @@ struct ModelsCompareView: View {
                         if let effectLine {
                             Text(effectLine)
                                 .font(TranscriberTheme.caption())
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textRow)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -540,11 +540,11 @@ struct ModelsCompareView: View {
             Button { exit() } label: {
                 HStack(spacing: TranscriberTheme.spacing4) {
                     TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .accessibilityHidden(true)
                     Text(ModelsCopy.models)
                         .font(TranscriberTheme.calloutMedium())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
                 }
                 .contentShape(Rectangle())
             }
@@ -552,7 +552,7 @@ struct ModelsCompareView: View {
             .accessibilityLabel(ModelsCopy.Compare.modelsBackLabel)
             .accessibilityIdentifier("models.compare.back")
             TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .accessibilityHidden(true)
             Text(ModelsCopy.Compare.heading)
                 .font(TranscriberTheme.paneTitle())
@@ -563,7 +563,7 @@ struct ModelsCompareView: View {
             Spacer(minLength: TranscriberTheme.spacing12)
             Text(ranOnThisMacText)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .transcriberCut(ranOnThisMacText)
                 .accessibilityHidden(true)
         }
@@ -574,7 +574,7 @@ struct ModelsCompareView: View {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
                 Text(missing.message)
                     .font(TranscriberTheme.body())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
                 Button { exit() } label: { TranscriberButtonLabel(ModelsCopy.Compare.backToModels) }
                     .buttonStyle(.transcriber(.secondary, size: .regular))
@@ -591,7 +591,7 @@ struct ModelsCompareView: View {
         HStack(spacing: TranscriberTheme.spacing12) {
             Text(missing.message)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: TranscriberTheme.spacing12)
             Button {
@@ -661,7 +661,7 @@ struct ModelsCompareView: View {
             if let words = progressWords {
                 Text(words)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .transcriberCut(words)
             }
         }
@@ -701,7 +701,7 @@ struct ModelsCompareView: View {
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .transcriberCut(selectedMeeting?.title ?? ModelsCopy.Compare.noMeeting)
                 TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .accessibilityHidden(true)
             }
         }
@@ -801,7 +801,7 @@ struct ModelsCompareView: View {
                 if isInUse {
                     Text(ModelsCopy.Compare.inUseForMeetings)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .transcriberCut(ModelsCopy.Compare.inUseForMeetings)
                 }
             }
@@ -838,7 +838,7 @@ struct ModelsCompareView: View {
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .transcriberCut(model.name)
                 TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .accessibilityHidden(true)
             }
         }
@@ -853,13 +853,13 @@ struct ModelsCompareView: View {
             Text(owner.isPreparing || preview == nil && !runner.isRunning && owner.heldClip != nil
                  ? ModelsCopy.Compare.waitingForThisMinute : ModelsCopy.Compare.waiting)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .frame(minHeight: rem(ModelsCompareMetrics.waveHeight))
         case .stopped:
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 Text(ModelsCopy.Compare.comparisonStopped)
                     .font(TranscriberTheme.body())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     runAgain()
@@ -875,7 +875,7 @@ struct ModelsCompareView: View {
                     .controlSize(.small)
                 Text(ModelsCopy.Compare.transcribingThisMinute)
                     .font(TranscriberTheme.body())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
             .frame(minHeight: rem(ModelsCompareMetrics.waveHeight))
         case .done:
@@ -966,12 +966,12 @@ struct ModelsCompareView: View {
                     .accessibilityHidden(true)
                 Text("\(secondsText(seconds)) for this minute")
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .transcriberCut("\(secondsText(seconds)) for this minute")
                 Spacer(minLength: TranscriberTheme.spacing8)
                 Text(evidenceText(count: count))
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .transcriberCut(evidenceText(count: count))
             }
             // The line stands in both columns whether a dictionary name

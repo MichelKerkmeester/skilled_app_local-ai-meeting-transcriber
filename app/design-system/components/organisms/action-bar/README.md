@@ -279,7 +279,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 36 tokens</b></summary>
+<summary><b>All 34 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -291,13 +291,12 @@ The header row of a page, the foot of a panel or the onboarding footer.
 | `SetupMetrics.spacing` | `spacing2 2 px, spacing3 3 px, spacing4 4 px, spacing5 5 px, spacing6 6 px, spacing8 8 px, spacing9 9 px, spacing10 10 px, spacing12 12 px, spacing14 14 px, spacing16 16 px, spacing20 20 px, spacing24 24 px, spacing32 32 px` | The spacing of setup footer actions. |
 | `SetupMetrics.arrowSpacing` | `TranscriberStep.space8` | The spacing between setup footer arrows. |
 | `SetupMetrics.backArrowSize` | `15` | The size of the setup back arrow. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `SetupMetrics.buttonTextSize` | `TranscriberStep.text13` | The font size of setup footer button text. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `SetupMetrics.controlHeight` | `32` | The height of a control in the setup window. |
-| `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `SetupMetrics.quietSpacing` | `TranscriberStep.space8` | The spacing of quiet setup footer actions. |
 | `SetupMetrics.quietTextSize` | `TranscriberStep.text13` | The font size of quiet setup footer text. |
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `SetupMetrics.forwardArrowSize` | `TranscriberStep.glyph16` | The size of the setup forward arrow. |
 | `SetupMetrics.horizontalPadding` | `TranscriberStep.space32` | The horizontal padding in a setup form. |
 | `SetupMetrics.barHeight` | `71` | The height of the bar in the setup window. |
@@ -307,16 +306,15 @@ The header row of a page, the foot of a panel or the onboarding footer.
 | `barTitleInset` | `12 px` | The inset of the page bar title. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
 | `glyphMedium` | `16 px` | A glyph in the sidebar and fields. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
-| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `calloutSemibold` | `fontSize 13 px, fontWeight 600` | The calloutSemibold type role at 13 points with semibold weight. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `NotesEditorMetrics.savedStatusGlyphSize` | `10` | The size of the saved status glyph. |
-| `NotesEditorMetrics.savedStatusSize` | `11` | The font size of the saved status words. |
+| `NotesEditorMetrics.savedStatusSize` | `TranscriberStep.text11` | The font size of the saved status words. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
 | `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
 

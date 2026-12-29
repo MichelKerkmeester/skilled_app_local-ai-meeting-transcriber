@@ -116,7 +116,7 @@ The live instruction panel under the notch for working and review states.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 22 tokens</b></summary>
+<summary><b>All 24 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -127,14 +127,16 @@ The live instruction panel under the notch for working and review states.
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `NotchInstructionMetrics.requestFadeHeight` | `TranscriberTheme.fixed.spacing12` | The fade over the last line of a request that scrolls. |
 | `NotchInstructionMetrics.appIconSize` | `18` | The size of the app icon on the notch instruction panel. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+| `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
 | `successText` | `#59D499` | Success status labels, legible on cards and success tints. |
 | `warningText` | `#FFC531` | Warning labels and the call countdown strip. |
 | `recordingFill` | `#FF6363` | Labelled stop/record buttons: coral, the one live color, with dark ink so the label reads. |
 | `NotchInstructionMetrics.reviewLeadSize` | `TranscriberStep.text13` | The font size of the review lead line on the notch instruction panel. |
 | `NotchInstructionMetrics.instructionSize` | `TranscriberStep.text13` | The font size of the instruction text on the notch instruction panel. |
 | `TranscriberSpinnerMetrics.side` | `16` | The side of the native small spinner, in plain points. |
-| `NotchInstructionMetrics.toolResultSize` | `TranscriberStep.text12` | The font size of tool result text on the notch instruction panel. |
+| `NotchInstructionMetrics.toolResultSize` | `TranscriberStep.text13` | The font size of tool result text on the notch instruction panel. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `NotchInstructionMetrics.toolResultMinHeight` | `28` | The least height of a tool result row on the notch instruction panel. |
 | `NotchInstructionMetrics.accentBorderWidth` | `0.75` | The width of the accent border on the notch instruction panel. |
 | `notchEdgeAlpha` | `0.5` | The accent edge of the notch instruction panel under the camera. |

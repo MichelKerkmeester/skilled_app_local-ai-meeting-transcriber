@@ -190,7 +190,7 @@ enum NotesEditorLayout {
     /// The width of the owner switch. It holds the longer of its two words, so a click moves nothing.
     static func taskOrderButtonWidth(metrics m: TranscriberMetrics = .live) -> CGFloat {
         let words = [NotesTaskOrder.byOwnerTitle, NotesTaskOrder.inOrderTitle]
-        return (words.map { textWidth($0, size: NotesEditorMetrics.completionCountSize, metrics: m) }.max() ?? 0) + 2 * m.spacing8
+        return (words.map { textWidth($0, size: NotesEditorMetrics.completionCountSize, weight: .semibold, metrics: m) }.max() ?? 0) + 2 * m.spacing8
     }
 
     /// The room the owner switch, the count and the meter take at the right of their heading.

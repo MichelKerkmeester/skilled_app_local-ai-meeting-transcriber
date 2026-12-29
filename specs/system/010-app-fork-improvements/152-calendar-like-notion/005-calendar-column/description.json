@@ -1,0 +1,27 @@
+{
+  "specFolder": "system/010-app-fork-improvements/152-calendar-like-notion/005-calendar-column",
+  "description": "The page has no place to see or hide calendars, and the month picker opens only from the title",
+  "keywords": [
+    "page",
+    "place",
+    "see",
+    "hide",
+    "calendars",
+    "month",
+    "picker",
+    "opens",
+    "only",
+    "title"
+  ],
+  "lastUpdated": "2026-12-29T05:12:28.872Z",
+  "specId": "005",
+  "folderSlug": "calendar-column",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "152-calendar-like-notion"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

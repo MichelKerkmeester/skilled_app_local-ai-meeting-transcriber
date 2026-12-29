@@ -227,7 +227,7 @@ struct TranscriberTranscriptTurn: View {
         return Button(action: action) {
             TranscriberIcon(isActive ? .pause : .play, size: TranscriberTheme.glyphSmall,
                             weight: .line)
-                .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
+                .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
         }
@@ -287,7 +287,7 @@ struct TranscriberTranscriptTurn: View {
                 Text(speaker)
                     .font(speakerFont)
                     .accessibilityLabel(speakerAccessibilityLabel ?? speaker)
-                    .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                     // The name wraps whole, never cut mid-word: its first line stays in the
                     // first-line box with the avatar and the time, and any further line hangs
                     // below without moving them.
@@ -370,7 +370,7 @@ struct TranscriberTranscriptTurn: View {
         liveWords
             .accessibilityLabel(isPartial ? "\(text), still speaking" : text)
             .font(TranscriberTheme.font(size: MeetingPageMetrics.liveMessageSize))
-            .foregroundStyle(isPartial ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+            .foregroundStyle(isPartial ? TranscriberTheme.textTertiary : TranscriberTheme.textRow)
             .lineSpacing(rem(MeetingPageMetrics.liveMessageLineSpacing))
             .fixedSize(horizontal: false, vertical: true)
     }

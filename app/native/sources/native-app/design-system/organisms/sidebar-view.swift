@@ -54,7 +54,7 @@ struct SidebarToggleButton: View {
             }
             Button(action: action) {
                 TranscriberIcon(closesOverlay ? .x : .sidebarSimple, size: TranscriberTheme.glyphMedium)
-                    .foregroundStyle(closesOverlay ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                    .foregroundStyle(closesOverlay ? TranscriberTheme.textRow : TranscriberTheme.textTertiary)
                     .frame(width: rem(Self.targetSize), height: rem(Self.targetSize))
                     .contentShape(Rectangle())
             }
@@ -294,7 +294,7 @@ struct SidebarView: View {
                     TranscriberShortcutHint(shortcut: MeetingsBottomEdge.newMeetingShortcut)
                 }
             }
-            .foregroundStyle(busy ? TranscriberTheme.textTertiary : TranscriberTheme.textRow)
+            .foregroundStyle(busy ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
             .padding(.horizontal, isCollapsed ? 0 : sidebarRowHorizontalPadding)
             // The rail's target is that of its other items.
             .frame(width: isCollapsed ? SidebarViewMetrics.railItem.width : nil)
@@ -331,7 +331,7 @@ struct SidebarView: View {
             }
             .buttonStyle(SidebarRowButtonStyle())
             // Behind the button's own plate, so hover and press stay visible on the pill.
-            .background(TranscriberTheme.surfaceSelected, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+            .background(TranscriberTheme.surfaceSelected, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerNavRow))
             .transcriberHelp(!isCollapsed && cutName == .liveMeeting ? "" : "Open \(title), \(status.lowercased())")
             .onHover { hovering in
                 hoversLiveMeeting = hovering
@@ -358,7 +358,7 @@ struct SidebarView: View {
                         // Beside the pill it is as high as the pill, whatever the text size makes that.
                         .frame(maxHeight: isCollapsed ? nil : .infinity)
                 }
-                .buttonStyle(.transcriber(.secondary, shape: .rounded(TranscriberTheme.cornerSmall), usesDefaultHeight: isCollapsed))
+                .buttonStyle(.transcriber(.secondary, shape: .rounded(TranscriberTheme.cornerNavRow), usesDefaultHeight: isCollapsed))
                 .transcriberHelp("Stop meeting")
                 .accessibilityLabel("Stop meeting")
                 .interfaceFact("button", element: "Stop meeting",
@@ -399,7 +399,7 @@ struct SidebarView: View {
                     dot
                     // Whole beside any title, which alone gives way to the pill edge.
                     Text(status)
-                        .foregroundStyle(paused ? TranscriberTheme.warningText : TranscriberTheme.textSecondary)
+                        .foregroundStyle(paused ? TranscriberTheme.warningText : TranscriberTheme.textRow)
                         .fixedSize()
                     Spacer(minLength: 0)
                     if live {
@@ -431,7 +431,7 @@ struct SidebarView: View {
             }
         }
         .monospacedDigit()
-        .foregroundStyle(TranscriberTheme.textSecondary)
+        .foregroundStyle(TranscriberTheme.textTertiary)
         .fixedSize()
     }
 
@@ -614,28 +614,23 @@ struct SidebarView: View {
             }
         }
         .onChange(of: appState.folders) { _, folders in reconcileFolderStates(folders) }
-        .alert(
-            MeetingsCopy.Alerts.deleteFolderTitle(folderToDelete?.name ?? ""),
-            isPresented: $showDeleteConfirmation
+        .transcriberDeleteDialog(
+            isPresented: $showDeleteConfirmation,
+            title: MeetingsCopy.Alerts.deleteFolderTitle(folderToDelete?.name ?? ""),
+            message: MeetingsCopy.Alerts.deleteFolderMessage(
+                directMeetings: folderToDelete.flatMap { appState.directMeetingCountsByFolder[$0.id] } ?? 0),
+            confirm: MeetingsCopy.Shared.delete
         ) {
-            Button("Cancel", role: .cancel) {
-                folderToDelete = nil
-            }
-            Button("Delete", role: .destructive) {
-                if let folder = folderToDelete {
-                    // The row's grip is a focus stop of its own, and it leaves with the row.
-                    let hadFocus = (focusedFolder ?? focusedGrip) == folder.id
-                    controller.deleteFolderFromSidebar(id: folder.id)
-                    // The row leaves the tree, so the keyboard moves to the row that held it.
-                    if hadFocus {
-                        if let parent = folder.parentID { focusedFolder = parent } else { focusedTab = .meetings }
-                    }
+            if let folder = folderToDelete {
+                // The row's grip is a focus stop of its own, and it leaves with the row.
+                let hadFocus = (focusedFolder ?? focusedGrip) == folder.id
+                controller.deleteFolderFromSidebar(id: folder.id)
+                // The row leaves the tree, so the keyboard moves to the row that held it.
+                if hadFocus {
+                    if let parent = folder.parentID { focusedFolder = parent } else { focusedTab = .meetings }
                 }
-                folderToDelete = nil
             }
-        } message: {
-            Text(MeetingsCopy.Alerts.deleteFolderMessage(
-                directMeetings: folderToDelete.flatMap { appState.directMeetingCountsByFolder[$0.id] } ?? 0))
+            folderToDelete = nil
         }
     }
 
@@ -918,7 +913,7 @@ struct SidebarView: View {
                     TranscriberMenuPanelHost.shared.present(request, anchor: .pointer(NSEvent.mouseLocation))
                 } label: {
                     TranscriberIcon(.dotsThree, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .frame(width: SidebarViewMetrics.groupActionsWidth, height: sidebarRowHeight)
                         .contentShape(Rectangle())
                 }
@@ -1272,7 +1267,7 @@ struct SidebarView: View {
                         }
                     } label: {
                         TranscriberIcon(meetingsExpanded ? .caretDown : .caretRight, size: TranscriberTheme.glyphSmall)
-                            .foregroundStyle(isSelected ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                            .foregroundStyle(isSelected ? TranscriberTheme.textRow : TranscriberTheme.textTertiary)
                             .frame(width: SidebarViewMetrics.folderDisclosureTarget)
                             .frame(maxHeight: .infinity)
                     }
@@ -1330,7 +1325,7 @@ struct SidebarView: View {
                     HStack(spacing: 0) {
                         Button(action: createNewFolder) {
                             TranscriberIcon(.folderSimplePlus, size: TranscriberTheme.glyphSmall)
-                                .foregroundStyle(isSelected ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                                .foregroundStyle(isSelected ? TranscriberTheme.textRow : TranscriberTheme.textTertiary)
                                 .frame(width: SidebarViewMetrics.meetingsHeaderActionWidth)
                                 .frame(maxHeight: .infinity)
                         }
@@ -1669,7 +1664,7 @@ struct SidebarView: View {
                         TranscriberMenuPanelHost.shared.present(request, anchor: .pointer(NSEvent.mouseLocation))
                     } label: {
                         TranscriberGripDots()
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textPrimary)
                             .frame(width: SidebarViewMetrics.folderDisclosureWidth, height: SidebarViewMetrics.folderDisclosureHeight)
                             .contentShape(Rectangle())
                     }
@@ -1914,7 +1909,7 @@ struct SidebarView: View {
                 VStack(alignment: .leading, spacing: SidebarViewMetrics.preparationStatusLineSpacing) {
                     Text(title)
                         .font(TranscriberTheme.sectionHeading())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
                         .transcriberCut(title)
                     if let detail = appState.modelPreparationDetail, !detail.isEmpty {
                         Text(detail)
@@ -2036,13 +2031,14 @@ struct SidebarView: View {
                 .padding(.trailing, rowPadding)
                 .frame(minHeight: rowHeight)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
+                // Half the gap to each neighbour row, so no press falls between two rows.
+                .contentShape(Rectangle().inset(by: -rem(SidebarViewMetrics.rowClickOutset)))
                 .modifier(SidebarDragSourceModifier(tab: tab, label: label))
             }
             .buttonStyle(SidebarRowButtonStyle(isSelected: isSelected))
             // A picture has no pointer, so it lays the hover plate under the row itself.
             .background(forcedHoverPlate ? TranscriberTheme.backgroundHover : .clear,
-                        in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                        in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerNavRow))
             .focused(focusedTab, equals: tab)
             .onHover { hovering in onHover(hovering) }
             .onKeyPress(keys: [.upArrow, .downArrow]) { press in onKey(press) }
@@ -2078,7 +2074,7 @@ struct SidebarView: View {
                     Text(SidebarCount.formatted(count))
                         .transcriberCut(SidebarCount.formatted(count))
                         .fixedSize()
-                        .font(TranscriberTheme.metadata())
+                        .font(TranscriberTheme.caption())
                         .monospacedDigit()
                         .foregroundStyle(TranscriberTheme.textTertiary)
                 case .none:
@@ -2270,7 +2266,7 @@ struct SidebarCount: View {
             Text(text)
                 .font(TranscriberTheme.metadata())
                 .monospacedDigit()
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .accessibilityLabel(spoken ?? text)
         }
         .frame(minWidth: minWidth, alignment: .trailing)
@@ -2539,7 +2535,7 @@ struct SidebarNameTipOverlay: View {
                     if let detail = tip.detail {
                         Text(detail)
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                     }
                 }
                 .padding(.horizontal, TranscriberTheme.spacing12)
@@ -2736,6 +2732,8 @@ private struct SidebarFooterHeightHost<Pinned: View, Scrolling: View>: View {
 /// Local lengths for the sidebar header, brand mark and status rows. The theme applies the window
 /// zoom when it reads a length.
 private enum SidebarViewMetrics {
+    /// Half the point between two rows, in plain points.
+    static let rowClickOutset: CGFloat = 0.5
     /// The room over a label or heading, which parts it from the rows above.
     static var headingTopInset: CGFloat { TranscriberTheme.spacing4 }
     static var groupActionsWidth: CGFloat { rem(24) }

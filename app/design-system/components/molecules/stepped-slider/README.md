@@ -97,17 +97,17 @@ A slider that picks one of a small set of named steps, with an optional unset st
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `spacing24` | `24 px` | A gap or inset of 24 points on the shared spacing scale. |
 | `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `TranscriberSteppedSliderMetrics.thumbSide` | `14` | The side of a stepped slider thumb. |
 | `TranscriberSteppedSliderMetrics.markWidth` | `2` | The tick at each step, wider and taller than the track so it stands proud of it. |
 | `TranscriberSteppedSliderMetrics.markHeight` | `8` | The height of a stepped slider tick mark. |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
-| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `TranscriberSteppedSliderMetrics.unsetRingWidth` | `2` | The edge of the hollow thumb an unset step shows. |

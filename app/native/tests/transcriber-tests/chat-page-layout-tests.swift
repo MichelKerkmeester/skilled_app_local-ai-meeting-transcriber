@@ -614,7 +614,7 @@ struct ChatPageLayoutTests {
         func background(of run: AttributedString.Runs.Run) -> Color? { marked[run.range].backgroundColor }
         #expect(background(of: runs[0]) == TranscriberTheme.surfacePrimary)
         #expect(background(of: runs[1]) == TranscriberTheme.surfaceSelected)
-        #expect(marked[runs[0].range].foregroundColor == TranscriberTheme.textSecondary)
+        #expect(marked[runs[0].range].foregroundColor == TranscriberTheme.textRow)
         #expect(marked[runs[1].range].foregroundColor == TranscriberTheme.textPrimary)
     }
 
@@ -699,7 +699,7 @@ struct ChatPageLayoutTests {
         for title in ["Zorvane quarterly planning", "Brennix Labs onboarding", "Fen-Karu launch retro"] {
             #expect(ChatPageSourceLogic.titleFits(title, cardWidth: cardWidth, scale: 1), "\(title) must stand whole")
         }
-        #expect(ChatPageSourceLogic.cardTitleSize == 12)
+        #expect(ChatPageSourceLogic.cardTitleSize == 13)
         #expect(ChatRecordingFileGlyph.outlineSize == CGSize(width: 26, height: 32))
     }
 

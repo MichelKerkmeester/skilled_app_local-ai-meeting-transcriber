@@ -377,12 +377,12 @@ struct TerminalMeetingList: View {
         HStack(spacing: TranscriberTheme.spacing6) {
             TranscriberGripDots()
                 .scaleEffect(0.5)
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .frame(width: rem(TranscriberListMetrics.iconBoxSide), alignment: .center)
                 .accessibilityHidden(true)
             Text("Drag into the shell to insert an ID or text.")
                 .font(TranscriberTheme.metadata())
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
@@ -500,7 +500,7 @@ private struct TerminalMeetingRow: View {
             if isHovering {
                 TranscriberGripDots()
                     .scaleEffect(0.5)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
             } else {
                 TranscriberIcon(.fileText, size: TranscriberTheme.glyphSmall, weight: .line)
                     .foregroundStyle(TranscriberTheme.textTertiary)

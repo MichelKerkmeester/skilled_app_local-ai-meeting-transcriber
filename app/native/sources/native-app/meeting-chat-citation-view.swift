@@ -47,10 +47,10 @@ struct MeetingChatCitationView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             Label { Text(citation.kind.label) } icon: { TranscriberIcon(.fileText, size: TranscriberTheme.glyphSmall) }
-                .font(TranscriberTheme.font(.caption).weight(.medium)).foregroundStyle(TranscriberTheme.textSecondary)
+                .font(TranscriberTheme.font(.caption).weight(.medium)).foregroundStyle(TranscriberTheme.textTertiary)
             Text(citation.title).font(TranscriberTheme.title3())
             Text("\(citation.startDate.formatted(date: .abbreviated, time: .shortened)) · \(citation.kind.label)\(citation.timestamp.map { " · \($0)" } ?? "")")
-                .font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary)
+                .font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textTertiary)
             ScrollView {
                 Text(shownExcerpt ?? citation.excerpt).font(TranscriberTheme.reading()).lineSpacing(rem(Self.excerptLineSpacing)).textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(TranscriberTheme.spacing12)
@@ -128,11 +128,11 @@ struct MeetingChatSourcesView: View {
                 ForEach(MeetingChatSourceGroup.grouped(citations)) { group in
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                         HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
-                            TranscriberIcon(.fileText, size: TranscriberTheme.glyphMedium).foregroundStyle(TranscriberTheme.textSecondary)
+                            TranscriberIcon(.fileText, size: TranscriberTheme.glyphMedium).foregroundStyle(TranscriberTheme.textTertiary)
                             Text(group.title).font(TranscriberTheme.font(.callout).weight(.medium)).transcriberCut(group.title, lines: 2)
                             Spacer(minLength: 0)
                             Text(TranscriberDateFormatting.listDate(group.startDate))
-                                .font(TranscriberTheme.font(.caption2)).foregroundStyle(TranscriberTheme.textSecondary).fixedSize()
+                                .font(TranscriberTheme.font(.caption2)).foregroundStyle(TranscriberTheme.textTertiary).fixedSize()
                         }
                         ForEach(group.passages) { passage in
                             let preview = passage.preview(showing: shownExcerpts[passage.citation.sourceKey])

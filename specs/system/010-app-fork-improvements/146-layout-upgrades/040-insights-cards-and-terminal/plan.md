@@ -58,3 +58,44 @@ contextType: "implementation"
 
 Tests do not run in a phase run. The joined version runs them once.
 <!-- /ANCHOR:testing -->
+
+---
+
+<!-- ANCHOR:quality-gates -->
+## 2. QUALITY GATES
+
+### Definition of Ready
+The drawing stands and the packet names the files and reused parts.
+
+### Definition of Done
+The panel and Terminal face are joined, the tests pass on the joined version and the pictures match the drawings.
+<!-- /ANCHOR:quality-gates -->
+
+---
+
+<!-- ANCHOR:phases -->
+## 4. IMPLEMENTATION PHASES
+
+1. Add the panel groups and filter, the panel view and card pictures
+2. Keep the Terminal row and draw its private face
+3. Add tests, draw the states and update the documents
+<!-- /ANCHOR:phases -->
+
+---
+
+<!-- ANCHOR:dependencies -->
+## 6. DEPENDENCIES
+
+| Dependency | Type | Status | Impact if Blocked |
+|---|---|---|---|
+| Design system heading, field, switch and empty state parts | Internal | Joined | The panel and private face wait |
+| Joined dashboard shell | Internal | Joined | The panel host waits |
+<!-- /ANCHOR:dependencies -->
+
+---
+
+<!-- ANCHOR:rollback -->
+## 7. ROLLBACK PLAN
+
+Revert the commits of the phase. No meeting, recording or setting is deleted by the rollback.
+<!-- /ANCHOR:rollback -->

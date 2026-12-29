@@ -85,8 +85,7 @@ The one look of a control that opens a list of choices.
 <!-- component-pages:tokens:start -->
 | Role | Value | Meaning |
 |---|---|---|
-| `cornerMedium` | `8 px` | The corner of a field or a row. |
-| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
+| `cornerTrigger` | `8 px` | The corner of a closed pop-up, menu trigger or chip that opens a list. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |

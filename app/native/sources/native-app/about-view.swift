@@ -50,7 +50,7 @@ struct AboutView: View {
                     .padding(.top, TranscriberTheme.spacing16)
                 Text(Self.tagline)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, rem(SettingsFormMetrics.formTextInset))
 
@@ -133,9 +133,9 @@ struct AboutView: View {
                             HStack(spacing: TranscriberTheme.spacing8) {
                                 Text("\(AboutAcknowledgements.acknowledgements.count) libraries and models")
                                     .font(TranscriberTheme.caption())
-                                    .foregroundStyle(TranscriberTheme.textSecondary)
+                                    .foregroundStyle(TranscriberTheme.textPrimary)
                                 TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                                    .foregroundStyle(TranscriberTheme.textTertiary)
+                                    .foregroundStyle(TranscriberTheme.textRow)
                                     .rotationEffect(.degrees(showsAcknowledgements ? 180 : 0))
                             }
                         }
@@ -211,7 +211,7 @@ struct AboutView: View {
                         }
                         Text(reason)
                             .font(TranscriberTheme.callout())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                             .transcriberCut(reason, lines: 2)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
@@ -242,7 +242,7 @@ struct AboutView: View {
     private func installedText(_ block: AboutVersionBlock) -> some View {
         Text(block.installedLine)
             .font(TranscriberTheme.callout())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
             .transcriberCut(block.installedLine)
     }
 
@@ -329,7 +329,7 @@ struct AboutView: View {
                 .foregroundStyle(TranscriberTheme.textPrimary)
             Text(entry.summary)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
             Text("\(entry.license) · \(entry.copyright)")
                 .font(TranscriberTheme.caption())

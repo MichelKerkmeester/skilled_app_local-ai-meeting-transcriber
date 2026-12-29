@@ -176,7 +176,7 @@ struct TranscriberLineNumberedEditor: View {
     @State private var measuredHeights: [CGFloat] = []
 
     private var literalInk: Color {
-        placeholderInks == nil ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary
+        placeholderInks == nil ? TranscriberTheme.textPrimary : TranscriberTheme.textRow
     }
 
     static let editorFontSize: CGFloat = TranscriberStep.text13

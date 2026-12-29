@@ -114,7 +114,7 @@ struct ChatSettingsInspector: View {
             }
             Text(ChatCopy.ChatPopoverCopy.searchSavedMeetingsHelp)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -132,7 +132,7 @@ struct ChatSettingsInspector: View {
             }
             Text(ChatCopy.ChatPopoverCopy.inspectorSummaryNote)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityLabel(ChatCopy.ChatPopoverCopy.inspectorSummaryNote)
         }
@@ -173,7 +173,6 @@ struct ChatSettingsInspector: View {
                 options: [providerDefault, customTitle],
                 selection: mode,
                 accessibilityLabel: ChatCopy.Inspector.creativityHeader,
-                selectedKind: .primary,
                 title: { $0 },
                 unset: { $0 == providerDefault }
             )
@@ -194,7 +193,7 @@ struct ChatSettingsInspector: View {
             if let reason = ChatCreativityPolicy.unsupportedReason(provider: provider, model: model) {
                 Text(reason)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

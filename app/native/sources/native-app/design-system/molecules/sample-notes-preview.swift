@@ -158,7 +158,7 @@ struct TranscriberSampleNotesPreview: View {
     private var captionText: some View {
         Text(Self.caption)
             .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
     }
 
     private func sampleSwitch(_ choice: SampleNotesChoice) -> some View {
@@ -166,7 +166,6 @@ struct TranscriberSampleNotesPreview: View {
             options: choice.options,
             selection: choice.selection,
             accessibilityLabel: Self.caption,
-            selectedKind: .tinted,
             size: .control(.regular),
             title: choice.title
         )
@@ -179,7 +178,7 @@ struct TranscriberSampleNotesPreview: View {
                 Button { choice.selection.wrappedValue = option } label: {
                     TranscriberButtonLabel(choice.title(option))
                 }
-                .buttonStyle(.transcriber(isSelected ? .tinted : .quiet, size: .regular))
+                .buttonStyle(.transcriber(isSelected ? .secondary : .quiet, size: .regular))
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
@@ -213,7 +212,7 @@ struct TranscriberSampleNotesPreview: View {
             if let note = content.note {
                 Text(note)
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
             ForEach(Array(content.sections.enumerated()), id: \.offset) { _, part in
@@ -239,7 +238,7 @@ struct TranscriberSampleNotesPreview: View {
                     .accessibilityHidden(true)
                 Text(date)
                     .font(TranscriberTheme.metadata())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .monospacedDigit()
                     .transcriberCut(date)
             }
@@ -252,7 +251,7 @@ struct TranscriberSampleNotesPreview: View {
             TranscriberDecorativeAvatarStack(names: content.attendees)
             Text(content.attendeeLine)
                 .font(TranscriberTheme.metadata())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

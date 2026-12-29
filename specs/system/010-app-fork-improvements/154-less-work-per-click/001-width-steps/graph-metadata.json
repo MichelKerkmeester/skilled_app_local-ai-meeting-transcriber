@@ -32,7 +32,7 @@
       "resizing"
     ],
     "importance_tier": "important",
-    "status": "complete",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -51,7 +51,7 @@
     "entities": [],
     "causal_summary": "Moving the divider or resizing the window can make the list and calendar stutter",
     "created_at": "2026-12-28T20:05:41Z",
-    "last_save_at": "2026-12-29T02:12:16.229Z",
+    "last_save_at": "2026-12-29T05:11:48.553Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -61,13 +61,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0918170258715e43b174f353dc084526ae5f89432203bcdfe599792114a7b562",
+    "source_fingerprint": "sha256:e28efd97cd1f28e3317d50690331ea0f74e0d5d6eaea043037f052e89eaadbc8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "eb7b67fc0ce64db14bc12a5eafe63c240452cced79105536b365b1a72f171906",
+      "spec.md": "97a43bd9d9e0391c82cd07cd0f9daf2ebb97d3462020f14ee0006edfc46dd0ee",
       "plan.md": "b1d9541e2838c4549c71d45a00661da4c03d931a992fb8416ccf6821f22d4f8d",
       "tasks.md": "7b8f35107376e185735a338596216f7136d54c5cef4014912c4c87c6cc269e03",
-      "implementation-summary.md": "c94bbb3d9620b2dab9ea77fd774a43884c42d649a76f7197aa35083d504157d2"
+      "implementation-summary.md": "3f7ad95c2829ed2a8050e2c068a2e2a11a0389b0fc0462fcd7538101963c6f8b"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -153,7 +153,7 @@ struct FolderTile: View {
             if tier != .small, let newest {
                 Text(FolderBrowserLogic.shortDate(newest.date, now: now))
                     .font(TranscriberTheme.metadata())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .transcriberCut(FolderBrowserLogic.shortDate(newest.date, now: now))
             }
             Spacer(minLength: 0)
@@ -216,7 +216,7 @@ struct FolderSummaryDetail: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text(subtitle)
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .padding(.top, FolderBrowserViewMetrics.subtitleTopInset)
                 facts
                     .padding(.top, FolderBrowserViewMetrics.sectionSpacing)
@@ -228,7 +228,7 @@ struct FolderSummaryDetail: View {
                 if summary.newestMeetings.isEmpty {
                     Text("No meetings yet.")
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(summary.newestMeetings, id: \.id) { latest in
@@ -252,12 +252,12 @@ struct FolderSummaryDetail: View {
             factRow("Last meeting") {
                 Text(summary.newestDate.map { FolderBrowserLogic.shortDate($0, now: now) } ?? "No meetings")
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
             }
             factRow("Recorded") {
                 Text(FolderBrowserLogic.recordedLabel(summary.totalDuration) ?? "0m")
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .monospacedDigit()
             }
             factRow("People") {
@@ -287,7 +287,7 @@ struct FolderSummaryDetail: View {
         if summary.people.isEmpty {
             Text("No one added")
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
         } else {
             // The narrow preview has room for one face less before the count would wrap.
             ViewThatFits(in: .horizontal) {
@@ -308,7 +308,7 @@ struct FolderSummaryDetail: View {
             if extra > 0 {
                 Text("+\(extra)")
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .fixedSize()
                     .padding(.leading, TranscriberTheme.spacing4)
             }

@@ -58,14 +58,14 @@ The side list has a draggable trailing edge between 180 and 320 points. A pull p
 | `native/sources/native-app/settings-view.swift` | Handler | line 138: SettingsView draws the selected pane content in the flat form and the speaker rows of the "During a meeting" group |
 | `native/sources/native-app/settings-definitions.swift` | Shared | line 90: add defines `speaker_voice_memory` with the label "Remember voices", plus `speaker_auto_naming` and `speaker_live_names` after it |
 | `native/sources/native-app/design-system/organisms/setting-row.swift` | Shared | Draws a settings row and group in the flat form or the card style |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 2101: settingsFootItem draws the Settings row at the foot of the sidebar with its selected state and update badge |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 2097: settingsFootItem draws the Settings row at the foot of the sidebar with its selected state and update badge |
 | `native/sources/native-app/app-state.swift` | Shared | Declares `SettingsPane`, `selectedSettingsPane`, `selectedSettingsTab`, `settingsSectionHistory` and the Settings page presenter |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `native/tests/transcriber-tests/settings-window-tests.swift` | Automated test | Suites "Settings page tabs", "Settings page routing", "Settings page search" and "Toolbar tabs keyboard": section order, destination and moved page mapping, the last section store, deep links that open the page on their section, section history, the update badge route, the page section navigation, the 1024 point threshold, the result order and the results header copy |
+| `native/tests/transcriber-tests/settings-window-tests.swift` | Automated test | Suites "Settings page tabs", "Settings page routing" and "Settings page search": section order, destination and moved page mapping, the last section store, deep links that open the page on their section, section history, the update badge route, the page section navigation, the 1024 point threshold, the result order and the results header copy |
 | `native/tests/transcriber-tests/computer-use-settings-tests.swift` | Automated test | Checks that Settings opens without changing the main page and that a permissions request returns to the privacy pane |
 | `native/tests/transcriber-tests/settings-section-list-tests.swift` | Automated test | Checks the row-level search matches by label, description and definition label, the page hit counts, that every indexed setting id names a definition, opening a result in the window, that the index names every heading and row label, and the form row height |
 | `native/tests/transcriber-tests/settings-grouped-cards-tests.swift` | Automated test | Checks that regrouping keeps every setting definition id, that the index names each row in its new pane, that old names still find their rows, that one menu width per card stays between 160 and 240 points, and that dependent rows stay indented and disabled under their switch |

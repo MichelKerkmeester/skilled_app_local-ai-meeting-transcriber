@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/152-calendar-like-notion/010-questions-and-states",
+  "spec_folder": "system/010-app-fork-improvements/152-calendar-like-notion/010-questions-and-states",
+  "parent_id": "system/010-app-fork-improvements/152-calendar-like-notion",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "calendar questions and states spec",
+      "calendar questions and states plan",
+      "calendar questions and states tasks",
+      "calendar questions and states acceptance criteria"
+    ],
+    "key_topics": [
+      "calendar",
+      "questions",
+      "states",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "change",
+      "mail",
+      "guests",
+      "touch"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "app/native/sources/native-app/design-system/molecules/sheet-footer.swift",
+      "scripts/gate-config.sh",
+      "app/scripts/run_ci_test_shard.sh"
+    ],
+    "entities": [],
+    "causal_summary": "A change can mail guests or touch a whole series without anyone meaning it",
+    "created_at": "2026-12-29T05:12:35.083Z",
+    "last_save_at": "2026-12-29T05:16:42.604Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:bcbb6a5c11263247df9d85c65c8c86ef1a9f6b2c3d5a767a3a150a9942f7fa0e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "df73e69e3661c78513f530ad1868bbebc3d8b0cff3814589988a66bba46c6173",
+      "plan.md": "d591937b0f97cc31ea21993dbfb430af3a42cda52ed42e4594e914341217a471",
+      "tasks.md": "91b52f0892dae58a22dc4743a30ec71d07f374a0701a619d906bd68e355ac372"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

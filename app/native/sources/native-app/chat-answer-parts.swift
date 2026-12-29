@@ -158,7 +158,7 @@ private struct ChatStepRow: View {
     @State private var textHeight: CGFloat = 0
 
     private var titleInk: Color {
-        step.state == .running ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary
+        step.state == .running ? TranscriberTheme.textPrimary : TranscriberTheme.textRow
     }
 
     var body: some View {
@@ -183,7 +183,7 @@ private struct ChatStepRow: View {
                 if let detail = step.detail, !detail.isEmpty {
                     Text(detail)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(step.state == .running ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                        .foregroundStyle(step.state == .running ? TranscriberTheme.textRow : TranscriberTheme.textTertiary)
                         .lineLimit(nil)
                 }
             }
@@ -212,7 +212,7 @@ private struct ChatStepRow: View {
         case .running:
             if reduceMotion {
                 TranscriberIcon(.circleNotch, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             } else {
                 ProgressView().transcriberSpinner()

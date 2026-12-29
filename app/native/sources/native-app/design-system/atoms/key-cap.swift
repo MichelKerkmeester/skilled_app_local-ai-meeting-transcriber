@@ -23,8 +23,8 @@ struct TranscriberKeyCap: View {
         /// The least box of an inline cap, so one glyph still reads as a key.
         static let inlineMinWidth: CGFloat = 18
         static let inlineMinHeight: CGFloat = 17
-        static let chipSize: CGFloat = TranscriberStep.text12
-        static let chipCornerRadius: CGFloat = TranscriberStep.corner6
+        static let chipSize: CGFloat = TranscriberStep.text13
+        static let chipCornerRadius: CGFloat = TranscriberStep.corner4
         static let chipVerticalPadding: CGFloat = TranscriberStep.space3
         static let chipHorizontalPadding: CGFloat = TranscriberStep.space6
         static let chipMinHeight: CGFloat = 24
@@ -88,45 +88,38 @@ struct TranscriberKeyCap: View {
     private var promptBody: some View {
         Text(glyph)
             .font(m.callout())
-            .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
             .transcriberCut(glyph)
             .padding(.horizontal, m.spacing10)
             .frame(minHeight: m.controlHeight)
             .background {
                 ZStack {
-                    RoundedRectangle(cornerRadius: m.cornerSmall)
+                    RoundedRectangle(cornerRadius: m.cornerKeyCap)
                         .fill(TranscriberTheme.surfacePrimary)
                         .padding(.top, m.spacing2)
                 }
             }
             .overlay {
-                RoundedRectangle(cornerRadius: m.cornerSmall)
+                RoundedRectangle(cornerRadius: m.cornerKeyCap)
                     .strokeBorder(isEnabled ? TranscriberTheme.surfaceBorder : TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
             }
             .fixedSize()
     }
 
+    /// A key cap is a hint, so it takes the gray ink and no fill, only its edge.
     private var inlineBody: some View {
         Text(glyph)
             .font(m.metadata())
-            .foregroundStyle(isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
+            .opacity(isEnabled ? 1 : TranscriberTheme.disabledGraphic)
             .transcriberCut(glyph)
             .multilineTextAlignment(.center)
             .padding(.horizontal, m.spacing5)
             .frame(minWidth: fixedWidth.map { m.rem($0) } ?? m.rem(Metrics.inlineMinWidth),
                    idealWidth: fixedWidth.map { m.rem($0) },
                    minHeight: m.rem(Metrics.inlineMinHeight))
-            .background {
-                ZStack {
-                    RoundedRectangle(cornerRadius: m.cornerTiny)
-                        .fill(TranscriberTheme.textPrimary.opacity(TranscriberControlDepth.highlightOpacity(.edge, increasedContrast: false)))
-                    RoundedRectangle(cornerRadius: m.cornerTiny)
-                        .fill(TranscriberTheme.surfacePrimary)
-                        .padding(.top, TranscriberControlDepth.lipHeight)
-                }
-            }
             .overlay {
-                RoundedRectangle(cornerRadius: m.cornerTiny)
+                RoundedRectangle(cornerRadius: m.cornerKeyCap)
                     .strokeBorder(isEnabled ? TranscriberTheme.surfaceBorder : TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
             }
             .fixedSize()
@@ -154,7 +147,7 @@ struct TranscriberKeyCap: View {
 
     private var previewBody: some View {
         let capWidth = m.rem(width ?? Metrics.previewDefaultWidth)
-        let ink = isPressed ? TranscriberTheme.onAccent : TranscriberTheme.textSecondary
+        let ink = isPressed ? TranscriberTheme.onAccent : TranscriberTheme.textTertiary
         return ZStack(alignment: .top) {
             RoundedRectangle(cornerRadius: m.rem(Metrics.previewCornerRadius))
                 .fill(isPressed ? TranscriberTheme.textLabel

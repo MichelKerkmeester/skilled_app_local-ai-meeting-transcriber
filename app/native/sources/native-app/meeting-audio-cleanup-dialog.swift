@@ -24,7 +24,7 @@ struct MeetingAudioCleanupConfirmationView: View {
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     Text(countsText)
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -44,7 +44,7 @@ struct MeetingAudioCleanupConfirmationView: View {
                     }
                     Text(MeetingCopy.AudioCleanup.permanence)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -104,7 +104,7 @@ struct MeetingAudioCleanupConfirmationView: View {
         HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing12) {
             Text(label)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
             Spacer(minLength: 0)
             Text(value)
                 .font(TranscriberTheme.body())

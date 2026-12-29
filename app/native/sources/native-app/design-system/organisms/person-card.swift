@@ -29,7 +29,7 @@ struct TranscriberPersonCard: View {
             HStack(spacing: TranscriberTheme.spacing8) {
                 TranscriberAvatar(name: name, size: TranscriberBrowserMetrics.place, fontSize: 12)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(name).font(TranscriberTheme.headline()).foregroundStyle(TranscriberTheme.textPrimary)
+                    Text(name).font(TranscriberTheme.paneTitle()).foregroundStyle(TranscriberTheme.textPrimary)
                     Text("\(FolderBrowserLogic.countLabel(count)) together")
                 }
             }
@@ -47,7 +47,7 @@ struct TranscriberPersonCard: View {
             if folders.count > Self.folderLimit { Text("+\(folders.count - Self.folderLimit) more") }
         }
         .font(TranscriberTheme.caption())
-        .foregroundStyle(TranscriberTheme.textSecondary)
+        .foregroundStyle(TranscriberTheme.textTertiary)
         .padding(TranscriberTheme.spacing12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .bottom) {
@@ -144,7 +144,7 @@ struct TranscriberAvatarStack: View {
 
     private func countBadge(text: String) -> some View {
         Text(text).font(TranscriberTheme.metadata())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
             .frame(width: rem(TranscriberBrowserMetrics.avatar), height: rem(TranscriberBrowserMetrics.avatar))
             .background(TranscriberTheme.backgroundRaised, in: Circle())
     }

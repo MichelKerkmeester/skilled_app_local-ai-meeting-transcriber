@@ -401,18 +401,18 @@ struct TranscriberRecordingBar: View {
         return HStack(spacing: TranscriberTheme.spacing4) {
             if !showsWords || !detail.isTight {
                 TranscriberStoredIcon(symbol: captureSymbol, size: TranscriberTheme.glyphMedium)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
             }
             if showsWords {
                 Text(captureMode)
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.recordingModeSize, weight: .medium))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .transcriberCut(captureMode)
                     .fixedSize()
             }
             if showsCaret {
                 TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
         }
     }
@@ -562,7 +562,7 @@ private struct RecordingWave: View {
                 let step = barWidth + rem(MeetingPageMetrics.recordingWaveformBarGap)
                 // Only whole bars, so a short wave never paints past its own room.
                 let count = TranscriberRecordingBarLogic.waveBars(width: size.width)
-                let ink = isFlat ? TranscriberTheme.textTertiary : TranscriberTheme.recording
+                let ink = isFlat ? TranscriberTheme.textPrimary : TranscriberTheme.recording
                 func draw(x: CGFloat, height: CGFloat, color: Color) {
                     let rect = CGRect(x: x, y: (size.height - height) / 2, width: barWidth, height: height)
                     context.fill(Path(roundedRect: rect, cornerRadius: barWidth / 2), with: .color(color))

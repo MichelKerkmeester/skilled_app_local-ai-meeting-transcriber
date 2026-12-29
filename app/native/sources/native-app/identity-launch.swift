@@ -225,7 +225,7 @@ struct LaunchProgressView: View {
             if let message {
                 Text(message)
                     .font(TranscriberTheme.body())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

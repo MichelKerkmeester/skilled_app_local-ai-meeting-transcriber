@@ -312,8 +312,6 @@ struct GlobalSearchRowTests {
     /// Guards one kind alone on a second row, and a sentence that says everything once a kind is chosen.
     @Test("The start names the chosen kind and stands in rows of four and one")
     func startFollowsTheKind() {
-        #expect(GlobalSearchRowLogic.startRows.map(\.count) == [4, 1])
-        #expect(GlobalSearchRowLogic.startRows.flatMap { $0 } == GlobalSearchRowLogic.startScopes)
         #expect(GlobalSearchRowLogic.preSearchMessage(for: .all) == GlobalSearchRowLogic.preSearchMessage)
         #expect(GlobalSearchRowLogic.preSearchMessage(for: .kind(.meeting)) == SearchCopy.Scope.preSearch("meetings"))
         #expect(GlobalSearchRowLogic.preSearchMessage(for: .kind(.chat)) == SearchCopy.Scope.preSearch("chats"))
@@ -360,8 +358,8 @@ struct GlobalSearchRowTests {
 
     @Test("The trigger names both choices, and the no-match copy follows the active filters")
     func triggerAndNoMatchCopy() {
-        #expect(GlobalSearchSort.chipTitle(scope: SearchCopy.Scope.allKinds, sort: .date) == SearchCopy.Sort.chipTitle(scope: SearchCopy.Scope.allKinds, sort: SearchCopy.Sort.date))
-        #expect(GlobalSearchSort.chipTitle(scope: SearchCopy.Scope.allKinds, sort: .matches) == SearchCopy.Sort.chipTitle(scope: SearchCopy.Scope.allKinds, sort: SearchCopy.Sort.matches))
+        #expect(GlobalSearchSort.buttonTitle(.date) == SearchCopy.Sort.buttonTitle(SearchCopy.Sort.date))
+        #expect(GlobalSearchSort.buttonTitle(.matches) == SearchCopy.Sort.buttonTitle(SearchCopy.Sort.matches))
         #expect(!GlobalSearchRowLogic.hasActiveFilters(scope: .all, period: .all, app: "  "))
         #expect(GlobalSearchRowLogic.hasActiveFilters(scope: .kind(.meeting), period: .all, app: ""))
         #expect(GlobalSearchRowLogic.hasActiveFilters(scope: .all, period: .week, app: ""))

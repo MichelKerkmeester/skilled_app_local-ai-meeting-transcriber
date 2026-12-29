@@ -37,6 +37,14 @@ Skilled Transcriber imports meetings from Granola CSV or ZIP exports and from au
 
 ### Purpose
 One pure reader turns md, txt, vtt and srt files or a folder into a preview value with title, date confidence, notes, transcript, people, tags, identity and warnings. A confirmed write stores accepted items together in the Imported folder with a content hash identity, and the command line exposes the same preview before any write.
+
+### Built state
+
+Reading, storing and the command line are joined in `606f89fb2` and pushed in
+public `f4f7b20dd`. The push holds `606f89fb2` plus `995aafa78`. Test 54 passed
+10,214 tests on `606f89fb2`, speed 54 passed and the release built. The Import
+meetings window is being built in its own lane and is not joined at the handoff.
+The joined import build is not installed because the window is missing.
 <!-- /ANCHOR:problem -->
 
 ---
@@ -77,7 +85,7 @@ The app has no file import path, and MeetingSource has no file_import value. The
 - Feature catalog, playbook, CLI page and changelog lines in the report.
 
 ### Out of Scope
-- The Import meetings sheet, drop area and preview list in the page. They arrive in the parts build from the type named in the report.
+- The Import meetings sheet, drop area and preview list in the page. They arrive later. Open: the window is being built in its own lane and is not joined at the handoff.
 - Editing or deleting an imported meeting from the command line.
 - Summary, title or tag generation after import.
 - Changing the app's Markdown export format or adding frontmatter to it.
@@ -221,7 +229,8 @@ app/native/sources/transcriber-cli/cli.swift
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- None blocking.
+- **Open:** the Import meetings window is being built and is not joined. The joined import build is not installed because the window is missing.
+- **Open:** the installed app has not been opened with this feature.
 <!-- /ANCHOR:questions -->
 
 ---

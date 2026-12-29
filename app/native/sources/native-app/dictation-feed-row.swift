@@ -13,8 +13,8 @@ enum DictationFeedMetrics {
     static let timeColumnWidth: CGFloat = 46
     static let appColumnWidth: CGFloat = 80
     static let textColumnWidth: CGFloat = 512
-    static let playColumnWidth: CGFloat = 72
-    static let copyColumnWidth: CGFloat = 72
+    static let playColumnWidth: CGFloat = 84
+    static let copyColumnWidth: CGFloat = 84
     static let entryInset: CGFloat = TranscriberStep.space4
     /// How far a column rises from its first baseline to the shared first-line middle.
     static let firstBaselineRise: CGFloat = 5
@@ -211,7 +211,7 @@ struct DictationFeedRowView<Detail: View, Card: View>: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
             Text(record.targetAppName ?? "")
                 .font(TranscriberTheme.body())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .transcriberCut(record.targetAppName ?? "")
                 .frame(width: rem(DictationFeedMetrics.appColumnWidth), alignment: .leading)
             ForEach(Array(tags.enumerated()), id: \.offset) { _, tag in
@@ -256,7 +256,7 @@ struct DictationFeedRowView<Detail: View, Card: View>: View {
         Text(DictationFeedLogic.wordsLabel(record.wordCount))
             .font(TranscriberTheme.callout())
             .monospacedDigit()
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
             .transcriberCut(DictationFeedLogic.wordsLabel(record.wordCount))
             // The least room the count keeps while the text column shrinks around it, so
             // the words step down last among the columns that share their line.

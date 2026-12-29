@@ -26,6 +26,9 @@ enum MeetingsCopy {
         static let done = "Done"
         static let chooseDifferentFiles = "Choose different files…"
         static let chooseExport = "Choose ZIP or CSV…"
+        static let dropPrompt = "Drop the ZIP or CSV here"
+        static let dropHeld = "Let go to add it"
+        static let dropHint = "From a Granola export"
         static let importFinished = "Import finished"
         static let alreadyHaveExport = "Already have an export? Choose your files below to preview the meetings."
         static let foundPrompt = "found. Check the list, then import."
@@ -132,6 +135,7 @@ enum MeetingsCopy {
     enum Controls {
         static let view = "View"
         static let viewSwitchHelp = "View: desk, cards or timeline (⌃⌘4, ⌃⌘5, ⌃⌘6)"
+        static let pickDates = "Pick dates…"
         static let filterMeetings = "Filter meetings"
         static let filterMeetingsHelp = "Sort and choose which meetings to show"
         static let filter = "Filter"

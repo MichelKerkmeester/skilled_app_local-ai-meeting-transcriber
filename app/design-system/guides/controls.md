@@ -60,6 +60,7 @@ How the app's shared controls draw their face and answer pointer and keyboard in
 - No main window button uses a system style such as `.borderedProminent` or `.bordered`.
 - AppKit draws a white label on the accent whatever its lightness, which fails contrast on most accent choices.
 - Sheets and dialogs take `.transcriber(.primary)` for their one main action and `.transcriber(.secondary)` for the others.
+- A delete question is the app's own dialog, `.transcriberDeleteDialog`, 420 points wide. It says what goes and what stays, Return or Escape cancels and Command-Delete deletes.
 
 ### Depth
 
@@ -180,7 +181,12 @@ Resting depth is restrained and physical, built from solid 1pt shape edges (`Tra
 
 ### Status, chips and cards
 
-- `TranscriberBadge` draws each label in 11 point medium text in the tone's text role. It sits on a 12 percent tint of the same hue in a 6 point `cornerSmall` tag.
+- `TranscriberBadge` is the one badge, 20 points high with 8 point sides and no edge. It draws its label in 11 point medium text in the tone's text role, in a 6 point `cornerSmall` tag.
+- A badge with a status tone sits on a tint of its hue. A neutral badge sits on white at 11 percent.
+- A warning or failure notice in a panel stands without a box. An information or neutral notice keeps its box.
+
+### Chips and cards
+
 - A filter chip is `TranscriberChoiceChip`: a capsule 22 points high with a `surfaceBorder` edge.
 - A chosen chip fills `surfaceSelected`, shows `textPrimary` and takes a `borderStrong` edge.
 - An unchosen chip shows `textSecondary` and takes `backgroundHover` under the pointer.

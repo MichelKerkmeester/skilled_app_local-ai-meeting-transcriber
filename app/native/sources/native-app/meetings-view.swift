@@ -11,8 +11,42 @@ extension PerformanceCounters.Name {
     static let meetingsViewBodyRuns = PerformanceCounters.Name(rawValue: "meetingsViewBodyRuns")
 }
 
+/// The days a person picked, first and last both counted. The two are kept in order, so a later
+/// first pick swaps them.
+struct MeetingDateRange: Hashable {
+    let first: Date
+    let last: Date
+
+    init(_ one: Date, _ other: Date, calendar: Calendar = .current) {
+        let a = calendar.startOfDay(for: one), b = calendar.startOfDay(for: other)
+        first = min(a, b)
+        last = max(a, b)
+    }
+
+    /// "9 Oct", "6 to 16 Oct" or "28 Sep to 3 Oct", with the year where it is not this year's.
+    func label(now: Date = Date(), calendar: Calendar = .current) -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        let thisYear = calendar.component(.year, from: now)
+        let showsYear = [first, last].contains { calendar.component(.year, from: $0) != thisYear }
+        func text(_ date: Date, _ format: String) -> String {
+            formatter.dateFormat = showsYear ? format + " yyyy" : format
+            return formatter.string(from: date)
+        }
+        if first == last { return text(first, "d MMM") }
+        if calendar.isDate(first, equalTo: last, toGranularity: .month) {
+            formatter.dateFormat = "d"
+            return formatter.string(from: first) + " to " + text(last, "d MMM")
+        }
+        return text(first, "d MMM") + " to " + text(last, "d MMM")
+    }
+}
+
 enum MeetingBrowserFilter: Hashable {
     case all, last2Days, lastWeek, last2Weeks, lastMonth, last3Months
+    case dates(MeetingDateRange)
 
     var label: String {
         switch self {
@@ -22,6 +56,7 @@ enum MeetingBrowserFilter: Hashable {
         case .last2Weeks: return "Last 2 weeks"
         case .lastMonth: return "Last month"
         case .last3Months: return "Last 3 months"
+        case .dates(let range): return range.label()
         }
     }
 }
@@ -121,6 +156,7 @@ enum MeetingBrowserLogic {
         calendar: Calendar = .current
     ) -> MeetingBrowserPresentation {
         let threshold = threshold(for: filter, now: now, calendar: calendar)
+        let before = upperBound(for: filter, calendar: calendar)
         let normalizedTitleQuery = titleQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         var meetingIDsWithFollowUps = Set<Int64>()
         var filtered: [MeetingRecord] = []
@@ -129,7 +165,7 @@ enum MeetingBrowserLogic {
             if let followUpToID = meeting.followUpToID {
                 meetingIDsWithFollowUps.insert(followUpToID)
             }
-            if isAfterThreshold(meeting, threshold: threshold),
+            if isAfterThreshold(meeting, threshold: threshold, before: before),
                matchesTitleQuery(meeting, query: normalizedTitleQuery) {
                 filtered.append(meeting)
             }
@@ -164,11 +200,12 @@ enum MeetingBrowserLogic {
         calendar: Calendar = .current
     ) -> [Int64] {
         let threshold = threshold(for: filter, now: now, calendar: calendar)
+        let before = upperBound(for: filter, calendar: calendar)
         let normalizedTitleQuery = titleQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         var filtered: [MeetingRecord] = []
         filtered.reserveCapacity(meetings.count)
         for meeting in meetings where
-            isAfterThreshold(meeting, threshold: threshold)
+            isAfterThreshold(meeting, threshold: threshold, before: before)
                 && matchesTitleQuery(meeting, query: normalizedTitleQuery) {
             filtered.append(meeting)
         }
@@ -273,13 +310,27 @@ enum MeetingBrowserLogic {
             return calendar.date(byAdding: .month, value: -1, to: now)
         case .last3Months:
             return calendar.date(byAdding: .month, value: -3, to: now)
+        case .dates(let range):
+            return range.first
         }
     }
 
-    static func isAfterThreshold(_ meeting: MeetingRecord, threshold: Date?) -> Bool {
-        guard let threshold else { return true }
-        guard let date = parseDate(meeting.startTime) else { return false }
-        return date >= threshold
+    /// The first moment after the filter: the day after a picked range, none for a period that
+    /// runs to now.
+    static func upperBound(for filter: MeetingBrowserFilter, calendar: Calendar) -> Date? {
+        guard case .dates(let range) = filter else { return nil }
+        return calendar.date(byAdding: .day, value: 1, to: range.last)
+    }
+
+    static func isAfterThreshold(_ meeting: MeetingRecord, threshold: Date?, before: Date? = nil) -> Bool {
+        holds(meeting.startTime, from: threshold, before: before)
+    }
+
+    /// Whether a stored start time lies in the bounds, where no bound keeps everything.
+    static func holds(_ startTime: String, from: Date?, before: Date?) -> Bool {
+        guard from != nil || before != nil else { return true }
+        guard let date = parseDate(startTime) else { return false }
+        return (from.map { date >= $0 } ?? true) && (before.map { date < $0 } ?? true)
     }
 
     // Start times repeat on every render of the list, the timeline and the filter
@@ -571,6 +622,14 @@ struct MeetingsView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(TranscriberTheme.backgroundBase)
         .onChange(of: appState.folders) { _, folders in reconcileFolderStates(folders) }
+        // Picked days open their first week, and clearing them returns the strip to its own.
+        .onChange(of: selectedFilter) { old, filter in
+            if case .dates(let range) = filter {
+                weekStartOverride = MeetingsWeekLogic.weekStart(of: range.first)
+            } else if case .dates = old {
+                weekStartOverride = nil
+            }
+        }
         .sheet(isPresented: $isGranolaImportPresented) {
             GranolaImportView(controller: controller)
         }
@@ -649,9 +708,10 @@ struct MeetingsView: View {
             personID: personID)
         let threshold = MeetingBrowserLogic.threshold(
             for: filter, now: now, calendar: .current)
-        guard let threshold else { return filtered }
+        let before = MeetingBrowserLogic.upperBound(for: filter, calendar: .current)
+        guard threshold != nil || before != nil else { return filtered }
         return filtered.filter { row in
-            (MeetingBrowserLogic.parseDate(row.startTime) ?? .distantPast) >= threshold
+            MeetingBrowserLogic.holds(row.startTime, from: threshold, before: before)
         }
     }
 
@@ -730,7 +790,7 @@ struct MeetingsView: View {
                     TranscriberScopeChipLabel(title: shortTitle)
                 } else {
                     TranscriberIcon(.folderSimple, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                 }
             }
             .transcriberScopeChip()
@@ -1610,8 +1670,10 @@ struct MeetingsView: View {
                     sections: Self.namingTitleOnce(title, in: panel.visibleSections(root: root)),
                     selectedID: panel.selectedID(root: root),
                     query: $panel.query,
-                    width: width,
+                    width: panel.pages.last?.custom?.width ?? width,
                     header: AnyView(TranscriberActionSectionHeader(title: title)),
+                    pageContent: panel.pages.last?.custom?.content(),
+                    showsFilterField: panel.pages.last?.custom == nil,
                     listedSections: panel.currentSections(root: root),
                     onRun: { run($0) }
                 )
@@ -1663,8 +1725,8 @@ private struct MeetingPeopleDirectory: View {
                     Label { Text("People") } icon: { TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphMedium) }
                 }.buttonStyle(.transcriber(.quiet))
                 Text(selected.displayName).font(TranscriberTheme.title2())
-                if let email = selected.emailAddress { Text(email).foregroundStyle(TranscriberTheme.textSecondary) }
-                if meetings.isEmpty { Text("No meetings found.").foregroundStyle(TranscriberTheme.textSecondary) }
+                if let email = selected.emailAddress { Text(email).foregroundStyle(TranscriberTheme.textTertiary) }
+                if meetings.isEmpty { Text("No meetings found.").foregroundStyle(TranscriberTheme.textRow) }
                 ForEach(meetings) { meeting in
                     Button {
                         if let id = Int64(meeting.sourceID) { controller.showMeetingDocument(id: id) }
@@ -1673,10 +1735,10 @@ private struct MeetingPeopleDirectory: View {
                             VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                                 Text(meeting.title).font(TranscriberTheme.headline())
                                 Text(TranscriberDateFormatting.listDateTime(meeting.date))
-                                    .font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary)
+                                    .font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textTertiary)
                             }
                             Spacer()
-                            TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall).foregroundStyle(TranscriberTheme.textSecondary)
+                            TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall).foregroundStyle(TranscriberTheme.textTertiary)
                         }.padding(.horizontal, TranscriberTheme.spacing12).frame(minHeight: TranscriberTheme.controlHeight).contentShape(Rectangle())
                     }.buttonStyle(.transcriber(.quiet))
                 }
@@ -1691,10 +1753,10 @@ private struct MeetingPeopleDirectory: View {
                 if !duplicates.isEmpty {
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                         Label { Text("Possible duplicates") } icon: { TranscriberIcon(.users, size: TranscriberTheme.glyphMedium, weight: .state) }
-                            .font(TranscriberTheme.headline())
+                            .font(TranscriberTheme.paneTitle())
                             .foregroundStyle(TranscriberTheme.warningText)
                         if duplicates.count == 100 {
-                            Text("Showing the first 100 pairs.").font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary)
+                            Text("Showing the first 100 pairs.").font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textRow)
                         }
                         ForEach(duplicates) { pair in
                             HStack {
@@ -1746,10 +1808,10 @@ private struct MeetingPeopleDirectory: View {
                     .disclosureGroupStyle(TranscriberDisclosureStyle())
                 }
                 if people.isEmpty {
-                    Text("No people found.").foregroundStyle(TranscriberTheme.textSecondary)
+                    Text("No people found.").foregroundStyle(TranscriberTheme.textRow)
                 } else {
                     if people.count == 100 {
-                        Text("Showing the first 100 people. Search to narrow the list.").font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary)
+                        Text("Showing the first 100 people. Search to narrow the list.").font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textRow)
                     }
                     LazyVStack(spacing: 0) {
                         ForEach(people, id: \.participantIdentifier) { person in
@@ -1759,11 +1821,11 @@ private struct MeetingPeopleDirectory: View {
                                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                                         Text(person.displayName).font(TranscriberTheme.headline())
                                         if let email = person.emailAddress {
-                                            Text(email).font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary)
+                                            Text(email).font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textTertiary)
                                         }
                                     }
                                     Spacer()
-                                    TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall).foregroundStyle(TranscriberTheme.textSecondary)
+                                    TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall).foregroundStyle(TranscriberTheme.textTertiary)
                                 }.padding(.horizontal, TranscriberTheme.spacing12).frame(minHeight: TranscriberTheme.controlHeight).contentShape(Rectangle())
                             }.buttonStyle(.transcriber(.quiet))
                         }

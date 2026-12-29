@@ -172,14 +172,14 @@ struct PeopleTableTests {
         let wide = PeopleTable.layout(for: items, tableWidth: 1_200, scale: 1)
         #expect(wide.columns.map(\.key) == PeopleSortKey.allCases)
         // Contact leaves first and Source next, so the email outlasts both.
-        let middle = PeopleTable.layout(for: items, tableWidth: 676, scale: 1)
+        let middle = PeopleTable.layout(for: items, tableWidth: 700, scale: 1)
         #expect(!middle.shows(.contact) && !middle.shows(.source) && middle.shows(.email))
         let narrow = PeopleTable.layout(for: items, tableWidth: 470, scale: 1)
         #expect(narrow.columns.map(\.key) == [.name, .meetings, .voice])
         let minimum = PeopleTable.layout(for: items, tableWidth: 312, scale: 1)
         #expect(minimum.columns.map(\.key) == [.name, .voice])
         // At 200 percent the same columns give way at the same unzoomed width.
-        let zoomed = PeopleTable.layout(for: items, tableWidth: 1_352, scale: 2)
+        let zoomed = PeopleTable.layout(for: items, tableWidth: 1_400, scale: 2)
         #expect(zoomed.columns.map(\.key) == middle.columns.map(\.key))
     }
 
@@ -233,7 +233,8 @@ struct PeopleTableTests {
             .components(separatedBy: "// MARK: - 5. SORT CHIP").first)
         #expect(header.contains("@FocusState"))
         #expect(header.contains(".focused($focusedColumn, equals: column.key)"))
-        #expect(header.contains(".transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)"))
+        #expect(header.contains("let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerButton)"))
+        #expect(header.contains(".transcriberFocusRing(shape, isFocused: focusedColumn == column.key"))
         #expect(header.contains("placement: .inside"))
     }
 }
@@ -925,8 +926,8 @@ extension PeopleTableTests {
         // A table with room for all of them gives every column its resting width.
         let wide = PeopleTable.layout(for: items, tableWidth: 884 * factor, scale: factor)
         let expected: [(PeopleSortKey, CGFloat)] = [
-            (.name, 200), (.email, 204), (.source, 60), (.contact, 100),
-            (.meetings, 56), (.lastMet, 72), (.voice, 96),
+            (.name, 200), (.email, 180), (.source, 60), (.contact, 100),
+            (.meetings, 56), (.lastMet, 96), (.voice, 96),
         ]
         for (key, width) in expected {
             #expect(abs((wide.width(key) ?? -1) - width * factor) <= 0.5 * factor, "\(key)")
@@ -939,14 +940,14 @@ extension PeopleTableTests {
         // and Contact folds first to hold it whole.
         let besidePanel = PeopleTable.layout(for: items, tableWidth: 598 * factor, scale: factor, panelOpen: true)
         #expect(!besidePanel.shows(.email) && besidePanel.shows(.voice) && !besidePanel.shows(.contact))
-        #expect(abs((besidePanel.width(.name) ?? -1) - 250 * factor) <= 0.5 * factor)
+        #expect(abs((besidePanel.width(.name) ?? -1) - 226 * factor) <= 0.5 * factor)
         #expect(abs((besidePanel.width(.source) ?? -1) - 60 * factor) <= 0.5 * factor)
         #expect(abs((besidePanel.width(.meetings) ?? -1) - 56 * factor) <= 0.5 * factor)
-        #expect(abs((besidePanel.width(.lastMet) ?? -1) - 72 * factor) <= 0.5 * factor)
+        #expect(abs((besidePanel.width(.lastMet) ?? -1) - 96 * factor) <= 0.5 * factor)
         #expect(abs((besidePanel.width(.voice) ?? -1) - 96 * factor) <= 0.5 * factor)
 
         // Contact leaves before Source, and with the bars gone the line about them goes too.
-        let narrower = PeopleTable.layout(for: items, tableWidth: 762 * factor, scale: factor)
+        let narrower = PeopleTable.layout(for: items, tableWidth: 786 * factor, scale: factor)
         #expect(!narrower.shows(.contact) && narrower.shows(.source) && narrower.shows(.email))
         #expect(abs((narrower.width(.email) ?? -1) - 198 * factor) <= 0.5 * factor)
         let smallest = PeopleTable.layout(for: items, tableWidth: 412 * factor, scale: factor)

@@ -1,0 +1,32 @@
+{
+  "specFolder": "system/010-app-fork-improvements/152-calendar-like-notion/008-writing-and-undo",
+  "description": "The draft has no guests, repeat, busy, private or reminders, the Mac's calendars are read only, and a wrong drag cannot be taken back",
+  "keywords": [
+    "draft",
+    "guests",
+    "repeat",
+    "busy",
+    "private",
+    "reminders",
+    "mac",
+    "calendars",
+    "read",
+    "only",
+    "wrong",
+    "drag",
+    "cannot",
+    "taken",
+    "back"
+  ],
+  "lastUpdated": "2026-12-29T05:12:28.874Z",
+  "specId": "008",
+  "folderSlug": "writing-and-undo",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "152-calendar-like-notion"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

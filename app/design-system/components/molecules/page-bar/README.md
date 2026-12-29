@@ -126,9 +126,9 @@ The bar under a page's window title, with the page content at the left and contr
 | `pageBarInset` | `10 px` | The room over and under a large control in the page bar, and the height that makes. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `spacing20` | `20 px` | A gap or inset of 20 points on the shared spacing scale. |
-| `paneTitle` | `fontSize 15 px, fontWeight 600` | The paneTitle type role at 15 points with semibold weight. |
+| `paneTitle` | `fontSize 16 px, fontWeight 600` | The paneTitle type role at 16 points with semibold weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |

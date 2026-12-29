@@ -118,7 +118,7 @@ The shared vertical bar chart for one measure over time.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 61 tokens</b></summary>
+<summary><b>All 62 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -162,10 +162,10 @@ The shared vertical bar chart for one measure over time.
 | `TranscriberBarChartMetrics.axisLabelGap` | `Double(TranscriberChartMetrics.axisLabelGap)` | The axis label gap of a chart. |
 | `TranscriberBarChartMetrics.axisLabelOffset` | `rem(TranscriberStep.space5)` | How far axis labels stand from the plot. |
 | `TranscriberChartMetrics.axisLabelSize` | `11` | The point size of the axis labels' `metadata` role, unscaled: a font applies the zoom itself. |
-| `chartCrosshair` | `#B4B4B5` | The crosshair that follows the pointer in a chart. |
+| `chartCrosshair` | `#9C9C9D` | The crosshair that follows the pointer in a chart. |
 | `TranscriberBarChartMetrics.crosshairWidth` | `rem(1)` | The width of the bar chart crosshair. |
 | `TranscriberBarChartMetrics.dotSize` | `rem(8)` | The size of the busiest-bar dot. |
-| `sectionHeading` | `fontSize 11 px, fontWeight 600` | The sectionHeading type role at 11 points with semibold weight. |
+| `sectionHeading` | `fontSize 13 px, fontWeight 600` | The sectionHeading type role at 13 points with semibold weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `TranscriberBarChartMetrics.datePillPaddingVertical` | `TranscriberTheme.spacing3` | The vertical padding of the bar chart date pill. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
@@ -173,14 +173,15 @@ The shared vertical bar chart for one measure over time.
 | `TranscriberBarChartMetrics.tooltipVerticalInset` | `rem(18)` | The vertical inset of the bar chart tooltip. |
 | `TranscriberBarChartMetrics.tooltipOffset` | `rem(TranscriberStep.space10)` | How far the bar chart tooltip stands from its bar. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
-| `captionSemibold` | `fontSize 12 px, fontWeight 600` | The captionSemibold type role at 12 points with semibold weight. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+| `captionSemibold` | `fontSize 13 px, fontWeight 600` | The captionSemibold type role at 13 points with semibold weight. |
 | `TranscriberBarChartMetrics.tooltipPaddingVertical` | `TranscriberTheme.spacing6` | The vertical padding of the bar chart tooltip. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `chartGrid` | `#24201E` | Grid lines inside a chart frame. |
 | `TranscriberBarChartMetrics.emptyLineWidth` | `rem(1)` | The width of the empty line in an empty bar chart. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `TranscriberBarChartMetrics.cornerRadius` | `TranscriberChartMetrics.barCornerRadius` | The corner radius of a bar. |
 | `TranscriberChartMetrics.barGradientFloor` | `0.45` | The opacity a bar's gradient fades to at its base, after bklit's filled bars. |
 

@@ -1,6 +1,6 @@
 # Segmented control
 
-A row of mutually exclusive choices, such as view modes or a meeting start choice.
+One joined bar of mutually exclusive choices, such as view modes or a meeting start choice.
 
 ![Segmented control gallery](segmented-switch.png)
 
@@ -18,8 +18,8 @@ A row of mutually exclusive choices, such as view modes or a meeting start choic
 
 - Two or three views or modes that switch in place.
 - The onboarding Ask me and Manual start choice at `regular` size.
-- The Calendar page header Day, Week and Month choice (`style: .keyed`).
-- A page-header choice with a key cap per segment (`style: .keyed`).
+- The Calendar page header Day, Week and Month choice.
+- A page-header choice with a key cap per segment, through `shortcut`.
 - A narrow panel that stacks switches: pass `fillsWidth: true`.
 
 ### Use something else
@@ -30,62 +30,42 @@ A row of mutually exclusive choices, such as view modes or a meeting start choic
 
 | Slot | Holds | Optional |
 |---|---|---|
-| Segments | The track and its row of segments | No |
-| Segment icon | A `glyphSmall` glyph before the label | Yes |
-| Segment label | `captionMedium` text, 12 points medium | No |
-| Key cap | A `TranscriberShortcutHint` in the keyed style | Yes |
-| Indicator | The chosen plate, and its outline where shown | Yes |
-| Unset state | A quieter secondary face and the value Default | Yes |
+| Bar | One `backgroundRaised` face with a `surfaceBorder` edge and a `cornerGroup` corner | No |
+| Buttons | The choices, joined, with a one point line between neighbours | No |
+| Icon | A `glyphSmall` glyph before the name | Yes |
+| Name | 13 points semibold | Yes, with an icon |
+| Key cap | A `TranscriberShortcutHint` after the name | Yes |
 
-- The switch track is `surfacePrimary`, a `surfaceBorder` hairline, a 2 point inset and an 8 point corner.
-- The keyed track is `backgroundRaised` at `cornerMedium`, 28 points high, with a `surfaceBorder` hairline.
-- A switch segment pads `spacing12` wide, or `spacing8` when compact.
-- A keyed segment pads `spacing10` wide and is 24 points high.
-- One label weight serves every state, so choosing never shifts width.
-- Switch-only: `symbol`, `size`, `fillsWidth`, `selectedKind` and `unset`. Keyed-only: `shortcut` and its key cap.
+- A button pads `spacing12` at its sides, or `spacing10` when compact.
+- One label weight serves every state, so choosing never shifts a width.
+- The names set the width. A tight row shortens something else and never a name here.
 
 ## Variants
-
-### Style
-
-| Value | Looks like | Use it for |
-|---|---|---|
-| `switch` | Switch track with `selectedKind` on the chosen segment | Form and toolbar mode switches |
-| `keyed` | Keyed track with the same `tinted` plate and outline on the chosen segment | A page-header choice with key caps |
 
 ### Size
 
 | Value | Looks like | Use it for |
 |---|---|---|
-| `regular` | A 26 point segment in a 30 point track | A control alone in its row |
-| `compact` | An 18 point segment in a 22 point track | A dense panel |
-| `control` | Track 22, 28 or 36 points high, segment 4 points shorter | A switch sharing a row with buttons and fields |
-
-### Selected kind
-
-| Value | Looks like | Use it for |
-|---|---|---|
-| `primary` | Primary button kind with `textPrimary` ink | A switch that is the page's own choice |
-| `tinted` | `tinted` plate, `accentText` ink and selection outline | A filter below a page's primary action |
-| `recording`, `secondary`, `raised`, `destructive`, `destructiveTinted`, `quiet` | That button kind | Not set by current screens |
+| `regular` | A 28 point bar | A group alone in its row |
+| `compact` | A 22 point bar | A dense panel |
+| `control` | A bar as high as a control of that size | A group sharing a row with buttons and fields |
 
 ### Fills width
 
 | Value | Looks like | Use it for |
 |---|---|---|
-| `false` | The track fits its segments | A control alone in its row |
-| `true` | Every segment takes an equal share of the column | A stack of switches that share one width in a narrow panel |
+| `false` | The bar fits its names | A group alone in its row |
+| `true` | Every button takes an equal share of the column | A stack of groups that share one width in a narrow panel |
 
 ## States
 
 | State | What changes |
 |---|---|
-| Rest | The chosen segment takes its kind |
-| Hover | The shared button hover feedback shows on the pointer's segment |
+| Rest | The chosen button fills `surfaceSelected` and reads `textPrimary`, the others read `textLabel` |
+| Hover | The shared button hover feedback shows on the pointer's button |
 | Pressed | The shared button pressed feedback shows |
-| Focused | One ring around the whole track while a segment shows focus, and none on the segments. Keyboard navigation only, never after a click |
-| Selected | Takes its kind. Adds the outline for `tinted`, an unset option or a disabled control |
-| Disabled | Text turns `textTertiary`. The chosen segment keeps its outline and draws no plate |
+| Focused | The shared focus ring on the focused button. Keyboard navigation only, never after a click |
+| Disabled | The whole bar fades to `disabledGraphic` |
 
 - Choosing cross-fades the fills briefly. Reduce Motion applies the change at once.
 
@@ -93,8 +73,11 @@ A row of mutually exclusive choices, such as view modes or a meeting start choic
 
 ### Unset options
 
-- An option the caller marks `unset` takes a quieter secondary face with primary text and the selection outline.
-- In the chat inspector Provider default is unset and hides the creativity slider. Custom takes the regular chosen face and reveals the slider.
+- An option the caller marks `unset` reads Default to VoiceOver while chosen.
+
+### Arrow keys
+
+- `arrowsChoose: false` keeps the arrows from acting, for a switch that changes a running recording.
 
 ## Keyboard and VoiceOver
 
@@ -114,49 +97,50 @@ A row of mutually exclusive choices, such as view modes or a meeting start choic
 ## Properties
 
 <!-- component-pages:properties:start -->
+<details>
+<summary><b>All 13 properties</b></summary>
+
 | Property | Type | Default | Meaning |
 |---|---|---|---|
 | `options` | `[Option]` | - | The options to choose between. |
 | `selection` | `Binding<Option>` | - | The chosen value, held by the caller. |
 | `accessibilityLabel` | `String` | - | The spoken name for the part. |
-| `selectedKind` | `TranscriberButtonStyle.Kind` | `.primary` | `.primary` for a switch that is the page's own choice, and `.tinted` for a filter that sits below a page's primary action. The keyed style ignores it and always takes the tinted plate. |
 | `size` | `TranscriberSegmentedControl.Size` | `.regular` | The size step the part takes. |
-| `style` | `TranscriberSegmentedControl.Style` | `.switch` | The style step the part takes. |
-| `fillsWidth` | `Bool` | `false` | Stretches the switch track to its column and keeps the segments at the leading edge, for a stack of switches that share one width in a narrow panel. |
+| `fillsWidth` | `Bool` | `false` | Stretches the group to its column with equal shares, for a stack of groups that share one width in a narrow panel. |
 | `title` | `(Option) -> String` | - | The title for a segment, by option. |
 | `symbol` | `(Option) -> String?` | `{ _ in nil }` | The glyph for a segment, by option. |
 | `shortcut` | `(Option) -> TranscriberShortcut?` | `{ _ in nil }` | The keyboard shortcut for the part. |
-| `accessibilityTitle` | `(Option) -> String?` | `{ _ in nil }` | The VoiceOver name of a segment whose visible title is empty, such as an icon-only view switch, so its name never comes from a glyph. |
-| `unset` | `(Option) -> Bool` | `{ _ in false }` | Options that represent an unset default rather than a chosen value, such as Provider default on the chat creativity control. The chosen unset segment keeps a quieter secondary face. |
+| `accessibilityTitle` | `(Option) -> String?` | `{ _ in nil }` | The VoiceOver name of a button whose visible title is empty, such as an icon-only view switch, so its name never comes from a glyph. |
+| `unset` | `(Option) -> Bool` | `{ _ in false }` | Options that stand for an unset default, such as Provider default, which VoiceOver says. |
+| `help` | `(Option) -> String?` | `{ _ in nil }` | A tooltip of its own for a button. Nil keeps the name of an icon-only one. |
+| `glyphWidth` | `CGFloat?` | `nil` | The width of the glyph of an icon-only button, in plain points, where a narrow card needs it narrower than the padding would make it. |
+| `arrowsChoose` | `Bool` | `true` | False where arrows must not act, such as a switch that changes a running recording. |
+
+</details>
 <!-- component-pages:properties:end -->
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 19 tokens</b></summary>
+<summary><b>All 14 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
-| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
-| `compactControlHeight` | `22 px` | The height of a compact control. |
-| `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
+| `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
-| `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
+| `cornerGroup` | `8 px` | The corner of the outer corners of a button group. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
+| `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
+| `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
-| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+| `calloutSemibold` | `fontSize 13 px, fontWeight 600` | The calloutSemibold type role at 13 points with semibold weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
-| `onAccent` | `#454647` | Text and glyphs drawn on an `accent` mark: Iron, or white when white contrasts more. |
-| `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
-| `cornerMedium` | `8 px` | The corner of a field or a row. |
-| `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
-| `controlHeight` | `28 px` | The height of a regular control. |
+| `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
+| `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 
 </details>
 <!-- component-pages:tokens:end -->
@@ -179,6 +163,7 @@ A row of mutually exclusive choices, such as view modes or a meeting start choic
 
 ### Parts
 
+- [Capture mode switch](../capture-mode-switch/README.md)
 - [Sample notes preview](../sample-notes-preview/README.md)
 
 ### Other files
@@ -193,4 +178,4 @@ A row of mutually exclusive choices, such as view modes or a meeting start choic
 ## Notes for engineers
 
 - `TranscriberSegmentedControlLogic` holds the radio group rules.
-- Its hit outset is `max(0, 24 - plainSegmentHeight) / 2`, 3 points for the 18 point compact segment.
+- Its hit outset is `max(0, 24 - plainSegmentHeight) / 2`, 1 point for the 22 point compact button.

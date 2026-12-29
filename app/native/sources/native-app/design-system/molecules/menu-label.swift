@@ -41,7 +41,7 @@ struct TranscriberMenuLabel: ViewModifier {
                 .lineLimit(1)
             if showsChevron {
                 TranscriberTriggerCaret(size: rem(variant == .chip ? Self.chipIndicatorSize : Self.pullDownIndicatorSize))
-                    .foregroundStyle(variant == .chip && isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                    .foregroundStyle(variant == .chip && isEnabled ? TranscriberTheme.textRow : TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
         }

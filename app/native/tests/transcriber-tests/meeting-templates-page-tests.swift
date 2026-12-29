@@ -392,7 +392,7 @@ struct MeetingTemplatesPageTests {
         #expect(marked == NSColor(TranscriberTheme.textPrimary))
         #expect(manager.temporaryAttribute(.foregroundColor, atCharacterIndex: 0, effectiveRange: nil) == nil)
         #expect(editor.textStorage?.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor
-            == NSColor(TranscriberTheme.textSecondary))
+            == NSColor(TranscriberTheme.textRow))
         let first = manager.lineFragmentRect(forGlyphAt: manager.glyphIndexForCharacter(at: 0), effectiveRange: nil)
         let last = manager.lineFragmentRect(forGlyphAt: manager.glyphIndexForCharacter(at: token.location),
                                             effectiveRange: nil)

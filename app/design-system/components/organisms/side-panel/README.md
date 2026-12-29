@@ -117,7 +117,6 @@ The side panel of the chat window: a titled trailing panel with a close button, 
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `spacing32` | `32 px` | A gap or inset of 32 points on the shared spacing scale. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 <!-- component-pages:tokens:end -->

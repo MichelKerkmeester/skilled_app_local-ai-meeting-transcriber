@@ -34,7 +34,7 @@ enum RecordingIslandLayout {
     /// The space between the word of a pause and the clock that stands beside it.
     static let clockGap = TranscriberTheme.fixed.spacing6
     static let iconSize = TranscriberTheme.fixed.glyphMedium
-    static let lineSize: CGFloat = TranscriberStep.text12
+    static let lineSize: CGFloat = TranscriberStep.text13
     static let titleSize: CGFloat = TranscriberStep.text11
     static let statusSize: CGFloat = TranscriberStep.text11
     static let barCount = 9
@@ -186,7 +186,7 @@ struct RecordingIslandView: View {
             }
         }
         // The quiet style draws nothing at rest and adds the shared hover, press and focus feedback.
-        .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.fixed.cornerSmall)))
+        .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.fixed.cornerButton)))
         .environment(\.transcriberZoomExempt, true)
         .foregroundStyle(TranscriberTheme.textPrimary)
         .frame(width: frame.width, height: frame.height)
@@ -235,7 +235,7 @@ struct RecordingIslandView: View {
     private var discardButton: some View {
         Button(action: onCancel) {
             TranscriberStoredIcon(symbol: MeetingCopy.Discard.symbol, size: TranscriberTheme.fixed.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: Layout.control, height: Layout.control)
                 .contentShape(Rectangle())
         }
@@ -291,7 +291,7 @@ struct RecordingIslandView: View {
                     if let status {
                         Text(status)
                             .font(TranscriberTheme.fixed.font(size: Layout.statusSize))
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textPrimary)
                     }
                 }
                 .lineLimit(1)
@@ -354,7 +354,7 @@ struct RecordingIslandView: View {
                 .frame(width: Layout.control, height: Layout.control)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriber(.secondary, size: .compact, shape: .rounded(TranscriberTheme.fixed.cornerSmall)))
+        .buttonStyle(.transcriber(.secondary, size: .compact, shape: .rounded(TranscriberTheme.fixed.cornerButton)))
         .accessibilityLabel(FloatingCopy.Shared.stopMeetingRecording)
         .transcriberHelp(FloatingCopy.Shared.stopAndSaveMeeting)
     }

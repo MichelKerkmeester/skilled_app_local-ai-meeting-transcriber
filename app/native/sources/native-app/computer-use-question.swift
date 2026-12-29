@@ -174,7 +174,7 @@ struct ComputerUseQuestionView: View {
                     .transcriberHelp(SettingsCopy.ComputerUseQuestion.collapseQuestion)
                 }
             }
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .frame(height: ComputerUseQuestionLayout.headerHeight)
             ScrollView {
                 ComputerUseQuestionContent(question: session.question) { session.answer($0) }

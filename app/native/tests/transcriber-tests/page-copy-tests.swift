@@ -174,8 +174,8 @@ struct PageCopyTests {
         #expect(SearchCopy.Foot.topResults == "Top 100 results · narrow your search for more")
         #expect(SearchCopy.Foot.meetingsMore(100) == "100 meetings · more available")
         #expect([SearchCopy.Foot.typeToSearch, SearchCopy.Foot.searching] == ["Type to search", "Searching…"])
-        #expect(GlobalSearchSort.chipTitle(scope: "All kinds", sort: .date) == "All kinds · By date")
-        #expect(GlobalSearchSort.chipTitle(scope: "All kinds", sort: .matches) == "All kinds · By matches")
+        #expect(GlobalSearchSort.buttonTitle(.date) == "By date")
+        #expect(GlobalSearchSort.buttonTitle(.matches) == "By matches")
     }
 
     @Test("the search panel says what it searches, finds and misses in plain words")
@@ -191,8 +191,8 @@ struct PageCopyTests {
         let row = SearchCopy.Row.self
         #expect([row.dictatedIn("Notes"), row.today] == ["Dictated in Notes", "Today"])
         let kinds = [SearchCopy.Scope.all, SearchCopy.Kind.dictations, SearchCopy.Kind.meetings,
-                     SearchCopy.Scope.people, SearchCopy.Kind.chats, SearchCopy.Scope.allKinds]
-        #expect(kinds == ["All", "Dictations", "Meetings", "People", "Chats", "All kinds"])
+                     SearchCopy.Scope.people, SearchCopy.Kind.chats]
+        #expect(kinds == ["All", "Dictations", "Meetings", "People", "Chats"])
         let errors = SearchCopy.Errors.self
         #expect(errors.previewRetry == "Preview couldn’t refresh. Retrying…")
         #expect(errors.itemUnavailable == "This item is no longer available.")

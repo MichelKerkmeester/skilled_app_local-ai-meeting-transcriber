@@ -108,7 +108,6 @@ A Phosphor glyph for an SF Symbol name that comes from stored data.
 
 - [Action panel](../../organisms/action-panel/README.md)
 - [Badge](../badge/README.md)
-- [Capture mode switch](../../molecules/capture-mode-switch/README.md)
 - [Empty state](../../molecules/empty-state/README.md)
 - [Field](../field/README.md)
 - [Folder tile](../../organisms/folder-tile/README.md)
@@ -131,7 +130,6 @@ A Phosphor glyph for an SF Symbol name that comes from stored data.
 - [Selection bubble](../../organisms/selection-bubble/README.md)
 - [Selection plate](../../molecules/selection-plate/README.md), [List row](../../molecules/list-row/README.md)
 - [Sidebar](../../organisms/sidebar/README.md)
-- [Toolbar tabs](../../molecules/toolbar-tabs/README.md)
 
 ### Other files
 

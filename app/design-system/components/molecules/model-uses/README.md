@@ -75,7 +75,7 @@ One list of every feature that shares a downloaded model file, with each state i
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 14 tokens</b></summary>
+<summary><b>All 13 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -83,16 +83,15 @@ One list of every feature that shares a downloaded model file, with each state i
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
-| `body` | `fontSize 14 px, fontWeight 400` | The body type role at 14 points with regular weight. |
+| `body` | `fontSize 13 px, fontWeight 400` | The body type role at 13 points with regular weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `success` | `#59D499` | A finished, connected or installed state and a switch that is on. |
 | `ModelUseListMetrics.statusDot` | `6` | The side of the status dot beside a model use. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `successText` | `#59D499` | Success status labels, legible on cards and success tints. |
-| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 
 </details>
 <!-- component-pages:tokens:end -->

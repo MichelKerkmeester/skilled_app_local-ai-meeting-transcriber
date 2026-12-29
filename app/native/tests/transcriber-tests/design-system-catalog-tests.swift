@@ -255,9 +255,9 @@ struct DesignSystemCatalogTests {
         #expect(Self.actualTier(ofFile: try #require(byName["Button"]).file) == .atom)
         #expect(Self.actualTier(ofFile: try #require(byName["Search highlight"]).file) == .molecule)
         #expect(Self.actualTier(ofFile: try #require(byName["Action panel"]).file) == .organism)
-        let toolbar = try #require(byName["Toolbar tabs"])
-        #expect(toolbar.tier == 2)
-        #expect(Self.actualTier(ofFile: toolbar.file) == .molecule)
+        let sparkline = try #require(byName["Sparkline"])
+        #expect(sparkline.tier == 2)
+        #expect(Self.actualTier(ofFile: sparkline.file) == .molecule)
         for component in manifest.components {
             #expect(Self.actualTier(ofFile: component.file) != nil, "\(component.name) source \(component.file) is outside the design-system tier folders")
         }

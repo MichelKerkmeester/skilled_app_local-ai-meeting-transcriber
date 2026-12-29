@@ -86,12 +86,13 @@ The label and chrome of a scope menu or pull-down trigger in a search bar.
 <!-- component-pages:tokens:start -->
 | Role | Value | Meaning |
 |---|---|---|
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+| `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 <!-- component-pages:tokens:end -->
 
 ## Where it is used

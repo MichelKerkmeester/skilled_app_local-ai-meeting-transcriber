@@ -77,7 +77,7 @@ struct TranscriptBubbleCopyButton: View {
     var body: some View {
         Button(action: copy) {
             TranscriberIcon((didCopy) ? .check : .copy, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(didCopy ? TranscriberTheme.successText : TranscriberTheme.textSecondary)
+                .foregroundStyle(didCopy ? TranscriberTheme.successText : TranscriberTheme.textRow)
                 .frame(width: metrics.controlHeight, height: metrics.controlHeight)
                 .contentShape(Rectangle())
         }

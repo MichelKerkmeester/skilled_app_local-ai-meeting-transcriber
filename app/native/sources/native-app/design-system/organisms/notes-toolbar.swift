@@ -366,7 +366,7 @@ struct TranscriberNotesToolbar: View {
     private func button(for command: NotesToolbarCommand, in step: NotesToolbarModel) -> some View {
         let enabled = step.isEnabled(command)
         let active = step.isActive(command)
-        let ink: Color = enabled ? (active ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary) : TranscriberTheme.textTertiary
+        let ink: Color = enabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary
         return Button {
             if command == .moreFormatting { onMore(step) }
             onCommand(command)

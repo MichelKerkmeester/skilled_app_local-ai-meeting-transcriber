@@ -92,8 +92,8 @@ struct TranscriberSettingControl: View {
                                 showsHeading: false)
                                 .disabled(state.choices.count < 2)
                             Text(state.choices[index].label)
-                                .font(TranscriberTheme.caption())
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .font(TranscriberTheme.callout())
+                                .foregroundStyle(TranscriberTheme.textPrimary)
                                 .frame(width: rem(Metrics.stepNameWidth), alignment: .trailing)
                         }
                         if let availability {
@@ -136,7 +136,7 @@ struct TranscriberSettingControl: View {
                     }
                 }
             } else {
-                Text("Setting unavailable").foregroundStyle(TranscriberTheme.textSecondary)
+                Text("Setting unavailable").foregroundStyle(TranscriberTheme.textRow)
             }
         }
         .disabled(isApplying)
@@ -281,7 +281,7 @@ extension TranscriberSettingControl {
             HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
                 Text(availability.reason)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
                 if let title = availability.recoveryTitle, let recovery = availability.recovery {
                     InlineRecoveryAction(title: title, help: availability.recoveryHelp, action: recovery)

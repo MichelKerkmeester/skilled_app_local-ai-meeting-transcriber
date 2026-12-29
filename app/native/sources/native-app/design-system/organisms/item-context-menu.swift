@@ -809,7 +809,7 @@ private struct TranscriberItemContextMenuModifier: ViewModifier {
             .overlay {
                 if isMenuOpen {
                     // A 1 point Mist outline shows which item the open menu acts on, as Finder does.
-                    RoundedRectangle(cornerRadius: cornerRadius ?? TranscriberTheme.cornerSmall)
+                    RoundedRectangle(cornerRadius: cornerRadius ?? TranscriberTheme.cornerMenuRow)
                         .strokeBorder(TranscriberTheme.defaultAccent, lineWidth: TranscriberTheme.hairline)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
@@ -1089,7 +1089,7 @@ struct TranscriberMenuFieldLabel: View {
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
             TranscriberStoredIcon(symbol: glyph, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
             Text(text)
                 .font(TranscriberTheme.callout())
@@ -1097,7 +1097,7 @@ struct TranscriberMenuFieldLabel: View {
                 .transcriberCut(text)
             Spacer(minLength: TranscriberTheme.spacing4)
             TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .accessibilityHidden(true)
         }
         .padding(.horizontal, TranscriberTheme.spacing8)
@@ -1120,10 +1120,10 @@ struct TranscriberMenuChipLabel: View {
                 .font(TranscriberTheme.metadata())
                 .transcriberCut(text)
             TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .accessibilityHidden(true)
         }
-        .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+        .foregroundStyle(isEnabled ? TranscriberTheme.textRow : TranscriberTheme.textTertiary)
         .padding(.horizontal, TranscriberTheme.spacing4)
         .frame(height: TranscriberMenuChipMetrics.height)
         // The bare face: nothing at rest, and the same answer to hover, press and an open panel as
@@ -1141,9 +1141,9 @@ struct TranscriberMenuIconLabel: View {
     @Environment(\.transcriberTriggerIsOpen) private var isOpen
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+        let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerMenu)
         TranscriberIcon(icon, size: TranscriberTheme.glyphSmall)
-            .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
             .frame(width: size, height: size)
             .background((hovering || isOpen) && isEnabled ? TranscriberTheme.backgroundHover : Color.clear, in: shape)
             // Neither the trigger's press style nor a plain button draws the app's ring.

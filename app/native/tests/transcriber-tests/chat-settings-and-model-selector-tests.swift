@@ -416,8 +416,8 @@ struct ChatModelPickerTests {
         let blendedTrack = TranscriberContrast.composite(
             TranscriberPalette.whiteHex, opacity: TranscriberTheme.borderStrongAlpha,
             over: TranscriberTheme.surfacePrimaryHex)
-        #expect(TranscriberContrast.ratio(TranscriberTheme.textTertiaryHex, TranscriberTheme.textSecondaryHex) >= 1.5)
-        #expect(TranscriberContrast.ratio(TranscriberTheme.textSecondaryHex, blendedTrack) >= 1.5)
+        #expect(TranscriberContrast.ratio(TranscriberTheme.textTertiaryHex, TranscriberTheme.textRowHex) >= 1.5)
+        #expect(TranscriberContrast.ratio(TranscriberTheme.textRowHex, blendedTrack) >= 1.5)
     }
 }
 
@@ -579,7 +579,7 @@ struct ChatComposerRowTests {
         #expect(ChatCreativityPolicy.unsupportedReason(provider: .claudeCode, model: "sonnet") != nil)
         let segmented = try ChatSettingsTestSources.source("design-system/molecules/segmented-control.swift")
         #expect(segmented.contains("let unset: (Option) -> Bool"))
-        #expect(segmented.contains(".accessibilityValue(isUnset ? Text(\"Default\") : Text(\"\"))"))
+        #expect(segmented.contains(".accessibilityValue(isSelected && unset(option) ? Text(\"Default\") : Text(\"\"))"))
     }
 
     @Test("the model picker opens on the current model, pins its name and labels both Return actions with verbs")

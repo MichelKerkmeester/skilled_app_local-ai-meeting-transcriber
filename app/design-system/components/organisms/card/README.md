@@ -88,9 +88,9 @@ The card chrome of the main window: a rounded surface with a hairline edge.
 <!-- component-pages:tokens:start -->
 | Role | Value | Meaning |
 |---|---|---|
-| `cornerLarge` | `16 px` | The corner of a card. |
-| `cornerMedium` | `8 px` | The corner of a field or a row. |
+| `cornerCard` | `12 px` | The corner of a card and a group of settings. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
+| `cornerCardNested` | `8 px` | The corner of a card inside another card. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `hairline` | `1 px` | A one point rule at every zoom. |

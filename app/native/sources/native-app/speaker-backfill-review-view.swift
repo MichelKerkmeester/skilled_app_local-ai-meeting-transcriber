@@ -473,12 +473,12 @@ struct SpeakerBackfillReviewView: View {
                     if model.phase == .idle, let count = model.candidateCount {
                         Text(MeetingPeopleCopy.SpeakerBackfillReviewCopy.countLabel(count))
                             .font(TranscriberTheme.captionMedium())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                     }
                 }
                 Text(MeetingPeopleCopy.SpeakerBackfillReviewCopy.detail)
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, TranscriberTheme.spacing4)
                 if model.voiceMemoryEnabled, model.phase == .finished, let report = model.report {
@@ -506,7 +506,7 @@ struct SpeakerBackfillReviewView: View {
                     } else {
                         Text(MeetingPeopleCopy.SpeakerBackfillReviewCopy.voiceMemoryOff)
                             .font(TranscriberTheme.callout())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -540,7 +540,7 @@ struct SpeakerBackfillReviewView: View {
             if model.candidateCount == 0 {
                 Text(MeetingPeopleCopy.SpeakerBackfillReviewCopy.countLabel(0))
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
         } else {
             let details = MeetingPeopleCopy.SpeakerBackfillReviewCopy.columnDetails(model.idleMeetings.map {
@@ -606,7 +606,7 @@ struct SpeakerBackfillReviewView: View {
 
         Text(MeetingPeopleCopy.SpeakerBackfillReviewCopy.progress(done: done, total: total))
             .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textRow)
     }
 
     @ViewBuilder
@@ -615,7 +615,7 @@ struct SpeakerBackfillReviewView: View {
             if report.suggestions.isEmpty {
                 Text(SpeakerBackfillReviewModel.noSuggestionNote(report))
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
@@ -629,7 +629,7 @@ struct SpeakerBackfillReviewView: View {
             if !report.skippedMeetingIDs.isEmpty {
                 Text(SpeakerBackfillReviewModel.skippedSummary(report.skippedMeetingIDs.count))
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -644,7 +644,7 @@ struct SpeakerBackfillReviewView: View {
                     .transcriberCut(suggestion.meetingTitle)
                 Text(MeetingPeopleCopy.SpeakerBackfillReviewCopy.mayBe(suggestion.label, suggestion.displayName))
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
 
             Spacer(minLength: TranscriberTheme.spacing8)
@@ -666,7 +666,7 @@ struct SpeakerBackfillReviewView: View {
             Text(accepted ? MeetingPeopleCopy.SpeakerBackfillReviewCopy.accepted
                 : MeetingPeopleCopy.SpeakerBackfillReviewCopy.rejected)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
         } else {
             // A narrow window stacks the two choices rather than clipping one of them.
             ViewThatFits(in: .horizontal) {
@@ -687,7 +687,7 @@ struct SpeakerBackfillReviewView: View {
         } label: {
             TranscriberButtonLabel(MeetingPeopleCopy.SpeakerBackfillReviewCopy.accept)
         }
-        .buttonStyle(.transcriber(.tinted))
+        .buttonStyle(.transcriber(.primary))
         .disabled(model.isWorking)
 
         Button {
@@ -718,13 +718,13 @@ struct SpeakerBackfillReviewView: View {
                 } label: {
                     TranscriberButtonLabel(MeetingPeopleCopy.SpeakerBackfillReviewCopy.undoThisReview)
                 }
-                .buttonStyle(.transcriber(.destructiveTinted))
+                .buttonStyle(.transcriber(.destructive))
                 .disabled(model.isWorking)
             }
 
             Text(MeetingPeopleCopy.SpeakerBackfillReviewCopy.undoRemovesAccepted)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

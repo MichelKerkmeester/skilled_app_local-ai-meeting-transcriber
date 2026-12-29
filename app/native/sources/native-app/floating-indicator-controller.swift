@@ -1344,7 +1344,7 @@ final class FloatingIndicatorController: NSObject {
                         ? (isMeetingRecordingPaused ? .play : .pause) : .x
                     markView.image = TranscriberGlyphImage.image(glyph, weight: .state, size: IndicatorGlyphSize.small)
                     markView.contentTintColor = NSColor.transcriberHex(
-                        isMeetingRecording ? TranscriberTheme.textPrimaryHex : TranscriberTheme.textSecondaryHex)
+                        isMeetingRecording ? TranscriberTheme.textPrimaryHex : TranscriberTheme.textRowHex)
                     let target: CGFloat = 22
                     markView.frame = NSRect(
                         x: 1,
@@ -1372,7 +1372,7 @@ final class FloatingIndicatorController: NSObject {
                 // token-exempt(alpha): the reset restores the view to full opacity
                 iconLabel.animator().alphaValue = 1
                 // token-exempt(fontCall): the icon glyph keeps the system face for its symbol shapes
-                iconLabel.font = NSFont.systemFont(ofSize: TranscriberStep.text14, weight: .bold)
+                iconLabel.font = NSFont.systemFont(ofSize: TranscriberStep.text13, weight: .bold)
                 iconLabel.stringValue = style.icon
                 iconLabel.textColor = style.iconColor
                 configureTextLabelForTranscript(state == .transcribing && instructionTranscriptText != nil)
@@ -1538,7 +1538,7 @@ final class FloatingIndicatorController: NSObject {
             iconLabel.animator().alphaValue = 1
             iconLabel.stringValue = "•"
             // token-exempt(fontCall): the icon glyph keeps the system face for its symbol shapes
-            iconLabel.font = NSFont.systemFont(ofSize: TranscriberStep.text18, weight: .heavy)
+            iconLabel.font = NSFont.systemFont(ofSize: TranscriberStep.text16, weight: .heavy)
             iconLabel.textColor = TranscriberTheme.appKitWhite
             recordingMarkView?.isHidden = true
 
@@ -1671,7 +1671,7 @@ final class FloatingIndicatorController: NSObject {
             iconLabel.isHidden = !hasIcon
             recordingMarkView?.isHidden = true
             // token-exempt(fontCall): the icon glyph keeps the system face for its symbol shapes
-            iconLabel.font = NSFont.systemFont(ofSize: TranscriberStep.text14, weight: .bold)
+            iconLabel.font = NSFont.systemFont(ofSize: TranscriberStep.text13, weight: .bold)
             iconLabel.stringValue = icon
             iconLabel.textColor = NSColor.colorWith(hex: TranscriberTheme.noticeInkHex, alpha: TranscriberTheme.floatingNoticeInkAlpha)
             iconLabel.animator().alphaValue = hasIcon ? 1 : 0
@@ -1698,7 +1698,7 @@ final class FloatingIndicatorController: NSObject {
         let hasIcon = !icon.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let iconWidth = hasIcon
             // token-exempt(fontCall): the icon glyph keeps the system face for its symbol shapes
-            ? max(24, ceil((icon as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: TranscriberStep.text14, weight: .bold)]).width) + 2)
+            ? max(24, ceil((icon as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: TranscriberStep.text13, weight: .bold)]).width) + 2)
             : 0
         let iconGap: CGFloat = hasIcon ? 4 : 0
         let textWidth = ceil((message as NSString).size(withAttributes: [.font: font]).width) + 2
@@ -2908,7 +2908,7 @@ final class FloatingIndicatorController: NSObject {
                             for: config.dictationHotkey
                         )
                         textLabel.font = TranscriberTheme.nativeFont(size: TranscriberStep.text11, weight: .semibold, design: .monospaced, scale: 1)
-                        textLabel.textColor = TranscriberTheme.nsHex(TranscriberTheme.textSecondaryHex)
+                        textLabel.textColor = TranscriberTheme.nsHex(TranscriberTheme.textRowHex)
                         textLabel.alignment = .center
                         textLabel.isHidden = false
                         // token-exempt(alpha): the reset restores the view to full opacity
@@ -3097,7 +3097,7 @@ final class FloatingIndicatorController: NSObject {
         let iconLabel = NSTextField(labelWithString: "")
         iconLabel.alignment = .center
         // token-exempt(fontCall): the icon glyph keeps the system face for its symbol shapes
-        iconLabel.font = NSFont.systemFont(ofSize: TranscriberStep.text14, weight: .bold)
+        iconLabel.font = NSFont.systemFont(ofSize: TranscriberStep.text13, weight: .bold)
         contentView.addSubview(iconLabel)
 
         let textLabel = NSTextField(labelWithString: "")
@@ -3253,7 +3253,7 @@ final class FloatingIndicatorController: NSObject {
         // The recording control mark: a shared glyph at 11 points on the 22 point control
         // target, not a text character under the type floor. setState inks and frames it.
         let markView = NSImageView(image: TranscriberGlyphImage.image(.x, weight: .state, size: IndicatorGlyphSize.small))
-        markView.contentTintColor = NSColor.transcriberHex(TranscriberTheme.textSecondaryHex)
+        markView.contentTintColor = NSColor.transcriberHex(TranscriberTheme.textRowHex)
         markView.imageScaling = .scaleProportionallyDown
         markView.isHidden = true
         contentView.addSubview(markView)

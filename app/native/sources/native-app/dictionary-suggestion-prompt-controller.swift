@@ -370,7 +370,7 @@ struct DictionarySuggestionCard: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing12) {
             HStack(alignment: .top, spacing: TranscriberTheme.fixed.spacing8) {
                 TranscriberIcon(.bookBookmark, size: TranscriberCallNoticeMetrics.iconSize)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing2) {
                     Text(Self.title)
@@ -416,7 +416,7 @@ struct DictionarySuggestionCard: View {
                 .transcriberCut(replacement)
         }
         .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeMetrics.messageSize))
-        .foregroundStyle(TranscriberTheme.textSecondary)
+        .foregroundStyle(TranscriberTheme.textPrimary)
         .transcriberHelp(Self.help(observed: observed, replacement: replacement))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Self.accessibilityLabel(observed: observed, replacement: replacement))
@@ -430,6 +430,6 @@ struct DictionarySuggestionCard: View {
                        minHeight: TranscriberCallNoticeMetrics.actionHeight)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriber(kind, size: .regular, shape: .rounded(TranscriberTheme.fixed.cornerSmall)))
+        .buttonStyle(.transcriber(kind, size: .regular, shape: .rounded(TranscriberTheme.fixed.cornerButton)))
     }
 }

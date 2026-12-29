@@ -37,8 +37,8 @@ struct NotesEditorMetrics {
     /// How far under a selection a block may end and still be the line right under it.
     static let barClearReach: CGFloat = 60
     static let toolbarLeadingGap: CGFloat = 6
-    static let toolbarIconSize: CGFloat = 14
-    static let toolbarFontSize: CGFloat = 13
+    static let toolbarIconSize: CGFloat = TranscriberStep.text13
+    static let toolbarFontSize: CGFloat = TranscriberStep.text13
     /// The whole column of the note. Rows, rules and chips take it, from the left edge of the title to
     /// the right edge of the player.
     static let contentWidth: CGFloat = 760
@@ -56,20 +56,20 @@ struct NotesEditorMetrics {
     /// The width of the shared month grid, which the due menu holds.
     static let dueMenuWidth: CGFloat = 252
     /// The due menu with its three short choices, a month of six weeks and Remove date.
-    static let dueMenuHeight: CGFloat = 430
+    static let dueMenuHeight: CGFloat = 453
 
     // ═══════════════════════════════════════════════════════════
     // MARK: - 2. PROSE RHYTHM - Prose rhythm in the notes
     // ═══════════════════════════════════════════════════════════
 
-    static let bodySize: CGFloat = 16
+    static let bodySize: CGFloat = TranscriberStep.text16
     static let bodyLineHeight: CGFloat = 25
     static let bodyLineSpacing: CGFloat = 6
-    static let headingSize: CGFloat = 15
+    static let headingSize: CGFloat = TranscriberStep.text16
     /// Headings of the third level and deeper, never larger than the heading above them.
-    static let minorHeadingSize: CGFloat = 14
+    static let minorHeadingSize: CGFloat = TranscriberStep.text16
     /// Inline code is a step under the words around it and never smaller than this.
-    static let inlineCodeSmallestSize: CGFloat = 12
+    static let inlineCodeSmallestSize: CGFloat = TranscriberStep.text11
     static let drawnTableCorner: CGFloat = 8
     /// The gap above a heading, with the room the block above it leaves counted in.
     static let headingGapBefore: CGFloat = 20
@@ -81,8 +81,8 @@ struct NotesEditorMetrics {
     static let sourceGap: CGFloat = 8
     static let decisionRowHeight: CGFloat = 40
     static let decisionIndexWidth: CGFloat = 22
-    static let decisionIndexSize: CGFloat = 12
-    static let decisionTextSize: CGFloat = 14
+    static let decisionIndexSize: CGFloat = TranscriberStep.text13
+    static let decisionTextSize: CGFloat = TranscriberStep.text13
     /// With the number column it puts the words of a decision on the text line of the tasks.
     static let decisionTimeGap: CGFloat = 6
 
@@ -92,9 +92,9 @@ struct NotesEditorMetrics {
 
     static let taskRowHeight: CGFloat = 40
     static let taskRowGap: CGFloat = 8
-    static let taskTextSize: CGFloat = 14
-    static let taskCheckboxSize: CGFloat = 16
-    static let taskCheckGlyphSize: CGFloat = 12
+    static let taskTextSize: CGFloat = TranscriberStep.text13
+    static let taskCheckboxSize: CGFloat = TranscriberStep.text16
+    static let taskCheckGlyphSize: CGFloat = TranscriberStep.text13
     static let taskCheckboxTapSize: CGFloat = 28
     static let taskTextInset: CGFloat = 28
     /// The empty edge inside the drawing of the plus that adds a task. It hangs this far out, so
@@ -108,29 +108,29 @@ struct NotesEditorMetrics {
     static let ownerChipCorner: CGFloat = 12
     static let ownerChipPaddingX: CGFloat = 6
     static let ownerChipPaddingRight: CGFloat = 2
-    static let ownerAvatarSize: CGFloat = 18
+    static let ownerAvatarSize: CGFloat = TranscriberStep.text20
     static let ownerAvatarFontSize: CGFloat = 8
-    static let ownerNameSize: CGFloat = 11
+    static let ownerNameSize: CGFloat = TranscriberStep.text11
     static let dueChipCorner: CGFloat = 6
-    static let dueChipFontSize: CGFloat = 11
+    static let dueChipFontSize: CGFloat = TranscriberStep.text11
     static let dueChipGlyphSize: CGFloat = 10
     static let timestampChipPaddingX: CGFloat = 6
     static let timestampChipCorner: CGFloat = 6
-    static let timestampChipFontSize: CGFloat = 12
+    static let timestampChipFontSize: CGFloat = TranscriberStep.text13
     static let timestampChipGlyphSize: CGFloat = 10
     static let completionMeterWidth: CGFloat = 52
     static let completionMeterHeight: CGFloat = 4
-    static let completionCountSize: CGFloat = 12
+    static let completionCountSize: CGFloat = TranscriberStep.text13
     static let actionHeaderHeight: CGFloat = 48
-    static let actionHeaderTitleSize: CGFloat = 15
+    static let actionHeaderTitleSize: CGFloat = TranscriberStep.text16
     static let actionRowHeight: CGFloat = 42
     static let groupHeaderHeight: CGFloat = 32
     static let groupHeaderAvatarSize: CGFloat = 22
     static let groupHeaderAvatarFontSize: CGFloat = 8
-    static let groupHeaderNameSize: CGFloat = 13
-    static let groupHeaderCountSize: CGFloat = 12
+    static let groupHeaderNameSize: CGFloat = TranscriberStep.text13
+    static let groupHeaderCountSize: CGFloat = TranscriberStep.text13
     static let groupAddRowHeight: CGFloat = 30
-    static let groupAddRowFontSize: CGFloat = 13
+    static let groupAddRowFontSize: CGFloat = TranscriberStep.text13
     static let groupSpacing: CGFloat = 8
 
     // ═══════════════════════════════════════════════════════════
@@ -164,7 +164,7 @@ struct NotesEditorMetrics {
     static let assignPillHeight: CGFloat = 26
     static let assignPillCorner: CGFloat = 6
     static let assignPillPaddingX: CGFloat = 8
-    static let assignPillFontSize: CGFloat = 12
+    static let assignPillFontSize: CGFloat = TranscriberStep.text13
 
     // ═══════════════════════════════════════════════════════════
     // MARK: - 5. PANELS - Panels beside the notes
@@ -177,20 +177,20 @@ struct NotesEditorMetrics {
     static let menuRowCorner: CGFloat = 6
     static let menuRowPaddingX: CGFloat = 10
     static let menuRowGap: CGFloat = 9
-    static let menuKeyCapSize: CGFloat = 11
-    static let menuRowIconSize: CGFloat = 14
+    static let menuKeyCapSize: CGFloat = TranscriberStep.text11
+    static let menuRowIconSize: CGFloat = TranscriberStep.text13
     static let turnIntoHeaderHeight: CGFloat = 28
     static let turnIntoRowHeight: CGFloat = 32
-    static let turnIntoBadgeSize: CGFloat = 11
+    static let turnIntoBadgeSize: CGFloat = TranscriberStep.text11
     static let slashPanelWidth: CGFloat = 486
     /// The narrowest panel whose two columns still hold their longest labels whole.
     static let slashTwoColumnWidth: CGFloat = 480
     static let slashRowHeight: CGFloat = 32
     static let slashGroupLabelHeight: CGFloat = 20
-    static let slashGroupLabelSize: CGFloat = 11
+    static let slashGroupLabelSize: CGFloat = TranscriberStep.text11
     static let slashColumnGap: CGFloat = 12
     static let slashPadding: CGFloat = 6
-    static let slashBadgeSize: CGFloat = 11
+    static let slashBadgeSize: CGFloat = TranscriberStep.text11
 
     // ═══════════════════════════════════════════════════════════
     // MARK: - 6. SELECTION - Selection bubble and suggestion card
@@ -218,8 +218,8 @@ struct NotesEditorMetrics {
     static let suggestionHeaderHeight: CGFloat = 24
     static let suggestionActionHeight: CGFloat = 28
     static let suggestionGap: CGFloat = 8
-    static let suggestionBodySize: CGFloat = 16
-    static let suggestionTitleSize: CGFloat = 12
+    static let suggestionBodySize: CGFloat = TranscriberStep.text16
+    static let suggestionTitleSize: CGFloat = TranscriberStep.text13
 
     // ═══════════════════════════════════════════════════════════
     // MARK: - 7. PAGE ACTIONS - Page actions and action bars
@@ -232,10 +232,10 @@ struct NotesEditorMetrics {
     static let pageActionPaddingX: CGFloat = 6
     static let pageActionGap: CGFloat = 4
     static let pageActionCorner: CGFloat = 6
-    static let pageActionFontSize: CGFloat = 12
-    static let pageActionGlyphSize: CGFloat = 14
+    static let pageActionFontSize: CGFloat = TranscriberStep.text13
+    static let pageActionGlyphSize: CGFloat = TranscriberStep.text13
     static let actionFooterHeight: CGFloat = 38
-    static let savedStatusSize: CGFloat = 11
+    static let savedStatusSize: CGFloat = TranscriberStep.text11
     static let savedStatusGlyphSize: CGFloat = 10
 
     // ═══════════════════════════════════════════════════════════
@@ -254,7 +254,7 @@ struct NotesEditorMetrics {
     static let transcriptAvatarSize: CGFloat = 24
     static let transcriptAvatarFontSize: CGFloat = 9
     static let transcriptSpeakerColumnWidth: CGFloat = 92
-    static let transcriptMessageSize: CGFloat = 14
+    static let transcriptMessageSize: CGFloat = TranscriberStep.text13
     static let transcriptMessageGap: CGFloat = 12
     static let meetingsSearchRowHeight: CGFloat = 44
     static let meetingsRowHeight: CGFloat = 42

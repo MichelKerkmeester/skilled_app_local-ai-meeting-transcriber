@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/152-calendar-like-notion/002-page-frame",
+  "spec_folder": "system/010-app-fork-improvements/152-calendar-like-notion/002-page-frame",
+  "parent_id": "system/010-app-fork-improvements/152-calendar-like-notion",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "calendar page frame spec",
+      "calendar page frame plan",
+      "calendar page frame tasks",
+      "calendar page frame acceptance criteria"
+    ],
+    "key_topics": [
+      "calendar",
+      "page",
+      "frame",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "new",
+      "four",
+      "areas",
+      "several"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "app/native/sources/native-app/dashboard-root-view.swift",
+      "app/native/sources/native-app/dashboard-sidebar-presentation.swift",
+      "app/native/sources/native-app/design-system/tokens/theme.swift",
+      "app/native/sources/native-app/design-system/tokens/token-catalog.swift",
+      "app/design-system/DESIGN.md",
+      "scripts/gate-config.sh",
+      "app/scripts/run_ci_test_shard.sh"
+    ],
+    "entities": [],
+    "causal_summary": "The new page has four areas that several builders make at once",
+    "created_at": "2026-12-29T05:12:33.075Z",
+    "last_save_at": "2026-12-29T05:17:55.804Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:3d166bbe1f4dd95635aeb57a3e70006fcef9d616d330e57717df99ff0222d555",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "f5bbfcf9adbcf780ad78b47e525df9554091b37eee71178f64865a180340318c",
+      "plan.md": "b484730f98fe75e159257e13a21aa98a344969a676f406f91ccfc60f5a89ab45",
+      "tasks.md": "bed7040cf41c3dd2d86853509dea150c09a5f53c932d1f707c93acd8eaf2d260"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

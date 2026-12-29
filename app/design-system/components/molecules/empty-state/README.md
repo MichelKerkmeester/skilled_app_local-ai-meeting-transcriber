@@ -32,7 +32,7 @@ The one empty state of the main window, with a glyph, title, detail and optional
 | Slot | Holds | Optional |
 |---|---|---|
 | Glyph | A display Phosphor glyph at `glyphDisplay`, 32 points, in `textTertiary` | Yes |
-| Title | A primary title at `title3`, 18 points | No |
+| Title | A primary title at `title3Semibold`, 16 points | No |
 | Detail | A secondary line at `callout`, 13 points, capped at 340 points | Yes |
 | Action | Any action view below the text | Yes |
 
@@ -49,6 +49,7 @@ The one empty state of the main window, with a glyph, title, detail and optional
 | Value | Looks like | Use it for |
 |---|---|---|
 | `stacked` | Centred content that fills the width, with `spacing12` gaps | An empty screen |
+| `note` | One sentence in the row size and its button, at the top and start edge | The search panel with nothing to list |
 | `inline` | One quiet `callout` row in `textSecondary` beside the action | An empty part beside other content, such as meeting notes |
 
 ### Glyph
@@ -105,15 +106,15 @@ The one empty state of the main window, with a glyph, title, detail and optional
 <!-- component-pages:tokens:start -->
 | Role | Value | Meaning |
 |---|---|---|
+| `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
+| `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `glyphMedium` | `16 px` | A glyph in the sidebar and fields. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
-| `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `glyphDisplay` | `32 px` | A glyph in an empty state. |
-| `title3` | `fontSize 18 px, fontWeight 500` | The title3 type role at 18 points with medium weight. |
+| `title3Semibold` | `fontSize 16 px, fontWeight 600` | The title3Semibold type role at 16 points with semibold weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 <!-- component-pages:tokens:end -->
 
 ## Where it is used

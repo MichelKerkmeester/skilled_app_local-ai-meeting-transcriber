@@ -94,9 +94,9 @@ struct NotesTemplateLayoutTests {
             let range = try #require((storage.string as NSString).range(of: word) as NSRange?)
             return try #require(storage.attribute(.foregroundColor, at: range.location, effectiveRange: nil) as? NSColor)
         }
-        #expect(try ink("Fixed heading") == NSColor(TranscriberTheme.textSecondary))
-        #expect(try ink("Fixed words") == NSColor(TranscriberTheme.textSecondary))
-        #expect(try ink("stay") == NSColor(TranscriberTheme.textSecondary))
+        #expect(try ink("Fixed heading") == NSColor(TranscriberTheme.textRow))
+        #expect(try ink("Fixed words") == NSColor(TranscriberTheme.textRow))
+        #expect(try ink("stay") == NSColor(TranscriberTheme.textRow))
         #expect(try ink("{{owner}}") == NSColor(TranscriberTheme.destructiveText))
         // The known chip hides its token characters under the chip face.
         let chipRange = try #require((storage.string as NSString).range(of: "{{summary}}") as NSRange?)

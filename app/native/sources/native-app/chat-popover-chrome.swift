@@ -26,7 +26,7 @@ struct ChatHeaderIconButton<Label: View>: View {
         let metrics = ChatPopoverMetrics.live
         Button(action: action) {
             label()
-                .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: metrics.controlSize, height: metrics.controlSize)
                 .contentShape(Rectangle())
         }
@@ -170,7 +170,7 @@ struct ChatSkillsButtonLabel: View {
         let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
         // A book of instructions. The sparkle stands for the hosted model beside it.
         TranscriberIcon(.book, size: TranscriberTheme.glyphMedium)
-            .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+            .foregroundStyle(isEnabled ? TranscriberTheme.textRow : TranscriberTheme.textTertiary)
             .frame(width: metrics.controlSize, height: metrics.controlSize)
             .background {
                 if isOpen {
@@ -299,7 +299,7 @@ struct ChatDayDividerView: View {
             Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
             Text(title)
                 .font(TranscriberTheme.metadata())
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .transcriberCut(title)
                 .fixedSize()
             Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
@@ -545,7 +545,7 @@ struct ChatComposerSendControl: View {
         } else {
             Button(action: onSend) {
                 TranscriberIcon(.arrowUp, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(canSend ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
+                    .foregroundStyle(canSend ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
                     .frame(width: metrics.sendButtonSize, height: metrics.sendButtonSize)
             }
             .buttonStyle(ChatComposerButtonStyle(fill: canSend ? TranscriberTheme.surfaceSelected : TranscriberTheme.surfacePrimary))
@@ -703,9 +703,12 @@ struct ChatHistorySidebar: View {
             if showsActionBar { actionBar(state) }
         }
         .background(TranscriberTheme.backgroundBase)
-        .alert(ChatCopy.ChatPopoverCopy.deleteChatQuestion, isPresented: Binding(get: { deletingChat != nil }, set: { if !$0 { deletingChat = nil } })) {
-            Button(ChatCopy.Common.delete, role: .destructive) { if let id = deletingChat { Task { await coordinator.deleteChat(id: id) } }; deletingChat = nil }
-            Button(ChatCopy.Common.cancel, role: .cancel) { deletingChat = nil }
+        .transcriberDeleteDialog(
+            isPresented: Binding(get: { deletingChat != nil }, set: { if !$0 { deletingChat = nil } }),
+            title: ChatCopy.ChatPopoverCopy.deleteChatQuestion,
+            confirm: ChatCopy.Common.delete
+        ) {
+            if let id = deletingChat { Task { await coordinator.deleteChat(id: id) } }
         }
         .alert(ChatCopy.ChatPopoverCopy.renameChatTitle, isPresented: Binding(get: { renamingChat != nil }, set: { if !$0 { renamingChat = nil } })) {
             TextField(ChatCopy.ChatPopoverCopy.chatTitleField, text: $newTitle)
@@ -753,7 +756,7 @@ struct ChatHistorySidebar: View {
                     // One plain line: the pane beside it draws the full empty state.
                     Text(ChatCopy.ChatPopoverCopy.sidebarEmptyLine)
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .padding(.horizontal, TranscriberTheme.spacing16)
                         .padding(.top, TranscriberTheme.spacing8)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -818,7 +821,7 @@ struct ChatHistorySidebar: View {
             metaLine: pageRows ? nil : ChatIndexLogic.metaLine(messages: messageCounts[chat.id], trailing: trailing, showsMessageCount: true),
             titleHighlights: terms,
             accessories: pageRows ? [.text(trailing)] : [],
-            titleInk: pageRows && !selected ? TranscriberTheme.textSecondary : TranscriberTheme.textPrimary,
+            titleInk: pageRows && !selected ? TranscriberTheme.textPrimary : TranscriberTheme.textPrimary,
             rowHeight: pageRows ? TranscriberRowHeight.menu.height : nil,
             titleWeight: pageRows ? .medium : .semibold,
             isSelected: selected,
@@ -989,7 +992,7 @@ struct ChatScopeChipsView: View {
         let buttonSize = ChatPopoverMetrics.live.plusButtonSize
         return Button(action: onPlus) {
             TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .frame(width: buttonSize, height: buttonSize)
                 .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                 .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
@@ -1025,11 +1028,11 @@ struct ChatScopeChipsView: View {
         if showsSearchNote {
             HStack(spacing: TranscriberTheme.spacing4) {
                 TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .accessibilityHidden(true)
                 Text(ChatCopy.ChatPopoverCopy.canSearchAllMeetings)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .transcriberCut(ChatCopy.ChatPopoverCopy.canSearchAllMeetings)
             }
             .fixedSize()

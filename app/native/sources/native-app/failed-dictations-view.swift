@@ -76,13 +76,12 @@ struct FailedDictationsView: View {
             }
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { top = $0 }
             .background { FailedDictationsWindowReader { windowHeight = $0 }.accessibilityHidden(true) }
-            .confirmationDialog(DictationsCopy.Failed.discardTitle, isPresented: Binding(
-                get: { pendingDiscard != nil }, set: { if !$0 { pendingDiscard = nil } }
-            ), titleVisibility: .visible, presenting: pendingDiscard) { record in
-                Button(DictationsCopy.Failed.discardRecording, role: .destructive) {
-                    controller.discardFailedDictation(record)
-                    pendingDiscard = nil
-                }
+            .transcriberDeleteDialog(
+                isPresented: Binding(get: { pendingDiscard != nil }, set: { if !$0 { pendingDiscard = nil } }),
+                title: DictationsCopy.Failed.discardTitle,
+                confirm: DictationsCopy.Failed.discardRecording
+            ) {
+                if let record = pendingDiscard { controller.discardFailedDictation(record) }
             }
         }
     }
@@ -133,13 +132,13 @@ struct FailedDictationsView: View {
             if isOpen {
                 Text(record.failureMessage)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
                     .modifier(wholeRow("\(record.id) reason"))
                 if let partial = record.partialTranscript {
                     Text(DictationsCopy.Failed.partialTitle)
                         .font(TranscriberTheme.captionMedium())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .modifier(wholeRow("\(record.id) partial title"))
                     Text(partial)
                         .font(TranscriberTheme.body())

@@ -22,7 +22,7 @@ struct MeetingSplitConfirmationView: View {
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 Text(MeetingCopy.Split.message(title: plan.title, segmentCount: plan.segmentCount))
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -58,7 +58,7 @@ struct MeetingSplitConfirmationView: View {
                     .transcriberSpinner()
                 Text(MeetingCopy.Split.splitting)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
 
             Spacer(minLength: TranscriberTheme.spacing8)
@@ -83,7 +83,7 @@ struct MeetingSplitConfirmationView: View {
         HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing12) {
             Text(label)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
             Spacer(minLength: 0)
             Text(value)
                 .font(TranscriberTheme.body())

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/152-calendar-like-notion/007-right-panel",
+  "spec_folder": "system/010-app-fork-improvements/152-calendar-like-notion/007-right-panel",
+  "parent_id": "system/010-app-fork-improvements/152-calendar-like-notion",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "calendar right panel spec",
+      "calendar right panel plan",
+      "calendar right panel tasks",
+      "calendar right panel acceptance criteria"
+    ],
+    "key_topics": [
+      "calendar",
+      "right",
+      "panel",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "event",
+      "details",
+      "live",
+      "popover"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "app/native/sources/native-app/design-system/organisms/detail-pane.swift",
+      "app/design-system/components/organisms/detail-pane/README.md",
+      "scripts/gate-config.sh",
+      "app/scripts/run_ci_test_shard.sh"
+    ],
+    "entities": [],
+    "causal_summary": "Event details live in a popover in another file and the pane is empty until a block is clicked",
+    "created_at": "2026-12-29T05:12:34.331Z",
+    "last_save_at": "2026-12-29T05:16:42.241Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:e045d7d1b9221bfb6e254715fef3f72045572b1f279b1c5d47773507b2524ff9",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8ea274e7836ff13c936874a90e5e69d12ab58da11a3ba41982b7546aff58ae9c",
+      "plan.md": "ced66ea8ba0d0d72b96b285f34fd84c778e4197e682564eba12fa2d62f9be880",
+      "tasks.md": "350720e091a6184250d365164ecec6206f2d46fc07730da422f8e39fab5e95ce"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -124,7 +124,7 @@ struct NotesDrawnBlockView: View, Equatable {
 
     /// In a layout document the fixed words take the secondary ink, as the lines around them do.
     private var wordInk: Color {
-        input.chippedPlaceholders ? TranscriberTheme.textSecondary : TranscriberTheme.textRow
+        input.chippedPlaceholders ? TranscriberTheme.textTertiary : TranscriberTheme.textRow
     }
 
     /// The deeper headings of a note stand no larger than the headings above them and take the ink
@@ -181,8 +181,8 @@ struct NotesDrawnBlockView: View, Equatable {
                     }
                     words
                         .font(TranscriberTheme.font(size: NotesEditorMetrics.taskTextSize))
-                        .strikethrough(isDone, color: TranscriberTheme.textSecondary)
-                        .foregroundStyle(isDone ? TranscriberTheme.textSecondary : TranscriberTheme.textRow)
+                        .strikethrough(isDone, color: TranscriberTheme.textTertiary)
+                        .foregroundStyle(isDone ? TranscriberTheme.textTertiary : TranscriberTheme.textRow)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if let chips, !row.chipsBelow {

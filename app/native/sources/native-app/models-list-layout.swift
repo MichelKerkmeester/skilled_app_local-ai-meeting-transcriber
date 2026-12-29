@@ -77,7 +77,7 @@ enum ModelsListStatus: Equatable {
         case .downloading: return TranscriberTheme.textPrimary
         case .paused, .privacy: return TranscriberTheme.warningText
         case .failed: return TranscriberTheme.destructiveText
-        case .downloaded, .available, .connected: return TranscriberTheme.textSecondary
+        case .downloaded, .available, .connected: return TranscriberTheme.textTertiary
         case .download, .incompatible, .unavailable, .notConnected: return TranscriberTheme.textTertiary
         }
     }
@@ -1115,13 +1115,13 @@ struct ModelsListChip: View {
             HStack(spacing: TranscriberTheme.spacing4) {
                 Text(chip.value)
                     .font(TranscriberTheme.metadata())
-                    .foregroundStyle(chip.isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                    .foregroundStyle(chip.isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
                     .transcriberCut(chip.value)
                     // The value alone is capped, so the cap never clips the chip's ring or caret.
                     .modifier(ModelsChipWidthCap(
                         maxWidth: rem(ModelsListRowLayout.chipMaxWidth - ModelsListLayoutMetrics.chipPaddingWidth)))
                 TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, TranscriberTheme.spacing4)
@@ -1217,7 +1217,7 @@ struct ModelsGlyph: View {
             } else {
                 Text(ModelsGlyph.initials(title))
                     .font(TranscriberTheme.font(size: ModelsGlyph.initialsSize(for: size), weight: .semibold))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .fixedSize()
             }
         }
@@ -1420,7 +1420,7 @@ struct ModelsListRow: View {
         if let makerWidth {
             TranscriberSearchHighlight(entry.maker ?? "", terms: searchTerms)
                 .font(TranscriberTheme.metadata())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .lineLimit(1)
                 .fixedSize()
                 .frame(width: makerWidth, alignment: .leading)
@@ -1458,8 +1458,10 @@ struct ModelsListRow: View {
                 }
             }
         } else {
+            // A name the row has no room for takes a second line, so no model name is ever cut.
             TranscriberSearchHighlight(entry.title, terms: searchTerms)
-                .lineLimit(1)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -1467,7 +1469,7 @@ struct ModelsListRow: View {
     private var recommendedBadge: some View {
         if showsRecommended {
             TranscriberBadge(text: ModelsRecommendedLogic.title, tone: .neutral,
-                        neutralInk: TranscriberTheme.textSecondary)
+                        neutralInk: TranscriberTheme.textTertiary)
                 .fixedSize()
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
@@ -1506,7 +1508,7 @@ struct ModelsListRow: View {
         if let onShowDetails {
             Button(action: onShowDetails) {
                 TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
             .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
             .transcriberHelp(ModelsCopy.List.showDetailsLabel(entry.title))
@@ -1623,7 +1625,7 @@ struct ModelsPaneText: View {
     var body: some View {
         Text(text)
             .font(TranscriberTheme.caption())
-            .foregroundStyle(muted ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary)
+            .foregroundStyle(muted ? TranscriberTheme.textTertiary : TranscriberTheme.textRow)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             // The description leaves whole under the cue band, with the pane header.

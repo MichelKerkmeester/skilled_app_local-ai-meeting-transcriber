@@ -120,3 +120,102 @@ _memory:
 - [x] T037 Stand the Privacy note and the no-meetings line inside the list. Speak the saved recording and name it in the panel facts.
 - [x] T038 Draw every named state at 100 and 150 percent, look at each beside the filed picture, run the suites and file the pictures.
 <!-- /ANCHOR:phase-8 -->
+
+---
+
+<!-- ANCHOR:summary -->
+## Verification Summary
+
+T001 to T038 are checked. The suite results and the joined runs stand in `implementation-summary.md`. The drawing review and the operator answer stay open.
+<!-- /ANCHOR:summary -->
+
+---
+
+<!-- ANCHOR:notation -->
+## Task Notation
+
+| Prefix | Meaning |
+|---|---|
+| `[ ]` | Pending |
+| `[x]` | Completed |
+
+**Task Format**: `T### Description (file path). Verify: the named check.`
+<!-- /ANCHOR:notation -->
+
+---
+
+<!-- ANCHOR:completion -->
+## Completion Criteria
+
+- [x] All tasks marked `[x]`
+- [x] No blocked tasks remain
+- [ ] Drawing review and operator answer
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:cross-refs -->
+## Cross-References
+
+[Specification](spec.md) · [Plan](plan.md) · [Acceptance](acceptance-criteria.md) · [Implementation summary](implementation-summary.md)
+<!-- /ANCHOR:cross-refs -->
+
+---
+
+<!-- ANCHOR:protocol -->
+## Verification Protocol
+
+| Priority | Handling | Completion Impact |
+|---|---|---|
+| **[P0]** | HARD BLOCKER | Cannot claim done until complete |
+| **[P1]** | Required | Must complete or get user approval |
+<!-- /ANCHOR:protocol -->
+
+---
+
+<!-- ANCHOR:pre-impl -->
+## Pre-Implementation
+
+- [x] CHK-001 [P0] Function inventory stands before any deletion. Evidence: `live/mtg/functions.md`
+<!-- /ANCHOR:pre-impl -->
+
+---
+
+<!-- ANCHOR:code-quality -->
+## Code Quality
+
+- [x] CHK-010 [P0] Shared parts moved to neutral files before the old views were removed. Evidence: `meetings-pane-metrics.swift`
+<!-- /ANCHOR:code-quality -->
+
+---
+
+<!-- ANCHOR:testing -->
+## Testing Checklist
+
+- [x] CHK-020 [P0] Joined suites ran on the final round. Evidence: `implementation-summary.md`
+- [ ] CHK-021 [P1] Budget tests on the joined version
+<!-- /ANCHOR:testing -->
+
+---
+
+<!-- ANCHOR:security -->
+## Security
+
+- [x] CHK-030 [P0] No new network or credential path. Evidence: the page reads the local library only
+<!-- /ANCHOR:security -->
+
+---
+
+<!-- ANCHOR:docs -->
+## Documentation
+
+- [x] CHK-040 [P0] Design system, catalog and playbook follow the page. Evidence: `bash check.sh . 6`
+<!-- /ANCHOR:docs -->
+
+---
+
+<!-- ANCHOR:file-org -->
+## File Organization
+
+The phase keeps its records in the packet. Its pictures stand in the Meetings page folder of the design system.
+<!-- /ANCHOR:file-org -->

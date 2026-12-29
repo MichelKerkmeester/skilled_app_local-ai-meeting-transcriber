@@ -111,18 +111,22 @@ enum FoldersPageColumns {
                                                       weight: .medium)
             }.max() ?? 0
         }
+        // The dates and lengths stand at the row's text size, one step above the head.
+        func values(_ texts: [String]) -> CGFloat {
+            texts.map { TranscriberTableMeasurement.textWidth($0, size: TranscriberStep.text13, weight: .regular) }
+                .max() ?? 0
+        }
         func width(_ column: FoldersColumn, _ value: CGFloat) -> CGFloat {
             let arrow = column.sortKey == nil ? 0 : TranscriberTheme.spacing4 + TranscriberTheme.glyphSmall
             return ceil(max(words([column.title]) + arrow, value))
         }
         return [
-            .tasks: width(.tasks, words([FoldersPageMetrics.tasksSample]) + 2 * TranscriberTheme.spacing6),
+            .tasks: width(.tasks, words([FoldersPageMetrics.tasksSample]) + 2 * TranscriberTheme.spacing8),
             // The faces keep a full gap before the date values begin.
-            .people: width(.people, FoldersPageMetrics.facesWidth + TranscriberTheme.spacing16
-                + TranscriberTheme.spacing32),
-            .dateTime: width(.dateTime, words(FoldersPageMetrics.samples(locale: locale, timeZone: timeZone))
-                + TranscriberTheme.spacing32 * 2 + TranscriberTheme.spacing16),
-            .length: width(.length, words(FoldersPageMetrics.lengthSamples)),
+            .people: width(.people, FoldersPageMetrics.facesWidth + TranscriberTheme.spacing32),
+            .dateTime: width(.dateTime, values(FoldersPageMetrics.samples(locale: locale, timeZone: timeZone))
+                + TranscriberTheme.spacing32 + TranscriberTheme.spacing16),
+            .length: width(.length, values(FoldersPageMetrics.lengthSamples)),
         ]
     }
 }
@@ -1345,7 +1349,7 @@ extension MeetingsView {
         let columns = plan.columns.map {
             TranscriberTableColumn(key: $0, title: $0.title, minWidth: 0, sortStyle: $0.sortKey.map {
                 $0 == .name ? .text : $0 == .lastMeeting ? .date : .number
-            }, alignsTrailing: $0 != .name,
+            }, alignsTrailing: $0 != .name && $0 != .tasks,
                 // The head of a flush column ends where its values end.
                 headerInset: $0 == .name ? 0 : -TranscriberInlineTableMetrics.cellInset)
         }
@@ -1452,13 +1456,13 @@ extension MeetingsView {
                         HStack(spacing: TranscriberTheme.spacing4) {
                             TranscriberStoredIcon(symbol: MeetingCaptureModeControl.symbol(for: mode.mode),
                                                   size: TranscriberTheme.glyphSmall)
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textTertiary)
                                 .accessibilityHidden(true)
                             Text(mode.mode.label)
                                 .font(TranscriberTheme.captionMedium())
                                 .foregroundStyle(TranscriberTheme.textPrimary)
                             TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                                .foregroundStyle(TranscriberTheme.textTertiary)
+                                .foregroundStyle(TranscriberTheme.textRow)
                                 .accessibilityHidden(true)
                         }
                         .padding(.horizontal, TranscriberTheme.spacing8)
@@ -1571,10 +1575,10 @@ extension MeetingsView {
                         .fixedSize()
                 }
                 if let person = personFilter {
-                    MeetingsFilterChip(title: person.displayName) { personFilter = nil }
+                    MeetingsFilterChip(title: person.displayName, symbol: "person.2") { personFilter = nil }
                 }
                 if selectedFilter != .all {
-                    MeetingsFilterChip(title: selectedFilter.label) { selectedFilter = .all }
+                    MeetingsFilterChip(title: selectedFilter.label, symbol: "calendar") { selectedFilter = .all }
                 }
                 TranscriberMenuTrigger(itemID: "meetings.filter", title: MeetingsCopy.Controls.filterMeetings,
                                        sections: [],
@@ -1617,13 +1621,28 @@ extension MeetingsView {
         return FoldersCopy.Header.facts(meetings: FolderBrowserLogic.countLabel(count), length: length)
     }
 
+    /// "Pick dates..." turns the panel it stands in into a calendar, and the days picked there
+    /// become the date filter.
+    private var pickDatesAction: TranscriberAction {
+        var picked: MeetingDateRange?
+        if case .dates(let range) = selectedFilter { picked = range }
+        var action = TranscriberAction(id: "range-pick", title: MeetingsCopy.Controls.pickDates, symbol: "calendar",
+                                       isChosen: picked != nil)
+        action.customPage = TranscriberActionCustomPage(width: TranscriberRangeCalendarPage.width) {
+            AnyView(TranscriberRangeCalendarPage(first: picked?.first, last: picked?.last) { first, last in
+                selectedFilter = .dates(MeetingDateRange(first, last))
+            })
+        }
+        return action
+    }
+
     /// The Filter menu of the one page: the sort, the date range, the scope with its
     /// activity, sources and People, and Privacy.
     private func foldersFilterSections(_ context: FoldersContext) -> [TranscriberActionSection] {
         var sections = foldersSortSections(context.storedSort)
         sections.append(TranscriberActionSection(id: "date", title: "Date", actions: [
             MeetingsActivityActions.dateRange(availableFilters, current: selectedFilter,
-                                              label: { $0.label }) { selectedFilter = $0 },
+                                              label: { $0.label }, then: [pickDatesAction]) { selectedFilter = $0 },
         ]))
         sections.append(TranscriberActionSection(id: "week", title: "Week", actions: [
             weekFoldAction(),
@@ -1809,6 +1828,7 @@ extension MeetingsView {
         let view = TranscriberFolderTreeRow(
             content: content, layout: context.layout, isSelected: context.chosen?.item == row.item,
             forceHover: folderRenderState?.hoveredItem == row.item,
+            separatesAbove: row.depth == 0 && row.item != context.rows.first?.item,
             onSelect: { chooseFromList(row.item) },
             onOpen: { activateFolders(row.item, context: context) },
             onToggle: { toggleFoldersFolder(row.item, context: context) },
@@ -1865,7 +1885,7 @@ extension MeetingsView {
                 MeetingsReadingMarks(marks: marks)
                 if matches > 0 {
                     Text(TranscriberMatchCount.label(matches))
-                        .font(TranscriberTheme.metadata())
+                        .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .fixedSize()
                 }
@@ -2038,13 +2058,13 @@ extension MeetingsView {
                                 HStack(spacing: TranscriberTheme.spacing4) {
                                     TranscriberStoredIcon(symbol: MeetingCaptureModeControl.symbol(for: mode),
                                                           size: TranscriberTheme.glyphSmall)
-                                        .foregroundStyle(TranscriberTheme.textSecondary)
+                                        .foregroundStyle(TranscriberTheme.textTertiary)
                                         .accessibilityHidden(true)
                                     Text(mode.label)
                                         .font(TranscriberTheme.captionMedium())
                                         .foregroundStyle(TranscriberTheme.textPrimary)
                                     TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                                        .foregroundStyle(TranscriberTheme.textTertiary)
+                                        .foregroundStyle(TranscriberTheme.textRow)
                                         .accessibilityHidden(true)
                                 }
                                 .padding(.horizontal, TranscriberTheme.spacing8)
@@ -2086,7 +2106,7 @@ extension MeetingsView {
                                                    height: rem(CalendarPageMetrics.taskTickSide))
                                             .contentShape(Rectangle())
                                     }
-                                    .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
+                                    .buttonStyle(.transcriber(.quiet, compresses: false))
                                     .transcriberHelp(task.isDone ? CalendarCopy.Shared.markNotDone : CalendarCopy.Shared.markDone)
                                     .accessibilityLabel(CalendarCopy.Shared.taskToggleLabel(isDone: task.isDone, title: task.title))
                                     Text(task.title)
@@ -2119,7 +2139,7 @@ extension MeetingsView {
                 .accessibilityHidden(true)
             Text(text)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .transcriberCut(text)
                 .transcriberHelp(text)
             Spacer(minLength: 0)
@@ -2369,7 +2389,7 @@ extension MeetingsView {
         sections += foldersSortSections(context.storedSort)
         let screen = screenActions() + [
             MeetingsActivityActions.dateRange(
-                availableFilters, current: selectedFilter, label: { $0.label }) {
+                availableFilters, current: selectedFilter, label: { $0.label }, then: [pickDatesAction]) {
                 selectedFilter = $0
             },
             weekFoldAction(),
@@ -2717,9 +2737,9 @@ struct FoldersLiveClock: View {
         if let clock = TodayLiveClockLogic.clock(recorded: recorded, start: start,
                                                  now: now, isPaused: isPaused) {
             Text(clock)
-                .font(TranscriberTheme.metadata())
+                .font(TranscriberTheme.caption())
                 .monospacedDigit()
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
         }
     }
 }
@@ -2728,17 +2748,17 @@ struct FoldersLiveClock: View {
 /// A set filter with the cross that clears it.
 struct MeetingsFilterChip: View {
     let title: String
+    /// What kind of filter the word belongs to, such as a person or a period.
+    var symbol: String? = nil
     let onClear: () -> Void
 
     var body: some View {
         Button(action: onClear) {
-            HStack(spacing: TranscriberTheme.spacing6) {
-                TranscriberScopeChipLabel(title: title)
+            TranscriberTagFace(label: title, symbol: symbol) {
                 TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textLabel)
+                    .accessibilityHidden(true)
             }
-            .padding(.horizontal, TranscriberTheme.spacing10)
-            .transcriberTriggerChrome(.chip)
             .fixedSize()
         }
         .transcriberTriggerPress()

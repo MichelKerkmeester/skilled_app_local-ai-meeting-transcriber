@@ -74,25 +74,24 @@ A key cap naming one shortcut in tooltips, bar hints, menu rows and onboarding.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 18 tokens</b></summary>
+<summary><b>All 17 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
 | `controlHeight` | `28 px` | The height of a regular control. |
-| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
+| `cornerKeyCap` | `4 px` | The corner of a key cap. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
-| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
+| `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
 | `spacing5` | `5 px` | A gap or inset of 5 points on the shared spacing scale. |
-| `cornerTiny` | `4 px` | A tiny corner for a small mark. |
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `onAccent` | `#454647` | Text and glyphs drawn on an `accent` mark: Iron, or white when white contrasts more. |
 | `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
 | `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |

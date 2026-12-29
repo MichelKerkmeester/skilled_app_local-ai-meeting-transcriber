@@ -31,7 +31,7 @@ enum TranscriberListMetrics {
     /// The point size of a trailing column's text, the metadata face.
     static let columnTextSize: CGFloat = TranscriberStep.text11
     /// A stacked two-line row title, such as the speaker picker's person name.
-    static let stackedTitleSize: CGFloat = TranscriberStep.text14
+    static let stackedTitleSize: CGFloat = TranscriberStep.text13
     /// The box a row's leading glyph or swatch stands in.
     static let iconBoxSide: CGFloat = 15
     /// The live status dot and the slightly wider open ring of an ended one.
@@ -96,11 +96,11 @@ enum TranscriberListMetrics {
     static let setupSpacing: CGFloat = TranscriberStep.space12
     static let setupTextSpacing: CGFloat = 4
     static let setupTitleSize: CGFloat = TranscriberStep.text13
-    static let setupSubtitleSize: CGFloat = TranscriberStep.text12
+    static let setupSubtitleSize: CGFloat = TranscriberStep.text13
     static let setupAccessorySpacing: CGFloat = TranscriberStep.space8
     static let setupStatusSpacing: CGFloat = TranscriberStep.space4
     static let setupStatusGlyphSize: CGFloat = 15
-    static let setupStatusSize: CGFloat = TranscriberStep.text12
+    static let setupStatusSize: CGFloat = TranscriberStep.text13
     static let setupActionHeight: CGFloat = 28
 }
 
@@ -260,7 +260,7 @@ struct TranscriberDropLine: View {
 struct TranscriberSelectionPlate: View {
     let isSelected: Bool
     var isHovering = false
-    var radius: CGFloat = TranscriberTheme.cornerMedium
+    var radius: CGFloat = TranscriberTheme.cornerSelectedRow
     /// True on a raised panel or sheet, where the hover fill of the page cannot be seen, so
     /// hover lays the shared white overlay over the surface.
     var onRaisedSurface = false
@@ -274,7 +274,7 @@ struct TranscriberSelectionPlate: View {
                         // The fill alone is too quiet under Increase Contrast, so an edge names the row.
                         if TranscriberTheme.increasesContrast {
                             RoundedRectangle(cornerRadius: radius)
-                                .strokeBorder(TranscriberTheme.textSecondary, lineWidth: TranscriberTheme.hairline)
+                                .strokeBorder(TranscriberTheme.textLabel, lineWidth: TranscriberTheme.hairline)
                         }
                     }
             } else if isHovering {
@@ -428,6 +428,10 @@ struct TranscriberListRow: View {
     /// The title weight. Rows keep the shared medium default unless a surface such as the chat
     /// history asks for the stronger semibold title.
     var titleWeight: Font.Weight = .medium
+    /// The lines a stacked row's title may take before it is cut.
+    var titleLineLimit = 1
+    /// True sets the trailing values in the title's size, for a surface whose row reads at one size.
+    var readsOneSize = false
     /// The point size of the line under the title in unzoomed points, for a two line row
     /// whose second line reads at the title's size. Nil keeps the metadata face that every
     /// other two line row draws its second line in. The ink stays each form's own.
@@ -523,6 +527,11 @@ struct TranscriberListRow: View {
         belowForm == nil
     }
 
+    /// The face of a trailing value.
+    private var valueFont: Font {
+        readsOneSize ? TranscriberTheme.callout() : TranscriberTheme.metadata()
+    }
+
     /// The face of the line under the title, at the size a surface asked for or in metadata.
     private var belowFont: Font {
         belowLineSize.map { TranscriberTheme.font(size: $0, weight: .regular) } ?? TranscriberTheme.metadata()
@@ -581,10 +590,10 @@ struct TranscriberListRow: View {
         .background {
             if drawsPlate {
                 TranscriberSelectionPlate(isSelected: showsSelected, isHovering: showsHovering,
-                                     radius: TranscriberTheme.cornerMedium, onRaisedSurface: onRaisedSurface)
+                                     radius: TranscriberTheme.cornerSelectedRow, onRaisedSurface: onRaisedSurface)
             }
         }
-        .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium),
+        .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSelectedRow),
                               isFocused: isFocused, placement: .inside)
         .overlay(alignment: .top) {
             if showsDropLine { TranscriberDropLine() }
@@ -652,7 +661,8 @@ struct TranscriberListRow: View {
                     titleText(String(title), size: size)
                         .font(TranscriberTheme.font(size: size, weight: titleWeight))
                         .foregroundStyle(ink(titleInk))
-                        .transcriberCut(String(title))
+                        .transcriberCut(String(title), lines: titleLineLimit)
+                        .fixedSize(horizontal: false, vertical: titleLineLimit > 1)
                         .interfaceFact("rowTitle", element: String(title), text: String(title),
                                        font: TranscriberTheme.nativeFont(size: size, weight: .medium,
                                                                          scale: TranscriberTheme.zoom.factor),
@@ -660,7 +670,7 @@ struct TranscriberListRow: View {
                                        inkColor: ink(titleInk), semantic: "value")
                     lineText(lines.below, font: belowFont)
                         .font(belowFont)
-                        .foregroundStyle(ink(TranscriberTheme.textSecondary))
+                        .foregroundStyle(ink(TranscriberTheme.textTertiary))
                         .transcriberCut(plainText(lines.below))
                         .transcriberAsksAtMost(spareTextWidth)
                 }
@@ -686,7 +696,7 @@ struct TranscriberListRow: View {
             if let excerpt = lines.excerpt {
                 lineText(excerpt, font: TranscriberTheme.caption())
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(ink(TranscriberTheme.textSecondary))
+                    .foregroundStyle(ink(TranscriberTheme.textTertiary))
                     .transcriberCut(plainText(excerpt))
                     .transcriberAsksAtMost(spareTextWidth)
             }
@@ -754,7 +764,7 @@ struct TranscriberListRow: View {
     private func caretButton(_ caret: TranscriberRowCaret) -> some View {
         Button(action: caret.onToggle) {
             TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(ink(TranscriberTheme.textTertiary))
+                .foregroundStyle(ink(TranscriberTheme.textRow))
                 .rotationEffect(.degrees(caret.isExpanded ? 180 : 0))
                 .frame(width: rem(TranscriberListMetrics.caretHitSize), height: rem(TranscriberListMetrics.caretHitSize))
                 .contentShape(Rectangle())
@@ -795,7 +805,7 @@ struct TranscriberListRow: View {
                 if let subtitle, !subtitle.isEmpty {
                     Text(subtitle)
                         .font(TranscriberTheme.font(size: TranscriberListMetrics.setupSubtitleSize))
-                        .foregroundStyle(ink(TranscriberTheme.textSecondary))
+                        .foregroundStyle(ink(TranscriberTheme.textRow))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -820,7 +830,7 @@ struct TranscriberListRow: View {
         switch icon {
         case .symbol(let name):
             TranscriberStoredIcon(symbol: name, size: TranscriberTheme.glyphLarge)
-                .foregroundStyle(ink(TranscriberTheme.textSecondary))
+                .foregroundStyle(ink(TranscriberTheme.textTertiary))
                 .frame(width: TranscriberTheme.glyphLarge, height: TranscriberTheme.glyphLarge)
                 .accessibilityHidden(true)
         case .avatar(let name):
@@ -902,7 +912,7 @@ struct TranscriberListRow: View {
     private func setupHintAccessory(_ text: String) -> some View {
         Text(text)
             .font(TranscriberTheme.font(size: TranscriberListMetrics.setupStatusSize, weight: .medium))
-            .foregroundStyle(ink(TranscriberTheme.textSecondary))
+            .foregroundStyle(ink(TranscriberTheme.textRow))
             .transcriberCut(text)
     }
 
@@ -913,7 +923,7 @@ struct TranscriberListRow: View {
         case .destructive: return TranscriberTheme.destructiveText
         case .info: return TranscriberTheme.info
         case .accent: return TranscriberTheme.accentText
-        case .neutral: return TranscriberTheme.textLabel
+        case .neutral: return TranscriberTheme.textRow
         }
     }
 
@@ -923,6 +933,10 @@ struct TranscriberListRow: View {
             in: title, terms: titleHighlights, wholeWords: titleMatchesWholeWords)
         if marks.isEmpty {
             Text(title)
+        } else if titleLineLimit > 1 {
+            // A title of more than one line wraps its marks. The one line form cuts around them.
+            Text(TranscriberSearchHighlightLogic.attributed(title, ranges: marks,
+                                                            font: TranscriberTheme.font(size: size, weight: titleWeight)))
         } else {
             TranscriberRowMarkedTitle(title: title, marks: marks, size: size, weight: titleWeight)
         }
@@ -950,7 +964,7 @@ struct TranscriberListRow: View {
         if let line {
             lineText(line, font: TranscriberTheme.callout())
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(ink(TranscriberTheme.textSecondary))
+                .foregroundStyle(ink(TranscriberTheme.textTertiary))
                 .transcriberCut(plainText(line))
                 .transcriberAsksAtMost(spareTextWidth)
         }
@@ -964,12 +978,12 @@ struct TranscriberListRow: View {
             HStack(spacing: TranscriberTheme.spacing6) {
                 if let subtitleBadge {
                     TranscriberBadge(text: subtitleBadge.text, tone: subtitleBadge.tone,
-                                     neutralInk: ink(TranscriberTheme.textSecondary))
+                                     neutralInk: ink(TranscriberTheme.textTertiary))
                         .opacity(shapeOpacity)
                 }
                 lineText(lines.below, font: belowFont)
                     .font(belowFont)
-                    .foregroundStyle(ink(TranscriberTheme.textSecondary))
+                    .foregroundStyle(ink(TranscriberTheme.textTertiary))
                     .transcriberCut(plainText(lines.below))
                     .transcriberAsksAtMost(spareTextWidth)
             }
@@ -992,7 +1006,7 @@ struct TranscriberListRow: View {
         switch icon {
         case .symbol(let name):
             TranscriberStoredIcon(symbol: name, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(ink(TranscriberTheme.textSecondary))
+                .foregroundStyle(ink(TranscriberTheme.textTertiary))
                 .frame(width: rem(TranscriberListMetrics.iconBoxSide), height: rem(TranscriberListMetrics.iconBoxSide))
                 .accessibilityHidden(true)
         case .avatar(let name):
@@ -1018,33 +1032,35 @@ struct TranscriberListRow: View {
         case .tag(let text, let tone):
             // A neutral tag may truncate by itself, which on a one line row would leave an app's
             // name as one letter beside a long title.
-            TranscriberBadge(text: text, tone: looksDisabled ? .neutral : tone, neutralInk: ink(TranscriberTheme.textSecondary))
+            TranscriberBadge(text: text, tone: looksDisabled ? .neutral : tone, neutralInk: ink(TranscriberTheme.textPrimary))
                 .fixedSize(horizontal: Self.keepsTagsWhole(under: lines.belowForm), vertical: false)
         case .folder(let name):
             // Protected as a tag is. Where it does not fit whole, the row leaves it out.
-            TranscriberBadge(text: name, tone: .neutral, neutralInk: ink(TranscriberTheme.textSecondary))
+            TranscriberBadge(text: name, tone: .neutral, neutralInk: ink(TranscriberTheme.textTertiary))
                 .fixedSize(horizontal: Self.keepsTagsWhole(under: lines.belowForm), vertical: false)
                 .accessibilityLabel("Folder \(name)")
         case .text(let text):
             Text(text)
-                .font(TranscriberTheme.metadata())
+                .font(valueFont)
                 .monospacedDigit()
                 .foregroundStyle(ink(TranscriberTheme.textLabel))
                 .transcriberCut(text)
                 .fixedSize(horizontal: true, vertical: false)
         case .column(let text, let column):
             let value = Text(text)
-                .font(TranscriberTheme.metadata())
+                .font(valueFont)
                 .monospacedDigit()
                 .foregroundStyle(ink(TranscriberTheme.textLabel))
                 .transcriberCut(text)
-            if column.usesFixedWidth {
+            if column.usesFixedWidth && !readsOneSize {
                 value.frame(width: column.width(), alignment: .trailing)
                     .fixedSize(horizontal: true, vertical: false)
             } else {
                 // A minimum and not a fixed width, so a value longer than the samples grows
                 // instead of being cut.
-                value.frame(minWidth: column.width(), alignment: .trailing)
+                // The column widths are measured in the small face, so a larger value scales them.
+                let scale = readsOneSize ? TranscriberListMetrics.titleSize / TranscriberListMetrics.columnTextSize : 1
+                value.frame(minWidth: column.width() * scale, alignment: .trailing)
                     .fixedSize(horizontal: true, vertical: false)
                     .accessibilityHidden(text.isEmpty)
             }
@@ -1072,7 +1088,7 @@ struct TranscriberListRow: View {
                 .transcriberHelp(label)
                 .accessibilityLabel(label)
         case .meter(let fraction, let label):
-            meterAccessory(fraction, color: TranscriberTheme.textSecondary, label: label)
+            meterAccessory(fraction, color: TranscriberTheme.textTertiary, label: label)
                 .opacity(shapeOpacity)
         case .tintedMeter(let fraction, let color, let label):
             meterAccessory(fraction, color: color, label: label)
@@ -1088,7 +1104,7 @@ struct TranscriberListRow: View {
             Text(text)
                 .font(TranscriberTheme.captionMedium())
                 .monospacedDigit()
-                .foregroundStyle(ink(TranscriberTheme.textSecondary))
+                .foregroundStyle(ink(TranscriberTheme.textTertiary))
                 .transcriberCut(text)
                 .frame(width: TranscriberListMetrics.percentWidth, alignment: .trailing)
         case .status(let text, let symbol, let tone):

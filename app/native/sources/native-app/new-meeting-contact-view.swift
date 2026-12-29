@@ -69,10 +69,10 @@ struct NewMeetingContactView: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                 Text(MeetingPeopleCopy.NewMeetingContactCopy.title)
-                    .font(TranscriberTheme.title2())
+                    .font(TranscriberTheme.title3Semibold())
                 Text(MeetingPeopleCopy.NewMeetingContactCopy.detail)
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
 
             Grid(alignment: .leading, horizontalSpacing: TranscriberTheme.spacing12, verticalSpacing: TranscriberTheme.spacing12) {
@@ -91,11 +91,11 @@ struct NewMeetingContactView: View {
                     .transcriberSpinner()
                 Text(MeetingPeopleCopy.NewMeetingContactCopy.saving)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             } else if !draft.canSave {
                 Text(MeetingPeopleCopy.NewMeetingContactCopy.nameHint)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -117,7 +117,7 @@ struct NewMeetingContactView: View {
         GridRow {
             Text(label)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: NewMeetingContactMetrics.labelColumn, alignment: .trailing)
             TextField("", text: text)
                 .textFieldStyle(.plain)
@@ -167,6 +167,10 @@ struct NewMeetingContactView: View {
 // MARK: - SHEET METRICS
 private enum NewMeetingContactMetrics {
     static var sheetWidth: CGFloat { rem(430) }
-    static var labelColumn: CGFloat { rem(96) }
+    /// As wide as the longest label, so it starts on the line of the title and the footer words.
+    static var labelColumn: CGFloat {
+        ceil(TranscriberTableMeasurement.textWidth(MeetingPeopleCopy.NewMeetingContactCopy.emailLabel,
+                                                   size: TranscriberStep.text13, weight: .regular))
+    }
     static var fieldMinimum: CGFloat { rem(252) }
 }

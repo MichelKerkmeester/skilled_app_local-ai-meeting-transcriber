@@ -76,7 +76,7 @@ struct CalendarDetailPaneView: View {
                 .accessibilityHidden(true)
             Text(text)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .transcriberCut(text)
                 .transcriberHelp(text)
             Spacer(minLength: 0)
@@ -128,7 +128,7 @@ struct CalendarDetailPaneView: View {
                             .frame(width: rem(CalendarPageMetrics.taskTickSide), height: rem(CalendarPageMetrics.taskTickSide))
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
+                    .buttonStyle(.transcriber(.quiet, compresses: false))
                     .transcriberHelp(task.isDone ? CalendarCopy.Shared.markNotDone : CalendarCopy.Shared.markDone)
                     .accessibilityLabel(CalendarCopy.Shared.taskToggleLabel(isDone: task.isDone, title: task.title))
                     Text(task.title)

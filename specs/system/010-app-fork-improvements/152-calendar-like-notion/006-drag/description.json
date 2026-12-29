@@ -1,0 +1,25 @@
+{
+  "specFolder": "system/010-app-fork-improvements/152-calendar-like-notion/006-drag",
+  "description": "A drag that redraws the week through the whole view tree can miss frames",
+  "keywords": [
+    "drag",
+    "redraws",
+    "week",
+    "whole",
+    "view",
+    "tree",
+    "miss",
+    "frames"
+  ],
+  "lastUpdated": "2026-12-29T05:12:28.873Z",
+  "specId": "006",
+  "folderSlug": "drag",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "152-calendar-like-notion"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

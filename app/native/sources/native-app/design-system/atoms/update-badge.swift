@@ -164,13 +164,13 @@ struct TranscriberUpdateBadge: View {
                 labelText
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .background(TranscriberTheme.surfacePrimary,
-                                in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                                in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerBadge))
                     .overlay {
-                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerBadge)
                             .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                             .allowsHitTesting(false)
                     }
-                    .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                    .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerBadge))
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(accessibilityLabel)
                     .accessibilityValue(accessibilityValue)

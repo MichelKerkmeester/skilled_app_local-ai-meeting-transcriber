@@ -49,12 +49,8 @@ enum TranscriberPalette {
     static let liftedSmokeHex = 0x8C8D8D
     /// Pure White: the primary text step.
     static let whiteHex = 0xFFFFFF
-    /// The secondary text step, above the lifted Smoke.
-    static let textSecondaryHex = 0xB4B4B5
     /// Mist: a neutral action fill, link, focus and accent text.
     static let mistHex = 0xE6E6E6
-    /// The darker half of the join call's split button.
-    static let joinSecondaryHex = 0xCDCDCE
 
     // RATIONED HUES  ────────────────────────────────────────────
     // The rationed hues. Each one marks a meaning and never a plain control.
@@ -109,7 +105,7 @@ enum TranscriberPalette {
     static let allHexes = [
         warmVoidHex, warmInkHex, warmObsidianHex, warmHoverHex, warmGraphiteHex,
         warmSelectedHex, warmListHairlineHex, slateHex, ironHex, ashHex, smokeHex,
-        liftedSmokeHex, whiteHex, textSecondaryHex, mistHex, joinSecondaryHex,
+        liftedSmokeHex, whiteHex, mistHex,
         coralHex, amberHex, successGreenHex, infoBlueHex, sandHex,
         claudeBrandHex, voidBlackHex, warmDarkInkHex, gripGrayHex, deepTealHex, midTealHex, meadowHex, tealHex, limeHex, violetHex,
         roseHex, paperGrayHex, paperAmberHex, paperCoralHex, paperGreenHex, paperBlueHex, paperVioletHex,

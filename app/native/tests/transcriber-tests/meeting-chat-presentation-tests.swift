@@ -107,7 +107,7 @@ struct MeetingChatPresentationTests {
         let color = try #require(editor.textStorage?.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor)
         #expect(color == .labelColor)
         #expect(editor.typingAttributes[.foregroundColor] as? NSColor == .labelColor)
-        #expect(editor.textStorage?.attribute(.font, at: 0, effectiveRange: nil) as? NSFont == AppFonts.font(size: 14))
+        #expect(editor.textStorage?.attribute(.font, at: 0, effectiveRange: nil) as? NSFont == AppFonts.font(size: 13))
         for name in [NSAppearance.Name.darkAqua, .aqua] {
             let appearance = try #require(NSAppearance(named: name))
             appearance.performAsCurrentDrawingAppearance {

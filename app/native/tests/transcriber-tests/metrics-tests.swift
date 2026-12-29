@@ -156,13 +156,13 @@ struct TranscriberMetricsTests {
     func fontsAtActualSize() {
         let metrics = TranscriberMetrics.fixed
         #expect(metrics.font(size: 14) == TranscriberTheme.unscaledFont(size: 14, weight: .regular, design: .default))
-        #expect(metrics.title1() == TranscriberTheme.unscaledFont(size: 24, weight: .medium, design: .default))
+        #expect(metrics.title1() == TranscriberTheme.unscaledFont(size: 20, weight: .medium, design: .default))
         #expect(metrics.metadata() == TranscriberTheme.unscaledFont(size: 11, weight: .medium, design: .default))
         #expect(metrics.metadataMonospaced() == TranscriberTheme.unscaledFont(size: 11, weight: .medium, design: .monospaced))
         #expect(metrics.font(size: 12, design: .monospaced) == Font.system(size: 12, weight: .regular, design: .monospaced))
-        #expect(metrics.inlineCode() == Font.system(size: 14, weight: .regular, design: .monospaced))
-        #expect(TranscriberMetrics(factor: 2).inlineCode() == TranscriberTheme.unscaledFont(size: 28, weight: .regular, design: .monospaced))
-        #expect(TranscriberMetrics(factor: 2).body() == TranscriberTheme.unscaledFont(size: 28, weight: .regular, design: .default))
+        #expect(metrics.inlineCode() == Font.system(size: 13, weight: .regular, design: .monospaced))
+        #expect(TranscriberMetrics(factor: 2).inlineCode() == TranscriberTheme.unscaledFont(size: 26, weight: .regular, design: .monospaced))
+        #expect(TranscriberMetrics(factor: 2).body() == TranscriberTheme.unscaledFont(size: 26, weight: .regular, design: .default))
         #expect(TranscriberMetrics(factor: 2).body() != metrics.body())
     }
 

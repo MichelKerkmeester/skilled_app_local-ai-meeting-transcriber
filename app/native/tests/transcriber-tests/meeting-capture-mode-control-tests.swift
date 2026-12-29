@@ -107,9 +107,6 @@ struct MeetingCaptureModeControlTests {
     func copy() {
         #expect(MeetingCaptureModeControl.symbol(for: .call) == "person.2.wave.2")
         #expect(MeetingCaptureModeControl.symbol(for: .inPerson) == "person.2")
-        #expect(MeetingCaptureModeSwitchMetrics.iconCompactSegment.width == 26)
-        #expect(MeetingCaptureModeSwitchMetrics.iconCompactSegment.height == 18)
-        #expect(MeetingCaptureModeSwitchMetrics.minimumHitHeight == 24)
         #expect(MeetingCaptureMode.call.toggled == .inPerson)
         #expect(MeetingCaptureMode.inPerson.toggled == .call)
         #expect(MeetingCaptureModeControl.switchTitle(from: .call) == "Switch to In person")
@@ -117,40 +114,6 @@ struct MeetingCaptureModeControlTests {
         #expect(MeetingCaptureModeControl.help(for: .inPerson) == "In person: mic only, like a voice note.")
         #expect(MeetingCaptureModeControl.controlHelp(current: .call)
             == "Live meeting: call audio plus your mic, speakers split. Switch to In person with Command-L.")
-    }
-
-    @Test("the capture switch draws one ring around the track while a segment shows focus")
-    func groupFocusRing() throws {
-        #expect(MeetingCaptureModeControl.showsGroupFocusRing(isAnySegmentFocused: true, forced: nil,
-                                                              keyboardNavigation: true, isEnabled: true))
-        #expect(!MeetingCaptureModeControl.showsGroupFocusRing(isAnySegmentFocused: true, forced: nil,
-                                                               keyboardNavigation: false, isEnabled: true))
-        #expect(MeetingCaptureModeControl.showsGroupFocusRing(isAnySegmentFocused: false, forced: .focused,
-                                                              keyboardNavigation: false, isEnabled: true))
-        #expect(!MeetingCaptureModeControl.showsGroupFocusRing(isAnySegmentFocused: false, forced: nil,
-                                                               keyboardNavigation: true, isEnabled: true))
-        // Read before the check: with a forced state in the call, the check reports true for a rule
-        // that returned false.
-        let ringWhileOff = MeetingCaptureModeControl.showsGroupFocusRing(
-            isAnySegmentFocused: true, forced: .focused, keyboardNavigation: true, isEnabled: false)
-        let ringWhileForcedOff = MeetingCaptureModeControl.showsGroupFocusRing(
-            isAnySegmentFocused: true, forced: .disabled, keyboardNavigation: true, isEnabled: true)
-        #expect(!ringWhileOff)
-        #expect(!ringWhileForcedOff)
-        #expect(MeetingCaptureModeSwitchMetrics.inset == 2)
-        #expect(MeetingCaptureModeSwitchMetrics.minimumHitHeight == 24)
-
-        let designSystem = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent("sources/native-app/design-system")
-        let captureSource = try String(contentsOf: designSystem
-            .appendingPathComponent("molecules/capture-mode-switch.swift"), encoding: .utf8)
-        #expect(captureSource.contains("suppressesFocusRing: showsGroupFocusRing"))
-        #expect(captureSource.contains(".focused($focusedSegment, equals: option)"))
-        #expect(captureSource.contains(
-            ".transcriberFocusRing(RoundedRectangle(cornerRadius: trackRadius), isFocused: showsGroupFocusRing)"))
-        let buttonSource = try String(contentsOf: designSystem
-            .appendingPathComponent("atoms/button-style.swift"), encoding: .utf8)
-        #expect(buttonSource.contains("isFocused: showsFocus, isSuppressed: suppressesFocusRing"))
     }
 
     @Test("an upcoming card shows its own choice, else the default against its link")

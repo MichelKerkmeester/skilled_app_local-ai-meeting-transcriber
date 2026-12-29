@@ -98,27 +98,26 @@ The Settings picker that chooses the floating recording indicator style in three
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 42 tokens</b></summary>
+<summary><b>All 41 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
 | `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
-| `title3` | `fontSize 18 px, fontWeight 500` | The title3 type role at 18 points with medium weight. |
+| `title3` | `fontSize 16 px, fontWeight 500` | The title3 type role at 16 points with medium weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `RecordingIndicatorStyleMetrics.previewSpacing` | `TranscriberStep.space12` | The spacing in a style preview field. |
 | `RecordingIndicatorStyleMetrics.previewFieldSize` | `CGSize(width: 150, height: 124)` | The size of a style preview field. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `stateOverlayHover` | `0.06` | Shared neutral hover and pressed feedback steps for button fills, so every kind moves by the same two amounts. |
-| `glyphMedium` | `16 px` | A glyph in the sidebar and fields. |
-| `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
-| `RecordingIndicatorStyleMetrics.rowTitleFontSize` | `TranscriberStep.text14` | The font size of a style row title. |
-| `RecordingIndicatorStyleMetrics.rowDetailFontSize` | `TranscriberStep.text12` | The font size of a style row detail line. |
+| `RecordingIndicatorStyleMetrics.rowTitleFontSize` | `TranscriberStep.text13` | The font size of a style row title. |
+| `RecordingIndicatorStyleMetrics.rowDetailFontSize` | `TranscriberStep.text13` | The font size of a style row detail line. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `surfaceMark` | `#454647` | Initials, an icon square and a label on a Mist fill. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |

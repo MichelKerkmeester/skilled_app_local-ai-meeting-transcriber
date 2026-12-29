@@ -120,7 +120,7 @@ struct MeetingChatAnswerView: View {
             piece = padded
             piece.underlineStyle = nil
             piece.backgroundColor = chosen ? TranscriberTheme.surfaceSelected : TranscriberTheme.surfacePrimary
-            piece.foregroundColor = chosen ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary
+            piece.foregroundColor = chosen ? TranscriberTheme.textPrimary : TranscriberTheme.textRow
             piece.font = TranscriberTheme.metadata()
             result.append(piece)
         }
@@ -146,7 +146,7 @@ extension TranscriberMetrics {
     /// face for code, so code follows the zoom as the text beside it does.
     var chatElements: TranscriberChatTheme {
         TranscriberChatTheme(surface: TranscriberTheme.backgroundRaised, border: TranscriberTheme.surfaceBorder,
-                        accent: TranscriberTheme.accentText, focus: TranscriberTheme.accentText, muted: TranscriberTheme.textSecondary,
+                        accent: TranscriberTheme.accentText, focus: TranscriberTheme.accentText, muted: TranscriberTheme.textLabel,
                         textFont: { font(size: $0, weight: $1) },
                         heading: title3(), subheading: headline(),
                         headingFont: { level in

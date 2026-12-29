@@ -237,7 +237,7 @@ struct ChatDockedColumnView: View {
     private var head: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
             Text(ChatCopy.DockedColumn.ask)
-                .font(TranscriberTheme.headline())
+                .font(TranscriberTheme.paneTitle())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .transcriberCut(ChatCopy.DockedColumn.ask)
                 .accessibilityAddTraits(.isHeader)
@@ -327,7 +327,7 @@ struct ChatDockedQuoteView: View {
                 } else {
                     Text(citation.kind.label)
                         .font(TranscriberTheme.calloutMedium())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .transcriberCut(citation.kind.label)
                 }
                 if let timeLabel {

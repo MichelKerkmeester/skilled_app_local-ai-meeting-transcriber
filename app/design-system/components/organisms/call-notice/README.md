@@ -101,18 +101,18 @@ The floating card for the call countdown, Undo, signal loss and the meeting prom
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 22 tokens</b></summary>
+<summary><b>All 23 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
 | `recording` | `#FF6363` | Live state, recording dots, waveforms and badges. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `warningText` | `#FFC531` | Warning labels and the call countdown strip. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `TranscriberCallNoticeMetrics.sideInset` | `TranscriberMetrics.fixed.spacing20` | The side inset of a call notice. |
 | `TranscriberCallNoticeMetrics.verticalInset` | `TranscriberMetrics.fixed.spacing16` | The vertical inset of a call notice. |
-| `TranscriberCallNoticeMetrics.cardWidth` | `512` | The width of a call notice card. |
-| `TranscriberCallNoticeMetrics.cornerRadius` | `TranscriberMetrics.fixed.cornerLarge` | The corner radius of a call notice card. |
+| `TranscriberCallNoticeMetrics.cardWidth` | `544` | The width of a call notice card. |
+| `TranscriberCallNoticeMetrics.cornerRadius` | `TranscriberMetrics.fixed.cornerFloatingPanel` | The corner radius of a call notice card. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `TranscriberCallNoticeMetrics.stripHeight` | `3` | The height of the call notice countdown strip. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
@@ -122,9 +122,10 @@ The floating card for the call countdown, Undo, signal loss and the meeting prom
 | `largeControlHeight` | `36 px` | The height of a large control. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
-| `TranscriberCallNoticeMetrics.titleSize` | `TranscriberStep.text14` | The font size of a call notice title. |
+| `TranscriberCallNoticeMetrics.titleSize` | `TranscriberStep.text13` | The font size of a call notice title. |
 | `TranscriberCallNoticeMetrics.messageSize` | `TranscriberStep.text13` | The font size of a call notice message. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `TranscriberCallNoticeMetrics.closeSize` | `18` | The size of the call notice close button. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 

@@ -82,7 +82,7 @@ enum FoundationStateShots {
 
     // MARK: - BUTTON STATES
     private static let buttonKinds: [(name: String, kind: TranscriberButtonStyle.Kind)] = [
-        ("primary", .primary), ("secondary", .secondary), ("tinted", .tinted),
+        ("primary", .primary), ("secondary", .secondary),
         ("recording", .recording), ("destructive", .destructive), ("quiet", .quiet),
     ]
 
@@ -326,11 +326,11 @@ enum FoundationStateShots {
             row("spinner") {
                 HStack(spacing: TranscriberTheme.spacing8) {
                     ProgressView().transcriberSpinner()
-                    Text("Checking the folder").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textSecondary)
+                    Text("Checking the folder").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textLabel)
                 }
             }
             row("text shimmer") {
-                TranscriberShimmer("Searching").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textSecondary)
+                TranscriberShimmer("Searching").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textLabel)
             }
             row("block") { TranscriberShimmerBlock().frame(width: rem(320), height: rem(72)) }
             row("rows of 36") { skeletonRows(height: 36) }
@@ -501,7 +501,7 @@ enum FoundationStateShots {
                     .foregroundStyle(enabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
                 // The up-down chevron of the real pop-up button, at its own token and ink.
                 TranscriberIcon(.caretUpDown, size: rem(TranscriberMenuTriggerLayout.popUpIndicatorSize))
-                    .foregroundStyle(enabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                    .foregroundStyle(enabled ? TranscriberTheme.textLabel : TranscriberTheme.textTertiary)
             }
             .padding(.horizontal, rem(size.sidePadding))
         }

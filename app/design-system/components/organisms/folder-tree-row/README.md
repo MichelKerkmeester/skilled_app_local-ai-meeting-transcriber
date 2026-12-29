@@ -40,7 +40,12 @@ One tree row of folders and meetings with table columns.
 
 - One level steps in by `spacing24`, each guide line under the arrow above.
 - Rows are 28 points high.
-- Names use `captionMedium`.
+
+### Text and lines
+
+- A folder name is semibold, a meeting name regular and the older row takes the softer ink.
+- Date and length read at 13 points in gray. The task badge stands at the left of its column.
+- A line parts each top folder from the block above it.
 - The 16 point glyph slot aligns folder and meeting names.
 - `listPlateInset` sets the plate in from both row edges.
 - `trailingInset` keeps the last value 8 points inside the plate, and the Length heading above it.
@@ -89,6 +94,7 @@ One tree row of folders and meetings with table columns.
 | `layout` | `TranscriberTableColumnLayout<FoldersColumn>` | - | The column layout of the tree. |
 | `isSelected` | `Bool` | - | Whether the part stands selected. |
 | `forceHover` | `Bool` | `false` | Draws the hover plate without a pointer, for a gallery or a picture. |
+| `separatesAbove` | `Bool` | `false` | Draws the line that parts one top folder and its rows from the block above. |
 | `onSelect` | `() -> Void` | - | Called when the reader chooses. |
 | `onOpen` | `() -> Void` | - | Called when the reader opens the part. |
 | `onToggle` | `() -> Void` | - | Called when the reader toggles the part. |
@@ -102,7 +108,7 @@ One tree row of folders and meetings with table columns.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 23 tokens</b></summary>
+<summary><b>All 24 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -111,12 +117,13 @@ One tree row of folders and meetings with table columns.
 | `TranscriberInlineTableMetrics.cellInset` | `TranscriberStep.space8` | The inset inside an editable table cell. |
 | `TranscriberInlineTableMetrics.horizontalInset` | `TranscriberStep.space8` | The row's text inset from the page edge: the list's 6 point margin and the row's 10, less the cell's own inset, so a cell's text lines up with the header label above it. |
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
+| `captionSemibold` | `fontSize 13 px, fontWeight 600` | The captionSemibold type role at 13 points with semibold weight. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
-| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `TranscriberInlineTableMetrics.columnGap` | `.fluid(TranscriberFluidLength.columnGap)` | The gap between two columns of a page: 16 up to a page of 533, 24 from 800. |
 | `TranscriberFolderTreeRowMetrics.trailingInset` | `TranscriberPageGrid.listPlateInset + TranscriberInlineTableMetrics.cellInset` | The room after the last column, in unzoomed points: the plate stands in from the row edge, and the value stands a cell inset in from the plate. |
 | `TranscriberFolderTreeRowMetrics.height` | `TranscriberRowHeight.sidebar` | The height of a folder tree row. |

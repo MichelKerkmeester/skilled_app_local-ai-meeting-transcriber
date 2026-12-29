@@ -6,7 +6,8 @@ import SwiftUI
 
 /// The one switch style of the app. A switch that is on fills its track with
 /// `TranscriberTheme.toggleAccent`, the success green the theme gives the role, so an enabled setting
-/// reads as a state; a switch that is off keeps a gray Slate track.
+/// reads as a state; a switch that is off keeps a gray Iron track, lighter than a disabled edge so off never
+/// reads as disabled.
 ///
 /// The switch is drawn here rather than by the system: the native switch ignores the tint while
 /// its window is not key and draws every switch gray, so an enabled setting looked off. It draws
@@ -31,7 +32,7 @@ struct TranscriberSwitchStyle: ToggleStyle {
     }
 
     static let trackOnHex = TranscriberTheme.toggleAccentHex
-    static let trackOffHex = TranscriberTheme.listBorderHex
+    static let trackOffHex = TranscriberTheme.surfaceMarkHex
     static let knobHex = TranscriberTheme.textPrimaryHex
     static let compactKnobOffHex = TranscriberTheme.textLabelHex
     /// The least hit height of the switch, so its 20 point face never leaves a 24 point target.
@@ -116,7 +117,7 @@ struct TranscriberSwitchStyle: ToggleStyle {
 
         var body: some View {
             Capsule()
-                .fill(isOn ? TranscriberTheme.toggleAccent : TranscriberTheme.listBorder)
+                .fill(isOn ? TranscriberTheme.toggleAccent : TranscriberTheme.surfaceMark)
                 .frame(width: rem(metrics.width), height: rem(metrics.height))
                 .overlay {
                     Capsule().fill(TranscriberTheme.textPrimary.opacity(interaction.overlayOpacity))

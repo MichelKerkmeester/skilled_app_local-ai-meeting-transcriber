@@ -102,7 +102,7 @@ struct MeetingListItemView: View {
                 Text(formatMeta())
                     .font(TranscriberTheme.caption())
                     .monospacedDigit()
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
 
                 if let sourceIndicator = sourceIndicator {
                     sourceIndicator
@@ -124,7 +124,7 @@ struct MeetingListItemView: View {
 
             Text(previewText())
                 .font(TranscriberTheme.body())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .transcriberCut(previewText(), lines: 2)
         }
         .padding(TranscriberTheme.spacing16)
@@ -140,11 +140,13 @@ struct MeetingListItemView: View {
         .onTapGesture(perform: onSelect)
         .transcriberPointer()
         .onHover { isHovering = $0 }
-        .alert(MeetingCopy.Delete.title, isPresented: $showDeleteConfirmation) {
-            Button(MeetingCopy.Delete.button, role: .destructive) { onDelete?() }
-            Button(MeetingCopy.Shared.cancel, role: .cancel) {}
-        } message: {
-            Text(MeetingCopy.Delete.message(meetingTitle: record.title))
+        .transcriberDeleteDialog(
+            isPresented: $showDeleteConfirmation,
+            title: MeetingCopy.Delete.title,
+            message: MeetingCopy.Delete.message(meetingTitle: record.title),
+            confirm: MeetingCopy.Delete.button
+        ) {
+            onDelete?()
         }
     }
 
@@ -199,7 +201,7 @@ struct MeetingListItemView: View {
                 .foregroundStyle(
                     record.folderID != nil
                         ? TranscriberTheme.accentText
-                        : (isHovering ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                        : (isHovering ? TranscriberTheme.textRow : TranscriberTheme.textTertiary)
                 )
                 .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
         }
@@ -235,7 +237,7 @@ struct MeetingListItemView: View {
             showDeleteConfirmation = true
         } label: {
             TranscriberIcon(.trash, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(isRevealed ? TranscriberTheme.destructiveText : TranscriberTheme.textTertiary)
+                .foregroundStyle(isRevealed ? TranscriberTheme.destructiveText : TranscriberTheme.textRow)
                 .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
         }
         .buttonStyle(.transcriber(.quiet))

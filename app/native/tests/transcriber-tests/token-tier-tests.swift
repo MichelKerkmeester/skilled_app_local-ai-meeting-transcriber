@@ -27,9 +27,7 @@ struct TranscriberTokenTierTests {
         ("surfaceMarkHex", TranscriberTheme.surfaceMarkHex, TranscriberPalette.ironHex),
         ("textLabelHex", TranscriberTheme.textLabelHex, TranscriberPalette.ashHex),
         ("textPrimaryHex", TranscriberTheme.textPrimaryHex, TranscriberPalette.whiteHex),
-        ("textSecondaryHex", TranscriberTheme.textSecondaryHex, TranscriberPalette.textSecondaryHex),
         ("textTertiaryHex", TranscriberTheme.textTertiaryHex, TranscriberPalette.liftedSmokeHex),
-        ("textReadingHex", TranscriberTheme.textReadingHex, TranscriberPalette.joinSecondaryHex),
         ("textRowHex", TranscriberTheme.textRowHex, TranscriberPalette.mistHex),
         ("textSelectionHex", TranscriberTheme.textSelectionHex, TranscriberPalette.ironHex),
         ("defaultAccentHex", TranscriberTheme.defaultAccentHex, TranscriberPalette.mistHex),
@@ -61,10 +59,8 @@ struct TranscriberTokenTierTests {
             ("listBorder", TranscriberTheme.listBorder),
             ("listIron", TranscriberTheme.listIron),
             ("textPrimary", TranscriberTheme.textPrimary),
-            ("textSecondary", TranscriberTheme.textSecondary),
             ("textTertiary", TranscriberTheme.textTertiary),
             ("textPlaceholder", TranscriberTheme.textPlaceholder),
-            ("textReading", TranscriberTheme.textReading),
             ("textRow", TranscriberTheme.textRow),
             ("textSelection", TranscriberTheme.textSelection),
             ("chartTrack", TranscriberTheme.chartTrack),
@@ -119,7 +115,7 @@ struct TranscriberTokenTierTests {
 
     @Test("the reading and row inks keep 4.5:1 on every surface, and white on selected text")
     func extraInksStayReadable() {
-        for ink in [TranscriberTheme.textReadingHex, TranscriberTheme.textRowHex] {
+        for ink in [TranscriberTheme.textRowHex] {
             for surface in TranscriberTheme.textSurfaceHexes() {
                 #expect(TranscriberContrast.ratio(ink, surface) >= 4.5)
             }

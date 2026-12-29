@@ -18,7 +18,7 @@ import SwiftUI
 /// rest and in its focused well, so text never moves when a cell takes the keyboard.
 enum TranscriberInlineTableMetrics {
     static let rowHeight: CGFloat = TranscriberListMetrics.rowHeight
-    static let headerHeight: CGFloat = 28
+    static let headerHeight: CGFloat = 32
     static let cellHeight: CGFloat = 28
     /// The row's text inset from the page edge: the list's 6 point margin and the row's 10,
     /// less the cell's own inset, so a cell's text lines up with the header label above it.

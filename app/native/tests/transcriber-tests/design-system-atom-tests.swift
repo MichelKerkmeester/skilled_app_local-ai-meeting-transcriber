@@ -33,7 +33,7 @@ struct DesignSystemAtomTests {
     func buttonRoleMapping() {
         #expect(TranscriberButtonStyle.resolvedKind(.secondary, role: .destructive) == .destructive)
         #expect(TranscriberButtonStyle.resolvedKind(.quiet, role: .destructive) == .destructive)
-        #expect(TranscriberButtonStyle.resolvedKind(.destructiveTinted, role: .destructive) == .destructiveTinted)
+        #expect(TranscriberButtonStyle.resolvedKind(.secondary, role: .destructive) == .destructive)
         #expect(TranscriberButtonStyle.resolvedKind(.primary, role: nil) == .primary)
         #expect(TranscriberButtonStyle.resolvedKind(.primary, role: .cancel) == .primary)
     }
@@ -135,12 +135,12 @@ struct DesignSystemAtomTests {
     func controlSizes() {
         #expect(TranscriberControlSize.allCases.map(\.height) == [22, 28, 36])
         #expect(TranscriberControlSize.allCases.map(\.glyph) == [14, 16, 20])
-        #expect(TranscriberControlSize.allCases.map(\.sidePadding) == [8, 10, 12])
+        #expect(TranscriberControlSize.allCases.map(\.sidePadding) == [8, 12, 14])
         #expect(TranscriberTheme.fixed.largeControlHeight == 36)
         #expect(TranscriberMetrics(factor: 1.5).largeControlHeight == 54)
-        #expect(TranscriberControlSize.compact.font(.fixed) == TranscriberTheme.fixed.captionMedium())
-        #expect(TranscriberControlSize.regular.font(.fixed) == TranscriberTheme.fixed.captionMedium())
-        #expect(TranscriberControlSize.large.font(.fixed) == TranscriberTheme.fixed.calloutMedium())
+        #expect(TranscriberControlSize.compact.font(.fixed) == TranscriberTheme.fixed.calloutSemibold())
+        #expect(TranscriberControlSize.regular.font(.fixed) == TranscriberTheme.fixed.calloutSemibold())
+        #expect(TranscriberControlSize.large.font(.fixed) == TranscriberTheme.fixed.calloutSemibold())
         // The older names mean the same type, for the files that still use them.
         #expect(TranscriberButtonStyle.Size.large == TranscriberIconButtonStyle.Size.large)
         #expect(TranscriberMenuLabel.Size.compact == TranscriberControlSize.compact)
@@ -430,7 +430,6 @@ struct DesignSystemAtomTests {
             tabs.filter { showsFocus($0, focused, row, "Notes") }
         }
         let rules: [(String, String?, Bool, String) -> Bool] = [
-            { TranscriberToolbarTabsLogic.showsFocus($0, focusedTab: $1, rowFocused: $2, selection: $3) },
             { TranscriberUnderlineTabsLogic.showsFocus($0, focusedTab: $1, rowFocused: $2, selection: $3) },
         ]
         for rule in rules {
@@ -657,15 +656,6 @@ struct DesignSystemAtomTests {
         }
     }
 
-    @Test("a toolbar tab row rings the one tab that holds focus after keyboard navigation only")
-    func renderedToolbarTabRowFollowsFocus() async throws {
-        try await expectOneRingFollowsTabFocus("toolbar tabs") { selection in
-            TranscriberToolbarTabs(tabs: TabRowSelection.names.map {
-                TranscriberToolbarTab(id: $0, title: $0, symbol: "gearshape")
-            }, selection: selection, accessibilityLabel: "Sections")
-        }
-    }
-
     @Test("the Privacy explanation renders only on hover or keyboard focus after keyboard navigation")
     func renderedPrivacyExplanationFollowsModality() async throws {
         defer { TranscriberFocusModality.shared.setInput(.keyboard) }
@@ -869,7 +859,7 @@ struct DesignSystemAtomTests {
     @Test("every button with a plate keeps the regular height without a size")
     @MainActor
     func platedButtonsKeepTheirHeight() throws {
-        for kind in [TranscriberButtonStyle.Kind.primary, .recording, .secondary, .raised, .tinted, .destructive, .destructiveTinted] {
+        for kind in [TranscriberButtonStyle.Kind.primary, .recording, .secondary, .destructive] {
             let renderer = ImageRenderer(content: Button {} label: { TranscriberButtonLabel("Accept") }
                 .buttonStyle(.transcriber(kind)).fixedSize())
             renderer.scale = 1
@@ -1015,7 +1005,7 @@ struct DesignSystemAtomTests {
         #expect(TranscriberKeyCap.Metrics.previewHeight == 56)
         #expect(TranscriberKeyCap.Metrics.previewCornerRadius == 8)
         #expect(TranscriberKeyCap.Metrics.previewLipHeight == 3)
-        #expect(TranscriberKeyCap.Metrics.chipCornerRadius == 6)
+        #expect(TranscriberKeyCap.Metrics.chipCornerRadius == 4)
         #expect(TranscriberKeyCap.Metrics.chipVerticalPadding == 3)
         #expect(TranscriberKeyCap.Metrics.chipHorizontalPadding == 6)
         let source = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/key-cap.swift"), encoding: .utf8)
@@ -1032,7 +1022,7 @@ struct DesignSystemAtomTests {
         #expect(field.contains("rem(minHeight ?? size.height)"))
         #expect(TranscriberFieldStyle.SetupMetrics.fieldHeight == 36)
         #expect(TranscriberFieldStyle.SetupMetrics.leadingSymbolSize == 18)
-        #expect(TranscriberFieldStyle.SetupMetrics.horizontalPadding == 12)
+        #expect(TranscriberFieldStyle.SetupMetrics.horizontalPadding == 14)
         #expect(TranscriberFieldStyle.SetupMetrics.contentSpacing == 8)
     }
 }

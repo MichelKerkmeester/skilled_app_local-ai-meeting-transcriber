@@ -48,7 +48,7 @@ Preconditions:
 
 - Step 1: every row glyph is a Phosphor icon in the bold line weight at the sidebar's 16 point frame and no glyph is a raw SF Symbol.
 - Step 2: the actions panel rows show their Phosphor glyphs at the small 14 point frame, with the check mark only on the chosen row.
-- Step 3: the Settings toolbar tabs show Phosphor glyphs at the 16-point glyphMedium size. The About notices list opens with the Phosphor Icons row reading MIT and Copyright (c) 2023 Phosphor Icons, and no Lucide row exists.
+- Step 3: the Settings section list shows Phosphor glyphs at the 16-point glyphMedium size. The About notices list opens with the Phosphor Icons row reading MIT and Copyright (c) 2023 Phosphor Icons, and no Lucide row exists.
 - Step 4: the Phosphor Icons entry shows its MIT licence and the summary `SVG-to-SwiftUI converted icon artwork in the design system icon atoms.`
 - Step 5: the menu bar icon choice draws as a template image at 18 points and follows the menu bar tint and the Skilled Transcriber logo choice keeps its own waveform mark.
 - Step 6: a template icon stored as an SF Symbol name (for example sparkles) draws as its Phosphor glyph, and an imported template with an unknown SF Symbol name falls back to the system symbol without changing its stored name.

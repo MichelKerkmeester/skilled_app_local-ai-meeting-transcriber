@@ -20,7 +20,7 @@ enum TranscriberEventCardMetaTone: Equatable {
     var color: Color {
         switch self {
         case .primary: return TranscriberTheme.textPrimary
-        case .secondary: return TranscriberTheme.textSecondary
+        case .secondary: return TranscriberTheme.textRow
         case .tertiary: return TranscriberTheme.textTertiary
         case .upcoming: return TranscriberTheme.upcoming
         case .live: return TranscriberTheme.recording
@@ -130,10 +130,17 @@ enum TranscriberEventCardLineLayout {
     /// The room between the trailing edge of a row and its last text or action, in unzoomed
     /// points. A row keeps this room tight, so a title and its action stand together wherever
     /// the row truly holds both.
-    static let rowTrailingInset: CGFloat = TranscriberStep.space4
+    static let rowTrailingInset: CGFloat = TranscriberStep.space2
+
+    /// The same room in a row that carries no action.
+    static let plainRowTrailingInset: CGFloat = TranscriberStep.space4
+
+    /// The side padding of a row's action, tighter than a compact button's own, so the whole
+    /// title and the action stand together in a narrow day column.
+    static let rowActionSidePadding: CGFloat = TranscriberStep.space4
 
     /// The room between a row title and the action after it, in unzoomed points.
-    static let rowActionGap: CGFloat = TranscriberStep.space4
+    static let rowActionGap: CGFloat = TranscriberStep.space2
 
     /// How a row stands: whether its time stands, whether its action stands without a
     /// pointer, whether the action lies over the end of the row under the pointer,
@@ -156,7 +163,7 @@ enum TranscriberEventCardLineLayout {
                           showsGlyph: Bool, availableWidth: CGFloat,
                           titleSize: CGFloat, titleWeight: NSFont.Weight) -> RowLayout {
         let innerWidth = availableWidth > 0
-            ? max(availableWidth - lineTextGap - rowTrailingInset, 0) : 0
+            ? max(availableWidth - lineTextGap - (actionLabel == nil ? plainRowTrailingInset : rowTrailingInset), 0) : 0
         let startWidth = startText.map {
             textWidth($0, size: TranscriberStep.text11, weight: .medium)
         } ?? 0
@@ -231,15 +238,15 @@ enum TranscriberEventCardLineLayout {
     /// The width a compact trailing action takes for its label, in unzoomed points. The glyph
     /// takes its room only when the action carries one.
     static func actionWidth(label: String, showsGlyph: Bool) -> CGFloat {
-        let sidePadding = TranscriberStep.space8 * 2
+        let sidePadding = rowActionSidePadding * 2
         let glyph = showsGlyph ? TranscriberStep.glyph14 + TranscriberStep.space6 : 0
-        return sidePadding + glyph + textWidth(label, size: TranscriberStep.text12, weight: .medium)
+        return sidePadding + glyph + textWidth(label, size: TranscriberStep.text13, weight: .semibold)
     }
 
     /// The names that stand whole in the room given, joined as one line. A name joins only while
     /// it stands whole, so a narrow column drops the people instead of cutting a name.
     static func fittedNames(_ names: [String], availableWidth: CGFloat,
-                            size: CGFloat = TranscriberStep.text12, weight: NSFont.Weight = .regular) -> String? {
+                            size: CGFloat = TranscriberStep.text13, weight: NSFont.Weight = .regular) -> String? {
         guard availableWidth > 0 else { return names.isEmpty ? nil : names.joined(separator: ", ") }
         var kept: [String] = []
         for name in names {
@@ -380,7 +387,7 @@ struct TranscriberEventCard: View {
     /// The title type when a host needs a step from the form default.
     var titleFont: Font? = nil
     /// The title size and weight the fitting rules measure with.
-    var titleTextSize: CGFloat = TranscriberStep.text12
+    var titleTextSize: CGFloat = TranscriberStep.text13
     var titleTextWeight: NSFont.Weight = .semibold
     /// The first names of the people, in order. They stand whole or not at all.
     var peopleNames: [String] = []
@@ -454,9 +461,9 @@ struct TranscriberEventCard: View {
         .overlay(alignment: .bottomLeading) { lengthBar }
         // The bar is clipped with the face, so its square leading corner follows the
         // card's round corner instead of standing out at the lower left.
-        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerEventBlock))
         .overlay {
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerEventBlock)
                 .strokeBorder(borderColor, lineWidth: TranscriberTheme.hairline)
         }
     }
@@ -495,10 +502,10 @@ struct TranscriberEventCard: View {
 
     var body: some View {
         plateForForm
-        .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+        .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerEventBlock))
         .transcriberRowActivation(isSelected: isSelected, action: onActivate)
         .focused($cardFocused)
-        .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium),
+        .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerEventBlock),
                               isFocused: cardFocused, placement: .outside)
         .onChange(of: cardFocused) { _, focused in
             if focused { onSelect() }
@@ -571,7 +578,8 @@ struct TranscriberEventCard: View {
         let compact = form != .card
         let size: TranscriberControlSize = compact ? .compact : .regular
         return Button(action: action.run) {
-            TranscriberButtonLabel(action.label, size: compact ? .compact : nil, leading: action.symbol)
+            TranscriberButtonLabel(action.label, size: compact ? .compact : nil, leading: action.symbol,
+                              sidePadding: form == .row ? TranscriberEventCardLineLayout.rowActionSidePadding : nil)
         }
         .buttonStyle(.transcriber(compact ? .secondary : .primary, size: size))
         // The button keeps its whole label while the title gives up its end.
@@ -611,14 +619,14 @@ struct TranscriberEventCard: View {
     /// The face with its state tint under the words.
     private var faceWithTint: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium).fill(face)
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium).fill(faceTint)
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerEventBlock).fill(face)
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerEventBlock).fill(faceTint)
         }
     }
 
     /// The corner a line form clips to. A grid block follows the card corner, a row the small one.
     private var lineCorner: CGFloat {
-        form == .row ? TranscriberTheme.cornerSmall : TranscriberTheme.cornerMedium
+        form == .row ? TranscriberTheme.cornerSmall : TranscriberTheme.cornerEventBlock
     }
 
     /// One meeting line: its coloured line at the leading edge over its full height, its plate
@@ -718,7 +726,7 @@ struct TranscriberEventCard: View {
                 .accessibilityHidden(true)
             Text(text)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .transcriberCut(text)
         }
         .padding(.top, topGap ? TranscriberTheme.spacing4 : 0)
@@ -738,7 +746,7 @@ struct TranscriberEventCard: View {
         guard room > 0 else { return nil }
         let lines = TranscriberEventCardLineLayout.fittedLines(
             folderText, availableWidth: room, maxLines: 1,
-            size: TranscriberStep.text12, weight: .regular)
+            size: TranscriberStep.text13, weight: .regular)
         return lines.first
     }
 
@@ -871,7 +879,7 @@ struct TranscriberEventCard: View {
                                 .accessibilityHidden(true)
                             Text(people)
                                 .font(TranscriberTheme.caption())
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textTertiary)
                                 .transcriberCut(people)
                         }
                     }
@@ -922,7 +930,7 @@ struct TranscriberEventCard: View {
                             let line = TranscriberEventCardLineLayout.fittedLines(
                                 taskText + suffix,
                                 availableWidth: room,
-                                maxLines: 1, size: TranscriberStep.text12, weight: .regular).first ?? ""
+                                maxLines: 1, size: TranscriberStep.text13, weight: .regular).first ?? ""
                             if !line.isEmpty {
                                 labelledLine(.checkSquare, line)
                             }
@@ -938,13 +946,13 @@ struct TranscriberEventCard: View {
     /// The summary sentence with its word before it, fitted between words to one line.
     private func summaryRow(_ text: String, width: CGFloat) -> some View {
         let labelWidth = secondaryLabel.map {
-            TranscriberEventCardLineLayout.textWidth($0, size: TranscriberStep.text12, weight: .regular)
+            TranscriberEventCardLineLayout.textWidth($0, size: TranscriberStep.text13, weight: .regular)
                 + TranscriberStep.space6
         } ?? 0
         let room = width - labelWidth
         let fitted = room > 0 ? TranscriberEventCardLineLayout.fittedLines(
             text, availableWidth: room, maxLines: 1,
-            size: TranscriberStep.text12, weight: .regular).first ?? "" : ""
+            size: TranscriberStep.text13, weight: .regular).first ?? "" : ""
         return HStack(spacing: TranscriberTheme.spacing6) {
             if let secondaryLabel {
                 Text(secondaryLabel)
@@ -982,16 +990,16 @@ struct TranscriberEventCard: View {
         for piece in pieces {
             guard remaining > 0 else { break }
             let separator = shown.isEmpty ? 0 : 2 * TranscriberStep.space4
-                + TranscriberEventCardLineLayout.textWidth("·", size: TranscriberStep.text12, weight: .regular)
+                + TranscriberEventCardLineLayout.textWidth("·", size: TranscriberStep.text13, weight: .regular)
             let room = remaining - separator
             guard room > 0 else { break }
             let fitted = TranscriberEventCardLineLayout.fittedLines(
                 piece.text, availableWidth: room, maxLines: 1,
-                size: TranscriberStep.text12, weight: .regular).first ?? ""
+                size: TranscriberStep.text13, weight: .regular).first ?? ""
             guard !fitted.isEmpty else { break }
             shown.append((fitted, piece.ink))
             remaining -= separator + TranscriberEventCardLineLayout.textWidth(
-                fitted, size: TranscriberStep.text12, weight: .regular)
+                fitted, size: TranscriberStep.text13, weight: .regular)
             if fitted != piece.text { break }
         }
         return HStack(spacing: TranscriberTheme.spacing4) {
@@ -1038,7 +1046,8 @@ struct TranscriberEventCard: View {
             }
         }
         .padding(.leading, rem(TranscriberEventCardLineLayout.lineTextGap))
-        .padding(.trailing, rem(TranscriberEventCardLineLayout.rowTrailingInset))
+        .padding(.trailing, rem(action == nil ? TranscriberEventCardLineLayout.plainRowTrailingInset
+                                : TranscriberEventCardLineLayout.rowTrailingInset))
         .padding(.vertical, TranscriberTheme.spacing2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .trailing) {

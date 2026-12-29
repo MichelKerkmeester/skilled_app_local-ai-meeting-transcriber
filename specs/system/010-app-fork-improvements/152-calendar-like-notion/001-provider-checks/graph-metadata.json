@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/152-calendar-like-notion/001-provider-checks",
+  "spec_folder": "system/010-app-fork-improvements/152-calendar-like-notion/001-provider-checks",
+  "parent_id": "system/010-app-fork-improvements/152-calendar-like-notion",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "calendar provider checks spec",
+      "calendar provider checks plan",
+      "calendar provider checks tasks",
+      "calendar provider checks acceptance criteria"
+    ],
+    "key_topics": [
+      "calendar",
+      "provider",
+      "checks",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "table",
+      "rests",
+      "memory",
+      "interface"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "scripts/gate-config.sh",
+      "app/scripts/run_ci_test_shard.sh"
+    ],
+    "entities": [],
+    "causal_summary": "Most of the provider table rests on memory of each interface",
+    "created_at": "2026-12-29T05:12:32.841Z",
+    "last_save_at": "2026-12-29T05:16:41.394Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:e38d7b5ae6caf7602fecf32fa19ac972f6cd113583dff019b33eeee9e58a4476",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "f30c1d37e5256bd497f60067d7e1f6d4590a79d7ce04d95c6c293e98be924160",
+      "plan.md": "12385bf14782a8b69ed3b20f52e4dce8732b17830a145845bb58a8a2104a965d",
+      "tasks.md": "e04efc6a073e146a74249aaeedf2a6278cc3d22b77399b1f38a71df8a87d5408"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

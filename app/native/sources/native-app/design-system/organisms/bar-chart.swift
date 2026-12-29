@@ -623,7 +623,7 @@ struct TranscriberBarChart: View {
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
             Text(isPinned ? "\(date) · Pinned" : date)
                 .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
             Text(TranscriberBarChartLogic.valueText(Self.axisText(point.value), unitName: unitName))
                 .font(TranscriberTheme.captionSemibold())
                 .monospacedDigit()
@@ -648,7 +648,7 @@ struct TranscriberBarChart: View {
                 .offset(x: TranscriberBarChartMetrics.plotLeading, y: TranscriberBarChartMetrics.plotTop + plotHeight)
             Text(emptyMessage)
                 .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .offset(y: TranscriberBarChartMetrics.plotTop + plotHeight / 2)
         }

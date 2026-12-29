@@ -954,7 +954,7 @@ struct ModelsView: View {
                         .accessibilityAddTraits(.isHeader)
                     if showsBadge {
                         TranscriberBadge(text: ModelsRecommendedLogic.title, tone: .neutral,
-                                    neutralInk: TranscriberTheme.textSecondary)
+                                    neutralInk: TranscriberTheme.textPrimary)
                             .fixedSize()
                     }
                 }
@@ -1648,7 +1648,7 @@ struct ModelsView: View {
                                 .foregroundStyle(TranscriberTheme.textPrimary)
                             Text(job.help)
                                 .font(TranscriberTheme.metadata())
-                                .foregroundStyle(TranscriberTheme.textTertiary)
+                                .foregroundStyle(TranscriberTheme.textRow)
                             if failed {
                                 Text(ModelsCopy.List.statusFailed)
                                     .font(TranscriberTheme.metadata())
@@ -1681,7 +1681,7 @@ struct ModelsView: View {
             if meetingsBlocked(job) {
                 Text(jobEffectLine(visible.first { $0.entry != nil } ?? ModelsJobRow.off, job: job))
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, TranscriberTheme.spacing8)
             }
@@ -1689,7 +1689,7 @@ struct ModelsView: View {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
                     Text(ModelsCopy.Jobs.noModelForJob)
                         .font(TranscriberTheme.body())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                     Button { showAllModelsMode() } label: { TranscriberButtonLabel(ModelsCopy.allModels) }
                         .buttonStyle(.transcriber(.secondary, size: .regular))
                 }
@@ -1778,7 +1778,7 @@ struct ModelsView: View {
         func textWidth(_ text: String, font: NSFont) -> CGFloat {
             ceil((text as NSString).size(withAttributes: [.font: font]).width)
         }
-        let buttonFont = TranscriberTheme.nativeCaptionMedium
+        let buttonFont = TranscriberTheme.nativeFont(size: TranscriberStep.text13, weight: .semibold)
         let headFont = TranscriberTheme.nativeFont(size: TranscriberStep.text11, weight: .medium)
         let sideRoom = 2 * rem(TranscriberControlSize.regular.sidePadding) + 2
         var widest = textWidth(job.actionColumnTitle, font: headFont)
@@ -1880,7 +1880,7 @@ struct ModelsView: View {
                     ModelsScoreBar(value: bar)
                     Text("\(bar)")
                         .font(TranscriberTheme.metadata())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .monospacedDigit()
                         .transcriberCut("\(bar)")
                         .fixedSize(horizontal: true, vertical: false)
@@ -1916,7 +1916,7 @@ struct ModelsView: View {
         if ModelsJobsLogic.isInUse(row, job: job, snapshot: jobSnapshot) {
             Text(ModelsCopy.inUse)
                 .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: actionWidth, alignment: .trailing)
                 .transcriberCut(ModelsCopy.inUse)
         } else if let action = jobTableAction(row, job: job) {
@@ -2012,7 +2012,7 @@ struct ModelsView: View {
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             Text(jobEffectLine(row, job: job))
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
             if !ordered.isEmpty {
                 HStack(spacing: TranscriberTheme.spacing8) {
@@ -2059,7 +2059,7 @@ struct ModelsView: View {
                 .accessibilityAddTraits(.isHeader)
             Text(subtitle)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
         }
     }
 
@@ -2102,7 +2102,7 @@ struct ModelsView: View {
         HStack(spacing: TranscriberTheme.spacing12) {
             Text(label)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .transcriberCut(label)
                 .fixedSize(horizontal: true, vertical: false)
                 .frame(width: rem(ModelsJobsMetrics.scoreLabelColumn), alignment: .leading)
@@ -2124,7 +2124,7 @@ struct ModelsView: View {
             } else {
                 Text(emptyText)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -2616,46 +2616,22 @@ struct ModelsView: View {
     private func dialogs(_ content: some View) -> some View {
         let sharedConfirmation = modelDeleteConfirmation
         return content
-        .alert(
-            sharedConfirmation?.title ?? "Delete \"\(modelToDelete?.label ?? "")\"?",
-            isPresented: Binding(
-                get: { modelToDelete != nil },
-                set: { if !$0 { modelToDelete = nil } }
-            )
+        .transcriberDeleteDialog(
+            isPresented: Binding(get: { modelToDelete != nil }, set: { if !$0 { modelToDelete = nil } }),
+            title: sharedConfirmation?.title ?? "Delete \"\(modelToDelete?.label ?? "")\"?",
+            message: sharedConfirmation?.message ?? ModelsCopy.Dialogs.deleteFilesAgain,
+            confirm: sharedConfirmation?.confirmLabel ?? ModelsCopy.delete,
+            canConfirm: modelToDelete.map { canDeleteModel($0) } ?? false
         ) {
-            Button(ModelsCopy.cancel, role: .cancel) {
-                modelToDelete = nil
-            }
-            Button(sharedConfirmation?.confirmLabel ?? ModelsCopy.delete, role: .destructive) {
-                guard let option = modelToDelete, canDeleteModel(option) else {
-                    modelToDelete = nil
-                    return
-                }
-                deleteModel(option)
-                modelToDelete = nil
-            }
-            .disabled(modelToDelete.map { !canDeleteModel($0) } ?? true)
-        } message: {
-            Text(sharedConfirmation?.message
-                 ?? ModelsCopy.Dialogs.deleteFilesAgain)
+            if let option = modelToDelete, canDeleteModel(option) { deleteModel(option) }
         }
-        .alert(
-            "Delete \"\(postProcModelToDelete?.label ?? "")\"?",
-            isPresented: Binding(
-                get: { postProcModelToDelete != nil },
-                set: { if !$0 { postProcModelToDelete = nil } }
-            )
+        .transcriberDeleteDialog(
+            isPresented: Binding(get: { postProcModelToDelete != nil }, set: { if !$0 { postProcModelToDelete = nil } }),
+            title: "Delete \"\(postProcModelToDelete?.label ?? "")\"?",
+            message: postProcessorDeleteMessage,
+            confirm: ModelsCopy.delete
         ) {
-            Button(ModelsCopy.cancel, role: .cancel) {
-                postProcModelToDelete = nil
-            }
-            Button(ModelsCopy.delete, role: .destructive) {
-                guard let option = postProcModelToDelete else { return }
-                deletePostProcModel(option)
-                postProcModelToDelete = nil
-            }
-        } message: {
-            Text(postProcessorDeleteMessage)
+            if let option = postProcModelToDelete { deletePostProcModel(option) }
         }
         .alert(
             postProcessorUpdateTitle,
@@ -2713,16 +2689,13 @@ struct ModelsView: View {
             Text(ModelsRowChipResolver.variantDownloadMessage(label: bodhanVariantToDownload?.label,
                                                               size: bodhanVariantToDownload?.sizeLabel))
         }
-        .alert(
-            "Delete \"\(MeetingLiveCaptionModelStore.label)\"?",
-            isPresented: $showDeleteLiveCaptionModelConfirmation
+        .transcriberDeleteDialog(
+            isPresented: $showDeleteLiveCaptionModelConfirmation,
+            title: "Delete \"\(MeetingLiveCaptionModelStore.label)\"?",
+            message: ModelsCopy.Dialogs.liveCaptionDeleteMessage,
+            confirm: ModelsCopy.delete
         ) {
-            Button(ModelsCopy.cancel, role: .cancel) {}
-            Button(ModelsCopy.delete, role: .destructive) {
-                deleteLiveCaptionModel()
-            }
-        } message: {
-            Text(ModelsCopy.Dialogs.liveCaptionDeleteMessage)
+            deleteLiveCaptionModel()
         }
     }
 
@@ -3046,7 +3019,7 @@ struct ModelsView: View {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 Text(ModelsCopy.Pane.sharedDownload)
                     .font(TranscriberTheme.sectionHeading())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                 // Each use stands whole above the list's fade or is not drawn.
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(uses.enumerated()), id: \.element.id) { index, use in
@@ -3075,7 +3048,7 @@ struct ModelsView: View {
                 if let blocked {
                     Text(blocked)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 modelDeleteButton(ModelsRemovalPolicy.blockedTitle) {
@@ -3169,7 +3142,7 @@ struct ModelsView: View {
         }
         return AnyView(Text(ModelsCopy.Pane.noLongerAvailable)
             .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textTertiary))
+            .foregroundStyle(TranscriberTheme.textRow))
     }
 
     private func familyCard(
@@ -3250,7 +3223,7 @@ struct ModelsView: View {
             if let incompatibilityReason {
                 Label { Text(incompatibilityReason) } icon: { TranscriberIcon(.warning, size: TranscriberTheme.glyphMedium) }
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
 
             actionButtons(
@@ -3293,20 +3266,24 @@ struct ModelsView: View {
             let knowsBytes = !summary.transferredText.isEmpty
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                 if summary.paneShowsProgress, isDownloading || knowsBytes {
-                    TranscriberProgressBar(fraction: summary.fraction, label: ModelsCopy.download)
+                    // A paused download keeps its place in gray, so it does not read as running.
+                    TranscriberProgressBar(fraction: summary.fraction,
+                                           tint: stopped == .paused ? TranscriberTheme.textTertiary
+                                               : TranscriberTheme.accent,
+                                           label: ModelsCopy.download)
                 }
                 if isDownloading || knowsBytes,
                    let line = ModelsDownloadLogic.paneLine(summary, rowOnScreen: !detailsReplaceList) {
                     Text(line)
                         .font(TranscriberTheme.caption())
                         .monospacedDigit()
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                 }
                 let detail: [String] = stopped == .paused ? [ModelsCopy.Downloads.resumeToFinish]
                     : snapshot.map(downloadDetailFacts) ?? fallbackMessage.map { [$0] } ?? []
                 if detail.contains(where: { !$0.isEmpty }) {
                     ModelsRowFactLines(facts: detail, font: TranscriberTheme.caption(),
-                                       ink: TranscriberTheme.textSecondary, isSpokenByRow: false,
+                                       ink: TranscriberTheme.textRow, isSpokenByRow: false,
                                        wrapsLongFact: true)
                 }
             }
@@ -3561,7 +3538,7 @@ struct ModelsView: View {
             ProgressView().transcriberSpinner()
             Text(operation == .deleting ? ModelsCopy.Pane.deleting : ModelsCopy.Pane.updating)
                 .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
         }
         .frame(minHeight: rem(TranscriberControlSize.regular.height))
         .accessibilityElement(children: .combine)
@@ -3588,7 +3565,7 @@ struct ModelsView: View {
 
             Text(option == .phonon25 ? ModelsCopy.Pane.filtersWritingScript : ModelsCopy.Pane.filtersWritingScriptParakeet)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
         }
     }
 
@@ -3719,14 +3696,14 @@ struct ModelsView: View {
                     if isSystemLanguage {
                         Text(ModelsSystemLanguage.paneLine(resolved: resolvedAppleSpeechLanguageName))
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                     }
                     Text(ModelsSystemLanguage.builtInStatus)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                     Text(ModelsSystemLanguage.explanation)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -3773,11 +3750,11 @@ struct ModelsView: View {
             if let incompatibilityReason {
                 Label { Text(incompatibilityReason) } icon: { TranscriberIcon(.warning, size: TranscriberTheme.glyphMedium) }
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             } else if let activationDisabledReason, isDownloaded, !isActive {
                 Label { Text(activationDisabledReason) } icon: { TranscriberIcon(.lockKey, size: TranscriberTheme.glyphMedium, badge: .warning) }
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
 
             actionButtons(
@@ -3800,7 +3777,7 @@ struct ModelsView: View {
     private var lockedSettingsNote: some View {
         Text(ModelsRowChipResolver.downloadLockNote)
             .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textTertiary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -4612,7 +4589,7 @@ private struct ModelsPaneFacts: View {
                 ModelsLabelRow(label: label, alignment: .firstTextBaseline) {
                     Text(value)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .paneLineBox(12)

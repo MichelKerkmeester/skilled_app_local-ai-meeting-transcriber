@@ -57,3 +57,69 @@ The shared close button lands with the detail pane head. Pure width rules for bo
 | A jump loads page by page through the view | The range read stands in the store, bounded by the period dates |
 | The speed lane edits the same file | Its sheet sizing stands here in the same form and its later commits merge over |
 <!-- /ANCHOR:risks -->
+
+---
+
+<!-- ANCHOR:quality-gates -->
+## 2. QUALITY GATES
+
+### Definition of Ready
+The function inventory stands in `spec.md`. The packet names every shared part and file.
+
+### Definition of Done
+The phase is joined, its suites pass on the joined version and every drawn state is compared with the filed picture.
+<!-- /ANCHOR:quality-gates -->
+
+---
+
+<!-- ANCHOR:architecture -->
+## 3. ARCHITECTURE
+
+### Pattern
+Shared panel parts first, then the heads, rows, own fields, Timeline and speed guard.
+
+### Key Components
+- Panel widths and dividers in `people-view.swift`, `dictionary-view.swift` and `pane-divider.swift`
+- Panel heads in `pane-header.swift`, `person-card-view.swift` and `dictionary-word-detail-view.swift`
+- Own fields in `person-details-view.swift` and `person-details-store.swift`
+- The week Timeline in `person-card-view.swift` with range reads in `speaker-identity-store.swift`
+<!-- /ANCHOR:architecture -->
+
+---
+
+<!-- ANCHOR:phases -->
+## 4. IMPLEMENTATION PHASES
+
+The ordered steps stand in the existing steps section. The task list stands in `tasks.md`.
+<!-- /ANCHOR:phases -->
+
+---
+
+<!-- ANCHOR:testing -->
+## 5. TESTING STRATEGY
+
+| Test Type | Scope | Tools |
+|---|---|---|
+| Unit | Panel widths, heads, rows, own fields, Timeline and speed | `PeoplePanelWidthTests`, `PeoplePanelHeadTests`, `PersonDetailsViewTests`, `PersonTimelineTests`, `PeoplePanelSpeedTests` |
+| Visual | Eight states plus 150 percent, narrow and wide | Picture runs in `live/ppl/round-4` to `round-6` |
+| Checkers | Catalog anchors, playbook, convention and design pages | `bash check.sh . 6` |
+<!-- /ANCHOR:testing -->
+
+---
+
+<!-- ANCHOR:dependencies -->
+## 6. DEPENDENCIES
+
+| Dependency | Type | Status | Impact if Blocked |
+|---|---|---|---|
+| Phase 011 people table and panel | Internal | Joined | Both panels wait |
+| Packet 144 pane divider | Internal | Joined | The pull edge waits |
+<!-- /ANCHOR:dependencies -->
+
+---
+
+<!-- ANCHOR:rollback -->
+## 7. ROLLBACK PLAN
+
+Revert the commits of the phase. The own field group column is additive. No meeting or recording is deleted by the rollback.
+<!-- /ANCHOR:rollback -->

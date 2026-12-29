@@ -48,18 +48,18 @@ struct TranscriberFormSectionHeader<Trailing: View>: View {
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 if let tag {
-                    TranscriberBadge(text: tag, tone: .neutral, neutralInk: TranscriberTheme.textSecondary)
+                    TranscriberBadge(text: tag, tone: .neutral, neutralInk: TranscriberTheme.textPrimary)
                 }
                 if let caption {
                     Text(caption)
                         .font(TranscriberTheme.metadata())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .transcriberCut(caption)
                 }
                 if let note {
                     Text(note)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .transcriberCut(note)
                 }
                 Spacer(minLength: 0)
@@ -68,7 +68,7 @@ struct TranscriberFormSectionHeader<Trailing: View>: View {
             if let help {
                 Text(help)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -106,13 +106,13 @@ struct TranscriberCallout<Actions: View>: View {
     var body: some View {
         HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
             TranscriberIcon((tone == .info) ? .info : .lightbulb, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: TranscriberTheme.glyphMedium, height: TranscriberTheme.glyphMedium)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 message
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isStaticText)
@@ -168,16 +168,6 @@ enum TranscriberTagGroupLogic {
     static func visible<T>(_ items: [T], limit: Int) -> (shown: [T], overflow: Int) {
         guard limit > 0 else { return ([], items.count) }
         return (Array(items.prefix(limit)), max(items.count - limit, 0))
-    }
-
-    /// How many tags a row carries before the chips give way to one count trigger. Three or
-    /// more at a narrow or zoomed width keep the column readable as "N tags" and open the full
-    /// names in the shared panel instead of clipping each chip.
-    static let countTriggerThreshold = 3
-
-    /// Whether a tag cell draws one count trigger instead of chips.
-    static func collapsesToCountTrigger(count: Int) -> Bool {
-        count >= countTriggerThreshold
     }
 
     /// The count trigger's label: "3 tags" or "1 tag".
@@ -286,7 +276,7 @@ struct TranscriberTagGroup: View {
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .transcriberCut(TranscriberTagGroupLogic.countTriggerLabel(tags.count))
-                    TranscriberTheme.menuLabelSymbol("chevron.down", ink: TranscriberTheme.textSecondary)
+                    TranscriberTheme.menuLabelSymbol("chevron.down", ink: TranscriberTheme.textPrimary)
                 }
                 .padding(.horizontal, TranscriberTheme.spacing6)
                 .frame(minHeight: TranscriberTheme.compactControlHeight)
@@ -333,9 +323,10 @@ struct TranscriberTagGroup: View {
     @ViewBuilder
     private var removableBody: some View {
         let visible = TranscriberTagGroupLogic.visible(tags, limit: visibleLimit ?? tags.count)
-        HStack(alignment: .center, spacing: TranscriberTheme.spacing4) {
+        TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing4) {
             ForEach(Array(visible.shown.enumerated()), id: \.element.id) { index, tag in
-                TranscriberRemovableTag(tag: tag, isFocused: focusedTagID == tag.id)
+                TranscriberRemovableTag(tag: tag, isFocused: focusedTagID == tag.id,
+                                        onRemove: onRemove == nil ? nil : { removeTag(tag, at: index, shown: visible.shown) })
                     .transcriberPersonGivenFocus(isFocused: focusedTagID == tag.id,
                                                  clearFocus: { focusedTagID = nil },
                                                  codeGaveFocus: $codeGaveFocus)
@@ -366,18 +357,8 @@ struct TranscriberTagGroup: View {
                     .accessibilityHidden(true)
             }
             if let onAdd {
-                Button(action: onAdd) {
-                    TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                        .frame(width: rem(TranscriberFormPartsMetrics.addTagSide),
-                               height: rem(TranscriberFormPartsMetrics.addTagSide))
-                        .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.transcriberPlain)
-                .opacity(showsAdd ? 1 : 0)
-                .transcriberHelp("Edit tags")
-                .accessibilityLabel("Edit tags")
+                TranscriberAddTagButton(action: onAdd)
+                    .opacity(showsAdd ? 1 : 0)
             }
         }
         .accessibilityElement(children: .contain)
@@ -402,36 +383,98 @@ struct TranscriberTagGroup: View {
     }
 }
 
-/// One removable tag: the neutral chip drawn like a badge, with the accent ring while the
-/// keyboard rests on it. It carries no click action of its own, because Delete or its VoiceOver remove
-/// action takes it out of the group.
-struct TranscriberRemovableTag: View {
-    let tag: TranscriberTagGroup.Tag
-    let isFocused: Bool
+/// The face of a tag and of a set filter: one shape, the word in white, an optional glyph before
+/// it and, where it can be taken off, the cross inside its edge.
+struct TranscriberTagFace<Remove: View>: View {
+    let label: String
+    var symbol: String? = nil
+    @ViewBuilder var remove: Remove
 
     var body: some View {
-        HStack(spacing: TranscriberFormPartsMetrics.tagContentSpacing) {
-            if let symbol = tag.symbol {
+        HStack(spacing: TranscriberTheme.spacing6) {
+            if let symbol {
                 TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .accessibilityHidden(true)
             }
-            Text(tag.label)
-                .font(TranscriberTheme.metadata())
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .transcriberCut(tag.label)
+            Text(label)
+                .font(TranscriberTheme.captionMedium())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .transcriberCut(label)
+            remove
         }
-        .padding(.horizontal, TranscriberTheme.spacing6)
-        .frame(minHeight: TranscriberTheme.compactControlHeight)
-        .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+        .padding(.horizontal, TranscriberTheme.spacing8)
+        .frame(height: rem(TranscriberControlSize.compact.height))
+        .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerTag))
         .overlay {
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerTag)
                 .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         }
-        // Tags stand close together, so the ring stays inside its own chip.
-        .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall),
+    }
+}
+
+/// One tag of a word, with the accent ring while the keyboard rests on it. With `onRemove` it
+/// draws its cross. Delete and the VoiceOver remove action take it out of a group as well.
+struct TranscriberRemovableTag: View {
+    let tag: TranscriberTagGroup.Tag
+    let isFocused: Bool
+    var onRemove: (() -> Void)? = nil
+    @State private var isOverRemove = false
+
+    var body: some View {
+        TranscriberTagFace(label: tag.label, symbol: tag.symbol) {
+            if let onRemove {
+                Button(action: onRemove) {
+                    TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
+                        .foregroundStyle(isOverRemove ? TranscriberTheme.textPrimary : TranscriberTheme.textLabel)
+                        .background(isOverRemove ? TranscriberTheme.backgroundHover : .clear,
+                                    in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                        // The click room is the tag's height, so the small glyph is easy to hit.
+                        .contentShape(Rectangle().inset(by: -TranscriberTheme.spacing6))
+                }
+                .buttonStyle(.transcriberPlain)
+                .focusable(false)
+                .onHover { isOverRemove = $0 }
+                .transcriberHelp("Remove \(tag.label)")
+                .accessibilityLabel("Remove \(tag.label)")
+            }
+        }
+        // Tags stand close together, so the ring stays inside its own tag.
+        .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerTag),
                               isFocused: isFocused, placement: .inside)
+    }
+}
+
+/// The way to add a tag, in the shape of the tags it stands beside.
+struct TranscriberAddTagButton: View {
+    let action: () -> Void
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: TranscriberTheme.spacing4) {
+                TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
+                    .accessibilityHidden(true)
+                Text("Add tag").font(TranscriberTheme.captionMedium())
+            }
+            .foregroundStyle(TranscriberTheme.textPrimary)
+            .padding(.horizontal, TranscriberTheme.spacing8)
+            .frame(height: rem(TranscriberControlSize.compact.height))
+            .background(isHovered ? TranscriberTheme.backgroundHover : .clear,
+                        in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerTag))
+            .overlay {
+                RoundedRectangle(cornerRadius: TranscriberTheme.cornerTag)
+                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
+                    .allowsHitTesting(false)
+            }
+            .contentShape(Rectangle().inset(by: -TranscriberTheme.spacing2))
+        }
+        .buttonStyle(.transcriberPlain)
+        .onHover { isHovered = $0 }
+        .fixedSize()
+        .transcriberHelp("Add tag")
+        .accessibilityLabel("Add tag")
     }
 }
 
@@ -490,7 +533,7 @@ struct TranscriberPopoverTitle: View {
             if let detail {
                 Text(detail)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .transcriberCut(detail)
             }
             Spacer(minLength: 0)
@@ -540,8 +583,6 @@ extension View {
 /// Local metrics for the guided editing form parts. The theme applies the window zoom when it
 /// reads a length.
 private enum TranscriberFormPartsMetrics {
-    /// The square of the button that adds a tag.
-    static let addTagSide: CGFloat = 18
     static let insertTagFontSize: CGFloat = TranscriberStep.text11
 
     static var tagContentSpacing: CGFloat { TranscriberTheme.spacing3 }

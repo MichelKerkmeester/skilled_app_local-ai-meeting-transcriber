@@ -61,7 +61,7 @@ struct TranscriberModelUseList: View {
     private func row(_ use: Use) -> some View {
         let content = HStack(spacing: TranscriberTheme.spacing8) {
             TranscriberStoredIcon(symbol: use.symbol, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: TranscriberTheme.spacing16)
                 .accessibilityHidden(true)
             Text(use.title)
@@ -104,7 +104,7 @@ struct TranscriberModelUseList: View {
         case .downloaded:
             Text(use.stateLabel)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .transcriberCut(use.stateLabel)
         case .notDownloaded:
             Text(use.stateLabel)

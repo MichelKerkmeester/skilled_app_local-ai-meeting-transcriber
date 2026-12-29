@@ -43,7 +43,7 @@
     "entities": [],
     "causal_summary": "Typing can hold up the list",
     "created_at": "2026-12-28T20:05:42Z",
-    "last_save_at": "2026-12-28T23:10:28.270Z",
+    "last_save_at": "2026-12-29T05:09:40.604Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -53,10 +53,10 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b68ef6624308ff63d02a84510067b7a8a61f2cfecbe2eb8fc66e8db7f936bb34",
+    "source_fingerprint": "sha256:25200d75e76d32a0af102178bbde99cced8fd8bb473737814a03e0b4cff240e1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a55b2ccb3b19b57754645bb851a4b477de3638dc740deae7d7bbd890a229ca9f",
+      "spec.md": "3fec5f66949087a1559191995518ecb0593e16ecf45fd7f4cf34e8d1c9900ee1",
       "plan.md": "fae02d33942d8e23eb95bbc226e125400b056645944ae675940365565c23f584",
       "tasks.md": "403caf1dcb277111e84938e94200bdbe21d81e7db024c4da3e1e166a598e669b",
       "implementation-summary.md": "2664d3b85b8ca672ca555e4a78458d683f0da16dcce88746e25bf53de9514ae7"

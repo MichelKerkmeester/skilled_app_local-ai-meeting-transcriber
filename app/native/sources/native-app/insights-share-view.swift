@@ -150,9 +150,9 @@ enum InsightsShareMetrics {
     static let eyebrowSize: CGFloat = TranscriberStep.text13
     static let labelSize: CGFloat = TranscriberStep.text13
     static let valueSize: CGFloat = 34
-    static let captionSize: CGFloat = TranscriberStep.text12
+    static let captionSize: CGFloat = TranscriberStep.text13
     static let footerSize: CGFloat = TranscriberStep.text13
-    static let markSize: CGFloat = TranscriberStep.text15
+    static let markSize: CGFloat = TranscriberStep.text16
 }
 
 // MARK: - 6. SHARE CARD
@@ -194,7 +194,7 @@ private struct InsightsShareCard: View {
             Spacer()
             Text(AppIdentity.displayName)
                 .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.markSize, weight: .semibold))
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .padding(.horizontal, TranscriberTheme.fixed.spacing12)
                 .padding(.vertical, TranscriberTheme.fixed.spacing6)
                 .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerMedium))
@@ -211,7 +211,7 @@ private struct InsightsShareCard: View {
                 VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing6) {
                     Text(stat.label)
                         .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.labelSize, weight: .medium))
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                     Text(showsNumbers ? stat.value : "—")
                         .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.valueSize, weight: .semibold))
                         .monospacedDigit()
@@ -246,7 +246,7 @@ private struct InsightsShareCard: View {
                 HStack {
                     Text(stat.label)
                         .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.captionSize, weight: .medium))
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                     Spacer()
                     Text(showsNumbers ? stat.value : "—")
                         .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.captionSize, weight: .semibold))
@@ -272,7 +272,7 @@ private struct InsightsShareCard: View {
             if rows.isEmpty {
                 Text(empty)
                     .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.captionSize, weight: .medium))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             } else {
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                     HStack {
@@ -284,7 +284,7 @@ private struct InsightsShareCard: View {
                         Text(row.detail)
                             .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.captionSize, weight: .medium))
                             .monospacedDigit()
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
                     }
                 }
             }
@@ -302,7 +302,7 @@ private struct InsightsShareCard: View {
         HStack {
             Text(InsightsCopy.Share.privateByDesign)
                 .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.footerSize, weight: .medium))
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
             Spacer()
             Text(AppIdentity.repositoryURL.absoluteString)
                 .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.footerSize, weight: .medium))

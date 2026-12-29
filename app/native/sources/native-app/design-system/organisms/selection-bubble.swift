@@ -185,7 +185,7 @@ struct TranscriberSelectionBubble: View {
                                           action: @escaping () -> Void, @ViewBuilder glyph: () -> Glyph) -> some View {
         Button(action: action) {
             glyph()
-                .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
                 .frame(width: rem(NotesEditorMetrics.bubbleGlyphButtonWidth), height: rem(NotesEditorMetrics.bubbleButtonHeight))
                 .background(isActive ? TranscriberTheme.surfaceSelected : Color.clear,
                             in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.bubbleButtonCorner)))
@@ -223,7 +223,7 @@ struct TranscriberSelectionBubble: View {
                 Text("Ask")
                     .font(TranscriberTheme.font(size: NotesEditorMetrics.toolbarFontSize, weight: .medium))
             }
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textPrimary)
             .padding(.horizontal, rem(NotesEditorMetrics.bubbleButtonPaddingX))
             .frame(height: rem(NotesEditorMetrics.bubbleButtonHeight))
             .contentShape(Rectangle())
@@ -240,7 +240,7 @@ extension NotesTextColor {
     /// The color on the dark page of the app.
     var ink: Color {
         switch self {
-        case .gray: return TranscriberTheme.textSecondary
+        case .gray: return TranscriberTheme.textLabel
         case .amber: return TranscriberTheme.warningText
         case .coral: return TranscriberTheme.destructiveText
         case .green: return TranscriberTheme.successText

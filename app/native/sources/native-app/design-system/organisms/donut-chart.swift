@@ -65,7 +65,7 @@ enum TranscriberDonutLogic {
     /// The ink of one legend row's name and count: primary on the highlighted row and at
     /// rest, secondary on every other row, always at full opacity.
     static func legendInk(id: String, highlighted: String?) -> Color {
-        highlighted == nil || highlighted == id ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary
+        highlighted == nil || highlighted == id ? TranscriberTheme.textPrimary : TranscriberTheme.textRow
     }
 }
 
@@ -209,7 +209,7 @@ struct TranscriberDonutChart<Footer: View>: View {
                 .foregroundStyle(TranscriberTheme.textPrimary)
             Text(slice?.label ?? caption)
                 .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .transcriberCut(slice?.label ?? caption)
         }
         .frame(maxWidth: size - (TranscriberChartMetrics.donutThickness + TranscriberChartMetrics.donutHoverGrowth) * 2 - TranscriberTheme.spacing16)

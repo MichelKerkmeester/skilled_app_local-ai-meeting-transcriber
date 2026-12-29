@@ -456,7 +456,7 @@ struct SettingsWindowRoutingTests {
 
     @Test("The page, the section navigation and the search add no native menu, pop-up or raw colour")
     func customControlsOnly() throws {
-        for file in ["settings-page.swift", "design-system/molecules/toolbar-tabs.swift", "settings-section-list.swift"] {
+        for file in ["settings-page.swift", "settings-section-list.swift"] {
             let text = try SettingsWindowTestSources.source(file)
             let native = text.range(of: #"(?<![A-Za-z])(Menu \{|Picker\(|NSMenu|NSPopUpButton)|\.contextMenu"#, options: .regularExpression)
             #expect(native == nil, "native menu in \(file)")
@@ -548,42 +548,6 @@ struct SettingsWindowSearchTests {
 }
 
 // MARK: - 4. TOOLBAR TABS KEYBOARD
-@Suite("Toolbar tabs keyboard")
-struct TranscriberToolbarTabsKeysTests {
-    // Fails when a search draws the tabs that hold hits in the grey of the others again.
-    @Test("A tab that holds hits takes the primary ink without the plate, an empty one the quietest")
-    @MainActor
-    func tabInk() {
-        func tab(isHit: Bool = false, isDimmed: Bool = false) -> TranscriberToolbarTab<Int> {
-            TranscriberToolbarTab(id: 0, title: "General", symbol: "gearshape", isDimmed: isDimmed, isHit: isHit)
-        }
-        #expect(tab().ink(isSelected: false) == TranscriberTheme.textSecondary)
-        #expect(tab().ink(isSelected: true) == TranscriberTheme.textPrimary)
-        #expect(tab(isHit: true).ink(isSelected: false) == TranscriberTheme.textPrimary)
-        #expect(tab(isDimmed: true).ink(isSelected: false) == TranscriberTheme.textTertiary)
-    }
-
-    @Test("Left and Right move one tab and wrap at the ends; Home and End jump")
-    func arrows() {
-        #expect(TranscriberToolbarTabsKeys.moved(from: 0, count: 8, key: .next) == 1)
-        #expect(TranscriberToolbarTabsKeys.moved(from: 7, count: 8, key: .next) == 0)
-        #expect(TranscriberToolbarTabsKeys.moved(from: 0, count: 8, key: .previous) == 7)
-        #expect(TranscriberToolbarTabsKeys.moved(from: 4, count: 8, key: .first) == 0)
-        #expect(TranscriberToolbarTabsKeys.moved(from: 4, count: 8, key: .last) == 7)
-        #expect(TranscriberToolbarTabsKeys.moved(from: 3, count: 0, key: .next) == 0)
-    }
-
-    @Test("A key opens the tab it lands on, and VoiceOver reads the tab's place")
-    func targets() {
-        let tabs = SettingsTab.allCases
-        #expect(TranscriberToolbarTabsKeys.target(.next, from: SettingsTab.experimental, in: tabs) == .about)
-        #expect(TranscriberToolbarTabsKeys.target(.next, from: SettingsTab.dictation, in: tabs) == .models)
-        #expect(TranscriberToolbarTabsKeys.target(.previous, from: SettingsTab.general, in: tabs) == .about)
-        #expect(TranscriberToolbarTabsKeys.target(.next, from: SettingsTab.general, in: [SettingsTab]()) == nil)
-        #expect(TranscriberToolbarTabsKeys.position(of: 5, count: 8) == "Tab 6 of 8")
-    }
-}
-
 // MARK: - 5. ACTIONS PANEL
 @Suite("Settings actions panel")
 @MainActor
@@ -859,7 +823,8 @@ struct SettingsPageRenderedTests {
         // The heading starts on the same line as the row text under it.
         let rowEdge = stop.frame.minX
         #expect(abs(rowEdge - heading.frame.minX) <= 1, "heading \(heading.frame.minX) row \(rowEdge)")
-        #expect(heading.frame.height > detail.frame.height + 1,
+        // One text size on the page: the gray capitals stand as high as the line under the row name.
+        #expect(abs(heading.frame.height - detail.frame.height) <= 1,
                 "heading \(heading.frame.height) description \(detail.frame.height)")
         let section = try #require(probe.node(label: "Dictation"), "no Dictation section")
         #expect(abs(section.frame.height - rem(TranscriberRowHeight.menu.height)) <= 1,

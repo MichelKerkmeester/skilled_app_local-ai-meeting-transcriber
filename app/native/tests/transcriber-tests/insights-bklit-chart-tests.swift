@@ -462,7 +462,7 @@ struct InsightsBklitChartTests {
     @Test("a dimmed day keeps a readable number on its faded step")
     func dimmedDayKeepsItsNumber() throws {
         for level in 0...3 {
-            #expect(TranscriberCalendarHeatmapLogic.ink(level: level, isDimmed: true) == TranscriberTheme.textSecondary)
+            #expect(TranscriberCalendarHeatmapLogic.ink(level: level, isDimmed: true) == TranscriberTheme.textRow)
         }
         // The peak step is the brightest ground, so its faded number takes the primary ink.
         #expect(TranscriberCalendarHeatmapLogic.ink(level: 4, isDimmed: true) == TranscriberTheme.textPrimary)
@@ -1108,7 +1108,7 @@ struct InsightsBklitChartTests {
         #expect(legend.contains("TranscriberDonutLogic.opacity(id: slice.id, highlighted: highlighted)"))
         #expect(TranscriberDonutLogic.legendInk(id: "a", highlighted: nil) == TranscriberTheme.textPrimary)
         #expect(TranscriberDonutLogic.legendInk(id: "a", highlighted: "a") == TranscriberTheme.textPrimary)
-        #expect(TranscriberDonutLogic.legendInk(id: "b", highlighted: "a") == TranscriberTheme.textSecondary)
+        #expect(TranscriberDonutLogic.legendInk(id: "b", highlighted: "a") == TranscriberTheme.textRow)
     }
 }
 

@@ -17,7 +17,7 @@ struct MeetingChatDraftView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             Label { Text(ChatCopy.Draft.editDraft) } icon: { TranscriberIcon(.notePencil, size: TranscriberTheme.glyphMedium) }.font(TranscriberTheme.title2())
-            Text(ChatCopy.Draft.originalPreserved).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
+            Text(ChatCopy.Draft.originalPreserved).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textRow)
             TextEditor(text: $text).font(TranscriberTheme.reading()).scrollContentBackground(.hidden)
                 .padding(TranscriberTheme.spacing12).frame(minHeight: TranscriberTheme.draftEditorMinimumHeight).background(TranscriberTheme.backgroundDeep, in: RoundedRectangle(cornerRadius: MeetingChatDraftMetrics.editorCorner))
                 .accessibilityLabel(ChatCopy.Draft.editableAnswerDraft)

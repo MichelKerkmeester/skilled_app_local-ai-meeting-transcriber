@@ -63,7 +63,7 @@ The pinned line above the model picker results that keeps the model in use visib
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
 | `controlHeight` | `28 px` | The height of a regular control. |

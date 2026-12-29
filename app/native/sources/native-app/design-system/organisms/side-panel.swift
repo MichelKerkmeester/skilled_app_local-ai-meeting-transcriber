@@ -61,7 +61,7 @@ struct TranscriberSidePanel<Content: View, Footer: View>: View {
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             if let badge, !badge.isEmpty {
-                TranscriberBadge(text: badge, tone: .neutral, neutralInk: TranscriberTheme.textSecondary)
+                TranscriberBadge(text: badge, tone: .neutral, neutralInk: TranscriberTheme.textPrimary)
             }
             Spacer(minLength: 0)
             if let keyCap, !keyCap.isEmpty {

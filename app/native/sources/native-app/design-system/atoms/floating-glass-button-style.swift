@@ -55,7 +55,7 @@ private struct TranscriberFloatingGlassChrome: View {
                 .contentShape(shape)
                 .onHover { isHovered = $0 }
         } else {
-            TranscriberButtonStyle(kind: .raised, shape: shape)
+            TranscriberButtonStyle(kind: .secondary, shape: shape)
                 .makeBody(configuration: configuration)
         }
     }

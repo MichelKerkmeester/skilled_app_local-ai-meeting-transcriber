@@ -103,19 +103,18 @@ A hover card for one person: who they are, what they share with the library and 
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 23 tokens</b></summary>
+<summary><b>All 22 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `TranscriberBrowserMetrics.place` | `36` | The height of a browser place row. |
-| `headline` | `fontSize 14 px, fontWeight 600` | The headline type role at 14 points with semibold weight. |
+| `paneTitle` | `fontSize 16 px, fontWeight 600` | The paneTitle type role at 16 points with semibold weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
 | `TranscriberListMetrics.actionPanelHairline` | `1` | The hairline width in an action panel. |

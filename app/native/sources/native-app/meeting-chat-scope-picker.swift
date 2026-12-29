@@ -38,7 +38,7 @@ struct MeetingChatScopePicker: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             Label { Text(ChatCopy.Common.meetingContext) } icon: { TranscriberIcon(.archive, size: TranscriberTheme.glyphLarge) }.font(TranscriberTheme.title2())
             Text(ChatCopy.ScopePicker.intro)
-                .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary)
+                .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textRow)
             // Tinted and compact: a scope filter in a sheet whose Apply button is the primary action.
             HStack(spacing: TranscriberTheme.spacing8) {
                 Text(ChatCopy.ScopePicker.search).accessibilityHidden(true)
@@ -46,7 +46,6 @@ struct MeetingChatScopePicker: View {
                     options: [0, 1, 2],
                     selection: $mode,
                     accessibilityLabel: ChatCopy.ScopePicker.search,
-                    selectedKind: .tinted,
                     size: .compact,
                     title: { [ChatCopy.ScopePicker.allSavedMeetings, ChatCopy.ScopePicker.folder, ChatCopy.ScopePicker.specificMeetings][$0] }
                 )
@@ -59,7 +58,7 @@ struct MeetingChatScopePicker: View {
                                   selectedIndex: folderIndex, width: 220) { index in
                     folderID = index == 0 ? nil : folders[index - 1].id
                 }
-                Text(ChatCopy.ScopePicker.folderOnlyDetail).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
+                Text(ChatCopy.ScopePicker.folderOnlyDetail).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textRow)
             }
             if mode == 2 {
                 TranscriberSearchField(ChatCopy.ScopePicker.findMeetingsPlaceholder, text: $query, isFocused: $queryFocused,
@@ -67,7 +66,7 @@ struct MeetingChatScopePicker: View {
                     .padding(TranscriberTheme.spacing8).background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
                 HStack {
                     Text(selected.isEmpty ? ChatCopy.ScopePicker.noMeetingsSelected : ChatCopy.ScopePicker.selected(selected.count))
-                        .font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary)
+                        .font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textTertiary)
                     Spacer()
                     if !selected.isEmpty {
                         Button { selected.removeAll(); datesEnabled = false } label: { TranscriberButtonLabel(ChatCopy.ScopePicker.clearSelection) }
@@ -76,7 +75,7 @@ struct MeetingChatScopePicker: View {
                 }
                 List(meetings.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) }) { meeting in
                     Toggle(isOn: Binding(get: { selected.contains(meeting.id) }, set: { if $0 { selected.insert(meeting.id) } else { selected.remove(meeting.id) } })) {
-                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) { Text(meeting.title).font(TranscriberTheme.calloutMedium()).foregroundStyle(TranscriberTheme.textPrimary).transcriberCut(meeting.title); Text(TranscriberDateFormatting.listDateTime(meeting.startDate)).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary) }
+                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) { Text(meeting.title).font(TranscriberTheme.calloutMedium()).foregroundStyle(TranscriberTheme.textPrimary).transcriberCut(meeting.title); Text(TranscriberDateFormatting.listDateTime(meeting.startDate)).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textPrimary) }
                     }.toggleStyle(ZoomedCheckboxStyle(showsLabel: true))
                 }.frame(height: rem(ChatPageScopeLogic.sheetListHeight(windowHeight: windowHeight, scale: TranscriberTheme.zoom.factor)))
             }
@@ -93,8 +92,7 @@ struct MeetingChatScopePicker: View {
                 .onChange(of: start) { _, value in if end < value { end = value } }
                 .onChange(of: end) { _, value in if start > value { start = value } }
                 if refusedTyping {
-                    Text(ChatCopy.ScopePicker.invalidDate)
-                        .font(TranscriberTheme.metadata()).foregroundStyle(TranscriberTheme.destructiveText)
+                    TranscriberFieldError(ChatCopy.ScopePicker.invalidDate)
                 }
             }
             HStack {
@@ -222,7 +220,7 @@ struct MeetingChatScopeChooser: View {
             HStack(spacing: TranscriberTheme.spacing8) {
                 Text(footerCount)
                     .font(TranscriberTheme.font(.caption))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .monospacedDigit()
                 Spacer(minLength: TranscriberTheme.spacing8)
                 Button { clearSelection() } label: { TranscriberButtonLabel(ChatCopy.ScopePicker.clear) }
@@ -285,7 +283,7 @@ struct MeetingChatScopeChooser: View {
     private var emptyRow: some View {
         Text(ChatCopy.ScopePicker.noResults)
             .font(TranscriberTheme.font(.caption))
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .frame(minHeight: TranscriberTheme.controlHeight, alignment: .leading)
             .listRowSeparator(.hidden)
             .listRowInsets(rowInsets)
@@ -344,7 +342,7 @@ struct MeetingChatScopeChooser: View {
             set: { _ in onChange(ChatPageScopeLogic.togglingFolder(folder.id, scope: scope, choices: meetings)) })) {
             HStack(spacing: TranscriberTheme.spacing8) {
                 TranscriberIcon(.folderSimple, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
                 Text(folder.name)
                     .font(TranscriberTheme.callout())
@@ -374,7 +372,7 @@ struct MeetingChatScopeChooser: View {
             set: { _ in onChange(ChatPageScopeLogic.togglingPerson(meetingIDs: person.meetingIDs, scope: scope, choices: meetings)) })) {
             HStack(spacing: TranscriberTheme.spacing8) {
                 TranscriberIcon(.user, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
                 Text(person.name)
                     .font(TranscriberTheme.callout())

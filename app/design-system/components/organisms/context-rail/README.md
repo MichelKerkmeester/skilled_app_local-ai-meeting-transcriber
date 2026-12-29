@@ -135,28 +135,28 @@ The right rail of a finished meeting page for people, chapters and related meeti
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `MeetingPageMetrics.railPlateOutset` | `8` | How far the plate of a row hangs outside the column, so its glyph stands under the headings. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
-| `MeetingPageMetrics.railHeadingSize` | `15` | The font size of a context rail heading. |
+| `MeetingPageMetrics.railHeadingSize` | `TranscriberStep.text16` | The font size of a context rail heading. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `MeetingPageMetrics.railHeadingHeight` | `24` | The height of a context rail heading line. |
-| `MeetingPageMetrics.railLabelSize` | `12` | The font size of a context rail section label. |
+| `MeetingPageMetrics.railLabelSize` | `TranscriberStep.text13` | The font size of a context rail section label. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `MeetingPageMetrics.railHeadingGap` | `8` | The gap after a context rail heading. |
 | `MeetingPageMetrics.railPersonRowHeight` | `44` | The height of a rail person row. |
 | `MeetingPageMetrics.personCardWidth` | `306` | The width of the person card on the meeting page. |
 | `MeetingPageMetrics.railPersonAvatarSize` | `24` | The size of a rail person avatar. |
 | `MeetingPageMetrics.railPersonAvatarFontSize` | `9` | The font size of the initials in a rail person avatar. |
-| `MeetingPageMetrics.railPersonNameSize` | `14` | The font size of a rail person name. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
-| `MeetingPageMetrics.railTalkTimeSize` | `12` | The font size of the talk time in a rail person row. |
+| `MeetingPageMetrics.railPersonNameSize` | `TranscriberStep.text13` | The font size of a rail person name. |
+| `MeetingPageMetrics.railTalkTimeSize` | `TranscriberStep.text13` | The font size of the talk time in a rail person row. |
 | `MeetingPageMetrics.railTalkMeterWidth` | `68` | The width of the talk meter in a rail person row. |
 | `MeetingPageMetrics.railTalkMeterHeight` | `4` | The height of the talk meter in a rail person row. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
 | `MeetingPageMetrics.railChapterRowHeight` | `36` | The height of a chapter row in the context rail. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
-| `MeetingPageMetrics.railChapterGlyphSize` | `12` | The size of a chapter glyph in the context rail. |
+| `MeetingPageMetrics.railChapterGlyphSize` | `TranscriberStep.text13` | The size of a chapter glyph in the context rail. |
 | `MeetingPageMetrics.railGlyphBox` | `15` | The box of a chapter glyph, as wide as the one of a list row, so both titles start on one x. |
-| `MeetingPageMetrics.railChapterNameSize` | `14` | The font size of a chapter name in the context rail. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
+| `MeetingPageMetrics.railChapterNameSize` | `TranscriberStep.text13` | The font size of a chapter name in the context rail. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 | `MeetingPageMetrics.railRelatedRowHeight` | `44` | The height of a rail related meeting row. |
@@ -164,7 +164,7 @@ The right rail of a finished meeting page for people, chapters and related meeti
 | `MeetingPageMetrics.detailsPersonRowHeight` | `44` | The height of one person row of the details pane with its talk bar under the name. |
 | `MeetingPageMetrics.detailsTalkBarMinimumFraction` | `0.02` | The least share of the whole meeting a talk bar draws, so a short turn still reads as a bar. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `calloutMedium` | `fontSize 13 px, fontWeight 500` | The calloutMedium type role at 13 points with medium weight. |
 | `MeetingPageMetrics.detailsFactRowHeight` | `28` | The height of one fact row of the details pane. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |

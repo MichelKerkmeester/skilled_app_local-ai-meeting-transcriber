@@ -12,6 +12,8 @@ struct TranscriberControlShape: InsettableShape {
         case rounded(CGFloat)
         case capsule
         case circle
+        /// A part of a joined bar: only the outer end of the first and last part is rounded.
+        case joined(CGFloat, leading: Bool, trailing: Bool)
     }
 
     var form: Form
@@ -19,6 +21,9 @@ struct TranscriberControlShape: InsettableShape {
 
     static func rounded(_ radius: CGFloat = TranscriberTheme.cornerSmall) -> TranscriberControlShape {
         TranscriberControlShape(form: .rounded(radius))
+    }
+    static func joined(_ radius: CGFloat, leading: Bool, trailing: Bool) -> TranscriberControlShape {
+        TranscriberControlShape(form: .joined(radius, leading: leading, trailing: trailing))
     }
     static let capsule = TranscriberControlShape(form: .capsule)
     static let circle = TranscriberControlShape(form: .circle)
@@ -32,6 +37,12 @@ struct TranscriberControlShape: InsettableShape {
             return Self.pill(in: rect)
         case .circle:
             return Circle().path(in: rect)
+        case .joined(let radius, let leading, let trailing):
+            let corner = max(0, radius - insetAmount)
+            return UnevenRoundedRectangle(topLeadingRadius: leading ? corner : 0,
+                                          bottomLeadingRadius: leading ? corner : 0,
+                                          bottomTrailingRadius: trailing ? corner : 0,
+                                          topTrailingRadius: trailing ? corner : 0).path(in: rect)
         }
     }
 
@@ -76,15 +87,14 @@ struct TranscriberPressCompression: ViewModifier {
 
 // MARK: - 9. TRANSCRIBER CONTROL DEPTH
 /// Resting depth for enabled, compressing buttons: solid 1pt edges, no shadows or gradients.
-/// - `lifted` (primary, recording): keeps its darker lower lip plus inset rim.
-/// - `edge` (secondary, raised): now carries a 1 pt white highlight along its top edge, the
+/// - `lifted` (recording): keeps its darker lower lip plus inset rim.
+/// - `edge` (primary): carries a 1 pt white highlight along its top edge, the
 ///   inset key-cap stroke of the Raycast style, instead of a lip, because a black lip does
 ///   not read on near-black surfaces.
-/// - `rim` (tinted): a quieter same-hue inset rim and no lip.
 /// Quiet and destructive kinds, `compresses: false` rows, pressed and disabled controls are flat.
 /// Edges sit at the shape's border, inside the label's own padding, never behind text.
 enum TranscriberControlDepth {
-    case none, rim, edge, lifted
+    case none, edge, lifted
 
     static let lipHeight: CGFloat = 1
 
@@ -93,7 +103,7 @@ enum TranscriberControlDepth {
         switch depth {
         case .lifted:
             return increasedContrast ? 0.40 : 0.26
-        case .edge, .rim, .none:
+        case .edge, .none:
             return 0
         }
     }
@@ -102,14 +112,13 @@ enum TranscriberControlDepth {
     static func highlightOpacity(_ depth: TranscriberControlDepth, increasedContrast: Bool) -> Double {
         switch depth {
         case .edge: return increasedContrast ? 0.16 : 0.10
-        case .rim, .lifted, .none: return 0
+        case .lifted, .none: return 0
         }
     }
 
     static func rimOpacity(_ depth: TranscriberControlDepth, increasedContrast: Bool) -> Double {
         switch depth {
         case .lifted: return increasedContrast ? 0.20 : 0.10
-        case .rim: return increasedContrast ? 0.26 : 0.14
         case .edge, .none: return 0
         }
     }
@@ -157,7 +166,7 @@ extension View {
         overlay {
             if selected {
                 RoundedRectangle(cornerRadius: radius)
-                    .strokeBorder(TranscriberTheme.textSecondary, lineWidth: TranscriberTheme.hairline)
+                    .strokeBorder(TranscriberTheme.textLabel, lineWidth: TranscriberTheme.hairline)
                     .allowsHitTesting(false)
             }
         }

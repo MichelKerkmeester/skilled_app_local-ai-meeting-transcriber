@@ -31,31 +31,32 @@ struct TranscriberMetrics: Equatable {
     func font(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
         TranscriberTheme.unscaledFont(size: TranscriberTheme.textSize(size, factor: factor), weight: weight, design: design)
     }
-    // Inter on the Raycast scale: headings whisper at 500 and let size do the work, labels sit
-    // at 13 to 14, long-form text at 16, and nothing is heavier than 600.
-    func title1() -> Font { font(size: 24, weight: .medium) }
+    // Four sizes only: 20 names a page, 16 names a panel or card and carries long reading,
+    // 13 is everything a person reads or presses, and 11 is a badge or key cap. Weight and ink
+    // tell the roles of one size apart, and nothing is heavier than 600.
+    func title1() -> Font { font(size: 20, weight: .medium) }
     func title2() -> Font { font(size: 20, weight: .medium) }
     func title2Semibold() -> Font { font(size: 20, weight: .semibold) }
-    func title3() -> Font { font(size: 18, weight: .medium) }
-    func headline() -> Font { font(size: 14, weight: .semibold) }
+    func title3() -> Font { font(size: 16, weight: .medium) }
+    func headline() -> Font { font(size: 13, weight: .semibold) }
     func reading() -> Font { font(size: 16) }
-    func body() -> Font { font(size: 14) }
-    func bodyMedium() -> Font { font(size: 14, weight: .medium) }
+    func body() -> Font { font(size: 13) }
+    func bodyMedium() -> Font { font(size: 13, weight: .medium) }
     func callout() -> Font { font(size: 13) }
     func calloutMedium() -> Font { font(size: 13, weight: .medium) }
     func calloutSemibold() -> Font { font(size: 13, weight: .semibold) }
-    func caption() -> Font { font(size: 12) }
-    func captionMedium() -> Font { font(size: 12, weight: .medium) }
-    func captionSemibold() -> Font { font(size: 12, weight: .semibold) }
-    func sectionHeading() -> Font { font(size: 11, weight: .semibold) }
+    func caption() -> Font { font(size: 13) }
+    func captionMedium() -> Font { font(size: 13, weight: .medium) }
+    func captionSemibold() -> Font { font(size: 13, weight: .semibold) }
+    func sectionHeading() -> Font { font(size: 13, weight: .semibold) }
     func metadata() -> Font { font(size: 11, weight: .medium) }
     /// Monospaced metadata for a badge that reads a short identifier as a token.
     func metadataMonospaced() -> Font { font(size: 11, weight: .medium, design: .monospaced) }
     /// A pane header's title: 15 point semibold at actual size, above its subtitle.
-    func paneTitle() -> Font { font(size: 15, weight: .semibold) }
+    func paneTitle() -> Font { font(size: 16, weight: .semibold) }
     /// Inline code in a rendered answer: 14 point monospaced, so a command or identifier reads
     /// apart from the reading text and follows the zoom with it.
-    func inlineCode() -> Font { font(size: 14, design: .monospaced) }
+    func inlineCode() -> Font { font(size: 13, design: .monospaced) }
 
     /// System text styles. At actual size this returns the very style value the call site used,
     /// so a `.caption` stays a `.caption`. Other sizes use the style's own AppKit font, resized.
@@ -87,7 +88,7 @@ struct TranscriberMetrics: Equatable {
     /// the dark surfaces. The glyph is inked here instead. `ink` is the colour role of the label
     /// it sits in, secondary text by default, so a glyph on an accent fill can take `onAccent`
     /// and a glyph beside accent text can match it.
-    func menuLabelSymbol(_ name: String, ink: Color = TranscriberTheme.textSecondary) -> Image {
+    func menuLabelSymbol(_ name: String, ink: Color = TranscriberTheme.textRow) -> Image {
         if let glyph = menuLabelGlyph(name, ink: ink) {
             return Image(nsImage: glyph)
         }
@@ -101,7 +102,7 @@ struct TranscriberMetrics: Equatable {
 
     /// The inked Phosphor image behind `menuLabelSymbol`, or nil for a name with no Phosphor
     /// counterpart.
-    func menuLabelGlyph(_ name: String, ink: Color = TranscriberTheme.textSecondary) -> NSImage? {
+    func menuLabelGlyph(_ name: String, ink: Color = TranscriberTheme.textRow) -> NSImage? {
         guard let glyph = TranscriberGlyphImage.image(forSFSymbol: name, size: glyphSmall) else { return nil }
         return TranscriberGlyphImage.inked(glyph, NSColor(ink))
     }
@@ -127,8 +128,8 @@ struct TranscriberMetrics: Equatable {
     var setupCheckboxSize: CGFloat { rem(15) }
     var setupCheckboxCheckSize: CGFloat { rem(13) }
     var setupCheckboxCorner: CGFloat { rem(5) }
-    var setupRadioSize: CGFloat { rem(14) }
-    var setupRadioDotSize: CGFloat { rem(8) }
+    var setupRadioSize: CGFloat { rem(16) }
+    var setupRadioDotSize: CGFloat { rem(6) }
     var setupDownloadGlyphSize: CGFloat { rem(18) }
     var setupLiveDotSize: CGFloat { rem(7) }
     var setupChipRowGap: CGFloat { rem(10) }
@@ -164,6 +165,57 @@ struct TranscriberMetrics: Equatable {
     var cornerPanel: CGFloat { rem(TranscriberStep.corner12) }
     var cornerLarge: CGFloat { rem(TranscriberStep.corner16) }
     var cornerXL: CGFloat { rem(TranscriberStep.corner20) }
+
+    // Corners by part. A part names its own corner, so two parts that happen to share a length
+    // can part ways without a search through every file.
+    /// The corner of a button and a button with an icon.
+    var cornerButton: CGFloat { rem(TranscriberStep.corner8) }
+    /// The corner of a text button and a time link.
+    var cornerLink: CGFloat { rem(TranscriberStep.corner4) }
+    /// The corner of a tool icon that stands alone.
+    var cornerUtility: CGFloat { rem(TranscriberStep.corner6) }
+    /// The corner of a field and a text area.
+    var cornerField: CGFloat { rem(TranscriberStep.corner8) }
+    /// The corner of a close button.
+    var cornerClose: CGFloat { rem(TranscriberStep.corner8) }
+    /// The corner of the outer corners of a button group.
+    var cornerGroup: CGFloat { rem(TranscriberStep.corner8) }
+    /// The corner of a closed pop-up, menu trigger or chip that opens a list.
+    var cornerTrigger: CGFloat { rem(TranscriberStep.corner8) }
+    /// The corner of a menu and the command panel.
+    var cornerMenu: CGFloat { rem(TranscriberStep.corner8) }
+    /// The corner of a row of a menu.
+    var cornerMenuRow: CGFloat { rem(TranscriberStep.corner6) }
+    /// The corner of the date field panel.
+    var cornerDatePanel: CGFloat { rem(TranscriberStep.corner16) }
+    /// The corner of a tag and a filter chip.
+    var cornerTag: CGFloat { rem(TranscriberStep.corner6) }
+    /// The corner of the count inside a chip.
+    var cornerTagCount: CGFloat { rem(TranscriberStep.corner3) }
+    /// The corner of a badge and the count in a tab.
+    var cornerBadge: CGFloat { rem(TranscriberStep.corner6) }
+    /// The corner of a key cap.
+    var cornerKeyCap: CGFloat { rem(TranscriberStep.corner4) }
+    /// The corner of a card and a group of settings.
+    var cornerCard: CGFloat { rem(TranscriberStep.corner12) }
+    /// The corner of a card inside another card.
+    var cornerCardNested: CGFloat { rem(TranscriberStep.corner8) }
+    /// The corner of a table or list container.
+    var cornerTable: CGFloat { rem(TranscriberStep.corner12) }
+    /// The corner of the plate of a selected row.
+    var cornerSelectedRow: CGFloat { rem(TranscriberStep.corner6) }
+    /// The corner of an own dialog and the search window.
+    var cornerDialog: CGFloat { rem(TranscriberStep.corner16) }
+    /// The corner of a floating panel.
+    var cornerFloatingPanel: CGFloat { rem(TranscriberStep.corner16) }
+    /// The corner of a meeting block of a week or calendar.
+    var cornerEventBlock: CGFloat { rem(TranscriberStep.corner6) }
+    /// The corner of a chat bubble.
+    var cornerBubble: CGFloat { rem(TranscriberStep.corner12) }
+    /// The corner of the fill and focus ring of a tab.
+    var cornerTab: CGFloat { rem(TranscriberStep.corner6) }
+    /// The corner of a side navigation row.
+    var cornerNavRow: CGFloat { rem(TranscriberStep.corner6) }
 
     // CONTROL AND GLYPH LENGTHS  ────────────────────────────────
     // Control and glyph lengths, so a field, a switch, a pane header and an icon square name
@@ -260,7 +312,7 @@ struct TranscriberTextFont: Equatable {
     var weight: Font.Weight = .regular
     var design: Font.Design = .default
 
-    static let body = TranscriberTextFont(size: 14)
+    static let body = TranscriberTextFont(size: 13)
     static let callout = TranscriberTextFont(size: 13)
 
     var font: Font {
@@ -348,7 +400,7 @@ enum TranscriberTheme {
     static let backgroundRaisedHex = TranscriberPalette.warmObsidianHex
     static let backgroundRaised = Color(hex: backgroundRaisedHex)
     static var pageHeadingTextNSColor: NSColor { NSColor.transcriberHex(textPrimaryHex) }
-    static var pageBodyTextNSColor: NSColor { NSColor.transcriberHex(textSecondaryHex) }
+    static var pageBodyTextNSColor: NSColor { NSColor.transcriberHex(textRowHex) }
     static var pageTokenBackgroundNSColor: NSColor { NSColor.transcriberHex(surfacePrimaryHex) }
     /// AppKit counterpart of `backgroundRaised`, for windows and panels drawn without SwiftUI.
     static let backgroundRaisedNSColor = NSColor.transcriberHex(backgroundRaisedHex)
@@ -390,23 +442,17 @@ enum TranscriberTheme {
     // ═══════════════════════════════════════════════════════════
 
     // TEXT INKS  ────────────────────────────────────────────────
-    // Opaque inks, so a text step reads the same on every surface it sits on. Each step keeps
-    // 4.5:1 on all six surfaces, and each step reads at least 1.6 times its neighbour, so
-    // primary, secondary and tertiary stay apart.
+    // Opaque inks, so a text step reads the same on every surface it sits on, at 4.5:1 or more.
+    // White names a thing and what a person acts with. Off white, `textRow`, is what is read
+    // under or beside that name and an icon that does something. Gray is for what may be skipped.
     static let textPrimaryHex = TranscriberPalette.whiteHex
     static let textPrimary = Color(hex: textPrimaryHex)
-    static let textSecondaryHex = TranscriberPalette.textSecondaryHex
-    static let textSecondary = Color(hex: textSecondaryHex)
     static let textTertiaryHex = TranscriberPalette.liftedSmokeHex
     static let textTertiary = Color(hex: textTertiaryHex)
     /// The prompt inside an empty field. It is the tertiary step, so an empty field reads clearly
     /// dimmer than a typed value, and it keeps 4.5:1 on the field fill because a placeholder is
-    /// often the only label a field shows. It adds no fourth text gray.
+    /// often the only label a field shows. It adds no further gray.
     static var textPlaceholder: Color { textTertiary }
-    /// Long text a person reads, such as notes and answers: a touch under primary, so a full page
-    /// of it does not glare.
-    static let textReadingHex = TranscriberPalette.joinSecondaryHex
-    static let textReading = Color(hex: textReadingHex)
     /// The words of a dense row that stand under its title.
     static let textRowHex = TranscriberPalette.mistHex
     static let textRow = Color(hex: textRowHex)
@@ -557,7 +603,7 @@ enum TranscriberTheme {
     /// hues so neighbouring bars, heat steps and slices never read as one colour.
     static let chartGrid = Color(hex: TranscriberPalette.warmListHairlineHex)
     static let chartAxisLabel = Color(hex: TranscriberPalette.ashHex)
-    static let chartCrosshair = Color(hex: TranscriberPalette.textSecondaryHex)
+    static let chartCrosshair = Color(hex: TranscriberPalette.ashHex)
     static let chartSeries = Color(hex: TranscriberPalette.mistHex)
     /// The empty length of a meter or a bar. Neutral, so it never reads as a heat step.
     static let chartTrack = Color(hex: TranscriberPalette.ironHex)
@@ -632,20 +678,20 @@ enum TranscriberTheme {
 
     /// The AppKit faces of `callout()` and `captionMedium()`, for measuring a text drawn in them.
     static var nativeCallout: NSFont { nativeFont(size: 13) }
-    static var nativeCaptionMedium: NSFont { nativeFont(size: 12, weight: .medium) }
+    static var nativeCaptionMedium: NSFont { nativeFont(size: 13, weight: .medium) }
 
     /// A system text style that follows the zoom. Keep chained modifiers such as `.weight`.
     static func textStyle(_ style: Font.TextStyle) -> Font { metrics.textStyle(style) }
     /// A native control size that steps with the zoom.
     static func controlSize(_ base: ControlSize) -> ControlSize { metrics.controlSize(base) }
     /// An SF Symbol for an AppKit-drawn menu label that follows the zoom.
-    static func menuLabelSymbol(_ name: String, ink: Color = TranscriberTheme.textSecondary) -> Image {
+    static func menuLabelSymbol(_ name: String, ink: Color = TranscriberTheme.textRow) -> Image {
         metrics.menuLabelSymbol(name, ink: ink)
     }
 
     static func font(_ style: Font.TextStyle) -> Font {
         switch style {
-        case .largeTitle: return font(size: 32, weight: .semibold)
+        case .largeTitle: return font(size: 20, weight: .semibold)
         case .title: return title1()
         case .title2: return title2()
         case .title3: return title3()
@@ -801,11 +847,35 @@ enum TranscriberTheme {
     static var cornerPanel: CGFloat { metrics.cornerPanel }
     static var cornerLarge: CGFloat { metrics.cornerLarge }
     static var cornerXL: CGFloat { metrics.cornerXL }
+    static var cornerButton: CGFloat { metrics.cornerButton }
+    static var cornerLink: CGFloat { metrics.cornerLink }
+    static var cornerUtility: CGFloat { metrics.cornerUtility }
+    static var cornerClose: CGFloat { metrics.cornerClose }
+    static var cornerField: CGFloat { metrics.cornerField }
+    static var cornerGroup: CGFloat { metrics.cornerGroup }
+    static var cornerTrigger: CGFloat { metrics.cornerTrigger }
+    static var cornerMenu: CGFloat { metrics.cornerMenu }
+    static var cornerMenuRow: CGFloat { metrics.cornerMenuRow }
+    static var cornerDatePanel: CGFloat { metrics.cornerDatePanel }
+    static var cornerTag: CGFloat { metrics.cornerTag }
+    static var cornerTagCount: CGFloat { metrics.cornerTagCount }
+    static var cornerBadge: CGFloat { metrics.cornerBadge }
+    static var cornerKeyCap: CGFloat { metrics.cornerKeyCap }
+    static var cornerCard: CGFloat { metrics.cornerCard }
+    static var cornerCardNested: CGFloat { metrics.cornerCardNested }
+    static var cornerTable: CGFloat { metrics.cornerTable }
+    static var cornerSelectedRow: CGFloat { metrics.cornerSelectedRow }
+    static var cornerDialog: CGFloat { metrics.cornerDialog }
+    static var cornerFloatingPanel: CGFloat { metrics.cornerFloatingPanel }
+    static var cornerEventBlock: CGFloat { metrics.cornerEventBlock }
+    static var cornerBubble: CGFloat { metrics.cornerBubble }
+    static var cornerTab: CGFloat { metrics.cornerTab }
+    static var cornerNavRow: CGFloat { metrics.cornerNavRow }
 }
 
 extension TranscriberMetrics {
     /// Weight variants of the type scale roles for headings, controls and compact metadata.
-    func title3Semibold() -> Font { font(size: 18, weight: .semibold) }
+    func title3Semibold() -> Font { font(size: 16, weight: .semibold) }
     func metadataRegular() -> Font { font(size: 11, weight: .regular) }
 }
 

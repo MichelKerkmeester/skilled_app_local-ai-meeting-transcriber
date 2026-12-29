@@ -376,8 +376,8 @@ extension DictionaryBrowserTests {
         #expect(wide.nodes.first { ($0.label ?? "").hasPrefix("Fen-Karu,") } != nil)
     }
 
-    @Test("the table draws its tag chips as flat badges while the side panel keeps its removable chip")
-    func tableTagsDrawAsBadges() throws {
+    @Test("the table draws its tags in the tag shape with no cross while the side panel can remove them")
+    func tableTagsShareTheTagShape() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
         let page = try String(contentsOf: root.appendingPathComponent("sources/native-app/dictionary-view.swift"),
@@ -385,8 +385,9 @@ extension DictionaryBrowserTests {
         let start = try #require(page.range(of: "private func rowTagsCell"))
         let end = page.range(of: "private func presentTagsPanel", range: start.upperBound..<page.endIndex)
         let cell = String(page[start.lowerBound..<(end?.lowerBound ?? page.endIndex)])
+        // A row only shows its tags, so they are the flat badge. The panel keeps the tag with its cross.
         #expect(cell.contains("TranscriberBadge(text: tag)"))
-        #expect(!cell.contains("TranscriberRemovableTag"))
+        #expect(!cell.contains("onRemove"))
         let detail = try String(contentsOf: root
             .appendingPathComponent("sources/native-app/dictionary-word-detail-view.swift"), encoding: .utf8)
         #expect(detail.contains("TranscriberRemovableTag"))
@@ -537,10 +538,11 @@ extension DictionaryBrowserTests {
         let renderer = ImageRenderer(content: chip.fixedSize())
         renderer.scale = 4
         let image = try #require(renderer.cgImage)
-        let reference = TranscriberControlShape.capsule
+        let outline = TranscriberControlShape.rounded(TranscriberTheme.cornerTag)
+        let reference = outline
             .fill(TranscriberTheme.surfaceSelected)
             .overlay {
-                TranscriberControlShape.capsule.strokeBorder(TranscriberTheme.borderStrong, lineWidth: 1)
+                outline.strokeBorder(TranscriberTheme.borderStrong, lineWidth: 1)
             }
             .frame(width: CGFloat(image.width) / 4, height: CGFloat(image.height) / 4)
         let referenceRenderer = ImageRenderer(content: reference)
@@ -556,7 +558,7 @@ extension DictionaryBrowserTests {
             if abs(Int(chipPixels[index]) - Int(referencePixels[index])) > 40 { differing += 1 }
         }
         #expect(differing <= total / 200,
-                "\(differing) of \(total) pixels of the chip outline stand off the shared capsule")
+                "\(differing) of \(total) pixels of the chip outline stand off the shared tag corner")
     }
 
     // Fails when the search placeholder is cut mid-word: at the smallest width the page gives

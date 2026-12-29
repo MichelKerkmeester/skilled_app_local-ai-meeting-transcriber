@@ -145,7 +145,7 @@ One speaker turn of a saved or live transcript.
 | `MeetingPageMetrics.transcriptSpeakerColumnWidth` | `84` | The width of the transcript speaker column. |
 | `MeetingPageMetrics.transcriptSpeakerColumnMaximumWidth` | `128` | The widest the speaker column grows for the longest shown name. A name past this width wraps whole under the face. |
 | `MeetingPageMetrics.liveMessageIndent` | `32` | The indent of a live transcript message under its head. |
-| `MeetingPageMetrics.transcriptMessageSize` | `13` | The font size of transcript message text. |
+| `MeetingPageMetrics.transcriptMessageSize` | `TranscriberStep.text13` | The font size of transcript message text. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `MeetingPageMetrics.transcriptMessageLineSpacing` | `4` | The line spacing of transcript message text. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
@@ -159,22 +159,22 @@ One speaker turn of a saved or live transcript.
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
+| `MeetingPageMetrics.transcriptTimeSize` | `TranscriberStep.text11` | The font size of transcript time text. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
-| `MeetingPageMetrics.transcriptTimeSize` | `11` | The font size of transcript time text. |
 | `MeetingPageMetrics.transcriptPlayTimeGutterWidth` | `40` | The time gutter beside the play column. The plain time needs no glyph room, so the gutter holds the digits of a short time at the column the reader scans. |
 | `MeetingPageMetrics.transcriptCompactTimeGutterWidth` | `48` | The time and speaker columns of the compact saved row on a narrow page. |
 | `MeetingPageMetrics.transcriptTimeGutterWidth` | `40` | The width of the transcript time gutter. |
-| `MeetingPageMetrics.transcriptSpeakerAvatarSize` | `20` | The size of a transcript speaker avatar. |
+| `MeetingPageMetrics.transcriptSpeakerAvatarSize` | `TranscriberStep.text20` | The size of a transcript speaker avatar. |
 | `MeetingPageMetrics.transcriptSpeakerAvatarFontSize` | `8` | The font size of the initials in a transcript speaker avatar. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
-| `MeetingPageMetrics.transcriptSpeakerNameSize` | `12` | The font size of a transcript speaker name. |
+| `MeetingPageMetrics.transcriptSpeakerNameSize` | `TranscriberStep.text13` | The font size of a transcript speaker name. |
 | `MeetingPageMetrics.liveRowGap` | `6` | The gap between live transcript head rows. |
 | `MeetingPageMetrics.liveAvatarSize` | `24` | The size of a live transcript avatar. |
 | `MeetingPageMetrics.liveAvatarFontSize` | `9` | The font size of the initials in a live transcript avatar. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
-| `MeetingPageMetrics.liveNameSize` | `13` | The font size of a live transcript speaker name. |
-| `MeetingPageMetrics.liveTimeSize` | `12` | The font size of a live transcript time. |
-| `MeetingPageMetrics.liveMessageSize` | `14` | The font size of a live transcript message. |
+| `MeetingPageMetrics.liveNameSize` | `TranscriberStep.text13` | The font size of a live transcript speaker name. |
+| `MeetingPageMetrics.liveTimeSize` | `TranscriberStep.text13` | The font size of a live transcript time. |
+| `MeetingPageMetrics.liveMessageSize` | `TranscriberStep.text13` | The font size of a live transcript message. |
 | `MeetingPageMetrics.liveMessageLineSpacing` | `6` | The line spacing of a live transcript message. |
 
 </details>

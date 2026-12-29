@@ -4,15 +4,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import SwiftUI
 
-/// The two card radii of the design system. `raised` is the large card radius for reading
-/// blocks and panels, `inset` is the medium radius for settings and grouped rows.
+/// The two card roles of the design system, `raised` for reading blocks and panels and `inset`
+/// for settings and grouped rows. Both take the card corner, and a card inside another card takes
+/// the smaller one so the two edges stay apart.
 enum TranscriberCardStyle: Equatable {
     case raised, inset
 
     var radius: CGFloat {
         switch self {
-        case .raised: return TranscriberTheme.cornerLarge
-        case .inset: return TranscriberTheme.cornerMedium
+        case .raised, .inset: return TranscriberTheme.cornerCard
         }
     }
 }
@@ -27,6 +27,8 @@ struct TranscriberCard<Content: View>: View {
     var showsBorder = true
     var accentSheen: LinearGradient? = nil
     @ViewBuilder let content: Content
+    @Environment(\.transcriberIsInsideCard) private var isInsideCard
+    private var radius: CGFloat { isInsideCard ? TranscriberTheme.cornerCardNested : style.radius }
 
     init(style: TranscriberCardStyle = .raised,
          inset: CGFloat = TranscriberTheme.spacing16,
@@ -46,21 +48,34 @@ struct TranscriberCard<Content: View>: View {
 
     var body: some View {
         content
+            .environment(\.transcriberIsInsideCard, true)
             .padding(inset)
             .background {
                 ZStack {
-                    RoundedRectangle(cornerRadius: style.radius).fill(fill ?? TranscriberTheme.backgroundRaised)
+                    RoundedRectangle(cornerRadius: radius).fill(fill ?? TranscriberTheme.backgroundRaised)
                     if let accentSheen {
-                        RoundedRectangle(cornerRadius: style.radius).fill(accentSheen)
+                        RoundedRectangle(cornerRadius: radius).fill(accentSheen)
                     }
                 }
             }
             .overlay {
                 if showsBorder {
-                    RoundedRectangle(cornerRadius: style.radius)
+                    RoundedRectangle(cornerRadius: radius)
                         .strokeBorder(border ?? TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                         .allowsHitTesting(false)
                 }
             }
+    }
+}
+
+private struct TranscriberInsideCardKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// True for the content of a card, so a card within it draws the smaller corner.
+    var transcriberIsInsideCard: Bool {
+        get { self[TranscriberInsideCardKey.self] }
+        set { self[TranscriberInsideCardKey.self] = newValue }
     }
 }

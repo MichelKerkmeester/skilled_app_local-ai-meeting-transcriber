@@ -50,8 +50,8 @@ struct MeetingNotesView: View {
     }
     // Long text in a pane takes the reading ink, a touch under primary.
     private var bodyInk: Color {
-        if usesReadingSurface { return TranscriberTheme.textSecondary }
-        return alignsToPageEdge ? TranscriberTheme.textReading : TranscriberTheme.textPrimary
+        if usesReadingSurface { return TranscriberTheme.textRow }
+        return alignsToPageEdge ? TranscriberTheme.textRow : TranscriberTheme.textPrimary
     }
     private var bodyLineSpacing: CGFloat {
         if usesReadingSurface { return rem(MeetingPageMetrics.bodyLineSpacing) }
@@ -211,7 +211,7 @@ struct MeetingNotesView: View {
         case .quote(let text):
             Text(highlightedInline(text))
                 .font(bodyFont)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .lineSpacing(bodyLineSpacing)
                 .frame(maxWidth: .infinity, alignment: .leading)
         case .listItem(let item):
@@ -223,7 +223,7 @@ struct MeetingNotesView: View {
             } else {
                 // A checkbox inside a quote is quoted text, so it is drawn but not ticked.
                 listItem(item, lineIndex: located.quoteDepth == 0 ? located.lines.lowerBound : nil,
-                         ink: located.quoteDepth > 0 ? TranscriberTheme.textSecondary : bodyInk)
+                         ink: located.quoteDepth > 0 ? TranscriberTheme.textRow : bodyInk)
             }
         case .rule:
             Rectangle()
@@ -316,7 +316,7 @@ struct MeetingNotesView: View {
         HStack(alignment: .center, spacing: rem(MeetingPageMetrics.completionMeterGap)) {
             Text(highlightedInline(parsed.text))
                 .font(TranscriberTheme.font(size: step.size, weight: step.weight))
-                .foregroundStyle(step.secondaryInk ? TranscriberTheme.textSecondary : TranscriberTheme.textPrimary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
             if let time = parsed.time {
                 TranscriberTimeLink(time: time, verb: .seek, action: { onSeekTime?(time) })
             }
@@ -325,7 +325,7 @@ struct MeetingNotesView: View {
                 Text(completion)
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.completionCountSize, weight: .medium))
                     .monospacedDigit()
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .transcriberCut(completion)
                 completionMeter(structure.completionFraction)
             }
@@ -733,8 +733,8 @@ enum MeetingNotesRhythm {
     static let boxMargin: CGFloat = TranscriberStep.space10
     /// The reading type, and the two steps of code under it and under the body of a narrow pane.
     static let readingSize: CGFloat = TranscriberStep.text16
-    static let codeSize: CGFloat = TranscriberStep.text14
-    static let compactCodeSize: CGFloat = TranscriberStep.text12
+    static let codeSize: CGFloat = TranscriberStep.text13
+    static let compactCodeSize: CGFloat = TranscriberStep.text13
     static let readingLineSpacing: CGFloat = TranscriberStep.space5
     /// A quote is a 2 point bar with its text 12 points in, as a document's blockquote.
     static let quoteBarWidth: CGFloat = 2

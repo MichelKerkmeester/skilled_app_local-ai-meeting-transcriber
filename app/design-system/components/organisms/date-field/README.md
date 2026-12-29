@@ -124,33 +124,34 @@ A date entry control with its own calendar panel and a typed date entry.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 50 tokens</b></summary>
+<summary><b>All 51 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
+| `TranscriberDateFieldMetrics.dayColumnWidth` | `rem(32)` | The width of a calendar day column. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
-| `glyphSmall` | `14 px` | A glyph in menus and rows. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
-| `controlHeight` | `28 px` | The height of a regular control. |
 | `calloutSemibold` | `fontSize 13 px, fontWeight 600` | The calloutSemibold type role at 13 points with semibold weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `TranscriberDateFieldMetrics.dayColumnWidth` | `rem(28)` | The width of a calendar day column. |
 | `TranscriberDateFieldMetrics.dayGridSpacing` | `TranscriberTheme.spacing2` | The gap between calendar day cells. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
-| `TranscriberDateFieldMetrics.weekdayRowHeight` | `rem(20)` | The height of the calendar weekday row. |
+| `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
-| `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
-| `TranscriberDateFieldMetrics.panelWidth` | `rem(252)` | The width of the calendar panel. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
+| `glyphSmall` | `14 px` | A glyph in menus and rows. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
+| `surfaceMark` | `#454647` | Initials, an icon square and a label on a Mist fill. |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
+| `controlHeight` | `28 px` | The height of a regular control. |
+| `TranscriberDateFieldMetrics.weekdayRowHeight` | `rem(20)` | The height of the calendar weekday row. |
+| `TranscriberDateFieldMetrics.panelWidth` | `rem(260)` | The width of the calendar panel. |
 | `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
-| `TranscriberDateFieldMetrics.panelCorner` | `rem(TranscriberStep.corner12)` | The corner radius of the calendar panel. |
+| `TranscriberDateFieldMetrics.panelCorner` | `TranscriberTheme.cornerDatePanel` | The corner radius of the calendar panel. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
 | `TranscriberListMetrics.topHighlightOpacity` | `0.07` | The white line along the top edge of a raised surface. |
 | `TranscriberDateFieldMetrics.highlightInset` | `1` | The inset of the panel top highlight line. |
@@ -161,23 +162,23 @@ A date entry control with its own calendar panel and a typed date entry.
 | `TranscriberDateFieldMetrics.monthPickerRowHeight` | `rem(32)` | The height of a month picker week row. |
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
-| `captionSemibold` | `fontSize 12 px, fontWeight 600` | The captionSemibold type role at 12 points with semibold weight. |
+| `captionSemibold` | `fontSize 13 px, fontWeight 600` | The captionSemibold type role at 13 points with semibold weight. |
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
 | `upcoming` | `#E8C9A0` | A meeting that is still to come. |
 | `TranscriberDateFieldMetrics.dotSide` | `3` | The side of a month picker day dot. |
 | `TranscriberDateFieldMetrics.ringSide` | `5` | The open ring stands a little larger than the dot, so its middle stays open at every zoom. |
 | `TranscriberDateFieldMetrics.ringWidth` | `1` | The width of the month picker upcoming-day ring. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
-| `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
-| `TranscriberDateFieldMetrics.minimumPanelHeight` | `rem(300)` | The least height the floating calendar is placed with. |
-| `cornerMedium` | `8 px` | The corner of a field or a row. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
+| `TranscriberDateFieldMetrics.minimumPanelHeight` | `rem(340)` | The least height the floating calendar is placed with. |
+| `cornerField` | `8 px` | The corner of a field and a text area. |
+| `cornerTrigger` | `8 px` | The corner of a closed pop-up, menu trigger or chip that opens a list. |
+| `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
-| `TranscriberDateFieldMetrics.calendarButton` | `rem(24)` | The least square a pointer target may have, inside the closed field's height. |
-| `TranscriberDateFieldMetrics.fieldLeadingInset` | `TranscriberTheme.spacing10` | The leading inset of the date field text. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
-| `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
+| `TranscriberDateFieldMetrics.calendarButton` | `rem(24)` | The least square a pointer target may have, inside the closed field's height. |
+| `cornerDatePanel` | `16 px` | The corner of the date field panel. |
 
 </details>
 <!-- component-pages:tokens:end -->

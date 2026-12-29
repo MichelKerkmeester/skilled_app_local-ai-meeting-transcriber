@@ -105,7 +105,7 @@ enum DictionaryListLogic {
         if let columnWidth {
             return DictionaryTable.chipsWidth(tags) <= columnWidth ? .chips(tags) : .countButton
         }
-        if TranscriberTagGroupLogic.collapsesToCountTrigger(count: tags.count) { return .countButton }
+        // Outside a table column the tags wrap, so every name shows.
         return .chips(tags)
     }
 
@@ -458,7 +458,7 @@ enum DictionaryTable {
     static let bandMatchWidth: CGFloat = 96 + matchCaretRoom
     static let percentMatchWidth: CGFloat = 56 + matchCaretRoom
     /// The widest chips a Tags column makes room for. Longer ones show their count instead.
-    static let widestChips: CGFloat = 220
+    static let widestChips: CGFloat = 260
     /// The room a long word keeps before the date and then the tags give way to it.
     static let wordRoom: CGFloat = 120
     /// The room of the arrow that leads Write as, in points at 100 percent zoom.
@@ -531,7 +531,7 @@ enum DictionaryTable {
             match == .percent ? [percent] : DictionaryThresholdPreset.allCases.map { "\(percent) \($0.name)" }
         }
         return TranscriberTableMeasurement.preferredWidth(
-            header: DictionarySortKey.threshold.title, values: values, cellSize: 12, cellWeight: .medium,
+            header: DictionarySortKey.threshold.title, values: values, cellSize: TranscriberStep.text13, cellWeight: .medium,
             sortable: true, extra: (match == .meter ? 48 : 6) + matchCaretRoom)
     }
 
@@ -539,20 +539,17 @@ enum DictionaryTable {
     /// after them, at the current zoom.
     static func chipsWidth(_ tags: [String]) -> CGFloat {
         let chips = tags.reduce(CGFloat(0)) { width, tag in
-            width + TranscriberTableMeasurement.textWidth(tag, size: 11, weight: .medium)
-                + 2 * TranscriberTheme.spacing6 + TranscriberTheme.spacing4
+            width + DictionaryColumns.tagChipWidth(tag) + TranscriberTheme.spacing4
         }
-        return chips + rem(tagAddSide) + 2 * rem(TranscriberInlineTableMetrics.cellInset)
+        return chips + 2 * rem(TranscriberInlineTableMetrics.cellInset)
     }
 
     /// The width of the "2 tags" button in its cell, at the current zoom.
     static func countButtonWidth(_ count: Int) -> CGFloat {
-        TranscriberTableMeasurement.textWidth(TranscriberTagGroupLogic.countTriggerLabel(count), size: 12, weight: .medium)
+        TranscriberTableMeasurement.textWidth(TranscriberTagGroupLogic.countTriggerLabel(count), size: TranscriberStep.text13, weight: .medium)
             + TranscriberTheme.spacing4 + TranscriberTheme.glyphSmall + 2 * TranscriberTheme.spacing6
             + 2 * rem(TranscriberInlineTableMetrics.cellInset)
     }
-
-    private static let tagAddSide: CGFloat = 18
 
     private static func tagsWidth(_ tags: [String]) -> CGFloat {
         guard !tags.isEmpty else { return 0 }
@@ -932,8 +929,15 @@ struct DictionaryColumns: Equatable {
         for count in stride(from: shares.count, through: 2, by: -1) {
             let available = width - corrections - gap * CGFloat(count)
             guard available >= minimums[..<count].reduce(0, +) else { continue }
+            // Where the page has room, Tags takes what its widest word needs, so no tag hides
+            // behind a count while another column holds spare width.
+            var floors = Array(minimums[..<count])
+            if count == shares.count {
+                let whole = max(floors[count - 1], measured.tags)
+                if available >= floors.dropLast().reduce(whole, +) { floors[count - 1] = whole }
+            }
             let widths = sharedWidths(available: available, shares: Array(shares[..<count]),
-                                      minimums: Array(minimums[..<count]))
+                                      minimums: floors)
             return DictionaryColumns(
                 word: widths[0].rounded(.down),
                 category: count > 1 ? widths[1].rounded(.down) : nil,
@@ -969,8 +973,8 @@ struct DictionaryColumns: Equatable {
 
     /// The width one tag chip takes, set in the same type the badge draws.
     static func tagChipWidth(_ tag: String) -> CGFloat {
-        TranscriberTableMeasurement.textWidth(tag, size: 11, weight: .medium)
-            + 2 * TranscriberTheme.spacing6
+        TranscriberTableMeasurement.textWidth(tag, size: TranscriberStep.text11, weight: .medium)
+            + 2 * TranscriberTheme.spacing8
     }
 
     /// The room the overflow count keeps in every Tags cell, measured once for a three digit

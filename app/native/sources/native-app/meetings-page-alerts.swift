@@ -22,13 +22,14 @@ extension MeetingsView {
             }
             return true
         }
-        .alert(MeetingsCopy.Alerts.deleteFolderTitle(folderToDelete?.name ?? ""), isPresented: Binding(get: { folderToDelete != nil }, set: { if !$0 { folderToDelete = nil } }),
-               presenting: folderToDelete) { folder in
-            Button(MeetingsCopy.Shared.delete, role: .destructive) { controller.deleteFolder(id: folder.id) }
-            Button(MeetingsCopy.Shared.cancel, role: .cancel) {}
-        } message: { folder in
-            Text(MeetingsCopy.Alerts.deleteFolderMessage(
-                directMeetings: appState.directMeetingCountsByFolder[folder.id] ?? 0))
+        .transcriberDeleteDialog(
+            isPresented: Binding(get: { folderToDelete != nil }, set: { if !$0 { folderToDelete = nil } }),
+            title: MeetingsCopy.Alerts.deleteFolderTitle(folderToDelete?.name ?? ""),
+            message: MeetingsCopy.Alerts.deleteFolderMessage(
+                directMeetings: folderToDelete.flatMap { appState.directMeetingCountsByFolder[$0.id] } ?? 0),
+            confirm: MeetingsCopy.Shared.delete
+        ) {
+            if let folder = folderToDelete { controller.deleteFolder(id: folder.id) }
         }
         .alert(MeetingsCopy.Alerts.renameMeetingQuestion, isPresented: Binding(get: { renameTarget != nil }, set: { if !$0 { renameTarget = nil } })) {
             TextField(MeetingsCopy.Alerts.meetingTitlePlaceholder, text: $renameText)
@@ -42,18 +43,16 @@ extension MeetingsView {
             }
             Button(MeetingsCopy.Shared.cancel, role: .cancel) { renameTarget = nil }
         }
-        .alert(MeetingCopy.Delete.title, isPresented: Binding(get: { deleteTarget != nil }, set: { if !$0 { deleteTarget = nil } }),
-               presenting: deleteTarget) { meeting in
-            Button(MeetingCopy.Delete.button, role: .destructive) {
-                // A refused delete shows its own error, so the page claims nothing.
-                if controller.deleteMeeting(id: meeting.id) {
-                    showToast(MeetingsCopy.Alerts.deletedToast(meeting.title))
-                }
-                deleteTarget = nil
+        .transcriberDeleteDialog(
+            isPresented: Binding(get: { deleteTarget != nil }, set: { if !$0 { deleteTarget = nil } }),
+            title: MeetingCopy.Delete.title,
+            message: MeetingCopy.Delete.message(meetingTitle: deleteTarget?.title ?? ""),
+            confirm: MeetingCopy.Delete.button
+        ) {
+            // A refused delete shows its own error, so the page claims nothing.
+            if let meeting = deleteTarget, controller.deleteMeeting(id: meeting.id) {
+                showToast(MeetingsCopy.Alerts.deletedToast(meeting.title))
             }
-            Button(MeetingsCopy.Shared.cancel, role: .cancel) { deleteTarget = nil }
-        } message: { meeting in
-            Text(MeetingCopy.Delete.message(meetingTitle: meeting.title))
         }
         .alert(MeetingsCopy.Alerts.newFolderQuestion, isPresented: Binding(get: { newFolderTarget != nil }, set: { if !$0 { newFolderTarget = nil } })) {
             TextField(MeetingsCopy.Alerts.folderNamePlaceholder, text: $newFolderName)

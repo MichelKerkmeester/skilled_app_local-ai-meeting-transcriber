@@ -113,10 +113,9 @@ enum GlobalSearchSort: String, CaseIterable, Hashable {
         }
     }
 
-    /// The scope trigger names both current choices, the kind and the sort, so the order is
-    /// visible before anyone opens the trigger.
-    static func chipTitle(scope: String, sort: GlobalSearchSort) -> String {
-        SearchCopy.Sort.chipTitle(scope: scope, sort: sort.label)
+    /// The sort trigger names the chosen order, so it is visible before anyone opens it.
+    static func buttonTitle(_ sort: GlobalSearchSort) -> String {
+        SearchCopy.Sort.buttonTitle(sort.label)
     }
 }
 
@@ -298,14 +297,31 @@ enum GlobalSearchRowLogic {
     }
     /// The kinds offered before a query is typed. All is what the field already searches.
     static var startScopes: [GlobalSearchScope] { GlobalSearchScope.options.filter { $0 != .all } }
-    /// The kinds in their two rows, four and three, so none stands alone on a line of its own.
-    static let startRowLength = 4
-    static var startRows: [[GlobalSearchScope]] {
-        let scopes = startScopes
-        return stride(from: 0, to: scopes.count, by: startRowLength).map {
-            Array(scopes[$0..<min($0 + startRowLength, scopes.count)])
-        }
+    /// The kinds the empty field offers for the chosen scope. Once a kind narrows the search, All
+    /// stands last as the way back, so no other button moves for it.
+    static func offeredScopes(for scope: GlobalSearchScope) -> [GlobalSearchScope] {
+        scope == .all ? startScopes : startScopes + [.all]
     }
+    /// Whether the kinds stand as chips under the field. Before a search the start buttons name
+    /// them, and one person's meetings are not a kind.
+    static func showsScopeChips(showsStartChoices: Bool, isPreviewing: Bool, hasPerson: Bool) -> Bool {
+        !showsStartChoices && !isPreviewing && !hasPerson
+    }
+
+    /// The indices, in list order, of the dictations whose words need a second line. A dictation
+    /// is its words, so it shows on up to two lines. Other titles stay on one.
+    static func tallRows(_ results: [GlobalSearchResult], panelWidth: CGFloat) -> Set<Int> {
+        let room = GlobalSearchPanelLayout.titleRoom(panelWidth: panelWidth)
+        var tall: Set<Int> = []
+        for (index, result) in results.enumerated() where result.kind == .dictation {
+            let width = TranscriberTableMeasurement.textWidth(
+                result.title.replacingOccurrences(of: "\n", with: " "),
+                size: TranscriberStep.text13, weight: .medium)
+            if width > room * TranscriberTheme.zoom.factor { tall.insert(index) }
+        }
+        return tall
+    }
+
     /// Copy of a search that is running, and of the error and no-match states' way on.
 
     /// The error as a title, without the full stop it carries as a sentence.
@@ -588,6 +604,14 @@ enum GlobalSearchPanelLayout {
     static let sectionHeaderHeight: CGFloat = 27
     static let listBottomPadding: CGFloat = TranscriberStep.space8
     static let showMoreHeight: CGFloat = 44
+    /// What a second title line adds to a row.
+    static let secondTitleLineHeight: CGFloat = 17
+    /// The kind chips before their first layout measures them.
+    static let chipRowHeight: CGFloat = 40
+    /// What the glyph, the count and date columns, the insets and the gaps take of a result row,
+    /// so what is left is the room of its title.
+    static let titleRoomLost: CGFloat = 300
+    static func titleRoom(panelWidth: CGFloat) -> CGFloat { max(0, panelWidth - titleRoomLost) }
     /// The room over the first person, in a list without section titles.
     static let peopleListTopPadding: CGFloat = TranscriberStep.space6
     /// The app filter row and a line that says something is unavailable.
@@ -623,13 +647,15 @@ enum GlobalSearchPanelLayout {
 
     /// The bottom edge of every row from the top of a list: the results in sections of these
     /// sizes, each under its title, or `people` in one run under the top padding.
-    static func rowEdges(sections: [Int] = [], people: Int = 0) -> [CGFloat] {
+    static func rowEdges(sections: [Int] = [], people: Int = 0, tall: Set<Int> = []) -> [CGFloat] {
         var y: CGFloat = people > 0 ? peopleListTopPadding : listTopPadding
         var edges: [CGFloat] = []
+        var index = 0
         for rows in sections {
             y += sectionHeaderHeight
             for _ in 0..<rows {
-                y += rowHeight
+                y += rowHeight + (tall.contains(index) ? secondTitleLineHeight : 0)
+                index += 1
                 edges.append(y)
             }
         }

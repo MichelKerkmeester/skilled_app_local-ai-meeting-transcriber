@@ -92,7 +92,7 @@ struct TranscriberNeutralAccentTests {
     func toggleAccentIsSuccessGreen() {
         #expect(TranscriberTheme.toggleAccentHex == TranscriberTheme.successHex)
         #expect(TranscriberSwitchStyle.trackOnHex == TranscriberTheme.successHex)
-        #expect(TranscriberSwitchStyle.trackOffHex == TranscriberTheme.listBorderHex)
+        #expect(TranscriberSwitchStyle.trackOffHex == TranscriberTheme.surfaceMarkHex)
         #expect(TranscriberSwitchStyle.knobHex(isOn: true, size: .automatic) == 0xFFFFFF)
         #expect(TranscriberSwitchStyle.knobHex(isOn: false, size: .automatic) == 0xFFFFFF)
         #expect(TranscriberSwitchStyle.knobHex(isOn: true, size: .compact) == 0xFFFFFF)

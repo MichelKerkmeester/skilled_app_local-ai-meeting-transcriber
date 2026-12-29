@@ -267,7 +267,7 @@ struct IPhoneBridgeCard: View {
             .accessibilityHidden(true)
             Text(bridgeTitle)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .transcriberCut(bridgeTitle)
                 .transcriberHelp(bridgeSubtitle)
             Button(action: primaryAction) { TranscriberButtonLabel(buttonTitle, size: .compact) }
@@ -299,7 +299,7 @@ struct IPhoneBridgeCard: View {
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 Text(bridgeSubtitle)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .transcriberCut(bridgeSubtitle, lines: 2)
             }
 
@@ -329,7 +329,7 @@ struct IPhoneBridgeCard: View {
                 controller.updateConfig { $0.showIOSCompanionPrompt = false }
             } label: {
                 TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
             }
             .buttonStyle(.transcriber(.quiet))
@@ -600,7 +600,7 @@ struct IPhoneBridgeQRCodeSheet: View {
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     Text(SetupGuideCopy.IPhoneBridge.scanCodeDetail)
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -628,7 +628,7 @@ struct IPhoneBridgeQRCodeSheet: View {
                     Label { Text(SetupGuideCopy.IPhoneBridge.audioStaysLocal) } icon: { TranscriberIcon(.lockSimple, size: TranscriberTheme.glyphMedium) }
                 }
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
             }
 
             if isWaitingForDevice {
@@ -641,7 +641,7 @@ struct IPhoneBridgeQRCodeSheet: View {
                         }
                         Text(IPhoneBridgeWaitingLogic.statusText(elapsed: elapsedSeconds))
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                             .monospacedDigit()
                     }
                 }
@@ -657,7 +657,7 @@ struct IPhoneBridgeQRCodeSheet: View {
                     .disabled(codeIsExpired)
                 Text(IPhoneBridgeSheetLogic.linkHint(isExpired: codeIsExpired))
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

@@ -17,7 +17,7 @@ struct TranscriberTextButton: View {
     @Environment(\.transcriberLooksEnabled) private var isEnabled
     private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
-    init(_ title: String, font: Font? = nil, color: Color = TranscriberTheme.textSecondary, action: @escaping () -> Void) {
+    init(_ title: String, font: Font? = nil, color: Color = TranscriberTheme.textPrimary, action: @escaping () -> Void) {
         self.title = title
         self.font = font
         self.color = color

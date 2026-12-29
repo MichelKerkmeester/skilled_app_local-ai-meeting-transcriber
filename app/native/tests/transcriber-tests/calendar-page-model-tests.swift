@@ -1287,7 +1287,7 @@ struct CalendarPageModelTests {
         let past = CalendarBlockPalette.resolve(kind: .recorded, started: false, folderColour: .two, chosen: false, hovered: false)
         #expect(past.line == TranscriberTheme.chartCategory2.opacity(0.55))
         #expect(past.plate == .clear)
-        #expect(past.titleInk == TranscriberTheme.textSecondary)
+        #expect(past.titleInk == TranscriberTheme.textPrimary)
         let coming = CalendarBlockPalette.resolve(kind: .upcoming, started: false, folderColour: .two, chosen: false, hovered: false)
         #expect(coming.line == TranscriberTheme.chartCategory2)
         #expect(coming.titleInk == TranscriberTheme.textPrimary)
@@ -1352,11 +1352,11 @@ struct CalendarPageModelTests {
         let title = "Copy check"
         let rangeWidth = Layout.textWidth(range, size: TranscriberStep.text11, weight: .medium)
         let startWidth = Layout.textWidth(start, size: TranscriberStep.text11, weight: .medium)
-        let titleWidth = Layout.textWidth(title, size: TranscriberStep.text12, weight: .semibold)
-        let firstWordWidth = Layout.textWidth("Copy", size: TranscriberStep.text12, weight: .semibold)
+        let titleWidth = Layout.textWidth(title, size: TranscriberStep.text13, weight: .semibold)
+        let firstWordWidth = Layout.textWidth("Copy", size: TranscriberStep.text13, weight: .semibold)
         func form(_ width: CGFloat) -> Layout.TimeForm {
             Layout.shortLineTimeForm(range: range, start: start, title: title, availableWidth: width,
-                                     titleSize: TranscriberStep.text12, titleWeight: .semibold)
+                                     titleSize: TranscriberStep.text13, titleWeight: .semibold)
         }
         #expect(form(rangeWidth + gap + titleWidth) == .range)
         #expect(form(rangeWidth + gap + titleWidth - 2) == .start)
@@ -1364,12 +1364,12 @@ struct CalendarPageModelTests {
         #expect(form(startWidth + gap + firstWordWidth) == .start)
         #expect(form(startWidth + gap + firstWordWidth - 2) == .none)
         #expect(form(0) == .range)
-        let halvikTitleWidth = Layout.textWidth("Halvik launch standup", size: TranscriberStep.text12, weight: .semibold)
+        let halvikTitleWidth = Layout.textWidth("Halvik launch standup", size: TranscriberStep.text13, weight: .semibold)
         let halvikStartWidth = Layout.textWidth("11:03", size: TranscriberStep.text11, weight: .medium)
         #expect(Layout.shortLineTimeForm(range: "11:03 to 11:27", start: "11:03",
                                          title: "Halvik launch standup",
                                          availableWidth: halvikStartWidth + gap + halvikTitleWidth,
-                                         titleSize: TranscriberStep.text12, titleWeight: .semibold) == .start)
+                                         titleSize: TranscriberStep.text13, titleWeight: .semibold) == .start)
     }
 
     @Test("The line forms leave one room between the coloured line and their text")
@@ -1380,41 +1380,41 @@ struct CalendarPageModelTests {
     @Test("A title breaks between words only, with the ellipsis after the last whole word")
     func lineTitleBreaksBetweenWords() {
         typealias Layout = TranscriberEventCardLineLayout
-        let betaWidth = Layout.textWidth("Alpha beta", size: TranscriberStep.text12, weight: .semibold)
+        let betaWidth = Layout.textWidth("Alpha beta", size: TranscriberStep.text13, weight: .semibold)
         #expect(Layout.fittedLines("Alpha beta gamma", availableWidth: betaWidth, maxLines: 1,
-                                   size: TranscriberStep.text12, weight: .semibold) == ["Alpha…"])
-        let fullWidth = Layout.textWidth("Alpha beta gamma", size: TranscriberStep.text12, weight: .semibold)
+                                   size: TranscriberStep.text13, weight: .semibold) == ["Alpha…"])
+        let fullWidth = Layout.textWidth("Alpha beta gamma", size: TranscriberStep.text13, weight: .semibold)
         #expect(Layout.fittedLines("Alpha beta gamma", availableWidth: fullWidth, maxLines: 2,
-                                   size: TranscriberStep.text12, weight: .semibold) == ["Alpha beta gamma"])
-        let narrowWidth = Layout.textWidth("Alpha", size: TranscriberStep.text12, weight: .semibold)
+                                   size: TranscriberStep.text13, weight: .semibold) == ["Alpha beta gamma"])
+        let narrowWidth = Layout.textWidth("Alpha", size: TranscriberStep.text13, weight: .semibold)
         #expect(Layout.fittedLines("Alpha beta", availableWidth: narrowWidth, maxLines: 2,
-                                   size: TranscriberStep.text12, weight: .semibold) == ["Alpha", "beta"])
+                                   size: TranscriberStep.text13, weight: .semibold) == ["Alpha", "beta"])
     }
 
     @Test("A row title ends at the last letter that fits and stands alone when none fits")
     func rowTitleEndsAtLastLetter() {
         typealias Layout = TranscriberEventCardLineLayout
         let whole = "Alpha beta gamma"
-        let wholeWidth = Layout.textWidth(whole, size: TranscriberStep.text12, weight: .semibold)
+        let wholeWidth = Layout.textWidth(whole, size: TranscriberStep.text13, weight: .semibold)
         #expect(Layout.rowTitle(whole, availableWidth: wholeWidth,
-                                size: TranscriberStep.text12, weight: .semibold) == whole)
+                                size: TranscriberStep.text13, weight: .semibold) == whole)
         #expect(Layout.rowTitle(whole, availableWidth: 0,
-                                size: TranscriberStep.text12, weight: .semibold) == whole)
-        let partlyWidth = Layout.textWidth("Alpha be…", size: TranscriberStep.text12, weight: .semibold)
+                                size: TranscriberStep.text13, weight: .semibold) == whole)
+        let partlyWidth = Layout.textWidth("Alpha be…", size: TranscriberStep.text13, weight: .semibold)
         #expect(Layout.rowTitle(whole, availableWidth: partlyWidth,
-                                size: TranscriberStep.text12, weight: .semibold) == "Alpha be…")
-        let firstWidth = Layout.textWidth("A…", size: TranscriberStep.text12, weight: .semibold)
+                                size: TranscriberStep.text13, weight: .semibold) == "Alpha be…")
+        let firstWidth = Layout.textWidth("A…", size: TranscriberStep.text13, weight: .semibold)
         #expect(Layout.rowTitle(whole, availableWidth: firstWidth,
-                                size: TranscriberStep.text12, weight: .semibold) == "A…")
+                                size: TranscriberStep.text13, weight: .semibold) == "A…")
         #expect(Layout.rowTitle(whole, availableWidth: firstWidth - 2,
-                                size: TranscriberStep.text12, weight: .semibold) == nil)
+                                size: TranscriberStep.text13, weight: .semibold) == nil)
     }
 
     @Test("A row shows its action beside the whole title where both fit, and the title takes the whole row where they do not")
     func rowLayoutKeepsTheTitleRoom() {
         typealias Layout = TranscriberEventCardLineLayout
         let title = "Alpha beta gamma"
-        let whole = Layout.textWidth(title, size: TranscriberStep.text12, weight: .semibold)
+        let whole = Layout.textWidth(title, size: TranscriberStep.text13, weight: .semibold)
         let timeWidth = Layout.textWidth("14:00", size: TranscriberStep.text11, weight: .medium)
         let shownTime = max(timeWidth, TranscriberStep.space32)
         let action = Layout.actionWidth(label: "Join", showsGlyph: false)
@@ -1422,7 +1422,7 @@ struct CalendarPageModelTests {
         func layout(_ width: CGFloat) -> Layout.RowLayout {
             Layout.rowLayout(title: title, startText: "14:00", actionLabel: "Join",
                              showsGlyph: false, availableWidth: width,
-                             titleSize: TranscriberStep.text12, titleWeight: .semibold)
+                             titleSize: TranscriberStep.text13, titleWeight: .semibold)
         }
         let fittedWidth = edges + shownTime + TranscriberStep.space6 + whole
             + Layout.rowActionGap + action
@@ -1441,11 +1441,11 @@ struct CalendarPageModelTests {
         #expect(narrow.shownTitle != title)
         #expect(narrow.shownTitle?.hasSuffix("…") == true)
         #expect(Layout.rowTitle(title, availableWidth: narrow.titleRoom,
-                                size: TranscriberStep.text12, weight: .semibold) == narrow.shownTitle)
+                                size: TranscriberStep.text13, weight: .semibold) == narrow.shownTitle)
         #expect(narrow.actionOverlays)
         // Where the kept room would take even the first letter, the title takes the whole
         // room and the action lies over the row end instead.
-        let fragment = Layout.textWidth("A…", size: TranscriberStep.text12, weight: .semibold)
+        let fragment = Layout.textWidth("A…", size: TranscriberStep.text13, weight: .semibold)
         let starvedWidth = edges + shownTime + TranscriberStep.space6 + fragment - 4
             + Layout.rowActionGap + action
         let starved = layout(starvedWidth)
@@ -1463,7 +1463,7 @@ struct CalendarPageModelTests {
         for (title, start) in [("Quillet sync", "14:00"), ("Team sync", "9:30")] {
             let layout = Layout.rowLayout(
                 title: title, startText: start, actionLabel: "Join", showsGlyph: false,
-                availableWidth: column, titleSize: TranscriberStep.text12, titleWeight: .semibold)
+                availableWidth: column, titleSize: TranscriberStep.text13, titleWeight: .semibold)
             #expect(layout.showsTime)
             #expect(layout.showsActionAtRest)
             #expect(layout.shownTitle == title)
@@ -1473,8 +1473,8 @@ struct CalendarPageModelTests {
     @Test("People stand whole or not at all in a narrow line")
     func linePeopleStandWhole() {
         typealias Layout = TranscriberEventCardLineLayout
-        let both = Layout.textWidth("Jordan, Sam", size: TranscriberStep.text12, weight: .regular)
-        let first = Layout.textWidth("Jordan", size: TranscriberStep.text12, weight: .regular)
+        let both = Layout.textWidth("Jordan, Sam", size: TranscriberStep.text13, weight: .regular)
+        let first = Layout.textWidth("Jordan", size: TranscriberStep.text13, weight: .regular)
         #expect(Layout.fittedNames(["Jordan", "Sam"], availableWidth: both) == "Jordan, Sam")
         #expect(Layout.fittedNames(["Jordan", "Sam"], availableWidth: both - 2) == "Jordan")
         #expect(Layout.fittedNames(["Jordan", "Sam"], availableWidth: first - 2) == nil)

@@ -223,7 +223,7 @@ struct PhosphorIconTests {
     @Test("A menu label glyph is inked in the secondary text role, never left as black template ink")
     func menuLabelGlyphIsInked() throws {
         let template = TranscriberGlyphImage.image(.funnelSimple, size: 14)
-        let inked = TranscriberGlyphImage.inked(template, NSColor.transcriberHex(TranscriberTheme.textSecondaryHex))
+        let inked = TranscriberGlyphImage.inked(template, NSColor.transcriberHex(TranscriberTheme.textLabelHex))
         #expect(!inked.isTemplate)
         #expect(inked.size == template.size)
         let bitmap = try #require(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 28, pixelsHigh: 28, bitsPerSample: 8,
@@ -240,8 +240,9 @@ struct PhosphorIconTests {
                 brightest = max(brightest, color.redComponent)
             }
         }
-        // 0xB4 is 0.71: the ink is the role's grey, not the template's black.
-        #expect(abs(brightest - 0xB4 / 255.0) < 0.03)
+        // The ink is the role's grey, not the template's black.
+        let role = try #require(NSColor(TranscriberTheme.textLabel).usingColorSpace(.deviceRGB))
+        #expect(abs(brightest - role.redComponent) < 0.03)
     }
 
     @Test("A menu label glyph takes the ink of the label it sits in, so it reads on an accent fill")
@@ -275,9 +276,9 @@ struct PhosphorIconTests {
             let want = try expected(ink)
             #expect(abs(drawn.0 - want.0) < 0.03 && abs(drawn.1 - want.1) < 0.03 && abs(drawn.2 - want.2) < 0.03)
         }
-        // With no role named, the glyph keeps the secondary text ink.
+        // With no role named, the glyph takes the ink of an icon that acts.
         let plain = try inkOf(try #require(metrics.menuLabelGlyph("chevron.down")))
-        #expect(abs(plain.0 - 0xB4 / 255.0) < 0.03)
+        #expect(abs(plain.0 - (try expected(TranscriberTheme.textRow)).0) < 0.03)
     }
 
     @Test("A described AppKit glyph is a copy, so the shared cached image never changes")

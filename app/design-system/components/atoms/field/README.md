@@ -101,7 +101,7 @@ The native text field chrome for boxed, bare and search fields, with a matching 
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 15 tokens</b></summary>
+<summary><b>All 16 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -116,8 +116,9 @@ The native text field chrome for boxed, bare and search fields, with a matching 
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
+| `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
-| `body` | `fontSize 14 px, fontWeight 400` | The body type role at 14 points with regular weight. |
+| `body` | `fontSize 13 px, fontWeight 400` | The body type role at 13 points with regular weight. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `controlHeight` | `28 px` | The height of a regular control. |
 
@@ -133,6 +134,7 @@ The native text field chrome for boxed, bare and search fields, with a matching 
 - Meeting templates blocks screen: `meeting-templates-blocks-view.swift`
 - Meeting templates screen: `meeting-templates-view.swift`
 - Onboarding screen: `onboarding-view.swift`
+- Shortcuts screen: `shortcuts-view.swift`
 
 ### Parts
 

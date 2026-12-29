@@ -55,7 +55,7 @@ struct TranscriberStatsLine: View {
             if let leadingPeriod {
                 Text(leadingPeriod)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .transcriberCut(leadingPeriod)
                     .accessibilityLabel("Period \(leadingPeriod)")
             }
@@ -145,7 +145,7 @@ struct TranscriberPrivacyControlChrome: View {
                 }
             }
             .font(TranscriberTheme.captionMedium())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
             .onHover { onHover($0) }
             Toggle("Privacy mode", isOn: isOn)
                 .toggleStyle(.transcriberCompactSwitch)
@@ -194,7 +194,7 @@ struct TranscriberPrivacyNote: View {
     var body: some View {
         Text(TranscriberPrivacyLogic.note)
             .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

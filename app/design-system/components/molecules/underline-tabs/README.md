@@ -28,14 +28,22 @@ The underlined tab row of a page header or pane.
 
 | Slot | Holds | Optional |
 |---|---|---|
-| Tab label | A 14 point medium title | No |
+| Tab label | A 13 point medium title | No |
 | Badge | A `metadata` plate after the title, or a plain dimmer count with `badgeStyle` plain | Yes |
 | Key cap | A `TranscriberShortcutHint` for the shortcut | Yes |
 | Indicator | A 2 point `accent` line at the selected tab's bottom | No |
 
-- The row is 36 points high with 20 points between tabs.
+### Spacing and plate
+
+- The row is 36 points high. Neighbouring tabs touch, so no click falls between them.
+- The room between two words is padding inside the tabs, 10 points at each side.
+- The first and last word stand on the content edge, because their outer padding lies past it.
+- Hover and press fill a 28 point plate inside the side room.
+
+### Label, underline and count
+
 - The label reads `textLabel` at rest and `textPrimary` when selected or hovered.
-- The selected tab draws a 2 point `accent` underline over `listHairline`.
+- The selected tab draws a 2 point `accent` underline, as wide as its word and count, over `listHairline`.
 - The key cap is full strength on the selected tab and dimmer on the others. A narrow row leaves caps out.
 - A badge is `metadata` on `surfacePrimary` at `cornerTiny`, with a `surfaceBorder` hairline and `spacing4` by `spacing2` padding.
 - With `badgeStyle` plain, the count is a caption number in `textTertiary` with no plate. A chooser uses it so the count never competes with the row titles.
@@ -46,7 +54,8 @@ The underlined tab row of a page header or pane.
 | State | What changes |
 |---|---|
 | Rest | The label reads `textLabel` |
-| Hover | The label lifts to `textPrimary` |
+| Hover | The label lifts to `textPrimary` over a `backgroundHover` plate |
+| Pressed | The plate takes `surfacePrimary` |
 | Selected | The label reads `textPrimary`, the `accent` underline shows and the key cap is full strength |
 | Focused | The shared `transcriberFocusRing` draws inside the focused tab, or on the selected tab while the row holds focus |
 | Disabled | The tab and underline take `disabledGraphic` and ignore the pointer |
@@ -111,33 +120,41 @@ The underlined tab row of a page header or pane.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 23 tokens</b></summary>
+<summary><b>All 31 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
-| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
+| `TranscriberUnderlineTabMetrics.sidePadding` | `TranscriberStep.space10` | The room beside a word inside its tab. Two neighbours make the gap between their words. |
 | `TranscriberUnderlineTabMetrics.height` | `36` | The height of an underline tab row. |
 | `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
-| `TranscriberUnderlineTabMetrics.spacing` | `spacing2 2 px, spacing3 3 px, spacing4 4 px, spacing5 5 px, spacing6 6 px, spacing8 8 px, spacing9 9 px, spacing10 10 px, spacing12 12 px, spacing14 14 px, spacing16 16 px, spacing20 20 px, spacing24 24 px, spacing32 32 px` | The gap between underline tabs. |
+| `TranscriberUnderlineTabMetrics.gapSides` | - | - |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
-| `TranscriberUnderlineTabMetrics.labelSize` | `TranscriberStep.text14` | The font size of an underline tab label. |
+| `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
+| `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
+| `TranscriberUnderlineTabMetrics.underline` | `2` | The thickness of the underline tab indicator. |
+| `TranscriberUnderlineTabMetrics.labelSize` | `TranscriberStep.text13` | The font size of an underline tab label. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
-| `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
+| `spacing5` | `5 px` | A gap or inset of 5 points on the shared spacing scale. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
-| `cornerTiny` | `4 px` | A tiny corner for a small mark. |
+| `cornerBadge` | `6 px` | The corner of a badge and the count in a tab. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
-| `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
-| `TranscriberUnderlineTabViewMetrics.labelBottomInset` | `TranscriberTheme.spacing9` | The bottom inset of an underline tab label. |
-| `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
-| `TranscriberUnderlineTabMetrics.underline` | `2` | The thickness of the underline tab indicator. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
-| `spacing9` | `9 px` | A gap or inset of 9 points on the shared spacing scale. |
+| `cornerTab` | `6 px` | The corner of the fill and focus ring of a tab. |
+| `backgroundHover` | `#1C1916` | A row or control under the pointer. |
+| `TranscriberUnderlineTabMetrics.fillHeight` | `TranscriberControlSize.regular.height` | - |
+| `TranscriberUnderlineTabMetrics.gapPadding` | `TranscriberStep.space2` | The part of that room outside the fill, so two fills never touch. |
+| `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
+| `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
+| `cornerMedium` | `8 px` | The corner of a field or a row. |
+| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 
 </details>
 <!-- component-pages:tokens:end -->

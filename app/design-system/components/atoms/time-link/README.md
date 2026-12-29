@@ -96,14 +96,14 @@ The source-time control of the meeting page.
 | Role | Value | Meaning |
 |---|---|---|
 | `NotesEditorMetrics.timestampChipCorner` | `6` | The corner radius of a timestamp chip. |
-| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
+| `cornerLink` | `4 px` | The corner of a text button and a time link. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `NotesEditorMetrics.timestampChipGlyphSize` | `10` | The size of a timestamp chip glyph. |
 | `MeetingPageMetrics.timeLinkGlyphSize` | `10` | The size of a time link glyph. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
-| `NotesEditorMetrics.timestampChipFontSize` | `12` | The font size of a timestamp chip label. |
-| `MeetingPageMetrics.timeLinkFontSize` | `12` | The font size of a time link. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
+| `NotesEditorMetrics.timestampChipFontSize` | `TranscriberStep.text13` | The font size of a timestamp chip label. |
+| `MeetingPageMetrics.timeLinkFontSize` | `TranscriberStep.text13` | The font size of a time link. |
 | `NotesEditorMetrics.timestampChipPaddingX` | `6` | The horizontal padding of a timestamp chip. |
 | `MeetingPageMetrics.timeLinkPaddingX` | `6` | The horizontal padding of a time link. |
 | `MeetingPageMetrics.timeLinkPaddingY` | `3` | The vertical padding of a time link. |

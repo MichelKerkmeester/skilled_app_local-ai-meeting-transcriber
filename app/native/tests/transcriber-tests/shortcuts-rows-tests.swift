@@ -324,7 +324,7 @@ struct ShortcutsRowsTests {
             }
         }
         // Keys, their gap and both buttons inside the smallest page with its insets.
-        let trailing = ShortcutsTableMetrics.keysWidth + 8 + ShortcutsTableMetrics.buttonsWidth
+        let trailing = ShortcutsTableMetrics.captureWidth + 8 + ShortcutsTableMetrics.buttonsWidth
         #expect(trailing <= 278 - 2 * 16)
         // The shared page bar wraps its controls once the title has less than its least room.
         let least = TranscriberPageBarMetrics.titleMinimum

@@ -1,6 +1,6 @@
 # Button
 
-The one primary, tinted, bordered or quiet action control of the app.
+The one primary, secondary, tertiary or destructive action control of the app.
 
 ![Button gallery](buttons.png)
 
@@ -17,9 +17,10 @@ The one primary, tinted, bordered or quiet action control of the app.
 ### Use it for
 
 - The one main action of a surface, with `primary`.
-- The next actions, with `secondary` or `raised`.
+- The next actions, with `secondary`.
+- A tertiary action without fill or edge, with `quiet`.
 - A live stop or record action, only with `recording`.
-- A destructive action, with `destructive` or `destructiveTinted`, or `role: .destructive`.
+- A destructive action, with `destructive` or `role: .destructive`.
 
 ### Use something else
 
@@ -48,49 +49,50 @@ The one primary, tinted, bordered or quiet action control of the app.
 
 | Value | Looks like | Use it for |
 |---|---|---|
-| `primary` | `surfaceSelected` fill, `textPrimary` content, edge depth and the strong edge | The one main action |
+| `primary` | Solid `surfaceMark` gray, `textPrimary` content, a `surfaceBorder` edge and a light top line | The one main action of a place |
 | `recording` | `recordingFill` with `onRecordingFill`, lifted depth | A live stop or record action |
-| `secondary` | `surfacePrimary` fill, edge depth and border | The next action |
-| `raised` | `backgroundRaised` fill, edge depth and border | A raised next action |
-| `tinted` | Accent tint with `accentText`, rim depth | A quiet accent action |
-| `destructive` | Neutral border and `destructiveText`, red tint on hover and press | A destructive action |
-| `destructiveTinted` | Red tint at rest and `destructiveText` | A destructive action with a visible tint |
-| `quiet` | No resting chrome, neutral hover and press fill | A low-weight action |
+| `secondary` | `backgroundRaised` fill with a `surfaceBorder` edge, one tone up under the pointer | The next action |
+| `destructive` | `destructiveText` with a red edge and a red tint on hover and press | A destructive action |
+| `quiet` | The tertiary button: no resting fill or edge, a neutral hover and press fill | A low-weight action |
 
-- A `Button(role: .destructive)` maps to `destructive`. It keeps `destructiveTinted` when the caller chose it.
+- A `Button(role: .destructive)` maps to `destructive`.
+- No button is white.
 
 ### Shape
 
 | Value | Looks like | Use it for |
 |---|---|---|
-| `rounded` | `cornerSmall`, 6 points, the default | The default when no shape is passed |
+| `rounded` | `cornerButton`, 8 points, the default | The default when no shape is passed |
 | `capsule` | A pill with half-circle ends | A caller-named capsule |
 | `circle` | A circle | A caller-named circle |
+| `joined` | Only the outer corners of its group are round | A button inside a joined bar |
 
 ## Sizes
 
 | Size | Height | Type | Side padding |
 |---|---|---|---|
-| `compact` | 22 points | 12 points medium | 8 points |
-| `regular` | 28 points | 12 points medium | 10 points |
-| `large` | 36 points | 13 points medium | 12 points |
+| `compact` | 22 points | 13 points semibold | 8 points |
+| `regular` | 28 points | 13 points semibold | 12 points |
+| `large` | 36 points | 13 points semibold | 14 points |
 
 - The label takes the same size for its type and side padding.
 - The label's own `size` wins when a caller names one.
 - A primary or bordered button with no size keeps the regular 28 point minimum.
 - Every button with the compact size takes clicks over 24 points and draws at 22.
 - `extendsHitArea` gives a compact recovery action a 28 point hit area without drawing it larger.
+- `clickOutset` adds click room on every side, half the gap to a neighbour choice.
 
 ## States
 
 | State | What changes |
 |---|---|
-| Rest | Fill, border or rim and depth of the kind |
-| Hover | The fill takes `stateOverlayHover` or the tint step |
+| Rest | Fill, edge and depth of the kind |
+| Hover | The fill takes `stateOverlayHover` or the tone or tint step of its kind |
 | Pressed | The control compresses to 98 percent, the fill takes `stateOverlayPressed` and depth goes flat |
 | Focused | `transcriberFocusRing` draws 2 points of `accentText` outside a dark gap after keyboard navigation |
 | Open | A trigger stays filled as pressed, flat and uncompressed, with a `borderStrong` edge also for a kind with no resting edge |
-| Disabled | The fill takes `surfacePrimary`, the edge a `listBorder` hairline, the label `textTertiary` and depth drops |
+| Loading | A spinner stands in place of the label, the width stays and the button takes no click |
+| Disabled | The whole button fades to `disabledGraphic` and keeps the face of its kind |
 
 - Reduce Motion removes the press compression while colour feedback stays.
 
@@ -104,10 +106,11 @@ The one primary, tinted, bordered or quiet action control of the app.
 
 - `hangs` names the sides where a button without fill or edge stands on a line with its content.
 - On those sides its padding, hover fill and click area lie past the layout edge by the side padding of its size.
+- It is one property of the button, so no page nudges a button by hand.
 
 ### Disabled
 
-- The edge lies under the label, so an outline the label draws, such as a chosen segment, stays whole.
+- `disabledPlate: false` draws no fill and no edge, for an icon beside its working twin.
 
 ## Keyboard and VoiceOver
 
@@ -126,6 +129,9 @@ The one primary, tinted, bordered or quiet action control of the app.
 ## Properties
 
 <!-- component-pages:properties:start -->
+<details>
+<summary><b>All 13 properties</b></summary>
+
 | Property | Type | Default | Meaning | Set by |
 |---|---|---|---|---|
 | `kind` | `TranscriberButtonStyle.Kind` | - | The button kind the part takes. | stored property, also .transcriber(...) |
@@ -133,48 +139,46 @@ The one primary, tinted, bordered or quiet action control of the app.
 | `shape` | `TranscriberControlShape?` | `nil` | Nil takes the 6 point button corner, at actual size on a zoom exempt surface. | stored property, also .transcriber(...) |
 | `bordered` | `Bool?` | - | Defaults to bordered for primary, secondary, raised and destructive kinds. | stored property, also .transcriber(...) |
 | `compresses` | `Bool` | `true` | Full-width list rows stay flat, without resting depth, and rely on the pressed fill alone. | stored property, also .transcriber(...) |
-| `disabledPlate` | `Bool` | `true` | False draws a disabled control as its bare glyph in `textTertiary`, with no fill and no edge, for a history chevron or another icon beside its working twin. A text button keeps the plate, unless it sits inside a boxed control that is the plate. | stored property, also .transcriber(...) |
+| `disabledPlate` | `Bool` | `true` | False draws a disabled control with no fill and no edge, faded, for a history chevron or another icon beside its working twin. A text button keeps its face, unless it sits inside a boxed control that is the face. | stored property, also .transcriber(...) |
 | `extendsHitArea` | `Bool` | `false` | True for a compact recovery action in the main window: the hit area becomes as high as a regular control while the drawn size stays. Without it a compact one still takes the hit floor. | stored property, also .transcriber(...) |
 | `usesDefaultHeight` | `Bool` | `true` | False lets a caller own the height of a filled or bordered button, such as a segment framed inside its track, instead of keeping the regular 28 point minimum. | stored property, also .transcriber(...) |
 | `verticalHitOutset` | `CGFloat` | `0` | Extra click room over and under the drawn control, in plain points, for a control whose neighbours stand too close to grow sideways. | stored property, also .transcriber(...) |
 | `suppressesFocusRing` | `Bool` | `false` | True leaves the focus ring to a group that draws one ring for the whole control, so neighbouring segments never draw rings that cross at their divider. | stored property, also .transcriber(...) |
 | `hangs` | `Edge.Set` | `[]` | The sides where a button without fill or edge stands on a line with its content. Its padding, hover fill and click area hang over that edge by the side padding of its size. | stored property, also .transcriber(...) |
+| `isLoading` | `Bool` | `false` | True draws a spinner in place of the label and keeps the width, so nothing moves while the action runs. The button takes no click meanwhile. | stored property, also .transcriber(...) |
+| `clickOutset` | `CGFloat` | `0` | Extra click room on every side in plain points, half the gap to a neighbour choice. | stored property, also .transcriber(...) |
+
+</details>
 <!-- component-pages:properties:end -->
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 28 tokens</b></summary>
+<summary><b>All 22 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
-| `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
+| `glyphMedium` | `16 px` | A glyph in the sidebar and fields. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
-| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
+| `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
+| `cornerButton` | `8 px` | The corner of a button and a button with an icon. |
 | `shadow` | `#000000` | Full-strength black for shadow and scrim fills, drawn with the opacity roles. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
-| `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
-| `recording` | `#FF6363` | Live state, recording dots, waveforms and badges. |
-| `opacityLight` | `0.2` | A light plain opacity step. |
-| `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
-| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+| `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
 | `onRecordingFill` | `#000000` | Dark ink on a recording fill. |
-| `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
-| `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
-| `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
-| `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
+| `recording` | `#FF6363` | Live state, recording dots, waveforms and badges. |
+| `statusBorder` | `0.3` | The edge strength of every status surface. |
+| `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
+| `surfaceMark` | `#454647` | Initials, an icon square and a label on a Mist fill. |
 | `recordingFill` | `#FF6363` | Labelled stop/record buttons: coral, the one live color, with dark ink so the label reads. |
+| `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
-| `accentTintPressed` | `0.27` | An accent tint while pressed. |
-| `accentTintHover` | `0.21` | An accent tint under the pointer. |
-| `accentTintRest` | `0.15` | An accent tint at rest behind a control. |
 | `destructiveTintPressed` | `0.16` | A red tint while pressed. |
 | `destructiveTintHover` | `0.13` | A red tint under the pointer. |
-| `destructiveTintRest` | `0.1` | Red-tint opacities for destructive control rest, hover and pressed states. |
 | `stateOverlayPressed` | `0.11` | A neutral overlay over a filled face while pressed. |
 | `stateOverlayHover` | `0.06` | Shared neutral hover and pressed feedback steps for button fills, so every kind moves by the same two amounts. |
 
@@ -253,11 +257,11 @@ The one primary, tinted, bordered or quiet action control of the app.
 - [Block handle](../../molecules/block-handle/README.md), through .transcriber(...)
 - [Calendar heatmap](../../organisms/calendar-heatmap/README.md), through .transcriber(...)
 - [Call notice](../../organisms/call-notice/README.md)
-- [Capture mode switch](../../molecules/capture-mode-switch/README.md), through .transcriber(...)
 - [Context rail](../../organisms/context-rail/README.md), through .transcriber(...)
 - [Creation actions](../../molecules/creation-actions/README.md), through .transcriber(...)
 - [Date field](../../organisms/date-field/README.md), [Calendar](../../organisms/calendar/README.md), through .transcriber(...)
 - [Detail pane](../../organisms/detail-pane/README.md)
+- [Drop area](../../molecules/drop-area/README.md), through .transcriber(...)
 - [Event card](../../molecules/event-card/README.md)
 - [Floating glass button](../floating-glass-button/README.md)
 - [Form section header](../../molecules/form-section-header/README.md), [Callout](../../molecules/callout/README.md), [Tag group](../../molecules/tag-group/README.md), [Popover title](../../molecules/popover-title/README.md), [Text area](../../molecules/text-area/README.md), through .transcriber(...)
@@ -275,7 +279,7 @@ The one primary, tinted, bordered or quiet action control of the app.
 - [Pull-down button](../../organisms/pull-down-button/README.md), [Menu trigger](../../organisms/menu-trigger/README.md), [Context menu](../../organisms/context-menu/README.md), [Panel button](../../organisms/panel-button/README.md)
 - [Recording bar](../../organisms/recording-bar/README.md)
 - [Sample notes preview](../../molecules/sample-notes-preview/README.md), through .transcriber(...)
-- [Segmented control](../../molecules/segmented-control/README.md)
+- [Segmented control](../../molecules/segmented-control/README.md), through .transcriber(...)
 - [Selection bubble](../../organisms/selection-bubble/README.md), through .transcriber(...)
 - [Selection plate](../../molecules/selection-plate/README.md), [List row](../../molecules/list-row/README.md), through .transcriber(...)
 - [Setting control](../../organisms/setting-control/README.md), through .transcriber(...)

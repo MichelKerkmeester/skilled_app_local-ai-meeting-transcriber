@@ -92,7 +92,7 @@ private struct TranscriberTabStripFade: View {
             // An overlay, so the caret takes no layout width.
             .overlay(alignment: isLeading ? .leading : .trailing) {
                 TranscriberIcon(isLeading ? .caretLeft : .caretRight, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -214,9 +214,10 @@ enum TranscriberUnderlineTabBadgeStyle {
     case plate, plain
 }
 
-/// Tabs over a document, in Raycast's ghost link treatment: 14 point labels in Ash that turn
-/// white under the pointer, the selected tab white with a 2 point Mist rule under it,
-/// all over one list hairline. Each tab may carry its key cap, and its tooltip names the key too.
+/// Tabs over a document: gray labels that turn white under the pointer on a rounded fill, the
+/// selected tab white with a 2 point rule under its word, all over one list hairline. Each tab may
+/// carry its key cap, and its tooltip names the key too. The room between two words is padding
+/// inside the tabs, so their click areas touch.
 struct TranscriberUnderlineTabs<Option: Hashable>: View {
     let options: [Option]
     @Binding var selection: Option
@@ -247,7 +248,12 @@ struct TranscriberUnderlineTabs<Option: Hashable>: View {
     var body: some View {
         Group {
             if scrolls {
-                TranscriberTabScroller(selection: selection) { tabs }
+                // The row clips what hangs past it, so it carries the side room inside and the
+                // scroller stands that much further out.
+                TranscriberTabScroller(selection: selection) {
+                    tabs.padding(.horizontal, rem(TranscriberUnderlineTabMetrics.sidePadding))
+                }
+                .padding(.horizontal, -rem(TranscriberUnderlineTabMetrics.sidePadding))
             } else {
                 HStack(spacing: 0) {
                     tabs
@@ -276,7 +282,7 @@ struct TranscriberUnderlineTabs<Option: Hashable>: View {
     }
 
     private var tabs: some View {
-        HStack(alignment: .bottom, spacing: rem(TranscriberUnderlineTabMetrics.spacing)) {
+        HStack(alignment: .bottom, spacing: 0) {
             ForEach(options, id: \.self) { option in
                 TranscriberUnderlineTab(
                     name: title(option),
@@ -288,7 +294,9 @@ struct TranscriberUnderlineTabs<Option: Hashable>: View {
                     isSelected: selection == option,
                     showsFocus: TranscriberUnderlineTabsLogic.showsFocus(
                         option, focusedTab: focusedTab, rowFocused: isRowFocused, selection: selection),
-                    barHeight: barHeight
+                    barHeight: barHeight,
+                    gapSides: TranscriberUnderlineTabMetrics.gapSides(
+                        at: options.firstIndex(of: option) ?? 0, of: options.count)
                 ) {
                     open(option)
                 }
@@ -315,10 +323,23 @@ struct TranscriberUnderlineTabs<Option: Hashable>: View {
 
 /// The numbers of the tabs, kept apart so the tests read them.
 enum TranscriberUnderlineTabMetrics {
-    static let labelSize: CGFloat = TranscriberStep.text14
+    static let labelSize: CGFloat = TranscriberStep.text13
     static let height: CGFloat = 36
     static let underline: CGFloat = 2
-    static let spacing: CGFloat = TranscriberStep.space20
+    /// The room beside a word inside its tab. Two neighbours make the gap between their words.
+    static let sidePadding: CGFloat = TranscriberStep.space10
+    /// The part of that room outside the fill, so two fills never touch.
+    static let gapPadding: CGFloat = TranscriberStep.space2
+    static let fillHeight: CGFloat = TranscriberControlSize.regular.height
+
+    /// The sides on which a tab of a row carries its side room. The first and last words stand on
+    /// the content edge, so their fill and click area hang over it instead.
+    static func gapSides(at index: Int, of count: Int) -> Edge.Set {
+        var sides: Edge.Set = .horizontal
+        if index == 0 { sides.remove(.leading) }
+        if index == count - 1 { sides.remove(.trailing) }
+        return sides
+    }
 }
 
 struct TranscriberUnderlineTab: View {
@@ -333,6 +354,8 @@ struct TranscriberUnderlineTab: View {
     let isSelected: Bool
     let showsFocus: Bool
     var barHeight: CGFloat? = nil
+    /// The sides where the tab takes room in the row for its side padding.
+    var gapSides: Edge.Set = .horizontal
     let action: () -> Void
     @State private var isHovering = false
     @Environment(\.transcriberLooksEnabled) private var isEnabled
@@ -350,55 +373,65 @@ struct TranscriberUnderlineTab: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: TranscriberTheme.spacing8) {
-                Text(name)
-                    .transcriberCut(name)
-                    .fixedSize()
-                    // One weight in both states, so selecting a tab never shifts its neighbours.
-                    .font(TranscriberTheme.font(size: TranscriberUnderlineTabMetrics.labelSize, weight: .medium))
-                    .foregroundStyle(ink)
-                if let badge, !badge.isEmpty {
-                    if badgeStyle == .plain {
-                        Text(badge)
-                            .font(TranscriberTheme.font(.caption))
-                            .monospacedDigit()
-                            .foregroundStyle(TranscriberTheme.textTertiary)
-                            .transcriberCut(badge)
-                            .accessibilityHidden(true)
-                    } else {
-                        Text(badge)
-                            .font(TranscriberTheme.metadata())
-                            .monospacedDigit()
-                            .foregroundStyle(ink)
-                            .transcriberCut(badge)
-                            .padding(.horizontal, TranscriberTheme.spacing4)
-                            .padding(.vertical, TranscriberTheme.spacing2)
-                            .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny))
-                            .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny)
-                                .stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline).allowsHitTesting(false))
-                            .accessibilityHidden(true)
+                word
+                    .frame(maxHeight: .infinity)
+                    // The rule is as wide as the word with its count. A key cap is a hint.
+                    .overlay(alignment: .bottom) {
+                        Rectangle()
+                            .fill(isSelected ? TranscriberTheme.accent : Color.clear)
+                            .opacity(isEnabled ? 1 : TranscriberTheme.disabledGraphic)
+                            .frame(height: rem(TranscriberUnderlineTabMetrics.underline))
+                            .allowsHitTesting(false)
                     }
-                }
                 if showsKeyCap, let shortcut {
                     TranscriberShortcutHint(shortcut: shortcut)
                         .opacity(isEnabled ? (isSelected ? 1 : 0.7) : TranscriberTheme.disabledGraphic)
                 }
             }
-            .padding(.bottom, barHeight == nil ? TranscriberUnderlineTabViewMetrics.labelBottomInset : 0)
-            .frame(height: barHeight.map { rem($0) })
-            .overlay(alignment: .bottom) {
-                Rectangle()
-                    .fill(isSelected ? TranscriberTheme.accent : Color.clear)
-                    .opacity(isEnabled ? 1 : TranscriberTheme.disabledGraphic)
-                    .frame(height: rem(TranscriberUnderlineTabMetrics.underline))
-                    .allowsHitTesting(false)
-            }
+            .frame(height: rem(barHeight ?? TranscriberUnderlineTabMetrics.height))
+            .padding(.horizontal, rem(TranscriberUnderlineTabMetrics.sidePadding))
             .contentShape(Rectangle())
         }
-        .buttonStyle(TranscriberUnderlineTabButtonStyle(showsFocus: showsFocus))
+        .buttonStyle(TranscriberUnderlineTabButtonStyle(showsFocus: showsFocus, isHovering: isHovering && isEnabled))
         .onHover { isHovering = $0 }
+        .padding(.leading, gapSides.contains(.leading) ? 0 : -rem(TranscriberUnderlineTabMetrics.sidePadding))
+        .padding(.trailing, gapSides.contains(.trailing) ? 0 : -rem(TranscriberUnderlineTabMetrics.sidePadding))
         .transcriberHelp(shortcut.map { "\(name) (\($0.label))" } ?? spokenName)
         .accessibilityLabel(accessibilityName ?? spokenName)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private var word: some View {
+        HStack(spacing: TranscriberTheme.spacing8) {
+            Text(name)
+                .transcriberCut(name)
+                .fixedSize()
+                // One weight in both states, so selecting a tab never shifts its neighbours.
+                .font(TranscriberTheme.font(size: TranscriberUnderlineTabMetrics.labelSize, weight: .semibold))
+                .foregroundStyle(ink)
+            if let badge, !badge.isEmpty {
+                if badgeStyle == .plain {
+                    Text(badge)
+                        .font(TranscriberTheme.font(.caption))
+                        .monospacedDigit()
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .transcriberCut(badge)
+                        .accessibilityHidden(true)
+                } else {
+                    Text(badge)
+                        .font(TranscriberTheme.metadata())
+                        .monospacedDigit()
+                        .foregroundStyle(ink)
+                        .transcriberCut(badge)
+                        .padding(.horizontal, TranscriberTheme.spacing5)
+                        .padding(.vertical, TranscriberTheme.spacing2)
+                        .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerBadge))
+                        .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerBadge)
+                            .stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline).allowsHitTesting(false))
+                        .accessibilityHidden(true)
+                }
+            }
+        }
     }
 }
 
@@ -463,8 +496,131 @@ struct TranscriberUnderlineTabsBlock<Option: Hashable, Actions: View>: View {
     }
 }
 
-// MARK: - TRANSCRIBER UNDERLINE TAB VIEW METRICS
-/// Local inset under a tab label. The theme applies the window zoom when it reads a length.
-private enum TranscriberUnderlineTabViewMetrics {
-    static var labelBottomInset: CGFloat { TranscriberTheme.spacing9 }
+/// A plain tab with the app's 2 point Mist focus ring when keyboard navigation reaches it.
+struct TranscriberUnderlineTabButtonStyle: ButtonStyle {
+    let showsFocus: Bool
+    var isHovering = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        TranscriberUnderlineTabChrome(configuration: configuration, showsFocus: showsFocus, isHovering: isHovering)
+            .transcriberClickable()
+    }
+}
+
+/// The fill of a tab under the pointer and while pressed, and its ring. Both stand inside the
+/// tab's side room, so two fills never touch and the ring never meets the rule under the word.
+private struct TranscriberUnderlineTabChrome: View {
+    let configuration: ButtonStyleConfiguration
+    let showsFocus: Bool
+    let isHovering: Bool
+    @Environment(\.transcriberForcedInteractionState) private var forced
+
+    private var face: RoundedRectangle { RoundedRectangle(cornerRadius: TranscriberTheme.cornerTab) }
+
+    private var fill: Color {
+        if configuration.isPressed || forced == .pressed { return TranscriberTheme.surfacePrimary }
+        return isHovering || forced == .hover ? TranscriberTheme.backgroundHover : .clear
+    }
+
+    var body: some View {
+        configuration.label
+            .background {
+                face.fill(fill)
+                    .frame(height: rem(TranscriberUnderlineTabMetrics.fillHeight))
+                    .padding(.horizontal, rem(TranscriberUnderlineTabMetrics.gapPadding))
+            }
+            .overlay {
+                Color.clear
+                    .transcriberFocusRing(face, isFocused: showsFocus, placement: .inside)
+                    .frame(height: rem(TranscriberUnderlineTabMetrics.fillHeight))
+                    .padding(.horizontal, rem(TranscriberUnderlineTabMetrics.gapPadding))
+                    .allowsHitTesting(false)
+            }
+    }
+}
+
+/// The edge of a closed pop-up. It lives with the trigger style that draws it, so a picture built
+/// from the style shows the same edge as the control.
+enum TranscriberPopUpEdgeLogic {
+    /// A form field wears the strong field edge only while it can be opened, so a locked field never
+    /// reads as one that waits for a choice. A disabled one takes the faint edge of every disabled
+    /// control beside it.
+    static func edge(isFormField: Bool, looksEnabled: Bool) -> Color {
+        guard looksEnabled else { return TranscriberTheme.listBorder }
+        return isFormField ? TranscriberTheme.borderStrong : TranscriberTheme.surfaceBorder
+    }
+}
+
+/// The face of a pop-up or menu trigger. The height comes first, then one fill behind the label:
+/// every fill is opaque, so one drawn over the label would blank the title of an open control.
+/// `height` and `corner` are plain points for a trigger with a size of its own. Without them the
+/// trigger is as high and as round as every other control.
+struct TranscriberTriggerButtonStyle: ButtonStyle {
+    var isOpen: Bool
+    var isFocused: Bool
+    var isHovering: Bool
+    var height: CGFloat? = nil
+    var corner: CGFloat? = nil
+    var isEnabled: Bool
+    var size: TranscriberControlSize = .regular
+    /// Wears the edge of a form field, for a pop-up in one column with fields.
+    var isFormField = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        TranscriberTriggerButtonFace(
+            configuration: configuration, isOpen: isOpen, isFocused: isFocused, isHovering: isHovering,
+            isEnabled: isEnabled, isFormField: isFormField, minHeight: height.map { rem($0) } ?? rem(size.height),
+            cornerRadius: corner.map { rem($0) } ?? TranscriberTheme.cornerMedium)
+            .preference(key: TranscriberTriggerSurfaceKey.self, value: true)
+            .transcriberClickable()
+    }
+
+    /// The one fill of the face. An open trigger looks pressed, and a focused one keeps that fill
+    /// under its ring. A disabled one rests, whatever else is true.
+    static func fill(_ interaction: TranscriberInteraction, isOpen: Bool) -> Color {
+        guard interaction.looksEnabled else { return TranscriberTheme.surfacePrimary }
+        if isOpen || interaction.showsFocus { return TranscriberTheme.surfaceSelected }
+        switch interaction.state {
+        case .pressed: return TranscriberTheme.surfaceSelected
+        case .highlighted: return TranscriberTheme.backgroundHover
+        case .rest, .disabled: return TranscriberTheme.surfacePrimary
+        }
+    }
+}
+
+/// Draws the trigger as a view, because a button style itself cannot read the forced state.
+private struct TranscriberTriggerButtonFace: View {
+    let configuration: ButtonStyleConfiguration
+    let isOpen: Bool
+    let isFocused: Bool
+    let isHovering: Bool
+    let isEnabled: Bool
+    let isFormField: Bool
+    let minHeight: CGFloat
+    let cornerRadius: CGFloat
+    @Environment(\.transcriberForcedInteractionState) private var forced
+
+    private var interaction: TranscriberInteraction {
+        TranscriberInteraction(isHovered: isHovering, isPressed: configuration.isPressed,
+                               isFocused: isFocused, isEnabled: isEnabled, forced: forced)
+    }
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius)
+        configuration.label
+            .frame(minHeight: minHeight)
+            .background {
+                shape.fill(TranscriberTriggerButtonStyle.fill(interaction, isOpen: isOpen))
+            }
+            .overlay {
+                // The open fill is the pressed one, so the stronger edge is what tells the two apart.
+                shape.strokeBorder(isOpen && interaction.looksEnabled
+                                   ? TranscriberTriggerChromeLogic.edge(isOpen: true, looksEnabled: true)
+                                   : TranscriberPopUpEdgeLogic.edge(isFormField: isFormField,
+                                                                    looksEnabled: interaction.looksEnabled),
+                                   lineWidth: TranscriberTheme.hairline)
+                    .allowsHitTesting(false)
+            }
+            .transcriberFocusRing(shape, isFocused: isFocused)
+    }
 }

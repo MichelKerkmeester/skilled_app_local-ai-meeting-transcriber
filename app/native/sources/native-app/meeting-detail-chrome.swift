@@ -479,7 +479,7 @@ enum MeetingDetailKeyLogic {
 enum MeetingDetailHeaderLogic {
     /// The header is one Raycast line: 48 points tall with a 14 point title.
     static let headerHeight: CGFloat = 48
-    static let titleSize: CGFloat = 14
+    static let titleSize: CGFloat = TranscriberStep.text13
 
     /// The width the title needs on its line, so the meta line beside it starts right after it
     /// rather than at the far edge of a field that takes every free point.

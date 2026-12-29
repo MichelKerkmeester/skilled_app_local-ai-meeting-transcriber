@@ -29,7 +29,7 @@ struct DiagnosticIncidentReportView: View {
 
                     Text(StatusCopy.diagnosticPrivacyNote)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .fixedSize(horizontal: false, vertical: true)
 
                     issuePreview
@@ -81,7 +81,7 @@ struct DiagnosticIncidentReportView: View {
                     .accessibilityAddTraits(.isHeader)
                 Text(isManualReport ? "\(AppIdentity.displayName) can prepare an anonymized GitHub issue for you to review before opening it." : "\(AppIdentity.displayName) detected a hard failure in \(incident.stage.rawValue). You can review the anonymized report before opening a GitHub issue.")
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -110,7 +110,7 @@ struct DiagnosticIncidentReportView: View {
         Text(incident.issueBody)
             .font(TranscriberTheme.font(size: DiagnosticIncidentReportMetrics.bodyFontSize, design: .monospaced))
             .lineSpacing(issueLineSpacing)
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -149,7 +149,7 @@ struct DiagnosticIncidentReportView: View {
                 .frame(width: DiagnosticSheetBase.factColumn, alignment: .leading)
             Text(value)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .transcriberCut(value, lines: 2, truncation: .middle)
                 .textSelection(.enabled)
             Spacer(minLength: 0)
@@ -161,7 +161,7 @@ struct DiagnosticIncidentReportView: View {
 /// Local monospaced body size for the diagnostic incident report. The theme applies the window
 /// zoom when it builds the font.
 private enum DiagnosticIncidentReportMetrics {
-    static let bodyFontSize: CGFloat = TranscriberStep.text12
+    static let bodyFontSize: CGFloat = TranscriberStep.text13
     /// From one line of the report to the next, at actual size.
     static let bodyLinePitch: CGFloat = 15
     static let footerHeight: CGFloat = 60

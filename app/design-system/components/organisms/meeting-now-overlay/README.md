@@ -181,33 +181,33 @@ The every-display Meeting now veil for a due calendar meeting.
 | `MeetingNowMetrics.optionsHang` | `46` | How far the alternatives panel hangs back over the Meeting now card. |
 | `controlHeight` | `28 px` | The height of a regular control. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `MeetingNowMetrics.cardWidth` | `472` | The width of the Meeting now card. |
 | `MeetingNowMetrics.outerClearance` | `24` | The clearance the Meeting now card keeps from the display edge. |
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `MeetingNowMetrics.keyboardHintHeight` | `30` | The height of the keyboard hint capsule under the Meeting now card. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `MeetingNowMetrics.gap12` | `TranscriberStep.space12` | A 12 point gap on the Meeting now card. |
 | `MeetingNowMetrics.inset` | `28` | The inset of the Meeting now card. |
-| `MeetingNowMetrics.cornerRadius` | `TranscriberStep.corner20` | The corner radius of the Meeting now card. |
+| `MeetingNowMetrics.cornerRadius` | `TranscriberStep.corner16` | The corner radius of the Meeting now card. |
 | `MeetingNowMetrics.gap8` | `TranscriberStep.space8` | An 8 point gap on the Meeting now card. |
 | `MeetingNowMetrics.dividerBlockSpacing` | `TranscriberStep.space20` | The spacing around the divider block on the Meeting now card. |
 | `MeetingNowMetrics.gap20` | `TranscriberStep.space20` | A 20 point gap on the Meeting now card. |
 | `MeetingNowMetrics.statusRowHeight` | `18` | The height of the status row on the Meeting now card. |
-| `body` | `fontSize 14 px, fontWeight 400` | The body type role at 14 points with regular weight. |
+| `body` | `fontSize 13 px, fontWeight 400` | The body type role at 13 points with regular weight. |
 | `MeetingNowMetrics.badgeHeight` | `26` | The height of the no-link badge on the Meeting now card. |
-| `title1` | `fontSize 24 px, fontWeight 500` | The title1 type role at 24 points with medium weight. |
+| `title1` | `fontSize 20 px, fontWeight 500` | The title1 type role at 20 points with medium weight. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `MeetingNowMetrics.avatarOverlap` | `6` | How far attendee avatars overlap on the Meeting now card. |
 | `MeetingNowMetrics.avatarSize` | `22` | The size of the attendee avatars on the Meeting now card. |
 | `MeetingNowMetrics.avatarFontSize` | `8` | The font size of the attendee avatars on the Meeting now card. |
 | `MeetingNowMetrics.peopleRowHeight` | `22` | The height of the people row on the Meeting now card. |
-| `headline` | `fontSize 14 px, fontWeight 600` | The headline type role at 14 points with semibold weight. |
+| `headline` | `fontSize 13 px, fontWeight 600` | The headline type role at 13 points with semibold weight. |
 | `warningText` | `#FFC531` | Warning labels and the call countdown strip. |
 
 </details>

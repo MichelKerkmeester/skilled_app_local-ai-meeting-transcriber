@@ -99,7 +99,7 @@ The bar over selected notes text in a column that holds it whole.
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
-| `NotesEditorMetrics.toolbarFontSize` | `13` | The font size of notes toolbar labels. |
+| `NotesEditorMetrics.toolbarFontSize` | `TranscriberStep.text13` | The font size of notes toolbar labels. |
 | `NotesEditorMetrics.bubbleColorBarWidth` | `12` | The small bar under the letter of the color button, in the color of the selection. |
 | `NotesEditorMetrics.bubbleColorBarHeight` | `3` | The height of the bar under the letter of the color button. |
 | `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
@@ -118,13 +118,13 @@ The bar over selected notes text in a column that holds it whole.
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `NotesEditorMetrics.toolbarPaddingX` | `6` | The horizontal padding inside the notes toolbar bar. |
 | `NotesEditorMetrics.bubbleButtonHeight` | `28` | The height of a selection bubble button. |
-| `NotesEditorMetrics.toolbarIconSize` | `14` | The size of a notes toolbar glyph. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `NotesEditorMetrics.toolbarIconSize` | `TranscriberStep.text13` | The size of a notes toolbar glyph. |
 | `NotesEditorMetrics.bubbleGlyphButtonWidth` | `28` | The width of a glyph-only selection bubble button. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `NotesEditorMetrics.bubbleButtonCorner` | `6` | The corner radius of a selection bubble button. |
-| `NotesEditorMetrics.dueChipFontSize` | `11` | The font size of a due chip label. |
+| `NotesEditorMetrics.dueChipFontSize` | `TranscriberStep.text11` | The font size of a due chip label. |
 | `NotesEditorMetrics.bubbleButtonPaddingX` | `8` | The horizontal padding of a labelled selection bubble button. |
+| `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
 | `warningText` | `#FFC531` | Warning labels and the call countdown strip. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
 | `successText` | `#59D499` | Success status labels, legible on cards and success tints. |

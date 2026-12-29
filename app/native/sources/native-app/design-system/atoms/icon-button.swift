@@ -43,7 +43,7 @@ struct TranscriberIconButtonStyle: ButtonStyle {
     private var kind: TranscriberButtonStyle.Kind {
         switch tone {
         case .quiet: return .quiet
-        case .raised: return .raised
+        case .raised: return .secondary
         case .secondary: return .secondary
         case .primary: return .primary
         }
@@ -142,7 +142,7 @@ private struct TranscriberPlayerButtonChrome: View {
     var body: some View {
         let isActive = interaction.looksEnabled
         configuration.label
-            .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
+            .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textLabel)
             .background {
                 Circle().fill(isActive ? TranscriberTheme.surfaceSelected : TranscriberTheme.surfacePrimary)
                     .overlay { Circle().fill(TranscriberTheme.textPrimary.opacity(shade)) }

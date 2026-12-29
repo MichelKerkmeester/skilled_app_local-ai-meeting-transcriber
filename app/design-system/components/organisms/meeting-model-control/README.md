@@ -106,10 +106,10 @@ The small control that names the transcription models of a meeting and opens the
 | `MeetingModelControlMetrics.panelWidth` | `432` | Wide enough for a model name, its badge and its fixing action on one line, so the longest hosted name leaves the word Connect whole. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
-| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `MeetingModelControlMetrics.horizontalInset` | `TranscriberStep.space8` | The horizontal inset inside the meeting model chip. |
 | `MeetingModelControlMetrics.maximumNameWidth` | `170` | The most width a model name takes in the meeting model chip. |
 | `MeetingModelControlMetrics.minimumNameWidth` | `48` | The least of a cut name that still tells two models apart. |

@@ -82,7 +82,7 @@ struct TranscriberSortChip: View {
                 }
                 .foregroundStyle(ink)
                 TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .accessibilityHidden(true)
             }
         }

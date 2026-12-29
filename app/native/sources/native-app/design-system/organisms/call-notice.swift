@@ -33,7 +33,7 @@ struct TranscriberCallNoticeState: Equatable, Sendable {
         var ink: Color {
             switch self {
             case .live: return TranscriberTheme.recording
-            case .upcoming: return TranscriberTheme.textSecondary
+            case .upcoming: return TranscriberTheme.textRow
             case .warning: return TranscriberTheme.warningText
             }
         }
@@ -268,16 +268,16 @@ enum TranscriberCallNoticeLogic {
 /// here beside the view that draws it. The word suggestion card reads the corner, inset, strip,
 /// type, glyph and action sizes too.
 enum TranscriberCallNoticeMetrics {
-    static let cornerRadius: CGFloat = TranscriberMetrics.fixed.cornerLarge
+    static let cornerRadius: CGFloat = TranscriberMetrics.fixed.cornerFloatingPanel
     static let sideInset: CGFloat = TranscriberMetrics.fixed.spacing20
     static let verticalInset: CGFloat = TranscriberMetrics.fixed.spacing16
     static let stripHeight: CGFloat = 3
-    static let titleSize: CGFloat = TranscriberStep.text14
+    static let titleSize: CGFloat = TranscriberStep.text13
     static let messageSize: CGFloat = TranscriberStep.text13
     static let actionHeight: CGFloat = 28
     static let actionMinWidth: CGFloat = 112
     static let iconSize: CGFloat = 22
-    static let cardWidth: CGFloat = 512
+    static let cardWidth: CGFloat = 544
     /// The least the words take beside the buttons. With less left for them, the buttons stand
     /// under the words.
     static let minimumWordsWidth: CGFloat = 160
@@ -405,7 +405,7 @@ struct TranscriberCallNotice: View {
     }
 
     private var secondLine: Text {
-        let rest = Text(model.lineRest).foregroundStyle(TranscriberTheme.textSecondary)
+        let rest = Text(model.lineRest).foregroundStyle(TranscriberTheme.textRow)
         guard let state = model.state else { return rest }
         return Text(model.lineLead).foregroundStyle(state.tone.ink) + rest
     }
@@ -416,7 +416,7 @@ struct TranscriberCallNotice: View {
                 Text(remaining)
                     .font(m.font(size: TranscriberCallNoticeMetrics.messageSize))
                     .monospacedDigit()
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityLabel(remaining)
             }
             if model.drawsPrimaryFirst {

@@ -86,23 +86,22 @@ The always-visible page action row with an optional title and trailing labelled 
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 17 tokens</b></summary>
+<summary><b>All 16 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
 | `NotesEditorMetrics.pageActionPaddingX` | `6` | The horizontal padding inside a page action button. |
 | `NotesEditorMetrics.pageActionsPaddingX` | `4` | The row padding of the page actions row. |
 | `NotesEditorMetrics.pageActionsGap` | `2` | The gap between page actions in the row. |
-| `NotesEditorMetrics.headingSize` | `15` | The font size of a notes heading. |
+| `NotesEditorMetrics.headingSize` | `TranscriberStep.text16` | The font size of a notes heading. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `NotesEditorMetrics.pageActionHeight` | `28` | The height of a page action button. |
 | `NotesEditorMetrics.pageActionsRowHeight` | `48` | The height of the page actions row with a title. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `NotesEditorMetrics.pageActionGap` | `4` | The gap between a page action glyph and its label. |
-| `NotesEditorMetrics.pageActionGlyphSize` | `14` | The size of a page action glyph. |
-| `NotesEditorMetrics.pageActionFontSize` | `12` | The font size of a page action label. |
+| `NotesEditorMetrics.pageActionGlyphSize` | `TranscriberStep.text13` | The size of a page action glyph. |
+| `NotesEditorMetrics.pageActionFontSize` | `TranscriberStep.text13` | The font size of a page action label. |
 | `NotesEditorMetrics.dueChipGlyphSize` | `10` | The size of a due chip glyph. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |

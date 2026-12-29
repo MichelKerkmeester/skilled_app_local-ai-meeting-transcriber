@@ -73,7 +73,7 @@ struct TranscriberSteppedSlider<Value: Hashable>: View {
                 TranscriberFormSectionHeader(label) {
                     Text(isEnabled ? valueTitle : "Off")
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                 }
                 .accessibilityHidden(true)
             }
@@ -91,13 +91,13 @@ struct TranscriberSteppedSlider<Value: Hashable>: View {
                     Text(steps.last?.title ?? "")
                 }
                 .font(TranscriberTheme.metadata())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
             }
             if let disabledReason {
                 Text(disabledReason)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -149,9 +149,9 @@ private enum TranscriberSteppedSliderMetrics {
 
 /// The track both sliders draw, so the form slider and the toolbar slider read as one
 /// component: a 4 point `borderStrong` capsule inset by half the thumb, so the empty part shows
-/// on a raised panel too, a `textSecondary` fill from the first step to the thumb, a
+/// on a raised panel too, a `textRow` fill from the first step to the thumb, a
 /// tick per step centred on the track and standing proud of it above and below, in
-/// `textTertiary` up to the thumb and `textSecondary` beyond it,
+/// `textTertiary` up to the thumb and `textRow` beyond it,
 /// and a 14 point `textPrimary` thumb with an `accentText` ring while the slider holds the
 /// keyboard. With no step chosen it draws a hollow thumb at the middle step. A drag or a click
 /// anywhere on it picks the nearest step. The parts follow React Aria's SliderTrack and
@@ -176,13 +176,13 @@ struct TranscriberSliderTrack: View {
                     .padding(.horizontal, thumb / 2)
                 if let index {
                     Capsule()
-                        .fill(TranscriberTheme.textSecondary)
+                        .fill(TranscriberTheme.textRow)
                         .frame(width: offset(index, usable: usable), height: TranscriberTheme.spacing4)
                         .padding(.leading, thumb / 2)
                 }
                 ForEach(0..<max(count, 0), id: \.self) { mark in
                     Capsule()
-                        .fill(TranscriberSteppedSliderLogic.tickOnFill(mark, index: index) ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary)
+                        .fill(TranscriberSteppedSliderLogic.tickOnFill(mark, index: index) ? TranscriberTheme.textTertiary : TranscriberTheme.textRow)
                         .frame(width: tickWidth, height: tickHeight)
                         .offset(x: thumb / 2 + offset(mark, usable: usable) - tickWidth / 2)
                 }

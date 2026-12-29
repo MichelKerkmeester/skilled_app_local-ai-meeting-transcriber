@@ -150,7 +150,7 @@ struct MeetingPeopleSheet: View {
             if hasLoaded {
                 Text(MeetingPeopleCopy.Participants.nobodyAdded)
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .padding(.vertical, TranscriberTheme.spacing8)
             }
         } else {
@@ -189,13 +189,13 @@ struct MeetingPeopleSheet: View {
             .disabled(findingPeople)
             Text(ParticipantSuggestionPrivacy.disclosure)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
         }
         if let suggestionMessage {
             Text(suggestionMessage)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
                 .id("suggestionMessage")
         }
@@ -205,7 +205,7 @@ struct MeetingPeopleSheet: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
             Text(MeetingPeopleCopy.Participants.suggested)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
             ForEach(suggestions) { suggestionRow($0) }
         }
         .id("suggestions")
@@ -243,7 +243,7 @@ struct MeetingPeopleSheet: View {
             if showsEvidence {
                 Text(suggestion.excerpt)
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, TranscriberTheme.spacing12)

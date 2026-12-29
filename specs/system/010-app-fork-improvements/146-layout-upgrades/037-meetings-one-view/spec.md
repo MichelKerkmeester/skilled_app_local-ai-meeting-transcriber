@@ -174,6 +174,19 @@ One page draws the week and the library. The panel answers folder questions from
 
 ---
 
+<!-- ANCHOR:risks -->
+## 6. RISKS & DEPENDENCIES
+
+| Risk | Mitigation |
+|---|---|
+| A function goes with the old views | The inventory names a place before anything is deleted |
+| A shared part is deleted with Desk | The pane metrics and the reading marks move first |
+| Stored settings fail to decode | The old view name is still read and ignored, and a test pins it |
+| The panel facts block a click | They compute in one task, once per folder, and cache |
+<!-- /ANCHOR:risks -->
+
+---
+
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 

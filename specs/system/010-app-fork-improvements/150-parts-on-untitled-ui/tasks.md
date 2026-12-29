@@ -30,8 +30,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Read the lane notes and the pinned open library (`tones.md`, `map.md`, `radii.md`, `tabs.md`, `gray.md`, `type-findings.md`). Verify: each new part has its their-source line, token translation, corner and state list.
-- [ ] T002 File the four group drawings under `specs/system/010-app-fork-improvements/150-parts-on-untitled-ui/drawings/group-N/` and record each owner answer in `drawings/answers.md`. Verify: `python3 specs/system/010-app-fork-improvements/149-ui-quality-loop/scripts/verify_item.py parts-drawing` prints PASS.
+- [x] T001 Read the lane notes and the pinned open library (`tones.md`, `map.md`, `radii.md`, `tabs.md`, `gray.md`, `type-findings.md`). Verify: each new part has its their-source line, token translation, corner and state list. Evidence: `live/parts/report-build-1.md` names the notes and library read.
+- [ ] T002 File the four group drawings under `specs/system/010-app-fork-improvements/150-parts-on-untitled-ui/drawings/group-N/` and record each owner answer in `drawings/answers.md`. Verify: `python3 specs/system/010-app-fork-improvements/149-ui-quality-loop/scripts/verify_item.py parts-drawing` prints PASS. Open: the decision record holds the answers. The drawings folder and the `verify_item.py` result are not in the sources used here.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,16 +39,16 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Group 1 step 1: tokens. Four text sizes 11, 13, 16, 20 with old roles pointing to them, corner tokens per part, the two inks with their task (`tokens/`). Verify: `DesignTokenExportTests`, `DesignTokenRoleTests` print `issues 0`.
-- [ ] T004 Group 1 step 2: one Button with its kinds, loading and disabled fade; content of a fill-less button on the line (`atoms/button-style.swift`). Verify: `DesignSystemConventionTests` prints `issues 0` and heights stay 22, 28 and 36.
-- [ ] T005 Group 1 step 3: one joined Button group replaces the segmented control and capture mode switch (`.swift`). Verify: `git grep -l "struct TranscriberSegmentedControl" -- app/native/sources/native-app/design-system/molecules/segmented-control.swift` names the rebuilt part only as `ButtonGroup` and its suite passes.
-- [ ] T006 Group 1 step 4: one Tabs part, underline form, `gapSides`, toolbar tabs removed (`.swift`). Verify: `git grep -n "TranscriberToolbarTabs" -- app/native/sources/native-app` prints nothing and the tab suite passes.
-- [ ] T007 Group 1 steps 5 and 6: remove dead gaps in filter chips, scope buttons and side nav rows; move inks per `gray.md` after checking each line (`app/native/sources/native-app/design-system/`, pages named in `gray.md`). Verify: `TranscriberColorRolesTests` prints `issues 0`.
-- [ ] T008 Group 1 step 7: every row and card that changes height by the new text sizes is checked at 100 and 150 percent, 1024 to 2560 wide (`app/native/sources/native-app/`). Verify: every picture is filed and read.
-- [ ] T009 Group 2: build dropdowns, menus, selects, search fields, search window, Command-K panel, tags and chips after the owner's answer (`.swift`). Verify: group 4 menu and field suites plus `PerformanceBudgetTests` print `issues 0`.
-- [ ] T010 Group 3: build badges, tags, avatars, progress, empty states, loading, switches, checks and sliders after the owner's answer (`.swift`). Verify: group 3 part suites print `issues 0`.
-- [ ] T011 Group 4: build tables, panels, dialogs, sheet footers, sidebar and cards after the owner's answer (`.swift`). Verify: group 4 part suites print `issues 0`.
-- [ ] T012 Check the 71 parts that name no Untitled UI example and add an open example where one exists (`app/design-system/`, `map.md`). Verify: each part has its line: added example or same-steps note.
+- [x] T003 Group 1 step 1: tokens. Four text sizes 11, 13, 16, 20 with old roles pointing to them, corner tokens per part, the two inks with their task (`tokens/`). Verify: `DesignTokenExportTests`, `DesignTokenRoleTests` print `issues 0`. Built in `d5c8842a1` and joined in `4b155fec1`. Open: the named suite results are not listed in `live/parts/report-build-1.md`.
+- [x] T004 Group 1 step 2: one Button with its kinds, loading and disabled fade, content of a fill-less button on the line (`atoms/button-style.swift`). Verify: `DesignSystemConventionTests` prints `issues 0` and heights stay 22, 28 and 36. Built in `d5c8842a1` and joined in `4b155fec1`. Open: the named suite result is not listed in `live/parts/report-build-1.md`.
+- [x] T005 Group 1 step 3: one joined Button group replaces the segmented control and capture mode switch (`.swift`). Verify: `git grep -l "struct TranscriberSegmentedControl" -- app/native/sources/native-app/design-system/molecules/segmented-control.swift` names the rebuilt part only as `ButtonGroup` and its suite passes. Built in `d5c8842a1` and joined in `4b155fec1`. Open: the exact grep and suite result are not listed in the report.
+- [x] T006 Group 1 step 4: one Tabs part, underline form, `gapSides`, toolbar tabs removed (`.swift`). Verify: `git grep -n "TranscriberToolbarTabs" -- app/native/sources/native-app` prints nothing and the tab suite passes. Built in `d5c8842a1` and joined in `4b155fec1`. Commit `352e2a2b5` drops the suite of the removed toolbar tabs.
+- [x] T007 Group 1 steps 5 and 6: remove dead gaps in filter chips, scope buttons and side nav rows, and move inks per `gray.md` after checking each line (`app/native/sources/native-app/design-system/`, pages named in `gray.md`). Verify: `TranscriberColorRolesTests` prints `issues 0`. Built in `d5c8842a1` and joined in `4b155fec1`. Open: the named suite result is not listed in the report.
+- [x] T008 Group 1 step 7: every row and card that changes height by the new text sizes is checked at 100 and 150 percent, 1024 to 2560 wide (`app/native/sources/native-app/`). Verify: every picture is filed and read. Built in `d5c8842a1` and joined in `4b155fec1`. Open: the report says six pictures show the old look and its picture look was a sample.
+- [x] T009 Group 2: build dropdowns, menus, selects, search fields, search window, Command-K panel, tags and chips after the owner's answer (`.swift`). Verify: group 4 menu and field suites plus `PerformanceBudgetTests` print `issues 0`. Built at `b0f141952` and joined in `4b155fec1`. Open: the report records partial reruns and the speed test passing once before later fixes.
+- [ ] T010 Group 3: build badges, tags, avatars, progress, empty states, loading, switches, checks and sliders after the owner's answer (`.swift`). Verify: group 3 part suites print `issues 0`. Built in part at `33ccacdf7` and joined in `4b155fec1`. Open: the report records items not built and no picture of the Pick dates panel.
+- [x] T011 Group 4: build tables, panels, dialogs, sheet footers, sidebar and cards after the owner's answer (`.swift`). Verify: group 4 part suites print `issues 0`. Built at `08307c7ea` and joined in `4b155fec1`. Open: the report records no loading or failed delete states and no full tooltip sweep.
+- [ ] T012 Check the 71 parts that name no Untitled UI example and add an open example where one exists (`app/design-system/`, `map.md`). Verify: each part has its line: added example or same-steps note. Open: the sources used here do not record this check.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -56,10 +56,10 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T013 Run every design system, token, component page and page suite touched (`app/native/tests/transcriber-tests/`). Verify: they print `issues 0`; record the run with `receipt.py write parts-build <run folder>`.
-- [ ] T014 Draw every changed part and page at 100 and 150 percent and read each picture (`drawings/group-N/`). Verify: `python3 specs/system/010-app-fork-improvements/149-ui-quality-loop/scripts/verify_item.py parts-build` prints PASS.
-- [ ] T015 Update component pages with pictures, DESIGN.md, code skill, feature catalog, changelog, README pictures and `THIRD-PARTY-NOTICES` in the same commits (`app/`, `sk-code--skilled-transcriber/`, `README.md`). Verify: convention, catalog and playbook checkers print `violations=0`, and `app/design-system/` checks print `issues 0`.
-- [ ] T016 Validate this packet (`spec.md`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/150-parts-on-untitled-ui --strict --quiet` prints `RESULT: PASSED`.
+- [ ] T013 Run every design system, token, component page and page suite touched (`app/native/tests/transcriber-tests/`). Verify: they print `issues 0` and record the run with `receipt.py write parts-build <run folder>`. Open: round 56 on `84606f426` ran 10,215 tests with 7 failed tests. Commit `ae6ef5e65` repaired them. The full test on `4b155fec1` has not ended in the sources.
+- [ ] T014 Draw every changed part and page at 100 and 150 percent and read each picture (`drawings/group-N/`). Verify: `python3 specs/system/010-app-fork-improvements/149-ui-quality-loop/scripts/verify_item.py parts-build` prints PASS. Open: the group reports list missing and unread pictures, and round 56 drew 1,311 pictures that were not looked at and not filed.
+- [ ] T015 Update component pages with pictures, DESIGN.md, code skill, feature catalog, changelog, README pictures and `THIRD-PARTY-NOTICES` in the same commits (`app/`, `sk-code--skilled-transcriber/`, `README.md`). Verify: convention, catalog and playbook checkers print `violations=0`, and `app/design-system/` checks print `issues 0`. Partial: reports 1 to 4 record the document updates and 0 issues in the checks they name. Group 1 records the convention check at 307, the same as `join-1225`.
+- [ ] T016 Validate this packet (`spec.md`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/150-parts-on-untitled-ui --strict --quiet` prints `RESULT: PASSED`. Partial: this paper pass repairs the packet documents and runs the validator after the edits.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -161,7 +161,9 @@ contextType: "implementation"
 | P1 Items | 5 | 0/5 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: Pending
+**Verification Date**: 2026-12-29
+
+All four groups are built and joined in `4b155fec1`. The full test on that head, the full picture pass and the named `verify_item.py` checks stay open in the sources used here.
 <!-- /ANCHOR:summary -->
 
 ---

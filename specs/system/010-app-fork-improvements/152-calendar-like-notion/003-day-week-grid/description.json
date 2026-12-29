@@ -1,0 +1,27 @@
+{
+  "specFolder": "system/010-app-fork-improvements/152-calendar-like-notion/003-day-week-grid",
+  "description": "Today's columns stretch with the window and cannot take a drag, and blocks never overlap",
+  "keywords": [
+    "today",
+    "columns",
+    "stretch",
+    "window",
+    "cannot",
+    "take",
+    "drag",
+    "blocks",
+    "never",
+    "overlap"
+  ],
+  "lastUpdated": "2026-12-29T05:12:28.871Z",
+  "specId": "003",
+  "folderSlug": "day-week-grid",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "152-calendar-like-notion"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

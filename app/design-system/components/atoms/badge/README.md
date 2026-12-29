@@ -23,7 +23,6 @@ A small label that names a status, a source or a tag beside the content it descr
 
 - A label the reader can click: a chip, which is a [Button](../button/README.md) with a capsule shape.
 - A row without room for a word: the dot of a [List row](../../molecules/list-row/README.md).
-- A count on a tab: the badge of [Toolbar tabs](../../molecules/toolbar-tabs/README.md).
 
 ## Anatomy
 
@@ -37,8 +36,8 @@ A small label that names a status, a source or a tag beside the content it descr
 ### Spacing
 
 - The corner is `cornerSmall`, 6 points.
-- The padding is 6 points at the sides and 2 points above and below.
-- `minimumHeight` replaces the padding above and below in a column of fixed height.
+- Every badge is 20 points high with 8 points at the sides and no edge.
+- A neutral badge takes white at 11 percent, so it does not read as a button. A toned badge takes its status fill.
 
 ### Text
 
@@ -97,7 +96,6 @@ A small label that names a status, a source or a tag beside the content it descr
 | `dot` | `Color?` | `nil` | A leading status dot for a badge that reports a live state. The label still says the state in words, so a reader never has to tell the hues apart. |
 | `drawsFill` | `Bool` | `true` | Whether the badge draws its tinted pill behind the label. A badge that sits inline beside another label can leave the pill off while keeping the same text slot. |
 | `tabularDigits` | `Bool` | `false` | Fixed tabular digits for a status badge that reports a count or a percentage. |
-| `minimumHeight` | `CGFloat?` | `nil` | A minimum pill height that the fill covers, for a fixed-column status badge. Nil keeps the compact badge padding. |
 | `neutralInk` | `Color` | `TranscriberTheme.textPrimary` | The ink of a neutral badge. A list row's tags take the secondary ink, as Raycast's do. |
 <!-- component-pages:properties:end -->
 
@@ -112,9 +110,9 @@ A small label that names a status, a source or a tag beside the content it descr
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `metadataMonospaced` | `fontSize 11 px, fontWeight 500, fontDesign monospaced` | The metadataMonospaced type role at 11 points with medium weight in a monospaced design. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
-| `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
-| `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
-| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
+| `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
+| `cornerBadge` | `6 px` | The corner of a badge and the count in a tab. |
+| `stateOverlayPressed` | `0.11` | A neutral overlay over a filled face while pressed. |
 <!-- component-pages:tokens:end -->
 
 ## Where it is used
@@ -127,6 +125,7 @@ A small label that names a status, a source or a tag beside the content it descr
 - Components screen: `design-system/components-screen.swift`
 - Dictionary screen: `dictionary-view.swift`
 - Meeting list item screen: `meeting-list-item-view.swift`
+- Meeting templates screen: `meeting-templates-view.swift`
 - Meetings reading screen: `meetings-reading-view.swift`
 - Models screen: `models-view.swift`
 - Onboarding screen: `onboarding-view.swift`

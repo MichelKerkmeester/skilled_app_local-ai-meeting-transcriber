@@ -62,7 +62,7 @@
     "entities": [],
     "causal_summary": "Today both panels stand at the fluid width and cannot be pulled",
     "created_at": "2026-12-27T00:00:00Z",
-    "last_save_at": "2026-12-28T09:09:31.615Z",
+    "last_save_at": "2026-12-29T05:11:19.058Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -74,14 +74,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:98f26406171babf7b71bc024ac4f57ce22997bc1e03f99d855bc8b0dafffd584",
+    "source_fingerprint": "sha256:f56cacee6608ff61c7c2f584b7c8708703efd9b248d844d623d1b32f78e394cc",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8cb4c2e5c7548b655a00daa8ee0753156f2aade66700be1ef949a3c5e7fbd17d",
-      "plan.md": "0f22222b160b6eefdb94587e3495d8e14b36f8cf067b032b64033cc1f1500eb8",
-      "tasks.md": "3da181f5662e51165f6312c935618493956818080b3796ca4ae3a0c2ee2086bf",
+      "spec.md": "dcae4877beb9b498a79cd74ddda78af1b010c21c21355cc44f4ee1980b8c92e5",
+      "plan.md": "1bab918a1f0e19633ef79b238c96037fec62cc0b14385a887989995d78848893",
+      "tasks.md": "9c752edfc4dfbdf8ce7557c74b512b2979428049d8ce0eb6b6a76f7aff1c8c2f",
       "decision-record.md": "9c5ddbd9e480c4b96db5691b476f61d60b653908dce14add8386f5e23edd9109",
-      "implementation-summary.md": "5c83443ca9aba16f185bab960b6b3f628398a9fb0fbf6d235b49ebed054a9b06"
+      "implementation-summary.md": "f42d7305355832f4b6b320a5ee24c7e0d9ff09dc343592c6e66980cc04c6a9cf"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -108,7 +108,7 @@ The one update badge of the app, beside the Settings row.
 |---|---|---|
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
-| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
+| `cornerBadge` | `6 px` | The corner of a badge and the count in a tab. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |

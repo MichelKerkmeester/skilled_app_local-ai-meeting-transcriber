@@ -21,7 +21,7 @@ A word can carry several tags. The "Tags" submenu (Command-T) offers the tag cho
 
 ## 2. HOW IT WORKS
 
-In the edit pane tags stand under each heard form beside its match strength. The pane holds them per form. In the action panel the "Tags" submenu (Command-T) holds a checkable row per tag, so Return on a row adds or removes that tag on every form of the word, and its "Add tag…" row opens the tag picker. The table has a Tags column between Heard as and Corrections. Whole tags of the word stand there as flat badges and the rest behind a count such as +2, which takes a hover plate under the pointer. The full names stand in the cell help and the spoken row, and the heading sorts by the tags with untagged words last. The tag cell of the pane draws chips for one or two tags and one count button for three or more. That button opens the same full-name panel.
+In the edit pane tags stand under each heard form beside its match strength. The pane holds them per form. In the action panel the "Tags" submenu (Command-T) holds a checkable row per tag, so Return on a row adds or removes that tag on every form of the word, and its "Add tag…" row opens the tag picker. The table has a Tags column between Heard as and Corrections. Whole tags of the word stand there in the shared tag shape and the rest behind a count such as +2, which takes a hover plate under the pointer. The full names stand in the cell help and the spoken row, and the heading sorts by the tags with untagged words last. The pane shows every tag of the shown form, while it reads and while it is edited. Each tag has its cross inside, the tags wrap on the edge of the other values and "Add tag" stands after them.
 
 "Add tag…" opens the tag picker. Its "Search or create a tag" field takes the keyboard when the picker opens. Rows under "On this word" carry the value "Remove" and remove a tag from the word. Rows under "Existing tags" reuse a tag that another word carries. The "Create tag “<name>”" row adds the typed name as a new tag. The new word row's Tags field opens that picker directly.
 
@@ -37,14 +37,14 @@ Adding trims whitespace and drops duplicates that differ only by case. `normaliz
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/dictionary-view.swift` | Handler | line 2130: DictionaryTagsCell shows the tags or their count and the plus that opens the Tags panel |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 2129: DictionaryTagsCell shows the tags or their count and the plus that opens the Tags panel |
 | `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 247: DictionaryTagPickerPanel shows the tag picker panel that adds, removes and creates tags on one word |
 | `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 91: addTag writes a tag to the selected words through the controller |
 | `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 251: tagCounts spells each tag once and counts its words |
 | `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 273: canonicalTag reuses an existing tag spelling |
 | `native/sources/transcriber-core/custom-word-metadata.swift` | Shared | line 8: normalizedTags cleans and deduplicates tags |
-| `native/sources/native-app/dictionary-view.swift` | Handler | line 1878: DictionaryGroupRow draws a word row and hosts its tag editor for the tags of every form |
-| `native/sources/native-app/dictionary-list-layout.swift` | Shared | line 1007: DictionaryActionIDs keeps the ids of the panel's tag pages apart from any tag name |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 1876: DictionaryGroupRow draws a word row and hosts its tag editor for the tags of every form |
+| `native/sources/native-app/dictionary-list-layout.swift` | Shared | line 1011: DictionaryActionIDs keeps the ids of the panel's tag pages apart from any tag name |
 
 ### Validation And Tests
 

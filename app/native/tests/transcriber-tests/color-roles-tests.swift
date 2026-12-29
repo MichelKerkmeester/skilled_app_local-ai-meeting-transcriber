@@ -57,7 +57,6 @@ struct TranscriberColorRolesTests {
             ("surfacePrimary", TranscriberTheme.surfacePrimary, TranscriberTheme.surfacePrimaryHex),
             ("surfaceSelected", TranscriberTheme.surfaceSelected, TranscriberTheme.surfaceSelectedHex),
             ("textPrimary", TranscriberTheme.textPrimary, TranscriberTheme.textPrimaryHex),
-            ("textSecondary", TranscriberTheme.textSecondary, TranscriberTheme.textSecondaryHex),
             ("textTertiary", TranscriberTheme.textTertiary, TranscriberTheme.textTertiaryHex),
         ]
         for name in [NSAppearance.Name.aqua, .darkAqua] {
@@ -163,7 +162,7 @@ struct TranscriberColorRolesTests {
         for surface in [TranscriberTheme.surfaceSelectedHex, TranscriberTheme.backgroundBaseHex, TranscriberTheme.backgroundDeepHex] {
             #expect(TranscriberContrast.ratio(TranscriberTheme.textLabelHex, surface) >= Self.minimumText,
                     "Ash on \(String(surface, radix: 16))")
-            #expect(TranscriberContrast.ratio(TranscriberTheme.textSecondaryHex, surface) >= Self.minimumText)
+            #expect(TranscriberContrast.ratio(TranscriberTheme.textLabelHex, surface) >= Self.minimumText)
         }
         // The Mist-tinted plate this replaces held the tertiary ink below 4.5:1.
         let oldPlate = TranscriberContrast.composite(TranscriberTheme.defaultAccentHex, opacity: TranscriberTheme.accentTintRest,

@@ -1064,7 +1064,7 @@ struct SettingsPageView: View {
 
     private func accessories(_ tab: SettingsTab, search: SettingsWindowSearch) -> [TranscriberListAccessory] {
         if let count = search.hits[tab] { return [.text(String(count))] }
-        if case .dot(let label) = updateBadge(tab) { return [.dot(.accent, label: label)] }
+        if let label = updateLabel(tab) { return [.dot(.accent, label: label)] }
         return []
     }
 
@@ -1143,12 +1143,12 @@ struct SettingsPageView: View {
 
     /// The update dots move with their rows: the app update on About, a cleanup model update on
     /// Models.
-    private func updateBadge(_ tab: SettingsTab) -> TranscriberToolbarTab<SettingsTab>.Badge? {
+    private func updateLabel(_ tab: SettingsTab) -> String? {
         switch tab {
         case .about where TranscriberUpdateBadge.appUpdatePending(appState.sparkleUpdateStatus):
-            return .dot(accessibilityLabel: SettingsCopy.Page.updateAvailable)
+            return SettingsCopy.Page.updateAvailable
         case .models where !appState.modelLibrary.cleanupModelUpdates.isEmpty:
-            return .dot(accessibilityLabel: SettingsCopy.Page.cleanupUpdateAvailable)
+            return SettingsCopy.Page.cleanupUpdateAvailable
         default:
             return nil
         }
@@ -1359,7 +1359,7 @@ enum SettingsSectionEmphasis: Equatable {
     var ink: Color {
         switch self {
         case .open, .hit: TranscriberTheme.textPrimary
-        case .rest: TranscriberTheme.textSecondary
+        case .rest: TranscriberTheme.textTertiary
         case .dimmed: TranscriberTheme.textTertiary
         }
     }
@@ -1510,7 +1510,7 @@ struct SettingsWindowResults: View {
                     .transcriberCut(header.quotedQuery)
                 Text(header.countLabel)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .fixedSize()
             }
             .accessibilityElement(children: .combine)
@@ -1522,7 +1522,7 @@ struct SettingsWindowResults: View {
                     HStack(spacing: TranscriberTheme.spacing6) {
                         Text(goTo)
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textPrimary)
                         TranscriberKeyCap(glyph: "↵")
                     }
                 }
@@ -1534,7 +1534,7 @@ struct SettingsWindowResults: View {
                     HStack(spacing: TranscriberTheme.spacing6) {
                         Text(header.clearHint)
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textPrimary)
                         TranscriberKeyCap(glyph: "esc")
                     }
                 }
@@ -1574,7 +1574,7 @@ struct SettingsWindowResults: View {
         let availabilityInk: Color = switch result.availabilityKind {
         case .on: TranscriberTheme.successText
         case .blocked: TranscriberTheme.warningText
-        case .fixed, .off: TranscriberTheme.textSecondary
+        case .fixed, .off: TranscriberTheme.textTertiary
         }
         return Button { onOpenShortcut(entry) } label: {
             HStack(spacing: rem(SettingsFormMetrics.resultColumnSpacing)) {
@@ -1584,7 +1584,7 @@ struct SettingsWindowResults: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(result.scope)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                 Text(result.availability)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(availabilityInk)

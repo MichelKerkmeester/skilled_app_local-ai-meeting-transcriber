@@ -185,7 +185,7 @@ struct InsightsCardsPanel: View {
                                    accessibilityLabel: InsightsCopy.Page.searchCardsLabel,
                                    accessibilityIdentifier: "insights.cards.search",
                                    onEmptyEscape: onClose,
-                                   chrome: .boxed, showsPlainClearButton: true)
+                                   chrome: .boxed)
                 .padding(.horizontal, TranscriberTheme.spacing20)
                 .padding(.bottom, TranscriberTheme.spacing4)
             ScrollView {
@@ -240,7 +240,7 @@ struct InsightsCardsPanel: View {
             Text(InsightsCopy.CardEditing.countLabel(shown: layout.shown.count,
                                                      total: InsightsCard.allCases.count))
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .transcriberCut(InsightsCopy.CardEditing.countLabel(shown: layout.shown.count,
                                                      total: InsightsCard.allCases.count))
             Spacer(minLength: TranscriberTheme.spacing4)
@@ -315,7 +315,7 @@ struct InsightsCardsPanel: View {
                         .transcriberCut(card.title)
                     Text(subtitle)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .transcriberCut(subtitle)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -667,7 +667,7 @@ struct InsightsEditableCard<Content: View>: View {
         HStack(spacing: InsightsCardEditingMetrics.controlsGap) {
             Button(action: openMenu) {
                 TranscriberGripDots()
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .frame(width: InsightsCardEditingMetrics.gripWidth,
                            height: InsightsCardEditingMetrics.controlHeight)
                     .contentShape(Rectangle())

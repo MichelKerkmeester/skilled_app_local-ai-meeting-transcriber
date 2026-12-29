@@ -69,7 +69,7 @@ The square check box of the app, which follows the zoom.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 24 tokens</b></summary>
+<summary><b>All 20 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -82,21 +82,17 @@ The square check box of the app, which follows the zoom.
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
 | `opacityFaint` | `0.05` | The faintest plain opacity step. |
-| `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
-| `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
-| `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
-| `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `cornerTiny` | `4 px` | A tiny corner for a small mark. |
-| `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
-| `onAccent` | `#454647` | Text and glyphs drawn on an `accent` mark: Iron, or white when white contrasts more. |
 | `ZoomedCheckboxMetrics.mixedMarkWidth` | `8` | The dash of a mixed box, half the box wide so the fill still reads around it. |
 | `ZoomedCheckboxMetrics.mixedMarkHeight` | `2` | - |
 | `ZoomedCheckboxMetrics.checkGlyph` | `12` | The size of the check glyph inside the box. |
-| `shadow` | `#000000` | Full-strength black for shadow and scrim fills, drawn with the opacity roles. |
 | `ZoomedCheckboxMetrics.checkBoxSide` | `16` | The side the system box draws at actual size. Both lengths are scaled where they are drawn. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
+| `surfaceMark` | `#454647` | Initials, an icon square and a label on a Mist fill. |
+| `setupRadioDotSize` | `6 px` | The radio dot size of the setup surface. |
+| `setupRadioSize` | `16 px` | The radio size of the setup surface. |
 
 </details>
 <!-- component-pages:tokens:end -->

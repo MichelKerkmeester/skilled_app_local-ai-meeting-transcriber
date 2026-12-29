@@ -523,7 +523,7 @@ struct MeetingRecorderView: View {
                     }
                 }
                 .font(m.captionMedium())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: Layout.gap) {

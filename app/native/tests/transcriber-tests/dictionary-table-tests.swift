@@ -239,14 +239,12 @@ extension DictionaryTableTests {
     @MainActor
     func tagsCollapseToCountButton() {
         let three = ["Clients", "Product", "Team"]
-        #expect(DictionaryListLogic.tagCell(tags: three) == .countButton)
+        #expect(DictionaryListLogic.tagCell(tags: three) == .chips(three))
         let fits = DictionaryTable.chipsWidth(three)
         #expect(DictionaryListLogic.tagCell(tags: three, columnWidth: fits) == .chips(three))
         #expect(DictionaryListLogic.tagCell(tags: three, columnWidth: fits - 1) == .countButton)
         #expect(DictionaryListLogic.tagCell(tags: ["Clients", "Product"]) == .chips(["Clients", "Product"]))
         #expect(DictionaryListLogic.tagCell(tags: []) == .chips([]))
-        #expect(TranscriberTagGroupLogic.collapsesToCountTrigger(count: 3))
-        #expect(!TranscriberTagGroupLogic.collapsesToCountTrigger(count: 2))
         #expect(TranscriberTagGroupLogic.countTriggerLabel(1) == "1 tag")
         #expect(TranscriberTagGroupLogic.countTriggerLabel(3) == "3 tags")
         // Fails when a cell looks closed while its panel is open.

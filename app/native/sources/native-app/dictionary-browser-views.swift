@@ -189,7 +189,7 @@ struct DictionaryTagEditor: View {
                                 onRemove(tag)
                             } label: {
                                 TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                                    .foregroundStyle(TranscriberTheme.textTertiary)
+                                    .foregroundStyle(TranscriberTheme.textRow)
                             }
                             .buttonStyle(.transcriberPlain)
                             .transcriberHelp(DictionaryPageCopy.Browser.removeTag(tag))
@@ -211,7 +211,7 @@ struct DictionaryTagEditor: View {
             if !unusedTags.isEmpty {
                 Text(DictionaryPageCopy.Browser.existingTags)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                 ScrollView {
                     VStack(alignment: .leading, spacing: DictionaryBrowserViewsMetrics.tagListSpacing) {
                         ForEach(unusedTags, id: \.self) { tag in

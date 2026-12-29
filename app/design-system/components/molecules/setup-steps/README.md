@@ -126,7 +126,7 @@ The left Setup rail of the onboarding window and the first-start checklist row.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 21 tokens</b></summary>
+<summary><b>All 22 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -136,7 +136,7 @@ The left Setup rail of the onboarding window and the first-start checklist row.
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `spacing24` | `24 px` | A gap or inset of 24 points on the shared spacing scale. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
@@ -144,9 +144,10 @@ The left Setup rail of the onboarding window and the first-start checklist row.
 | `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 | `onAccent` | `#454647` | Text and glyphs drawn on an `accent` mark: Iron, or white when white contrasts more. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
-| `headline` | `fontSize 14 px, fontWeight 600` | The headline type role at 14 points with semibold weight. |
-| `bodyMedium` | `fontSize 14 px, fontWeight 500` | The bodyMedium type role at 14 points with medium weight. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
+| `headline` | `fontSize 13 px, fontWeight 600` | The headline type role at 13 points with semibold weight. |
+| `bodyMedium` | `fontSize 13 px, fontWeight 500` | The bodyMedium type role at 13 points with medium weight. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `spacing32` | `32 px` | A gap or inset of 32 points on the shared spacing scale. |

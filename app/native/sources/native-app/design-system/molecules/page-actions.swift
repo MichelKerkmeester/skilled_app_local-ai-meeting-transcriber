@@ -82,7 +82,7 @@ struct TranscriberPageActions: View {
 
     private func actionButton(_ action: TranscriberPageAction) -> some View {
         let ink: Color = action.isEnabled
-            ? (action.emphasis == .tinted || action.isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+            ? (action.emphasis == .tinted || action.isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textPrimary)
             : TranscriberTheme.textTertiary
         return Button(action: action.action) {
             HStack(spacing: rem(NotesEditorMetrics.pageActionGap)) {

@@ -117,7 +117,7 @@ The one-row formatting bar that floats over selected text in the notes document.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 22 tokens</b></summary>
+<summary><b>All 21 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -131,18 +131,17 @@ The one-row formatting bar that floats over selected text in the notes document.
 | `NotesEditorMetrics.toolbarPaddingX` | `6` | The horizontal padding inside the notes toolbar bar. |
 | `NotesEditorMetrics.toolbarHeight` | `32` | The height of the notes toolbar bar. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
-| `NotesEditorMetrics.toolbarFontSize` | `13` | The font size of notes toolbar labels. |
+| `NotesEditorMetrics.toolbarFontSize` | `TranscriberStep.text13` | The font size of notes toolbar labels. |
 | `NotesEditorMetrics.dueChipGlyphSize` | `10` | The size of a due chip glyph. |
 | `NotesEditorMetrics.toolbarButtonPaddingX` | `4` | The horizontal padding of a labelled notes toolbar button. |
 | `NotesEditorMetrics.toolbarButtonMinimumWidth` | `24` | The least width of a button that shows a glyph alone. |
 | `NotesEditorMetrics.toolbarButtonHeight` | `24` | The height of a notes toolbar button. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `NotesEditorMetrics.toolbarButtonCorner` | `6` | The corner radius of a notes toolbar button. |
-| `NotesEditorMetrics.toolbarIconSize` | `14` | The size of a notes toolbar glyph. |
-| `NotesEditorMetrics.dueChipFontSize` | `11` | The font size of a due chip label. |
+| `NotesEditorMetrics.toolbarIconSize` | `TranscriberStep.text13` | The size of a notes toolbar glyph. |
+| `NotesEditorMetrics.dueChipFontSize` | `TranscriberStep.text11` | The font size of a due chip label. |
 
 </details>
 <!-- component-pages:tokens:end -->

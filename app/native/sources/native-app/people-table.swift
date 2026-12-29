@@ -37,7 +37,7 @@ private extension View {
 /// lines up flush under its header with the column gap between.
 private struct PeopleValueCell: View {
     let text: String
-    var ink: Color = TranscriberTheme.textSecondary
+    var ink: Color = TranscriberTheme.textTertiary
     var weight: Font.Weight = .regular
     /// Trailing for a count or a date, so its digits right-align under the column's header.
     var alignment: Alignment = .leading
@@ -63,7 +63,7 @@ private struct PeopleValueCell: View {
 /// The dash of a column a voice without a name has nothing for yet.
 private struct PeopleBlankCell: View {
     var body: some View {
-        PeopleValueCell(text: PeopleCopy.Panel.notMeasuredDash, ink: TranscriberTheme.textTertiary)
+        PeopleValueCell(text: PeopleCopy.Panel.notMeasuredDash, ink: TranscriberTheme.textPrimary)
             .accessibilityHidden(true)
     }
 }
@@ -209,12 +209,11 @@ struct PeopleTableRow: View {
         case .contact:
             PeopleContactCell(count: person.recentMeetingCount, total: recentTotal, showsWords: false)
         case .meetings:
-            PeopleValueCell(text: "\(person.meetingCount)", ink: TranscriberTheme.textPrimary, weight: .medium,
-                            alignment: .trailing)
+            PeopleValueCell(text: "\(person.meetingCount)", ink: TranscriberTheme.textRow, alignment: .trailing)
                 .accessibilityLabel(PeopleListLogic.count(person.meetingCount, PeopleCopy.Panel.meetingWord))
         case .lastMet:
             let date = PeopleTable.lastMetLabel(person.lastMetAt, now: now)
-            PeopleValueCell(text: date, ink: TranscriberTheme.textPrimary, weight: .medium, alignment: .trailing)
+            PeopleValueCell(text: date, alignment: .trailing)
                 .accessibilityLabel(PeopleCopy.Table.lastMet(date))
         case .voice:
             PeopleVoiceCell(samples: person.sampleCount, isPlaying: isPlaying, label: person.displayName,
@@ -250,7 +249,7 @@ struct PeopleTableRow: View {
             if let subtitle = person.subtitle {
                 Text(highlightedText(subtitle))
                     .font(TranscriberTheme.metadata())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .transcriberCut(subtitle)
                     .accessibilityLabel(PeopleCopy.Table.jobTitleAndCompany(subtitle))
             }
@@ -294,7 +293,7 @@ struct PeopleTableRow: View {
         } else {
             Text(restingEmail)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .transcriberCut(restingEmail)
                 .frame(maxWidth: .infinity, minHeight: rem(TranscriberInlineTableMetrics.cellHeight), alignment: .leading)
                 .contentShape(Rectangle())
@@ -345,7 +344,7 @@ struct PeopleTableRow: View {
             }
             if let note {
                 Text(note)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset))
                     .font(TranscriberTheme.caption())
@@ -380,7 +379,7 @@ struct PeopleTableRow: View {
     private var restingEmail: AttributedString {
         guard let address = person.email, !address.isEmpty else {
             var none = AttributedString(PeopleTable.noEmailLabel)
-            none.foregroundColor = TranscriberTheme.textTertiary
+            none.foregroundColor = TranscriberTheme.textRow
             return none
         }
         if let width = layout.width(.email), !PeopleTable.showsRestingEmail(address, columnWidth: width) {
@@ -408,7 +407,7 @@ struct PeopleVoiceCell: View {
             if samples > 0 {
                 Button(action: onPlay) {
                     TranscriberIcon(isPlaying ? .stop : .play, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(isPlaying ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                        .foregroundStyle(isPlaying ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
                 }
                 .buttonStyle(.transcriberIcon(size: .compact))
                 .transcriberPictureState(forcesFocus ? .focused : nil)
@@ -473,7 +472,7 @@ struct PeopleVoiceTableRow: View {
                         .transcriberCut(voice.speakerLabel)
                     Text(voice.meetingTitle)
                         .font(TranscriberTheme.metadata())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .transcriberCut(voice.meetingTitle)
                         .transcriberHelp(voice.meetingTitle)
                         .accessibilityLabel(PeopleCopy.Table.meeting(voice.meetingTitle))
@@ -482,11 +481,10 @@ struct PeopleVoiceTableRow: View {
         case .email, .source, .contact:
             PeopleBlankCell()
         case .meetings:
-            PeopleValueCell(text: "1", ink: TranscriberTheme.textPrimary, weight: .medium, alignment: .trailing)
+            PeopleValueCell(text: "1", ink: TranscriberTheme.textRow, alignment: .trailing)
                 .accessibilityLabel(PeopleCopy.Table.oneMeeting)
         case .lastMet:
-            PeopleValueCell(text: PeopleTable.lastMetLabel(voice.createdAt, now: now), ink: TranscriberTheme.textPrimary,
-                            weight: .medium, alignment: .trailing)
+            PeopleValueCell(text: PeopleTable.lastMetLabel(voice.createdAt, now: now), alignment: .trailing)
         case .voice:
             PeopleVoiceCell(samples: 1, isPlaying: isPlaying, label: voice.speakerLabel,
                             forcesFocus: isKeyboardFocused, onPlay: onPlay)

@@ -332,7 +332,7 @@ struct MeetingSpeakerLanesView: View {
                         Text(name)
                             .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptSpeakerNameSize,
                                                         weight: .medium))
-                            .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textPrimary)
                             .transcriberCut(name)
                         if let talk = talkTimes[lane.label], talk > 0 {
                             Text(MeetingPlayerLayout.formatTime(talk))
@@ -395,7 +395,7 @@ struct MeetingSpeakerLanesView: View {
                         Path(roundedRect: rect, cornerRadius: metrics.rem(MeetingSpeakerLaneMetrics.barCorner)),
                         with: .color(isActive
                             ? TranscriberTheme.textPrimary
-                            : TranscriberTheme.textSecondary.opacity(TranscriberTheme.inactiveBarAlpha))
+                            : TranscriberTheme.textLabel.opacity(TranscriberTheme.inactiveBarAlpha))
                     )
                 }
             }

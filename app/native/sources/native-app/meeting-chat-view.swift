@@ -594,9 +594,12 @@ struct MeetingChatView: View {
                 citation = nil; controller.showMeetingChatSource(.init(citation: source, sessionID: sessionID))
             }
         }
-        .alert("Delete this chat?", isPresented: Binding(get: { deletingChat != nil }, set: { if !$0 { deletingChat = nil } })) {
-            Button("Delete", role: .destructive) { if let id = deletingChat { Task { await coordinator.deleteChat(id: id) } }; deletingChat = nil }
-            Button("Cancel", role: .cancel) { deletingChat = nil }
+        .transcriberDeleteDialog(
+            isPresented: Binding(get: { deletingChat != nil }, set: { if !$0 { deletingChat = nil } }),
+            title: "Delete this chat?",
+            confirm: "Delete"
+        ) {
+            if let id = deletingChat { Task { await coordinator.deleteChat(id: id) } }
         }
         .alert("Rename chat", isPresented: Binding(get: { renamingChat != nil }, set: { if !$0 { renamingChat = nil } })) {
             TextField("Chat title", text: $newTitle)
@@ -754,10 +757,10 @@ struct MeetingChatView: View {
             Button { showScopeChooser.toggle() } label: {
                 HStack(spacing: TranscriberTheme.spacing8) {
                     TranscriberIcon(.folderSimple, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .accessibilityHidden(true)
                     Text(ChatCopy.ScopePicker.inScope)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                     Text(trigger.label)
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .transcriberCut(trigger.label)
@@ -768,7 +771,7 @@ struct MeetingChatView: View {
                             .transcriberCut(count)
                     }
                     TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall, isOpen: showScopeChooser)
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .accessibilityHidden(true)
                 }
                 .font(TranscriberTheme.font(.callout))
@@ -894,7 +897,7 @@ struct MeetingChatView: View {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
                 Text(ChatCopy.ScopePicker.suggestions)
                     .font(TranscriberTheme.headline())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityAddTraits(.isHeader)
                 ChatTwoColumnLayout(spacing: TranscriberTheme.spacing12) {
                     ForEach(suggestions) { suggestion in
@@ -908,7 +911,7 @@ struct MeetingChatView: View {
                         } label: {
                             HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
                                 TranscriberIcon(suggestion.icon, size: TranscriberTheme.glyphSmall)
-                                    .foregroundStyle(TranscriberTheme.textSecondary)
+                                    .foregroundStyle(TranscriberTheme.textTertiary)
                                     .accessibilityHidden(true)
                                     .padding(.top, TranscriberTheme.spacing2)
                                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
@@ -920,7 +923,7 @@ struct MeetingChatView: View {
                                     if let subtitle = suggestion.subtitle {
                                         Text(subtitle)
                                             .font(TranscriberTheme.font(.caption))
-                                            .foregroundStyle(TranscriberTheme.textSecondary)
+                                            .foregroundStyle(TranscriberTheme.textRow)
                                             .transcriberCut(subtitle)
                                     }
                                 }
@@ -950,7 +953,7 @@ struct MeetingChatView: View {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
                 Text(ChatCopy.ScopePicker.recentChats)
                     .font(TranscriberTheme.headline())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityAddTraits(.isHeader)
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(recent.enumerated()), id: \.element.id) { index, session in
@@ -963,7 +966,7 @@ struct MeetingChatView: View {
                         Button { coordinator.selectChat(id: session.id) } label: {
                             HStack(spacing: TranscriberTheme.spacing12) {
                                 TranscriberIcon(.chatTeardrop, size: TranscriberTheme.glyphSmall)
-                                    .foregroundStyle(TranscriberTheme.textSecondary)
+                                    .foregroundStyle(TranscriberTheme.textTertiary)
                                     .accessibilityHidden(true)
                                 Text(session.title)
                                     .font(TranscriberTheme.callout())
@@ -1039,7 +1042,7 @@ struct MeetingChatView: View {
                     if coordinator.isLoadingConversation {
                         HStack(spacing: TranscriberTheme.spacing8) {
                             ProgressView().transcriberSpinner()
-                            Text("Loading conversation…").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textSecondary)
+                            Text("Loading conversation…").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textRow)
                         }.accessibilityElement(children: .combine)
                     }
                     ForEach(Array(turns.enumerated()), id: \.element.id) { index, turn in
@@ -1050,7 +1053,7 @@ struct MeetingChatView: View {
                         if (index == 0 && turn.scope != scope) ||
                             (index > 0 && turns[index - 1].scope != turn.scope) {
                             Text(turn.scopeLabel ?? "Meeting context changed")
-                                .font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
+                                .font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textTertiary)
                         }
                         turnView(turn, isNewest: index == turns.count - 1).id(turn.id)
                     }
@@ -1331,7 +1334,7 @@ struct MeetingChatView: View {
     private var history: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             Text("Conversations").font(TranscriberTheme.metadata())
-                .foregroundStyle(TranscriberTheme.textSecondary).padding(.horizontal, TranscriberTheme.spacing12).padding(.top, TranscriberTheme.spacing16)
+                .foregroundStyle(TranscriberTheme.textTertiary).padding(.horizontal, TranscriberTheme.spacing12).padding(.top, TranscriberTheme.spacing16)
             ScrollView {
                 LazyVStack(spacing: TranscriberTheme.spacing4) {
                     ForEach(coordinator.sessions) { session in
@@ -1340,7 +1343,7 @@ struct MeetingChatView: View {
                             HStack(spacing: TranscriberTheme.spacing8) {
                                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                                     Text(session.title).font(TranscriberTheme.caption()).transcriberCut(session.title, lines: 2)
-                                        .foregroundStyle(coordinator.selectedSessionID == session.id ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                                        .foregroundStyle(TranscriberTheme.textPrimary)
                                     Text(pending.map(Self.pendingLabel) ?? TranscriberDateFormatting.listDate(session.updatedAt))
                                         .font(TranscriberTheme.metadataRegular()).foregroundStyle(TranscriberTheme.textTertiary)
                                 }
@@ -1348,7 +1351,7 @@ struct MeetingChatView: View {
                                 if pending != nil { ProgressView().transcriberSpinner() }
                             }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, TranscriberTheme.spacing8).padding(.vertical, TranscriberTheme.spacing8)
                                 .contentShape(Rectangle())
-                        }.buttonStyle(.transcriber(coordinator.selectedSessionID == session.id ? .raised : .quiet, shape: .rounded(rem(Self.historyRowRadius)), bordered: false, compresses: false))
+                        }.buttonStyle(.transcriber(coordinator.selectedSessionID == session.id ? .secondary : .quiet, shape: .rounded(rem(Self.historyRowRadius)), bordered: false, compresses: false))
                             .disabled(pending != nil)
                             .accessibilityAddTraits(coordinator.selectedSessionID == session.id ? .isSelected : [])
                             .transcriberItemContextMenu(
@@ -1629,7 +1632,7 @@ struct MeetingChatView: View {
             if coordinator.isBusy && coordinator.activeTurnID == nil {
                 if reduceMotion {
                     Text(coordinator.phase.isEmpty ? "Saving question" : coordinator.phase)
-                        .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary)
+                        .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textRow)
                         .padding(.horizontal, TranscriberTheme.spacing4).padding(.bottom, TranscriberTheme.spacing4)
                 } else {
                     TranscriberShimmer(coordinator.phase.isEmpty ? "Saving question" : coordinator.phase)
@@ -1641,7 +1644,7 @@ struct MeetingChatView: View {
                 Text(requestProvider == .gemmaMLX
                     ? "Originals stay in place. Gemma reads requested document text entirely on this Mac."
                     : "Originals stay in place. Your selected AI provider receives images and the document pages it requests. PDF page images need a vision-capable model.")
-                    .font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary)
+                    .font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textRow)
                     .lineLimit(nil).layoutPriority(1)
             }
         }
@@ -1679,7 +1682,7 @@ struct MeetingChatView: View {
                     if coordinator.isPreparingFiles {
                         HStack(spacing: TranscriberTheme.spacing8) {
                             ProgressView().transcriberSpinner()
-                            Text("Checking attachments…").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textSecondary)
+                            Text("Checking attachments…").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textRow)
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -1828,11 +1831,11 @@ struct MeetingChatView: View {
                     if requestConfig.chatSearchesLibrary {
                         HStack(spacing: TranscriberTheme.spacing4) {
                             TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphSmall)
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textRow)
                                 .accessibilityHidden(true)
                             Text(ChatPopoverCopy.canSearchAllMeetings)
                                 .font(TranscriberTheme.caption())
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textTertiary)
                                 .transcriberCut(ChatPopoverCopy.canSearchAllMeetings)
                         }
                         .fixedSize()
@@ -1882,7 +1885,7 @@ struct MeetingChatView: View {
             VStack(spacing: 0) {
                 HStack(spacing: TranscriberTheme.spacing8) {
                     TranscriberIcon(icon, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .accessibilityHidden(true)
                     Text(title)
                         .font(TranscriberTheme.callout().weight(.semibold))
@@ -1893,7 +1896,7 @@ struct MeetingChatView: View {
                     Spacer(minLength: TranscriberTheme.spacing8)
                     Text(keep)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .transcriberCut(keep)
                     TranscriberKeyCap(glyph: "esc")
                         .accessibilityHidden(true)
@@ -1943,7 +1946,7 @@ struct MeetingChatView: View {
                 if ChatPopoverMetrics.slashListShowsReviewNote(width: width) {
                     Text(ChatSkillsMenu.slashReview)
                         .font(TranscriberTheme.metadata())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .fixedSize()
                 }
                 Spacer(minLength: 0)
@@ -2037,7 +2040,7 @@ struct MeetingChatView: View {
                         Text(ChatMentionCopy.narrowsShort).fixedSize()
                     }
                     .font(TranscriberTheme.metadata())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .transcriberHelp(ChatMentionCopy.narrows)
                     .accessibilityLabel(ChatMentionCopy.narrows)
                 }
@@ -2228,11 +2231,11 @@ struct MeetingChatView: View {
                                 if !(isActiveTurn && coordinator.reasoningIsStreaming && !visibleReasoningSummaries.isEmpty) {
                                     if ChatPopoverStreaming.usesWaitingPhrases(phase: phase) {
                                         MeetingChatWaitingLabel(phase: phase)
-                                            .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary)
+                                            .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textRow)
                                     } else {
                                         Text(phase)
                                             .font(TranscriberTheme.font(.callout))
-                                            .foregroundStyle(TranscriberTheme.textSecondary)
+                                            .foregroundStyle(TranscriberTheme.textRow)
                                     }
                                 }
                                 if isActiveTurn && !coordinator.activities.isEmpty {
@@ -2336,9 +2339,16 @@ struct MeetingChatView: View {
                                         }
                                     }
                                 } else {
-                                    HStack(spacing: TranscriberTheme.spacing8) {
-                                        answerActions
-                                        intoNoteButton(turn)
+                                    // A narrow answer moves the note button under the other two.
+                                    ViewThatFits(in: .horizontal) {
+                                        HStack(spacing: TranscriberTheme.spacing8) {
+                                            answerActions
+                                            intoNoteButton(turn)
+                                        }
+                                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                                            answerActions
+                                            intoNoteButton(turn)
+                                        }
                                     }
                                 }
                                 if let followUps = turn.followUps, !ChatPageStepLogic.followUpsShown(followUps).isEmpty {
@@ -2354,16 +2364,16 @@ struct MeetingChatView: View {
                                     Text("\(name): all \(document.totalPages) pages inspected."
                                          + (document.wasCondensed ? " Answer uses condensed notes." : "")
                                          + (document.pagesWithoutText > 0 ? " \(document.pagesWithoutText) pages had no recoverable text." : ""))
-                                        .font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
+                                        .font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textRow)
                                         .textSelection(.enabled)
                                 }
                             }
                         } else if turn.state == .sourceDeleted {
                             Label { Text(turn.error ?? "Answer removed because a source meeting was deleted") } icon: { TranscriberIcon(.fileText, size: TranscriberTheme.glyphMedium) }
-                                .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary)
+                                .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textRow)
                         } else if !pending {
                             Label { Text(turn.error ?? (turn.state == .stopped ? "Request stopped" : "Request interrupted")) } icon: { TranscriberIcon(.warningCircle, size: TranscriberTheme.glyphMedium) }
-                                .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary)
+                                .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textRow)
                             Button {
                                 let config = requestConfig; Task { await coordinator.retry(turnID: turn.id, config: config, contextWindowTokens: modelContextWindow) }
                             } label: { TranscriberButtonLabel(ChatPopoverCopy.tryAgain) }
@@ -2457,7 +2467,7 @@ struct MeetingChatView: View {
                 }
                 .focused(focus, equals: .export)
                 .fixedSize()
-                if turn.editableDraft != nil { TranscriberIcon(.check, size: TranscriberTheme.glyphMedium).foregroundStyle(TranscriberTheme.textSecondary).transcriberHelp("Edited draft saved").accessibilityLabel("Edited draft saved") }
+                if turn.editableDraft != nil { TranscriberIcon(.check, size: TranscriberTheme.glyphMedium).foregroundStyle(TranscriberTheme.textRow).transcriberHelp("Edited draft saved").accessibilityLabel("Edited draft saved") }
             }
             // The first glyph stands on the answer's left line and its hover plate reaches past it.
             .padding(.leading, -TranscriberTheme.spacing8)
@@ -2585,7 +2595,7 @@ private struct MeetingChatComposerEditor: NSViewRepresentable {
         editor.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         editor.isAutomaticQuoteSubstitutionEnabled = false
         editor.isAutomaticDashSubstitutionEnabled = false
-        editor.font = AppFonts.font(size: TranscriberTheme.textSize(TranscriberStep.text14, factor: zoom))
+        editor.font = AppFonts.font(size: TranscriberTheme.textSize(TranscriberStep.text13, factor: zoom))
         editor.textColor = .labelColor
         editor.drawsBackground = false
         editor.textContainerInset = NSSize(width: 0, height: ChatPopoverMetrics(scale: zoom).composerTextInset)
@@ -2716,7 +2726,7 @@ private struct MeetingChatComposerEditor: NSViewRepresentable {
             self.zoom = zoom
             minSize = NSSize(width: 0, height: 34 * zoom)
             textContainerInset = NSSize(width: 0, height: ChatPopoverMetrics(scale: zoom).composerTextInset)
-            let font = AppFonts.font(size: TranscriberTheme.textSize(TranscriberStep.text14, factor: zoom))
+            let font = AppFonts.font(size: TranscriberTheme.textSize(TranscriberStep.text13, factor: zoom))
             if let storage = textStorage, storage.length > 0 {
                 storage.beginEditing()
                 storage.addAttribute(.font, value: font, range: NSRange(location: 0, length: storage.length))
@@ -2736,14 +2746,14 @@ private struct MeetingChatComposerEditor: NSViewRepresentable {
             let tag = SkillTagPresentation(draft: draft, catalog: catalog)
             guard tag != nil || hadSkillTag else { return }
             hadSkillTag = tag != nil
-            let body: [NSAttributedString.Key: Any] = [.font: AppFonts.regular(TranscriberTheme.textSize(TranscriberStep.text14, factor: zoom)), .foregroundColor: TranscriberTheme.systemLabelNSColor]
+            let body: [NSAttributedString.Key: Any] = [.font: AppFonts.regular(TranscriberTheme.textSize(TranscriberStep.text13, factor: zoom)), .foregroundColor: TranscriberTheme.systemLabelNSColor]
             storage.beginEditing()
             storage.addAttributes(body, range: NSRange(location: 0, length: storage.length))
             let fullRange = NSRange(location: 0, length: storage.length)
             storage.removeAttribute(SkillTagPresentation.attribute, range: fullRange)
             storage.removeAttribute(.underlineStyle, range: fullRange)
             if let tag {
-                storage.addAttributes([.font: AppFonts.bold(TranscriberTheme.textSize(TranscriberStep.text14, factor: zoom)), .foregroundColor: accent,
+                storage.addAttributes([.font: AppFonts.bold(TranscriberTheme.textSize(TranscriberStep.text13, factor: zoom)), .foregroundColor: accent,
                     .underlineStyle: NSUnderlineStyle.single.rawValue, SkillTagPresentation.attribute: tag.skill.id],
                     range: tag.visibleRange)
             }
@@ -2918,7 +2928,7 @@ private struct ChatMessageActionLabel: View {
             .lineLimit(1)
         }
         .font(TranscriberTheme.captionMedium())
-        .foregroundStyle(TranscriberTheme.textSecondary)
+        .foregroundStyle(TranscriberTheme.textTertiary)
         .padding(.horizontal, TranscriberTheme.spacing8)
         .frame(minHeight: rem(TranscriberListMetrics.caretHitSize))
     }
@@ -2966,7 +2976,7 @@ private struct ChatQuotedWords: View {
                     .padding(.leading, -TranscriberTheme.spacing8)
             }
         }
-        .foregroundStyle(TranscriberTheme.textSecondary)
+        .foregroundStyle(TranscriberTheme.textRow)
         .padding(.leading, TranscriberTheme.spacing10)
         .overlay(alignment: .leading) {
             Rectangle()
@@ -3001,7 +3011,7 @@ struct MeetingChatChipStrip<Chips: View>: View {
                     .frame(width: rem(TranscriberTabStripLogic.fadeLength))
                     .overlay(alignment: .trailing) {
                         TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
-                            .foregroundStyle(TranscriberTheme.textTertiary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                     }
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
@@ -3102,9 +3112,9 @@ enum MeetingChatWaitingStatus {
 /// Measure the native font at the available width and cap long drafts for scrolling.
 enum MeetingChatComposerLayout {
     static func height(for text: String, width: CGFloat, catalog: [TranscriberHistoryTask] = TranscriberHistoryTask.allCases, zoom: CGFloat = 1) -> CGFloat {
-        let content = NSMutableAttributedString(string: SkillTagPresentation.displayText(text, catalog: catalog) + "\u{200B}", attributes: [.font: AppFonts.regular(TranscriberTheme.textSize(TranscriberStep.text14, factor: zoom))])
+        let content = NSMutableAttributedString(string: SkillTagPresentation.displayText(text, catalog: catalog) + "\u{200B}", attributes: [.font: AppFonts.regular(TranscriberTheme.textSize(TranscriberStep.text13, factor: zoom))])
         if let range = SkillTagPresentation(draft: text, catalog: catalog)?.visibleRange {
-            content.addAttribute(.font, value: AppFonts.bold(TranscriberTheme.textSize(TranscriberStep.text14, factor: zoom)), range: range)
+            content.addAttribute(.font, value: AppFonts.bold(TranscriberTheme.textSize(TranscriberStep.text13, factor: zoom)), range: range)
         }
         // The 10 is twice NSTextContainer's default line fragment padding, which does not zoom.
         let measured = content.boundingRect(with: NSSize(width: max(80 * zoom, width - 10), height: CGFloat.greatestFiniteMagnitude),
@@ -3125,7 +3135,7 @@ enum MeetingChatComposerTextSync {
         // Direct text-storage replacements do not inherit NSTextView's typing attributes
         // when the composer is empty. Supply them explicitly for presets and restored drafts.
         var attributes = editor.typingAttributes
-        attributes[.font] = AppFonts.font(size: TranscriberTheme.textSize(TranscriberStep.text14, factor: zoom))
+        attributes[.font] = AppFonts.font(size: TranscriberTheme.textSize(TranscriberStep.text13, factor: zoom))
         attributes[.foregroundColor] = TranscriberTheme.systemLabelNSColor
         editor.typingAttributes = attributes
         if resetUndo {

@@ -843,7 +843,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     private func textSize(_ points: CGFloat) -> CGFloat { TranscriberTheme.textSize(points, factor: scale) }
     private var baseColor: NSColor { NSColor(TranscriberTheme.textPrimary) }
     private var rowColor: NSColor { NSColor(TranscriberTheme.textRow) }
-    private var secondaryColor: NSColor { NSColor(TranscriberTheme.textSecondary) }
+    private var secondaryColor: NSColor { NSColor(TranscriberTheme.textRow) }
     private var tertiaryColor: NSColor { NSColor(TranscriberTheme.textTertiary) }
     private var accentColor: NSColor { NSColor(TranscriberTheme.accentText) }
 
@@ -4216,7 +4216,7 @@ struct NotesBlockEditor: View {
         } else if block.kind == .toggle {
             // The body always shows below the summary, so the caret points down.
             TranscriberTriggerCaret(size: rem(NotesEditorMetrics.dueChipGlyphSize))
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .offset(x: 0, y: middle - rem(NotesEditorMetrics.dueChipGlyphSize) / 2)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
@@ -4272,7 +4272,7 @@ struct NotesBlockEditor: View {
                 .font(TranscriberTheme.font(size: NotesEditorMetrics.groupAddRowFontSize))
         }
         .padding(.trailing, TranscriberTheme.spacing8)
-        .foregroundStyle(TranscriberTheme.textTertiary)
+        .foregroundStyle(TranscriberTheme.textPrimary)
         .frame(height: rem(NotesEditorMetrics.groupAddRowHeight))
         .contentShape(Rectangle())
     }
@@ -4313,7 +4313,7 @@ struct NotesBlockEditor: View {
             Text(progress.label)
                 .font(TranscriberTheme.font(size: NotesEditorMetrics.completionCountSize, weight: .medium))
                 .monospacedDigit()
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .transcriberCut(progress.label)
             ProgressMeter(fraction: progress.fraction)
         }
@@ -4422,8 +4422,8 @@ struct NotesBlockEditor: View {
             dragSign(block, number: number)
             Text(block.renderedText)
                 .font(TranscriberTheme.font(size: NotesEditorMetrics.taskTextSize))
-                .foregroundStyle(block.task?.isChecked == true ? TranscriberTheme.textSecondary : TranscriberTheme.textRow)
-                .strikethrough(block.task?.isChecked == true, color: TranscriberTheme.textSecondary)
+                .foregroundStyle(block.task?.isChecked == true ? TranscriberTheme.textTertiary : TranscriberTheme.textRow)
+                .strikethrough(block.task?.isChecked == true, color: TranscriberTheme.textTertiary)
                 .transcriberCut(block.renderedText)
                 .frame(maxWidth: .infinity, alignment: .leading)
             // Where the chips stand below the words there is no room for them on the card either.
@@ -4964,7 +4964,7 @@ struct NotesBlockEditor: View {
                 .overlay(alignment: .topLeading) {
                     Text(NotesCopy.Editor.bullet)
                         .font(TranscriberTheme.reading())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .opacity(block.kind == .toggle ? 0 : 1)
                 }
                 .padding(.top, above)
@@ -5063,11 +5063,11 @@ struct NotesBlockEditor: View {
                         onLeave: { session.leaveGroupEdit(block.id) })
                 } else {
                     Text(block.renderedText.isEmpty ? " " : block.renderedText)
-                        .strikethrough(metadata.isChecked, color: TranscriberTheme.textSecondary)
+                        .strikethrough(metadata.isChecked, color: TranscriberTheme.textTertiary)
                 }
             }
             .font(TranscriberTheme.font(size: NotesEditorMetrics.taskTextSize))
-            .foregroundStyle(metadata.isChecked ? TranscriberTheme.textSecondary : TranscriberTheme.textRow)
+            .foregroundStyle(metadata.isChecked ? TranscriberTheme.textTertiary : TranscriberTheme.textRow)
             .lineSpacing(rem(NotesEditorMetrics.bodyLineSpacing))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -5304,7 +5304,7 @@ struct NotesListSign: View {
         case .bullet:
             Text(Self.label(mark))
                 .font(TranscriberTheme.reading())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
         case .number:
             Text(Self.label(mark))
                 .font(TranscriberTheme.font(size: NotesEditorMetrics.decisionIndexSize, weight: .medium))

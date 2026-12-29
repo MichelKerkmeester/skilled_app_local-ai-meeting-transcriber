@@ -63,7 +63,7 @@ The filled plate behind a selected or hovered keyboard list row.
 |---|---|---|---|
 | `isSelected` | `Bool` | - | Whether the part stands selected. |
 | `isHovering` | `Bool` | `false` | Whether the pointer stands over the plate. |
-| `radius` | `CGFloat` | `TranscriberTheme.cornerMedium` | The corner radius in points. |
+| `radius` | `CGFloat` | `TranscriberTheme.cornerSelectedRow` | The corner radius in points. |
 | `onRaisedSurface` | `Bool` | `false` | True on a raised panel or sheet, where the hover fill of the page cannot be seen, so hover lays the shared white overlay over the surface. |
 <!-- component-pages:properties:end -->
 
@@ -79,9 +79,9 @@ The filled plate behind a selected or hovered keyboard list row.
 | `TranscriberListMetrics.columnTextSize` | `TranscriberStep.text11` | The point size of a trailing column's text, the metadata face. |
 | `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
 | `TranscriberListMetrics.dropLineHeight` | `2` | The line that shows where a dragged row would land. |
-| `cornerMedium` | `8 px` | The corner of a field or a row. |
+| `cornerSelectedRow` | `6 px` | The corner of the plate of a selected row. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `stateOverlayHover` | `0.06` | Shared neutral hover and pressed feedback steps for button fills, so every kind moves by the same two amounts. |
@@ -89,25 +89,26 @@ The filled plate behind a selected or hovered keyboard list row.
 | `TranscriberListMetrics.rowInset` | `TranscriberStep.space10` | The side inset of a list row's content. A row drawn without a plate may pass zero. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
+| `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `TranscriberListMetrics.rowHeight` | `TranscriberRowHeight.list.height` | The height of a list row. |
 | `TranscriberListMetrics.avatarRowHeight` | `TranscriberRowHeight.twoLine.height` | A row carrying an avatar stack grows to leave room for the faces and their hover ring. |
 | `TranscriberListMetrics.titleSize` | `TranscriberStep.text13` | The font size of a list row title. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
-| `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `TranscriberListMetrics.leadingTextWidth` | `56` | The width of the leading text column in a list row. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
-| `TranscriberListMetrics.stackedTitleSize` | `TranscriberStep.text14` | A stacked two-line row title, such as the speaker picker's person name. |
+| `TranscriberListMetrics.stackedTitleSize` | `TranscriberStep.text13` | A stacked two-line row title, such as the speaker picker's person name. |
 | `TranscriberListMetrics.leastTitleWidth` | `96` | What a one line row keeps of a long title before its folder chip has to leave. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `TranscriberListMetrics.caretHitSize` | `24` | - |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `TranscriberListMetrics.setupSpacing` | `TranscriberStep.space12` | The spacing between setup row parts. |
 | `TranscriberListMetrics.setupTextSpacing` | `4` | The spacing between setup row text lines. |
 | `calloutSemibold` | `fontSize 13 px, fontWeight 600` | The calloutSemibold type role at 13 points with semibold weight. |
-| `TranscriberListMetrics.setupSubtitleSize` | `TranscriberStep.text12` | The font size of a setup row subtitle. |
+| `TranscriberListMetrics.setupSubtitleSize` | `TranscriberStep.text13` | The font size of a setup row subtitle. |
 | `TranscriberListMetrics.setupAccessorySpacing` | `TranscriberStep.space8` | The spacing of setup row accessories. |
 | `TranscriberListMetrics.setupHorizontalPadding` | `TranscriberStep.space16` | The horizontal padding of a setup row. |
 | `TranscriberListMetrics.setupRowHeight` | `64` | The taller setup row used by the onboarding permission and quick-reference cards. |
@@ -120,13 +121,12 @@ The filled plate behind a selected or hovered keyboard list row.
 | `TranscriberListMetrics.meterHeight` | `rem(6)` | A meter accessory's track and fill, and the trailing columns beside it. |
 | `TranscriberListMetrics.setupStatusSpacing` | `TranscriberStep.space4` | The spacing of a setup row status. |
 | `TranscriberListMetrics.setupStatusGlyphSize` | `15` | The size of a setup row status glyph. |
-| `TranscriberListMetrics.setupStatusSize` | `TranscriberStep.text12` | The font size of setup row status text. |
+| `TranscriberListMetrics.setupStatusSize` | `TranscriberStep.text13` | The font size of setup row status text. |
 | `successText` | `#59D499` | Success status labels, legible on cards and success tints. |
 | `TranscriberListMetrics.setupActionHeight` | `28` | The height of a setup row action. |
 | `warningText` | `#FFC531` | Warning labels and the call countdown strip. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
 | `info` | `#56C2FF` | Agent activity on screen and an available update. |
-| `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `TranscriberListMetrics.iconBoxSide` | `15` | The box a row's leading glyph or swatch stands in. |
 | `cornerTiny` | `4 px` | A tiny corner for a small mark. |
@@ -134,7 +134,7 @@ The filled plate behind a selected or hovered keyboard list row.
 | `TranscriberListMetrics.ringSide` | `7` | The side of a ring accessory in a list row. |
 | `calloutMedium` | `fontSize 13 px, fontWeight 500` | The calloutMedium type role at 13 points with medium weight. |
 | `TranscriberListMetrics.statWidth` | `rem(32)` | The width of a stat accessory column in a list row. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
 | `TranscriberListMetrics.percentWidth` | `rem(44)` | The width of a percent accessory column in a list row. |
 | `recording` | `#FF6363` | Live state, recording dots, waveforms and badges. |
 

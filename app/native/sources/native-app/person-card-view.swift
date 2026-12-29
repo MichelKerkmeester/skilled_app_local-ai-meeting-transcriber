@@ -98,6 +98,9 @@ struct PersonPanelData: Sendable, Equatable {
 
 // MARK: - 4. LOGIC
 enum PersonPanelLogic {
+    /// The room between the name, with Edit and the cross on its line, and the facts under it.
+    static let headGap: CGFloat = TranscriberStep.space8
+
     /// The meetings the timeline reads at a time.
     // token-exempt(stepValue): the timeline page count is a number of meetings not a text size
     static let pageSize = 20
@@ -559,8 +562,8 @@ struct PersonPanelView: View {
         TranscriberDetailPane(
             title: person.displayName,
             facts: facts,
-            titleFont: TranscriberTheme.title2Semibold(),
-            titleSize: 20,
+            titleFont: TranscriberTheme.title3Semibold(),
+            titleGap: PersonPanelLogic.headGap,
             storedWidth: width,
             onClose: onClose,
             headAccessory: headAccessory,
@@ -644,10 +647,12 @@ struct PersonPanelView: View {
         Group {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 emailLine
+                // Both boxes take the taller one's height, so a caption that wraps keeps them equal.
                 HStack(spacing: TranscriberTheme.spacing8) {
                     figure(PersonPanelLogic.talkLabel(data?.talkShare), PeopleCopy.Panel.talkTime)
                     figure(PersonPanelLogic.togetherLabel(data?.togetherSeconds ?? 0), PeopleCopy.Panel.together30Days)
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
             TranscriberDetailSection(title: PeopleCopy.Panel.openWith(PeopleListLogic.firstName(person.displayName)),
                                      count: data.map(\.tasks.count)) {
@@ -702,7 +707,7 @@ struct PersonPanelView: View {
             Button { beginNote(stored) } label: {
                 Text(stored ?? PeopleCopy.Panel.addANote)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(stored == nil ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary)
+                    .foregroundStyle(stored == nil ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
@@ -749,21 +754,19 @@ struct PersonPanelView: View {
     }
 
     private func figure(_ value: String, _ label: String) -> some View {
-        TranscriberCard(style: .raised, inset: TranscriberTheme.spacing12) {
+        TranscriberCard(style: .raised, inset: TranscriberTheme.spacing12, border: TranscriberTheme.listHairline) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                 Text(value)
-                    .font(TranscriberTheme.title2Semibold())
+                    .font(TranscriberTheme.title3Semibold())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .monospacedDigit()
                     .transcriberCut(value)
                 Text(label)
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .transcriberCut(label)
-                    .minimumScaleFactor(0.8)
-                    .transcriberHelp(label)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(PeopleCopy.Panel.figureLabel(label, value))
@@ -780,7 +783,7 @@ struct PersonPanelView: View {
                 Spacer(minLength: 0)
                 if let due = task.due {
                     Text(PersonPanelLogic.dueLabel(due))
-                        .font(TranscriberTheme.metadata())
+                        .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .monospacedDigit()
                         .fixedSize()
@@ -795,7 +798,7 @@ struct PersonPanelView: View {
         Button { onOpenMeeting(meeting.id) } label: {
             HStack(spacing: TranscriberTheme.spacing8) {
                 TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
                 Text(meeting.title)
                     .font(TranscriberTheme.caption())
@@ -804,7 +807,7 @@ struct PersonPanelView: View {
                     .transcriberHelp(meeting.title)
                 Spacer(minLength: TranscriberTheme.spacing4)
                 Text(PersonPanelLogic.stamp(meeting.date))
-                    .font(TranscriberTheme.metadata())
+                    .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .monospacedDigit()
                     .fixedSize()
@@ -820,7 +823,7 @@ struct PersonPanelView: View {
     private func quietLine(_ words: String) -> some View {
         Text(words)
             .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textTertiary)
+            .foregroundStyle(TranscriberTheme.textRow)
     }
 
     // MARK: Timeline
@@ -838,12 +841,17 @@ struct PersonPanelView: View {
                                    isFocused: $timelineSearchFocused,
                                    accessibilityLabel: PeopleCopy.Timeline.searchLabel,
                                    chrome: .search)
-            HStack(spacing: TranscriberTheme.spacing6) {
-                timelineChip(PeopleCopy.Timeline.thisMonth, period: .thisMonth)
-                timelineChip(PeopleCopy.Timeline.lastMonth, period: .lastMonth)
-                timelineChip(PeopleCopy.Timeline.lastYear, period: .lastYear)
-                Spacer(minLength: 0)
-                timelineMonthButton
+            // A narrow panel wraps the periods onto a second line rather than cut their names.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: TranscriberTheme.spacing6) {
+                    timelinePeriodChips
+                    Spacer(minLength: 0)
+                    timelineMonthButton
+                }
+                TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing6) {
+                    timelinePeriodChips
+                    timelineMonthButton
+                }
             }
             if timelinePickerOpen.wrappedValue {
                 let chosen = period ?? .thisMonth
@@ -892,11 +900,18 @@ struct PersonPanelView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    @ViewBuilder
+    private var timelinePeriodChips: some View {
+        timelineChip(PeopleCopy.Timeline.thisMonth, period: .thisMonth)
+        timelineChip(PeopleCopy.Timeline.lastMonth, period: .lastMonth)
+        timelineChip(PeopleCopy.Timeline.lastYear, period: .lastYear)
+    }
+
     /// One Timeline jump chip. A press on the chosen chip clears the jump, and the list
     /// shows every meeting again.
     private func timelineChip(_ title: String, period: PersonTimelinePeriod) -> some View {
         TranscriberChoiceChip(title: title, isChosen: timelinePeriod.wrappedValue == period,
-                              spokenTitle: title) {
+                              spokenTitle: title, gap: TranscriberStep.space6) {
             timelinePeriod.wrappedValue = timelinePeriod.wrappedValue == period ? nil : period
         }
     }
@@ -905,7 +920,7 @@ struct PersonPanelView: View {
     private func timelineYearHead(_ year: Int) -> some View {
         Text("\(year)")
             .font(TranscriberTheme.captionMedium())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
             .monospacedDigit()
             .transcriberCut("\(year)")
             .padding(.top, TranscriberTheme.spacing16)
@@ -925,37 +940,60 @@ struct PersonPanelView: View {
         return TranscriberChoiceChip(title: period.pickerTitle(now: now),
                                      leadingSymbol: .calendarBlank, symbol: .caretDown,
                                      isChosen: monthChosen,
-                                     spokenTitle: PeopleCopy.Timeline.chooseMonth) {
+                                     spokenTitle: PeopleCopy.Timeline.chooseMonth, gap: TranscriberStep.space6) {
             timelinePickerMonth = anchorDate
             timelinePickerOpen.wrappedValue.toggle()
         }
         .environment(\.transcriberTriggerIsOpen, timelinePickerOpen.wrappedValue)
         .fixedSize(horizontal: true, vertical: false)
-        .layoutPriority(1)
+    }
+
+    @ViewBuilder
+    private func timelineWeekNumber(_ week: PersonTimelineWeek) -> some View {
+        if let number = week.number {
+            Text(PeopleCopy.Timeline.week(number))
+                .font(TranscriberTheme.captionMedium())
+                .foregroundStyle(TranscriberTheme.textTertiary)
+                .transcriberCut(PeopleCopy.Timeline.week(number))
+                .fixedSize()
+        }
+    }
+
+    private func timelineWeekRange(_ week: PersonTimelineWeek) -> some View {
+        Text(week.rangeLabel)
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(TranscriberTheme.textTertiary)
+            .transcriberCut(week.rangeLabel)
+    }
+
+    private func timelineWeekCount(_ week: PersonTimelineWeek) -> some View {
+        Text(PeopleCopy.Timeline.meetingCount(week.rows.count))
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(TranscriberTheme.textTertiary)
+            .monospacedDigit()
+            .transcriberCut(PeopleCopy.Timeline.meetingCount(week.rows.count))
+            .fixedSize()
     }
 
     /// One week head: its number and dates at the leading side and its meeting count at the
     /// trailing side, over a hairline.
     private func timelineWeekHead(_ week: PersonTimelineWeek) -> some View {
-        HStack(spacing: TranscriberTheme.spacing8) {
-            if let number = week.number {
-                Text(PeopleCopy.Timeline.week(number))
-                    .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .transcriberCut(PeopleCopy.Timeline.week(number))
-                    .fixedSize()
+        // A narrow panel puts the dates on their own line rather than cut them.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                timelineWeekNumber(week)
+                timelineWeekRange(week)
+                Spacer(minLength: TranscriberTheme.spacing8)
+                timelineWeekCount(week)
             }
-            Text(week.rangeLabel)
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .transcriberCut(week.rangeLabel)
-            Spacer(minLength: TranscriberTheme.spacing8)
-            Text(PeopleCopy.Timeline.meetingCount(week.rows.count))
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .monospacedDigit()
-                .transcriberCut(PeopleCopy.Timeline.meetingCount(week.rows.count))
-                .fixedSize()
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    timelineWeekNumber(week)
+                    Spacer(minLength: TranscriberTheme.spacing8)
+                    timelineWeekCount(week)
+                }
+                timelineWeekRange(week)
+            }
         }
         .padding(.top, TranscriberTheme.spacing24)
         .padding(.bottom, TranscriberTheme.spacing12)
@@ -985,7 +1023,7 @@ struct PersonPanelView: View {
                     if let line = meeting.line {
                         Text(PersonTimelineLogic.marked(line, query: query))
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                             .transcriberCut(line)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -1015,7 +1053,7 @@ struct PersonPanelView: View {
                 ForEach(samples) { sample in sampleRow(sample) }
             }
             Button(action: onForget) { TranscriberButtonLabel(PeopleTable.forgetVoiceTitle) }
-                .buttonStyle(.transcriber(.destructiveTinted, size: .regular))
+                .buttonStyle(.transcriber(.destructive, size: .regular))
         }
     }
 

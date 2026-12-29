@@ -805,7 +805,7 @@ enum ShortcutsTableMetrics {
     static let keysWidth: CGFloat = 128
     /// The box of one single-glyph key cap in a column.
     static let keyCapWidth: CGFloat = 24
-    /// The width of the field a recording row shows in place of its keys and buttons.
+    /// The width of the box of a shortcut that can be changed, at rest and while it records.
     static let captureWidth: CGFloat = 160
     /// The width of the two row buttons and the gaps around them, kept by every trailing form.
     static let buttonsWidth: CGFloat = 64

@@ -213,45 +213,6 @@ struct PersonGivenFocusTests {
                 "the right arrow after the key loop gave the row the keyboard changed no tab: \(selection.value), focused \(focusedLabels(probe))")
     }
 
-    @Test("toolbar tabs change no selection when nobody gave them the keyboard")
-    func toolbarTabsStealNoSelection() async throws {
-        // The render host setting stands in for keyboard navigation being on, as above.
-        TranscriberFocusModality.shared.setInput(.pointer)
-        let model = PersonGivenFocusHolderModel()
-        let selection = PersonGivenFocusBox("One")
-        let probe = RenderedViewProbe(
-            PersonGivenFocusHolderProbe(model: model) {
-                TranscriberToolbarTabs(tabs: ["One", "Two", "Three"].map {
-                    TranscriberToolbarTab(id: $0, title: $0, symbol: "gearshape")
-                }, selection: Binding(get: { selection.value }, set: { selection.value = $0 }),
-                    accessibilityLabel: "Probe toolbar tabs")
-                    .environment(\.transcriberTabButtonsTakeFocus, true)
-            }, width: 520, height: 320)
-        defer { probe.close() }
-        await probe.settle(16, milliseconds: 25)
-        await leaveHolder(probe, model: model, keys: [(124, "\u{F703}")])
-        #expect(selection.value == "One",
-                "an arrow changed the tab nobody chose: \(selection.value), focused \(focusedLabels(probe))")
-    }
-
-    @Test("a given toolbar tab row still moves by arrow")
-    func toolbarTabsGivenRowMoves() async throws {
-        TranscriberFocusModality.shared.setInput(.pointer)
-        let selection = PersonGivenFocusBox("One")
-        let probe = RenderedViewProbe(
-            TranscriberToolbarTabs(tabs: ["One", "Two", "Three"].map {
-                TranscriberToolbarTab(id: $0, title: $0, symbol: "gearshape")
-            }, selection: Binding(get: { selection.value }, set: { selection.value = $0 }),
-                accessibilityLabel: "Probe toolbar tabs")
-                .environment(\.transcriberTabButtonsTakeFocus, true),
-            width: 520, height: 320)
-        defer { probe.close() }
-        await probe.settle(16, milliseconds: 25)
-        #expect(await walkAndSend(probe, attempts: 6, send: { sendKeyPair(probe.window, 124, "\u{F703}") },
-                                 check: { selection.value != "One" }),
-                "the right arrow after the key loop gave the row the keyboard changed no tab: \(selection.value), focused \(focusedLabels(probe))")
-    }
-
     @Test("the bar chart pins no bar when nobody gave it the keyboard, and Return still pins a given chart")
     func barChartStealNoPin() async throws {
         TranscriberFocusModality.shared.setInput(.pointer)

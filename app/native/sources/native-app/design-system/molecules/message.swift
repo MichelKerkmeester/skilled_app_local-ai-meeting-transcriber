@@ -29,7 +29,7 @@ public struct TranscriberMessage<Content: View>: View {
                     content
                         .padding(.horizontal, theme.metric(TranscriberStep.space14))
                         .padding(.vertical, theme.spacing10)
-                        .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.metric(TranscriberStep.corner14)))
+                        .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.metric(TranscriberStep.corner12)))
                 }
             } else {
                 content.frame(maxWidth: .infinity, alignment: .leading)

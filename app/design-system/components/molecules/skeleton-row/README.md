@@ -87,8 +87,8 @@ Loading rows that hold the place of list rows until their content arrives, so no
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 <!-- component-pages:tokens:end -->
 
@@ -98,6 +98,7 @@ Loading rows that hold the place of list rows until their content arrives, so no
 ### Screens
 
 - Components screen: `design-system/components-screen.swift`
+- People screen: `people-view.swift`
 
 ### Other files
 

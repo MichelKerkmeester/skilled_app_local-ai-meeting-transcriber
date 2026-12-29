@@ -105,7 +105,7 @@ extension TranscriberChatTheme {
     var cornerMedium: CGFloat { metric(8) }
 
     func metadata(_ weight: Font.Weight = .regular) -> Font { font(size: 11, weight: weight) }
-    func caption(_ weight: Font.Weight = .regular) -> Font { font(size: 12, weight: weight) }
+    func caption(_ weight: Font.Weight = .regular) -> Font { font(size: 13, weight: weight) }
     func callout(_ weight: Font.Weight = .regular) -> Font { font(size: 13, weight: weight) }
 }
 

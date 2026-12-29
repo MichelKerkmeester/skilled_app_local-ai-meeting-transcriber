@@ -86,7 +86,7 @@ struct OverlayHeadingText: View {
     var body: some View {
         Text(context.heading)
             .font(TranscriberTheme.fixed.sectionHeading())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textPrimary)
             .multilineTextAlignment(alignment)
             .accessibilityAddTraits(.isHeader)
     }
@@ -133,7 +133,7 @@ struct OverlayTimeLine: View {
             Text(context.timeRange)
                 .font(TranscriberTheme.fixed.body())
                 .monospacedDigit()
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
             if let platform = context.platformName {
                 Text(platform)
                     .font(TranscriberTheme.fixed.caption())
@@ -156,7 +156,7 @@ struct OverlayPeopleBlock: View {
                 if let people = context.peopleLine {
                     Text(people)
                         .font(TranscriberTheme.fixed.body())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .multilineTextAlignment(textAlignment)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -182,7 +182,7 @@ struct OverlayDetailLines: View {
             if let people = context.peopleLine {
                 Text(people)
                     .font(TranscriberTheme.fixed.body())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .multilineTextAlignment(alignment)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -223,7 +223,7 @@ struct OverlayHintLine: View {
         if context.showsHints {
             Text(context.hint)
                 .font(TranscriberTheme.fixed.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
         }
     }
 }
@@ -266,7 +266,7 @@ struct OverlayActionRow: View {
             HStack(alignment: .center, spacing: TranscriberTheme.fixed.spacing6) {
                 Text(FloatingCopy.Overlay.capture)
                     .font(TranscriberTheme.fixed.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                     .accessibilityHidden(true)
                 MeetingCaptureModeSwitch(
                     mode: captureMode,
@@ -334,7 +334,7 @@ struct OverlayActionRow: View {
                 .frame(minHeight: TranscriberTheme.fixed.controlHeight)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriber(.secondary, shape: .rounded(TranscriberTheme.fixed.cornerMedium)))
+        .buttonStyle(.transcriber(.secondary, shape: .rounded(TranscriberTheme.fixed.cornerButton)))
         .fixedSize()
         .accessibilityLabel(FloatingCopy.Overlay.snoozeForOneMinute)
     }
@@ -351,8 +351,8 @@ struct OverlayActionRow: View {
             .frame(minHeight: TranscriberTheme.fixed.controlHeight)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.fixed.cornerMedium)))
-        .foregroundStyle(TranscriberTheme.textSecondary)
+        .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.fixed.cornerButton)))
+        .foregroundStyle(TranscriberTheme.textPrimary)
         .fixedSize()
         .accessibilityLabel(FloatingCopy.Shared.dismiss)
     }
@@ -520,7 +520,7 @@ struct ShellOverlayComposition: View {
                     .foregroundStyle(TranscriberTheme.accentText)
                 Text(FloatingCopy.Overlay.shellLoadingCalendar)
                     .font(OverlayCompositionMetrics.shellLine)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                 OverlayTitleText(context: context, lineLimit: 2, titleFocus: context.titleFocus)
                     .padding(.vertical, TranscriberTheme.fixed.spacing16)
                 VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing4) {
@@ -534,7 +534,7 @@ struct ShellOverlayComposition: View {
                             Text(moment.phase == .go ? FloatingCopy.Overlay.shellConnecting : moment.phase == .late ? "T+\(moment.clock.dropFirst())" : "T-\(moment.clock)")
                                 .font(OverlayCompositionMetrics.shellCountdown)
                                 .monospacedDigit()
-                                .foregroundStyle(moment.phase == .late ? TranscriberTheme.textSecondary : TranscriberTheme.accentText)
+                                .foregroundStyle(moment.phase == .late ? TranscriberTheme.textRow : TranscriberTheme.accentText)
                             OverlayProgressBar(fraction: OverlayMomentProgress.fill(for: moment), width: OverlayCompositionMetrics.shellBarWidth)
                         }
                     }
@@ -544,7 +544,7 @@ struct ShellOverlayComposition: View {
                 if context.showsHints {
                     Text(FloatingCopy.Overlay.shellHintPrefix + context.hint.lowercased())
                         .font(OverlayCompositionMetrics.shellLine)
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .padding(.top, TranscriberTheme.fixed.spacing4)
                 }
             }
@@ -563,7 +563,7 @@ struct ShellOverlayComposition: View {
                 .frame(width: OverlayCompositionMetrics.shellFieldWidth, alignment: .leading)
             Text(value)
                 .font(OverlayCompositionMetrics.shellLine)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .lineLimit(1)
         }
     }
@@ -589,14 +589,14 @@ struct EditorialOverlayComposition: View {
                         Text(OverlaySpelledCountdown.text(for: moment))
                             .font(TranscriberTheme.fixed.title2())
                             .italic()
-                            .foregroundStyle(moment.phase == .final || moment.phase == .go ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                            .foregroundStyle(moment.phase == .final || moment.phase == .go ? TranscriberTheme.textPrimary : TranscriberTheme.textPrimary)
                     }
                     OverlayTitleText(context: context, usesDisplayFont: true, titleFocus: context.titleFocus)
                         .frame(maxWidth: TranscriberTheme.fixed.pageMaxWidth, alignment: .leading)
                 }
             }
             Rectangle()
-                .fill(TranscriberTheme.textSecondary)
+                .fill(TranscriberTheme.textLabel)
                 .frame(height: TranscriberTheme.fixed.hairline)
                 .padding(.top, TranscriberTheme.fixed.spacing32)
             HStack(alignment: .bottom, spacing: TranscriberTheme.fixed.spacing32) {
@@ -627,7 +627,7 @@ struct EditorialOverlayComposition: View {
             .font(TranscriberTheme.fixed.captionMedium())
             .textCase(.uppercase)
             .tracking(OverlayCompositionMetrics.trackingWide)
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
             VStack(spacing: TranscriberTheme.fixed.spacing4) {
                 Rectangle().fill(TranscriberTheme.textPrimary).frame(height: OverlayCompositionMetrics.ruleThick)
                 Rectangle().fill(TranscriberTheme.surfaceBorder).frame(height: TranscriberTheme.fixed.hairline)
@@ -730,7 +730,7 @@ struct SkyOverlayComposition: View {
                         )
                         Text(moment.remaining > 0 ? FloatingCopy.Overlay.untilStart : FloatingCopy.Overlay.sinceStart)
                             .font(TranscriberTheme.fixed.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                     }
                 }
             }
@@ -787,7 +787,7 @@ struct OverlayBreathRing: View {
                     .font(TranscriberTheme.fixed.sectionHeading())
                     .textCase(.uppercase)
                     .tracking(OverlayCompositionMetrics.trackingWide)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
             }
         }
     }
@@ -843,7 +843,7 @@ struct MissionOverlayComposition: View {
                     Text(moment.remaining > 0 ? FloatingCopy.Overlay.tMinus : FloatingCopy.Overlay.tPlus)
                         .font(OverlayCompositionMetrics.telemetryLabel)
                         .tracking(OverlayCompositionMetrics.trackingWide)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                     Text(OverlayMissionFormatting.clock(moment.remaining))
                         .font(OverlayCompositionMetrics.telemetryNumber)
                         .monospacedDigit()
@@ -851,7 +851,7 @@ struct MissionOverlayComposition: View {
                     Text(OverlayMissionFormatting.status(moment))
                         .font(OverlayCompositionMetrics.telemetryLabel)
                         .tracking(OverlayCompositionMetrics.trackingWide)
-                        .foregroundStyle(moment.phase == .go || moment.phase == .final ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
+                        .foregroundStyle(moment.phase == .go || moment.phase == .final ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             }
@@ -893,7 +893,7 @@ struct MissionOverlayComposition: View {
     private func readout(_ key: String, _ value: String) -> some View {
         Text("\(key)  \(value)")
             .font(OverlayCompositionMetrics.telemetryLabel)
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
             .lineLimit(1)
     }
 }
@@ -972,7 +972,7 @@ struct NowPlayingOverlayComposition: View {
                             }
                             .font(TranscriberTheme.fixed.captionMedium())
                             .monospacedDigit()
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
                         }
                     }
                     OverlayActionRow(context: context)
@@ -1034,7 +1034,7 @@ struct PosterOverlayComposition: View {
                                 .frame(width: OverlayCompositionMetrics.statusDot, height: OverlayCompositionMetrics.statusDot)
                             Text(OverlayMomentStatus.poster(for: moment))
                                 .font(TranscriberTheme.fixed.body())
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textRow)
                         }
                     }
                     OverlayTitleText(context: context, alignment: .leading, usesDisplayFont: true, titleFocus: context.titleFocus)
@@ -1087,7 +1087,7 @@ struct InvitationOverlayComposition: View {
                     .font(TranscriberTheme.fixed.captionMedium())
                     .textCase(.uppercase)
                     .tracking(OverlayCompositionMetrics.trackingWider)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                 OverlayTitleText(context: context, alignment: .center, titleFocus: context.titleFocus)
                     .frame(maxWidth: TranscriberTheme.fixed.readingWidth)
                 OverlayDetailLines(context: context, alignment: .center)
@@ -1197,7 +1197,7 @@ struct ScrollOverlayComposition: View {
                         Text(OverlayMomentStatus.scroll(for: moment))
                             .font(TranscriberTheme.fixed.body())
                             .monospacedDigit()
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                     }
                 }
                 OverlayTitleText(context: context, alignment: .leading, usesDisplayFont: true, titleFocus: context.titleFocus)
@@ -1222,7 +1222,7 @@ struct ScrollOverlayComposition: View {
                 .frame(width: OverlayCompositionMetrics.itemRule, height: TranscriberTheme.fixed.hairline)
             Text(text)
                 .font(TranscriberTheme.fixed.body())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .lineLimit(1)
         }
     }

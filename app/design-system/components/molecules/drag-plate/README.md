@@ -68,17 +68,18 @@ The held thing under the pointer while a meeting or folder is dragged.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 17 tokens</b></summary>
+<summary><b>All 18 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 | `calloutSemibold` | `fontSize 13 px, fontWeight 600` | The calloutSemibold type role at 13 points with semibold weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |

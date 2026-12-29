@@ -722,13 +722,13 @@ struct SettingsSearchResults: View {
             if let detail {
                 TranscriberSearchHighlight(detail, terms: terms)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let model {
                 Text(model.label)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .transcriberCut(model.label)
                     .transcriberHelp(model.label)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -736,7 +736,7 @@ struct SettingsSearchResults: View {
             if let reason {
                 Text(reason)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -799,7 +799,7 @@ struct SettingsSearchResults: View {
                 // A permission the reading does not carry is checked on the Privacy pane.
                 Text(SettingsCopy.Search.checkedInPrivacy)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
         } else if let controller, let id = row.settingID {
             let setting = definitions.first { $0.id == id }
@@ -955,16 +955,12 @@ struct SettingsClearHistoryButton: View {
             .fixedSize()
             .disabled(history.blockedReason(controller) != nil)
             .accessibilityLabel(history.buttonLabel)
-            .alert(history.question, isPresented: $isAsking) {
-                Button(SettingsCopy.Common.cancel, role: .cancel) {}
-                Button(history.confirmLabel, role: .destructive) {
-                    switch history {
-                    case .dictations: _ = controller.clearDictationHistory()
-                    case .meetings: controller.clearMeetingHistory()
-                    }
+            .transcriberDeleteDialog(isPresented: $isAsking, title: history.question, message: history.consequence,
+                                     confirm: history.confirmLabel) {
+                switch history {
+                case .dictations: _ = controller.clearDictationHistory()
+                case .meetings: controller.clearMeetingHistory()
                 }
-            } message: {
-                Text(history.consequence)
             }
     }
 }
@@ -973,7 +969,7 @@ struct SettingsClearHistoryButton: View {
 struct SettingsResultChevron: View {
     var body: some View {
         TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
-            .foregroundStyle(TranscriberTheme.textTertiary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .accessibilityHidden(true)
     }
 }

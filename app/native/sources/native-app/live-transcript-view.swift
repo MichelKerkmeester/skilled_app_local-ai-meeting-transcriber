@@ -387,7 +387,7 @@ struct LiveTranscriptFeedView: View {
             if messages.isEmpty && trimmedPartialYou.isEmpty && trimmedPartialOthers.isEmpty {
                 Text(LiveTranscriptCopy.View.waitingForSpeech)
                     .font(m.body())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, m.spacing8)
             } else {

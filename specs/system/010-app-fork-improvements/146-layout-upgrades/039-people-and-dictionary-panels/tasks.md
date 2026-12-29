@@ -121,3 +121,103 @@ _memory:
 - [x] T038 Hold one left edge for the boxes, the header and the search row in every state and zoom, fold a marked bar that does not fit into Actions, and give the overflow count its hover face
 - [x] T039 Guard the shares, the Tags floor, the shared edge and the smallest window by frames, draw every Dictionary state into live/ppl/round-6, and run the suites
 <!-- /ANCHOR:phase-8 -->
+
+---
+
+<!-- ANCHOR:file-org -->
+## File Organization
+
+The phase keeps its records in the packet. Its pictures stand in the People and Dictionary page folders of the design system.
+<!-- /ANCHOR:file-org -->
+
+---
+
+<!-- ANCHOR:summary -->
+## Verification Summary
+
+T001 to T039 are checked. The joined batch results and the picture rounds stand in `implementation-summary.md`. The operator tries stay open.
+<!-- /ANCHOR:summary -->
+
+---
+
+<!-- ANCHOR:notation -->
+## Task Notation
+
+| Prefix | Meaning |
+|---|---|
+| `[ ]` | Pending |
+| `[x]` | Completed |
+
+**Task Format**: `T### Description (file path). Verify: the named check.`
+<!-- /ANCHOR:notation -->
+
+---
+
+<!-- ANCHOR:completion -->
+## Completion Criteria
+
+- [x] All tasks marked `[x]`
+- [x] No blocked tasks remain
+- [ ] Operator tries
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:cross-refs -->
+## Cross-References
+
+[Specification](spec.md) · [Plan](plan.md) · [Acceptance](acceptance-criteria.md) · [Implementation summary](implementation-summary.md)
+<!-- /ANCHOR:cross-refs -->
+
+---
+
+<!-- ANCHOR:protocol -->
+## Verification Protocol
+
+| Priority | Handling | Completion Impact |
+|---|---|---|
+| **[P0]** | HARD BLOCKER | Cannot claim done until complete |
+| **[P1]** | Required | Must complete or get user approval |
+<!-- /ANCHOR:protocol -->
+
+---
+
+<!-- ANCHOR:pre-impl -->
+## Pre-Implementation
+
+- [x] CHK-001 [P0] Function inventory stands in `spec.md` before any change
+<!-- /ANCHOR:pre-impl -->
+
+---
+
+<!-- ANCHOR:code-quality -->
+## Code Quality
+
+- [x] CHK-010 [P0] Shared pane head and divider parts are reused. Evidence: `pane-header.swift`, `pane-divider.swift`
+<!-- /ANCHOR:code-quality -->
+
+---
+
+<!-- ANCHOR:testing -->
+## Testing Checklist
+
+- [x] CHK-020 [P0] Joined suites ran on the final round. Evidence: `implementation-summary.md`
+- [x] CHK-021 [P1] Migration test ran on a copy of an old library
+- [ ] CHK-022 [P1] Speed numbers on the joined version
+<!-- /ANCHOR:testing -->
+
+---
+
+<!-- ANCHOR:security -->
+## Security
+
+- [x] CHK-030 [P0] No new network or credential path. Evidence: the pages read the local library only
+<!-- /ANCHOR:security -->
+
+---
+
+<!-- ANCHOR:docs -->
+## Documentation
+
+- [x] CHK-040 [P0] Design system, catalog and playbook follow the pages. Evidence: `bash check.sh . 6`
+<!-- /ANCHOR:docs -->

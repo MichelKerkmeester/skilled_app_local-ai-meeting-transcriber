@@ -26,6 +26,8 @@ contextType: "implementation"
 
 ### Overview
 The Untitled UI open library is pinned at commit `1d8cefc` and read as a shape reference only. Its dark tone ladder translates to our tokens once in `tones.md`; corners, gaps, heights and states follow `radii.md`, `tabs.md`, `map.md` and `gray.md`. Four groups are drawn first, each built in the present Swift files and names only after the owner answers.
+
+All four groups are built and joined in `4b155fec1`. Group heads are `d5c8842a1`, `b0f141952`, `33ccacdf7` and `08307c7ea`. The verification of the joined head stays open.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -116,8 +118,8 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 
 | Dependency | Type | Status | Impact if Blocked |
 |---|---|---|---|
-| Owner's answer to group 1 | Internal | Given: primary A, text sizes B, radii, tabs gap | Group 1 builds |
-| Owner's answers to groups 2, 3 and 4 | Internal | Pending | Each group waits as a drawing |
+| Owner's answer to group 1 | Internal | Given: primary A, text sizes B, radii, tabs gap | Group 1 built and joined in `4b155fec1` |
+| Owner's answers to groups 2, 3 and 4 | Internal | Given in `decision-record.md` | Groups 2 to 4 built and joined in `4b155fec1` |
 | Packets 148, 151 and 146 joins | Internal | Run beside it | One group joins after its earlier join; shared edits by hand |
 | Shared heavy build slot | External | One line at low priority | Builds and pictures wait |
 <!-- /ANCHOR:dependencies -->

@@ -38,6 +38,7 @@ enum TranscriberStep {
     // ═══════════════════════════════════════════════════════════
     static let corner1: CGFloat = 1
     static let corner2: CGFloat = 2
+    static let corner3: CGFloat = 3
     static let corner4: CGFloat = 4
     static let corner6: CGFloat = 6
     static let corner8: CGFloat = 8
@@ -50,15 +51,9 @@ enum TranscriberStep {
     // MARK: - 3. TEXT - Plain text sizes before a role names them
     // ═══════════════════════════════════════════════════════════
     static let text11: CGFloat = 11
-    static let text12: CGFloat = 12
     static let text13: CGFloat = 13
-    static let text14: CGFloat = 14
-    static let text15: CGFloat = 15
     static let text16: CGFloat = 16
-    static let text18: CGFloat = 18
     static let text20: CGFloat = 20
-    static let text24: CGFloat = 24
-    static let text32: CGFloat = 32
 
     // ═══════════════════════════════════════════════════════════
     // MARK: - 4. GLYPH - Plain glyph sizes before a role names them

@@ -78,7 +78,7 @@ The fixed footer bar at the bottom of a sheet, holding leading status and traili
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
 | `controlHeight` | `28 px` | The height of a regular control. |
 <!-- component-pages:tokens:end -->

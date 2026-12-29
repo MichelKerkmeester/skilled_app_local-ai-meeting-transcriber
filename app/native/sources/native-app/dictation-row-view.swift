@@ -85,7 +85,7 @@ struct DictationDetailView: View {
                                     .frame(width: rem(DictationDetailMetrics.stepColumnWidth), alignment: .leading)
                                 Text(event.title)
                                     .font(TranscriberTheme.captionMedium())
-                                    .foregroundStyle(TranscriberTheme.textSecondary)
+                                    .foregroundStyle(TranscriberTheme.textPrimary)
                                 if let status = ComputerUseTraceFormatter.displayStatus(for: event) {
                                     Text(status)
                                         .font(TranscriberTheme.metadata())
@@ -116,5 +116,5 @@ struct DictationDetailView: View {
 private enum DictationDetailMetrics {
     static let readingLineSpacing: CGFloat = TranscriberStep.space3
     static let stepColumnWidth: CGFloat = 48
-    static let monoSize: CGFloat = TranscriberStep.text12
+    static let monoSize: CGFloat = TranscriberStep.text13
 }

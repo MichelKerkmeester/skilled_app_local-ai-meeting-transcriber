@@ -60,7 +60,7 @@
     "entities": [],
     "causal_summary": "Today Meetings opens a browser with Desk, Cards and Timeline over a Today band, and the Folders page stands behind an All folders button",
     "created_at": "2026-12-27T00:00:00Z",
-    "last_save_at": "2026-12-28T09:09:27.134Z",
+    "last_save_at": "2026-12-29T05:11:12.980Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -72,14 +72,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:fdd3942eeefaf1b233cdde58b22ff77071f590079018dd68b109e3f774ed6b2c",
+    "source_fingerprint": "sha256:ee51a7b32a83aa0a7fc06d1643cf858e4ed792fc7d8e810bf175a49d8da32af6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a665acbda9930a9ac5070392560fd48f79b354b12a7b264a076ba8ff5bc13986",
-      "plan.md": "edf0e54cd711998f51fdcfcbcdd781eb91a6543ac6127c24989b1f79e3ccbda6",
-      "tasks.md": "c220194963feabc42866138537b07216abafa7f2654f61cf09afd6b099f4f6f6",
+      "spec.md": "eac2a070c6f228fe09058291b716a3d0ff0c3cc546d0c81cadd4e7c5a5f8c33a",
+      "plan.md": "d3acb046b7f92aa815f108f43f238578af38e56a0c08c77504b53f16e9d53b90",
+      "tasks.md": "826bcc56f63f4ced032271fe47a9f291b121e434ca7ad708d53ee888ea4ee33d",
       "decision-record.md": "9c9aacb9e18a9d03dc89fe1e52d9fc0aa45925e8cfb48d5559ae0c2f59a65bb7",
-      "implementation-summary.md": "ab140bd08678eac38734ab5046329d37f7b420502f629b57752af9a7e831773d"
+      "implementation-summary.md": "e5dab2d91f6fc4fc6af81436d10f1a8bc38ee0d566e997b1b4acd188e4fd8280"
     },
     "last_active_child_id": null,
     "last_active_at": null

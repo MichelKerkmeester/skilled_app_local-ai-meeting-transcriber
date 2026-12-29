@@ -130,7 +130,7 @@ struct TranscriberRowPartTests {
     @MainActor
     func finishedDateIsGrey() {
         #expect(TranscriberActionItemRowLogic.dueInk(isDone: true) == TranscriberTheme.textTertiary)
-        #expect(TranscriberActionItemRowLogic.dueInk(isDone: false) == TranscriberTheme.textSecondary)
+        #expect(TranscriberActionItemRowLogic.dueInk(isDone: false) == TranscriberTheme.textPrimary)
     }
 
     @Test("task chips give up the date's spare width, then the gap, then the end of the name")

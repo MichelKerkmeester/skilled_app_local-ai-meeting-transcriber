@@ -21,7 +21,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 ### Use something else
 
 - A narrow window: [Sidebar overlay](../sidebar-overlay/README.md), with `TranscriberOverlayDismissLayer` for outside interaction and Escape.
-- Content navigation that is not the dashboard sidebar: [List row](../../molecules/list-row/README.md) or [Toolbar tabs](../../molecules/toolbar-tabs/README.md).
+- Content navigation that is not the dashboard sidebar: [List row](../../molecules/list-row/README.md).
 - Update marks: the shared [Update badge](../../atoms/update-badge/README.md) atom and `TranscriberUpdateBadge.Status`, never a private copy.
 
 ## Anatomy
@@ -265,33 +265,32 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 61 tokens</b></summary>
+<summary><b>All 62 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
 | `glyphMedium` | `16 px` | A glyph in the sidebar and fields. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
 | `SidebarMetrics.rowHeight` | `28` | The height of a sidebar row. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
-| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `SidebarViewMetrics.railItem` | `CGSize(width: rem(40), height: TranscriberTheme.largeControlHeight)` | The target of every rail item. |
 | `largeControlHeight` | `36 px` | The height of a large control. |
 | `controlHeight` | `28 px` | The height of a regular control. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
-| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
-| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
+| `cornerNavRow` | `6 px` | The corner of a side navigation row. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
 | `transcribing` | `#FFC531` | Transcriber extension amber: transcribing and processing. |
 | `recording` | `#FF6363` | Live state, recording dots, waveforms and badges. |
 | `metadataMonospaced` | `fontSize 11 px, fontWeight 500, fontDesign monospaced` | The metadataMonospaced type role at 11 points with medium weight in a monospaced design. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
 | `warningText` | `#FFC531` | Warning labels and the call countdown strip. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
@@ -300,13 +299,14 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `glyphLarge` | `20 px` | A glyph in headers and sheet titles. |
 | `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
+| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 | `SidebarViewMetrics.railDotSide` | `rem(7)` | The side of a rail status dot. |
 | `SidebarViewMetrics.railDotInset` | `rem(TranscriberStep.space6)` | How far a rail item's dot stands in from the item's top trailing corner. |
 | `SidebarViewMetrics.headingTopInset` | `TranscriberTheme.spacing4` | The room over a label or heading, which parts it from the rows above. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `SidebarViewMetrics.groupActionsWidth` | `rem(24)` | - |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
-| `paneTitle` | `fontSize 15 px, fontWeight 600` | The paneTitle type role at 15 points with semibold weight. |
+| `paneTitle` | `fontSize 16 px, fontWeight 600` | The paneTitle type role at 16 points with semibold weight. |
 | `SidebarViewMetrics.folderDisclosureTarget` | `rem(24)` | The arrow's own target, which reaches past its slot so the row keeps its columns. |
 | `SidebarViewMetrics.folderDisclosureOverhang` | `(folderDisclosureTarget - folderDisclosureWidth) / 2` | - |
 | `SidebarViewMetrics.folderDisclosureWidth` | `rem(20)` | The width of the folder disclosure slot. |
@@ -315,14 +315,15 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `SidebarViewMetrics.folderDisclosureHeight` | `rem(TranscriberRowHeight.sidebar.height)` | The height of the folder disclosure slot. |
 | `successText` | `#59D499` | Success status labels, legible on cards and success tints. |
 | `SidebarViewMetrics.preparationStatusLineSpacing` | `rem(1)` | The line spacing of the preparation status text. |
-| `sectionHeading` | `fontSize 11 px, fontWeight 600` | The sectionHeading type role at 11 points with semibold weight. |
+| `sectionHeading` | `fontSize 13 px, fontWeight 600` | The sectionHeading type role at 13 points with semibold weight. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
+| `SidebarViewMetrics.rowClickOutset` | `0.5` | Half the point between two rows, in plain points. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 | `SidebarViewMetrics.heldSelectionGlyph` | `TranscriberTheme.glyphMicro` | The size of the held-selection glyph in a folded folder row. |
 | `SidebarViewMetrics.heldSelectionWidth` | `rem(10)` | The width of the held-selection caret slot in a folded folder row. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `SidebarViewMetrics.dragChipMaxWidth` | `rem(320)` | The most width a dragged sidebar chip takes. |
 | `glyphMicro` | `10 px` | A glyph inside a chip or a metadata mark. |

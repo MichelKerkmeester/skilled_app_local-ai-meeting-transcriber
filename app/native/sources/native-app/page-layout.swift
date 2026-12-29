@@ -142,7 +142,7 @@ struct PageHeader<Trailing: View>: View {
                 if let subtitle {
                     Text(subtitle)
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                 }
             }
             trailing

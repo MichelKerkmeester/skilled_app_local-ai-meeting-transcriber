@@ -107,7 +107,7 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 - A sidebar page can stand outside the row count with a fixed key. `SidebarShortcuts.destinations(in:)` numbers the other rows and puts Calendar last on Command-8.
 - A title that opens a picker takes `TranscriberPageBar(measureTitle:leading:controls:)`. `TranscriberMonthPickerView` commits on a day press and leaves the arrow keys to its host.
 - `TranscriberCalendarLogic.weekNumber` is the one rule for a week number: ISO 8601.
-- The keyed `TranscriberSegmentedControl` draws its chosen part on the tinted plate. The light plate belongs to the main action.
+- `TranscriberSegmentedControl` is one joined bar. Its chosen button takes `surfaceSelected`. The solid gray face belongs to the main action.
 - Cards that fill the page width set `horizontalInset` of `TranscriberListSectionHeader` to zero, so heading and cards share their edges.
 - The hours scroll by themselves beside the cards and stand in the outer scroll when stacked.
 - `ScrollViewProxy.scrollTo` ignores a place set with `.offset` or `.position`. Content drawn that way gets a `ScrollPlaceAnchor` for every place a scroll aims at.

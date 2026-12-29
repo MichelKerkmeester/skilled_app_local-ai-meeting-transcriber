@@ -471,12 +471,12 @@ enum MeetingNowLogic {
 }
 
 /// The geometry of the approved Meeting board: a 472 point raised card with a 28 point inset,
-/// a 20 point corner radius and 24 points of outer clearance.
+/// a 16 point corner radius and 24 points of outer clearance.
 enum MeetingNowMetrics {
     static let optionsHang: CGFloat = 46
     static let cardWidth: CGFloat = 472
     static let inset: CGFloat = 28
-    static let cornerRadius: CGFloat = TranscriberStep.corner20
+    static let cornerRadius: CGFloat = TranscriberStep.corner16
     static let outerClearance: CGFloat = 24
     static let avatarSize: CGFloat = 22
     static let avatarFontSize: CGFloat = 8
@@ -938,7 +938,7 @@ struct MeetingNowActionGroup: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.transcriber(.quiet))
-        .foregroundStyle(TranscriberTheme.textSecondary)
+        .foregroundStyle(TranscriberTheme.textPrimary)
         .fixedSize()
         .accessibilityLabel("Dismiss")
     }
@@ -1158,7 +1158,7 @@ struct MeetingNowOverlay: View {
                 Text("to use the keyboard")
             }
             .font(m.callout())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .padding(.horizontal, m.spacing12)
             .frame(minHeight: m.rem(MeetingNowMetrics.keyboardHintHeight))
             .background(TranscriberTheme.backgroundRaised, in: Capsule(style: .circular))
@@ -1317,7 +1317,7 @@ struct MeetingNowOverlay: View {
         Text(MeetingNowLogic.timeRangeLabel(startDate: candidate.event.startDate, endDate: candidate.event.endDate))
             .font(m.body())
             .monospacedDigit()
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
             .transcriberCut(MeetingNowLogic.timeRangeLabel(startDate: candidate.event.startDate, endDate: candidate.event.endDate))
     }
 
@@ -1353,11 +1353,11 @@ struct MeetingNowOverlay: View {
     private func platformRow(_ name: String) -> some View {
         HStack(spacing: m.spacing6) {
             TranscriberStoredIcon(symbol: "video", size: m.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
             Text(name)
                 .font(m.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityLabel("On \(name)")
         }
     }
@@ -1371,7 +1371,7 @@ struct MeetingNowOverlay: View {
                     attendeeStack
                     Text(people)
                         .font(m.body())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, m.spacing2)
                 }
@@ -1388,7 +1388,7 @@ struct MeetingNowOverlay: View {
                     }
                 }
                 .font(m.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .lineLimit(1)
                 .accessibilityElement(children: .combine)
             }
@@ -1447,7 +1447,7 @@ struct MeetingNowOverlay: View {
             }
             Text(sourceExplanation)
                 .font(m.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
                 .onChange(of: microphoneBlocked) {
                     guard announces else { return }

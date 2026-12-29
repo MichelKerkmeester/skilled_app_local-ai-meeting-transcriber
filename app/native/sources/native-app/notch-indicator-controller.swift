@@ -825,7 +825,7 @@ private struct NotchIndicatorView: View {
                 if active && meeting {
                     Button(action: onCancel) {
                         TranscriberStoredIcon(symbol: MeetingCopy.Discard.symbol, size: TranscriberTheme.fixed.glyphSmall)
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
                             .frame(width: TranscriberTheme.fixed.compactControlHeight,
                                    height: TranscriberTheme.fixed.compactControlHeight)
                             .contentShape(Rectangle())
@@ -845,7 +845,7 @@ private struct NotchIndicatorView: View {
                             } else if let meetingStatus {
                                 Text(meetingStatus)
                                     .font(TranscriberTheme.fixed.font(size: RecordingIslandLayout.statusSize))
-                                    .foregroundStyle(TranscriberTheme.textSecondary)
+                                    .foregroundStyle(TranscriberTheme.textTertiary)
                             }
                         }
                         .lineLimit(1).minimumScaleFactor(0.9)
@@ -884,7 +884,7 @@ private struct NotchIndicatorView: View {
                     } else if let outcome {
                         TranscriberIcon(outcome == .success ? .circle : .warning, size: TranscriberTheme.fixed.glyphSmall, weight: .state)
                     } else if active {
-                        ProgressView().transcriberSpinner().tint(TranscriberTheme.textSecondary)
+                        ProgressView().transcriberSpinner().tint(TranscriberTheme.textLabel)
                     } else {
                         Color.clear
                     }
@@ -939,7 +939,7 @@ private struct NotchIndicatorView: View {
         }
         .onHover(perform: onHover)
         // The quiet style draws nothing at rest and adds the shared hover, press and focus feedback.
-        .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.fixed.cornerSmall)))
+        .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.fixed.cornerButton)))
         .environment(\.transcriberZoomExempt, true)
         // Every outcome fill is light, so its glyph and text take the dark ink role.
         .foregroundStyle(outcome != nil ? Color(hex: TranscriberTheme.darkInkHex) : TranscriberTheme.textPrimary)

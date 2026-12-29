@@ -725,7 +725,7 @@ struct SettingsReviewTests {
         #expect(view.contains("ModelsRemovalPolicy.blockedReason"))
         #expect(view.contains("canDeleteModel"))
         #expect(view.contains("guard canDeleteModel(option) else { return }"))
-        #expect(view.contains(".disabled(modelToDelete.map { !canDeleteModel($0) } ?? true)"))
+        #expect(view.contains("canConfirm: modelToDelete.map { canDeleteModel($0) } ?? false"))
     }
 
     @Test("Delete download stays disabled for a shared file that is not on this Mac")

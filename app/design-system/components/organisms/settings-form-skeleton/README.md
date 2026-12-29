@@ -73,7 +73,7 @@ The loading placeholder of a Settings pane: the shape of its first two groups wh
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 36 tokens</b></summary>
+<summary><b>All 37 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -88,12 +88,13 @@ The loading placeholder of a Settings pane: the shape of its first two groups wh
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
-| `headline` | `fontSize 14 px, fontWeight 600` | The headline type role at 14 points with semibold weight. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `headline` | `fontSize 13 px, fontWeight 600` | The headline type role at 13 points with semibold weight. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `SettingsFormMetrics.headingIconSide` | `12` | The icon beside a card group's heading. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `warningText` | `#FFC531` | Warning labels and the call countdown strip. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
 | `SettingsFormMetrics.labelLineHeight` | `17` | A label's line. The control of a tall row is centred on it. |

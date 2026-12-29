@@ -63,7 +63,7 @@ A press on a row of the word pane opens that row ready to use. Heard as takes th
 | `native/sources/native-app/dictionary-view.swift` | Handler | line 53: DictionaryView renders the page, its bar, the grouped table, the actions and the keys |
 | `native/sources/native-app/dictionary-word-detail-view.swift` | Handler | line 18: DictionaryWordDetailView draws the pane with the heard forms, the sentences and the edit of one word |
 | `native/sources/native-app/dictionary-page-model.swift` | Handler | line 51: DictionaryPageModel builds the grouped index, the counts and the sentences once per change |
-| `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 889: DictionaryColumns plans the columns of the grouped table, and DictionaryPageCopy holds its words |
+| `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 886: DictionaryColumns plans the columns of the grouped table, and DictionaryPageCopy holds its words |
 | `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 39: DictionaryBrowserState keeps the shared page state, the open drafts and the bulk calls beside it |
 | `native/sources/native-app/design-system/molecules/choice-chip.swift` | Shared | line 12: TranscriberChoiceChip draws one choice of a row of choices |
 | `native/sources/transcriber-core/dictionary-groups.swift` | Shared | line 122: DictionaryGroups builds the groups by written word, their sorts and the edit draft of a word |

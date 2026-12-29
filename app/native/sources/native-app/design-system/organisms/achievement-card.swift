@@ -200,7 +200,7 @@ struct AchievementCard: View {
                     .multilineTextAlignment(.center)
                 Text(subtitle)
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: celebration ? AchievementCardMetrics.celebrationWidth : nil)
@@ -277,7 +277,7 @@ struct AchievementCard: View {
                     Text(goal.formatted(.number.notation(.compactName)))
                         .font(TranscriberTheme.metadata())
                         .monospacedDigit()
-                        .foregroundStyle(tier < badge.unlockedTiers ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                        .foregroundStyle(tier < badge.unlockedTiers ? TranscriberTheme.textTertiary : TranscriberTheme.textTertiary)
                 }
             }
         }
@@ -292,7 +292,7 @@ struct AchievementCard: View {
             TranscriberDivider(tone: .list)
             Text("Enjoying \(AppIdentity.displayName)? Support it")
                 .font(TranscriberTheme.metadata())
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
             HStack(spacing: TranscriberTheme.spacing8) {
                 ForEach(supportActions, id: \.self) { action in
                     Button { onSupport(action) } label: {
@@ -332,7 +332,7 @@ struct AchievementGallery: View {
                     Spacer()
                     Text(AchievementPresentation.unlockedCaption(badges))
                         .font(TranscriberTheme.captionMedium())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                 }
                 // Eight tracks fill four columns or two. Any count between leaves a hole. Two across
                 // wrap their words, so one column is left to a page two tiles cannot share.
@@ -365,7 +365,7 @@ struct AchievementGallery: View {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                     Text(badge.title)
                         .font(TranscriberTheme.calloutMedium())
-                        .foregroundStyle(badge.isUnlocked ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                        .foregroundStyle(badge.isUnlocked ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
                         .lineLimit(wraps ? 2 : 1)
                         .truncationMode(.tail)
                         .minimumScaleFactor(InsightsPageMetrics.tileTitleMinimumScale)
@@ -375,7 +375,7 @@ struct AchievementGallery: View {
                         Text(line)
                             .font(TranscriberTheme.metadata())
                             .monospacedDigit()
-                            .foregroundStyle(TranscriberTheme.textTertiary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                             .lineLimit(wraps ? 2 : 1)
                             .minimumScaleFactor(InsightsPageMetrics.tileTitleMinimumScale)
                             .frame(minWidth: 0, idealWidth: wraps ? 0 : nil, maxWidth: .infinity, alignment: .leading)

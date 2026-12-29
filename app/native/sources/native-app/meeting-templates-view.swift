@@ -1294,21 +1294,13 @@ struct TemplatesPage: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
             keepDraftOnTheWayOut(waitsForWrite: true)
         }
-        .alert(
-            TemplatesCopy.deleteTitle(templateToDelete?.name ?? ""),
-            isPresented: Binding(
-                get: { templateToDelete != nil },
-                set: { if !$0 { templateToDelete = nil } }
-            )
+        .transcriberDeleteDialog(
+            isPresented: Binding(get: { templateToDelete != nil }, set: { if !$0 { templateToDelete = nil } }),
+            title: TemplatesCopy.deleteTitle(templateToDelete?.name ?? ""),
+            message: TemplatesCopy.deleteMessage,
+            confirm: TemplatesCopy.delete
         ) {
-            Button(TemplatesCopy.cancel, role: .cancel) {
-                templateToDelete = nil
-            }
-            Button(TemplatesCopy.delete, role: .destructive) {
-                confirmDelete()
-            }
-        } message: {
-            Text(TemplatesCopy.deleteMessage)
+            confirmDelete()
         }
     }
 
@@ -1682,7 +1674,6 @@ struct TemplatesPage: View {
                         blocksMode = mode
                     }),
                 accessibilityLabel: TemplatesCopy.Page.templateEditor,
-                selectedKind: .tinted,
                 title: { $0.title },
                 symbol: { $0.symbol }
             )
@@ -1766,7 +1757,7 @@ struct TemplatesPage: View {
             kind: .quiet
         ) {
             TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .frame(width: rem(TranscriberControlSize.compact.height),
                        height: rem(TranscriberControlSize.compact.height))
                 .contentShape(Rectangle())
@@ -1864,7 +1855,7 @@ struct TemplatesPage: View {
                 if !TranscriberPageGrid.isBelow(520, width: width) {
                     Text(MeetingTemplatesPageLogic.defaultSwitchTitle)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .transcriberCut(MeetingTemplatesPageLogic.defaultSwitchTitle)
                 }
                 Toggle(MeetingTemplatesPageLogic.defaultSwitchTitle, isOn: Binding(
@@ -1888,7 +1879,7 @@ struct TemplatesPage: View {
                 if !TranscriberPageGrid.isBelow(520, width: width) {
                     Text(MeetingTemplatesPageLogic.defaultSwitchTitle)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .transcriberCut(MeetingTemplatesPageLogic.defaultSwitchTitle)
                 }
                 Toggle(MeetingTemplatesPageLogic.defaultSwitchTitle, isOn: Binding(
@@ -2421,7 +2412,7 @@ struct TemplatesPage: View {
     private func libraryGroupLabel(_ title: String) -> some View {
         Text(title)
             .font(TranscriberTheme.calloutSemibold())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
             .padding(.horizontal, TranscriberTheme.spacing10)
             .padding(.top, TranscriberTheme.spacing8)
             .padding(.bottom, TranscriberTheme.spacing6)
@@ -2447,15 +2438,7 @@ struct TemplatesPage: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if isDefault {
-                    Text(TemplatesCopy.Page.defaultBadge)
-                        .font(TranscriberTheme.captionSemibold())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                        .padding(.horizontal, TranscriberTheme.spacing6)
-                        .padding(.vertical, TranscriberTheme.spacing2)
-                        .overlay {
-                            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-                        }
+                    TranscriberBadge(text: TemplatesCopy.Page.defaultBadge).fixedSize()
                 }
             }
             .padding(.horizontal, TranscriberTheme.spacing10)
@@ -2482,7 +2465,7 @@ struct TemplatesPage: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
             Text(TemplatesCopy.Page.unsavedDraft)
                 .font(TranscriberTheme.calloutSemibold())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityAddTraits(.isHeader)
             if confirmingDiscardDraft {
                 Text(TemplatesCopy.Page.discardDraftQuestion)
@@ -2491,7 +2474,7 @@ struct TemplatesPage: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text(TemplatesCopy.Page.discardDraftDetail)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: TranscriberTheme.spacing8) {
                     Button(role: .destructive) { discardKeptDraftOffer() } label: {
@@ -2536,7 +2519,7 @@ struct TemplatesPage: View {
             }
             .fixedSize()
             .font(TranscriberControlSize.regular.font())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textPrimary)
             .padding(.horizontal, TranscriberTheme.spacing4)
         }
         .buttonStyle(.transcriber(.quiet, size: .regular))
@@ -2639,10 +2622,7 @@ struct TemplatesPage: View {
     // MARK: - 8. EDITOR
 
     private func titleErrorText(_ message: String) -> some View {
-        Text(message)
-            .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.destructiveText)
-            .fixedSize(horizontal: false, vertical: true)
+        TranscriberFieldError(message)
     }
 
     /// The rows of the Start from a starter menu: the starters, then the custom templates.
@@ -2728,7 +2708,7 @@ struct TemplatesPage: View {
             if trimmedPrompt.isEmpty && normalizedSkeleton != nil {
                 Text(TemplatesCopy.Page.noInstructions)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
             if showContentError && trimmedPrompt.isEmpty && normalizedSkeleton == nil {
                 Text(MeetingTemplatesPageLogic.contentErrorMessage)
@@ -2842,7 +2822,7 @@ struct TemplatesPage: View {
                 : MeetingTemplatesPageLogic.textOnlyNote {
                 Text(caption)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -2898,7 +2878,7 @@ struct TemplatesPage: View {
         } label: {
             TranscriberButtonLabel(showsRawLayout ? MeetingTemplatesPageLogic.showAsDocumentTitle
                                    : MeetingTemplatesPageLogic.showAsTextTitle)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
         }
         .buttonStyle(.transcriber(.quiet, size: .regular))
         .fixedSize()
@@ -3018,7 +2998,7 @@ struct TemplatesPage: View {
         return DisclosureGroup(TemplatesCopy.Page.whatIsSent, isExpanded: $showInstructionTail) {
             Text(tailText)
                 .font(TranscriberTheme.font(size: TemplatesViewMetrics.templateCodeSize, design: .monospaced))
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -3028,7 +3008,7 @@ struct TemplatesPage: View {
         }
         .disclosureGroupStyle(TranscriberDisclosureStyle(metric: { rem($0) }))
         .font(TranscriberTheme.caption())
-        .foregroundStyle(TranscriberTheme.textSecondary)
+        .foregroundStyle(TranscriberTheme.textRow)
     }
 
     @ViewBuilder
@@ -3049,11 +3029,11 @@ struct TemplatesPage: View {
                             .foregroundStyle(
                                 currentIcon == icon.symbolName
                                     ? TranscriberTheme.accentText
-                                    : TranscriberTheme.textSecondary
+                                    : TranscriberTheme.textRow
                             )
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.transcriber(currentIcon == icon.symbolName ? .tinted : .raised, size: .regular,
+                    .buttonStyle(.transcriber(currentIcon == icon.symbolName ? .primary : .secondary, size: .regular,
                                               bordered: true))
                     .transcriberHelp(icon.label)
                     .accessibilityLabel(icon.label)
@@ -4109,7 +4089,7 @@ private struct TemplatesStarterNotice: View {
         let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel)
         HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
             TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .alignmentGuide(.firstTextBaseline) { $0[.bottom] - TranscriberTheme.spacing3 }
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
@@ -4119,7 +4099,7 @@ private struct TemplatesStarterNotice: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text(message)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -4588,9 +4568,9 @@ extension EnvironmentValues {
 /// Local lengths and text sizes for the templates list, editor and sample result. The theme applies the
 /// window zoom when it builds a font or reads a length.
 private enum TemplatesViewMetrics {
-    static let templateCodeSize: CGFloat = TranscriberStep.text12
+    static let templateCodeSize: CGFloat = TranscriberStep.text13
     /// The size the bar sets its draft name, status and error count in.
-    static let barCaptionSize: CGFloat = TranscriberStep.text12
+    static let barCaptionSize: CGFloat = TranscriberStep.text13
     /// The icon grid's popover, in unzoomed points as the panel host reads it.
     static let iconPanelWidth: CGFloat = 280
     static let iconCellSide: CGFloat = 36

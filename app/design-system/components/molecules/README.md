@@ -11,6 +11,7 @@ Parts made of atoms that stand inside a page.
 ## Parts
 
 <!-- component-pages:folder-list:start -->
+- [`drop-area.md`](drop-area/README.md): Drop area (`TranscriberDropArea`) in `drop-area.swift`.
 - [`selection-plate.md`](selection-plate/README.md): Selection plate (`TranscriberSelectionPlate`) in `list-row.swift`.
 - [`list-row.md`](list-row/README.md): List row (`TranscriberListRow`) in `list-row.swift`.
 - [`section-header.md`](section-header/README.md): List section header (`TranscriberListSectionHeader`) in `section-header.swift`.
@@ -23,7 +24,6 @@ Parts made of atoms that stand inside a page.
 - [`popover-title.md`](popover-title/README.md): Popover title (`TranscriberPopoverTitle`) in `form-parts.swift`.
 - [`segmented-control.md`](segmented-control/README.md): Segmented control (`TranscriberSegmentedControl`) in `segmented-control.swift`.
 - [`underline-tabs.md`](underline-tabs/README.md): Underline tabs (`TranscriberUnderlineTabs`) in `underline-tabs.swift`.
-- [`toolbar-tabs.md`](toolbar-tabs/README.md): Toolbar tabs (`TranscriberToolbarTabs`) in `toolbar-tabs.swift`.
 - [`stepped-slider.md`](stepped-slider/README.md): Stepped slider (`TranscriberSteppedSlider`) in `stepped-slider.swift`.
 - [`search-field.md`](search-field/README.md): Search field (`TranscriberSearchField`) in `search-bar.swift`.
 - [`search-bar.md`](search-bar/README.md): Search bar (`TranscriberSearchBar`) in `search-bar.swift`.

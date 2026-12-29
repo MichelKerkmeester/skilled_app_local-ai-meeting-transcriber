@@ -408,6 +408,10 @@ case "${shard}" in
       CustomMeetingTemplateCodecTests
       DateFieldCalendarTests
       DesignReviewExperimentalTests
+      DesignPartsMenuTests
+      DesignPartsSearchTests
+      DesignPartsTagTests
+      DesignPartsFieldTests
       DesignSystemAtomTests
       ButtonRestFillTests
       ComponentPagesTests

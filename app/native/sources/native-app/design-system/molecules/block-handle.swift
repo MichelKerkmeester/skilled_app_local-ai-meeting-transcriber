@@ -71,7 +71,7 @@ struct TranscriberBlockHandle: View {
         .accessibilityElement(children: .contain)
     }
 
-    private var restInk: Color { isQuiet ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary }
+    private var restInk: Color { isQuiet ? TranscriberTheme.textTertiary : TranscriberTheme.textRow }
 
     private var insertButton: some View {
         Button(action: onInsert) {

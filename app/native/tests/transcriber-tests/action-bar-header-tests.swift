@@ -301,28 +301,6 @@ struct ActionBarHeaderTests {
         #expect(abs(narrow.actions.width - wide.actions.width) < 0.5, "\(narrow.actions) against \(wide.actions)")
     }
 
-    @Test("A count badge with more digits grows away from its tab's glyph")
-    @MainActor
-    func countBadgeGrowsAwayFromTheGlyph() throws {
-        func picture(_ hits: Int) throws -> NSBitmapImageRep {
-            let tab = TranscriberToolbarTab(id: 0, title: "A", symbol: "gearshape", badge: .count(hits))
-            let button = TranscriberToolbarTabButton(tab: tab, isSelected: false, showsFocus: false,
-                                                     position: "Tab 1 of 1", action: {})
-            return NSBitmapImageRep(cgImage: try #require(ImageRenderer(content: button).cgImage))
-        }
-        let one = try picture(1)
-        let two = try picture(24)
-        try #require(one.pixelsWide == two.pixelsWide && one.pixelsHigh == two.pixelsHigh)
-        // The tab is at its least width with the glyph in the middle. Up to just past that middle
-        // the glyph stands alone, whatever the count.
-        let glyphSide = Int(rem(TranscriberToolbarTabsMetrics.tabMinWidth / 2 + 4))
-        let changed = (0..<one.pixelsWide).filter { x in
-            (0..<one.pixelsHigh).contains { y in one.colorAt(x: x, y: y) != two.colorAt(x: x, y: y) }
-        }
-        let firstChanged = try #require(changed.first, "the two counts drew alike")
-        #expect(firstChanged >= glyphSide, "columns \(changed) of \(one.pixelsWide) changed")
-    }
-
     @Test("The main action stands before the second action and the key hint")
     @MainActor
     func mainActionLeads() async throws {
@@ -365,21 +343,6 @@ struct ActionBarHeaderTests {
         }
         #expect(height(700) == TranscriberUnderlineTabMetrics.height)
         #expect(height(300) == 2 * TranscriberUnderlineTabMetrics.height)
-    }
-
-    @Test("A row of tabs too wide for its place rests with whole tabs and the open one in view")
-    func toolbarTabsRestWhole() {
-        typealias Logic = TranscriberToolbarTabsLogic
-        let natural: [CGFloat] = [68, 68, 70, 68, 77, 68, 68, 68]
-        // The row fits, so its tabs share the place as before.
-        #expect(Logic.wholeTabWidth(place: 620, natural: natural, spacing: 6) == nil)
-        #expect(Logic.wholeTabWidth(place: 0, natural: natural, spacing: 6) == nil)
-        // Three tabs of the widest name fit 300, and they fill it exactly.
-        #expect(Logic.wholeTabWidth(place: 300, natural: natural, spacing: 6) == 96)
-        #expect(Logic.wholeTabs(place: 300, widest: 96, spacing: 6) == 3)
-        #expect(Logic.firstShown(selected: 0, shown: 3, count: 8) == 0)
-        #expect(Logic.firstShown(selected: 4, shown: 3, count: 8) == 3)
-        #expect(Logic.firstShown(selected: 7, shown: 3, count: 8) == 5)
     }
 
     @Test("The main action and Actions never leave the bar, and a forced focus rings one slot")
@@ -522,45 +485,6 @@ struct ActionBarHeaderTests {
     func scrollBarRoom() {
         #expect(TranscriberScrollBarRoom.leastHeight(viewport: 600, room: 0) == 600)
         #expect(TranscriberScrollBarRoom.leastHeight(viewport: 600, room: 15) == 601)
-    }
-
-    @Test("Tabs share a wide row and scroll in one that cannot hold their names")
-    @MainActor
-    func tabRowWidth() {
-        typealias Scroller = TranscriberTabScroller<Int, EmptyView>
-        let least = TranscriberToolbarTabs<Int>.leastWidth(tabs: 8)
-        #expect(least == 8 * TranscriberToolbarTabsMetrics.tabMinWidth + 7 * TranscriberToolbarTabsMetrics.tabSpacing)
-        // The Settings row in the operator's window has 620 less its two margins.
-        #expect(Scroller.rowWidth(place: 596, minimum: least) == 596)
-        #expect(Scroller.rowWidth(place: 427, minimum: least) == least)
-    }
-
-    @Test("Toolbar tab names keep six points apart, the eight fit the operator's row and the strip fades its cut edge")
-    func toolbarTabSpacing() throws {
-        let gap = 2 * TranscriberToolbarTabsMetrics.distributedLabelPadding
-            + TranscriberToolbarTabsMetrics.tabSpacing
-        #expect(gap >= 6)
-        #expect(TranscriberToolbarTabs<Int>.leastWidth(tabs: 8) <= 620)
-        #expect(TranscriberTabStripLogic.fadeLength == 24)
-        #expect(TranscriberTabStripLogic.showsLeading(contentMinX: -1))
-        #expect(!TranscriberTabStripLogic.showsLeading(contentMinX: 0))
-        #expect(TranscriberTabStripLogic.showsTrailing(contentMaxX: 590, viewportWidth: 560))
-        #expect(!TranscriberTabStripLogic.showsTrailing(contentMaxX: 560, viewportWidth: 560))
-        // A row that fits draws no caret, also while the viewport still reads an inset width.
-        #expect(!TranscriberTabStripLogic.rowScrolls(rowWidth: 560, viewportWidth: 560, place: 560))
-        #expect(!TranscriberTabStripLogic.rowScrolls(rowWidth: 540, viewportWidth: 520, place: 560))
-        #expect(!TranscriberTabStripLogic.rowScrolls(rowWidth: 600, viewportWidth: 0, place: 560))
-        #expect(TranscriberTabStripLogic.rowScrolls(rowWidth: 600, viewportWidth: 520, place: 560))
-        // Tabs of their own widths never sum to more than the place, so such a row never scrolls.
-        let labels: [CGFloat] = [72.5, 84.25, 90.75, 107.5, 115.25, 70.5, 96.75, 61.5]
-        let own = try #require(TranscriberToolbarTabsLogic.ownWidths(place: 882, labels: labels, spacing: 9))
-        #expect(own.reduce(0, +) + 9 * CGFloat(labels.count - 1) <= 882)
-        let tabs = try ActionBarHeaderSources.source("design-system/molecules/underline-tabs.swift")
-        #expect(tabs.contains(".scrollTargetLayout()"))
-        #expect(tabs.contains(".scrollTargetBehavior(.viewAligned)"))
-        #expect(tabs.contains(".clipped()"))
-        #expect(tabs.contains("TranscriberTabStripFade(isLeading: true)"))
-        #expect(tabs.contains("TranscriberTabStripFade(isLeading: false)"))
     }
 
     @Test("The words of page actions can end on the edge of the column under them")

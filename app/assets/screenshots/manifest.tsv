@@ -328,7 +328,6 @@ components	player-controls	dark	components/dark/player-controls.png	420	298	stab
 components	floating-glass-button	dark	components/dark/floating-glass-button.png	640	85	stable	Floating glass button: rest, hover, pressed, focused, disabled and selected states
 components	keyed-segments	dark	components/dark/keyed-segments.png	640	66	stable	Keyed segments with number key caps
 components	underline-tabs	dark	components/dark/underline-tabs.png	640	76	stable	Underline tabs with a selected tab and shortcut cap
-components	toolbar-tabs	dark	components/dark/toolbar-tabs.png	640	86	stable	Toolbar tabs with a count badge, a dot badge and selection
 components	stepped-slider	dark	components/dark/stepped-slider.png	640	190	stable	Stepped slider at its middle step and in its unset Provider default state
 components	pop-up-button	dark	components/dark/pop-up-button.png	640	68	stable	Pop-up button closed at its current value and disabled
 components	date-field	dark	components/dark/date-field.png	640	68	stable	Date field with its calendar button

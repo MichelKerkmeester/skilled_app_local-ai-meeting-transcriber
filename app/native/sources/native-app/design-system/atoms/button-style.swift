@@ -14,23 +14,19 @@ import SwiftUI
 /// unchanged.
 struct TranscriberButtonStyle: ButtonStyle {
     enum Kind {
-        /// The selected surface fill with `textPrimary` content and the strong edge, so the main
-        /// action stands apart from a secondary one on a dark face.
+        /// The one solid button: the mark gray with white content, a neutral edge and a light top
+        /// line. It is for the main action of a place.
         case primary
         /// `recordingFill` with dark ink, for labelled stop/record actions: the one control that
         /// carries a hue, because it is the live state. Success is a status, never a button fill.
         case recording
-        /// Neutral `surfacePrimary` fill with a border.
+        /// The raised page tone with a neutral edge, one tone up under the pointer.
         case secondary
-        /// `backgroundRaised` fill with a border, for field-like launchers.
-        case raised
-        /// Accent tint with `accentText` content.
-        case tinted
-        /// Neutral border and red text; red tint on hover.
+        /// Red text with a red edge and a red tint on hover. Drawn without its edge it is the
+        /// quiet form of a destructive action.
         case destructive
-        /// Red tint at rest with red text.
-        case destructiveTinted
-        /// No resting chrome; hover and press add a neutral fill. The label keeps its foreground.
+        /// The tertiary button: no resting fill or edge, hover and press add a neutral fill. The
+        /// label keeps its foreground.
         case quiet
     }
 
@@ -46,9 +42,9 @@ struct TranscriberButtonStyle: ButtonStyle {
     var bordered: Bool?
     /// Full-width list rows stay flat, without resting depth, and rely on the pressed fill alone.
     var compresses = true
-    /// False draws a disabled control as its bare glyph in `textTertiary`, with no fill and no
-    /// edge, for a history chevron or another icon beside its working twin. A text button keeps
-    /// the plate, unless it sits inside a boxed control that is the plate.
+    /// False draws a disabled control with no fill and no edge, faded, for a history chevron or
+    /// another icon beside its working twin. A text button keeps its face, unless it sits inside a
+    /// boxed control that is the face.
     var disabledPlate = true
     /// True for a compact recovery action in the main window: the hit area becomes as high as a
     /// regular control while the drawn size stays. Without it a compact one still takes the hit
@@ -66,6 +62,11 @@ struct TranscriberButtonStyle: ButtonStyle {
     /// The sides where a button without fill or edge stands on a line with its content. Its
     /// padding, hover fill and click area hang over that edge by the side padding of its size.
     var hangs: Edge.Set = []
+    /// True draws a spinner in place of the label and keeps the width, so nothing moves while
+    /// the action runs. The button takes no click meanwhile.
+    var isLoading = false
+    /// Extra click room on every side in plain points, half the gap to a neighbour choice.
+    var clickOutset: CGFloat = 0
 
     /// How far the hit area reaches past the drawn control on each side, in plain points. A named
     /// size drawn under the hit floor reaches it without being asked.
@@ -81,15 +82,17 @@ struct TranscriberButtonStyle: ButtonStyle {
             kind: Self.resolvedKind(kind, role: configuration.role),
             size: size,
             shape: shape,
-            bordered: bordered ?? (kind == .primary || kind == .secondary || kind == .raised || kind == .destructive || kind == .destructiveTinted),
+            bordered: bordered ?? (kind == .primary || kind == .secondary || kind == .destructive),
             compresses: compresses,
             disabledPlate: disabledPlate,
-            hitOutset: Self.hitOutset(size: size, extendsHitArea: extendsHitArea),
+            hitOutset: Self.hitOutset(size: size, extendsHitArea: extendsHitArea) + clickOutset,
             usesDefaultHeight: usesDefaultHeight,
             verticalHitOutset: verticalHitOutset,
-            suppressesFocusRing: suppressesFocusRing
+            suppressesFocusRing: suppressesFocusRing,
+            isLoading: isLoading
         )
             .preference(key: TranscriberTriggerSurfaceKey.self, value: kind != .quiet || bordered == true)
+                .allowsHitTesting(!isLoading)
             .transcriberClickable()
         .padding(hangs, -TranscriberMetrics.live.rem((size ?? .regular).sidePadding))
     }
@@ -97,8 +100,7 @@ struct TranscriberButtonStyle: ButtonStyle {
     /// A `Button(role: .destructive)` takes the destructive treatment unless the caller already
     /// picked a destructive kind of its own.
     static func resolvedKind(_ kind: Kind, role: ButtonRole?) -> Kind {
-        guard role == .destructive else { return kind }
-        return kind == .destructiveTinted ? kind : .destructive
+        role == .destructive ? .destructive : kind
     }
 }
 
@@ -129,13 +131,16 @@ extension ButtonStyle where Self == TranscriberButtonStyle {
         usesDefaultHeight: Bool = true,
         verticalHitOutset: CGFloat = 0,
         suppressesFocusRing: Bool = false,
-        hangs: Edge.Set = []
+        hangs: Edge.Set = [],
+        isLoading: Bool = false,
+        clickOutset: CGFloat = 0
     ) -> TranscriberButtonStyle {
         TranscriberButtonStyle(kind: kind, size: size, shape: shape, bordered: bordered, compresses: compresses,
                                disabledPlate: disabledPlate, extendsHitArea: extendsHitArea,
                                usesDefaultHeight: usesDefaultHeight,
                                verticalHitOutset: verticalHitOutset,
-                               suppressesFocusRing: suppressesFocusRing, hangs: hangs)
+                               suppressesFocusRing: suppressesFocusRing, hangs: hangs,
+                               isLoading: isLoading, clickOutset: clickOutset)
     }
 }
 /// The size of the button style, handed to the label so a compact button takes compact type and
@@ -166,17 +171,20 @@ struct TranscriberButtonLabel: View {
     let trailing: TranscriberPhosphorName?
     /// Nil takes the type of the size.
     let font: Font?
+    /// Nil takes the side padding of the size.
+    let sidePadding: CGFloat?
     @Environment(\.transcriberButtonSize) private var buttonSize
     @Environment(\.transcriberZoomExempt) private var exempt
     private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
     init(_ title: String, size: TranscriberControlSize? = nil, leading: TranscriberPhosphorName? = nil,
-         trailing: TranscriberPhosphorName? = nil, font: Font? = nil) {
+         trailing: TranscriberPhosphorName? = nil, font: Font? = nil, sidePadding: CGFloat? = nil) {
         self.title = title
         self.size = size
         self.leading = leading
         self.trailing = trailing
         self.font = font
+        self.sidePadding = sidePadding
     }
 
     static func resolvedSize(_ own: TranscriberControlSize?, buttonSize: TranscriberControlSize?) -> TranscriberControlSize {
@@ -185,28 +193,29 @@ struct TranscriberButtonLabel: View {
 
     var body: some View {
         let size = Self.resolvedSize(self.size, buttonSize: buttonSize)
+        let glyph = size == .large ? m.glyphMedium : m.glyphSmall
         return HStack(spacing: m.spacing6) {
             if leading == .caretDown {
-                TranscriberTriggerCaret(size: m.glyphSmall)
+                TranscriberTriggerCaret(size: glyph)
             } else if let leading {
-                TranscriberIcon(leading, size: m.glyphSmall)
+                TranscriberIcon(leading, size: glyph)
                     .accessibilityHidden(true)
             }
             Text(title)
                 .transcriberCut(title)
             if trailing == .caretDown {
-                TranscriberTriggerCaret(size: m.glyphSmall)
+                TranscriberTriggerCaret(size: glyph)
             } else if let trailing {
-                TranscriberIcon(trailing, size: m.glyphSmall)
+                TranscriberIcon(trailing, size: glyph)
                     .accessibilityHidden(true)
             }
         }
         .font(font ?? size.font(m))
-        .padding(.horizontal, m.rem(size.sidePadding))
+        .padding(.horizontal, m.rem(sidePadding ?? size.sidePadding))
         .interfaceFact("buttonLabel", element: title, text: title,
-                       font: TranscriberTheme.nativeFont(size: size == .large ? TranscriberStep.text13 : TranscriberStep.text12, weight: .medium,
+                       font: TranscriberTheme.nativeFont(size: TranscriberStep.text13, weight: .semibold,
                                                          scale: m.factor),
-                       textSize: Double(TranscriberTheme.textSize(size == .large ? TranscriberStep.text13 : TranscriberStep.text12, factor: m.factor)),
+                       textSize: Double(TranscriberTheme.textSize(TranscriberStep.text13, factor: m.factor)),
                        ink: "primary", semantic: "buttonLabel", pointer: "arrow",
                        focused: false, enabled: true)
     }
@@ -239,6 +248,7 @@ struct TranscriberButtonChrome: View {
     var verticalHitOutset: CGFloat = 0
     /// True draws no ring of its own because a surrounding group draws the one ring.
     var suppressesFocusRing = false
+    var isLoading = false
     @Environment(\.transcriberLooksEnabled) private var isEnabled
     @TranscriberKeyboardFocus private var showsFocus
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -252,7 +262,7 @@ struct TranscriberButtonChrome: View {
     private var m: TranscriberMetrics { exempt ? .fixed : .live }
     @State private var isHovered = false
 
-    private var face: TranscriberControlShape { shape ?? .rounded(m.cornerSmall) }
+    private var face: TranscriberControlShape { shape ?? .rounded(m.cornerButton) }
 
     private var interaction: TranscriberInteraction {
         TranscriberInteraction(isHovered: isHovered, isPressed: configuration.isPressed,
@@ -289,9 +299,8 @@ struct TranscriberButtonChrome: View {
         guard compresses else { return .none }
         switch kind {
         case .recording: return .lifted
-        case .primary, .secondary, .raised: return .edge
-        case .tinted: return .rim
-        case .destructive, .destructiveTinted, .quiet: return .none
+        case .primary: return .edge
+        case .secondary, .destructive, .quiet: return .none
         }
     }
 
@@ -336,18 +345,18 @@ struct TranscriberButtonChrome: View {
                             .offset(y: TranscriberControlDepth.lipHeight)
                             .clipShape(face)
                             .allowsHitTesting(false)
-                    case .rim, .none:
+                    case .none:
                         EmptyView()
                     }
                     face.fill(stateOverlay)
-                    if depth == .lifted || depth == .rim {
-                        face.strokeBorder(rimColor, lineWidth: TranscriberTheme.hairline)
+                    // A disabled button keeps its edge under the label, so an outline that the
+                    // label draws stays whole.
+                    if !isStyleEnabled && bordered && !isBare && !showsOpen {
+                        face.strokeBorder(edgeColor, lineWidth: TranscriberTheme.hairline)
                             .allowsHitTesting(false)
                     }
-                    // The disabled edge lies under the label, so whatever the label draws on the
-                    // same outline, such as the outline of a chosen segment, stays whole.
-                    if !showsFocus && !isStyleEnabled && !isBare {
-                        face.strokeBorder(TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
+                    if depth == .lifted {
+                        face.strokeBorder(rimColor, lineWidth: TranscriberTheme.hairline)
                             .allowsHitTesting(false)
                     }
                 }
@@ -362,14 +371,15 @@ struct TranscriberButtonChrome: View {
                     face.strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
                         .allowsHitTesting(false)
                 } else if bordered && isStyleEnabled {
-                    face.strokeBorder(
-                        kind == .primary ? TranscriberTheme.borderStrong
-                            : kind == .destructiveTinted ? TranscriberTheme.recording.opacity(TranscriberTheme.opacityLight) : TranscriberTheme.surfaceBorder,
-                        lineWidth: TranscriberTheme.hairline
-                    )
-                    .allowsHitTesting(false)
+                    face.strokeBorder(edgeColor, lineWidth: TranscriberTheme.hairline)
+                        .allowsHitTesting(false)
                 }
             }
+            // A disabled control keeps the face of its kind and fades as a whole, so it still
+            // says which button it is.
+            // Grouped first, so the label fades with its face and nothing under it shows through.
+            .compositingGroup()
+            .opacity(isStyleEnabled ? 1 : TranscriberTheme.disabledGraphic)
             // A suppressed ring stays off in every state, so a group ring never crosses a segment ring.
             .transcriberFocusRing(face, isFocused: showsFocus, isSuppressed: suppressesFocusRing)
             .modifier(TranscriberPressCompression(isPressed: compresses && state == .pressed))
@@ -386,28 +396,32 @@ struct TranscriberButtonChrome: View {
 
     @ViewBuilder
     private var styledLabel: some View {
-        if kind == .quiet {
-            // Disabled quiet labels take textTertiary once, with no second opacity reduction.
-            if isStyleEnabled {
+        let label = Group {
+            if kind == .quiet {
                 configuration.label
             } else {
-                configuration.label.foregroundStyle(TranscriberTheme.textTertiary)
+                configuration.label.foregroundStyle(foreground)
+            }
+        }
+        if isLoading {
+            label.hidden().overlay {
+                ProgressView().transcriberSpinner().accessibilityLabel("Working")
             }
         } else {
-            configuration.label
-                .foregroundStyle(foreground)
+            label
         }
     }
 
     private var foreground: Color {
-        guard isStyleEnabled else { return TranscriberTheme.textTertiary }
         switch kind {
-        case .primary: return TranscriberTheme.textPrimary
         case .recording: return TranscriberTheme.onRecordingFill
-        case .secondary, .raised, .quiet: return TranscriberTheme.textPrimary
-        case .tinted: return TranscriberTheme.accentText
-        case .destructive, .destructiveTinted: return TranscriberTheme.destructiveText
+        case .primary, .secondary, .quiet: return TranscriberTheme.textPrimary
+        case .destructive: return TranscriberTheme.destructiveText
         }
+    }
+
+    private var edgeColor: Color {
+        kind == .destructive ? TranscriberTheme.recording.opacity(TranscriberTheme.statusBorder) : TranscriberTheme.surfaceBorder
     }
 
     /// Depth shows at rest and on hover/focus only; pressed, open and disabled controls are flat.
@@ -431,42 +445,28 @@ struct TranscriberButtonChrome: View {
         )
     }
 
-    /// The same shades the hover/pressed overlays use, so the rim also moves away from the label.
+    /// The recording face's rim moves away from its dark label, as its overlays do.
     private var rimColor: Color {
         let opacity = isRaised ? TranscriberControlDepth.rimOpacity(depth, increasedContrast: colorSchemeContrast == .increased) : 0
-        switch kind {
-        case .recording: return TranscriberTheme.shadow.opacity(opacity)
-        default: return TranscriberTheme.accent.opacity(opacity)
-        }
+        return TranscriberTheme.shadow.opacity(opacity)
     }
 
     private var baseFill: Color {
-        // One disabled look for every kind: surfacePrimary fill, listBorder edge and a single
-        // textTertiary label, so a disabled control never carries a second dimming pass.
         if isBare { return .clear }
-        if !isStyleEnabled || state == .disabled { return TranscriberTheme.surfacePrimary }
         switch (kind, paintState) {
         case (.primary, _):
-            return TranscriberTheme.surfaceSelected
+            return TranscriberTheme.surfaceMark
         case (.recording, _):
             return TranscriberTheme.recordingFill
-        case (.secondary, _):
+        case (.secondary, .pressed), (.secondary, .highlighted):
             return TranscriberTheme.surfacePrimary
-        case (.raised, _):
+        case (.secondary, _):
             return TranscriberTheme.backgroundRaised
-        case (.tinted, .pressed):
-            return TranscriberTheme.accent.opacity(TranscriberTheme.accentTintPressed)
-        case (.tinted, .highlighted):
-            return TranscriberTheme.accent.opacity(TranscriberTheme.accentTintHover)
-        case (.tinted, _):
-            return TranscriberTheme.accent.opacity(TranscriberTheme.accentTintRest)
-        case (.destructive, .pressed), (.destructiveTinted, .pressed):
+        case (.destructive, .pressed):
             return TranscriberTheme.recording.opacity(TranscriberTheme.destructiveTintPressed)
-        case (.destructive, .highlighted), (.destructiveTinted, .highlighted):
+        case (.destructive, .highlighted):
             return TranscriberTheme.recording.opacity(TranscriberTheme.destructiveTintHover)
-        case (.destructiveTinted, .rest):
-            return TranscriberTheme.recording.opacity(TranscriberTheme.destructiveTintRest)
-        case (.destructive, _), (.destructiveTinted, _), (.quiet, _):
+        case (.destructive, _), (.quiet, _):
             return .clear
         }
     }
@@ -479,9 +479,9 @@ struct TranscriberButtonChrome: View {
             return TranscriberTheme.shadow.opacity(TranscriberTheme.stateOverlayPressed)
         case (.recording, .highlighted):
             return TranscriberTheme.shadow.opacity(TranscriberTheme.stateOverlayHover)
-        case (.primary, .pressed), (.secondary, .pressed), (.raised, .pressed), (.quiet, .pressed):
+        case (.primary, .pressed), (.secondary, .pressed), (.quiet, .pressed):
             return TranscriberTheme.textPrimary.opacity(TranscriberTheme.stateOverlayPressed)
-        case (.primary, .highlighted), (.secondary, .highlighted), (.raised, .highlighted), (.quiet, .highlighted):
+        case (.primary, .highlighted), (.quiet, .highlighted):
             return TranscriberTheme.textPrimary.opacity(TranscriberTheme.stateOverlayHover)
         default:
             return .clear

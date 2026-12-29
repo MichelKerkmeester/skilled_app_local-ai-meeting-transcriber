@@ -101,6 +101,16 @@ struct GranolaImportView: View {
                 exportStepsCard
                     .padding(.horizontal, TranscriberTheme.spacing24)
                     .padding(.top, TranscriberTheme.spacing16)
+                TranscriberDropArea(
+                    model: TranscriberDropAreaModel(
+                        prompt: MeetingsCopy.GranolaImportCopy.dropPrompt,
+                        heldPrompt: MeetingsCopy.GranolaImportCopy.dropHeld,
+                        hint: MeetingsCopy.GranolaImportCopy.dropHint),
+                    onChoose: { choosingFiles = true },
+                    onDrop: read)
+                    .disabled(busy)
+                    .padding(.horizontal, TranscriberTheme.spacing24)
+                    .padding(.top, TranscriberTheme.spacing12)
                 Spacer(minLength: 0)
             } else {
                 previewList
@@ -123,15 +133,19 @@ struct GranolaImportView: View {
         .fileImporter(isPresented: $choosingFiles, allowedContentTypes: [.commaSeparatedText, .zip], allowsMultipleSelection: true) { result in
             switch result {
             case .failure(let error): errorMessage = error.localizedDescription
-            case .success(let urls):
-                busy = true; errorMessage = nil; records = []
-                Task { @MainActor in
-                    defer { busy = false }
-                    do {
-                        records = try await Task.detached(priority: .userInitiated) { try GranolaImport.read(files: urls) }.value
-                    } catch { errorMessage = error.localizedDescription }
-                }
+            case .success(let urls): read(urls)
             }
+        }
+    }
+
+    /// Reads chosen or dropped files into the preview, off the main thread.
+    private func read(_ urls: [URL]) {
+        busy = true; errorMessage = nil; records = []
+        Task { @MainActor in
+            defer { busy = false }
+            do {
+                records = try await Task.detached(priority: .userInitiated) { try GranolaImport.read(files: urls) }.value
+            } catch { errorMessage = error.localizedDescription }
         }
     }
 
@@ -142,7 +156,7 @@ struct GranolaImportView: View {
                 .foregroundStyle(TranscriberTheme.textPrimary)
             Text(MeetingsCopy.GranolaImportCopy.subtitle(recordCount: records.count, hasReport: report != nil))
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, TranscriberTheme.spacing24)
@@ -173,7 +187,7 @@ struct GranolaImportView: View {
                                 .foregroundStyle(TranscriberTheme.textPrimary)
                             Text(step.detail)
                                 .font(TranscriberTheme.callout())
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textRow)
                         }
                         Spacer(minLength: 0)
                     }
@@ -216,7 +230,7 @@ struct GranolaImportView: View {
                 if records.count > 50 {
                     Text(MeetingsCopy.GranolaImportCopy.previewLimit)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .modifier(SidebarWholeRow())
                 }
             }
@@ -234,7 +248,7 @@ struct GranolaImportView: View {
             Text(MeetingsCopy.GranolaImportCopy.createdLine(
                     TranscriberDateFormatting.listDateTime(record.createdAt), record.workspace))
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, TranscriberTheme.spacing16)
@@ -268,15 +282,15 @@ struct GranolaImportView: View {
                 ProgressView().transcriberSpinner()
                 Text(MeetingsCopy.GranolaImportCopy.processingExport)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
             if layout.showsPrivacyNote {
                 TranscriberIcon(.lockSimple, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
                 Text(MeetingsCopy.GranolaImportCopy.privacyNote)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
             Spacer(minLength: TranscriberTheme.spacing8)
             ForEach(layout.trailing, id: \.title) { item in
@@ -331,7 +345,7 @@ struct GranolaImportView: View {
     /// size at actual size and below, so those steps lay out exactly as before.
     private var sheetSize: CGSize {
         TranscriberZoomWindowSizing.sheetContentSize(
-            base: CGSize(width: 620, height: report != nil ? 200 : (records.isEmpty ? 360 : 620)),
+            base: CGSize(width: 620, height: report != nil ? 200 : (records.isEmpty ? 470 : 620)),
             factor: TranscriberTheme.zoom.factor, screen: NSScreen.main?.visibleFrame.size,
             presenting: presentingContentSize
         )

@@ -162,121 +162,6 @@ struct SidebarRowFeedback: ViewModifier {
     }
 }
 
-/// A plain tab with the app's 2 point Mist focus ring when keyboard navigation reaches it.
-struct TranscriberUnderlineTabButtonStyle: ButtonStyle {
-    let showsFocus: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        TranscriberUnderlineTabChrome(configuration: configuration, showsFocus: showsFocus)
-            .transcriberClickable()
-    }
-}
-
-private struct TranscriberUnderlineTabChrome: View {
-    let configuration: ButtonStyleConfiguration
-    let showsFocus: Bool
-
-    var body: some View {
-        configuration.label
-            .padding(.horizontal, TranscriberTheme.spacing4)
-            .overlay {
-                // The ring clears the underline, which sits in the last four points of the tab.
-                Color.clear
-                    .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall),
-                                          isFocused: showsFocus, placement: .inside)
-                    .padding(.bottom, TranscriberTheme.spacing4)
-                    .allowsHitTesting(false)
-            }
-            .padding(.horizontal, -TranscriberTheme.spacing4)
-    }
-}
-
-/// The edge of a closed pop-up. It lives with the trigger style that draws it, so a picture built
-/// from the style shows the same edge as the control.
-enum TranscriberPopUpEdgeLogic {
-    /// A form field wears the strong field edge only while it can be opened, so a locked field never
-    /// reads as one that waits for a choice. A disabled one takes the faint edge of every disabled
-    /// control beside it.
-    static func edge(isFormField: Bool, looksEnabled: Bool) -> Color {
-        guard looksEnabled else { return TranscriberTheme.listBorder }
-        return isFormField ? TranscriberTheme.borderStrong : TranscriberTheme.surfaceBorder
-    }
-}
-
-/// The face of a pop-up or menu trigger. The height comes first, then one fill behind the label:
-/// every fill is opaque, so one drawn over the label would blank the title of an open control.
-/// `height` and `corner` are plain points for a trigger with a size of its own. Without them the
-/// trigger is as high and as round as every other control.
-struct TranscriberTriggerButtonStyle: ButtonStyle {
-    var isOpen: Bool
-    var isFocused: Bool
-    var isHovering: Bool
-    var height: CGFloat? = nil
-    var corner: CGFloat? = nil
-    var isEnabled: Bool
-    var size: TranscriberControlSize = .regular
-    /// Wears the edge of a form field, for a pop-up in one column with fields.
-    var isFormField = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        TranscriberTriggerButtonFace(
-            configuration: configuration, isOpen: isOpen, isFocused: isFocused, isHovering: isHovering,
-            isEnabled: isEnabled, isFormField: isFormField, minHeight: height.map { rem($0) } ?? rem(size.height),
-            cornerRadius: corner.map { rem($0) } ?? TranscriberTheme.cornerMedium)
-            .preference(key: TranscriberTriggerSurfaceKey.self, value: true)
-            .transcriberClickable()
-    }
-
-    /// The one fill of the face. An open trigger looks pressed, and a focused one keeps that fill
-    /// under its ring. A disabled one rests, whatever else is true.
-    static func fill(_ interaction: TranscriberInteraction, isOpen: Bool) -> Color {
-        guard interaction.looksEnabled else { return TranscriberTheme.surfacePrimary }
-        if isOpen || interaction.showsFocus { return TranscriberTheme.surfaceSelected }
-        switch interaction.state {
-        case .pressed: return TranscriberTheme.surfaceSelected
-        case .highlighted: return TranscriberTheme.backgroundHover
-        case .rest, .disabled: return TranscriberTheme.surfacePrimary
-        }
-    }
-}
-
-/// Draws the trigger as a view, because a button style itself cannot read the forced state.
-private struct TranscriberTriggerButtonFace: View {
-    let configuration: ButtonStyleConfiguration
-    let isOpen: Bool
-    let isFocused: Bool
-    let isHovering: Bool
-    let isEnabled: Bool
-    let isFormField: Bool
-    let minHeight: CGFloat
-    let cornerRadius: CGFloat
-    @Environment(\.transcriberForcedInteractionState) private var forced
-
-    private var interaction: TranscriberInteraction {
-        TranscriberInteraction(isHovered: isHovering, isPressed: configuration.isPressed,
-                               isFocused: isFocused, isEnabled: isEnabled, forced: forced)
-    }
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: cornerRadius)
-        configuration.label
-            .frame(minHeight: minHeight)
-            .background {
-                shape.fill(TranscriberTriggerButtonStyle.fill(interaction, isOpen: isOpen))
-            }
-            .overlay {
-                // The open fill is the pressed one, so the stronger edge is what tells the two apart.
-                shape.strokeBorder(isOpen && interaction.looksEnabled
-                                   ? TranscriberTriggerChromeLogic.edge(isOpen: true, looksEnabled: true)
-                                   : TranscriberPopUpEdgeLogic.edge(isFormField: isFormField,
-                                                                    looksEnabled: interaction.looksEnabled),
-                                   lineWidth: TranscriberTheme.hairline)
-                    .allowsHitTesting(false)
-            }
-            .transcriberFocusRing(shape, isFocused: isFocused)
-    }
-}
-
 // MARK: - ZOOMED CHECK BOX
 /// The square check box of the app, which follows the zoom. The system toggle stands in for it to
 /// VoiceOver. `showsLabel` draws the toggle's label beside the box, and a click on it ticks too.
@@ -322,20 +207,18 @@ struct ZoomedCheckboxStyle: ToggleStyle {
             let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny)
             let filled = isOn || isMixed
             ZStack {
-                shape.fill(filled ? TranscriberTheme.accent : TranscriberTheme.backgroundBase)
-                shape.strokeBorder(filled ? TranscriberTheme.accent : TranscriberTheme.borderStrong,
-                                   lineWidth: TranscriberTheme.hairline)
+                shape.fill(filled ? TranscriberCheckMarkInk.fill : TranscriberTheme.backgroundBase)
+                shape.strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
                 if isMixed {
                     Rectangle()
-                        .fill(TranscriberTheme.onAccent)
+                        .fill(TranscriberCheckMarkInk.mark)
                         .frame(width: rem(ZoomedCheckboxMetrics.mixedMarkWidth),
                                height: rem(ZoomedCheckboxMetrics.mixedMarkHeight))
                 } else if isOn {
                     TranscriberIcon(.check, size: rem(ZoomedCheckboxMetrics.checkGlyph), weight: .line)
-                        .foregroundStyle(TranscriberTheme.onAccent)
+                        .foregroundStyle(TranscriberCheckMarkInk.mark)
                 }
-                // A ticked box is pale, so its wash has to darken it.
-                shape.fill((filled ? TranscriberTheme.shadow : TranscriberTheme.textPrimary).opacity(overlayOpacity))
+                shape.fill(TranscriberTheme.textPrimary.opacity(overlayOpacity))
             }
             .frame(width: rem(ZoomedCheckboxMetrics.checkBoxSide), height: rem(ZoomedCheckboxMetrics.checkBoxSide))
         }
@@ -367,6 +250,33 @@ struct ZoomedCheckboxStyle: ToggleStyle {
             .contentShape(Rectangle())
             .onHover { isHovered = $0 }
         }
+    }
+}
+
+/// The inks of a ticked box and a chosen radio: the dark face of the main button with a white mark,
+/// so no near white block stands among the dark controls.
+enum TranscriberCheckMarkInk {
+    static var fill: Color { TranscriberTheme.surfaceMark }
+    static var mark: Color { TranscriberTheme.textPrimary }
+}
+
+/// The radio of a choice: the dark fill and white dot of the ticked box when it is chosen.
+struct TranscriberRadioMark: View {
+    let isSelected: Bool
+    var isDisabled = false
+
+    var body: some View {
+        ZStack {
+            Circle().fill(isSelected ? TranscriberCheckMarkInk.fill : TranscriberTheme.backgroundBase)
+            Circle().strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
+            if isSelected {
+                Circle().fill(TranscriberCheckMarkInk.mark)
+                    .frame(width: TranscriberTheme.setupRadioDotSize, height: TranscriberTheme.setupRadioDotSize)
+            }
+        }
+        .frame(width: TranscriberTheme.setupRadioSize, height: TranscriberTheme.setupRadioSize)
+        .opacity(isDisabled ? TranscriberTheme.disabledGraphic : 1)
+        .accessibilityHidden(true)
     }
 }
 

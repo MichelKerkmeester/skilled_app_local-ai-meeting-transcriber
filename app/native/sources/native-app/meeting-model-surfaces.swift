@@ -188,7 +188,7 @@ struct MeetingModelStrip: View {
             }
             Text(words).font(TranscriberTheme.caption())
         }
-        .foregroundStyle(note == nil ? TranscriberTheme.textTertiary : TranscriberTheme.warningText)
+        .foregroundStyle(note == nil ? TranscriberTheme.textRow : TranscriberTheme.warningText)
         .accessibilityElement(children: .combine)
     }
 }

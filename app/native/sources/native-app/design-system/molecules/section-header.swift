@@ -102,7 +102,8 @@ struct TranscriberListSectionHeader: View {
                     .foregroundStyle(TranscriberTheme.textLabel)
             }
         }
-        .font(style == .prominent ? TranscriberTheme.headline() : TranscriberTheme.metadata())
+        .font(style == .prominent ? TranscriberTheme.headline() : TranscriberTheme.sectionHeading())
+        .textCase(style == .prominent ? nil : .uppercase)
         .foregroundStyle(style == .prominent ? TranscriberTheme.textPrimary : TranscriberTheme.textLabel)
         // Less the slot and its gap, so the title itself stands `horizontalInset` in, on the text line
         // of the rows under it.

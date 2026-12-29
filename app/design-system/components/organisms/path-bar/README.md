@@ -121,7 +121,7 @@ The one header row of a browsing page: back and forward, the full path, a quiet 
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 19 tokens</b></summary>
+<summary><b>All 18 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -129,13 +129,13 @@ The one header row of a browsing page: back and forward, the full path, a quiet 
 | `listTextInset` | `16 px` | The inset of the text of a list page. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `TranscriberPathBarMetrics.crumbSpacing` | `TranscriberTheme.spacing5` | The spacing between path bar crumbs. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `TranscriberPathBarMetrics.crumbHorizontalInset` | `TranscriberTheme.spacing5` | The horizontal inset inside a path bar crumb. |
 | `TranscriberPathBarMetrics.pathTarget` | `rem(24)` | The height of every control in the path and the width of its carets and its ellipsis. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `TranscriberPathBarMetrics.currentWordsMinimum` | `rem(44)` | The least room for the words of the current part before the fold in front of it gives way. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `TranscriberPathBarMetrics.leadingInset` | `rem(TranscriberPageGrid.listTextInset) - (pathTarget - TranscriberTheme.glyphSmall) / 2` | Puts the Back chevron, which stands centered in its target, on the text line of the page. |
 | `pathRowHeight` | `40 px` | The path row, always the second row of a page that has a path. |
@@ -143,7 +143,6 @@ The one header row of a browsing page: back and forward, the full path, a quiet 
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
-| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 
 </details>
 <!-- component-pages:tokens:end -->

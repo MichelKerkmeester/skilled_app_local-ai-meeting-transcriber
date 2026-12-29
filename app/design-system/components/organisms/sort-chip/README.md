@@ -94,8 +94,8 @@ A compact chip that names the active sort and opens the shared Menu panel for so
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `TranscriberSortChipMetrics.labelHorizontalInset` | `TranscriberTheme.spacing10` | The horizontal inset of the sort chip label. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
 <!-- component-pages:tokens:end -->

@@ -15,7 +15,7 @@ extension DesignSystemAtomTests {
     /// The line numbers of every `Button("...")` whose own modifiers give it a filled or bordered
     /// app style. The block of a button runs to its closing brace and the modifiers that follow.
     static func bareTextButtonLines(in source: String) -> [Int] {
-        let filled = #"\.buttonStyle\(\.transcriber\([^\n]*?\.(primary|recording|secondary|raised|tinted|destructive|destructiveTinted)\b"#
+        let filled = #"\.buttonStyle\(\.transcriber\([^\n]*?\.(primary|recording|secondary|destructive)\b"#
         let lines = source.components(separatedBy: "\n")
         var found: [Int] = []
         for (index, line) in lines.enumerated() {
@@ -99,7 +99,7 @@ extension DesignSystemAtomTests {
         #expect(TranscriberButtonLabel.resolvedSize(nil, buttonSize: .compact) == .compact)
         #expect(TranscriberButtonLabel.resolvedSize(.large, buttonSize: .compact) == .large)
         #expect(TranscriberButtonLabel.resolvedSize(nil, buttonSize: nil) == .regular)
-        #expect(source.contains("m.rem(size.sidePadding)"))
+        #expect(source.contains("m.rem(sidePadding ?? size.sidePadding)"))
         #expect(TranscriberButtonStyle.hitOutset(size: .compact, extendsHitArea: true) == 3)
         #expect(TranscriberButtonStyle.hitOutset(size: .regular, extendsHitArea: true) == 0)
         // A compact button reaches the hit floor on its own and draws no larger.

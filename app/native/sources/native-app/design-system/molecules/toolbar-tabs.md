@@ -1,1 +1,0 @@
-../../../../../design-system/components/molecules/toolbar-tabs/README.md

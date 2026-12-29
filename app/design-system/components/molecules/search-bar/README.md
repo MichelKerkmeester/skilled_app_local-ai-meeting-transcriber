@@ -59,7 +59,7 @@ The top search line of a list screen, with a bare field, optional count and trai
 ### Clear button
 
 - It shows while the field holds text, spaces included.
-- Its cross is circled unless `showsPlainClearButton` makes it plain.
+- Its cross is plain, and `isSearching` shows a spinner before it.
 - It brightens under the pointer and never takes focus.
 - Clearing returns an empty query and keeps the caret.
 
@@ -102,7 +102,7 @@ The top search line of a list screen, with a bare field, optional count and trai
 | `onTab` | `(() -> Void)?` | `nil` | Called when the reader tabs out of the field. |
 | `chrome` | `TranscriberFieldStyle.Chrome` | `.bare` | The chrome of the field. A list bar is bare and the bar's hairline is its boundary; a page whose field stands in the page, as the Dictations feed draws it, takes the shared search form with its well and resting edge. |
 | `leadingSymbolSize` | `CGFloat?` | `nil` | The field's leading symbol size in unzoomed points, passed to the field. |
-| `showsPlainClearButton` | `Bool` | `false` | True draws the field's clear button as a plain cross, passed to the field. |
+| `isSearching` | `Bool` | `false` | True while a search is running, passed to the field. |
 | `accessory` | `() -> Accessory` | - | The trailing accessory the caller supplies. |
 
 </details>
@@ -114,12 +114,14 @@ The top search line of a list screen, with a bare field, optional count and trai
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
-| `glyphMedium` | `16 px` | A glyph in the sidebar and fields. |
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
 | `glyphLarge` | `20 px` | A glyph in headers and sheet titles. |
+| `backgroundHover` | `#1C1916` | A row or control under the pointer. |
+| `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 | `TranscriberListComponentsMetrics.searchBarHeight` | `48` | The search line at the top of a list screen. It is a bar that reaches under the titlebar, not a row of the list, so it stands off the row heights. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
 <!-- component-pages:tokens:end -->

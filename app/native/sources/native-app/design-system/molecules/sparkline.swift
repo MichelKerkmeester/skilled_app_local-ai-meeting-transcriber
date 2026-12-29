@@ -306,7 +306,7 @@ struct TranscriberSparkline: View {
                 .foregroundStyle(TranscriberTheme.textPrimary)
             if let trend {
                 Text(trend)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
             }
         }
             .font(TranscriberTheme.sectionHeading())

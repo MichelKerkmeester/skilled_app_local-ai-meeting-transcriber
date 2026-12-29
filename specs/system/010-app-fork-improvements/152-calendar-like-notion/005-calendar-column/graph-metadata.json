@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/152-calendar-like-notion/005-calendar-column",
+  "spec_folder": "system/010-app-fork-improvements/152-calendar-like-notion/005-calendar-column",
+  "parent_id": "system/010-app-fork-improvements/152-calendar-like-notion",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "calendar calendar column spec",
+      "calendar calendar column plan",
+      "calendar calendar column tasks",
+      "calendar calendar column acceptance criteria"
+    ],
+    "key_topics": [
+      "calendar",
+      "column",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "page",
+      "place",
+      "see",
+      "hide",
+      "calendars"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "app/native/sources/native-app/design-system/organisms/date-field.swift",
+      "app/design-system/components/organisms/date-field/README.md",
+      "scripts/gate-config.sh",
+      "app/scripts/run_ci_test_shard.sh"
+    ],
+    "entities": [],
+    "causal_summary": "The page has no place to see or hide calendars, and the month picker opens only from the title",
+    "created_at": "2026-12-29T05:12:33.823Z",
+    "last_save_at": "2026-12-29T05:17:56.230Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:501a9b369864e2afbecbdbe175212041a9d54caf81ea990e3b423d29b0f8803f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "de059dd8ba838b0873054586fda4a15120c72d6acc549224adf8495dbc6f5abe",
+      "plan.md": "f60cffc5352b372bcbc6523e144ca38a113ad3edbd7b319f43fbf6fff11752eb",
+      "tasks.md": "e6735529b39e3cf2f1e984ae2a3a0beef2d85a0404a6b99ff97da28cb62b7791"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

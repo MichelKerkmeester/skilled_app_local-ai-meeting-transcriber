@@ -68,10 +68,10 @@ The state row of a meeting that is asked for and records nothing yet.
 | Role | Value | Meaning |
 |---|---|---|
 | `MeetingPageMetrics.recordingBarGap` | `12` | The gap between recording bar parts. |
-| `MeetingPageMetrics.recordingLabelSize` | `14` | The font size of the recording bar title label. |
+| `MeetingPageMetrics.recordingLabelSize` | `TranscriberStep.text13` | The font size of the recording bar title label. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `MeetingPageMetrics.recordingModeSize` | `13` | The font size of the recording bar mode line. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `MeetingPageMetrics.recordingModeSize` | `TranscriberStep.text13` | The font size of the recording bar mode line. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `MeetingPageMetrics.recordingControlSize` | `.compact` | The step of every control of the bar. Their hit areas stay as high as a regular control. |
 | `MeetingPageMetrics.recordingBarShortHeight` | `36` | The height of the recording bar on a short page. |
 | `MeetingPageMetrics.recordingBarHeight` | `44` | The height of the recording bar. |

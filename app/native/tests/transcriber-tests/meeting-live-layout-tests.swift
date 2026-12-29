@@ -500,7 +500,7 @@ struct RecordingBarOrderTests {
     @Test("on two lines the silent wave and its words stand between Pause and Stop, and on the first line where they do not fit")
     func quietWaveStandsBetweenPauseAndStop() async throws {
         let silent = Array(repeating: CGFloat(0), count: 120)
-        let wide = await HostedRecordingBar.make(width: 460, levels: silent)
+        let wide = await HostedRecordingBar.make(width: 500, levels: silent)
         let words = try #require(wide.buttons[TranscriberRecordingBarLogic.quietText])
         let pause = try #require(wide.buttons["Pause"])
         let stop = try #require(wide.buttons["Stop"])

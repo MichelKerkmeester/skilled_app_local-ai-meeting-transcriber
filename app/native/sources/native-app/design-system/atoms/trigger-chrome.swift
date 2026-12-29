@@ -35,7 +35,7 @@ enum TranscriberTriggerFace: CaseIterable, Equatable, Sendable {
     }
 
     func cornerRadius(_ metrics: TranscriberMetrics) -> CGFloat {
-        self == .field ? metrics.cornerMedium : metrics.cornerSmall
+        metrics.cornerTrigger
     }
 }
 

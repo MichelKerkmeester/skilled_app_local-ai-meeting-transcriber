@@ -15,7 +15,7 @@ struct StatsHeaderView: View {
         HStack(spacing: TranscriberTheme.spacing16) {
             StatCard(
                 icon: "flame.fill",
-                iconColor: TranscriberTheme.textSecondary,
+                iconColor: TranscriberTheme.textTertiary,
                 value: "\(dictationStats.currentStreakDays)",
                 label: SettingsCopy.StatsHeader.dayStreak,
                 accessibilityHint: SettingsCopy.StatsHeader.openStreakHint,
@@ -23,7 +23,7 @@ struct StatsHeaderView: View {
             )
             StatCard(
                 icon: "character.cursor.ibeam",
-                iconColor: TranscriberTheme.textSecondary,
+                iconColor: TranscriberTheme.textTertiary,
                 value: formatWordCount(dictationStats.totalWords),
                 label: SettingsCopy.StatsHeader.wordsDictated,
                 accessibilityHint: SettingsCopy.StatsHeader.openWordsHint,
@@ -31,7 +31,7 @@ struct StatsHeaderView: View {
             )
             StatCard(
                 icon: "gauge.with.dots.needle.33percent",
-                iconColor: TranscriberTheme.textSecondary,
+                iconColor: TranscriberTheme.textTertiary,
                 value: String(format: "%.0f", dictationStats.averageWPM),
                 label: SettingsCopy.StatsHeader.avgWPM,
                 accessibilityHint: SettingsCopy.StatsHeader.openPaceHint,
@@ -40,7 +40,7 @@ struct StatsHeaderView: View {
             if showsMeetingStat {
                 StatCard(
                     icon: "person.2.fill",
-                    iconColor: TranscriberTheme.textSecondary,
+                    iconColor: TranscriberTheme.textTertiary,
                     value: "\(meetingStats.totalMeetings)",
                     label: SettingsCopy.StatsHeader.meetings,
                     accessibilityHint: SettingsCopy.StatsHeader.openMeetingsHint,
@@ -74,7 +74,7 @@ private struct StatCard: View {
         Button(action: action) {
             TranscriberCard(style: .inset, inset: TranscriberTheme.spacing16,
                        fill: isHovered ? TranscriberTheme.backgroundHover : TranscriberTheme.backgroundRaised,
-                       border: isHovered ? TranscriberTheme.textSecondary : TranscriberTheme.surfaceBorder) {
+                       border: isHovered ? TranscriberTheme.textLabel : TranscriberTheme.surfaceBorder) {
             VStack(spacing: TranscriberTheme.spacing8) {
                 TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphLarge)
                     .foregroundStyle(iconColor)
@@ -85,7 +85,7 @@ private struct StatCard: View {
                     .contentTransition(.numericText())
                 Text(label)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, alignment: .center)

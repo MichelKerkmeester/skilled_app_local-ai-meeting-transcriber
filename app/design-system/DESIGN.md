@@ -32,12 +32,12 @@ Start here. Find the need first and then take the one token named beside it. The
 | The edge of a card or button | `surfaceBorder` | Edges that must read at 3 to 1 |
 | The edge of a field or check box | `borderStrong` | Card edges |
 | A hairline between panes or rows | `listHairline` | Control edges |
-| Main words | `textPrimary` | Quiet words |
-| Secondary words beside them | `textSecondary` | Main words |
+| Names, tasks, values, rows and button words | `textPrimary` | What you may skip |
+| Words a person reads or an icon that acts | `textRow` | Names and values |
 | Quiet words such as times and hints | `textTertiary` | A second dimming |
-| Long text a person reads | `textReading` | Short labels |
-| The words under a row title | `textRow` | Long reading text |
-| The fill of a main button | `surfaceSelected` | Words |
+| An unchosen choice or a tab at rest | `textLabel` | Chosen ones |
+| The bar of a joined choice group | `backgroundRaised` | A button on its own |
+| The fill of a main button | `surfaceMark` | Words |
 | A selection mark, check box or progress fill | `accent` | Button faces |
 | Words on an accent mark | `onAccent` | Neutral surfaces |
 | A link, a sort or the focus ring | `accentText` | Fills |
@@ -49,8 +49,8 @@ Start here. Find the need first and then take the one token named beside it. The
 | Danger words or errors | `destructiveText` | Live marks |
 | Warning words | `warningText` | Agent activity |
 | Space between two parts | `spacing12` | A panel width |
-| The roundness of a button or chip | `cornerSmall` | Cards |
-| The roundness of a card | `cornerLarge` | Panels |
+| The roundness of a button | `cornerButton` | Cards |
+| The roundness of a card | `cornerCard` | Panels |
 | The height of a regular button | `controlHeight` | Compact rows |
 | An icon in a menu or row | `glyphSmall` | Headers |
 | The shadow of a floating card (elevation) | `floating` | Menus and panels |
@@ -95,9 +95,10 @@ Skilled Transcriber is Dark only. One appearance, one palette, one set of semant
 - A surface reads semantic `TranscriberTheme` roles, never a raw hex value or a `Color` literal.
 - The background ladder is deep, base, raised, hover, then the interactive surfaces `surfacePrimary` and `surfaceSelected`. Hairline rules split panes and rows, list borders trace controls and cards.
 - Plain controls carry no hue. Coral is reserved for live and destructive marks, amber for transcribing, processing and warnings, green for success and an on switch, blue for on-screen agent activity and an available update, sand for a meeting that is still to come. A drop target is no meaning of its own, so it takes the neutral accent outline.
-- Text stays in `textPrimary`, `textSecondary` and `textTertiary`, with `textPlaceholder` reusing the tertiary step. Disabled labels use `textTertiary` once and are never dimmed a second time.
-- Two further inks serve dense text: `textReading` for long text and `textRow` for the words of a row under its title and the running words of meeting notes. `textSelection` is the plate behind selected text and never an ink. `chartTrack` is the empty length of a meter or a bar.
-- Edges have three strengths, each with one job: `borderStrong` for a text field or check box at 3:1, `surfaceBorder` for a button, closed trigger, key cap or card, and `listHairline` for a table or pane rule. `listBorder` stays for a disabled control edge and non-control tracks. With the macOS Increase Contrast setting on, `surfaceBorder` and `listBorder` draw as `borderStrong`, `listHairline` draws as `surfaceBorder` and the selection plate gains a 1 point `textSecondary` outline. A render host forces the setting through `TranscriberTheme.contrast.forced`.
+- Two inks carry a fixed task. White, `textPrimary`, is for names, tasks, values, rows and button labels. `textRow` is for text a person reads and for icons that act.
+- Gray, `textTertiary`, is for what a person may skip and for a disabled or done thing. `textLabel` is an unchosen choice or a tab at rest. `textPlaceholder` reuses the tertiary step.
+- `textSelection` is the plate behind selected text and never an ink. `chartTrack` is the empty length of a meter or a bar.
+- Edges have three strengths, each with one job: `borderStrong` for a text field or check box at 3:1, `surfaceBorder` for a button, closed trigger, key cap or card, and `listHairline` for a table or pane rule. `listBorder` stays for a disabled control edge and non-control tracks. With the macOS Increase Contrast setting on, `surfaceBorder` and `listBorder` draw as `borderStrong`, `listHairline` draws as `surfaceBorder` and the selection plate gains a 1 point `textRow` outline. A render host forces the setting through `TranscriberTheme.contrast.forced`.
 - Meaning never rests on hue alone. Icon, word or shape carries the same state beside the colour.
 - Every local size is a `rem` length or a named metric. `rem` scales lengths with the window zoom and never scales hairlines, opacities, durations, counts or weights.
 - The window zoom is the operator's step times the fluid scale of the main window: 0.90 at 1000 points wide and narrower, 1.00 from 1440 to 1920 and 1.12 at 5120 and wider, with straight lines between, in steps of 0.02. This replaces the earlier rule that controls and text never follow the width. The menu and the stored preference hold the step alone, window minimums take the step alone and the scale alone never takes text under 11 points. [Fluid scale](guides/sizes-and-zoom/fluid-lengths.md#fluid-scale) has the whole rule.
@@ -110,7 +111,7 @@ Skilled Transcriber is Dark only. One appearance, one palette, one set of semant
 The design system has three tiers and the dependency runs one way only: palette to semantic theme to local metrics.
 
 1. **Primitives** in `TranscriberPalette` hold the raw values, each named once. `tokens.json` publishes them as the Primitives collection.
-2. **Roles** in `TranscriberTheme` name what each primitive means, such as `backgroundRaised`, `textSecondary`, `accentText`, `destructiveText`, `searchHighlight` and the chart roles. A role reads a palette primitive and never carries a number of its own. `tokens.json` publishes them as the Roles collection, aliasing the primitive where it is opaque and resolving the value where it is translucent or derived.
+2. **Roles** in `TranscriberTheme` name what each primitive means, such as `backgroundRaised`, `textRow`, `accentText`, `destructiveText`, `searchHighlight` and the chart roles. A role reads a palette primitive and never carries a number of its own. `tokens.json` publishes them as the Roles collection, aliasing the primitive where it is opaque and resolving the value where it is translucent or derived.
 3. **Metrics** in `TranscriberMetrics`, `TranscriberListMetrics` and each component's own `Tokens` or `Metrics` enum hold the spacing, corner, control and layout sizes. `tokens.json` publishes theme lengths as the Metrics collection.
 
 `TranscriberTokenCatalog` in `design-system/tokens/token-catalog.swift` is the one list of tokens, with the meaning of each token beside its value. `DesignTokenExportTests` builds `tokens.json`, the token tables in section 2a and the HTML swatches in `design-system.html` from that catalog and fails when a committed file differs. It prints the regenerate command, `TRANSCRIBER_WRITE_TOKENS=1 swift test --package-path app/native --filter DesignTokenExportTests`. Change the catalog first, run the writer and commit the publications in the same change. `TranscriberTokenTierTests` proves every semantic role resolves to a palette primitive. `TranscriberModeStyleTests` holds the role map in `styles/mapping.md` equal to the theme. A lane never passes the convention ratchet by moving numbers into unscanned helpers or exemptions. A new value is a theme role or a component metric with its manifest entry and token export.
@@ -123,41 +124,27 @@ Most rows and controls sit on opaque faces. Under the pointer they take `backgro
 
 Inter is the app-wide family. Headings stay at medium weight and let size do the work.
 
-| Role | Size and weight |
+Text comes in four sizes: 11, 13, 16 and 20 points. A role names its size and weight.
+
+| Size | Roles |
 | --- | --- |
-| `title1` | 24 medium |
-| `title2` | 20 medium |
-| `title2Semibold` | 20 semibold |
-| `title3` | 18 medium |
-| `headline` | 14 semibold |
-| `reading` | 16 regular |
-| `body` | 14 regular |
-| `bodyMedium` | 14 medium |
-| `callout` | 13 regular |
-| `calloutMedium` | 13 medium |
-| `calloutSemibold` | 13 semibold |
-| `caption` | 12 regular |
-| `captionMedium` | 12 medium |
-| `captionSemibold` | 12 semibold |
-| `sectionHeading` | 11 semibold |
-| `metadata` | 11 medium |
-| `metadataMonospaced` | 11 medium monospaced |
-| `paneTitle` | 15 semibold |
-| `inlineCode` | 14 monospaced |
-| `title3Semibold` | 18 semibold |
-| `metadataRegular` | 11 regular |
+| 20 | `title1` medium, `title2` medium, `title2Semibold` semibold |
+| 16 | `title3` medium, `title3Semibold` semibold, `paneTitle` semibold, `reading` regular |
+| 13 | `headline` semibold, `sectionHeading` semibold, `body` regular, `bodyMedium` medium, `callout` regular, `calloutMedium` medium, `calloutSemibold` semibold, `caption` regular, `captionMedium` medium, `captionSemibold` semibold, `inlineCode` monospaced |
+| 11 | `metadata` medium, `metadataMonospaced` medium monospaced, `metadataRegular` regular |
 
 ### Spacing, radii and lengths
 
 - Spacing scale: 2 for stacked lines inside a control, then 4, 6, 8, 12, 16, 20, 24, 32. The shared tier components also draw off-scale steps through `spacing3` 3, `spacing5` 5, `spacing9` 9, `spacing10` 10 and `spacing14` 14, so no component keeps a raw spacing literal.
 - Markdown answer rhythm: `markdownBlockSpacing` 6, `markdownBlankHeight` 4 and `markdownHeadingTop1` through `markdownHeadingTop6` 16, 14, 12, 10, 8, 6, exported under the markdown metrics group and supplied to `TranscriberMarkdownResponse` through `TranscriberChatTheme`.
-- Radii follow the kind of thing. `cornerTiny` 4 for a key cap and a row swatch. `cornerSmall` 6 for a button, chip, badge and menu row. `cornerMedium` 8 for a field, list row, multi-line editor, Today card and a tile inside a card, and `cornerSelection`, also 8, for the list row focus ring and selection plate. `cornerPanel` 12 for a floating panel and a notice in the window. `cornerLarge` 16 for a page card, settings card, sheet and the floating call notice. `cornerXL` 20 for Meeting now. `cornerMicro` 1 is the mixed mark dash. An inner corner is never rounder than the one around it. Transport and capsule controls stay circle or capsule. The update badge and New feature badge use the same 6 point rounded tag as every badge, not a capsule.
+- Each part has a corner token of its own name. `cornerButton`, `cornerClose`, `cornerGroup`, `cornerTrigger`, `cornerMenu` and `cornerField` are 8. `cornerMenuRow`, `cornerTab`, `cornerNavRow`, `cornerTag`, `cornerBadge`, `cornerUtility`, `cornerSelectedRow` and `cornerEventBlock` are 6. `cornerCard`, `cornerTable` and `cornerBubble` are 12, a card inside a card takes `cornerCardNested` 8. `cornerDialog`, `cornerDatePanel` and `cornerFloatingPanel` are 16. `cornerLink` and `cornerKeyCap` are 4, `cornerTagCount` is 3. No view writes a raw corner. An inner corner is never rounder than the one around it.
 - Lengths and the zoom: a `static let` length is in plain points and goes through `rem(_:)` once. A `static var` length is scaled already and is used as it is. `font(size:)` takes a plain size. Scaling a length twice squares the zoom, and the `doubleScale` rule of the convention ratchet counts it. A surface that keeps actual size sets `transcriberZoomExempt` and reads `TranscriberTheme.fixed`.
-- Control sizes: `TranscriberControlSize` is the one size name of buttons, icon buttons, segmented controls, menu labels, pop-ups and fields. `compact` is 22 high with a 14 point glyph and 8 point sides, `regular` is 28 with 16 and 10, `large` is 36 with 20 and 12. A compact or regular button label takes `captionMedium`, 12 medium, and a large one `calloutMedium`, 13 medium. A button has a 6 point corner. Sheet footers and dialogs use the same button in a bar of 50, 52, 56 or 60, and only the setup window has 32 point buttons with an 8 point corner. Hairline 1. Glyphs: micro 10 inside a chip or metadata mark, small 14, medium 16, large 20, display 32.
+- Control sizes: `TranscriberControlSize` is the one size name of buttons, icon buttons, segmented controls, menu labels, pop-ups and fields. `compact` is 22 high with a 14 point glyph and 8 point sides, `regular` is 28 with 16 and 12, `large` is 36 with 20 and 14. A button label is `calloutSemibold`, 13 semibold, at every size. A button has the `cornerButton` corner. Sheet footers and dialogs use the same button in a bar of 50, 52, 56 or 60, and only the setup window has 32 point buttons. Hairline 1. Glyphs: micro 10 inside a chip or metadata mark, small 14, medium 16, large 20, display 32.
 - Switch: 36 by 20 in every form, through plain `.controlSize(.small)`. `TranscriberTheme.controlSize` on a switch would scale it twice. The Privacy switch in the stats line stays 26 by 15.
-- Segmented control: 28 beside another control on the same line, 30 when it is alone in its row and 22 in a dense panel. The title row of the Insights streak card takes the height of the segment row beside it. The capture switch stands 30 alone, 28 beside another control and 22 in a dense panel, its 2 point inset included.
+- Segmented control: one joined bar, 28 high or 22 in a dense panel, or as high as the control beside it. The capture switch is the same bar with one button per mode. A name is never cut while the row has room.
+- Tabs: one kind, underline tabs. Neighbouring tabs touch and the room between words is padding inside them. The first and last word stand on the content edge.
 - Check box: the square `ZoomedCheckboxStyle` with a `borderStrong` edge, everywhere.
-- Primary button: at most one primary action on a surface. It rests on `surfaceSelected` with a `borderStrong` edge and `textPrimary` words, and lightens on hover and press. Find on the Settings form pages is the primary button, and on Models and Shortcuts the section's own action comes first with Find quiet. The empty Templates page draws New template as the primary button twice, as its board does, and in one column only the button of the invitation is primary. The empty groups of People and Dictionary draw bordered buttons.
+- Primary button: at most one primary action on a surface. It is solid `surfaceMark` gray with a `surfaceBorder` edge and `textPrimary` words. Secondary is `backgroundRaised` with that edge, tertiary has no fill or edge, destructive has a red edge. A loading button keeps its width and a disabled one fades as a whole. No button is white. A button without fill at an edge hangs its padding over that edge, so its content stands on the line. Find on the Settings form pages is the primary button, and on Models and Shortcuts the section's own action comes first with Find quiet. The empty Templates page draws New template as the primary button twice, as its board does, and in one column only the button of the invitation is primary. The empty groups of People and Dictionary draw bordered buttons.
 - Save: bordered and dim until a valid change waits, then primary, the same in Templates, Dictionary, the calendar form and the chat inspector.
 - Words and keys: the calendar row reads `Microsoft Graph setup` again, and `Restart app…` always shows. The People tree line runs through without a gap. The page keys follow the sidebar rows: Dictations Command-5, Insights Command-6 and Chat Command-7.
 - The onboarding setup surface lengths beyond those scales (content column, checkbox, radio, download glyph, live dot, chip row and waveform) are theme roles in the `setup` Metrics group of `tokens.json`.
@@ -175,7 +162,7 @@ Inter is the app-wide family. Headings stay at medium weight and let size do the
 - Row heights: list 36 and 44 with a second line, table 36, menu 32 and 46 with a description, settings 46 and 60, setup 64 (56 with four rows), notes 40 and sidebar 28 with a step of 29. Every row of the Folders tree is 32 points on one line.
 - A row of two lines centres its badge, faces, time and control on the row. A settings row centres its control on label and description together. In the form it stands on the first line only from three text lines on. In a card it stands in the middle at every line count, with 8 points above and below its content and one 8 point padding at the top and bottom of the card. A notice centres its glyph and button on the first text line, and its one button stands at the right end of that line while the words keep 200 points.
 - Times stand right aligned in a fixed column. The length of a finished recording reads 5s, 25m and 1h 05m, as folders add theirs up. A live clock, a player and a dictation read 00:05, 08:24 and 1:02:03.
-- Headings: settings groups take `captionSemibold` in `textSecondary`, list and day heads `sectionHeading`. Models and Shortcuts use the prominent `TranscriberListSectionHeader` form with a hairline above every section but the first, and other lists keep their present heading look.
+- Headings: settings groups, list heads and day heads take `sectionHeading`. Models and Shortcuts use the prominent `TranscriberListSectionHeader` form with a hairline above every section but the first, and other lists keep their present heading look.
 - Breakpoints: one column below 760 and Insights and Templates below 900. `isBelow(_:width:)` scales the breakpoint with the zoom, so a pane of 930 points at 150 percent counts as 620.
 
 ### Elevation
@@ -196,7 +183,9 @@ Inter is the app-wide family. Headings stay at medium weight and let size do the
 
 ### Menus, task chips, states and words
 
-- A dropdown is as wide as its longest row with 16 points at each side, never a guess from letters. A submenu takes its own width. A name stops at 440 and a description wraps at 330. It starts 8 points under a filled or edged control and 0 under a clear one, above with the same distance, and a pop-up field opens under its field. Its caret turns up while open, its tick stands at the right and no row shows a Return key cap.
+- A dropdown is as wide as its longest row with 16 points at each side, never a guess from letters. A submenu takes its own width. A name stops at 440 and a description wraps at 330. It starts 8 points under a filled or edged control and 0 under a clear one, above with the same distance, and a pop-up field opens under its field. Its caret turns up while open, its tick stands at the right and no row shows a Return key cap. A group caption and the back row read at the size of the rows, a filter field has a magnifying glass on the edge of the row icons, hairlines run from edge to edge, a chosen destructive row has a red plate and a key cap is gray with no fill.
+
+Tags and set filters share one shape: 13 text in white, a `cornerTag` corner at the compact height, the cross inside the edge and "Add tag" beside the tags in the same shape. Tags wrap and none is hidden. A chip keeps its count in its own box and is gray while it is not chosen. The search window names its kinds once, as chips under the field once something is typed, and the button beside the field chooses the order only.
 - The pointer is a hand over everything a click acts on, a text cursor over the whole of a field and the arrow elsewhere and on a disabled control. A cut text gives its whole words in the tooltip, before what the control explains.
 - A list longer than its menu shows whole rows at rest, a 24 point fade and the line "More below", never half a row. The two columns of the slash inserter end their rows at different heights, so there the same fade and line lie over the end of the columns. A menu under a trigger stays inside its window: below if it fits, else above, else on the side with more room, its list cut to that room on whole rows with the 24 point fade and More below. A menu of a floating surface, or of a window too small for a list, takes the screen. The calendar of a date field keeps to its window where the window holds it beside the field. The caret of a pop-up field is 12.
 - A menu drawn inside its page takes a side of its trigger when it fits there whole, below before above. Except the block menu and the slash menu, a panel that fits the window but neither side of its trigger moves along the window until whole, 12 from the edges and under the page bar, beside its trigger where the window holds it there and over it if it must. It is never wider than the window less 12 on both sides. It scrolls only where the page itself is too low for it.
@@ -242,9 +231,7 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | `smoke` | #6A6B6C | Smoke: the storage usage bar's other-data category tag, kept at Raycast's value. |  |
 | `liftedSmoke` | #8C8D8D | Smoke lifted to the lowest gray that keeps 4.5:1 on every surface. |  |
 | `white` | #FFFFFF | Pure White: the primary text step. |  |
-| `textSecondary` | #B4B4B5 | The secondary text step, above the lifted Smoke. |  |
 | `mist` | #E6E6E6 | Mist: a neutral action fill, link, focus and accent text. |  |
-| `joinSecondary` | #CDCDCE | The darker half of the join call's split button. |  |
 | `coral` | #FF6363 | Coral Pulse: live state, recording and destructive marks. |  |
 | `amber` | #FFC531 | The Transcriber extension amber: transcribing, processing and warnings. |  |
 | `successGreen` | #59D499 | Success Green: done, connected, installed and a switch that is on. |  |
@@ -286,10 +273,8 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | `listBorder` | #2F3031 | The edge of a disabled control and the track of a part that is not a control. |  |
 | `listIron` | #454647 | Initials, a meeting icon square and a label on a Mist fill. Deprecated. Use `surfaceMark` instead. |  |
 | `textPrimary` | #FFFFFF | Primary text on every surface. |  |
-| `textSecondary` | #B4B4B5 | Secondary text beside primary text. |  |
 | `textTertiary` | #8C8D8D | Tertiary text such as metadata and placeholder words. |  |
 | `textPlaceholder` | #8C8D8D | The prompt inside an empty field. It is the tertiary step, so an empty field reads clearly dimmer than a typed value, and it keeps 4.5:1 on the field fill because a placeholder is often the only label a field shows. It adds no fourth text gray. |  |
-| `textReading` | #CDCDCE | Long text a person reads such as notes and answers. |  |
 | `textRow` | #E6E6E6 | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |  |
 | `textSelection` | #454647 | The plate behind selected text. |  |
 | `defaultAccent` | #E6E6E6 | The neutral Mist step. Selection marks, tints, links and search marks derive from it. |  |
@@ -321,7 +306,7 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | `warningBorder` | #FFC531 at 0.3 | The edge of an amber status surface. |  |
 | `chartGrid` | #24201E | Grid lines inside a chart frame. |  |
 | `chartAxisLabel` | #9C9C9D | Axis labels of a chart. |  |
-| `chartCrosshair` | #B4B4B5 | The crosshair that follows the pointer in a chart. |  |
+| `chartCrosshair` | #9C9C9D | The crosshair that follows the pointer in a chart. |  |
 | `chartSeries` | #E6E6E6 | The neutral series colour of a chart. |  |
 | `chartTrack` | #454647 | The empty length of a meter or a bar. Neutral, so it never reads as a heat step. |  |
 | `chartSequential1` | #201C19 | The first step of the chart heat ramp, an empty graphite step. |  |
@@ -431,6 +416,30 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 
 | Token | Value | Means | Never for |
 | --- | --- | --- | --- |
+| `cornerButton` | 8 px | The corner of a button and a button with an icon. |  |
+| `cornerLink` | 4 px | The corner of a text button and a time link. |  |
+| `cornerUtility` | 6 px | The corner of a tool icon that stands alone. |  |
+| `cornerField` | 8 px | The corner of a field and a text area. |  |
+| `cornerClose` | 8 px | The corner of a close button. |  |
+| `cornerGroup` | 8 px | The corner of the outer corners of a button group. |  |
+| `cornerTrigger` | 8 px | The corner of a closed pop-up, menu trigger or chip that opens a list. |  |
+| `cornerMenu` | 8 px | The corner of a menu and the command panel. |  |
+| `cornerMenuRow` | 6 px | The corner of a row of a menu. |  |
+| `cornerDatePanel` | 16 px | The corner of the date field panel. |  |
+| `cornerTag` | 6 px | The corner of a tag and a filter chip. |  |
+| `cornerTagCount` | 3 px | The corner of the count inside a chip. |  |
+| `cornerBadge` | 6 px | The corner of a badge and the count in a tab. |  |
+| `cornerKeyCap` | 4 px | The corner of a key cap. |  |
+| `cornerCard` | 12 px | The corner of a card and a group of settings. |  |
+| `cornerCardNested` | 8 px | The corner of a card inside another card. |  |
+| `cornerTable` | 12 px | The corner of a table or list container. |  |
+| `cornerSelectedRow` | 6 px | The corner of the plate of a selected row. |  |
+| `cornerDialog` | 16 px | The corner of an own dialog and the search window. |  |
+| `cornerFloatingPanel` | 16 px | The corner of a floating panel. |  |
+| `cornerEventBlock` | 6 px | The corner of a meeting block of a week or calendar. |  |
+| `cornerBubble` | 12 px | The corner of a chat bubble. |  |
+| `cornerTab` | 6 px | The corner of the fill and focus ring of a tab. |  |
+| `cornerNavRow` | 6 px | The corner of a side navigation row. |  |
 | `cornerMicro` | 1 px | The smallest corner for a dash or a key cap mark. |  |
 | `cornerTiny` | 4 px | A tiny corner for a small mark. |  |
 | `cornerSmall` | 6 px | The corner of a button, chip or badge. |  |
@@ -486,8 +495,8 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | `setupCheckboxSize` | 15 px | The checkbox size of the setup surface. |  |
 | `setupCheckboxCheckSize` | 13 px | The checkbox check size of the setup surface. |  |
 | `setupCheckboxCorner` | 5 px | The checkbox corner of the setup surface. |  |
-| `setupRadioSize` | 14 px | The radio size of the setup surface. |  |
-| `setupRadioDotSize` | 8 px | The radio dot size of the setup surface. |  |
+| `setupRadioSize` | 16 px | The radio size of the setup surface. |  |
+| `setupRadioDotSize` | 6 px | The radio dot size of the setup surface. |  |
 | `setupDownloadGlyphSize` | 18 px | The download glyph size of the setup surface. |  |
 | `setupLiveDotSize` | 7 px | The live dot size of the setup surface. |  |
 | `setupChipRowGap` | 10 px | The chip row gap of the setup surface. |  |
@@ -663,26 +672,26 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 
 | Token | Value | Means | Never for |
 | --- | --- | --- | --- |
-| `title1` | 24 px, medium | The title1 type role at 24 points with medium weight. |  |
+| `title1` | 20 px, medium | The title1 type role at 20 points with medium weight. |  |
 | `title2` | 20 px, medium | The title2 type role at 20 points with medium weight. |  |
 | `title2Semibold` | 20 px, semibold | The title2Semibold type role at 20 points with semibold weight. |  |
-| `title3` | 18 px, medium | The title3 type role at 18 points with medium weight. |  |
-| `headline` | 14 px, semibold | The headline type role at 14 points with semibold weight. |  |
+| `title3` | 16 px, medium | The title3 type role at 16 points with medium weight. |  |
+| `headline` | 13 px, semibold | The headline type role at 13 points with semibold weight. |  |
 | `reading` | 16 px, regular | The reading type role at 16 points with regular weight. |  |
-| `body` | 14 px, regular | The body type role at 14 points with regular weight. |  |
-| `bodyMedium` | 14 px, medium | The bodyMedium type role at 14 points with medium weight. |  |
+| `body` | 13 px, regular | The body type role at 13 points with regular weight. |  |
+| `bodyMedium` | 13 px, medium | The bodyMedium type role at 13 points with medium weight. |  |
 | `callout` | 13 px, regular | The callout type role at 13 points with regular weight. |  |
 | `calloutMedium` | 13 px, medium | The calloutMedium type role at 13 points with medium weight. |  |
 | `calloutSemibold` | 13 px, semibold | The calloutSemibold type role at 13 points with semibold weight. |  |
-| `caption` | 12 px, regular | The caption type role at 12 points with regular weight. |  |
-| `captionMedium` | 12 px, medium | The captionMedium type role at 12 points with medium weight. |  |
-| `captionSemibold` | 12 px, semibold | The captionSemibold type role at 12 points with semibold weight. |  |
-| `sectionHeading` | 11 px, semibold | The sectionHeading type role at 11 points with semibold weight. |  |
+| `caption` | 13 px, regular | The caption type role at 13 points with regular weight. |  |
+| `captionMedium` | 13 px, medium | The captionMedium type role at 13 points with medium weight. |  |
+| `captionSemibold` | 13 px, semibold | The captionSemibold type role at 13 points with semibold weight. |  |
+| `sectionHeading` | 13 px, semibold | The sectionHeading type role at 13 points with semibold weight. |  |
 | `metadata` | 11 px, medium | The metadata type role at 11 points with medium weight. |  |
 | `metadataMonospaced` | 11 px, medium, monospaced | The metadataMonospaced type role at 11 points with medium weight in a monospaced design. |  |
-| `paneTitle` | 15 px, semibold | The paneTitle type role at 15 points with semibold weight. |  |
-| `inlineCode` | 14 px, regular, monospaced | The inlineCode type role at 14 points with regular weight in a monospaced design. |  |
-| `title3Semibold` | 18 px, semibold | The title3Semibold type role at 18 points with semibold weight. |  |
+| `paneTitle` | 16 px, semibold | The paneTitle type role at 16 points with semibold weight. |  |
+| `inlineCode` | 13 px, regular, monospaced | The inlineCode type role at 13 points with regular weight in a monospaced design. |  |
+| `title3Semibold` | 16 px, semibold | The title3Semibold type role at 16 points with semibold weight. |  |
 | `metadataRegular` | 11 px, regular | The metadataRegular type role at 11 points with regular weight. |  |
 | `fontFamily` | Inter | The font family every type role draws in. |  |
 <!-- tokens:type:end -->
@@ -844,6 +853,7 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | `space32` | 32 px | A plain gap step of 32 points. |  |
 | `corner1` | 1 px | A plain corner step of 1 points. |  |
 | `corner2` | 2 px | A plain corner step of 2 points. |  |
+| `corner3` | 3 px | A plain corner step of 3 points. |  |
 | `corner4` | 4 px | A plain corner step of 4 points. |  |
 | `corner6` | 6 px | A plain corner step of 6 points. |  |
 | `corner8` | 8 px | A plain corner step of 8 points. |  |
@@ -852,15 +862,9 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | `corner16` | 16 px | A plain corner step of 16 points. |  |
 | `corner20` | 20 px | A plain corner step of 20 points. |  |
 | `text11` | 11 px | A plain text size step of 11 points. |  |
-| `text12` | 12 px | A plain text size step of 12 points. |  |
 | `text13` | 13 px | A plain text size step of 13 points. |  |
-| `text14` | 14 px | A plain text size step of 14 points. |  |
-| `text15` | 15 px | A plain text size step of 15 points. |  |
 | `text16` | 16 px | A plain text size step of 16 points. |  |
-| `text18` | 18 px | A plain text size step of 18 points. |  |
 | `text20` | 20 px | A plain text size step of 20 points. |  |
-| `text24` | 24 px | A plain text size step of 24 points. |  |
-| `text32` | 32 px | A plain text size step of 32 points. |  |
 | `glyph10` | 10 px | A plain glyph size step of 10 points. |  |
 | `glyph12` | 12 px | A plain glyph size step of 12 points. |  |
 | `glyph14` | 14 px | A plain glyph size step of 14 points. |  |
@@ -977,7 +981,7 @@ The stats line family in `design-system/molecules/stats-line.swift` owns the qui
 
 ### Meetings area shared component changes
 
-The List row in `design-system/molecules/list-row.swift` adds the optional `subtitleLine` slot, a title-first stacked cell that puts the folder and match count under the title in `metadata` `textSecondary` at the 44 point `avatarRowHeight`, with `subtitleLineHighlights` fed by the shared search highlight. The title takes higher layout priority than the trailing accessory stack, so the avatar stack collapses to its count and the remaining accessories yield before the title truncates.
+The List row in `design-system/molecules/list-row.swift` adds the optional `subtitleLine` slot, a title-first stacked cell that puts the folder and match count under the title in `metadata` `textRow` at the 44 point `avatarRowHeight`, with `subtitleLineHighlights` fed by the shared search highlight. The title takes higher layout priority than the trailing accessory stack, so the avatar stack collapses to its count and the remaining accessories yield before the title truncates.
 
 The Sort chip draws the short words of the boards, such as `Last meeting ↓`, `Name ↑` and `Added ↓`, and keeps the long sentence for help and VoiceOver. The table sort chip is the same component. The Sort chip in `design-system/organisms/sort-chip.swift` composes `TranscriberSortChip.announcement(title:ascending:)` as `Sort: <field>, ascending` or `Sort: <field>, descending` for its label with the field's case kept. `TranscriberSortChip.help(title:ascending:)` composes `Sort by <field lowercased>, ascending` or `Sort by <field lowercased>, descending` for its tooltip with the field lowercased. Both read the same field and order parts, so the compact chip that hides the key words still announces the field and order together.
 
@@ -1164,7 +1168,7 @@ The notes editor uses the one Dark appearance: raised surfaces, list borders, se
 The first-run onboarding window is 800 by 560 at 100 percent with one Dark appearance. It shows one checklist page titled Set up in three minutes. `SetupChecklistLogic` lists seven steps for a full setup in this order: Speech model, Microphone, Try your voice, Sound of the call, Dictation key, Write in other apps and Your calendar. A use case lists fewer steps where a step does not apply. Each step opens in a card under its row. No page draws `TranscriberSetupSteps` now.
 
 - **Layout.** No rail stands beside the content. A top bar holds the brand mark and Transcriber at the left and Finish setup later at the right, or Close once every step is done. Below it, a centred column of at most 604 points with 20 point horizontal padding, 24 points at the top and 32 points at the foot holds the title, the count with Everything stays on this Mac or Select a step to change it, the progress bar, the What you use it for line with Change, and the checklist rows. A step opens in a card under its row, indented 40 points from the column edge, with 8 points above it and 16 points below it. The page scrolls as one page in its resizable window.
-- **Tokens in use.** Page `backgroundBase`, raised cards `backgroundRaised`, selected cards `surfaceSelected`, controls `surfacePrimary`, hairlines `listHairline`, card and control borders `surfaceBorder` and `borderStrong`, primary fill `surfaceSelected`, selection marks `accent` with `onAccent` ink, text roles `textPrimary`, `textSecondary`, `textTertiary` and `textLabel`, live dot and waveform `recording`, granted state `success` and `successText`, and errors `destructiveText`. Unselected check boxes use `backgroundBase` fill with a `borderStrong` edge. No raw hex value or literal colour sits in onboarding or its components. The onboarding-specific type weights (`bodyMedium`, `calloutMedium`, `calloutSemibold`, `captionSemibold`, `title2Semibold`) and the `setup` length roles are exported in `tokens.json`, and shared spacing, radii and glyphs come from `TranscriberTheme`.
+- **Tokens in use.** Page `backgroundBase`, raised cards `backgroundRaised`, selected cards `surfaceSelected`, controls `surfacePrimary`, hairlines `listHairline`, card and control borders `surfaceBorder` and `borderStrong`, primary fill `surfaceSelected`, selection marks `accent` with `onAccent` ink, text roles `textPrimary`, `textRow`, `textTertiary` and `textLabel`, live dot and waveform `recording`, granted state `success` and `successText`, and errors `destructiveText`. Unselected check boxes use `backgroundBase` fill with a `borderStrong` edge. No raw hex value or literal colour sits in onboarding or its components. The onboarding-specific type weights (`bodyMedium`, `calloutMedium`, `calloutSemibold`, `captionSemibold`, `title2Semibold`) and the `setup` length roles are exported in `tokens.json`, and shared spacing, radii and glyphs come from `TranscriberTheme`.
 - **Type.** Inter throughout: 24 semibold at 30 point line height with -0.6 point tracking for the setup title, 14 regular at 20 point line height for the setup subtitle, 14 semibold for card and section titles, 13 semibold for row titles and primary labels, 13 medium for secondary copy, 12 regular, medium and semibold for labels, helper text, chips and metadata, 20 medium at 26 point line height for the practice transcript, and 18 over 11 medium for the enlarged key cap. No weight above semibold.
 - **Motion.** A card opens and closes with `TranscriberMotion.navigation` through `TranscriberMotion.animation(_:reduceMotion:)`, permission status changes use the same motion, and the practice timer and live waveform update only while listening. `accessibilityReduceMotion` freezes the waveform to its static envelope and removes transitions and press feedback.
 - **Components.** `TranscriberSetupSteps` (Setup steps, tier 2, `TranscriberSetupStepsModel` and `TranscriberSetupStepsLogic`) owns the catalogued rail and its 195 point metrics. No page draws it now. `TranscriberSetupChecklistRow` draws one row of the checklist the setup page shows. `TranscriberKeyCap` adds the chip and preview styles and the pressed state, and `TranscriberShortcutHint` forwards its style and spaced glyphs. `TranscriberListRow` adds the `setup` layout with 64 point rows, trailing status and action accessories and the `trailing` slot, and the 68 point `setupControlRowHeight` for a row carrying an inline control such as the meeting start choice. `TranscriberPaneHeader` adds the `setup` heading style. `TranscriberFieldStyle` adds `SetupMetrics` for the 36 point name field with an 18 point leading glyph and keeps the shared boxed focus ring while focused. `TranscriberSegmentedControl` uses its existing `regular` size for onboarding, with a 30 point track, 26 point segment and 2 point inset. `TranscriberCard`, `TranscriberNotice`, `TranscriberButtonStyle` and `TranscriberIcon` are used unchanged.
@@ -1189,15 +1193,15 @@ The floating surfaces (call notices, the Meeting now veil, the notch instruction
 
 - Backgrounds: the notice and overlay cards use `backgroundRaised` with a 1 point `surfaceBorder` edge over `backgroundDeep` or `backgroundBase`. Every panel under the camera, the notch instruction among them, is `hardwareBlack`. The style picker rows use `surfacePrimary` with `surfaceBorder`, and the preview fields use a `listIron` to `surfaceSelected` gradient with a `listBorder` edge.
 - Meeting now ground: a blur theme over the live desktop keeps the blurred ground and the 0.55 dim floor with Reduce transparency off. With it on, a plain `backgroundDeep` layer at `desktopDimReducedTransparency` 0.75 dims the sharp desktop without a blur view. A preview with `coversDesktop` false keeps the opaque ground. Other theme backgrounds and the opaque card do not change.
-- Text: titles and primary labels use `textPrimary`, messages and explanations use `textSecondary`, metadata and placeholder marks use `textTertiary`.
+- Text: titles and primary labels use `textPrimary`, messages and explanations use `textRow`, metadata and placeholder marks use `textTertiary`.
 - Actions: primary actions use `surfaceSelected` with a `borderStrong` edge and `textPrimary` words. A floating notice fills only the safe default of the countdown. Its join or start button is the neutral `TranscriberSplitButton`: `surfacePrimary` with a `surfaceBorder` edge, the platform's icon in its own colours and, with other ways to answer, a fine divider and a chevron. Secondary bordered actions use `surfacePrimary` with `surfaceBorder`. Quiet actions use no resting fill.
-- Status: the timed countdown strip uses `info` and turns to `warningText` in the final three seconds. The Meeting now clock and status line turn `warningText` in the final three seconds and keep their words. The review lead line uses `warningText`. Recording dots, waveforms and the classic recording capsule use `recording` with `textPrimary` controls. The state word that opens a notice's second line is `recording` for a meeting or recording that is on or starts, `textSecondary` for a meeting not started yet and `warningText` for a call that ended. The recording island keeps the camera housing black through `hardwareBlack`, draws its bars and stop in the recording accent, its pause in `textPrimary` and its trash in `textSecondary`.
+- Status: the timed countdown strip uses `info` and turns to `warningText` in the final three seconds. The Meeting now clock and status line turn `warningText` in the final three seconds and keep their words. The review lead line uses `warningText`. Recording dots, waveforms and the classic recording capsule use `recording` with `textPrimary` controls. The state word that opens a notice's second line is `recording` for a meeting or recording that is on or starts, `textRow` for a meeting not started yet and `warningText` for a call that ended. The recording island keeps the camera housing black through `hardwareBlack`, draws its bars and stop in the recording accent, its pause in `textPrimary` and its trash in `textRow`.
 - Focus: the shared focus ring is 2 points of `accentText` outside a 2 point gap, shown only after keyboard navigation moved focus and cleared by a pointer press. The selected style row uses a 2 point `defaultAccent` inset border so selection and focus never look the same.
 
 ### Type, spacing and radii
 
 - Type: call notice titles are 14 medium over a 13 regular second line, with the large control's 13 medium actions. The Meeting now title is 24 medium (`title1`) with a 14 body status line and a 14 semibold Capture label. The notch review request is 13 medium with a 13 semibold Review needed lead line. The picker title is 18 medium (`title3`) with 14 semibold row names and 12 regular descriptions.
-- Spacing: a call notice is one low row, 512 points wide, with 20 at the sides, 16 above and below, 4 between its two lines and 16 between the words and the 36 point actions. Only a row without room puts the actions 12 under the words. The close control is 18 points at the top right corner and takes no room. The Meeting now card inset is 28 with 24 points of outer clearance and 12 between blocks, and the Capture label sits 8 above its switch. The recording island keeps one 12 point gap between what is drawn, from the discard bin glyph to the 70 point label, the nine-bar waveform, the pause glyph and Stop's plate, and the same 12 points at each end. Its label is one 12 point line, and a notice widens the label to the left, up to 400 points, so the sentence reads in full while the waveform, pause and stop stay in place. Beside a housing the notice gets a second line that names the meeting. The floating island keeps 3 points of clearance from the screen edge. The picker row is 166 points high with a 12 point gap between preview fields.
+- Spacing: a call notice is one low row, 544 points wide, with 20 at the sides, 16 above and below, 4 between its two lines and 16 between the words and the 36 point actions. Only a row without room puts the actions 12 under the words. The close control is 18 points at the top right corner and takes no room. The Meeting now card inset is 28 with 24 points of outer clearance and 12 between blocks, and the Capture label sits 8 above its switch. The recording island keeps one 12 point gap between what is drawn, from the discard bin glyph to the 70 point label, the nine-bar waveform, the pause glyph and Stop's plate, and the same 12 points at each end. Its label is one 12 point line, and a notice widens the label to the left, up to 400 points, so the sentence reads in full while the waveform, pause and stop stay in place. Beside a housing the notice gets a second line that names the meeting. The floating island keeps 3 points of clearance from the screen edge. The picker row is 166 points high with a 12 point gap between preview fields.
 - Radii: call notice cards 16, the Meeting now card 20, the floating recording island a full capsule and the housed island 12 bottom corners, the picker rows 12, preview fields 8.
 
 ### Zoom
@@ -1228,12 +1232,12 @@ The floating surfaces add no new motion. The notch preview collapse keeps its 0.
 - **Settings tabs.** General permission rows explain which actions need the microphone beside their labels, destructive history clears name their scope and what survives, and the sync label leads with the data type. Dictation locked values stay legible and state their unlock reason and model route. App formatting stands as form rows in one card, with its explanation under the card. Meetings places the summary provider, the amber `TranscriberNotice` destination disclosure naming transcripts, notes and participant names and the Meeting context state above the provider credentials, adds one Jump to section `TranscriberActionPanel` trigger, reads the mic bleed threshold as a percent and groups muted apps under a Muted apps disclosure with its count. The Jump to section panel ends 12 clear of the edge and cuts a longer list on whole rows. Appearance wraps its icon grid with visible focus and accessible names, shares one hover-shortcut availability rule between the form and search, and trims preview margins. Experimental groups Computer Use with its planner enablement, separates backend readiness from alternative setup
 - **Shortcuts.** Area headings and Options use the prominent shared heading form. Global rows carry their own enablement switch, availability word, reason and Review access recovery action. Binding edit stays separate from activation. The amber conflict count starts Replace shortcut when one conflict exists and visits each conflicted row in table order when several exist, wrapping after the last. The selected row names the competing fixed action and offers Replace shortcut. Fixed availability reads quietly in its own column. Search results draw the shared highlight, the action bar counts the listed rows and reads `N of M shortcuts` while filtered, and Escape cancels capture before clearing search. A recording keeps every key, also over a query in the page's field.
 - **Models.** Category headings use the prominent shared heading form, and each heading and its hairline leave with the first row in a short list. The name stands whole on its line with its state as plain text: in a wide row the chips leave the name line first and stand under the name, in a narrow row they leave the row, then the end of the name gives way, never the size, and a narrow list takes a narrower state column. Every model row names the company that made the model, quiet and never cut: in a column of its own before the size from a list width of 560, under the name in a narrower list, and on the second line of a model row in any menu. A hosted model has no size, says under its name that it sends audio, and reads Not connected, Connected, Active or Off in Privacy mode, with Connect or Use as its one main button. The inspector lists every feature sharing one download through `TranscriberModelUseList` and keeps the per-category status column independent. Changing the active use stays separate from guarded removal, which confirms the shared file, affected features and disk space. The list and its details pane rest on whole rows with the 24 fade and More below, and a status word or a letter mark is never cut. While a model downloads the row carries the percent and the pane says the bytes and one line of facts, with the precision unlock reason. The update notice names the installed build as the alternative. Model variant, language and precision share one field column, destructive actions sit in their own group, and each chip chevron has a distinct target. The shared `TranscriberPopUpButton` language contract opens the panel on its checked value, fits whole rows, indicates scrolling and traps focus, and Settings and Models render it through `TranscriberSettingControl`. System Language reads System in the row with the full resolved language on a second pane line.
-- **About, notices and sidebar.** Start meeting is a quiet row like Search and takes its plate only under the pointer. Resting names and glyphs in the sidebar, and every action in the action bar, use `textRow`. A selected row keeps its white name, and counts and headings stay dimmer. The full sidebar list says `More above` over its top while rows hide there, as it says `More below` at its foot. A sidebar section heading leaves with its first row. A folded Meetings row that holds the selected folder draws the held caret before its count. On a folder row the caret leaves where it would cut the name. A cut folder name or live-meeting title is measured by `SidebarNameProbe` and appears whole in `SidebarNameTipOverlay` after `TranscriberBrowserMetrics.hoverDelay`, which is 500 ms or zero in render state. The wrapping overlay sits 4 points right of the row. It uses a `callout` `textPrimary` title and an optional `caption` `textSecondary` detail on `backgroundRaised`, with a `borderStrong` hairline and a `cornerMedium` radius. `SidebarViewMetrics.dragChipMaxWidth` caps it at 320 unzoomed points and the available width caps it too. A name that fits keeps its `.help` system tooltip and a cut name suppresses that tooltip. Leaving either row clears the overlay. For folders, a press or menu sets `quietName` and a drag suppresses the overlay. The delayed probe also declines to show when `TranscriberMenuPanelHost.shared.isOpen` is true at completion. Folder rows alone use press and menu dismissal. The live-meeting row does not inherit it. The sidebar Settings row opens the Settings page like any other destination and is selected while it is open. It stays on one line beside the compact `TranscriberUpdateBadge`, whose right edge stands on the count edge and which is its own button that opens About for an app update or Models for a cleanup model update through the shared `TranscriberUpdateBadge.Status` rule, and is named View available update for an app update. About draws `SettingsPaneTitle` with the tagline under it, one version block naming the available and installed versions with an Open updater action calling the existing updater, a compact Support card and a Local data and licenses card, with full credits behind Acknowledgements. Sidebar section headings drag Library, Capture and App as whole blocks in the saved order. The folder grip and these headings show an open hand on hover and request a closed hand from their existing system drag sessions. macOS owns the pointer during those system drags, so the closed hand remains only as far as the system allows. Release, cancellation, a hidden handle and a window without the keyboard restore the arrow. Whole rows keep the arrow because a click opens them. App carries Chat, Terminal and the model preparation card, Search and Start meeting stay at the top and Settings stays at the foot. Number keys, the View menu and the rail follow the shown destinations. Heading and movable-row menus offer Move section up, Move section down and Reset sidebar order, with VoiceOver actions and Reduce Motion support. The notices sheet pins Done with a comfortable target, names the current section in its header, adds a `TranscriberActionPanel` jump menu and distinguishes external Open links from inline disclosures.
+- **About, notices and sidebar.** Start meeting is a quiet row like Search and takes its plate only under the pointer. Resting names and glyphs in the sidebar, and every action in the action bar, use `textRow`. A selected row keeps its white name, and counts and headings stay dimmer. The full sidebar list says `More above` over its top while rows hide there, as it says `More below` at its foot. A sidebar section heading leaves with its first row. A folded Meetings row that holds the selected folder draws the held caret before its count. On a folder row the caret leaves where it would cut the name. A cut folder name or live-meeting title is measured by `SidebarNameProbe` and appears whole in `SidebarNameTipOverlay` after `TranscriberBrowserMetrics.hoverDelay`, which is 500 ms or zero in render state. The wrapping overlay sits 4 points right of the row. It uses a `callout` `textPrimary` title and an optional `caption` `textRow` detail on `backgroundRaised`, with a `borderStrong` hairline and a `cornerMedium` radius. `SidebarViewMetrics.dragChipMaxWidth` caps it at 320 unzoomed points and the available width caps it too. A name that fits keeps its `.help` system tooltip and a cut name suppresses that tooltip. Leaving either row clears the overlay. For folders, a press or menu sets `quietName` and a drag suppresses the overlay. The delayed probe also declines to show when `TranscriberMenuPanelHost.shared.isOpen` is true at completion. Folder rows alone use press and menu dismissal. The live-meeting row does not inherit it. The sidebar Settings row opens the Settings page like any other destination and is selected while it is open. It stays on one line beside the compact `TranscriberUpdateBadge`, whose right edge stands on the count edge and which is its own button that opens About for an app update or Models for a cleanup model update through the shared `TranscriberUpdateBadge.Status` rule, and is named View available update for an app update. About draws `SettingsPaneTitle` with the tagline under it, one version block naming the available and installed versions with an Open updater action calling the existing updater, a compact Support card and a Local data and licenses card, with full credits behind Acknowledgements. Sidebar section headings drag Library, Capture and App as whole blocks in the saved order. The folder grip and these headings show an open hand on hover and request a closed hand from their existing system drag sessions. macOS owns the pointer during those system drags, so the closed hand remains only as far as the system allows. Release, cancellation, a hidden handle and a window without the keyboard restore the arrow. Whole rows keep the arrow because a click opens them. App carries Chat, Terminal and the model preparation card, Search and Start meeting stay at the top and Settings stays at the foot. Number keys, the View menu and the rail follow the shown destinations. Heading and movable-row menus offer Move section up, Move section down and Reset sidebar order, with VoiceOver actions and Reduce Motion support. The notices sheet pins Done with a comfortable target, names the current section in its header, adds a `TranscriberActionPanel` jump menu and distinguishes external Open links from inline disclosures.
 
 
 ## 14. PAGE HEADER ACTION BAR AND PEOPLE TABLE
 
-- **Action bar as page header.** A list page's `TranscriberActionBar` is its first row, never a bar along the bottom edge. `TranscriberActionBarPlacement` sets the surface: `header` paints `backgroundBase` with no rule so the bar and the search row or pane header beneath read as one header block, `headerWithRule` adds a bottom hairline on a page with no header row of its own, and `footer` keeps the raised fill and top hairline for global search and the chat history column. The meeting page keeps `header`, directly under its path bar on every meeting state, and its Command-K panel drops from the Actions button there. The dashboard draws the bar once along the top of the detail column. The primary action is a quiet label beside its key cap. It takes the filled style through `primaryProminence` only when it is the one thing an empty page asks for, as New template is on an empty Templates page. The bar is 38 high with its glyph and the title in 13 semibold at 12 on every page, and the glyph stays when a count stands beside it. Quiet actions are 12 medium in `textSecondary`, the first one in white and a disabled one in `textTertiary`. A tight bar gives up its parts in one order: notice or tip, the Find hint, key caps, the second action, then count or context. A bar on two lines has room of its own and keeps the second action there, without its key cap. Ask leaves last, only when neither the one-line nor the two-line action form can hold it. Those three never leave, four actions go to a second line, and Undo and Redo of the notes stand after the saved status. A header with an open draft puts the label on a line of its own above Cancel, Save, Ask and Actions when they do not fit on one, so the page, the item, Unsaved and the error count are never cut for a button. Escape runs the bar's Cancel wherever the caret is, a multi-line editor included. Every page with a draft shows the same status, `Unsaved` with an amber dot once something changed and `Saving…` while it saves, with the error count beside it. Cancel rests while there is nothing to cancel. The label uses `calloutSemibold`, the 13 point secondary heading role, and scales once with the zoom. Find on the Settings form pages is the filled action, as the General board draws it. `TranscriberActionPanelOverlay` takes the same placement so the Command-K panel drops from a header bar's Actions button and rises over a footer bar.
+- **Action bar as page header.** A list page's `TranscriberActionBar` is its first row, never a bar along the bottom edge. `TranscriberActionBarPlacement` sets the surface: `header` paints `backgroundBase` with no rule so the bar and the search row or pane header beneath read as one header block, `headerWithRule` adds a bottom hairline on a page with no header row of its own, and `footer` keeps the raised fill and top hairline for global search and the chat history column. The meeting page keeps `header`, directly under its path bar on every meeting state, and its Command-K panel drops from the Actions button there. The dashboard draws the bar once along the top of the detail column. The primary action is a quiet label beside its key cap. It takes the filled style through `primaryProminence` only when it is the one thing an empty page asks for, as New template is on an empty Templates page. The bar is 38 high with its glyph and the title in 13 semibold at 12 on every page, and the glyph stays when a count stands beside it. Quiet actions are 12 medium in `textRow`, the first one in white and a disabled one in `textTertiary`. A tight bar gives up its parts in one order: notice or tip, the Find hint, key caps, the second action, then count or context. A bar on two lines has room of its own and keeps the second action there, without its key cap. Ask leaves last, only when neither the one-line nor the two-line action form can hold it. Those three never leave, four actions go to a second line, and Undo and Redo of the notes stand after the saved status. A header with an open draft puts the label on a line of its own above Cancel, Save, Ask and Actions when they do not fit on one, so the page, the item, Unsaved and the error count are never cut for a button. Escape runs the bar's Cancel wherever the caret is, a multi-line editor included. Every page with a draft shows the same status, `Unsaved` with an amber dot once something changed and `Saving…` while it saves, with the error count beside it. Cancel rests while there is nothing to cancel. The label uses `calloutSemibold`, the 13 point secondary heading role, and scales once with the zoom. Find on the Settings form pages is the filled action, as the General board draws it. `TranscriberActionPanelOverlay` takes the same placement so the Command-K panel drops from a header bar's Actions button and rises over a footer bar.
 - **People columns.** The meetings count right-aligns in a column measured from four digits, and the voice column is measured from its widest label so the play button and waveform line up on every row. The table width leaves room for an always-visible scroller, so the selection plate stays inside the list edges. Last met reads the newest meeting the person is linked to by any route, the same set the count and the folded list read. The People tree line runs through without a gap. Meetings also leaves whenever the Name column is narrower than an unnamed voice's meeting title, at any width. Email stays while it holds 180 points. An address it cannot hold whole draws an empty cell, and help and VoiceOver keep it. A typed address is never cut and moves under the name.
 - **Folded meetings.** A person's meetings fold out under a 1 point indent guide, their dates start in the Last met column in its value type, and a `showMore` child row names how many remain and folds out the next twenty.
 - **Hand-set email.** The email cell edits in place like the name. Edit email sits in the header beside Rename while a person is selected, with no key cap, and in the Actions panel. In a window too narrow for both the header keeps Rename. A malformed address keeps the field open with an inline error under the row. A hand-set address is stored as the person's own identifier, calendar sync never replaces it, and its source chip reads Manual. Clearing the field removes it.

@@ -59,6 +59,8 @@ Apache-2.0 texts and the unique license and NOTICE texts that ship only in the p
   (`app/native/sources/native-app/meeting-vocabulary.swift`): MIT, Copyright (c) 2025
   pasrom, `github.com/pasrom/meeting-transcriber`; adapted the `promptTokens` budget rule from
   `WhisperVocabularyPrompt.swift`. Full MIT text and copyright in the Appendix.
+- **Untitled UI** (`untitleduico/react` at commit `1d8cefc`): MIT, the open library only. Read as
+  a design reference for part shapes, states and corners. No source file of it is included.
 - **XGrammar**: Apache-2.0, Copyright (c) 2024 by XGrammar Contributors. License and NOTICE:
   `app/native/sources/native-app/resources/licenses/XGrammar-Apache-2.0.txt` and
   `XGrammar-NOTICE.txt`. Not modified.

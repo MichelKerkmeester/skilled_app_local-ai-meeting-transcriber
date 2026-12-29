@@ -20,7 +20,7 @@ struct TranscriberCloseButton: View {
                 .frame(width: rem(TranscriberControlSize.regular.height),
                        height: rem(TranscriberControlSize.regular.height))
                 .background(forceHover ? TranscriberTheme.backgroundHover : Color.clear,
-                            in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                            in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerClose))
         }
         .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
         .transcriberHelp(help)

@@ -131,7 +131,7 @@ struct AppearanceThemesView: View {
             HStack(spacing: TranscriberTheme.spacing12) {
                 Text(SettingsCopy.AppearanceView.artworkQuality)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                 Spacer(minLength: TranscriberTheme.spacing8)
                 TranscriberSegmentedControl(
                     options: OverlayArtworkQuality.allCases,
@@ -147,7 +147,7 @@ struct AppearanceThemesView: View {
             if themesInTier.isEmpty {
                 Text(SettingsCopy.AppearanceView.emptyThemes)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .padding(.vertical, TranscriberTheme.spacing8)
             } else {
                 LazyVGrid(
@@ -169,11 +169,11 @@ struct AppearanceThemesView: View {
             if let message {
                 Text(message)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
             Text(SettingsCopy.AppearanceView.artworkNote)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

@@ -316,7 +316,7 @@ struct ItemContextMenuTests {
 
     /// Guards a button trigger that looked closed while its menu was open.
     @Test("an open button trigger is filled as a pressed one and takes an edge", arguments: [
-        TranscriberButtonStyle.Kind.secondary, .raised, .quiet,
+        TranscriberButtonStyle.Kind.secondary, .quiet,
     ])
     func openButtonTriggerReadsAsPressed(kind: TranscriberButtonStyle.Kind) throws {
         func drawn(isOpen: Bool = false, state: TranscriberForcedInteractionState? = nil) throws -> NSBitmapImageRep {

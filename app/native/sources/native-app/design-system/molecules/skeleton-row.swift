@@ -85,7 +85,7 @@ struct TranscriberSkeletonRows: View {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                     Text(caption)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .transcriberCut(caption)
                     if height == .double { block(width: 120, height: 8) }
                 }

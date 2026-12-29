@@ -433,7 +433,7 @@ struct MeetingsAreaDesignTests {
         let view = try Self.source("app/native/sources/native-app/folders-page.swift")
         // In Meetings the chosen range stands in the tools row as a chip with its cross, in the
         // face of the controls beside it. The feed keeps the statline capsule.
-        #expect(view.contains("MeetingsFilterChip(title: selectedFilter.label)"))
+        #expect(view.contains("MeetingsFilterChip(title: selectedFilter.label, symbol: \"calendar\")"))
         let feed = try Self.source("app/native/sources/native-app/activity-feed-view.swift")
         #expect(!feed.contains("showsChip"))
     }

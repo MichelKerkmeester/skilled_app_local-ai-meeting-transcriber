@@ -1,0 +1,22 @@
+{
+  "specFolder": "system/010-app-fork-improvements/152-calendar-like-notion/001-provider-checks",
+  "description": "Most of the provider table rests on memory of each interface",
+  "keywords": [
+    "provider",
+    "table",
+    "rests",
+    "memory",
+    "interface"
+  ],
+  "lastUpdated": "2026-12-29T05:12:28.869Z",
+  "specId": "001",
+  "folderSlug": "provider-checks",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "152-calendar-like-notion"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

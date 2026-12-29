@@ -304,7 +304,7 @@ struct DictionaryReviewView: View {
         HStack(spacing: TranscriberTheme.spacing8) {
             Text(DictionaryReviewCopy.fixDone(matches: report.changedMatchCount, meetings: report.changedMeetingCount))
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .transcriberCut(DictionaryReviewCopy.fixDone(matches: report.changedMatchCount, meetings: report.changedMeetingCount))
             Spacer(minLength: TranscriberTheme.spacing8)
             Button {
@@ -386,13 +386,13 @@ struct DictionaryReviewView: View {
                         } else {
                             Text(DictionaryReviewCopy.noMeetingLine)
                                 .font(TranscriberTheme.callout())
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textRow)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     } else {
                         Text(DictionaryReviewCopy.readingLine)
                             .font(TranscriberTheme.callout())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                     }
                     form(open)
                     actions(open)
@@ -442,7 +442,7 @@ struct DictionaryReviewView: View {
         if let place = openEvidence?.place {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                 Text(place.title)
-                    .font(TranscriberTheme.headline())
+                    .font(TranscriberTheme.paneTitle())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .transcriberCut(place.title)
                     .transcriberHelp(place.title)
@@ -499,7 +499,7 @@ struct DictionaryReviewView: View {
         } else {
             Text(DictionaryReviewCopy.noRecordingLine)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -511,7 +511,7 @@ struct DictionaryReviewView: View {
             HStack(spacing: TranscriberTheme.spacing12) {
                 Text(DictionaryReviewCopy.shouldBe)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(width: rem(DictionaryReviewMetrics.labelWidth), alignment: .leading)
                 TextField("", text: $written)
                     .textFieldStyle(.plain)
@@ -532,11 +532,11 @@ struct DictionaryReviewView: View {
             HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing12) {
                 Text(DictionaryReviewCopy.category)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(width: rem(DictionaryReviewMetrics.labelWidth), alignment: .leading)
                 TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing8) {
                     ForEach(CustomWordCategory.allCases) { option in
-                        TranscriberChoiceChip(title: option.title, isChosen: category == option) {
+                        TranscriberChoiceChip(title: option.title, isChosen: category == option, gap: TranscriberStep.space8) {
                             category = category == option ? nil : option
                         }
                     }
@@ -692,7 +692,7 @@ struct DictionarySuggestionRow: View {
                 HStack(spacing: TranscriberTheme.spacing4) {
                     Text(suggestion.observed)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .transcriberCut(suggestion.observed)
                     TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphSmall, label: DictionaryReviewCopy.becomes)
                         .foregroundStyle(TranscriberTheme.textTertiary)
@@ -716,7 +716,7 @@ struct DictionarySuggestionRow: View {
                     } else {
                         Text(DictionaryReviewCopy.addVariant)
                             .font(TranscriberTheme.metadata())
-                            .foregroundStyle(TranscriberTheme.textTertiary)
+                            .foregroundStyle(TranscriberTheme.textPrimary)
                             .transcriberCut(DictionaryReviewCopy.addVariant)
                             .fixedSize()
                     }

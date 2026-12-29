@@ -12,7 +12,7 @@ enum TranscriberPaneHeaderMetrics {
     static var gap: CGFloat { TranscriberTheme.spacing12 }
     static var crumbGap: CGFloat { TranscriberTheme.spacing6 }
     // Type sizes in plain points, because `TranscriberTheme.font(size:)` scales them itself.
-    static let crumbSize: CGFloat = TranscriberStep.text12
+    static let crumbSize: CGFloat = TranscriberStep.text13
     static let currentCrumbSize: CGFloat = TranscriberStep.text13
     static var separatorSize: CGFloat { TranscriberTheme.glyphMicro }
     static var historyButtonSize: CGFloat { TranscriberTheme.controlHeight }
@@ -175,10 +175,10 @@ extension View {
 /// optional accessory beside the title. The title reads the shared `paneTitle` role, so two panes
 /// cannot drift apart. The spacing details stay parameters so an existing pane keeps its rhythm.
 enum TranscriberPaneHeaderSetupMetrics {
-    static let titleSize: CGFloat = TranscriberStep.text24
+    static let titleSize: CGFloat = TranscriberStep.text20
     static let titleLineHeight: CGFloat = 30
     static let titleTracking: CGFloat = -0.6
-    static let subtitleSize: CGFloat = TranscriberStep.text14
+    static let subtitleSize: CGFloat = TranscriberStep.text13
     static let subtitleLineHeight: CGFloat = 20
     static let subtitleSpacing: CGFloat = TranscriberStep.space8
 }
@@ -220,7 +220,7 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
     /// The title's type when a pane needs a step above the shared `paneTitle`, or nil for it.
     /// A host that sets this also sets `titleSize`, the line box the larger title stands in.
     var titleFont: Font? = nil
-    var titleSize: CGFloat = TranscriberStep.text15
+    var titleSize: CGFloat = TranscriberStep.text16
     /// A field in the title place while a pane edits, in place of the title words.
     var titleField: AnyView? = nil
     let leading: Leading
@@ -249,7 +249,7 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
          trailingWrapsUnderTitle: Bool = false,
          subtitleLines: Int = 1,
          titleFont: Font? = nil,
-         titleSize: CGFloat = 15,
+         titleSize: CGFloat = TranscriberStep.text16,
          titleField: AnyView? = nil,
          @ViewBuilder leading: () -> Leading,
          @ViewBuilder accessory: () -> Accessory) {
@@ -325,11 +325,11 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
     private func crumbLabel(_ crumb: TranscriberPaneCrumb) -> some View {
         HStack(spacing: TranscriberPaneHeaderMetrics.crumbGap) {
             TranscriberIcon(crumb.symbol, size: TranscriberPaneHeaderMetrics.historyIconSize)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
             Text(crumb.title)
                 .font(TranscriberTheme.font(size: crumb.isCurrentPage ? TranscriberPaneHeaderMetrics.currentCrumbSize : TranscriberPaneHeaderMetrics.crumbSize,
                                       weight: crumb.isCurrentPage ? .semibold : .medium))
-                .foregroundStyle(crumb.isCurrentPage ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .transcriberCut(crumb.title)
         }
     }
@@ -337,7 +337,7 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
     private func historyButton(symbol: TranscriberPhosphorName, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             TranscriberIcon(symbol, size: TranscriberPaneHeaderMetrics.historyIconSize)
-                .foregroundStyle(enabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                .foregroundStyle(enabled ? TranscriberTheme.textRow : TranscriberTheme.textTertiary)
                 .frame(width: TranscriberPaneHeaderMetrics.historyButtonSize, height: TranscriberPaneHeaderMetrics.historyButtonSize)
                 .contentShape(Rectangle())
         }

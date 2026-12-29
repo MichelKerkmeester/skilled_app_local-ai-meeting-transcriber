@@ -1,0 +1,27 @@
+{
+  "specFolder": "system/010-app-fork-improvements/152-calendar-like-notion/012-switch-over",
+  "description": "Two pages stand side by side until someone checks the list and removes one",
+  "keywords": [
+    "two",
+    "pages",
+    "stand",
+    "side",
+    "until",
+    "someone",
+    "checks",
+    "list",
+    "removes",
+    "one"
+  ],
+  "lastUpdated": "2026-12-29T05:12:28.877Z",
+  "specId": "012",
+  "folderSlug": "switch-over",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "152-calendar-like-notion"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

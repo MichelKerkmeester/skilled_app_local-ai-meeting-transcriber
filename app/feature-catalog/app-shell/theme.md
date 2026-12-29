@@ -54,7 +54,7 @@ A configuration that still holds `dark_mode`, `follow_system_appearance` or `ult
 | `design-system/styles/mapping.md` | Shared | Maps each Raycast Style Reference token to its one Dark theme role and records the contrast |
 | `design-system/tokens/tokens.json` | Shared | The theme's primitives, roles and metrics exported in the W3C design tokens format, laid out as Figma variable collections |
 | `design-system/components.json` | Shared | The component manifest: every shared component with its tier, Swift type, variant axes, slots and documentation anchors |
-| `native/sources/native-app/design-system/atoms/switch-style.swift` | Shared | line 19: TranscriberSwitchStyle draws every switch, the native switch with a Success Green on track and a compact hand-drawn size for the Timeline statline |
+| `native/sources/native-app/design-system/atoms/switch-style.swift` | Shared | line 20: TranscriberSwitchStyle draws every switch, the native switch with a Success Green on track and a compact hand-drawn size for the Timeline statline |
 | `native/sources/native-app/accent-palette.swift` | Shared | line 46: TranscriberAccentPalette derives the accent fill, label and text from Mist |
 | `native/sources/native-app/app-fonts.swift` | Shared | line 20: AppFonts registers the bundled Inter faces and turns on tabular figures |
 | `native/sources/native-app/dashboard-root-view.swift` | Shared | line 158: DashboardContentLayout pins the sidebar column to its leading edge behind a hairline |

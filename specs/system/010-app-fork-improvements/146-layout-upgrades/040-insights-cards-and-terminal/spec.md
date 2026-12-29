@@ -63,6 +63,9 @@ $ git grep -n 'TranscriberMenuTrigger' -- app/native/sources/native-app/insights
 
 $ git grep -n 'case periodTotals' -- app/native/sources/native-app/insights-layout.swift
 ```
+<!-- /ANCHOR:measured-behavior -->
+
+---
 
 <!-- ANCHOR:scope -->
 ## 3. SCOPE
@@ -141,3 +144,23 @@ $ git grep -n 'case periodTotals' -- app/native/sources/native-app/insights-layo
 | Research | 4/20 | The parts stand in the design system |
 | **Total** | **26/70** | **Level 2** |
 <!-- /ANCHOR:complexity -->
+
+---
+
+<!-- ANCHOR:risks -->
+## 6. RISKS & DEPENDENCIES
+
+| Risk | Mitigation |
+|---|---|
+| The panel steals the page width | The panel overlays the page with a shade and keeps the page width |
+| Privacy mode hides Terminal again | The policy keeps the row in every mode |
+| A switch changes the wrong card | The panel lists the real cards and Undo restores the layout |
+<!-- /ANCHOR:risks -->
+
+---
+
+<!-- ANCHOR:questions -->
+## 10. OPEN QUESTIONS
+
+- **Open:** the panel pictures, the drawing review and the operator try stay open.
+<!-- /ANCHOR:questions -->

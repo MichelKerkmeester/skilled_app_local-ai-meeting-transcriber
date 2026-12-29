@@ -186,7 +186,7 @@ struct MeetingConfirmationCardTests {
             let sheet = MeetingDiscardSheet(kind: kind, meetingTitle: "Fixture standup", hasWrittenNotes: false)
             let card = try content(TranscriberController.discardAlert(for: sheet).alert)
             #expect(card.glyphTint == (kind == .live
-                ? TranscriberTheme.destructiveText : TranscriberTheme.textSecondary))
+                ? TranscriberTheme.destructiveText : TranscriberTheme.textRow))
         }
     }
 

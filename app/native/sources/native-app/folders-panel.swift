@@ -551,7 +551,7 @@ struct FolderPanelDetail: View {
                     GeometryReader { proxy in
                         TranscriberChartBar(color: TranscriberBarChartLogic.barColor(
                             fraction: bars[index].fraction,
-                            ramp: .solid(TranscriberTheme.textSecondary)), wash: 0)
+                            ramp: .solid(TranscriberTheme.textTertiary)), wash: 0)
                             .frame(width: FolderPanelLogic.weekBarWidth(
                                 slotWidth: proxy.size.width,
                                 maximum: rem(FolderPanelMetrics.maxWeekBarWidth)),

@@ -34,13 +34,13 @@ struct ButtonRestFillTests {
         }
     }
 
-    @Test("the primary kind rests on the selected surface step")
+    @Test("the primary kind rests on the solid mark gray")
     func primaryRestsOnSurfaceSelected() throws {
         let color = try Self.darkestBandColor(of: .primary)
-        let expected = try Self.plainColor(TranscriberTheme.surfaceSelected)
-        #expect(abs(color.red - expected.red) < 0.02, "primary red is \(color.red), selected step is \(expected.red)")
-        #expect(abs(color.green - expected.green) < 0.02, "primary green is \(color.green), selected step is \(expected.green)")
-        #expect(abs(color.blue - expected.blue) < 0.02, "primary blue is \(color.blue), selected step is \(expected.blue)")
+        let expected = try Self.plainColor(TranscriberTheme.surfaceMark)
+        #expect(abs(color.red - expected.red) < 0.02, "primary red is \(color.red), mark gray is \(expected.red)")
+        #expect(abs(color.green - expected.green) < 0.02, "primary green is \(color.green), mark gray is \(expected.green)")
+        #expect(abs(color.blue - expected.blue) < 0.02, "primary blue is \(color.blue), mark gray is \(expected.blue)")
     }
 
     @Test("hover and press lift the primary face one step at a time")
@@ -89,7 +89,6 @@ struct ButtonRestFillTests {
     }
 
     private static let exceptions: [LightFillException] = [
-        LightFillException(path: "design-system/atoms/screen-control-styles.swift", snippet: "filled ? TranscriberTheme.accent"),
         // The plate under a code that a phone camera reads, no button.
         LightFillException(path: "iphone-bridge-card.swift", snippet: ".background(TranscriberTheme.textPrimary)"),
         LightFillException(path: "design-system/organisms/markdown-response.swift", snippet: "checked ? TranscriberTheme.accent"),
@@ -103,7 +102,6 @@ struct ButtonRestFillTests {
         LightFillException(path: "dictionary-suggestion-prompt-controller.swift", snippet: "backgroundColor = NSColor(TranscriberTheme.accent)"),
         LightFillException(path: "design-system/molecules/setup-steps.swift", snippet: ".fill(TranscriberTheme.accent)"),
         LightFillException(path: "design-system/organisms/sidebar-view.swift", snippet: ".fill(TranscriberTheme.accent)"),
-        LightFillException(path: "design-system/molecules/toolbar-tabs.swift", snippet: ".fill(TranscriberTheme.accent)"),
         LightFillException(path: "design-system/molecules/underline-tabs.swift", snippet: "isSelected ? TranscriberTheme.accent"),
         LightFillException(path: "notes-block-editor.swift", snippet: ".fill(TranscriberTheme.textPrimary)"),
         LightFillException(path: "folders-panel.swift", snippet: "Capsule().fill(TranscriberTheme.textPrimary)"),
@@ -113,7 +111,6 @@ struct ButtonRestFillTests {
         LightFillException(path: "design-system/molecules/pane-divider.swift", snippet: "isHovering || isFocused ? TranscriberTheme.textPrimary"),
         LightFillException(path: "design-system/molecules/slider.swift", snippet: ".fill(TranscriberTheme.textPrimary)"),
         LightFillException(path: "design-system/atoms/brand-mark.swift", snippet: "index == Wave.coralBar ? TranscriberTheme.recordingFill : TranscriberTheme.textPrimary"),
-        LightFillException(path: "design-system/atoms/screen-control-styles.swift", snippet: "TranscriberTheme.textPrimary).opacity(overlayOpacity)"),
         LightFillException(path: "design-system/atoms/switch-style.swift", snippet: "size == .compact && !isOn ? TranscriberTheme.textLabel : TranscriberTheme.textPrimary"),
         LightFillException(path: "design-system/molecules/stepped-slider.swift", snippet: "index == nil ? TranscriberTheme.backgroundBase : TranscriberTheme.textPrimary"),
         LightFillException(path: "meeting-speaker-lanes.swift", snippet: "context.fill(head, with: .color(TranscriberTheme.textPrimary))"),
@@ -217,6 +214,6 @@ struct ButtonRestFillTests {
 
 private extension TranscriberButtonStyle.Kind {
     static var allRestKinds: [TranscriberButtonStyle.Kind] {
-        [.primary, .recording, .secondary, .raised, .tinted, .destructive, .destructiveTinted, .quiet]
+        [.primary, .recording, .secondary, .destructive, .quiet]
     }
 }

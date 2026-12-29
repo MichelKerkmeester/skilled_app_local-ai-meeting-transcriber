@@ -281,7 +281,7 @@ struct ShortcutsView: View {
     private func filterChips(_ state: TableState) -> some View {
         HStack(spacing: TranscriberTheme.spacing4) {
             ForEach(ShortcutsFilter.allCases) { option in
-                TranscriberChoiceChip(title: option.title, isChosen: state.filter == option) {
+                TranscriberChoiceChip(title: option.title, isChosen: state.filter == option, gap: TranscriberStep.space4) {
                     filter = option
                 }
                 .disabled(displayedRecording != nil)
@@ -402,7 +402,7 @@ struct ShortcutsView: View {
                 if ShortcutsTableLogic.showsPageNumberNote(section) {
                     Text(ShortcutsTableLogic.pageNumberNote)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .padding(.horizontal, ShortcutsViewMetrics.rowHorizontalInset)
                         .padding(.bottom, TranscriberTheme.spacing4)
                 }
@@ -546,24 +546,31 @@ struct ShortcutsView: View {
                     clearButton(entry, assignment)
                 }
             } else {
-                // A recording or a save takes the place of the keys and both buttons, so the
-                // row keeps its height and its trailing edge.
-                ShortcutRecorderCell(
-                    parts: ShortcutsTableLogic.keyColumns(displayedHotkey(for: assignment).capParts),
-                    state: cellState,
-                    isEnabled: enabled,
-                    accessibilityName: assignment.label,
-                    isLiveRecording: recorder.target == assignment,
-                    onPress: {},
-                    onCancel: { stopRecording() }
-                )
+                // The empty slots of the two row buttons hold the box where it stood at rest,
+                // and Cancel takes the free room of the row before it.
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    ShortcutRecorderCell(
+                        parts: ShortcutsTableLogic.keyColumns(displayedHotkey(for: assignment).capParts),
+                        state: cellState,
+                        isEnabled: enabled,
+                        accessibilityName: assignment.label,
+                        isLiveRecording: recorder.target == assignment,
+                        leadingAligned: compact,
+                        onPress: {},
+                        onCancel: { stopRecording() }
+                    )
+                    if !compact {
+                        slot
+                        slot
+                    }
+                }
             }
         }
     }
 
     /// The full trailing width of a row, so an off shortcut ends where the clear buttons end.
     private var trailingWidth: CGFloat {
-        rem(ShortcutsTableMetrics.keysWidth) + TranscriberTheme.spacing8 + rem(ShortcutsTableMetrics.buttonsWidth)
+        rem(ShortcutsTableMetrics.captureWidth) + TranscriberTheme.spacing8 + rem(ShortcutsTableMetrics.buttonsWidth)
     }
 
     /// An empty button slot of an off shortcut, holding the trailing edge in place.
@@ -770,7 +777,7 @@ struct ShortcutsView: View {
                 if let detail {
                     Text(detail)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -1340,7 +1347,7 @@ struct ShortcutsTableRow<Trailing: View>: View {
                     HStack(spacing: TranscriberTheme.spacing8) {
                         Text(detail.text)
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(detail.isWarning ? TranscriberTheme.warningText : TranscriberTheme.textSecondary)
+                            .foregroundStyle(detail.isWarning ? TranscriberTheme.warningText : TranscriberTheme.textRow)
                             .fixedSize(horizontal: false, vertical: true)
                         if let review = detail.reviewAccess {
                             TranscriberSettingControl.InlineRecoveryAction(
@@ -1408,7 +1415,12 @@ struct ShortcutsTableRow<Trailing: View>: View {
                 }
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                     helpText
-                    HStack(spacing: TranscriberTheme.spacing8) { blockedText }
+                    // In a column too narrow for both, the button goes under the word, so the
+                    // warning is never cut.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: TranscriberTheme.spacing8) { blockedText }
+                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) { blockedText }
+                    }
                 }
             }
         }
@@ -1418,7 +1430,7 @@ struct ShortcutsTableRow<Trailing: View>: View {
     private var helpText: some View {
         Text(help)
             .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textTertiary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .transcriberCut(help, lines: 2)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -1483,6 +1495,7 @@ struct ShortcutRecorderCell: View {
     var onCancel: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var caretVisible = true
+    @State private var isHovered = false
 
     init(parts: [String], state: CellState, isEnabled: Bool, accessibilityName: String,
          isLiveRecording: Bool = false, leadingAligned: Bool = false,
@@ -1502,28 +1515,39 @@ struct ShortcutRecorderCell: View {
             switch state {
             case .idle:
                 Button(action: onPress) {
-                    ShortcutKeyCaps(parts: parts, leadingAligned: leadingAligned)
-                        .frame(height: rem(ShortcutsTableMetrics.recorderHeight))
-                        .contentShape(Rectangle())
+                    recorderBox(edge: isHovered && isEnabled ? TranscriberFieldStyle.hoverEdge : nil) {
+                        ShortcutKeyCaps(parts: parts, leadingAligned: true)
+                    }
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(ShortcutRecorderButtonStyle())
+                .onHover { isHovered = $0 }
                 .transcriberHelp(ShortcutsCopy.Recorder.idleHelp)
                 .accessibilityLabel(accessibilityName)
                 .accessibilityValue(accessibilityValue)
                 .accessibilityHint(ShortcutsCopy.recordsNewHint)
             case .recording(let held):
+                // Cancel stands before the box, so the box keeps its place while it records.
                 HStack(spacing: TranscriberTheme.spacing8) {
-                    captureField(held: held)
-                    cancelButton
+                    if leadingAligned {
+                        captureField(held: held)
+                        cancelButton
+                    } else {
+                        cancelButton
+                        captureField(held: held)
+                    }
                 }
             case .saving:
                 // The old keys leave while the new ones save, so the word stands whole here.
-                HStack(spacing: TranscriberTheme.spacing6) {
-                    ProgressView().transcriberSpinner()
-                    Text(ShortcutsCopy.Recorder.saving)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                recorderBox(edge: nil) {
+                    HStack(spacing: TranscriberTheme.spacing6) {
+                        ProgressView().transcriberSpinner()
+                        Text(ShortcutsCopy.Recorder.saving)
+                            .font(TranscriberTheme.caption())
+                            .foregroundStyle(TranscriberTheme.textRow)
+                    }
                 }
+                .accessibilityElement(children: .ignore)
                 .accessibilityLabel(accessibilityName)
                 .accessibilityValue(accessibilityValue)
             }
@@ -1537,31 +1561,43 @@ struct ShortcutRecorderCell: View {
     /// The field a recording waits in: a caret before its prompt until a modifier is held,
     /// then a cap for each held modifier in the room the prompt leaves.
     private func captureField(held: NSEvent.ModifierFlags) -> some View {
-        HStack(spacing: TranscriberTheme.spacing4) {
-            if Self.showsRecordingPrompt(held: held) {
-                Rectangle()
-                    .fill(TranscriberTheme.textPrimary)
-                    .frame(width: rem(1), height: TranscriberTheme.spacing14)
-                    .opacity(Self.caretOpacity(isLive: isLiveRecording, reduceMotion: reduceMotion, visible: caretVisible))
-                    .accessibilityHidden(true)
-                Text(ShortcutsCopy.Recorder.pressNewKeys)
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-            } else {
-                ForEach(Self.heldCaps(held), id: \.self) { glyph in
-                    TranscriberKeyCap(glyph: glyph)
+        recorderBox(edge: TranscriberTheme.textLabel) {
+            HStack(spacing: TranscriberTheme.spacing4) {
+                if Self.showsRecordingPrompt(held: held) {
+                    Rectangle()
+                        .fill(TranscriberTheme.textPrimary)
+                        .frame(width: rem(1), height: TranscriberTheme.spacing14)
+                        .opacity(Self.caretOpacity(isLive: isLiveRecording, reduceMotion: reduceMotion, visible: caretVisible))
+                        .accessibilityHidden(true)
+                    Text(ShortcutsCopy.Recorder.pressNewKeys)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                } else {
+                    ForEach(Self.heldCaps(held), id: \.self) { glyph in
+                        TranscriberKeyCap(glyph: glyph)
+                    }
                 }
             }
-        }
-        .padding(.horizontal, TranscriberTheme.spacing8)
-        .frame(width: rem(ShortcutsTableMetrics.captureWidth), height: rem(ShortcutsTableMetrics.recorderHeight), alignment: .leading)
-        .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-        .overlay {
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall).strokeBorder(TranscriberTheme.textSecondary, lineWidth: TranscriberTheme.hairline)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(ShortcutsCopy.Recorder.pressNewKeysLabel)
         .accessibilityValue(Self.glyphs(held).joined(separator: " "))
+    }
+
+    /// The one box of a shortcut that can be changed, at rest and while it records, so a person
+    /// sees what can be clicked and nothing moves when it is.
+    private func recorderBox<Content: View>(edge: Color?, @ViewBuilder content: () -> Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+        return content()
+            .padding(.horizontal, TranscriberTheme.spacing8)
+            .frame(width: rem(ShortcutsTableMetrics.captureWidth), height: rem(ShortcutsTableMetrics.recorderHeight),
+                   alignment: .leading)
+            .background(TranscriberFieldStyle.fill(looksEnabled: isEnabled), in: shape)
+            .overlay {
+                shape.strokeBorder(edge ?? (isEnabled ? TranscriberTheme.borderStrong : TranscriberTheme.listBorder),
+                                   lineWidth: TranscriberTheme.hairline)
+                    .allowsHitTesting(false)
+            }
     }
 
     private var cancelButton: some View {
@@ -1574,6 +1610,8 @@ struct ShortcutRecorderCell: View {
             .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
         }
         .buttonStyle(.transcriber(.secondary, size: .regular))
+        // The row's text gives way before the button's word does.
+        .fixedSize()
         .transcriberHelp(ShortcutsCopy.Recorder.escapeHelp)
         .accessibilityLabel(ShortcutsCopy.Recorder.cancelRecording)
         .accessibilityIdentifier("shortcuts.recording.cancel")
@@ -1728,7 +1766,7 @@ private struct ActivationDelayField: View {
 private enum ShortcutsViewMetrics {
     /// How long the capture caret takes to turn over while keys are recorded.
     static let caretBlinkDuration = 0.55
-    static let delayFieldSize: CGFloat = TranscriberStep.text12
+    static let delayFieldSize: CGFloat = TranscriberStep.text13
     static let delayFieldWidth: CGFloat = 56
 
     static var optionRowSpacing: CGFloat { rem(TranscriberStep.space10) }

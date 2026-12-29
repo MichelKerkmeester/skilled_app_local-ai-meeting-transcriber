@@ -44,7 +44,7 @@ struct TranscriberDragPlate: View {
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
             TranscriberIcon(glyph, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                 Text(title)
@@ -54,7 +54,7 @@ struct TranscriberDragPlate: View {
                 if let detail {
                     Text(detail)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .transcriberCut(detail)
                 }
             }

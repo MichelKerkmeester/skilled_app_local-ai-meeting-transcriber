@@ -421,7 +421,7 @@ struct PersonDetailsView: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             Text(PersonDetailsLogic.unavailableLine)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
             storageText
         }
@@ -492,7 +492,7 @@ struct PersonDetailsView: View {
             }
             Text(PersonDetailsLogic.privacyLine)
                 .font(TranscriberTheme.metadata())
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
             storageText
         }
@@ -593,7 +593,7 @@ struct PersonDetailsView: View {
                     .accessibilityHidden(true)
                 Text(PeopleCopy.addField)
                     .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                 Spacer(minLength: 0)
             }
             .padding(.leading, PersonDetailsMetrics.labelInset + TranscriberTheme.spacing12)
@@ -628,7 +628,7 @@ struct PersonDetailsView: View {
             HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
                 Text(label)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                     .frame(width: PersonDetailsMetrics.labelWidth, alignment: .leading)
                     .transcriberCut(label)
                     .transcriberHelp(label)
@@ -706,13 +706,13 @@ struct PersonDetailsView: View {
     private var addWord: some View {
         Text(PeopleCopy.add)
             .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textTertiary)
+            .foregroundStyle(TranscriberTheme.textPrimary)
     }
 
     private var storageText: some View {
         Text(PersonDetailsLogic.storageLine)
             .font(TranscriberTheme.metadata())
-            .foregroundStyle(TranscriberTheme.textTertiary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -863,16 +863,13 @@ private struct PersonDetailsEditor: View {
         .onChange(of: customValueFocus) { _, field in moveCursorToEnd(field) }
         .onAppear { applyPendingFocus(); applyInitialRemoval() }
         .onChange(of: pendingRemovalCustomID) { _, _ in applyInitialRemoval() }
-        .confirmationDialog(
-            PeopleCopy.DetailsTab.removeFieldQuestion(pendingRemoval.map(removedName) ?? ""),
-            isPresented: Binding(get: { pendingRemoval != nil },
-                                 set: { if !$0 { pendingRemoval = nil } }))
-        {
-            Button(PeopleCopy.DetailsTab.removeField, role: .destructive) {
-                if let pendingRemoval { removeCustom(pendingRemoval) }
-                pendingRemoval = nil
-            }
-            Button(PeopleCopy.DetailsTab.keepField, role: .cancel) { pendingRemoval = nil }
+        .transcriberDeleteDialog(
+            isPresented: Binding(get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } }),
+            title: PeopleCopy.DetailsTab.removeFieldQuestion(pendingRemoval.map(removedName) ?? ""),
+            cancel: PeopleCopy.DetailsTab.keepField,
+            confirm: PeopleCopy.DetailsTab.removeField
+        ) {
+            if let pendingRemoval { removeCustom(pendingRemoval) }
         }
     }
 
@@ -1079,7 +1076,7 @@ private struct PersonDetailsEditor: View {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                     Text(PeopleCopy.DetailsTab.value)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
                         .transcriberCut(PeopleCopy.DetailsTab.value)
                     TextField("", text: customBinding(custom.id, \.value))
                         .textFieldStyle(.plain)
@@ -1160,7 +1157,7 @@ private struct PersonDetailsEditor: View {
             HStack(spacing: TranscriberTheme.spacing8) {
                 Text(PeopleCopy.DetailsTab.removedField(removedName(removed.field)))
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .transcriberCut(PeopleCopy.DetailsTab.removedField(removedName(removed.field)))
                 Spacer(minLength: 0)
                 Button(action: undoRemoval) {
@@ -1314,7 +1311,7 @@ private struct PersonDetailsEditor: View {
                     .accessibilityHidden(true)
                 Text(PeopleCopy.addField)
                     .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                 Spacer(minLength: 0)
             }
             .padding(.leading, PersonDetailsMetrics.labelInset)
@@ -1394,7 +1391,7 @@ private struct PersonDetailsEditor: View {
                                help: title, variant: placeholder == nil ? .list : nil,
                                onOpen: onOpen, onClose: onClose, alignsTrailing: true) {
             TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                 .contentShape(Rectangle())
         }
@@ -1556,11 +1553,11 @@ private struct PersonDetailsEditor: View {
         HStack(spacing: TranscriberTheme.spacing4) {
             Text(text)
                 .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(isSet ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .transcriberCut(text)
             Spacer(minLength: TranscriberTheme.spacing4)
             TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall, weight: .line)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity)
@@ -1572,7 +1569,7 @@ private struct PersonDetailsEditor: View {
     private var calendarButton: some View {
         Button(action: openCalendar) {
             TranscriberIcon(.calendarBlank, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
         }
         .buttonStyle(.transcriberIcon(size: .compact))
         .padding(.trailing, PersonDetailsMetrics.labelInset)

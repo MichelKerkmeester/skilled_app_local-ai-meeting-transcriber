@@ -47,7 +47,7 @@ struct MeetingScreenVideoCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: TranscriberTheme.spacing8) {
                     TranscriberStoredIcon(symbol: "video", size: TranscriberTheme.glyphMedium)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .accessibilityHidden(true)
                     Text(MeetingPlayerCopy.Media.screenRecording)
                         .font(TranscriberTheme.callout())
@@ -57,7 +57,7 @@ struct MeetingScreenVideoCard: View {
                         Text(detail)
                             .font(TranscriberTheme.caption())
                             .monospacedDigit()
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                             .transcriberCut(detail)
                             .fixedSize()
                     }
@@ -114,7 +114,7 @@ struct MeetingScreenVideoCard: View {
             } else if isMissing {
                 Text(MeetingPlayerCopy.Media.missing)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
         }
         .padding(.horizontal, rem(MeetingPageMetrics.playerCardPadding))
@@ -145,17 +145,17 @@ struct MeetingScreenVideoLine: View {
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
             TranscriberStoredIcon(symbol: "video", size: TranscriberTheme.glyphMedium)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
             Text(MeetingPlayerCopy.Media.screenRecording)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .transcriberCut(MeetingPlayerCopy.Media.screenRecording)
             if let detail = MeetingScreenMedia.detail(clips) {
                 Text(detail)
                     .font(TranscriberTheme.caption())
                     .monospacedDigit()
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .transcriberCut(detail)
             }
             Button(action: onShow) {
@@ -201,7 +201,7 @@ struct MeetingScreenRecordingRow: View {
                         ProgressView().transcriberSpinner().accessibilityHidden(true)
                         Text(progress)
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
                     }
                     .frame(minHeight: TranscriberTheme.controlHeight)
                 } else if isRecording {
@@ -222,16 +222,16 @@ struct MeetingScreenRecordingRow: View {
         let isPaused = recording.pauseState.isPaused
         return HStack(spacing: TranscriberTheme.spacing8) {
             TranscriberIcon(.record, size: TranscriberTheme.glyphMedium)
-                .foregroundStyle(isPaused ? TranscriberTheme.textTertiary : TranscriberTheme.destructiveText)
+                .foregroundStyle(isPaused ? TranscriberTheme.textRow : TranscriberTheme.destructiveText)
                 .accessibilityHidden(true)
             Text(isPaused ? MeetingPlayerCopy.Media.screenPaused : MeetingPlayerCopy.Media.recordingScreen)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(isPaused ? TranscriberTheme.textSecondary : TranscriberTheme.textPrimary)
+                .foregroundStyle(isPaused ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
                 .transcriberCut(isPaused ? MeetingPlayerCopy.Media.screenPaused : MeetingPlayerCopy.Media.recordingScreen)
                 .fixedSize()
             Text(recording.sourceName)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .transcriberCut(recording.sourceName)
             Spacer(minLength: 0)
             Button { controller.toggleMeetingScreenPause() } label: {

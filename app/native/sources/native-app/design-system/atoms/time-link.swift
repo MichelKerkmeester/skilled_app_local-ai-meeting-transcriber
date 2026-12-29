@@ -79,7 +79,7 @@ struct TranscriberTimeLink: View {
 
     /// The chip's corner is a plain metric and needs `rem`. The theme token is already scaled.
     private var corner: CGFloat {
-        isChip ? rem(NotesEditorMetrics.timestampChipCorner) : TranscriberTheme.cornerSmall
+        isChip ? rem(NotesEditorMetrics.timestampChipCorner) : TranscriberTheme.cornerLink
     }
 
     private var pill: some View {
@@ -88,13 +88,13 @@ struct TranscriberTimeLink: View {
                 // The wave marks the turn at the playhead, as the chapter at the playhead does.
                 TranscriberIcon(isActive ? .waveform : .play, size: rem(isChip ? NotesEditorMetrics.timestampChipGlyphSize : MeetingPageMetrics.timeLinkGlyphSize),
                            weight: isActive ? .line : .state)
-                    .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                    .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
             }
             Text(time)
                 .font(TranscriberTheme.font(size: isChip ? NotesEditorMetrics.timestampChipFontSize : MeetingPageMetrics.timeLinkFontSize,
                                         weight: .medium))
                 .monospacedDigit()
-                .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .transcriberCut(time)
         }
         .padding(.horizontal, action == nil ? 0 : rem(isChip ? NotesEditorMetrics.timestampChipPaddingX : MeetingPageMetrics.timeLinkPaddingX))

@@ -22,7 +22,7 @@ struct TranscriberModeStyleTests {
         "backgroundDeep", "backgroundBase", "backgroundRaised", "backgroundHover",
         "surfacePrimary", "surfaceSelected", "surfaceBorder", "borderStrong",
         "listHairline", "listBorder", "listIron",
-        "textPrimary", "textSecondary", "textTertiary", "defaultAccent",
+        "textPrimary", "textRow", "textTertiary", "defaultAccent",
         "onAccent", "toggleAccent",
         "recording", "transcribing", "success", "info", "upcoming", "destructiveText", "warningText",
     ]
@@ -33,7 +33,7 @@ struct TranscriberModeStyleTests {
         "surfacePrimary", "surfaceSelected",
     ]
 
-    private static let textRoles = ["textPrimary", "textSecondary", "textTertiary"]
+    private static let textRoles = ["textPrimary", "textRow", "textTertiary"]
 
     // MARK: - Mapping reader
 
@@ -198,19 +198,14 @@ struct TranscriberModeStyleTests {
         }
     }
 
-    @Test("each text step reads at least 1.6 times the next")
+    @Test("both inks read at least 1.6 times the gray that may be skipped")
     func textStepsStayApart() throws {
         let appearance = try #require(NSAppearance(named: .darkAqua))
-        let primary = Self.resolve(TranscriberTheme.textPrimary, in: appearance)
-        let secondary = Self.resolve(TranscriberTheme.textSecondary, in: appearance)
+        let row = Self.resolve(TranscriberTheme.textRow, in: appearance)
         let tertiary = Self.resolve(TranscriberTheme.textTertiary, in: appearance)
 
-        let primaryOverSecondary = TranscriberContrast.ratio(primary, secondary)
-        #expect(primaryOverSecondary >= Self.minimumTextStep,
-                "textPrimary reads \(Self.decimal(primaryOverSecondary)) times textSecondary")
-        let secondaryOverTertiary = TranscriberContrast.ratio(secondary, tertiary)
-        #expect(secondaryOverTertiary >= Self.minimumTextStep,
-                "textSecondary reads \(Self.decimal(secondaryOverTertiary)) times textTertiary")
+        let step = TranscriberContrast.ratio(row, tertiary)
+        #expect(step >= Self.minimumTextStep, "textRow reads \(Self.decimal(step)) times textTertiary")
     }
 
     @Test("a field edge reads at 3:1 on raised, base and primary")
@@ -274,7 +269,7 @@ struct TranscriberModeStyleTests {
             ("listBorder", TranscriberTheme.listBorder),
             ("listIron", TranscriberTheme.listIron),
             ("textPrimary", TranscriberTheme.textPrimary),
-            ("textSecondary", TranscriberTheme.textSecondary),
+            ("textRow", TranscriberTheme.textRow),
             ("textTertiary", TranscriberTheme.textTertiary),
             ("defaultAccent", TranscriberTheme.accent),
             ("onAccent", TranscriberTheme.onAccent),

@@ -192,6 +192,18 @@ One shared panel set serves Meetings, Calendar, People and Dictionary: the detai
 
 ---
 
+<!-- ANCHOR:risks -->
+## 7. RISKS & DEPENDENCIES
+
+| Risk | Mitigation |
+|---|---|
+| A stored width strands a panel outside its limits | The width logic resolves a missing or outside value to the standard |
+| A row button breaks the same place between read and edit | Both modes read the one label column and a test pins the places |
+| A jump loads page by page through the view | The range read stands in the store, bounded by the period dates |
+<!-- /ANCHOR:risks -->
+
+---
+
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 

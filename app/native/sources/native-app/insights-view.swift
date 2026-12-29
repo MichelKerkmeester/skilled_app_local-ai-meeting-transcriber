@@ -1697,7 +1697,7 @@ struct InsightsView: View {
     private func panelCaption(_ text: String) -> some View {
         Text(text)
             .font(TranscriberTheme.captionMedium())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
     }
 
     private func dailyActivityCard(_ data: InsightsSnapshot, narrow: Bool) -> some View {
@@ -1712,7 +1712,6 @@ struct InsightsView: View {
             options: InsightsMetric.allCases,
             selection: $metric,
             accessibilityLabel: InsightsCopy.Chart.activityMetric,
-            selectedKind: .tinted,
             size: .control(.compact),
             title: { $0.label }
         )
@@ -1883,7 +1882,7 @@ struct InsightsView: View {
                 .foregroundStyle(TranscriberTheme.textPrimary)
             Text(label)
                 .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -1914,7 +1913,7 @@ struct InsightsView: View {
                     if !rows.isEmpty, !InsightsPageLogic.isFirstDictation(data) {
                         Text(InsightsPageLogic.sessionCaption(data.selected.dictationSessions))
                             .font(TranscriberTheme.captionMedium())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
                     }
                 }
                 .padding(.bottom, InsightsPageMetrics.breakdownHeaderBottom)
@@ -2005,21 +2004,21 @@ struct InsightsView: View {
                     if data.selected.meetings > 0 {
                         Text(InsightsCopy.Breakdown.meetingsCountPhrase(data.selected.meetings))
                             .font(TranscriberTheme.captionMedium())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
                     }
                 }
                 .padding(.bottom, InsightsPageMetrics.breakdownHeaderBottom)
                 if rows.isEmpty {
                     HStack(alignment: .top, spacing: InsightsPageMetrics.breakdownHeaderGap) {
                         TranscriberIcon(.userSound, size: TranscriberTheme.glyphLarge)
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
                         VStack(alignment: .leading, spacing: InsightsPageMetrics.statGap) {
                             Text(InsightsCopy.Share.noCompletedMeetings)
-                                .font(TranscriberTheme.headline())
+                                .font(TranscriberTheme.paneTitle())
                                 .foregroundStyle(TranscriberTheme.textPrimary)
                             Text(InsightsCopy.Breakdown.noCompletedMeetingsDetail)
                                 .font(TranscriberTheme.captionMedium())
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textRow)
                         }
                         Spacer(minLength: 0)
                     }
@@ -2099,14 +2098,14 @@ struct InsightsView: View {
     private func emptyBreakdown(title: String, message: String) -> some View {
         HStack(alignment: .top, spacing: InsightsPageMetrics.breakdownHeaderGap) {
             TranscriberIcon(.microphone, size: TranscriberTheme.glyphLarge)
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
             VStack(alignment: .leading, spacing: InsightsPageMetrics.statGap) {
                 Text(title)
-                    .font(TranscriberTheme.headline())
+                    .font(TranscriberTheme.paneTitle())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 Text(message)
                     .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
             Spacer(minLength: 0)
         }
@@ -2149,7 +2148,7 @@ struct InsightsView: View {
         return layout {
             HStack(spacing: TranscriberTheme.spacing8) {
                 TranscriberIcon(symbol, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                 Text(label)
                     .font(TranscriberTheme.calloutMedium())
                     .foregroundStyle(TranscriberTheme.textPrimary)
@@ -2159,7 +2158,7 @@ struct InsightsView: View {
             if words.isEmpty {
                 Text(InsightsCopy.Breakdown.noWordsInPeriod)
                     .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             } else {
                 TranscriberWordFlowLayout(spacing: InsightsPageMetrics.chipGap) {
                     ForEach(Array(words.prefix(5))) { item in
@@ -2170,7 +2169,7 @@ struct InsightsView: View {
                             Text("\(item.count)")
                                 .font(TranscriberTheme.metadata())
                                 .monospacedDigit()
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textTertiary)
                         }
                         .padding(.horizontal, InsightsPageMetrics.chipPaddingH)
                         .padding(.vertical, InsightsPageMetrics.chipPaddingV)
@@ -2746,13 +2745,13 @@ private struct InsightsCuriositiesView: View {
                                     .foregroundStyle(TranscriberTheme.accentText)
                             }
                             Text(InsightsCopy.Curiosities.metricTitle)
-                                .font(TranscriberTheme.headline())
+                                .font(TranscriberTheme.paneTitle())
                                 .foregroundStyle(TranscriberTheme.textPrimary)
                         }
                         if let error = model.errorMessage {
                             Text(error)
                                 .font(TranscriberTheme.callout())
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textRow)
                             Button { retryGeneration += 1 } label: { TranscriberButtonLabel(InsightsCopy.Ranking.tryAgain) }
                                 .buttonStyle(.transcriber(.secondary, size: .regular))
                         } else if !model.isLoaded {
@@ -2761,11 +2760,11 @@ private struct InsightsCuriositiesView: View {
                         } else if model.value == nil {
                             Text(InsightsCopy.Curiosities.noEligibleSwitches)
                                 .font(TranscriberTheme.callout())
-                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .foregroundStyle(TranscriberTheme.textRow)
                         }
                         Text(InsightsCopy.Curiosities.footerNote)
                             .font(TranscriberTheme.caption())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, InsightsPageMetrics.breakdownHeaderBottom)

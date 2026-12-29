@@ -127,7 +127,7 @@ struct MeetingPageTests {
 
     // MARK: - Notes reading surface
 
-    @Test("The notes reading surface uses 15 point headings, 16 by 25 body text and parses decisions, actions and chapters")
+    @Test("The notes reading surface uses 16 point headings, 16 by 25 body text and parses decisions, actions and chapters")
     func notesReadingSurface() {
         let heading = MeetingNotesHeadingScale.readingStep(level: 2)
         #expect(heading.size == MeetingPageMetrics.sectionHeadingSize)
@@ -138,10 +138,10 @@ struct MeetingPageTests {
         #expect(MeetingNotesHeadingScale.readingStep(level: 4).size == MeetingPageMetrics.readingHeading4Size)
         #expect(MeetingNotesHeadingScale.readingStep(level: 5).size == MeetingPageMetrics.readingHeading5Size)
         #expect(MeetingNotesHeadingScale.readingStep(level: 6).size == MeetingPageMetrics.readingHeading6Size)
-        #expect(MeetingPageMetrics.readingHeading1Size == 18)
-        #expect(MeetingPageMetrics.readingHeading3Size == 14)
+        #expect(MeetingPageMetrics.readingHeading1Size == 20)
+        #expect(MeetingPageMetrics.readingHeading3Size == 16)
         #expect(MeetingPageMetrics.readingHeading4Size == 13)
-        #expect(MeetingPageMetrics.readingHeading5Size == 12)
+        #expect(MeetingPageMetrics.readingHeading5Size == 13)
         #expect(MeetingPageMetrics.readingHeading6Size == 11)
         let rhythmKinds: [MeetingNotesRhythm.Kind] = [.body, .body, .heading, .body, .list, .minorHeading, .box, .heading, .list]
         #expect(MeetingNotesRhythm.readingSpacing(at: 1, kinds: rhythmKinds).top == MeetingPageMetrics.readingBodyTopGap)
@@ -162,7 +162,7 @@ struct MeetingPageTests {
         #expect(MeetingPageMetrics.bodySize == 16)
         #expect(MeetingPageMetrics.bodyLineHeight == 25)
         #expect(MeetingPageMetrics.readingMaxWidth == 720)
-        #expect(MeetingPageMetrics.sectionHeadingSize == 15)
+        #expect(MeetingPageMetrics.sectionHeadingSize == 16)
 
         let structure = MeetingNotesStructure.parse(Self.approvedNotes)
         #expect(structure.decisions.count == 3)
@@ -509,7 +509,7 @@ struct MeetingPageTests {
         #expect(count.contains(".padding(.horizontal, -TranscriberTheme.spacing8)"))
         let line = try Self.slice(view, from: "private func line<Faces: View>", to: "@ViewBuilder\n    private var countButton")
         #expect(line.contains("HStack(spacing: TranscriberTheme.spacing6 + TranscriberTheme.spacing8)"))
-        #expect(TranscriberControlSize.regular.sidePadding == 10)
+        #expect(TranscriberControlSize.regular.sidePadding == 12)
     }
 
     @Test("On a short page the notices under the bar keep a third of the height for the panes")
@@ -1014,7 +1014,7 @@ struct MeetingPageTests {
         #expect(MeetingPageMetrics.paneHeaderHeight == 52)
         #expect(MeetingPageMetrics.liveMessageIndent == 32)
         #expect(MeetingPageMetrics.liveNameSize == 13)
-        #expect(MeetingPageMetrics.liveMessageSize == 14)
+        #expect(MeetingPageMetrics.liveMessageSize == 13)
         #expect(MeetingPageStatusPolicy.manualNotesEditable(status: .recording))
         #expect(NotesToolbarBlockType.heading1 != NotesToolbarBlockType.heading2)
     }
@@ -1935,8 +1935,8 @@ extension MeetingPageTests {
                                                         factor: TranscriberTheme.zoom.factor)
         let retry = try #require(page.frame(MeetingCopy.Start.retryTitle))
         let dismiss = try #require(page.frame("Dismiss"))
-        // Inside the notice stand its side padding, and on the left also the warning glyph.
-        let glyphRoom = TranscriberTheme.spacing16 + TranscriberTheme.glyphSmall + TranscriberTheme.spacing8
+        // A failure has no box, so only the warning glyph stands before its words.
+        let glyphRoom = TranscriberTheme.glyphSmall + TranscriberTheme.spacing8
         #expect(abs(retry.minX - inset - glyphRoom) <= 4, "the notice starts at \(retry.minX - glyphRoom), the title at \(inset)")
         #expect(dismiss.maxX <= CGFloat(width) - inset, "Dismiss ends at \(dismiss.maxX), the text at \(CGFloat(width) - inset)")
     }

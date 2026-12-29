@@ -1090,7 +1090,7 @@ struct AboutNoticesView: View {
                 TranscriberSheetFooter(height: 56) {
                     Text(AboutNoticesLayout.footerTitle)
                         .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                     Spacer(minLength: TranscriberTheme.spacing12)
                     doneButton
                 }
@@ -1109,7 +1109,7 @@ struct AboutNoticesView: View {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
                     Text(AboutAcknowledgements.noticeIntro)
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .fixedSize(horizontal: false, vertical: true)
                     // The pinned title names this section, so it has no heading of its own.
                     noticeDocument(AboutAcknowledgements.appLicense, showsTitle: false)
@@ -1278,7 +1278,7 @@ struct AboutNoticesView: View {
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     Text(document.displayBody)
                         .font(TranscriberTheme.font(size: AboutAcknowledgementsMetrics.documentBodyFontSize, design: .monospaced))
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1318,7 +1318,7 @@ struct AboutNoticesView: View {
                 if let license = entry.inlineLicense {
                     Text(license.displayBody)
                         .font(TranscriberTheme.font(size: AboutAcknowledgementsMetrics.noticePathFontSize, design: .monospaced))
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1328,7 +1328,7 @@ struct AboutNoticesView: View {
                         Text(bundledNotice.resourcePath)
                             .foregroundStyle(TranscriberTheme.textTertiary)
                         Text(noticeTexts[bundledNotice.resourcePath] ?? "")
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .font(TranscriberTheme.font(size: AboutAcknowledgementsMetrics.noticePathFontSize, design: .monospaced))
@@ -1351,14 +1351,14 @@ struct AboutNoticesView: View {
                 .foregroundStyle(TranscriberTheme.textPrimary)
             Text(entry.license)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .fixedSize(horizontal: false, vertical: true)
             Text(entry.copyright)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
             Text(entry.summary)
                 .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1376,7 +1376,7 @@ struct AboutNoticesView: View {
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 Text(term.terms)
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                 Text(term.urlString)
                     .font(TranscriberTheme.font(size: AboutAcknowledgementsMetrics.noticePathFontSize, design: .monospaced))
                     .foregroundStyle(TranscriberTheme.textTertiary)
@@ -1413,7 +1413,7 @@ private extension View {
 /// Local text sizes and insets for the acknowledgements list. The theme applies the window zoom
 /// when it builds a font or reads a length.
 private enum AboutAcknowledgementsMetrics {
-    static let documentBodyFontSize: CGFloat = TranscriberStep.text12
+    static let documentBodyFontSize: CGFloat = TranscriberStep.text13
     static let noticePathFontSize: CGFloat = TranscriberStep.text11
 
     static var sectionHeadingLeadingInset: CGFloat { rem(TranscriberStep.space2) }

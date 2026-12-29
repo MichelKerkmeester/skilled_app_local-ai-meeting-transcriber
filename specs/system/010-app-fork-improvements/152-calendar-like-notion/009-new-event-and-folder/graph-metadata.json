@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/152-calendar-like-notion/009-new-event-and-folder",
+  "spec_folder": "system/010-app-fork-improvements/152-calendar-like-notion/009-new-event-and-folder",
+  "parent_id": "system/010-app-fork-improvements/152-calendar-like-notion",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "calendar new event and folder spec",
+      "calendar new event and folder plan",
+      "calendar new event and folder tasks",
+      "calendar new event and folder acceptance criteria"
+    ],
+    "key_topics": [
+      "calendar",
+      "new",
+      "event",
+      "folder",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "settings",
+      "guests",
+      "repeat"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "app/native/sources/transcriber-core/dictation-store.swift",
+      "app/native/sources/native-app/controller.swift",
+      "scripts/gate-config.sh",
+      "app/scripts/run_ci_test_shard.sh"
+    ],
+    "entities": [],
+    "causal_summary": "A new event is made in Settings, has no guests or repeat, and nothing says where its recording goes",
+    "created_at": "2026-12-29T05:12:34.854Z",
+    "last_save_at": "2026-12-29T05:16:42.479Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:d64b1170d1ee32293e3f252ef8e6c59ca9dd8b89257136c462786d7b5387e1bd",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "64d2545c55417e152f49b6c80b0ec750fff93b8cd04cb887849ed3d68b9ddc64",
+      "plan.md": "4fa7233b26519852f4e2f6549afaa516d999240d133d06a72da10b67ba9d8821",
+      "tasks.md": "dfaca527b62420a854417e5391f0b608be7095f03dbe5867c647557491727e14"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

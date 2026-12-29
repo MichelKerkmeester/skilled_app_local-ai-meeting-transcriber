@@ -132,33 +132,33 @@ One action item in the meeting notes reading surface, with a checkbox, owner and
 | Role | Value | Meaning |
 |---|---|---|
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `MeetingPageMetrics.checkboxTapSize` | `28` | The tap target of a task check box. |
-| `NotesEditorMetrics.taskCheckboxSize` | `16` | The size of a task check box. |
+| `NotesEditorMetrics.taskCheckboxSize` | `TranscriberStep.text16` | The size of a task check box. |
 | `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `NotesEditorMetrics.taskRowHeight` | `40` | The height of a task row in the notes editor. |
 | `MeetingPageMetrics.actionItemRowMinHeight` | `40` | The least height of an action item row. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
-| `NotesEditorMetrics.ownerAvatarSize` | `18` | The size of a task owner avatar. |
+| `NotesEditorMetrics.ownerAvatarSize` | `TranscriberStep.text20` | The size of a task owner avatar. |
 | `NotesEditorMetrics.ownerAvatarFontSize` | `8` | The font size of the initials in a task owner avatar. |
-| `NotesEditorMetrics.taskTextSize` | `14` | The font size of task text. |
+| `NotesEditorMetrics.taskTextSize` | `TranscriberStep.text13` | The font size of task text. |
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
-| `MeetingPageMetrics.actionTextSize` | `14` | The font size of action item text. |
-| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
+| `MeetingPageMetrics.actionTextSize` | `TranscriberStep.text13` | The font size of action item text. |
 | `NotesEditorMetrics.taskRowGap` | `8` | The gap between task row parts. |
 | `NotesEditorMetrics.taskOwnerChipWidth` | `120` | The width of a task owner chip column. |
 | `NotesEditorMetrics.taskDueChipWidth` | `90` | The width of a task due chip column. |
-| `NotesEditorMetrics.ownerNameSize` | `11` | The font size of a task owner name. |
+| `NotesEditorMetrics.ownerNameSize` | `TranscriberStep.text11` | The font size of a task owner name. |
 | `NotesEditorMetrics.dueChipGlyphSize` | `10` | The size of a due chip glyph. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `NotesEditorMetrics.ownerChipPaddingX` | `6` | The horizontal padding of a task owner chip. |
 | `NotesEditorMetrics.ownerChipPaddingRight` | `2` | The right padding of a task owner chip. |
 | `NotesEditorMetrics.chipHeight` | `22` | The height of a task owner or due chip in the notes editor. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `NotesEditorMetrics.ownerChipCorner` | `12` | The corner radius of a task owner chip. |
-| `NotesEditorMetrics.dueChipFontSize` | `11` | The font size of a due chip label. |
+| `NotesEditorMetrics.dueChipFontSize` | `TranscriberStep.text11` | The font size of a due chip label. |
 | `NotesEditorMetrics.dueChipCorner` | `6` | The corner radius of a due chip. |
 
 </details>

@@ -620,9 +620,9 @@ struct CalendarBlockPalette: Equatable {
             plate: chosen ? TranscriberTheme.surfaceSelected
                 : hovered ? TranscriberTheme.surfacePrimary : .clear,
             border: chosen ? TranscriberTheme.borderStrong : nil,
-            titleInk: isNow || isComing ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary,
+            titleInk: isNow || isComing ? TranscriberTheme.textPrimary : TranscriberTheme.textPrimary,
             timeInk: isNow ? TranscriberTheme.chartCategory4
-                : isComing ? TranscriberTheme.textRow : TranscriberTheme.textSecondary)
+                : isComing ? TranscriberTheme.textRow : TranscriberTheme.textPrimary)
     }
 
     /// Whether a coming meeting has started without a recording yet, at a moment.

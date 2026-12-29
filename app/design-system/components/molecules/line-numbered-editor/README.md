@@ -136,7 +136,7 @@ The one line-numbered text editor of the app, with a gutter, a monospaced text v
 |---|---|---|
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `cornerMedium` | `8 px` | The corner of a field or a row. |

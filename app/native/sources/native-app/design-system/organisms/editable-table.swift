@@ -53,7 +53,7 @@ extension View {
     /// the ring too.
     func transcriberInlineCell(_ state: TranscriberInlineCellState, isInvalid: Bool = false,
                                height: CGFloat = TranscriberInlineTableMetrics.cellHeight) -> some View {
-        let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+        let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerTable)
         let isFocused = state == .focus
         let invalidEdges = isInvalid
             ? TranscriberFieldStyle.edges(chrome: .boxed, isFocused: false, isInvalid: true) : []
@@ -162,7 +162,7 @@ extension TranscriberTableColumn {
 }
 
 // MARK: - 4. HEADER
-/// The column names over a table, 28 points tall on the page surface with the list hairline under
+/// The column names over a table, 32 points tall on the page surface with the list hairline under
 /// it. A sortable name is a button: a click sorts by it, a second click reverses, and the active
 /// column shows its direction as a small arrow.
 struct TranscriberTableHeader<Key: Hashable>: View {
@@ -178,6 +178,7 @@ struct TranscriberTableHeader<Key: Hashable>: View {
     let ascending: Bool
     let onSort: (Key) -> Void
     @FocusState private var focusedColumn: Key?
+    @State private var hoveredColumn: Key?
 
     var body: some View {
         HStack(spacing: spacing) {
@@ -203,34 +204,52 @@ struct TranscriberTableHeader<Key: Hashable>: View {
     @ViewBuilder
     private func label(_ column: TranscriberTableColumn<Key>) -> some View {
         let isActive = column.key == activeKey
-        let text = HStack(spacing: TranscriberTheme.spacing4) {
+        let isHovered = column.isSortable && hoveredColumn == column.key
+        let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerButton)
+        // The fill and the ring stand round the word itself, not round the whole column.
+        let word = HStack(spacing: TranscriberTheme.spacing4) {
+            if column.alignsTrailing { arrow(column) }
             Text(column.title)
                 .transcriberCut(column.title)
-            if isActive && column.isSortable {
-                TranscriberIcon((ascending) ? .arrowUp : .arrowDown, size: TranscriberTheme.glyphSmall)
-                    .accessibilityHidden(true)
-            }
+            if !column.alignsTrailing { arrow(column) }
         }
-        .font(TranscriberTheme.font(size: TranscriberInlineTableMetrics.headerLabelSize, weight: .medium))
-        .foregroundStyle(isActive ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
-        .padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset + column.headerInset))
-        .frame(maxWidth: .infinity, minHeight: rem(TranscriberInlineTableMetrics.headerHeight), alignment: column.alignment)
-        .contentShape(Rectangle())
+        .font(TranscriberTheme.font(size: TranscriberInlineTableMetrics.headerLabelSize, weight: .semibold))
+        .foregroundStyle(isActive || isHovered ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
+        .padding(.horizontal, TranscriberTheme.spacing6)
+        .frame(height: TranscriberTheme.compactControlHeight)
+        .background(isHovered ? TranscriberTheme.surfacePrimary : Color.clear, in: shape)
+        .transcriberFocusRing(shape, isFocused: focusedColumn == column.key, placement: .inside)
+        // The box hangs over the text edge, so the word stays on the line of its values.
+        .padding(.horizontal, -TranscriberTheme.spacing6)
+        let text = word
+            .padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset + column.headerInset))
+            .frame(maxWidth: .infinity, minHeight: rem(TranscriberInlineTableMetrics.headerHeight),
+                   alignment: column.alignment)
+            .contentShape(Rectangle())
 
         if column.isSortable {
             Button { onSort(column.key) } label: { text }
                 .buttonStyle(.transcriberPlain)
                 .focused($focusedColumn, equals: column.key)
                 .focusEffectDisabled()
-                .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium),
-                                      isFocused: focusedColumn == column.key, placement: .inside)
-                .transcriberHelp("Sort by \(column.title.lowercased())")
+                .transcriberPointer()
+                .onHover { inside in
+                    if inside { hoveredColumn = column.key } else if hoveredColumn == column.key { hoveredColumn = nil }
+                }
                 .accessibilityLabel("Sort by \(column.title)")
                 .accessibilityValue(TranscriberInlineTableLayout.headerAccessibilityValue(
                     isActive: isActive, style: column.sortStyle, ascending: ascending))
                 .accessibilityAddTraits(isActive ? [.isHeader, .isSelected] : .isHeader)
         } else {
             text.accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    @ViewBuilder
+    private func arrow(_ column: TranscriberTableColumn<Key>) -> some View {
+        if column.key == activeKey && column.isSortable {
+            TranscriberIcon(ascending ? .arrowUp : .arrowDown, size: TranscriberTheme.glyphSmall)
+                .accessibilityHidden(true)
         }
     }
 }
@@ -300,7 +319,7 @@ struct TranscriberInlineMeter: View {
     let progress: Double
     /// Nil draws the short meter of a threshold.
     var width: CGFloat? = nil
-    var tint: Color = TranscriberTheme.textSecondary
+    var tint: Color = TranscriberTheme.textTertiary
     /// False draws an empty track, for a value that is zero.
     var minimumFill = true
 
@@ -569,12 +588,12 @@ struct TranscriberTableChildRow: View {
         case .item:
             Text(title)
                 .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .transcriberCut(title, truncation: .middle)
         case .showMore:
             HStack(spacing: TranscriberTheme.spacing6) {
                 TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .accessibilityHidden(true)
                 Text(title)
                     .font(TranscriberTheme.calloutMedium())
@@ -583,9 +602,9 @@ struct TranscriberTableChildRow: View {
             }
             .padding(.horizontal, TranscriberTheme.spacing8)
             .frame(minHeight: rem(TranscriberInlineTableMetrics.cellHeight))
-            .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+            .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerTag))
             .overlay {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                RoundedRectangle(cornerRadius: TranscriberTheme.cornerTag)
                     .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
             }
         }
@@ -603,7 +622,7 @@ struct TranscriberTableChildRow: View {
         case .value:
             Text(detail)
                 .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
-                .foregroundStyle(style == .showMore ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary)
+                .foregroundStyle(style == .showMore ? TranscriberTheme.textTertiary : TranscriberTheme.textRow)
                 .monospacedDigit()
                 .transcriberCut(detail)
                 .padding(.horizontal, cellInset)

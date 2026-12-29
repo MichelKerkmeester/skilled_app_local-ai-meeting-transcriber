@@ -274,10 +274,10 @@ struct DesignSystemMoleculeTests {
         #expect(TranscriberListMetrics.setupHorizontalPadding == 16)
         #expect(TranscriberListMetrics.setupSpacing == 12)
         #expect(TranscriberListMetrics.setupTitleSize == 13)
-        #expect(TranscriberListMetrics.setupSubtitleSize == 12)
-        #expect(TranscriberPaneHeaderSetupMetrics.titleSize == 24)
+        #expect(TranscriberListMetrics.setupSubtitleSize == 13)
+        #expect(TranscriberPaneHeaderSetupMetrics.titleSize == 20)
         #expect(TranscriberPaneHeaderSetupMetrics.titleLineHeight == 30)
-        #expect(TranscriberPaneHeaderSetupMetrics.subtitleSize == 14)
+        #expect(TranscriberPaneHeaderSetupMetrics.subtitleSize == 13)
         #expect(TranscriberPaneHeaderSetupMetrics.subtitleSpacing == 8)
         let row = try Self.source("native/sources/native-app/design-system/molecules/list-row.swift")
         // The row's button is the shared button label, so its type and sides are the settled ones.
@@ -752,36 +752,51 @@ struct DesignSystemMoleculeTests {
         #expect(!well.contains("TranscriberFieldStyle.edges("), "the text area draws a ring of its own")
     }
 
-    @Test("the keyed chosen segment wears the tinted plate")
+    @Test("neighbouring tabs have click areas that touch, and the outer ones hang over the edge")
     @MainActor
-    func keyedChosenPlateIsTinted() throws {
-        #expect(TranscriberSegmentedControlLogic.keyedKind(isSelected: true) == .tinted)
-        #expect(TranscriberSegmentedControlLogic.keyedKind(isSelected: false) == .quiet)
-        let control = TranscriberSegmentedControl(
-            options: ["Notes", "Transcript"], selection: .constant("Notes"), accessibilityLabel: "Document",
-            style: .keyed, title: { $0 }, shortcut: { _ in TranscriberShortcut("1", .command) })
-        let renderer = ImageRenderer(content: control.frame(width: 240))
-        renderer.scale = 2
-        let image = try #require(renderer.cgImage)
-        let pixels = try #require(Self.rgba(image))
-        var bright = 0
-        var total = 0
-        for index in stride(from: 0, to: pixels.count, by: 4) {
-            total += 1
-            if pixels[index] > 180, pixels[index + 1] > 180, pixels[index + 2] > 180 { bright += 1 }
+    func neighbouringTabsTouch() async throws {
+        let names = ["Notes", "Transcript", "Actions"]
+        let probe = RenderedViewProbe(
+            TranscriberUnderlineTabs(options: names, selection: .constant("Notes"), accessibilityLabel: "View",
+                                     title: { $0 })
+                .frame(width: 320)
+                .padding(.horizontal, 40),
+            width: 400, height: 60)
+        defer { probe.close() }
+        await probe.settle()
+        let frames = try names.map { name in try #require(probe.node(label: name)).frame }
+        for (left, right) in zip(frames, frames.dropFirst()) {
+            #expect(abs(left.maxX - right.minX) <= 0.5, "a gap between tabs: \(frames)")
         }
-        #expect(total > 0)
-        #expect(Double(bright) / Double(total) < 0.08,
-                "the chosen plate covers \(bright) of \(total) pixels in near white, as the accent plate did")
+        #expect(TranscriberUnderlineTabMetrics.gapSides(at: 0, of: 3) == .trailing)
+        #expect(TranscriberUnderlineTabMetrics.gapSides(at: 1, of: 3) == .horizontal)
+        #expect(TranscriberUnderlineTabMetrics.gapSides(at: 2, of: 3) == .leading)
+        #expect(TranscriberUnderlineTabMetrics.gapSides(at: 0, of: 1).isEmpty)
     }
 
-    @Test("a tight bar never cuts a name in the keyed control")
+    @Test("a chosen name in a button group is as wide as an unchosen one and is never cut")
+    @MainActor
+    func chosenGroupNameKeepsItsWidth() {
+        func width(_ selection: String) -> CGFloat {
+            NSHostingView(rootView: TranscriberSegmentedControl(
+                options: ["Live meeting", "In person"], selection: .constant(selection),
+                accessibilityLabel: "Mode", title: { $0 }).fixedSize()).fittingSize.width
+        }
+        let text = ["Live meeting", "In person"].map { name in
+            NSHostingView(rootView: Text(name).font(TranscriberTheme.calloutSemibold()).fixedSize())
+                .fittingSize.width
+        }.reduce(0, +)
+        #expect(width("Live meeting") == width("In person"))
+        #expect(width("Live meeting") >= text + 4 * TranscriberTheme.spacing12)
+    }
+
+    @Test("a tight bar never cuts a name in a group with key caps")
     @MainActor
     func keyedNamesKeepTheirWidth() async throws {
         func widths(bar: CGFloat) async throws -> [CGFloat] {
             let control = TranscriberSegmentedControl(
                 options: ["Day", "Week", "Month"], selection: .constant("Week"), accessibilityLabel: "View",
-                size: .control(.regular), style: .keyed, title: { $0 },
+                size: .control(.regular), title: { $0 },
                 shortcut: { TranscriberShortcut(String($0.prefix(1)).lowercased(), []) })
             let probe = RenderedViewProbe(HStack(spacing: 0) {
                 Text("A long title that gives way before the control does").lineLimit(1)
@@ -816,67 +831,6 @@ struct DesignSystemMoleculeTests {
         let listed = try inked(TranscriberListSectionHeader(title: "Prepare", style: .prominent,
                                                             showsDivider: false, facts: "3 meetings"))
         #expect(abs(listed.first - Int(TranscriberTheme.spacing10 * 2)) <= 4)
-    }
-
-    @Test("a disabled segmented control keeps the selected shape")
-    func disabledSegmentedControlKeepsSelectedShape() throws {
-        #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .primary, isEnabled: true) == false)
-        #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .primary, isEnabled: false))
-        #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .tinted, isEnabled: true))
-        #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .tinted, isEnabled: false))
-        #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: false, selectedKind: .primary, isEnabled: false) == false)
-        #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .primary, isEnabled: true,
-                                                                  forcedInteraction: .disabled))
-        #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .primary, isEnabled: true,
-                                                                  forcedInteraction: .rest) == false)
-        #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .tinted, isEnabled: true,
-                                                                  forcedInteraction: .disabled))
-        #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: false, selectedKind: .primary, isEnabled: true,
-                                                                  forcedInteraction: .disabled) == false)
-        let source = try Self.source("native/sources/native-app/design-system/molecules/segmented-control.swift")
-        #expect(source.contains("TranscriberSegmentedControlLogic.showsSelectionOutline"))
-        #expect(source.contains("forcedInteraction: forcedInteraction"))
-        #expect(source.contains("guard isControlEnabled else { return TranscriberTheme.textTertiary }"))
-        #expect(!source.contains("guard isEnabled else { return TranscriberTheme.textTertiary }"))
-    }
-
-    @Test("a segmented control rings the whole track, not each segment")
-    func segmentedControlRingsTheTrack() throws {
-        #expect(TranscriberSegmentedControlLogic.showsGroupFocusRing(isFocused: true, keyboardNavigation: true,
-                                                                      forcedInteraction: nil, isEnabled: true))
-        #expect(!TranscriberSegmentedControlLogic.showsGroupFocusRing(isFocused: true, keyboardNavigation: false,
-                                                                        forcedInteraction: nil, isEnabled: true))
-        #expect(TranscriberSegmentedControlLogic.showsGroupFocusRing(isFocused: false, keyboardNavigation: false,
-                                                                       forcedInteraction: .focused, isEnabled: true))
-        // Read before the check: with a forced state in the call, the check reports true for a rule
-        // that returned false.
-        let ringWhileForcedOff = TranscriberSegmentedControlLogic.showsGroupFocusRing(
-            isFocused: true, keyboardNavigation: true, forcedInteraction: .disabled, isEnabled: true)
-        #expect(!ringWhileForcedOff)
-        let source = try Self.source("native/sources/native-app/design-system/molecules/segmented-control.swift")
-        #expect(source.contains("suppressesFocusRing: showsGroupFocusRing"))
-        #expect(source.contains(".transcriberFocusRing(RoundedRectangle(cornerRadius: trackRadius), isFocused: showsGroupFocusRing)"))
-        #expect(source.contains(".transcriberFocusRing(RoundedRectangle(cornerRadius: m.cornerMedium), isFocused: showsGroupFocusRing)"))
-    }
-
-    /// Guards the white label on a near-white plate: an unset choice that took the selected
-    /// kind drew "Provider default" in light text on the primary fill.
-    @Test("an unset segment wears the secondary face and keeps the selection outline")
-    func unsetSegmentStaysReadable() throws {
-        #expect(TranscriberSegmentedControlLogic.segmentKind(isSelected: true, isUnset: true, selectedKind: .primary) == .secondary)
-        #expect(TranscriberSegmentedControlLogic.segmentKind(isSelected: true, isUnset: false, selectedKind: .primary) == .primary)
-        #expect(TranscriberSegmentedControlLogic.segmentKind(isSelected: true, isUnset: false, selectedKind: .tinted) == .tinted)
-        #expect(TranscriberSegmentedControlLogic.segmentKind(isSelected: false, isUnset: false, selectedKind: .primary) == .quiet)
-        #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .primary,
-                                                                  isEnabled: true, isUnset: true))
-        #expect(!TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: false, selectedKind: .primary,
-                                                                   isEnabled: true, isUnset: true))
-        let source = try Self.source("native/sources/native-app/design-system/molecules/segmented-control.swift")
-        #expect(source.contains(".buttonStyle(.transcriber(kind, shape: .rounded(segmentRadius), disabledPlate: false,"))
-        #expect(source.contains("usesDefaultHeight: false,"))
-        // The calendar button stands inside a boxed field too, so it draws no plate of its own either.
-        let dateField = try Self.source("native/sources/native-app/design-system/organisms/date-field.swift")
-        #expect(dateField.contains(".buttonStyle(.transcriber(.quiet, disabledPlate: false))"))
     }
 
     /// Guards the narrow preview, where the two fixed columns left the text one letter wide.
@@ -932,26 +886,6 @@ struct DesignSystemMoleculeTests {
         #expect(height(width: 260, action: true) - words >= TranscriberTheme.controlHeight)
     }
 
-    /// Guards a switch that added its inset on top of the control height and stood taller than
-    /// the controls beside it.
-    @Test("the capture switch stands at a settled control height, its inset included")
-    @MainActor
-    func captureSwitchHeights() {
-        let inset = 2 * MeetingCaptureModeSwitchMetrics.inset
-        let dense = TranscriberControlSize.compact.height
-        #expect(MeetingCaptureModeSwitchMetrics.iconMiniSegment.height + inset == dense)
-        #expect(MeetingCaptureModeSwitchMetrics.iconCompactSegment.height + inset == dense)
-        #expect(MeetingCaptureModeControl.namedSegmentHeight + inset == TranscriberControlSize.regular.height)
-        #expect(MeetingCaptureModeControl.namedAloneSegmentHeight + inset == 30)
-        func height(_ style: MeetingCaptureModeSwitch.Style, standsAlone: Bool = true) -> CGFloat {
-            NSHostingView(rootView: MeetingCaptureModeSwitch(mode: .call, style: style, standsAlone: standsAlone,
-                                                             onSelect: { _ in })).fittingSize.height
-        }
-        #expect(height(.icon) == dense)
-        #expect(height(.named, standsAlone: false) == TranscriberControlSize.regular.height)
-        #expect(height(.named) == 30)
-    }
-
     /// Guards a label whose glyph grew with its size while the title stayed at the page's type.
     @Test("an icon label sets the type of its title by its size")
     @MainActor
@@ -1004,11 +938,12 @@ struct DesignSystemMoleculeTests {
         #expect(notice.contains("HStack(alignment: .firstTextBaseline, spacing: m.spacing8)"))
         // A second way on and Dismiss stay reachable in the one layout.
         #expect(notice.contains("button(secondaryActionTitle, kind: secondaryIsDestructive ? .destructive : .secondary,"))
-        // The shared regular button at the 28 point height and 6 point corner.
+        // The shared regular button at the 28 point height and 8 point corner.
         #expect(notice.contains("TranscriberButtonLabel(title, size: .regular)"))
-        #expect(notice.contains(".transcriber(kind, shape: .rounded(m.cornerSmall))"))
-        // A layout error names the fault in the tone's ink and says the way out in the primary one.
-        #expect(notice.contains("titleTakesInk ? TranscriberTheme.textPrimary : tone?.ink"))
+        #expect(notice.contains(".buttonStyle(.transcriber(kind))"))
+        // With a title the tone's ink names the fault there, and the sentence under it stays plain.
+        #expect(notice.contains("inkedTitle ? tone?.ink ?? TranscriberTheme.textPrimary"))
+        #expect(notice.contains("title == nil ? tone?.ink ?? TranscriberTheme.textPrimary : TranscriberTheme.textRow"))
         #expect(notice.contains("ActivityNoticeCloseButton(help: dismissHelp ?? \"Dismiss\", action: onDismiss)"))
         // The gallery's failure rows name the fault and offer the way out, in the tone's ink
         // for the reason and the shared secondary button for the retry.
@@ -1228,20 +1163,6 @@ struct DesignSystemMoleculeTests {
         #expect(inked.allSatisfy { $0 >= foot - 4 && $0 < foot }, "the rule stands in pixel rows \(inked)")
     }
 
-    @Test("a tab row too narrow for equal tabs gives each name its own width before it scrolls")
-    func crowdedTabRow() {
-        typealias Logic = TranscriberToolbarTabsLogic
-        let labels: [CGFloat] = [49, 56, 56, 69, 78, 45, 61, 39]
-        // Seven tabs of the least width and the one wider name need 597.
-        #expect(Logic.crowdedForm(place: 600, labels: labels, minimum: 68, spacing: 6) == nil)
-        // 101 points are left over the names and their gaps, twelve whole points for each tab.
-        #expect(Logic.crowdedForm(place: 596, labels: labels, minimum: 68, spacing: 6)
-                == .ownWidths(labels.map { $0 + 12 }))
-        // The names alone need 495, so a narrower place rests on whole tabs and scrolls.
-        #expect(Logic.crowdedForm(place: 400, labels: labels, minimum: 68, spacing: 6) == .wholeTabs(95.5))
-        #expect(Logic.crowdedForm(place: 0, labels: labels, minimum: 68, spacing: 6) == nil)
-    }
-
     @Test("a page action is spoken by the word on it, with its help as the hint")
     @MainActor
     func pageActionSpokenName() async {
@@ -1366,7 +1287,7 @@ struct DesignSystemMoleculeTests {
                 options: ["Ask me", "Manual"], selection: .constant("Ask me"),
                 accessibilityLabel: "When a call starts", size: size, title: { $0 })).fittingSize.height
         }
-        #expect(height(.regular) == 30)
+        #expect(height(.regular) == 28)
         #expect(height(.compact) == 22)
     }
 
@@ -1593,29 +1514,6 @@ extension TranscriberZoomGlobalTests {
         #expect(last.trailingInset < 0.25, "a caret or a tab after the last tab: \(last)")
         #expect(last.leadingInset < 0.75, "a tab under the caret: \(last)")
         #expect(last.leadingTab > 0.5 && last.trailingTab > 0.5, "the tabs stop short of the inset: \(last)")
-    }
-
-    /// The inset keeps a tab from resting under a caret: both edges take it once the row is wider
-    /// than its place, and a row that fits does not move.
-    @Test("a scrolling tab strip insets its edges by the caret and its gap, and a fitting one not at all",
-          arguments: [TranscriberZoomStep.percent100, .percent150])
-    func tabStripInset(step: TranscriberZoomStep) throws {
-        setGlobalZoom(step)
-        defer { setGlobalZoom(.actualSize) }
-        let room = TranscriberTabStripLogic.caretRoom
-        #expect(room == TranscriberTheme.glyphSmall + TranscriberTheme.spacing8)
-        #expect(TranscriberTabStripLogic.edgeInset(rowWidth: 400, place: 600) == 0)
-        #expect(TranscriberTabStripLogic.edgeInset(rowWidth: 600, place: 600) == 0)
-        #expect(TranscriberTabStripLogic.edgeInset(rowWidth: 601, place: 600) == room)
-        // Nothing is inset before the place is measured.
-        #expect(TranscriberTabStripLogic.edgeInset(rowWidth: 400, place: 0) == 0)
-
-        // Whole tabs sized for the resting place fill it, so none reaches into a caret's room.
-        let resting = TranscriberTabStripLogic.restingPlace(370)
-        #expect(resting == 370 - 2 * room)
-        let tab = try #require(TranscriberToolbarTabsLogic.wholeTabWidth(
-            place: resting, natural: [117, 117, 117, 117], spacing: 9))
-        #expect(abs(2 * tab + 9 - resting) < 0.001)
     }
 
     /// Guards a Retry drawn 33 points high beside 12 point text on the floating transcript window.

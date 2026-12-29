@@ -135,7 +135,7 @@ enum TranscriberCalendarHeatmapLogic {
     /// ground even faded, so its number takes the primary ink.
     static func ink(level: Int, isDimmed: Bool) -> Color {
         guard isDimmed else { return ink(level: level) }
-        return level >= 4 ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary
+        return level >= 4 ? TranscriberTheme.textPrimary : TranscriberTheme.textRow
     }
 
     /// The in-surface tooltip line for a day, such as "9 Dec · 1,320 words".
@@ -543,7 +543,7 @@ private struct HeatmapCell: View {
         case nil: return TranscriberCalendarHeatmapLogic.ink(level: level, isDimmed: isDimmed)
         case .empty: return TranscriberTheme.textTertiary
         case .past: return TranscriberTheme.textPrimary
-        case .current, .today: return isDimmed ? TranscriberTheme.textSecondary : TranscriberTheme.backgroundBase
+        case .current, .today: return isDimmed ? TranscriberTheme.textTertiary : TranscriberTheme.backgroundBase
         }
     }
 
@@ -616,7 +616,7 @@ struct TranscriberHeatmapPager: View {
             }
             Text(title)
                 .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .transcriberCut(title)
                 .fixedSize()
             pagerButton("Next month", symbol: .caretRight, enabled: shownIndex < pages.count - 1) {
@@ -630,7 +630,7 @@ struct TranscriberHeatmapPager: View {
                              action: @escaping () -> Void) -> some View {
         Button(action: action) {
             TranscriberIcon(symbol, size: TranscriberCalendarHeatmapMetrics.pagerIconSize)
-                .foregroundStyle(enabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                .foregroundStyle(enabled ? TranscriberTheme.textRow : TranscriberTheme.textTertiary)
                 .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                 .contentShape(Rectangle())
         }

@@ -120,8 +120,8 @@ A reading-type sample card naming an invented meeting, its date, people and sect
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `spacing20` | `20 px` | A gap or inset of 20 points on the shared spacing scale. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
@@ -129,10 +129,10 @@ A reading-type sample card naming an invented meeting, its date, people and sect
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
-| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
-| `headline` | `fontSize 14 px, fontWeight 600` | The headline type role at 14 points with semibold weight. |
+| `headline` | `fontSize 13 px, fontWeight 600` | The headline type role at 13 points with semibold weight. |
 
 </details>
 <!-- component-pages:tokens:end -->

@@ -1131,7 +1131,7 @@ struct MeetingNowOverlayLifecycleTests {
         veil.panel.contentView?.layoutSubtreeIfNeeded()
         let start = Date(timeIntervalSinceReferenceDate: 1_000_030)
         let range = MeetingNowLogic.timeRangeLabel(startDate: start, endDate: start.addingTimeInterval(1_800))
-        let whole = NSAttributedString(string: range, attributes: [.font: TranscriberTheme.nativeFont(size: 14, scale: 1)]).size().width
+        let whole = NSAttributedString(string: range, attributes: [.font: TranscriberTheme.nativeFont(size: 13, scale: 1)]).size().width
         #expect(try veil.frame(range).width >= whole - 2)
     }
 

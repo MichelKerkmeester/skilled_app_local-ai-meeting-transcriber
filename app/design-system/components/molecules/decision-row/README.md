@@ -91,10 +91,10 @@ A numbered decision in the meeting notes reading surface with an optional source
 |---|---|---|
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
-| `MeetingPageMetrics.decisionIndexSize` | `12` | The font size of a decision row index. |
+| `MeetingPageMetrics.decisionIndexSize` | `TranscriberStep.text13` | The font size of a decision row index. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `MeetingPageMetrics.decisionIndexWidth` | `22` | The width of a decision row index column. |
-| `MeetingPageMetrics.decisionTextSize` | `14` | The font size of decision text. |
+| `MeetingPageMetrics.decisionTextSize` | `TranscriberStep.text13` | The font size of decision text. |
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `MeetingPageMetrics.decisionRowMinHeight` | `40` | The least height of a decision row. |

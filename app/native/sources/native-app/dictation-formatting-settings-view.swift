@@ -45,7 +45,7 @@ struct DictationFormattingSettingsView: View {
                 SettingsCardBlock(inset: SettingsFormMetrics.cardBlockCompactInset) {
                     Text(DictationsCopy.Formatting.mostUsedApps)
                         .font(TranscriberTheme.captionSemibold())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                     SettingsNote(DictationsCopy.Formatting.mostUsedNote)
                 }
                 ForEach(suggestions) { suggestion in
@@ -94,7 +94,7 @@ struct DictationFormattingSettingsView: View {
                 control(DictationsCopy.Formatting.templateLabel, id: "dictation_format_preset_" + rule.bundleID,
                     description: templateDescription(rule.formatting))
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
-                    Text(DictationsCopy.Formatting.preview).font(TranscriberTheme.metadata()).foregroundStyle(TranscriberTheme.textSecondary)
+                    Text(DictationsCopy.Formatting.preview).font(TranscriberTheme.metadata()).foregroundStyle(TranscriberTheme.textRow)
                     Text(rule.formatting.apply(to: DictationFormattingTemplate.previewText))
                         .font(TranscriberTheme.callout())
                         .textSelection(.enabled)
@@ -137,7 +137,7 @@ struct DictationFormattingSettingsView: View {
                 Text(DictationFormattingTemplate.selected(for: rule,
                     saved: appState.config.dictationFormattingTemplates)?.name ?? DictationsCopy.Formatting.custom)
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
             }
             .frame(minHeight: rem(SettingsFormMetrics.rowHeight) - TranscriberTheme.hairline)
         }
@@ -165,7 +165,7 @@ struct DictationFormattingSettingsView: View {
                 NewFeatureDiscovery.shared.markUsed(.appFormatting)
             } label: {
                 TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
             .buttonStyle(.transcriberIcon(size: .regular))
             .transcriberHelp(DictationsCopy.Formatting.dismissSuggestion)
@@ -286,7 +286,7 @@ struct DictationFormattingTemplateSheet: View {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
                 Text(DictationsCopy.Formatting.sheetTitle).font(TranscriberTheme.font(.title2))
                 Text(DictationsCopy.Formatting.sheetDetail)
-                    .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary)
+                    .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textRow)
                 TextField("", text: $name)
                     .textFieldStyle(.plain)
                     .focused($nameFocused)
@@ -342,7 +342,7 @@ struct DictationFormattingSetupCard: View {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                     Text(DictationsCopy.Formatting.setupTitle).font(TranscriberTheme.font(.headline))
                     Text(DictationsCopy.Formatting.setupDetail)
-                        .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary)
+                        .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textRow)
                     HStack {
                         Button { controller.openDictationFormattingSettings() } label: {
                             TranscriberButtonLabel(DictationsCopy.Formatting.setUp)

@@ -42,6 +42,8 @@ The inline editable table of the Dictionary and People pages: sortable header, i
 
 ### Header
 
+- The header is 32 points high with semibold names. A sortable name turns white under the pointer, on a small box round the word.
+- The focus ring stands round the word. A right-aligned column draws its arrow before the word.
 - The header takes a `spacing` for its columns.
 - `hairlineInset` stops its hairline short of both ends, for a table whose rows gap wider and whose row lines stop short.
 - A sortable heading takes the shared focus ring inside its header, so Tab shows where the keyboard stands.
@@ -162,7 +164,7 @@ The inline editable table of the Dictionary and People pages: sortable header, i
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 39 tokens</b></summary>
+<summary><b>All 42 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -172,29 +174,30 @@ The inline editable table of the Dictionary and People pages: sortable header, i
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
 | `TranscriberInlineTableMetrics.cellHeight` | `28` | The height of an editable cell. |
-| `cornerMedium` | `8 px` | The corner of a field or a row. |
+| `cornerTable` | `12 px` | The corner of a table or list container. |
 | `TranscriberInlineTableMetrics.cellInset` | `TranscriberStep.space8` | The inset inside an editable table cell. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `focusRingWidth` | `2 px` | The width of the shared keyboard focus ring. |
 | `TranscriberListMetrics.titleSize` | `TranscriberStep.text13` | The font size of a list row title. |
 | `TranscriberInlineTableMetrics.columnGap` | `.fluid(TranscriberFluidLength.columnGap)` | The gap between two columns of a page: 16 up to a page of 533, 24 from 800. |
 | `TranscriberInlineTableMetrics.horizontalInset` | `TranscriberStep.space8` | The row's text inset from the page edge: the list's 6 point margin and the row's 10, less the cell's own inset, so a cell's text lines up with the header label above it. |
-| `TranscriberInlineTableMetrics.headerHeight` | `28` | The height of the editable table header. |
+| `TranscriberInlineTableMetrics.headerHeight` | `32` | The height of the editable table header. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
 | `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
+| `cornerButton` | `8 px` | The corner of a button and a button with an icon. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
-| `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `TranscriberInlineTableMetrics.headerLabelSize` | `TranscriberStep.text11` | The font size of an editable table header label. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+| `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
+| `compactControlHeight` | `22 px` | The height of a compact control. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
+| `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `TranscriberTableMarkMetrics.meterMinimumFill` | `rem(3)` | A value above zero still shows as a fill. |
 | `TranscriberTableMarkMetrics.meterWidth` | `rem(36)` | The width of a table value meter. |
 | `TranscriberTableMarkMetrics.meterHeight` | `rem(4)` | The height of a table value meter. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
-| `captionSemibold` | `fontSize 12 px, fontWeight 600` | The captionSemibold type role at 12 points with semibold weight. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
-| `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
+| `captionSemibold` | `fontSize 13 px, fontWeight 600` | The captionSemibold type role at 13 points with semibold weight. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `warningText` | `#FFC531` | Warning labels and the call countdown strip. |
 | `TranscriberTableMarkMetrics.dotSide` | `rem(6)` | The side of a table group needs-action dot. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
@@ -202,7 +205,9 @@ The inline editable table of the Dictionary and People pages: sortable header, i
 | `stateOverlayHover` | `0.06` | Shared neutral hover and pressed feedback steps for button fills, so every kind moves by the same two amounts. |
 | `TranscriberInlineTableMetrics.rowHeight` | `TranscriberListMetrics.rowHeight` | The height of an editable table row. |
 | `TranscriberInlineTableMetrics.rowRadius` | `TranscriberStep.corner8` | The corner radius of an editable table row plate. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `calloutMedium` | `fontSize 13 px, fontWeight 500` | The calloutMedium type role at 13 points with medium weight. |
+| `cornerTag` | `6 px` | The corner of a tag and a filter chip. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 

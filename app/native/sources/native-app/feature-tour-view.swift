@@ -445,7 +445,7 @@ struct FeatureTourOverlay: View {
                         .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                 }
                 .buttonStyle(.transcriber(.quiet))
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .keyboardShortcut(.cancelAction)
                 .transcriberHelp(OnboardingCopy.Tour.endWalkthrough)
                 .accessibilityLabel(OnboardingCopy.Tour.endWalkthrough)
@@ -465,7 +465,7 @@ struct FeatureTourOverlay: View {
 
                 Button(action: onDismiss) { TranscriberButtonLabel(OnboardingCopy.skip) }
                     .buttonStyle(.transcriber(.quiet, size: .regular))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
 
                 Spacer()
 
@@ -492,7 +492,7 @@ struct FeatureTourOverlay: View {
     private var message: some View {
         Text(step.message)
             .font(TranscriberTheme.body())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .lineSpacing(TranscriberTheme.spacing2)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -576,7 +576,7 @@ struct FeatureTourInvitationView: View {
                             .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                     }
                     .buttonStyle(.transcriberIcon(size: .compact))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .keyboardShortcut(.cancelAction)
                     .transcriberHelp(OnboardingCopy.Tour.skipWalkthrough)
                     .accessibilityLabel(OnboardingCopy.Tour.skipWalkthrough)
@@ -584,7 +584,7 @@ struct FeatureTourInvitationView: View {
 
                 Text("See \(tour.steps.count) additions in the places where you’ll actually use them. You can replay this later from What’s New in \(AppIdentity.displayName).")
                     .font(TranscriberTheme.body())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .lineSpacing(TranscriberTheme.spacing2)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -625,7 +625,7 @@ struct FeatureTourDimmingShape: Shape {
 /// window zoom when it builds a font or reads a length.
 enum FeatureTourViewMetrics {
     static let calloutIconSize: CGFloat = 19
-    static let invitationTitleSize: CGFloat = 21
+    static let invitationTitleSize: CGFloat = TranscriberStep.text20
 
     static var spotlightCorner: CGFloat { rem(10) }
     static var cardWidth: CGFloat { rem(380) }

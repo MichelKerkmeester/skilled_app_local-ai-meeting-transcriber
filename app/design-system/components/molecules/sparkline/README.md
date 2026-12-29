@@ -124,14 +124,14 @@ A small trend curve beside a figure, with a tooltip for its samples.
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 | `TranscriberChartMetrics.sparklineFillOpacity` | `0.28` | The sparkline fill opacity of a chart. |
 | `TranscriberChartMetrics.sparklineLineWidth` | `Double(TranscriberChartMetrics.sparklineLineWidth)` | The sparkline line width of a chart. |
-| `chartCrosshair` | `#B4B4B5` | The crosshair that follows the pointer in a chart. |
+| `chartCrosshair` | `#9C9C9D` | The crosshair that follows the pointer in a chart. |
 | `opacityMedium` | `0.4` | A medium plain opacity step. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `TranscriberChartMetrics.sparklineDotSize` | `Double(TranscriberChartMetrics.sparklineDotSize)` | The sparkline dot size of a chart. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
-| `sectionHeading` | `fontSize 11 px, fontWeight 600` | The sectionHeading type role at 11 points with semibold weight. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+| `sectionHeading` | `fontSize 13 px, fontWeight 600` | The sectionHeading type role at 13 points with semibold weight. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
 | `TranscriberChartMetrics.tooltipCornerRadius` | `Double(TranscriberChartMetrics.tooltipCornerRadius)` | The tooltip corner radius of a chart. |

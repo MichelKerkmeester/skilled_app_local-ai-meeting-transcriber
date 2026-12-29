@@ -11,7 +11,7 @@ version: 1.2.0.0
 
 # Component reference
 
-Head: 707be0f88f5d4ac30804eb3687387be07cee3896
+Head: 4b155fec14dd2d138b17d2f5a9a60263d98dbfc0
 tree: drawn at e3cf4b31d on 2026-12-29 in the test host with the fixture harness
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn at 100 percent zoom, 1x pixels
 pictures: 150 component galleries, grouped by tier and stored under `dark/`
@@ -117,13 +117,13 @@ The component manifest in `app/design-system/components.json` names each compone
 | 90 | event-card | Event card | `app/native/sources/native-app/design-system/molecules/event-card.md` | `app/native/sources/native-app/design-system/molecules/event-card.swift` | [dark](../../../design-system/components/molecules/event-card/event-card.png) |
 | 91 | pane-divider | Pane divider | `app/native/sources/native-app/design-system/molecules/pane-divider.md` | `app/native/sources/native-app/design-system/molecules/pane-divider.swift` | [dark](../../../design-system/components/molecules/pane-divider/pane-divider.png) |
 | 92 | choice-chip | Choice chip | `app/native/sources/native-app/design-system/molecules/choice-chip.md` | `app/native/sources/native-app/design-system/molecules/choice-chip.swift` | [dark](../../../design-system/components/molecules/choice-chip/choice-chip.png) |
+| 93 | drop-area | Drop area | `app/native/sources/native-app/design-system/molecules/drop-area.md` | `app/native/sources/native-app/design-system/molecules/drop-area.swift` | [dark](../../../design-system/components/molecules/drop-area/drop-area.png) |
 | 94 | close-button | Close button | `app/native/sources/native-app/design-system/molecules/close-button.md` | `app/native/sources/native-app/design-system/molecules/close-button.swift` | [dark](../../../design-system/components/molecules/close-button/close-button.png) |
 
 ## Tier 2
 
 | # | Gallery | Component | Page | Source | Picture |
 |---|---|---|---|---|---|
-| 1 | toolbar-tabs | Toolbar tabs | `app/native/sources/native-app/design-system/molecules/toolbar-tabs.md` | `app/native/sources/native-app/design-system/molecules/toolbar-tabs.swift` | [dark](../../../design-system/components/molecules/toolbar-tabs/toolbar-tabs.png) |
 | 2 | action-panel | Action panel | `app/native/sources/native-app/design-system/organisms/action-panel.md` | `app/native/sources/native-app/design-system/organisms/action-panel.swift` | [dark](../../../design-system/components/organisms/action-panel/action-panel.png) |
 | 3 | menu-trigger | Menu trigger | `app/native/sources/native-app/design-system/organisms/menu-trigger.md` | `app/native/sources/native-app/design-system/organisms/item-context-menu.swift` | [dark](../../../design-system/components/organisms/menu-trigger/menu-trigger.png) |
 | 4 | context-menu | Context menu | `app/native/sources/native-app/design-system/organisms/context-menu.md` | `app/native/sources/native-app/design-system/organisms/item-context-menu.swift` | [dark](../../../design-system/components/organisms/context-menu/context-menu.png) |

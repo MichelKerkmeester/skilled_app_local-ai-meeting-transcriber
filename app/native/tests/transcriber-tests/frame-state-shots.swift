@@ -71,7 +71,7 @@ enum FrameStateShots {
             gallery("page-tabs-narrow", "Tabs in places narrower than their row, with the last tab open. Settings tabs take their own widths where the names still fit. A narrower row scrolls, snaps to whole tabs, keeps the open tab in sight and fades 24 points with a caret where more follow. Tabs with actions keep the rule on the tab line when the actions take a line of their own", width: 700) {
                 AnyView(VStack(alignment: .leading, spacing: rem(16)) {
                     ForEach([CGFloat(620), 540, 420], id: \.self) { width in
-                        FrameTabs().frame(width: rem(width))
+                        FrameTabsWithActions().frame(width: rem(width))
                     }
                     FrameUnderlineTabs().frame(width: rem(260))
                     // The same tabs with actions: on one line, without the key caps, then over them.
@@ -119,7 +119,7 @@ enum FrameStateShots {
             title: "Dictations", context: "8 dictations", titleSymbol: .microphone,
             notice: AnyView(Text("Tip: hold the key to speak")
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textLabel)
                 .lineLimit(1)),
             hintLabel: "Find", hintShortcut: TranscriberShortcut("f", .command),
             secondaryLabel: "Paste to front app", secondaryShortcut: ActivityShortcuts.paste,
@@ -280,16 +280,6 @@ enum FrameStateShots {
 }
 
 // MARK: - TABS
-private struct FrameTabs: View {
-    @State private var selection = SettingsTab.allCases.last ?? .general
-
-    var body: some View {
-        TranscriberToolbarTabs(
-            tabs: SettingsTab.allCases.map { TranscriberToolbarTab(id: $0, title: $0.title, symbol: $0.symbol) },
-            selection: $selection, accessibilityLabel: "Settings sections", distributesWidth: true, scrolls: true)
-    }
-}
-
 private struct FrameTabsWithActions: View {
     @State private var selection = "Notes"
 

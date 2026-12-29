@@ -49,7 +49,7 @@ The pane at the trailing side of a page for the chosen item and its actions.
 ## Sizes
 
 - The pane takes the `sidePanel` fluid length, 284 to 344 points at 30 percent of the page. A host may pass a stored width.
-- Insets are 20 points, sections 20 apart and a section's parts 8.
+- Insets are 20 points, sections 24 apart and a section's parts 8. `titleGap` sets the room under the title line.
 - Actions share one width at the regular size. With `actionsAtTop` each action stands at its own width under the facts and no foot stands.
 
 ## States
@@ -78,7 +78,7 @@ The pane at the trailing side of a page for the chosen item and its actions.
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 16 properties</b></summary>
+<summary><b>All 17 properties</b></summary>
 
 | Property | Type | Default | Meaning | Set by |
 |---|---|---|---|---|
@@ -91,10 +91,11 @@ The pane at the trailing side of a page for the chosen item and its actions.
 | `onClose` | `(() -> Void)?` | `nil` | Called when the reader closes the part. | extension init |
 | `headAccessory` | `AnyView?` | `nil` | A control at the trailing end of the title line, such as the Play button of a proof pane. It stands before the close button. | extension init |
 | `titleFont` | `Font?` | `nil` | The title's type and size when this pane needs a step above the shared pane title. Nil and 15 keep the shared title every other pane reads. | extension init |
-| `titleSize` | `CGFloat` | `TranscriberStep.text15` | The title size in points, when the caller names one. | extension init |
+| `titleSize` | `CGFloat` | `TranscriberStep.text16` | The title size in points, when the caller names one. | extension init |
 | `titleField` | `AnyView?` | `nil` | A field in the title place while the pane edits, in place of the title words. | extension init |
 | `content` | `() -> Content` | - | A row that stays under the title, such as the tabs of the pane. | extension init |
 | `empty` | `() -> Empty` | - | A row that stays under the title, such as the tabs of the pane. | extension init |
+| `titleGap` | `CGFloat` | `TranscriberStep.space2` | The room between the title line, with its controls, and the facts under it. | stored property |
 | `ownFoot` | `AnyView?` | `nil` | A foot of the host's own in place of the actions, for a tab that sets a line of words beside its button. | stored property |
 | `leading` | `() -> Leading` | - | A face or a glyph before the title. | stored property |
 | `top` | `() -> Top` | - | A row that stays under the title, such as the tabs of the pane. | stored property |
@@ -111,6 +112,7 @@ The pane at the trailing side of a page for the chosen item and its actions.
 | Role | Value | Meaning |
 |---|---|---|
 | `sidePanel` | `.fluid(TranscriberFluidLength.sidePanel)` | A preview, rail or inspector beside the page. |
+| `spacing24` | `24 px` | A gap or inset of 24 points on the shared spacing scale. |
 | `spacing20` | `20 px` | A gap or inset of 20 points on the shared spacing scale. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
@@ -118,12 +120,11 @@ The pane at the trailing side of a page for the chosen item and its actions.
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `TranscriberDetailPaneMetrics.topHeightTolerance` | `0.5` | A height change under half a point redraws the head for no visible gain. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
-| `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
+| `sectionHeading` | `fontSize 13 px, fontWeight 600` | The sectionHeading type role at 13 points with semibold weight. |
 | `calloutMedium` | `fontSize 13 px, fontWeight 500` | The calloutMedium type role at 13 points with medium weight. |
-| `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
-| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 
 </details>
 <!-- component-pages:tokens:end -->

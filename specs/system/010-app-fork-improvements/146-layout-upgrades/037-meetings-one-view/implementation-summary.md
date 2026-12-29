@@ -44,7 +44,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-- The Meetings page is the folders page under a week timeline.
+- The Meetings page is the folders page under a week timeline (`folders-page.swift`, `meetings-week.swift`).
 - The side panel opens on a click and closes on the cross and Esc.
 - Desk, Cards, Timeline and the by-date list are removed.
 - Second round: the week timeline blocks are the shared meeting line in its row form, coloured by folder. The panel stands under the timeline. A coming meeting chosen on the timeline opens its panel with join, capture mode and models. The standing next line is gone and the live line stands only while a recording runs.
@@ -79,3 +79,23 @@ Paperwork pass on 2026-12-28 against the current tree and the joined runs joined
 - Strict validation ran in this pass with the strict validate script. Its result stands in the phase commit.
 
 <!-- /ANCHOR:verification -->
+
+---
+
+<!-- ANCHOR:decisions -->
+## Key Decisions
+
+| Decision | Why |
+|---|---|
+| One Meetings page with a week timeline and a side panel | The operator approved the drawing and asked for one page |
+| Desk, Cards, Timeline and the by-date list go | Every function stands on the one page |
+<!-- /ANCHOR:decisions -->
+
+---
+
+<!-- ANCHOR:limitations -->
+## Known Limitations
+
+1. The drawing review and the operator answer stay open.
+2. The keyboard pass, VoiceOver pass and real app try stay open.
+<!-- /ANCHOR:limitations -->

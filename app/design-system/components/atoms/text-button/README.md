@@ -63,7 +63,7 @@ A text-only secondary action beside a message.
 |---|---|---|---|
 | `title` | `String` | - | The title shown. |
 | `font` | `Font?` | `nil` | Nil takes the medium caption, at actual size on a zoom exempt surface. |
-| `color` | `Color` | `TranscriberTheme.textSecondary` | The colour the caller passes for the drawing. |
+| `color` | `Color` | `TranscriberTheme.textPrimary` | The colour the caller passes for the drawing. |
 | `action` | `() -> Void` | - | Called when the action runs. |
 <!-- component-pages:properties:end -->
 
@@ -72,8 +72,8 @@ A text-only secondary action beside a message.
 <!-- component-pages:tokens:start -->
 | Role | Value | Meaning |
 |---|---|---|
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `controlHeight` | `28 px` | The height of a regular control. |

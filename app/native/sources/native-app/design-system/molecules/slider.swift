@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The shared slider, in two forms. The step form is a short slider with no label row for a
 // toolbar or status bar, as Finder puts the icon-size control in its status bar: the shared
-// track between a small and a large dot that show the range, snapping to an ordered set of
+// track alone, snapping to an ordered set of
 // values. The range form lifts the Dictionary's threshold control out of the page: a continuous
 // value between bounds, with optional named marks at the presets and an adjustable value for
 // VoiceOver. A drag or a click picks the nearest step or value. While it holds the keyboard Left
@@ -16,9 +16,6 @@ import SwiftUI
 // MARK: - 2. MARK
 /// The slider's own lengths, outside the generic view, which cannot hold stored statics.
 private enum TranscriberSliderMetrics {
-    /// The dots at the two ends of a track, small for the low end and large for the high one.
-    static let lowDotSide: CGFloat = 4
-    static let highDotSide: CGFloat = 8
     static let thumbSide: CGFloat = 14
 }
 
@@ -84,10 +81,6 @@ struct TranscriberSlider<Value: Hashable>: View {
     private func stepsBody(values: [Value], selection: Binding<Value>) -> some View {
         let index = values.firstIndex(of: selection.wrappedValue)
         HStack(spacing: TranscriberTheme.spacing8) {
-            Circle()
-                .fill(TranscriberTheme.textTertiary)
-                .frame(width: rem(TranscriberSliderMetrics.lowDotSide), height: rem(TranscriberSliderMetrics.lowDotSide))
-                .accessibilityHidden(true)
             TranscriberSliderTrack(count: values.count, index: index, isFocused: isFocused) { picked in
                 codeGaveFocus = true
                 isFocused = true
@@ -103,10 +96,6 @@ struct TranscriberSlider<Value: Hashable>: View {
             .onKeyPress(.upArrow) { step(1, values: values, selection: selection) }
             .onKeyPress(.home) { jump(to: 0, values: values, selection: selection) }
             .onKeyPress(.end) { jump(to: values.count - 1, values: values, selection: selection) }
-            Circle()
-                .fill(TranscriberTheme.textTertiary)
-                .frame(width: rem(TranscriberSliderMetrics.highDotSide), height: rem(TranscriberSliderMetrics.highDotSide))
-                .accessibilityHidden(true)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(label))
@@ -140,10 +129,6 @@ struct TranscriberSlider<Value: Hashable>: View {
         let span = bounds.upperBound - bounds.lowerBound
         let fraction = span > 0 ? (clamped - bounds.lowerBound) / span : 0
         HStack(spacing: TranscriberTheme.spacing8) {
-            Circle()
-                .fill(TranscriberTheme.textTertiary)
-                .frame(width: rem(TranscriberSliderMetrics.lowDotSide), height: rem(TranscriberSliderMetrics.lowDotSide))
-                .accessibilityHidden(true)
             TranscriberRangeSliderTrack(fraction: fraction,
                                         marks: marks.map { mark in span > 0 ? (mark.value - bounds.lowerBound) / span : 0 },
                                         isFocused: isFocused) { picked in
@@ -152,10 +137,6 @@ struct TranscriberSlider<Value: Hashable>: View {
                 setRangeValue(bounds.lowerBound + picked * span, in: bounds, value: value, step: step)
             }
             .frame(width: rem(trackWidth), height: TranscriberTheme.compactControlHeight)
-            Circle()
-                .fill(TranscriberTheme.textTertiary)
-                .frame(width: rem(TranscriberSliderMetrics.highDotSide), height: rem(TranscriberSliderMetrics.highDotSide))
-                .accessibilityHidden(true)
         }
         // The whole slider holds the focus place, as the stepped slider does, so a value
         // change on the track never strands the keys it took by press.
@@ -233,7 +214,7 @@ extension TranscriberSlider where Value == Double {
 }
 
 // MARK: - 4. CONTINUOUS TRACK
-/// The continuous track: the same `borderStrong` capsule, `textSecondary` fill and 14 point
+/// The continuous track: the same `borderStrong` capsule, `textLabel` fill and 14 point
 /// thumb as the shared slider track, with a small mark at each preset value. The thumb follows
 /// the value between bounds and draws the `accentText` focus ring while the slider holds the
 /// keyboard. Reference: React Aria's SliderTrack and SliderThumb with Marks, as Untitled UI
@@ -258,12 +239,12 @@ struct TranscriberRangeSliderTrack: View {
                     .frame(height: TranscriberTheme.spacing4)
                     .padding(.horizontal, thumb / 2)
                 Capsule()
-                    .fill(TranscriberTheme.textSecondary)
+                    .fill(TranscriberTheme.textLabel)
                     .frame(width: position, height: TranscriberTheme.spacing4)
                     .padding(.leading, thumb / 2)
                 ForEach(Array(marks.enumerated()), id: \.offset) { _, mark in
                     Circle()
-                        .fill(mark <= clamped ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                        .fill(mark <= clamped ? TranscriberTheme.textLabel : TranscriberTheme.textTertiary)
                         .frame(width: TranscriberTheme.spacing4, height: TranscriberTheme.spacing4)
                         .offset(x: thumb / 2 + usable * min(max(mark, 0), 1) - TranscriberTheme.spacing4 / 2)
                 }

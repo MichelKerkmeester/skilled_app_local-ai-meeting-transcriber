@@ -434,7 +434,7 @@ struct TerminalPageView: View {
                 Button(action: openMistralSettings) {
                     Text(TerminalCopy.Page.openMistralSettings)
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
                 }
                 .buttonStyle(.transcriber(.quiet, size: .regular))
                 .fixedSize()

@@ -93,7 +93,7 @@ enum TranscriberActionItemRowLogic {
 
     /// The ink of a date in its chip. A finished task keeps its chips grey, so only its tick is green.
     static func dueInk(isDone: Bool) -> Color {
-        isDone ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary
+        isDone ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary
     }
 
     /// "Today", "Tomorrow", a weekday and date inside the meeting's own week, else a short date.
@@ -309,8 +309,8 @@ struct TranscriberActionItemRow: View {
             : TranscriberTheme.font(size: MeetingPageMetrics.actionTextSize)
         return Text(highlighted)
             .font(font)
-            .foregroundStyle(isDone ? TranscriberTheme.textSecondary : TranscriberTheme.textPrimary)
-            .strikethrough(isDone, color: TranscriberTheme.textSecondary)
+            .foregroundStyle(isDone ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
+            .strikethrough(isDone, color: TranscriberTheme.textTertiary)
             .lineLimit(nil)
             .fixedSize(horizontal: false, vertical: true)
             // A finished row says Done for VoiceOver, since no column word stands beside its tick.
@@ -385,12 +385,12 @@ struct TranscriberTaskChips: View {
                              fontSize: NotesEditorMetrics.ownerAvatarFontSize)
                 Text(name)
                     .font(TranscriberTheme.font(size: NotesEditorMetrics.ownerNameSize, weight: .medium))
-                    .foregroundStyle(isDone ? TranscriberTheme.textSecondary : TranscriberTheme.textPrimary)
+                    .foregroundStyle(isDone ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
                     .transcriberCut(name)
                 // The caret promises a choice, so a chip that opens nothing has none.
                 if onOwner != nil {
                     TranscriberTriggerCaret(size: rem(NotesEditorMetrics.dueChipGlyphSize))
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                 }
             } else if onOwner != nil {
                 Text("Owner")
@@ -423,7 +423,7 @@ struct TranscriberTaskChips: View {
             // Without a date and without a choice the chip only keeps its column.
             if due != nil || onDue != nil {
                 TranscriberIcon(.calendarBlank, size: rem(NotesEditorMetrics.dueChipGlyphSize))
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                 Text(due ?? "Due date")
                     .font(TranscriberTheme.font(size: NotesEditorMetrics.dueChipFontSize, weight: .medium))
                     .foregroundStyle(due == nil ? TranscriberTheme.textTertiary

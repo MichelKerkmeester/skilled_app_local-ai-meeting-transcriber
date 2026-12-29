@@ -12,7 +12,7 @@ struct TranscriberScopeChipLabel: View {
     var body: some View {
         Text(title)
             .font(TranscriberTheme.captionMedium())
-            .foregroundStyle(isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
+            .foregroundStyle(isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textLabel)
             .transcriberCut(title)
     }
 }
@@ -34,7 +34,7 @@ private struct TranscriberScopeChipModifier: ViewModifier {
             .padding(.trailing, TranscriberTheme.spacing10 + rem(Self.caretSize) + TranscriberTheme.spacing6)
             .overlay(alignment: .trailing) {
                 TranscriberTriggerCaret(size: rem(Self.caretSize))
-                    .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                    .foregroundStyle(isEnabled ? TranscriberTheme.textRow : TranscriberTheme.textTertiary)
                     .padding(.trailing, TranscriberTheme.spacing10)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)

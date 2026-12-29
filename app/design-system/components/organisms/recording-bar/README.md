@@ -161,18 +161,18 @@ The live recording row of a meeting: state, timer, capture mode, wave and contro
 | `MeetingPageMetrics.recordingBarGap` | `12` | The gap between recording bar parts. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `MeetingPageMetrics.recordingDotSize` | `7` | The size of the recording dot. |
-| `MeetingPageMetrics.recordingLabelSize` | `14` | The font size of the recording bar title label. |
-| `MeetingPageMetrics.recordingTimerSize` | `14` | The font size of the recording timer. |
+| `MeetingPageMetrics.recordingLabelSize` | `TranscriberStep.text13` | The font size of the recording bar title label. |
+| `MeetingPageMetrics.recordingTimerSize` | `TranscriberStep.text13` | The font size of the recording timer. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `glyphMedium` | `16 px` | A glyph in the sidebar and fields. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
-| `MeetingPageMetrics.recordingModeSize` | `13` | The font size of the recording bar mode line. |
-| `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+| `MeetingPageMetrics.recordingModeSize` | `TranscriberStep.text13` | The font size of the recording bar mode line. |
+| `glyphSmall` | `14 px` | A glyph in menus and rows. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `warningText` | `#FFC531` | Warning labels and the call countdown strip. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
-| `captionSemibold` | `fontSize 12 px, fontWeight 600` | The captionSemibold type role at 12 points with semibold weight. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
+| `captionSemibold` | `fontSize 13 px, fontWeight 600` | The captionSemibold type role at 13 points with semibold weight. |
 | `onRecordingFill` | `#000000` | Dark ink on a recording fill. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `MeetingPageMetrics.recordingDividerHeight` | `16` | The height of the vertical divider in the recording bar. |

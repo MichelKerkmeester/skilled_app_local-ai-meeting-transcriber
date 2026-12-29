@@ -179,26 +179,17 @@ struct TranscriptCleanupPromptsManagerView: View {
                     .accessibilityHidden(true)
             }
         }
-        .alert(
-            MeetingCopy.CleanupPrompts.deletePresetTitle(promptToDelete?.name ?? ""),
-            isPresented: Binding(
-                get: { promptToDelete != nil },
-                set: { if !$0 { promptToDelete = nil } }
-            )
+        .transcriberDeleteDialog(
+            isPresented: Binding(get: { promptToDelete != nil }, set: { if !$0 { promptToDelete = nil } }),
+            title: MeetingCopy.CleanupPrompts.deletePresetTitle(promptToDelete?.name ?? ""),
+            message: MeetingCopy.CleanupPrompts.deletePresetMessage,
+            confirm: MeetingCopy.CleanupPrompts.delete
         ) {
-            Button(MeetingCopy.Shared.cancel, role: .cancel) {
-                promptToDelete = nil
+            guard let preset = promptToDelete else { return }
+            controller.deleteTranscriptCleanupPrompt(id: preset.id)
+            if editingPromptID == preset.id {
+                resetPromptEditor()
             }
-            Button(MeetingCopy.CleanupPrompts.delete, role: .destructive) {
-                guard let preset = promptToDelete else { return }
-                controller.deleteTranscriptCleanupPrompt(id: preset.id)
-                if editingPromptID == preset.id {
-                    resetPromptEditor()
-                }
-                promptToDelete = nil
-            }
-        } message: {
-            Text(MeetingCopy.CleanupPrompts.deletePresetMessage)
         }
     }
 
@@ -219,7 +210,7 @@ struct TranscriptCleanupPromptsManagerView: View {
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 Text(TranscriptCleanupPromptsManagerLogic.detail(editing: editingPromptID != nil))
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
 
             Spacer()
@@ -294,7 +285,7 @@ struct TranscriptCleanupPromptsManagerView: View {
     private var emptyState: some View {
         Text(TranscriptCleanupPromptsManagerLogic.emptyGuidance)
             .font(TranscriberTheme.callout())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -399,7 +390,7 @@ struct TranscriptCleanupPromptsManagerView: View {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                 Text(MeetingCopy.CleanupPrompts.nameLabel)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                 TextField("", text: $draftPromptName)
                     .textFieldStyle(.plain)
                     .focused($nameFocused)
@@ -414,16 +405,14 @@ struct TranscriptCleanupPromptsManagerView: View {
                         }
                     }
                 if let shownNameError {
-                    Text(shownNameError)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.destructiveText)
+                    TranscriberFieldError(shownNameError)
                 }
             }
 
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                 Text(MeetingCopy.CleanupPrompts.promptLabel)
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                 TextEditor(text: $draftPrompt)
                     .focused($promptFocused)
                     .transcriberEditor(isFocused: promptFocused, isInvalid: showPromptValidationError)
@@ -437,9 +426,7 @@ struct TranscriptCleanupPromptsManagerView: View {
                         }
                     }
                 if showPromptValidationError {
-                    Text(TranscriptCleanupPromptsManagerLogic.promptRequiredError)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.destructiveText)
+                    TranscriberFieldError(TranscriptCleanupPromptsManagerLogic.promptRequiredError)
                 }
             }
         }
@@ -566,7 +553,7 @@ struct TranscriptCleanupPromptsManagerView: View {
         kind: TranscriberButtonStyle.Kind = .secondary,
         action: @escaping () -> Void
     ) -> some View {
-        let style: TranscriberButtonStyle.Kind = role == .destructive ? .destructiveTinted : kind
+        let style: TranscriberButtonStyle.Kind = role == .destructive ? .destructive : kind
         return Button(role: role, action: action) {
             HStack(spacing: TranscriberTheme.spacing6) {
                 if let systemImage {
@@ -626,7 +613,7 @@ private struct CleanupPresetPromptText: View {
     private func text(_ string: String, lineLimit: Int?) -> some View {
         Text(string)
             .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .lineLimit(lineLimit)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: TranscriberTheme.metrics.readingWidth, alignment: .leading)

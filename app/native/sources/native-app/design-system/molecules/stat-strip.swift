@@ -209,7 +209,7 @@ struct TranscriberStatStrip: View {
             HStack(spacing: TranscriberStatStripMetrics.inlineItemGap) {
                 if size == .regular && showsIcon {
                     TranscriberIcon(item.symbol, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                 }
                 label(item)
             }
@@ -255,7 +255,7 @@ struct TranscriberStatStrip: View {
     private func label(_ item: TranscriberStatStripItem) -> some View {
         Text(item.label)
             .font(TranscriberTheme.calloutMedium())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
             .transcriberCut(item.label)
     }
 
@@ -312,7 +312,7 @@ struct TranscriberStatStrip: View {
         HStack(spacing: TranscriberStatStripMetrics.inlineItemGap) {
             if let titleSymbol {
                 TranscriberIcon(titleSymbol, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
             }
             if let title {
                 Text(title)
@@ -337,7 +337,7 @@ struct TranscriberStatStrip: View {
                 .fixedSize()
             Text(item.caption.isEmpty ? item.label : item.caption)
                 .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .transcriberCut(item.caption.isEmpty ? item.label : item.caption)
         }
         .accessibilityElement(children: .ignore)

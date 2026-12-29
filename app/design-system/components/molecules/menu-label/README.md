@@ -98,7 +98,7 @@ The shared menu trigger label, with an optional trailing caret.
 |---|---|---|
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |

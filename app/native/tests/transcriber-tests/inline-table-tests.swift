@@ -194,7 +194,7 @@ struct TranscriberInlineTableTests {
         #expect(focus == .focus && focus.fill == TranscriberTheme.backgroundRaised && focus.edge == nil)
         // The table keeps the Raycast list numbers, so it lines up with every other list.
         #expect(TranscriberInlineTableMetrics.rowHeight == TranscriberListMetrics.rowHeight)
-        #expect(TranscriberInlineTableMetrics.headerHeight == 28)
+        #expect(TranscriberInlineTableMetrics.headerHeight == 32)
     }
 
     @Test("A pinned group line names its title and count, and the sort memory of one page never reads another's")

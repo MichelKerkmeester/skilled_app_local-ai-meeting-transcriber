@@ -841,8 +841,8 @@ struct PeopleView: View {
             .padding(.horizontal, TranscriberTheme.spacing24)
             .transcriberEmptyPlacement()
         } else if !model.hasLoaded {
-            PeopleLoadingSpinner(label: PeopleCopy.List.loading)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            PeopleLoadingRows(label: PeopleCopy.List.loading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         } else if isEmptyCollection {
             emptyVoices
                 .transcriberEmptyPlacement(centre: PeopleViewMetrics.emptyCentre)
@@ -858,7 +858,7 @@ struct PeopleView: View {
     private var footnote: some View {
         Text(PeopleTable.contactFootnote(total: model.recentTotal))
             .font(TranscriberTheme.metadata())
-            .foregroundStyle(TranscriberTheme.textTertiary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .transcriberCut(PeopleTable.contactFootnote(total: model.recentTotal), lines: 2)
             .padding(.horizontal, TranscriberTheme.spacing20)
             .frame(maxWidth: .infinity, minHeight: rem(TranscriberRowHeight.sidebar.height), alignment: .leading)
@@ -947,7 +947,7 @@ struct PeopleView: View {
                         if section.id == "unnamed" && model.unnamedTruncated {
                             Text(PeopleCopy.List.unnamedLimit(PeopleViewModel.unnamedVoiceLimit))
                                 .font(TranscriberTheme.caption())
-                                .foregroundStyle(TranscriberTheme.textTertiary)
+                                .foregroundStyle(TranscriberTheme.textRow)
                                 .padding(.horizontal, TranscriberTheme.spacing16)
                                 .padding(.vertical, TranscriberTheme.spacing8)
                                 .modifier(SidebarWholeRow())
@@ -1779,36 +1779,33 @@ struct PeopleView: View {
             } message: {
                 Text(PeopleCopy.Dialog.contactNameMessage(app: AppIdentity.displayName))
             }
-            .confirmationDialog(PeopleCopy.Dialog.forgetVoiceTitle(
-                forgetTarget?.displayName ?? PeopleCopy.Dialog.forgetVoiceDefaultName), isPresented: Binding(
-                get: { forgetTarget != nil }, set: { if !$0 { forgetTarget = nil } }
-            ), presenting: forgetTarget) { person in
-                Button(PeopleCopy.forgetVoice, role: .destructive) {
-                    player.stop()
-                    Task {
-                        if await model.forgetVoices(personID: person.personID) {
-                            list.showToast(PeopleCopy.List.voiceForgotten)
-                        }
+            .transcriberDeleteDialog(
+                isPresented: Binding(get: { forgetTarget != nil }, set: { if !$0 { forgetTarget = nil } }),
+                title: PeopleCopy.Dialog.forgetVoiceTitle(forgetTarget?.displayName ?? PeopleCopy.Dialog.forgetVoiceDefaultName),
+                message: PeopleCopy.Dialog.forgetVoiceMessage,
+                confirm: PeopleCopy.forgetVoice
+            ) {
+                guard let person = forgetTarget else { return }
+                player.stop()
+                Task {
+                    if await model.forgetVoices(personID: person.personID) {
+                        list.showToast(PeopleCopy.List.voiceForgotten)
                     }
                 }
-                Button(PeopleCopy.cancel, role: .cancel) {}
-            } message: { _ in
-                Text(PeopleCopy.Dialog.forgetVoiceMessage)
             }
-            .confirmationDialog(PeopleCopy.Dialog.deleteSampleTitle, isPresented: Binding(
-                get: { sampleToDelete != nil }, set: { if !$0 { sampleToDelete = nil } }
-            ), presenting: sampleToDelete) { sample in
-                Button(PeopleCopy.deleteSample, role: .destructive) {
-                    if player.playingSampleID == sample.id { player.stop() }
-                    Task {
-                        await model.deleteSample(id: sample.id)
-                        // The deleted seconds leave the measured share, so the card reads again.
-                        await model.loadPanel(personID: panel.personID)
-                    }
+            .transcriberDeleteDialog(
+                isPresented: Binding(get: { sampleToDelete != nil }, set: { if !$0 { sampleToDelete = nil } }),
+                title: PeopleCopy.Dialog.deleteSampleTitle,
+                message: PeopleCopy.Dialog.deleteSampleMessage,
+                confirm: PeopleCopy.deleteSample
+            ) {
+                guard let sample = sampleToDelete else { return }
+                if player.playingSampleID == sample.id { player.stop() }
+                Task {
+                    await model.deleteSample(id: sample.id)
+                    // The deleted seconds leave the measured share, so the card reads again.
+                    await model.loadPanel(personID: panel.personID)
                 }
-                Button(PeopleCopy.cancel, role: .cancel) {}
-            } message: { _ in
-                Text(PeopleCopy.Dialog.deleteSampleMessage)
             }
             .confirmationDialog(PeopleCopy.Dialog.mergeTitle, isPresented: Binding(
                 get: { mergeChoice != nil }, set: { if !$0 { mergeChoice = nil } }
@@ -1829,14 +1826,14 @@ struct PeopleView: View {
                 Text(Self.mergeMessage(pair: pair,
                                        previews: mergePreviewPairID == pair.id ? mergePreviews : [:]))
             }
-            .confirmationDialog(PeopleCopy.Dialog.forgetAllTitle, isPresented: $confirmForgetAll) {
-                Button(PeopleCopy.forgetAllVoices, role: .destructive) {
-                    player.stop()
-                    Task { await model.forgetAllVoices() }
-                }
-                Button(PeopleCopy.cancel, role: .cancel) {}
-            } message: {
-                Text(PeopleCopy.Dialog.forgetAllMessage)
+            .transcriberDeleteDialog(
+                isPresented: $confirmForgetAll,
+                title: PeopleCopy.Dialog.forgetAllTitle,
+                message: PeopleCopy.Dialog.forgetAllMessage,
+                confirm: PeopleCopy.forgetAllVoices
+            ) {
+                player.stop()
+                Task { await model.forgetAllVoices() }
             }
     }
 
@@ -1977,7 +1974,7 @@ struct PeopleView: View {
             } label: {
                 PeopleActionLabel(PeopleCopy.Settings.undo)
             }
-            .buttonStyle(.transcriber(.destructiveTinted))
+            .buttonStyle(.transcriber(.destructive))
         }
         if Self.showsUndoFailure(failedBatchID: undoFailedBatchID, shownBatchID: lastReview?.report.batchID) {
             PeopleErrorLine(message: PeopleCopy.Settings.undoFailed)
@@ -2088,7 +2085,7 @@ struct PeopleView: View {
     private func headerCell(_ text: String) -> some View {
         Text(text)
             .font(TranscriberTheme.captionMedium())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
     }
 
     private func calibrationCell(_ text: String, current: Bool) -> some View {
@@ -2216,15 +2213,13 @@ struct PeopleReviewSheetLayout: Layout {
     }
 }
 
-/// The app's spinner after a short wait, so a quick read shows none and nothing blinks.
-private struct PeopleLoadingSpinner: View {
+/// Rows in the shape of the list after a short wait, so a quick read shows none and nothing blinks.
+private struct PeopleLoadingRows: View {
     let label: String
     @State private var isShown = false
 
     var body: some View {
-        ProgressView()
-            .transcriberSpinner()
-            .accessibilityLabel(label)
+        TranscriberSkeletonRows(count: 5, height: .double, label: label)
             .opacity(isShown ? 1 : 0)
             .task {
                 try? await Task.sleep(for: .milliseconds(300))
@@ -2276,7 +2271,7 @@ struct PeopleMonogram: View {
     var body: some View {
         Text(initials)
             .font(size > Self.size ? TranscriberTheme.headline() : TranscriberTheme.captionMedium())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textTertiary)
             // Two wide letters shrink a little rather than end in dots.
             .transcriberCut(initials)
             .minimumScaleFactor(0.7)

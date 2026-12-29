@@ -25,7 +25,7 @@ struct TranscriberStartingBar: View {
                 .fixedSize()
             Text(message)
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.recordingModeSize, weight: .medium))
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
                 .transcriberCut(message, lines: 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onCancel) {

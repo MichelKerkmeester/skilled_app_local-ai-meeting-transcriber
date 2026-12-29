@@ -15,6 +15,28 @@ private struct TranscriberFieldContextReader<Content: View>: View {
     var body: some View { content(exempt ? .fixed : .live, looksEnabled) }
 }
 
+// MARK: - ERROR
+/// Why a field's value cannot be taken: a mark and the words in the destructive role, under the
+/// field, where its help stood.
+struct TranscriberFieldError: View {
+    let message: String
+    @Environment(\.transcriberZoomExempt) private var exempt
+
+    init(_ message: String) { self.message = message }
+
+    var body: some View {
+        let m = exempt ? TranscriberMetrics.fixed : .live
+        HStack(alignment: .firstTextBaseline, spacing: m.spacing4) {
+            TranscriberIcon(.warningCircle, size: m.glyphSmall)
+                .accessibilityHidden(true)
+            Text(message)
+                .font(m.callout())
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(TranscriberTheme.destructiveText)
+    }
+}
+
 // MARK: - CURSOR
 /// A field that takes the keyboard from code selects all its words, where a person wants to go
 /// on typing after them. Call this once the field holds the keyboard.
@@ -111,6 +133,10 @@ enum TranscriberFieldStyle {
         guard looksEnabled else { return (color: TranscriberTheme.listBorder, width: TranscriberTheme.hairline) }
         return resting
     }
+
+    /// The edge at rest under the pointer: lighter than the resting one, so a person sees the box
+    /// can be typed in. A wrong value keeps its own edge.
+    static var hoverEdge: Color { TranscriberTheme.textLabel }
 
     /// The edges a field draws at once: a focused invalid boxed field keeps its two point
     /// accentText focus ring and its one point destructiveText invalid edge together.
@@ -303,9 +329,9 @@ extension View {
             let reported = content.interfaceFact(
                 "field", element: accessibilityLabel ?? placeholder ?? "",
                 text: value.isEmpty ? (placeholder ?? "") : value,
-                font: TranscriberTheme.nativeFont(size: font == nil ? TranscriberStep.text14 : TranscriberStep.text12, weight: .regular,
+                font: TranscriberTheme.nativeFont(size: TranscriberStep.text13, weight: .regular,
                                                   scale: m.factor),
-                textSize: Double(TranscriberTheme.textSize(font == nil ? TranscriberStep.text14 : TranscriberStep.text12, factor: m.factor)),
+                textSize: Double(TranscriberTheme.textSize(TranscriberStep.text13, factor: m.factor)),
                 inkColor: TranscriberFieldStyle.ink(isPlaceholder: value.isEmpty,
                                                     looksEnabled: looksEnabled),
                 semantic: value.isEmpty ? "hint" : "value", pointer: "text",
@@ -353,10 +379,12 @@ extension View {
     func transcriberFieldFace(isFocused: Bool? = nil, isInvalid: Bool = false,
                               showsRing: Bool = true, showsForPointer: Bool = true,
                               horizontalPadding: CGFloat? = nil, minHeight: CGFloat? = nil,
-                              size: TranscriberControlSize = .regular) -> some View {
+                              size: TranscriberControlSize = .regular,
+                              isReadOnly: Bool = false, isSaving: Bool = false) -> some View {
         modifier(TranscriberFieldFaceModifier(isFocused: isFocused, isInvalid: isInvalid, showsRing: showsRing,
                                               showsForPointer: showsForPointer, horizontalPadding: horizontalPadding,
-                                              minHeight: minHeight, size: size))
+                                              minHeight: minHeight, size: size,
+                                              isReadOnly: isReadOnly, isSaving: isSaving))
     }
 }
 
@@ -370,6 +398,11 @@ private struct TranscriberFieldFaceModifier: ViewModifier {
     var horizontalPadding: CGFloat?
     var minHeight: CGFloat?
     var size: TranscriberControlSize
+    /// A value that is shown and not typed: no fill and a faint edge, in the value's own ink.
+    var isReadOnly = false
+    /// A value on its way to the store: a spinner stands at the trailing end.
+    var isSaving = false
+    @State private var isHovered = false
     @Environment(\.isFocused) private var environmentFocused
     @Environment(\.transcriberZoomExempt) private var exempt
     @Environment(\.transcriberLooksEnabled) private var looksEnabled
@@ -379,17 +412,26 @@ private struct TranscriberFieldFaceModifier: ViewModifier {
         let faced = content
             .padding(.horizontal, m.rem(horizontalPadding ?? TranscriberFieldStyle.sidePadding(size)))
             .frame(minHeight: m.rem(minHeight ?? size.height))
-            .background(TranscriberFieldStyle.fill(looksEnabled: looksEnabled),
+            .background(isReadOnly ? Color.clear : TranscriberFieldStyle.fill(looksEnabled: looksEnabled),
                         in: RoundedRectangle(cornerRadius: m.cornerMedium))
             .overlay {
                 // The resting or invalid edge stays under the shared ring, as on a native field.
                 if let edge = TranscriberFieldStyle.faceEdge(chrome: .boxed, isInvalid: isInvalid,
-                                                             looksEnabled: looksEnabled) {
+                                                             looksEnabled: looksEnabled && !isReadOnly) {
                     RoundedRectangle(cornerRadius: m.cornerMedium)
-                        .strokeBorder(edge.color, lineWidth: edge.width)
+                        .strokeBorder(isHovered && looksEnabled && !isReadOnly && !isInvalid
+                                      ? TranscriberFieldStyle.hoverEdge : edge.color, lineWidth: edge.width)
                         .allowsHitTesting(false)
                 }
             }
+            .overlay(alignment: .trailing) {
+                if isSaving {
+                    ProgressView().transcriberSpinner()
+                        .padding(.trailing, m.spacing6)
+                        .accessibilityLabel("Saving")
+                }
+            }
+            .onHover { isHovered = $0 }
         if showsRing {
             faced.transcriberFocusRing(RoundedRectangle(cornerRadius: m.cornerMedium),
                                        isFocused: looksEnabled && (isFocused ?? environmentFocused),

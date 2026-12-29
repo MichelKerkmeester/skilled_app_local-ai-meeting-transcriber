@@ -496,7 +496,7 @@ struct MeetingDetailHeaderTests {
 
     @Test("The document tabs read as tabs: larger than the old switch, a Mist rule, legible idle labels")
     func documentTabs() {
-        #expect(TranscriberUnderlineTabMetrics.labelSize >= 14)
+        #expect(TranscriberUnderlineTabMetrics.labelSize == 13)
         #expect(TranscriberUnderlineTabMetrics.underline >= 2)
         #expect(TranscriberUnderlineTabMetrics.height >= 32)
         // An idle tab is Ash, still 4.5:1 on the page and on the raised well.
@@ -717,7 +717,7 @@ struct MeetingLinksLinePlateTests {
         let line = try #require(media.range(of: "struct MeetingScreenVideoLine"))
         let headLine = String(media[line.lowerBound...].prefix(1_200))
         #expect(headLine.contains(".font(TranscriberTheme.caption())"))
-        #expect(headLine.contains(".foregroundStyle(TranscriberTheme.textSecondary)"))
+        #expect(headLine.contains(".foregroundStyle(TranscriberTheme.textRow)"))
         #expect(headLine.contains(".foregroundStyle(TranscriberTheme.textTertiary)"))
         #expect(!headLine.contains(".font(TranscriberTheme.callout())"))
         #expect(media.contains("size: MeetingPageMetrics.recordingControlSize"))

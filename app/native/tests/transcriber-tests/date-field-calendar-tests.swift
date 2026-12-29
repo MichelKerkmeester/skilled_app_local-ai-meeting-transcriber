@@ -191,12 +191,21 @@ struct DateFieldCalendarTests {
         }
     }
 
+    @Test("A day typed as the lists write it, as a short month or in ISO form all read",
+          arguments: ["2026-12-28", "28.12.2026", "28 Dec 2026"])
+    func typedForms(typed: String) {
+        let locale = Locale(identifier: "en_GB")
+        let cal = TranscriberCalendarLogic.localeCalendar(locale)
+        let day = TranscriberCalendarLogic.parse(typed, calendar: cal, locale: locale)
+        #expect(day.map { TranscriberCalendarLogic.isoString($0, calendar: cal) } == "2026-12-28")
+    }
+
     @Test("A date with a weekday that is not its own still reads")
     func correctedDay() {
         let cal = calendar("en_GB")
         let locale = Locale(identifier: "en_GB")
         let day = date(2025, 10, 9, calendar: cal)
-        #expect(TranscriberCalendarLogic.formatField(day, calendar: cal, locale: locale, display: .weekday).hasPrefix("Thursday"))
+        #expect(TranscriberCalendarLogic.formatField(day, calendar: cal, locale: locale, display: .weekday).hasPrefix("Thu, "))
         #expect(TranscriberCalendarLogic.parse("Thursday, 10 October 2025", calendar: cal, locale: locale)
             == cal.startOfDay(for: date(2025, 10, 10, calendar: cal)))
         #expect(TranscriberCalendarLogic.parse("Thursday", calendar: cal, locale: locale) == nil)
@@ -374,7 +383,7 @@ struct DateFieldCalendarTests {
             let pair = [try luminance(a), try luminance(b)].sorted()
             return (pair[1] + 0.05) / (pair[0] + 0.05)
         }
-        for ink in [TranscriberTheme.upcoming, TranscriberTheme.textSecondary] {
+        for ink in [TranscriberTheme.upcoming, TranscriberTheme.textLabel] {
             let chosen = TranscriberMonthPickerView.dotInk(ink, onChosenDay: true)
             #expect(try contrast(chosen, TranscriberTheme.surfaceSelected) >= 3)
             #expect(TranscriberMonthPickerView.dotInk(ink, onChosenDay: false) == ink)

@@ -110,7 +110,7 @@ The hover and keyboard-focus strip at the left of a notes block.
 | `NotesEditorMetrics.handleStripWidth` | `46` | The width of the full block handle strip. |
 | `NotesEditorMetrics.handleGripWidth` | `24` | The width of the grip alone in a narrow margin. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `NotesEditorMetrics.handleIconSize` | `14` | The size of the insert glyph in the block handle. |
 | `NotesEditorMetrics.handleControlSize` | `28` | The height of a block handle control. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |

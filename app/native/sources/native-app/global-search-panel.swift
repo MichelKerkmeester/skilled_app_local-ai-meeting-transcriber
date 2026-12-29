@@ -355,6 +355,23 @@ final class GlobalSearchPresentation {
     }
 }
 
+/// A short state under the field: its place on the rows' text line, and its own height, which
+/// is what the panel takes.
+private struct GlobalSearchNoteFrame: ViewModifier {
+    @Binding var height: CGFloat
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, TranscriberTheme.spacing16)
+            .padding(.vertical, TranscriberTheme.spacing20)
+            .fixedSize(horizontal: false, vertical: true)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                height = $0 / TranscriberTheme.zoom.factor
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
+    }
+}
+
 // MARK: - 6. PREVIEW
 /// Retain readable text across transient errors, but only a fresh successful
 /// resolution permits copying. Navigation/close invalidates in-flight refreshes.
@@ -414,6 +431,9 @@ struct GlobalSearchPanel: View {
     @State private var startBlockHeight = GlobalSearchPanelLayout.startBlockHeight
     /// The start line and its buttons alone, with the room over and under them.
     @State private var startOnlyHeight = GlobalSearchPanelLayout.startBlockHeight
+    /// The measured heights of the kind chips and of a short state under them, in unzoomed points.
+    @State private var chipRowHeight = GlobalSearchPanelLayout.chipRowHeight
+    @State private var noteHeight = GlobalSearchPanelLayout.emptyStateHeight
     /// The moment the rows call today. Only the screenshot reference sets one.
     @Environment(\.meetingsTodayNow) private var fixedNow
     @State private var opening = false
@@ -483,7 +503,7 @@ struct GlobalSearchPanel: View {
             return GlobalSearchPanelLayout.recentHeight(searches: recents.searches.count, meetings: recents.meetingRowCount,
                                                         startBlock: startBlockHeight, extraLines: extra)
         }
-        if showsEmptyBlock { return GlobalSearchPanelLayout.emptyHeight(extraLines: extra) }
+        if showsEmptyBlock { return GlobalSearchPanelLayout.startHeight(startBlock: noteHeight, extraLines: extra) }
         if showsStartChoices, preview.text == nil, model.error == nil, !showsPeopleList {
             return GlobalSearchPanelLayout.startHeight(startBlock: startOnlyHeight, extraLines: extra)
         }
@@ -492,19 +512,22 @@ struct GlobalSearchPanel: View {
             sections: showsResults ? GlobalSearchRowLogic.sections(model.results).count : 0,
             rows: showsResults ? model.results.count : (showsPeople ? model.people.count : 0),
             hasMore: showsResults && model.hasMore,
-            extraLines: extra + (showsPeople ? GlobalSearchPanelLayout.peopleListTopPadding : 0),
+            extraLines: extra + (showsPeople ? GlobalSearchPanelLayout.peopleListTopPadding : 0)
+                + (showsResults ? CGFloat(tallRows.count) * GlobalSearchPanelLayout.secondTitleLineHeight : 0),
             fillsCap: preview.text != nil)
     }
 
     /// The filter row and the unavailable line over the list, in unzoomed points.
     private var extraLineHeight: CGFloat {
-        (showsFilterRow ? GlobalSearchPanelLayout.filterRowHeight : 0)
+        (showsScopeChips ? chipRowHeight : 0)
+            + (showsFilterRow ? GlobalSearchPanelLayout.filterRowHeight : 0)
             + ((navigationError ?? model.availabilityMessage) == nil ? 0 : GlobalSearchPanelLayout.messageRowHeight)
     }
 
     /// Whether the list area holds an error, an empty list or no match instead of rows.
     private var showsEmptyBlock: Bool {
         guard preview.text == nil else { return false }
+        if showsWaitingNote { return true }
         if model.error != nil { return true }
         if showsPeopleList { return model.people.isEmpty && !model.isLoading }
         return !showsStartChoices && model.results.isEmpty && !model.isLoading
@@ -527,7 +550,8 @@ struct GlobalSearchPanel: View {
         } else if showsPeopleList {
             edges = GlobalSearchPanelLayout.rowEdges(people: model.people.count)
         } else {
-            edges = GlobalSearchPanelLayout.rowEdges(sections: GlobalSearchRowLogic.sections(model.results).map(\.results.count))
+            edges = GlobalSearchPanelLayout.rowEdges(sections: GlobalSearchRowLogic.sections(model.results).map(\.results.count),
+                                                     tall: tallRows)
             trailing = model.hasMore ? GlobalSearchPanelLayout.showMoreHeight : 0
         }
         return GlobalSearchPanelLayout.listFit(
@@ -543,7 +567,22 @@ struct GlobalSearchPanel: View {
         return fit.panel * TranscriberTheme.zoom.factor
     }
 
-    /// The one sign that a search is running, in the foot, once it takes longer than a glance.
+    private var showsScopeChips: Bool {
+        GlobalSearchRowLogic.showsScopeChips(showsStartChoices: showsStartChoices, isPreviewing: preview.text != nil,
+                                             hasPerson: request.person != nil)
+    }
+
+    private var tallRows: Set<Int> {
+        GlobalSearchRowLogic.tallRows(model.results, panelWidth: unzoomedWidth)
+    }
+
+    /// A first search with nothing listed yet says so under the field.
+    private var showsWaitingNote: Bool {
+        showsWaitingSign && !showsStartChoices
+            && (showsPeopleList ? model.people.isEmpty : model.results.isEmpty)
+    }
+
+    /// The one sign that a search is running, once it takes longer than a glance.
     private var showsWaitingSign: Bool {
         preview.text == nil && !model.isSettled && model.isLoading && showsShimmer
     }
@@ -558,7 +597,7 @@ struct GlobalSearchPanel: View {
 
     /// A narrow panel keeps the keys in its foot and drops the line beside them.
     private var footTitle: String {
-        if showsWaitingSign { return SearchCopy.Foot.searching }
+        if showsWaitingSign { return showsWaitingNote ? "" : SearchCopy.Foot.searching }
         return unzoomedWidth < GlobalSearchPanelLayout.footCountLeastWidth && !opening ? "" : footLine
     }
 
@@ -570,10 +609,11 @@ struct GlobalSearchPanel: View {
             TranscriberSearchBar(GlobalSearchRowLogic.searchPlaceholder(for: scope), text: $request.text, isFocused: $fieldFocused,
                             accessibilityLabel: GlobalSearchRowLogic.searchPlaceholder(for: scope), accessibilityIdentifier: "globalSearch.field",
                             dragsWindow: false, height: GlobalSearchPanelLayout.searchLineHeight, onTab: tabFromField,
-                            leadingSymbolSize: TranscriberMetrics.fixed.glyphSmall, showsPlainClearButton: true) {
-                scopeMenu
+                            leadingSymbolSize: TranscriberMetrics.fixed.glyphSmall, isSearching: showsWaitingSign) {
+                if !showsPeopleList { sortMenu }
             }
             .background(GlobalSearchFocusReturn { fieldFocused = true }.accessibilityHidden(true))
+            if showsScopeChips { scopeChips }
             // The date range lives in the action panel; the app filter and the way back from one
             // person's meetings show here only while they are in use.
             if showsFilterRow {
@@ -602,7 +642,7 @@ struct GlobalSearchPanel: View {
             }
             if let message = navigationError ?? model.availabilityMessage {
                 HStack {
-                    Text(message).font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary)
+                    Text(message).font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textRow)
                     Spacer()
                     Button { request.retry += 1 } label: { TranscriberButtonLabel(SearchCopy.tryAgain) }
                         .buttonStyle(.transcriber(.quiet))
@@ -699,8 +739,7 @@ struct GlobalSearchPanel: View {
                 onClose: close,
                 placement: .footer,
                 leadingInset: GlobalSearchPanelLayout.footLeadingInset,
-                showsQuietLeadingLabel: true,
-                separatesSharedActions: true
+                showsQuietLeadingLabel: true
             )
         }
         .overlay(alignment: .bottomTrailing) {
@@ -797,43 +836,48 @@ struct GlobalSearchPanel: View {
         showsShimmer = state.isLoading
     }
 
-    // MARK: - Scope menu
+    // MARK: - Kinds and order
 
-    /// The scope as a pull-down accessory of the search field, drawn like the Meetings scope
-    /// chip, with the order of the results under it. The People list has no order to choose.
-    private var scopeMenu: some View {
+    /// The kinds as chips under the field, one press each. They are the one place a search names
+    /// its kinds once something is typed.
+    private var scopeChips: some View {
         let current = GlobalSearchScope(request)
-        let scopeTitle = current == .all ? SearchCopy.Scope.allKinds : current.label
-        var sections: [TranscriberActionSection] = [
-            TranscriberActionSection(id: "search-scope-all", actions: [
-                TranscriberAction(id: "search-scope-all-row", title: GlobalSearchScope.all.label, symbol: GlobalSearchScope.all.symbol,
-                             mark: current == .all ? .on : .off) {
-                    request = GlobalSearchScope.all.applied(to: request)
-                },
-            ], kind: .radio),
-        ]
-        let kinds = GlobalSearchScope.options.filter { $0 != .all }
-        sections.append(TranscriberActionSection(id: "search-scope-kinds", actions: kinds.map { scope in
-            TranscriberAction(id: "search-scope-\(scope.label)", title: scope.label, symbol: scope.symbol,
-                         mark: scope == current ? .on : .off) {
-                request = scope.applied(to: request)
-            }
-        }, kind: .radio))
-        if !showsPeopleList {
-            sections.append(TranscriberActionSection(id: "search-sort", title: SearchCopy.Sort.sortBy, actions: GlobalSearchSort.allCases.map { sort in
-                TranscriberAction(id: "search-sort-\(sort.rawValue)", title: sort.label, symbol: sort.symbol,
-                             mark: model.sort == sort ? .on : .off) {
-                    model.sort = sort
+        return TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing4) {
+            ForEach(GlobalSearchScope.options, id: \.self) { scope in
+                TranscriberChoiceChip(title: scope.label, isChosen: scope == current, gap: TranscriberStep.space4) {
+                    choose(scope)
                 }
-            }, kind: .radio))
+            }
         }
-        return TranscriberMenuTrigger(itemID: "global-search.scope", title: SearchCopy.Panel.searchScope, sections: sections,
-                                 keepsSectionTitles: true, help: SearchCopy.Panel.chooseWhatToSearch, variant: .list) {
-            TranscriberScopeChipLabel(title: showsPeopleList ? scopeTitle : GlobalSearchSort.chipTitle(scope: scopeTitle, sort: model.sort))
+        .padding(.horizontal, TranscriberTheme.spacing16)
+        // The room under the chips is wider, so they do not read as part of the first caption.
+        .padding(.top, TranscriberTheme.spacing8)
+        .padding(.bottom, TranscriberTheme.spacing8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+            chipRowHeight = $0 / TranscriberTheme.zoom.factor
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(SearchCopy.Panel.searchScope)
+    }
+
+    /// The order of the results, the only thing the button beside the field chooses. The kinds
+    /// stand as buttons and chips.
+    private var sortMenu: some View {
+        let title = GlobalSearchSort.buttonTitle(model.sort)
+        let section = TranscriberActionSection(id: "search-sort", title: SearchCopy.Sort.sortBy, actions: GlobalSearchSort.allCases.map { sort in
+            TranscriberAction(id: "search-sort-\(sort.rawValue)", title: sort.label, symbol: sort.symbol,
+                         mark: model.sort == sort ? .on : .off) {
+                model.sort = sort
+            }
+        }, kind: .radio)
+        return TranscriberMenuTrigger(itemID: "global-search.scope", title: SearchCopy.Sort.sortBy, sections: [section],
+                                 keepsSectionTitles: true, help: SearchCopy.Sort.sortBy, variant: .list) {
+            TranscriberScopeChipLabel(title: title)
                 .transcriberScopeChip()
         }
-        .accessibilityLabel(SearchCopy.Panel.searchScope)
-        .accessibilityValue(current.label)
+        .accessibilityLabel(SearchCopy.Sort.sortBy)
+        .accessibilityValue(model.sort.label)
     }
 
     // MARK: - Rows
@@ -850,6 +894,7 @@ struct GlobalSearchPanel: View {
             accessories: model.peopleMeetingCounts[person.participantIdentifier]
                 .map { [.text(GlobalSearchRowLogic.meetingCountLabel($0))] } ?? [],
             rowHeight: GlobalSearchPanelLayout.rowHeight,
+            readsOneSize: true,
             isSelected: person.participantIdentifier == model.selection,
             accessibilityHint: SearchCopy.showMeetings,
             onSelect: { model.selection = person.participantIdentifier },
@@ -866,6 +911,7 @@ struct GlobalSearchPanel: View {
 
     private func resultRow(_ result: GlobalSearchResult, highlightTerms: [String]) -> some View {
         let row = GlobalSearchRowLogic.row(for: result, shape: rowShape, now: fixedNow ?? Date())
+        let isTall = GlobalSearchRowLogic.tallRows([result], panelWidth: unzoomedWidth).contains(0)
         return TranscriberListRow(
             icon: row.icon,
             title: row.title,
@@ -874,8 +920,9 @@ struct GlobalSearchPanel: View {
             titleHighlights: highlightTerms,
             subtitleHighlights: highlightTerms,
             accessories: row.accessories,
-            rowHeight: GlobalSearchPanelLayout.rowHeight,
-            titleWeight: .semibold,
+            rowHeight: GlobalSearchPanelLayout.rowHeight + (isTall ? GlobalSearchPanelLayout.secondTitleLineHeight : 0),
+            titleLineLimit: isTall ? 2 : 1,
+            readsOneSize: true,
             belowLineSize: TranscriberListMetrics.titleSize,
             isSelected: result.id == model.selection,
             onSelect: { model.selection = result.id },
@@ -944,6 +991,7 @@ struct GlobalSearchPanel: View {
             accessories: [.column(GlobalSearchRowLogic.dayText(search.time, now: fixedNow ?? Date()), .date)],
             rowHeight: GlobalSearchPanelLayout.recentSearchHeight,
             titleWeight: .regular,
+            readsOneSize: true,
             isSelected: recents.selection == .search(search.words),
             accessibilityHint: SearchCopy.Panel.searchForTheseWords,
             onSelect: { recents.selection = .search(search.words) },
@@ -963,7 +1011,7 @@ struct GlobalSearchPanel: View {
             subtitleBelowTitle: true,
             accessories: [.column(stamp, .dateTime)],
             rowHeight: GlobalSearchPanelLayout.rowHeight,
-            titleWeight: .semibold,
+            readsOneSize: true,
             belowLineSize: TranscriberListMetrics.titleSize,
             isSelected: recents.selection == .meeting(meeting.id),
             onSelect: { recents.selection = .meeting(meeting.id) },
@@ -1058,17 +1106,13 @@ struct GlobalSearchPanel: View {
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             Text(GlobalSearchRowLogic.preSearchMessage(for: current))
                 .font(TranscriberTheme.body())
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textRow)
             ViewThatFits(in: .horizontal) {
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                    ForEach(GlobalSearchRowLogic.startRows, id: \.self) { row in
-                        HStack(spacing: TranscriberTheme.spacing8) {
-                            ForEach(row, id: \.self) { startButton($0, current: current) }
-                        }
-                    }
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    ForEach(GlobalSearchRowLogic.offeredScopes(for: current), id: \.self) { startButton($0, current: current) }
                 }
                 TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing8) {
-                    ForEach(GlobalSearchRowLogic.startScopes, id: \.self) { startButton($0, current: current) }
+                    ForEach(GlobalSearchRowLogic.offeredScopes(for: current), id: \.self) { startButton($0, current: current) }
                 }
             }
         }
@@ -1086,7 +1130,8 @@ struct GlobalSearchPanel: View {
             }
             .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
         }
-        .buttonStyle(.transcriber(scope == current ? .tinted : .secondary, size: .regular))
+        .buttonStyle(.transcriber(scope == current ? .primary : .secondary, size: .regular,
+                                  clickOutset: TranscriberStep.space4))
         .fixedSize()
         .focused($focusedStartScope, equals: scope)
         // Shift-Tab arrives as the back tab character, not as Tab with Shift.
@@ -1109,7 +1154,7 @@ struct GlobalSearchPanel: View {
 
     /// Tab walks the kind buttons and comes back to the field at either end, so it stays in the panel.
     private func tabFromStart(_ scope: GlobalSearchScope, backwards: Bool) -> KeyPress.Result {
-        let scopes = GlobalSearchRowLogic.startScopes
+        let scopes = GlobalSearchRowLogic.offeredScopes(for: GlobalSearchScope(request))
         let next = (scopes.firstIndex(of: scope) ?? 0) + (backwards ? -1 : 1)
         if scopes.indices.contains(next) { focusedStartScope = scopes[next] } else { fieldFocused = true }
         return .handled
@@ -1117,50 +1162,58 @@ struct GlobalSearchPanel: View {
 
     /// The first answer to a query is on its way and nothing is listed yet. The foot says so, so
     /// nothing moves here.
+    @ViewBuilder
     private var waitingView: some View {
-        Color.clear
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accessibilityHidden(true)
+        if showsWaitingNote {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                ProgressView().transcriberSpinner().accessibilityHidden(true)
+                Text(SearchCopy.Foot.searching)
+                    .font(TranscriberTheme.callout())
+                    .foregroundStyle(TranscriberTheme.textRow)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .modifier(GlobalSearchNoteFrame(height: $noteHeight))
+        } else {
+            Color.clear
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityHidden(true)
+        }
     }
 
     private func errorView(_ reason: String) -> some View {
-        emptyBlock(symbol: "exclamationmark.circle", title: GlobalSearchRowLogic.errorTitle(reason),
-                   detail: SearchCopy.Empty.errorDetail, button: SearchCopy.tryAgain) { request.retry += 1 }
+        emptyBlock(symbol: "exclamationmark.circle", title: reason + " " + SearchCopy.Empty.errorDetail,
+                   button: SearchCopy.tryAgain) { request.retry += 1 }
     }
 
     /// A complete search with nothing left names the words, and a narrowed one offers to clear.
     private var noMatchesView: some View {
         let narrowed = hasActiveFilters
         return emptyBlock(symbol: "magnifyingglass", title: GlobalSearchRowLogic.noMatchMessage(query: request.text),
-                          detail: narrowed ? SearchCopy.Empty.noMatchFilteredDetail : SearchCopy.Empty.noMatchDetail,
                           button: narrowed ? SearchCopy.clearFilters : SearchCopy.clearSearch) {
             if narrowed { clearFilters() } else { request.text = "" }
         }
     }
 
     private var noPeopleView: some View {
-        emptyBlock(symbol: "person.2", title: SearchCopy.Empty.noPeopleTitle, detail: SearchCopy.Empty.noPeopleDetail,
+        emptyBlock(symbol: "person.2", title: SearchCopy.Empty.noPeopleTitle + ". " + SearchCopy.Empty.noPeopleDetail,
                    button: SearchCopy.clearFilters) { clearFilters() }
     }
 
     private var unavailableView: some View {
-        emptyBlock(symbol: "magnifyingglass", title: SearchCopy.Empty.unavailableTitle,
-                   detail: SearchCopy.Empty.unavailableMessage, button: SearchCopy.tryAgain) { request.retry += 1 }
+        emptyBlock(symbol: "magnifyingglass", title: SearchCopy.Empty.unavailableMessage,
+                   button: SearchCopy.tryAgain) { request.retry += 1 }
     }
 
-    /// The one empty, no results and error part of the app, at its shared place and gaps.
-    private func emptyBlock(symbol: String, title: String, detail: String, button: String,
+    /// The one empty, no results and error part of the app, at the top of the panel.
+    private func emptyBlock(symbol: String, title: String, button: String,
                             action: @escaping () -> Void) -> some View {
-        TranscriberEmptyState(symbol: symbol, title: title, detail: detail, layout: .leading) {
+        TranscriberEmptyState(symbol: symbol, title: title, layout: .note) {
             Button(action: action) { TranscriberButtonLabel(button) }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
         }
-        // The panel is as high as its shortest list, so a long query ends in dots on the title's
-        // one line and the button stays in sight. The field above still shows all of it.
+        // One line each, so a long query ends in dots and the button stays in sight.
         .lineLimit(1)
-        .padding(.horizontal, TranscriberTheme.spacing16)
-        .padding(.top, TranscriberTheme.spacing20)
-        .frame(maxHeight: .infinity, alignment: .top)
+        .modifier(GlobalSearchNoteFrame(height: $noteHeight))
     }
 
     private func clearFilters() {
@@ -1356,7 +1409,7 @@ struct GlobalSearchPanel: View {
             // The quiet buttons' side room hangs outside, so their words stand on the title's lines.
             .padding(.horizontal, -rem(TranscriberControlSize.regular.sidePadding))
             if let error = preview.error {
-                Text(error).font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary)
+                Text(error).font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textRow)
             }
             if let result = preview.source {
                 Text(result.kind.searchLabel + " · " + result.date.formatted(date: .abbreviated, time: .shortened))
@@ -1556,9 +1609,9 @@ struct GlobalSearchOverlay: View {
                             .onTapGesture { appState.globalSearchPresented = false }
                             .accessibilityHidden(true)
                         GlobalSearchPanel(controller: controller, appState: appState, containerSize: proxy.size)
-                            .transcriberTopHighlight(radius: TranscriberTheme.cornerPanel)
+                            .transcriberTopHighlight(radius: TranscriberTheme.cornerDialog)
                             .overlay {
-                                RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel)
+                                RoundedRectangle(cornerRadius: TranscriberTheme.cornerDialog)
                                     .strokeBorder(TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
                                     .allowsHitTesting(false)
                             }

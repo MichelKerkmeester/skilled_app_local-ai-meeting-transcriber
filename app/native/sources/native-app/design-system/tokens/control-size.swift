@@ -39,14 +39,14 @@ enum TranscriberControlSize: CaseIterable, Equatable, Hashable, Sendable {
     var sidePadding: CGFloat {
         switch self {
         case .compact: return 8
-        case .regular: return 10
-        case .large: return 12
+        case .regular: return 12
+        case .large: return 14
         }
     }
 
     /// The label's type role on one scale. A zoom exempt view passes `.fixed`.
     func font(_ metrics: TranscriberMetrics = .live) -> Font {
-        self == .large ? metrics.calloutMedium() : metrics.captionMedium()
+        metrics.calloutSemibold()
     }
 
     // OLDER NAMES  ──────────────────────────────────────────────

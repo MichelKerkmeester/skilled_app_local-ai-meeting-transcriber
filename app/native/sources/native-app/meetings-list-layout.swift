@@ -935,7 +935,7 @@ struct MeetingsDetailPane: View {
             // A label like the fact keys, so it never reads as a heading beside the notes' own.
             Text(Self.summaryTitle(meeting))
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
+                .foregroundStyle(TranscriberTheme.textRow)
         }
         .padding(.horizontal, MeetingsDetailPaneMetrics.paneHorizontalInset)
         .padding(.top, TranscriberTheme.spacing16)
@@ -978,7 +978,7 @@ struct MeetingsDetailPane: View {
             } else {
                 Text("No notes yet.")
                     .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .padding(.horizontal, MeetingsDetailPaneMetrics.paneHorizontalInset)
                     .padding(.top, TranscriberTheme.spacing6)
             }
@@ -1070,7 +1070,7 @@ struct MeetingsDetailPane: View {
     private func fieldValue(_ value: String) -> Text {
         Text(value)
             .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textPrimary)
     }
 
     @ViewBuilder
@@ -1253,6 +1253,7 @@ enum MeetingsActivityActions {
     }
 
     static func dateRange<Filter: Hashable>(_ filters: [Filter], current: Filter, label: @escaping (Filter) -> String,
+                                            then: [TranscriberAction] = [],
                                             onPick: @escaping (Filter) -> Void) -> TranscriberAction {
         TranscriberAction(id: "range", title: "Date range", symbol: "line.3.horizontal.decrease", children: [
             TranscriberActionSection(id: "range-options", actions: filters.map { filter in
@@ -1260,7 +1261,7 @@ enum MeetingsActivityActions {
                              symbol: "calendar",
                              isChosen: filter == current) { onPick(filter) }
             }),
-        ])
+        ] + (then.isEmpty ? [] : [TranscriberActionSection(id: "range-more", actions: then)]))
     }
 
     static func openInsights(perform: @escaping () -> Void) -> TranscriberAction {

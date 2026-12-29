@@ -646,6 +646,10 @@ final class TranscriberMenuPanelModel {
             panelWidth = request.width ?? TranscriberListMetrics.actionPanelWidth
             return
         }
+        if let custom = state.pages.last?.custom {
+            panelWidth = custom.width
+            return
+        }
         let search = state.pages.isEmpty ? nil : currentSections.first?.pageSearch
         let placeholder = request.variant == .listWithField ? (search?.placeholder ?? request.placeholder) : nil
         panelWidth = TranscriberMenuPanelLayout.listWidth(
@@ -1131,6 +1135,12 @@ final class TranscriberMenuPanelHost {
         guard let model else { return false }
         guard let shortcut = TranscriberShortcut(keyCode: event.keyCode, characters: event.charactersIgnoringModifiers,
                                             flags: event.modifierFlags) else { return false }
+        // A page that draws itself takes its own keys, and Escape goes back from it.
+        if model.state.pages.last?.custom != nil {
+            guard shortcut.key == .escape else { return false }
+            model.back()
+            return true
+        }
         // Words an input method still composes keep their keys, and a held Delete never runs a row.
         if TranscriberSearchFieldLogic.isComposing(in: panelWindow) { return false }
         if shortcut.key == .delete, event.isARepeat { return false }
@@ -1210,6 +1220,7 @@ struct TranscriberMenuPanelHostedView: View {
             width: model.drawnWidth,
             notice: model.request.notice,
             header: model.request.header,
+            pageContent: model.state.pages.last?.custom?.content(),
             queryLabel: model.request.queryLabel,
             pageQueryLabel: search?.label,
             emptyMessage: search?.emptyMessage ?? model.request.emptyMessage,
@@ -1479,7 +1490,6 @@ struct TranscriberMenuAnchorReader: NSViewRepresentable {
 /// caller's fixed width.
 enum TranscriberMenuTriggerLayout {
     static let popUpHeight: CGFloat = 28
-    static let popUpCorner: CGFloat = 7
     static let popUpTitlePadding: CGFloat = TranscriberStep.space10
     static let popUpIndicatorPadding: CGFloat = TranscriberStep.space8
     static let popUpIndicatorSize: CGFloat = TranscriberStep.glyph12
@@ -1717,7 +1727,7 @@ struct TranscriberPopUpButton: View {
                             .layoutPriority(1)
                         Spacer(minLength: 0)
                         TranscriberTriggerCaret(size: rem(TranscriberMenuTriggerLayout.popUpIndicatorSize), isOpen: isOpen)
-                            .foregroundStyle(looksEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                            .foregroundStyle(looksEnabled ? TranscriberTheme.textRow : TranscriberTheme.textTertiary)
                             .accessibilityHidden(true)
                     }
                 }
@@ -1807,13 +1817,13 @@ struct TranscriberPopUpButton: View {
             if state.showsScrollIndicator {
                 HStack(spacing: TranscriberTheme.spacing4) {
                     TranscriberIcon(.caretUpDown, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .accessibilityHidden(true)
                     let first = state.offset + 1
                     let last = min(state.offset + state.visibleRows, state.items.count)
                     Text("Showing \(first) to \(last) of \(state.items.count)")
                         .font(TranscriberTheme.metadata())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                 }
             }
         }

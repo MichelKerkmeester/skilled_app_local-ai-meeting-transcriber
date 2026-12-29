@@ -102,6 +102,9 @@ Section heading for a keyboard list in a quiet or prominent form.
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 13 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
@@ -113,9 +116,12 @@ Section heading for a keyboard list in a quiet or prominent form.
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 | `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
-| `headline` | `fontSize 14 px, fontWeight 600` | The headline type role at 14 points with semibold weight. |
+| `headline` | `fontSize 13 px, fontWeight 600` | The headline type role at 13 points with semibold weight. |
+| `sectionHeading` | `fontSize 13 px, fontWeight 600` | The sectionHeading type role at 13 points with semibold weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
+
+</details>
 <!-- component-pages:tokens:end -->
 
 ## Where it is used

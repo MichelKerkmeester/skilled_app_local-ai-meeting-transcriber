@@ -222,7 +222,7 @@ struct SpeedWidthStepsTests {
                 title: card.title, startText: CalendarPageModel.clockLabel(card.start),
                 actionLabel: "Join", showsGlyph: false,
                 availableWidth: MeetingsWeekLogic.columnWidth(pageWidth: page),
-                titleSize: TranscriberStep.text12, titleWeight: .semibold)
+                titleSize: TranscriberStep.text13, titleWeight: .semibold)
         }
         for page in 400...3_200 {
             let low = rowLayout(CGFloat(page))

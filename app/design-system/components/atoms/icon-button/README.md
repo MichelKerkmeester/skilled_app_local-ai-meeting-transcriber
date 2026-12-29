@@ -45,9 +45,10 @@ A square icon-only control with a shared hit target and the shared button chrome
 
 | Value | Looks like | Use it for |
 |---|---|---|
-| `rounded` | The button corner of the shared chrome, `cornerSmall` at 6 points | The default button corner |
+| `rounded` | The button corner of the shared chrome, `cornerButton` at 8 points | The default button corner |
 | `capsule` | A pill with half-circle ends | A caller-named capsule |
 | `circle` | A circle | A caller-named circle |
+| `joined` | Only the outer corners of its group are round | A button inside a joined bar |
 
 ## Sizes
 
@@ -97,7 +98,7 @@ A square icon-only control with a shared hit target and the shared button chrome
 | `stateOverlayPressed` | `0.11` | A neutral overlay over a filled face while pressed. |
 | `stateOverlayHover` | `0.06` | Shared neutral hover and pressed feedback steps for button fills, so every kind moves by the same two amounts. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+| `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |

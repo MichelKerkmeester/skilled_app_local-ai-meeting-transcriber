@@ -143,7 +143,7 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 | `textLevel` | `TranscriberEventCardTextLevel` | `.tall` | How much text a grid block shows at its height. |
 | `titleLines` | `Int` | `1` | How many lines the title may take in a grid block. |
 | `titleFont` | `Font?` | `nil` | The title type when a host needs a step from the form default. |
-| `titleTextSize` | `CGFloat` | `TranscriberStep.text12` | The title size and weight the fitting rules measure with. |
+| `titleTextSize` | `CGFloat` | `TranscriberStep.text13` | The title size and weight the fitting rules measure with. |
 | `titleTextWeight` | `NSFont.Weight` | `.semibold` | - |
 | `peopleNames` | `[String]` | `[]` | The first names of the people, in order. They stand whole or not at all. |
 | `folderText` | `String?` | `nil` | The folder name of the meeting, when it holds one. |
@@ -169,12 +169,12 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 33 tokens</b></summary>
+<summary><b>All 32 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `upcoming` | `#E8C9A0` | A meeting that is still to come. |
 | `recording` | `#FF6363` | Live state, recording dots, waveforms and badges. |
@@ -182,13 +182,12 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 | `transcribing` | `#FFC531` | Transcriber extension amber: transcribing and processing. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
+| `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `TranscriberEventCardMetrics.lineWidth` | `3` | The width of the line at the leading edge of a line form. |
-| `cornerMedium` | `8 px` | The corner of a field or a row. |
+| `cornerEventBlock` | `6 px` | The corner of a meeting block of a week or calendar. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
-| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
-| `captionSemibold` | `fontSize 12 px, fontWeight 600` | The captionSemibold type role at 12 points with semibold weight. |
+| `captionSemibold` | `fontSize 13 px, fontWeight 600` | The captionSemibold type role at 13 points with semibold weight. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
@@ -201,7 +200,7 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 | `liveWash` | `0.08` | The wash a meeting in progress takes over its fill. |
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
-| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `TranscriberEventCardMetrics.splitLeftShare` | `0.42` | The share of a wide block the title column takes before the second column starts. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |

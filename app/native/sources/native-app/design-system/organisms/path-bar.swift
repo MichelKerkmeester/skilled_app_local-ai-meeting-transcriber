@@ -55,7 +55,7 @@ struct FolderBrowserCrumbLabel: View {
         HStack(spacing: TranscriberPathBarMetrics.crumbSpacing) {
             if !isBare {
                 TranscriberStoredIcon(symbol: crumb.symbol, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(isLit ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
             name
@@ -69,7 +69,7 @@ struct FolderBrowserCrumbLabel: View {
     private var words: some View {
         Text(crumb.title)
             .font(TranscriberTheme.captionMedium())
-            .foregroundStyle(isLit ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+            .foregroundStyle(isLit ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
             .transcriberCut(crumb.title)
     }
 
@@ -149,7 +149,7 @@ private struct PathCaretLabel: View {
                 TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
             }
         }
-            .foregroundStyle(isLit ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
+            .foregroundStyle(isLit ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
             .frame(width: TranscriberPathBarMetrics.pathTarget, height: TranscriberPathBarMetrics.pathTarget)
             .contentShape(Rectangle())
             .onHover { isHovered = $0 }
@@ -336,7 +336,7 @@ struct TranscriberPathBar<Controls: View>: View {
                 HStack(spacing: TranscriberTheme.spacing8) {
                     trailView(crumbs.map(FolderBrowserTrailPart.crumb), crumbSections: crumbSections)
                     Spacer(minLength: 0)
-                    Text(meta).font(TranscriberTheme.metadata()).foregroundStyle(TranscriberTheme.textSecondary)
+                    Text(meta).font(TranscriberTheme.metadata()).foregroundStyle(TranscriberTheme.textTertiary)
                         .transcriberCut(meta).fixedSize()
                         // With the row's own gap the figure stands 12 points from the controls.
                         .padding(.trailing, TranscriberTheme.spacing8)
@@ -384,7 +384,7 @@ struct TranscriberPathBar<Controls: View>: View {
                 case .collapsed:
                     Text("…")
                         .font(TranscriberTheme.captionMedium())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                         .frame(width: TranscriberPathBarMetrics.pathTarget, height: TranscriberPathBarMetrics.pathTarget)
                     separator
                 }
@@ -431,7 +431,7 @@ struct TranscriberPathBar<Controls: View>: View {
                 FolderBrowserCrumbLabel(crumb: crumb, isCurrent: isLast, isLink: true, shrinks: shrinks,
                                         isAlone: isAlone, isBare: isBare)
             }
-            .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
+            .buttonStyle(.transcriber(.quiet, compresses: false))
             // A focused button takes Space alone, and a link opens on Return as well.
             .onKeyPress(.return) { onOpen(place); return .handled }
             .transcriberPointer()
@@ -483,7 +483,7 @@ struct TranscriberPathBar<Controls: View>: View {
             label: {
                 Text("…")
                     .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(width: TranscriberPathBarMetrics.pathTarget, height: TranscriberPathBarMetrics.pathTarget)
                     .contentShape(Rectangle())
             }

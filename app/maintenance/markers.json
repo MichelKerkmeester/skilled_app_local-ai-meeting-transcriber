@@ -27,7 +27,7 @@
   "raycast-layout-pilot": "Ask about meetings",
   "raycast-layout-meeting-detail": "Ask about this meeting",
   "raycast-layout-timeline-dictations": "Paste to front app",
-  "raycast-layout-search-sidebar": "Choose what to search",
+  "raycast-layout-search-sidebar": "Search for these words",
   "cli-ui-inspection": "com.skilled.transcriber.uiInspection.request",
   "mic-bleed-transcript": "microphone_bleed_filter_enabled",
   "call-end-detection": "Recording continues even if this notice closes.",

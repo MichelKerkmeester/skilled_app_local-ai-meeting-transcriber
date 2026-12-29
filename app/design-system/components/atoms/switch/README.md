@@ -83,12 +83,12 @@ The one switch style of the app.
 | Role | Value | Meaning |
 |---|---|---|
 | `toggleAccentHex` | `successHex` | Success Green, the track of a switch that is on: an enabled setting reads as a state, the way a switch does in Raycast and macOS, and the system's white knob stays on top of it. |
-| `listBorderHex` | `TranscriberPalette.slateHex` | Raycast's Slate: the edge of a disabled control and the track of a part that is not a control. An enabled edge takes `surfaceBorder`, and a field or check box `borderStrong`. |
+| `surfaceMarkHex` | `TranscriberPalette.ironHex` | Raycast Iron for initials, an icon square and the label on a Mist fill. |
 | `textPrimaryHex` | `TranscriberPalette.whiteHex` | The hex form of the primary white ink. |
 | `textLabelHex` | `TranscriberPalette.ashHex` | Raycast Ash for labels in a detail pane and a keyboard list. It stays lighter than the tertiary text step, so it keeps its contrast on a selected row. |
 | `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
 | `toggleAccent` | `#59D499` | The track of a switch that is on. Only `TranscriberSwitchStyle` draws it. |
-| `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
+| `surfaceMark` | `#454647` | Initials, an icon square and a label on a Mist fill. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
 | `shadow` | `#000000` | Full-strength black for shadow and scrim fills, drawn with the opacity roles. |

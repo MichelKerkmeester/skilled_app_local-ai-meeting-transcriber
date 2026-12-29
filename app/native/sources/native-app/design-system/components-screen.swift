@@ -43,7 +43,7 @@ struct ComponentsScreen: View {
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 Text("Debug build only. The state control forces hover, pressed, focus, disabled and selected proof.")
                     .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
             }
             Spacer()
             TranscriberBadge(text: "DEBUG", tone: .warning)
@@ -138,8 +138,8 @@ struct ComponentsScreen: View {
             sectionTitle("Molecules")
             sampleRow("Pane header") {
                 TranscriberPaneHeader(title: "Parakeet", subtitle: "Downloaded · 660 MB",
-                                 leading: { TranscriberIcon(.microphone, size: TranscriberTheme.glyphLarge).foregroundStyle(TranscriberTheme.textSecondary) },
-                                 accessory: { TranscriberBadge(text: "Recommended", tone: .neutral, neutralInk: TranscriberTheme.textSecondary) })
+                                 leading: { TranscriberIcon(.microphone, size: TranscriberTheme.glyphLarge).foregroundStyle(TranscriberTheme.textRow) },
+                                 accessory: { TranscriberBadge(text: "Recommended", tone: .neutral, neutralInk: TranscriberTheme.textRow) })
             }
             sampleRow("Page bar") {
                 TranscriberPageBar(title: "Fixture standup", facts: "3 meetings · 1 h 20 min") {
@@ -229,14 +229,14 @@ struct ComponentsScreen: View {
                 HStack(spacing: 0) {
                     Text("Fixture panel")
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                         .frame(width: rem(160), alignment: .leading)
                     TranscriberPanelWidthDivider(value: rem(160), minimum: rem(120), maximum: rem(320),
                                                  standard: rem(160), label: "Fixture panel width")
                     .frame(height: rem(120))
                     Text("Fixture page")
                         .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textRow)
                 }
                 .frame(height: rem(120))
             }
@@ -293,7 +293,7 @@ struct ComponentsScreen: View {
                     Text("Weekly recap").font(TranscriberTheme.headline()).foregroundStyle(TranscriberTheme.textPrimary)
                 }
                 TranscriberCard(style: .inset) {
-                    Text("Inset card").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textSecondary)
+                    Text("Inset card").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textRow)
                 }
             }
             sampleRow("Month picker") {
@@ -311,9 +311,15 @@ struct ComponentsScreen: View {
             }
             sampleRow("Choice chip") {
                 HStack(spacing: TranscriberTheme.spacing8) {
-                    TranscriberChoiceChip(title: "All 7", isChosen: true) {}
-                    TranscriberChoiceChip(title: "Company 4") {}
+                    TranscriberChoiceChip(title: "All", isChosen: true, count: 7) {}
+                    TranscriberChoiceChip(title: "Company", count: 4) {}
                 }
+            }
+            sampleRow("Drop area") {
+                TranscriberDropArea(model: TranscriberDropAreaModel(
+                    prompt: "Drop the fixture here", heldPrompt: "Let go to add it",
+                    hint: "From a fixture export", chooseTitle: "Choose files…"),
+                    onChoose: {}, onDrop: { _ in })
             }
             sampleRow("Detail pane") {
                 TranscriberDetailPane(title: "Fixture standup", facts: "Today 9:53 · 25 min",
@@ -361,7 +367,7 @@ struct ComponentsScreen: View {
     private func sectionTitle(_ title: String) -> some View {
         Text(title)
             .font(TranscriberTheme.sectionHeading())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+            .foregroundStyle(TranscriberTheme.textRow)
             .accessibilityAddTraits(.isHeader)
     }
 

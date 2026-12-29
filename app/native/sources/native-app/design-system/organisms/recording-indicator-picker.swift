@@ -64,8 +64,8 @@ enum RecordingIndicatorStyle: String, CaseIterable {
 enum RecordingIndicatorStyleMetrics {
     static let previewFieldSize = CGSize(width: 150, height: 124)
     static let previewSpacing: CGFloat = TranscriberStep.space12
-    static let rowTitleFontSize: CGFloat = TranscriberStep.text14
-    static let rowDetailFontSize: CGFloat = TranscriberStep.text12
+    static let rowTitleFontSize: CGFloat = TranscriberStep.text13
+    static let rowDetailFontSize: CGFloat = TranscriberStep.text13
     static let capsuleWidth: CGFloat = 52
     static let capsuleHeight: CGFloat = 24
     static let recordingCapsuleWidth: CGFloat = 112
@@ -133,7 +133,7 @@ struct RecordingIndicatorStylePicker: View {
                 .frame(width: rem(RecordingIndicatorStyleMetrics.previewFieldSize.width), alignment: .center)
         }
         .font(TranscriberTheme.caption())
-        .foregroundStyle(TranscriberTheme.textSecondary)
+        .foregroundStyle(TranscriberTheme.textTertiary)
         .accessibilityHidden(true)
     }
 }
@@ -205,17 +205,14 @@ private extension RecordingIndicatorStyleRow {
 
     var name: some View {
         HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
-            TranscriberIcon(isSelected ? .radioButton : .circle, size: TranscriberTheme.glyphMedium,
-                            weight: isSelected ? .state : .line)
-                .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
-                .accessibilityHidden(true)
+            TranscriberRadioMark(isSelected: isSelected)
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                 Text(row.title)
                     .font(TranscriberTheme.font(size: RecordingIndicatorStyleMetrics.rowTitleFontSize, weight: .semibold))
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 Text(row.detail)
                     .font(TranscriberTheme.font(size: RecordingIndicatorStyleMetrics.rowDetailFontSize))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

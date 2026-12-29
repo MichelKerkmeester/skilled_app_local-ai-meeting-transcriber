@@ -38,7 +38,7 @@ struct LocalStorageUsageView: View {
                     Text(totalText)
                         .font(TranscriberTheme.body())
                         .monospacedDigit()
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
                     // The room of the refresh button.
                     Color.clear.frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.hairline)
                 }
@@ -86,7 +86,7 @@ struct LocalStorageUsageView: View {
                                     Text(model.name).transcriberCut(model.name).transcriberHelp(model.name)
                                     Spacer()
                                     Text(formatted(model.bytes)).monospacedDigit()
-                                }.font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary).padding(.leading, LocalStorageUsageMetrics.modelRowLeadingInset)
+                                }.font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textTertiary).padding(.leading, LocalStorageUsageMetrics.modelRowLeadingInset)
                             }
                         }
                     }
@@ -97,9 +97,9 @@ struct LocalStorageUsageView: View {
                         .transcriberHelp("Allocated file sizes in \(AppIdentity.displayName)'s app data and known model folders. Model caches may also be used by other \(AppIdentity.displayName) builds or apps. The database includes dictation history. APFS sharing and compression can affect physical disk usage. App binaries, temporary recordings and system-managed caches are excluded.")
                     Spacer()
                     if let free = usage.freeBytes { Text("\(formatted(free)) available") }
-                }.font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
+                }.font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textTertiary)
                 if usage.unavailableLocations > 0 {
-                    Text(SettingsCopy.LocalStorage.measureWarning).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
+                    Text(SettingsCopy.LocalStorage.measureWarning).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textRow)
                 }
             }
         }
@@ -131,7 +131,7 @@ struct LocalStorageUsageView: View {
             }
             Spacer()
             Text(formatted(usage.bytes[category, default: 0])).monospacedDigit()
-                .foregroundStyle(TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textTertiary)
         }
     }
 

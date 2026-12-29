@@ -591,8 +591,8 @@ private enum AccessibilityPermissionGuideMetrics {
     /// The room under the instruction where the drag row's own panel lies.
     static let dragRowRoom: CGFloat = 82
     static let appIconSide: CGFloat = 30
-    static let captionSize: CGFloat = TranscriberStep.text12
-    static let bodySize: CGFloat = TranscriberStep.text14
+    static let captionSize: CGFloat = TranscriberStep.text13
+    static let bodySize: CGFloat = TranscriberStep.text13
 }
 
 // MARK: - 16. COMPACT ACCESSIBILITY PERMISSION GUIDE VIEW
@@ -620,7 +620,7 @@ struct CompactAccessibilityPermissionGuideView: View {
                             .foregroundStyle(TranscriberTheme.textPrimary)
                         Text(SetupGuideCopy.Accessibility.attemptedDropDetail)
                             .font(TranscriberTheme.fixed.captionMedium())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                     }
 
                     Spacer(minLength: 0)
@@ -635,7 +635,7 @@ struct CompactAccessibilityPermissionGuideView: View {
 
                         Text(model.permission.instruction(direction: model.dragDirection))
                             .font(TranscriberTheme.fixed.font(size: AccessibilityPermissionGuideMetrics.captionSize, weight: .semibold))
-                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .foregroundStyle(TranscriberTheme.textRow)
                     }
 
                     Spacer(minLength: AccessibilityPermissionGuideMetrics.dragRowRoom)

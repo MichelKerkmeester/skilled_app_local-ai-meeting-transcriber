@@ -358,6 +358,14 @@ enum SetupSheetStateShots {
                     content: TranscriberConfirmationContent.make(header: .init(title: StopRecordingWarning.title, message: warning.message), actions: .stop(warning)),
                     width: rem(520), keepsNotes: false, drawnFocus: .cancel, onChoose: { _ in }))
             },
+            sheet("60e-delete-folder", "Delete a folder: what goes and what stays, Cancel with the focus ring and Delete", prepare: keyboardModality) {
+                AnyView(TranscriberConfirmationCard(
+                    content: TranscriberConfirmationContent.make(
+                        header: .init(title: MeetingsCopy.Alerts.deleteFolderTitle("Client projects"),
+                                      message: MeetingsCopy.Alerts.deleteFolderMessage(directMeetings: 6)),
+                        actions: .delete(cancel: "Cancel", confirm: MeetingsCopy.Shared.delete, canConfirm: true)),
+                    width: rem(420), keepsNotes: false, drawnFocus: .cancel, onChoose: { _ in }))
+            },
             sheet("60b-discard-live", "Stop and discard with the box off and the focus ring on Cancel", prepare: keyboardModality) { dialog(.live) },
             sheet("60d-discard-processing", "Discard while the meeting processes: two buttons in one row, the focus ring on Cancel", prepare: keyboardModality) {
                 dialog(.processing)

@@ -1,0 +1,28 @@
+{
+  "specFolder": "system/010-app-fork-improvements/152-calendar-like-notion/007-right-panel",
+  "description": "Event details live in a popover in another file and the pane is empty until a block is clicked",
+  "keywords": [
+    "event",
+    "details",
+    "live",
+    "popover",
+    "another",
+    "file",
+    "pane",
+    "empty",
+    "until",
+    "block",
+    "clicked"
+  ],
+  "lastUpdated": "2026-12-29T05:12:28.873Z",
+  "specId": "007",
+  "folderSlug": "right-panel",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "152-calendar-like-notion"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

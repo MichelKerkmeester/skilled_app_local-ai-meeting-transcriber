@@ -97,7 +97,7 @@ struct CalendarWeekView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
+                .buttonStyle(.transcriber(.quiet, compresses: false))
                 .frame(width: columnWidth)
                 .accessibilityLabel(dayLabel(column.day))
                 .accessibilityValue(dayValue)

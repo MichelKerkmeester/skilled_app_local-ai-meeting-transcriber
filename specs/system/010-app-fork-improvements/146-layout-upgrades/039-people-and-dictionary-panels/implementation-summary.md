@@ -78,3 +78,24 @@ The fifth round rebuilt and redrew on `bash $L start ppl round-44 - <shots>` at 
 
 The sixth round drew the table states in round-54, round-55, round-56, round-57 and round-58, and all print RESULT PASSED with issues 0. The states stand in live/ppl/round-6, and the refreshed page reference pictures stand in the design system page. The final build round-59 compiled commit ff84e884c. The suites ran on that final code with `mkdir -p $L/runs/joined/joined-ppl-round-60` and `python3 $L/pool.py run ppl/round-60-tests -- python3 $L/batch.py ~/Library/Caches/transcriber/layout-ppl $L/runs/joined/joined-ppl-round-60 'People|Person|Dictionary|Contact|Speaker|DetailPane|PaneHeader|PanelWidth|DesignSystem|ComponentPages|Migration|Store' -`. The batch prints RESULT PASSED over 145 suites and 1829 tests. The migration test on a copy of a library from before the group column ran and passed in that batch. The design system checks print issues 0, the convention checker prints violations 0, and the catalog and playbook checkers print violations 0. No new speed run was taken, so the speed numbers of the first round stand and their guard suite passed in the batch.
 <!-- /ANCHOR:verification -->
+
+---
+
+<!-- ANCHOR:decisions -->
+## Key Decisions
+
+| Decision | Why |
+|---|---|
+| Both side panels pull to a remembered width | The operator approved the widths and the divider |
+| Details rows and word rows open in place | The person reaches the field in one click |
+| A check box stands in every Dictionary row | The operator asked for the Tags column and check boxes |
+<!-- /ANCHOR:decisions -->
+
+---
+
+<!-- ANCHOR:limitations -->
+## Known Limitations
+
+1. The operator tries stay open.
+2. The packet validator still reported template anchor gaps before this paper pass.
+<!-- /ANCHOR:limitations -->
